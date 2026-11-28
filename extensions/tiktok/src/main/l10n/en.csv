@@ -73,6 +73,8 @@ source,target
 %1$s picked,%1$s picked
 %1$s point,%1$s point
 %1$s points,%1$s points
+%1$s post,%1$s post
+%1$s posts,%1$s posts
 %1$s s,%1$s s
 %1$s second,%1$s second
 %1$s seconds,%1$s seconds
@@ -180,6 +182,7 @@ A message is already on its way,A message is already on its way
 A name of your own under this tab's icon. Leave it empty to keep TikTok's.,A name of your own under this tab's icon. Leave it empty to keep TikTok's.
 A port is a whole number from 1 to 65535,A port is a whole number from 1 to 65535
 A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.,A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.
+A profile is already being saved,A profile is already being saved
 "A profile's share sheet gets an Account country button. It asks TikTok where that account is based, or where its latest videos were posted from.","A profile's share sheet gets an Account country button. It asks TikTok where that account is based, or where its latest videos were posted from."
 "A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched.","A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched."
 A removal is already running,A removal is already running
@@ -251,6 +254,7 @@ Added to this account.,Added to this account.
 "Adds Export CSV and Export JSON buttons under the search box, so Search within comments must be on. They save the comments loaded so far to a file you pick, and load every reply under them first.","Adds Export CSV and Export JSON buttons under the search box, so Search within comments must be on. They save the comments loaded so far to a file you pick, and load every reply under them first."
 "Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.","Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on."
 Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview.,Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview.
+"Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.","Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it."
 "Adds TikTok's own background play row to the long-press menu, so you pick it for one video and other videos stop as usual. Has no effect while Keep playing in the background is on. Restart TikTok to apply this.","Adds TikTok's own background play row to the long-press menu, so you pick it for one video and other videos stop as usual. Has no effect while Keep playing in the background is on. Restart TikTok to apply this."
 "Adds TikTok's translate button next to the comment count. One tap translates every comment, and another shows the originals again.","Adds TikTok's translate button next to the comment count. One tap translates every comment, and another shows the originals again."
 Adds a Record button to LIVE rooms. Tap it to start or stop recording. Leaving the room also stops a recording.,Adds a Record button to LIVE rooms. Tap it to start or stop recording. Leaving the room also stops a recording.
@@ -510,6 +514,7 @@ Clearing suggested accounts,Clearing suggested accounts
 "Clears the recent events, saved crash reports, a recorded screen layout and the Hook status results above.","Clears the recent events, saved crash reports, a recorded screen layout and the Hook status results above."
 Close,Close
 Close TikTok after,Close TikTok after
+Close the share sheet and try again,Close the share sheet and try again
 Close with Back or a tap outside,Close with Back or a tap outside
 Collapsed,Collapsed
 Collections aren't available for this video,Collections aren't available for this video
@@ -1224,6 +1229,7 @@ How far a double tap on the left or right third moves the video. A double tap in
 How far each edge press moves the video.,How far each edge press moves the video.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.
 How many lines of a long comment show before more.,How many lines of a long comment show before more.
+"How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.","How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file."
 How many saves run at the same time. The others wait in line and start as each one ends.,How many saves run at the same time. The others wait in line and start as each one ends.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.
 How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.,How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.
@@ -1448,6 +1454,7 @@ Loading gates…,Loading gates…
 Loading page %1$s…,Loading page %1$s…
 "Loading replies, %1$d of %2$d","Loading replies, %1$d of %2$d"
 Loading the gate list and TikTok's current values…,Loading the gate list and TikTok's current values…
+Loading the profile's posts,Loading the profile's posts
 Loading your comments,Loading your comments
 Local edits on other profiles,Local edits on other profiles
 Local profile counts,Local profile counts
@@ -1870,6 +1877,7 @@ Posted %1$s,Posted %1$s
 Posting,Posting
 Posts,Posts
 Posts deleted: %1$d of %2$d,Posts deleted: %1$d of %2$d
+Posts in a whole profile save,Posts in a whole profile save
 Posts to delete: %1$d. Starting in %2$d,Posts to delete: %1$d. Starting in %2$d
 Prefer H.264 video,Prefer H.264 video
 Preset applied,Preset applied
@@ -2086,6 +2094,7 @@ SOCKS5,SOCKS5
 STEM,STEM
 Safety Center,Safety Center
 Same as Favorites grids,Same as Favorites grids
+Same as Video download quality,Same as Video download quality
 Same as profile grids,Same as profile grids
 Same as the room,Same as the room
 "Same as the room records the quality you're watching. Highest records the best stream the room has, even while you watch it lower. A number records that quality, or the closest one the room has when it isn't offered.","Same as the room records the quality you're watching. Highest records the best stream the room has, even while you watch it lower. A number records that quality, or the closest one the room has when it isn't offered."
@@ -2133,6 +2142,8 @@ Save the video's cover,Save the video's cover
 Save this video,Save this video
 Save to a collection,Save to a collection
 Save videos without sound,Save videos without sound
+Save whole profile,Save whole profile
+Save whole profile in the share sheet,Save whole profile in the share sheet
 Save your likes from a TikTok data export,Save your likes from a TikTok data export
 "Save, restore, reset and undo your settings","Save, restore, reset and undo your settings"
 Saved,Saved
@@ -2158,6 +2169,7 @@ Saved one video,Saved one video
 Saved post,Saved post
 Saved posts,Saved posts
 Saved the photos as a video in %1$s,Saved the photos as a video in %1$s
+Saved the profile to %1$s,Saved the profile to %1$s
 "Saved to %1$s, but without sound","Saved to %1$s, but without sound"
 Saved videos forgotten. The files are still there.,Saved videos forgotten. The files are still there.
 Saved videos put back,Saved videos put back
@@ -2539,6 +2551,7 @@ Stop videos at the end instead of replaying them.,Stop videos at the end instead
 Stop waiting,Stop waiting
 Stopped after dismissing %1$s suggested accounts,Stopped after dismissing %1$s suggested accounts
 Stopped after dismissing one suggested account,Stopped after dismissing one suggested account
+Stopped because you left the profile,Stopped because you left the profile
 Stopped before anyone was read,Stopped before anyone was read
 Stopped by an unexpected error,Stopped by an unexpected error
 Stopped waiting for the file app. It hasn't said yet whether the backup was saved.,Stopped waiting for the file app. It hasn't said yet whether the backup was saved.
@@ -2550,6 +2563,7 @@ Stopped waiting for the file app. Nothing was imported.,Stopped waiting for the 
 Stopped. %1$d removed.,Stopped. %1$d removed.
 Stopped. %1$d unfollowed.,Stopped. %1$d unfollowed.
 Stopped. Search carries on later.,Stopped. Search carries on later.
+Stopped. Something opened over the profile.,Stopped. Something opened over the profile.
 Stopping after this file,Stopping after this file
 Stops TikTok from reading your phone's motion and compass sensors. Apps can use them to recognize your phone.,Stops TikTok from reading your phone's motion and compass sensors. Apps can use them to recognize your phone.
 "Stops TikTok from reporting the videos you watch, so they don't get added to Watch history in Activity center. Your views won't count and For You learns less. Likes, follows and searches are still seen.","Stops TikTok from reporting the videos you watch, so they don't get added to Watch history in Activity center. Your views won't count and For You learns less. Likes, follows and searches are still seen."
@@ -2738,6 +2752,7 @@ The network proxy from that file is off. Check its address before you turn it on
 The partial file couldn't be removed. Delete it from the folder you chose.,The partial file couldn't be removed. Delete it from the folder you chose.
 "The port the proxy listens on, like 8080 or 1080.","The port the proxy listens on, like 8080 or 1080."
 The presets couldn't load. Open the Lab again.,The presets couldn't load. Open the Lab again.
+The profile couldn't be saved. Try again.,The profile couldn't be saved. Try again.
 The profile picture couldn't be loaded. Try again.,The profile picture couldn't be loaded. Try again.
 The profile picture couldn't be saved. Try again.,The profile picture couldn't be saved. Try again.
 "The proxy's address, like 192.168.1.20 or proxy.example.com.","The proxy's address, like 192.168.1.20 or proxy.example.com."
@@ -2861,12 +2876,14 @@ TikTok reports additional filtered accounts. This list is incomplete.,TikTok rep
 TikTok reports no more items in this list.,TikTok reports no more items in this list.
 TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.,TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.
 "TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work.","TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work."
+TikTok showed no posts to save,TikTok showed no posts to save
 TikTok shows its full screen button only in LIVEs streamed from a computer or a shared screen. This shows it in every other LIVE with a wide video.,TikTok shows its full screen button only in LIVEs streamed from a computer or a shared screen. This shows it in every other LIVE with a wide video.
 TikTok slips the videos it saved for offline viewing back into For You when it can't load enough new ones. This takes them all out. Your offline list stays as it is.,TikTok slips the videos it saved for offline viewing back into For You when it can't load enough new ones. This takes them all out. Your offline list stays as it is.
 TikTok sometimes tests a change that empties the Favorites tab on your profile. This keeps the tab and your saved videos.,TikTok sometimes tests a change that empties the Favorites tab on your profile. This keeps the tab and your saved videos.
 TikTok sometimes tests your phone's speed in a background process that can use a lot of memory. This stops that test from starting. One already running ends when TikTok restarts.,TikTok sometimes tests your phone's speed in a background process that can use a lot of memory. This stops that test from starting. One already running ends when TikTok restarts.
 TikTok starts as a new phone after the restart. Tap again to cancel.,TikTok starts as a new phone after the restart. Tap again to cancel.
 "TikTok stopped answering before the end of the list, so the file is partial.","TikTok stopped answering before the end of the list, so the file is partial."
+TikTok stopped loading more posts,TikTok stopped loading more posts
 "TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.","TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok."
 "TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first.","TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first."
 TikTok's background play and Auto scroll,TikTok's background play and Auto scroll
@@ -3109,6 +3126,8 @@ Where the time goes,Where the time goes
 White,White
 White on black,White on black
 Who to message,Who to message
+Whole profile,Whole profile
+Whole profile video quality,Whole profile video quality
 Whole year,Whole year
 Wide videos TikTok allows it on get an Add one-liner button under the video and a one-liner bar in full screen. Other videos stay the same.,Wide videos TikTok allows it on get an Add one-liner button under the video and a one-liner bar in full screen. Other videos stay the same.
 Window width needed to enable the layout. Restart TikTok to apply this.,Window width needed to enable the layout. Restart TikTok to apply this.

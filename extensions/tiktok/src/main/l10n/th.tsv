@@ -3430,3 +3430,41 @@ Rainbow	สีรุ้ง
 Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	ทำให้สีเคลื่อนไปตามชื่อแถวในการตั้งค่านี้ และตามชื่อกับ @username ของคุณที่ด้านบนของโปรไฟล์ เมื่อปิดภาพเคลื่อนไหวของโทรศัพท์ สีจะหยุดนิ่ง
 # context: Note under Animated text when the build has no Show follow status
 Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	ทำให้สีเคลื่อนไปตามชื่อแถวในการตั้งค่านี้ เมื่อปิดภาพเคลื่อนไหวของโทรศัพท์ สีจะหยุดนิ่ง
+# context: Downloads row title; Save whole profile is the share sheet button it adds
+Save whole profile in the share sheet	บันทึกทั้งโปรไฟล์ในเมนูแชร์
+# context: Summary of the row above; Download is the phone's folder name and stays as written
+Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.	เพิ่มปุ่มบันทึกทั้งโปรไฟล์เมื่อคุณแชร์โปรไฟล์ของคนอื่น โดยจะเลื่อนตารางโพสต์ด้วยจังหวะแบบคนทั่วไปเพื่อโหลดโพสต์ แล้วบันทึกรูปโปรไฟล์ หน้าปก ไฟล์รายละเอียด และโพสต์ไว้ในโฟลเดอร์เดียวที่ตั้งชื่อตามบัญชีใน Download อะไรก็ตามที่เปิดขึ้นทับโปรไฟล์ เช่น CAPTCHA จะทำให้หยุด
+# context: Downloads row title: how many posts Save whole profile takes
+Posts in a whole profile save	จำนวนโพสต์เมื่อบันทึกทั้งโปรไฟล์
+# context: Summary of the row above; %1$s is the most it takes
+How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.	จำนวนโพสต์ที่จะบันทึก นับจากด้านบนของตารางโปรไฟล์ สูงสุด %1$s ถ้าเป็น 0 จะบันทึกเฉพาะรูป หน้าปก และไฟล์รายละเอียด
+# context: One form of the count under Posts in a whole profile save
+%1$s post	%1$s โพสต์
+# context: Other form of the count under Posts in a whole profile save
+%1$s posts	%1$s โพสต์
+# context: Downloads row title: the quality Save whole profile saves videos at
+Whole profile video quality	คุณภาพวิดีโอเมื่อบันทึกทั้งโปรไฟล์
+# context: Choice under Whole profile video quality; Video download quality is that row's title
+Same as Video download quality	เหมือนกับคุณภาพการดาวน์โหลดวิดีโอ
+# context: Button in a profile's share sheet
+Save whole profile	บันทึกทั้งโปรไฟล์
+# context: Toast while Save whole profile scrolls the grid
+Loading the profile's posts	กำลังโหลดโพสต์ของโปรไฟล์
+# context: Toast when the share sheet stayed open over the profile
+Close the share sheet and try again	ปิดเมนูแชร์แล้วลองอีกครั้ง
+# context: Toast when Save whole profile is tapped during another one
+A profile is already being saved	กำลังบันทึกโปรไฟล์อยู่แล้ว
+# context: Toast when a CAPTCHA, dialog or sheet opened while the posts loaded; nothing was saved
+Stopped. Something opened over the profile.	หยุดแล้ว มีบางอย่างเปิดขึ้นทับโปรไฟล์
+# context: Toast when the profile was left while its posts loaded
+Stopped because you left the profile	หยุดแล้วเพราะคุณออกจากโปรไฟล์
+# context: Toast when Save whole profile failed before any file
+The profile couldn't be saved. Try again.	บันทึกโปรไฟล์ไม่ได้ ลองอีกครั้ง
+# context: Banner after Save whole profile; %1$s is the folder
+Saved the profile to %1$s	บันทึกโปรไฟล์ไว้ที่ %1$s แล้ว
+# context: Second line of the banner when the grid stopped short of the posts asked for
+TikTok stopped loading more posts	TikTok หยุดโหลดโพสต์เพิ่ม
+# context: Second line of the banner when the profile's grid had no posts, a private one for example
+TikTok showed no posts to save	TikTok ไม่แสดงโพสต์ให้บันทึก
+# context: Kind of save named in the notice about saves TikTok closed during
+Whole profile	ทั้งโปรไฟล์

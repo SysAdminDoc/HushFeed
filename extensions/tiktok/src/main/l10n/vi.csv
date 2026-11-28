@@ -3191,3 +3191,22 @@ Gradient,Chuyển màu
 Rainbow,Cầu vồng
 "Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.","Làm màu chạy dọc tên các hàng trong phần cài đặt này, cùng tên và @username của bạn ở đầu trang cá nhân. Khi tắt hiệu ứng chuyển động của điện thoại, màu sẽ đứng yên."
 "Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.","Làm màu chạy dọc tên các hàng trong phần cài đặt này. Khi tắt hiệu ứng chuyển động của điện thoại, màu sẽ đứng yên."
+Save whole profile in the share sheet,Lưu toàn bộ hồ sơ trong bảng chia sẻ
+"Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.","Thêm Lưu toàn bộ hồ sơ khi bạn chia sẻ hồ sơ của ai đó. Nó cuộn lưới với tốc độ của một người để tải bài đăng, rồi lưu ảnh đại diện, ảnh bìa, một tệp chi tiết và các bài đăng vào một thư mục mang tên tài khoản, trong Download. Bất cứ thứ gì mở ra phía trên hồ sơ, như CAPTCHA, sẽ dừng nó."
+Posts in a whole profile save,Số bài đăng khi lưu toàn bộ hồ sơ
+"How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.","Số bài đăng cần lưu, tính từ đầu lưới hồ sơ, tối đa %1$s. Với 0, chỉ lưu ảnh, ảnh bìa và tệp chi tiết."
+%1$s post,%1$s bài đăng
+%1$s posts,%1$s bài đăng
+Whole profile video quality,Chất lượng video khi lưu toàn bộ hồ sơ
+Same as Video download quality,Giống Chất lượng tải xuống video
+Save whole profile,Lưu toàn bộ hồ sơ
+Loading the profile's posts,Đang tải bài đăng của hồ sơ
+Close the share sheet and try again,Đóng bảng chia sẻ rồi thử lại
+A profile is already being saved,Đang lưu một hồ sơ khác
+Stopped. Something opened over the profile.,Đã dừng. Có thứ gì đó mở ra trên hồ sơ.
+Stopped because you left the profile,Đã dừng vì bạn rời khỏi hồ sơ
+The profile couldn't be saved. Try again.,Không thể lưu hồ sơ. Hãy thử lại.
+Saved the profile to %1$s,Đã lưu hồ sơ vào %1$s
+TikTok stopped loading more posts,TikTok đã ngừng tải thêm bài đăng
+TikTok showed no posts to save,TikTok không hiện bài đăng nào để lưu
+Whole profile,Toàn bộ hồ sơ

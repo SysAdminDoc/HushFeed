@@ -3193,3 +3193,22 @@ Gradient,Gradasi
 Rainbow,Pelangi
 "Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.","Menggerakkan warna di sepanjang judul baris di pengaturan ini dan di nama serta @username-mu di bagian atas profilmu. Saat animasi ponsel mati, warnanya diam."
 "Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.","Menggerakkan warna di sepanjang judul baris di pengaturan ini. Saat animasi ponsel mati, warnanya diam."
+Save whole profile in the share sheet,Simpan seluruh profil di menu bagikan
+"Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.","Menambahkan Simpan seluruh profil saat kamu membagikan profil seseorang. Fitur ini menggulir kisi mereka dengan kecepatan manusia untuk memuat postingan, lalu menyimpan foto profil, sampul, file detail, dan postingan dalam satu folder bernama akun itu, di Download. Apa pun yang terbuka di atas profil, seperti CAPTCHA, akan menghentikannya."
+Posts in a whole profile save,Postingan saat menyimpan seluruh profil
+"How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.","Berapa postingan yang disimpan, dihitung dari atas kisi profil, hingga %1$s. Dengan 0 hanya foto, sampul, dan file detail yang disimpan."
+%1$s post,%1$s postingan
+%1$s posts,%1$s postingan
+Whole profile video quality,Kualitas video seluruh profil
+Same as Video download quality,Sama dengan Kualitas unduhan video
+Save whole profile,Simpan seluruh profil
+Loading the profile's posts,Memuat postingan profil
+Close the share sheet and try again,Tutup menu bagikan dan coba lagi
+A profile is already being saved,Sebuah profil sedang disimpan
+Stopped. Something opened over the profile.,Berhenti. Ada yang terbuka di atas profil.
+Stopped because you left the profile,Berhenti karena kamu keluar dari profil
+The profile couldn't be saved. Try again.,Profil tidak bisa disimpan. Coba lagi.
+Saved the profile to %1$s,Profil disimpan ke %1$s
+TikTok stopped loading more posts,TikTok berhenti memuat lebih banyak postingan
+TikTok showed no posts to save,TikTok tidak menampilkan postingan untuk disimpan
+Whole profile,Seluruh profil

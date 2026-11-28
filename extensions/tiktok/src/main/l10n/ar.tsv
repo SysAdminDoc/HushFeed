@@ -3698,3 +3698,45 @@ Rainbow	قوس قزح
 Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	يحرّك الألوان على عناوين الصفوف في هذه الإعدادات وعلى اسمك و@username أعلى ملفك الشخصي. عندما تكون الرسوم المتحركة في الهاتف متوقفة، تبقى الألوان ثابتة.
 # context: Note under Animated text when the build has no Show follow status
 Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	يحرّك الألوان على عناوين الصفوف في هذه الإعدادات. عندما تكون الرسوم المتحركة في الهاتف متوقفة، تبقى الألوان ثابتة.
+# context: Downloads row title; Save whole profile is the share sheet button it adds
+Save whole profile in the share sheet	حفظ الملف الشخصي كاملًا في ورقة المشاركة
+# context: Summary of the row above; Download is the phone's folder name and stays as written
+Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.	يضيف «حفظ الملف الشخصي كاملًا» عند مشاركة ملف شخصي لشخص آخر. يمرّر الشبكة بوتيرة شخص عادي لتحميل المنشورات، ثم يحفظ الصورة الشخصية والغلاف وملف التفاصيل والمنشورات في مجلد واحد باسم الحساب داخل Download. أي شيء يُفتح فوق الملف الشخصي، مثل اختبار CAPTCHA، يوقفه.
+# context: Downloads row title: how many posts Save whole profile takes
+Posts in a whole profile save	عدد المنشورات في حفظ الملف الشخصي كاملًا
+# context: Summary of the row above; %1$s is the most it takes
+How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.	عدد المنشورات التي تُحفظ بدءًا من أعلى شبكة الملف الشخصي، حتى %1$s. مع 0 تُحفظ الصورة والغلاف وملف التفاصيل فقط.
+# context: One form of the count under Posts in a whole profile save
+%1$s post	%1$s منشور
+# context: Other form of the count under Posts in a whole profile save
+%1$s posts	%1$s منشور
+%1$s posts|zero	%1$s منشور
+%1$s posts|two	%1$s منشوران
+%1$s posts|few	%1$s منشورات
+%1$s posts|many	%1$s منشورًا
+# context: Downloads row title: the quality Save whole profile saves videos at
+Whole profile video quality	جودة فيديو حفظ الملف الشخصي كاملًا
+# context: Choice under Whole profile video quality; Video download quality is that row's title
+Same as Video download quality	مثل جودة تنزيل الفيديو
+# context: Button in a profile's share sheet
+Save whole profile	حفظ الملف الشخصي كاملًا
+# context: Toast while Save whole profile scrolls the grid
+Loading the profile's posts	جارٍ تحميل منشورات الملف الشخصي
+# context: Toast when the share sheet stayed open over the profile
+Close the share sheet and try again	أغلق ورقة المشاركة وحاول مرة أخرى
+# context: Toast when Save whole profile is tapped during another one
+A profile is already being saved	يجري حفظ ملف شخصي بالفعل
+# context: Toast when a CAPTCHA, dialog or sheet opened while the posts loaded; nothing was saved
+Stopped. Something opened over the profile.	توقف. فُتح شيء فوق الملف الشخصي.
+# context: Toast when the profile was left while its posts loaded
+Stopped because you left the profile	توقف لأنك غادرت الملف الشخصي
+# context: Toast when Save whole profile failed before any file
+The profile couldn't be saved. Try again.	تعذّر حفظ الملف الشخصي. حاول مرة أخرى.
+# context: Banner after Save whole profile; %1$s is the folder
+Saved the profile to %1$s	تم حفظ الملف الشخصي في %1$s
+# context: Second line of the banner when the grid stopped short of the posts asked for
+TikTok stopped loading more posts	توقف TikTok عن تحميل المزيد من المنشورات
+# context: Second line of the banner when the profile's grid had no posts, a private one for example
+TikTok showed no posts to save	لم يعرض TikTok أي منشورات لحفظها
+# context: Kind of save named in the notice about saves TikTok closed during
+Whole profile	الملف الشخصي كاملًا

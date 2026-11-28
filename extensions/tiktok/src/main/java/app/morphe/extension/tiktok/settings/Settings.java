@@ -271,6 +271,14 @@ public class Settings extends BaseSettings {
     /** Delete on the picking bar while every picked post is your own, to delete them in one run (#487). */
     public static final BooleanSetting DELETE_PICKED_POSTS = new BooleanSetting("delete_picked_posts", FALSE, false,
             Setting.parent(PICK_GRID_VIDEOS));
+    /** Save whole profile in a profile's share sheet: picture, cover, details and posts in one folder (#549). */
+    public static final BooleanSetting SAVE_WHOLE_PROFILE = new BooleanSetting("save_whole_profile", FALSE);
+    /** How many posts a whole profile save takes from the top of the grid; 0 saves the profile only. */
+    public static final IntegerSetting WHOLE_PROFILE_POSTS = new IntegerSetting("whole_profile_posts", 50, false,
+            Setting.parent(SAVE_WHOLE_PROFILE)).withRange(0, 500);
+    /** The posts' quality in a whole profile save, or "same" for Video download quality. */
+    public static final StringSetting WHOLE_PROFILE_QUALITY = new StringSetting("whole_profile_quality", "same", false,
+            Setting.parent(SAVE_WHOLE_PROFILE));
     /**
      * Each quarter of the video runs its own double tap choice (#232). The plain Double tap
      * choice then only covers a tap the window can't place.

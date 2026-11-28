@@ -585,6 +585,33 @@
           "values": null
         },
         {
+          "key": "save_whole_profile",
+          "title": "Default: save whole profile",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "whole_profile_posts",
+          "title": "Default: whole profile posts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 50,
+          "values": null
+        },
+        {
+          "key": "whole_profile_quality",
+          "title": "Default: whole profile quality",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "same",
+          "values": null
+        },
+        {
           "key": "download_video_path",
           "title": "Default: download video path",
           "description": null,

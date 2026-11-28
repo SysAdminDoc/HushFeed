@@ -214,7 +214,7 @@ final class BatchSave {
                 first = SlideshowVideo.makeForRun(app, post);
                 last[0] = first;
             } else {
-                first = savePhotos(app, post, last);
+                first = savePhotos(app, post, last, DownloadFilenameFormatter.destinationPath(post, true));
             }
             if (checkSaved) SavedVideoArchive.rememberQuietly(app, id, first, photoGeneration);
             return Result.SAVED;
@@ -232,6 +232,43 @@ final class BatchSave {
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
         String name = DownloadFilenameFormatter.formatSelectedVideoName(post);
         String path = DownloadFilenameFormatter.destinationPath(post, false);
+        MediaFileWriter.Saved saved = fetchVideo(app, source, name, path);
+        last[0] = saved;
+        if (checkSaved) {
+            try {
+                SavedVideoArchive.remember(app, id, saved, generation);
+            } catch (RuntimeException failure) {
+                Logger.printException(() -> "Could not remember a video saved in a run", failure);
+            }
+        }
+        return Result.SAVED;
+    }
+
+    /**
+     * One post of a whole profile save (#549), into {@code folder} at {@code quality}: the video
+     * as {@link #saveOne} takes it, or every photo of a photo post at full size, so the folder
+     * holds the post itself whatever Save photo posts as a video says. Nothing is looked up in
+     * or added to the record of saved posts, so the folder gets every post asked for.
+     */
+    static void saveInto(Context app, Object post, MediaFileWriter.Saved[] last, String quality, String folder)
+            throws IOException {
+        String id = Reflect.string(post, "getAid", "aid");
+        if (id == null) throw new IOException("A profile post has no id");
+        PlayableVideo.checkMarkers(post);
+        if (Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") != null) {
+            savePhotos(app, post, last, folder);
+            return;
+        }
+        if (VideoDownloads.saving(id)) throw new IOException("This video is already being saved");
+        Source source = source(Reflect.property(post, "getVideo", "video"), quality,
+                Settings.DOWNLOAD_WITHOUT_SOUND.get());
+        if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
+        last[0] = fetchVideo(app, source, DownloadFilenameFormatter.formatSelectedVideoName(post), folder);
+    }
+
+    /** The video and any separate sound fetched, put together and published as {@code name} in {@code path}. */
+    private static MediaFileWriter.Saved fetchVideo(Context app, Source source, String name, String path)
+            throws IOException {
         List<File> temporary = new ArrayList<>();
         try {
             File picture = temp(app, temporary);
@@ -247,16 +284,7 @@ final class BatchSave {
                 result = temp(app, temporary);
                 TrackMuxer.videoOnly(picture, result);
             }
-            MediaFileWriter.Saved saved = MediaFileWriter.publishForResult(app, result, name, "video/mp4", path, true);
-            last[0] = saved;
-            if (checkSaved) {
-                try {
-                    SavedVideoArchive.remember(app, id, saved, generation);
-                } catch (RuntimeException failure) {
-                    Logger.printException(() -> "Could not remember a video saved in a run", failure);
-                }
-            }
-            return Result.SAVED;
+            return MediaFileWriter.publishForResult(app, result, name, "video/mp4", path, true);
         } finally {
             for (File file : temporary) if (!MediaCache.delete(file)) Logger.printInfo(() -> "Could not remove a run's temporary file");
         }
@@ -336,10 +364,10 @@ final class BatchSave {
      *
      * @return the first photo that landed, which the record of saved posts opens
      */
-    private static MediaFileWriter.Saved savePhotos(Context app, Object post, MediaFileWriter.Saved[] last) throws IOException {
+    private static MediaFileWriter.Saved savePhotos(Context app, Object post, MediaFileWriter.Saved[] last, String path)
+            throws IOException {
         List<List<String>> photos = OriginalPhotos.sources(post);
         if (photos.isEmpty()) throw new IOException("The original photos aren't available");
-        String path = DownloadFilenameFormatter.destinationPath(post, true);
         MediaFileWriter.Saved first = null;
         for (int i = 0; i < photos.size(); i++) {
             MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);

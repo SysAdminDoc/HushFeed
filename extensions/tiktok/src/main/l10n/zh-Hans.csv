@@ -3191,3 +3191,22 @@ Gradient,渐变
 Rainbow,彩虹
 "Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.",让颜色在这些设置的行标题上流动，也在你个人主页顶部的名字和 @username 上流动。手机的动画关闭时，颜色保持静止.
 "Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.",让颜色在这些设置的行标题上流动。手机的动画关闭时，颜色保持静止.
+Save whole profile in the share sheet,分享面板中的保存整个个人资料
+"Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.",分享别人的个人资料时添加“保存整个个人资料”。它会以正常人的速度滚动网格来加载帖子，然后把头像、封面、详情文件和帖子保存到 Download 中以该帐户命名的一个文件夹里。任何在个人资料上方打开的内容（例如 CAPTCHA）都会让它停止.
+Posts in a whole profile save,保存整个个人资料时的帖子数
+"How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.",要保存多少条帖子，从个人资料网格顶部算起，最多 %1$s 条。设为 0 时只保存头像、封面和详情文件.
+%1$s post,%1$s 条帖子
+%1$s posts,%1$s 条帖子
+Whole profile video quality,保存整个个人资料时的视频质量
+Same as Video download quality,与“视频下载质量”相同
+Save whole profile,保存整个个人资料
+Loading the profile's posts,正在加载该个人资料的帖子
+Close the share sheet and try again,请关闭分享面板后重试
+A profile is already being saved,已经在保存一个个人资料
+Stopped. Something opened over the profile.,已停止。有内容在个人资料上方打开.
+Stopped because you left the profile,已停止，因为你离开了个人资料
+The profile couldn't be saved. Try again.,无法保存个人资料。请重试.
+Saved the profile to %1$s,已将个人资料保存到 %1$s
+TikTok stopped loading more posts,TikTok 已停止加载更多帖子
+TikTok showed no posts to save,TikTok 没有显示可保存的帖子
+Whole profile,整个个人资料

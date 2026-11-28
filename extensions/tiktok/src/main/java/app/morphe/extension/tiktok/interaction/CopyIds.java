@@ -37,6 +37,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.AccountCountry;
+import app.morphe.extension.tiktok.download.WholeProfileSave;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -70,6 +71,8 @@ public final class CopyIds {
     static final String USERNAME_SHEET = "Username";
     static final String USER_ID_SHEET = "User ID";
     static final String VIDEO_ID_SHEET = "Video ID";
+    /** A profile's button that saves its picture, cover, details and posts in one folder (#549). */
+    static final String SAVE_WHOLE_PROFILE = "Save whole profile";
     /** Marks the button row this class adds, so a reattached panel reuses it. */
     static final String ROW_TAG = "hushfeed_copy_ids";
 
@@ -102,6 +105,8 @@ public final class CopyIds {
         /** What the value is, the title of its sheet with Show the value before copying on. */
         @Nullable final String sheetTitle;
         @Nullable final Runnable action;
+        /** What a tap does with the button it landed on, for an action that closes the sheet. */
+        @Nullable final Tap tap;
 
         Target(String label, String text, String toast, String sheetTitle) {
             this.label = label;
@@ -109,6 +114,7 @@ public final class CopyIds {
             this.toast = toast;
             this.sheetTitle = sheetTitle;
             this.action = null;
+            this.tap = null;
         }
 
         Target(String label, Runnable action) {
@@ -117,7 +123,21 @@ public final class CopyIds {
             this.toast = null;
             this.sheetTitle = null;
             this.action = action;
+            this.tap = null;
         }
+
+        Target(String label, Tap tap) {
+            this.label = label;
+            this.text = null;
+            this.toast = null;
+            this.action = null;
+            this.tap = tap;
+        }
+    }
+
+    /** A button's action that needs the button: the sheet it sits in is found from it. */
+    interface Tap {
+        void run(View button);
     }
 
     // ---- bio ---------------------------------------------------------------------------
@@ -369,6 +389,9 @@ public final class CopyIds {
                 String secUid = Reflect.string(user, "getSecUid", "secUid");
                 targets.add(new Target(SHOW_COUNTRY, () -> AccountCountry.tell(account, secUid)));
             }
+            if (user != null && WholeProfileSave.enabled()) {
+                targets.add(new Target(SAVE_WHOLE_PROFILE, (Tap) button -> WholeProfileSave.start(user, button)));
+            }
             return targets;
         }
         if (!copies) return targets;
@@ -549,6 +572,10 @@ public final class CopyIds {
         button.setClickable(true);
         button.setOnClickListener(view -> {
             try {
+                if (target.tap != null) {
+                    target.tap.run(view);
+                    return;
+                }
                 if (target.action != null) {
                     target.action.run();
                     return;

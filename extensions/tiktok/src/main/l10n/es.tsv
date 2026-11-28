@@ -3427,3 +3427,41 @@ Rainbow	Arcoíris
 Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	Mueve colores por los títulos de las filas de estos ajustes y por tu nombre y @username en la parte superior de tu perfil. Si las animaciones del teléfono están desactivadas, los colores se quedan quietos.
 # context: Note under Animated text when the build has no Show follow status
 Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	Mueve colores por los títulos de las filas de estos ajustes. Si las animaciones del teléfono están desactivadas, los colores se quedan quietos.
+# context: Downloads row title; Save whole profile is the share sheet button it adds
+Save whole profile in the share sheet	Guardar perfil completo en el panel de compartir
+# context: Summary of the row above; Download is the phone's folder name and stays as written
+Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.	Añade Guardar perfil completo cuando compartes el perfil de alguien. Desplaza su cuadrícula al ritmo de una persona para cargar publicaciones y luego guarda la foto de perfil, la portada, un archivo de detalles y las publicaciones en una carpeta con el nombre de la cuenta, en Download. Cualquier cosa que se abra sobre el perfil, como un CAPTCHA, lo detiene.
+# context: Downloads row title: how many posts Save whole profile takes
+Posts in a whole profile save	Publicaciones al guardar el perfil completo
+# context: Summary of the row above; %1$s is the most it takes
+How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.	Cuántas publicaciones guardar, contando desde arriba en la cuadrícula del perfil, hasta %1$s. Con 0 solo guarda la foto, la portada y el archivo de detalles.
+# context: One form of the count under Posts in a whole profile save
+%1$s post	%1$s publicación
+# context: Other form of the count under Posts in a whole profile save
+%1$s posts	%1$s publicaciones
+# context: Downloads row title: the quality Save whole profile saves videos at
+Whole profile video quality	Calidad de vídeo del perfil completo
+# context: Choice under Whole profile video quality; Video download quality is that row's title
+Same as Video download quality	Igual que Calidad de descarga del vídeo
+# context: Button in a profile's share sheet
+Save whole profile	Guardar perfil completo
+# context: Toast while Save whole profile scrolls the grid
+Loading the profile's posts	Cargando las publicaciones del perfil
+# context: Toast when the share sheet stayed open over the profile
+Close the share sheet and try again	Cierra el panel de compartir e inténtalo de nuevo
+# context: Toast when Save whole profile is tapped during another one
+A profile is already being saved	Ya se está guardando un perfil
+# context: Toast when a CAPTCHA, dialog or sheet opened while the posts loaded; nothing was saved
+Stopped. Something opened over the profile.	Detenido. Algo se abrió sobre el perfil.
+# context: Toast when the profile was left while its posts loaded
+Stopped because you left the profile	Se detuvo porque saliste del perfil
+# context: Toast when Save whole profile failed before any file
+The profile couldn't be saved. Try again.	No se pudo guardar el perfil. Inténtalo de nuevo.
+# context: Banner after Save whole profile; %1$s is the folder
+Saved the profile to %1$s	Perfil guardado en %1$s
+# context: Second line of the banner when the grid stopped short of the posts asked for
+TikTok stopped loading more posts	TikTok dejó de cargar más publicaciones
+# context: Second line of the banner when the profile's grid had no posts, a private one for example
+TikTok showed no posts to save	TikTok no mostró publicaciones para guardar
+# context: Kind of save named in the notice about saves TikTok closed during
+Whole profile	Perfil completo

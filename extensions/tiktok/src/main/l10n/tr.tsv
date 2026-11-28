@@ -3427,3 +3427,41 @@ Rainbow	Gökkuşağı
 Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	Bu ayarlardaki satır başlıklarında, profilinin üstündeki adında ve @username üzerinde renkleri hareket ettirir. Telefonun animasyonları kapalıyken renkler sabit kalır.
 # context: Note under Animated text when the build has no Show follow status
 Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	Bu ayarlardaki satır başlıklarında renkleri hareket ettirir. Telefonun animasyonları kapalıyken renkler sabit kalır.
+# context: Downloads row title; Save whole profile is the share sheet button it adds
+Save whole profile in the share sheet	Paylaşım menüsünde Tüm profili kaydet
+# context: Summary of the row above; Download is the phone's folder name and stays as written
+Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.	Birinin profilini paylaştığında Tüm profili kaydet seçeneğini ekler. Gönderileri yüklemek için ızgarayı bir insan hızında kaydırır, ardından profil fotoğrafını, kapağı, bir ayrıntı dosyasını ve gönderileri Download içinde hesabın adını taşıyan tek bir klasöre kaydeder. Profilin üstünde açılan her şey, örneğin bir CAPTCHA, onu durdurur.
+# context: Downloads row title: how many posts Save whole profile takes
+Posts in a whole profile save	Tüm profil kaydında gönderiler
+# context: Summary of the row above; %1$s is the most it takes
+How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.	Profil ızgarasının üstünden sayılarak kaç gönderinin kaydedileceği, en fazla %1$s. 0 ile yalnızca fotoğraf, kapak ve ayrıntı dosyası kaydedilir.
+# context: One form of the count under Posts in a whole profile save
+%1$s post	%1$s gönderi
+# context: Other form of the count under Posts in a whole profile save
+%1$s posts	%1$s gönderi
+# context: Downloads row title: the quality Save whole profile saves videos at
+Whole profile video quality	Tüm profil video kalitesi
+# context: Choice under Whole profile video quality; Video download quality is that row's title
+Same as Video download quality	Video indirme kalitesi ile aynı
+# context: Button in a profile's share sheet
+Save whole profile	Tüm profili kaydet
+# context: Toast while Save whole profile scrolls the grid
+Loading the profile's posts	Profilin gönderileri yükleniyor
+# context: Toast when the share sheet stayed open over the profile
+Close the share sheet and try again	Paylaşım menüsünü kapatıp tekrar dene
+# context: Toast when Save whole profile is tapped during another one
+A profile is already being saved	Zaten bir profil kaydediliyor
+# context: Toast when a CAPTCHA, dialog or sheet opened while the posts loaded; nothing was saved
+Stopped. Something opened over the profile.	Durdu. Profilin üstünde bir şey açıldı.
+# context: Toast when the profile was left while its posts loaded
+Stopped because you left the profile	Profilden çıktığın için durdu
+# context: Toast when Save whole profile failed before any file
+The profile couldn't be saved. Try again.	Profil kaydedilemedi. Tekrar dene.
+# context: Banner after Save whole profile; %1$s is the folder
+Saved the profile to %1$s	Profil %1$s konumuna kaydedildi
+# context: Second line of the banner when the grid stopped short of the posts asked for
+TikTok stopped loading more posts	TikTok daha fazla gönderi yüklemeyi bıraktı
+# context: Second line of the banner when the profile's grid had no posts, a private one for example
+TikTok showed no posts to save	TikTok kaydedilecek gönderi göstermedi
+# context: Kind of save named in the notice about saves TikTok closed during
+Whole profile	Tüm profil

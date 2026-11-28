@@ -3430,3 +3430,41 @@ Rainbow	Regenbogen
 Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	Lässt Farben über die Zeilentitel dieser Einstellungen und über deinen Namen und @username oben in deinem Profil laufen. Sind die Animationen des Telefons aus, bleiben die Farben stehen.
 # context: Note under Animated text when the build has no Show follow status
 Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	Lässt Farben über die Zeilentitel dieser Einstellungen laufen. Sind die Animationen des Telefons aus, bleiben die Farben stehen.
+# context: Downloads row title; Save whole profile is the share sheet button it adds
+Save whole profile in the share sheet	„Ganzes Profil speichern“ im Teilen-Menü
+# context: Summary of the row above; Download is the phone's folder name and stays as written
+Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.	Fügt „Ganzes Profil speichern“ hinzu, wenn du das Profil einer Person teilst. Es scrollt das Raster im Tempo eines Menschen, um Beiträge zu laden, und speichert dann Profilbild, Titelbild, eine Datei mit Details und die Beiträge in einem Ordner mit dem Namen des Kontos, in Download. Alles, was sich über dem Profil öffnet, etwa ein CAPTCHA, stoppt es.
+# context: Downloads row title: how many posts Save whole profile takes
+Posts in a whole profile save	Beiträge beim Speichern des ganzen Profils
+# context: Summary of the row above; %1$s is the most it takes
+How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.	Wie viele Beiträge gespeichert werden, von oben im Profilraster gezählt, bis zu %1$s. Bei 0 werden nur Bild, Titelbild und die Datei mit Details gespeichert.
+# context: One form of the count under Posts in a whole profile save
+%1$s post	%1$s Beitrag
+# context: Other form of the count under Posts in a whole profile save
+%1$s posts	%1$s Beiträge
+# context: Downloads row title: the quality Save whole profile saves videos at
+Whole profile video quality	Videoqualität beim ganzen Profil
+# context: Choice under Whole profile video quality; Video download quality is that row's title
+Same as Video download quality	Wie Qualität für Video-Downloads
+# context: Button in a profile's share sheet
+Save whole profile	Ganzes Profil speichern
+# context: Toast while Save whole profile scrolls the grid
+Loading the profile's posts	Beiträge des Profils werden geladen
+# context: Toast when the share sheet stayed open over the profile
+Close the share sheet and try again	Schließ das Teilen-Menü und versuch es erneut
+# context: Toast when Save whole profile is tapped during another one
+A profile is already being saved	Ein Profil wird schon gespeichert
+# context: Toast when a CAPTCHA, dialog or sheet opened while the posts loaded; nothing was saved
+Stopped. Something opened over the profile.	Gestoppt. Etwas hat sich über dem Profil geöffnet.
+# context: Toast when the profile was left while its posts loaded
+Stopped because you left the profile	Gestoppt, weil du das Profil verlassen hast
+# context: Toast when Save whole profile failed before any file
+The profile couldn't be saved. Try again.	Profil nicht gespeichert. Versuch es erneut.
+# context: Banner after Save whole profile; %1$s is the folder
+Saved the profile to %1$s	Profil in %1$s gespeichert
+# context: Second line of the banner when the grid stopped short of the posts asked for
+TikTok stopped loading more posts	TikTok hat keine weiteren Beiträge geladen
+# context: Second line of the banner when the profile's grid had no posts, a private one for example
+TikTok showed no posts to save	TikTok hat keine Beiträge zum Speichern gezeigt
+# context: Kind of save named in the notice about saves TikTok closed during
+Whole profile	Ganzes Profil

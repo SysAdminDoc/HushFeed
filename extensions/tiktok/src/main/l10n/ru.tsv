@@ -3628,3 +3628,44 @@ Rainbow	Радуга
 Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	Двигает цвета по заголовкам строк в этих настройках и по вашему имени и @username вверху профиля. Когда анимации на телефоне выключены, цвета не двигаются.
 # context: Note under Animated text when the build has no Show follow status
 Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	Двигает цвета по заголовкам строк в этих настройках. Когда анимации на телефоне выключены, цвета не двигаются.
+# context: Downloads row title; Save whole profile is the share sheet button it adds
+Save whole profile in the share sheet	«Сохранить весь профиль» в меню «Поделиться»
+# context: Summary of the row above; Download is the phone's folder name and stays as written
+Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.	Добавляет «Сохранить весь профиль», когда вы делитесь чужим профилем. Прокручивает сетку в темпе человека, чтобы загрузить публикации, затем сохраняет фото профиля, обложку, файл с данными и публикации в одну папку с именем аккаунта в Download. Всё, что открывается поверх профиля, например CAPTCHA, останавливает его.
+# context: Downloads row title: how many posts Save whole profile takes
+Posts in a whole profile save	Публикации при сохранении всего профиля
+# context: Summary of the row above; %1$s is the most it takes
+How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.	Сколько публикаций сохранить, считая сверху сетки профиля, до %1$s. При 0 сохраняются только фото, обложка и файл с данными.
+# context: One form of the count under Posts in a whole profile save
+%1$s post	%1$s публикация
+# context: Other form of the count under Posts in a whole profile save
+%1$s posts	%1$s публикаций
+%1$s posts|few	%1$s публикации
+%1$s posts|many	%1$s публикаций
+%1$s posts|one	%1$s публикация
+# context: Downloads row title: the quality Save whole profile saves videos at
+Whole profile video quality	Качество видео для всего профиля
+# context: Choice under Whole profile video quality; Video download quality is that row's title
+Same as Video download quality	Как «Качество скачиваемого видео»
+# context: Button in a profile's share sheet
+Save whole profile	Сохранить весь профиль
+# context: Toast while Save whole profile scrolls the grid
+Loading the profile's posts	Загружаем публикации профиля
+# context: Toast when the share sheet stayed open over the profile
+Close the share sheet and try again	Закройте меню «Поделиться» и повторите
+# context: Toast when Save whole profile is tapped during another one
+A profile is already being saved	Профиль уже сохраняется
+# context: Toast when a CAPTCHA, dialog or sheet opened while the posts loaded; nothing was saved
+Stopped. Something opened over the profile.	Остановлено. Поверх профиля что-то открылось.
+# context: Toast when the profile was left while its posts loaded
+Stopped because you left the profile	Остановлено: вы покинули профиль
+# context: Toast when Save whole profile failed before any file
+The profile couldn't be saved. Try again.	Не удалось сохранить профиль. Повторите попытку.
+# context: Banner after Save whole profile; %1$s is the folder
+Saved the profile to %1$s	Профиль сохранён в %1$s
+# context: Second line of the banner when the grid stopped short of the posts asked for
+TikTok stopped loading more posts	TikTok перестал загружать публикации
+# context: Second line of the banner when the profile's grid had no posts, a private one for example
+TikTok showed no posts to save	TikTok не показал публикаций для сохранения
+# context: Kind of save named in the notice about saves TikTok closed during
+Whole profile	Весь профиль

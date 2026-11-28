@@ -43,6 +43,9 @@
       "save_story_pick",
       "pick_grid_videos",
       "delete_picked_posts",
+      "save_whole_profile",
+      "whole_profile_posts",
+      "whole_profile_quality",
       "download_video_path",
       "download_photo_path",
       "download_video_filename_template",
@@ -4681,6 +4684,12 @@
       "type": "boolean",
       "default": false
     },
+    "save_whole_profile": {
+      "field": "SAVE_WHOLE_PROFILE",
+      "key": "save_whole_profile",
+      "type": "boolean",
+      "default": false
+    },
     "search_instead_of_home": {
       "field": "SEARCH_INSTEAD_OF_HOME",
       "key": "search_instead_of_home",
@@ -5410,6 +5419,20 @@
       "key": "video_length_on_grid",
       "type": "boolean",
       "default": false
+    },
+    "whole_profile_posts": {
+      "field": "WHOLE_PROFILE_POSTS",
+      "key": "whole_profile_posts",
+      "type": "integer",
+      "default": 50,
+      "minimum": 0,
+      "maximum": 500
+    },
+    "whole_profile_quality": {
+      "field": "WHOLE_PROFILE_QUALITY",
+      "key": "whole_profile_quality",
+      "type": "string",
+      "default": "same"
     },
     "yellow_private_lists": {
       "field": "YELLOW_PRIVATE_LISTS",

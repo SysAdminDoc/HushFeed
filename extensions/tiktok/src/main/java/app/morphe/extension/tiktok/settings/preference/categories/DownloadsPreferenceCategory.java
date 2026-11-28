@@ -207,6 +207,24 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "down from 5 so you can stop it, then deletes them from your account "
                             + "one at a time. A deleted post can't be brought back.",
                     Settings.DELETE_PICKED_POSTS));
+            // The button sits in the share sheet's row of copy buttons, which Copy bio and IDs adds.
+            if (SettingsStatus.copyIdsEnabled) {
+                addPreference(new TogglePreference(context, "Save whole profile in the share sheet",
+                        "Adds Save whole profile when you share someone's profile. It scrolls their grid at a "
+                                + "person's pace to load posts, then saves the profile picture, the cover, a "
+                                + "details file and the posts in one folder named for the account, in Download. "
+                                + "Anything that opens over the profile, like a CAPTCHA, stops it.",
+                        Settings.SAVE_WHOLE_PROFILE));
+                addPreference(new NumberInputPreference(context, "Posts in a whole profile save",
+                        L10n.f(context, "How many posts to save, counted from the top of the profile grid, up to "
+                                        + "%1$s. With 0 it saves only the picture, the cover and the details file.",
+                                String.valueOf(Settings.WHOLE_PROFILE_POSTS.maximum())),
+                        Settings.WHOLE_PROFILE_POSTS, "%1$s post", "%1$s posts"));
+                addPreference(new ChoicePreference(context, "Whole profile video quality", Settings.WHOLE_PROFILE_QUALITY,
+                        new String[]{"Same as Video download quality", "Automatic", "Highest", "Lowest", "1080p",
+                                "720p", "540p", "480p", "360p"},
+                        new String[]{"same", "auto", "highest", "lowest", "1080", "720", "540", "480", "360"}));
+            }
             addPreference(new LikesExportPreference(context));
             addPreference(new TogglePreference(context, "Save details beside the video",
                     "Saves the caption, creator, link and post date in a text file next to the "

@@ -407,14 +407,19 @@ public final class FollowLists {
     }
 
     private static String profileUrl(Account account) {
-        return account.handle.isEmpty() ? "" : "https://www.tiktok.com/@" + account.handle;
+        return profileUrl(account.handle);
+    }
+
+    /** The account's web address, or an empty string for an account with no username. */
+    public static String profileUrl(String handle) {
+        return handle == null || handle.isEmpty() ? "" : "https://www.tiktok.com/@" + handle;
     }
 
     /**
      * Written by hand so the keys keep their order and a profile link keeps its plain slashes,
      * which Android's own JSON writer escapes.
      */
-    private static StringBuilder appendJsonString(StringBuilder out, String value) {
+    public static StringBuilder appendJsonString(StringBuilder out, String value) {
         out.append('"');
         for (int index = 0; index < value.length(); index++) {
             char c = value.charAt(index);

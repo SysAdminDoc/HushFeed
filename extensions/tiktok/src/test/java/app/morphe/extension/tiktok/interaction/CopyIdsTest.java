@@ -536,6 +536,65 @@ public class CopyIdsTest {
         assertEquals("fang_yuan01010", targets.get(1).text);
     }
 
+    /** #549: Save whole profile sits last on a profile's sheet with Advanced downloads and its switch on. */
+    @Test public void aProfileSheetOffersSaveWholeProfileOnlyWhenItIsOn() {
+        boolean advanced = SettingsStatus.advancedDownloadsEnabled;
+        try {
+            assertFalse(labels(CopyIds.targetsOf(profile("6812345678901234567", "nasa")))
+                    .contains(CopyIds.SAVE_WHOLE_PROFILE));
+            SettingsStatus.advancedDownloadsEnabled = true;
+            Settings.SAVE_WHOLE_PROFILE.save(true);
+
+            List<CopyIds.Target> targets = CopyIds.targetsOf(profile("6812345678901234567", "nasa"));
+            CopyIds.Target last = targets.get(targets.size() - 1);
+            assertEquals(CopyIds.SAVE_WHOLE_PROFILE, last.label);
+            assertNotNull(last.tap);
+            assertFalse("a video's sheet", labels(CopyIds.targetsOf(video("7312345678901234567")))
+                    .contains(CopyIds.SAVE_WHOLE_PROFILE));
+
+            SettingsStatus.advancedDownloadsEnabled = false;
+            assertFalse("without Advanced downloads", labels(CopyIds.targetsOf(profile("6812345678901234567", "nasa")))
+                    .contains(CopyIds.SAVE_WHOLE_PROFILE));
+        } finally {
+            SettingsStatus.advancedDownloadsEnabled = advanced;
+            Settings.SAVE_WHOLE_PROFILE.resetToDefault();
+        }
+    }
+
+    /** The button starts the save for the sheet's account: before Android 10 it asks for storage first. */
+    @Test public void tappingSaveWholeProfileStartsTheSave() {
+        boolean advanced = SettingsStatus.advancedDownloadsEnabled;
+        try {
+            SettingsStatus.advancedDownloadsEnabled = true;
+            Settings.SAVE_WHOLE_PROFILE.save(true);
+            Utils.setActivity(activity);
+            Shadows.shadowOf(RuntimeEnvironment.getApplication())
+                    .denyPermissions(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+            FrameLayout panel = panel();
+            CopyIds.onSharePackage(profile("6812345678901234567", "nasa"));
+            CopyIds.onSharePanel(panel);
+            idle();
+
+            LinearLayout row = (LinearLayout) panel.getChildAt(1);
+            TextView save = (TextView) row.getChildAt(row.getChildCount() - 1);
+            assertEquals("Save whole profile", save.getText().toString());
+            assertTrue(save.performClick());
+            idle();
+
+            assertEquals("Allow storage for TikTok to save profile pictures", ShadowToast.getTextOfLatestToast());
+        } finally {
+            Utils.setActivity(null);
+            SettingsStatus.advancedDownloadsEnabled = advanced;
+            Settings.SAVE_WHOLE_PROFILE.resetToDefault();
+        }
+    }
+
+    private static List<String> labels(List<CopyIds.Target> targets) {
+        List<String> labels = new java.util.ArrayList<>();
+        for (CopyIds.Target target : targets) labels.add(target.label);
+        return labels;
+    }
+
     @Test public void buttonsThatDoNotFitMoveToANewLineInsteadOfOffTheSheet() {
         FrameLayout panel = new FrameLayout(activity);
         ProfilePackage sharePackage = profile("6812345678901234567", "fang_yuan01010");

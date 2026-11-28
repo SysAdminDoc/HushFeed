@@ -3127,6 +3127,12 @@ Profile picture (small),个人资料图片 (小)
 Profile picture (medium),个人资料图片 (中)
 Profile picture (large),个人资料图片 (大)
 Profile cover,个人资料封面
+Account facts in rounded bars,用圆角条显示账号事实
+"Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.",账号事实窗口中的每一行都放在单独的圆角条里，名称以小字显示在值的上方，长的值更容易看清。点按某个条即可复制它的值.
+Hide lines in Account facts,隐藏账号事实中的行
+Pick what to leave off the Account facts sheet. The rest stays on it.,选择要从账号事实窗口中去掉的内容。其余的保留.
+Profile picture links,头像链接
+Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,所有行都已隐藏。在 Hushfeed 设置的“隐藏账号事实中的行”里取消勾选一些项目.
 Copied to the clipboard,已复制到剪贴板
 "A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched.",个人资料的共享表有一个账号事实按钮。它显示 TikTok 已发送的有关该账号的内容：加入时间、地区和语言、送礼等级和 SecUID、帖子、喜欢的视频、收藏和转发的数量、用户名和显示名称上次更改时间、是否是私人的以及其喜欢的视频是否是公开的。头像和封面的链接在最后。点按某个值即可只复制它。没有获取任何额外的内容.
 Yellow counts for private lists,私密列表的数字显示为黄色

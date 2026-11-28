@@ -199,6 +199,22 @@
     "Copy bio and IDs": [
       "copy_ids",
       "account_facts",
+      "account_facts_bars",
+      "account_facts_hide_joined",
+      "account_facts_hide_region",
+      "account_facts_hide_language",
+      "account_facts_hide_gifter_level",
+      "account_facts_hide_gifter_points",
+      "account_facts_hide_posts",
+      "account_facts_hide_liked",
+      "account_facts_hide_favorites",
+      "account_facts_hide_reposts",
+      "account_facts_hide_username_change",
+      "account_facts_hide_name_change",
+      "account_facts_hide_private",
+      "account_facts_hide_sec_uid",
+      "account_facts_hide_pictures",
+      "account_facts_hide_cover",
       "country_on_profiles",
       "bio_mention_links",
       "bio_social_links"
@@ -983,6 +999,102 @@
     "account_facts": {
       "field": "ACCOUNT_FACTS",
       "key": "account_facts",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_bars": {
+      "field": "ACCOUNT_FACTS_BARS",
+      "key": "account_facts_bars",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_cover": {
+      "field": "ACCOUNT_FACTS_HIDE_COVER",
+      "key": "account_facts_hide_cover",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_favorites": {
+      "field": "ACCOUNT_FACTS_HIDE_FAVORITES",
+      "key": "account_facts_hide_favorites",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_gifter_level": {
+      "field": "ACCOUNT_FACTS_HIDE_GIFTER_LEVEL",
+      "key": "account_facts_hide_gifter_level",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_gifter_points": {
+      "field": "ACCOUNT_FACTS_HIDE_GIFTER_POINTS",
+      "key": "account_facts_hide_gifter_points",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_joined": {
+      "field": "ACCOUNT_FACTS_HIDE_JOINED",
+      "key": "account_facts_hide_joined",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_language": {
+      "field": "ACCOUNT_FACTS_HIDE_LANGUAGE",
+      "key": "account_facts_hide_language",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_liked": {
+      "field": "ACCOUNT_FACTS_HIDE_LIKED",
+      "key": "account_facts_hide_liked",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_name_change": {
+      "field": "ACCOUNT_FACTS_HIDE_NAME_CHANGE",
+      "key": "account_facts_hide_name_change",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_pictures": {
+      "field": "ACCOUNT_FACTS_HIDE_PICTURES",
+      "key": "account_facts_hide_pictures",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_posts": {
+      "field": "ACCOUNT_FACTS_HIDE_POSTS",
+      "key": "account_facts_hide_posts",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_private": {
+      "field": "ACCOUNT_FACTS_HIDE_PRIVATE",
+      "key": "account_facts_hide_private",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_region": {
+      "field": "ACCOUNT_FACTS_HIDE_REGION",
+      "key": "account_facts_hide_region",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_reposts": {
+      "field": "ACCOUNT_FACTS_HIDE_REPOSTS",
+      "key": "account_facts_hide_reposts",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_sec_uid": {
+      "field": "ACCOUNT_FACTS_HIDE_SEC_UID",
+      "key": "account_facts_hide_sec_uid",
+      "type": "boolean",
+      "default": false
+    },
+    "account_facts_hide_username_change": {
+      "field": "ACCOUNT_FACTS_HIDE_USERNAME_CHANGE",
+      "key": "account_facts_hide_username_change",
       "type": "boolean",
       "default": false
     },

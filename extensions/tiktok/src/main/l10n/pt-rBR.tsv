@@ -3313,6 +3313,18 @@ Profile picture (medium)	Foto de perfil (média)
 Profile picture (large)	Foto de perfil (grande)
 # context: Account facts line: web link to the cover picture TikTok keeps for the profile (cover_url)
 Profile cover	Capa do perfil
+# context: Switch in Hushfeed settings > App, under Account facts on profiles: draws each Account facts line as a rounded bar (#549)
+Account facts in rounded bars	Dados da conta em barras arredondadas
+# context: Summary of Account facts in rounded bars; the line's name is small text above its value inside one bar (#549)
+Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.	Cada linha da janela Dados da conta fica numa barra arredondada própria, com o nome pequeno acima do valor, para os valores longos ficarem mais fáceis de ler. Toque numa barra para copiar o valor dela.
+# context: Checklist row in Hushfeed settings > App, under Account facts on profiles: one box per Account facts line to leave off (#549)
+Hide lines in Account facts	Ocultar linhas em Dados da conta
+# context: First summary line of Hide lines in Account facts; the second line is Nothing hidden. or Hidden: (#549)
+Pick what to leave off the Account facts sheet. The rest stays on it.	Escolha o que sai da janela Dados da conta. O resto continua nela.
+# context: Box in Hide lines in Account facts covering the three profile picture link lines (small, medium, large) (#549)
+Profile picture links	Links da foto de perfil
+# context: Message on the Account facts sheet when the reader hid every line (#549)
+Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.	Todas as linhas estão ocultas. Desmarque algumas caixas em Ocultar linhas em Dados da conta, nas configurações do Hushfeed.
 # context: Toast after tapping one value in the Account facts sheet, which copies just that value
 Copied to the clipboard	Copiado para a área de transferência
 # context: Summary of Account facts on profiles; the sheet lists what TikTok sent, and a tap on one value copies only that value

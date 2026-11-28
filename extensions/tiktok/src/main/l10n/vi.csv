@@ -3127,6 +3127,12 @@ Profile picture (small),Ảnh đại diện (nhỏ)
 Profile picture (medium),Ảnh đại diện (vừa)
 Profile picture (large),Ảnh đại diện (lớn)
 Profile cover,Ảnh bìa trang cá nhân
+Account facts in rounded bars,Thông tin tài khoản trong thanh bo tròn
+"Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.","Mỗi dòng trong cửa sổ Thông tin tài khoản nằm trong một thanh bo tròn riêng, tên dòng nhỏ phía trên giá trị, nên giá trị dài dễ đọc hơn. Chạm vào một thanh để sao chép giá trị của thanh đó."
+Hide lines in Account facts,Ẩn các dòng trong Thông tin tài khoản
+Pick what to leave off the Account facts sheet. The rest stays on it.,Chọn những gì cần bỏ khỏi cửa sổ Thông tin tài khoản. Phần còn lại vẫn giữ nguyên.
+Profile picture links,Liên kết ảnh đại diện
+Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Tất cả các dòng đều đang ẩn. Bỏ chọn vài ô trong Ẩn các dòng trong Thông tin tài khoản trong cài đặt Hushfeed.
 Copied to the clipboard,Đã sao chép vào bộ nhớ tạm
 "A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched.","Bảng chia sẻ của trang cá nhân có thêm nút Thông tin tài khoản. Nút này hiển thị những gì TikTok đã cung cấp về tài khoản đó: thời gian tham gia, khu vực và ngôn ngữ, cấp độ người tặng quà và SecUID, số bài đăng, video đã thích, mục yêu thích và bài đăng lại, lần thay đổi tên người dùng và tên hiển thị gần nhất, tài khoản có phải riêng tư hay không và danh sách video đã thích có công khai hay không. Liên kết ảnh đại diện và ảnh bìa nằm ở cuối. Chạm vào một giá trị để chỉ sao chép giá trị đó. Không có dữ liệu bổ sung nào được tải thêm."
 Yellow counts for private lists,Số màu vàng cho danh sách riêng tư

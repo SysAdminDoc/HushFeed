@@ -9,9 +9,13 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import app.morphe.extension.tiktok.misc.EffectDeviceSpoof;
 import app.morphe.extension.tiktok.privacy.StoreIdentity;
 import app.morphe.extension.tiktok.font.EmojiFont;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.AppIconPreference;
@@ -25,6 +29,7 @@ import app.morphe.extension.tiktok.settings.preference.ProfileTabChecklistPrefer
 import app.morphe.extension.tiktok.settings.preference.LocalProfileCountsPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsRowChecklistPreference;
+import app.morphe.extension.tiktok.settings.preference.SwitchListPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 
 /**
@@ -100,6 +105,37 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.skipUpdateChecksEnabled
                 || SettingsStatus.limitBackgroundTrafficEnabled
                 || SettingsStatus.animatedImageCacheEnabled;
+    }
+
+    /**
+     * The Account facts lines a reader can leave off, in the sheet's order. Region covers the
+     * account region line too, Gifter points the next level's and total's, and the picture links
+     * all three sizes.
+     */
+    private static List<SwitchListPreference.Item> accountFactsLines(Context context) {
+        List<SwitchListPreference.Item> items = new ArrayList<>();
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Joined"), Settings.ACCOUNT_FACTS_HIDE_JOINED));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Region"), Settings.ACCOUNT_FACTS_HIDE_REGION));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Language"), Settings.ACCOUNT_FACTS_HIDE_LANGUAGE));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Gifter level"),
+                Settings.ACCOUNT_FACTS_HIDE_GIFTER_LEVEL));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Gifter points"),
+                Settings.ACCOUNT_FACTS_HIDE_GIFTER_POINTS));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Posts"), Settings.ACCOUNT_FACTS_HIDE_POSTS));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Liked videos"), Settings.ACCOUNT_FACTS_HIDE_LIKED));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Favorites"), Settings.ACCOUNT_FACTS_HIDE_FAVORITES));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Reposts"), Settings.ACCOUNT_FACTS_HIDE_REPOSTS));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Username last changed"),
+                Settings.ACCOUNT_FACTS_HIDE_USERNAME_CHANGE));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Display name last changed"),
+                Settings.ACCOUNT_FACTS_HIDE_NAME_CHANGE));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Private account"),
+                Settings.ACCOUNT_FACTS_HIDE_PRIVATE));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "SecUID"), Settings.ACCOUNT_FACTS_HIDE_SEC_UID));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Profile picture links"),
+                Settings.ACCOUNT_FACTS_HIDE_PICTURES));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "Profile cover"), Settings.ACCOUNT_FACTS_HIDE_COVER));
+        return items;
     }
 
     @Override
@@ -364,6 +400,18 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "come last. Tap a value to copy just that one. Nothing extra is fetched.",
                     Settings.ACCOUNT_FACTS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Account facts in rounded bars",
+                    "Each line on the Account facts sheet sits in a rounded bar of its own, its name "
+                            + "small over its value, so long values are easier to read. Tap a bar to "
+                            + "copy its value.",
+                    Settings.ACCOUNT_FACTS_BARS
+            ));
+            addPreference(new SwitchListPreference(context, "account_facts_hidden_lines",
+                    "Hide lines in Account facts",
+                    "Pick what to leave off the Account facts sheet. The rest stays on it.",
+                    accountFactsLines(context)));
             addPreference(new TogglePreference(
                     context,
                     "Account country on profiles",

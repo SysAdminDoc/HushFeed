@@ -215,6 +215,7 @@ Account country,Account country
 Account country on profiles,Account country on profiles
 Account facts,Account facts
 Account facts copied,Account facts copied
+Account facts in rounded bars,Account facts in rounded bars
 Account facts on profiles,Account facts on profiles
 Account region,Account region
 Accounts to unfollow: %1$d. Starting in %2$d,Accounts to unfollow: %1$d. Starting in %2$d
@@ -750,6 +751,7 @@ Drama and Series,Drama and Series
 Draws a dark shadow under the line's letters so it stays readable on bright videos.,Draws a dark shadow under the line's letters so it stays readable on bright videos.
 "Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.","Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden."
 Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.,Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.
+"Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.","Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value."
 "Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen.","Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen."
 Earlier this session,Earlier this session
 Easier comment likes,Easier comment likes
@@ -782,6 +784,7 @@ Entry %1$d isn't an object.,Entry %1$d isn't an object.
 Episode %1$s,Episode %1$s
 Errors,Errors
 Español,Español
+Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.
 Everyone you follow follows you back,Everyone you follow follows you back
 Exit with one Back,Exit with one Back
 Expand activity list,Expand activity list
@@ -1006,6 +1009,7 @@ Hide gaming LIVEs,Hide gaming LIVEs
 Hide inserted cards,Hide inserted cards
 Hide like counts on comments,Hide like counts on comments
 Hide likes,Hide likes
+Hide lines in Account facts,Hide lines in Account facts
 Hide location labels,Hide location labels
 Hide message requests,Hide message requests
 Hide message streaks,Hide message streaks
@@ -1807,6 +1811,7 @@ Pick the rows to take off the card a tap on a name opens in a LIVE room. The res
 "Pick the tabs to hide from the strip above a profile's videos, such as Reposts or Liked videos, and use the arrows to put the rest in your order. One tab always stays. Restart TikTok to apply this.","Pick the tabs to hide from the strip above a profile's videos, such as Reposts or Liked videos, and use the arrows to put the rest in your order. One tab always stays. Restart TikTok to apply this."
 "Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.","Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays."
 Pick videos to save from profile grids,Pick videos to save from profile grids
+Pick what to leave off the Account facts sheet. The rest stays on it.,Pick what to leave off the Account facts sheet. The rest stays on it.
 Pick what to leave off the small line with the room ID and your connection. The rest stays on it.,Pick what to leave off the small line with the room ID and your connection. The rest stays on it.
 Pick which stories to save,Pick which stories to save
 "Picked %1$s. Save, then tap Pick all for more.","Picked %1$s. Save, then tap Pick all for more."
@@ -1892,6 +1897,7 @@ Profile picture,Profile picture
 Profile picture (large),Profile picture (large)
 Profile picture (medium),Profile picture (medium)
 Profile picture (small),Profile picture (small)
+Profile picture links,Profile picture links
 Profile picture saved to %1$s,Profile picture saved to %1$s
 Profile share actions,Profile share actions
 Profile tab name,Profile tab name

@@ -3316,6 +3316,18 @@ Profile picture (medium)	รูปโปรไฟล์ (กลาง)
 Profile picture (large)	รูปโปรไฟล์ (ใหญ่)
 # context: Account facts line: web link to the cover picture TikTok keeps for the profile (cover_url)
 Profile cover	ภาพปกโปรไฟล์
+# context: Switch in Hushfeed settings > App, under Account facts on profiles: draws each Account facts line as a rounded bar (#549)
+Account facts in rounded bars	ข้อมูลบัญชีในแถบขอบมน
+# context: Summary of Account facts in rounded bars; the line's name is small text above its value inside one bar (#549)
+Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.	แต่ละบรรทัดในหน้าต่าง "ข้อมูลบัญชี" จะอยู่ในแถบขอบมนของตัวเอง โดยมีชื่อตัวเล็กอยู่เหนือค่า ทำให้อ่านค่าที่ยาวได้ง่ายขึ้น แตะแถบเพื่อคัดลอกค่าของแถบนั้น
+# context: Checklist row in Hushfeed settings > App, under Account facts on profiles: one box per Account facts line to leave off (#549)
+Hide lines in Account facts	ซ่อนบรรทัดในข้อมูลบัญชี
+# context: First summary line of Hide lines in Account facts; the second line is Nothing hidden. or Hidden: (#549)
+Pick what to leave off the Account facts sheet. The rest stays on it.	เลือกสิ่งที่จะเอาออกจากหน้าต่าง "ข้อมูลบัญชี" ส่วนอื่นยังอยู่
+# context: Box in Hide lines in Account facts covering the three profile picture link lines (small, medium, large) (#549)
+Profile picture links	ลิงก์รูปโปรไฟล์
+# context: Message on the Account facts sheet when the reader hid every line (#549)
+Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.	ทุกบรรทัดถูกซ่อนอยู่ ให้เอาเครื่องหมายออกจากบางช่องใน "ซ่อนบรรทัดในข้อมูลบัญชี" ในการตั้งค่า Hushfeed
 # context: Toast after tapping one value in the Account facts sheet, which copies just that value
 Copied to the clipboard	คัดลอกไปยังคลิปบอร์ดแล้ว
 # context: Summary of Account facts on profiles; the sheet lists what TikTok sent, and a tap on one value copies only that value

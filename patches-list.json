@@ -2648,6 +2648,150 @@
           "values": null
         },
         {
+          "key": "account_facts_bars",
+          "title": "Default: account facts bars",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_joined",
+          "title": "Default: account facts hide joined",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_region",
+          "title": "Default: account facts hide region",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_language",
+          "title": "Default: account facts hide language",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_gifter_level",
+          "title": "Default: account facts hide gifter level",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_gifter_points",
+          "title": "Default: account facts hide gifter points",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_posts",
+          "title": "Default: account facts hide posts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_liked",
+          "title": "Default: account facts hide liked",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_favorites",
+          "title": "Default: account facts hide favorites",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_reposts",
+          "title": "Default: account facts hide reposts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_username_change",
+          "title": "Default: account facts hide username change",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_name_change",
+          "title": "Default: account facts hide name change",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_private",
+          "title": "Default: account facts hide private",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_sec_uid",
+          "title": "Default: account facts hide sec uid",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_pictures",
+          "title": "Default: account facts hide pictures",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "account_facts_hide_cover",
+          "title": "Default: account facts hide cover",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "country_on_profiles",
           "title": "Default: country on profiles",
           "description": null,

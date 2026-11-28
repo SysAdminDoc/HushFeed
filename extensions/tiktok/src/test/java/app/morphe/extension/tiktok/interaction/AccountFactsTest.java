@@ -19,6 +19,8 @@ import android.os.Looper;
 import android.text.Spanned;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
@@ -26,6 +28,7 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.profile.model.User;
 import com.ss.android.ugc.aweme.profile.model.UserHonor;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -37,6 +40,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowToast;
 
+import java.lang.reflect.Field;
 import java.text.DateFormat;
 import java.util.ArrayList;
 import java.util.Date;
@@ -47,6 +51,9 @@ import java.util.Map;
 import java.util.TimeZone;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BooleanSetting;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.preference.ScreenColors;
 
 /** Account facts from TikTok's own account model, in a fixed language and time zone. */
 @RunWith(RobolectricTestRunner.class)
@@ -74,6 +81,66 @@ public class AccountFactsTest {
 
     @Before public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
+    }
+
+    @After public void tearDown() {
+        Settings.ACCOUNT_FACTS_BARS.resetToDefault();
+        for (BooleanSetting hide : hideSwitches()) hide.resetToDefault();
+    }
+
+    /** Every Settings field the Hide lines in Account facts row is made of, by name. */
+    private static List<BooleanSetting> hideSwitches() {
+        List<BooleanSetting> switches = new ArrayList<>();
+        for (Field field : Settings.class.getFields()) {
+            if (!field.getName().startsWith("ACCOUNT_FACTS_HIDE_")) continue;
+            try {
+                switches.add((BooleanSetting) field.get(null));
+            } catch (IllegalAccessException e) {
+                throw new AssertionError(e);
+            }
+        }
+        return switches;
+    }
+
+    /** A profile with every line the sheet can show, the account region line included. */
+    private static User everything() {
+        User user = account("6784563164518679557");
+        user.uniqueId = "someone";
+        user._createTime = 1_615_819_200L;
+        user.region = "de";
+        user.accountRegion = "US";
+        user.language = "de";
+        user.uniqueIdModifyTime = 1_700_000_000_000L;
+        user.nickNameModifyTs = 1_690_000_000;
+        user.isSecret = true;
+        user.userHonor = honor(12);
+        user.userHonor.currentDiamond = 1_500;
+        user.userHonor.nextDiamond = 2_000;
+        user.userHonor.totalDiamond = 4_321;
+        user.secUid = SEC_UID;
+        user.awemeCount = 1_234;
+        user.favoritingCount = 56_789;
+        user.collectCount = 12;
+        user.repostCount = 3;
+        user.avatarThumb = new Address("https://example.com/100.jpeg");
+        user.avatarMedium = new Address("https://example.com/720.jpeg");
+        user.avatarLarger = new Address("https://example.com/1080.jpeg");
+        user.coverUrls = List.of(new Address("https://example.com/cover.jpeg"));
+        return user;
+    }
+
+    private static List<String> labels(List<AccountFacts.Fact> facts) {
+        List<String> labels = new ArrayList<>();
+        for (AccountFacts.Fact fact : facts) labels.add(fact.label);
+        return labels;
+    }
+
+    private static void withTag(View view, String tag, List<View> found) {
+        if (tag.equals(view.getTag())) found.add(view);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) withTag(group.getChildAt(i), tag, found);
+        }
     }
 
     private static String when(long seconds) {
@@ -120,7 +187,7 @@ public class AccountFactsTest {
                 "Joined=" + when(1_615_819_200L),
                 "Region=Germany (DE)",
                 "Language=German (de)",
-                "Gifter level=12",
+                "Gifter level=12 (1,500 / 2,000)",
                 "Gifter points=1,500",
                 "Gifter points for the next level=2,000",
                 "Gifter points in total=4,321",
@@ -200,6 +267,114 @@ public class AccountFactsTest {
             assertEquals("https://example.com/1080.jpeg",
                     clipboard.getPrimaryClip().getItemAt(0).getText().toString());
             assertEquals("Copied to the clipboard", ShadowToast.getTextOfLatestToast());
+            dialog.dismiss();
+        } finally {
+            Utils.setActivity(null);
+        }
+    }
+
+    @Test public void theGifterLevelSaysHowFarTheAccountIsTowardTheNextOne() {
+        assertEquals("1,500 / 2,000", AccountFacts.progress(1_500L, 2_000L, LOCALE));
+        assertEquals("1.500 / 2.000", AccountFacts.progress(1_500L, 2_000L, Locale.GERMANY));
+        assertNull("no points yet, nothing to measure", AccountFacts.progress(0L, 2_000L, LOCALE));
+        assertNull("no next level sent", AccountFacts.progress(1_500L, 0L, LOCALE));
+        assertNull("already at the next level's points", AccountFacts.progress(2_000L, 2_000L, LOCALE));
+        assertNull("past it, as a top level reads", AccountFacts.progress(2_500L, 2_000L, LOCALE));
+        assertNull(AccountFacts.progress(null, 2_000L, LOCALE));
+
+        User user = new User();
+        user.userHonor = honor(3);
+        user.userHonor.currentDiamond = 700;
+        assertTrue(lines(user).toString(), lines(user).contains("Gifter level=3"));
+        user.userHonor.nextDiamond = 1_000;
+        assertTrue(lines(user).toString(), lines(user).contains("Gifter level=3 (700 / 1,000)"));
+    }
+
+    @Test public void everyLineHasTheSwitchThatHidesItAndEverySwitchHidesALine() {
+        List<AccountFacts.Fact> facts = AccountFacts.of(everything(), LOCALE, UTC);
+        assertTrue(labels(facts).toString(), labels(facts).contains("Account region"));
+        java.util.Set<BooleanSetting> reached = new java.util.HashSet<>();
+        for (AccountFacts.Fact fact : facts) {
+            BooleanSetting hide = AccountFacts.hiddenBy(fact.label);
+            assertNotNull("no switch hides " + fact.label, hide);
+            reached.add(hide);
+        }
+        List<BooleanSetting> switches = hideSwitches();
+        assertEquals(15, switches.size());
+        assertEquals("a switch that hides no line", new java.util.HashSet<>(switches), reached);
+    }
+
+    @Test public void hiddenLinesLeaveTheSheetAndTheRestKeepTheirOrder() {
+        List<AccountFacts.Fact> facts = AccountFacts.of(everything(), LOCALE, UTC);
+        assertEquals("nothing is hidden at first", labels(facts), labels(AccountFacts.shown(facts)));
+
+        Settings.ACCOUNT_FACTS_HIDE_REGION.save(true);
+        Settings.ACCOUNT_FACTS_HIDE_GIFTER_POINTS.save(true);
+        Settings.ACCOUNT_FACTS_HIDE_PICTURES.save(true);
+        assertEquals(List.of("Joined", "Language", "Gifter level", "Posts", "Liked videos", "Favorites",
+                "Reposts", "Username last changed", "Display name last changed", "Private account",
+                "SecUID", "Profile cover"), labels(AccountFacts.shown(facts)));
+    }
+
+    @Test public void withEveryLineHiddenTheSheetSaysWhereToBringThemBack() {
+        for (BooleanSetting hide : hideSwitches()) hide.save(true);
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Utils.setActivity(controller.get());
+            AccountFacts.show(everything());
+            shadowOf(Looper.getMainLooper()).idle();
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull("the sheet opened", dialog);
+            assertEquals(AccountFacts.ALL_HIDDEN, shadowOf(dialog).getMessage().toString());
+            assertTrue("nothing to copy",
+                    dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getVisibility() != View.VISIBLE);
+            dialog.dismiss();
+        } finally {
+            Utils.setActivity(null);
+        }
+    }
+
+    @Test public void roundedBarsShowEachLineAndATapCopiesItsValue() {
+        Settings.ACCOUNT_FACTS_BARS.save(true);
+        Settings.ACCOUNT_FACTS_HIDE_PICTURES.save(true);
+        User user = everything();
+        int lines = AccountFacts.shown(AccountFacts.of(user, Locale.getDefault(), TimeZone.getDefault())).size();
+        ShadowToast.reset();
+        try (ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Utils.setActivity(controller.get());
+            AccountFacts.show(user);
+            shadowOf(Looper.getMainLooper()).idle();
+            AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull("the sheet opened", dialog);
+            View root = dialog.getWindow().getDecorView();
+            List<View> names = new ArrayList<>();
+            List<View> values = new ArrayList<>();
+            withTag(root, AccountFacts.BAR_LABEL, names);
+            withTag(root, AccountFacts.BAR_VALUE, values);
+            assertEquals("one bar per line left on", lines, values.size());
+            assertEquals(lines, names.size());
+            TextView message = dialog.findViewById(android.R.id.message);
+            assertTrue("no plain text under the bars",
+                    message == null || message.getText() == null || message.getText().length() == 0);
+
+            TextView name = (TextView) names.get(0);
+            assertEquals("Joined", name.getText().toString());
+            assertEquals("the name stays quieter than the value after the dialog's styling",
+                    ScreenColors.current().summary, name.getCurrentTextColor());
+            assertEquals(ScreenColors.current().title, ((TextView) values.get(0)).getCurrentTextColor());
+
+            View secUid = null;
+            for (View value : values) {
+                if (SEC_UID.equals(((TextView) value).getText().toString())) secUid = (View) value.getParent();
+            }
+            assertNotNull("the SecUID bar", secUid);
+            assertTrue(secUid.isClickable());
+            secUid.performClick();
+            shadowOf(Looper.getMainLooper()).idle();
+            ClipboardManager clipboard = (ClipboardManager) RuntimeEnvironment.getApplication()
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            assertEquals(SEC_UID, clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+            assertEquals("Copied to the clipboard", ShadowToast.getTextOfLatestToast());
+            assertEquals("Copy all stays", View.VISIBLE, dialog.getButton(AlertDialog.BUTTON_NEUTRAL).getVisibility());
             dialog.dismiss();
         } finally {
             Utils.setActivity(null);

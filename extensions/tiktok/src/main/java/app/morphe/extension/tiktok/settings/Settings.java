@@ -2097,6 +2097,29 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COPY_IDS = new BooleanSetting("copy_ids", TRUE);
     // An Account facts button on a profile's share sheet, from what TikTok already sent about the account.
     public static final BooleanSetting ACCOUNT_FACTS = new BooleanSetting("account_facts", FALSE);
+    // Each Account facts line in a rounded bar of its own, its name over its value (#549).
+    public static final BooleanSetting ACCOUNT_FACTS_BARS =
+            new BooleanSetting("account_facts_bars", FALSE, false, Setting.parent(ACCOUNT_FACTS));
+    // The Account facts lines left off the sheet, one switch per line or family of lines (#549).
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_JOINED = new BooleanSetting("account_facts_hide_joined", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_REGION = new BooleanSetting("account_facts_hide_region", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_LANGUAGE = new BooleanSetting("account_facts_hide_language", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_GIFTER_LEVEL =
+            new BooleanSetting("account_facts_hide_gifter_level", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_GIFTER_POINTS =
+            new BooleanSetting("account_facts_hide_gifter_points", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_POSTS = new BooleanSetting("account_facts_hide_posts", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_LIKED = new BooleanSetting("account_facts_hide_liked", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_FAVORITES = new BooleanSetting("account_facts_hide_favorites", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_REPOSTS = new BooleanSetting("account_facts_hide_reposts", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_USERNAME_CHANGE =
+            new BooleanSetting("account_facts_hide_username_change", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_NAME_CHANGE =
+            new BooleanSetting("account_facts_hide_name_change", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_PRIVATE = new BooleanSetting("account_facts_hide_private", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_SEC_UID = new BooleanSetting("account_facts_hide_sec_uid", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_PICTURES = new BooleanSetting("account_facts_hide_pictures", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_COVER = new BooleanSetting("account_facts_hide_cover", FALSE);
     // An Account country button on a profile's share sheet that asks TikTok where the account is based (#417).
     public static final BooleanSetting COUNTRY_ON_PROFILES = new BooleanSetting("country_on_profiles", FALSE);
     // @usernames in a profile's bio open those profiles on a tap (#247).

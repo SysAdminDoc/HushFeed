@@ -6,14 +6,20 @@ package app.morphe.extension.tiktok.interaction;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Context;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextPaint;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -33,11 +39,13 @@ import java.util.TimeZone;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.ScreenColors;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 /**
@@ -59,12 +67,21 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * pay_grade's now_diamond, next_diamond and total_diamond_count. TikTok's app reads none of those
  * three itself on 48.0.2, so they're shown as sent, and only when above zero. The model has no
  * device or OS field. A tap on any value copies just that value (#549).
+ *
+ * Hide lines in Account facts leaves chosen lines off, and Account facts in rounded bars draws
+ * each line as a bar of its own. The level's line also carries now_diamond over next_diamond
+ * while the account is short of the next level (#549).
  */
 public final class AccountFacts {
     static final String SHOW_FACTS = "Account facts";
     static final String FACTS_COPIED = "Account facts copied";
     static final String VALUE_COPIED = "Copied to the clipboard";
     static final String UNKNOWN = "Unknown (TikTok didn't send it)";
+    static final String ALL_HIDDEN =
+            "Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.";
+    /** Tags on a bar's two texts, so the colors can be put back after the dialog's styling. */
+    static final String BAR_LABEL = "account_facts_bar_label";
+    static final String BAR_VALUE = "account_facts_bar_value";
     /** Each size of the profile picture: its line, then the model's getter and field. */
     private static final String[][] PICTURES = {
             {"Profile picture (small)", "getAvatarThumb", "avatarThumb"},
@@ -121,10 +138,12 @@ public final class AccountFacts {
         }
         facts.add(new Fact("Language", language(text(sources, "language"), locale)));
         Object honor = honor(sources);
-        facts.add(new Fact("Gifter level", level(honor == null ? null
-                : ((Number) Reflect.readField(honor, "level")).intValue(), locale)));
+        String level = level(honor == null ? null
+                : ((Number) Reflect.readField(honor, "level")).intValue(), locale);
         // now_diamond, next_diamond and total_diamond_count: plain longs, so one left out reads 0.
         Object points = Reflect.readField(honor, "currentDiamond");
+        String progress = progress(points, Reflect.readField(honor, "nextDiamond"), locale);
+        facts.add(new Fact("Gifter level", progress == null ? level : level + " (" + progress + ")"));
         addCount(facts, "Gifter points", points, locale);
         addCount(facts, "Gifter points for the next level", Reflect.readField(honor, "nextDiamond"), locale);
         Object total = Reflect.readField(honor, "totalDiamond");
@@ -230,23 +249,35 @@ public final class AccountFacts {
             Activity activity = Utils.getVisibleActivity();
             if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
             List<Object> copies = copiesOnScreen(activity.getWindow().getDecorView(), user);
-            List<Fact> facts = of(user, copies, Locale.getDefault(), TimeZone.getDefault());
+            List<Fact> facts = shown(of(user, copies, Locale.getDefault(), TimeZone.getDefault()));
             String text = format(facts);
             String handle = Reflect.string(user, "getUniqueId", "uniqueId");
             SettingsUi.syncDarkMode(activity);
-            AlertDialog dialog = new AlertDialog.Builder(activity)
+            boolean bars = Settings.ACCOUNT_FACTS_BARS.get() && !facts.isEmpty();
+            AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                     .setTitle(handle == null ? L10n.t(SHOW_FACTS) : "@" + handle)
-                    .setMessage(sheet(facts))
-                    .setPositiveButton(L10n.t("Close"), null)
-                    .setNeutralButton(L10n.t("Copy"), (ignored, which) -> {
-                        if (GestureActions.copyToClipboard(L10n.t("TikTok account facts"), text)) {
-                            Utils.showToastShort(L10n.t(FACTS_COPIED));
-                        }
-                    })
-                    .create();
+                    .setPositiveButton(L10n.t("Close"), null);
+            if (facts.isEmpty()) {
+                builder.setMessage(L10n.t(ALL_HIDDEN));
+            } else {
+                if (bars) {
+                    ScrollView scroll = new ScrollView(activity);
+                    scroll.addView(bars(activity, facts));
+                    builder.setView(scroll);
+                } else {
+                    builder.setMessage(sheet(facts));
+                }
+                builder.setNeutralButton(L10n.t("Copy"), (ignored, which) -> {
+                    if (GestureActions.copyToClipboard(L10n.t("TikTok account facts"), text)) {
+                        Utils.showToastShort(L10n.t(FACTS_COPIED));
+                    }
+                });
+            }
+            AlertDialog dialog = builder.create();
             dialog.setOnShowListener(ignored -> {
                 SettingsUi.styleStandardAlertDialog(dialog);
-                linkValues(dialog.findViewById(android.R.id.message));
+                if (bars && dialog.getWindow() != null) tintBars(dialog.getWindow().getDecorView());
+                else linkValues(dialog.findViewById(android.R.id.message));
             });
             dialog.show();
         } catch (Throwable error) {
@@ -325,6 +356,127 @@ public final class AccountFacts {
             }
         }
         return null;
+    }
+
+    /**
+     * How far the account is toward its next gifter level, "1,500 / 2,000": pay_grade's
+     * now_diamond over next_diamond. Null unless both came and the points are short of the next
+     * level's. The profile model carries no start of the current level (TikTok's LIVE model maps
+     * this_grade_min_diamond to a retired key on 48.0.2 and never reads it), so there's no share
+     * of the level to give as a percent.
+     */
+    @Nullable
+    static String progress(@Nullable Object points, @Nullable Object next, Locale locale) {
+        if (!(points instanceof Number) || !(next instanceof Number)) return null;
+        long have = ((Number) points).longValue();
+        long need = ((Number) next).longValue();
+        if (have <= 0 || need <= have) return null;
+        NumberFormat digits = NumberFormat.getIntegerInstance(locale);
+        return digits.format(have) + " / " + digits.format(need);
+    }
+
+    /** The switch that leaves {@code label}'s line off the sheet, or null for a line none hides. */
+    @Nullable
+    static BooleanSetting hiddenBy(String label) {
+        switch (label) {
+            case "Joined": return Settings.ACCOUNT_FACTS_HIDE_JOINED;
+            case "Region":
+            case "Account region": return Settings.ACCOUNT_FACTS_HIDE_REGION;
+            case "Language": return Settings.ACCOUNT_FACTS_HIDE_LANGUAGE;
+            case "Gifter level": return Settings.ACCOUNT_FACTS_HIDE_GIFTER_LEVEL;
+            case "Gifter points":
+            case "Gifter points for the next level":
+            case "Gifter points in total": return Settings.ACCOUNT_FACTS_HIDE_GIFTER_POINTS;
+            case "Posts": return Settings.ACCOUNT_FACTS_HIDE_POSTS;
+            case "Liked videos": return Settings.ACCOUNT_FACTS_HIDE_LIKED;
+            case "Favorites": return Settings.ACCOUNT_FACTS_HIDE_FAVORITES;
+            case "Reposts": return Settings.ACCOUNT_FACTS_HIDE_REPOSTS;
+            case "Username last changed": return Settings.ACCOUNT_FACTS_HIDE_USERNAME_CHANGE;
+            case "Display name last changed": return Settings.ACCOUNT_FACTS_HIDE_NAME_CHANGE;
+            case "Private account": return Settings.ACCOUNT_FACTS_HIDE_PRIVATE;
+            case "SecUID": return Settings.ACCOUNT_FACTS_HIDE_SEC_UID;
+            case "Profile cover": return Settings.ACCOUNT_FACTS_HIDE_COVER;
+            default: return label.startsWith("Profile picture (") ? Settings.ACCOUNT_FACTS_HIDE_PICTURES : null;
+        }
+    }
+
+    /** The lines Hide lines in Account facts leaves on the sheet, in their order. */
+    static List<Fact> shown(List<Fact> facts) {
+        List<Fact> shown = new ArrayList<>(facts.size());
+        for (Fact fact : facts) {
+            BooleanSetting hide = hiddenBy(fact.label);
+            if (hide == null || !hide.get()) shown.add(fact);
+        }
+        return shown;
+    }
+
+    /**
+     * The lines as rounded bars, the line's name small over its value, for Account facts in
+     * rounded bars. A tap on a bar copies its value, as a tap on a plain line's value does.
+     */
+    static LinearLayout bars(Context context, List<Fact> facts) {
+        LinearLayout list = new LinearLayout(context);
+        list.setOrientation(LinearLayout.VERTICAL);
+        int side = inset(context);
+        list.setPadding(side, SettingsUi.dp(context, 4), side, SettingsUi.dp(context, 4));
+        for (Fact fact : facts) list.addView(bar(context, fact));
+        return list;
+    }
+
+    private static View bar(Context context, Fact fact) {
+        ScreenColors colors = ScreenColors.current();
+        LinearLayout bar = new LinearLayout(context);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        int across = SettingsUi.dp(context, 14);
+        int down = SettingsUi.dp(context, 10);
+        bar.setPadding(across, down, across, down);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(colors.card);
+        fill.setCornerRadius(SettingsUi.dp(context, SettingsUi.RADIUS_SETTINGS_FIELD));
+        fill.setStroke(Math.max(1, SettingsUi.dp(context, 1)), colors.outline);
+        bar.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_SETTINGS_FIELD, fill));
+        String name = L10n.t(fact.label);
+        TextView label = SettingsUi.text(context, name, SettingsUi.TEXT_CAPTION, colors.summary, Typeface.NORMAL);
+        label.setTag(BAR_LABEL);
+        TextView value = SettingsUi.text(context, fact.value, SettingsUi.TEXT_BODY, colors.title, Typeface.NORMAL);
+        value.setTag(BAR_VALUE);
+        bar.addView(label);
+        bar.addView(value);
+        // No description of its own: TalkBack reads a clickable row's texts, name then value.
+        bar.setFocusable(true);
+        bar.setOnClickListener(new CopyValue(fact.value)::onClick);
+        SettingsUi.markAsButton(bar);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = SettingsUi.dp(context, 6);
+        bar.setLayoutParams(params);
+        return bar;
+    }
+
+    /**
+     * Puts the bars' own colors back. The dialog's styling paints every text it finds in the
+     * title color, which took the quieter shade off each line's name.
+     */
+    static void tintBars(View view) {
+        ScreenColors colors = ScreenColors.current();
+        if (view instanceof TextView && BAR_LABEL.equals(view.getTag())) {
+            ((TextView) view).setTextColor(SettingsUi.enabledTextColors(colors.summary));
+        } else if (view instanceof TextView && BAR_VALUE.equals(view.getTag())) {
+            ((TextView) view).setTextColor(SettingsUi.enabledTextColors(colors.title));
+        } else if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) tintBars(group.getChildAt(i));
+        }
+    }
+
+    /** The theme's dialog content inset, the one an AlertDialog's title uses; 24dp when unset. */
+    private static int inset(Context context) {
+        TypedValue value = new TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.dialogPreferredPadding, value, true)
+                && value.type == TypedValue.TYPE_DIMENSION) {
+            return TypedValue.complexToDimensionPixelSize(value.data, context.getResources().getDisplayMetrics());
+        }
+        return SettingsUi.dp(context, 24);
     }
 
     /** A count above zero in the phone's digits, or null for zero, below zero or no number. */

@@ -3129,6 +3129,12 @@ Profile picture (small),Foto profil (kecil)
 Profile picture (medium),Foto profil (sedang)
 Profile picture (large),Foto profil (besar)
 Profile cover,Sampul profil
+Account facts in rounded bars,Fakta akun dalam bilah membulat
+"Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.","Setiap baris di jendela Fakta akun berada di bilah membulatnya sendiri, dengan namanya kecil di atas nilainya, sehingga nilai yang panjang lebih mudah dibaca. Ketuk sebuah bilah untuk menyalin nilainya."
+Hide lines in Account facts,Sembunyikan baris di Fakta akun
+Pick what to leave off the Account facts sheet. The rest stays on it.,Pilih apa yang mau dihapus dari jendela Fakta akun. Sisanya tetap ada.
+Profile picture links,Tautan foto profil
+Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Semua baris disembunyikan. Hapus centang beberapa kotak di Sembunyikan baris di Fakta akun di pengaturan Hushfeed.
 Copied to the clipboard,Disalin ke papan klip
 "A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched.","Lembar bagikan profil mendapat tombol Fakta akun. Tombol ini menampilkan apa yang sudah dikirim TikTok tentang akun itu: kapan bergabung, wilayah dan bahasanya, level pemberi hadiah dan SecUID-nya, berapa banyak postingan, video yang disukai, favorit, dan postingan ulangnya, kapan nama pengguna dan nama tampilannya terakhir diubah, apakah akunnya privat, dan apakah video yang disukainya publik. Tautan foto profil dan sampulnya ada di bagian akhir. Ketuk sebuah nilai untuk menyalin nilai itu saja. Tidak ada data tambahan yang diambil."
 Yellow counts for private lists,Angka kuning untuk daftar privat

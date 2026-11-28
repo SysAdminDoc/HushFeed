@@ -77,6 +77,8 @@ public class CopyIdsTest {
         SettingsStatus.copyIdsEnabled = previousStatus;
         Settings.ACCOUNT_FACTS.resetToDefault();
         Settings.COUNTRY_ON_PROFILES.resetToDefault();
+        Settings.COPY_SHEETS.resetToDefault();
+        Utils.setActivity(null);
         CopyIds.onSharePackage(null);
         if (owner != null) owner.close();
     }
@@ -293,6 +295,124 @@ public class CopyIdsTest {
         idle();
         assertEquals(message, clip());
         assertEquals("Account facts copied", ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test public void withSheetsOnACopyButtonShowsTheValueFirstAndCopyCopiesIt() {
+        Settings.COPY_SHEETS.save(true);
+        Utils.setActivity(activity);
+        FrameLayout panel = panel();
+        CopyIds.onSharePackage(profile("6812345678901234567", "nasa"));
+        CopyIds.onSharePanel(panel);
+        idle();
+        LinearLayout row = (LinearLayout) panel.getChildAt(1);
+        TextView username = (TextView) row.getChildAt(0);
+        assertEquals("Copy username", username.getText().toString());
+
+        clipboard().setPrimaryClip(android.content.ClipData.newPlainText("before", "before"));
+        ShadowToast.reset();
+        assertTrue(username.performClick());
+        idle();
+        assertEquals("the button opens the sheet rather than copying", "before", clip());
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(dialog);
+        assertTrue(dialog.isShowing());
+        assertEquals("Username", Shadows.shadowOf(dialog).getTitle().toString());
+        List<View> values = tagged(dialog.getWindow().getDecorView(), AccountFacts.BAR_VALUE);
+        assertEquals(1, values.size());
+        TextView value = (TextView) values.get(0);
+        assertEquals("nasa", value.getText().toString());
+        assertTrue("part of a value can be selected", value.isTextSelectable());
+        assertEquals("the sheet sits at the bottom", android.view.Gravity.BOTTOM,
+                dialog.getWindow().getAttributes().gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK);
+        assertEquals("Close", dialog.getButton(AlertDialog.BUTTON_NEGATIVE).getText().toString());
+
+        assertTrue(dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick());
+        idle();
+        assertEquals("nasa", clip());
+        assertEquals("Username copied", ShadowToast.getTextOfLatestToast());
+        assertFalse("Copy closes the sheet", dialog.isShowing());
+
+        // A video's button does the same with its ID.
+        CopyIds.onSharePackage(video("7312345678901234567"));
+        CopyIds.onSharePanel(panel);
+        idle();
+        assertTrue(row.getChildAt(0).performClick());
+        idle();
+        AlertDialog video = ShadowAlertDialog.getLatestAlertDialog();
+        assertEquals("Video ID", Shadows.shadowOf(video).getTitle().toString());
+        video.dismiss();
+    }
+
+    @Test public void sheetsFollowCopyBioAndIdsWhenItIsOff() {
+        Settings.COPY_SHEETS.save(true);
+        assertTrue(CopySheet.enabled());
+        Settings.COPY_IDS.save(false);
+        assertFalse("the row is greyed out under an off parent, so it does nothing", CopySheet.enabled());
+    }
+
+    @Test public void withSheetsOnTheFactsSitAtTheBottomWithACopyOnEachLine() {
+        Settings.ACCOUNT_FACTS.save(true);
+        Settings.COPY_SHEETS.save(true);
+        Utils.setActivity(activity);
+        ProfilePackage nasa = profile("6812345678901234567", "nasa");
+        nasa.user.region = "US";
+        nasa.user.isSecret = true;
+        FrameLayout panel = panel();
+        CopyIds.onSharePackage(nasa);
+        CopyIds.onSharePanel(panel);
+        idle();
+        LinearLayout row = (LinearLayout) panel.getChildAt(1);
+        assertTrue(row.getChildAt(2).performClick());
+        idle();
+
+        AlertDialog dialog = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(dialog);
+        assertEquals("@nasa", Shadows.shadowOf(dialog).getTitle().toString());
+        assertEquals(android.view.Gravity.BOTTOM,
+                dialog.getWindow().getAttributes().gravity & android.view.Gravity.VERTICAL_GRAVITY_MASK);
+        View root = dialog.getWindow().getDecorView();
+        List<View> values = tagged(root, AccountFacts.BAR_VALUE);
+        List<View> copies = tagged(root, AccountFacts.LINE_COPY);
+        assertTrue(values.size() > 2);
+        assertEquals("a Copy on every line", values.size(), copies.size());
+
+        View regionCopy = null;
+        for (int index = 0; index < values.size(); index++) {
+            if ("United States (US)".equals(((TextView) values.get(index)).getText().toString())) {
+                regionCopy = copies.get(index);
+            }
+        }
+        assertNotNull("the region line", regionCopy);
+        assertEquals("Copy", ((TextView) regionCopy).getText().toString());
+        assertFalse("a plain line is no button itself, its Copy is",
+                ((View) regionCopy.getParent()).isClickable());
+        ShadowToast.reset();
+        assertTrue(regionCopy.performClick());
+        idle();
+        assertEquals("United States (US)", clip());
+        assertEquals("Copied to the clipboard", ShadowToast.getTextOfLatestToast());
+
+        TextView copyAll = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
+        assertEquals("Copy all", copyAll.getText().toString());
+        assertTrue(copyAll.performClick());
+        idle();
+        assertTrue(clip(), clip().contains("Region: United States (US)"));
+        assertTrue(clip(), clip().contains("Private account: Yes"));
+        assertEquals("Account facts copied", ShadowToast.getTextOfLatestToast());
+    }
+
+    private static List<View> tagged(View view, String tag) {
+        List<View> found = new java.util.ArrayList<>();
+        collect(view, tag, found);
+        return found;
+    }
+
+    private static void collect(View view, String tag, List<View> found) {
+        if (tag.equals(view.getTag())) found.add(view);
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int index = 0; index < group.getChildCount(); index++) collect(group.getChildAt(index), tag, found);
+        }
     }
 
     @Test public void somethingOtherThanTheFrameIsLeftAlone() {

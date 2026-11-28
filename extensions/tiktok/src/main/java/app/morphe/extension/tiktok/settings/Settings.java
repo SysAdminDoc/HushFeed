@@ -2095,6 +2095,10 @@ public class Settings extends BaseSettings {
             new StringSetting("local_profile_count_values", "", true, false);
     // Long-press a bio to copy it, and copy buttons for a profile's or a video's IDs on the share sheet.
     public static final BooleanSetting COPY_IDS = new BooleanSetting("copy_ids", TRUE);
+    // The share sheet's copy buttons open a small sheet with the value and a Copy button first,
+    // and Account facts opens at the bottom with a Copy button on each line (#549).
+    public static final BooleanSetting COPY_SHEETS =
+            new BooleanSetting("copy_sheets", FALSE, false, Setting.parent(COPY_IDS));
     // An Account facts button on a profile's share sheet, from what TikTok already sent about the account.
     public static final BooleanSetting ACCOUNT_FACTS = new BooleanSetting("account_facts", FALSE);
     // Each Account facts line in a rounded bar of its own, its name over its value (#549).

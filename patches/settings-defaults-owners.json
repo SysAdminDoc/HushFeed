@@ -195,6 +195,7 @@
     ],
     "Copy bio and IDs": [
       "COPY_IDS",
+      "COPY_SHEETS",
       "ACCOUNT_FACTS",
       "ACCOUNT_FACTS_BARS",
       "ACCOUNT_FACTS_HIDE_JOINED",

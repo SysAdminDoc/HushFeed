@@ -198,6 +198,7 @@
     ],
     "Copy bio and IDs": [
       "copy_ids",
+      "copy_sheets",
       "account_facts",
       "account_facts_bars",
       "account_facts_hide_joined",
@@ -1685,6 +1686,12 @@
       "key": "copy_ids",
       "type": "boolean",
       "default": true
+    },
+    "copy_sheets": {
+      "field": "COPY_SHEETS",
+      "key": "copy_sheets",
+      "type": "boolean",
+      "default": false
     },
     "country_date_opacity": {
       "field": "COUNTRY_DATE_OPACITY",

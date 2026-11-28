@@ -364,7 +364,9 @@ public class AccountFactsTest {
 
             View secUid = null;
             for (View value : values) {
-                if (SEC_UID.equals(((TextView) value).getText().toString())) secUid = (View) value.getParent();
+                if (SEC_UID.equals(((TextView) value).getText().toString())) {
+                    secUid = (View) value.getParent().getParent();
+                }
             }
             assertNotNull("the SecUID bar", secUid);
             assertTrue(secUid.isClickable());

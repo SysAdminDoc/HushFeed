@@ -2639,6 +2639,15 @@
           "values": null
         },
         {
+          "key": "copy_sheets",
+          "title": "Default: copy sheets",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "account_facts",
           "title": "Default: account facts",
           "description": null,

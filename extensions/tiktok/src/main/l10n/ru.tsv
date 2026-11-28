@@ -3526,6 +3526,20 @@ Pick what to leave off the Account facts sheet. The rest stays on it.	Выбер
 Profile picture links	Ссылки на фото профиля
 # context: Message on the Account facts sheet when the reader hid every line (#549)
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.	Все строки скрыты. Снимите несколько отметок в «Скрывать строки в сведениях об аккаунте» в настройках Hushfeed.
+# context: Switch in Hushfeed settings > App, under Copy bio and IDs: the share sheet's copy buttons open a small sheet first (#549)
+Show the value before copying	Показывать значение перед копированием
+# context: Summary of Show the value before copying; the four names are the share sheet buttons' own labels and Copy is the sheet's button (#549)
+The Copy name, Copy username, Copy user ID and Copy video ID buttons on a share sheet open a small sheet with the value and a Copy button instead of copying right away. Account facts opens at the bottom with a Copy button on every line.	Кнопки «Копировать имя», «Копировать имя пользователя», «Копировать ID пользователя» и «Копировать ID видео» в меню «Поделиться» открывают небольшое окно со значением и кнопкой «Копировать», а не копируют сразу. «Сведения об аккаунте» открываются внизу экрана, с кнопкой «Копировать» в каждой строке.
+# context: Title of the small sheet Copy name opens when Show the value before copying is on; the account's display name (nickname) (#549)
+Display name	Отображаемое имя
+# context: Title of the small sheet Copy username opens when Show the value before copying is on (#549)
+Username	Имя пользователя
+# context: Title of the small sheet Copy user ID opens when Show the value before copying is on (#549)
+User ID	ID пользователя
+# context: Title of the small sheet Copy video ID opens when Show the value before copying is on (#549)
+Video ID	ID видео
+# context: Button on the Account facts sheet when Show the value before copying is on; copies every line at once (#549)
+Copy all	Копировать всё
 # context: Toast after tapping one value in the Account facts sheet, which copies just that value
 Copied to the clipboard	Скопировано в буфер обмена
 # context: Summary of Account facts on profiles; the sheet lists what TikTok sent, and a tap on one value copies only that value

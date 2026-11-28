@@ -391,6 +391,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Show the value before copying",
+                    "The Copy name, Copy username, Copy user ID and Copy video ID buttons on a share "
+                            + "sheet open a small sheet with the value and a Copy button instead of "
+                            + "copying right away. Account facts opens at the bottom with a Copy button "
+                            + "on every line.",
+                    Settings.COPY_SHEETS
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Account facts on profiles",
                     "A profile's share sheet gets an Account facts button. It shows what TikTok already "
                             + "sent about the account: when it joined, its region and language, its gifter "

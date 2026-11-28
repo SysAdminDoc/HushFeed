@@ -3596,6 +3596,20 @@ Pick what to leave off the Account facts sheet. The rest stays on it.	اختر �
 Profile picture links	روابط الصورة الشخصية
 # context: Message on the Account facts sheet when the reader hid every line (#549)
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.	كل الأسطر مخفية. أزل التحديد عن بعض المربعات في إخفاء أسطر من حقائق الحساب في إعدادات Hushfeed.
+# context: Switch in Hushfeed settings > App, under Copy bio and IDs: the share sheet's copy buttons open a small sheet first (#549)
+Show the value before copying	إظهار القيمة قبل النسخ
+# context: Summary of Show the value before copying; the four names are the share sheet buttons' own labels and Copy is the sheet's button (#549)
+The Copy name, Copy username, Copy user ID and Copy video ID buttons on a share sheet open a small sheet with the value and a Copy button instead of copying right away. Account facts opens at the bottom with a Copy button on every line.	أزرار نسخ الاسم ونسخ اسم المستخدم ونسخ معرف المستخدم وانسخ ID الفيديو في ورقة المشاركة تفتح نافذة صغيرة فيها القيمة وزر نسخ بدلًا من النسخ مباشرةً. تفتح حقائق الحساب في أسفل الشاشة مع زر نسخ في كل سطر.
+# context: Title of the small sheet Copy name opens when Show the value before copying is on; the account's display name (nickname) (#549)
+Display name	اسم العرض
+# context: Title of the small sheet Copy username opens when Show the value before copying is on (#549)
+Username	اسم المستخدم
+# context: Title of the small sheet Copy user ID opens when Show the value before copying is on (#549)
+User ID	معرف المستخدم
+# context: Title of the small sheet Copy video ID opens when Show the value before copying is on (#549)
+Video ID	ID الفيديو
+# context: Button on the Account facts sheet when Show the value before copying is on; copies every line at once (#549)
+Copy all	نسخ الكل
 # context: Toast after tapping one value in the Account facts sheet, which copies just that value
 Copied to the clipboard	تم النسخ إلى الحافظة
 # context: Summary of Account facts on profiles; the sheet lists what TikTok sent, and a tap on one value copies only that value

@@ -16,6 +16,7 @@ import android.text.TextPaint;
 import android.text.method.LinkMovementMethod;
 import android.text.style.ClickableSpan;
 import android.util.TypedValue;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.LinearLayout;
@@ -82,6 +83,8 @@ public final class AccountFacts {
     /** Tags on a bar's two texts, so the colors can be put back after the dialog's styling. */
     static final String BAR_LABEL = "account_facts_bar_label";
     static final String BAR_VALUE = "account_facts_bar_value";
+    static final String LINE_COPY = "account_facts_line_copy";
+    static final String COPY_ALL = "Copy all";
     /** Each size of the profile picture: its line, then the model's getter and field. */
     private static final String[][] PICTURES = {
             {"Profile picture (small)", "getAvatarThumb", "avatarThumb"},
@@ -253,21 +256,24 @@ public final class AccountFacts {
             String text = format(facts);
             String handle = Reflect.string(user, "getUniqueId", "uniqueId");
             SettingsUi.syncDarkMode(activity);
-            boolean bars = Settings.ACCOUNT_FACTS_BARS.get() && !facts.isEmpty();
+            boolean bars = Settings.ACCOUNT_FACTS_BARS.get();
+            // Show the value before copying: a Copy button on each line and the sheet at the bottom.
+            boolean sheetMode = CopySheet.enabled();
+            boolean views = (bars || sheetMode) && !facts.isEmpty();
             AlertDialog.Builder builder = new AlertDialog.Builder(activity)
                     .setTitle(handle == null ? L10n.t(SHOW_FACTS) : "@" + handle)
                     .setPositiveButton(L10n.t("Close"), null);
             if (facts.isEmpty()) {
                 builder.setMessage(L10n.t(ALL_HIDDEN));
             } else {
-                if (bars) {
+                if (views) {
                     ScrollView scroll = new ScrollView(activity);
-                    scroll.addView(bars(activity, facts));
+                    scroll.addView(lines(activity, facts, bars, sheetMode));
                     builder.setView(scroll);
                 } else {
                     builder.setMessage(sheet(facts));
                 }
-                builder.setNeutralButton(L10n.t("Copy"), (ignored, which) -> {
+                builder.setNeutralButton(L10n.t(sheetMode ? COPY_ALL : "Copy"), (ignored, which) -> {
                     if (GestureActions.copyToClipboard(L10n.t("TikTok account facts"), text)) {
                         Utils.showToastShort(L10n.t(FACTS_COPIED));
                     }
@@ -276,8 +282,9 @@ public final class AccountFacts {
             AlertDialog dialog = builder.create();
             dialog.setOnShowListener(ignored -> {
                 SettingsUi.styleStandardAlertDialog(dialog);
-                if (bars && dialog.getWindow() != null) tintBars(dialog.getWindow().getDecorView());
+                if (views && dialog.getWindow() != null) tintBars(dialog.getWindow().getDecorView());
                 else linkValues(dialog.findViewById(android.R.id.message));
+                if (sheetMode) CopySheet.atTheBottom(dialog);
             });
             dialog.show();
         } catch (Throwable error) {
@@ -415,47 +422,82 @@ public final class AccountFacts {
      * rounded bars. A tap on a bar copies its value, as a tap on a plain line's value does.
      */
     static LinearLayout bars(Context context, List<Fact> facts) {
+        return lines(context, facts, true, false);
+    }
+
+    /**
+     * The lines as views, each its name small over its value: in rounded bars, or plain rows
+     * with a little room between them. With {@code copyButtons} each line ends in a Copy button
+     * of its own, for Show the value before copying.
+     */
+    static LinearLayout lines(Context context, List<Fact> facts, boolean rounded, boolean copyButtons) {
         LinearLayout list = new LinearLayout(context);
         list.setOrientation(LinearLayout.VERTICAL);
         int side = inset(context);
         list.setPadding(side, SettingsUi.dp(context, 4), side, SettingsUi.dp(context, 4));
-        for (Fact fact : facts) list.addView(bar(context, fact));
+        for (Fact fact : facts) list.addView(line(context, fact, rounded, copyButtons));
         return list;
     }
 
-    private static View bar(Context context, Fact fact) {
+    private static View line(Context context, Fact fact, boolean rounded, boolean copyButton) {
         ScreenColors colors = ScreenColors.current();
-        LinearLayout bar = new LinearLayout(context);
-        bar.setOrientation(LinearLayout.VERTICAL);
-        int across = SettingsUi.dp(context, 14);
-        int down = SettingsUi.dp(context, 10);
-        bar.setPadding(across, down, across, down);
+        LinearLayout line = new LinearLayout(context);
+        line.setOrientation(LinearLayout.HORIZONTAL);
+        line.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout words = new LinearLayout(context);
+        words.setOrientation(LinearLayout.VERTICAL);
+        TextView label = SettingsUi.text(context, L10n.t(fact.label), SettingsUi.TEXT_CAPTION,
+                colors.summary, Typeface.NORMAL);
+        label.setTag(BAR_LABEL);
+        TextView value = SettingsUi.text(context, fact.value, SettingsUi.TEXT_BODY, colors.title, Typeface.NORMAL);
+        value.setTag(BAR_VALUE);
+        words.addView(label);
+        words.addView(value);
+        line.addView(words, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+        if (copyButton) {
+            TextView copy = new TextView(context);
+            copy.setText(L10n.t("Copy"));
+            copy.setTag(LINE_COPY);
+            SettingsUi.styleTextAction(copy, true);
+            copy.setOnClickListener(new CopyValue(fact.value)::onClick);
+            LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            params.setMarginStart(SettingsUi.dp(context, 8));
+            line.addView(copy, params);
+        }
+        int down = SettingsUi.dp(context, rounded ? 10 : 4);
+        if (rounded) {
+            int across = SettingsUi.dp(context, 14);
+            line.setPaddingRelative(across, down, copyButton ? SettingsUi.dp(context, 4) : across, down);
+            line.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_SETTINGS_FIELD,
+                    barFill(context)));
+            // No description of its own: TalkBack reads a clickable row's texts, name then value.
+            line.setFocusable(true);
+            line.setOnClickListener(new CopyValue(fact.value)::onClick);
+            SettingsUi.markAsButton(line);
+        } else {
+            line.setPadding(0, down, 0, down);
+        }
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.bottomMargin = SettingsUi.dp(context, rounded ? 6 : 2);
+        line.setLayoutParams(params);
+        return line;
+    }
+
+    /** A bar's fill: the card color in a rounded frame with the settings rows' outline. */
+    static GradientDrawable barFill(Context context) {
+        ScreenColors colors = ScreenColors.current();
         GradientDrawable fill = new GradientDrawable();
         fill.setColor(colors.card);
         fill.setCornerRadius(SettingsUi.dp(context, SettingsUi.RADIUS_SETTINGS_FIELD));
         fill.setStroke(Math.max(1, SettingsUi.dp(context, 1)), colors.outline);
-        bar.setBackground(SettingsUi.pressAndFocusOver(context, SettingsUi.RADIUS_SETTINGS_FIELD, fill));
-        String name = L10n.t(fact.label);
-        TextView label = SettingsUi.text(context, name, SettingsUi.TEXT_CAPTION, colors.summary, Typeface.NORMAL);
-        label.setTag(BAR_LABEL);
-        TextView value = SettingsUi.text(context, fact.value, SettingsUi.TEXT_BODY, colors.title, Typeface.NORMAL);
-        value.setTag(BAR_VALUE);
-        bar.addView(label);
-        bar.addView(value);
-        // No description of its own: TalkBack reads a clickable row's texts, name then value.
-        bar.setFocusable(true);
-        bar.setOnClickListener(new CopyValue(fact.value)::onClick);
-        SettingsUi.markAsButton(bar);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.bottomMargin = SettingsUi.dp(context, 6);
-        bar.setLayoutParams(params);
-        return bar;
+        return fill;
     }
 
     /**
-     * Puts the bars' own colors back. The dialog's styling paints every text it finds in the
-     * title color, which took the quieter shade off each line's name.
+     * Puts the lines' own colors back. The dialog's styling paints every text it finds in the
+     * title color, which took the quieter shade off each line's name and the accent off Copy.
      */
     static void tintBars(View view) {
         ScreenColors colors = ScreenColors.current();
@@ -463,6 +505,8 @@ public final class AccountFacts {
             ((TextView) view).setTextColor(SettingsUi.enabledTextColors(colors.summary));
         } else if (view instanceof TextView && BAR_VALUE.equals(view.getTag())) {
             ((TextView) view).setTextColor(SettingsUi.enabledTextColors(colors.title));
+        } else if (view instanceof TextView && LINE_COPY.equals(view.getTag())) {
+            ((TextView) view).setTextColor(SettingsUi.enabledTextColors(colors.accent));
         } else if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) tintBars(group.getChildAt(i));
@@ -470,7 +514,7 @@ public final class AccountFacts {
     }
 
     /** The theme's dialog content inset, the one an AlertDialog's title uses; 24dp when unset. */
-    private static int inset(Context context) {
+    static int inset(Context context) {
         TypedValue value = new TypedValue();
         if (context.getTheme().resolveAttribute(android.R.attr.dialogPreferredPadding, value, true)
                 && value.type == TypedValue.TYPE_DIMENSION) {

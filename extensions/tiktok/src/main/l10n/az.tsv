@@ -3325,6 +3325,20 @@ Pick what to leave off the Account facts sheet. The rest stays on it.	Hesab fakt
 Profile picture links	Profil şəkli linkləri
 # context: Message on the Account facts sheet when the reader hid every line (#549)
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.	Bütün sətirlər gizlədilib. Hushfeed ayarlarında Hesab faktlarında sətirləri gizlət bölməsində bəzi qutuların işarəsini götürün.
+# context: Switch in Hushfeed settings > App, under Copy bio and IDs: the share sheet's copy buttons open a small sheet first (#549)
+Show the value before copying	Kopyalamadan əvvəl dəyəri göstər
+# context: Summary of Show the value before copying; the four names are the share sheet buttons' own labels and Copy is the sheet's button (#549)
+The Copy name, Copy username, Copy user ID and Copy video ID buttons on a share sheet open a small sheet with the value and a Copy button instead of copying right away. Account facts opens at the bottom with a Copy button on every line.	Paylaşma panelindəki Adı kopyala, İstifadəçi adını kopyala, İstifadəçi ID-sini kopyala və Video ID-sini kopyala düymələri dərhal kopyalamaq əvəzinə dəyər və Kopyala düyməsi olan kiçik pəncərə açır. Hesab faktları ekranın altında, hər sətirdə Kopyala düyməsi ilə açılır.
+# context: Title of the small sheet Copy name opens when Show the value before copying is on; the account's display name (nickname) (#549)
+Display name	Görünən ad
+# context: Title of the small sheet Copy username opens when Show the value before copying is on (#549)
+Username	İstifadəçi adı
+# context: Title of the small sheet Copy user ID opens when Show the value before copying is on (#549)
+User ID	İstifadəçi ID-si
+# context: Title of the small sheet Copy video ID opens when Show the value before copying is on (#549)
+Video ID	Video ID-si
+# context: Button on the Account facts sheet when Show the value before copying is on; copies every line at once (#549)
+Copy all	Hamısını kopyala
 # context: Toast after tapping one value in the Account facts sheet, which copies just that value
 Copied to the clipboard	Mübadilə buferinə kopyalandı
 # context: Summary of Account facts on profiles; the sheet lists what TikTok sent, and a tap on one value copies only that value

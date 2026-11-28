@@ -66,6 +66,10 @@ public final class CopyIds {
     static final String COPY_VIDEO_ID = "Copy video ID";
     /** A profile's button that asks TikTok where the account is based (#417). */
     static final String SHOW_COUNTRY = "Account country";
+    static final String NAME_SHEET = "Display name";
+    static final String USERNAME_SHEET = "Username";
+    static final String USER_ID_SHEET = "User ID";
+    static final String VIDEO_ID_SHEET = "Video ID";
     /** Marks the button row this class adds, so a reattached panel reuses it. */
     static final String ROW_TAG = "hushfeed_copy_ids";
 
@@ -95,12 +99,15 @@ public final class CopyIds {
         final String label;
         @Nullable final String text;
         @Nullable final String toast;
+        /** What the value is, the title of its sheet with Show the value before copying on. */
+        @Nullable final String sheetTitle;
         @Nullable final Runnable action;
 
-        Target(String label, String text, String toast) {
+        Target(String label, String text, String toast, String sheetTitle) {
             this.label = label;
             this.text = text;
             this.toast = toast;
+            this.sheetTitle = sheetTitle;
             this.action = null;
         }
 
@@ -108,6 +115,7 @@ public final class CopyIds {
             this.label = label;
             this.text = null;
             this.toast = null;
+            this.sheetTitle = null;
             this.action = action;
         }
     }
@@ -347,9 +355,11 @@ public final class CopyIds {
                 String name = Reflect.string(user, "getNickname", "nickname");
                 String handle = Reflect.string(user, "getUniqueId", "uniqueId");
                 String uid = Reflect.string(user, "getUid", "uid");
-                if (name != null) targets.add(new Target(COPY_NAME, name, NAME_COPIED));
-                if (handle != null) targets.add(new Target(COPY_USERNAME, handle, USERNAME_COPIED));
-                if (uid != null) targets.add(new Target(COPY_USER_ID, uid, USER_ID_COPIED));
+                if (name != null) targets.add(new Target(COPY_NAME, name, NAME_COPIED, NAME_SHEET));
+                if (handle != null) {
+                    targets.add(new Target(COPY_USERNAME, handle, USERNAME_COPIED, USERNAME_SHEET));
+                }
+                if (uid != null) targets.add(new Target(COPY_USER_ID, uid, USER_ID_COPIED, USER_ID_SHEET));
             }
             if (user != null && AccountFacts.enabled()) {
                 targets.add(new Target(AccountFacts.SHOW_FACTS, () -> AccountFacts.show(user)));
@@ -364,7 +374,7 @@ public final class CopyIds {
         if (!copies) return targets;
         Object aweme = Reflect.readField(sharePackage, "aweme");
         String aid = Reflect.string(aweme, "getAid", "aid");
-        if (aid != null) targets.add(new Target(COPY_VIDEO_ID, aid, VIDEO_ID_COPIED));
+        if (aid != null) targets.add(new Target(COPY_VIDEO_ID, aid, VIDEO_ID_COPIED, VIDEO_ID_SHEET));
         return targets;
     }
 
@@ -541,6 +551,10 @@ public final class CopyIds {
             try {
                 if (target.action != null) {
                     target.action.run();
+                    return;
+                }
+                if (target.sheetTitle != null && CopySheet.enabled()) {
+                    CopySheet.showCopySheet(target.sheetTitle, target.text, target.toast);
                     return;
                 }
                 copy("TikTok ID", target.text, target.toast);

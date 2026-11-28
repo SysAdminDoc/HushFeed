@@ -3394,3 +3394,25 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 Glass sheets and menus	Painéis e menus de vidro
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
 Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	Mostra a aba de comentários, a aba de compartilhar, o menu de toque longo de um vídeo, o menu lateral do perfil e as janelas do próprio Hushfeed como vidro na cor de cada um, com uma borda clara e fina. No Android 12 ou mais recente, o que fica atrás deles é desfocado. Opacidade do vidro e Cantos da pílula definem o quanto são sólidos e arredondados. Os painéis próprios de uma sala LIVE ficam como estão.
+# context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
+Local edits on other profiles	Edições locais em outros perfis
+# context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows
+Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	Adiciona um botão Editar neste celular abaixo do @usuário no perfil de outra pessoa. Defina os números de seguidores, seguindo e curtidas e escolha uma foto de perfil e uma capa para essa conta. A capa só aparece onde o TikTok mostra um fundo com imagem. Tudo fica neste celular, nada é enviado ao TikTok, e Valores do TikTok no editor deixa o perfil como era.
+# context: Small button under the @username on someone else's profile; opens an editor whose changes show only on this phone
+Edit on this phone	Editar neste celular
+# context: Explanation at the top of the editor for someone else's profile counts and pictures
+Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.	Deixe um campo vazio para mostrar o número do TikTok. Só este celular mostra esses valores, e nada é enviado ao TikTok.
+# context: Button in the editor for someone else's profile: choose a photo to show as their avatar on this phone
+Pick a profile picture	Escolher foto de perfil
+# context: Button in the editor for someone else's profile: choose a photo to show as their profile cover (background) on this phone
+Pick a cover	Escolher capa
+# context: Dialog button in the editor for someone else's profile: drop this phone's counts and pictures for it and show TikTok's own again
+Use TikTok's	Valores do TikTok
+# context: Toast and editor status line after a picked picture is kept for someone else's profile
+Picture saved on this phone	Imagem salva neste celular
+# context: Toast when a picked picture for someone else's profile couldn't be read or kept, after the editor was closed
+Couldn't use that picture. Pick another.	Não foi possível usar a imagem. Escolha outra.
+# context: Toast after saving counts for someone else's profile; they show once the profile is opened again
+Saved. Open the profile again.	Salvo. Abra o perfil de novo.
+# context: Toast after Use TikTok's: someone else's profile shows TikTok's own counts once it's opened again
+Reset to TikTok's. Open the profile again.	Restaurado. Abra o perfil de novo.

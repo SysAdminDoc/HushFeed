@@ -82,7 +82,7 @@ public final class CustomBadge {
             bytes = readAtMost(source, MAX_BYTES);
         }
         if (bytes == null) throw new Rejected(true, "over " + MAX_BYTES + " bytes");
-        Bitmap decoded = decode(bytes);
+        Bitmap decoded = decode(bytes, SIDE);
         if (decoded == null || decoded.getWidth() <= 0 || decoded.getHeight() <= 0) {
             throw new Rejected(false, "not a picture");
         }
@@ -152,7 +152,7 @@ public final class CustomBadge {
     }
 
     /** The bytes, or null when there are more than {@code limit}. */
-    @Nullable private static byte[] readAtMost(InputStream in, int limit) throws IOException {
+    @Nullable static byte[] readAtMost(InputStream in, int limit) throws IOException {
         ByteArrayOutputStream out = new ByteArrayOutputStream();
         byte[] chunk = new byte[64 * 1024];
         int total = 0;
@@ -164,14 +164,15 @@ public final class CustomBadge {
         return out.toByteArray();
     }
 
-    @Nullable private static Bitmap decode(byte[] bytes) {
+    /** The picture, upright, decoded no smaller than about twice {@code side} on its short side. */
+    @Nullable static Bitmap decode(byte[] bytes, int side) {
         try {
             if (Build.VERSION.SDK_INT >= 28) {
                 // ImageDecoder turns a photo upright from its EXIF orientation, which BitmapFactory doesn't.
                 return ImageDecoder.decodeBitmap(ImageDecoder.createSource(ByteBuffer.wrap(bytes)),
                         (decoder, info, source) -> {
                             int width = info.getSize().getWidth(), height = info.getSize().getHeight();
-                            int shrink = Math.max(1, Math.min(width, height) / (SIDE * 2));
+                            int shrink = Math.max(1, Math.min(width, height) / (side * 2));
                             if (shrink > 1) decoder.setTargetSize(Math.max(1, width / shrink), Math.max(1, height / shrink));
                             decoder.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
                         });
@@ -182,7 +183,7 @@ public final class CustomBadge {
             if (bounds.outWidth <= 0 || bounds.outHeight <= 0) return null;
             BitmapFactory.Options options = new BitmapFactory.Options();
             options.inSampleSize = 1;
-            while (Math.min(bounds.outWidth, bounds.outHeight) / (options.inSampleSize * 2) >= SIDE * 2) {
+            while (Math.min(bounds.outWidth, bounds.outHeight) / (options.inSampleSize * 2) >= side * 2) {
                 options.inSampleSize *= 2;
             }
             return BitmapFactory.decodeByteArray(bytes, 0, bytes.length, options);

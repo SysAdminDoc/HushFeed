@@ -3176,3 +3176,14 @@ Blur behind notices,Buramkan di belakang pemberitahuan
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,"Buramkan video di belakang pemberitahuan Hushfeed sehingga terlihat seperti kaca buram. Perlu Android 12 ke atas. Jauh dari video, pemberitahuan tetap berwarna gelap biasa."
 Glass sheets and menus,Panel dan menu kaca
 "Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.","Menampilkan panel komentar, panel bagikan, menu tekan lama pada video, menu samping profil, dan jendela Hushfeed sendiri sebagai kaca dengan warnanya sendiri, dengan tepi tipis yang terang. Di Android 12 ke atas, apa yang ada di belakangnya dibuat buram. Kepekatan kaca dan Sudut kapsul mengatur seberapa pekat dan seberapa bulat tampilannya. Panel milik ruang LIVE tetap seperti biasa."
+Local edits on other profiles,Edit lokal di profil lain
+"Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.","Menambahkan tombol Edit di ponsel ini di bawah @nama pengguna pada profil orang lain. Atur jumlah pengikut, mengikuti, dan suka, lalu pilih foto profil dan sampul untuk akun itu. Sampul hanya tampil di tempat TikTok menampilkan latar belakang gambar. Semuanya disimpan di ponsel ini, tidak ada yang dikirim ke TikTok, dan Nilai TikTok di editor mengembalikan profil seperti semula."
+Edit on this phone,Edit di ponsel ini
+"Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.","Biarkan kolom kosong untuk menampilkan jumlah dari TikTok. Hanya ponsel ini yang menampilkan nilai ini, dan tidak ada yang dikirim ke TikTok."
+Pick a profile picture,Pilih foto profil
+Pick a cover,Pilih sampul
+Use TikTok's,Nilai TikTok
+Picture saved on this phone,Gambar disimpan di ponsel ini
+Couldn't use that picture. Pick another.,Gambar itu tidak bisa dipakai. Pilih yang lain.
+Saved. Open the profile again.,Tersimpan. Buka lagi profilnya.
+Reset to TikTok's. Open the profile again.,Dipulihkan. Buka lagi profilnya.

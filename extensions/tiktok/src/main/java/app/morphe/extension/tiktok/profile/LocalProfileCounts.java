@@ -52,9 +52,10 @@ public final class LocalProfileCounts {
 
     public enum SaveResult { SAVED, ACCOUNT_CHANGED, INVALID_VALUE, FAILED }
 
+    /** Whether the count bridge asks at all: for your own counts, or for Local edits on other profiles. */
     public static boolean enabled() {
-        return SettingsStatus.followStatusEnabled && Settings.LOCAL_PROFILE_COUNTS.get()
-                && validUid(SignedInUser.id());
+        return SettingsStatus.followStatusEnabled && (Settings.LOCAL_PROFILE_COUNTS.get()
+                && validUid(SignedInUser.id()) || LocalOtherProfiles.enabled());
     }
 
     private static final class Parsed {
@@ -67,12 +68,17 @@ public final class LocalProfileCounts {
         }
     }
 
-    /** Asked before native formatting, using the UID of the profile being bound. */
+    /**
+     * Asked before native formatting, using the UID of the profile being bound. Someone else's
+     * profile gets what Local edits on other profiles keeps for it (#549).
+     */
     @Nullable public static Number override(String viewedUid, String component) {
-        if (!SettingsStatus.followStatusEnabled || !Settings.LOCAL_PROFILE_COUNTS.get()) return null;
+        if (!SettingsStatus.followStatusEnabled) return null;
         String own = SignedInUser.id();
         Metric metric = Metric.from(component);
-        if (!validUid(own) || !own.equals(viewedUid) || metric == null) return null;
+        if (metric == null) return null;
+        if (!validUid(own) || !own.equals(viewedUid)) return LocalOtherProfiles.count(viewedUid, metric);
+        if (!Settings.LOCAL_PROFILE_COUNTS.get()) return null;
         try {
             Map<Metric, Number> account = parsed().accounts.get(own);
             Number value = account == null ? null : account.get(metric);
@@ -199,7 +205,7 @@ public final class LocalProfileCounts {
         return new Parsed(text, Collections.unmodifiableMap(accounts));
     }
 
-    @Nullable private static Number parseValue(Metric metric, @Nullable String text) {
+    @Nullable static Number parseValue(Metric metric, @Nullable String text) {
         if (text == null) throw new IllegalArgumentException("Missing count field");
         text = text.trim();
         if (text.isEmpty()) return null;
@@ -212,7 +218,7 @@ public final class LocalProfileCounts {
         return Integer.valueOf((int) value);
     }
 
-    private static boolean validUid(@Nullable String uid) {
+    static boolean validUid(@Nullable String uid) {
         if (uid == null || uid.isEmpty() || uid.equals("0") || uid.length() > 128) return false;
         for (int index = 0; index < uid.length(); index++) {
             if (Character.isWhitespace(uid.charAt(index)) || Character.isISOControl(uid.charAt(index))) return false;

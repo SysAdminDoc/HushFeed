@@ -64,6 +64,8 @@ public final class FollowStatus {
     static final String LABEL_TAG = "hushfeed_follow_status";
     /** Marks the second header label, the one that says what changed since the last visit. */
     static final String CHANGES_TAG = "hushfeed_profile_changes";
+    /** Marks the Edit on this phone button of Local edits on other profiles (#549), last of them all. */
+    static final String EDIT_TAG = "hushfeed_local_profile_edit";
     private static final int MAX_CLIMB = 4;
     private static final String USER_CLASS = "com.ss.android.ugc.aweme.profile.model.User";
 
@@ -79,11 +81,11 @@ public final class FollowStatus {
         return SettingsStatus.followStatusEnabled && Settings.SHOW_FOLLOW_STATUS.get();
     }
 
-    /** A profile header gets a label while any of its four switches is on. */
+    /** A profile header gets a label while any of its four switches, or Local edits on other profiles, is on. */
     static boolean headerEnabled() {
         return SettingsStatus.followStatusEnabled && (Settings.SHOW_FOLLOW_STATUS.get()
                 || Settings.SHOW_JOIN_DATE.get() || Settings.SHOW_PROFILE_CHANGES.get()
-                || Settings.SHOW_PROFILE_VIDEO_COUNT.get());
+                || Settings.SHOW_PROFILE_VIDEO_COUNT.get() || Settings.LOCAL_OTHER_PROFILES.get());
     }
 
     /**
@@ -175,6 +177,7 @@ public final class FollowStatus {
             }
             // TikTok's own count of the account's videos, on any profile, yours included (#519).
             Integer videoCount = Settings.SHOW_PROFILE_VIDEO_COUNT.get() ? videos : null;
+            boolean editable = !own && LocalOtherProfiles.enabled() && LocalOtherProfiles.otherAccount(uid);
             TextView text = (TextView) view;
             // The item sets its text after this call returns, so read it once the bind is done.
             text.post(() -> {
@@ -184,6 +187,9 @@ public final class FollowStatus {
                         lastHandle = new WeakReference<>(text);
                         lastHandleUid = uid;
                         place(text, ProfileChanges.line(text.getContext(), uid), null, CHANGES_TAG);
+                        TextView edit = place(text, editable ? L10n.t(text.getContext(),
+                                LocalOtherProfileEditor.EDIT) : null, null, EDIT_TAG);
+                        if (edit != null) LocalOtherProfileEditor.dress(edit, uid, username);
                     }
                 } catch (Throwable error) {
                     Logger.printException(() -> "Follow status: could not label the profile header", error);
@@ -338,8 +344,9 @@ public final class FollowStatus {
      * As above, for the label marked {@code tag}. The changes line only goes below the row, under
      * the follow label when there is one, since a whole sentence beside the @username won't fit.
      */
-    static void place(TextView anchor, @Nullable String label, @Nullable View limit, String tag) {
-        boolean changes = CHANGES_TAG.equals(tag);
+    @Nullable
+    static TextView place(TextView anchor, @Nullable String label, @Nullable View limit, String tag) {
+        boolean changes = CHANGES_TAG.equals(tag), edit = EDIT_TAG.equals(tag);
         View child = anchor;
         LinearLayout row = null;
         View rowChild = null;
@@ -348,9 +355,10 @@ public final class FollowStatus {
             if (parent instanceof LinearLayout) {
                 LinearLayout layout = (LinearLayout) parent;
                 if (layout.getOrientation() == LinearLayout.VERTICAL) {
-                    TextView follow = changes ? labelIn(layout, LABEL_TAG) : null;
-                    show(layout, follow != null ? follow : child, anchor, label, true, tag);
-                    return;
+                    // The changes line goes under the follow label, the edit button under both.
+                    TextView before = edit && labelIn(layout, CHANGES_TAG) != null ? labelIn(layout, CHANGES_TAG)
+                            : changes || edit ? labelIn(layout, LABEL_TAG) : null;
+                    return show(layout, before != null ? before : child, anchor, label, true, tag);
                 }
                 if (row == null) {
                     row = layout;
@@ -361,15 +369,17 @@ public final class FollowStatus {
             child = (View) parent;
             parent = parent.getParent();
         }
-        if (row != null && !changes) show(row, rowChild, anchor, label, false, tag);
+        return row != null && !changes && !edit ? show(row, rowChild, anchor, label, false, tag) : null;
     }
 
-    private static void show(LinearLayout layout, View after, TextView anchor, @Nullable String label,
-                             boolean below, String tag) {
+    /** The label shown, or null when {@code label} is null and any old one was hidden. */
+    @Nullable
+    private static TextView show(LinearLayout layout, View after, TextView anchor, @Nullable String label,
+                                 boolean below, String tag) {
         TextView view = labelIn(layout, tag);
         if (label == null) {
             if (view != null) view.setVisibility(View.GONE);
-            return;
+            return null;
         }
         if (view == null) {
             view = new TextView(anchor.getContext());
@@ -397,6 +407,7 @@ public final class FollowStatus {
         view.setTypeface(anchor.getTypeface());
         view.setText(label);
         view.setVisibility(View.VISIBLE);
+        return view;
     }
 
     private static int gravityOf(View child) {
@@ -416,7 +427,7 @@ public final class FollowStatus {
 
     private static boolean isOurs(View view) {
         Object tag = view.getTag();
-        return LABEL_TAG.equals(tag) || CHANGES_TAG.equals(tag);
+        return LABEL_TAG.equals(tag) || CHANGES_TAG.equals(tag) || EDIT_TAG.equals(tag);
     }
 
     /** Hides every label of ours near a header item, as a switch turned off asks. */

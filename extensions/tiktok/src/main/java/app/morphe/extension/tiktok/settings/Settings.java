@@ -2102,6 +2102,11 @@ public class Settings extends BaseSettings {
     // Account-scoped presentation choices stay on this phone, apart from portable settings backups.
     public static final StringSetting LOCAL_PROFILE_COUNT_VALUES =
             new StringSetting("local_profile_count_values", "", true, false);
+    // An Edit on this phone button on someone else's profile: counts, a profile picture and a cover
+    // drawn only on this phone, kept by account ID (#549). The counts stay out of settings backups.
+    public static final BooleanSetting LOCAL_OTHER_PROFILES = new BooleanSetting("local_other_profiles", FALSE);
+    public static final StringSetting LOCAL_OTHER_PROFILE_VALUES =
+            new StringSetting("local_other_profile_values", "", false, false);
     // Long-press a bio to copy it, and copy buttons for a profile's or a video's IDs on the share sheet.
     public static final BooleanSetting COPY_IDS = new BooleanSetting("copy_ids", TRUE);
     // The share sheet's copy buttons open a small sheet with the value and a Copy button first,

@@ -3174,3 +3174,14 @@ Blur behind notices,模糊通知后面的视频
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,模糊 Hushfeed 通知后面的视频，让它们看起来像磨砂玻璃。需要 Android 12 及以上版本。不在视频上时，它们保持普通的深色外观.
 Glass sheets and menus,玻璃面板和菜单
 "Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.",把评论面板、分享面板、视频长按菜单、个人主页侧边菜单以及 Hushfeed 自己的窗口显示为各自颜色的玻璃，并带有一圈细细的亮边。在 Android 12 及以上版本，它们后面的内容会被模糊。玻璃不透明度和药丸圆角决定它们有多不透明、有多圆。LIVE 直播间自己的面板保持原样.
+Local edits on other profiles,在别人的主页上做本机修改
+"Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.",在别人主页的 @用户名 下方加一个“在本机编辑”按钮。可以设置对方的粉丝、关注和获赞数，并为该账号挑选头像和封面。封面只在 TikTok 显示图片背景的地方出现。所有内容都只保存在这部手机上，不会发送给 TikTok，编辑器里的“用 TikTok 的”可以让这个主页恢复原样.
+Edit on this phone,在本机编辑
+"Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.",某一项留空即显示 TikTok 的数字。只有这部手机会显示这些值，不会向 TikTok 发送任何内容.
+Pick a profile picture,选择头像
+Pick a cover,选择封面
+Use TikTok's,用 TikTok 的
+Picture saved on this phone,图片已保存在本机
+Couldn't use that picture. Pick another.,无法使用这张图片，请换一张.
+Saved. Open the profile again.,已保存。请重新打开主页.
+Reset to TikTok's. Open the profile again.,已恢复 TikTok 的数值。请重新打开主页.

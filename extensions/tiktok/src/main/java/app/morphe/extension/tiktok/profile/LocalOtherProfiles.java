@@ -1,0 +1,572 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.extension.tiktok.profile;
+
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.BitmapShader;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+import android.view.View;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+
+import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.profile.LocalProfileCounts.Metric;
+import app.morphe.extension.tiktok.profile.LocalProfileCounts.SaveResult;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
+
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.Iterator;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * Local edits on other people's profiles (#549): follower, following and likes counts, a profile
+ * picture and a cover picked for someone else's account. They're kept on this phone by that
+ * account's ID and drawn only here. Nothing is sent to TikTok and TikTok's own data for the
+ * account isn't touched: the counts go through the same display bridge as Local profile counts,
+ * and the pictures are drawn over TikTok's own views, which keep loading what TikTok sent.
+ */
+@SuppressWarnings("unused")
+public final class LocalOtherProfiles {
+    /** The {@code hookdetails} family every hook of this feature reports to. */
+    public static final String FAMILY = "local other profiles";
+    static final String DIRECTORY = "hushfeed_local_profiles";
+    static final int MAX_BYTES = 65_536, MAX_PROFILES = 256;
+    /** Pixels a side the profile picture is kept at, and the cover's longest side. */
+    static final int AVATAR_SIDE = 320, COVER_SIDE = 1440;
+    private static final int CACHED_PICTURES = 8;
+
+    public enum Picture {
+        AVATAR("avatar.png"), COVER("cover.jpg");
+
+        final String suffix;
+
+        Picture(String suffix) {
+            this.suffix = suffix;
+        }
+    }
+
+    private static volatile Parsed cached;
+    private static volatile String rejectedText;
+    /** Views wearing (or asked to wear) a picture, with the account and kind they were bound to. */
+    private static final Map<View, Shown> SHOWN = new WeakHashMap<>();
+    /** The foreground each view had before a picture went over it. */
+    private static final Map<View, Drawable> ORIGINAL = new WeakHashMap<>();
+    private static final LinkedHashMap<String, Kept> PICTURES = new LinkedHashMap<>(16, 0.75f, true);
+
+    private LocalOtherProfiles() {}
+
+    public static boolean enabled() {
+        return SettingsStatus.followStatusEnabled && Settings.LOCAL_OTHER_PROFILES.get();
+    }
+
+    /** Someone else's account: a usable ID that isn't the signed-in one. */
+    static boolean otherAccount(@Nullable String uid) {
+        return LocalProfileCounts.validUid(uid) && !uid.equals(SignedInUser.id());
+    }
+
+    // ---- counts ----
+
+    private static final class Parsed {
+        final String text;
+        final Map<String, Map<Metric, Number>> profiles;
+
+        Parsed(String text, Map<String, Map<Metric, Number>> profiles) {
+            this.text = text;
+            this.profiles = profiles;
+        }
+    }
+
+    /** The count kept for this profile, or null for TikTok's own (and while the switch is off). */
+    @Nullable public static Number count(@Nullable String uid, @Nullable Metric metric) {
+        if (metric == null || !enabled() || !otherAccount(uid)) return null;
+        try {
+            Map<Metric, Number> profile = parsed().profiles.get(uid);
+            return profile == null ? null : profile.get(metric);
+        } catch (JSONException malformed) {
+            return null;
+        }
+    }
+
+    /** What the editor's field starts with: the kept count, or empty for TikTok's. */
+    public static String value(String uid, Metric metric) {
+        try {
+            Map<Metric, Number> profile = parsed().profiles.get(uid);
+            Number value = profile == null ? null : profile.get(metric);
+            return value == null ? "" : value.toString();
+        } catch (JSONException malformed) {
+            return "";
+        }
+    }
+
+    /**
+     * Keeps one profile's three counts together. Empty fields mean TikTok's count, so three empty
+     * fields forget the profile. The newest edit is kept when there are too many profiles.
+     */
+    public static SaveResult save(String uid, Map<Metric, String> fields) {
+        if (!otherAccount(uid)) return SaveResult.ACCOUNT_CHANGED;
+        if (fields == null) return SaveResult.INVALID_VALUE;
+        EnumMap<Metric, Number> values = new EnumMap<>(Metric.class);
+        try {
+            for (Metric metric : Metric.values()) {
+                Number value = LocalProfileCounts.parseValue(metric, fields.get(metric));
+                if (value != null) values.put(metric, value);
+            }
+        } catch (IllegalArgumentException invalid) {
+            return SaveResult.INVALID_VALUE;
+        }
+        synchronized (Setting.class) {
+            try {
+                Map<String, Map<Metric, Number>> profiles = new LinkedHashMap<>(parsed().profiles);
+                profiles.remove(uid);
+                if (!values.isEmpty()) profiles.put(uid, values);
+                Iterator<String> oldest = profiles.keySet().iterator();
+                while (profiles.size() > MAX_PROFILES && oldest.hasNext()) {
+                    oldest.next();
+                    oldest.remove();
+                }
+                String text = encode(profiles);
+                decode(text);
+                return Settings.LOCAL_OTHER_PROFILE_VALUES.save(text) ? SaveResult.SAVED : SaveResult.FAILED;
+            } catch (JSONException malformed) {
+                Logger.printException(() -> "Local edits on other profiles: could not save counts", malformed);
+                return SaveResult.FAILED;
+            }
+        }
+    }
+
+    private static String encode(Map<String, Map<Metric, Number>> profiles) throws JSONException {
+        if (profiles.isEmpty()) return "";
+        JSONObject encoded = new JSONObject();
+        for (Map.Entry<String, Map<Metric, Number>> entry : profiles.entrySet()) {
+            JSONObject counts = new JSONObject();
+            for (Map.Entry<Metric, Number> count : entry.getValue().entrySet()) {
+                counts.put(count.getKey().key, count.getValue());
+            }
+            encoded.put(entry.getKey(), counts);
+        }
+        return new JSONObject().put("schema", 1).put("profiles", encoded).toString();
+    }
+
+    private static Parsed parsed() throws JSONException {
+        String text = Settings.LOCAL_OTHER_PROFILE_VALUES.savedValue();
+        Parsed found = cached;
+        if (found != null && found.text.equals(text)) return found;
+        try {
+            found = decode(text);
+            rejectedText = null;
+        } catch (JSONException malformed) {
+            if (!text.equals(rejectedText)) {
+                rejectedText = text;
+                Logger.printException(() -> "Local edits on other profiles: could not read counts", malformed);
+            }
+            throw malformed;
+        }
+        cached = found;
+        return found;
+    }
+
+    private static Parsed decode(String text) throws JSONException {
+        if (text.isEmpty()) return new Parsed(text, Collections.emptyMap());
+        if (text.getBytes(StandardCharsets.UTF_8).length > MAX_BYTES) throw new JSONException("Counts exceed limit");
+        JSONObject root = new JSONObject(text);
+        if (root.length() != 2 || !(root.get("schema") instanceof Integer) || root.getInt("schema") != 1) {
+            throw new JSONException("Unknown counts schema");
+        }
+        JSONObject source = root.getJSONObject("profiles");
+        if (source.length() > MAX_PROFILES) throw new JSONException("Too many profiles");
+        Map<String, Map<Metric, Number>> profiles = new LinkedHashMap<>();
+        for (Iterator<String> ids = source.keys(); ids.hasNext();) {
+            String uid = ids.next();
+            if (!LocalProfileCounts.validUid(uid)) throw new JSONException("Invalid profile");
+            JSONObject entry = source.getJSONObject(uid);
+            EnumMap<Metric, Number> values = new EnumMap<>(Metric.class);
+            for (Iterator<String> keys = entry.keys(); keys.hasNext();) {
+                String key = keys.next();
+                Metric metric = null;
+                for (Metric candidate : Metric.values()) if (candidate.key.equals(key)) metric = candidate;
+                Object raw = entry.get(key);
+                if (metric == null || !(raw instanceof Integer || raw instanceof Long)) {
+                    throw new JSONException("Invalid count value");
+                }
+                try {
+                    values.put(metric, LocalProfileCounts.parseValue(metric, raw.toString()));
+                } catch (IllegalArgumentException invalid) {
+                    throw new JSONException("Count outside range");
+                }
+            }
+            profiles.put(uid, Collections.unmodifiableMap(values));
+        }
+        return new Parsed(text, Collections.unmodifiableMap(profiles));
+    }
+
+    // ---- pictures ----
+
+    /** Where this profile's picture of this kind is kept, in TikTok's private files. */
+    static File file(Context context, String uid, Picture kind) {
+        return new File(new File(context.getFilesDir(), DIRECTORY), fileStem(uid) + "_" + kind.suffix);
+    }
+
+    /** The ID itself when it's a plain one, a digest of it otherwise, so it's always a safe file name. */
+    static String fileStem(String uid) {
+        if (uid.length() <= 64 && uid.matches("[0-9A-Za-z_-]+")) return uid;
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256").digest(uid.getBytes(StandardCharsets.UTF_8));
+            StringBuilder hex = new StringBuilder("h");
+            for (byte part : digest) hex.append(Character.forDigit((part >> 4) & 0xf, 16)).append(Character.forDigit(part & 0xf, 16));
+            return hex.toString();
+        } catch (NoSuchAlgorithmException missing) {
+            return "h" + Integer.toHexString(uid.hashCode());
+        }
+    }
+
+    public static boolean hasPicture(@Nullable Context context, @Nullable String uid, Picture kind) {
+        return context != null && LocalProfileCounts.validUid(uid) && file(context, uid, kind).isFile();
+    }
+
+    /** A picked picture made ready to keep, not kept yet. */
+    public static final class Prepared {
+        final Bitmap picture;
+        final Picture kind;
+
+        Prepared(Bitmap picture, Picture kind) {
+            this.picture = picture;
+            this.kind = kind;
+        }
+    }
+
+    /**
+     * Reads the picked file whole and cuts it down: a centred square for a profile picture, the
+     * whole picture at no more than {@link #COVER_SIDE} pixels long for a cover. Nothing is
+     * written, so a file that isn't a picture changes nothing.
+     */
+    public static Prepared prepare(InputStream in, Picture kind) throws IOException {
+        byte[] bytes;
+        try (InputStream source = in) {
+            bytes = CustomBadge.readAtMost(source, CustomBadge.MAX_BYTES);
+        }
+        if (bytes == null) throw new CustomBadge.Rejected(true, "over " + CustomBadge.MAX_BYTES + " bytes");
+        Bitmap decoded = CustomBadge.decode(bytes, kind == Picture.AVATAR ? AVATAR_SIDE : COVER_SIDE / 2);
+        if (decoded == null || decoded.getWidth() <= 0 || decoded.getHeight() <= 0) {
+            throw new CustomBadge.Rejected(false, "not a picture");
+        }
+        int width = decoded.getWidth(), height = decoded.getHeight();
+        Bitmap result;
+        if (kind == Picture.AVATAR) {
+            result = Bitmap.createBitmap(AVATAR_SIDE, AVATAR_SIDE, Bitmap.Config.ARGB_8888);
+            int side = Math.min(width, height);
+            Rect from = new Rect((width - side) / 2, (height - side) / 2, (width + side) / 2, (height + side) / 2);
+            new Canvas(result).drawBitmap(decoded, from, new RectF(0, 0, AVATAR_SIDE, AVATAR_SIDE),
+                    new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG));
+        } else {
+            float scale = Math.min(1f, (float) COVER_SIDE / Math.max(width, height));
+            result = scale >= 1f ? decoded : Bitmap.createScaledBitmap(decoded,
+                    Math.max(1, Math.round(width * scale)), Math.max(1, Math.round(height * scale)), true);
+        }
+        return new Prepared(result, kind);
+    }
+
+    /** Keeps the prepared picture for this profile in place of an older one, and shows it. */
+    public static void keep(Context context, String uid, Prepared prepared) throws IOException {
+        if (!LocalProfileCounts.validUid(uid)) throw new IOException("No profile to keep a picture for");
+        File target = file(context, uid, prepared.kind);
+        File folder = target.getParentFile();
+        if (folder == null || !folder.mkdirs() && !folder.isDirectory()) throw new IOException("No folder for pictures");
+        File temp = new File(target.getPath() + ".tmp");
+        try (FileOutputStream out = new FileOutputStream(temp)) {
+            boolean written = prepared.kind == Picture.AVATAR
+                    ? prepared.picture.compress(Bitmap.CompressFormat.PNG, 100, out)
+                    : prepared.picture.compress(Bitmap.CompressFormat.JPEG, 90, out);
+            if (!written) throw new IOException("Picture encode failed");
+            out.getFD().sync();
+        } catch (IOException failure) {
+            if (!temp.delete()) temp.deleteOnExit();
+            throw failure;
+        }
+        if (!temp.renameTo(target)) {
+            if (!temp.delete()) temp.deleteOnExit();
+            throw new IOException("Could not keep the picture");
+        }
+        synchronized (PICTURES) {
+            PICTURES.put(target.getPath(), new Kept(prepared.picture, target.lastModified(), target.length()));
+            trimPictures();
+        }
+        refresh(uid);
+    }
+
+    /**
+     * Puts this profile back to TikTok's values: forgets its counts and deletes its pictures.
+     * True when nothing of it is left.
+     */
+    public static boolean reset(@Nullable Context context, String uid) {
+        if (!LocalProfileCounts.validUid(uid)) return false;
+        boolean counts = save(uid, emptyFields()) == SaveResult.SAVED;
+        boolean pictures = true;
+        if (context != null) {
+            for (Picture kind : Picture.values()) {
+                File kept = file(context, uid, kind);
+                synchronized (PICTURES) {
+                    PICTURES.remove(kept.getPath());
+                }
+                if (kept.exists() && !kept.delete()) pictures = false;
+            }
+        }
+        refresh(uid);
+        return counts && pictures;
+    }
+
+    private static Map<Metric, String> emptyFields() {
+        EnumMap<Metric, String> fields = new EnumMap<>(Metric.class);
+        for (Metric metric : Metric.values()) fields.put(metric, "");
+        return fields;
+    }
+
+    private static final class Kept {
+        final Bitmap bitmap;
+        final long modified, length;
+
+        Kept(Bitmap bitmap, long modified, long length) {
+            this.bitmap = bitmap;
+            this.modified = modified;
+            this.length = length;
+        }
+    }
+
+    /** The kept picture already in memory, or null when it has to be read first. */
+    @Nullable private static Bitmap inMemory(File kept) {
+        synchronized (PICTURES) {
+            Kept found = PICTURES.get(kept.getPath());
+            if (found == null) return null;
+            if (found.modified == kept.lastModified() && found.length == kept.length()) return found.bitmap;
+            PICTURES.remove(kept.getPath());
+            return null;
+        }
+    }
+
+    @Nullable private static Bitmap read(File kept) {
+        if (!kept.isFile()) return null;
+        try {
+            Bitmap bitmap = BitmapFactory.decodeFile(kept.getPath());
+            if (bitmap == null) return null;
+            synchronized (PICTURES) {
+                PICTURES.put(kept.getPath(), new Kept(bitmap, kept.lastModified(), kept.length()));
+                trimPictures();
+            }
+            return bitmap;
+        } catch (RuntimeException | OutOfMemoryError failure) {
+            Logger.printException(() -> "Local edits on other profiles: could not read a picture", failure);
+            return null;
+        }
+    }
+
+    private static void trimPictures() {
+        Iterator<String> oldest = PICTURES.keySet().iterator();
+        while (PICTURES.size() > CACHED_PICTURES && oldest.hasNext()) {
+            oldest.next();
+            oldest.remove();
+        }
+    }
+
+    // ---- hooks ----
+
+    /**
+     * From the bind of the avatar at the top of a profile (ProfileAvatarAssem), with its
+     * AvatarComponentView and the profile's User. Never throws.
+     */
+    public static void onHeaderAvatar(View avatar, Object user) {
+        try {
+            if (avatar == null) return;
+            HookStatus.bound(FAMILY, "avatar bind");
+            Object real = Reflect.invoke(avatar, "getRealAvatarView");
+            View target = real instanceof View ? (View) real : avatar;
+            show(target, Reflect.string(user, "getUid", "uid"), Picture.AVATAR);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not reach the avatar", error);
+        }
+    }
+
+    /**
+     * From the bind of a profile's picture background (ProfileBackgroundComponent), with the
+     * image view the background loads into and the profile's common info. Never throws.
+     */
+    public static void onCover(View image, Object commonInfo) {
+        try {
+            if (image == null) return;
+            HookStatus.bound(FAMILY, "cover bind");
+            Object profile = Reflect.property(commonInfo, "getUserProfileInfo", "userProfileInfo");
+            show(image, Reflect.string(profile, "getUid", "uid"), Picture.COVER);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not reach the cover", error);
+        }
+    }
+
+    private static final class Shown {
+        final String uid;
+        final Picture kind;
+
+        Shown(String uid, Picture kind) {
+            this.uid = uid;
+            this.kind = kind;
+        }
+    }
+
+    /** Draws the kept picture over {@code target}, or takes ours off when there's none to show. */
+    static void show(View target, @Nullable String uid, Picture kind) {
+        synchronized (SHOWN) {
+            if (uid == null) SHOWN.remove(target);
+            else SHOWN.put(target, new Shown(uid, kind));
+        }
+        Context context = target.getContext();
+        if (uid == null || context == null || !enabled() || !otherAccount(uid)) {
+            clear(target);
+            return;
+        }
+        File kept = file(context, uid, kind);
+        Bitmap ready = inMemory(kept);
+        if (ready != null) {
+            wear(target, ready, kind);
+            return;
+        }
+        if (!kept.isFile()) {
+            clear(target);
+            return;
+        }
+        boolean queued = Utils.runOnBackgroundThread(() -> {
+            Bitmap read = read(kept);
+            // The main thread's own queue: a view's post waits for an attach that a bind ahead of
+            // the screen may never get.
+            Utils.runOnMainThread(() -> {
+                if (!stillShowing(target, uid, kind)) return;
+                if (read != null && enabled()) wear(target, read, kind);
+                else clear(target);
+            });
+        });
+        if (!queued) clear(target);
+    }
+
+    private static boolean stillShowing(View target, String uid, Picture kind) {
+        synchronized (SHOWN) {
+            Shown shown = SHOWN.get(target);
+            return shown != null && shown.kind == kind && shown.uid.equals(uid);
+        }
+    }
+
+    private static void wear(View target, Bitmap bitmap, Picture kind) {
+        Drawable current = target.getForeground();
+        if (current instanceof Overlay && ((Overlay) current).bitmap == bitmap) return;
+        if (!(current instanceof Overlay)) {
+            synchronized (ORIGINAL) {
+                ORIGINAL.put(target, current);
+            }
+        }
+        target.setForeground(new Overlay(bitmap, kind == Picture.AVATAR));
+        HookStatus.bound(FAMILY, kind == Picture.AVATAR ? "avatar shown" : "cover shown");
+    }
+
+    private static void clear(View target) {
+        if (!(target.getForeground() instanceof Overlay)) return;
+        Drawable original;
+        synchronized (ORIGINAL) {
+            original = ORIGINAL.remove(target);
+        }
+        target.setForeground(original);
+    }
+
+    /** Shows a saved or reset picture on the views bound to that profile right away. */
+    static void refresh(String uid) {
+        List<View> bound = new ArrayList<>();
+        List<Picture> kinds = new ArrayList<>();
+        synchronized (SHOWN) {
+            for (Map.Entry<View, Shown> entry : SHOWN.entrySet()) {
+                if (entry.getValue().uid.equals(uid)) {
+                    bound.add(entry.getKey());
+                    kinds.add(entry.getValue().kind);
+                }
+            }
+        }
+        for (int index = 0; index < bound.size(); index++) {
+            View view = bound.get(index);
+            Picture kind = kinds.get(index);
+            Utils.runOnMainThread(() -> show(view, uid, kind));
+        }
+    }
+
+    /** The picture filling its bounds, cropped from the centre, round for a profile picture. */
+    static final class Overlay extends Drawable {
+        final Bitmap bitmap;
+        final boolean round;
+        private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
+        private final BitmapShader shader;
+        private final Matrix matrix = new Matrix();
+
+        Overlay(Bitmap bitmap, boolean round) {
+            this.bitmap = bitmap;
+            this.round = round;
+            shader = new BitmapShader(bitmap, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP);
+            paint.setShader(shader);
+        }
+
+        @Override public void draw(@NonNull Canvas canvas) {
+            Rect bounds = getBounds();
+            if (bounds.isEmpty() || bitmap.getWidth() <= 0 || bitmap.getHeight() <= 0) return;
+            float scale = Math.max((float) bounds.width() / bitmap.getWidth(), (float) bounds.height() / bitmap.getHeight());
+            matrix.setScale(scale, scale);
+            matrix.postTranslate(bounds.left + (bounds.width() - bitmap.getWidth() * scale) / 2f,
+                    bounds.top + (bounds.height() - bitmap.getHeight() * scale) / 2f);
+            shader.setLocalMatrix(matrix);
+            if (round) {
+                canvas.drawCircle(bounds.exactCenterX(), bounds.exactCenterY(),
+                        Math.min(bounds.width(), bounds.height()) / 2f, paint);
+            } else {
+                canvas.drawRect(bounds, paint);
+            }
+        }
+
+        @Override public void setAlpha(int alpha) {
+            paint.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override public void setColorFilter(@Nullable ColorFilter filter) {
+            paint.setColorFilter(filter);
+            invalidateSelf();
+        }
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+    }
+}

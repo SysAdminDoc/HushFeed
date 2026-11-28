@@ -3394,3 +3394,25 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 Glass sheets and menus	Şüşə panellər və menyular
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
 Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	Şərh panelini, paylaşma panelini, videoya uzun basanda açılan menyunu, profilin yan menyusunu və Hushfeed-in öz pəncərələrini öz rənglərində, nazik açıq kənarla şüşə kimi göstərir. Android 12 və sonrakı versiyalarda arxalarında qalan bulanıqlaşır. Şüşənin qeyri-şəffaflığı və Kapsulun küncləri onların nə qədər sıx və nə qədər yumru olduğunu təyin edir. LIVE otağının öz panelləri olduğu kimi qalır.
+# context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
+Local edits on other profiles	Digər profillərdə yerli düzəlişlər
+# context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows
+Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	Başqasının profilində @istifadəçi adının altına «Bu telefonda düzəlt» düyməsi əlavə edir. Onun izləyici, izlənilən və bəyənmə saylarını təyin et, o hesab üçün profil şəkli və örtük seç. Örtük yalnız TikTok-un şəkilli fon göstərdiyi yerdə görünür. Hamısı bu telefonda saxlanılır, TikTok-a heç nə göndərilmir və redaktordakı «TikTok dəyərləri» profili əvvəlki halına qaytarır.
+# context: Small button under the @username on someone else's profile; opens an editor whose changes show only on this phone
+Edit on this phone	Bu telefonda düzəlt
+# context: Explanation at the top of the editor for someone else's profile counts and pictures
+Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.	TikTok-un sayını göstərmək üçün sahəni boş burax. Bunları yalnız bu telefon göstərir və TikTok-a heç nə göndərilmir.
+# context: Button in the editor for someone else's profile: choose a photo to show as their avatar on this phone
+Pick a profile picture	Profil şəkli seç
+# context: Button in the editor for someone else's profile: choose a photo to show as their profile cover (background) on this phone
+Pick a cover	Örtük seç
+# context: Dialog button in the editor for someone else's profile: drop this phone's counts and pictures for it and show TikTok's own again
+Use TikTok's	TikTok dəyərləri
+# context: Toast and editor status line after a picked picture is kept for someone else's profile
+Picture saved on this phone	Şəkil bu telefonda saxlanıldı
+# context: Toast when a picked picture for someone else's profile couldn't be read or kept, after the editor was closed
+Couldn't use that picture. Pick another.	Bu şəkil işlənmədi. Başqasını seçin.
+# context: Toast after saving counts for someone else's profile; they show once the profile is opened again
+Saved. Open the profile again.	Saxlanıldı. Profili yenidən aç.
+# context: Toast after Use TikTok's: someone else's profile shows TikTok's own counts once it's opened again
+Reset to TikTok's. Open the profile again.	TikTok dəyərləri qayıtdı. Profili yenidən aç.

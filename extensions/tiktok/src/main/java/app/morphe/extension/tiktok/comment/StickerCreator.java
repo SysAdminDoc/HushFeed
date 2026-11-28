@@ -201,7 +201,7 @@ public final class StickerCreator {
     }
 
     /** Android's photo picker on 13 and later, any app that hands out images before that. */
-    static Intent pickIntent() {
+    public static Intent pickIntent() {
         if (Build.VERSION.SDK_INT >= 33) {
             Intent intent = new Intent("android.provider.action.PICK_IMAGES");
             intent.setType("image/*");

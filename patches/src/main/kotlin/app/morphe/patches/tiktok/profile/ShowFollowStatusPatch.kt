@@ -82,7 +82,8 @@ val showFollowStatusPatch = bytecodePatch(
         "accounts in your follow lists that don't. On by default. Turn it off in Hushfeed " +
         "settings > App. Separate switches add the month an account was made and what changed " +
         "on a profile since your last visit. Optional local " +
-        "counts and appearance controls apply to your own profile.",
+        "counts and appearance controls apply to your own profile, and local edits to " +
+        "other people's profiles show only on this phone.",
     default = true,
 ) {
     category("Interaction")
@@ -131,5 +132,6 @@ val showFollowStatusPatch = bytecodePatch(
         }
         hookLocalProfileCounts()
         hookLocalProfileAppearance()
+        hookLocalOtherProfiles(commonInfo)
     }
 }

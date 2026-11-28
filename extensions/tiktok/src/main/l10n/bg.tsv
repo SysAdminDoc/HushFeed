@@ -3397,3 +3397,25 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 Glass sheets and menus	Стъклени панели и менюта
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
 Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	Показва панела с коментари, панела за споделяне, менюто при задържане върху видео, страничното меню на профила и собствените прозорци на Hushfeed като стъкло в техния си цвят, с тънък светъл ръб. На Android 12 и по-нови това зад тях се размазва. Плътност на стъклото и Ъгли на капсулата определят колко плътни и колко заоблени са. Собствените панели на LIVE стая остават както са.
+# context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
+Local edits on other profiles	Локални промени в чужди профили
+# context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows
+Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	Добавя бутон „Промяна на този телефон“ под @потребителското име в профила на друг човек. Задайте броя последователи, последвани и харесвания и изберете снимка на профила и корица за този акаунт. Корицата се вижда само там, където TikTok показва фон със снимка. Всичко остава на този телефон, нищо не се изпраща до TikTok, а „Стойности от TikTok“ в редактора връща профила какъвто беше.
+# context: Small button under the @username on someone else's profile; opens an editor whose changes show only on this phone
+Edit on this phone	Промяна на този телефон
+# context: Explanation at the top of the editor for someone else's profile counts and pictures
+Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.	Оставете поле празно, за да се вижда броят от TikTok. Само този телефон показва тези стойности и нищо не се изпраща до TikTok.
+# context: Button in the editor for someone else's profile: choose a photo to show as their avatar on this phone
+Pick a profile picture	Избор на снимка на профила
+# context: Button in the editor for someone else's profile: choose a photo to show as their profile cover (background) on this phone
+Pick a cover	Избор на корица
+# context: Dialog button in the editor for someone else's profile: drop this phone's counts and pictures for it and show TikTok's own again
+Use TikTok's	Стойности от TikTok
+# context: Toast and editor status line after a picked picture is kept for someone else's profile
+Picture saved on this phone	Снимката е запазена на телефона
+# context: Toast when a picked picture for someone else's profile couldn't be read or kept, after the editor was closed
+Couldn't use that picture. Pick another.	Снимката не може да се ползва. Изберете друга.
+# context: Toast after saving counts for someone else's profile; they show once the profile is opened again
+Saved. Open the profile again.	Запазено. Отворете профила отново.
+# context: Toast after Use TikTok's: someone else's profile shows TikTok's own counts once it's opened again
+Reset to TikTok's. Open the profile again.	Възстановено. Отворете профила отново.

@@ -1,0 +1,154 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.patches.tiktok.profile
+
+import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.getReference
+import app.morphe.util.numberOfParameterRegisters
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import org.junit.Assert.*
+import org.junit.Test
+import java.io.File
+
+/**
+ * Local edits on other profiles (#549), held to each declared build: the profile avatar's bind
+ * and the picture background's bind resolve to one method each, the views they hand on are the
+ * View types the extension takes, and the hooks go in at the top where nothing jumps.
+ */
+class LocalOtherProfileAnchorsTest {
+    companion object {
+        private val cache = mutableMapOf<String, Map<String, ClassDef>>()
+        private const val EXTENSION = "Lapp/morphe/extension/tiktok/profile/LocalOtherProfiles;"
+    }
+
+    @Test fun `the avatar bind is one User method that reads one avatar view`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val bind = classes.getValue(PROFILE_AVATAR_ASSEM).headerAvatarBind()
+            assertNotNull("$version: no single (User)V bind in ProfileAvatarAssem", bind)
+            val field = bind!!.avatarComponentField()
+            assertNotNull("$version: the bind reads no single AvatarComponentView", field)
+            assertEquals(PROFILE_AVATAR_ASSEM, field!!.definingClass)
+            assertTrue("$version: AvatarComponentView is no View", extendsFramework(classes, AVATAR_COMPONENT_VIEW,
+                setOf("Landroid/widget/RelativeLayout;", "Landroid/widget/FrameLayout;", "Landroid/widget/LinearLayout;",
+                    "Landroid/view/ViewGroup;", "Landroid/view/View;")))
+            // The User the hook reads is the bind's own argument: TikTok's real model class.
+            assertTrue(classes.containsKey(PROFILE_USER))
+            // The avatar's view really is what the bind loads: it calls into that view.
+            assertTrue("$version: the bind never uses the avatar view", bind.implementation!!.instructions.any {
+                it.getReference<MethodReference>()?.definingClass == AVATAR_COMPONENT_VIEW
+            })
+            assertEntryIsFree(version, bind)
+
+            val patched = MutableMethod(bind).apply { addAvatarHook(field) }
+            val head = patched.implementation!!.instructions.take(4)
+            assertEquals(listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.INVOKE_STATIC),
+                head.map { it.opcode })
+            assertEquals(field.name, head[1].getReference<FieldReference>()!!.name)
+            assertEquals("$EXTENSION->onHeaderAvatar(Landroid/view/View;Ljava/lang/Object;)V",
+                head[3].getReference<MethodReference>().toString())
+            val parameters = bind.implementation!!.registerCount - bind.numberOfParameterRegisters
+            assertEquals("p0", parameters, (head[0] as TwoRegisterInstruction).registerB)
+            assertEquals("p1", parameters + 1, (head[2] as TwoRegisterInstruction).registerB)
+            assertStockKept(bind, patched, 4)
+        }
+    }
+
+    @Test fun `the picture background bind is the one that reads the image list and sets one image view`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val component = classes.getValue(PROFILE_BACKGROUND_COMPONENT)
+            val bind = component.backgroundImageBind()
+            assertNotNull("$version: no single picture background bind", bind)
+            val field = bind!!.backgroundImageField()
+            assertNotNull("$version: the bind sets no single SmartImageView", field)
+            assertTrue("$version: SmartImageView is no ImageView",
+                extendsFramework(classes, SMART_IMAGE_VIEW, setOf("Landroid/widget/ImageView;")))
+            // The common info getter the hook calls is BaseUIComponent's, which the component extends.
+            assertTrue("$version: ProfileBackgroundComponent left BaseUIComponent",
+                chain(classes, PROFILE_BACKGROUND_COMPONENT).contains(BASE_UI_COMPONENT))
+            val getter = classes.getValue(BASE_UI_COMPONENT).commonInfoGetter()
+            assertNotNull("$version: no single common info getter", getter)
+            // The video background's bind takes the same argument and is left alone.
+            val others = component.methods.filter { method ->
+                method != bind && method.parameterTypes.map(CharSequence::toString) == listOf(PROFILE_BG_INFO)
+            }
+            assertTrue("$version: no second ProfileBgInfo bind, so the shape rule proves less", others.isNotEmpty())
+            assertEntryIsFree(version, bind)
+
+            val patched = MutableMethod(bind).apply { addCoverHook(field!!, getter!!) }
+            val head = patched.implementation!!.instructions.take(5)
+            assertEquals(listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL,
+                Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_STATIC), head.map { it.opcode })
+            assertEquals(field!!.name, head[1].getReference<FieldReference>()!!.name)
+            assertEquals(getter!!.name, head[2].getReference<MethodReference>()!!.name)
+            assertEquals(0, (head[3] as OneRegisterInstruction).registerA)
+            assertEquals("$EXTENSION->onCover(Landroid/view/View;Ljava/lang/Object;)V",
+                head[4].getReference<MethodReference>().toString())
+            assertStockKept(bind, patched, 5)
+        }
+    }
+
+    /** Two locals below v16 free at entry, nothing branching onto the first instruction, and no try block starting there. */
+    private fun assertEntryIsFree(version: String, method: Method) {
+        val implementation = method.implementation!!
+        assertTrue("$version: ${method.name} has no two free registers",
+            implementation.registerCount - method.numberOfParameterRegisters >= 2)
+        var offset = 0
+        for (instruction in implementation.instructions) {
+            if (instruction is OffsetInstruction) {
+                assertNotEquals("$version: something in ${method.name} jumps to its first instruction",
+                    0, offset + instruction.codeOffset)
+            }
+            offset += instruction.codeUnits
+        }
+        assertTrue("$version: a try block starts at ${method.name}'s first instruction",
+            implementation.tryBlocks.none { it.startCodeAddress == 0 })
+    }
+
+    /** The stock body follows the hook unchanged, NOP padding aside. */
+    private fun assertStockKept(stock: Method, patched: MutableMethod, added: Int) {
+        val before = stock.implementation!!.instructions.filter { it.opcode != Opcode.NOP }.map { it.opcode }
+        val after = patched.implementation!!.instructions.drop(added).filter { it.opcode != Opcode.NOP }.map { it.opcode }
+        assertEquals(before, after)
+    }
+
+    private fun chain(classes: Map<String, ClassDef>, type: String): List<String> {
+        val types = mutableListOf(type)
+        var current = classes[type]
+        while (current != null && types.size < 16) {
+            val parent = current.superclass ?: break
+            types += parent
+            current = classes[parent]
+        }
+        return types
+    }
+
+    /** The first framework class above [type] is one of [framework]. */
+    private fun extendsFramework(classes: Map<String, ClassDef>, type: String, framework: Set<String>): Boolean =
+        chain(classes, type).firstOrNull { it.startsWith("Landroid/") } in framework
+
+    private fun classes(apk: File): Map<String, ClassDef> = synchronized(cache) {
+        cache.getOrPut(apk.absolutePath) {
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = HashMap<String, ClassDef>()
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) classes.putIfAbsent(classDef.type, classDef)
+            }
+            classes
+        }
+    }
+}

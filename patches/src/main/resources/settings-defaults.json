@@ -888,9 +888,11 @@
       "show_profile_changes",
       "yellow_private_lists",
       "local_profile_counts",
+      "local_other_profiles",
       "local_profile_verified_badge",
       "hide_own_profile_restriction_notice",
-      "local_profile_count_values"
+      "local_profile_count_values",
+      "local_other_profile_values"
     ],
     "Show the progress bar": [
       "show_seekbar",
@@ -3901,6 +3903,18 @@
       "key": "local_hide_button_position",
       "type": "string",
       "default": ""
+    },
+    "local_other_profile_values": {
+      "field": "LOCAL_OTHER_PROFILE_VALUES",
+      "key": "local_other_profile_values",
+      "type": "string",
+      "default": ""
+    },
+    "local_other_profiles": {
+      "field": "LOCAL_OTHER_PROFILES",
+      "key": "local_other_profiles",
+      "type": "boolean",
+      "default": false
     },
     "local_profile_count_values": {
       "field": "LOCAL_PROFILE_COUNT_VALUES",

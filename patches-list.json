@@ -11863,7 +11863,7 @@
     },
     {
       "name": "Show follow status",
-      "description": "Shows on a profile whether that person follows you back, and marks accounts in your follow lists that don't. On by default. Turn it off in Hushfeed settings > App. Separate switches add the month an account was made and what changed on a profile since your last visit. Optional local counts and appearance controls apply to your own profile.",
+      "description": "Shows on a profile whether that person follows you back, and marks accounts in your follow lists that don't. On by default. Turn it off in Hushfeed settings > App. Separate switches add the month an account was made and what changed on a profile since your last visit. Optional local counts and appearance controls apply to your own profile, and local edits to other people's profiles show only on this phone.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
@@ -11954,6 +11954,15 @@
           "values": null
         },
         {
+          "key": "local_other_profiles",
+          "title": "Default: local other profiles",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "local_profile_verified_badge",
           "title": "Default: local profile verified badge",
           "description": null,
@@ -11974,6 +11983,15 @@
         {
           "key": "local_profile_count_values",
           "title": "Default: local profile count values",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "local_other_profile_values",
+          "title": "Default: local other profile values",
           "description": null,
           "required": false,
           "type": "kotlin.String",

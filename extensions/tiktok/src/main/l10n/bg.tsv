@@ -3367,3 +3367,113 @@ Show notices at the top	Показване на известията горе
 Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it.	Поставя известията на Hushfeed, например за завършено запазване или „Отмени“ след блокиране, точно под лентата на състоянието вместо над лентата с раздели. Плъзнете известие наляво или надясно, за да го затворите.
 Blur behind notices	Размазване зад известията
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.	Размазва видеото зад известията на Hushfeed, така че да приличат на матово стъкло. Изисква Android 12 или по-нов. Извън видео запазват обичайния тъмен вид.
+%1$s ads, skipped %2$s times. Tap to manage them.	Реклами: %1$s, пропуснати пъти: %2$s. Докоснете за управление.
+%1$s s · skipped %2$s times · %3$s	%1$s с · пропусната пъти: %2$s · %3$s
+Ad	Реклама
+Adds Mark ad to a video's share sheet, where you cut the ad out of the video.	Добавя „Маркирай реклама“ в менюто за споделяне, откъдето изрязвате рекламата от видеото.
+Also looks for the ad played slightly faster or slower.	Търси и същата реклама, пусната малко по-бързо или по-бавно.
+Check on mobile data	Проверка през мобилни данни
+Check upcoming videos	Предварителна проверка на следващите видеа
+Couldn't load this video. Check the connection and try again.	Видеото не може да се зареди. Проверете връзката и опитайте отново.
+Delete "%1$s"?	Изтриване на „%1$s“?
+Delete all	Изтрий всички
+Delete every marked ad?	Изтриване на всички маркирани реклами?
+Downloading the sound…	Изтегляне на звука…
+Downloading the video…	Изтегляне на видеото…
+Each check downloads the video's sound, usually a few hundred kilobytes.	Всяка проверка изтегля звука на видеото, обикновено няколкостотин килобайта.
+Find sped up copies	Откриване на ускорени копия
+Loading the video and its sound…	Зареждане на видеото и звука…
+Normal: finds more, may skip by mistake	Нормално: намира повече, може да прескочи по погрешка
+Strict: only clear matches	Строго: само ясни съвпадения
+Very strict: only the clearest matches	Много строго: само най-ясните съвпадения
+Mark ad	Маркирай реклама
+Mark ad in the share sheet	„Маркирай реклама“ в менюто за споделяне
+Mark an ad	Маркиране на реклама
+Mark an ad once in any video, and wherever its sound plays again, even under music or noise, HushFeed skips past it.	Маркирайте реклама веднъж в което и да е видео и където звукът й се появи отново, дори под музика или шум, тя ще бъде прескочена.
+Marked ads	Маркирани реклами
+Match strictness	Строгост на съвпадение
+Move on from ad-only videos	Преминаване нататък при видеа само с реклама
+Name	Име
+None yet. In a video, tap Share, then Mark ad, and choose where the ad starts and ends.	Все още няма. Във видео натиснете „Споделяне“, после „Маркирай реклама“ и изберете началото и края на рекламата.
+Open a video first	Първо отворете видео
+Play ad	Пусни рекламата
+Reading the sound…	Анализиране на звука…
+Recent checks	Последни проверки
+Rename	Преименувай
+Saved "%1$s", but its sound is weak. A longer or louder cut is found more reliably.	„%1$s“ е запазена, но звукът й е слаб. По-дълъг или по-силен отрязък се разпознава по-надеждно.
+Saved "%1$s". This ad will be skipped in other videos.	„%1$s“ е запазена. Тази реклама ще се пропуска в другите видеа.
+Show a notice when skipping	Показване на известие при пропускане
+Skip ads by sound	Пропускане на реклами по звук
+Skip marked ads	Пропускай маркираните реклами
+Watch it	Гледай
+When the ad is the whole video, go to the next one instead of jumping to its end.	Когато рекламата е цялото видео, премини към следващото вместо към края му.
+Use shared ad database	Използвай общата база с реклами
+Downloads marks from other users and skips their ads too. Your own marks are shared back.	Изтегля маркери от други потребители и пропуска и техните реклами. Вашите маркери също се споделят.
+Share new marks automatically	Автоматично споделяне на нови маркери
+New marks you save are sent to the shared base so others benefit right away.	Новите маркери се изпращат в общата база, за да помагат веднага и на другите.
+Share with everyone	Сподели с всички
+Correct	Точно
+Wrong	Грешно
+Shared base	Обща база
+%1$s d %2$s h	%1$s д %2$s ч
+%1$s h %2$s min	%1$s ч %2$s мин
+%1$s min	%1$s мин
+Ad range	Обхват на рекламата
+Ads are marked in green on the progress bar. A short notice shows the ad's name, with Watch it to go back.	Рекламите се отбелязват в зелено върху лентата за прогрес. Кратко известие показва името и бутон „Гледай“ за връщане.
+Ads in the base	Реклами в базата
+Ads skipped	Пропуснати реклами
+All users	Всички потребители
+Contributors	Сътрудници
+Couldn't open the ad editor. Close the share sheet and try again.	Редакторът на реклами не може да се отвори. Затворете менюто за споделяне и опитайте отново.
+Couldn't play this video. Close the editor and try again.	Видеото не може да се възпроизведе. Затворете редактора и опитайте отново.
+In the shared base	В общата база
+Listens to the next videos in the feed before you reach them, so a marked ad is passed over from its first second.	Проверява следващите видеа във фийда предварително, така че маркираната реклама да се прескочи от първата секунда.
+Loading the shared base…	Зареждане на общата база…
+Saved everyone	Спестено на всички
+Saved others	Спестено на другите
+Skipped for others	Пропуснато за други
+The shared base can't be reached right now.	Общата база в момента е недостъпна.
+Time saved	Спестено време
+Your contribution	Вашият принос
+Your marks	Вашите маркери
+Voted down	Отхвърлени с глас
+These ads are not skipped for you. Tap Undo if you voted by mistake.	Тези реклами не се пропускат за вас. Натиснете „Отмени“, ако сте гласували по погрешка.
+Ad skipped	Рекламата е пропусната
+Ad skipped: %1$s	Пропусната реклама: %1$s
+Clear sound. This part is easy to recognise.	Ясен звук. Този отрязък се разпознава лесно.
+Discard	Отхвърли
+Discard this ad?	Отхвърляне на тази реклама?
+End earlier	Край по-рано
+End later	Край по-късно
+Everyone with Metra skips this ad too.	Всички останали потребители също ще пропускат тази реклама.
+Hold a handle still to zoom in. Pinch the strip to zoom.	Задръжте плъзгача за приближаване. Щипнете лентата за мащабиране.
+Keep editing	Продължи редакцията
+Length	Дължина
+Listen to the end	Чуй края
+Listen to the start	Чуй началото
+No ads marked yet	Все още няма маркирани реклами
+Open a video's share sheet and tap Mark ad.	Отворете менюто за споделяне на видео и натиснете „Маркирай реклама“.
+Skip this ad	Пропускай тази реклама
+Start	Начало
+Start earlier	Начало по-рано
+Start later	Начало по-късно
+The part you chose is not saved.	Избраният отрязък не е запазен.
+Too little sound to recognise. Choose a louder part.	Твърде малко звук за разпознаване. Изберете по-силен отрязък.
+Try again	Опитай отново
+Turn on the shared base in settings to share.	Включете общата база в настройките, за да споделяте.
+Weak sound. A longer or louder part is found more reliably.	Слаб звук. По-дълъг или по-силен отрязък се намира по-надеждно.
+Zoom in	Приближи
+Zoom out	Отдали
+There are no ads to export yet	Все още няма реклами за експортиране
+Couldn't open the file picker. Try again.	Изборът на файл не може да се отвори. Опитайте отново.
+Exported %1$s ads	Експортирани реклами: %1$s
+Couldn't save the backup. Try another folder.	Резервното копие не може да се запази. Опитайте друга папка.
+Imported %1$s ads, %2$s were already in the list	Импортирани реклами: %1$s, вече в списъка: %2$s
+Imported %1$s ads	Импортирани реклами: %1$s
+This file is not a Metra ad backup	Този файл не е резервно копие на реклами
+Backup	Резервно копие
+Export	Експорт
+Import	Импорт
+Save %1$s ads to a file	Запази %1$s реклами във файл
+Add ads from a backup file	Добави реклами от резервен файл
+Remove every marked ad from this phone	Премахни всички маркирани реклами от този телефон

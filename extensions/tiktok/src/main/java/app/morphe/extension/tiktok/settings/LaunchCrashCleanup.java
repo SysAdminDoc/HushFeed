@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.settings;
 
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.adskip.AdSkipPrefs;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabStore;
 import app.morphe.extension.tiktok.privacy.DeviceIdentity;
 import app.morphe.extension.tiktok.settings.preference.ReleaseNotes;
@@ -37,6 +38,7 @@ public final class LaunchCrashCleanup {
             app.morphe.extension.tiktok.profile.ProfileChanges.PREFS_NAME,
             app.morphe.extension.tiktok.feed.LiteVideoRegion.PREFS_NAME,
             app.morphe.extension.tiktok.inbox.PushDeliveryReport.PREFS_NAME,
+            AdSkipPrefs.NAME,
     };
 
     private LaunchCrashCleanup() {

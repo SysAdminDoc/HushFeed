@@ -106,6 +106,7 @@ class ExtensionHostsTest {
             // Links to other apps in bios: public pages a tap opens in that app or the browser (#549).
             "www.instagram.com", "www.snapchat.com", "www.youtube.com", "x.com", "www.twitch.tv",
             "www.threads.com", "www.facebook.com",
+            "api.sponblocktikitoki.dpdns.org", "cdn.sponblocktikitoki.dpdns.org",
         )
         /**
          * The media transport (the client, and the connection it pins to a checked address), and
@@ -117,6 +118,8 @@ class ExtensionHostsTest {
          * gesture (the README's Privacy section names all of them).
          */
         val OPENERS = setOf(
+            "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/adskip/SharedDb.java",
+            "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AdSkipMediaFetch.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/MediaTransport.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/PinnedMediaConnection.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/network/NetworkProxy.java",

@@ -9,6 +9,7 @@ package app.morphe.patches.tiktok.interaction.videooverlays
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.mutableClassDefByOrNull
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.util.addInstruction
 import app.morphe.patcher.Fingerprint
@@ -190,9 +191,19 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the music disc switches on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // Glass sheets and menus (#549): each sheet's hooks on their own, the same way: required
+        // where GlassSheetsAnchorsTest holds them, left out with a note anywhere else.
+        val glassSheets = resolveGlassSheets(PATCH_NAME, packageMetadata.versionName in declaredVersions()) {
+            mutableClassDefByOrNull(it)
+        }
         // A missing new control must not leave an otherwise failed patch partly applied.
         controls()
         badgeList()
+        // The extension reads the switch as each sheet lays out, so it needs no restart. The
+        // markers run before checkHooks, which reports the hooks this build didn't take.
+        glassSheets.forEach { it.apply() }
+        status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->checkHooks()V")
+        glassSheets.forEach { status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->${it.marker}()V") }
         // The regional Report button above the creator's avatar (issue #21). Answering false is
         // the state every region without the button already runs in.
         reportGate.guardAtEntry(

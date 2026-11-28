@@ -549,6 +549,7 @@
       "floating_bottom_bar",
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
+      "glass_sheets",
       "glass_video_blur",
       "glass_refraction",
       "glass_blur_strength",
@@ -2480,6 +2481,12 @@
     "glass_refraction": {
       "field": "GLASS_REFRACTION",
       "key": "glass_refraction",
+      "type": "boolean",
+      "default": false
+    },
+    "glass_sheets": {
+      "field": "GLASS_SHEETS",
+      "key": "glass_sheets",
       "type": "boolean",
       "default": false
     },

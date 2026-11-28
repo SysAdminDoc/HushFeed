@@ -7269,6 +7269,15 @@
           "values": null
         },
         {
+          "key": "glass_sheets",
+          "title": "Default: glass sheets",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "glass_video_blur",
           "title": "Default: glass video blur",
           "description": null,

@@ -1288,6 +1288,8 @@ public final class SettingsUi {
         Window window = dialog.getWindow();
         if (window != null) {
             window.setBackgroundDrawable(dialogPanel(dialog.getContext()));
+            // Glass sheets and menus (#549) turns the panel to glass of the same color.
+            app.morphe.extension.tiktok.feed.GlassSheets.ownDialog(window, liftedSurface());
             constrainDialogWindow(dialog, window);
             resizeForKeyboard(window);
         }

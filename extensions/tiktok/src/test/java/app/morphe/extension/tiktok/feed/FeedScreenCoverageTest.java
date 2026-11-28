@@ -347,6 +347,9 @@ public class FeedScreenCoverageTest {
         put("glass_liquid_hold", YES, NONE, NONE);
         put("glass_haptics", YES, NONE, NONE);
         put("glass_haptic_style", YES, NONE, NONE);
+        // The sheets open from a video in either window (#549). A LIVE room's share sheet is a TUX
+        // sheet too, but its own comment and gift panels aren't hooked.
+        put("glass_sheets", YES, YES, Reach.NO, "A LIVE room's own panels stay as they are.");
         // An opened video keeps the feed's status bar spacer, so it goes under the bar too (#407).
         put("see_through_status_bar", YES, YES, NONE);
         put("status_bar_shade", YES, YES, NONE);

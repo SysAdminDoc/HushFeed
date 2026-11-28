@@ -1485,6 +1485,13 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting GLASS_TAB_LENS = new BooleanSetting("glass_tab_lens", FALSE);
     /**
+     * Draws TikTok's comment sheet, its TUX sheets (the share sheet, a video's long-press menu and
+     * the rest), the profile's side menu and Hushfeed's own dialogs as glass (#549): a see-through
+     * tint of each one's own color at Glass opacity, Pill corners' radius and the bar's thin rim,
+     * with what's behind blurred on Android 12 and up (GlassSheets). Read as each sheet lays out.
+     */
+    public static final BooleanSetting GLASS_SHEETS = new BooleanSetting("glass_sheets", FALSE);
+    /**
      * With Liquid glass look on Android 12 and newer, blurs the strip of video behind the glass
      * pill instead of drawing a frost over it (#231). The strip is read back from the player's
      * surface a few times a second while the pill is on screen. Without a surface to read, the
@@ -1508,10 +1515,11 @@ public class Settings extends BaseSettings {
             "glass_refraction", FALSE, false, Setting.parent(GLASS_VIDEO_BLUR));
     /**
      * With Liquid glass look, how solid the glass's tint is: "clear", "light", "standard" or
-     * "frosted", which scale the tint by a half, three quarters, one and 1.35. Read on each draw.
+     * "frosted", which scale the tint by a half, three quarters, one and 1.35. Glass sheets and
+     * menus follow it too. Read on each draw.
      */
     public static final StringSetting GLASS_OPACITY = new StringSetting(
-            "glass_opacity", "standard", false, Setting.parent(LIQUID_GLASS_BOTTOM_BAR));
+            "glass_opacity", "standard", false, Setting.parentsAny(LIQUID_GLASS_BOTTOM_BAR, GLASS_SHEETS));
     /**
      * With Floating bottom bar, how tall the pill is: "standard" fills the bar but for a hairline
      * under it and stands 4dp above its top, "compact" is 2dp slimmer on each side. The bar keeps
@@ -1521,10 +1529,11 @@ public class Settings extends BaseSettings {
             "glass_bar_height", "standard", false, Setting.parent(FLOATING_BOTTOM_BAR));
     /**
      * With Floating bottom bar, the corners of the pill and the lens: "standard" (12dp and 8dp),
-     * "rounder" (20dp and 14dp) or "round" (half circle ends). Read on each draw.
+     * "rounder" (20dp and 14dp) or "round" (half circle ends). Glass sheets and menus round at
+     * 12dp, 20dp and 28dp. Read on each draw.
      */
     public static final StringSetting GLASS_CORNERS = new StringSetting(
-            "glass_corners", "round", false, Setting.parent(FLOATING_BOTTOM_BAR));
+            "glass_corners", "round", false, Setting.parentsAny(FLOATING_BOTTOM_BAR, GLASS_SHEETS));
     /**
      * With Glass lens on the current tab, a finger slid along the pill carries the lens, and
      * lifting it opens the tab it ended on (GlassTabSlide). Read on each touch.

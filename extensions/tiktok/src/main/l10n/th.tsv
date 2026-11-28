@@ -3367,3 +3367,113 @@ Show notices at the top	แสดงการแจ้งเตือนด้�
 Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it.	วางการแจ้งเตือนของ Hushfeed เช่น การบันทึกที่เสร็จแล้วหรือปุ่มเลิกทำหลังการบล็อก ไว้ใต้แถบสถานะแทนที่จะอยู่เหนือแถบแท็บ ปัดการแจ้งเตือนไปทางซ้ายหรือขวาเพื่อปิด
 Blur behind notices	เบลอด้านหลังการแจ้งเตือน
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.	เบลอวิดีโอด้านหลังการแจ้งเตือนของ Hushfeed ให้ดูเหมือนกระจกฝ้า ต้องใช้ Android 12 ขึ้นไป เมื่อไม่ได้อยู่บนวิดีโอจะยังคงเป็นสีเข้มแบบปกติ
+%1$s ads, skipped %2$s times. Tap to manage them.	โฆษณา %1$s รายการ ข้ามแล้ว %2$s ครั้ง แตะเพื่อจัดการ
+%1$s s · skipped %2$s times · %3$s	%1$s วิ · ข้ามแล้ว %2$s ครั้ง · %3$s
+Ad	โฆษณา
+Adds Mark ad to a video's share sheet, where you cut the ad out of the video.	เพิ่ม "ทำเครื่องหมายโฆษณา" ในแผ่นแชร์ของวิดีโอเพื่อตัดช่วงโฆษณาออก
+Also looks for the ad played slightly faster or slower.	ค้นหาโฆษณาที่ถูกเร่งหรือลดความเร็วเล็กน้อยด้วย
+Check on mobile data	ตรวจสอบบนข้อมูลมือถือ
+Check upcoming videos	ตรวจสอบวิดีโอถัดไปล่วงหน้า
+Couldn't load this video. Check the connection and try again.	ไม่สามารถโหลดวิดีโอนี้ได้ ตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง
+Delete "%1$s"?	ลบ "%1$s" หรือไม่?
+Delete all	ลบทั้งหมด
+Delete every marked ad?	ลบโฆษณาที่ทำเครื่องหมายไว้ทั้งหมดหรือไม่?
+Downloading the sound…	กำลังดาวน์โหลดเสียง…
+Downloading the video…	กำลังดาวน์โหลดวิดีโอ…
+Each check downloads the video's sound, usually a few hundred kilobytes.	การตรวจสอบแต่ละครั้งจะดาวน์โหลดเสียงของวิดีโอ ปกติไม่กี่ร้อยกิโลไบต์
+Find sped up copies	ค้นหาสำเนาที่ถูกเร่งความเร็ว
+Loading the video and its sound…	กำลังโหลดวิดีโอและเสียง…
+Normal: finds more, may skip by mistake	ปกติ: พบมากขึ้น อาจข้ามผิดพลาดได้
+Strict: only clear matches	เข้มงวด: เฉพาะที่ตรงกันชัดเจนเท่านั้น
+Very strict: only the clearest matches	เข้มงวดมาก: เฉพาะที่ตรงกันชัดเจนที่สุดเท่านั้น
+Mark ad	ทำเครื่องหมายโฆษณา
+Mark ad in the share sheet	"ทำเครื่องหมายโฆษณา" ในแผ่นแชร์
+Mark an ad	ทำเครื่องหมายโฆษณา
+Mark an ad once in any video, and wherever its sound plays again, even under music or noise, HushFeed skips past it.	ทำเครื่องหมายโฆษณาครั้งเดียวในวิดีโอใดก็ได้ และเมื่อเสียงนั้นเล่นอีกครั้งแม้มีเพลงหรือเสียงรบกวน ระบบจะข้ามให้ทันที
+Marked ads	โฆษณาที่ทำเครื่องหมายไว้
+Match strictness	ความเข้มงวดในการจับคู่
+Move on from ad-only videos	เลื่อนผ่านวิดีโอที่เป็นโฆษณาทั้งคลิป
+Name	ชื่อ
+None yet. In a video, tap Share, then Mark ad, and choose where the ad starts and ends.	ยังไม่มี ในวิดีโอให้แตะ แชร์ แล้วแตะ ทำเครื่องหมายโฆษณา และเลือกจุดเริ่มต้นกับจุดสิ้นสุด
+Open a video first	เปิดวิดีโอก่อน
+Play ad	เล่นโฆษณา
+Reading the sound…	กำลังอ่านเสียง…
+Recent checks	การตรวจสอบล่าสุด
+Rename	เปลี่ยนชื่อ
+Saved "%1$s", but its sound is weak. A longer or louder cut is found more reliably.	บันทึก "%1$s" แล้ว แต่เสียงเบา ช่วงที่ยาวหรือดังกว่าจะตรวจพบได้แม่นยำกว่า
+Saved "%1$s". This ad will be skipped in other videos.	บันทึก "%1$s" แล้ว โฆษณานี้จะถูกข้ามในวิดีโออื่นๆ
+Show a notice when skipping	แสดงการแจ้งเตือนเมื่อข้าม
+Skip ads by sound	ข้ามโฆษณาตามเสียง
+Skip marked ads	ข้ามโฆษณาที่ทำเครื่องหมายไว้
+Watch it	ดูช่วงนี้
+When the ad is the whole video, go to the next one instead of jumping to its end.	เมื่อโฆษณากินเวลาทั้งวิดีโอ ให้เลื่อนไปวิดีโอถัดไปแทนการข้ามไปท้ายคลิป
+Use shared ad database	ใช้ฐานข้อมูลโฆษณาร่วมกัน
+Downloads marks from other users and skips their ads too. Your own marks are shared back.	ดาวน์โหลดจุดมาร์กจากผู้ใช้อื่นและข้ามโฆษณาเหล่านั้นด้วย พร้อมแชร์จุดมาร์กของคุณกลับไป
+Share new marks automatically	แชร์จุดมาร์กใหม่อัตโนมัติ
+New marks you save are sent to the shared base so others benefit right away.	จุดมาร์กใหม่ที่คุณบันทึกจะถูกส่งไปยังฐานข้อมูลร่วมเพื่อให้คนอื่นได้ประโยชน์ทันที
+Share with everyone	แชร์กับทุกคน
+Correct	ถูกต้อง
+Wrong	ไม่ถูกต้อง
+Shared base	ฐานข้อมูลร่วม
+%1$s d %2$s h	%1$s วัน %2$s ชม.
+%1$s h %2$s min	%1$s ชม. %2$s นาที
+%1$s min	%1$s นาที
+Ad range	ช่วงโฆษณา
+Ads are marked in green on the progress bar. A short notice shows the ad's name, with Watch it to go back.	โฆษณาจะแสดงเป็นสีเขียวบนแถบความคืบหน้า พร้อมแจ้งเตือนชื่อโฆษณาและปุ่ม "ดูช่วงนี้" เพื่อย้อนกลับ
+Ads in the base	โฆษณาในฐานข้อมูล
+Ads skipped	โฆษณาที่ข้ามแล้ว
+All users	ผู้ใช้ทั้งหมด
+Contributors	ผู้ร่วมแบ่งปัน
+Couldn't open the ad editor. Close the share sheet and try again.	ไม่สามารถเปิดเครื่องมือแก้ไขโฆษณาได้ ปิดแผ่นแชร์แล้วลองอีกครั้ง
+Couldn't play this video. Close the editor and try again.	ไม่สามารถเล่นวิดีโอนี้ได้ ปิดเครื่องมือแก้ไขแล้วลองอีกครั้ง
+In the shared base	อยู่ในฐานข้อมูลร่วม
+Listens to the next videos in the feed before you reach them, so a marked ad is passed over from its first second.	ตรวจสอบวิดีโอถัดไปในฟีดล่วงหน้าเพื่อข้ามโฆษณาที่มาร์กไว้ตั้งแต่วินาทีแรก
+Loading the shared base…	กำลังโหลดฐานข้อมูลร่วม…
+Saved everyone	ประหยัดเวลาให้ทุกคน
+Saved others	ประหยัดเวลาให้ผู้อื่น
+Skipped for others	ข้ามให้ผู้อื่นแล้ว
+The shared base can't be reached right now.	ไม่สามารถเชื่อมต่อฐานข้อมูลร่วมได้ในขณะนี้
+Time saved	เวลาที่ประหยัดได้
+Your contribution	การมีส่วนร่วมของคุณ
+Your marks	จุดมาร์กของคุณ
+Voted down	โหวตไม่เห็นด้วย
+These ads are not skipped for you. Tap Undo if you voted by mistake.	โฆษณาเหล่านี้จะไม่ถูกข้ามสำหรับคุณ แตะ เลิกทำ หากโหวตผิด
+Ad skipped	ข้ามโฆษณาแล้ว
+Ad skipped: %1$s	ข้ามโฆษณาแล้ว: %1$s
+Clear sound. This part is easy to recognise.	เสียงชัดเจน ช่วงนี้จดจำได้ง่าย
+Discard	ละทิ้ง
+Discard this ad?	ละทิ้งโฆษณานี้หรือไม่?
+End earlier	สิ้นสุดเร็วขึ้น
+End later	สิ้นสุดช้าลง
+Everyone with Metra skips this ad too.	ผู้ใช้คนอื่นๆ จะข้ามโฆษณานี้ด้วยเช่นกัน
+Hold a handle still to zoom in. Pinch the strip to zoom.	กดค้างที่หมุดเพื่อซูมเข้า หรือถ่างนิ้วบนแถบเพื่อซูม
+Keep editing	แก้ไขต่อ
+Length	ความยาว
+Listen to the end	ฟังช่วงท้าย
+Listen to the start	ฟังช่วงต้น
+No ads marked yet	ยังไม่มีโฆษณาที่ทำเครื่องหมายไว้
+Open a video's share sheet and tap Mark ad.	เปิดแผ่นแชร์ของวิดีโอแล้วแตะ "ทำเครื่องหมายโฆษณา"
+Skip this ad	ข้ามโฆษณานี้
+Start	เริ่มต้น
+Start earlier	เริ่มเร็วขึ้น
+Start later	เริ่มช้าลง
+The part you chose is not saved.	ช่วงที่คุณเลือกยังไม่ได้บันทึก
+Too little sound to recognise. Choose a louder part.	มีเสียงน้อยเกินไปที่จะจดจำได้ โปรดเลือกช่วงที่ดังกว่านี้
+Try again	ลองอีกครั้ง
+Turn on the shared base in settings to share.	เปิดฐานข้อมูลร่วมในการตั้งค่าเพื่อแชร์
+Weak sound. A longer or louder part is found more reliably.	เสียงเบา ช่วงที่ยาวหรือดังกว่าจะตรวจพบได้แม่นยำกว่า
+Zoom in	ซูมเข้า
+Zoom out	ซูมออก
+There are no ads to export yet	ยังไม่มีโฆษณาให้ส่งออก
+Couldn't open the file picker. Try again.	ไม่สามารถเปิดหน้าเลือกไฟล์ได้ ลองอีกครั้ง
+Exported %1$s ads	ส่งออกโฆษณา %1$s รายการแล้ว
+Couldn't save the backup. Try another folder.	ไม่สามารถบันทึกข้อมูลสำรองได้ ลองเลือกโฟลเดอร์อื่น
+Imported %1$s ads, %2$s were already in the list	นำเข้าโฆษณา %1$s รายการ (%2$s รายการมีอยู่แล้ว)
+Imported %1$s ads	นำเข้าโฆษณา %1$s รายการแล้ว
+This file is not a Metra ad backup	ไฟล์นี้ไม่ใช่ไฟล์สำรองข้อมูลโฆษณา
+Backup	สำรองข้อมูล
+Export	ส่งออก
+Import	นำเข้า
+Save %1$s ads to a file	บันทึกโฆษณา %1$s รายการลงไฟล์
+Add ads from a backup file	เพิ่มโฆษณาจากไฟล์สำรองข้อมูล
+Remove every marked ad from this phone	ลบโฆษณาที่ทำเครื่องหมายไว้ทั้งหมดออกจากโทรศัพท์นี้

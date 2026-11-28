@@ -3635,3 +3635,113 @@ Show notices at the top	إظهار الإشعارات في الأعلى
 Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it.	يضع إشعارات Hushfeed، مثل اكتمال الحفظ أو «تراجع» بعد الحظر، أسفل شريط الحالة مباشرة بدلا من فوق شريط التبويبات. اسحب الإشعار يسارا أو يمينا لإغلاقه.
 Blur behind notices	ضبابية خلف الإشعارات
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.	يجعل الفيديو خلف إشعارات Hushfeed ضبابيا لتبدو كزجاج مصنفر. يتطلب Android 12 أو أحدث. بعيدا عن الفيديو تحتفظ بمظهرها الداكن العادي.
+%1$s ads, skipped %2$s times. Tap to manage them.	الإعلانات: %1$s، تم التخطي %2$s مرة. انقر لإدارتها.
+%1$s s · skipped %2$s times · %3$s	%1$s ث · تم التخطي %2$s مرة · %3$s
+Ad	إعلان
+Adds Mark ad to a video's share sheet, where you cut the ad out of the video.	يضيف «تحديد إعلان» إلى قائمة المشاركة حيث تقتطع الإعلان من الفيديو.
+Also looks for the ad played slightly faster or slower.	يبحث أيضاً عن الإعلان عند تشغيله أسرع أو أبطأ قليلاً.
+Check on mobile data	الفحص عبر بيانات الجوال
+Check upcoming videos	فحص الفيديوهات القادمة مسبقاً
+Couldn't load this video. Check the connection and try again.	تعذر تحميل هذا الفيديو. تحقق من الاتصال وحاول مرة أخرى.
+Delete "%1$s"?	حذف «%1$s»؟
+Delete all	حذف الكل
+Delete every marked ad?	حذف كل الإعلانات المحددة؟
+Downloading the sound…	جارٍ تنزيل الصوت…
+Downloading the video…	جارٍ تنزيل الفيديو…
+Each check downloads the video's sound, usually a few hundred kilobytes.	كل فحص ينزل صوت الفيديو، وعادةً بضع مئات من الكيلوبايتات.
+Find sped up copies	العثور على النسخ المسرّعة
+Loading the video and its sound…	جارٍ تحميل الفيديو والصوت…
+Normal: finds more, may skip by mistake	عادي: يعثر على المزيد، وقد يتخطى بالخطأ
+Strict: only clear matches	صارم: التطابقات الواضحة فقط
+Very strict: only the clearest matches	صارم جداً: أوضح التطابقات فقط
+Mark ad	تحديد إعلان
+Mark ad in the share sheet	«تحديد إعلان» في قائمة المشاركة
+Mark an ad	تحديد إعلان
+Mark an ad once in any video, and wherever its sound plays again, even under music or noise, HushFeed skips past it.	حدد الإعلان مرة واحدة في أي فيديو، وأينما تكرر صوته حتى مع الموسيقى أو الضوضاء فسيتم تخطيه.
+Marked ads	الإعلانات المحددة
+Match strictness	صرامة التطابق
+Move on from ad-only videos	الانتقال من الفيديوهات التي هي إعلان بالكامل
+Name	الاسم
+None yet. In a video, tap Share, then Mark ad, and choose where the ad starts and ends.	لا يوجد بعد. في أي فيديو، انقر على مشاركة ثم تحديد إعلان، واختر بداية الإعلان ونهايته.
+Open a video first	افتح فيديو أولاً
+Play ad	تشغيل الإعلان
+Reading the sound…	جارٍ قراءة الصوت…
+Recent checks	الفحوصات الأخيرة
+Rename	إعادة تسمية
+Saved "%1$s", but its sound is weak. A longer or louder cut is found more reliably.	تم حفظ «%1$s»، لكن صوته ضعيف. المقطع الأطول أو الأعلى صوتاً يتم التعرف عليه بدقة أكبر.
+Saved "%1$s". This ad will be skipped in other videos.	تم حفظ «%1$s». سيتم تخطي هذا الإعلان في الفيديوهات الأخرى.
+Show a notice when skipping	إظهار إشعار عند التخطي
+Skip ads by sound	تخطي الإعلانات بالصوت
+Skip marked ads	تخطي الإعلانات المحددة
+Watch it	مشاهدة
+When the ad is the whole video, go to the next one instead of jumping to its end.	عندما يكون الفيديو بالكامل إعلاناً، انتقل إلى الفيديو التالي بدلاً من القفز لنهايته.
+Use shared ad database	استخدام قاعدة بيانات الإعلانات المشتركة
+Downloads marks from other users and skips their ads too. Your own marks are shared back.	ينزل علامات المستخدمين الآخرين ويتخطى إعلاناتهم أيضاً، وتُشارك علاماتك معهم.
+Share new marks automatically	مشاركة العلامات الجديدة تلقائياً
+New marks you save are sent to the shared base so others benefit right away.	تُرسل العلامات الجديدة التي تحفظها إلى القاعدة المشتركة ليستفيد منها الآخرون فوراً.
+Share with everyone	مشاركة مع الجميع
+Correct	صحيح
+Wrong	خاطئ
+Shared base	القاعدة المشتركة
+%1$s d %2$s h	%1$s ي %2$s س
+%1$s h %2$s min	%1$s س %2$s د
+%1$s min	%1$s د
+Ad range	نطاق الإعلان
+Ads are marked in green on the progress bar. A short notice shows the ad's name, with Watch it to go back.	تُعلّم الإعلانات بالأخضر على شريط التقدم، ويظهر إشعار قصير باسم الإعلان مع زر «مشاهدة» للرجوع.
+Ads in the base	إعلانات في القاعدة
+Ads skipped	إعلانات تم تخطيها
+All users	كل المستخدمين
+Contributors	المساهمون
+Couldn't open the ad editor. Close the share sheet and try again.	تعذر فتح محرر الإعلانات. أغلق قائمة المشاركة وحاول مرة أخرى.
+Couldn't play this video. Close the editor and try again.	تعذر تشغيل هذا الفيديو. أغلق المحرر وحاول مرة أخرى.
+In the shared base	في القاعدة المشتركة
+Listens to the next videos in the feed before you reach them, so a marked ad is passed over from its first second.	يفحص الفيديوهات التالية في الخلاصة قبل الوصول إليها ليتم تخطي الإعلان المحدد منذ ثانيته الأولى.
+Loading the shared base…	جارٍ تحميل القاعدة المشتركة…
+Saved everyone	وفّر للجميع
+Saved others	وفّر للآخرين
+Skipped for others	تخطاه للآخرين
+The shared base can't be reached right now.	يتعذر الوصول إلى القاعدة المشتركة حالياً.
+Time saved	الوقت الموفّر
+Your contribution	مساهمتك
+Your marks	علاماتك
+Voted down	تم التصويت ضدها
+These ads are not skipped for you. Tap Undo if you voted by mistake.	لا يتم تخطي هذه الإعلانات لديك. انقر على تراجع إذا صوّتت بالخطأ.
+Ad skipped	تم تخطي الإعلان
+Ad skipped: %1$s	تم تخطي الإعلان: %1$s
+Clear sound. This part is easy to recognise.	صوت واضح. يسهل التعرف على هذا الجزء.
+Discard	تجاهل
+Discard this ad?	تجاهل هذا الإعلان؟
+End earlier	النهاية أبكر
+End later	النهاية متأخرة
+Everyone with Metra skips this ad too.	سيتخطى جميع المستخدمين هذا الإعلان أيضاً.
+Hold a handle still to zoom in. Pinch the strip to zoom.	ثبّت المقبض للتكبير، أوقرص الشريط لتغيير التكبير.
+Keep editing	متابعة التحرير
+Length	المدة
+Listen to the end	استماع إلى النهاية
+Listen to the start	استماع إلى البداية
+No ads marked yet	لا توجد إعلانات محددة بعد
+Open a video's share sheet and tap Mark ad.	افتح قائمة مشاركة الفيديو وانقر على «تحديد إعلان».
+Skip this ad	تخطي هذا الإعلان
+Start	البداية
+Start earlier	البداية أبكر
+Start later	البداية متأخرة
+The part you chose is not saved.	الجزء الذي اخترته غير محفوظ.
+Too little sound to recognise. Choose a louder part.	الصوت قليل جداً للتعرف عليه. اختر جزءاً أعلى صوتاً.
+Try again	حاول مرة أخرى
+Turn on the shared base in settings to share.	فعّل القاعدة المشتركة في الإعدادات للمشاركة.
+Weak sound. A longer or louder part is found more reliably.	صوت ضعيف. المقطع الأطول أو الأعلى صوتاً يتم العثور عليه بدقة أكبر.
+Zoom in	تكبير
+Zoom out	تصغير
+There are no ads to export yet	لا توجد إعلانات لتصديرها بعد
+Couldn't open the file picker. Try again.	تعذر فتح منتقي الملفات. حاول مرة أخرى.
+Exported %1$s ads	تم تصدير %1$s إعلان
+Couldn't save the backup. Try another folder.	تعذر حفظ النسخة الاحتياطية. جرّب مجلداً آخر.
+Imported %1$s ads, %2$s were already in the list	تم استيراد %1$s إعلان، وكان %2$s موجوداً بالفعل
+Imported %1$s ads	تم استيراد %1$s إعلان
+This file is not a Metra ad backup	هذا الملف ليس نسخة احتياطية للإعلانات
+Backup	نسخة احتياطية
+Export	تصدير
+Import	استيراد
+Save %1$s ads to a file	حفظ %1$s إعلان في ملف
+Add ads from a backup file	إضافة إعلانات من ملف نسخة احتياطية
+Remove every marked ad from this phone	إزالة كل الإعلانات المحددة من هذا الهاتف

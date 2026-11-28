@@ -69,7 +69,7 @@ public class LaunchCrashCleanupTest {
                         "hushfeed_release_notes", "hushfeed_device_identity", "hushfeed_group_chats",
                         "hushfeed_sticker_recents", "hushfeed_new_dots", "hushfeed_story_reads",
                         "hushfeed_picture_in_picture", "hushfeed_local_likes", "hushfeed_profile_changes",
-                        "hushfeed_lite_regions", "hushfeed_suggested_pushes"),
+                        "hushfeed_lite_regions", "hushfeed_suggested_pushes", "metra_adskip"),
                 Arrays.asList(kept).subList(TIKTOK_KEEPS.length, kept.length));
         assertArrayEquals(LaunchCrashCleanup.HUSHFEED_FILES, LaunchCrashCleanup.keepHushfeedFiles(null));
     }
@@ -78,6 +78,7 @@ public class LaunchCrashCleanupTest {
         // The first argument of every opening call: a kept constant, or the one field that a
         // kept constant is handed to. Anything else is a file TikTok's cleanup would delete.
         Map<String, List<String>> expected = new TreeMap<>();
+        expected.put("adskip/AdSkipPrefs.java", Arrays.asList("NAME"));
         expected.put("comment/StickerRecents.java", Arrays.asList("PREFS_NAME"));
         expected.put("diagnostics/JavaCrashCapture.java", Arrays.asList("PREFS_NAME"));
         expected.put("featuregatelab/FeatureGateLabStore.java", Arrays.asList("PREFS_NAME"));

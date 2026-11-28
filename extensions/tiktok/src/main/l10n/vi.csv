@@ -3159,3 +3159,113 @@ Show notices at the top,Hiện thông báo ở phía trên
 "Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it.","Đặt các thông báo của Hushfeed, như khi lưu xong hoặc nút Hoàn tác sau khi chặn, ngay dưới thanh trạng thái thay vì phía trên thanh thẻ. Vuốt thông báo sang trái hoặc phải để đóng."
 Blur behind notices,Làm mờ phía sau thông báo
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,"Làm mờ video phía sau các thông báo của Hushfeed để chúng trông như kính mờ. Yêu cầu Android 12 trở lên. Khi không nằm trên video, thông báo vẫn giữ giao diện tối thông thường."
+"%1$s ads, skipped %2$s times. Tap to manage them.","%1$s quảng cáo, đã bỏ qua %2$s lần. Nhấn để quản lý."
+%1$s s · skipped %2$s times · %3$s,%1$s giây · đã bỏ qua %2$s lần · %3$s
+Ad,Quảng cáo
+"Adds Mark ad to a video's share sheet, where you cut the ad out of the video.","Thêm ""Đánh dấu quảng cáo"" vào bảng chia sẻ video để cắt đoạn quảng cáo ra khỏi video."
+Also looks for the ad played slightly faster or slower.,Cũng tìm quảng cáo được phát nhanh hơn hoặc chậm hơn một chút.
+Check on mobile data,Kiểm tra khi dùng dữ liệu di động
+Check upcoming videos,Kiểm tra trước các video sắp tới
+Couldn't load this video. Check the connection and try again.,Không thể tải video này. Hãy kiểm tra kết nối và thử lại.
+"Delete ""%1$s""?","Xóa ""%1$s""?"
+Delete all,Xóa tất cả
+Delete every marked ad?,Xóa mọi quảng cáo đã đánh dấu?
+Downloading the sound…,Đang tải âm thanh…
+Downloading the video…,Đang tải video…
+"Each check downloads the video's sound, usually a few hundred kilobytes.","Mỗi lần kiểm tra sẽ tải âm thanh của video, thường chỉ vài trăm kilobyte."
+Find sped up copies,Tìm các bản sao bị tua nhanh
+Loading the video and its sound…,Đang tải video và âm thanh…
+"Normal: finds more, may skip by mistake","Bình thường: tìm thấy nhiều hơn, có thể bỏ qua nhầm"
+Strict: only clear matches,Nghiêm ngặt: chỉ các kết quả khớp rõ ràng
+Very strict: only the clearest matches,Rất nghiêm ngặt: chỉ các kết quả khớp rõ ràng nhất
+Mark ad,Đánh dấu quảng cáo
+Mark ad in the share sheet,"""Đánh dấu quảng cáo"" trong bảng chia sẻ"
+Mark an ad,Đánh dấu quảng cáo
+"Mark an ad once in any video, and wherever its sound plays again, even under music or noise, HushFeed skips past it.","Đánh dấu quảng cáo một lần trong bất kỳ video nào, và bất cứ khi nào âm thanh đó phát lại dù có nhạc hay tiếng ồn, ứng dụng sẽ bỏ qua nó."
+Marked ads,Quảng cáo đã đánh dấu
+Match strictness,Độ nghiêm ngặt khi khớp
+Move on from ad-only videos,Chuyển tiếp khỏi video chỉ toàn quảng cáo
+Name,Tên
+"None yet. In a video, tap Share, then Mark ad, and choose where the ad starts and ends.","Chưa có. Trong video, nhấn Chia sẻ, sau đó nhấn Đánh dấu quảng cáo và chọn điểm bắt đầu và kết thúc."
+Open a video first,Hãy mở một video trước
+Play ad,Phát quảng cáo
+Reading the sound…,Đang phân tích âm thanh…
+Recent checks,Các lần kiểm tra gần đây
+Rename,Đổi tên
+"Saved ""%1$s"", but its sound is weak. A longer or louder cut is found more reliably.","Đã lưu ""%1$s"", nhưng âm thanh yếu. Đoạn dài hơn hoặc to hơn sẽ được nhận diện đáng tin cậy hơn."
+"Saved ""%1$s"". This ad will be skipped in other videos.","Đã lưu ""%1$s"". Quảng cáo này sẽ được bỏ qua trong các video khác."
+Show a notice when skipping,Hiển thị thông báo khi bỏ qua
+Skip ads by sound,Bỏ qua quảng cáo bằng âm thanh
+Skip marked ads,Bỏ qua quảng cáo đã đánh dấu
+Watch it,Xem
+"When the ad is the whole video, go to the next one instead of jumping to its end.","Khi quảng cáo chiếm toàn bộ video, chuyển sang video tiếp theo thay vì tua đến cuối."
+Use shared ad database,Sử dụng cơ sở dữ liệu quảng cáo chung
+Downloads marks from other users and skips their ads too. Your own marks are shared back.,Tải các đánh dấu từ người dùng khác và bỏ qua quảng cáo của họ. Các đánh dấu của bạn cũng được chia sẻ lại.
+Share new marks automatically,Tự động chia sẻ các đánh dấu mới
+New marks you save are sent to the shared base so others benefit right away.,Các đánh dấu mới bạn lưu sẽ được gửi lên cơ sở dữ liệu chung để người khác cùng hưởng lợi ngay.
+Share with everyone,Chia sẻ với mọi người
+Correct,Chính xác
+Wrong,Sai
+Shared base,Cơ sở dữ liệu chung
+%1$s d %2$s h,%1$s ngày %2$s giờ
+%1$s h %2$s min,%1$s giờ %2$s phút
+%1$s min,%1$s phút
+Ad range,Phạm vi quảng cáo
+"Ads are marked in green on the progress bar. A short notice shows the ad's name, with Watch it to go back.",Quảng cáo được đánh dấu màu xanh lá trên thanh tiến trình. Một thông báo ngắn hiển thị tên quảng cáo cùng nút Xem để quay lại.
+Ads in the base,Quảng cáo trong cơ sở dữ liệu
+Ads skipped,Quảng cáo đã bỏ qua
+All users,Tất cả người dùng
+Contributors,Người đóng góp
+Couldn't open the ad editor. Close the share sheet and try again.,Không thể mở trình chỉnh sửa quảng cáo. Hãy đóng bảng chia sẻ và thử lại.
+Couldn't play this video. Close the editor and try again.,Không thể phát video này. Hãy đóng trình chỉnh sửa và thử lại.
+In the shared base,Trong cơ sở dữ liệu chung
+"Listens to the next videos in the feed before you reach them, so a marked ad is passed over from its first second.",Lắng nghe trước các video tiếp theo trong bảng tin để bỏ qua quảng cáo đã đánh dấu ngay từ giây đầu tiên.
+Loading the shared base…,Đang tải cơ sở dữ liệu chung…
+Saved everyone,Đã tiết kiệm cho mọi người
+Saved others,Đã tiết kiệm cho người khác
+Skipped for others,Đã bỏ qua cho người khác
+The shared base can't be reached right now.,Hiện không thể kết nối tới cơ sở dữ liệu chung.
+Time saved,Thời gian đã tiết kiệm
+Your contribution,Đóng góp của bạn
+Your marks,Đánh dấu của bạn
+Voted down,Đã bình chọn không thích
+These ads are not skipped for you. Tap Undo if you voted by mistake.,Những quảng cáo này sẽ không bị bỏ qua đối với bạn. Nhấn Hoàn tác nếu bạn bình chọn nhầm.
+Ad skipped,Đã bỏ qua quảng cáo
+Ad skipped: %1$s,Đã bỏ qua quảng cáo: %1$s
+Clear sound. This part is easy to recognise.,Âm thanh rõ ràng. Đoạn này rất dễ nhận diện.
+Discard,Hủy bỏ
+Discard this ad?,Hủy bỏ quảng cáo này?
+End earlier,Kết thúc sớm hơn
+End later,Kết thúc muộn hơn
+Everyone with Metra skips this ad too.,Mọi người dùng khác cũng sẽ bỏ qua quảng cáo này.
+Hold a handle still to zoom in. Pinch the strip to zoom.,Giữ yên tay cầm để phóng to. Chụm/tách hai ngón tay trên thanh để thu phóng.
+Keep editing,Tiếp tục chỉnh sửa
+Length,Độ dài
+Listen to the end,Nghe đoạn cuối
+Listen to the start,Nghe đoạn đầu
+No ads marked yet,Chưa có quảng cáo nào được đánh dấu
+Open a video's share sheet and tap Mark ad.,"Mở bảng chia sẻ của video và nhấn ""Đánh dấu quảng cáo""."
+Skip this ad,Bỏ qua quảng cáo này
+Start,Bắt đầu
+Start earlier,Bắt đầu sớm hơn
+Start later,Bắt đầu muộn hơn
+The part you chose is not saved.,Đoạn bạn chọn chưa được lưu.
+Too little sound to recognise. Choose a louder part.,Quá ít âm thanh để nhận diện. Hãy chọn đoạn to hơn.
+Try again,Thử lại
+Turn on the shared base in settings to share.,Bật cơ sở dữ liệu chung trong cài đặt để chia sẻ.
+Weak sound. A longer or louder part is found more reliably.,Âm thanh yếu. Đoạn dài hơn hoặc to hơn sẽ được tìm thấy đáng tin cậy hơn.
+Zoom in,Phóng to
+Zoom out,Thu nhỏ
+There are no ads to export yet,Chưa có quảng cáo nào để xuất
+Couldn't open the file picker. Try again.,Không thể mở trình chọn tệp. Hãy thử lại.
+Exported %1$s ads,Đã xuất %1$s quảng cáo
+Couldn't save the backup. Try another folder.,Không thể lưu bản sao lưu. Hãy thử thư mục khác.
+"Imported %1$s ads, %2$s were already in the list","Đã nhập %1$s quảng cáo, %2$s đã có sẵn trong danh sách"
+Imported %1$s ads,Đã nhập %1$s quảng cáo
+This file is not a Metra ad backup,Tệp này không phải là bản sao lưu quảng cáo
+Backup,Sao lưu
+Export,Xuất
+Import,Nhập
+Save %1$s ads to a file,Lưu %1$s quảng cáo vào tệp
+Add ads from a backup file,Thêm quảng cáo từ tệp sao lưu
+Remove every marked ad from this phone,Xóa mọi quảng cáo đã đánh dấu khỏi điện thoại này

@@ -108,6 +108,9 @@ public final class SeekbarTime {
             bar.post(() -> onBarProgress(bar, percent));
             return;
         }
+        if (app.morphe.extension.tiktok.settings.SettingsStatus.adSkipEnabled) {
+            app.morphe.extension.tiktok.adskip.AdSkipBar.onBar(bar, percent);
+        }
         try {
             // The full-width bar (#173) doesn't depend on the time, and it is put back first so the
             // label below attaches to the row as it will stay.

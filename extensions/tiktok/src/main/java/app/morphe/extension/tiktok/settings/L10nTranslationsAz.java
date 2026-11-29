@@ -15,7 +15,7 @@ final class L10nTranslationsAz {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6382);
+        Map<String, String> table = new HashMap<>(6384);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6056,6 +6056,8 @@ final class L10nTranslationsAz {
                 "Təmiz ekranı aç və ya bağla");
         table.put("Turn Hushfeed back on",
                 "Hushfeed-i yenidən yandırın");
+        table.put("Turn off %1$s first.",
+                "Əvvəlcə %1$s seçimini söndürün.");
         table.put("Turn off Line them up over the right column to move it",
                 "Əvvəlcə Onları sağ sütunun üstündə düzün söndürün");
         table.put("Turn off double tap to react",
@@ -6096,11 +6098,11 @@ final class L10nTranslationsAz {
                 "1 əvəzləmə söndürüldü. TikTok %2$s üçün yoxlayın.");
         table.put("Turns off TikTok's notification service, so nothing it sends reaches your notification shade and it can't wake your phone. You won't hear about new messages until you open TikTok. Notifications hidden while this is on don't come back. Ongoing ones like media controls stay.",
                 "TikTok-un bildiriş xidmətini söndürür, ona görə də göndərdiyi heç nə bildiriş panelinizə çatmır və o, telefonunuzu oyada bilmir. TikTok-u açana qədər yeni mesajlardan xəbərdar olmayacaqsınız. Bu açıq olarkən gizlədilən bildirişlər geri qayıtmır. Media idarələri kimi davamlı bildirişlər qalır.");
-        table.put("Turns off at %1$s",
-                "%1$s vaxtında qapalır");
     }
 
     private static void fill49(Map<String, String> table) {
+        table.put("Turns off at %1$s",
+                "%1$s vaxtında qapalır");
         table.put("Turns on the dark theme TikTok Lite carries but never lets you pick. Restart TikTok Lite to see the change.",
                 "TikTok Lite-ın içində olan, amma heç vaxt seçməyə imkan vermədiyi qaranlıq temanı yandırır. Dəyişikliyi görmək üçün TikTok Lite-ı yenidən başladın.");
         table.put("Two at once",
@@ -6219,11 +6221,11 @@ final class L10nTranslationsAz {
                 "Defolt oxutma sürətindən istifadə edin");
         table.put("Use a whole number from 0 to %1$s, or leave the field empty.",
                 "0 ilə %1$s arasında tam ədəd daxil edin və ya sahəni boş saxlayın.");
-        table.put("Use an imported emoji font",
-                "İdxal edilmiş emoji şriftindən istifadə edin");
     }
 
     private static void fill50(Map<String, String> table) {
+        table.put("Use an imported emoji font",
+                "İdxal edilmiş emoji şriftindən istifadə edin");
         table.put("Use an imported font",
                 "İdxal edilmiş şriftdən istifadə edin");
         table.put("Use non-personalized search",
@@ -6342,11 +6344,11 @@ final class L10nTranslationsAz {
                 "%1$s səsi olan videolar");
         table.put("Videos you like on this phone show up here",
                 "Bu telefonda bəyəndiyiniz videolar burada görünür");
-        table.put("Videos you watch show up here",
-                "Baxdığınız videolar burada görünür");
     }
 
     private static void fill51(Map<String, String> table) {
+        table.put("Videos you watch show up here",
+                "Baxdığınız videolar burada görünür");
         table.put("Viewers",
                 "İzləyicilər");
         table.put("Views range",
@@ -6465,11 +6467,11 @@ final class L10nTranslationsAz {
                 "Solğunluq 100-dən aşağı olanda Təmiz ekranda düymələr və başlıq bu səviyyədə ekranda qalır, toxunuşlar isə onlardan keçib videoya çatır. Söndürüləndə Təmiz ekran onları 100-də olduğu kimi gizlədir.");
         table.put("With the long press save on, holding a profile picture opens it full screen at full size, with a Save button under it.",
                 "Uzun basmaqla saxlama açıq olanda profil şəklini basıb saxlamaq onu tam ekranda, tam ölçüdə açır, altında Saxla düyməsi olur.");
-        table.put("With the switch above on, landscape and square videos are cropped to cover the screen too, so only their middle shows. Off, they stay whole.",
-                "Yuxarıdakı açar açıq olanda üfüqi və kvadrat videolar da ekranı örtmək üçün kəsilir, ona görə yalnız ortaları görünür. Söndürüləndə tam qalırlar.");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("With the switch above on, landscape and square videos are cropped to cover the screen too, so only their middle shows. Off, they stay whole.",
+                "Yuxarıdakı açar açıq olanda üfüqi və kvadrat videolar da ekranı örtmək üçün kəsilir, ona görə yalnız ortaları görünür. Söndürüləndə tam qalırlar.");
         table.put("With the switch above on, the video is cropped to fill a tall screen like a folding phone's front screen. A squarer one, like the big screen opened up, still shows the whole video.",
                 "Yuxarıdakı açar açıq olanda qatlanan telefonun ön ekranı kimi hündür ekranda video kəsilib ekranı doldurur. Açılmış böyük ekran kimi daha kvadrat ekran isə videonu tam göstərir.");
         table.put("Word rules only, not every feed filter:",
@@ -6588,11 +6590,11 @@ final class L10nTranslationsAz {
                 "yığılıb");
         table.put("debug debugging logs logging",
                 "sazlama xəta axtarışı jurnallar loglar");
-        table.put("dialog popup greeting",
-                "dialoq pəncərə salamlama");
     }
 
     private static void fill53(Map<String, String> table) {
+        table.put("dialog popup greeting",
+                "dialoq pəncərə salamlama");
         table.put("download button",
                 "yükləmə düyməsi yüklə");
         table.put("expanded",

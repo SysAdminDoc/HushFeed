@@ -1312,6 +1312,57 @@ public class GestureActionsTest {
         }
     }
 
+    /** A photo post: it carries pictures, and its sound plays under the post's own id. */
+    public static final class PhotoParams {
+        public final PhotoClip aweme;
+        PhotoParams(String id) { aweme = new PhotoClip(id); }
+    }
+    public static final class PhotoClip {
+        public final String aid;
+        public final java.util.List<Object> imageInfos = java.util.Arrays.asList(new Object(), new Object());
+        PhotoClip(String id) { aid = id; }
+    }
+
+    /**
+     * #555: a photo post has nothing to seek, so a side double tap with Seek back / forward likes it
+     * as the middle does. On the S22 the seek was taken on the post's sound, which reports progress
+     * under the post's id, so neither the toast nor the like came.
+     */
+    @Test public void aSeekDoubleTapOnAPhotoPostGoesToTheLike() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            int width = activity.getResources().getDisplayMetrics().widthPixels;
+            Settings.EDGE_SEEK.save(false);
+            Settings.DOUBLE_TAP_ACTION.save(GestureActions.SEEK);
+            Settings.DOUBLE_TAP_SEEK_SECONDS.save(10);
+            FakeController sound = new FakeController();
+            FeedSeek.recordProgress(sound, "slides", 5_000L, sound.player.durationMs);
+            BlockAuthorPatch.setCurrentVideoParams(new PhotoParams("slides"));
+            BlockAuthorPatch.setPlayingAweme("slides");
+            ShadowToast.reset();
+
+            assertFalse("the right third kept the like from a photo post",
+                    GestureActions.onDoubleTap(tapAt(width * 0.9f, 10f, 60_000L)));
+            assertFalse("the left third kept the like from a photo post",
+                    GestureActions.onDoubleTap(tapAt(width * 0.05f, 10f, 61_000L)));
+            assertTrue("the photo post's sound was moved", Float.isNaN(sound.player.sought));
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertNull("a photo post showed the seek toast", ShadowToast.getTextOfLatestToast());
+
+            // The same corner on a video still seeks, so it's the post that decides.
+            FeedSeek.recordProgress(sound, "clip", 5_000L, sound.player.durationMs);
+            BlockAuthorPatch.setCurrentVideoParams(new Params("clip"));
+            BlockAuthorPatch.setPlayingAweme("clip");
+            assertTrue(GestureActions.onDoubleTap(tapAt(width * 0.9f, 10f, 62_000L)));
+            assertEquals(15_000f, sound.player.sought, 1f);
+        } finally {
+            Settings.DOUBLE_TAP_ACTION.resetToDefault();
+            Settings.DOUBLE_TAP_SEEK_SECONDS.resetToDefault();
+            Settings.EDGE_SEEK.resetToDefault();
+        }
+    }
+
     /**
      * #555: the jump row sits right under Double tap and waits greyed out until a double tap in
      * use is set to Seek back / forward: the plain row, or a corner's with Double tap by corner on.

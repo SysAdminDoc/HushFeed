@@ -188,15 +188,20 @@ public final class GestureActions {
     /**
      * Runs a double tap's choice. Seek back / forward is the double tap's own: it places the tap
      * in a third of the window the way Seek from the edges places a long press, and moves the
-     * video on screen back on the left and forward on the right. A tap in the middle, or one with
-     * no event or window to place it against, goes on to TikTok's like.
+     * video on screen back on the left and forward on the right. A tap in the middle, one with
+     * no event or window to place it against, or any tap on a photo post goes on to TikTok's like.
      */
     private static boolean runDoubleTap(String action, MotionEvent event) {
         if (!SEEK.equals(action)) return runAction(action);
         long delta = doubleTapSeekDelta(event);
         if (delta == 0) return false;
+        Object aweme = onScreenAweme();
+        // A photo post has no timeline to move, so a side tap likes it as the middle does. Its
+        // sound's player ticks under the post's own id, so the seek was taken on the sound:
+        // nothing on screen moved, no toast came, and the like was lost.
+        if (StoryControls.isPhoto(aweme)) return false;
         // Named, as the edge seek names it, so a post that never reported progress isn't moved.
-        String videoId = Reflect.string(onScreenAweme(), "getAid", "aid");
+        String videoId = Reflect.string(aweme, "getAid", "aid");
         if (!FeedSeek.seekBy(videoId, delta)) Utils.showToastShort(L10n.t("Nothing is playing to seek"));
         return true;
     }

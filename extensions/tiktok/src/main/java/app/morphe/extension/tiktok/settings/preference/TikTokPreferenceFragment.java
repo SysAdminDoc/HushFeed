@@ -749,20 +749,29 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         if (setting.isAvailable()) return;
         String parentTitle = null;
         Setting<?> named = null;
+        boolean turnOff = false;
         for (Setting<?> parent : setting.getParentSettings()) {
             Preference row = findPreference(parent.key);
             CharSequence title = row == null ? null : row.getTitle();
-            if (title != null && title.length() > 0) {
+            if (title == null || title.length() == 0) continue;
+            // A switch that's on can only hold the row back by being on (Setting.parentNot, as
+            // Double tap waits on Double tap by corner), so it's named with "Turn off". "Turn on"
+            // sent the reader to a switch already on (#555). A switch that's off goes first.
+            boolean on = parent instanceof app.morphe.extension.shared.settings.BooleanSetting
+                    && Boolean.TRUE.equals(parent.savedValue());
+            if (parentTitle == null || turnOff && !on) {
                 parentTitle = title.toString();
                 named = parent;
-                break;
+                turnOff = on;
             }
+            if (!on) break;
         }
         if (parentTitle == null) return;
         // The YTDLnis rows wait on a text field holding one app's package, not on a switch, so
         // "Turn on" sent the reader looking for a toggle that isn't there.
         String note = named == Settings.EXTERNAL_DOWNLOADER_PACKAGE
                 ? L10n.f(context, "Put %1$s in %2$s first.", Settings.YTDLNIS_PACKAGE_NAME, parentTitle)
+                : turnOff ? L10n.f(context, "Turn off %1$s first.", parentTitle)
                 : L10n.f(context, "Turn on %1$s first.", parentTitle);
         CharSequence summary = pref.getSummary();
         String body = summary == null ? "" : summary.toString();

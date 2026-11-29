@@ -2680,6 +2680,37 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /**
+     * #555: Double tap greys while Double tap by corner is on, since each corner has its own choice
+     * then. Its note said "Turn on Double tap by corner first." over a switch that was already on.
+     */
+    @Test public void aRowGreyedByASwitchBeingOnSaysToTurnItOff() throws Exception {
+        boolean doubleTap = SettingsStatus.doubleTapEnabled;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.doubleTapEnabled = true;
+            Settings.DOUBLE_TAP_SPLIT_ZONES.save(true);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            Preference plain = findPreference(page.getPreferenceScreen(), "Double tap");
+            Preference corners = findPreference(page.getPreferenceScreen(), "Double tap by corner");
+            assertNotNull("the Double tap row is not on the page", plain);
+            assertNotNull("the Double tap by corner row is not on the page", corners);
+            assertFalse("Double tap stayed live with the corners on", plain.isEnabled());
+            String[] lines = String.valueOf(plain.getSummary()).split("\n");
+            assertEquals("Turn off " + corners.getTitle() + " first.", lines[lines.length - 1]);
+
+            Settings.DOUBLE_TAP_SPLIT_ZONES.save(false);
+            refreshAvailability(page);
+            assertTrue("Double tap stayed greyed with the corners off", plain.isEnabled());
+            String live = String.valueOf(plain.getSummary());
+            assertFalse("the note is still on the row: " + live, live.contains(" first."));
+        } finally {
+            Settings.DOUBLE_TAP_SPLIT_ZONES.resetToDefault();
+            SettingsStatus.doubleTapEnabled = doubleTap;
+        }
+    }
+
     /** A greyed number row puts the note on its own line; it ran into "Current: Off" before. */
     @Test public void aGreyedNumberRowPutsTheNoteOnALineOfItsOwn() throws Exception {
         boolean autoAdvance = SettingsStatus.autoAdvanceEnabled;

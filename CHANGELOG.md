@@ -29,7 +29,7 @@ Every Hushfeed release, newest first.
 * A LIVE recording now carries on when your internet drops out. It waits up to two minutes for Wi-Fi or data to come back, then reconnects and keeps writing to the same file instead of stopping with `Nothing was recorded` or a cut-off video (#526).
 * A long LIVE recording no longer stops at the 2 GB size limit. With `Stream only`, the recording goes on in a new video while you're still in the LIVE, so a three hour stream is saved as a few videos (#526).
 * Hold the Record button in a LIVE to switch between `Stream only` and `Screen` without going into settings. The next recording uses whichever you pick (#529).
-* In a LIVE battle, `Auto tap` now taps the host's side of the screen. It used to hit the streamer's name at the top or the supporters bar at the bottom (#335).
+* In a LIVE battle, `Auto tap` now taps the host's side of the screen. It used to hit the streamer's name at the top or the supporters bar at the bottom. The `Auto tap` button and the other LIVE buttons on the right also move below panels TikTok shows there that you can't tap, like a shop room's LIVE specials offer, instead of covering them (#335).
 * `Hide search rewards` now also hides the points bubble by the search icon ("Type 12 searches to get 864 points") (#522).
 * With `Keep suggestions on profiles` on, `View all` above a profile's suggestions opens a full list again instead of an empty page (#462).
 * `Save episodes` only saves whole episodes you can already watch. An episode of a drama you haven't unlocked saves as the short preview TikTok shows, since the rest is what TikTok sells. Episodes TikTok sends with no video at all show as `Locked` in the list and can't be picked (#527, #463).

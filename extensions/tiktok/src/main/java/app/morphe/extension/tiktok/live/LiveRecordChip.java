@@ -9,6 +9,8 @@ import android.app.Application;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
@@ -19,6 +21,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
@@ -491,8 +494,9 @@ public final class LiveRecordChip {
 
     /**
      * Puts every stacked Hushfeed button in {@code content} in its place in one pass, top of the
-     * stack first: each below the room's own tap targets and below where the shown buttons above it
-     * are going, not where they were last drawn. When each button moved on its own tick against the
+     * stack first: each below the room's own tap targets and panels ({@link #collectTapTargets}),
+     * and below where the shown buttons above it are going, not where they were last drawn. When
+     * each button moved on its own tick against the
      * others' last drawn spots, a room opening or the Discover panel sliding in moved them all at
      * once, and they sat on top of each other until later ticks sorted them out. A view a quarter
      * of the screen or bigger is the room's own surface and doesn't count. Main thread only.
@@ -536,15 +540,24 @@ public final class LiveRecordChip {
         collectTapTargets(root, skip, false, area, largest, out);
     }
 
+    /**
+     * With {@code skipStacked}, for the stack, a panel TikTok shows that takes no tap of its own
+     * counts too: a shop room's "LIVE specials" panel on the right isn't clickable, and Auto tap
+     * sat on it (#335). Such a panel counts when it's under a sixteenth of the screen and narrower
+     * than nine tenths of it, so the room's video, a backdrop or a banner across the room doesn't.
+     */
     private static void collectTapTargets(View root, View skip, boolean skipStacked, Rect area, long largest,
             List<Rect> out) {
         if (root == skip || root.getVisibility() != View.VISIBLE || root.getAlpha() == 0f) return;
         if (skipStacked && stackRank(root) > 0) return;
         Rect rect = new Rect();
-        if ((root.isClickable() || root.isLongClickable()) && root.getGlobalVisibleRect(rect)
-                && (long) rect.width() * rect.height() < largest) {
-            rect.offset(-area.left, -area.top);
-            out.add(rect);
+        boolean taps = root.isClickable() || root.isLongClickable();
+        if ((taps || skipStacked && showsSomething(root)) && root.getGlobalVisibleRect(rect)) {
+            long size = (long) rect.width() * rect.height();
+            if (taps ? size < largest : size < largest / 4 && rect.width() * 10L < area.width() * 9L) {
+                rect.offset(-area.left, -area.top);
+                out.add(rect);
+            }
         }
         if (root instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) root;
@@ -552,6 +565,15 @@ public final class LiveRecordChip {
                 collectTapTargets(group.getChildAt(i), skip, skipStacked, area, largest, out);
             }
         }
+    }
+
+    /** Whether {@code view} draws something to read or see: text, a picture or a backdrop. */
+    private static boolean showsSomething(View view) {
+        if (view instanceof TextView && ((TextView) view).getText().length() > 0) return true;
+        if (view instanceof ImageView && ((ImageView) view).getDrawable() != null) return true;
+        Drawable backdrop = view.getBackground();
+        if (backdrop == null || backdrop.getAlpha() == 0) return false;
+        return !(backdrop instanceof ColorDrawable) || Color.alpha(((ColorDrawable) backdrop).getColor()) > 0;
     }
 
     /**

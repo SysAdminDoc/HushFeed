@@ -6,11 +6,13 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.graphics.Color;
 import android.graphics.Rect;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.TextView;
 
 import app.morphe.extension.tiktok.download.LiveRecorder;
 import com.bytedance.android.livesdkapi.depend.model.live.Room;
@@ -646,5 +648,58 @@ public class LiveRecordChipTest {
         List<Rect> forAutoTapFingers = new ArrayList<>();
         LiveRecordChip.tapTargets(content, null, area, (long) area.width() * area.height() / 4, forAutoTapFingers);
         assertEquals(3, forAutoTapFingers.size());
+    }
+
+    /**
+     * #335: a shop room's "LIVE specials" panel on the right takes no tap, and Auto tap sat on it.
+     * A panel that shows something counts for the stack. An empty view, a banner across the room
+     * and the room's video don't, and Auto tap's fingers still go only by what takes a tap.
+     */
+    @Test public void theStackKeepsClearOfAPanelThatTakesNoTap() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout content = new FrameLayout(activity);
+        View video = new View(activity);
+        video.setBackgroundColor(Color.BLACK);
+        content.addView(video, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        FrameLayout panel = new FrameLayout(activity);
+        panel.setBackgroundColor(0x99000000);
+        TextView title = new TextView(activity);
+        title.setText("LIVE specials");
+        panel.addView(title, new FrameLayout.LayoutParams(120, 25));
+        FrameLayout.LayoutParams panelAt = new FrameLayout.LayoutParams(120, 50, Gravity.TOP | Gravity.END);
+        panelAt.topMargin = 30;
+        content.addView(panel, panelAt);
+        View spacer = new View(activity);
+        FrameLayout.LayoutParams spacerAt = new FrameLayout.LayoutParams(100, 40, Gravity.TOP | Gravity.END);
+        spacerAt.topMargin = 140;
+        content.addView(spacer, spacerAt);
+        TextView banner = new TextView(activity);
+        banner.setText("Black Friday");
+        FrameLayout.LayoutParams bannerAt = new FrameLayout.LayoutParams(320, 30);
+        bannerAt.topMargin = 150;
+        content.addView(banner, bannerAt);
+        View autoTap = stackedButton(activity, content, LiveRecordChip.STACK_AUTO_TAP, 60, 40);
+        View block = stackedButton(activity, content, LiveRecordChip.STACK_BLOCK, 40, 90);
+        activity.setContentView(content, new ViewGroup.LayoutParams(320, 470));
+        content.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(470, View.MeasureSpec.EXACTLY));
+        content.layout(0, 0, 320, 470);
+        Rect area = new Rect();
+        assertTrue(content.getGlobalVisibleRect(area));
+
+        LiveRecordChip.restack(content);
+        assertEquals("Auto tap goes below the panel", 90, top(autoTap));
+        assertEquals("the spacer and the banner don't move the block button", 140, top(block));
+
+        panel.setVisibility(View.GONE);
+        LiveRecordChip.restack(content);
+        assertEquals(40, top(autoTap));
+        assertEquals(90, top(block));
+
+        panel.setVisibility(View.VISIBLE);
+        List<Rect> forAutoTapFingers = new ArrayList<>();
+        LiveRecordChip.tapTargets(content, null, area, (long) area.width() * area.height() / 4, forAutoTapFingers);
+        assertEquals("the two buttons only", 2, forAutoTapFingers.size());
     }
 }

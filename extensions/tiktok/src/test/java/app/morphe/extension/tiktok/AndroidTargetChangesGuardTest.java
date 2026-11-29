@@ -131,6 +131,11 @@ public class AndroidTargetChangesGuardTest {
                             + "strings, preLoadRoomInfo, requestId) on enter configs this class "
                             + "just built with newInstance, and moreConfig on the log data of the "
                             + "config TikTok handed the hook; all per-room instance fields"),
+            new ReviewedWrites("misc/SpotifyWebLogin.java", 2,
+                    "safe: LoginHold.of() skips static and final fields and takes only one "
+                            + "holding the LoginActivity itself; release() empties that field on "
+                            + "the Spotify SDK's sign-in client instance and restore() puts the "
+                            + "same activity back if the sign-in page fails to open (#569)"),
             new ReviewedWrites("navigation/DiscoverTab.java", 2,
                     "safe: writes bottomTab on the tab layout TikTok parsed and handed the hook, "
                             + "and bottomTabKey on a bottom tab this class just built; findField() "
@@ -285,8 +290,9 @@ public class AndroidTargetChangesGuardTest {
         // The grid search's reshow on 2026-11-10, App lock's watched window list on 2026-11-12.
         // Tap to remove's fixed-list grid copy on 2026-11-17, Group likes per comment's folded rows
         // the same day, and the profile background queue's session switch for #292. The Following
-        // row's LIVE order for #511 on 2026-11-23.
-        assertEquals("the audit counted twenty-nine reflective writes on 2026-11-25", 29, total);
+        // row's LIVE order for #511 on 2026-11-23. Fix Spotify login's sign-in client hold for #569
+        // on 2026-11-29.
+        assertEquals("the audit counted thirty-one reflective writes on 2026-11-29", 31, total);
     }
 
     @Test

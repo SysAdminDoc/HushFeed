@@ -7,9 +7,12 @@ package app.morphe.extension.tiktok.misc;
 import android.app.Activity;
 import android.app.Dialog;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.graphics.Bitmap;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Parcel;
+import android.os.Parcelable;
 import android.text.TextUtils;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -18,7 +21,9 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -40,6 +45,13 @@ import app.morphe.extension.shared.Utils;
  * redirect is an https page on www.tiktok.com, which the WebView stops at, and TikTok trades the
  * code on its server as it does after the app. Without the Spotify app installed the SDK never
  * gets this far and opens the Play Store, as it does unpatched.
+ *
+ * <p>Before the hand-off the SDK checks the installed Spotify app's signing certificate against
+ * Spotify's own (the SSO route in {@code X/1nfJ} on 48.0.4), so a patched or re-signed Spotify
+ * counts as no Spotify at all and the SDK's last route opens Spotify's Play Store page (#569).
+ * That page goes out through TikTok's startActivity wrapper, where
+ * {@link #signInInsteadOfStore} reads the SDK's request back out of LoginActivity and opens the
+ * same web page instead.
  */
 @SuppressWarnings("unused")
 public final class SpotifyWebLogin {
@@ -48,8 +60,145 @@ public final class SpotifyWebLogin {
     static final String AUTHORIZE_PAGE = "https://accounts.spotify.com/authorize";
     /** The SDK's resultCode for an error reply, beside Activity's OK (-1) and canceled (0). */
     static final int RESULT_ERROR = -2;
+    /** The SDK's sign-in activity, the only caller whose Play Store page is taken. */
+    static final String LOGIN_ACTIVITY = "com.spotify.sdk.android.auth.LoginActivity";
+    static final String SPOTIFY = "com.spotify.music";
+    /** The Spotify builds the SDK hands its sign-in to, in the order it tries them. */
+    static final String[] SPOTIFY_BUILDS = {SPOTIFY + ".debug", SPOTIFY + ".canary", SPOTIFY + ".partners", SPOTIFY};
 
     private SpotifyWebLogin() {
+    }
+
+    /**
+     * Called first in TikTok's startActivity wrapper. True when this was the SDK's Play Store
+     * page for Spotify while a Spotify app is installed, which means the SDK turned that app down,
+     * and Spotify's sign-in page took its place, so the wrapper returns without opening the store.
+     */
+    public static boolean signInInsteadOfStore(Activity activity, Intent intent) {
+        if (activity == null || !LOGIN_ACTIVITY.equals(activity.getClass().getName())
+                || !isSpotifyStorePage(intent)) {
+            return false;
+        }
+        try {
+            String app = installedSpotify(activity.getPackageManager());
+            if (app == null) {
+                Logger.printDebug(() -> "Spotify sign-in: no Spotify app, opening the Play Store page");
+                return false;
+            }
+            Intent request = handOffFor(activity);
+            Uri page = request == null ? null : authorizePage(request);
+            LoginHold hold = page == null ? null : LoginHold.of(activity);
+            if (hold == null) {
+                Logger.printDebug(() -> "Spotify sign-in: " + app + " turned down, request not readable, opening the Play Store page");
+                return false;
+            }
+            // The SDK finishes LoginActivity as soon as the store page is out. Without its
+            // LoginActivity it has nothing to finish, and onActivityResult puts it back.
+            hold.release();
+            try {
+                show(activity, page, Uri.parse(request.getStringExtra("REDIRECT_URI")));
+            } catch (RuntimeException ex) {
+                hold.restore(activity);
+                throw ex;
+            }
+            Logger.printDebug(() -> "Spotify sign-in: " + app + " turned down, opening Spotify's sign-in page");
+            return true;
+        } catch (Exception ex) {
+            Logger.printException(() -> "Spotify web sign-in failed to replace the Play Store page", ex);
+            return false;
+        }
+    }
+
+    /** Spotify's Play Store page, as a web link or a market link. */
+    static boolean isSpotifyStorePage(Intent intent) {
+        if (intent == null || !Intent.ACTION_VIEW.equals(intent.getAction())) return false;
+        Uri data = intent.getData();
+        if (data == null || data.isOpaque()) return false;
+        boolean web = ("https".equals(data.getScheme()) || "http".equals(data.getScheme()))
+                && "play.google.com".equalsIgnoreCase(data.getHost())
+                && "/store/apps/details".equals(data.getPath());
+        boolean market = "market".equals(data.getScheme()) && "details".equals(data.getHost());
+        return (web || market) && SPOTIFY.equals(data.getQueryParameter("id"));
+    }
+
+    /** The first Spotify build that takes the SDK's sign-in, as the SDK looks for one, or null. */
+    static String installedSpotify(PackageManager packages) {
+        for (String app : SPOTIFY_BUILDS) {
+            if (new Intent(START_AUTH_FLOW).setPackage(app).resolveActivity(packages) != null) return app;
+        }
+        return null;
+    }
+
+    /** The hand-off the SDK would have sent the Spotify app, from the request LoginActivity was started with. */
+    @SuppressWarnings("deprecation")
+    static Intent handOffFor(Activity login) {
+        Intent started = login.getIntent();
+        Bundle extra = started == null ? null : started.getBundleExtra("EXTRA_AUTH_REQUEST");
+        if (extra == null) return null;
+        extra.setClassLoader(login.getClass().getClassLoader());
+        Object request = extra.getParcelable("request");
+        return request instanceof Parcelable ? handOffFrom((Parcelable) request) : null;
+    }
+
+    /**
+     * The START_AUTH_FLOW request for an AuthorizationRequest, read through the SDK's own parcel:
+     * the client id, response type, redirect and state as strings, then the scopes.
+     */
+    static Intent handOffFrom(Parcelable request) {
+        Parcel parcel = Parcel.obtain();
+        try {
+            request.writeToParcel(parcel, 0);
+            parcel.setDataPosition(0);
+            Intent handOff = new Intent(START_AUTH_FLOW);
+            handOff.putExtra("CLIENT_ID", parcel.readString());
+            handOff.putExtra("RESPONSE_TYPE", parcel.readString());
+            handOff.putExtra("REDIRECT_URI", parcel.readString());
+            handOff.putExtra("STATE", parcel.readString());
+            handOff.putExtra("SCOPES", parcel.createStringArray());
+            return handOff;
+        } finally {
+            parcel.recycle();
+        }
+    }
+
+    /**
+     * The field of the SDK's sign-in client that holds the LoginActivity a finished route closes:
+     * an instance field of LoginActivity's own type, holding that very activity, on an object
+     * LoginActivity keeps. Found by shape, since the music feature dex renames both.
+     */
+    static final class LoginHold {
+        final Object client;
+        final Field loginField;
+
+        private LoginHold(Object client, Field loginField) {
+            this.client = client;
+            this.loginField = loginField;
+        }
+
+        static LoginHold of(Activity login) throws IllegalAccessException {
+            for (Field holder : login.getClass().getDeclaredFields()) {
+                if (Modifier.isStatic(holder.getModifiers()) || holder.getType().isPrimitive()) continue;
+                holder.setAccessible(true);
+                Object client = holder.get(login);
+                if (client == null) continue;
+                for (Field candidate : client.getClass().getDeclaredFields()) {
+                    int modifiers = candidate.getModifiers();
+                    if (Modifier.isStatic(modifiers) || Modifier.isFinal(modifiers)
+                            || candidate.getType() != login.getClass()) continue;
+                    candidate.setAccessible(true);
+                    if (candidate.get(client) == login) return new LoginHold(client, candidate);
+                }
+            }
+            return null;
+        }
+
+        void release() throws IllegalAccessException {
+            loginField.set(client, null);
+        }
+
+        void restore(Activity login) throws IllegalAccessException {
+            loginField.set(client, login);
+        }
     }
 
     /**

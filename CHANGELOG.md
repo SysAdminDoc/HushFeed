@@ -4,6 +4,7 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+* Add to Spotify opens Spotify's sign-in page inside TikTok when the Spotify app on your phone turns TikTok down, which a patched or re-signed Spotify does. It used to send you to Spotify's Play Store page (#569).
 * `Auto tap` in a LIVE battle taps the host's own video now. In 0.85.0 its battle taps hit the streamer's name at the top, which opened their profile, or the supporters bar at the bottom, which opened the ranking. The taps stay on the host's side, away from the bars above and below the videos and the badges the battle puts on them, and if something covers the middle they find another open spot on the host's video. If there's nowhere safe to tap for about 3 seconds, Auto tap stops and a toast says so, instead of sitting at 0 (#335).
 * With `Keep watching in a small window` on, a LIVE's small window shows the whole picture now, shrunk to fit, in every room, with `Watch LIVEs unseen` on or off. Before, it showed a zoomed-in corner or middle of the picture. Tapping Expand brings back TikTok's usual room with its top bar, chat and comment box, where on some phones it came back with just the video (#554, #413).
 * The small window's large-screen check hands TikTok back a yes or no, the same kind of answer TikTok asked for. A number there worked on the phones checked so far, but Android would refuse TikTok's whole LIVE room screen the day TikTok passes that answer on to something that only takes a yes or no (#413).

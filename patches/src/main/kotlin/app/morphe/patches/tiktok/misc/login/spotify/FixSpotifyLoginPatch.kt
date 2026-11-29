@@ -31,6 +31,20 @@ internal object ActivityStartForResultFingerprint : Fingerprint(
     strings = listOf("startActivityForResult", "(Landroid/content/Intent;I)V"),
 )
 
+/**
+ * TikTok's wrapper around `Activity.startActivity(Intent)` (`X/09Mc->LJIILIIL` on 48.0.4): static,
+ * the activity, the intent and the wrapper's call context. The Spotify SDK checks the installed
+ * Spotify app's certificate before its hand-off, and when that's a patched or re-signed build its
+ * last route opens Spotify's Play Store page from LoginActivity through this (#569). Two siblings
+ * take the same parameters and wrap sendBroadcast and startActivityIfNeeded, naming those calls.
+ */
+internal object ActivityStartFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf("Landroid/app/Activity;", "Landroid/content/Intent;", "L"),
+    strings = listOf("startActivity", "(Landroid/content/Intent;)V"),
+)
+
 @Suppress("unused")
 val fixSpotifyLoginPatch = bytecodePatch(
     name = "Fix Spotify login",
@@ -49,6 +63,13 @@ val fixSpotifyLoginPatch = bytecodePatch(
         ActivityStartForResultFingerprint.method.guardAtEntry(
             PATCH,
             "invoke-static/range {p0 .. p2}, $SPOTIFY_WEB_LOGIN->openInstead(ILandroid/app/Activity;Landroid/content/Intent;)Z",
+            "return-void",
+        )
+        // The SDK's Play Store page while a Spotify app it turned down is installed. Every other
+        // launch goes on as TikTok wrote it. p0 and p1 sit at the top of a 21-register frame.
+        ActivityStartFingerprint.method.guardAtEntry(
+            PATCH,
+            "invoke-static/range {p0 .. p1}, $SPOTIFY_WEB_LOGIN->signInInsteadOfStore(Landroid/app/Activity;Landroid/content/Intent;)Z",
             "return-void",
         )
         registerForBuildDetails("enableSpotifyLoginFix")

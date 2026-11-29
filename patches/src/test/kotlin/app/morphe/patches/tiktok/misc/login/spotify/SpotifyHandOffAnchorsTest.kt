@@ -9,11 +9,13 @@ import app.morphe.takes
 import app.morphe.util.getReference
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
@@ -71,6 +73,75 @@ class SpotifyHandOffAnchorsTest {
             assertTrue("$version: LoginActivity doesn't wait for 1138", 1138 in literals(onResult))
             assertTrue("$version: LoginActivity reads another reply: ${strings(onResult)}",
                 strings(onResult).containsAll(listOf("REPLY", "RESPONSE_TYPE", "code", "AUTHORIZATION_CODE", "STATE", "ERROR")))
+        }
+    }
+
+    /**
+     * #569: a patched or re-signed Spotify fails the SDK's certificate check, and its last route
+     * opens Spotify's Play Store page through TikTok's startActivity wrapper, then finishes
+     * LoginActivity through the one client field the extension empties. The page the extension
+     * opens instead needs the request back out of AuthorizationRequest's parcel, in its order.
+     */
+    @Test
+    fun `the Play Store route goes through the startActivity wrapper the patch guards`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val main = classes(apk)
+            val taken = main.values.flatMap { classDef ->
+                classDef.methods.filter { ActivityStartFingerprint.takes(it, classDef) }
+            }
+            assertEquals("$version: the fingerprint takes ${taken.map { "${it.definingClass}->${it.name}" }}",
+                1, taken.size)
+            val wrapper = taken.single()
+            assertTrue("$version: the wrapper isn't static", AccessFlags.STATIC.isSet(wrapper.accessFlags))
+            assertTrue("$version: no local for the guard's answer",
+                wrapper.implementation!!.registerCount - wrapper.numberOfParameterRegisters >= 1)
+            assertTrue("$version: the wrapper doesn't start the activity", wrapper.implementation!!.instructions.any {
+                it.getReference<MethodReference>()?.let { ref ->
+                    ref.definingClass == "Landroid/app/Activity;" && ref.name == "startActivity" &&
+                        ref.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Intent;")
+                } == true
+            })
+
+            val feature = featureClasses(apk)
+            val storeRoutes = feature.values.flatMap { it.methods }.filter { method ->
+                strings(method).any { "details?id=com.spotify.music" in it } && calls(method, wrapper)
+            }
+            assertEquals("$version: Play Store routes through the wrapper ${storeRoutes.map { "${it.definingClass}->${it.name}" }}",
+                1, storeRoutes.size)
+
+            val login = checkNotNull(feature[loginActivity]) { "$version: no $loginActivity" }
+            val clients = login.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) }
+                .mapNotNull { feature[it.type] }
+                .filter { client ->
+                    client.fields.count {
+                        !AccessFlags.STATIC.isSet(it.accessFlags) && !AccessFlags.FINAL.isSet(it.accessFlags) &&
+                            it.type == loginActivity
+                    } == 1
+                }
+            assertEquals("$version: LoginActivity's clients holding a LoginActivity ${clients.map { it.type }}",
+                1, clients.size)
+            val onResult = login.methods.single {
+                it.name == "onActivityResult" && it.parameterTypes.map(CharSequence::toString) ==
+                    listOf("I", "I", "Landroid/content/Intent;")
+            }
+            assertTrue("$version: onActivityResult no longer puts LoginActivity back on its client",
+                onResult.implementation!!.instructions.any {
+                    it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.let { ref ->
+                        ref.definingClass == clients.single().type && ref.type == loginActivity
+                    } == true
+                })
+
+            val request = checkNotNull(feature["Lcom/spotify/sdk/android/auth/AuthorizationRequest;"]) {
+                "$version: no AuthorizationRequest"
+            }
+            val parcelled = request.methods.single { it.name == "writeToParcel" }.implementation!!.instructions
+                .mapNotNull { it.getReference<MethodReference>() }
+                .filter { it.definingClass == "Landroid/os/Parcel;" }
+                .map { it.name }
+            assertEquals("$version: AuthorizationRequest parcels in another order: $parcelled",
+                listOf("writeString", "writeString", "writeString", "writeString", "writeStringArray"),
+                parcelled.take(5))
         }
     }
 

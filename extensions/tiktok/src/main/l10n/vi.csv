@@ -3210,3 +3210,18 @@ Saved the profile to %1$s,Đã lưu hồ sơ vào %1$s
 TikTok stopped loading more posts,TikTok đã ngừng tải thêm bài đăng
 TikTok showed no posts to save,TikTok không hiện bài đăng nào để lưu
 Whole profile,Toàn bộ hồ sơ
+Export button on Followers and Following,Nút Xuất trong Người theo dõi và Đang theo dõi
+"Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.","Thêm nút Xuất vào danh sách Người theo dõi và Đang theo dõi của bất kỳ ai. Nó cuộn danh sách với tốc độ của một người để tải thêm tài khoản, rồi lưu tên người dùng, tên, ID người dùng và trạng thái theo dõi của từng tài khoản vào Download/Hushfeed. Danh sách riêng tư vẫn riêng tư, và bất cứ thứ gì mở ra phía trên danh sách, như CAPTCHA, sẽ dừng nó."
+Accounts in a list export,Số tài khoản khi xuất danh sách
+"How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.","Số tài khoản cần lưu, tính từ đầu danh sách, tối đa %1$s. Với 0, chỉ lưu các tài khoản đã tải."
+%1$s account,%1$s tài khoản
+%1$s accounts,%1$s tài khoản
+List export file type,Loại tệp khi xuất danh sách
+CSV,CSV
+JSON,JSON
+No accounts are showing in this list,Không có tài khoản nào trong danh sách này
+Loading more of the list,Đang tải thêm danh sách
+Stopped. Something opened over the list.,Đã dừng. Có thứ gì đó mở ra trên danh sách.
+Stopped because you left the list,Đã dừng vì bạn rời khỏi danh sách
+Stopped. TikTok asked for a check.,Đã dừng. TikTok yêu cầu xác minh.
+Stopped. TikTok showed an error.,Đã dừng. TikTok hiển thị lỗi.

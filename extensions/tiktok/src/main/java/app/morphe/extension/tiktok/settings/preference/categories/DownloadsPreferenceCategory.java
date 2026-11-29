@@ -225,6 +225,19 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                                 "720p", "540p", "480p", "360p"},
                         new String[]{"same", "auto", "highest", "lowest", "1080", "720", "540", "480", "360"}));
             }
+            addPreference(new TogglePreference(context, "Export button on Followers and Following",
+                    "Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a "
+                            + "person's pace to load more accounts, then saves each one's username, name, user ID "
+                            + "and follow status in Download/Hushfeed. A private list stays private, and anything "
+                            + "that opens over the list, like a CAPTCHA, stops it.",
+                    Settings.FOLLOW_LIST_EXPORT_BUTTON));
+            addPreference(new NumberInputPreference(context, "Accounts in a list export",
+                    L10n.f(context, "How many accounts to save, counted from the top of the list, up to %1$s. "
+                                    + "With 0 it saves only the accounts already loaded.",
+                            String.valueOf(Settings.FOLLOW_LIST_EXPORT_COUNT.maximum())),
+                    Settings.FOLLOW_LIST_EXPORT_COUNT, "%1$s account", "%1$s accounts"));
+            addPreference(new ChoicePreference(context, "List export file type", Settings.FOLLOW_LIST_EXPORT_FORMAT,
+                    new String[]{"CSV", "JSON"}, new String[]{"csv", "json"}));
             addPreference(new LikesExportPreference(context));
             addPreference(new TogglePreference(context, "Save details beside the video",
                     "Saves the caption, creator, link and post date in a text file next to the "

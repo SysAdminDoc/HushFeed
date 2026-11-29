@@ -157,6 +157,16 @@ public final class FollowListExportPreference extends Preference {
 
     /** Saves what was read, on the run's thread, and says how it went. */
     static String finish(Context context, Kind kind, Format format, String handle, FollowLists.Result result) {
+        return saveShown(context, kind, format, handle, result, FollowLists.MAX_ROWS);
+    }
+
+    /**
+     * Saves a list and says how it went, on the caller's thread. An export from TikTok's own
+     * Followers or Following screen ends here too (#549), with the count its settings asked
+     * for as {@code cap}, so both kinds of file are named and placed alike.
+     */
+    public static String saveShown(Context context, Kind kind, Format format, String handle,
+            FollowLists.Result result, int cap) {
         if (result.end == End.SIGNED_OUT) return L10n.t(context, "Sign in to TikTok first");
         if (result.accounts.isEmpty()) {
             if (result.end == End.FAILED) return L10n.t(context, "Couldn't read the list. Try again in a moment.");
@@ -173,10 +183,14 @@ public final class FollowListExportPreference extends Preference {
             Logger.printException(() -> "Could not save the follow list", failure);
             return L10n.t(context, "The file couldn't be saved. Try again.");
         }
-        return message(context, result, where);
+        return message(context, result, where, cap);
     }
 
     static String message(Context context, FollowLists.Result result, String where) {
+        return message(context, result, where, FollowLists.MAX_ROWS);
+    }
+
+    static String message(Context context, FollowLists.Result result, String where, int cap) {
         int count = result.accounts.size();
         String saved = L10n.quantity(context, count, "Saved one account to %2$s", "Saved %1$s accounts to %2$s",
                 NumberFormat.getIntegerInstance().format(count), where);
@@ -187,7 +201,7 @@ public final class FollowListExportPreference extends Preference {
                 return saved + "\n" + L10n.t(context, "TikTok stopped answering before the end of the list, so the file is partial.");
             case CAPPED:
                 return saved + "\n" + L10n.f(context, "Only the first %1$s are in the file.",
-                        NumberFormat.getIntegerInstance().format(FollowLists.MAX_ROWS));
+                        NumberFormat.getIntegerInstance().format(cap));
             default:
                 return saved;
         }

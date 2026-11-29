@@ -195,6 +195,48 @@ public class ScrollLoaderTest {
         assertEquals(1, list.scrolledAt.size());
     }
 
+    /**
+     * A pager keeps the tab beside the one shown attached and visible, only moved aside: Followers
+     * swiped over to Following leaves the Followers list shown by every other test.
+     */
+    @Test public void aListSwipedAsideOnItsPagerStopsIt() {
+        RecyclerView list = list(12, 12, 1000);
+        // Laid out on the next frame, a moment on.
+        idleFor(50);
+        assertTrue("the list was never laid out", list.getWidth() > 0);
+        assertTrue(ScrollLoader.mostlyOnScreen(list));
+        start(list, 100);
+        idle();
+        assertEquals(1, list.scrolledAt.size());
+
+        list.setTranslationX(list.getWidth());
+        assertTrue(list.isShown());
+        assertFalse(ScrollLoader.mostlyOnScreen(list));
+        idleFor(ScrollLoader.STEP_MS);
+
+        assertEquals(List.of(ScrollLoader.End.LEFT), ends);
+        idleFor(60_000);
+        assertEquals("a scroll after the tab was swiped away", 1, list.scrolledAt.size());
+    }
+
+    /** An anti-crawler event or Stop heard while the rows are counted sends no further scroll. */
+    @Test public void aStopHeardWhileCountingSendsNoScroll() {
+        RecyclerView list = list(12, 12, 1000);
+        ScrollLoader[] loader = {null};
+        loader[0] = ScrollLoader.start(activity, list, 100, () -> {
+            if (loader[0] != null) loader[0].stop();
+            return list.rows;
+        }, (end, count) -> {
+            ends.add(end);
+            counts.add(count);
+        });
+        idleFor(60_000);
+
+        assertEquals(List.of(ScrollLoader.End.STOPPED), ends);
+        assertEquals(List.of(12), counts);
+        assertTrue("it scrolled after the stop", list.scrolledAt.isEmpty());
+    }
+
     @Test public void stopEndsItOnce() {
         RecyclerView list = list(12, 12, 1000);
         ScrollLoader loader = start(list, 100);

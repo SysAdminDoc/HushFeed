@@ -46,6 +46,9 @@
       "save_whole_profile",
       "whole_profile_posts",
       "whole_profile_quality",
+      "follow_list_export_button",
+      "follow_list_export_count",
+      "follow_list_export_format",
       "download_video_path",
       "download_photo_path",
       "download_video_filename_template",
@@ -2351,6 +2354,26 @@
       "default": 600,
       "minimum": 320,
       "maximum": 1600
+    },
+    "follow_list_export_button": {
+      "field": "FOLLOW_LIST_EXPORT_BUTTON",
+      "key": "follow_list_export_button",
+      "type": "boolean",
+      "default": false
+    },
+    "follow_list_export_count": {
+      "field": "FOLLOW_LIST_EXPORT_COUNT",
+      "key": "follow_list_export_count",
+      "type": "integer",
+      "default": 500,
+      "minimum": 0,
+      "maximum": 10000
+    },
+    "follow_list_export_format": {
+      "field": "FOLLOW_LIST_EXPORT_FORMAT",
+      "key": "follow_list_export_format",
+      "type": "string",
+      "default": "csv"
     },
     "following_latest_first": {
       "field": "FOLLOWING_LATEST_FIRST",

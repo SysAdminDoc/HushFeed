@@ -279,6 +279,14 @@ public class Settings extends BaseSettings {
     /** The posts' quality in a whole profile save, or "same" for Video download quality. */
     public static final StringSetting WHOLE_PROFILE_QUALITY = new StringSetting("whole_profile_quality", "same", false,
             Setting.parent(SAVE_WHOLE_PROFILE));
+    /** An Export button on someone's Followers and Following lists, saving the accounts loaded (#549). */
+    public static final BooleanSetting FOLLOW_LIST_EXPORT_BUTTON = new BooleanSetting("follow_list_export_button", FALSE);
+    /** How many accounts a list export loads before it saves; 0 saves only the ones already loaded. */
+    public static final IntegerSetting FOLLOW_LIST_EXPORT_COUNT = new IntegerSetting("follow_list_export_count", 500, false,
+            Setting.parent(FOLLOW_LIST_EXPORT_BUTTON)).withRange(0, 10000);
+    /** The list export's file type: "csv" or "json". */
+    public static final StringSetting FOLLOW_LIST_EXPORT_FORMAT = new StringSetting("follow_list_export_format", "csv", false,
+            Setting.parent(FOLLOW_LIST_EXPORT_BUTTON));
     /**
      * Each quarter of the video runs its own double tap choice (#232). The plain Double tap
      * choice then only covers a tap the window can't place.

@@ -3468,3 +3468,33 @@ TikTok stopped loading more posts	TikTok หยุดโหลดโพสต์
 TikTok showed no posts to save	TikTok ไม่แสดงโพสต์ให้บันทึก
 # context: Kind of save named in the notice about saves TikTok closed during
 Whole profile	ทั้งโปรไฟล์
+# context: Downloads row title; Followers and Following are TikTok's two list pages
+Export button on Followers and Following	ปุ่มส่งออกในผู้ติดตามและกำลังติดตาม
+# context: Summary of the row above; Download/Hushfeed is the phone's folder and stays as written
+Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.	เพิ่มปุ่มส่งออกในรายการผู้ติดตามและกำลังติดตามของทุกคน โดยจะเลื่อนรายการด้วยจังหวะแบบคนทั่วไปเพื่อโหลดบัญชีเพิ่ม แล้วบันทึกชื่อผู้ใช้ ชื่อ ID ผู้ใช้ และสถานะการติดตามของแต่ละบัญชีไว้ใน Download/Hushfeed รายการส่วนตัวจะยังเป็นส่วนตัว และอะไรก็ตามที่เปิดขึ้นทับรายการ เช่น CAPTCHA จะทำให้หยุด
+# context: Downloads row title: how many accounts the Followers or Following export takes
+Accounts in a list export	จำนวนบัญชีเมื่อส่งออกรายการ
+# context: Summary of the row above; %1$s is the most it takes
+How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.	จำนวนบัญชีที่จะบันทึก นับจากด้านบนของรายการ สูงสุด %1$s ถ้าเป็น 0 จะบันทึกเฉพาะบัญชีที่โหลดแล้ว
+# context: One form of the count under Accounts in a list export
+%1$s account	%1$s บัญชี
+# context: Other form of the count under Accounts in a list export
+%1$s accounts	%1$s บัญชี
+# context: Downloads row title: CSV or JSON for the Followers and Following export
+List export file type	ประเภทไฟล์เมื่อส่งออกรายการ
+# context: Choice under List export file type; a file format name
+CSV	CSV
+# context: Choice under List export file type; a file format name
+JSON	JSON
+# context: Toast when Export was tapped on an empty or private list; nothing was saved
+No accounts are showing in this list	ไม่มีบัญชีแสดงในรายการนี้
+# context: Toast while the export scrolls the Followers or Following list
+Loading more of the list	กำลังโหลดรายการเพิ่ม
+# context: Toast when a CAPTCHA, dialog or sheet opened while the list loaded; what loaded is still saved
+Stopped. Something opened over the list.	หยุดแล้ว มีบางอย่างเปิดขึ้นทับรายการ
+# context: Toast when the list was left while it loaded; what loaded is still saved
+Stopped because you left the list	หยุดแล้วเพราะคุณออกจากรายการ
+# context: Toast when TikTok raised its anti-crawler check while the list loaded; what loaded is still saved
+Stopped. TikTok asked for a check.	หยุดแล้ว TikTok ขอให้ยืนยัน
+# context: Toast when the list's error page came up while it loaded; what loaded is still saved
+Stopped. TikTok showed an error.	หยุดแล้ว TikTok แสดงข้อผิดพลาด

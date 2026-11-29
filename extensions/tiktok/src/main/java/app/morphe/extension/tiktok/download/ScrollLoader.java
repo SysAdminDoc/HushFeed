@@ -116,7 +116,7 @@ public final class ScrollLoader {
                 return;
             }
             if (activity == null || activity.isFinishing() || activity.isDestroyed() || view == null
-                    || !view.isAttachedToWindow() || !view.isShown()) {
+                    || !view.isAttachedToWindow() || !view.isShown() || !mostlyOnScreen(view)) {
                 finish(End.LEFT, seen);
                 return;
             }
@@ -125,6 +125,12 @@ public final class ScrollLoader {
                 return;
             }
             count = rows.count();
+            // A stop heard while the rows were counted (an anti-crawler event, Stop) goes before
+            // the scroll this look would send.
+            if (stopped) {
+                finish(End.STOPPED, count);
+                return;
+            }
             long now = SystemClock.uptimeMillis();
             if (count > seen) {
                 seen = count;
@@ -167,6 +173,17 @@ public final class ScrollLoader {
             if ("RecyclerView".equals(type.getSimpleName())) return true;
         }
         return false;
+    }
+
+    /**
+     * Whether at least half the view's width is on the screen. A pager keeps the pages beside the
+     * one shown attached and visible, only moved aside, so a list on a tab swiped away is still
+     * shown by every other test. A view not laid out yet has nothing to judge by and passes.
+     */
+    public static boolean mostlyOnScreen(View view) {
+        if (view.getWidth() <= 0 || view.getHeight() <= 0) return true;
+        android.graphics.Rect shown = new android.graphics.Rect();
+        return view.getGlobalVisibleRect(shown) && shown.width() * 2 >= view.getWidth();
     }
 
     /** Every list under {@code root} that is on screen now, outermost first. */

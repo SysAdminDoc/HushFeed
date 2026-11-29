@@ -3212,3 +3212,18 @@ Saved the profile to %1$s,Profil disimpan ke %1$s
 TikTok stopped loading more posts,TikTok berhenti memuat lebih banyak postingan
 TikTok showed no posts to save,TikTok tidak menampilkan postingan untuk disimpan
 Whole profile,Seluruh profil
+Export button on Followers and Following,Tombol Ekspor di Pengikut dan Mengikuti
+"Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.","Menambahkan tombol Ekspor ke daftar Pengikut dan Mengikuti milik siapa pun. Fitur ini menggulir daftar dengan kecepatan manusia untuk memuat lebih banyak akun, lalu menyimpan nama pengguna, nama, ID pengguna, dan status mengikuti setiap akun di Download/Hushfeed. Daftar privat tetap privat, dan apa pun yang terbuka di atas daftar, seperti CAPTCHA, akan menghentikannya."
+Accounts in a list export,Akun dalam ekspor daftar
+"How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.","Berapa akun yang disimpan, dihitung dari atas daftar, hingga %1$s. Dengan 0 hanya akun yang sudah dimuat yang disimpan."
+%1$s account,%1$s akun
+%1$s accounts,%1$s akun
+List export file type,Jenis file ekspor daftar
+CSV,CSV
+JSON,JSON
+No accounts are showing in this list,Tidak ada akun yang tampil di daftar ini
+Loading more of the list,Memuat lebih banyak daftar
+Stopped. Something opened over the list.,Berhenti. Ada yang terbuka di atas daftar.
+Stopped because you left the list,Berhenti karena kamu keluar dari daftar
+Stopped. TikTok asked for a check.,Berhenti. TikTok meminta verifikasi.
+Stopped. TikTok showed an error.,Berhenti. TikTok menampilkan galat.

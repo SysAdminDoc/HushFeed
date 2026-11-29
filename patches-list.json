@@ -612,6 +612,33 @@
           "values": null
         },
         {
+          "key": "follow_list_export_button",
+          "title": "Default: follow list export button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "follow_list_export_count",
+          "title": "Default: follow list export count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 500,
+          "values": null
+        },
+        {
+          "key": "follow_list_export_format",
+          "title": "Default: follow list export format",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "csv",
+          "values": null
+        },
+        {
           "key": "download_video_path",
           "title": "Default: download video path",
           "description": null,

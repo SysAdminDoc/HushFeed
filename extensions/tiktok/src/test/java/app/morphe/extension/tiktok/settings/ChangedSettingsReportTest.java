@@ -134,6 +134,7 @@ public class ChangedSettingsReportTest {
                 "download_saves_at_once",
                 "download_sound_format", "download_sticker_format", "download_video_codec",
                 "download_video_quality", "feed_navigation_tabs", "feed_text_backdrop", "feed_text_color",
+                "follow_list_export_format",
                 "glass_bar_height", "glass_blur_strength",
                 "glass_corners", "glass_haptic_style", "glass_opacity", "hold_speed", "hold_speed_hud_style", "hushfeed_language",
                 "hold_speed_slide_axis",

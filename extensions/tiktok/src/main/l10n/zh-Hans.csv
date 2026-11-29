@@ -3210,3 +3210,18 @@ Saved the profile to %1$s,已将个人资料保存到 %1$s
 TikTok stopped loading more posts,TikTok 已停止加载更多帖子
 TikTok showed no posts to save,TikTok 没有显示可保存的帖子
 Whole profile,整个个人资料
+Export button on Followers and Following,“追随者”和“正在关注”列表中的导出按钮
+"Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.",在任何人的“追随者”和“正在关注”列表中添加导出按钮。它会以正常人的速度滚动列表来加载更多帐户，然后把每个帐户的用户名、名字、用户 ID 和关注状态保存到 Download/Hushfeed。私密列表仍然保持私密，任何在列表上方打开的内容（例如 CAPTCHA）都会让它停止.
+Accounts in a list export,导出列表时的帐户数
+"How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.",要保存多少个帐户，从列表顶部算起，最多 %1$s 个。设为 0 时只保存已经加载的帐户.
+%1$s account,%1$s 个帐户
+%1$s accounts,%1$s 个帐户
+List export file type,导出列表的文件类型
+CSV,CSV
+JSON,JSON
+No accounts are showing in this list,此列表中没有显示任何帐户
+Loading more of the list,正在加载更多列表内容
+Stopped. Something opened over the list.,已停止。有内容在列表上方打开.
+Stopped because you left the list,已停止，因为你离开了列表
+Stopped. TikTok asked for a check.,已停止。TikTok 要求进行验证.
+Stopped. TikTok showed an error.,已停止。TikTok 显示了错误.

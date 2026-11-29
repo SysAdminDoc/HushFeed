@@ -24,6 +24,8 @@ source,target
 %1$s (override returned),%1$s (override returned)
 %1$s (will be returned when requested),%1$s (will be returned when requested)
 %1$s Mb/s,%1$s Mb/s
+%1$s account,%1$s account
+%1$s accounts,%1$s accounts
 %1$s and above,%1$s and above
 %1$s appears more than once in this file.,%1$s appears more than once in this file.
 %1$s aren't on TikTok anymore,%1$s aren't on TikTok anymore
@@ -221,6 +223,7 @@ Account facts copied,Account facts copied
 Account facts in rounded bars,Account facts in rounded bars
 Account facts on profiles,Account facts on profiles
 Account region,Account region
+Accounts in a list export,Accounts in a list export
 Accounts to unfollow: %1$d. Starting in %2$d,Accounts to unfollow: %1$d. Starting in %2$d
 Active,Active
 Activity,Activity
@@ -267,6 +270,7 @@ Adds a Record button to LIVE rooms. Tap it to start or stop recording. Leaving t
 "Adds a trash button to the picking bar while every picked post is your own. It counts down from 5 so you can stop it, then deletes them from your account one at a time. A deleted post can't be brought back.","Adds a trash button to the picking bar while every picked post is your own. It counts down from 5 so you can stop it, then deletes them from your account one at a time. A deleted post can't be brought back."
 "Adds an Auto tap button to LIVE rooms. Tap it to send taps to the stream at a steady pace, and tap it again to stop. It also stops when you leave or swipe to another room, leave TikTok or lock the screen.","Adds an Auto tap button to LIVE rooms. Tap it to send taps to the stream at a steady pace, and tap it again to stop. It also stops when you leave or swipe to another room, leave TikTok or lock the screen."
 "Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.","Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back."
+"Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.","Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it."
 "Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing.","Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing."
 "Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts.","Adds the Main, Requests, Unread and Starred tabs above your chats, the ones TikTok gives creator accounts."
 "Adds three stops below the smallest size on TikTok's own Text size slider, in Settings and privacy > Accessibility. Pick one there, then restart TikTok.","Adds three stops below the smallest size on TikTok's own Text size slider, in Settings and privacy > Accessibility. Pick one there, then restart TikTok."
@@ -444,6 +448,7 @@ Bulletin board,Bulletin board
 Burn-in guard,Burn-in guard
 Burn-in guard dim level,Burn-in guard dim level
 Buttons on videos,Buttons on videos
+CSV,CSV
 Camera and microphone in use,Camera and microphone in use
 Camera in use,Camera in use
 Can't check yet: %1$s,Can't check yet: %1$s
@@ -804,6 +809,7 @@ Expanded,Expanded
 Explore or Community,Explore or Community
 Export CSV,Export CSV
 Export JSON,Export JSON
+Export button on Followers and Following,Export button on Followers and Following
 Export comments,Export comments
 Export diagnostic report,Export diagnostic report
 Export followers and following,Export followers and following
@@ -1228,6 +1234,7 @@ Hook status,Hook status
 How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.,How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.
 How far each edge press moves the video.,How far each edge press moves the video.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.
+"How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.","How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded."
 How many lines of a long comment show before more.,How many lines of a long comment show before more.
 "How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.","How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file."
 How many saves run at the same time. The others wait in line and start as each one ends.,How many saves run at the same time. The others wait in line and start as each one ends.
@@ -1287,6 +1294,7 @@ Invite friends,Invite friends
 "It stopped before the end of the list, so the file is partial.","It stopped before the end of the list, so the file is partial."
 "It's in %1$s, under %2$s. Tap to go there.","It's in %1$s, under %2$s. Tap to go there."
 Italiano,Italiano
+JSON,JSON
 Join Amplify,Join Amplify
 Joined,Joined
 Joined %s,Joined %s
@@ -1439,6 +1447,7 @@ Links in comments open,Links in comments open
 Links to other apps in bios,Links to other apps in bios
 Liquid glass look,Liquid glass look
 Liquid glass when held,Liquid glass when held
+List export file type,List export file type
 Listen for your name,Listen for your name
 "Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone.","Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone."
 Lite mode,Lite mode
@@ -1451,6 +1460,7 @@ Loaded-value file export failed,Loaded-value file export failed
 Loading cancelled. The list is incomplete.,Loading cancelled. The list is incomplete.
 Loading episodes,Loading episodes
 Loading gates…,Loading gates…
+Loading more of the list,Loading more of the list
 Loading page %1$s…,Loading page %1$s…
 "Loading replies, %1$d of %2$d","Loading replies, %1$d of %2$d"
 Loading the gate list and TikTok's current values…,Loading the gate list and TikTok's current values…
@@ -1584,6 +1594,7 @@ Next message: tomorrow at %1$s.,Next message: tomorrow at %1$s.
 Next video,Next video
 No,No
 No Wi-Fi for 30 minutes. Save again on Wi-Fi.,No Wi-Fi for 30 minutes. Save again on Wi-Fi.
+No accounts are showing in this list,No accounts are showing in this list
 No app on this phone opens that file,No app on this phone opens that file
 No app on this phone opens web links,No app on this phone opens web links
 No apps match this search,No apps match this search
@@ -2551,6 +2562,7 @@ Stop videos at the end instead of replaying them.,Stop videos at the end instead
 Stop waiting,Stop waiting
 Stopped after dismissing %1$s suggested accounts,Stopped after dismissing %1$s suggested accounts
 Stopped after dismissing one suggested account,Stopped after dismissing one suggested account
+Stopped because you left the list,Stopped because you left the list
 Stopped because you left the profile,Stopped because you left the profile
 Stopped before anyone was read,Stopped before anyone was read
 Stopped by an unexpected error,Stopped by an unexpected error
@@ -2563,7 +2575,10 @@ Stopped waiting for the file app. Nothing was imported.,Stopped waiting for the 
 Stopped. %1$d removed.,Stopped. %1$d removed.
 Stopped. %1$d unfollowed.,Stopped. %1$d unfollowed.
 Stopped. Search carries on later.,Stopped. Search carries on later.
+Stopped. Something opened over the list.,Stopped. Something opened over the list.
 Stopped. Something opened over the profile.,Stopped. Something opened over the profile.
+Stopped. TikTok asked for a check.,Stopped. TikTok asked for a check.
+Stopped. TikTok showed an error.,Stopped. TikTok showed an error.
 Stopping after this file,Stopping after this file
 Stops TikTok from reading your phone's motion and compass sensors. Apps can use them to recognize your phone.,Stops TikTok from reading your phone's motion and compass sensors. Apps can use them to recognize your phone.
 "Stops TikTok from reporting the videos you watch, so they don't get added to Watch history in Activity center. Your views won't count and For You learns less. Likes, follows and searches are still seen.","Stops TikTok from reporting the videos you watch, so they don't get added to Watch history in Activity center. Your views won't count and For You learns less. Likes, follows and searches are still seen."

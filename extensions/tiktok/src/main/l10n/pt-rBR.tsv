@@ -3465,3 +3465,33 @@ TikTok stopped loading more posts	O TikTok parou de carregar mais publicações
 TikTok showed no posts to save	O TikTok não mostrou publicações para salvar
 # context: Kind of save named in the notice about saves TikTok closed during
 Whole profile	Perfil inteiro
+# context: Downloads row title; Followers and Following are TikTok's two list pages
+Export button on Followers and Following	Botão Exportar em Seguidores e Seguindo
+# context: Summary of the row above; Download/Hushfeed is the phone's folder and stays as written
+Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.	Adiciona um botão Exportar às listas Seguidores e Seguindo de qualquer pessoa. Ele rola a lista no ritmo de uma pessoa para carregar mais contas e depois salva o nome de usuário, o nome, o ID de usuário e o status de seguimento de cada uma em Download/Hushfeed. Uma lista privada continua privada, e qualquer coisa que se abra sobre a lista, como um CAPTCHA, faz ele parar.
+# context: Downloads row title: how many accounts the Followers or Following export takes
+Accounts in a list export	Contas ao exportar uma lista
+# context: Summary of the row above; %1$s is the most it takes
+How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.	Quantas contas salvar, contando do topo da lista, até %1$s. Com 0 ele salva só as contas já carregadas.
+# context: One form of the count under Accounts in a list export
+%1$s account	%1$s conta
+# context: Other form of the count under Accounts in a list export
+%1$s accounts	%1$s contas
+# context: Downloads row title: CSV or JSON for the Followers and Following export
+List export file type	Tipo de arquivo ao exportar uma lista
+# context: Choice under List export file type; a file format name
+CSV	CSV
+# context: Choice under List export file type; a file format name
+JSON	JSON
+# context: Toast when Export was tapped on an empty or private list; nothing was saved
+No accounts are showing in this list	Nenhuma conta aparece nesta lista
+# context: Toast while the export scrolls the Followers or Following list
+Loading more of the list	Carregando mais da lista
+# context: Toast when a CAPTCHA, dialog or sheet opened while the list loaded; what loaded is still saved
+Stopped. Something opened over the list.	Parou. Algo abriu sobre a lista.
+# context: Toast when the list was left while it loaded; what loaded is still saved
+Stopped because you left the list	Parou porque você saiu da lista
+# context: Toast when TikTok raised its anti-crawler check while the list loaded; what loaded is still saved
+Stopped. TikTok asked for a check.	Parou. O TikTok pediu uma verificação.
+# context: Toast when the list's error page came up while it loaded; what loaded is still saved
+Stopped. TikTok showed an error.	Parou. O TikTok mostrou um erro.

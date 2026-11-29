@@ -15,7 +15,7 @@ final class L10nTranslationsRu {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6774);
+        Map<String, String> table = new HashMap<>(6784);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -996,6 +996,8 @@ final class L10nTranslationsRu {
                 "Формат анимированных стикеров");
         table.put("Animated stickers and GIFs decode each frame as it's shown instead of a few ahead, so they use a little less memory. Applies to the next ones that load.",
                 "Анимированные стикеры и GIF декодируют каждый кадр при показе, а не несколько заранее, чтобы занимать немного меньше памяти. Действует для следующих загруженных.");
+        table.put("Animated text",
+                "Анимированный текст");
         table.put("App",
                 "Приложение");
         table.put("App AB",
@@ -1056,11 +1058,11 @@ final class L10nTranslationsRu {
                 "Автонажатие запущено");
         table.put("Auto tap stopped",
                 "Автонажатие остановлено");
-        table.put("Auto translate comments",
-                "Автоперевод комментариев");
     }
 
     private static void fill8(Map<String, String> table) {
+        table.put("Auto translate comments",
+                "Автоперевод комментариев");
         table.put("Auto-advance",
                 "Автоматическое переключение");
         table.put("Auto-advance in search results",
@@ -1179,11 +1181,11 @@ final class L10nTranslationsRu {
                 "Заблокированные и скрытые авторы");
         table.put("Blocked caption words",
                 "Заблокированные слова в подписях");
-        table.put("Blocked comment words",
-                "Заблокированные слова в комментариях");
     }
 
     private static void fill9(Map<String, String> table) {
+        table.put("Blocked comment words",
+                "Заблокированные слова в комментариях");
         table.put("Blocked creators",
                 "Заблокированные авторы");
         table.put("Blocked sound ids",
@@ -1302,11 +1304,11 @@ final class L10nTranslationsRu {
                 "Проверка ваших подписок: %1$d");
         table.put("Checking your followers: %1$d",
                 "Проверка ваших подписчиков: %1$d");
-        table.put("Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.",
-                "Сначала проверяет ваших подписчиков и сообщает, сколько нашлось, затем отписывается от них по одному. Подписки на тех, кто подписан на вас, остаются.");
     }
 
     private static void fill10(Map<String, String> table) {
+        table.put("Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.",
+                "Сначала проверяет ваших подписчиков и сообщает, сколько нашлось, затем отписывается от них по одному. Подписки на тех, кто подписан на вас, остаются.");
         table.put("Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.",
                 "Выберите значение от %1$d до %2$d видео. Значения вне этого диапазона округляются до ближайшей допустимой границы. Перезапустите TikTok, чтобы это применить.");
         table.put("Choose a backup file. Your current settings are kept for Undo.",
@@ -1425,11 +1427,11 @@ final class L10nTranslationsRu {
                 "Библиотека коммерческого контента");
         table.put("Compact",
                 "Компактная");
-        table.put("Compact comment header",
-                "Компактный заголовок комментария");
     }
 
     private static void fill11(Map<String, String> table) {
+        table.put("Compact comment header",
+                "Компактный заголовок комментария");
         table.put("Compact long-press menu everywhere",
                 "Компактное меню долгого нажатия везде");
         table.put("Compare gate reads with their previous values.",
@@ -1548,11 +1550,11 @@ final class L10nTranslationsRu {
                 "Выбор файла для экспорта не открылся. Повторите.");
         table.put("Couldn't open the file picker to import. Try again.",
                 "Выбор файла для импорта не открылся. Повторите.");
-        table.put("Couldn't open your photos. Try again.",
-                "Не удалось открыть фото. Повторите попытку.");
     }
 
     private static void fill12(Map<String, String> table) {
+        table.put("Couldn't open your photos. Try again.",
+                "Не удалось открыть фото. Повторите попытку.");
         table.put("Couldn't put back the diagnostic data. Try again.",
                 "Не удалось восстановить диагностические данные. Попробуйте снова.");
         table.put("Couldn't put the saved videos back. Try again.",
@@ -1671,11 +1673,11 @@ final class L10nTranslationsRu {
                 "Счётчики под кнопками");
         table.put("Cover",
                 "Обложка");
-        table.put("Cover saved to %1$s",
-                "Обложка сохранена в %1$s");
     }
 
     private static void fill13(Map<String, String> table) {
+        table.put("Cover saved to %1$s",
+                "Обложка сохранена в %1$s");
         table.put("Cover the whole window and keep the middle of the video at its own shape. A little comes off the sides, and only the top and bottom are stretched. A video far from the screen's shape keeps TikTok's size.",
                 "Заполняет всё окно, а середина видео сохраняет свою форму. По бокам немного обрезается, а растягиваются только верх и низ. Видео, форма которого сильно отличается от экрана, сохраняет размер TikTok.");
         table.put("Cover the whole window with half the crop of Fill and half the stretch of Stretch, so neither is easy to spot. A video far from the screen's shape keeps TikTok's size.",
@@ -1794,11 +1796,11 @@ final class L10nTranslationsRu {
                 "Диагностика");
         table.put("Dim when idle",
                 "Затемнять при бездействии");
-        table.put("Dim when idle and shift",
-                "Затемнять при бездействии и сдвигать");
     }
 
     private static void fill14(Map<String, String> table) {
+        table.put("Dim when idle and shift",
+                "Затемнять при бездействии и сдвигать");
         table.put("Direct messages",
                 "Личные сообщения");
         table.put("Disable",
@@ -1917,11 +1919,11 @@ final class L10nTranslationsRu {
                 "Включено");
         table.put("End",
                 "В конец");
-        table.put("English",
-                "English");
     }
 
     private static void fill15(Map<String, String> table) {
+        table.put("English",
+                "English");
         table.put("Enter a JSON object or array",
                 "Введите объект или массив JSON");
         table.put("Enter a creator handle or id",
@@ -2040,11 +2042,11 @@ final class L10nTranslationsRu {
                 "Размер кнопок в ленте");
         table.put("Feed capture not saved. Tap the row to retry.",
                 "Запись ленты не сохранена. Нажмите строку для повтора.");
-        table.put("Feed capture saved to %1$s. Read it before you share it.",
-                "Запись ленты сохранена в %1$s. Прочтите до отправки.");
     }
 
     private static void fill16(Map<String, String> table) {
+        table.put("Feed capture saved to %1$s. Read it before you share it.",
+                "Запись ленты сохранена в %1$s. Прочтите до отправки.");
         table.put("Feed filter",
                 "Фильтр ленты");
         table.put("Feed screen",
@@ -2163,11 +2165,11 @@ final class L10nTranslationsRu {
                 "Включено: 1 из %2$d");
         table.put("Forced result",
                 "Принудительный результат");
-        table.put("Forget saved videos",
-                "Забыть сохранённые видео");
     }
 
     private static void fill17(Map<String, String> table) {
+        table.put("Forget saved videos",
+                "Забыть сохранённые видео");
         table.put("Forget seen videos after",
                 "Забывать просмотренные видео через");
         table.put("Forget the %1$s seen videos.",
@@ -2286,13 +2288,15 @@ final class L10nTranslationsRu {
                 "Прозрачность стекла");
         table.put("Glass sheets and menus",
                 "Стеклянные панели и меню");
-        table.put("Go to the screen. Recording in %1$d seconds.",
-                "Перейдите на экран. Запись через %1$d сек.");
     }
 
     private static void fill18(Map<String, String> table) {
+        table.put("Go to the screen. Recording in %1$d seconds.",
+                "Перейдите на экран. Запись через %1$d сек.");
         table.put("Got it",
                 "Понятно");
+        table.put("Gradient",
+                "Градиент");
         table.put("Gray",
                 "Серый");
         table.put("Group chat",
@@ -2407,13 +2411,13 @@ final class L10nTranslationsRu {
                 "Скрывать нижние вкладки, которые TikTok добавляет позже, если вы их не разрешили.");
         table.put("Hide buttons in the right column",
                 "Скрывать кнопки в правой колонке");
+    }
+
+    private static void fill19(Map<String, String> table) {
         table.put("Hide call buttons",
                 "Скрывать кнопки звонка");
         table.put("Hide comment box buttons",
                 "Скрывать кнопки в поле комментария");
-    }
-
-    private static void fill19(Map<String, String> table) {
         table.put("Hide comment polls",
                 "Скрывать опросы в комментариях");
         table.put("Hide comment popup ads",
@@ -2530,13 +2534,13 @@ final class L10nTranslationsRu {
                 "Скрывать подсказки поиска над комментариями");
         table.put("Hide share actions",
                 "Скрывать действия «Поделиться»");
+    }
+
+    private static void fill20(Map<String, String> table) {
         table.put("Hide sharing apps",
                 "Скрывать приложения для «Поделиться»");
         table.put("Hide shopping LIVEs",
                 "Скрывать торговые трансляции");
-    }
-
-    private static void fill20(Map<String, String> table) {
         table.put("Hide sound page buttons",
                 "Скрыть кнопки на странице звука");
         table.put("Hide spam comments",
@@ -2653,13 +2657,13 @@ final class L10nTranslationsRu {
                 "Скрывать строку комментария в открытых видео");
         table.put("Hide the description under the creator's name on the feed.",
                 "Скрывать описание под именем автора в ленте.");
+    }
+
+    private static void fill21(Map<String, String> table) {
         table.put("Hide the event badge",
                 "Скрывать значок события");
         table.put("Hide the expand button in comments",
                 "Скрывать кнопку развёртывания в комментариях");
-    }
-
-    private static void fill21(Map<String, String> table) {
         table.put("Hide the fill-in videos TikTok sends to For You without picking them for you. When a whole batch is fill-in, only its first video stays so the feed doesn't run dry.",
                 "Скрывать видео-заполнители, которые TikTok отправляет в Рекомендации, не подбирая их для вас. Если вся партия состоит из заполнителей, остаётся только её первое видео, чтобы лента не опустела.");
         table.put("Hide the flag button TikTok puts above the creator's picture in some regions. You can still report a video from the share menu.",
@@ -2776,13 +2780,13 @@ final class L10nTranslationsRu {
                 "Скрывать неперсонализированные видео в Рекомендациях");
         table.put("Hide unverified content notices",
                 "Скрывать пометки о непроверенном контенте");
+    }
+
+    private static void fill22(Map<String, String> table) {
         table.put("Hide verified accounts",
                 "Скрывать верифицированные аккаунты");
         table.put("Hide verified creators' LIVEs",
                 "Скрывать трансляции верифицированных авторов");
-    }
-
-    private static void fill22(Map<String, String> table) {
         table.put("Hide video actions",
                 "Скрывать действия под видео");
         table.put("Hide videos marked as paid partnership or branded content.",
@@ -2899,13 +2903,13 @@ final class L10nTranslationsRu {
                 "Ширина каждой боковой полосы в процентах от ширины экрана.");
         table.put("Hushfeed",
                 "Hushfeed");
+    }
+
+    private static void fill23(Map<String, String> table) {
         table.put("Hushfeed %1$s is out",
                 "Вышел Hushfeed %1$s");
         table.put("Hushfeed blocked TikTok's reports here. It hasn't confirmed that you stay off viewer lists.",
                 "Hushfeed заблокировал здесь отчёты TikTok. Он ещё не подтвердил, что вас нет в списках зрителей.");
-    }
-
-    private static void fill23(Map<String, String> table) {
         table.put("Hushfeed can't read the creator pattern %1$s",
                 "Hushfeed не может прочитать шаблон автора %1$s");
         table.put("Hushfeed is active",
@@ -3022,13 +3026,13 @@ final class L10nTranslationsRu {
                 "История с фото остаётся на экране, пока вы не коснётесь или не проведёте пальцем, и не переключается через несколько секунд.");
         table.put("Keep a streak going",
                 "Поддерживать серию");
+    }
+
+    private static void fill24(Map<String, String> table) {
         table.put("Keep captions available",
                 "Сохранять доступ к субтитрам");
         table.put("Keep captions in Clear display",
                 "Оставлять субтитры в чистом виде");
-    }
-
-    private static void fill24(Map<String, String> table) {
         table.put("Keep clear screen in the next LIVE",
                 "Сохранять чистый экран в следующем LIVE");
         table.put("Keep faded controls in Clear display",
@@ -3145,13 +3149,13 @@ final class L10nTranslationsRu {
                 "Повторы LIVE");
         table.put("LIVE room ID",
                 "ID комнаты LIVE");
+    }
+
+    private static void fill25(Map<String, String> table) {
         table.put("LIVE settings",
                 "Настройки LIVE");
         table.put("LIVE share actions",
                 "Действия «Поделиться» в LIVE");
-    }
-
-    private static void fill25(Map<String, String> table) {
         table.put("LIVE videos",
                 "Видео LIVE");
         table.put("LIVE viewers range",
@@ -3268,13 +3272,13 @@ final class L10nTranslationsRu {
                 "Снимает ограничение приложения на закреплённые чаты во «Входящих», обычно 5, чтобы можно было закрепить больше.");
         table.put("Lifts the kept caption above its usual spot in Clear display. Use 0 for the usual spot, or up to %1$d.",
                 "Поднимает оставленную строку субтитров в чистом виде над её обычным местом. Укажите 0 для обычного места или до %1$d.");
+    }
+
+    private static void fill26(Map<String, String> table) {
         table.put("Light",
                 "Тонкая");
         table.put("Light gray",
                 "Светло-серый");
-    }
-
-    private static void fill26(Map<String, String> table) {
         table.put("Like",
                 "Лайк");
         table.put("Like or unlike the video",
@@ -3391,13 +3395,13 @@ final class L10nTranslationsRu {
                 "Долгое нажатие на «Рекомендации» открывает мою историю просмотров");
         table.put("Long press on Profile opens my watch history",
                 "Долгое нажатие на Профиль открывает мою историю просмотров");
+    }
+
+    private static void fill27(Map<String, String> table) {
         table.put("Long-press Home for Hushfeed settings",
                 "Долгое нажатие на Главная открывает настройки Hushfeed");
         table.put("Long-press Inbox for read receipts",
                 "Долгое нажатие на «Входящие» для отметок о прочтении");
-    }
-
-    private static void fill27(Map<String, String> table) {
         table.put("Long-press Profile for Activity center",
                 "Долгое нажатие на Профиль открывает Центр активности");
         table.put("Long-press Profile for Watch history",
@@ -3514,13 +3518,13 @@ final class L10nTranslationsRu {
                 "Больше хештегов в публикации");
         table.put("More items are available.",
                 "Доступны ещё элементы.");
+    }
+
+    private static void fill28(Map<String, String> table) {
         table.put("More opens the comments",
                 "«Ещё» открывает комментарии");
         table.put("More options",
                 "Дополнительные параметры");
-    }
-
-    private static void fill28(Map<String, String> table) {
         table.put("More see-through",
                 "Прозрачнее");
         table.put("More than %1$d comments were loaded, so the rest aren't in the file.",
@@ -3541,6 +3545,10 @@ final class L10nTranslationsRu {
                 "Переходить к следующему видео, когда текущее заканчивается. Паузы, открытые диалоги и ограничения экранного времени останавливают это. Перезапустите TikTok, чтобы это применить.");
         table.put("Move up",
                 "Переместить вверх");
+        table.put("Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.",
+                "Двигает цвета по заголовкам строк в этих настройках и по вашему имени и @username вверху профиля. Когда анимации на телефоне выключены, цвета не двигаются.");
+        table.put("Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.",
+                "Двигает цвета по заголовкам строк в этих настройках. Когда анимации на телефоне выключены, цвета не двигаются.");
         table.put("Moves the country and the post date off the creator's row onto a line of their own below the caption.",
                 "Переносит страну и дату публикации из строки автора на отдельную строку под описанием.");
         table.put("Music",
@@ -3633,6 +3641,9 @@ final class L10nTranslationsRu {
                 "Нет текущего значения");
         table.put("No current value and no active override",
                 "Нет текущего значения и активного переопределения");
+    }
+
+    private static void fill29(Map<String, String> table) {
         table.put("No delay",
                 "Без задержки");
         table.put("No emoji font is imported",
@@ -3641,9 +3652,6 @@ final class L10nTranslationsRu {
                 "Без глаза на видео. Дважды нажмите на LIVE, чтобы ведущий вас увидел, а следующий открытый LIVE снова скроет вас. Нужна включённая функция «Смотреть LIVE незаметно».");
         table.put("No folder picker here. Type the folder in the row.",
                 "Выбора папки здесь нет. Введите папку в строке.");
-    }
-
-    private static void fill29(Map<String, String> table) {
         table.put("No font is imported",
                 "Шрифт не импортирован");
         table.put("No full file at this quality, so TikTok saves it",
@@ -3756,6 +3764,9 @@ final class L10nTranslationsRu {
                 "Ещё не просмотрено");
         table.put("Nothing has been checked yet, so there's nothing to report.",
                 "Пока ничего не проверено, поэтому нечего показать в отчёте.");
+    }
+
+    private static void fill30(Map<String, String> table) {
         table.put("Nothing has been kept",
                 "Ничего не сохранено");
         table.put("Nothing has been looked up yet. Use the app for a moment, then come back.",
@@ -3764,9 +3775,6 @@ final class L10nTranslationsRu {
                 "Ничего не скрыто.");
         table.put("Nothing is playing to seek",
                 "Нет воспроизведения для перемотки");
-    }
-
-    private static void fill30(Map<String, String> table) {
         table.put("Nothing is playing to speed up",
                 "Нет воспроизведения для ускорения");
         table.put("Nothing is saving right now",
@@ -3879,6 +3887,9 @@ final class L10nTranslationsRu {
                 "Одно уже сохранённое видео пропущено");
         table.put("Only a watermarked copy existed. Saved to %1$s",
                 "Была только копия с водяным знаком. Сохранено: %1$s");
+    }
+
+    private static void fill31(Map<String, String> table) {
         table.put("Only bottom tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.",
                 "Здесь показаны только нижние вкладки, которые TikTok загрузил на этом устройстве. Это не заставляет появляться недоступные вкладки.");
         table.put("Only fields the Lab can check and copy safely are shown.",
@@ -3887,9 +3898,6 @@ final class L10nTranslationsRu {
                 "Только из этих стран");
         table.put("Only on the sides of the video",
                 "Только по бокам видео");
-    }
-
-    private static void fill31(Map<String, String> table) {
         table.put("Only show videos with these words",
                 "Показывать только видео с этими словами");
         table.put("Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.",
@@ -4002,6 +4010,9 @@ final class L10nTranslationsRu {
                 "Переопределять регион магазина (экспериментально)");
         table.put("Override this configuration",
                 "Переопределить эту конфигурацию");
+    }
+
+    private static void fill32(Map<String, String> table) {
         table.put("Override this gate",
                 "Переопределить этот переключатель");
         table.put("Overrides are disabled in the Feature Gate Lab.",
@@ -4010,9 +4021,6 @@ final class L10nTranslationsRu {
                 "Переопределения отключены. Перезапустите TikTok.");
         table.put("Overrides enabled. Restart TikTok to apply.",
                 "Переопределения включены. Перезапустите TikTok.");
-    }
-
-    private static void fill32(Map<String, String> table) {
         table.put("Own profile counts",
                 "Счётчики своего профиля");
         table.put("Pages under the bar",
@@ -4125,6 +4133,9 @@ final class L10nTranslationsRu {
                 "Выбранные видео");
         table.put("Picks the older H.264 video format when TikTok also offers a newer one (HEVC or ByteVC2). It helps phones that stutter or run hot. Videos without an H.264 version still play.",
                 "Выбирает более старый видеоформат H.264, когда TikTok предлагает и более новый (HEVC или ByteVC2). Помогает телефонам, которые тормозят или греются. Видео без версии H.264 по-прежнему воспроизводятся.");
+    }
+
+    private static void fill33(Map<String, String> table) {
         table.put("Picture saved on this phone",
                 "Фото сохранено на телефоне");
         table.put("Pill",
@@ -4133,9 +4144,6 @@ final class L10nTranslationsRu {
                 "Углы плашки");
         table.put("Pill height",
                 "Высота плашки");
-    }
-
-    private static void fill33(Map<String, String> table) {
         table.put("Pill is the wide bubble with a row of dots under the speed. Circle is a small round dial with a notch for each speed around its edge.",
                 "Капсула: широкий пузырь с рядом точек под скоростью. Круг: маленький круглый циферблат с отметкой для каждой скорости по краю.");
         table.put("Pin more chats",
@@ -4248,6 +4256,9 @@ final class L10nTranslationsRu {
                 "Посмотреть перевод");
         table.put("Preview with a made-up post:",
                 "Предпросмотр на выдуманной публикации:");
+    }
+
+    private static void fill34(Map<String, String> table) {
         table.put("Previous LIVE",
                 "Предыдущий LIVE");
         table.put("Previous video",
@@ -4256,9 +4267,6 @@ final class L10nTranslationsRu {
                 "Конфиденциальность");
         table.put("Privacy Center",
                 "Центр конфиденциальности");
-    }
-
-    private static void fill34(Map<String, String> table) {
         table.put("Privacy and app",
                 "Конфиденциальность и приложение");
         table.put("Privacy checkup",
@@ -4369,6 +4377,11 @@ final class L10nTranslationsRu {
                 "Качество, файлы, субтитры и передача");
         table.put("Quality, speed and auto-advance",
                 "Качество, скорость и автопереход");
+        table.put("Rainbow",
+                "Радуга");
+    }
+
+    private static void fill35(Map<String, String> table) {
         table.put("Random time each day",
                 "Случайное время каждый день");
         table.put("Read receipts hidden",
@@ -4379,9 +4392,6 @@ final class L10nTranslationsRu {
                 "Список только для просмотра. Аккаунты не открываются и не разблокируются.");
         table.put("Reading",
                 "Чтение");
-    }
-
-    private static void fill35(Map<String, String> table) {
         table.put("Reading the data export",
                 "Читаем экспорт данных");
         table.put("Reading the font file",
@@ -4492,6 +4502,9 @@ final class L10nTranslationsRu {
                 "Убирать водяной знак");
         table.put("Removed %1$s",
                 "Удалено: %1$s");
+    }
+
+    private static void fill36(Map<String, String> table) {
         table.put("Removed from Favorites",
                 "Удалено из Избранного");
         table.put("Removed from Liked videos",
@@ -4502,9 +4515,6 @@ final class L10nTranslationsRu {
                 "Удалено: %1$d");
         table.put("Removed: %1$d. The other %2$d are still there. Open your Inbox, then try again.",
                 "Удалено: %1$d. Остальные %2$d всё ещё на месте. Откройте входящие и повторите попытку.");
-    }
-
-    private static void fill36(Map<String, String> table) {
         table.put("Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.",
                 "Удаляет все сохранённые сообщения. В каждом чате появится обычное уведомление TikTok о том, что сообщение отозвано.");
         table.put("Removes every repost from your account one after another.",
@@ -4615,6 +4625,9 @@ final class L10nTranslationsRu {
                 "Настройки восстанавливаются");
         table.put("Resume videos after scrolling",
                 "Возобновлять видео после прокрутки");
+    }
+
+    private static void fill37(Map<String, String> table) {
         table.put("Retry",
                 "Повторить");
         table.put("Return a copy with the fields below changed",
@@ -4625,9 +4638,6 @@ final class L10nTranslationsRu {
                 "Возвращает %1$s");
         table.put("Reuse of content",
                 "Повторное использование контента");
-    }
-
-    private static void fill37(Map<String, String> table) {
         table.put("Reviewed for TikTok %1$s",
                 "Проверено для TikTok %1$s");
         table.put("Reviewed presets",
@@ -4738,6 +4748,9 @@ final class L10nTranslationsRu {
                 "Сохранить запись ленты");
         table.put("Save the frame on screen as a photo",
                 "Сохранять кадр с экрана как фото");
+    }
+
+    private static void fill38(Map<String, String> table) {
         table.put("Save the original sound",
                 "Сохранять оригинальный звук");
         table.put("Save the photo posts as one video?",
@@ -4748,9 +4761,6 @@ final class L10nTranslationsRu {
                 "Сохранять обложку видео");
         table.put("Save the video's cover picture at the largest size TikTok has, each time you tap Download. It goes to your photo folder, named after the video.",
                 "Сохранять обложку видео в самом большом размере, какой есть у TikTok, каждый раз, когда вы нажимаете «Скачать». Она попадает в папку с фото и называется как видео.");
-    }
-
-    private static void fill38(Map<String, String> table) {
         table.put("Save the videos @%1$s has seen, and when, to a JSON file. Anyone who opens the file can see that viewing history.",
                 "Сохранить в JSON-файл видео, просмотренные аккаунтом @%1$s, и время просмотра. Любой, кто откроет файл, увидит эту историю просмотров.");
         table.put("Save this account's seen videos, and when they were watched, to a JSON file. Anyone who opens the file can see that viewing history.",
@@ -4861,6 +4871,9 @@ final class L10nTranslationsRu {
                 "Текущие сохранения");
         table.put("Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies.",
                 "Сохраняет файлы субтитров (SRT) вместе с видео. Они попадают в Movies на Android 11 и новее, в Download на Android 10 и в вашу папку видео на более старых версиях. На Android 11 и новее при включённом «Сохранять подробности» видео переходит в Download или Documents, а субтитры остаются в Movies.");
+    }
+
+    private static void fill39(Map<String, String> table) {
         table.put("Saves the accounts that follow you, or the ones you follow, as a CSV, JSON or plain text file in Download/Hushfeed. They're read at about the pace of scrolling the list, up to %1$s at a time.",
                 "Сохраняет аккаунты, которые на вас подписаны, или те, на которые подписаны вы, в файл CSV, JSON или обычный текстовый файл в папке Download/Hushfeed. Они читаются примерно с той скоростью, с какой листают список, до %1$s за раз.");
         table.put("Saves the caption, creator, link and post date in a text file next to the video, or one file for a photo post's original photos. On Android 10 and later, they go in Download or Documents under the same folder name. Applies to saves made by Hushfeed.",
@@ -4871,9 +4884,6 @@ final class L10nTranslationsRu {
                 "Сохранения ждут Wi-Fi или другую безлимитную сеть до 30 минут и останавливаются, если вы из неё выйдете. Сохранение кадра работает везде.");
         table.put("Saves your Hushfeed settings and Feature Gate Lab rules to a file.",
                 "Сохраняет настройки Hushfeed и правила Feature Gate Lab в файл.");
-    }
-
-    private static void fill39(Map<String, String> table) {
         table.put("Saving",
                 "Сохранение");
         table.put("Saving %1$s of %2$s",
@@ -4984,6 +4994,9 @@ final class L10nTranslationsRu {
                 "Секунды. Ноль сохраняет любую длину. Фотопосты и видео с неизвестной длительностью остаются. Если бы всё, что лента только что прислала, оказалось отфильтровано, остаётся видео, ближе всего подходящее к вашему лимиту.");
         table.put("Security & permissions",
                 "Безопасность и разрешения");
+    }
+
+    private static void fill40(Map<String, String> table) {
         table.put("See the saved videos that went away after Hushfeed remembered them",
                 "Сохранённые видео, которые пропали после того, как Hushfeed их запомнил");
         table.put("See-through bottom bar",
@@ -4994,9 +5007,6 @@ final class L10nTranslationsRu {
                 "Перемотка назад / вперёд");
         table.put("Seek bar on sound previews",
                 "Ползунок перемотки в превью звуков");
-    }
-
-    private static void fill40(Map<String, String> table) {
         table.put("Seek bar on video stories",
                 "Ползунок перемотки в видеоисториях");
         table.put("Seek by",
@@ -5107,6 +5117,9 @@ final class L10nTranslationsRu {
                 "Тень под страной и датой");
         table.put("Shake to report",
                 "Встряхнуть, чтобы сообщить");
+    }
+
+    private static void fill41(Map<String, String> table) {
         table.put("Share",
                 "Поделиться");
         table.put("Share a comment or send it in a chat even when TikTok says it can't be shared.",
@@ -5117,9 +5130,6 @@ final class L10nTranslationsRu {
                 "Поделиться профилем");
         table.put("Share sheet",
                 "Меню «Поделиться»");
-    }
-
-    private static void fill41(Map<String, String> table) {
         table.put("Share the video after a save",
                 "Делиться видео после сохранения");
         table.put("Shares range",
@@ -5230,6 +5240,9 @@ final class L10nTranslationsRu {
                 "Показывает одну строку для каждого комментария или видео, которое понравилось людям, и учитывает всех, кто поставил лайк, вместо новой строки на каждые несколько лайков. Применяется при следующей загрузке списка лайков.");
         table.put("Show only LIVEs from creators with this many followers.",
                 "Показывать только трансляции авторов с таким количеством подписчиков.");
+    }
+
+    private static void fill42(Map<String, String> table) {
         table.put("Show only LIVEs with this many people watching.",
                 "Показывать только трансляции с таким количеством зрителей.");
         table.put("Show only mutual friends on the Friends tab",
@@ -5240,9 +5253,6 @@ final class L10nTranslationsRu {
                 "Показывать только видео с таким количеством комментариев.");
         table.put("Show only videos with this many favorites.",
                 "Показывать только видео с таким количеством добавлений в избранное.");
-    }
-
-    private static void fill42(Map<String, String> table) {
         table.put("Show only videos with this many likes.",
                 "Показывать только видео с таким количеством лайков.");
         table.put("Show only videos with this many shares.",
@@ -5353,6 +5363,9 @@ final class L10nTranslationsRu {
                 "Показывает под верхними вкладками TikTok небольшой счётчик того, что фильтр ленты убрал с момента запуска TikTok. Он виден только в ленте, а нажатия на него проходят на видео под ним.");
         table.put("Shows emoji in the font file you import below, whichever font the text is in. Restart TikTok to see the change.",
                 "Показывает эмодзи шрифтом из файла, который вы импортируете ниже, каким бы шрифтом ни был набран текст. Перезапустите TikTok, чтобы увидеть изменения.");
+    }
+
+    private static void fill43(Map<String, String> table) {
         table.put("Shows every emoji in your phone's own emoji font. The newest emoji your phone doesn't have yet may show as a box or in pieces.",
                 "Показывает все эмодзи шрифтом эмодзи вашего телефона. Самые новые эмодзи, которых в телефоне ещё нет, могут выглядеть как квадрат или распасться на части.");
         table.put("Shows the Duet and Stitch options even when the creator turned them off. TikTok may still refuse to accept the result.",
@@ -5363,9 +5376,6 @@ final class L10nTranslationsRu {
                 "Показывает две буквы страны рядом с её флагом, чтобы даже незнакомый флаг подсказывал, откуда он.");
         table.put("Sideways",
                 "В стороны");
-    }
-
-    private static void fill43(Map<String, String> table) {
         table.put("Sign in to TikTok before importing watch history.",
                 "Войдите в TikTok перед импортом истории просмотров.");
         table.put("Sign in to TikTok before saving or restoring seen history.",
@@ -5476,6 +5486,9 @@ final class L10nTranslationsRu {
                 "Звук включён");
         table.put("Sound position",
                 "Позиция в звуке");
+    }
+
+    private static void fill44(Map<String, String> table) {
         table.put("Sound saved to %1$s",
                 "Звук сохранён в %1$s");
         table.put("Sound: %1$s",
@@ -5486,9 +5499,6 @@ final class L10nTranslationsRu {
                 "Источник");
         table.put("Speech recognition has no model for your phone's language. Download one in Android's speech settings, then open the LIVE again.",
                 "У распознавания речи нет модели для языка вашего телефона. Скачайте её в настройках речи Android, затем снова откройте LIVE.");
-    }
-
-    private static void fill44(Map<String, String> table) {
         table.put("Speech recognition kept failing in the last LIVE. Open the LIVE again to retry.",
                 "Распознавание речи раз за разом не срабатывало в последнем LIVE. Откройте LIVE снова, чтобы повторить.");
         table.put("Speed",
@@ -5599,6 +5609,9 @@ final class L10nTranslationsRu {
                 "Остановить загрузку");
         table.put("Stop on-device AI profiling",
                 "Остановить профилирование ИИ на устройстве");
+    }
+
+    private static void fill45(Map<String, String> table) {
         table.put("Stop recording this LIVE",
                 "Остановить запись этого LIVE");
         table.put("Stop search results playing on their own",
@@ -5609,9 +5622,6 @@ final class L10nTranslationsRu {
                 "Убрать мерцание под панелью");
         table.put("Stop the brand animation that plays over the comments when what someone typed matches an advertiser's trigger.",
                 "Останавливать анимацию бренда, которая проигрывается поверх комментариев, когда написанное кем-то совпадает с триггерной фразой рекламодателя.");
-    }
-
-    private static void fill45(Map<String, String> table) {
         table.put("Stop the bubble TikTok floats at the top of the feed to point you to a LIVE.",
                 "Отключает пузырь, который TikTok показывает вверху ленты, чтобы позвать вас в LIVE.");
         table.put("Stop the bubble that asks you to share a video with friends after you like it.",
@@ -5722,6 +5732,9 @@ final class L10nTranslationsRu {
                 "Поддержать Hushfeed");
         table.put("Swap lists",
                 "Поменять списки местами");
+    }
+
+    private static void fill46(Map<String, String> table) {
         table.put("Swap the website in shared links",
                 "Подменять сайт в отправляемых ссылках");
         table.put("Swipe LIVEs in your Following row's order",
@@ -5732,9 +5745,6 @@ final class L10nTranslationsRu {
                 "Свайп влево");
         table.put("Swiping a message sideways no longer starts a reply to it. Taps and long presses work as before.",
                 "Свайп по сообщению в сторону больше не начинает ответ на него. Касания и долгие нажатия работают как раньше.");
-    }
-
-    private static void fill46(Map<String, String> table) {
         table.put("Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.",
                 "Свайп вправо в ленте «Рекомендации» больше не открывает боковое меню TikTok с разделами «Ваши заказы», TikTok Minis и другими.");
         table.put("Switch account",
@@ -5845,6 +5855,9 @@ final class L10nTranslationsRu {
                 "Этот файл не шрифт, который может использовать Android. Выберите файл .ttf или .otf.");
         table.put("That file isn't a loaded-values export, or it's larger than the Lab accepts",
                 "Этот файл не является экспортом загруженных значений или превышает размер, который принимает Lab");
+    }
+
+    private static void fill47(Map<String, String> table) {
         table.put("That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP.",
                 "Этот файл не картинка, которую может открыть телефон. Выберите PNG, JPEG или WebP.");
         table.put("That file isn't readable text, so it may have been damaged in transit. Nothing was altered.",
@@ -5855,9 +5868,6 @@ final class L10nTranslationsRu {
                 "Файл сохранён более новой версией Hushfeed. Обновите Hushfeed и попробуйте ещё раз.");
         table.put("That folder name has a character Android doesn't allow. Use letters, numbers, spaces or dashes.",
                 "В названии папки есть символ, который не разрешён в Android. Используйте буквы, цифры, пробелы или дефисы.");
-    }
-
-    private static void fill47(Map<String, String> table) {
         table.put("That is %1$d minutes today",
                 "Это %1$d минут сегодня");
         table.put("That is %1$d minutes today|few",
@@ -5968,6 +5978,9 @@ final class L10nTranslationsRu {
                 "Кнопки, подпись и вкладки плавно исчезают, а не пропадают сразу, а касание во время исчезновения возвращает их. Если анимации Android выключены, они по-прежнему пропадают сразу.");
         table.put("The catalog says this key is %1$s and this override is %2$s. Reset the override and make a new one.",
                 "Каталог указывает для этого ключа значение %1$s, а для этого переопределения значение %2$s. Сбросьте переопределение и создайте новое.");
+    }
+
+    private static void fill48(Map<String, String> table) {
         table.put("The comment button also opens a video's comments with its caption at the top. The caption over the video goes away while this is on.",
                 "Кнопка комментариев тоже открывает комментарии видео с подписью сверху. Подпись поверх видео исчезает, пока это включено.");
         table.put("The cover couldn't be saved. Try again.",
@@ -5978,9 +5991,6 @@ final class L10nTranslationsRu {
                 "Не удалось сохранить диагностический отчёт. Повторите попытку.");
         table.put("The end of the random window. If it's earlier than When to send, the window runs past midnight.",
                 "Конец случайного окна. Если оно раньше, чем «Когда отправлять», окно переходит через полночь.");
-    }
-
-    private static void fill48(Map<String, String> table) {
         table.put("The export wasn't saved. Try again.",
                 "Экспорт не сохранён. Повторите.");
         table.put("The feed capture is still being saved",
@@ -6091,6 +6101,9 @@ final class L10nTranslationsRu {
                 "Настройка не смогла полностью обновиться. Показано её сохранённое значение.");
         table.put("The settings backup was rejected. Nothing was altered.",
                 "Резервная копия настроек отклонена. Ничего не изменено.");
+    }
+
+    private static void fill49(Map<String, String> table) {
         table.put("The smallest value is above the largest",
                 "Наименьшее значение больше наибольшего");
         table.put("The song couldn't be looked up. Try again.",
@@ -6101,9 +6114,6 @@ final class L10nTranslationsRu {
                 "Не удалось сохранить стикер. Повторите попытку.");
         table.put("The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.",
                 "Баннер с подсказками стикеров больше не показывается в чате. Ваши стикеры остаются в выборе стикеров.");
-    }
-
-    private static void fill49(Map<String, String> table) {
         table.put("The story couldn't be saved. Try again.",
                 "Не удалось сохранить историю. Повторите попытку.");
         table.put("The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.",
@@ -6214,6 +6224,9 @@ final class L10nTranslationsRu {
                 "Три одновременно");
         table.put("Thumbs down blocks the commenter",
                 "Палец вниз блокирует автора комментария");
+    }
+
+    private static void fill50(Map<String, String> table) {
         table.put("Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts.",
                 "Отметьте один пресет, чтобы заполнить данные SIM, или несколько, чтобы при каждом запуске TikTok использовался другой.");
         table.put("TikTok Beta",
@@ -6224,9 +6237,6 @@ final class L10nTranslationsRu {
                 "Сведения об аккаунте TikTok");
         table.put("TikTok can't lock without a phone screen lock",
                 "Без блокировки экрана TikTok не заблокируется");
-    }
-
-    private static void fill50(Map<String, String> table) {
         table.put("TikTok checks how it was signed and installed. This answers those checks the way the Play Store version would. Try it if follows or likes undo themselves after a refresh. It may not help, since TikTok has other checks.",
                 "TikTok проверяет, как он подписан и установлен. Эта настройка отвечает на проверки так, как ответила бы версия из Play Store. Попробуйте, если подписки или лайки сами отменяются после обновления. Она может не помочь, ведь у TikTok есть и другие проверки.");
         table.put("TikTok closed during these saves",
@@ -6337,6 +6347,9 @@ final class L10nTranslationsRu {
                 "Собственное дневное напоминание TikTok об экранном времени сворачивает приложение в фон, вместо того чтобы ждать, пока его закроют. Если сразу вернуться, напоминание останется на экране, поэтому лимит по-прежнему можно достичь. Требует дневного лимита, заданного в TikTok в разделе Настройки и конфиденциальность > Время в соцсетях.");
         table.put("TikTok's own name",
                 "Собственное имя TikTok");
+    }
+
+    private static void fill51(Map<String, String> table) {
         table.put("TikTok's own value",
                 "Собственное значение TikTok");
         table.put("TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",
@@ -6347,9 +6360,6 @@ final class L10nTranslationsRu {
                 "Размер TikTok");
         table.put("TikTok's total: %1$s. Filtered accounts: %2$s.",
                 "Всего по данным TikTok: %1$s. Отфильтровано аккаунтов: %2$s.");
-    }
-
-    private static void fill51(Map<String, String> table) {
         table.put("Time and well-being",
                 "Время и благополучие");
         table.put("Time zone",
@@ -6460,6 +6470,9 @@ final class L10nTranslationsRu {
                 "Включить Thoughts");
         table.put("Turn on overrides",
                 "Включить переопределения");
+    }
+
+    private static void fill52(Map<String, String> table) {
         table.put("Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to.",
                 "Вращать музыкальный диск внизу правой колонки, пока идёт видео, как TikTok делал раньше.");
         table.put("Turned off %1$d gates",
@@ -6470,9 +6483,6 @@ final class L10nTranslationsRu {
                 "Переключателей выключено: %1$d");
         table.put("Turned off %1$d gates|one",
                 "Переключателей выключено: %1$d");
-    }
-
-    private static void fill52(Map<String, String> table) {
         table.put("Turned off %1$d of %2$d gates",
                 "Выключено: %1$d из %2$d");
         table.put("Turned off %1$d of %2$d gates|few",
@@ -6583,6 +6593,9 @@ final class L10nTranslationsRu {
                 "Разблокировать TikTok");
         table.put("Unpersonalized For You videos",
                 "Неперсонализированные видео в Рекомендациях");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Unsent messages",
                 "Отозванные сообщения");
         table.put("Until you choose here, this sheet follows your choices under Hide share actions.",
@@ -6593,9 +6606,6 @@ final class L10nTranslationsRu {
                 "До %1$d скоростей от %2$s до %3$s через запятую. Пример: 0.5, 1, 1.5, 2, 2.5, 3. Оставьте пустым для списка TikTok. Перезапустите TikTok, чтобы это применить.");
         table.put("Up to %1$s",
                 "До %1$s");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Upcoming LIVE events",
                 "Предстоящие события LIVE");
         table.put("Update",
@@ -6706,6 +6716,9 @@ final class L10nTranslationsRu {
                 "Качество скачиваемого видео");
         table.put("Video filename",
                 "Имя файла видео");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Video frame",
                 "Кадр из видео");
         table.put("Video info",
@@ -6716,9 +6729,6 @@ final class L10nTranslationsRu {
                 "Качество воспроизведения видео");
         table.put("Video player settings",
                 "Настройки видеоплеера");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Video saved",
                 "Видео сохранено");
         table.put("Video saved with %1$s subtitles in %2$s",
@@ -6829,6 +6839,9 @@ final class L10nTranslationsRu {
                 "Если выйти из TikTok во время воспроизведения видео, оно продолжит воспроизводиться в маленьком окне поверх других приложений, с кнопками паузы и перехода к предыдущему или следующему видео. Работает в ленте, в LIVE и в видео, открытых из профиля, поиска или звука. Требуется Android 8 или новее.");
         table.put("When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual.",
                 "Когда вы открываете TikTok с иконки, первое видео в ленте ждёт одного касания, прежде чем начать. Ссылка, уведомление или ярлык открываются как обычно.");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("Where TikTok shows it",
                 "Там, где их показывает TikTok");
         table.put("Where the date goes on grids",
@@ -6839,9 +6852,6 @@ final class L10nTranslationsRu {
                 "В чистом виде также скрывать полосу прогресса, кнопку закрытия и кнопки паузы и скорости внизу. По нижнему краю по-прежнему можно провести пальцем, чтобы перемотать видео. Чтобы выйти из чистого вида, нажмите на видео и удерживайте, затем выберите «Восстановить экран» или сведите пальцы на экране.");
         table.put("While diagnostic logging is on, a message names the part of Hushfeed that failed. Off keeps failures in the report only.",
                 "Пока включено диагностическое логирование, сообщение называет часть Hushfeed, в которой произошёл сбой. При выключенном логировании сбои остаются только в отчёте.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight.",
                 "Пока элементы управления в основной ленте невидимы, имя автора, подпись и строка с музыкой остаются видимыми.");
         table.put("While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed.",
@@ -6952,6 +6962,9 @@ final class L10nTranslationsRu {
                 "Твоя лента. Твои правила.");
         table.put("Your filters hid everything TikTok just sent. Most were %1$s.",
                 "Ваши фильтры скрыли всё, что только что прислал TikTok. В основном это было %1$s.");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s.",
                 "Ваши фильтры скрыли всё, что прислал TikTok, %1$d раз подряд. В основном это было %2$s.");
         table.put("Your handle and TikTok name are on the list already. Add other names people call you, separated by commas.",
@@ -6962,9 +6975,6 @@ final class L10nTranslationsRu {
                 "Ваше имя прозвучало в LIVE");
         table.put("Your network proxy was kept, since a backup can't change it",
                 "Ваш сетевой прокси сохранён, так как резервная копия не может его менять");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("Your operator's name, like T-Mobile.",
                 "Название вашего оператора, например T-Mobile.");
         table.put("Your operator's numeric code, like 310260.",

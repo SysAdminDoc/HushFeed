@@ -3416,3 +3416,13 @@ Couldn't use that picture. Pick another.	Immagine non utilizzabile. Scegline un'
 Saved. Open the profile again.	Salvato. Riapri il profilo.
 # context: Toast after Use TikTok's: someone else's profile shows TikTok's own counts once it's opened again
 Reset to TikTok's. Open the profile again.	Ripristinato. Riapri il profilo.
+# context: Settings row title on Hushfeed's main page, under Settings theme: moving colors on a few texts
+Animated text	Testo animato
+# context: Animated text choice: TikTok's cyan and red drifting slowly along the text
+Gradient	Sfumatura
+# context: Animated text choice: rainbow hues running along the text
+Rainbow	Arcobaleno
+# context: Note under Animated text when the build has Show follow status; keep @username as written
+Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	Fa scorrere i colori sui titoli delle righe di queste impostazioni e sul tuo nome e @username in cima al tuo profilo. Quando le animazioni del telefono sono disattivate, i colori restano fermi.
+# context: Note under Animated text when the build has no Show follow status
+Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	Fa scorrere i colori sui titoli delle righe di queste impostazioni. Quando le animazioni del telefono sono disattivate, i colori restano fermi.

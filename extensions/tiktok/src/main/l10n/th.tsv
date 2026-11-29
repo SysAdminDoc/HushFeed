@@ -3419,3 +3419,13 @@ Couldn't use that picture. Pick another.	ใช้รูปนี้ไม่ไ
 Saved. Open the profile again.	บันทึกแล้ว เปิดโปรไฟล์อีกครั้ง
 # context: Toast after Use TikTok's: someone else's profile shows TikTok's own counts once it's opened again
 Reset to TikTok's. Open the profile again.	คืนค่าของ TikTok แล้ว เปิดโปรไฟล์อีกครั้ง
+# context: Settings row title on Hushfeed's main page, under Settings theme: moving colors on a few texts
+Animated text	ข้อความเคลื่อนไหว
+# context: Animated text choice: TikTok's cyan and red drifting slowly along the text
+Gradient	ไล่สี
+# context: Animated text choice: rainbow hues running along the text
+Rainbow	สีรุ้ง
+# context: Note under Animated text when the build has Show follow status; keep @username as written
+Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	ทำให้สีเคลื่อนไปตามชื่อแถวในการตั้งค่านี้ และตามชื่อกับ @username ของคุณที่ด้านบนของโปรไฟล์ เมื่อปิดภาพเคลื่อนไหวของโทรศัพท์ สีจะหยุดนิ่ง
+# context: Note under Animated text when the build has no Show follow status
+Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	ทำให้สีเคลื่อนไปตามชื่อแถวในการตั้งค่านี้ เมื่อปิดภาพเคลื่อนไหวของโทรศัพท์ สีจะหยุดนิ่ง

@@ -35,6 +35,7 @@ import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 
 /**
  * Says on a profile whether it follows you, and marks the accounts in a follow list that you
@@ -154,6 +155,7 @@ public final class FollowStatus {
     public static void onHeaderText(View view, Object commonInfo) {
         try {
             if (!(view instanceof TextView)) return;
+            animateOwnName((TextView) view, commonInfo);
             if (!headerEnabled()) {
                 hideLabels(view);
                 return;
@@ -198,6 +200,34 @@ public final class FollowStatus {
         } catch (Throwable error) {
             Logger.printException(() -> "Follow status: could not read the profile header", error);
         }
+    }
+
+    /**
+     * Animated text (#549): your own name and @username at the top of your profile, read once
+     * the item has its text. Another text in the same item, or someone else's profile bound to
+     * it, gives the colors back. Off with nothing worn costs one read of the setting.
+     */
+    private static void animateOwnName(TextView text, @Nullable Object commonInfo) {
+        if (AnimatedText.OFF.equals(AnimatedText.choice()) && !AnimatedText.wears(text)) return;
+        Object profile = commonInfo == null ? null
+                : Reflect.property(commonInfo, "getUserProfileInfo", "userProfileInfo");
+        boolean own = isSignedInUser(Reflect.string(profile, "getUid", "uid"));
+        String username = Reflect.string(profile, "getUsername", "username");
+        String nickname = Reflect.string(profile, "getNickname", "nickname");
+        text.post(() -> {
+            try {
+                if (own && isHandle(text.getText(), username)) {
+                    AnimatedText.wearChosen(text, "profile username");
+                } else if (own && nickname != null && !nickname.trim().isEmpty()
+                        && shown(text.getText()).equals(nickname.trim())) {
+                    AnimatedText.wearChosen(text, "profile name");
+                } else {
+                    AnimatedText.takeOff(text);
+                }
+            } catch (Throwable error) {
+                Logger.printException(() -> "Animated text: could not color the profile name", error);
+            }
+        });
     }
 
     /**

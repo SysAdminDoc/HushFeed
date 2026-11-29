@@ -322,6 +322,7 @@ And one more save,And one more save
 "Android stops telling TikTok a VPN is on, and the VPN's tunnel is left out of the network list. TikTok can still see the VPN's IP address. Leave this off if you need a feature that checks for a VPN.","Android stops telling TikTok a VPN is on, and the VPN's tunnel is left out of the network list. TikTok can still see the VPN's IP address. Leave this off if you need a feature that checks for a VPN."
 Animated sticker format,Animated sticker format
 "Animated stickers and GIFs decode each frame as it's shown instead of a few ahead, so they use a little less memory. Applies to the next ones that load.","Animated stickers and GIFs decode each frame as it's shown instead of a few ahead, so they use a little less memory. Applies to the next ones that load."
+Animated text,Animated text
 App,App
 App AB,App AB
 App icon,App icon
@@ -936,6 +937,7 @@ Glass opacity,Glass opacity
 Glass sheets and menus,Glass sheets and menus
 Go to the screen. Recording in %1$d seconds.,Go to the screen. Recording in %1$d seconds.
 Got it,Got it
+Gradient,Gradient
 Gray,Gray
 Group chat,Group chat
 Group likes per comment,Group likes per comment
@@ -1542,6 +1544,8 @@ Move left,Move left
 Move right,Move right
 "Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this.","Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this."
 Move up,Move up
+"Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.","Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still."
+"Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.","Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still."
 Moves the country and the post date off the creator's row onto a line of their own below the caption.,Moves the country and the post date off the creator's row onto a line of their own below the caption.
 Music,Music
 Music disc,Music disc
@@ -1947,6 +1951,7 @@ QR code,QR code
 Quality,Quality
 "Quality, files, subtitles and hand-off","Quality, files, subtitles and hand-off"
 "Quality, speed and auto-advance","Quality, speed and auto-advance"
+Rainbow,Rainbow
 Random time each day,Random time each day
 Read receipts hidden,Read receipts hidden
 Read receipts shown,Read receipts shown

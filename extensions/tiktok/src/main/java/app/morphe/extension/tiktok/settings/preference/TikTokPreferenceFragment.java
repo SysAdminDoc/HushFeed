@@ -1798,6 +1798,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         screen.addPreference(status);
         screen.addPreference(pauseRow(context));
         screen.addPreference(themeRow(context));
+        screen.addPreference(animatedTextRow(context));
         screen.addPreference(languageRow(context));
         if (Section.DIAGNOSTICS.isAvailable()) addMenu(screen, Section.DIAGNOSTICS);
         addAbout(screen);
@@ -2103,6 +2104,28 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             return true;
         });
         return theme;
+    }
+
+    /**
+     * Animated text (#549): colors that move along the row titles here and, where the build
+     * has Show follow status, along your own name and @username at the top of your profile. The
+     * page is built again so every row it already bound takes the pick.
+     */
+    private ChoicePreference animatedTextRow(Context context) {
+        ChoicePreference animated = new ChoicePreference(context, "Animated text", Settings.ANIMATED_TEXT,
+                new String[]{"Off", "Gradient", "Rainbow"},
+                new String[]{AnimatedText.OFF, AnimatedText.GRADIENT, AnimatedText.RAINBOW})
+                .withNote(SettingsStatus.followStatusEnabled
+                        ? "Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still."
+                        : "Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.");
+        mark(animated, SettingsIcons.APPEARANCE);
+        animated.setOnPreferenceChangeListener((preference, value) -> {
+            Settings.ANIMATED_TEXT.save(String.valueOf(value));
+            Activity activity = getActivity();
+            if (activity != null) activity.getWindow().getDecorView().post(activity::recreate);
+            return true;
+        });
+        return animated;
     }
 
     /**

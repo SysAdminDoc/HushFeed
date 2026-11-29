@@ -1,0 +1,225 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.extension.tiktok.settings.preference;
+
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.LinearGradient;
+import android.graphics.Matrix;
+import android.graphics.Shader;
+import android.os.Build;
+import android.text.Layout;
+import android.view.Choreographer;
+import android.view.View;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.settings.Settings;
+
+import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+/**
+ * Animated text (#549): moving colors along a few named pieces of text, the way the settings
+ * header's title moves. Gradient drifts TikTok's cyan and red the way that title does, Rainbow
+ * runs through the hues. One frame callback moves every worn text that's on screen, runs only
+ * while one is attached, and slows to a look twice a second while none of them shows. With
+ * Android's animations off (Remove animations), the colors are drawn once and stay still.
+ */
+public final class AnimatedText implements Choreographer.FrameCallback {
+    public static final String OFF = "off", GRADIENT = "gradient", RAINBOW = "rainbow";
+    public static final String FAMILY = "animated text";
+    /** One mirrored round of the gradient's drift, as slow as the settings title's. */
+    static final long GRADIENT_MS = 8000;
+    /** One whole run of the rainbow along the text. */
+    static final long RAINBOW_MS = 4000;
+    /** About 30 frames a second: smooth for a slow drift at half the work of every frame. */
+    static final long FRAME_MS = 33;
+    /** How often the loop looks again while no worn text shows. */
+    static final long HIDDEN_CHECK_MS = 500;
+    /** Bright hues for light letters on a dark screen, red again at the end so a run joins up. */
+    static final int[] RAINBOW_ON_DARK = {0xFFFF6B6B, 0xFFFFB46B, 0xFFFFE66B, 0xFF7CF08A, 0xFF6BE4FF,
+            0xFF8AA8FF, 0xFFD98BFF, 0xFFFF6B6B};
+    /** Deep hues for dark letters on a light screen, each 4.5:1 or better on white. */
+    static final int[] RAINBOW_ON_LIGHT = {0xFFC62828, 0xFFB04A00, 0xFF856A00, 0xFF2E7D32, 0xFF00796B,
+            0xFF1565C0, 0xFF7B1FA2, 0xFFC62828};
+
+    private static final AnimatedText LOOP = new AnimatedText();
+    /** The worn texts. A look holds its text weakly, since the text's listeners hold the look. */
+    private static final Map<TextView, Look> WORN = new WeakHashMap<>();
+    private static boolean running;
+
+    private AnimatedText() {}
+
+    /** Settings' pick, read as one of the three, so a hand-edited value is Off. */
+    public static String choice() {
+        String value = Settings.ANIMATED_TEXT.get();
+        return GRADIENT.equals(value) || RAINBOW.equals(value) ? value : OFF;
+    }
+
+    /** Puts the picked look on {@code text}, or takes ours off while it's Off. Main thread. */
+    public static void wearChosen(@Nullable TextView text, String where) {
+        wear(text, choice(), where);
+    }
+
+    /** Takes ours off {@code text}, for a text that no longer shows what was picked for it. */
+    public static void takeOff(@Nullable TextView text) {
+        wear(text, OFF, null);
+    }
+
+    public static boolean wears(@Nullable TextView text) {
+        return text != null && WORN.containsKey(text);
+    }
+
+    static void wear(@Nullable TextView text, String choice, @Nullable String where) {
+        if (text == null || ShimmerTitle.wears(text)) return;
+        Look look = WORN.get(text);
+        if (OFF.equals(choice)) {
+            if (look != null) look.remove(text);
+            return;
+        }
+        if (look != null && look.choice.equals(choice)) {
+            look.paint(text, phase(look.choice, now()));
+            return;
+        }
+        if (look != null) look.remove(text);
+        look = new Look(text, choice);
+        WORN.put(text, look);
+        text.addOnAttachStateChangeListener(look);
+        text.addOnLayoutChangeListener(look);
+        look.paint(text, phase(choice, now()));
+        if (where != null) HookStatus.bound(FAMILY, where);
+        if (text.isAttachedToWindow()) start();
+    }
+
+    /** Whether Android draws animations at all: Remove animations and a zero animator scale say no. */
+    static boolean moving() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) return ValueAnimator.areAnimatorsEnabled();
+        Context context = Utils.getContext();
+        if (context == null) return true;
+        return android.provider.Settings.Global.getFloat(context.getContentResolver(),
+                android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) != 0f;
+    }
+
+    /** Whether the one loop is going, for tests. */
+    static boolean running() {
+        return running;
+    }
+
+    /** How far along its round a look is at {@code now}, 0 to 1, and 0 while animations are off. */
+    static float phase(String choice, long now) {
+        if (!moving() || now <= 0L) return 0f;
+        long round = RAINBOW.equals(choice) ? RAINBOW_MS : GRADIENT_MS;
+        return (now % round) / (float) round;
+    }
+
+    private static long now() {
+        return android.os.SystemClock.uptimeMillis();
+    }
+
+    private static void start() {
+        if (running || !moving()) return;
+        running = true;
+        Choreographer.getInstance().postFrameCallbackDelayed(LOOP, FRAME_MS);
+    }
+
+    @Override
+    public void doFrame(long frameTimeNanos) {
+        if (!running) return;
+        boolean moving = moving();
+        long now = frameTimeNanos / 1_000_000L;
+        boolean attached = false, shown = false;
+        List<TextView> texts = new ArrayList<>(WORN.keySet());
+        for (TextView text : texts) {
+            Look look = text == null ? null : WORN.get(text);
+            if (look == null || !text.isAttachedToWindow()) continue;
+            attached = true;
+            if (!text.isShown()) continue;
+            shown = true;
+            look.paint(text, moving ? phase(look.choice, now) : 0f);
+        }
+        if (!attached || !moving) {
+            running = false;
+            return;
+        }
+        Choreographer.getInstance().postFrameCallbackDelayed(this, shown ? FRAME_MS : HIDDEN_CHECK_MS);
+    }
+
+    /** One text's colors: its stops, the gradient across its width, and where the gradient stands. */
+    static final class Look implements View.OnAttachStateChangeListener, View.OnLayoutChangeListener {
+        final String choice;
+        final int[] stops;
+        private final WeakReference<TextView> text;
+        private final Matrix move = new Matrix();
+        private LinearGradient gradient;
+        private float shadedWidth = -1f;
+
+        Look(TextView text, String choice) {
+            this.text = new WeakReference<>(text);
+            this.choice = choice;
+            // The ink says which ground the text sits on: light letters on a dark screen.
+            int ink = text.getCurrentTextColor();
+            boolean onDark = Color.red(ink) * 299 + Color.green(ink) * 587 + Color.blue(ink) * 114 > 128_000;
+            stops = RAINBOW.equals(choice)
+                    ? (onDark ? RAINBOW_ON_DARK : RAINBOW_ON_LIGHT)
+                    : (onDark ? ShimmerTitle.COLORS_ON_DARK : ShimmerTitle.COLORS_ON_LIGHT);
+        }
+
+        /** Shades the text {@code phase} of the way round and has it redrawn. */
+        void paint(TextView view, float phase) {
+            Layout layout = view.getLayout();
+            if (layout == null || layout.getLineCount() == 0) return;
+            float left = Float.MAX_VALUE, right = -Float.MAX_VALUE;
+            for (int line = 0; line < layout.getLineCount(); line++) {
+                left = Math.min(left, layout.getLineLeft(line));
+                right = Math.max(right, layout.getLineRight(line));
+            }
+            float width = Math.max(1f, right - left);
+            boolean rainbow = RAINBOW.equals(choice);
+            if (gradient == null || width != shadedWidth) {
+                gradient = new LinearGradient(0f, 0f, width, 0f, stops, null,
+                        rainbow ? Shader.TileMode.REPEAT : Shader.TileMode.MIRROR);
+                shadedWidth = width;
+            }
+            // A mirrored gradient repeats every two widths, a repeating one every width.
+            move.setTranslate(left + phase * (rainbow ? width : 2f * width), 0f);
+            gradient.setLocalMatrix(move);
+            if (view.getPaint().getShader() != gradient) view.getPaint().setShader(gradient);
+            view.invalidate();
+        }
+
+        void remove(TextView view) {
+            WORN.remove(view);
+            view.removeOnAttachStateChangeListener(this);
+            view.removeOnLayoutChangeListener(this);
+            if (view.getPaint().getShader() == gradient) view.getPaint().setShader(null);
+            view.invalidate();
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View view) {
+            start();
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            // The loop stops by itself once no worn text is attached.
+        }
+
+        @Override
+        public void onLayoutChange(View view, int left, int top, int right, int bottom,
+                int oldLeft, int oldTop, int oldRight, int oldBottom) {
+            TextView worn = text.get();
+            if (worn != null && worn == view) paint(worn, phase(choice, now()));
+        }
+    }
+}

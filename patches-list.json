@@ -11264,6 +11264,15 @@
           "values": null
         },
         {
+          "key": "animated_text",
+          "title": "Default: animated text",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
           "key": "morphe_show_menu_icons",
           "title": "Default: morphe show menu icons",
           "description": null,

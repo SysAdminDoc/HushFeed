@@ -143,7 +143,12 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
         if (getItem(position) instanceof PreferenceCategory
                 || getItem(position) instanceof SectionHeadingPreference)
             alignToStart(row.findViewById(android.R.id.title));
-        if (isBoundary(position)) return row;
+        if (isBoundary(position)) {
+            // Headings and cards stay plain, and a row bound here before gives its colors back.
+            View plain = row.findViewById(android.R.id.title);
+            if (plain instanceof TextView) AnimatedText.takeOff((TextView) plain);
+            return row;
+        }
         Preference preference = (Preference) getItem(position);
         if (parent instanceof android.widget.ListView && parent.isLongClickable()
                 && (preference.getClass() == Preference.class || preference instanceof TogglePreference
@@ -165,6 +170,13 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
         // title, which sits at the right.
         alignToStart(row.findViewById(android.R.id.title));
         alignToStart(row.findViewById(android.R.id.summary));
+        // Animated text (#549): the row's title moves its colors while a look is picked, and a
+        // recycled row gives them back once it's Off. A row that's turned off keeps its gray.
+        View title = row.findViewById(android.R.id.title);
+        if (title instanceof TextView) {
+            if (preference.isEnabled()) AnimatedText.wearChosen((TextView) title, "settings row");
+            else AnimatedText.takeOff((TextView) title);
+        }
         // The recovery page's two actions were styled while the rows were bound, and the row
         // styling above painted over it, so Retry and Back came out as two identical rows.
         String key = preference.getKey();

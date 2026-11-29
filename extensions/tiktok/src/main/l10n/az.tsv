@@ -3416,3 +3416,13 @@ Couldn't use that picture. Pick another.	Bu şəkil işlənmədi. Başqasını s
 Saved. Open the profile again.	Saxlanıldı. Profili yenidən aç.
 # context: Toast after Use TikTok's: someone else's profile shows TikTok's own counts once it's opened again
 Reset to TikTok's. Open the profile again.	TikTok dəyərləri qayıtdı. Profili yenidən aç.
+# context: Settings row title on Hushfeed's main page, under Settings theme: moving colors on a few texts
+Animated text	Animasiyalı mətn
+# context: Animated text choice: TikTok's cyan and red drifting slowly along the text
+Gradient	Qradiyent
+# context: Animated text choice: rainbow hues running along the text
+Rainbow	Göy qurşağı
+# context: Note under Animated text when the build has Show follow status; keep @username as written
+Moves colors along the row titles in these settings and along your name and @username at the top of your profile. When the phone's animations are off, the colors hold still.	Bu ayarlarda sətir başlıqları, həmçinin profilinizin yuxarısındakı adınız və @username boyunca rəngləri hərəkət etdirir. Telefonun animasiyaları bağlı olanda rənglər yerində qalır.
+# context: Note under Animated text when the build has no Show follow status
+Moves colors along the row titles in these settings. When the phone's animations are off, the colors hold still.	Bu ayarlarda sətir başlıqları boyunca rəngləri hərəkət etdirir. Telefonun animasiyaları bağlı olanda rənglər yerində qalır.

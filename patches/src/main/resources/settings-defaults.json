@@ -831,6 +831,7 @@
       "morphe_language",
       "hushfeed_language",
       "settings_theme",
+      "animated_text",
       "morphe_show_menu_icons",
       "hide_settings_row",
       "settings_row_picks",
@@ -1137,6 +1138,12 @@
       "key": "amoled_dark_mode",
       "type": "boolean",
       "default": true
+    },
+    "animated_text": {
+      "field": "ANIMATED_TEXT",
+      "key": "animated_text",
+      "type": "string",
+      "default": "off"
     },
     "app_lock": {
       "field": "APP_LOCK",

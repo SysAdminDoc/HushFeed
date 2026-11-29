@@ -367,6 +367,7 @@
       "bottom_navigation_block_new_tabs",
       "discover_bottom_tab",
       "friends_top_tab",
+      "community_bottom_tab",
       "bottom_tab_icon_style",
       "bottom_bar_height",
       "hide_tab_badges",
@@ -1653,6 +1654,12 @@
     "comments_full_height": {
       "field": "COMMENTS_FULL_HEIGHT",
       "key": "comments_full_height",
+      "type": "boolean",
+      "default": false
+    },
+    "community_bottom_tab": {
+      "field": "COMMUNITY_BOTTOM_TAB",
+      "key": "community_bottom_tab",
       "type": "boolean",
       "default": false
     },

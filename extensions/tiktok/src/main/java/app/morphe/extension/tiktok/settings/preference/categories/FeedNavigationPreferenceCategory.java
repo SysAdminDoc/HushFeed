@@ -96,6 +96,14 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                             + "Your region and your feed stay as they are.",
                     Settings.FRIENDS_TOP_TAB
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Community in the bottom bar",
+                    "Community leaves the tabs at the top of the feed and gets a button in the bottom bar, "
+                            + "with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it "
+                            + "takes the place of Friends or Discover there.",
+                    Settings.COMMUNITY_BOTTOM_TAB
+            ));
         }
         addPreference(new ChoicePreference(context, "Open TikTok on", Settings.START_PAGE,
                 new String[]{"TikTok default", "For You", "Following", "Friends", "Discover", "Inbox", "Profile"},

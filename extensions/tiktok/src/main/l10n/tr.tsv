@@ -3497,3 +3497,7 @@ Stopped because you left the list	Listeden çıktığın için durdu
 Stopped. TikTok asked for a check.	Durdu. TikTok bir doğrulama istedi.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Durdu. TikTok bir hata gösterdi.
+# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
+Community in the bottom bar	Alt çubukta Topluluk
+# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
+Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Topluluk, akışın üstündeki sekmelerden çıkar ve alt çubukta TikTok'un kendi simgesiyle bir düğme alır. TikTok onu yalnızca ikinci sıraya koymaya izin verir, bu yüzden orada Arkadaşlar'ın ya da Keşfet'in yerini alır.

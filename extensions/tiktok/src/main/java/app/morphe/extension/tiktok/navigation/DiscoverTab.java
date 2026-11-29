@@ -13,6 +13,7 @@ import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -34,6 +35,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * have. {@link #friendsOnTop}, {@link #friendsTopIndex} and {@link #friendsInBottomBar} answer those
  * checks, and {@link #useSavedTabs} makes TikTok ask them: on its fast start it reuses the last run's
  * tab list without asking any tab.
+ *
+ * <p>Community goes in the same spot (#558). TikTok has a bottom Community tab of its own, with its
+ * own icon, that turns on when a spot of this layout lists "explore", and its top tab turns off
+ * when the top row doesn't. TikTok only lets that tab sit in the second spot.
  */
 public final class DiscoverTab {
     static final String GATE_KEY = "tab_fcp_config_v2";
@@ -41,19 +46,39 @@ public final class DiscoverTab {
     static final String FRAME_GATE_KEY = "feed_tab_frame_config";
     static final String SPOT = "1";
     static final String DISCOVER = "discover";
+    /** The key both of TikTok's Community tabs look for in the layout. */
+    static final String EXPLORE = "explore";
     static final String FRIENDS = "friends";
     static final String FOLLOWING = "following";
     private static final String BOTTOM_KEY_FIELD = "bottomTabKey";
     private static final String TOP_KEY_FIELD = "topTabKey";
     /** What the bottom tab filter calls the Discover tab once TikTok shows it. */
     public static final String FILTER_KEY = BottomNavigationTabOptions.normalizeRuntimeTag(DISCOVER);
+    /** What the bottom tab filter calls the Community tab, whose tag is the top one's too. */
+    public static final String COMMUNITY_FILTER_KEY = BottomNavigationTabOptions.normalizeRuntimeTag("homepage_explore");
+    /** The {@code hookdetails} family that shows the Community edits landed. */
+    static final String COMMUNITY_FAMILY = "community tab";
 
     private DiscoverTab() {
     }
 
-    /** Friends on top hands its bottom spot to Discover, so either switch means the same layout there. */
+    /**
+     * The key the switches give the second spot, or null when TikTok keeps its own. Friends on top
+     * hands that spot to Discover, and Community, asked for by name, wins over both.
+     */
+    static String secondSpot() {
+        if (Settings.COMMUNITY_BOTTOM_TAB.get()) {
+            return EXPLORE;
+        }
+        return Settings.DISCOVER_BOTTOM_TAB.get() || Settings.FRIENDS_TOP_TAB.get() ? DISCOVER : null;
+    }
+
     static boolean discoverHasTheSpot() {
-        return Settings.DISCOVER_BOTTOM_TAB.get() || Settings.FRIENDS_TOP_TAB.get();
+        return DISCOVER.equals(secondSpot());
+    }
+
+    static boolean communityHasTheSpot() {
+        return EXPLORE.equals(secondSpot());
     }
 
     /** Every value the App AB class's typed object getter returns, with its key. */
@@ -63,12 +88,20 @@ public final class DiscoverTab {
                 || !(GATE_KEY.equals(key) || OLDER_GATE_KEY.equals(key) || FRAME_GATE_KEY.equals(key))) {
             return value;
         }
+        String spot = secondSpot();
         try {
-            if (discoverHasTheSpot()) {
-                putDiscover(value);
+            if (spot != null && putInSecondSpot(value, spot) && EXPLORE.equals(spot)) {
+                HookStatus.bound(COMMUNITY_FAMILY, "bottom bar");
             }
         } catch (Throwable problem) {
-            Logger.printException(() -> "Discover tab: left the bottom bar as TikTok sent it", problem);
+            Logger.printException(() -> "Bottom bar: left the second spot as TikTok sent it, without " + spot, problem);
+        }
+        try {
+            if (EXPLORE.equals(spot) && takeOffTopRow(value, EXPLORE)) {
+                HookStatus.bound(COMMUNITY_FAMILY, "top row");
+            }
+        } catch (Throwable problem) {
+            Logger.printException(() -> "Community tab: left the top tabs as TikTok sent them", problem);
         }
         try {
             if (Settings.FRIENDS_TOP_TAB.get()) {
@@ -92,16 +125,16 @@ public final class DiscoverTab {
         return sent < 0 && Settings.FRIENDS_TOP_TAB.get() ? 1 : sent;
     }
 
-    /** Whether TikTok's Friends tab stays in the bottom bar, so with this off Discover wins the spot. */
+    /** Whether TikTok's Friends tab stays in the bottom bar, so with this off Discover or Community wins the spot. */
     @SuppressWarnings("unused")
     public static boolean friendsInBottomBar(boolean sent) {
-        return sent && !discoverHasTheSpot();
+        return sent && secondSpot() == null;
     }
 
     /** TikTok's fast start reuses the last run's tab list and asks none of the checks above. */
     @SuppressWarnings("unused")
     public static boolean useSavedTabs(boolean sent) {
-        return sent && !discoverHasTheSpot();
+        return sent && secondSpot() == null;
     }
 
     /**
@@ -109,27 +142,11 @@ public final class DiscoverTab {
      * Friends tab asks this same layout whether it has an item with its key, so the item is what
      * turns it on. False when there's no row to add to, which leaves the layout as it was.
      */
-    @SuppressWarnings("unchecked")
     static boolean putFriendsOnTop(Object config) throws ReflectiveOperationException {
-        Field topField = findField(config.getClass(), "topTab");
-        if (topField == null) {
+        List<Object> items = topRow(config);
+        if (items == null || items.isEmpty()) {
             return false;
         }
-        topField.setAccessible(true);
-        Object top = topField.get(config);
-        if (top == null) {
-            return false;
-        }
-        Field rowField = findField(top.getClass(), "topTabList");
-        if (rowField == null) {
-            return false;
-        }
-        rowField.setAccessible(true);
-        Object row = rowField.get(top);
-        if (!(row instanceof List) || ((List<?>) row).isEmpty()) {
-            return false;
-        }
-        List<Object> items = (List<Object>) row;
         // Left of the last tab, For You, on an account with no Following tab to sit beside.
         int spot = items.size() - 1;
         for (int index = 0; index < items.size(); index++) {
@@ -143,6 +160,44 @@ public final class DiscoverTab {
         }
         items.add(spot, newTopTab(items.get(0).getClass()));
         return true;
+    }
+
+    /**
+     * Takes every item with the key out of the top row, which is what turns that top tab off.
+     * False when there's no row, which leaves the layout as it was.
+     */
+    static boolean takeOffTopRow(Object config, String key) throws ReflectiveOperationException {
+        List<Object> items = topRow(config);
+        if (items == null) {
+            return false;
+        }
+        for (int index = items.size() - 1; index >= 0; index--) {
+            if (key.equals(tabKey(items.get(index), TOP_KEY_FIELD))) {
+                items.remove(index);
+            }
+        }
+        return true;
+    }
+
+    /** The layout's row of top tab items, as the list TikTok reads, or null when it has none. */
+    @SuppressWarnings("unchecked")
+    private static List<Object> topRow(Object config) throws IllegalAccessException {
+        Field topField = findField(config.getClass(), "topTab");
+        if (topField == null) {
+            return null;
+        }
+        topField.setAccessible(true);
+        Object top = topField.get(config);
+        if (top == null) {
+            return null;
+        }
+        Field rowField = findField(top.getClass(), "topTabList");
+        if (rowField == null) {
+            return null;
+        }
+        rowField.setAccessible(true);
+        Object row = rowField.get(top);
+        return row instanceof List ? (List<Object>) row : null;
     }
 
     /** TikTok's item takes its key first and can go without the rest; the Kotlin defaults constructor is synthetic. */
@@ -165,11 +220,11 @@ public final class DiscoverTab {
     }
 
     /**
-     * Makes Discover the only candidate of the second spot. False when the layout has no such
-     * spot or no tab to copy the class from, which leaves it as it was.
+     * Makes a tab with the key the only candidate of the second spot. False when the layout has no
+     * such spot or no tab to copy the class from, which leaves it as it was.
      */
     @SuppressWarnings({"unchecked", "rawtypes"})
-    static boolean putDiscover(Object config) throws ReflectiveOperationException {
+    static boolean putInSecondSpot(Object config, String wanted) throws ReflectiveOperationException {
         Field slotsField = findField(config.getClass(), "bottomTab");
         if (slotsField == null) {
             return false;
@@ -185,7 +240,7 @@ public final class DiscoverTab {
             return false;
         }
         List<?> candidates = (List<?>) spot;
-        if (candidates.size() == 1 && DISCOVER.equals(tabKey(candidates.get(0), BOTTOM_KEY_FIELD))) {
+        if (candidates.size() == 1 && wanted.equals(tabKey(candidates.get(0), BOTTOM_KEY_FIELD))) {
             return true;
         }
         Object template = anyTab(map);
@@ -194,13 +249,13 @@ public final class DiscoverTab {
         }
         // A new one rather than TikTok's own Discover candidate, whose rules may be what keeps it
         // out where it is listed. The field is declared as an ArrayList.
-        ArrayList<Object> discoverOnly = new ArrayList<>(1);
-        discoverOnly.add(newTab(template.getClass()));
+        ArrayList<Object> only = new ArrayList<>(1);
+        only.add(newTab(template.getClass(), wanted));
         try {
-            map.put(SPOT, discoverOnly);
+            map.put(SPOT, only);
         } catch (UnsupportedOperationException readOnly) {
             Map copy = new LinkedHashMap(map);
-            copy.put(SPOT, discoverOnly);
+            copy.put(SPOT, only);
             slotsField.set(config, copy);
         }
         return true;
@@ -219,11 +274,11 @@ public final class DiscoverTab {
         return null;
     }
 
-    private static Object newTab(Class<?> type) throws ReflectiveOperationException {
+    private static Object newTab(Class<?> type, String tabKey) throws ReflectiveOperationException {
         try {
             Constructor<?> constructor = type.getDeclaredConstructor(String.class, Map.class);
             constructor.setAccessible(true);
-            return constructor.newInstance(DISCOVER, null);
+            return constructor.newInstance(tabKey, null);
         } catch (NoSuchMethodException noKeyConstructor) {
             Constructor<?> constructor = type.getDeclaredConstructor();
             constructor.setAccessible(true);
@@ -233,7 +288,7 @@ public final class DiscoverTab {
                 throw new NoSuchFieldException(BOTTOM_KEY_FIELD + " on " + type.getName());
             }
             key.setAccessible(true);
-            key.set(tab, DISCOVER);
+            key.set(tab, tabKey);
             return tab;
         }
     }

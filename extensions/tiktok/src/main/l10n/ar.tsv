@@ -3776,3 +3776,7 @@ Stopped because you left the list	توقف لأنك غادرت القائمة
 Stopped. TikTok asked for a check.	توقف. طلب TikTok إجراء تحقق.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	توقف. أظهر TikTok خطأ.
+# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
+Community in the bottom bar	المجتمع في الشريط السفلي
+# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
+Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	يغادر «المجتمع» التبويبات أعلى الخلاصة ويحصل على زر في الشريط السفلي، بأيقونة TikTok الخاصة به. لا يسمح TikTok بوضعه إلا في الخانة الثانية، لذا يحل هناك محل الأصدقاء أو اكتشف.

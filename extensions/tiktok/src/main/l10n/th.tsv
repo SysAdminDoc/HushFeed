@@ -3500,3 +3500,7 @@ Stopped because you left the list	หยุดแล้วเพราะคุ�
 Stopped. TikTok asked for a check.	หยุดแล้ว TikTok ขอให้ยืนยัน
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	หยุดแล้ว TikTok แสดงข้อผิดพลาด
+# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
+Community in the bottom bar	ชุมชนในแถบด้านล่าง
+# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
+Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	ชุมชนจะออกจากแท็บที่ด้านบนของฟีดและได้ปุ่มในแถบด้านล่าง พร้อมไอคอนของ TikTok เอง TikTok ให้วางไว้ได้เฉพาะตำแหน่งที่สองเท่านั้น จึงจะแทนที่เพื่อนหรือค้นพบในตำแหน่งนั้น

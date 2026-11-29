@@ -8,6 +8,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import java.util.ArrayList;
@@ -24,6 +25,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -37,6 +39,153 @@ public class DiscoverTabTest {
     @After public void tearDown() {
         Settings.DISCOVER_BOTTOM_TAB.save(false);
         Settings.FRIENDS_TOP_TAB.save(false);
+        Settings.COMMUNITY_BOTTOM_TAB.save(false);
+    }
+
+    /** The US bottom bar with the row of tabs along the top that the test account gets. */
+    private static TabConfig usLayoutUnder(String... topKeys) {
+        return new TabConfig(usLayout().bottomTab, topRow(topKeys).topTab);
+    }
+
+    /** The names hookdetails prints for the Community family on a phone. */
+    private static java.util.Collection<?> communityBound() {
+        Map<?, ?> families = ReflectionHelpers.getStaticField(HookStatus.class, "FAMILIES");
+        Object family = families.get(DiscoverTab.COMMUNITY_FAMILY);
+        return family == null ? Collections.emptyList() : ReflectionHelpers.getField(family, "bound");
+    }
+
+    /** TikTok's Community tab turns its bottom button on when a spot lists "explore" (#558). */
+    @Test public void communityAloneTakesTheSecondSpotAndLeavesTheTopRow() {
+        Settings.DISCOVER_BOTTOM_TAB.save(false);
+        Settings.FRIENDS_TOP_TAB.save(false);
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+
+        for (String key : Arrays.asList(
+                DiscoverTab.GATE_KEY, DiscoverTab.OLDER_GATE_KEY, DiscoverTab.FRAME_GATE_KEY)) {
+            TabConfig config = usLayoutUnder("live", "explore", "following", "hot");
+            ArrayList<BottomTab> home = config.bottomTab.get("0");
+
+            assertSame(key, config, DiscoverTab.apply(key, config));
+
+            assertEquals(key, Arrays.asList("0", "1", "2", "3", "4"), new ArrayList<>(config.bottomTab.keySet()));
+            List<BottomTab> second = config.bottomTab.get("1");
+            assertEquals(key, 1, second.size());
+            assertEquals(key, "explore", second.get(0).bottomTabKey);
+            assertNull(key, second.get(0).filterRules);
+            assertSame(key, home, config.bottomTab.get("0"));
+            assertEquals(key, Arrays.asList("live", "following", "hot"), keys(config));
+        }
+        assertTrue(communityBound().contains("bottom bar"));
+        assertTrue(communityBound().contains("top row"));
+    }
+
+    @Test public void aSecondCommunityPassLeavesTheSameTabInPlace() {
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        TabConfig config = usLayoutUnder("explore", "hot");
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+        BottomTab first = config.bottomTab.get("1").get(0);
+
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+
+        assertSame(first, config.bottomTab.get("1").get(0));
+        assertEquals(Arrays.asList("friends", "hot"), keys(config));
+    }
+
+    /** Only one tab fits the spot, and Community is the one asked for by name. Friends still goes on top. */
+    @Test public void communityWinsTheSpotOverDiscover() {
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        TabConfig config = usLayoutUnder("explore", "following", "hot");
+
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+
+        assertEquals(1, config.bottomTab.get("1").size());
+        assertEquals("explore", config.bottomTab.get("1").get(0).bottomTabKey);
+        assertEquals(Arrays.asList("friends", "following", "hot"), keys(config));
+    }
+
+    @Test public void theCommunitySwitchOffLeavesItOnTop() {
+        TabConfig config = usLayoutUnder("explore", "following", "hot");
+
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, config);
+
+        assertEquals("discover", config.bottomTab.get("1").get(0).bottomTabKey);
+        assertEquals(Arrays.asList("explore", "friends", "following", "hot"), keys(config));
+    }
+
+    @Test public void aReadOnlyMapGetsCommunityInACopy() {
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        Map<String, ArrayList<BottomTab>> sent = usLayout().bottomTab;
+        TabConfig locked = new TabConfig(Collections.unmodifiableMap(sent));
+
+        DiscoverTab.apply(DiscoverTab.GATE_KEY, locked);
+
+        assertNotSame(sent, locked.bottomTab);
+        assertEquals(5, locked.bottomTab.size());
+        assertEquals("explore", locked.bottomTab.get("1").get(0).bottomTabKey);
+    }
+
+    @Test public void communityTakesFriendsOutOfTheBottomBarAndSkipsTheSavedTabs() {
+        Settings.DISCOVER_BOTTOM_TAB.save(false);
+        Settings.FRIENDS_TOP_TAB.save(false);
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+
+        assertFalse(DiscoverTab.friendsInBottomBar(true));
+        assertFalse("the fast start would bring back last run's bar", DiscoverTab.useSavedTabs(true));
+
+        Settings.COMMUNITY_BOTTOM_TAB.save(false);
+        assertTrue(DiscoverTab.friendsInBottomBar(true));
+        assertTrue(DiscoverTab.useSavedTabs(true));
+    }
+
+    @Test public void theBottomFilterKeepsCommunityWhileTheSwitchIsOn() {
+        Settings.DISCOVER_BOTTOM_TAB.save(false);
+        Settings.FRIENDS_TOP_TAB.save(false);
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        Settings.BOTTOM_NAVIGATION.save(true);
+        Settings.BOTTOM_NAVIGATION_TABS.save("HOME,PROFILE");
+        Settings.BOTTOM_NAVIGATION_OBSERVED_TABS.save("HOME,PROFILE," + DiscoverTab.COMMUNITY_FILTER_KEY);
+        Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.save(true);
+        try {
+            NavigationTabsFilterTest.BottomTab home = new NavigationTabsFilterTest.BottomTab("home");
+            NavigationTabsFilterTest.BottomTab community = new NavigationTabsFilterTest.BottomTab("homepage_explore");
+            NavigationTabsFilterTest.BottomTab profile = new NavigationTabsFilterTest.BottomTab("me");
+            List<?> tabs = Arrays.asList(home, community, profile);
+
+            assertEquals(Arrays.asList(home, community, profile), NavigationTabsFilter.filterBottomTabs(tabs));
+
+            Settings.COMMUNITY_BOTTOM_TAB.save(false);
+            assertEquals(Arrays.asList(home, profile), NavigationTabsFilter.filterBottomTabs(tabs));
+        } finally {
+            Settings.BOTTOM_NAVIGATION.save(false);
+            Settings.BOTTOM_NAVIGATION_TABS.save(BottomNavigationTabOptions.defaultEnabledKeys());
+            Settings.BOTTOM_NAVIGATION_OBSERVED_TABS.save("HOME,PROFILE");
+            Settings.BOTTOM_NAVIGATION_BLOCK_NEW_TABS.save(false);
+        }
+    }
+
+    /** Off the top even with Filter feed tabs off, so a layout TikTok built itself can't show it twice. */
+    @Test public void theTopFilterDropsCommunityWhileTheSwitchIsOn() {
+        Settings.FRIENDS_TOP_TAB.save(false);
+        Settings.COMMUNITY_BOTTOM_TAB.save(true);
+        try {
+            NavigationTabsFilterTest.GetterTab community = new NavigationTabsFilterTest.GetterTab("homepage_explore");
+            NavigationTabsFilterTest.GetterTab hot = new NavigationTabsFilterTest.GetterTab("homepage_hot");
+            List<?> tabs = Arrays.asList(community, hot);
+
+            assertEquals(Arrays.asList(hot), NavigationTabsFilter.filterTopTabs(tabs, false));
+
+            Settings.FEED_NAVIGATION.save(true);
+            Settings.FEED_NAVIGATION_TABS.save("HOT," + NavigationTabOptions.EXPLORE);
+            assertEquals("its place in the list doesn't bring it back", Arrays.asList(hot),
+                    NavigationTabsFilter.filterTopTabs(tabs, false));
+
+            Settings.COMMUNITY_BOTTOM_TAB.save(false);
+            assertEquals(Arrays.asList(community, hot), NavigationTabsFilter.filterTopTabs(tabs, false));
+        } finally {
+            Settings.FEED_NAVIGATION.save(false);
+            Settings.FEED_NAVIGATION_TABS.save(NavigationTabOptions.defaultEnabledKeys());
+            Settings.FEED_NAVIGATION_OBSERVED_TABS.save(NavigationTabOptions.HOT);
+        }
     }
 
     private static TabConfig topRow(String... keys) {

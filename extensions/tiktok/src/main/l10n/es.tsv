@@ -3497,3 +3497,7 @@ Stopped because you left the list	Se detuvo porque saliste de la lista
 Stopped. TikTok asked for a check.	Detenido. TikTok pidió una verificación.
 # context: Toast when the list's error page came up while it loaded; what loaded is still saved
 Stopped. TikTok showed an error.	Detenido. TikTok mostró un error.
+# context: Feed tabs row title: TikTok's Community top tab moves to the bottom bar
+Community in the bottom bar	Comunidad en la barra inferior
+# context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
+Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Comunidad sale de las pestañas de arriba del feed y tiene un botón en la barra inferior, con el propio icono de TikTok. TikTok solo lo deja en el segundo lugar, así que ahí ocupa el sitio de Amigos o Descubrir.

@@ -287,7 +287,7 @@ internal fun MutableMethod.offerBottomTabIcons() {
 @Suppress("unused")
 val feedTabNavigationPatch = bytecodePatch(
     name = "Feed tab navigation",
-    description = "Lets you hide feed and bottom tabs you don't use, put Discover in the " +
+    description = "Lets you hide feed and bottom tabs you don't use, put Discover or Community in the " +
         "bottom bar and Friends in the top tabs, rename the bottom tabs, pick the bottom bar's icons and height, " +
         "choose the tab TikTok opens on, stop For You reloading when you tap Home and hold " +
         "Profile to open your Watch history. Starts off, " +

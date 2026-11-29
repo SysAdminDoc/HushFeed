@@ -397,6 +397,13 @@ public class SettingsStatus {
         bottomTabLabelsEnabled = true;
     }
 
+    /** Feed tab navigation found the Inbox badge's count show and the bubble's slots on this build (#558). */
+    public static boolean badgeKindsEnabled = false;
+
+    public static void enableBadgeKinds() {
+        badgeKindsEnabled = true;
+    }
+
     public static boolean bottomTabIconsEnabled = false;
 
     public static void enableBottomTabIcons() {

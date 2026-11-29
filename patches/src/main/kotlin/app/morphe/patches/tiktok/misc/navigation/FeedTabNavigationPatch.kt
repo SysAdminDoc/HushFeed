@@ -430,6 +430,24 @@ val feedTabNavigationPatch = bytecodePatch(
                 """,
             )
         }
+        // #558: the kinds of notification picked under Inbox leave the red count, the dot and the
+        // bubble. The tab badge show hands its three numbers through the extension with TikTok's
+        // own counts by notice group, and each of the bubble's slots its count where its four
+        // paths meet. Both sites are found before the bubble's early return moves its indexes;
+        // on a build where either is missing, neither is hooked and the row stays hidden.
+        val badgeShow = InboxTabBadgeShowFingerprint.methodOrNull
+        val badgeSite = badgeShow?.tabBadgeSite()
+        val countMaps = badgeSite?.let { classDefByOrNull(it.manager) }?.let(::noticeCountMaps)
+        val slotSite = InboxNoticeBubbleFingerprint.method.bubbleSlotSite()
+        if (badgeShow != null && badgeSite != null && countMaps != null && slotSite != null) {
+            badgeShow.addInstructions(badgeSite.insertAt, badgeSite.smali(countMaps))
+            InboxNoticeBubbleFingerprint.method.addInstructionsAtControlFlowLabel(slotSite.index, slotSite.smali())
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableBadgeKinds()V",
+            )
+        }
+
         // The bubble over Inbox counting new likes, followers and who's LIVE, which TikTok floats
         // up when it opens (#170). It goes with the badges: its show returns before it starts.
         InboxNoticeBubbleFingerprint.method.apply {

@@ -4884,6 +4884,15 @@
           "values": null
         },
         {
+          "key": "badge_hidden_kinds",
+          "title": "Default: badge hidden kinds",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "hide_bottom_tab_labels",
           "title": "Default: hide bottom tab labels",
           "description": null,

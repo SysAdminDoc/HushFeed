@@ -3503,3 +3503,9 @@ Stopped. TikTok showed an error.	Parou. O TikTok mostrou um erro.
 Community in the bottom bar	Comunidade na barra de baixo
 # context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
 Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	Comunidade sai das abas do topo do feed e ganha um botão na barra de baixo, com o ícone do próprio TikTok. O TikTok só deixa ele na segunda posição, então ali ele fica no lugar de Amigos ou Descobrir.
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+Leave out of the Inbox badge	Deixar fora do contador da Caixa de entrada
+# context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
+Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Escolha quais notificações o contador da Caixa de entrada e o balão sobre ela não contam. Elas continuam aparecendo na sua Caixa de entrada. Isso vale a partir da próxima contagem que chegar.
+# context: Choice in the notification kind checklists: every notification that isn't likes, comments, mentions, followers, direct messages or LIVE
+System and other notices	Avisos do sistema e outros

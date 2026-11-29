@@ -743,6 +743,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COMMUNITY_BOTTOM_TAB = new BooleanSetting("community_bottom_tab", FALSE, true);
     /** The red count on Inbox and the dot on Profile, the pull that reopens the app. */
     public static final BooleanSetting HIDE_TAB_BADGES = new BooleanSetting("hide_tab_badges", FALSE, true);
+    /**
+     * Kinds of notification left out of the Inbox count, its dot and the bubble over Inbox
+     * (#558), as NoticeKinds keys ("live, other"). Empty counts every kind, as TikTok does. Read
+     * each time a count comes in.
+     */
+    public static final StringSetting BADGE_HIDDEN_KINDS = new StringSetting("badge_hidden_kinds", "");
     /** The names under the bottom tab icons, and a name of the user's own for each; empty keeps TikTok's. Read before each frame. */
     public static final BooleanSetting HIDE_BOTTOM_TAB_LABELS = new BooleanSetting("hide_bottom_tab_labels", FALSE);
     public static final StringSetting BOTTOM_TAB_NAME_HOME = new StringSetting("bottom_tab_name_home", "");

@@ -3506,3 +3506,9 @@ Stopped. TikTok showed an error.	Спряно. TikTok показа грешка.
 Community in the bottom bar	„Общност“ в долната лента
 # context: Summary of the row above; Friends and Discover are TikTok's names for the bottom tabs that usually sit in that second spot
 Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.	„Общност“ напуска разделите горе в лентата и получава бутон в долната лента със собствената икона на TikTok за него. TikTok го позволява само на второто място, затова там той заема мястото на „Приятели“ или „Откриване“.
+# context: Inbox settings row title; opens a checklist of notification kinds the red count or dot on TikTok's Inbox tab, and the bubble over it, don't count
+Leave out of the Inbox badge	Изключване от значката на „Входящи“
+# context: Summary of the row above; the badge is the red count or dot on TikTok's Inbox tab, the bubble the one that pops up over it when TikTok opens
+Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	Изберете кои известия да не се броят в значката на „Входящи“ и в балончето над нея. Те пак се показват във „Входящи“. Важи от следващото обновяване на броя.
+# context: Choice in the notification kind checklists: every notification that isn't likes, comments, mentions, followers, direct messages or LIVE
+System and other notices	Системни и други известия

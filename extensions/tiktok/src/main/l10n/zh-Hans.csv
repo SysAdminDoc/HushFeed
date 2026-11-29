@@ -3230,3 +3230,6 @@ Stopped. TikTok asked for a check.,已停止。TikTok 要求进行验证.
 Stopped. TikTok showed an error.,已停止。TikTok 显示了错误.
 Community in the bottom bar,底部栏显示“社区”
 "Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.",“社区”会离开信息流顶部的标签，在底部栏获得一个按钮，使用 TikTok 自己的图标。TikTok 只允许它放在第二个位置，所以它会在那里占据“朋友”或“发现”的位置.
+Leave out of the Inbox badge,不计入收件箱角标
+Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,选择收件箱角标和上方气泡不计入的通知。它们仍会显示在收件箱中。下次收到计数时生效.
+System and other notices,系统及其他通知

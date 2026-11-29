@@ -371,6 +371,7 @@
       "bottom_tab_icon_style",
       "bottom_bar_height",
       "hide_tab_badges",
+      "badge_hidden_kinds",
       "hide_bottom_tab_labels",
       "bottom_tab_name_home",
       "bottom_tab_name_friends",
@@ -1268,6 +1269,12 @@
       "key": "background_replay",
       "type": "boolean",
       "default": false
+    },
+    "badge_hidden_kinds": {
+      "field": "BADGE_HIDDEN_KINDS",
+      "key": "badge_hidden_kinds",
+      "type": "string",
+      "default": ""
     },
     "bio_mention_links": {
       "field": "BIO_MENTION_LINKS",

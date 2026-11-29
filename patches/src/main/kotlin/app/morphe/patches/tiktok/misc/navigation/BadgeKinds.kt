@@ -162,12 +162,27 @@ private fun castOfGet(after: List<Instruction>, map: Int): String? {
 }
 
 /**
- * One slot of the bubble over Inbox, in its show (`LJJIIJ` on 48.0.2): the loop takes each notice
- * group of the bubble's list into [group] (`Number.intValue`, then tests it against 7 for
- * followers first), works out the slot's count on one of four paths and stores it at [index]
- * (`aput count, slots, i`), where the paths meet. A slot whose count is 0 isn't shown.
+ * One slot of the bubble over Inbox, in its show (`LJJIIJ` on 48.0.2, `LJJIJ` on 48.0.4): the loop
+ * takes each notice group of the bubble's list into [group] (`Number.intValue`, then tests it
+ * against 7 for followers first), works out the slot's count on one of four paths and stores it at
+ * [index] (`aput count, slots, i`), where the paths meet. A slot whose count is 0 isn't shown.
  */
 internal class BubbleSlotSite(val index: Int, val group: Int, val count: Int)
+
+/**
+ * The literal [register] holds at [at]: the value of the last write to it from [from] on, when
+ * that write is a narrow const, else null. 48.0.2 loads each group number right before its test,
+ * 48.0.4 loads all three ahead of the tests.
+ */
+internal fun List<Instruction>.literalAt(at: Int, register: Int, from: Int): Int? {
+    for (index in at - 1 downTo maxOf(from, 0)) {
+        val write = this[index]
+        if (write.opcode.setsRegister() && (write as? OneRegisterInstruction)?.registerA == register) {
+            return (write as? NarrowLiteralInstruction)?.narrowLiteral
+        }
+    }
+    return null
+}
 
 internal fun Method.bubbleSlotSite(): BubbleSlotSite? {
     val instructions = implementation?.instructions?.toList() ?: return null
@@ -176,11 +191,10 @@ internal fun Method.bubbleSlotSite(): BubbleSlotSite? {
         val call = instructions.getOrNull(read - 1)?.getReference<MethodReference>() ?: return@mapNotNull null
         if (call.name != "intValue" || call.definingClass != "Ljava/lang/Number;") return@mapNotNull null
         val group = (instructions[read] as OneRegisterInstruction).registerA
-        val test = (read + 1..minOf(read + 4, instructions.lastIndex)).firstOrNull { index ->
+        val test = (read + 1..minOf(read + 8, instructions.lastIndex)).firstOrNull { index ->
             val branch = instructions[index]
             branch.opcode == Opcode.IF_EQ && (branch as TwoRegisterInstruction).registerA == group &&
-                (instructions[index - 1] as? NarrowLiteralInstruction)?.narrowLiteral == FOLLOWER_NOTICE_GROUP &&
-                (instructions[index - 1] as OneRegisterInstruction).registerA == branch.registerB
+                instructions.literalAt(index, branch.registerB, read + 1) == FOLLOWER_NOTICE_GROUP
         } ?: return@mapNotNull null
         val store = (test + 1..instructions.lastIndex).firstOrNull { index ->
             instructions[index].opcode == Opcode.APUT && (instructions[index] as OneRegisterInstruction).registerA != group

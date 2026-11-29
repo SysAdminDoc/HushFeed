@@ -101,7 +101,7 @@ class LocalProfileAppearanceAnchorsTest {
             assertTrue(before.none { !it.opcode.setsRegister() && it.getReference<FieldReference>()?.definingClass?.endsWith("/UserAccountInfo;") == true })
             val identity = found.classes.getValue(LEGACY_NICKNAME_OWNER).userNameIdentity()!!
             val fields = identity.implementation!!.instructions.mapNotNull { it.getReference<FieldReference>() }
-            assertEquals(listOf("LLJJL", "LLJJIJI", "componentName", "LLJJJIL"), fields.map { it.name })
+            assertEquals(listOf("LLJLLIL", "LLJJIJI", "componentName", "LLJL"), fields.map { it.name })
             assertEquals(listOf("user_account_user_name"), identity.implementation!!.instructions.mapNotNull { it.getReference<StringReference>()?.string })
         }
     }
@@ -239,10 +239,11 @@ class LocalProfileAppearanceAnchorsTest {
             val renderers = badgeSpanRenderers(found.classes.getValue(NICKNAME_OWNER), found.classes.getValue(NAVBAR_NICKNAME_OWNER),
                 found.legacy.first)
             assertEquals(listOf(HEADER_BADGE_SPAN, HEADER_LAYOUT_BADGE_SPAN, NAVBAR_BADGE_SPAN, LEGACY_BADGE_SPAN), renderers.map { it.second })
-            assertEquals(listOf(NICKNAME_OWNER to NICKNAME_RENDER, NICKNAME_OWNER to "LJJLJLI", NAVBAR_NICKNAME_OWNER to NAVBAR_RENDER,
+            assertEquals(listOf(NICKNAME_OWNER to NICKNAME_RENDER, NICKNAME_OWNER to "LJJLL", NAVBAR_NICKNAME_OWNER to NAVBAR_RENDER,
                 LEGACY_NICKNAME_OWNER to found.legacy.first.name), renderers.map { it.first.definingClass to it.first.name })
-            // 48.0.2: the header's plain and arrow layouts, the measured header's same two, the top bar's four
-            // arrow and alert layouts, and the older header's one blue badge.
+            // The header's plain and arrow layouts, the measured header's same two, the top bar's four
+            // arrow and alert layouts, and the older header's one blue badge. On 48.0.4 the measured header's
+            // and the top bar's sites sit behind an out-of-line fallback that writes the span's register.
             assertEquals(listOf(2, 2, 4, 1), renderers.map { it.first.badgeSpanSites()?.size })
             for ((renderer, hook) in renderers) {
                 val stock = renderer.implementation!!.instructions.toList()
@@ -263,7 +264,7 @@ class LocalProfileAppearanceAnchorsTest {
                     else -> assertEquals(extensionBadge().toLong(), (stock[resource - 1] as WideLiteralInstruction).wideLiteral)
                 }
                 for (site in sites) {
-                    assertEquals("LX/00iY;->w2(Landroid/text/SpannableStringBuilder;Ljava/lang/Object;III)V",
+                    assertEquals("Landroid/text/SpannableStringBuilder;->setSpan(Ljava/lang/Object;III)V",
                         stock[site].getReference<MethodReference>().toString())
                 }
                 val patched = MutableMethod(renderer).apply { replaceBadgeSpans(sites.size, hook) }
@@ -282,7 +283,7 @@ class LocalProfileAppearanceAnchorsTest {
                     }
                 }
                 // The other spans (account arrow, alert, verified-elsewhere marks) keep TikTok's own setSpan.
-                assertTrue(code.count { it.getReference<MethodReference>()?.name == "w2" } > 0 || hook == LEGACY_BADGE_SPAN)
+                assertTrue(code.count { it.getReference<MethodReference>()?.name == "setSpan" } > 0 || hook == LEGACY_BADGE_SPAN)
                 assertThrows(PatchException::class.java) { MutableMethod(renderer).replaceBadgeSpans(sites.size + 1, hook) }
             }
         }
@@ -569,8 +570,9 @@ class LocalProfileAppearanceAnchorsTest {
                 assertEquals(APPEARANCE_APPEND, after[target].getReference<MethodReference>()!!.name)
             }
             assertEquals(APPEARANCE_APPEND, after[join].getReference<MethodReference>()!!.name)
-            assertEquals("Lcom/ss/android/ugc/profile/platform/business/navbar/base/INavBarActionAbility;",
-                after[join + 5].getReference<TypeReference>()!!.type)
+            // The join is where the navbar's action ability is read: its getter on 48.0.4, its lazy field's cast on 48.0.2.
+            assertTrue(after[join + 2].getReference<MethodReference>()?.returnType == NAVBAR_ACTION_ABILITY ||
+                after.getOrNull(join + 5)?.getReference<TypeReference>()?.type == NAVBAR_ACTION_ABILITY)
         }
     }
 
@@ -603,7 +605,7 @@ class LocalProfileAppearanceAnchorsTest {
             val render = owner.methods.single { it.name == NICKNAME_RENDER }
             assertEquals(listOf("I", "I", STRING), render.parameterTypes.map(CharSequence::toString))
             assertTrue(AccessFlags.PUBLIC.isSet(render.accessFlags))
-            // The renderer hands the nullable resource on first (48.0.2 LJJLJLI(Integer, String, I, Z), 47.9.3 took (I, Integer, String)).
+            // The renderer hands the nullable resource on first (48.0.4 LJJLL(Integer, String, I, Z), 47.9.3 took (I, Integer, String)).
             val nullable = render.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }.single { ref ->
                 ref.definingClass == NICKNAME_OWNER && ref.parameterTypes.map(CharSequence::toString) == listOf(INTEGER, STRING, "I", "Z") }
             val nullableRender = owner.methods.single { it.name == nullable.name && it.parameterTypes == nullable.parameterTypes }

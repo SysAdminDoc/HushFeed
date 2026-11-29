@@ -25,8 +25,8 @@ import org.junit.Test
  * goes on when the answer is no, and that every branch TikTok had still lands where it did.
  */
 class CaptionCommentsHookTest {
-    private val caption = "LX/070u;"
-    private val list = "LX/0ILH;"
+    private val caption = "LX/071K;"
+    private val list = "LX/0ILc;"
     private val aweme = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
     private val contextSource = "Lcom/ss/android/ugc/aweme/comment/model/CommentContextSource;"
 

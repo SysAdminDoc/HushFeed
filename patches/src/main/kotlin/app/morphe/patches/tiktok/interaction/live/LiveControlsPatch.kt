@@ -1453,7 +1453,7 @@ private const val COLOR_SPAN = "Landroid/text/style/ForegroundColorSpan;"
 /**
  * The profile card's bio being shown (HeaderCell.LJIJJLI on 47.4.3, #159). A translated bio ends
  * in a "See original" link. Its ForegroundColorSpan gets the right color from the card's theme,
- * but the link also carries a replacement span (X.0YKm), which Android draws without color spans,
+ * but the link also carries a replacement span (X.0XSL), which Android draws without color spans,
  * in the view's own text color: the light theme's dark one, on the dark card.
  */
 internal object LiveProfileBioFingerprint : Fingerprint(
@@ -1689,8 +1689,9 @@ private const val SET_BACKGROUND = "Landroid/view/View;->setBackground(Landroid/
  * art and the text over it for the white card, the low levels' "Lv." tile see-through, so on the
  * dark card the tile and its text went dark gray together (Login2, 2026-10-20). The bind sets the
  * tile's background on each of those three paths. R8 moves it between two shapes: inlined into the
- * user bind, `(User)Z` (X.1Eur.LJJIIZI on 47.7.2, X.0zEy.LJJIIZI on 47.9.2), or a method of its own
- * that takes the badge and returns nothing (X.0wa2.LJIJI on 47.6.3, X.1A5t.LJIJI on 47.9.3).
+ * user bind, `(User)Z` (X.1Eur.LJJIIZI on 47.7.2, X.0zEy.LJJIIZI on 47.9.2, X.10ay.LJJIIZI on 48.0.2),
+ * or a method of its own that takes the badge and returns nothing (X.0wa2.LJIJI on 47.6.3,
+ * X.1A5t.LJIJI on 47.9.3, X.11Si.LJIJI on 48.0.4).
  */
 internal object LiveProfileBadgeFingerprint : Fingerprint(
     filters = listOf(fieldAccess(opcode = Opcode.IGET_OBJECT, definingClass = COMBINE_BADGE, name = "background")),
@@ -2695,7 +2696,7 @@ internal data class ViewerCountSite(
 
 /**
  * Every call in [widget] to a static (J)Ljava/lang/String; helper that isn't the JDK's, or only
- * those to [formatter] when given. That helper is the "K+", "M+" and "B+" abbreviator (X.0NE7.LIZJ
+ * those to [formatter] when given. That helper is the "K+", "M+" and "B+" abbreviator (X.0NEK.LIZJ
  * on 47.0.3, X.0LDD on 47.1.3, X.0LDH on 47.1.4), renamed per build, so the shape is matched, not
  * the name. Throws if any such call has a shape the hook can't take: a site the patch skipped would
  * keep showing the rounded count with nothing to say so.

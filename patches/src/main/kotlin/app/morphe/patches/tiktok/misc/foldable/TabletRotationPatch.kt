@@ -74,7 +74,7 @@ internal val COMMENT_PHOTO_OVERRIDE_REQUESTS = 1..2
  * that skip it and ask the superclass themselves. Up to 47.9.3 the override asks for portrait
  * whatever it's handed, and create, resume and a configuration change ask the superclass
  * directly. On 48.0.2 the override hands on what it's asked when TikTok's own tablet service
- * (`LX/03op;->qi()`) lets the screen turn and asks for portrait otherwise, and those three go
+ * (`LX/03pH;->ti()`) lets the screen turn and asks for portrait otherwise, and those three go
  * through one helper (`LLLLZLLIL`) that asks for portrait under the same test.
  */
 internal fun <M : Method> commentPhotoRequests(methods: Iterable<M>): CommentPhotoRequests<M> {

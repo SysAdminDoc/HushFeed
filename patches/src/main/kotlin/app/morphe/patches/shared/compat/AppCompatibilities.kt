@@ -23,11 +23,11 @@ internal object AppCompatibilities {
      */
     const val TIKTOK_SIGNER_SHA256 = "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
 
-    /** TikTok 48.0.2's version code. APKMirror carries its universal APK and a split bundle. */
-    const val TIKTOK_4802_VERSION_CODE = 2024800020
+    /** TikTok 48.0.4's version code. APKMirror carries its universal APK and a split bundle. */
+    const val TIKTOK_4804_VERSION_CODE = 2024800040
 
     /** The version codes of every declared TikTok build. */
-    val TIKTOK_VERSION_CODES = setOf(TIKTOK_4802_VERSION_CODE)
+    val TIKTOK_VERSION_CODES = setOf(TIKTOK_4804_VERSION_CODE)
 
     /** TikTok's package name. */
     const val TIKTOK_PACKAGE = "com.zhiliaoapp.musically"
@@ -46,7 +46,7 @@ internal object AppCompatibilities {
     const val TIKTOK_LITE_4782_VERSION_CODE = 470802
 
     /**
-     * Targets: the TikTok global package, 48.0.2 only. Only the newest stable build is declared:
+     * Targets: the TikTok global package, 48.0.4 only. Only the newest stable build is declared:
      * when a newer one is supported, the one before it is dropped in the same release, so every
      * patch is read against one fixture.
      */
@@ -57,7 +57,7 @@ internal object AppCompatibilities {
             appIconColor = TIKTOK_COLOR,
             signatures = setOf(TIKTOK_SIGNER_SHA256),
             targets = listOf(
-                AppTarget(version = "48.0.2", versionCode = TIKTOK_4802_VERSION_CODE),
+                AppTarget(version = "48.0.4", versionCode = TIKTOK_4804_VERSION_CODE),
             ),
         ),
     )

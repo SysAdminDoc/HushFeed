@@ -226,7 +226,7 @@ val accentColorPatch = patch(
  * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_TOKENS: Map<String, Map<String, Pair<String, String>>> = linkedMapOf(
-    "48.0.2" to linkedMapOf(
+    "48.0.4" to linkedMapOf(
         "UIShapePrimary" to ("ahd" to "awp"),
         "UIShapePrimary2" to ("ahe" to "awq"),
         "UIShapePrimary3" to ("ahf" to "awr"),
@@ -260,7 +260,7 @@ internal fun unreadAccentRefusal(versionName: String?): String {
  * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_ICONS: Map<String, List<String>> = linkedMapOf(
-    "48.0.2" to listOf("bta"),
+    "48.0.4" to listOf("bta"),
 )
 
 /** The drawables to recolor on this build, or a refusal. */
@@ -281,7 +281,7 @@ internal fun missingAccentIconRefusal(name: String): String =
  * each declared build's fixture to its entry here.
  */
 internal val ACCENT_BADGES: Map<String, List<String>> = linkedMapOf(
-    "48.0.2" to listOf("buv", "bw1"),
+    "48.0.4" to listOf("buv", "bw1"),
 )
 
 /** The badge drawables to recolor on this build, or a refusal. */

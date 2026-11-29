@@ -31,7 +31,7 @@ class AmoledStyleItemsTest {
             """.trimIndent(),
         )
 
-        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.2"), "#000000")
+        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.4"), "#000000")
 
         assertEquals(setOf("agv", "c7", "ail", "air", "ait", "c1", "agy"), changed)
         assertEquals(
@@ -62,7 +62,7 @@ class AmoledStyleItemsTest {
             """.trimIndent(),
         )
 
-        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.2"), "#181825")
+        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.4"), "#181825")
 
         assertEquals(setOf("agq", "agr", "ags", "agw", "agx"), changed)
         assertEquals(
@@ -94,7 +94,7 @@ class AmoledStyleItemsTest {
             """.trimIndent(),
         )
 
-        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.2"), "#000000", RAISED_STYLE_ITEMS.getValue("48.0.2"))
+        val changed = rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.4"), "#000000", RAISED_STYLE_ITEMS.getValue("48.0.4"))
 
         assertEquals(setOf("aip"), changed)
         assertEquals(
@@ -108,7 +108,7 @@ class AmoledStyleItemsTest {
     @Test
     fun `nothing dark to rewrite is reported as nothing changed`() {
         val styles = parse("""<resources><style name="zb"><item name="c7">#ffffffff</item></style></resources>""")
-        assertTrue(rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.2"), "#000000").isEmpty())
+        assertTrue(rewriteDarkStyleItems(styles, surfaceStyleItems("48.0.4"), "#000000").isEmpty())
     }
 
     /**
@@ -119,7 +119,7 @@ class AmoledStyleItemsTest {
      */
     @Test
     fun `the palette is read for exactly the declared builds`() {
-        assertEquals(setOf("48.0.2"), declaredVersions())
+        assertEquals(setOf("48.0.4"), declaredVersions())
         assertEquals(declaredVersions(), DARK_BACKGROUND_COLORS.keys)
         assertEquals(declaredVersions(), SURFACE_STYLE_ITEMS.keys)
         assertEquals(declaredVersions(), RAISED_STYLE_ITEMS.keys)
@@ -131,7 +131,7 @@ class AmoledStyleItemsTest {
     /** Each build moves the grays to new names, and an older build's names are an accent and overlays. */
     @Test
     fun `the palette is each build's own and a build never read is refused`() {
-        assertEquals(setOf("a2a", "a2c", "a2d", "a2f", "a2n"), darkBackgroundColors("48.0.2"))
+        assertEquals(setOf("a2a", "a2c", "a2d", "a2f", "a2n"), darkBackgroundColors("48.0.4"))
         declaredVersions().forEach { assertTrue("no palette for declared $it", darkBackgroundColors(it).size == 5) }
         listOf("46.9.3", "47.0.3", "47.1.3", "47.1.4", "47.4.3", "47.6.3").forEach { version ->
             assertRefused { darkBackgroundColors(version) }
@@ -141,7 +141,7 @@ class AmoledStyleItemsTest {
         assertRefused { surfaceStyleItems(null) }
         val refusal = unreadPaletteRefusal("47.1.4")
         assertTrue(refusal, refusal.contains("TikTok 47.1.4") && refusal.contains("nothing was changed"))
-        assertTrue(refusal, refusal.endsWith("The palette is known for TikTok 48.0.2."))
+        assertTrue(refusal, refusal.endsWith("The palette is known for TikTok 48.0.4."))
         assertTrue(unreadPaletteRefusal(null).contains("this TikTok build"))
     }
 

@@ -13,7 +13,6 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -143,7 +142,7 @@ class BadgeKindsAnchorsTest {
             val indexAt = addresses.withIndex().associate { it.value to it.index }
             val groupTests = code.indices.filter { index ->
                 code[index].opcode == Opcode.IF_EQ && (code[index] as TwoRegisterInstruction).registerA == site.group &&
-                    (code[index - 1] as? NarrowLiteralInstruction)?.narrowLiteral in setOf(7, 260, 30004)
+                    code.literalAt(index, (code[index] as TwoRegisterInstruction).registerB, index - 8) in setOf(7, 260, 30004)
             }
             assertEquals("group tests at $groupTests", 3, groupTests.size)
 

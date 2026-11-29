@@ -40,34 +40,35 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 internal const val LOCAL_APPEARANCE = "Lapp/morphe/extension/tiktok/profile/LocalProfileAppearance;"
 internal const val LEGACY_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/platform/business/header/business/info/business/userinfo/base/AccountNameInfoComponent;"
 internal const val NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/nickname/ProfileInfoNicknameProtocol;"
-internal const val NICKNAME_REPAINT = "LX/0RVb;"
+internal const val NICKNAME_REPAINT = "LX/0Q6g;"
 internal const val NAVBAR_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/ProfileNavbarNickNameProtocol;"
-internal const val NAVBAR_NICKNAME_REPAINT = "LX/0RVY;"
-internal const val NAVBAR_ADD_NAME_REPAINT = "LX/0RVZ;"
+internal const val NAVBAR_NICKNAME_REPAINT = "LX/0Rbi;"
+internal const val NAVBAR_ADD_NAME_REPAINT = "LX/0Rbj;"
 /**
  * The protocol's bind override, one name in every owner here (47.9.3 `LJJLI`), and the members R8 renames
  * with it: the nickname renderers (47.9.3 `LJZ`, the navbar's without 48.0.2's trailing Add name flag), the
  * navbar's Add name builder and its cache flag (47.9.3 `LJLLLLLL`, `LLLLLLZZ`), and the protocol's data and
- * root view fields (47.9.3 `LLJLLIL`, `LLJJL`, names 48.0.2 gives to fields of other types).
+ * root view fields (`LLJLLIL`, `LLJJL` on 47.9.3 and 48.0.4, `LLJL`, `LLJJJIL` on 48.0.2).
  */
-internal const val PROTOCOL_BIND = "LJJLIIIJLLLLLLLZ"
-internal const val NICKNAME_RENDER = "LLFZ"
-internal const val NAVBAR_RENDER = "LLFZ"
-internal const val NAVBAR_ADD_NAME = "LLF"
-internal const val NAVBAR_ADD_NAME_CACHED = "LLLLJI"
-internal const val PROTOCOL_DATA = "LLJL"
-internal const val PROTOCOL_ROOT = "LLJJJIL"
+internal const val PROTOCOL_BIND = "LJJLIL"
+internal const val NICKNAME_RENDER = "LLIIII"
+internal const val NAVBAR_RENDER = "LLIIIZ"
+internal const val NAVBAR_ADD_NAME = "LLIIIJ"
+internal const val NAVBAR_ADD_NAME_CACHED = "LLLLLZ"
+internal const val PROTOCOL_DATA = "LLJLLIL"
+internal const val PROTOCOL_ROOT = "LLJJL"
 /** Where both navbar repaint callbacks keep their navbar, shared by the bridge and the site checks so a retarget moves both. */
 internal const val NAVBAR_REPAINT_OWNER = "LLJJIJIIJIL:$NAVBAR_NICKNAME_OWNER"
+internal const val NAVBAR_ACTION_ABILITY = "Lcom/ss/android/ugc/profile/platform/business/navbar/base/INavBarActionAbility;"
 internal const val NICKNAME_DATA = "Lcom/ss/android/ugc/profile/business/ur/platform/NickNameData;"
-internal const val ADD_NAME_VIEW = "LX/0XUN;"
-internal const val BADGE_ICON = "LX/03Dw;"
-internal const val BADGE_SPAN = "LX/0EDR;"
+internal const val ADD_NAME_VIEW = "LX/0WMG;"
+internal const val BADGE_ICON = "LX/03E3;"
+internal const val BADGE_SPAN = "LX/0EDp;"
 /** Kotlin's Ref.ObjectRef, which R8 renames (47.4.3 `LX/02xT;`). */
-internal const val OBJECT_REF = "LX/08Ma;"
+internal const val OBJECT_REF = "LX/08Mx;"
 /** The host's dp-to-pixel and pixel rounding helpers the native badge icon sizes itself with. */
-internal const val DIMENSION_DP = "LX/03Md;"
-internal const val PIXEL_ROUND = "LX/03FR;"
+internal const val DIMENSION_DP = "LX/03Mk;"
+internal const val PIXEL_ROUND = "LX/03FY;"
 internal const val RESTRICTION_OWNER = "Lcom/ss/android/ugc/profile/business/pns/account/AccountAGSWarningProtocol;"
 internal const val NATIVE_BLUE_BADGE = 0x7f01026f
 internal const val APPEARANCE_SELECT = "hushfeedLocalNicknameBadge"
@@ -101,7 +102,7 @@ private const val NAVBAR_REPAINT_PARAMETERS = NAVBAR_CAPTURE_PARAMETERS + "Z"
 private const val NAVBAR_RENDER_PARAMETERS = "II$STRING$STRING" + "Z"
 private const val BIZ_DATA = "Lcom/ss/android/ugc/profile/platform/base/data/BizBaseData;"
 private const val APPEARANCE = "Local profile appearance"
-internal const val NOTICE_VISIBILITY = "LX/00iY;->LJLLLL(ILandroid/view/View;)V"
+internal const val NOTICE_VISIBILITY = "LX/00i2;->LJLLLL(ILandroid/view/View;)V"
 
 private fun MethodReference.descriptor() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
 private fun Instruction.calls(descriptor: String) = getReference<MethodReference>()?.descriptor() == descriptor
@@ -218,7 +219,7 @@ internal fun Method.nicknameAppearanceSite(): NicknameAppearanceSite? {
     val nullValue = code.indices.singleOrNull { index -> code[index].opcode == Opcode.MOVE_OBJECT &&
         code[index].namedRegisters() == listOf(6, 7) && index + 1 < code.size && target(code, index + 1) == join
     } ?: return null
-    if (boxed < 1 || code[boxed - 1].getReference<FieldReference>()?.toString() != "LX/0Gpt;->LIZ:I" || nullValue <= capture) return null
+    if (boxed < 1 || code[boxed - 1].getReference<FieldReference>()?.toString() != "LX/0GqG;->LIZ:I" || nullValue <= capture) return null
     return NicknameAppearanceSite(branch, target(code, branch)!!, render, capture)
 }
 
@@ -286,7 +287,7 @@ internal fun Method.navbarAppearanceSite(): NavbarAppearanceSite? {
     } ?: return null
     val branch = code.indices.singleOrNull { at -> at < render && code[at].opcode == Opcode.IF_EQZ &&
         code[at].namedRegisters() == listOf(10) && target(code, at)?.let { to -> to > render &&
-            code[to].calls("LX/04Do;->LIZJ()Lcom/ss/android/ugc/aweme/ILoginService;") } == true
+            code[to].calls("LX/04EI;->LIZJ()Lcom/ss/android/ugc/aweme/ILoginService;") } == true
     } ?: return null
     if (6 in RegisterLiveness.of(this).liveInto(branch)) return null
     fun capture(owner: String, parameters: String, registers: IntRange) = code.indices.singleOrNull { at ->
@@ -308,7 +309,7 @@ internal fun Method.navbarAppearanceSite(): NavbarAppearanceSite? {
     val boxed = code.indices.singleOrNull { at -> code[at].calls("$INTEGER->valueOf(I)$INTEGER") &&
         code.getOrNull(at + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT && code[at + 1].namedRegisters() == listOf(10)
     } ?: return null
-    if (code[boxed - 1].getReference<FieldReference>()?.toString() != "LX/0Gpt;->LIZ:I" ||
+    if (code[boxed - 1].getReference<FieldReference>()?.toString() != "LX/0GqG;->LIZ:I" ||
         code.indices.count { at -> code[at].opcode == Opcode.MOVE_OBJECT && code[at].namedRegisters() == listOf(10, 1) &&
             at + 1 < code.size && target(code, at + 1) == boxed + 2 } != 1 ||
         capture <= render || addCapture <= cached) return null
@@ -371,17 +372,27 @@ internal fun Method.navbarAddNameSite(): Int? {
     if (definingClass != NAVBAR_NICKNAME_OWNER || !isInstance(NAVBAR_ADD_NAME, "V", listOf("I", STRING, STRING), 21)) return null
     val code = implementation!!.instructions.toList()
     if (code.none { it.opcode == Opcode.MOVE_OBJECT_FROM16 && it.namedRegisters() == listOf(3, 17) }) return null
-    // The navbar's action ability, read from its lazy field on 48.0.2 (a getter on 47.x: 47.4.3 `LJLJLLL`, 47.5.3 `LJLJL`).
-    val at = code.indices.singleOrNull { index -> index >= 3 && index + 3 < code.size &&
-        code[index].opcode == Opcode.IGET_OBJECT && code[index].namedRegisters().getOrNull(1) == 3 &&
-        code[index].getReference<FieldReference>()?.definingClass == NAVBAR_NICKNAME_OWNER &&
-        code[index + 1].getReference<MethodReference>()?.let { it.name == "getValue" && it.returnType == OBJECT } == true &&
-        code[index + 2].opcode == Opcode.MOVE_RESULT_OBJECT && code[index + 3].opcode == Opcode.CHECK_CAST &&
-        code[index + 3].getReference<TypeReference>()?.type == "Lcom/ss/android/ugc/profile/platform/business/navbar/base/INavBarActionAbility;" &&
+    // The navbar's action ability: its getter on 47.x and 48.0.4 (47.4.3 `LJLJLLL`, 47.5.3 `LJLJL`, 48.0.4 `LJLZ`),
+    // its lazy field's getValue and a cast on 48.0.2.
+    fun readsActionAbility(index: Int): Boolean {
+        val read = code[index]
+        if (read.opcode == Opcode.INVOKE_VIRTUAL) {
+            val getter = read.getReference<MethodReference>() ?: return false
+            return read.registers() == listOf(3) && getter.definingClass == NAVBAR_NICKNAME_OWNER &&
+                getter.parameterTypes.isEmpty() && getter.returnType == NAVBAR_ACTION_ABILITY &&
+                code.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+        }
+        return index + 3 < code.size && read.opcode == Opcode.IGET_OBJECT && read.namedRegisters().getOrNull(1) == 3 &&
+            read.getReference<FieldReference>()?.definingClass == NAVBAR_NICKNAME_OWNER &&
+            code[index + 1].getReference<MethodReference>()?.let { it.name == "getValue" && it.returnType == OBJECT } == true &&
+            code[index + 2].opcode == Opcode.MOVE_RESULT_OBJECT && code[index + 3].opcode == Opcode.CHECK_CAST &&
+            code[index + 3].getReference<TypeReference>()?.type == NAVBAR_ACTION_ABILITY
+    }
+    val at = code.indices.singleOrNull { index -> index >= 3 && readsActionAbility(index) &&
         (index - 3 until index).all { before -> code[before].setsSpan() && code[before].registers()?.first() == 4 }
     } ?: return null
     val publication = code.indices.filter { code[it].getReference<FieldReference>()?.toString() in listOf(
-        "LX/0Oyf;->LIZJ:$SPANNABLE", "$NAVBAR_NICKNAME_OWNER->LLLILZJ:$SPANNABLE", "LX/0FG9;->LIZJ:Ljava/lang/CharSequence;") }
+        "LX/0Oyt;->LIZJ:$SPANNABLE", "$NAVBAR_NICKNAME_OWNER->LLLLJI:$SPANNABLE", "LX/0FGX;->LIZJ:Ljava/lang/CharSequence;") }
     if (publication.isEmpty() || publication.any { it <= at } ||
         code.indices.count { before -> before < at && code[before].opcode == Opcode.NEW_INSTANCE &&
             code[before].getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == SPANNABLE &&
@@ -403,8 +414,8 @@ private fun Instruction.setsSpan(): Boolean {
 
 /**
  * Where a renderer sets its badge's own span (#549): the one host icon factory call whose configuration's
- * resource (`LIZ`) is the renderer's badge, then each setSpan of that span until its register is written
- * again. The badge is the first parameter, as an int or an unboxed Integer, or the older header's native
+ * resource (`LIZ`) is the renderer's badge, then each setSpan the span reaches before its register is
+ * written again. The badge is the first parameter, as an int or an unboxed Integer, or the older header's native
  * blue badge literal; the account arrow and alert icons come from other resources and stay native.
  */
 internal fun Method.badgeSpanSites(): List<Int>? {
@@ -441,8 +452,16 @@ internal fun Method.badgeSpanSites(): List<Int>? {
     }
     val factory = factories.singleOrNull() ?: return null
     val span = (code[factory + 1] as OneRegisterInstruction).registerA
-    val rewritten = (factory + 2 until code.size).firstOrNull { at -> writes(at, span) } ?: code.size
-    val sites = (factory + 2 until rewritten).filter { at -> code[at].setsSpan() && code[at].registers()?.getOrNull(1) == span }
+    // Followed by branch, not by listing: 48.0.4 lays the no-context fallback out of line after the
+    // factory (a null moved into the span's register, then a goto back above the setSpan calls).
+    val successors = runCatching { ControlFlow.of(this).normal }.getOrNull() ?: return null
+    val reached = sortedSetOf<Int>()
+    val pending = ArrayDeque(successors[factory + 1])
+    while (pending.isNotEmpty()) {
+        val at = pending.removeFirst()
+        if (reached.add(at) && !writes(at, span)) pending.addAll(successors[at])
+    }
+    val sites = reached.filter { at -> code[at].setsSpan() && code[at].registers()?.getOrNull(1) == span }
     return sites.takeIf { it.isNotEmpty() && it.all { at -> code[at].registers()!!.let { args -> args.size == 5 && args.all { it in 0..15 } } } }
 }
 
@@ -452,7 +471,7 @@ internal fun badgeSpanRenderers(nickname: ClassDef, navbar: ClassDef, legacy: Me
         it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == parameters && !AccessFlags.STATIC.isSet(it.accessFlags)
     } ?: throw PatchException("$APPEARANCE: missing badge renderer $type->$name")
     val header = nickname.renderer(NICKNAME_RENDER, listOf("I", "I", STRING))
-    // The header renderer hands its badge, boxed, to the measured layout (48.0.2 `LJJLJLI`) when TikTok's flag says so.
+    // The header renderer hands its badge, boxed, to the measured layout (48.0.2 `LJJLJLI`, 48.0.4 `LJJLL`) when TikTok's flag says so.
     val layoutParameters = listOf(INTEGER, STRING, "I", "Z")
     val layout = header.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }.singleOrNull {
         it.definingClass == NICKNAME_OWNER && it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == layoutParameters

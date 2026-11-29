@@ -155,13 +155,13 @@ class TabletRotationPatchTest {
     @Test
     fun `the bridge built on the bundled stub answers with TikTok's own check`() {
         val stub = extensionStub()
-        val check = ImmutableMethod("LX/078q;", "LIZ", stub.parameters, "Z",
+        val check = ImmutableMethod("LX/079F;", "LIZ", stub.parameters, "Z",
             AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null, null)
         val bridge = landscapeBridge(stub, check)
         val code = bridge.implementation!!.instructions.toList()
         val registers = bridge.implementation!!.registerCount
         assertEquals(Opcode.INVOKE_STATIC_RANGE, code[0].opcode)
-        assertEquals("LX/078q;->LIZ", code[0].getReference<MethodReference>()!!.let { "${it.definingClass}->${it.name}" })
+        assertEquals("LX/079F;->LIZ", code[0].getReference<MethodReference>()!!.let { "${it.definingClass}->${it.name}" })
         val call = code[0] as RegisterRangeInstruction
         assertEquals("the check doesn't get the activity", (registers - 1) to 1, call.startRegister to call.registerCount)
         assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.RETURN), code.subList(1, 3).map { it.opcode })
@@ -169,7 +169,7 @@ class TabletRotationPatchTest {
         assertTrue("the answer lands on the activity", answer < registers - 1)
         assertEquals(answer, (code[2] as OneRegisterInstruction).registerA)
 
-        val instance = ImmutableMethod("LX/078q;", "LIZ", check.parameters, "Z", AccessFlags.PUBLIC.value, null, null, null)
+        val instance = ImmutableMethod("LX/079F;", "LIZ", check.parameters, "Z", AccessFlags.PUBLIC.value, null, null, null)
         try {
             landscapeBridge(stub, instance)
             fail("wrote the bridge onto an instance method")

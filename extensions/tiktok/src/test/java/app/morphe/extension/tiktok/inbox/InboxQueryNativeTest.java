@@ -847,7 +847,7 @@ public class InboxQueryNativeTest {
         public NativeLoading LLJLLL;
         NativeStub stub;
         NativeAdapter(NativeDiff diff) { LLLII = diff; }
-        public NativeStub LLLLILI() { return stub; }
+        public NativeStub LLLLL() { return stub; }
     }
     public static final class NativeList extends FrameLayout {
         NativeState state;
@@ -918,8 +918,8 @@ public class InboxQueryNativeTest {
         int helperAccesses, gateReads;
         NativeFragment(View root, NativeList list, NativeSpring spring) { this.root = root; this.list = list; this.spring = spring; }
         public View getView() { return root; }
-        public NativeList bZ() { return list; }
-        public NativeSpring aZ() { return spring; }
+        public NativeList eY() { return list; }
+        public NativeSpring bY() { return spring; }
         public NativeIndices yX() { helperAccesses++; return helper; }
         public boolean hushLoadedInboxIndicesEnabled() { gateReads++; return indicesEnabled; }
         void nativeIndexed(List<?> models, Pair<Integer, Integer> pair) {

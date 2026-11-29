@@ -41,7 +41,7 @@ internal class ReactionFiles(
  * build's fixture to its entry here.
  */
 internal val LIKE_FILES: Map<String, ReactionFiles> = linkedMapOf(
-    "48.0.2" to ReactionFiles(
+    "48.0.4" to ReactionFiles(
         rawIcons = listOf(
             "icon_color_like_red_shadow",
             "icon_color_like_red_shadow_2",
@@ -65,12 +65,12 @@ internal val LIKE_FILES: Map<String, ReactionFiles> = linkedMapOf(
 
 /**
  * The saved bookmark per build. On 48.0.2 the feed's save button (X.091u) shows the yellow raw icon
- * or `bx6` through its helper (X.097G), TikTok's icon table swaps in the `favoriate` raws for some
+ * or `bx6` through its helper (X.097L), TikTok's icon table swaps in the `favoriate` raws for some
  * experiment groups, and the fill animation draws `ic_bookmark_2.png`. The older button plays the
  * favorite animation.
  */
 internal val SAVE_FILES: Map<String, ReactionFiles> = linkedMapOf(
-    "48.0.2" to ReactionFiles(
+    "48.0.4" to ReactionFiles(
         rawIcons = listOf(
             "icon_color_bookmark_yellow_shadow",
             "icon_color_bookmark_yellow_shadow_alt_1",

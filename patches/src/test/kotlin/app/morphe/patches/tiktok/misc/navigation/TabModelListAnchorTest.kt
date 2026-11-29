@@ -47,12 +47,12 @@ class TabModelListAnchorTest {
             addInstructionsWithLabels(
                 0,
                 """
-                    invoke-static {}, LX/04mf;->LIZJ()Z
+                    invoke-static {}, LX/04n6;->LIZJ()Z
                     move-result v0
                     if-eqz v0, :fill
-                    iget-object v0, p0, $assem->LLLFFI:LX/1QVJ;
+                    iget-object v0, p0, $assem->LLLFFI:LX/1NTp;
                     if-eqz v0, :fill
-                    iget-object v0, v0, LX/1QVJ;->LJIIZILJ:Ljava/lang/ThreadLocal;
+                    iget-object v0, v0, LX/1NTp;->LJIIZILJ:Ljava/lang/ThreadLocal;
                     invoke-virtual { v0 }, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
                     move-result-object v0
                     check-cast v0, Ljava/util/List;
@@ -128,12 +128,12 @@ class TabModelListAnchorTest {
                 0,
                 """
                     invoke-virtual { p0 }, $assem->nr()V
-                    invoke-static {}, LX/04mf;->LIZJ()Z
+                    invoke-static {}, LX/04n6;->LIZJ()Z
                     move-result v0
                     if-eqz v0, :seed
-                    iget-object v0, p0, $assem->LLLIL:LX/1QVJ;
+                    iget-object v0, p0, $assem->LLLIL:LX/1NTp;
                     if-eqz v0, :seed
-                    invoke-virtual { v0 }, LX/1QVJ;->LJFF()Ljava/util/List;
+                    invoke-virtual { v0 }, LX/1NTp;->LJFF()Ljava/util/List;
                     move-result-object v0
                     if-eqz v0, :seed
                     return-object v0

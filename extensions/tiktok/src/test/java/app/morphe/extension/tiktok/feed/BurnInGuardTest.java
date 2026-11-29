@@ -53,8 +53,8 @@ public class BurnInGuardTest {
     public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("48.0.2:lkv", COLUMN_ID);
-        VideoOverlayHider.resolveForTests("48.0.2:v3t", TABS_ID);
+        VideoOverlayHider.resolveForTests("48.0.4:lkv", COLUMN_ID);
+        VideoOverlayHider.resolveForTests("48.0.4:v3t", TABS_ID);
         overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
         BurnInGuard.resetForTests();
@@ -72,8 +72,8 @@ public class BurnInGuardTest {
         BurnInGuard.resetForTests();
         ClearDisplayShownControls.resetForTests();
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.0.2:lkv", 0);
-        VideoOverlayHider.resolveForTests("48.0.2:v3t", 0);
+        VideoOverlayHider.resolveForTests("48.0.4:lkv", 0);
+        VideoOverlayHider.resolveForTests("48.0.4:v3t", 0);
     }
 
     /** A feed cell with the rail's column in it, and the tabs under it. */

@@ -15,9 +15,9 @@ import org.junit.Test;
  *
  * <ul>
  *   <li>app AB class: X.0BYX on 46.2.3, X.02y4 on 47.0.3, X.02yB on 47.1.3;</li>
- *   <li>settings cache: X.0F5B, X.0AKU, X.03g6;</li>
- *   <li>the wrapper the getter with a default hands the cache: X.0DL0, X.03xE, X.03Sl;</li>
- *   <li>the boolean getter's lambda: X.0Cu1, X.03nz, X.03YF.</li>
+ *   <li>settings cache: X.0F5Z, X.0AKh, X.03gS;</li>
+ *   <li>the wrapper the getter with a default hands the cache: X.0DLI, X.03xi, X.03Sq;</li>
+ *   <li>the boolean getter's lambda: X.0CuF, X.03oR, X.03YN.</li>
  * </ul>
  *
  * <p>The Lab used to skip 46.2.3's names, which on 47.x belong to an enum, an empty class and
@@ -29,9 +29,9 @@ public class GateCallersTest {
 
     private static final String[][] BUILDS = {
             // app AB class, settings cache, default wrapper, boolean lambda
-            {"X.09TM", "X.0FEG", "X.0Dcr", "X.0EGw"},
-            {"X.07dd", "X.0AH1", "X.00U6", "X.05VK"},
-            {"X.05sC", "X.09oj", "X.04Ry", "X.03YE"},
+            {"X.09TR", "X.0FEe", "X.0Dd7", "X.0EHK"},
+            {"X.07e0", "X.0AHE", "X.03bm", "X.05Vm"},
+            {"X.05se", "X.09oo", "X.04SQ", "X.03YM"},
     };
 
     @Test
@@ -81,8 +81,8 @@ public class GateCallersTest {
         // TikTok keeps many experiments in a Kotlin lazy. The lambda R8 merged into
         // kotlin.jvm.internal is TikTok's code and is the caller; the Lazy machinery is not.
         StackTraceElement[] lambda = stack(
-                "X.05sC#LIZ", "kotlin.jvm.internal.AFwS194S0000000_4#invoke",
-                "kotlin.SynchronizedLazyImpl#getValue", "X.0DME#LIZ", HOST + "#run");
+                "X.05se#LIZ", "kotlin.jvm.internal.AFwS194S0000000_4#invoke",
+                "kotlin.SynchronizedLazyImpl#getValue", "X.0DMW#LIZ", HOST + "#run");
         assertEquals("kotlin.jvm.internal.AFwS194S0000000_4#invoke", GateCallers.hostCaller(lambda));
 
         StackTraceElement[] plumbing = stack(

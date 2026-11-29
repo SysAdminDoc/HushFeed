@@ -305,8 +305,9 @@ private val microblinkFiles = listOf(
 // game core again and kept the rest (read 2026-11-18). 47.9.2 rebuilt the avmdl relay and kept the
 // rest (read 2026-11-19). 47.9.3's universal APK carries every one of 47.9.2's files byte for byte
 // (read 2026-11-21). 48.0.2 rebuilt the avmdl relay and the LIVE game core and kept the rest
-// (read 2026-11-26).
-private const val REVIEWED_BUILD = "48.0.2"
+// (read 2026-11-26). 48.0.4's universal APK carries every one of 48.0.2's files byte for byte
+// (read 2026-11-29).
+private const val REVIEWED_BUILD = "48.0.4"
 
 private val c2paArm64Files = listOf(
     file("lib/arm64-v8a/libtt_c2pa_sdk.so", "4b4b8e8435f9d1786b5e54c13690ca7b728bd976abd10c3ccf67a257fcd9b763"),
@@ -318,21 +319,21 @@ private val c2paArmeabiFiles = listOf(
     file("lib/armeabi-v7a/libtt_c2pa_sdk_d.so", "a96af4a99de68503234e3ab658d9702ac436ae1e0650dc5551e4e29a89700b0c"),
 )
 
-// 47.9.2 to 48.0.2 (APKMirror's universal APKs, read 2026-11-19 to 2026-11-26). The split
+// 47.9.2 to 48.0.4 (APKMirror's universal APKs, read 2026-11-19 to 2026-11-29). The split
 // bundle holds the universal APK's bytes for every file it carries.
 private val monitorFiles = listOf(
     file("lib/arm64-v8a/libartlog_monitor.so", "f32e19f982cfc498608d77970d66763a7d08116628fa629cea4416ebb7cec569"),
     file("lib/armeabi-v7a/libartlog_monitor.so", "1e4041dac369bc587dbc44962f1c2b8705d5d92c68aa1f25b0b486902490b1e1"),
 )
 
-// APKMirror also sells TikTok as a split bundle (tiktok-48-0-2, "arm64-v8a + armeabi-v7a",
-// 120-640dpi, read on 2026-11-26, 84 splits). Morphe Manager and the desktop CLI merge every
-// split in one, and every file the merged APK shares with the universal APK is byte-identical.
-// 48.0.2's bundle lacks the arm64 effect and editor libraries, C2PA debug library and avmdl
-// relay, as 47.7.2's, 47.9.1's and 47.9.2's did (47.7.3's, 47.8.3's and 47.9.3's carried them).
-// It also lacks the armeabi-v7a copies of the C2PA debug, editor, effect, speech epg and spg and
-// P2P relay libraries. Each bundle profile is the universal APK's profile less those files. It
-// keeps 25 languages.
+// APKMirror also sells TikTok as a split bundle (tiktok-48-0-4, "arm64-v8a + armeabi-v7a",
+// 120-640dpi, read on 2026-11-29, base.apk and 113 splits). Morphe Manager and the desktop CLI
+// merge every split in one, and every file the merged APK shares with the universal APK is
+// byte-identical. 48.0.4's bundle carries the arm64 effect and editor libraries, C2PA debug
+// library and avmdl relay, as 47.7.3's, 47.8.3's and 47.9.3's did (48.0.2's, 47.7.2's, 47.9.1's
+// and 47.9.2's lacked them). It lacks the armeabi-v7a copies of the C2PA debug, editor, effect,
+// speech epg and spg and P2P relay libraries. Each bundle profile is the universal APK's profile
+// less those files. It keeps 25 languages.
 
 /**
  * [profile] without [absent], every one of which it must list: its build's split bundle. A bundle
@@ -353,7 +354,7 @@ private val coreAssets = ResourceProfile(
 
 internal val coreAssetProfiles = listOf(
     coreAssets,
-    bundleOf(coreAssets, "lib/arm64-v8a/libtt_c2pa_sdk_d.so", "lib/armeabi-v7a/libtt_c2pa_sdk_d.so"),
+    bundleOf(coreAssets, "lib/armeabi-v7a/libtt_c2pa_sdk_d.so"),
 )
 
 private val studioArm64Files = listOf(
@@ -374,8 +375,6 @@ internal val studioAssetProfiles = listOf(
     studioAssets,
     bundleOf(
         studioAssets,
-        "lib/arm64-v8a/libeffect_plugin.so",
-        "lib/arm64-v8a/libttvesdk_plugin.so",
         "lib/armeabi-v7a/libeffect_plugin.so",
         "lib/armeabi-v7a/libttvesdk_plugin.so",
     ),
@@ -413,7 +412,6 @@ internal val p2pRelayProfiles = listOf(
     p2pRelay,
     bundleOf(
         p2pRelay,
-        "lib/arm64-v8a/libavmdlp2pv2.so",
         "lib/armeabi-v7a/libavmdlp2pv2.so",
         "lib/armeabi-v7a/libp2plivevdp.so",
         "lib/armeabi-v7a/libbase_live.so",

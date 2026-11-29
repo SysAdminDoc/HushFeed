@@ -117,7 +117,7 @@ public class FeatureGateLabRestartRowTest {
             settle();
 
             assertTrue(lab.runLabChangeForTests(() -> {
-                FeatureGateLabUndo.applyPreset("48.0.2", "hashtag_limit", catalog);
+                FeatureGateLabUndo.applyPreset("48.0.4", "hashtag_limit", catalog);
                 return "";
             }));
             settle();
@@ -167,12 +167,12 @@ public class FeatureGateLabRestartRowTest {
         return (TextView) row;
     }
 
-    /** The shipped 48.0.2 entries the hashtag preset writes, as FeatureGateCommentAndPublishPresetsTest reads them. */
+    /** The shipped 48.0.4 entries the hashtag preset writes, as FeatureGateCommentAndPublishPresetsTest reads them. */
     private static Map<String, FeatureGateCatalog.Entry> presetCatalog() throws Exception {
-        BuildNames.setRunningBuildForTests("48.0.2");
+        BuildNames.setRunningBuildForTests("48.0.4");
         Map<String, FeatureGateCatalog.Entry> catalog = new LinkedHashMap<>();
         Map<String, String> types = new LinkedHashMap<>();
-        for (FeatureGateCatalog.Entry entry : FeatureGateCatalog.readStaticCatalog("48.0.2")) {
+        for (FeatureGateCatalog.Entry entry : FeatureGateCatalog.readStaticCatalog("48.0.4")) {
             if (entry.manager.equals("abmock") && (entry.key.equals("studio_publish_limit_hashtag_switch")
                     || entry.key.equals("studio_publish_hashtag_max_limit"))) {
                 catalog.put(entry.identity(), entry);

@@ -39,7 +39,7 @@ internal val LIVE_CARD_ROWS = listOf(
 )
 
 /**
- * A container of the LIVE profile card (X.1A3S and its three subclasses X.1A3P, X.1A3Q and X.1A3R
+ * A container of the LIVE profile card (X.1GoP and its three subclasses X.1Nzl, X.1Kin and X.1NRA
  * on 47.9.3): its bind takes the user, the cells' data by cell and the server's layout config,
  * asks each cell to bind, and lays out only the cells that answer yes.
  */

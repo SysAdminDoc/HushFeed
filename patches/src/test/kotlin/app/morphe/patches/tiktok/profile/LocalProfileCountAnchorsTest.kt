@@ -76,11 +76,11 @@ class LocalProfileCountAnchorsTest {
                 assertTrue(AccessFlags.PUBLIC.isSet(method.accessFlags))
             }
             val identity = found.legacy.first.legacyCountIdentity()
-            assertEquals("LLJJL", identity.attached.name)
+            assertEquals("LLJLLIL", identity.attached.name)
             assertEquals(identity.holder.definingClass, identity.attached.type)
             assertEquals("LLJJIJI", identity.holder.name)
             assertEquals("componentId", identity.key.name)
-            assertEquals("LLJJJIL", identity.fallback.name)
+            assertEquals("LLJL", identity.fallback.name)
         }
     }
 

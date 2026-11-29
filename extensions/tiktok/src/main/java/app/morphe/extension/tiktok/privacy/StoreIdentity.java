@@ -15,6 +15,7 @@ import androidx.annotation.Nullable;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.tiktok.misc.StockVersionCode;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -109,7 +110,9 @@ public final class StoreIdentity {
                 PackageInfo cached = signedOnly;
                 if (cached != null) return cached;
             }
-            PackageInfo info = manager.getPackageInfo(packageName, flags);
+            // Answering here skips TikTok's lookup, and with it the stock version code Hide Play
+            // Store update offer puts after the lookup's getPackageInfo calls (#506).
+            PackageInfo info = StockVersionCode.restore(manager.getPackageInfo(packageName, flags));
             info.signatures = signatures();
             if (flags == PackageManager.GET_SIGNATURES) signedOnly = info;
             if (!logged) {

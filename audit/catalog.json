@@ -6881,7 +6881,8 @@
   "kind": "static",
   "source": [
    "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/update/PlayStoreUpdatePatch.kt",
-   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/diagnostics/BuildDetailsPatch.kt"
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/diagnostics/BuildDetailsPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/misc/StockVersionCode.java"
   ],
   "settings": [],
   "surface": "apk",
@@ -6920,6 +6921,20 @@
       "probe": "feed",
       "expect": "isOnFeed=true",
       "waitMs": 1500
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "stock-version-code-in-process",
+    "what": "TikTok's own reads of its package get the store build's version code back, so Shop and the security SDK never see the raised one (#506).",
+    "steps": [
+     {
+      "restart": true
+     },
+     {
+      "log": "Stock version code: TikTok read its own version code as [1-9]\\d+",
+      "within": 15000
      }
     ],
     "auto": true

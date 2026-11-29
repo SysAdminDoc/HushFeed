@@ -130,6 +130,7 @@ public final class CopyIds {
             this.label = label;
             this.text = null;
             this.toast = null;
+            this.sheetTitle = null;
             this.action = null;
             this.tap = tap;
         }

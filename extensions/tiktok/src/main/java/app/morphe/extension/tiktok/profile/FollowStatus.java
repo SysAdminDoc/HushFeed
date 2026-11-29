@@ -205,10 +205,10 @@ public final class FollowStatus {
     /**
      * Animated text (#549): your own name and @username at the top of your profile, read once
      * the item has its text. Another text in the same item, or someone else's profile bound to
-     * it, gives the colors back. Off with nothing worn costs one read of the setting.
+     * it, gives the colors back. It's worked out while Off too: TikTok binds the header once and
+     * keeps it, so the text has to be known already for a later pick to reach it.
      */
     private static void animateOwnName(TextView text, @Nullable Object commonInfo) {
-        if (AnimatedText.OFF.equals(AnimatedText.choice()) && !AnimatedText.wears(text)) return;
         Object profile = commonInfo == null ? null
                 : Reflect.property(commonInfo, "getUserProfileInfo", "userProfileInfo");
         boolean own = isSignedInUser(Reflect.string(profile, "getUid", "uid"));

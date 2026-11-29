@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.settings.preference;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
@@ -18,8 +19,10 @@ import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import java.lang.ref.WeakReference;
@@ -56,6 +59,18 @@ public final class AnimatedText implements Choreographer.FrameCallback {
     private static final AnimatedText LOOP = new AnimatedText();
     /** The worn texts. A look holds its text weakly, since the text's listeners hold the look. */
     private static final Map<TextView, Look> WORN = new WeakHashMap<>();
+    /**
+     * Every text a hook said should wear the pick, Off included, and where it is. TikTok binds
+     * your profile header once and keeps it, so a new pick is put on these right away instead
+     * of waiting for a bind that never comes (#549).
+     */
+    private static final Map<TextView, String> SPOTS = new WeakHashMap<>();
+    /** The store the pick is watched in. The app has one; tests hand each test its own. */
+    @Nullable private static SharedPreferences watched;
+    /** Held here, since SharedPreferences keeps its listeners weakly. */
+    private static final SharedPreferences.OnSharedPreferenceChangeListener PICKED = (preferences, key) -> {
+        if (key == null || key.equals(Settings.ANIMATED_TEXT.key)) rewear();
+    };
     private static boolean running;
 
     private AnimatedText() {}
@@ -66,14 +81,42 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         return GRADIENT.equals(value) || RAINBOW.equals(value) ? value : OFF;
     }
 
-    /** Puts the picked look on {@code text}, or takes ours off while it's Off. Main thread. */
+    /**
+     * Puts the picked look on {@code text}, or takes ours off while it's Off, and keeps it in
+     * mind so a later pick reaches it without another bind. Main thread.
+     */
     public static void wearChosen(@Nullable TextView text, String where) {
+        if (text == null) return;
+        SPOTS.put(text, where);
+        watch();
         wear(text, choice(), where);
     }
 
     /** Takes ours off {@code text}, for a text that no longer shows what was picked for it. */
     public static void takeOff(@Nullable TextView text) {
+        if (text != null) SPOTS.remove(text);
         wear(text, OFF, null);
+    }
+
+    /** Puts the current pick on every text a hook dressed. Main thread, from the store's listener. */
+    static void rewear() {
+        String choice = choice();
+        for (Map.Entry<TextView, String> spot : new ArrayList<>(SPOTS.entrySet())) {
+            TextView text = spot.getKey();
+            if (text != null) wear(text, choice, spot.getValue());
+        }
+    }
+
+    private static void watch() {
+        try {
+            SharedPreferences store = Setting.preferences.preferences;
+            if (store == watched) return;
+            if (watched != null) watched.unregisterOnSharedPreferenceChangeListener(PICKED);
+            store.registerOnSharedPreferenceChangeListener(PICKED);
+            watched = store;
+        } catch (Throwable error) {
+            Logger.printException(() -> "Animated text: could not watch the setting", error);
+        }
     }
 
     public static boolean wears(@Nullable TextView text) {

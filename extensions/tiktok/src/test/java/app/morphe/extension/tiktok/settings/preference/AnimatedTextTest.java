@@ -235,6 +235,52 @@ public class AnimatedTextTest {
         assertNull(name.getPaint().getShader());
     }
 
+    @Test public void aNewPickReachesYourProfileWithoutTikTokBindingItAgain() {
+        SettingsStatus.followStatusEnabled = true;
+        SignedInUser.idForTests = "me";
+        // The header was bound once, while Off, the way TikTok keeps it when you come back.
+        TextView name = shown("Me Myself", Color.WHITE);
+        TextView handle = shown("@me_myself", Color.WHITE);
+        TextView bio = shown("Exploring", Color.WHITE);
+        FollowStatusTest.CommonInfo mine = info("me", "me_myself", "Me Myself");
+        for (TextView item : new TextView[]{name, handle, bio}) FollowStatus.onHeaderText(item, mine);
+        idle();
+        assertFalse(AnimatedText.wears(handle));
+        assertFalse(bound().toString(), bound().contains("profile username"));
+
+        Settings.ANIMATED_TEXT.save(AnimatedText.RAINBOW);
+        idle();
+        assertTrue("Rainbow didn't reach the @username", AnimatedText.wears(handle));
+        assertTrue(AnimatedText.wears(name));
+        assertFalse(AnimatedText.wears(bio));
+        assertTrue(handle.getPaint().getShader() instanceof LinearGradient);
+        assertEquals(AnimatedText.RAINBOW, lookOf(handle).choice);
+        // What hookdetails prints on a phone.
+        assertTrue(bound().toString(), bound().contains("profile username"));
+        assertTrue(bound().toString(), bound().contains("profile name"));
+
+        Settings.ANIMATED_TEXT.save(AnimatedText.GRADIENT);
+        idle();
+        assertEquals(AnimatedText.GRADIENT, lookOf(handle).choice);
+
+        Settings.ANIMATED_TEXT.save(AnimatedText.OFF);
+        idle();
+        assertFalse("Off left the @username colored", AnimatedText.wears(handle));
+        assertFalse(AnimatedText.wears(name));
+        assertNull(handle.getPaint().getShader());
+
+        // Someone else's profile bound to the same views isn't dressed by a later pick.
+        FollowStatusTest.CommonInfo theirs = info("2", "tiktok", "TikTok");
+        name.setText("TikTok");
+        handle.setText("@tiktok");
+        for (TextView item : new TextView[]{name, handle}) FollowStatus.onHeaderText(item, theirs);
+        idle();
+        Settings.ANIMATED_TEXT.save(AnimatedText.RAINBOW);
+        idle();
+        assertFalse(AnimatedText.wears(name));
+        assertFalse(AnimatedText.wears(handle));
+    }
+
     // ---- helpers ----
 
     /** Binds the page's row for {@code key} through the list's own adapter and reads its title. */
@@ -294,6 +340,13 @@ public class AnimatedTextTest {
         info.userProfileInfo.username = username;
         info.userProfileInfo.nickname = nickname;
         return info;
+    }
+
+    /** The names hookdetails prints for the family. */
+    private static java.util.Collection<?> bound() {
+        java.util.Map<?, ?> families = ReflectionHelpers.getStaticField(HookStatus.class, "FAMILIES");
+        Object family = families.get(AnimatedText.FAMILY);
+        return family == null ? java.util.List.of() : ReflectionHelpers.getField(family, "bound");
     }
 
     private static AnimatedText.Look lookOf(TextView text) {

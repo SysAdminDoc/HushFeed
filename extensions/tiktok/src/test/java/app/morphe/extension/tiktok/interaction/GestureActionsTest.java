@@ -345,12 +345,15 @@ public class GestureActionsTest {
             new InterfacePreferenceCategory(activity, screen);
             BlockAuthorPatch.setCurrentVideoParams(new Params("every-choice"));
             BlockAuthorPatch.setPlayingAweme("every-choice");
+            FakeController player = new FakeController();
+            FeedSeek.recordProgress(player, "every-choice", 10_000L, player.player.durationMs);
             int width = activity.getResources().getDisplayMetrics().widthPixels;
             for (String value : entryValues(screen, "double_tap_action")) {
                 Settings.DOUBLE_TAP_ACTION.save(value);
                 boolean seek = GestureActions.SEEK.equals(value);
                 // Seek back / forward goes by where the tap landed, so it's handed a tap on the
-                // right third (#555). It isn't a long press choice.
+                // right third of a post that's playing, since with nothing to move the like
+                // stays TikTok's (#555). It isn't a long press choice.
                 assertEquals(value, !"default".equals(value), seek
                         ? GestureActions.onDoubleTap(tapAt(width - 1f, 10f, 9_000L))
                         : GestureActions.onDoubleTap());
@@ -1259,8 +1262,8 @@ public class GestureActionsTest {
 
     /**
      * #555: a Seek back / forward double tap moves the player and never past either end. It counts
-     * on from where the last tap landed, the middle is left to TikTok's like, and a tap on a video
-     * that isn't playing says so rather than liking it.
+     * on from where the last tap landed, and the middle, like a tap on a video with nothing
+     * playing to move, is left to TikTok's like.
      */
     @Test public void aSeekDoubleTapMovesThePlayerAndNeverPastEitherEnd() {
         try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
@@ -1297,13 +1300,15 @@ public class GestureActionsTest {
             assertFalse(GestureActions.onDoubleTap());
             assertTrue("the middle moved the video", Float.isNaN(player.player.sought));
 
-            // A video that never played: the side is still the seek's, and the toast says why.
-            BlockAuthorPatch.setCurrentVideoParams(new Params("photo-post"));
-            BlockAuthorPatch.setPlayingAweme("photo-post");
+            // A video that never played: nothing to move, so the tap goes on to TikTok's like
+            // rather than being swallowed.
+            BlockAuthorPatch.setCurrentVideoParams(new Params("not-played"));
+            BlockAuthorPatch.setPlayingAweme("not-played");
             ShadowToast.reset();
-            assertTrue(GestureActions.onDoubleTap(tapAt(width - 1f, 10f, down += 1_000L)));
+            assertFalse("a video with nothing playing kept the like",
+                    GestureActions.onDoubleTap(tapAt(width - 1f, 10f, down += 1_000L)));
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
-            assertEquals(L10n.t("Nothing is playing to seek"), ShadowToast.getTextOfLatestToast());
+            assertNull(ShadowToast.getTextOfLatestToast());
             assertTrue("another video's player moved", Float.isNaN(player.player.sought));
         } finally {
             Settings.DOUBLE_TAP_ACTION.resetToDefault();
@@ -1355,6 +1360,84 @@ public class GestureActionsTest {
             BlockAuthorPatch.setCurrentVideoParams(new Params("clip"));
             BlockAuthorPatch.setPlayingAweme("clip");
             assertTrue(GestureActions.onDoubleTap(tapAt(width * 0.9f, 10f, 62_000L)));
+            assertEquals(15_000f, sound.player.sought, 1f);
+        } finally {
+            Settings.DOUBLE_TAP_ACTION.resetToDefault();
+            Settings.DOUBLE_TAP_SEEK_SECONDS.resetToDefault();
+            Settings.EDGE_SEEK.resetToDefault();
+        }
+    }
+
+    /**
+     * A For You slideshow the way TikTok 48.0.2 sends one (aweme type 150): its pictures sit in
+     * the photo mode info, the plain picture list is empty, and its video says it's 0 ms long.
+     */
+    public static final class SlideshowParams {
+        public final SlideshowClip aweme;
+        SlideshowParams(SlideshowClip clip) { aweme = clip; }
+    }
+    public static final class SlideshowClip {
+        public final String aid;
+        public final java.util.List<Object> imageInfos = null;
+        public final Object photoModeImageInfo;
+        public final Object photoModeTextInfo;
+        public final VideoModel video;
+        SlideshowClip(String id, Object pictures, Object slides, int lengthMs) {
+            aid = id;
+            photoModeImageInfo = pictures;
+            photoModeTextInfo = slides;
+            video = new VideoModel(lengthMs);
+        }
+    }
+    public static final class VideoModel {
+        private final int duration;
+        VideoModel(int lengthMs) { duration = lengthMs; }
+        public int getDuration() { return duration; }
+    }
+
+    /**
+     * #555: on the S22 a side double tap on a For You slideshow (photo=true, durationMs=0,
+     * awemeType=150) still did nothing. Only the plain picture list was asked, which a feed
+     * slideshow leaves empty, so the tap was taken as a seek on the slideshow's sound. A photo
+     * mode post, a text post and a post whose video has no length now all go to the like.
+     */
+    @Test public void aSeekDoubleTapOnAFeedSlideshowGoesToTheLike() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            int width = activity.getResources().getDisplayMetrics().widthPixels;
+            Settings.EDGE_SEEK.save(false);
+            Settings.DOUBLE_TAP_ACTION.save(GestureActions.SEEK);
+            Settings.DOUBLE_TAP_SEEK_SECONDS.save(10);
+            FakeController sound = new FakeController();
+            ShadowToast.reset();
+            long down = 70_000L;
+
+            SlideshowClip[] posts = {
+                    new SlideshowClip("slideshow", new Object(), null, 0),
+                    new SlideshowClip("text-post", null, new Object(), 0),
+                    new SlideshowClip("no-length", null, null, 0),
+            };
+            for (SlideshowClip post : posts) {
+                // Its sound ticks under the post's own id, as the slideshow's did on the S22.
+                FeedSeek.recordProgress(sound, post.aid, 5_000L, sound.player.durationMs);
+                BlockAuthorPatch.setCurrentVideoParams(new SlideshowParams(post));
+                BlockAuthorPatch.setPlayingAweme(post.aid);
+                assertFalse("the right third kept the like from " + post.aid,
+                        GestureActions.onDoubleTap(tapAt(width * 0.9f, 10f, down += 1_000L)));
+                assertFalse("the left third kept the like from " + post.aid,
+                        GestureActions.onDoubleTap(tapAt(width * 0.05f, 10f, down += 1_000L)));
+                assertTrue(post.aid + "'s sound was moved", Float.isNaN(sound.player.sought));
+            }
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertNull("a slideshow showed a toast", ShadowToast.getTextOfLatestToast());
+
+            // The same model with a length is a video, and its side still seeks.
+            SlideshowClip clip = new SlideshowClip("clip", null, null, 30_000);
+            FeedSeek.recordProgress(sound, "clip", 5_000L, sound.player.durationMs);
+            BlockAuthorPatch.setCurrentVideoParams(new SlideshowParams(clip));
+            BlockAuthorPatch.setPlayingAweme("clip");
+            assertTrue(GestureActions.onDoubleTap(tapAt(width * 0.9f, 10f, down += 1_000L)));
             assertEquals(15_000f, sound.player.sought, 1f);
         } finally {
             Settings.DOUBLE_TAP_ACTION.resetToDefault();

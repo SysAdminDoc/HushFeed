@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.misc.translation
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
@@ -12,12 +13,18 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
+import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -219,6 +226,167 @@ class CommentTranslateButtonAnchorsTest {
         }
     }
 
+    /**
+     * The header's buttons hand TikTok's settings service the toggle with no source, which TikTok's
+     * newer comment translation stores nowhere (#561). On each declared build there are two, on and
+     * off, the service passes them to the toggle's write, and TikTok's source class can be built as
+     * the tap the extension hands over instead.
+     */
+    @Test
+    fun `each declared build's header buttons write the toggle with no source, and go over as a tap`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val byType = HashMap<String, ClassDef>()
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    byType.putIfAbsent(classDef.type, classDef)
+                }
+            }
+            val targets = findCommentTranslateButtonTargets(byType::get) { visit -> byType.values.forEach(visit) }
+            val writes = findHeaderToggleWrites(targets.stateWrite) { visit -> byType.values.forEach(visit) }
+            assertEquals("$version: the header's on and off buttons", 2, writes.size)
+            val handed = writes.map { write ->
+                val before = write.method.implementation!!.instructions.toList().subList(0, write.index)
+                before.last {
+                    it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == write.valueRegister
+                }.getReference<FieldReference>()?.let { "${it.definingClass}->${it.name}" }
+            }
+            assertEquals("$version: one turns translation on, the other off",
+                setOf("Ljava/lang/Boolean;->TRUE", "Ljava/lang/Boolean;->FALSE"), handed.toSet())
+
+            val sourceType = targets.stateWrite.parameterTypes[1].toString()
+            val call = writes.first().method.implementation!!.instructions.toList()[writes.first().index]
+                .getReference<MethodReference>()!!
+            val serviceWrites = byType.values.filter { CAPTION_SETTINGS_SERVICE in it.interfaces }.flatMap { service ->
+                service.methods.filter {
+                    it.name == call.name && it.implementation != null &&
+                        it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Boolean;", sourceType)
+                }
+            }
+            assertEquals("$version: one service takes the header's write", 1, serviceWrites.size)
+            assertTrue("$version: the service hands the header's write to the toggle's write",
+                serviceWrites.single().implementation!!.instructions.any { instruction ->
+                    instruction.getReference<MethodReference>()?.let {
+                        it.definingClass == targets.stateWrite.definingClass && it.name == targets.stateWrite.name
+                    } == true
+                })
+
+            val makers = byType.getValue(sourceType).methods.filter { maker ->
+                val parameters = maker.parameterTypes.map(CharSequence::toString)
+                maker.name == "<init>" && parameters.isNotEmpty() &&
+                    byType[parameters[0]]?.fields?.any {
+                        it.name == TAP_SOURCE && it.type == parameters[0] && AccessFlags.STATIC.isSet(it.accessFlags)
+                    } == true &&
+                    parameters.drop(1).all { it == "I" || it.startsWith("L") || it.startsWith("[") }
+            }
+            assertTrue("$version: $sourceType can be built as a tap on the toggle", makers.isNotEmpty())
+            assertTrue("$version: the header's listeners may name $sourceType in const-class and check-cast",
+                AccessFlags.PUBLIC.isSet(byType.getValue(sourceType).accessFlags))
+
+            writes.forEach { assertSentAsATap(version, it) }
+        }
+    }
+
+    /**
+     * The hook ahead of the call puts the extension's source in the source register, and the
+     * register is null again right after it for the rest of the method; every branch lands where
+     * it did, so one aimed past the call skips the reset.
+     */
+    private fun assertSentAsATap(version: String, write: HeaderToggleWrite) {
+        val stock = MutableMethod(write.method)
+        val stockLandings = stock.landings()
+        val stockOpcodes = stock.implementation!!.instructions.map { it.opcode }
+        val hooked = MutableMethod(write.method)
+        hooked.sendHeaderToggleWriteAsATap(write)
+        val after = hooked.implementation!!.instructions.toList()
+        val at = write.index
+        val source = write.sourceRegister
+        assertEquals("$version: five instructions added", stockOpcodes.size + 5, after.size)
+
+        assertEquals(Opcode.CONST_CLASS, after[at].opcode)
+        assertEquals(source, (after[at] as OneRegisterInstruction).registerA)
+        assertEquals(write.sourceType, after[at].getReference<TypeReference>()!!.type)
+        val ask = after[at + 1] as FiveRegisterInstruction
+        assertEquals(Opcode.INVOKE_STATIC, after[at + 1].opcode)
+        assertEquals("$version: hands over the source's class and the value",
+            listOf(source, write.valueRegister), listOf(ask.registerC, ask.registerD))
+        assertEquals(2, ask.registerCount)
+        val target = after[at + 1].getReference<MethodReference>()!!
+        assertEquals(COMMENT_TRANSLATE_BUTTON, target.definingClass)
+        assertEquals("headerSource", target.name)
+        assertEquals(listOf("Ljava/lang/Class;", "Ljava/lang/Boolean;"), target.parameterTypes.map { it.toString() })
+        assertEquals("Ljava/lang/Object;", target.returnType)
+        assertEquals(Opcode.MOVE_RESULT_OBJECT, after[at + 2].opcode)
+        assertEquals(source, (after[at + 2] as OneRegisterInstruction).registerA)
+        assertEquals("$version: cast before TikTok takes it", Opcode.CHECK_CAST, after[at + 3].opcode)
+        assertEquals(source, (after[at + 3] as OneRegisterInstruction).registerA)
+        assertEquals(write.sourceType, after[at + 3].getReference<TypeReference>()!!.type)
+        assertEquals("$version: TikTok's call, its registers as they were",
+            Opcode.INVOKE_INTERFACE, after[at + 4].opcode)
+        assertEquals(source, (after[at + 4] as FiveRegisterInstruction).registerE)
+        assertEquals("$version: the register is null again after the call", Opcode.CONST_4, after[at + 5].opcode)
+        assertEquals(source, (after[at + 5] as OneRegisterInstruction).registerA)
+        assertEquals(0, (after[at + 5] as NarrowLiteralInstruction).narrowLiteral)
+
+        val added = setOf(at, at + 1, at + 2, at + 3, at + 5)
+        assertEquals("$version: TikTok's own instructions keep their order",
+            stockOpcodes, after.filterIndexed { index, _ -> index !in added }.map { it.opcode })
+        assertEquals("$version: every branch lands where it did, past the reset when past the call",
+            stockLandings.map { if (it <= at) it else it + 5 }, hooked.landings())
+        assertEquals("$version: ART's verifier takes the hooked method",
+            emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(hooked))
+    }
+
+    /** Where each branch of the method lands, read now, since a builder's targets move with edits. */
+    private fun MutableMethod.landings(): List<Int> =
+        implementation!!.instructions.mapNotNull { (it as? BuilderOffsetInstruction)?.target?.location?.index }
+
+    @Test
+    fun `only a call from the header's page with a null source is the header's write`() {
+        // One branch lands on the call and one past it, so both landings are checked after the hook.
+        val tap = """
+            const/4 v1, 0x0
+            sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+            if-nez v4, :past
+            if-eqz v2, :call
+            sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+            :call
+            invoke-interface { v3, v0, v1 }, $CAPTION_SETTINGS_SERVICE->LJJIJIIJI(Ljava/lang/Boolean;$SOURCE)V
+            :past
+            move-object v0, v1
+            return-void
+        """
+        val write = listenerWrites(tap).single()
+        assertEquals(5, write.index)
+        assertEquals(0, write.valueRegister)
+        assertEquals(1, write.sourceRegister)
+        assertEquals(SOURCE, write.sourceType)
+        assertSentAsATap("a header button", write)
+
+        assertTrue("a class without the header's page", listenerWrites(tap, withPage = false).isEmpty())
+        assertTrue("a source of TikTok's own",
+            listenerWrites(tap.replace("const/4 v1, 0x0", "new-instance v1, $SOURCE")).isEmpty())
+        val setAgain = "sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;"
+        assertTrue("a source register set again",
+            listenerWrites(tap.replace(setAgain, "$setAgain\nmove-object v1, v3")).isEmpty())
+        assertTrue("another source type", listenerWrites(tap.replace("$SOURCE)V", "LX/0Other;)V")).isEmpty())
+        assertTrue("another service", listenerWrites(tap.replace(CAPTION_SETTINGS_SERVICE, "LX/0Service;")).isEmpty())
+    }
+
+    /** A header button's click: this in v2, TikTok's settings service in v3, whether it's on in v4. */
+    private fun listenerWrites(body: String, withPage: Boolean = true): List<HeaderToggleWrite> {
+        val click = method("LIZ", listOf(CAPTION_SETTINGS_SERVICE, "Z"), "V", 5, owner = LISTENER, static = false).apply {
+            addInstructionsWithLabels(0, body)
+        }
+        val page = ImmutableField(LISTENER, "LLJJIJIL", COMMENT_HEADER_PAGE, AccessFlags.PUBLIC.value, null, null, null)
+        val owner = ImmutableClassDef(
+            LISTENER, AccessFlags.PUBLIC.value, "Ljava/lang/Object;", null, null, null,
+            if (withPage) listOf(page) else null, listOf(click),
+        )
+        return click.headerToggleWrites(owner, SOURCE)
+    }
+
     private fun refused(what: String, block: () -> Unit) {
         try {
             block()
@@ -343,6 +511,11 @@ class CommentTranslateButtonAnchorsTest {
     private companion object {
         const val GATE_OWNER = "LX/0Gate;"
         const val TOGGLE_OWNER = "LX/0Toggle;"
+        const val LISTENER = "LX/0HeaderButton;"
+        const val SOURCE = "LX/0Source;"
+
+        /** What TikTok names a change made by tapping its Always translate comments toggle. */
+        const val TAP_SOURCE = "CLICK_COMMENT_TRANSLATION_TOGGLE"
         const val READS_TOGGLE = "invoke-static {}, $TOGGLE_OWNER->LIZLLL()Z\nmove-result v1"
         const val BOOLEAN_UNWRAP =
             "check-cast v0, Ljava/lang/Boolean;\ninvoke-virtual { v0 }, Ljava/lang/Boolean;->booleanValue()Z\nmove-result v0"

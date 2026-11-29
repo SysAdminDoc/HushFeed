@@ -14,6 +14,7 @@ import android.content.Context;
 import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.EarlyApplication;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.shared.settings.Setting;
@@ -30,6 +31,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * TikTok's translate button in the comment header (#85): its gates answer TikTok's own values
@@ -56,6 +58,7 @@ public class CommentTranslateButtonTest {
         Settings.COMMENT_TRANSLATION_TURNED_OFF.save(false);
         Settings.COMMENT_BATCH_TRANSLATION.save(false);
         SettingsStatus.commentTranslateButtonEnabled = false;
+        HookStatus.clear();
     }
 
     /**
@@ -273,6 +276,94 @@ public class CommentTranslateButtonTest {
         assertFalse("a pause stops the translating anyway",
                 Settings.COMMENT_TRANSLATION_TURNED_OFF.isKeptWhenPaused());
         assertFalse(Settings.COMMENT_TRANSLATION_TURNED_OFF.rebootApp);
+    }
+
+    /** Stands in for TikTok's kinds of change to the toggle (48.0.2: X.0Yae). */
+    enum FakeKind { CLICK_COMMENT_TRANSLATION_TOGGLE, TRIGGER_BY_CLICK_SEE_TRANSLATION_SOMETIMES }
+
+    /**
+     * Stands in for TikTok's source of a change (48.0.2: X.1NjX), built the way Kotlin builds it:
+     * the kind, the comment and its root, a state, and a mask of the arguments left out.
+     */
+    static final class FakeSource {
+        final FakeKind kind;
+        final String comment;
+        final String root;
+        final Integer state;
+
+        FakeSource(FakeKind kind, String comment, String root, Integer state, int mask) {
+            this.kind = (mask & 1) != 0 ? null : kind;
+            this.comment = (mask & 2) != 0 ? null : comment;
+            this.root = (mask & 4) != 0 ? null : root;
+            this.state = (mask & 8) != 0 ? null : state;
+        }
+    }
+
+    /** A source whose kinds of change have no tap among them. */
+    static final class SourceWithoutATap {
+        SourceWithoutATap(Thread.State kind, String comment) {
+        }
+    }
+
+    /**
+     * The header's buttons wrote the toggle with no source, which TikTok's newer comment
+     * translation stores nowhere, so a tap on them translated nothing (#561). Each tap now goes
+     * over as the tap TikTok's own Always translate comments toggle hands over.
+     */
+    @Test public void aHeaderTapGoesToTikTokAsATapOnTheToggle() {
+        HookStatus.clear();
+        for (Boolean value : new Boolean[] {Boolean.TRUE, Boolean.FALSE}) {
+            Object source = CommentTranslateButton.headerSource(FakeSource.class, value);
+            assertTrue("a source TikTok takes, for " + value, source instanceof FakeSource);
+            FakeSource tap = (FakeSource) source;
+            assertEquals(FakeKind.CLICK_COMMENT_TRANSLATION_TOGGLE, tap.kind);
+            assertNull(tap.comment);
+            assertNull(tap.root);
+            assertNull(tap.state);
+        }
+        assertTrue(HookStatus.missing(CommentTranslateButton.FAMILY).isEmpty());
+        java.util.Map<?, ?> families = ReflectionHelpers.getStaticField(HookStatus.class, "FAMILIES");
+        assertTrue("what hookdetails prints on a phone",
+                ((java.util.Collection<?>) ReflectionHelpers.getField(
+                        families.get(CommentTranslateButton.FAMILY), "bound")).contains("header tap"));
+
+        assertNull("an erase stays TikTok's", CommentTranslateButton.headerSource(FakeSource.class, null));
+        assertNull(CommentTranslateButton.headerSource(null, Boolean.TRUE));
+        PausedProcess.set(true);
+        assertNull("paused, TikTok gets what it always did",
+                CommentTranslateButton.headerSource(FakeSource.class, Boolean.TRUE));
+        PausedProcess.set(false);
+    }
+
+    @Test public void aSourceThatCantBeATapIsLeftToTikTokAndReported() {
+        HookStatus.clear();
+        assertNull(CommentTranslateButton.headerSource(SourceWithoutATap.class, Boolean.TRUE));
+        assertNull(CommentTranslateButton.headerSource(String.class, Boolean.TRUE));
+        assertTrue("the export names what this build is missing",
+                HookStatus.missing(CommentTranslateButton.FAMILY).toString()
+                        .contains(CommentTranslateButton.TAP_SOURCE));
+    }
+
+    /** A header tap sent as a tap is still the button's, for the mark and the reader's off. */
+    @Test public void aHeaderTapSentAsATapStillCountsAsTheButtons() {
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        Object on = CommentTranslateButton.headerSource(FakeSource.class, Boolean.TRUE);
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE, on);
+        assertTrue("the button turned it on", Settings.COMMENT_TRANSLATE_BUTTON_TURNED_ON.get());
+        assertTrue(CommentTranslateButton.toggleOn(true));
+        Settings.COMMENT_TRANSLATE_BUTTON.save(false);
+        assertFalse("handed back off with the switch", CommentTranslateButton.toggleOn(true));
+
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        CommentTranslateButton.onToggleWritten(Boolean.TRUE,
+                new FakeSource(FakeKind.CLICK_COMMENT_TRANSLATION_TOGGLE, null, null, null, 0));
+        assertFalse("a tap on TikTok's own toggle is TikTok's",
+                Settings.COMMENT_TRANSLATE_BUTTON_TURNED_ON.get());
+
+        Settings.COMMENT_BATCH_TRANSLATION.save(true);
+        Object off = CommentTranslateButton.headerSource(FakeSource.class, Boolean.FALSE);
+        CommentTranslateButton.onToggleWritten(Boolean.FALSE, off);
+        assertTrue("the reader's own off", Settings.COMMENT_TRANSLATION_TURNED_OFF.get());
     }
 
     /** The row shows only where the patch hooked the button's gates, on the Comments page. */

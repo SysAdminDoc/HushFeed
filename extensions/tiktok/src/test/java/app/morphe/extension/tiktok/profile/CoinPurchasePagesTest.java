@@ -1,5 +1,6 @@
 package app.morphe.extension.tiktok.profile;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -76,6 +77,20 @@ public class CoinPurchasePagesTest {
         assertFalse(CoinPurchasePages.isCoinPurchasePage("https://inapp.tiktokv.com/recharged/index.html"));
         assertFalse(CoinPurchasePages.isCoinPurchasePage(null));
         assertFalse(CoinPurchasePages.isCoinPurchasePage(""));
+    }
+
+    @Test
+    public void theLogNamesThePageAndItsRouteButNoTokens() {
+        assertEquals("https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html flag=/wallet/home",
+                CoinPurchasePages.pageForLog(BALANCE + "&token=secret123#top"));
+        // A deep link logs the page it wraps, not its own query.
+        assertEquals("https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html flag=/wallet/recharge",
+                CoinPurchasePages.pageForLog("aweme://webview/?url="
+                        + "https%3A%2F%2Finapp.tiktokv.com%2Ffalcon%2Fwebcast_mt%2Fpage%2Fwallet_v2%2Frecharge%2Findex.html"
+                        + "%3Fflag%3D%2Fwallet%2Frecharge%26sec_token%3Dabc&access_key=xyz"));
+        assertEquals("https://www.tiktok.com/falcon/live", CoinPurchasePages.pageForLog("https://www.tiktok.com/falcon/live?ticket=1"));
+        assertEquals("(no web page)", CoinPurchasePages.pageForLog("aweme://webview/?access_key=xyz"));
+        assertEquals("(none)", CoinPurchasePages.pageForLog(null));
     }
 
     @Test

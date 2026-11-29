@@ -49,7 +49,10 @@ public final class CoinPurchasePages {
         HookStatus.bound(HOOK_FAMILY, "spark page");
         if (activity == null || !Settings.HIDE_COIN_PURCHASES.get()) return false;
         String page = sparkPageUrl(activity);
-        if (!isCoinPurchasePage(page)) return false;
+        if (!isCoinPurchasePage(page)) {
+            Logger.printDebug(() -> "Left the Spark page open: " + pageForLog(page));
+            return false;
+        }
         Logger.printInfo(() -> "Closed the coin purchase web page " + pageForLog(page));
         activity.finish();
         tellClosed();
@@ -93,35 +96,54 @@ public final class CoinPurchasePages {
      * is read for the page it wraps.
      */
     static boolean isCoinPurchasePage(String url) {
+        String page = innerPage(url);
+        if (page == null) return false;
+        String location = withoutQuery(page.substring(page.indexOf("://") + 3));
+        int slash = location.indexOf('/');
+        String host = (slash < 0 ? location : location.substring(0, slash)).toLowerCase(Locale.ROOT);
+        int userEnd = host.lastIndexOf('@');
+        if (userEnd >= 0) host = host.substring(userEnd + 1);
+        int portStart = host.indexOf(':');
+        if (portStart >= 0) host = host.substring(0, portStart);
+        String path = slash < 0 ? "" : location.substring(slash).toLowerCase(Locale.ROOT);
+        if (!isTikTokHost(host) || !hasSegment(path, "recharge")) return false;
+        String route = queryParameter(queryOf(page), "flag");
+        if (route == null || route.trim().isEmpty()) return true;
+        String routeLower = route.trim().toLowerCase(Locale.ROOT);
+        return !routeLower.equals(BALANCE_ROUTE) && routeLower.contains("recharge");
+    }
+
+    /**
+     * The web page an address shows: the address itself when it's http or https, else the page an
+     * {@code aweme://} or {@code sslocal://} link carries in its {@code url} parameter, read up to
+     * four links deep. Null when there's none.
+     */
+    static String innerPage(String url) {
         String page = url == null ? null : url.trim();
         for (int depth = 0; page != null && !page.isEmpty() && depth < 4; depth++) {
             int schemeEnd = page.indexOf("://");
-            if (schemeEnd <= 0) return false;
+            if (schemeEnd <= 0) return null;
             String scheme = page.substring(0, schemeEnd).toLowerCase(Locale.ROOT);
-            String rest = page.substring(schemeEnd + 3);
-            int fragmentStart = rest.indexOf('#');
-            if (fragmentStart >= 0) rest = rest.substring(0, fragmentStart);
-            int queryStart = rest.indexOf('?');
-            String query = queryStart < 0 ? "" : rest.substring(queryStart + 1);
-            String location = queryStart < 0 ? rest : rest.substring(0, queryStart);
-            if (!scheme.equals("http") && !scheme.equals("https")) {
-                page = queryParameter(query, "url");
-                continue;
-            }
-            int slash = location.indexOf('/');
-            String host = (slash < 0 ? location : location.substring(0, slash)).toLowerCase(Locale.ROOT);
-            int userEnd = host.lastIndexOf('@');
-            if (userEnd >= 0) host = host.substring(userEnd + 1);
-            int portStart = host.indexOf(':');
-            if (portStart >= 0) host = host.substring(0, portStart);
-            String path = slash < 0 ? "" : location.substring(slash).toLowerCase(Locale.ROOT);
-            if (!isTikTokHost(host) || !hasSegment(path, "recharge")) return false;
-            String route = queryParameter(query, "flag");
-            if (route == null || route.trim().isEmpty()) return true;
-            String routeLower = route.trim().toLowerCase(Locale.ROOT);
-            return !routeLower.equals(BALANCE_ROUTE) && routeLower.contains("recharge");
+            if (scheme.equals("http") || scheme.equals("https")) return page;
+            page = queryParameter(queryOf(page), "url");
         }
-        return false;
+        return null;
+    }
+
+    private static String withoutQuery(String address) {
+        int cut = address.length();
+        for (char stop : new char[]{'?', '#'}) {
+            int at = address.indexOf(stop);
+            if (at >= 0 && at < cut) cut = at;
+        }
+        return address.substring(0, cut);
+    }
+
+    private static String queryOf(String address) {
+        int fragmentStart = address.indexOf('#');
+        String rest = fragmentStart >= 0 ? address.substring(0, fragmentStart) : address;
+        int queryStart = rest.indexOf('?');
+        return queryStart < 0 ? "" : rest.substring(queryStart + 1);
     }
 
     private static boolean isTikTokHost(String host) {
@@ -156,11 +178,15 @@ public final class CoinPurchasePages {
         }
     }
 
-    /** Host and path only: the query can carry tokens. */
-    private static String pageForLog(String url) {
-        if (url == null) return "(none)";
-        int queryStart = url.indexOf('?');
-        return queryStart < 0 ? url : url.substring(0, queryStart);
+    /**
+     * The web page's host and path, plus the wallet route in its {@code flag}, for the log. The
+     * rest of the query can carry tokens, so it stays out.
+     */
+    static String pageForLog(String url) {
+        String page = innerPage(url);
+        if (page == null) return url == null ? "(none)" : "(no web page)";
+        String route = queryParameter(queryOf(page), "flag");
+        return withoutQuery(page) + (route == null ? "" : " flag=" + route);
     }
 
     private static void tellClosed() {

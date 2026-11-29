@@ -4,6 +4,7 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+* `Keep unsent messages` also covers a message that was sent and unsent while TikTok was closed or offline. When TikTok's servers still send what it said, it stays in the chat, marked unsent (#568).
 * New `Best quality for Offline videos` switch in Downloads. With it on, videos TikTok saves for offline viewing keep the sharpest quality it offers instead of the lighter one it usually picks, so each takes more storage. It starts off, and videos you already saved stay as they are (#563).
 * With no connection at all, like in airplane mode, `Video bitrate limit` doesn't use its mobile data choice anymore. On the offline page that could ask for a quality the download never saved (#563).
 * New `Remember expanded comments` switch under Comments. Once you stretch the comments with the expand button, they open that way on the next videos too, until you shrink them again. It starts off (#558).

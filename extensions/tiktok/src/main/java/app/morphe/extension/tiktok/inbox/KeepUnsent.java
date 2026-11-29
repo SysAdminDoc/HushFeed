@@ -16,11 +16,13 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -42,7 +44,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>An unsend can also reach a stored message without a recall, most often after the phone has
  * been offline: as the message's newer extensions, which say it was unsent, or as a refresh that
  * saves the server's unsent copy over the stored one. Each of those is caught at its own step, by
- * the same rule of whose unsend it was.
+ * the same rule of whose unsend it was. A message sent and unsent while TikTok wasn't syncing
+ * arrives already unsent, and is caught as TikTok builds it from the server's copy, when that copy
+ * still holds what was sent.
  *
  * <p>Clearing hands each written-down recall to the updater again, with the guard stood down, so
  * TikTok does what it would have done at the time: the message becomes the usual notice that it
@@ -63,6 +67,11 @@ public final class KeepUnsent {
 
     /** True on the thread that is replaying a recall, so the guard lets it through. */
     private static final ThreadLocal<Boolean> REPLAYING = new ThreadLocal<>();
+
+    /** What {@link #arriving} saw of the message TikTok's converter is building on this thread: whether its stored copy was unsent, and the server's copy. */
+    private static final ThreadLocal<Object[]> ARRIVING = new ThreadLocal<>();
+    /** Ids of messages whose arrival already unsent was logged, so a chat that syncs again doesn't repeat the line. */
+    private static final Set<Long> ARRIVALS_LOGGED = new HashSet<>();
 
     /** The newest recall updater TikTok made. It is a small object, so holding it until the app closes is fine. */
     private static volatile Object updater;
@@ -164,6 +173,106 @@ public final class KeepUnsent {
             return kept;
         } catch (Throwable error) {
             return result;
+        }
+    }
+
+    /**
+     * Called as TikTok's converter starts on a message from the server: whether the stored copy, if
+     * there is one, was unsent already, and the server's copy, for {@link #keepArrived} to read once
+     * the message is built. The converter writes the server's copy into the stored message itself,
+     * so by then the stored copy can no longer be told apart.
+     */
+    public static void arriving(Object stored, Object body) {
+        try {
+            if (Boolean.TRUE.equals(REPLAYING.get()) || !Settings.KEEP_UNSENT_MESSAGES.get()) {
+                ARRIVING.remove();
+                return;
+            }
+            boolean storedUnsent = stored != null && Boolean.TRUE.equals(call(stored, "isRecalled"));
+            ARRIVING.set(new Object[] {storedUnsent, body});
+        } catch (Throwable error) {
+            ARRIVING.remove();
+        }
+    }
+
+    /**
+     * Called on the message TikTok just built from the server's copy, before it is saved: when that
+     * copy says someone else unsent it, the stored copy wasn't unsent already and the switch is on,
+     * the keys that make it read as unsent come off, so the message shows like any other.
+     *
+     * <p>This is the unsend none of the other steps see: the message was sent and unsent while
+     * TikTok wasn't syncing, so the phone's first copy of it is an unsent one (#568). It only
+     * shows when the server's copy still holds what was sent. One with no text left stays unsent,
+     * since an empty bubble would be worse than the notice. Either way it is logged once, by the
+     * names of the content's fields and never their values.
+     */
+    public static void keepArrived(Object message) {
+        Object[] arrival = ARRIVING.get();
+        ARRIVING.remove();
+        if (arrival == null || message == null || Boolean.TRUE.equals(arrival[0])) return;
+        try {
+            Object ext = call(message, "getExt");
+            if (!(ext instanceof Map) || !marksUnsent((Map<?, ?>) ext)) return;
+            String recaller = unsentByAnotherPerson((Map<?, ?>) ext, message);
+            if (recaller == null) return;
+            Object content = call(message, "getContent");
+            String text = content instanceof String ? (String) content : null;
+            boolean held = holdsWhatWasSent(text);
+            logArrival(message, text, held);
+            if (!held) return;
+            Map<Object, Object> kept = new LinkedHashMap<>((Map<?, ?>) ext);
+            kept.remove(IS_RECALLED);
+            kept.remove(RECALLED);
+            kept.remove(RECALL_UID);
+            message.getClass().getMethod("setExt", Map.class).invoke(message, kept);
+            writeDown(message, recaller, arrival[1]);
+        } catch (Throwable error) {
+            // Anything unexpected leaves the message as TikTok built it.
+        }
+    }
+
+    /** True when a message's content still holds something to show: a JSON object with fields, and its text when it has a text field. */
+    static boolean holdsWhatWasSent(String content) {
+        if (content == null) return false;
+        try {
+            JSONObject json = new JSONObject(content.trim());
+            if (json.length() == 0) return false;
+            return !json.has("text") || !json.optString("text", "").trim().isEmpty();
+        } catch (Throwable notJson) {
+            return false;
+        }
+    }
+
+    private static void logArrival(Object message, String content, boolean held) {
+        try {
+            long id = ((Number) call(message, "getMsgId")).longValue();
+            synchronized (ARRIVALS_LOGGED) {
+                if (ARRIVALS_LOGGED.size() > 500) ARRIVALS_LOGGED.clear();
+                if (!ARRIVALS_LOGGED.add(id)) return;
+            }
+            String fields = fieldNamesOf(content);
+            Logger.printInfo(() -> "Keep unsent: a message arrived already unsent, "
+                    + (held ? "with what was sent, so it stays in the chat" : "with nothing left to show, so it stays unsent")
+                    + " (content fields: " + fields + ")");
+        } catch (Throwable ignored) {
+            // A missing log line changes nothing in the chat.
+        }
+    }
+
+    /** The names of the content's fields, sorted, or what the content is when it isn't a JSON object. */
+    static String fieldNamesOf(String content) {
+        if (content == null) return "none";
+        try {
+            JSONObject json = new JSONObject(content.trim());
+            List<String> names = new ArrayList<>();
+            for (java.util.Iterator<String> it = json.keys(); it.hasNext(); ) names.add(it.next());
+            Collections.sort(names);
+            // String.join is API 26.
+            StringBuilder joined = new StringBuilder();
+            for (String name : names) joined.append(joined.length() == 0 ? "" : ", ").append(name);
+            return names.isEmpty() ? "empty" : joined.toString();
+        } catch (Throwable notJson) {
+            return content.trim().isEmpty() ? "empty" : "not JSON";
         }
     }
 

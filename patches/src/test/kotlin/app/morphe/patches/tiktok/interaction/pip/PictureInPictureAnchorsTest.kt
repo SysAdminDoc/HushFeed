@@ -29,6 +29,7 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21c
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21t
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction35c
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
@@ -275,6 +276,76 @@ class PictureInPictureAnchorsTest {
     }
 
     @Test
+    fun `each declared build hands every tablet answer in the LIVE room page's configuration change over`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classesOf(apk)
+            val change = liveRoomConfigurationChange { classes[it] }
+            assertEquals(LIVE_PLAY_FRAGMENT, change.definingClass)
+            val results = liveRoomConfigurationAsks(change)
+            val mutable = MutableMethod(change)
+            val stock = mutable.implementation!!.instructions.toList()
+            val asked = results.map { stock[it - 1].getReference<MethodReference>()!! }
+            assertTrue("${apk.name}: ${asked.map { it.name }}", asked.all { it.definingClass == HOST_PAD })
+            assertTrue("${apk.name}: the page asks isPad ${asked.count { it.name == "isPad" }} times",
+                asked.count { it.name == "isPad" } >= 2)
+            val answers = results.map { (stock[it] as OneRegisterInstruction).registerA }
+            // Read before the hooks go in: dexlib2's branch targets move with the code.
+            val landings = stock.filterIsInstance<BuilderOffsetInstruction>().map { it.target.location.index }.toSet()
+            results.forEach { assertTrue("${apk.name}: a path lands past the answer at $it", it + 1 !in landings) }
+            val stockKinds = stock.map { kind(it.opcode) }.filter { it != Opcode.NOP }
+
+            mutable.keepLiveRoomOffTabletPath(results)
+            val patched = mutable.implementation!!.instructions.toList()
+            val added = mutableSetOf<Int>()
+            results.forEachIndexed { hooked, result ->
+                val at = result + 2 * hooked
+                assertEquals(Opcode.MOVE_RESULT, patched[at].opcode)
+                val hand = patched[at + 1]
+                assertEquals(Opcode.INVOKE_STATIC_RANGE, hand.opcode)
+                assertEquals(answers[hooked], (hand as RegisterRangeInstruction).startRegister)
+                assertEquals(1, hand.registerCount)
+                val ask = hand.getReference<MethodReference>()!!
+                assertEquals(EXTENSION, ask.definingClass)
+                assertEquals("liveRoomLargeScreen", ask.name)
+                assertEquals(listOf("I"), ask.parameterTypes.map(CharSequence::toString))
+                // The page logs the foldable answer through append(Z), and ART rejects an int there.
+                assertEquals("${apk.name}: the answer stays a boolean", "Z", ask.returnType)
+                assertEquals(Opcode.MOVE_RESULT, patched[at + 2].opcode)
+                assertEquals(answers[hooked], (patched[at + 2] as OneRegisterInstruction).registerA)
+                added += at + 1
+                added += at + 2
+            }
+            assertEquals("${apk.name}: TikTok's configuration change changed", stockKinds,
+                patched.filterIndexed { index, _ -> index !in added }.map { kind(it.opcode) }.filter { it != Opcode.NOP })
+        }
+    }
+
+    @Test
+    fun `a room page whose configuration change asks no tablet answer, drops one, or lands past one stops the patch`() {
+        val pad = ImmutableInstruction35c(Opcode.INVOKE_INTERFACE, 1, 0, 0, 0, 0, 0,
+            ImmutableMethodReference(HOST_PAD, "isPad", emptyList(), "Z"))
+        val fold = ImmutableInstruction35c(Opcode.INVOKE_INTERFACE, 1, 0, 0, 0, 0, 0,
+            ImmutableMethodReference(HOST_PAD, "fP2", emptyList(), "Z"))
+        val keep = ImmutableInstruction11x(Opcode.MOVE_RESULT, 0)
+        val right = roomPage(fold, keep, pad, keep)
+        val change = liveRoomConfigurationChange { right[it] }
+        assertEquals(listOf(1, 3), liveRoomConfigurationAsks(change))
+
+        val none = roomPage(keep)
+        assertThrows(PatchException::class.java) { liveRoomConfigurationAsks(liveRoomConfigurationChange { none[it] }) }
+        val dropped = roomPage(pad, ImmutableInstruction10x(Opcode.NOP))
+        assertThrows(PatchException::class.java) { liveRoomConfigurationAsks(liveRoomConfigurationChange { dropped[it] }) }
+        assertThrows(PatchException::class.java) { liveRoomConfigurationChange { emptyMap<String, ClassDef>()[it] } }
+
+        // if-eqz at code unit 0 jumps 6 units on, past the ask (3 units) and its answer (1), onto the return.
+        val past = roomPage(ImmutableInstruction21t(Opcode.IF_EQZ, 0, 6), pad, keep)
+        val skipped = liveRoomConfigurationChange { past[it] }
+        val results = liveRoomConfigurationAsks(skipped)
+        assertEquals(listOf(2), results)
+        assertThrows(PatchException::class.java) { MutableMethod(skipped).keepLiveRoomOffTabletPath(results) }
+    }
+
+    @Test
     fun `each declared build hands the page-select step's paused answer over on every path that sets it`() {
         Fixtures.forEachDeclared { apk ->
             val classes = classesOf(apk)
@@ -459,6 +530,21 @@ class PictureInPictureAnchorsTest {
                 *device, ImmutableInstruction11x(Opcode.RETURN, 0))),
         ),
     )
+
+    /** A room page whose onConfigurationChanged runs [body] and returns. */
+    private fun roomPage(vararg body: Instruction): Map<String, ClassDef> = mapOf(
+        LIVE_PLAY_FRAGMENT to ImmutableClassDef(
+            LIVE_PLAY_FRAGMENT, AccessFlags.PUBLIC.value, "Ljava/lang/Object;", null, null, null, emptyList(),
+            listOf(code(LIVE_PLAY_FRAGMENT, "onConfigurationChanged", listOf("Landroid/content/res/Configuration;"), "V", false,
+                *body, ImmutableInstruction10x(Opcode.RETURN_VOID))),
+        ),
+    )
+
+    /** An insert can push a branch past a plain goto's reach, and dexlib2 widens it. */
+    private fun kind(opcode: Opcode) = when (opcode) {
+        Opcode.GOTO_16, Opcode.GOTO_32 -> Opcode.GOTO
+        else -> opcode
+    }
 
     private fun code(
         owner: String,

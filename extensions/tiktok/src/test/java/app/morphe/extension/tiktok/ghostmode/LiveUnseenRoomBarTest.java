@@ -412,18 +412,47 @@ public class LiveUnseenRoomBarTest {
             String text = ((TextView) bar.getChildAt(1)).getText().toString();
             assertTrue(text, text.startsWith("LIVE for 2:0") && text.endsWith("\n1.2K watching"));
 
-            // 960 by 940 in a 320 by 470 window: a third the size, the window's width and centered.
+            // 960 by 940 in a 320 by 470 window: a third the size, the window's width and centered
+            // in the content it shows in, under the action bar.
             assertEquals(1 / 3f, video.getScaleX(), 0.0001f);
             assertEquals(1 / 3f, video.getScaleY(), 0.0001f);
             int[] at = new int[2];
             video.getLocationInWindow(at);
+            int[] shownIn = new int[2];
+            content.getLocationInWindow(shownIn);
             assertEquals(0, at[0]);
-            assertEquals((470 - 940 / 3) / 2, at[1]);
+            assertEquals(Math.round(shownIn[1] + (content.getHeight() - 940 / 3f) / 2), at[1]);
 
             // The window closes: the video's own size again.
             PictureInPicture.onModeChanged(activity, false);
             assertEquals(1f, video.getScaleX(), 0f);
             assertEquals(1f, video.getScaleY(), 0f);
+        } finally {
+            PictureInPicture.unfitLiveVideos();
+            activity.finish();
+        }
+    }
+
+    /**
+     * #554: an ordinary room in TikTok's LIVE window is fit by the window's own check. The bar has
+     * nothing to draw there, and it left the video at full size again, showing the frame's middle.
+     */
+    @Test public void theBarLeavesAnOrdinaryRoomsVideoFitInTheSmallWindow() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout pager = new FrameLayout(activity);
+        TextureView video = new TextureView(activity);
+        pager.addView(video, new FrameLayout.LayoutParams(960, 940));
+        activity.setContentView(pager);
+        layOut(activity);
+        try {
+            activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+            PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
+            assertEquals(1 / 3f, video.getScaleX(), 0.0001f);
+
+            LiveUnseenRoomBar.refresh(activity, null);
+            assertNull("nothing held, so no bar", bar((ViewGroup) activity.findViewById(android.R.id.content)));
+            assertEquals("the window's fit stays", 1 / 3f, video.getScaleX(), 0.0001f);
+            assertEquals(1 / 3f, video.getScaleY(), 0.0001f);
         } finally {
             PictureInPicture.unfitLiveVideos();
             activity.finish();

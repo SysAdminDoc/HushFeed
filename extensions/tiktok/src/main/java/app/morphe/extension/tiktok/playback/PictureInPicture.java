@@ -145,6 +145,10 @@ public final class PictureInPicture {
 
     /** TikTok's own LIVE window while it's up and kept to the room's video (#413), or null. */
     private static WeakReference<Activity> liveWindow = new WeakReference<>(null);
+    /** A LIVE that just left TikTok's LIVE window, until its room page is in front again (#554). */
+    private static WeakReference<Activity> leftLiveWindow = new WeakReference<>(null);
+    /** Whether this window's room page has been kept on its phone layout yet, for the log. */
+    private static boolean phoneLayoutKept;
     /** Hushfeed's own lines over a LIVE that stay in TikTok's LIVE window beside the video (#554). */
     private static final Map<View, Boolean> OWN_LIVE_VIEWS = new WeakHashMap<>();
     /**
@@ -204,6 +208,8 @@ public final class PictureInPicture {
      * back off when this one is turned off, only if it was Hushfeed that turned it on. Never throws.
      */
     public static Boolean liveWindowSwitch() {
+        // A room page in front again is past any window it was in.
+        leftLiveWindow = new WeakReference<>(null);
         if (Build.VERSION.SDK_INT < 26) return null;
         try {
             Context context = Utils.getContext();
@@ -243,6 +249,42 @@ public final class PictureInPicture {
     /** Large only while this switch is off; with it on the window opens on any screen Android allows. */
     static boolean liveWindowLargeScreen(boolean large, boolean on) {
         return large && !on;
+    }
+
+    /**
+     * TikTok's answer to "is this a tablet or foldable?" inside the LIVE room page's own
+     * onConfigurationChanged, as the page should see it (#554, #413). On a screen TikTok calls
+     * large, the page takes its tablet path, which drops the room's controls when the window
+     * changes size and, while picture-in-picture is on, returns before it builds them again. So
+     * TikTok's LIVE window, which {@link #liveWindowLargeScreen} lets open on those screens, came
+     * back from Expand with the video alone. While a LIVE is in that window, or has left it and
+     * its room page isn't in front yet, the page hears no. Non-zero means large. The answer is a
+     * boolean because the page also hands TikTok's own answer to StringBuilder.append(boolean)
+     * for its log, and ART rejects the class when an int reaches a boolean parameter. Never throws.
+     */
+    public static boolean liveRoomLargeScreen(int large) {
+        try {
+            boolean answer = roomLargeScreen(large != 0, enabled(), liveWindowTime());
+            if (large != 0 && !answer && !phoneLayoutKept) {
+                phoneLayoutKept = true;
+                Logger.printDebug(() -> "Picture-in-picture keeps the LIVE room's phone layout while it's in"
+                        + " TikTok's window, so its controls stay for Expand");
+                HookStatus.bound(HOOK_FAMILY, "LIVE room kept on its phone layout");
+            }
+            return answer;
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Couldn't decide the LIVE room's screen check", failure);
+            return large != 0;
+        }
+    }
+
+    /** Large as TikTok says, except while this switch is on and a LIVE is in TikTok's window or just left it. */
+    static boolean roomLargeScreen(boolean large, boolean on, boolean windowTime) {
+        return large && !(on && windowTime);
+    }
+
+    private static boolean liveWindowTime() {
+        return liveWindow.get() != null || leftLiveWindow.get() != null;
     }
 
     /**
@@ -383,6 +425,8 @@ public final class PictureInPicture {
         if (inWindow) {
             if (!enabled()) return;
             liveWindow = new WeakReference<>(activity);
+            leftLiveWindow = new WeakReference<>(null);
+            phoneLayoutKept = false;
             View decor = activity.getWindow().getDecorView();
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
@@ -393,30 +437,33 @@ public final class PictureInPicture {
         if (liveWindow.get() == activity) {
             bringBack();
             liveWindow = new WeakReference<>(null);
+            // The room page's own configuration change comes after this one.
+            leftLiveWindow = new WeakReference<>(activity);
         }
     }
 
     /**
      * Fits each video in {@code root}, TikTok's LIVE window, that's drawn much bigger than the
-     * window into it, whole and centered. A room whose enter Ghost mode holds back has none of
-     * the room parts that size TikTok's player for the window, so the video kept its full screen
-     * size and the window showed only its top left corner (#554). A video sized for the window is
-     * left alone, and one fit here goes back to what it was once it's sized for the window again
-     * or the window closes ({@link #unfitLiveVideos}). A view sized for the window whose player
-     * still draws at full size is {@link #holdLiveSurfaces}'s. Main thread only. Never throws.
+     * part of the window it shows in into that part, whole and centered. A room whose enter Ghost
+     * mode holds back has none of the room parts that size TikTok's player for the window, so the
+     * video kept its full screen size and the window showed only its top left corner, and an
+     * ordinary room's full screen video, centered in a player box under the status bar's strip,
+     * showed the middle of its frame at full size (#554). The part is the window less what the
+     * video's parents cut off. A video sized for the window is left alone, and one fit here goes
+     * back to what it was once it's sized for the window again or the window closes
+     * ({@link #unfitLiveVideos}). A view sized for the window whose player still draws at full size
+     * is {@link #holdLiveSurfaces}'s. Main thread only. Never throws.
      */
     public static void fitLiveVideos(View root) {
         try {
-            int width = root == null ? 0 : root.getWidth();
-            int height = root == null ? 0 : root.getHeight();
-            if (width <= 0 || height <= 0) return;
-            for (View video : videoViews(root)) fit(video, root, width, height);
+            if (root == null || root.getWidth() <= 0 || root.getHeight() <= 0) return;
+            for (View video : videoViews(root)) fit(video, root);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't fit the LIVE into its window", failure);
         }
     }
 
-    private static void fit(View video, View root, int width, int height) {
+    private static void fit(View video, View root) {
         int w = video.getWidth();
         int h = video.getHeight();
         float[] before = FITTED.get(video);
@@ -425,15 +472,20 @@ public final class PictureInPicture {
             FITTED.remove(video);
             before = null;
         }
+        Rect box = shownIn(video, root);
+        int width = box == null ? 0 : box.width();
+        int height = box == null ? 0 : box.height();
         float scaleX = before == null ? video.getScaleX() : before[0];
         float scaleY = before == null ? video.getScaleY() : before[1];
-        if (w <= 0 || h <= 0 || w * scaleX <= width * OVERSIZE && h * scaleY <= height * OVERSIZE) {
+        if (w <= 0 || h <= 0 || width <= 0 || height <= 0
+                || w * scaleX <= width * OVERSIZE && h * scaleY <= height * OVERSIZE) {
             if (before != null) unfit(video, before);
             return;
         }
         float[] at = offsetIn(video, root);
         if (at == null) return;
         float scale = Math.min(1f, Math.min(width / (float) w, height / (float) h));
+        float was = before == null ? 0 : before[5];
         if (before == null) {
             before = new float[] {video.getScaleX(), video.getScaleY(), video.getPivotX(), video.getPivotY(),
                     Build.VERSION.SDK_INT >= 28 && video.isPivotSet() ? 1 : 0, scale};
@@ -441,14 +493,39 @@ public final class PictureInPicture {
         }
         before[5] = scale;
         if (scale < 0.999f) {
-            // Drawn at at + pivot * (1 - scale), which puts the scaled video in the window's middle.
-            float pivotX = ((width - scale * w) / 2f - at[0]) / (1 - scale);
-            float pivotY = ((height - scale * h) / 2f - at[1]) / (1 - scale);
+            // Drawn at at + pivot * (1 - scale), which puts the scaled video in the box's middle.
+            float pivotX = (box.left + (width - scale * w) / 2f - at[0]) / (1 - scale);
+            float pivotY = (box.top + (height - scale * h) / 2f - at[1]) / (1 - scale);
             if (video.getPivotX() != pivotX) video.setPivotX(pivotX);
             if (video.getPivotY() != pivotY) video.setPivotY(pivotY);
         }
         if (video.getScaleX() != scale) video.setScaleX(scale);
         if (video.getScaleY() != scale) video.setScaleY(scale);
+        if (was != scale) {
+            Logger.printDebug(() -> "Picture-in-picture fits the LIVE's " + w + "x" + h + " video into the "
+                    + width + "x" + height + " it shows in, at " + scale);
+            HookStatus.bound(HOOK_FAMILY, "LIVE fit into the window");
+        }
+    }
+
+    /**
+     * The part of {@code root} that {@code view}'s parents let it draw in, in root's coordinates:
+     * root's own box less what each parent that clips its children cuts off. Null outside root or
+     * when nothing's left.
+     */
+    private static Rect shownIn(View view, View root) {
+        Rect box = new Rect(0, 0, root.getWidth(), root.getHeight());
+        for (ViewParent parent = view.getParent(); parent != root; parent = parent.getParent()) {
+            if (!(parent instanceof ViewGroup)) return null;
+            ViewGroup group = (ViewGroup) parent;
+            if (!group.getClipChildren()) continue;
+            float[] at = offsetIn(group, root);
+            if (at == null) return null;
+            int left = Math.round(at[0]);
+            int top = Math.round(at[1]);
+            if (!box.intersect(left, top, left + group.getWidth(), top + group.getHeight())) return null;
+        }
+        return box;
     }
 
     /** Where {@code view}'s own box sits in {@code root}, before its scale, or null outside it. */
@@ -540,6 +617,8 @@ public final class PictureInPicture {
         try {
             View root = surfacesIn.get();
             if (root == null) return;
+            // An ordinary room's video can keep its full screen size in the window too (#554).
+            fitLiveVideos(root);
             boolean changed = false;
             for (View view : videoViews(root)) {
                 if (view instanceof SurfaceView) changed |= hold((SurfaceView) view);
@@ -676,6 +755,7 @@ public final class PictureInPicture {
     /** The LIVE's activity is going away, window and all. Never throws. */
     public static void liveWindowGone(Activity activity) {
         try {
+            if (activity != null && leftLiveWindow.get() == activity) leftLiveWindow = new WeakReference<>(null);
             if (activity == null || liveWindow.get() != activity) return;
             releaseLiveSurfaces();
             bringBack();

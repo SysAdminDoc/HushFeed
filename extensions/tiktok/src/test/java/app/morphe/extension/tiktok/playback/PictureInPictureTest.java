@@ -18,6 +18,7 @@ import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.os.Looper;
 import android.util.Rational;
+import android.view.Gravity;
 import android.view.Surface;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
@@ -771,8 +772,11 @@ public class PictureInPictureTest {
         assertEquals(0.4f, held.getScaleY(), 0.0001f);
         int[] at = new int[2];
         held.getLocationInWindow(at);
+        int[] shownIn = new int[2];
+        content.getLocationInWindow(shownIn);
         assertEquals(0, at[0]);
-        assertEquals("400 by 640, centered in 800", 80, at[1]);
+        assertEquals("400 by 640, centered in the content under the action bar",
+                Math.round(shownIn[1] + (content.getHeight() - 640) / 2f), at[1]);
         PictureInPicture.fitLiveVideos(decor);
         assertEquals("the next frame leaves it", 0.4f, held.getScaleX(), 0.0001f);
 
@@ -788,6 +792,80 @@ public class PictureInPictureTest {
         PictureInPicture.onModeChanged(activity, false);
         assertEquals("the window closed", 1f, held.getScaleX(), 0f);
         assertEquals(1f, held.getScaleY(), 0f);
+    }
+
+    /**
+     * #554: an ordinary room's video keeps its full screen size in TikTok's LIVE window too, centered
+     * in a player box under the status bar's strip that cuts it, so the window showed the middle of
+     * the frame at full size. The window's own layout check fits it whole into that box, no Ghost
+     * mode needed, and it goes back as the window closes.
+     */
+    @Test public void anOrdinaryRoomsFullSizeVideoIsFitIntoTheBoxItShowsIn() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        // Small enough to sit inside the window at any size the settle's traversal lays it out at.
+        FrameLayout box = new FrameLayout(activity);
+        FrameLayout.LayoutParams under = new FrameLayout.LayoutParams(300, 300);
+        under.topMargin = 50;
+        content.addView(box, under);
+        TextureView live = new TextureView(activity);
+        box.addView(live, new FrameLayout.LayoutParams(1080, 1920, Gravity.CENTER));
+        relayout();
+
+        PictureInPicture.onModeChanged(activity, true);
+        settle();
+        float scale = 300 / 1920f;
+        assertEquals("300 tall in a 300 by 300 box", scale, live.getScaleX(), 0.0001f);
+        assertEquals(scale, live.getScaleY(), 0.0001f);
+        int[] boxAt = new int[2];
+        box.getLocationInWindow(boxAt);
+        int[] at = new int[2];
+        live.getLocationInWindow(at);
+        assertEquals("169 wide, centered in the box", boxAt[0] + Math.round((300 - 1080 * scale) / 2), at[0]);
+        assertEquals("the box's top, not the window's", boxAt[1], at[1]);
+
+        PictureInPicture.onModeChanged(activity, false);
+        assertEquals("the window closed", 1f, live.getScaleX(), 0f);
+        assertEquals(1f, live.getScaleY(), 0f);
+    }
+
+    /**
+     * #554, #413: on a screen TikTok calls large, the LIVE room page drops the room's controls as
+     * TikTok's window changes its size and builds them again only outside picture-in-picture, so
+     * Expand brought back the video alone. While a LIVE is in that window, or has left it and its
+     * room page hasn't come back to the front, the page hears that the screen isn't large.
+     */
+    @Test public void theRoomPageKeepsItsPhoneLayoutWhileItsLiveIsInTheWindow() {
+        Activity activity = owner.get();
+        assertTrue("no window: TikTok's answer", PictureInPicture.liveRoomLargeScreen(1));
+        assertFalse(PictureInPicture.liveRoomLargeScreen(0));
+
+        Settings.PICTURE_IN_PICTURE.save(true);
+        assertTrue("the switch alone changes nothing", PictureInPicture.liveRoomLargeScreen(1));
+        PictureInPicture.onModeChanged(activity, true);
+        assertFalse("in the window", PictureInPicture.liveRoomLargeScreen(1));
+        assertFalse(PictureInPicture.liveRoomLargeScreen(0));
+        PictureInPicture.onModeChanged(activity, false);
+        assertFalse("Expand: the page's change comes right after the window's",
+                PictureInPicture.liveRoomLargeScreen(1));
+        PictureInPicture.liveWindowSwitch();
+        assertTrue("the room page is in front again", PictureInPicture.liveRoomLargeScreen(1));
+
+        PictureInPicture.onModeChanged(activity, true);
+        PictureInPicture.liveWindowGone(activity);
+        assertTrue("the LIVE closed with its window", PictureInPicture.liveRoomLargeScreen(1));
+
+        Settings.PICTURE_IN_PICTURE.save(false);
+        PictureInPicture.onModeChanged(activity, true);
+        assertTrue("with the switch off the window is TikTok's", PictureInPicture.liveRoomLargeScreen(1));
+        PictureInPicture.onModeChanged(activity, false);
+        assertTrue(PictureInPicture.liveRoomLargeScreen(1));
+
+        assertTrue(PictureInPicture.roomLargeScreen(true, true, false));
+        assertFalse(PictureInPicture.roomLargeScreen(true, true, true));
+        assertTrue(PictureInPicture.roomLargeScreen(true, false, true));
+        assertFalse(PictureInPicture.roomLargeScreen(false, false, false));
     }
 
     /**

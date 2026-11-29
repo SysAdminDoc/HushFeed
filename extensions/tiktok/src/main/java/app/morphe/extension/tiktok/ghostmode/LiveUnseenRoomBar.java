@@ -136,9 +136,10 @@ public final class LiveUnseenRoomBar {
                 && !activity.isFinishing() && !activity.isDestroyed()
                 && !FeedVisibility.isFeedWindow(activity) && (small || pausedOn.get() != activity);
         // A held room's video keeps its full screen size in the small window, which then shows
-        // only its top left corner, so it's fit into the window (#554).
+        // only its top left corner, so it's fit into the window (#554). The window fits an
+        // ordinary room's itself, so only full size undoes a fit.
         if (small && wanted) PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
-        else PictureInPicture.unfitLiveVideos();
+        else if (!small) PictureInPicture.unfitLiveVideos();
         Host host = wanted && !small ? host(room) : null;
         String line = wanted ? line(room, nowMs, small ? "\n" : SEPARATOR) : "";
         if (host == null && line.isEmpty()) {

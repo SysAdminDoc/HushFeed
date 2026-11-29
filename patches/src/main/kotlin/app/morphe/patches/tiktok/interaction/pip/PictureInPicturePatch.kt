@@ -30,6 +30,7 @@ import app.morphe.util.findMutableMethodOf
 import app.morphe.util.releaseResourceTable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -258,6 +259,67 @@ internal fun MutableMethod.keepLiveWindowOnLargeScreens(result: Int) {
     )
 }
 
+/** The LIVE room page's own onConfigurationChanged, which Android calls as TikTok's LIVE window opens and closes. */
+internal fun liveRoomConfigurationChange(classDefByOrNull: (String) -> ClassDef?): Method {
+    val page = classDefByOrNull(LIVE_PLAY_FRAGMENT)
+        ?: throw PatchException("Picture-in-picture: the LIVE room page $LIVE_PLAY_FRAGMENT is gone")
+    return page.methods.singleOrNull { method ->
+        method.name == "onConfigurationChanged" && method.returnType == "V" && method.implementation != null &&
+            method.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/res/Configuration;")
+    } ?: throw PatchException("Picture-in-picture: the LIVE room page no longer handles its own configuration change")
+}
+
+/**
+ * Where the room page's configuration change keeps each of [HOST_PAD]'s yes-or-no answers (is it a
+ * tablet, is it a foldable): the move-results' indices (#554, #413). On a screen TikTok calls large,
+ * the page takes its tablet path: a new window size drops the room's controls (its interaction
+ * fragment), and while picture-in-picture is on that path returns before the rebuild. So TikTok's
+ * LIVE window, which [keepLiveWindowOnLargeScreens] opens on those screens, dropped the controls as
+ * it shrank and Expand brought the video back alone.
+ */
+internal fun liveRoomConfigurationAsks(change: Method): List<Int> {
+    val instructions = change.implementation!!.instructions.toList()
+    val asks = instructions.indices.filter { index ->
+        val instruction = instructions[index]
+        val reference = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+        instruction.opcode == Opcode.INVOKE_INTERFACE && reference?.definingClass == HOST_PAD &&
+            reference.parameterTypes.isEmpty() && reference.returnType == "Z"
+    }
+    if (asks.isEmpty()) throw PatchException("Picture-in-picture: the LIVE room page's configuration change never asks $HOST_PAD")
+    asks.forEach { ask ->
+        if (instructions.getOrNull(ask + 1)?.opcode != Opcode.MOVE_RESULT) {
+            throw PatchException("Picture-in-picture: the LIVE room page's configuration change drops a tablet answer")
+        }
+    }
+    return asks.map { it + 1 }
+}
+
+/**
+ * Hands each tablet answer at [results] to the extension, which says no while a LIVE is in TikTok's
+ * window or has just left it, so the page keeps its phone layout and the room's controls. Nothing
+ * may land between an answer and its hand-over, or that path would skip it. The extension answers
+ * with a boolean: 48.0.2 also logs the foldable answer through StringBuilder.append(Z), and ART
+ * rejects the whole class when an int reaches a boolean parameter.
+ */
+internal fun MutableMethod.keepLiveRoomOffTabletPath(results: List<Int>) {
+    val instructions = implementation!!.instructions.toList()
+    val landings = instructions.filterIsInstance<BuilderOffsetInstruction>().map { it.target.location.index }.toSet()
+    results.firstOrNull { it + 1 in landings }?.let {
+        throw PatchException("Picture-in-picture: a path in the LIVE room page's configuration change lands past a tablet answer")
+    }
+    // From the last, so the earlier indices stay put.
+    results.sortedDescending().forEach { result ->
+        val register = (instructions[result] as OneRegisterInstruction).registerA
+        addInstructions(
+            result + 1,
+            """
+                invoke-static/range { v$register .. v$register }, $EXTENSION->liveRoomLargeScreen(I)Z
+                move-result v$register
+            """,
+        )
+    }
+}
+
 /**
  * TikTok's feed step that runs as the pager picks a video (`LJ` on `X.07Hx`, 47.9.3). It stops the
  * last video and starts the new one, but only while the feed's activity isn't paused or TikTok's
@@ -436,6 +498,10 @@ val pictureInPicturePatch = bytecodePatch(
         val largeScreen = liveWindowLargeScreenCheck { classDefByOrNull(it) }
         mutableClassDefBy(largeScreen.method.definingClass).findMutableMethodOf(largeScreen.method)
             .keepLiveWindowOnLargeScreens(largeScreen.result)
+        // There the room page's tablet path dropped the room's controls as the window shrank (#554).
+        val roomChange = liveRoomConfigurationChange { classDefByOrNull(it) }
+        mutableClassDefBy(roomChange.definingClass).findMutableMethodOf(roomChange)
+            .keepLiveRoomOffTabletPath(liveRoomConfigurationAsks(roomChange))
         // The feed window's arrows move the pager, and the video they land on has to start too.
         FeedPageSelectPlayFingerprint.method.let { step ->
             step.keepPageSelectPlayingInWindow(pageSelectPausedResult(step))

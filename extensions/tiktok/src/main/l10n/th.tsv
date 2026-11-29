@@ -3512,3 +3512,7 @@ Leave out of the Inbox badge	ไม่นับในป้ายกล่อง
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.	เลือกการแจ้งเตือนที่ป้ายกล่องขาเข้าและฟองข้อความเหนือป้ายจะไม่นับ การแจ้งเตือนเหล่านั้นยังคงแสดงในกล่องขาเข้า โดยจะมีผลเมื่อมีตัวเลขนับเข้ามาครั้งถัดไป
 # context: Choice in the notification kind checklists: every notification that isn't likes, comments, mentions, followers, direct messages or LIVE
 System and other notices	การแจ้งเตือนระบบและอื่นๆ
+# context: Inbox settings row title; opens a checklist of notification kinds that never show in TikTok's Inbox
+Keep out of the Inbox	ไม่ให้แสดงในกล่องขาเข้า
+# context: Summary of the row above; the Activity page is the one TikTok's Activity row in the Inbox opens, with a tab per kind, and the badge is the red count or dot on the Inbox tab
+Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.	เลือกการแจ้งเตือนที่จะไม่แสดงในกล่องขาเข้าเลย แถวของการแจ้งเตือนเหล่านั้นจะหายไปจากกล่องขาเข้า หน้ากิจกรรมจะไม่แสดงการแจ้งเตือนเหล่านั้นในทุกรายการยกเว้นแท็บของตัวเอง และป้ายกล่องขาเข้าจะไม่นับอีก

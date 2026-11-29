@@ -45,6 +45,7 @@ public class NoticeKindChecklistTest {
 
     @After public void reset() {
         Settings.BADGE_HIDDEN_KINDS.resetToDefault();
+        Settings.INBOX_HIDDEN_KINDS.resetToDefault();
     }
 
     @Test public void theTickedKindsSaveInTheListsOrderAfterAWordItDoesNotOffer() {
@@ -84,6 +85,34 @@ public class NoticeKindChecklistTest {
             assertEquals("Leave out of the Inbox badge", row.getTitle().toString());
         } finally {
             SettingsStatus.badgeKindsEnabled = before;
+        }
+    }
+
+    /** #558: Keep out of the Inbox sits with the row switches, so only the row hooks bring it. */
+    @Test public void theInboxPageCarriesKeepOutOfTheInboxWithTheRowHooks() {
+        boolean before = SettingsStatus.inboxFilterEnabled;
+        try (var controller = Robolectric.buildActivity(PageHost.class).setup()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            SettingsStatus.inboxFilterEnabled = false;
+            PreferenceScreen without = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new InboxPreferenceCategory(activity, without);
+            assertNull(without.findPreference("inbox_kind_checklist"));
+
+            SettingsStatus.inboxFilterEnabled = true;
+            PreferenceScreen with = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new InboxPreferenceCategory(activity, with);
+            Preference row = with.findPreference("inbox_kind_checklist");
+            assertTrue(row instanceof NoticeKindChecklistPreference);
+            assertEquals("Keep out of the Inbox", row.getTitle().toString());
+
+            Settings.INBOX_HIDDEN_KINDS.save("live");
+            View root = ((NoticeKindChecklistPreference) row).onCreateDialogView();
+            assertTrue(((CheckBox) root.findViewWithTag("notice_kind_live")).isChecked());
+            assertFalse(((CheckBox) root.findViewWithTag("notice_kind_other")).isChecked());
+            assertNull("chats have Hide conversations", root.findViewWithTag("notice_kind_messages"));
+        } finally {
+            SettingsStatus.inboxFilterEnabled = before;
         }
     }
 

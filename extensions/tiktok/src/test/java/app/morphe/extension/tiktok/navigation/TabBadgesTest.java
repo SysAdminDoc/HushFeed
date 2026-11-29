@@ -37,6 +37,7 @@ public class TabBadgesTest {
     @After public void tearDown() {
         Settings.HIDE_TAB_BADGES.resetToDefault();
         Settings.BADGE_HIDDEN_KINDS.resetToDefault();
+        Settings.INBOX_HIDDEN_KINDS.resetToDefault();
         PausedProcess.set(false);
         HookStatus.clear();
     }
@@ -100,6 +101,24 @@ public class TabBadgesTest {
         assertEquals(2, TabBadges.bubbleCount(44, 2));
         assertEquals("messages aren't on the list", 5, TabBadges.bubbleCount(30004, 5));
         assertEquals(0, TabBadges.bubbleCount(7, 0));
+    }
+
+    /** #558: a kind kept out of the Inbox isn't on the badge either, whatever the badge list says. */
+    @Test public void aKindKeptOutOfTheInboxLeavesTheBadgeToo() {
+        Settings.INBOX_HIDDEN_KINDS.save("live");
+        Settings.BADGE_HIDDEN_KINDS.save("other");
+        Map<Integer, Object>[] maps = maps();
+        assertEquals("LIVE and the system notice were the dot", 0, TabBadges.badgeDot(maps[0], maps[1], 2));
+        assertEquals(6, TabBadges.badgeNum(maps[0], maps[1], 6));
+        assertEquals(0, TabBadges.bubbleCount(260, 3));
+        assertEquals(0, TabBadges.bubbleCount(1, 1));
+        assertEquals(4, TabBadges.bubbleCount(3, 4));
+
+        Settings.BADGE_HIDDEN_KINDS.save("");
+        assertEquals(1, TabBadges.badgeDot(maps[0], maps[1], 2));
+        assertEquals(0, TabBadges.bubbleCount(260, 3));
+        PausedProcess.set(true);
+        assertEquals(3, TabBadges.bubbleCount(260, 3));
     }
 
     @Test public void pausedThePickedKindsCountAgain() {

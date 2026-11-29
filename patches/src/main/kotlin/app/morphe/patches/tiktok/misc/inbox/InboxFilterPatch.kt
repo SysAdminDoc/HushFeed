@@ -67,7 +67,7 @@ val inboxFilterPatch = bytecodePatch(
     name = "Hide inbox items",
     description = "Lets you hide Inbox rows you don't use, like message requests, TikTok Shop, " +
         "the stories row and the On this day memory in it, plus call buttons and sticker suggestions in chats. Each has its own " +
-        "switch. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
+        "switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
         "Unread and Starred tabs on any account, a way to rebuild message search, room to pin " +
         "more than 5 chats, the time under each chat message and a way to keep your place in a " +
         "chat you scrolled up in. Starts off. " +
@@ -85,6 +85,7 @@ val inboxFilterPatch = bytecodePatch(
         val gestureRegister = chatGestureRegister(gestures)
         val notificationBinds = listOf(InboxNotificationNormalBind.method, InboxNotificationPayloadBind.method)
         val notificationVm = InboxNotificationVmGetter.method
+        val activityPage = NotificationPageHandlerFingerprint.method
         val loadedPublication = loadedInboxPublicationSeams()
         val loadedRequests = loadedInboxRequestSeams()
         // The group chat banner's update is required on a declared build, where
@@ -187,6 +188,8 @@ val inboxFilterPatch = bytecodePatch(
         loadedRequests.install()
         binding.addInstruction(0,
             "invoke-static/range {p0 .. p2}, $EXTENSION_CLASS_DESCRIPTOR->onRowBound(Ljava/lang/Object;ILjava/lang/Object;)V")
+        // Keep out of the Inbox (#558): rows go through onRowBound, the Activity page's notices here.
+        activityPage.keepKindsOutBeforePage()
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, " +

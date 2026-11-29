@@ -37,6 +37,32 @@ public final class InboxModelFilter {
     }
 
     /**
+     * #558: the kind of notification an Inbox row stands for, for Keep out of the Inbox, or null
+     * for a row of several kinds (Activity) or none (chats, Tako, Bulletin board, Shop). New
+     * followers is followers and the System notifications cell (id 3, {@code isSystemNoticeBox})
+     * is system notices. Any other cell counts only when its notice group is a LIVE one or a
+     * single kind's own group, never as "other" for a group nothing names.
+     */
+    @androidx.annotation.Nullable
+    static NoticeKinds.Kind kindFor(Object row) {
+        if ("archive_entrance".equals(Reflect.invoke(row, "itemUniqueId"))) return null;
+        Object dataType = Reflect.readField(row, "dataType");
+        if (dataType instanceof Enum<?>) {
+            return "FOLLOWER".equals(((Enum<?>) dataType).name()) ? NoticeKinds.Kind.FOLLOWERS : null;
+        }
+        Object cell = Reflect.readField(row, "entranceCell");
+        if (cell == null) return null;
+        if (Boolean.TRUE.equals(Reflect.invoke(cell, "isFollower"))) return NoticeKinds.Kind.FOLLOWERS;
+        if (Boolean.TRUE.equals(Reflect.invoke(cell, "isSystemNoticeBox"))) return NoticeKinds.Kind.OTHER;
+        if (Boolean.TRUE.equals(Reflect.invoke(cell, "isActivity"))
+                || Boolean.TRUE.equals(Reflect.invoke(cell, "isTako")) || isBulletinBoard(cell)) return null;
+        Object group = Reflect.readField(cell, "group");
+        if (!(group instanceof Integer)) return null;
+        NoticeKinds.Kind kind = NoticeKinds.ofGroup((Integer) group);
+        return kind == NoticeKinds.Kind.OTHER || kind == NoticeKinds.Kind.MESSAGES ? null : kind;
+    }
+
+    /**
      * The server id of a Bulletin board cell. InboxEntrancePod hands the archive screen its
      * target only for this id and returns nothing for every other cell, on 47.0.3, 47.1.3 and
      * 47.1.4 alike, and the cell has no named predicate the way the others do.

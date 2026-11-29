@@ -1751,6 +1751,11 @@ public class Settings extends BaseSettings {
             new BooleanSetting("keep_chat_place", FALSE);
     public static final StringSetting HIDE_INBOX_CUSTOM_TITLES =
             new StringSetting("hide_inbox_custom_titles", "");
+    /**
+     * #558: the kinds of notification kept out of the Inbox, as NoticeKinds keys separated by
+     * commas. Read at each row bind and Activity page load. See InboxKinds.
+     */
+    public static final StringSetting INBOX_HIDDEN_KINDS = new StringSetting("inbox_hidden_kinds", "");
     // Feed filter additions. The list based ones are read live, so a sound blocked from
     // the player takes effect on the next feed page without a restart.
     public static final BooleanSetting HIDE_BLOCKED_SOUNDS = new BooleanSetting("hide_blocked_sounds", TRUE);

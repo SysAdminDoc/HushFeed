@@ -63,6 +63,7 @@ public class InboxLayoutLifecycleTest {
                 Settings.HIDE_INBOX_GROUP_CHAT_BANNER};
         for (BooleanSetting setting : switches) setting.save(false);
         Settings.HIDE_INBOX_CUSTOM_TITLES.save("");
+        Settings.INBOX_HIDDEN_KINDS.save("");
         String packageName = RuntimeEnvironment.getApplication().getPackageName();
         for (String name : RESOURCE_NAMES) InboxFilter.resolveForTests(packageName, name, id(name));
         FeedVisibility.resolveForTests(packageName, "48.0.2:osf", id("48.0.2:osf"));
@@ -80,6 +81,7 @@ public class InboxLayoutLifecycleTest {
         Settings.HIDE_INBOX_BULLETIN_BOARDS.resetToDefault();
         Settings.HIDE_INBOX_GROUP_CHAT_BANNER.resetToDefault();
         Settings.HIDE_INBOX_CUSTOM_TITLES.save("");
+        Settings.INBOX_HIDDEN_KINDS.resetToDefault();
         SettingsStatus.inboxFilterEnabled = false;
     }
 
@@ -314,6 +316,57 @@ public class InboxLayoutLifecycleTest {
         InboxFilter.onRowBound(new Holder(row), 2, new Object());
         inbox.layout();
         assertRow(row, false);
+    }
+
+    /**
+     * #558, Keep out of the Inbox: the System notifications row leaves when system notices are
+     * ticked and comes back when they aren't, on a system root or a chat's, the Activity row
+     * stays whatever is ticked, and a view recycled for a chat forgets the kind at its next bind.
+     */
+    @Test public void aKindKeptOutOfTheInboxTakesItsRowAndNothingElse() {
+        Inbox inbox = openInbox();
+        LinearLayout system = new LinearLayout(inbox.activity);
+        inbox.rows.addView(system, new LinearLayout.LayoutParams(-1, 72));
+        LinearLayout activity = new LinearLayout(inbox.activity);
+        inbox.rows.addView(activity, new LinearLayout.LayoutParams(-1, 72));
+        reshape(inbox, system, "48.0.2:v5x", "48.0.2:bzf", "System notifications");
+        reshape(inbox, activity, "48.0.2:v5x", "48.0.2:bzf", "Activity");
+        InboxFilter.onRowBound(new Holder(system), 0, new EntranceCell(3));
+        InboxFilter.onRowBound(new Holder(activity), 1, new EntranceCell(1));
+        inbox.layout();
+        assertRow(system, false);
+        assertRow(activity, false);
+
+        Settings.INBOX_HIDDEN_KINDS.save("other, likes, live, comments");
+        inbox.layout();
+        assertRow(system, true);
+        assertRow(activity, false);
+
+        reshape(inbox, system, "48.0.2:wak", "user_name", "System notifications");
+        InboxFilter.onRowBound(new Holder(system), 0, new EntranceCell(3));
+        inbox.layout();
+        assertRow(system, true);
+
+        Settings.INBOX_HIDDEN_KINDS.save("likes");
+        inbox.layout();
+        assertRow(system, false);
+
+        Settings.INBOX_HIDDEN_KINDS.save("other");
+        InboxFilter.onRowBound(new Holder(system), 0, new Object());
+        inbox.layout();
+        assertRow(system, false);
+    }
+
+    /** InboxEntrancePod with the cell's named predicates: Activity is 1, System notifications 3. */
+    private static final class EntranceCell {
+        public final Cell entranceCell;
+        EntranceCell(int id) { entranceCell = new Cell(id); }
+        static final class Cell {
+            public final int cellId;
+            Cell(int id) { cellId = id; }
+            public boolean isActivity() { return cellId == 1; }
+            public boolean isSystemNoticeBox() { return cellId == 3; }
+        }
     }
 
     /**

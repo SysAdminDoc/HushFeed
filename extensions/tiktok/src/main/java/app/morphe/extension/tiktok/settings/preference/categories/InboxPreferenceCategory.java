@@ -12,6 +12,7 @@ import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.inbox.AutoStreak;
+import app.morphe.extension.tiktok.inbox.InboxKinds;
 import app.morphe.extension.tiktok.inbox.KeepUnsent;
 import app.morphe.extension.tiktok.inbox.NoticeKinds;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -107,6 +108,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 addPreference(new RebuildMessageSearchPreference(context));
             }
             addPreference(new SectionHeadingPreference(context, "Rows"));
+            addPreference(new NoticeKindChecklistPreference(context, "inbox_kind_checklist",
+                    "Keep out of the Inbox",
+                    "Pick which notifications never show in your Inbox. Their rows leave the Inbox, the "
+                            + "Activity page leaves them out of every list but their own tab, and the Inbox "
+                            + "badge stops counting them.",
+                    Settings.INBOX_HIDDEN_KINDS, InboxKinds.OFFERED));
             addPreference(new TogglePreference(
                     context,
                     "Hide new followers",

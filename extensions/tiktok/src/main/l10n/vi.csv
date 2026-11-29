@@ -3233,3 +3233,5 @@ Community in the bottom bar,Cộng đồng ở thanh dưới cùng
 Leave out of the Inbox badge,Không tính vào huy hiệu Hộp thư đến
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,Chọn những thông báo mà huy hiệu Hộp thư đến và bong bóng phía trên không đếm. Chúng vẫn hiển thị trong Hộp thư đến. Thay đổi có hiệu lực ở lần đếm tiếp theo.
 System and other notices,Thông báo hệ thống và thông báo khác
+Keep out of the Inbox,Không cho vào Hộp thư đến
+"Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.","Chọn những thông báo không bao giờ hiện trong Hộp thư đến. Các hàng của chúng rời khỏi Hộp thư đến, trang Hoạt động bỏ chúng khỏi mọi danh sách trừ tab riêng của chúng, và huy hiệu Hộp thư đến không đếm chúng nữa."

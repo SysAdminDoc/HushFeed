@@ -488,6 +488,7 @@
       "turn_off_chat_double_tap",
       "turn_off_chat_swipe_reply",
       "hide_inbox_custom_titles",
+      "inbox_hidden_kinds",
       "show_inbox_filters",
       "pin_more_chats",
       "show_message_times",
@@ -3579,6 +3580,12 @@
       "key": "imported_font",
       "type": "boolean",
       "default": false
+    },
+    "inbox_hidden_kinds": {
+      "field": "INBOX_HIDDEN_KINDS",
+      "key": "inbox_hidden_kinds",
+      "type": "string",
+      "default": ""
     },
     "inbox_loaded_search": {
       "field": "INBOX_LOADED_SEARCH",

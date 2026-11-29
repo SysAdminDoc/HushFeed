@@ -127,6 +127,8 @@ public final class InboxFilter {
     /** Original row heights, so a hidden row can be restored exactly. */
     private static final WeakHashMap<View, Integer> ORIGINAL_HEIGHTS = new WeakHashMap<>();
     private static final WeakHashMap<View, BooleanSetting> SYSTEM_ROWS = new WeakHashMap<>();
+    /** #558: rows of one kind of notification, which Keep out of the Inbox can hide. */
+    private static final WeakHashMap<View, NoticeKinds.Kind> KIND_ROWS = new WeakHashMap<>();
 
     /**
      * On this day cells TikTok has bound into the stories tray, so a layout pass can apply the
@@ -150,11 +152,15 @@ public final class InboxFilter {
         Object item = app.morphe.extension.tiktok.blockauthor.Reflect.readField(holder, "itemView");
         if (!(item instanceof View)) return;
         View row = (View) item;
-        if (SYSTEM_ROWS.remove(row) != null) setRowHidden(row, false);
+        boolean tracked = SYSTEM_ROWS.remove(row) != null;
+        if (KIND_ROWS.remove(row) != null) tracked = true;
+        if (tracked) setRowHidden(row, false);
         BooleanSetting setting = InboxModelFilter.settingFor(model);
-        if (setting != null) {
-            SYSTEM_ROWS.put(row, setting);
-            setRowHidden(row, setting.get());
+        NoticeKinds.Kind kind = InboxModelFilter.kindFor(model);
+        if (setting != null) SYSTEM_ROWS.put(row, setting);
+        if (kind != null) KIND_ROWS.put(row, kind);
+        if (setting != null || kind != null) {
+            setRowHidden(row, (setting != null && setting.get()) || InboxKinds.isHidden(kind));
         }
     }
 
@@ -634,13 +640,16 @@ public final class InboxFilter {
             // switch hides it as well, and the conversations switch still does what it always did.
             BooleanSetting named = SYSTEM_ROWS.get(row);
             return (named != null && named.get())
+                    || InboxKinds.isHidden(KIND_ROWS.get(row))
                     || Settings.HIDE_INBOX_CONVERSATIONS.get()
                     || matchesCustomList(textOf(findWithin(activity, row, USER_ROW_TITLE_IDS)));
         }
 
         BooleanSetting category = SYSTEM_ROWS.get(row);
-        if (category != null) {
-            return category.get()
+        NoticeKinds.Kind kind = KIND_ROWS.get(row);
+        if (category != null || kind != null) {
+            return (category != null && category.get())
+                    || InboxKinds.isHidden(kind)
                     || matchesCustomList(textOf(findWithin(activity, row, SYSTEM_ROW_TITLE_IDS)));
         }
 

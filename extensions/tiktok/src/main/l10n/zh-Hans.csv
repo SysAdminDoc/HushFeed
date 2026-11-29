@@ -3233,3 +3233,5 @@ Community in the bottom bar,底部栏显示“社区”
 Leave out of the Inbox badge,不计入收件箱角标
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,选择收件箱角标和上方气泡不计入的通知。它们仍会显示在收件箱中。下次收到计数时生效.
 System and other notices,系统及其他通知
+Keep out of the Inbox,不在收件箱中显示
+"Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.",选择永不在收件箱中显示的通知。它们的行会从收件箱中移除，活动页面会在除其自身标签页外的所有列表中隐藏它们，收件箱角标也不再计入它们.

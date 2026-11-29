@@ -45,6 +45,29 @@ internal object RecallApplyFingerprint : Fingerprint(
 )
 
 /**
+ * The method on TikTok's ext updater that gives a stored message the server's newer extensions,
+ * reached from an UpdateMessageExt status message or an ext update message. A message reads as
+ * unsent from its extensions alone, and after the phone has been offline an unsend can arrive
+ * this way and never reach the recall updater (#568). Found by its parameters, the two unsent
+ * keys it reads and its log line.
+ */
+internal object MessageExtUpdateFingerprint : Fingerprint(
+    parameters = listOf("Ljava/util/Map;", "L", "J", "Lcom/bytedance/im/core/proto/MessageBody;"),
+    strings = listOf("s:is_recalled", "s:recalled", "handle update"),
+)
+
+/**
+ * The callback a refresh command saves through once the server has sent the message again: the
+ * server's copy goes over the stored one, which after an unsend is the unsent copy (#568). The
+ * callback holds the stored message. Found by its name and the log lines only it writes.
+ */
+internal object RefreshedMessageSaveFingerprint : Fingerprint(
+    name = "onSuccess",
+    parameters = listOf("Ljava/lang/Object;"),
+    strings = listOf("Msg successfully refreshed", "RefreshMessageUpdaterhandleMsgRefresh"),
+)
+
+/**
  * The getter the chat reads a message's content from, a JSON string that holds the text of a
  * text message. The IM SDK's message class keeps the names of its public methods, though not
  * its own name, so the class is told apart by the getters it has next to this one.
@@ -156,6 +179,38 @@ val keepUnsentMessagesPatch = bytecodePatch(
                 "$KEEP_UNSENT_PATCH: the constructor of $coreType no longer starts with its super call."
             }
             addInstruction(1, "invoke-static {p0}, $KEEP_UNSENT->imCreated(Ljava/lang/Object;)V")
+        }
+
+        // 2c. An unsend that comes as the message's newer extensions: the updater gets them
+        // without the unsent keys when the message is kept. Its own first read of the map is
+        // the one replaced, so nothing it does afterwards sees the old one.
+        MessageExtUpdateFingerprint.method.apply {
+            addInstructions(
+                0,
+                callThroughLocals(
+                    KEEP_UNSENT_PATCH,
+                    "invoke-static",
+                    "$KEEP_UNSENT->keepExtUpdate(Ljava/util/Map;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;",
+                    objectIn("p1"),
+                    objectIn("p2"),
+                    objectIn("p4"),
+                ) + "\nmove-result-object p1",
+            )
+        }
+
+        // 2d. An unsend that comes as a refresh: the save step gets the stored message back in
+        // place of the server's unsent copy when the message is kept.
+        RefreshedMessageSaveFingerprint.method.apply {
+            addInstructions(
+                0,
+                callThroughLocals(
+                    KEEP_UNSENT_PATCH,
+                    "invoke-static",
+                    "$KEEP_UNSENT->keepRefreshed(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+                    objectIn("p0"),
+                    objectIn("p1"),
+                ) + "\nmove-result-object p1",
+            )
         }
 
         // 3. The content getter, so a kept message can say it was unsent.

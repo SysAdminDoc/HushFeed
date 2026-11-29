@@ -16,7 +16,9 @@ import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.shared.Utils;
@@ -37,6 +39,11 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>When the recall carries no id, or nobody is signed in, there is no telling whose recall it
  * is, so it is applied. Keeping a message you meant to unsend would be worse than missing one.
  *
+ * <p>An unsend can also reach a stored message without a recall, most often after the phone has
+ * been offline: as the message's newer extensions, which say it was unsent, or as a refresh that
+ * saves the server's unsent copy over the stored one. Each of those is caught at its own step, by
+ * the same rule of whose unsend it was.
+ *
  * <p>Clearing hands each written-down recall to the updater again, with the guard stood down, so
  * TikTok does what it would have done at the time: the message becomes the usual notice that it
  * was unsent.
@@ -48,6 +55,11 @@ public final class KeepUnsent {
     }
 
     private static final String MESSAGE_BODY_TYPE = "com.bytedance.im.core.proto.MessageBody";
+
+    /** The extension keys TikTok's message reads to say it was unsent, and who unsent it. */
+    private static final String IS_RECALLED = "s:is_recalled";
+    private static final String RECALLED = "s:recalled";
+    private static final String RECALL_UID = "s:recall_uid";
 
     /** True on the thread that is replaying a recall, so the guard lets it through. */
     private static final ThreadLocal<Boolean> REPLAYING = new ThreadLocal<>();
@@ -99,6 +111,124 @@ public final class KeepUnsent {
             // Not writing it down only costs the mark and the clear. The message is still kept.
         }
         return true;
+    }
+
+    /**
+     * The extensions TikTok's ext updater is about to give a stored message, without the keys that
+     * make it read as unsent, when someone else unsent it and the switch is on. Anything else gets
+     * the extensions back as they came.
+     *
+     * <p>An unsend doesn't always arrive as a recall. After the phone has been offline TikTok can
+     * send the message's newer extensions instead, and a message reads as unsent from its
+     * extensions alone, so the recall updater never hears of it (#568).
+     */
+    public static Map<?, ?> keepExtUpdate(Map<?, ?> ext, Object message, Object body) {
+        try {
+            if (ext == null || !marksUnsent(ext) || !mayKeep(message)) return ext;
+            String recaller = unsentByAnotherPerson(ext, message);
+            if (recaller == null) return ext;
+            writeDown(message, recaller, body);
+            Map<Object, Object> kept = new LinkedHashMap<>(ext);
+            kept.remove(IS_RECALLED);
+            kept.remove(RECALLED);
+            kept.remove(RECALL_UID);
+            return kept;
+        } catch (Throwable error) {
+            return ext;
+        }
+    }
+
+    /**
+     * What TikTok's refresh hands on to be saved: the stored message in place of the server's
+     * copy, when that copy is one someone else unsent and the stored one isn't yet, while the
+     * switch is on. Anything else gets the result back as it came.
+     *
+     * <p>A refresh has TikTok fetch the message again and save the server's copy over the stored
+     * one, which after an unsend is the unsent copy, so this is the second way an unsend can miss
+     * the recall updater (#568). The callback holds the stored message, so saving that one again
+     * leaves the chat as it was.
+     */
+    public static Object keepRefreshed(Object callback, Object result) {
+        try {
+            if (callback == null || !(result instanceof List) || ((List<?>) result).isEmpty()) return result;
+            Object fetched = ((List<?>) result).get(0);
+            if (fetched == null || !Boolean.TRUE.equals(call(fetched, "isRecalled"))) return result;
+            Object stored = fieldHolding(callback, fetched.getClass());
+            if (stored == null || !mayKeep(stored)) return result;
+            Object ext = call(fetched, "getExt");
+            String recaller = unsentByAnotherPerson(ext instanceof Map ? (Map<?, ?>) ext : Collections.emptyMap(), stored);
+            if (recaller == null) return result;
+            writeDown(stored, recaller, fieldNamed(callback, MESSAGE_BODY_TYPE));
+            List<Object> kept = new ArrayList<>((List<?>) result);
+            kept.set(0, stored);
+            return kept;
+        } catch (Throwable error) {
+            return result;
+        }
+    }
+
+    /** True when a kept unsend may be written for this stored message: the switch is on, it isn't a clear's replay, and the message isn't unsent already. */
+    private static boolean mayKeep(Object message) throws Exception {
+        if (message == null || Boolean.TRUE.equals(REPLAYING.get()) || !Settings.KEEP_UNSENT_MESSAGES.get()) return false;
+        Object stored = call(message, "getExt");
+        return !(stored instanceof Map && marksUnsent((Map<?, ?>) stored));
+    }
+
+    private static boolean marksUnsent(Map<?, ?> ext) {
+        return "1".equals(ext.get(IS_RECALLED)) || "true".equals(ext.get(RECALLED));
+    }
+
+    /**
+     * Who unsent the message, when it was somebody other than the signed-in account: the uid the
+     * extensions name, else the message's sender, since only the sender can unsend a message.
+     * Null when it was the signed-in account, or nobody is signed in to tell.
+     */
+    private static String unsentByAnotherPerson(Map<?, ?> ext, Object message) throws Exception {
+        String self = SignedInUser.id();
+        if (self == null) return null;
+        Object named = ext.get(RECALL_UID);
+        String recaller = named instanceof String && !((String) named).isEmpty()
+                ? (String) named
+                : String.valueOf(call(message, "getSender"));
+        return recaller.isEmpty() || "0".equals(recaller) || self.equals(recaller) ? null : recaller;
+    }
+
+    private static void writeDown(Object message, String recaller, Object body) {
+        try {
+            Object id = call(message, "getMsgId");
+            Object type = call(message, "getMsgType");
+            Object made = updater;
+            KeptUnsentStore.add(new KeptUnsentStore.Entry(String.valueOf(id), recaller,
+                    type instanceof Number ? ((Number) type).intValue() : 0, encode(body),
+                    System.currentTimeMillis(), made == null ? "" : describe(made)));
+        } catch (Throwable error) {
+            // Not writing it down only costs the mark and the clear. The message is still kept.
+        }
+    }
+
+    private static Object call(Object target, String name) throws Exception {
+        return target.getClass().getMethod(name).invoke(target);
+    }
+
+    /** The first field of the object that can hold a value of this type, other than a plain Object. */
+    private static Object fieldHolding(Object owner, Class<?> type) throws IllegalAccessException {
+        for (Field field : owner.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(field.getModifiers())) continue;
+            if (field.getType() == Object.class || !field.getType().isAssignableFrom(type)) continue;
+            field.setAccessible(true);
+            return field.get(owner);
+        }
+        return null;
+    }
+
+    /** The first field of the object whose declared type has this name. */
+    private static Object fieldNamed(Object owner, String typeName) throws IllegalAccessException {
+        for (Field field : owner.getClass().getDeclaredFields()) {
+            if (java.lang.reflect.Modifier.isStatic(field.getModifiers()) || !field.getType().getName().equals(typeName)) continue;
+            field.setAccessible(true);
+            return field.get(owner);
+        }
+        return null;
     }
 
     /**

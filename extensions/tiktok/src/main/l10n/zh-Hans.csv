@@ -3020,6 +3020,8 @@ Share any comment,分享任意评论
 Share a comment or send it in a chat even when TikTok says it can't be shared.,即使 TikTok 说某条评论不能分享，也可以分享它或在聊天中发送.
 Always show the expand button in comments,始终显示评论中的展开按钮
 Puts the button that stretches the comments over the whole screen on every video. TikTok only gives it to some accounts. Hide the expand button in comments wins if both are on.,在每个视频的评论里都放上把评论拉满整个屏幕的按钮。TikTok 只给部分账号这个按钮。两个开关都打开时，以“隐藏评论中的展开按钮”为准.
+Remember expanded comments,记住展开的评论
+"Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again.",用展开按钮把评论拉满整个屏幕后，接下来的视频也会这样打开评论，直到你再把它缩回去.
 Keep the video full size under comments,评论打开时保持视频原大小
 "The video keeps its size when you open the comments, and the comments cover its lower part instead of pushing it up into a smaller box.",打开评论时视频保持原来的大小，评论盖住视频的下半部分，而不是把视频推到上方的小框里.
 Round the corners on profile grids,个人资料网格显示圆角
@@ -3238,3 +3240,13 @@ Pick which notifications the Inbox badge and the bubble over it don't count. The
 System and other notices,系统及其他通知
 Keep out of the Inbox,不在收件箱中显示
 "Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.",选择永不在收件箱中显示的通知。它们的行会从收件箱中移除，活动页面会在除其自身标签页外的所有列表中隐藏它们，收件箱角标也不再计入它们.
+Hold saves with,长按时的保存方式
+Same as Download,与“下载”相同
+Your other app,你的另一个应用
+"Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here.",你的另一个应用就是在“发送链接到另一个应用程序”中设置的那个。选 Hushfeed 时，即使设置了它，长按也会在这里保存。选“你的另一个应用”时，只有长按会把链接发到那里，其他保存都留在这里.
+Save sound,保存声音
+Save sound button in the share sheet,分享菜单中的“保存声音”按钮
+"Adds Save sound next to Download when you share a video, so you can save just its sound. It uses the format picked under Sound format, and on Android 10 and later it lands in Music under the same folder name as your videos.",分享视频时，在“下载”旁边添加“保存声音”，让你只保存它的声音。它使用在“声音格式”中选择的格式，在 Android 10 及更高版本上，它会保存到 Music 中与你的视频同名的文件夹里.
+This video has no sound to save,该视频没有可保存的声音
+Best quality for Offline videos,离线视频最佳画质
+Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.,以 TikTok 提供的最清晰画质保存离线视频，而不是它通常选用的较低画质。每个视频会占用更多存储空间。你已保存的视频保持不变.

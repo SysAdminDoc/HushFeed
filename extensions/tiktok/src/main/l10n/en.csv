@@ -257,6 +257,7 @@ Added to this account.,Added to this account.
 "Adds Export CSV and Export JSON buttons under the search box, so Search within comments must be on. They save the comments loaded so far to a file you pick, and load every reply under them first.","Adds Export CSV and Export JSON buttons under the search box, so Search within comments must be on. They save the comments loaded so far to a file you pick, and load every reply under them first."
 "Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.","Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on."
 Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview.,Adds Save episodes when you share an episode of a mini drama. It lists the drama's episodes so you can pick several and save them in one go. An episode you haven't unlocked saves only its preview.
+"Adds Save sound next to Download when you share a video, so you can save just its sound. It uses the format picked under Sound format, and on Android 10 and later it lands in Music under the same folder name as your videos.","Adds Save sound next to Download when you share a video, so you can save just its sound. It uses the format picked under Sound format, and on Android 10 and later it lands in Music under the same folder name as your videos."
 "Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it.","Adds Save whole profile when you share someone's profile. It scrolls their grid at a person's pace to load posts, then saves the profile picture, the cover, a details file and the posts in one folder named for the account, in Download. Anything that opens over the profile, like a CAPTCHA, stops it."
 "Adds TikTok's own background play row to the long-press menu, so you pick it for one video and other videos stop as usual. Has no effect while Keep playing in the background is on. Restart TikTok to apply this.","Adds TikTok's own background play row to the long-press menu, so you pick it for one video and other videos stop as usual. Has no effect while Keep playing in the background is on. Restart TikTok to apply this."
 "Adds TikTok's translate button next to the comment count. One tap translates every comment, and another shows the originals again.","Adds TikTok's translate button next to the comment count. One tap translates every comment, and another shows the originals again."
@@ -391,6 +392,7 @@ Bahasa Indonesia,Bahasa Indonesia
 Balance,Balance
 Bend the video at the edges,Bend the video at the edges
 Beside the bar,Beside the bar
+Best quality for Offline videos,Best quality for Offline videos
 Bigger progress bar handle,Bigger progress bar handle
 Bio copied,Bio copied
 Black,Black
@@ -1224,6 +1226,7 @@ Historical values,Historical values
 Hold TikTok's save button to download,Hold TikTok's save button to download
 Hold a gate to choose several,Hold a gate to choose several
 Hold a photo story,Hold a photo story
+Hold saves with,Hold saves with
 Hold speed bubble size,Hold speed bubble size
 Hold speed bubble style,Hold speed bubble style
 Hold speed on Comment,Hold speed on Comment
@@ -1722,6 +1725,7 @@ On screen,On screen
 On. Hushfeed hasn't seen TikTok send any reports since it started.,On. Hushfeed hasn't seen TikTok send any reports since it started.
 "Once a day when TikTok opens, ask GitHub if a newer Hushfeed is out and show a card when it is. The request carries your Hushfeed version and nothing else.","Once a day when TikTok opens, ask GitHub if a newer Hushfeed is out and show a card when it is. The request carries your Hushfeed version and nothing else."
 "Once today's budget runs out, the hold stays and can't be dismissed. The budget settings are locked until the day starts over. Turn this off any time before the budget runs out.","Once today's budget runs out, the hold stays and can't be dismissed. The budget settings are locked until the day starts over. Turn this off any time before the budget runs out."
+"Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again.","Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again."
 One area was checked and everything it needs is here.,One area was checked and everything it needs is here.
 One at a time,One at a time
 One isn't on TikTok anymore,One isn't on TikTok anymore
@@ -2017,6 +2021,7 @@ Recovered recording saved to %1$s,Recovered recording saved to %1$s
 Refresh values,Refresh values
 Refreshing TikTok's current values…,Refreshing TikTok's current values…
 Region,Region
+Remember expanded comments,Remember expanded comments
 Remember saved videos,Remember saved videos
 Remember the last speed,Remember the last speed
 Remembered %1$s,Remembered %1$s
@@ -2114,6 +2119,7 @@ SIM country preset,SIM country preset
 SOCKS5,SOCKS5
 STEM,STEM
 Safety Center,Safety Center
+Same as Download,Same as Download
 Same as Favorites grids,Same as Favorites grids
 Same as Video download quality,Same as Video download quality
 Same as profile grids,Same as profile grids
@@ -2148,6 +2154,8 @@ Save photos,Save photos
 Save photos or a video?,Save photos or a video?
 Save report,Save report
 Save seen history to a file,Save seen history to a file
+Save sound,Save sound
+Save sound button in the share sheet,Save sound button in the share sheet
 Save stopped when Wi-Fi dropped. Retry on Wi-Fi.,Save stopped when Wi-Fi dropped. Retry on Wi-Fi.
 Save subtitles beside videos,Save subtitles beside videos
 Save the cover as well,Save the cover as well
@@ -2202,6 +2210,7 @@ Saved. Open the profile again.,Saved. Open the profile again.
 Saved. Restart TikTok to apply this.,Saved. Restart TikTok to apply this.
 Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.,Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.
 Saves at once,Saves at once
+Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.,Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.
 Saves right now,Saves right now
 "Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies.","Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies."
 "Saves the accounts that follow you, or the ones you follow, as a CSV, JSON or plain text file in Download/Hushfeed. They're read at about the pace of scrolling the list, up to %1$s at a time.","Saves the accounts that follow you, or the ones you follow, as a CSV, JSON or plain text file in Download/Hushfeed. They're read at about the pace of scrolling the list, up to %1$s at a time."
@@ -2853,6 +2862,7 @@ This video has no link to copy,This video has no link to copy
 This video has no original sound to save,This video has no original sound to save
 This video has no sound of its own,This video has no sound of its own
 This video has no sound to identify,This video has no sound to identify
+This video has no sound to save,This video has no sound to save
 This video is already saved,This video is already saved
 This video's sound has no title to look for,This video's sound has no title to look for
 Three at once,Three at once
@@ -3213,6 +3223,8 @@ Your name came up in a LIVE,Your name came up in a LIVE
 "Your network proxy was kept, since a backup can't change it","Your network proxy was kept, since a backup can't change it"
 "Your operator's name, like T-Mobile.","Your operator's name, like T-Mobile."
 "Your operator's numeric code, like 310260.","Your operator's numeric code, like 310260."
+Your other app,Your other app
+"Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here.","Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here."
 Your seen history changed before the import finished. Choose the file again.,Your seen history changed before the import finished. Choose the file again.
 Your settings,Your settings
 "Zero means no limit. Counts the videos Hushfeed advanced past for you, not the ones you swiped yourself, and starts again when the feed is rebuilt or you change this number.","Zero means no limit. Counts the videos Hushfeed advanced past for you, not the ones you swiped yourself, and starts again when the feed is rebuilt or you change this number."

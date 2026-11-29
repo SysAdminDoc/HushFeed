@@ -3022,6 +3022,8 @@ Share any comment,Bagikan komentar apa pun
 Share a comment or send it in a chat even when TikTok says it can't be shared.,Bagikan komentar atau kirim di chat walaupun TikTok bilang komentar itu tidak bisa dibagikan.
 Always show the expand button in comments,Selalu tampilkan tombol perluas di komentar
 Puts the button that stretches the comments over the whole screen on every video. TikTok only gives it to some accounts. Hide the expand button in comments wins if both are on.,"Menaruh tombol yang membentangkan komentar ke seluruh layar di setiap video. TikTok hanya memberikannya ke sebagian akun. Jika keduanya nyala, Sembunyikan tombol perluas di komentar yang berlaku."
+Remember expanded comments,Ingat komentar yang diperluas
+"Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again.","Setelah kamu membentangkan komentar ke seluruh layar dengan tombol perluas, komentar juga terbuka seperti itu di video berikutnya, sampai kamu mengecilkannya lagi."
 Keep the video full size under comments,Pertahankan ukuran penuh video di bawah komentar
 "The video keeps its size when you open the comments, and the comments cover its lower part instead of pushing it up into a smaller box.","Video tetap berukuran sama saat kamu membuka komentar, dan komentar menutupi bagian bawahnya, bukan mendorongnya ke atas ke kotak yang lebih kecil."
 Round the corners on profile grids,Bulatkan sudut di kisi profil
@@ -3240,3 +3242,13 @@ Pick which notifications the Inbox badge and the bubble over it don't count. The
 System and other notices,Notifikasi sistem dan lainnya
 Keep out of the Inbox,Jauhkan dari Kotak Masuk
 "Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.","Pilih notifikasi yang tidak pernah muncul di Kotak Masuk. Barisnya hilang dari Kotak Masuk, halaman Aktivitas tidak menampilkannya di daftar mana pun kecuali tabnya sendiri, dan lencana Kotak Masuk berhenti menghitungnya."
+Hold saves with,Tahan untuk menyimpan dengan
+Same as Download,Sama seperti Unduh
+Your other app,Aplikasi lainmu
+"Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here.","Aplikasi lainmu adalah yang diatur di Kirim tautan ke aplikasi lain. Dengan Hushfeed, menahan tombol tetap menyimpan di sini meskipun itu diatur. Dengan Aplikasi lainmu, hanya menahan tombol yang mengirim tautan ke sana dan semua simpanan lain tetap di sini."
+Save sound,Simpan suara
+Save sound button in the share sheet,Tombol Simpan suara di menu bagikan
+"Adds Save sound next to Download when you share a video, so you can save just its sound. It uses the format picked under Sound format, and on Android 10 and later it lands in Music under the same folder name as your videos.","Menambahkan Simpan suara di sebelah Unduh saat kamu membagikan video, jadi kamu bisa menyimpan suaranya saja. Formatnya mengikuti pilihan di Format suara, dan di Android 10 ke atas berkasnya masuk ke Music dengan nama folder yang sama seperti folder videomu."
+This video has no sound to save,Video ini tidak punya suara untuk disimpan
+Best quality for Offline videos,Kualitas terbaik untuk video offline
+Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.,"Menyimpan video offline dalam kualitas paling tajam yang dimiliki TikTok, bukan kualitas lebih ringan yang biasanya dipilihnya. Setiap video memakan lebih banyak ruang penyimpanan. Video yang sudah kamu simpan tetap seperti semula."

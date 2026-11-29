@@ -3183,6 +3183,8 @@ Share a comment or send it in a chat even when TikTok says it can't be shared.	T
 # context: Comment tools switches; Hide the expand button in comments is another switch's title
 Always show the expand button in comments	Şərhlərdə genişləndirmə düyməsini həmişə göstərin
 Puts the button that stretches the comments over the whole screen on every video. TikTok only gives it to some accounts. Hide the expand button in comments wins if both are on.	Şərhləri bütün ekrana yayan düyməni hər videoya qoyur. TikTok onu yalnız bəzi hesablara verir. Hər ikisi yanılıdırsa, Şərhlərdə genişləndirmə düyməsini gizlədin üstün gəlir.
+Remember expanded comments	Genişləndirilmiş şərhləri yadda saxlayın
+Once you stretch the comments over the whole screen with the expand button, they open that way on the next videos too, until you shrink them again.	Şərhləri genişləndirmə düyməsi ilə bütün ekrana yaydıqdan sonra, növbəti videolarda da belə açılırlar, siz onları yenidən kiçildənə qədər.
 Keep the video full size under comments	Şərhlərin altında videonu tam ölçüdə saxlayın
 The video keeps its size when you open the comments, and the comments cover its lower part instead of pushing it up into a smaller box.	Şərhləri açanda video öz ölçüsünü saxlayır, şərhlər isə onu yuxarı, daha kiçik bir qutuya itələmək əvəzinə aşağı hissəsini örtür.
 # context: Always show publish date grid switch; rounds each profile grid cell's corners
@@ -3516,3 +3518,21 @@ System and other notices	Sistem və digər bildirişlər
 Keep out of the Inbox	Gələnlərdən kənarda saxla
 # context: Summary of the row above; the Activity page is the one TikTok's Activity row in the Inbox opens, with a tab per kind, and the badge is the red count or dot on the Inbox tab
 Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.	Gələnlərdə heç vaxt görünməyəcək bildirişləri seçin. Onların sətirləri Gələnlərdən çıxır, Fəaliyyət səhifəsi onları öz tabından başqa bütün siyahılardan çıxarır və Gələnlər nişanı onları saymır.
+# context: Settings row title under Hold TikTok's save button to download. It picks where a hold on the save button sends the video: the same place as Download, Hushfeed itself, or the other app set in Send links to another app
+Hold saves with	Basıb saxlayanda nə ilə saxlansın
+# context: Choice in the Hold saves with list. The hold goes wherever the share sheet's Download button goes
+Same as Download	Endir kimi
+# context: Choice in the Hold saves with list. It's the app whose ID is typed in Send links to another app
+Your other app	Digər tətbiqiniz
+# context: Note under the Hold saves with choices. Hushfeed and Your other app are two of the choices, and Send links to another app is a row title on the Downloads page
+Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here.	Digər tətbiqiniz Keçidləri başqa tətbiqə göndərin bölməsində təyin olunan tətbiqdir. Hushfeed seçiləndə, o təyin olunsa belə, basıb saxlama burada saxlayır. Digər tətbiqiniz seçiləndə keçidi ora yalnız basıb saxlama göndərir, qalan bütün saxlamalar burada qalır.
+# context: A video's share sheet. Save sound is a button Hushfeed adds after Save cover or Download, and it saves only the video's sound. Keep it about as short as Save cover, since share sheet labels get two short lines under the icon
+Save sound	Səsi saxla
+# context: Downloads settings row title. It turns on the Save sound button in a video's share sheet
+Save sound button in the share sheet	Paylaşma vərəqində Səsi saxla düyməsi
+# context: Summary of the row above. Sound format is a row title on the same page, and Music is the phone's music folder, left in English
+Adds Save sound next to Download when you share a video, so you can save just its sound. It uses the format picked under Sound format, and on Android 10 and later it lands in Music under the same folder name as your videos.	Videonu paylaşanda Endir düyməsinin yanına Səsi saxla əlavə edir, beləliklə yalnız onun səsini saxlaya bilərsiniz. Səs formatı altında seçilən formatdan istifadə edir, Android 10 və daha yeni versiyalarda isə videolarınızla eyni qovluq adı altında Music qovluğuna düşür.
+# context: Toast after tapping Save sound in the share sheet on a post that has no sound Hushfeed can fetch
+This video has no sound to save	Bu videoda saxlanılacaq səs yoxdur
+Best quality for Offline videos	Oflayn videolar üçün ən yaxşı keyfiyyət
+Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.	Oflayn videoları TikTok-un adətən seçdiyi daha yüngül keyfiyyət əvəzinə onun təqdim etdiyi ən aydın keyfiyyətdə saxlayır. Hər video daha çox yaddaş tutur. Artıq saxladığınız videolar olduğu kimi qalır.

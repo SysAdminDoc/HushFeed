@@ -27,6 +27,7 @@ import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -49,7 +50,8 @@ import java.util.Random;
  * Taps wait while a real finger is on the screen, while a panel or the keyboard has the window,
  * and never land on anything that takes a tap. Tapping stops on its own when the room closes, a
  * swipe brings another room in front, TikTok goes to the background, the screen turns off or
- * locks, the switch goes off, or Hushfeed is paused. Main thread only.
+ * locks, the switch goes off, Hushfeed is paused, or there's been nowhere safe to tap for a few
+ * seconds. Main thread only.
  */
 @SuppressWarnings("unused")
 public final class LiveAutoTap {
@@ -57,7 +59,10 @@ public final class LiveAutoTap {
     }
 
     /** Why tapping ended. */
-    enum End { STOPPED, LEFT_ROOM, OTHER_ROOM, BACKGROUND, SCREEN_OFF, SWITCHED_OFF, PANEL, FAILED }
+    enum End { STOPPED, LEFT_ROOM, OTHER_ROOM, BACKGROUND, SCREEN_OFF, SWITCHED_OFF, PANEL, NO_SPOT, FAILED }
+
+    /** Where the diagnostic report says how the taps went: where they landed, or why they didn't. */
+    static final String HOOK_FAMILY = "LIVE auto tap";
 
     static final int MIN_RATE = 1;
     static final int MAX_RATE = 8;
@@ -74,6 +79,10 @@ public final class LiveAutoTap {
     static final long PANEL_AFTER_TAP_MS = 800;
     /** A hold is judged this long after the system's long press, once a menu it opened has the window. */
     static final long HOLD_SETTLE_MS = 150;
+    /** With nowhere safe to tap for this long in a row, tapping stops and a toast says so. */
+    static final long NO_SPOT_MS = 3000;
+    /** Taps held this long in a row get one log line a run saying what holds them. */
+    static final long HELD_NOTE_MS = 2000;
 
     public static final String[] RATE_LABELS = {"2 taps a second", "4 taps a second", "6 taps a second", "8 taps a second"};
     public static final String[] RATE_VALUES = {"2", "4", "6", "8"};
@@ -111,6 +120,13 @@ public final class LiveAutoTap {
     private static float downX;
     private static float downY;
     private static int touchSlop;
+
+    // What a run has told the log so far: each note goes out once a run (#335).
+    private static boolean tapNoted;
+    private static boolean noSpotNoted;
+    private static boolean heldNoted;
+    private static long heldSince;
+    private static String lastNoSpot;
 
     /** True while the switch is on and Hushfeed isn't paused. */
     static boolean enabled() {
@@ -181,8 +197,9 @@ public final class LiveAutoTap {
     /**
      * Paces the taps. Each step first asks whether tapping must end, then whether it must wait,
      * and only then taps and schedules the next step 1000/rate ms away with plus or minus a
-     * quarter of jitter, never under {@link #MIN_GAP_MS}. A stop turns every step still queued
-     * into nothing.
+     * quarter of jitter, never under {@link #MIN_GAP_MS}. Steps that find nowhere to tap for
+     * {@link #NO_SPOT_MS} in a row end it ({@link End#NO_SPOT}) rather than leave it counting 0.
+     * A stop turns every step still queued into nothing.
      */
     static final class Loop {
         interface Host {
@@ -202,6 +219,7 @@ public final class LiveAutoTap {
         private int generation;
         private boolean running;
         private int taps;
+        private int misses;
 
         Loop(Host host, int rate, Random random) {
             this.host = host;
@@ -213,6 +231,7 @@ public final class LiveAutoTap {
             if (running) return;
             running = true;
             taps = 0;
+            misses = 0;
             int current = ++generation;
             host.post(() -> step(current), FIRST_TAP_MS);
         }
@@ -236,6 +255,11 @@ public final class LiveAutoTap {
             return rate;
         }
 
+        /** Steps in a row with nowhere to tap before tapping ends: {@link #NO_SPOT_MS} at this rate, at least 3. */
+        int missLimit() {
+            return (int) Math.max(3, NO_SPOT_MS * rate / 1000);
+        }
+
         long nextGap() {
             long gap = Math.round(1000.0 / rate * (0.75 + 0.5 * random.nextDouble()));
             return Math.max(MIN_GAP_MS, gap);
@@ -252,7 +276,13 @@ public final class LiveAutoTap {
                 host.post(() -> step(current), HOLD_CHECK_MS);
                 return;
             }
-            if (host.tap()) taps++;
+            if (host.tap()) {
+                taps++;
+                misses = 0;
+            } else if (++misses >= missLimit()) {
+                stop(End.NO_SPOT);
+                return;
+            }
             if (running && current == generation) host.post(() -> step(current), nextGap());
         }
     }
@@ -263,7 +293,9 @@ public final class LiveAutoTap {
         }
 
         @Override public boolean holding() {
-            return held();
+            String why = holdReason();
+            noteHeld(why, SystemClock.uptimeMillis());
+            return why != null;
         }
 
         @Override public boolean tap() {
@@ -289,6 +321,8 @@ public final class LiveAutoTap {
             if (why == End.PANEL) {
                 skipSpots = skipAfterCard(skipSpots, lastSpot);
                 Utils.showToastShort(L10n.t("Auto tap stopped"));
+            } else if (why == End.NO_SPOT) {
+                Utils.showToastShort(L10n.t("Auto tap stopped. No safe spot to tap."));
             }
             refresh();
         }
@@ -306,6 +340,10 @@ public final class LiveAutoTap {
             skipSpots = 0;
         }
         lastSpot = -1;
+        tapNoted = false;
+        noSpotNoted = false;
+        heldNoted = false;
+        heldSince = 0;
         watch(activity.getWindow());
         Loop started = new Loop(LIVE_HOST, rate(Settings.LIVE_AUTO_TAP_RATE.get()), RANDOM);
         loop = started;
@@ -351,14 +389,29 @@ public final class LiveAutoTap {
         return started != null && started.equals(now);
     }
 
-    /** Taps wait for a finger on the screen, a panel holding the window, or typing. */
-    private static boolean held() {
-        if (fingerHolds(fingerDown, lastFingerAt, SystemClock.uptimeMillis())) return true;
+    /** What holds the taps: a finger on the screen, a panel holding the window, or typing; null for nothing. */
+    private static String holdReason() {
+        if (fingerHolds(fingerDown, lastFingerAt, SystemClock.uptimeMillis())) return "finger on the screen";
         Activity activity = host.get();
         Window window = activity == null ? null : activity.getWindow();
-        if (window == null || !window.getDecorView().hasWindowFocus()) return true;
+        if (window == null) return "no window";
+        if (!window.getDecorView().hasWindowFocus()) return "window not focused";
         View focus = activity.getCurrentFocus();
-        return focus instanceof EditText && focus.isShown();
+        return focus instanceof EditText && focus.isShown() ? "typing" : null;
+    }
+
+    /** Once a run, taps held {@link #HELD_NOTE_MS} in a row say why in the log and the diagnostic report. */
+    private static void noteHeld(String why, long now) {
+        if (why == null) {
+            heldSince = 0;
+            return;
+        }
+        if (heldSince == 0) heldSince = now;
+        if (heldNoted || now - heldSince < HELD_NOTE_MS) return;
+        heldNoted = true;
+        long held = now - heldSince;
+        Logger.printDebug(() -> "LIVE auto tap held for " + held + " ms: " + why);
+        HookStatus.bound(HOOK_FAMILY, "held: " + why);
     }
 
     static boolean fingerHolds(boolean down, long lastFinger, long now) {
@@ -391,8 +444,10 @@ public final class LiveAutoTap {
      * one, opens nothing. The rows above and below the panes are the battle's own bars there (the
      * host's name, the score, the top supporters), drawn by a Lynx page whose parts take no tap
      * TikTok lists, so in a battle the taps go to the middle of the host's pane as measured on
-     * screen ({@link #PANE_SPOTS}), clear of its edges, the other seats and every Lynx part, or
-     * don't go out at all.
+     * screen ({@link #PANE_SPOTS}), then to a finer grid across it ({@link #PANE_GRID_SPOTS}),
+     * clear of its edges, the other seats and every Lynx part, or don't go out at all. The same
+     * page lays a layer over each pane for what it shows on it (the win streak badge); that layer
+     * passes taps on, so only what sits on it counts ({@link #paneLayer}).
      */
     private static final float[][] SPOTS = {{0.25f, 0.38f}, {0.25f, 0.30f}, {0.25f, 0.46f}, {0.15f, 0.38f}, {0.36f, 0.38f}};
     /**
@@ -405,8 +460,18 @@ public final class LiveAutoTap {
     static final int ABOVE_SEATS = SPOTS.length;
     /** The spot index for taps in the open row between a guest grid's seats and the chat. */
     static final int BELOW_SEATS = SPOTS.length + 1;
-    /** Every spot skipped. */
-    private static final int ALL_SPOTS = (1 << (BELOW_SEATS + 1)) - 1;
+    /** The spot index for taps on the finer grid across a battle's host pane. */
+    static final int PANE_GRID = BELOW_SEATS + 1;
+    /** Every spot a room without a battle tries, skipped. */
+    private static final int ROOM_SPOTS = (1 << (BELOW_SEATS + 1)) - 1;
+    /** Every spot a battle tries, skipped. */
+    private static final int BATTLE_SPOTS = (1 << SPOTS.length) - 1 | 1 << PANE_GRID;
+    /**
+     * The finer grid across the host's pane, as fractions of it, tried nearest the middle first
+     * once something covers all five {@link #PANE_SPOTS}. It keeps to the middle half of the
+     * pane's height, well inside the score bar and timer above it and the supporters under it.
+     */
+    private static final float[][] PANE_GRID_SPOTS = paneGrid();
     /** Across a row by a guest grid, the places tried, from the host's side out, as fractions of the room's width. */
     private static final float[] ROW_SPOTS = {0.25f, 0.15f, 0.36f, 0.06f, 0.45f, 0.55f, 0.65f, 0.75f, 0.85f, 0.94f};
     /** How far into the room's top and bottom a row by a guest grid may go: past it are the room's own bars. */
@@ -452,8 +517,7 @@ public final class LiveAutoTap {
     static float[] pickPoint(int width, int height, List<Rect> taken, List<Rect> seats, List<Rect> drawn,
             boolean battle, int clear, int skip, Random random) {
         if (width <= 0 || height <= 0) return null;
-        Rect pane = splitHost(width, height, seats, clear);
-        if (pane == null && battle) pane = battlePane(width, height, seats);
+        Rect pane = hostPane(width, height, seats, battle, clear);
         if (pane != null || battle) return inBattle(width, height, pane, taken, seats, drawn, clear, skip, random);
         List<Rect> small = new ArrayList<>();
         int top = height;
@@ -495,19 +559,23 @@ public final class LiveAutoTap {
         return null;
     }
 
+    /** The host's pane, the left one of a battle's split or, in a room showing a battle's countdown, its biggest seat on the left; else null. */
+    private static Rect hostPane(int width, int height, List<Rect> seats, boolean battle, int clear) {
+        Rect pane = splitHost(width, height, seats, clear);
+        return pane == null && battle ? battlePane(width, height, seats) : pane;
+    }
+
     /**
      * Taps in a battle: the middle of the host's {@code pane}, at least {@code clear} inside its
      * edges, where the bars around it can't be, and clear of what takes a tap, every other seat
-     * and every Lynx part in {@code drawn}. With no pane measured, the host's side of the room as
-     * in a solo room, clear of the same. Never the rows by the seats: there they're the battle's
-     * bars, and a tap opens a profile or the ranking.
+     * and every Lynx part in {@code drawn} but the pane's own layer. With all five spots covered,
+     * the finer grid across the pane, under the same rules. With no pane measured, the host's
+     * side of the room as in a solo room, clear of the same. Never the rows by the seats: there
+     * they're the battle's bars, and a tap opens a profile or the ranking.
      */
     private static float[] inBattle(int width, int height, Rect pane, List<Rect> taken, List<Rect> seats,
             List<Rect> drawn, int clear, int skip, Random random) {
-        List<Rect> blocked = new ArrayList<>(drawn);
-        for (Rect seat : seats) {
-            if (seat != pane && !background(seat, width, height)) blocked.add(seat);
-        }
+        List<Rect> blocked = blockedInBattle(width, height, pane, seats, drawn);
         for (int i = 0; i < SPOTS.length; i++) {
             if ((skip & (1 << i)) != 0) continue;
             float x;
@@ -515,16 +583,69 @@ public final class LiveAutoTap {
             if (pane != null) {
                 x = pane.left + pane.width() * (PANE_SPOTS[i][0] + (random.nextFloat() - 0.5f) * 0.06f);
                 y = pane.top + pane.height() * (PANE_SPOTS[i][1] + (random.nextFloat() - 0.5f) * 0.06f);
-                if (x < pane.left + clear || x > pane.right - clear || y < pane.top + clear || y > pane.bottom - clear) {
-                    continue;
-                }
+                if (!inside(x, y, pane, clear)) continue;
             } else {
                 x = width * (SPOTS[i][0] + (random.nextFloat() - 0.5f) * 0.06f);
                 y = height * (SPOTS[i][1] + (random.nextFloat() - 0.5f) * 0.06f);
             }
             if (free(x, y, blocked, clear) && free(x, y, taken, clear)) return new float[]{x, y, i};
         }
+        if (pane == null || (skip & (1 << PANE_GRID)) != 0) return null;
+        for (float[] spot : PANE_GRID_SPOTS) {
+            float x = pane.left + pane.width() * (spot[0] + (random.nextFloat() - 0.5f) * 0.03f);
+            float y = pane.top + pane.height() * (spot[1] + (random.nextFloat() - 0.5f) * 0.03f);
+            if (inside(x, y, pane, clear) && free(x, y, blocked, clear) && free(x, y, taken, clear)) {
+                return new float[]{x, y, PANE_GRID};
+            }
+        }
         return null;
+    }
+
+    /** What a battle's taps keep clear of besides the tap targets: the Lynx parts but the pane's own layer, and every other seat. */
+    private static List<Rect> blockedInBattle(int width, int height, Rect pane, List<Rect> seats, List<Rect> drawn) {
+        List<Rect> blocked = new ArrayList<>();
+        for (Rect part : drawn) {
+            if (pane == null || !paneLayer(part, pane)) blocked.add(part);
+        }
+        for (Rect seat : seats) {
+            if (seat != pane && !background(seat, width, height)) blocked.add(seat);
+        }
+        return blocked;
+    }
+
+    /**
+     * Whether a Lynx {@code part} covering half or more of the host's {@code pane} is the layer
+     * the battle's page lays over it (534x934 over a 537x979 pane on a 1080x2316 S22). It holds
+     * what the page shows on the pane, the win streak badge, and passes taps on to the room: taps
+     * in the pane's middle liked battles before the layer was measured. What sits on it is
+     * listed as parts of its own.
+     */
+    static boolean paneLayer(Rect part, Rect pane) {
+        Rect overlap = new Rect();
+        return overlap.setIntersect(part, pane) && area(overlap) * 2 >= area(pane);
+    }
+
+    private static boolean inside(float x, float y, Rect pane, int clear) {
+        return x >= pane.left + clear && x <= pane.right - clear && y >= pane.top + clear && y <= pane.bottom - clear;
+    }
+
+    /** {@link #PANE_GRID_SPOTS}: five across and seven down, nearest the pane's middle first, a pane being about twice as tall as wide. */
+    private static float[][] paneGrid() {
+        float[] across = {0.5f, 0.35f, 0.65f, 0.2f, 0.8f};
+        float[] down = {0.5f, 0.42f, 0.58f, 0.34f, 0.66f, 0.26f, 0.74f};
+        float[][] grid = new float[across.length * down.length][];
+        int next = 0;
+        for (float y : down) {
+            for (float x : across) grid[next++] = new float[]{x, y};
+        }
+        java.util.Arrays.sort(grid, (a, b) -> Float.compare(fromMiddle(a), fromMiddle(b)));
+        return grid;
+    }
+
+    private static float fromMiddle(float[] spot) {
+        float x = spot[0] - 0.5f;
+        float y = (spot[1] - 0.5f) * 2;
+        return x * x + y * y;
     }
 
     /** A seat covering half the room or more: the host's own picture behind everything else. */
@@ -602,11 +723,14 @@ public final class LiveAutoTap {
         return null;
     }
 
-    /** The spots to skip once the tap at {@code spot} opened a card; when every spot has, they all get another go. */
+    /**
+     * The spots to skip once the tap at {@code spot} opened a card; when every spot a room or a
+     * battle tries has, they all get another go.
+     */
     static int skipAfterCard(int skip, int spot) {
-        if (spot < 0 || spot > BELOW_SEATS) return skip;
+        if (spot < 0 || spot > PANE_GRID) return skip;
         int next = skip | (1 << spot);
-        return next == ALL_SPOTS ? 0 : next;
+        return (next & ROOM_SPOTS) == ROOM_SPOTS || (next & BATTLE_SPOTS) == BATTLE_SPOTS ? 0 : next;
     }
 
     /** Whether ({@code x}, {@code y}) is {@code clear} pixels from every rect in {@code taken}. */
@@ -617,6 +741,76 @@ public final class LiveAutoTap {
             }
         }
         return true;
+    }
+
+    // ---- what the log says ------------------------------------------------------------------
+
+    /**
+     * Why {@link #pickPoint} found nowhere to tap, as {kind, detail}: the kind names the layout
+     * and what covered it, short enough for the diagnostic report, and the detail gives the
+     * host's pane and each rect over the place the taps go, in the room's pixels (#335).
+     */
+    static String[] whyNoSpot(int width, int height, List<Rect> taken, List<Rect> seats, List<Rect> drawn,
+            boolean battle, int clear, int skip) {
+        Rect pane = hostPane(width, height, seats, battle, clear);
+        StringBuilder detail = new StringBuilder().append(width).append('x').append(height)
+                .append(battle ? ", battle countdown" : "").append(", ").append(seats.size()).append(" seats")
+                .append(", skipped ").append(Integer.toBinaryString(skip));
+        String where;
+        Rect reach;
+        if (pane != null) {
+            detail.append(", host pane ").append(pane.toShortString());
+            if ((skip & BATTLE_SPOTS) == BATTLE_SPOTS) return new String[]{"battle pane, every spot skipped", detail.toString()};
+            where = "battle pane";
+            // Where a tap in the pane may go: clear of its edges.
+            reach = new Rect(pane);
+            reach.inset(clear, clear);
+        } else {
+            where = battle ? "battle with no host pane, host side" : seats.isEmpty() ? "host side" : "guest grid";
+            // Where the room's five spots can move to.
+            reach = new Rect(Math.round(width * 0.12f), Math.round(height * 0.27f), Math.round(width * 0.39f),
+                    Math.round(height * 0.49f));
+        }
+        List<Rect> parts = new ArrayList<>();
+        List<Rect> layers = new ArrayList<>();
+        for (Rect part : drawn) (pane != null && paneLayer(part, pane) ? layers : parts).add(part);
+        List<Rect> others = new ArrayList<>();
+        for (Rect seat : seats) {
+            if (seat != pane && !background(seat, width, height)) others.add(seat);
+        }
+        List<String> by = new ArrayList<>();
+        if (covering("tap target", taken, reach, clear, detail) > 0) by.add("tap targets");
+        if (covering("Lynx part", parts, reach, clear, detail) > 0) by.add("Lynx parts");
+        if (covering("seat", others, reach, clear, detail) > 0) by.add("seats");
+        covering("pane layer (passes taps)", layers, reach, clear, detail);
+        String kind = where + " covered by " + (by.isEmpty() ? "nothing listed" : android.text.TextUtils.join(" and ", by));
+        return new String[]{kind, detail.toString()};
+    }
+
+    /** Adds each of {@code rects} within {@code clear} of {@code reach} to {@code out}, the first six by name; returns how many. */
+    private static int covering(String label, List<Rect> rects, Rect reach, int clear, StringBuilder out) {
+        int found = 0;
+        for (Rect rect : rects) {
+            if (rect.right + clear <= reach.left || rect.left - clear >= reach.right
+                    || rect.bottom + clear <= reach.top || rect.top - clear >= reach.bottom) {
+                continue;
+            }
+            if (found++ < 6) out.append(", ").append(label).append(' ').append(rect.toShortString());
+        }
+        if (found > 6) out.append(", ").append(found - 6).append(" more ").append(label).append("(s)");
+        return found;
+    }
+
+    /** Where a tap at {@code spot} went, as {kind, detail}, for the run's first tap in the log and the diagnostic report. */
+    static String[] tapPlace(int width, int height, List<Rect> seats, boolean battle, int clear, int spot) {
+        if (spot == ABOVE_SEATS) return new String[]{"row above the seats", seats.size() + " seats"};
+        if (spot == BELOW_SEATS) return new String[]{"row below the seats", seats.size() + " seats"};
+        Rect pane = hostPane(width, height, seats, battle, clear);
+        if (pane != null) {
+            return new String[]{spot == PANE_GRID ? "battle pane grid" : "battle pane spot",
+                    "spot " + spot + ", host pane " + pane.toShortString() + (battle ? ", battle countdown" : "")};
+        }
+        return new String[]{battle ? "battle, host side" : "host side", "spot " + spot + ", " + seats.size() + " seats"};
     }
 
     /**
@@ -673,19 +867,14 @@ public final class LiveAutoTap {
     }
 
     /**
-     * What TikTok's Lynx pages draw over the room, in {@code area}'s coordinates: a Lynx view no
-     * bigger than {@code largest} whole, and the visible parts of a bigger one, which often spans
-     * the room with nothing of its own to tap in most of it. Their parts take taps without being
-     * clickable views, so the tap target scan never sees them.
+     * What TikTok's Lynx pages draw over the room, in {@code area}'s coordinates. Their parts
+     * take taps without being clickable views, so the tap target scan never sees them. See
+     * {@link #part} for which count whole.
      */
     static void lynxParts(View root, Rect area, long largest, List<Rect> out) {
         if (root.getVisibility() != View.VISIBLE) return;
         if (isLynx(root)) {
-            Rect rect = new Rect();
-            if (!root.getGlobalVisibleRect(rect)) return;
-            rect.offset(-area.left, -area.top);
-            if (area(rect) <= largest) out.add(rect);
-            else if (root instanceof ViewGroup) parts((ViewGroup) root, area, largest, out);
+            part(root, area, largest, out);
             return;
         }
         if (root instanceof ViewGroup) {
@@ -694,16 +883,36 @@ public final class LiveAutoTap {
         }
     }
 
-    private static void parts(ViewGroup lynx, Rect area, long largest, List<Rect> out) {
-        for (int i = 0; i < lynx.getChildCount(); i++) {
-            View child = lynx.getChildAt(i);
-            if (child.getVisibility() != View.VISIBLE) continue;
-            Rect rect = new Rect();
-            if (!child.getGlobalVisibleRect(rect)) continue;
-            rect.offset(-area.left, -area.top);
-            if (area(rect) <= largest) out.add(rect);
-            else if (child instanceof ViewGroup) parts((ViewGroup) child, area, largest, out);
+    /**
+     * A Lynx view or one of its parts. One no bigger than a quarter of {@code largest} counts
+     * whole, and so does one up to {@code largest} that holds no view of its own (whatever it
+     * draws, it draws itself). A bigger one counts by the parts it holds: it's a page or a layer
+     * over the room with nothing of its own to tap in most of it, like the layer a battle lays
+     * over each pane (#335), which sat under {@code largest} and once covered the host's pane.
+     */
+    private static void part(View view, Rect area, long largest, List<Rect> out) {
+        Rect rect = new Rect();
+        if (!view.getGlobalVisibleRect(rect)) return;
+        rect.offset(-area.left, -area.top);
+        long size = area(rect);
+        ViewGroup group = view instanceof ViewGroup ? (ViewGroup) view : null;
+        if (size <= largest / 4 || (size <= largest && !holdsShown(group))) {
+            out.add(rect);
+            return;
         }
+        if (group == null) return;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() == View.VISIBLE) part(child, area, largest, out);
+        }
+    }
+
+    private static boolean holdsShown(ViewGroup group) {
+        if (group == null) return false;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            if (group.getChildAt(i).getVisibility() == View.VISIBLE) return true;
+        }
+        return false;
     }
 
     private static boolean isLynx(View view) {
@@ -732,10 +941,27 @@ public final class LiveAutoTap {
         seats(content, seatId(activity), area, seats);
         List<Rect> drawn = new ArrayList<>();
         lynxParts(content, area, quarter, drawn);
-        float[] point = pickPoint(area.width(), area.height(), taken, seats, drawn,
-                battling(content, battleId(activity)), dp(activity, CLEAR_DP), skipSpots, random);
-        if (point == null) return false;
+        boolean battle = battling(content, battleId(activity));
+        int clear = dp(activity, CLEAR_DP);
+        float[] point = pickPoint(area.width(), area.height(), taken, seats, drawn, battle, clear, skipSpots, random);
+        if (point == null) {
+            if (!noSpotNoted) {
+                noSpotNoted = true;
+                String[] why = whyNoSpot(area.width(), area.height(), taken, seats, drawn, battle, clear, skipSpots);
+                lastNoSpot = why[1];
+                Logger.printDebug(() -> "LIVE auto tap found no free spot (" + why[0] + "): " + why[1]);
+                HookStatus.bound(HOOK_FAMILY, "no spot: " + why[0]);
+            }
+            return false;
+        }
         lastSpot = (int) point[2];
+        if (!tapNoted) {
+            tapNoted = true;
+            String[] where = tapPlace(area.width(), area.height(), seats, battle, clear, (int) point[2]);
+            Logger.printDebug(() -> "LIVE auto tap first tap at " + Math.round(point[0]) + "," + Math.round(point[1])
+                    + " of " + area.width() + "x" + area.height() + ": " + where[0] + ", " + where[1]);
+            HookStatus.bound(HOOK_FAMILY, "tap: " + where[0]);
+        }
         float x = area.left + point[0];
         float y = area.top + point[1];
         long downAt = SystemClock.uptimeMillis();
@@ -1019,6 +1245,12 @@ public final class LiveAutoTap {
         skipRoom = null;
         skipSpots = 0;
         lastSpot = -1;
+        lastNoSpot = null;
+    }
+
+    /** The detail of the last run's note on finding nowhere to tap, or null. */
+    static String lastNoSpotForTests() {
+        return lastNoSpot;
     }
 
     /** Stands in for TikTok's seat id, which a test app doesn't have; -1 looks it up again. */

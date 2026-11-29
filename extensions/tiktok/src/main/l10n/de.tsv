@@ -2715,6 +2715,8 @@ Auto tap	Auto-Tippen
 Start tapping this LIVE	Auf dieses LIVE tippen
 Stop tapping this LIVE	Tippen auf dieses LIVE beenden
 Auto tap stopped	Auto-Tippen gestoppt
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	Auto-Tippen gestoppt. Keine sichere Stelle zum Tippen.
 Clean up your account	Konto aufräumen
 Remove all reposts	Alle Reposts entfernen
 Removes every repost from your account one after another.	Löscht alle Reposts deines Kontos nacheinander.

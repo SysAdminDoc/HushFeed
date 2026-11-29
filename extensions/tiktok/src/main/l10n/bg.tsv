@@ -2715,6 +2715,8 @@ Auto tap	Автоматично докосване
 Start tapping this LIVE	Започни докосването в този LIVE
 Stop tapping this LIVE	Спри докосването в този LIVE
 Auto tap stopped	Автоматичното докосване спря
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	Автоматичното докосване спря. Няма безопасно място.
 Clean up your account	Почистване на акаунта
 Remove all reposts	Премахни всички повторни публикации
 Removes every repost from your account one after another.	Премахва всички повторни публикации от акаунта ти една след друга.

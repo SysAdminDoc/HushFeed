@@ -2712,6 +2712,8 @@ Auto tap	Toque automático
 Start tapping this LIVE	Empezar a tocar este LIVE
 Stop tapping this LIVE	Dejar de tocar este LIVE
 Auto tap stopped	Toque automático detenido
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	Toque automático detenido. No hay un sitio seguro.
 Clean up your account	Limpia tu cuenta
 Remove all reposts	Quitar todos los reposts
 Removes every repost from your account one after another.	Elimina uno a uno todos los reposts de tu cuenta.

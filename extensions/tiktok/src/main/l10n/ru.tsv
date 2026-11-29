@@ -2898,6 +2898,8 @@ Auto tap	Автонажатие
 Start tapping this LIVE	Начать нажатия в этом LIVE
 Stop tapping this LIVE	Остановить нажатия в этом LIVE
 Auto tap stopped	Автонажатие остановлено
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	Автонажатие остановлено. Нет безопасного места.
 Clean up your account	Очистка аккаунта
 Remove all reposts	Удалить все репосты
 Removes every repost from your account one after another.	Удаляет все репосты с аккаунта по одному.

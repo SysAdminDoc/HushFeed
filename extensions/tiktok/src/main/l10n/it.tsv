@@ -2712,6 +2712,8 @@ Auto tap	Tocco automatico
 Start tapping this LIVE	Inizia a toccare questo LIVE
 Stop tapping this LIVE	Smetti di toccare questo LIVE
 Auto tap stopped	Tocco automatico interrotto
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	Tocco automatico interrotto. Nessun punto sicuro.
 Clean up your account	Ripulisci il tuo account
 Remove all reposts	Rimuovi tutte le ripubblicazioni
 Removes every repost from your account one after another.	Elimina una alla volta tutte le ripubblicazioni del tuo account.

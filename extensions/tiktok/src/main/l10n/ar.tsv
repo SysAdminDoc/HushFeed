@@ -2963,6 +2963,8 @@ Auto tap	النقر التلقائي
 Start tapping this LIVE	ابدأ النقر على هذا LIVE
 Stop tapping this LIVE	إيقاف النقر على هذا LIVE
 Auto tap stopped	توقف النقر التلقائي
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	توقف النقر التلقائي. لا يوجد مكان آمن للنقر.
 Clean up your account	تنظيف حسابك
 Remove all reposts	إزالة جميع عمليات إعادة النشر
 Removes every repost from your account one after another.	يزيل كل إعادة نشر من حسابك واحدة تلو الأخرى.

@@ -2712,6 +2712,8 @@ Auto tap	Avto toxunma
 Start tapping this LIVE	Bu LIVE-a toxunmağa başla
 Stop tapping this LIVE	Bu LIVE-a toxunmanı dayandır
 Auto tap stopped	Avto toxunma dayandı
+# context: Toast when Auto tap in a LIVE room stops on its own because every place it could tap on the host's side is covered by something that would open when tapped
+Auto tap stopped. No safe spot to tap.	Avto toxunma dayandı. Təhlükəsiz yer yoxdur.
 Clean up your account	Hesabınızı təmizləyin
 Remove all reposts	Bütün yenidən paylaşmaları silin
 Removes every repost from your account one after another.	Hesabınızdakı bütün yenidən paylaşmaları bir-bir silir.

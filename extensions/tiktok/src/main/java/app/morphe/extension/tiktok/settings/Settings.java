@@ -1956,6 +1956,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_PROFILE_ADD_FRIENDS = new BooleanSetting("hide_profile_add_friends", FALSE);
     /** The Balance cell in your profile's menu (#194). Read each time the menu is built. */
     public static final BooleanSetting HIDE_PROFILE_MENU_BALANCE = new BooleanSetting("hide_profile_menu_balance", FALSE);
+    /** TikTok's coin purchase pages, Get Coins and the pay SDK's recharge page or sheet (#565). Read as each opens. */
+    public static final BooleanSetting HIDE_COIN_PURCHASES = new BooleanSetting("hide_coin_purchases", FALSE);
     /** The row of app icons under TikTok Minis in your profile's menu (#230). Read each time the menu is built. */
     public static final BooleanSetting HIDE_PROFILE_MENU_MINIS_ICONS = new BooleanSetting("hide_profile_menu_minis_icons", FALSE);
     public static final BooleanSetting HIDE_VISUAL_SEARCH = new BooleanSetting("hide_visual_search", FALSE);

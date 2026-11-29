@@ -62,7 +62,8 @@ val hideProfileShortcutsPatch = bytecodePatch(
         "TikTok Studio or Your orders, and the profile tabs you pick, like Reposts or Liked " +
         "videos, with the tabs that stay in your order. It can hide the Thoughts bubble, the " +
         "Add bio prompt and the tip bubbles on your own profile, plus Balance and the TikTok " +
-        "Minis icons in your profile's menu. It can " +
+        "Minis icons in your profile's menu, and close the Get Coins page and coin package " +
+        "sheets as they open. It can " +
         "also turn Thoughts on for accounts " +
         "TikTok left out. Starts off. Turn it on in Hushfeed settings > App, then restart TikTok.",
     default = true,
@@ -127,6 +128,15 @@ val hideProfileShortcutsPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out Hide Balance in the newer profile menu on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // Hide coin purchases (#565): the Get Coins web page Balance links to and the pay SDK's
+        // recharge page or sheet close as they open. Held by CoinPurchasePagesAnchorsTest.
+        val coinPages = try {
+            resolveCoinPurchaseHooks()
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Hide coin purchases on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // Turn on Thoughts (#186), the other way round from hiding them: TikTok's two Thoughts
         // gates answer yes behind a switch that starts off. Held by SwitchedReturnFixturesTest.
         val thoughtsGates = try {
@@ -185,6 +195,13 @@ val hideProfileShortcutsPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableProfileMenuCells()V",
+            )
+        }
+        if (coinPages != null) {
+            coinPages.install()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableCoinPurchasePages()V",
             )
         }
         if (thoughtsGates != null) {

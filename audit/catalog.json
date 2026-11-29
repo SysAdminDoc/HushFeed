@@ -8604,6 +8604,12 @@
     "row": "Hide Balance in the profile menu"
    },
    {
+    "key": "hide_coin_purchases",
+    "default": false,
+    "type": "bool",
+    "row": "Hide coin purchases"
+   },
+   {
     "key": "hide_profile_menu_minis_icons",
     "default": false,
     "type": "bool",

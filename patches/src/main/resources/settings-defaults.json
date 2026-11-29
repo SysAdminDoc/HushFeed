@@ -499,6 +499,7 @@
     ],
     "Hide profile shortcuts": [
       "hide_profile_menu_balance",
+      "hide_coin_purchases",
       "hide_profile_menu_minis_icons",
       "hidden_profile_shortcuts",
       "profile_shortcut_picks",
@@ -2662,6 +2663,12 @@
     "hide_clear_display_controls": {
       "field": "HIDE_CLEAR_DISPLAY_CONTROLS",
       "key": "hide_clear_display_controls",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_coin_purchases": {
+      "field": "HIDE_COIN_PURCHASES",
+      "key": "hide_coin_purchases",
       "type": "boolean",
       "default": false
     },

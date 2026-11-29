@@ -496,6 +496,7 @@
     ],
     "Hide profile shortcuts": [
       "HIDE_PROFILE_MENU_BALANCE",
+      "HIDE_COIN_PURCHASES",
       "HIDE_PROFILE_MENU_MINIS_ICONS",
       "HIDDEN_PROFILE_SHORTCUTS",
       "PROFILE_SHORTCUT_PICKS",

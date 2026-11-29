@@ -531,6 +531,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                         Settings.HIDE_PROFILE_MENU_MINIS_ICONS
                 ));
             }
+            if (SettingsStatus.coinPurchasePagesEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide coin purchases",
+                        "Close TikTok's Get Coins page and its coin package sheets as they open, so no "
+                                + "coin packages or prices show. Your coins, gifts and Balance stay as they are.",
+                        Settings.HIDE_COIN_PURCHASES
+                ));
+            }
         }
         if (SettingsStatus.profileBackgroundEnabled) {
             addPreference(new TogglePreference(

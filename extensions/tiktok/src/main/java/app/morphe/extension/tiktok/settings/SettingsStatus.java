@@ -1023,6 +1023,13 @@ public class SettingsStatus {
         profileMenuCellsEnabled = true;
     }
 
+    /** Hide profile shortcuts hooked the Get Coins web page and the pay SDK's recharge page (#565). */
+    public static boolean coinPurchasePagesEnabled = false;
+
+    public static void enableCoinPurchasePages() {
+        coinPurchasePagesEnabled = true;
+    }
+
     /** Hide profile shortcuts found the profile pager's tab list and TikTok's tab names, and hooked them. */
     public static boolean profileTabsEnabled = false;
 

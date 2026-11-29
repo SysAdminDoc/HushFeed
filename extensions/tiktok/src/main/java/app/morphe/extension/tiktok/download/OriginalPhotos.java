@@ -53,12 +53,24 @@ public final class OriginalPhotos {
      * a tap is never a tap that did nothing.
      */
     public static void startFromButton(Object aweme, Context context) {
+        startFromButton(aweme, context, false);
+    }
+
+    /**
+     * A hold on TikTok's save button, the same save as {@link #startFromButton} with the hold's
+     * own say over the app in Send links to another app (#570).
+     */
+    public static void startFromHold(Object aweme, Context context) {
+        startFromButton(aweme, context, true);
+    }
+
+    private static void startFromButton(Object aweme, Context context, boolean hold) {
         if (aweme == null || context == null) {
             Utils.showToastShort(L10n.t("No video selected. Open a video first."));
             return;
         }
         if (PlayableVideo.refusedUpFront(aweme)) return;
-        if (ExternalDownloader.handOff(aweme, context)) return;
+        if (hold ? ExternalDownloader.handOffHold(aweme, context) : ExternalDownloader.handOff(aweme, context)) return;
         if (QualityChoice.offer(aweme, context)) return;
         if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, aweme);
         if (VideoDownloads.start(aweme, context)) return;

@@ -279,6 +279,15 @@
           "values": null
         },
         {
+          "key": "hold_save_with",
+          "title": "Default: hold save with",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "same",
+          "values": null
+        },
+        {
           "key": "download_button_position",
           "title": "Default: download button position",
           "description": null,
@@ -9106,6 +9115,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "hold_save_with",
+          "title": "Default: hold save with",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "same",
           "values": null
         },
         {

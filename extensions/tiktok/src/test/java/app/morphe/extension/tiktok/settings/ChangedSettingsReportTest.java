@@ -136,7 +136,7 @@ public class ChangedSettingsReportTest {
                 "download_video_quality", "feed_navigation_tabs", "feed_text_backdrop", "feed_text_color",
                 "follow_list_export_format",
                 "glass_bar_height", "glass_blur_strength",
-                "glass_corners", "glass_haptic_style", "glass_opacity", "hold_speed", "hold_speed_hud_style", "hushfeed_language",
+                "glass_corners", "glass_haptic_style", "glass_opacity", "hold_save_with", "hold_speed", "hold_speed_hud_style", "hushfeed_language",
                 "hold_speed_slide_axis",
                 "live_auto_tap_rate", "live_button_size", "live_card_background", "live_card_text", "live_min_max_followers",
                 "live_min_max_viewers", "live_record_quality", "live_record_source", "live_start_quality", "liked_grid_sort", "favorites_grid_sort", "collection_grid_sort", "long_press_action", "min_max_comments", "min_max_favourites",

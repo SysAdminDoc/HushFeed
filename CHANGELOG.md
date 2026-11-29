@@ -4,6 +4,7 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+* New `Hold saves with` row right under `Hold TikTok's save button to download`. `Same as Download` keeps things as they were. `Hushfeed` saves the video here even when `Send links to another app` is set, so Download can go to your other app while the hold saves here. `Your other app` does the opposite, and only the hold sends the link to that app. A tap on the save button still adds the video to Favorites right away (#570).
 * With `Hide Play Store update offer` patched in, TikTok Shop loads again instead of showing ERROR LOADING. TikTok's own code reads the real version number now, and only the Play Store sees the raised one (#506).
 * Add to Spotify opens Spotify's sign-in page inside TikTok when the Spotify app on your phone turns TikTok down, which a patched or re-signed Spotify does. It used to send you to Spotify's Play Store page (#569).
 * `Auto tap` in a LIVE battle taps the host's own video now. In 0.85.0 its battle taps hit the streamer's name at the top, which opened their profile, or the supporters bar at the bottom, which opened the ranking. The taps stay on the host's side, away from the bars above and below the videos and the badges the battle puts on them, and if something covers the middle they find another open spot on the host's video. If there's nowhere safe to tap for about 3 seconds, Auto tap stops and a toast says so, instead of sitting at 0 (#335).

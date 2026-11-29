@@ -1297,6 +1297,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         "Press and hold the save button in the right column to save the video with your download "
                                 + "settings. A tap still adds it to Favorites. It wins over Hold speed on Favorites.",
                         Settings.HOLD_SAVE_TO_DOWNLOAD));
+                // #570: the hold and Download can go to different places.
+                addPreference(new ChoicePreference(context, "Hold saves with", Settings.HOLD_SAVE_WITH,
+                        new String[]{"Same as Download", "Hushfeed", "Your other app"},
+                        new String[]{"same", "hushfeed", "app"})
+                        .withNote("Your other app is the one set in Send links to another app. With Hushfeed, "
+                                + "the hold saves here even when that's set. With Your other app, only the hold "
+                                + "sends the link there and every other save stays here."));
             }
         }
         // Three more long presses, each its own patch. They sat under Player on the App page,

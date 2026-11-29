@@ -1389,6 +1389,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting VIDEO_BUTTONS_OVER_RAIL = new BooleanSetting("video_buttons_over_rail", FALSE);
     /** Holding TikTok's own save button in the right column downloads the video (#433). */
     public static final BooleanSetting HOLD_SAVE_TO_DOWNLOAD = new BooleanSetting("hold_save_to_download", FALSE);
+    /**
+     * What that hold saves with (#570): "same" as Download, "hushfeed" saves here even with Send
+     * links to another app set, "app" sends the link to that app and leaves every other save here.
+     */
+    public static final StringSetting HOLD_SAVE_WITH = new StringSetting("hold_save_with", "same", false,
+            Setting.parent(HOLD_SAVE_TO_DOWNLOAD));
     /** TikTok's audio focus waits for a video to play, so opening the app or a chat leaves other apps' music alone (#283). */
     public static final BooleanSetting FOCUS_WAITS_FOR_VIDEO = new BooleanSetting("focus_waits_for_video", FALSE);
     public static final BooleanSetting HIDE_FEED_CAPTION = new BooleanSetting("hide_feed_caption", FALSE);

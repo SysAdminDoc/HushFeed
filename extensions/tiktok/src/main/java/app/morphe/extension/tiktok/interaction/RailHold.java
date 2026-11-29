@@ -131,10 +131,13 @@ public final class RailHold {
         return Button.FAVORITES.skipsMenu();
     }
 
-    /** Saves the video on screen with the download settings, as a hold on Favorites does. */
+    /**
+     * Saves the video on screen with the download settings, as a hold on Favorites does, and
+     * with the app Hold saves with picks (#570).
+     */
     private static void saveOnScreen() {
         Context context = Utils.getActivity();
-        OriginalPhotos.startFromButton(GestureActions.onScreenAweme(),
+        OriginalPhotos.startFromHold(GestureActions.onScreenAweme(),
                 context != null ? context : Utils.getContext());
     }
 

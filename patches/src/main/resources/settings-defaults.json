@@ -9,6 +9,7 @@
     "Advanced downloads": [
       "download_button",
       "hold_save_to_download",
+      "hold_save_with",
       "download_button_position",
       "download_video_quality",
       "download_video_codec",
@@ -702,6 +703,7 @@
       "rail_hold_share",
       "rail_hold_favorites",
       "hold_save_to_download",
+      "hold_save_with",
       "long_press_full_menu_on_profiles",
       "long_press_full_menu_in_search",
       "long_press_compact_menu",
@@ -3517,6 +3519,12 @@
       "key": "hold_save_to_download",
       "type": "boolean",
       "default": false
+    },
+    "hold_save_with": {
+      "field": "HOLD_SAVE_WITH",
+      "key": "hold_save_with",
+      "type": "string",
+      "default": "same"
     },
     "hold_speed": {
       "field": "HOLD_SPEED",

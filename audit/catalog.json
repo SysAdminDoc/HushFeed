@@ -11826,6 +11826,12 @@
     "default": false,
     "type": "bool",
     "row": "Hold TikTok's save button to download"
+   },
+   {
+    "key": "hold_save_with",
+    "default": "same",
+    "type": "string",
+    "row": "Hold saves with"
    }
   ],
   "surface": "feed",

@@ -6602,7 +6602,7 @@
     },
     {
       "name": "Hide profile shortcuts",
-      "description": "Hides the shortcuts you pick from the row under a profile's bio, like TikTok Studio or Your orders, and the profile tabs you pick, like Reposts or Liked videos, with the tabs that stay in your order. It can hide the Thoughts bubble, the Add bio prompt and the tip bubbles on your own profile, plus Balance and the TikTok Minis icons in your profile's menu. It can also turn Thoughts on for accounts TikTok left out. Starts off. Turn it on in Hushfeed settings > App, then restart TikTok.",
+      "description": "Hides the shortcuts you pick from the row under a profile's bio, like TikTok Studio or Your orders, and the profile tabs you pick, like Reposts or Liked videos, with the tabs that stay in your order. It can hide the Thoughts bubble, the Add bio prompt and the tip bubbles on your own profile, plus Balance and the TikTok Minis icons in your profile's menu, and close the Get Coins page and coin package sheets as they open. It can also turn Thoughts on for accounts TikTok left out. Starts off. Turn it on in Hushfeed settings > App, then restart TikTok.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -6641,6 +6641,15 @@
         {
           "key": "hide_profile_menu_balance",
           "title": "Default: hide profile menu balance",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_coin_purchases",
+          "title": "Default: hide coin purchases",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

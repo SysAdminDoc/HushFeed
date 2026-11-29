@@ -17,6 +17,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -144,6 +145,90 @@ class CommentSheetGatesAnchorsTest {
 
         val free = click.getFreeRegisterProvider(site.index, 1, listOf(site.height, site.gap)).getFreeRegister4Bit()
         assertTrue("$version: v$free is the height or the gap", free != site.height && free != site.gap)
+    }
+
+    /**
+     * #558: Remember expanded comments records the expand click's own state and taps the button
+     * again. The click writes one container flag, true on its way to stretching the sheet and
+     * false on its way back, and reads that flag to pick the way. The container hands the button
+     * a new click in one place: the click is built with the sheet and passed straight to a call
+     * that sets it on the TuxIconView the container keeps, which the click updates too.
+     */
+    @Test
+    fun `the expand click's state and the button it is handed to can be reached`() = Fixtures.forEachDeclared { apk ->
+        val version = Fixtures.versionOf(apk)
+        val classes = classes(apk)
+        val (listener, click) = classes.values.flatMap { classDef ->
+            classDef.methods.filter { CommentSheetExpandClickFingerprint.takes(it, classDef) }.map { classDef to it }
+        }.single()
+        val code = click.code()
+
+        val writes = click.expandFlagWrites()
+        assertEquals(
+            "$version: what the expanded flag is set to, write by write",
+            listOf(setOf(1), setOf(0)),
+            writes.map { (at, value) -> literalsReaching(code, at, value) },
+        )
+        val flag = code[writes.first().first].getReference<FieldReference>()!!
+        assertEquals("$version: the flag's type", "Z", flag.type)
+        val read = code.indexOfFirst { it.opcode == Opcode.IGET_BOOLEAN && it.getReference<FieldReference>()?.name == flag.name }
+        assertTrue("$version: the click no longer reads its flag before writing it", read in 0 until writes.first().first)
+        val windowHeight = code.indexOfFirst { it.getReference<MethodReference>()?.name == "getSecond" }
+        assertTrue(
+            "$version: the true write is no longer on the way that stretches the sheet",
+            writes.first().first < windowHeight && windowHeight < writes.last().first,
+        )
+
+        val site = expandButtonBindSite(classes.getValue(CONTAINER).methods, listener.type)
+        val bind = site.method.code()
+        val button = lastWrite(bind, site.index - 1, site.button)?.takeIf { it.opcode == Opcode.IGET_OBJECT }
+            ?.getReference<FieldReference>()
+        assertEquals("$version: the button's field", CONTAINER, button?.definingClass)
+        assertEquals("$version: the button's type", TUX_ICON, button?.type)
+        assertTrue(
+            "$version: the click no longer updates the button the container hands it to",
+            code.any { it.opcode == Opcode.IGET_OBJECT && it.getReference<FieldReference>()?.name == button!!.name },
+        )
+
+        // The listener keeps the sheet it was built with in the field the click measures.
+        val init = bind[site.index - 2].getReference<MethodReference>()!!
+        val sheetParameter = init.parameterTypes.map { it.toString() }.indexOf("Landroid/view/ViewGroup;")
+        val constructor = listener.methods.single { it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == init.parameterTypes.map(CharSequence::toString) }
+        val stored = constructor.code().single { put ->
+            put.opcode == Opcode.IPUT_OBJECT && (put as TwoRegisterInstruction).registerA == constructor.implementation!!.registerCount - init.parameterTypes.size + sheetParameter
+        }.getReference<FieldReference>()!!
+        assertEquals("$version: the field the listener keeps the sheet in", "Landroid/view/ViewGroup;", stored.type)
+        assertTrue(
+            "$version: the click no longer measures the sheet it was built with",
+            code.any { it.opcode == Opcode.IGET_OBJECT && it.getReference<FieldReference>()?.name == stored.name },
+        )
+
+        // The call after the build sets the click on its first argument, the button.
+        val setter = bind[site.index - 1].getReference<MethodReference>()!!
+        val body = classes.getValue(setter.definingClass).methods.single {
+            it.name == setter.name && it.parameterTypes.map(CharSequence::toString) == setter.parameterTypes.map(CharSequence::toString)
+        }
+        val firstArgument = body.implementation!!.registerCount - 2
+        assertTrue(
+            "$version: the call after the build no longer sets the click on the button",
+            body.code().any { set ->
+                set.getReference<MethodReference>()?.name == "setOnClickListener" &&
+                    (set as? FiveRegisterInstruction)?.registerC == firstArgument
+            },
+        )
+    }
+
+    /**
+     * The narrow literal in [register] on each way into [index]: falling in from the line above
+     * and every branch that lands on it, since a write a branch jumps to is fed from that branch.
+     */
+    private fun literalsReaching(code: List<Instruction>, index: Int, register: Int): Set<Int?> {
+        val addresses = code.runningFold(0) { at, instruction -> at + instruction.codeUnits }
+        val branches = code.indices.filter { at ->
+            (code[at] as? OffsetInstruction)?.let { addresses[at] + it.codeOffset == addresses[index] } == true
+        }
+        val fallsIn = index > 0 && code[index - 1].opcode.canContinue()
+        return (branches + listOfNotNull(index.takeIf { fallsIn })).map { literalIn(code, it, register) }.toSet()
     }
 
     /** The static lazy field a key's reader goes into: `<clinit>` news the reader and stores it. */

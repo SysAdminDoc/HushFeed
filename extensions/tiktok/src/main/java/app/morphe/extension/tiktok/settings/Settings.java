@@ -2073,6 +2073,16 @@ public class Settings extends BaseSettings {
     /** Answers two comment sheet experiments, read once per TikTok start (#479, CommentSheetGates). */
     public static final BooleanSetting SHOW_COMMENT_EXPAND_BUTTON =
             new BooleanSetting("show_comment_expand_button", FALSE, true);
+    /** The comments open the way their expand button last left them (#558, ExpandedComments). */
+    public static final BooleanSetting REMEMBER_COMMENTS_EXPANDED =
+            new BooleanSetting("remember_comments_expanded", FALSE);
+    /**
+     * Whether the expand button last left the comments stretched, kept while
+     * {@link #REMEMBER_COMMENTS_EXPANDED} is on. No row of its own. How one phone's screen was
+     * left, so it stays out of backups like {@link #LIVE_ROOM_INFO_COLLAPSED}.
+     */
+    public static final BooleanSetting COMMENTS_LEFT_EXPANDED =
+            new BooleanSetting("comments_left_expanded", FALSE, false, false);
     public static final BooleanSetting KEEP_VIDEO_SIZE_UNDER_COMMENTS =
             new BooleanSetting("keep_video_size_under_comments", FALSE, true);
     public static final BooleanSetting LARGER_COMMENT_LIKE_TARGET =

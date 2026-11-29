@@ -193,6 +193,7 @@
       "hide_comment_close_button",
       "hide_comment_expand_button",
       "show_comment_expand_button",
+      "remember_comments_expanded",
       "keep_video_size_under_comments",
       "share_any_comment",
       "larger_comment_like_target"
@@ -4648,6 +4649,12 @@
       "key": "remember_clear_display_on_scroll",
       "type": "boolean",
       "default": true
+    },
+    "remember_comments_expanded": {
+      "field": "REMEMBER_COMMENTS_EXPANDED",
+      "key": "remember_comments_expanded",
+      "type": "boolean",
+      "default": false
     },
     "remember_live_quality": {
       "field": "REMEMBER_LIVE_QUALITY",

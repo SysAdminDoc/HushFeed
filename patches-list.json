@@ -2549,6 +2549,15 @@
           "values": null
         },
         {
+          "key": "remember_comments_expanded",
+          "title": "Default: remember comments expanded",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "keep_video_size_under_comments",
           "title": "Default: keep video size under comments",
           "description": null,

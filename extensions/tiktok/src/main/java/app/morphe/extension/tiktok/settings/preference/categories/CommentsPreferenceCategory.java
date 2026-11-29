@@ -322,6 +322,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Remember expanded comments",
+                    "Once you stretch the comments over the whole screen with the expand button, "
+                            + "they open that way on the next videos too, until you shrink them again.",
+                    Settings.REMEMBER_COMMENTS_EXPANDED
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Keep the video full size under comments",
                     "The video keeps its size when you open the comments, and the comments cover "
                             + "its lower part instead of pushing it up into a smaller box.",

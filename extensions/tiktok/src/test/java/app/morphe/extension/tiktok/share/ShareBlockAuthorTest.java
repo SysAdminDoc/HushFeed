@@ -197,6 +197,20 @@ public class ShareBlockAuthorTest {
         assertEquals("300", CurrentVideoAuthor.get().uid);
     }
 
+    /** A photo post's sheet comes as "aweme_photo" (48.0.4), and its creator can be blocked too. */
+    @Test public void aPhotoPostSheetGetsTheActionAndAStoryHighlightDoesNot() {
+        AwemeSharePackage photos = sheet("200");
+        photos.itemType = "aweme_photo";
+        List<?> finished = ShareBlockAuthor.actions(photos, row());
+        assertEquals(4, finished.size());
+        assertEquals(ShareBlockAuthor.KEY, ((Action) finished.get(2)).key());
+
+        List<Object> nativeRow = row();
+        AwemeSharePackage highlight = sheet("200");
+        highlight.itemType = "story_highlight";
+        assertSame(nativeRow, ShareBlockAuthor.actions(highlight, nativeRow));
+    }
+
     @Test public void ownUnknownSignedOutAndUnreviewedSurfacesGetNoAction() {
         List<Object> row = row();
         assertSame(row, ShareBlockAuthor.actions(sheet("100"), row));

@@ -213,6 +213,22 @@ public class ShareSaveSoundTest {
         assertFalse(AudioDownloads.hasSound(null));
     }
 
+    /** TikTok builds a photo post's sheet as "aweme_photo", not "aweme" (#562, 48.0.4). */
+    @Test public void aPhotoPostSheetGetsTheButtonAndAStoryHighlightDoesNot() {
+        PhotoPost photos = new PhotoPost("10");
+        photos.music = new Music("https://one.example/song.m4a");
+        AwemeSharePackage photoSheet = new AwemeSharePackage(photos);
+        photoSheet.itemType = "aweme_photo";
+        List<?> finished = ShareSaveSound.actions(photoSheet, row());
+        assertEquals(4, finished.size());
+        assertTrue(ShareSaveSound.owns(finished.get(2)));
+
+        List<Object> nativeRow = row();
+        AwemeSharePackage highlight = sheet("11");
+        highlight.itemType = "story_highlight";
+        assertSame(nativeRow, ShareSaveSound.actions(highlight, nativeRow));
+    }
+
     @Test public void turningItOffTakesABuiltButtonBackOut() {
         AwemeSharePackage sheet = sheet("10");
         List<?> finished = ShareSaveSound.actions(sheet, row());

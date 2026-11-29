@@ -4,13 +4,14 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+* `Block this creator` shows up in a photo post's share sheet now, not just a video's. TikTok builds that sheet as a separate kind of share, and the button only looked for videos.
 * `Keep unsent messages` also covers a message that was sent and unsent while TikTok was closed or offline. When TikTok's servers still send what it said, it stays in the chat, marked unsent (#568).
 * New `Best quality for Offline videos` switch in Downloads. With it on, videos TikTok saves for offline viewing keep the sharpest quality it offers instead of the lighter one it usually picks, so each takes more storage. It starts off, and videos you already saved stay as they are (#563).
 * With no connection at all, like in airplane mode, `Video bitrate limit` doesn't use its mobile data choice anymore. On the offline page that could ask for a quality the download never saved (#563).
 * New `Remember expanded comments` switch under Comments. Once you stretch the comments with the expand button, they open that way on the next videos too, until you shrink them again. It starts off (#558).
 * The comment filter button sits beside the translate button at the top of the comments now, instead of on top of it (#558).
 * `Hide Balance in the profile menu` also hides the row when TikTok calls it Wallet, and the Balance row in the sheet some accounts get from the same button (#194).
-* New `Save sound button in the share sheet` switch in Downloads, right after the Save cover one. With it on, a video's share sheet gets a `Save sound` button next to Download that saves just the sound, in the format picked under `Sound format`, even with `Save the sound as well` off. On Android 10 and later the file lands in Music, in a folder with the same name your videos use, and a photo post saves its song (#562).
+* New `Save sound button in the share sheet` switch in Downloads, right after the Save cover one. With it on, the share sheet of a video or a photo post gets a `Save sound` button near Download that saves just the sound, in the format picked under `Sound format`, even with `Save the sound as well` off. On Android 10 and later the file lands in Music, in a folder with the same name your videos use, and a photo post saves its song (#562).
 * New `Hold saves with` row right under `Hold TikTok's save button to download`. `Same as Download` keeps things as they were. `Hushfeed` saves the video here even when `Send links to another app` is set, so Download can go to your other app while the hold saves here. `Your other app` does the opposite, and only the hold sends the link to that app. A tap on the save button still adds the video to Favorites right away (#570).
 * With `Hide Play Store update offer` patched in, TikTok Shop loads again instead of showing ERROR LOADING. TikTok's own code reads the real version number now, and only the Play Store sees the raised one (#506).
 * Add to Spotify opens Spotify's sign-in page inside TikTok when the Spotify app on your phone turns TikTok down, which a patched or re-signed Spotify does. It used to send you to Spotify's Play Store page (#569).

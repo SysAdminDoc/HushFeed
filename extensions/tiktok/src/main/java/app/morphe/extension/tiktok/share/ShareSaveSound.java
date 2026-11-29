@@ -130,7 +130,7 @@ public final class ShareSaveSound {
 
     private static Object post(Object sharePackage) {
         if (sharePackage == null || !POST_PACKAGE.equals(sharePackage.getClass().getName())
-                || !"aweme".equals(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
+                || !ShareSurface.isPost(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
         Object aweme = Reflect.readField(sharePackage, "aweme");
         return aweme instanceof Aweme ? aweme : null;
     }

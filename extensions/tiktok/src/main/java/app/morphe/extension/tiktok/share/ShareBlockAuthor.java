@@ -209,7 +209,7 @@ public final class ShareBlockAuthor {
 
     private static Post post(Object sharePackage) {
         if (sharePackage == null || !POST_PACKAGE.equals(sharePackage.getClass().getName())
-                || !"aweme".equals(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
+                || !ShareSurface.isPost(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
         Object aweme = Reflect.readField(sharePackage, "aweme");
         if (!(aweme instanceof Aweme)) return null;
         Object user = Reflect.invoke(aweme, "getAuthor");

@@ -11,6 +11,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import org.junit.After;
@@ -191,9 +192,11 @@ public class CommentHeaderButtonsTest {
     }
 
     /**
-     * TikTok's 47.9.3 header row (layout z2): the close X at the end, the expand chevron to its
-     * start, and to the chevron's start the translate intro anchor (an empty frame that is always
-     * visible), the translate icon and the banner holder, which is as wide as the row.
+     * TikTok's header row (47.9.3's layout z2, 48.0.4's z_): the close X at the end, the expand
+     * chevron to its start, and to the chevron's start the translate intro anchor (an empty frame
+     * that is always visible), the translate icon, the translated icon TikTok swaps in for it
+     * once the comments are translated, the comment filter icon (48.0.4, hidden until TikTok's
+     * newest-first sort shows it) and the banner holder, which is as wide as the row.
      */
     private static final class BannerRow {
         /** The top bar holder's end margin as TikTok sets it, clearing only the close X. */
@@ -201,7 +204,7 @@ public class CommentHeaderButtonsTest {
         final FrameLayout container;
         final RelativeLayout row;
         final View bar, closeButton, expandButton, anchor, banner, holder;
-        final ImageView translate;
+        final ImageView translate, translated, filter;
 
         BannerRow(Activity activity) {
             container = new FrameLayout(activity);
@@ -234,6 +237,8 @@ public class CommentHeaderButtonsTest {
             translate = new ImageView(activity);
             translate.setId(View.generateViewId());
             row.addView(translate, besideExpand(44));
+            translated = hiddenIcon(activity);
+            filter = hiddenIcon(activity);
             banner = new FrameLayout(activity);
             banner.setId(View.generateViewId());
             row.addView(banner, besideExpand(ViewGroup.LayoutParams.MATCH_PARENT));
@@ -267,6 +272,20 @@ public class CommentHeaderButtonsTest {
             holder.getLocationInWindow(at);
             translate.getLocationInWindow(iconAt);
             return at[0] + holder.getWidth() - iconAt[0];
+        }
+
+        private ImageView hiddenIcon(Activity activity) {
+            ImageView icon = new ImageView(activity);
+            icon.setId(View.generateViewId());
+            icon.setVisibility(View.GONE);
+            row.addView(icon, besideExpand(44));
+            return icon;
+        }
+
+        /** The view an icon is laid out to the start of, read after a layout. */
+        int anchorOf(View icon) {
+            layout();
+            return ((RelativeLayout.LayoutParams) icon.getLayoutParams()).getRule(RelativeLayout.LEFT_OF);
         }
 
         private RelativeLayout.LayoutParams besideExpand(int width) {
@@ -377,6 +396,81 @@ public class CommentHeaderButtonsTest {
             assertEquals(View.GONE, header.expandButton.getVisibility());
             assertEquals(header.translate.getId(), header.bannerAnchor());
             assertTrue(header.banner.getRight() <= header.translate.getLeft());
+        }
+    }
+
+    /** #558: on 48.0.4 the filter icon and the translate icon share one spot to the chevron's start. */
+    @Test public void theFilterIconLinesUpBesideTheTranslateIconInsteadOfCoveringIt() {
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            BannerRow header = new BannerRow(owner.get());
+            header.filter.setVisibility(View.VISIBLE);
+            header.layout();
+            int spot = header.translate.getLeft();
+            // TikTok's own rules put the filter right over translate (what the reporter saw).
+            assertEquals(spot, header.filter.getLeft());
+            CompactCommentHeader.bindCountBar(header.bar);
+            idle();
+            header.relayout();
+            assertEquals(spot, header.translate.getLeft());
+            assertEquals(header.translate.getId(), header.anchorOf(header.filter));
+            assertTrue(header.filter.getRight() <= header.translate.getLeft());
+            assertEquals(View.VISIBLE, header.filter.getVisibility());
+            assertEquals(View.VISIBLE, header.translate.getVisibility());
+            // The banner ends at the icon farthest from the chevron.
+            assertEquals(header.filter.getId(), header.bannerAnchor());
+            assertTrue(header.banner.getRight() <= header.filter.getLeft());
+
+            // TikTok swaps the translated icon in: the filter moves over to that one.
+            header.translate.setVisibility(View.GONE);
+            header.translated.setVisibility(View.VISIBLE);
+            header.relayout();
+            assertEquals(header.expandButton.getId(), header.anchorOf(header.translated));
+            assertEquals(header.translated.getId(), header.anchorOf(header.filter));
+            assertTrue(header.filter.getRight() <= header.translated.getLeft());
+
+            // No translate icon: the filter gets TikTok's spot and rule back.
+            header.translated.setVisibility(View.GONE);
+            header.relayout();
+            assertEquals(header.expandButton.getId(), header.anchorOf(header.filter));
+            assertEquals(spot, header.filter.getLeft());
+
+            header.translate.setVisibility(View.VISIBLE);
+            header.relayout();
+            assertEquals(header.translate.getId(), header.anchorOf(header.filter));
+            // Gone between two layouts, translate leaves the filter where TikTok had it.
+            header.translate.setVisibility(View.GONE);
+            header.layout();
+            assertEquals(spot, header.filter.getLeft());
+
+            header.translate.setVisibility(View.VISIBLE);
+            header.relayout();
+            ((ViewGroup) header.bar.getParent()).removeView(header.bar);
+            assertEquals(header.expandButton.getId(), header.anchorOf(header.filter));
+        }
+    }
+
+    @Test public void theFilterIconAloneAndAPausedHushfeedKeepTikToksRow() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            BannerRow header = new BannerRow(owner.get());
+            header.translate.setVisibility(View.GONE);
+            header.filter.setVisibility(View.VISIBLE);
+            CompactCommentHeader.bindCountBar(header.bar);
+            idle();
+            header.relayout();
+            assertEquals(header.expandButton.getId(), header.anchorOf(header.filter));
+            assertEquals(header.expandButton.getId(), header.bannerAnchor());
+
+            header.translate.setVisibility(View.VISIBLE);
+            header.relayout();
+            assertEquals(header.translate.getId(), header.anchorOf(header.filter));
+            PausedProcess.set(true);
+            try {
+                header.relayout();
+                assertEquals(header.expandButton.getId(), header.anchorOf(header.filter));
+            } finally {
+                PausedProcess.set(false);
+            }
         }
     }
 

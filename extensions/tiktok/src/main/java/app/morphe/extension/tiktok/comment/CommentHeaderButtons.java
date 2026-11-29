@@ -14,8 +14,11 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.WeakHashMap;
 
 /**
@@ -37,6 +40,11 @@ import java.util.WeakHashMap;
  * the expand button, which then ends at the icon instead (BannerFit). The newer top bar puts it in
  * holders in the comment column under the row, with an end margin TikTok works out from the
  * buttons, which grows by however far the holder still reaches past the icon (HolderFit).
+ *
+ * <p>They also keep the comment filter icon off the translate icon (#558). 48.0.4 lays both out
+ * to the start of the expand button with the same margin, so when TikTok shows its filter icon
+ * (its newest-first sort, for accounts in that test) and the translate icon shows too, the filter
+ * covers translate. The icons that show are lined up toward the title instead (IconLine).
  */
 public final class CommentHeaderButtons {
     /**
@@ -254,19 +262,111 @@ public final class CommentHeaderButtons {
         }
     }
 
-    /** The translate icon the expand button's row shows to the start of that button, or null. */
+    /**
+     * The icons the expand button's row lays out to the start of that button: the translate icons
+     * and, on 48.0.4, the comment filter icon, all with TikTok's same rule and margin, so two that
+     * show at once sit on one spot. Each icon that shows is laid out to the start of the one that
+     * shows before it in the row, which leaves translate where it was and puts the filter to its
+     * start. An icon gets TikTok's rule back once no icon before it shows, while Hushfeed is
+     * paused and when the panel detaches. RelativeLayout passes a rule on a hidden view on to that
+     * view's own rule, so an icon still laid out to the start of one that just went away stays
+     * where TikTok put it until the next layout.
+     */
+    private static final class IconLine {
+        /** One icon, the rule TikTok gave it and the one written here (0 while it has TikTok's). */
+        private static final class Slot {
+            final WeakReference<View> icon;
+            int tiktoks, written;
+
+            Slot(View icon) {
+                this.icon = new WeakReference<>(icon);
+            }
+        }
+
+        final List<Slot> slots = new ArrayList<>();
+
+        void apply(View expand) {
+            if (expand == null || !(expand.getParent() instanceof RelativeLayout)) return;
+            RelativeLayout row = (RelativeLayout) expand.getParent();
+            boolean paused = Setting.isPaused();
+            int before = 0;
+            for (int i = 0; i < row.getChildCount(); i++) {
+                View child = row.getChildAt(i);
+                if (!isRowIcon(child, expand)) continue;
+                RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) child.getLayoutParams();
+                Slot slot = slotOf(child);
+                int current = startOf(params, row);
+                // A rule other than the one written here is TikTok's (or the first look).
+                if (slot.written == 0 || current != slot.written) {
+                    slot.tiktoks = current;
+                    slot.written = 0;
+                }
+                if (slot.tiktoks != expand.getId()) continue;
+                boolean shows = child.getVisibility() == View.VISIBLE;
+                int target = shows && before != 0 && !paused ? before : slot.tiktoks;
+                if (shows) before = child.getId();
+                if (current == target) continue;
+                params.addRule(RelativeLayout.START_OF, target);
+                child.setLayoutParams(params);
+                slot.written = target == slot.tiktoks ? 0 : target;
+            }
+        }
+
+        void restore() {
+            for (Slot slot : slots) {
+                View icon = slot.icon.get();
+                if (slot.written != 0 && icon != null && icon.getParent() instanceof View
+                        && icon.getLayoutParams() instanceof RelativeLayout.LayoutParams) {
+                    RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) icon.getLayoutParams();
+                    if (startOf(params, (View) icon.getParent()) == slot.written) {
+                        params.addRule(RelativeLayout.START_OF, slot.tiktoks);
+                        icon.setLayoutParams(params);
+                    }
+                }
+                slot.written = 0;
+            }
+        }
+
+        private Slot slotOf(View icon) {
+            for (int i = slots.size() - 1; i >= 0; i--) {
+                View known = slots.get(i).icon.get();
+                if (known == icon) return slots.get(i);
+                if (known == null) slots.remove(i);
+            }
+            Slot slot = new Slot(icon);
+            slots.add(slot);
+            return slot;
+        }
+    }
+
+    /** An icon of the expand button's row that is laid out beside other views, not the banner holder. */
+    private static boolean isRowIcon(View child, View expand) {
+        return child != expand && child instanceof ImageView && child.getId() != View.NO_ID
+                && child.getLayoutParams() instanceof RelativeLayout.LayoutParams
+                && child.getLayoutParams().width != ViewGroup.LayoutParams.MATCH_PARENT;
+    }
+
+    /**
+     * The icon the expand button's row shows farthest to the start of that button, or null: the
+     * translate icon, or the filter icon IconLine put to its start.
+     */
     static View rowIcon(View expand) {
         if (expand == null || !(expand.getParent() instanceof RelativeLayout)) return null;
         RelativeLayout row = (RelativeLayout) expand.getParent();
-        for (int i = 0; i < row.getChildCount(); i++) {
-            View child = row.getChildAt(i);
-            if (child == expand || !(child instanceof ImageView) || child.getId() == View.NO_ID
-                    || child.getVisibility() != View.VISIBLE
-                    || !(child.getLayoutParams() instanceof RelativeLayout.LayoutParams)) continue;
-            RelativeLayout.LayoutParams params = (RelativeLayout.LayoutParams) child.getLayoutParams();
-            if (params.width != ViewGroup.LayoutParams.MATCH_PARENT && startOf(params, row) == expand.getId()) return child;
+        View icon = null;
+        int anchor = expand.getId();
+        for (int step = 0; step < row.getChildCount(); step++) {
+            View next = null;
+            for (int i = 0; next == null && i < row.getChildCount(); i++) {
+                View child = row.getChildAt(i);
+                if (child != icon && isRowIcon(child, expand) && child.getVisibility() == View.VISIBLE
+                        && startOf((RelativeLayout.LayoutParams) child.getLayoutParams(), row) == anchor) next = child;
+            }
+            if (next == null) break;
+            icon = next;
+            anchor = next.getId();
         }
-        return null;
+        return icon;
     }
 
     /** The view with that id in the bar or its nearest ancestors, or null (also for id 0). */
@@ -290,6 +390,7 @@ public final class CommentHeaderButtons {
                 new Button(true, Settings.HIDE_COMMENT_CLOSE_BUTTON),
                 new Button(false, Settings.HIDE_COMMENT_EXPAND_BUTTON),
         };
+        final IconLine iconLine = new IconLine();
         final BannerFit bannerFit = new BannerFit();
         final HolderFit[] holderFits = {new HolderFit(true), new HolderFit(false)};
         ViewTreeObserver observer;
@@ -316,12 +417,14 @@ public final class CommentHeaderButtons {
             try {
                 for (Button button : buttons) button.apply(view);
                 View expand = buttons[1].view == null ? null : buttons[1].view.get();
+                iconLine.apply(expand);
                 View icon = rowIcon(expand);
                 bannerFit.apply(expand, icon);
                 for (HolderFit fit : holderFits) fit.apply(view, icon);
             } catch (Exception error) {
                 unwatch();
                 for (Button button : buttons) button.restore();
+                iconLine.restore();
                 bannerFit.restore();
                 for (HolderFit fit : holderFits) fit.restore();
                 Logger.printException(() -> "Could not hide a comment header button", error);
@@ -341,6 +444,7 @@ public final class CommentHeaderButtons {
             unwatch();
             view.removeCallbacks(this);
             for (Button button : buttons) button.restore();
+            iconLine.restore();
             bannerFit.restore();
             for (HolderFit fit : holderFits) fit.restore();
         }

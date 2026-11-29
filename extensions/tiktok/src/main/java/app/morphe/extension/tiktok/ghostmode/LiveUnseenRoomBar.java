@@ -25,6 +25,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -33,6 +34,7 @@ import java.util.Locale;
 import java.util.Objects;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.BioMentions;
@@ -66,6 +68,8 @@ public final class LiveUnseenRoomBar {
 
     /** TikTok's own image view, which loads a picture through TikTok's image loader and its cache. */
     static final String IMAGE_VIEW = "com.bytedance.lighten.loader.SmartImageView";
+    /** The dialog TikTok's LIVE window shows the room in on its phone layout. */
+    static final String LIVE_WINDOW_DIALOG = "com.bytedance.android.livesdk.pip.PipVideoViewContainDialog";
     /** A start read from the room's ID longer ago than this is taken as a misread, not a LIVE. */
     static final long LONGEST_FROM_ID_MS = 7L * 24 * 60 * 60 * 1000;
     /** The host's picture, smallest first: the bar shows it 28dp across. */
@@ -146,11 +150,23 @@ public final class LiveUnseenRoomBar {
             remove();
             return;
         }
+        FrameLayout window = small ? liveWindowContent(activity, page) : null;
+        FrameLayout content = window != null ? window : roomContent(activity);
         LinearLayout bar = barReference.get();
+        boolean placed = false;
         if (bar == null || bar.getContext() != activity || bar.getParent() == null) {
             remove();
-            bar = showBar(activity);
+            bar = showBar(activity, content);
             if (bar == null) return;
+            placed = true;
+        } else if (content != null && bar.getParent() != content) {
+            ((ViewGroup) bar.getParent()).removeView(bar);
+            content.addView(bar, bar.getLayoutParams());
+            placed = true;
+        }
+        if (placed && window != null) {
+            HookStatus.bound(LiveUnseen.HOOK_FAMILY, "LIVE line in TikTok's LIVE window");
+            Logger.printDebug(() -> "The LIVE's line goes in TikTok's LIVE window, over the room");
         }
         LinearLayout pill = (LinearLayout) bar.getChildAt(0);
         TextView text = (TextView) bar.getChildAt(1);
@@ -186,6 +202,44 @@ public final class LiveUnseenRoomBar {
 
     private static boolean inPictureInPicture(Activity activity) {
         return activity != null && Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode();
+    }
+
+    private static FrameLayout roomContent(Activity activity) {
+        View content = activity.findViewById(android.R.id.content);
+        return content instanceof FrameLayout ? (FrameLayout) content : null;
+    }
+
+    /**
+     * Where TikTok's LIVE window shows the room on its phone layout, or null when the room's own
+     * window shows it. There TikTok moves the LIVE into a dialog of its own, which the room page
+     * keeps while it's up and which covers the room's window, so a line drawn in the room was
+     * hidden under it and the window showed only the video (#554, 48.0.2 on the S22).
+     */
+    static FrameLayout liveWindowContent(Activity activity, Object page) {
+        Object view = Reflect.invoke(liveWindowDialog(page), "getView");
+        if (!(view instanceof View) || !((View) view).isAttachedToWindow()) return null;
+        View root = ((View) view).getRootView();
+        if (root == activity.getWindow().getDecorView()) return null;
+        View content = root.findViewById(android.R.id.content);
+        return content instanceof FrameLayout ? (FrameLayout) content : null;
+    }
+
+    /** The room page's {@link #LIVE_WINDOW_DIALOG}, or null when it has none up. */
+    private static Object liveWindowDialog(Object page) {
+        if (page == null) return null;
+        try {
+            for (Class<?> type = page.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+                for (Field field : type.getDeclaredFields()) {
+                    if (field.getType().getName().equals(LIVE_WINDOW_DIALOG)) {
+                        field.setAccessible(true);
+                        return field.get(page);
+                    }
+                }
+            }
+        } catch (Throwable ignored) {
+            // no dialog readable, so the room's own window
+        }
+        return null;
     }
 
     /** The host as the room TikTok loaded has them, or null when it names no one. */
@@ -288,9 +342,8 @@ public final class LiveUnseenRoomBar {
         }
     }
 
-    private static LinearLayout showBar(Activity activity) {
-        ViewGroup content = activity.findViewById(android.R.id.content);
-        if (!(content instanceof FrameLayout)) return null;
+    private static LinearLayout showBar(Activity activity, FrameLayout content) {
+        if (content == null) return null;
         LinearLayout bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.VERTICAL);
         bar.setGravity(Gravity.START);

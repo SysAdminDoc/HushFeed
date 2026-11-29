@@ -8,10 +8,12 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 
+import com.ss.android.ugc.profile.platform.base.data.Action;
 import com.ss.android.ugc.profile.platform.base.data.ProfileComponents;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -34,6 +36,16 @@ public final class ProfileMenuCells {
     /** The Balance cell's id, the same on every build that has the cell. */
     static final String BALANCE = "content_section_cell_balance";
     /**
+     * Balance's row in the sheet the same button opens on some accounts: TikTok's own id for it
+     * (SemiPopBalanceProtocol on 48.0.4).
+     */
+    static final String SEMI_POP_BALANCE = "settings_semi_pop_up_balance";
+    /**
+     * The ids of the newer menu's sections and cells, and of the sheet's rows, start with these.
+     * Only those are matched by the page they open, so the profile header is never touched.
+     */
+    private static final String[] MENU_ID_PREFIXES = {"content_section_", "settings_semi_pop_up_"};
+    /**
      * The card of app icons under the TikTok Minis entry (#230). It is a cell of its own with its
      * own id, so leaving it out keeps the TikTok Minis entry and drops the icons.
      */
@@ -47,6 +59,8 @@ public final class ProfileMenuCells {
     /** The menu's sections as TikTok makes them, and the slots this class collapsed. */
     private static final Set<View> SECTIONS = Collections.newSetFromMap(new WeakHashMap<>());
     private static final Set<View> COLLAPSED = Collections.newSetFromMap(new WeakHashMap<>());
+    /** The newer menu's ids already written to the debug log, so each one shows once. */
+    private static final Set<String> LOGGED_IDS = new HashSet<>();
 
     /**
      * The list TikTok is filling on this thread: whether the last cell asked about was hidden
@@ -178,7 +192,7 @@ public final class ProfileMenuCells {
     /** Whether a switch hides the cell with this id. */
     private static boolean hidden(String cell) {
         boolean hide = false;
-        if (BALANCE.equals(cell)) {
+        if (BALANCE.equals(cell) || SEMI_POP_BALANCE.equals(cell)) {
             hide = Settings.HIDE_PROFILE_MENU_BALANCE.get();
             HookStatus.bound("profile menu balance", hide ? "cell hidden" : "cell left");
         } else if (MINIS_ICONS.equals(cell)) {
@@ -197,11 +211,16 @@ public final class ProfileMenuCells {
      * <p>A hidden cell is left out, and so is a section whose cells are all hidden, title and all,
      * so Balance's own "Assets" section doesn't stay behind empty. The list itself is never changed:
      * when something is left out, TikTok builds from a copy.
+     *
+     * <p>TikTok's server names the cells and can rename them: Balance came back as "Wallet". So a
+     * menu cell that opens TikTok's wallet, the page Balance opens, goes with Balance whatever its
+     * id, and the debug log lists each id this menu holds once.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     public static List components(List components) {
         try {
             if (components == null || components.isEmpty()) return components;
+            logIds(components);
             if (!Settings.HIDE_PROFILE_MENU_BALANCE.get() && !Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get()) {
                 return components;
             }
@@ -211,7 +230,7 @@ public final class ProfileMenuCells {
                 boolean leaveOut = false;
                 if (item instanceof ProfileComponents) {
                     ProfileComponents component = (ProfileComponents) item;
-                    if (hidden(component.componentName)) {
+                    if (hidden(component)) {
                         leaveOut = true;
                         HookStatus.bound("profile menu sections", "newer menu cell left out");
                     } else if (holdsOnlyHiddenCells(component)) {
@@ -237,8 +256,65 @@ public final class ProfileMenuCells {
         List<?> cells = section.components;
         if (cells == null || cells.isEmpty()) return false;
         for (Object cell : cells) {
-            if (!(cell instanceof ProfileComponents) || !hidden(((ProfileComponents) cell).componentName)) return false;
+            if (!(cell instanceof ProfileComponents) || !hidden((ProfileComponents) cell)) return false;
         }
         return true;
+    }
+
+    /** Whether a switch hides this cell of the newer menu: by its id, or Balance by the page it opens. */
+    private static boolean hidden(ProfileComponents component) {
+        if (hidden(component.componentName)) return true;
+        if (!Settings.HIDE_PROFILE_MENU_BALANCE.get() || !isMenuCell(component) || !opensWallet(component)) {
+            return false;
+        }
+        HookStatus.bound("profile menu balance", "wallet cell hidden");
+        return true;
+    }
+
+    /** A section or cell of the menu, or a row of its sheet, by its ids. */
+    private static boolean isMenuCell(ProfileComponents component) {
+        for (String prefix : MENU_ID_PREFIXES) {
+            if (startsWith(component.componentName, prefix) || startsWith(component.componentId, prefix)) return true;
+        }
+        return false;
+    }
+
+    private static boolean startsWith(String id, String prefix) {
+        return id != null && id.startsWith(prefix);
+    }
+
+    /**
+     * Whether tapping the cell opens TikTok's wallet: one of its router actions goes to the wallet
+     * page. A cell with no component of its own opens its action's page, so a renamed Balance
+     * row is known by where it goes.
+     */
+    private static boolean opensWallet(ProfileComponents component) {
+        try {
+            List<?> actions = component.actions;
+            if (actions == null) return false;
+            for (Object action : actions) {
+                if (!(action instanceof Action)) continue;
+                Action.RouterInfo router = ((Action) action).router;
+                if (router != null && CoinPurchasePages.isWalletPage(router.url)) return true;
+            }
+        } catch (LinkageError missing) {
+            // A build whose cells have no actions, or name them differently: the id match still holds.
+        }
+        return false;
+    }
+
+    /** Writes each id of the newer menu to the debug log once: ids only, never a page or a label. */
+    private static void logIds(List<?> components) {
+        for (Object item : components) {
+            if (!(item instanceof ProfileComponents)) continue;
+            ProfileComponents component = (ProfileComponents) item;
+            String name = component.componentName;
+            String template = component.componentId;
+            String id = name + " (" + template + ")";
+            synchronized (LOGGED_IDS) {
+                if (LOGGED_IDS.size() >= 500 || !LOGGED_IDS.add(id)) continue;
+            }
+            Logger.printDebug(() -> "Profile menu: the server-built profile holds " + id);
+        }
     }
 }

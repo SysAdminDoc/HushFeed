@@ -12,10 +12,12 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
@@ -33,6 +35,12 @@ private const val PATCH = "Hide profile shortcuts"
 private const val BALANCE = "content_section_cell_balance"
 private const val MINIS_ICONS = "content_section_cell_tiktok_minis_rich_card"
 private const val GUARD_SIZE = 6
+private const val SEMI_POP_BALANCE = "settings_semi_pop_up_balance"
+private const val PLATFORM_COMPONENTS = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponents;"
+private const val PLATFORM_ACTION = "Lcom/ss/android/ugc/profile/platform/base/data/Action;"
+private const val PLATFORM_ROUTER = "Lcom/ss/android/ugc/profile/platform/base/data/Action\$RouterInfo;"
+private const val GENERIC_MENU_CELL =
+    "Lcom/ss/android/ugc/profile/business/profile/menu/business/content/business/base/ContentCellNewBaseUIComponent;"
 
 /**
  * What Hide Balance in the profile menu (#194) hooks, held to each declared build: the one static
@@ -255,6 +263,48 @@ class ProfileMenuCellsAnchorsTest {
             }
             val added = setOf(asked + 2) + returns.map { it - 1 }
             assertEquals(before.map { it.opcode }, after.indices.filter { it !in added }.map { after[it].opcode })
+        }
+    }
+
+    /**
+     * #194, Balance back as "Wallet": the extension knows a menu cell by the page its router action
+     * opens, read through TikTok's own field names, which hold on each declared build. A cell
+     * without a component of its own opens exactly that page, and the Balance row id of the sheet
+     * the same button opens on some accounts is in the build.
+     */
+    @Test
+    fun `a menu cell's page is read through TikTok's own fields`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val wanted = setOf(PLATFORM_COMPONENTS, PLATFORM_ACTION, PLATFORM_ROUTER, GENERIC_MENU_CELL)
+            val classes = mutableMapOf<String, ClassDef>()
+            var sheetIdLoaded = false
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    if (classDef.type in wanted) classes[classDef.type] = classDef
+                    if (sheetIdLoaded || !classDef.type.startsWith("Lcom/ss/android/ugc/profile/business/")) continue
+                    sheetIdLoaded = classDef.methods.any { method ->
+                        method.implementation?.instructions?.any { it.getReference<StringReference>()?.string == SEMI_POP_BALANCE } == true
+                    }
+                }
+            }
+            fun field(type: String, name: String) = classes[type]?.fields?.singleOrNull { it.name == name }?.type
+            assertEquals("$version: ProfileComponents.actions", "Ljava/util/List;", field(PLATFORM_COMPONENTS, "actions"))
+            assertEquals("$version: Action.type", "Ljava/lang/String;", field(PLATFORM_ACTION, "type"))
+            assertEquals("$version: Action.router", PLATFORM_ROUTER, field(PLATFORM_ACTION, "router"))
+            assertEquals("$version: RouterInfo.url", "Ljava/lang/String;", field(PLATFORM_ROUTER, "url"))
+            assertTrue("$version: no method loads the sheet's Balance id $SEMI_POP_BALANCE", sheetIdLoaded)
+
+            val cell = classes[GENERIC_MENU_CELL]
+            assertTrue("$version: $GENERIC_MENU_CELL is gone", cell != null)
+            val opens = cell!!.methods.any { method ->
+                val code = method.implementation?.instructions?.toList() ?: return@any false
+                code.any { it.getReference<FieldReference>()?.let { f -> f.definingClass == PLATFORM_COMPONENTS && f.name == "actions" } == true } &&
+                    code.any { it.getReference<MethodReference>()?.let { m -> m.definingClass == PLATFORM_ROUTER && m.name == "getUrl" } == true } &&
+                    code.any { it.getReference<MethodReference>()?.let { m -> m.definingClass == "Lcom/bytedance/router/SmartRouter;" && m.name == "buildRoute" } == true }
+            }
+            assertTrue("$version: a cell without a component of its own no longer opens its router action's page", opens)
         }
     }
 

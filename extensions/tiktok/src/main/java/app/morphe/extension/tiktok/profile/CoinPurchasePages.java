@@ -98,6 +98,39 @@ public final class CoinPurchasePages {
     static boolean isCoinPurchasePage(String url) {
         String page = innerPage(url);
         if (page == null) return false;
+        String path = tikTokPath(page);
+        if (path == null || !hasSegment(path, "recharge")) return false;
+        String route = queryParameter(queryOf(page), "flag");
+        if (route == null || route.trim().isEmpty()) return true;
+        String routeLower = route.trim().toLowerCase(Locale.ROOT);
+        return !routeLower.equals(BALANCE_ROUTE) && routeLower.contains("recharge");
+    }
+
+    /**
+     * Whether an address opens TikTok's wallet, the page Balance opens (#194): a TikTok web page
+     * with a wallet folder in its path ({@code /falcon/main/wallet/recharge}, {@code /wallet_v2/})
+     * or a wallet route in its {@code flag}, or an app link to a wallet page
+     * ({@code aweme://pipo/wallet/entry}). The Get Coins page is a coin purchase page, not the
+     * wallet, and {@code creator_wallet} or {@code refund_wallet} are other pages.
+     */
+    static boolean isWalletPage(String url) {
+        if (url == null) return false;
+        String address = url.trim();
+        String page = innerPage(address);
+        if (page == null) {
+            int schemeEnd = address.indexOf("://");
+            if (schemeEnd <= 0) return false;
+            return hasWalletSegment("/" + withoutQuery(address.substring(schemeEnd + 3)).toLowerCase(Locale.ROOT));
+        }
+        String path = tikTokPath(page);
+        if (path == null) return false;
+        String route = queryParameter(queryOf(page), "flag");
+        boolean walletRoute = route != null && route.trim().toLowerCase(Locale.ROOT).startsWith("/wallet");
+        return (walletRoute || hasWalletSegment(path)) && !isCoinPurchasePage(page);
+    }
+
+    /** A web page's path in lower case when the page is on a TikTok host, else null. */
+    private static String tikTokPath(String page) {
         String location = withoutQuery(page.substring(page.indexOf("://") + 3));
         int slash = location.indexOf('/');
         String host = (slash < 0 ? location : location.substring(0, slash)).toLowerCase(Locale.ROOT);
@@ -105,12 +138,16 @@ public final class CoinPurchasePages {
         if (userEnd >= 0) host = host.substring(userEnd + 1);
         int portStart = host.indexOf(':');
         if (portStart >= 0) host = host.substring(0, portStart);
-        String path = slash < 0 ? "" : location.substring(slash).toLowerCase(Locale.ROOT);
-        if (!isTikTokHost(host) || !hasSegment(path, "recharge")) return false;
-        String route = queryParameter(queryOf(page), "flag");
-        if (route == null || route.trim().isEmpty()) return true;
-        String routeLower = route.trim().toLowerCase(Locale.ROOT);
-        return !routeLower.equals(BALANCE_ROUTE) && routeLower.contains("recharge");
+        if (!isTikTokHost(host)) return null;
+        return slash < 0 ? "" : location.substring(slash).toLowerCase(Locale.ROOT);
+    }
+
+    /** A path with a {@code wallet} folder, or one named {@code wallet_} something ({@code wallet_v2}). */
+    private static boolean hasWalletSegment(String path) {
+        for (String part : path.split("/")) {
+            if (part.equals("wallet") || part.startsWith("wallet_")) return true;
+        }
+        return false;
     }
 
     /**

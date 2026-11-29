@@ -4,6 +4,7 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+* `Hide Balance in the profile menu` also hides the row when TikTok calls it Wallet, and the Balance row in the sheet some accounts get from the same button (#194).
 * New `Save sound button in the share sheet` switch in Downloads, right after the Save cover one. With it on, a video's share sheet gets a `Save sound` button next to Download that saves just the sound, in the format picked under `Sound format`, even with `Save the sound as well` off. On Android 10 and later the file lands in Music, in a folder with the same name your videos use, and a photo post saves its song (#562).
 * New `Hold saves with` row right under `Hold TikTok's save button to download`. `Same as Download` keeps things as they were. `Hushfeed` saves the video here even when `Send links to another app` is set, so Download can go to your other app while the hold saves here. `Your other app` does the opposite, and only the hold sends the link to that app. A tap on the save button still adds the video to Favorites right away (#570).
 * With `Hide Play Store update offer` patched in, TikTok Shop loads again instead of showing ERROR LOADING. TikTok's own code reads the real version number now, and only the Play Store sees the raised one (#506).

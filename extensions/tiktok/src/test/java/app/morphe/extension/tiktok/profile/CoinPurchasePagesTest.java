@@ -79,6 +79,31 @@ public class CoinPurchasePagesTest {
         assertFalse(CoinPurchasePages.isCoinPurchasePage(""));
     }
 
+    /** #194: the wallet is the page Balance opens, so a renamed Balance row is known by it. */
+    @Test
+    public void theWalletIsThePageBalanceOpensAndNotGetCoins() {
+        assertTrue(CoinPurchasePages.isWalletPage(BALANCE));
+        // The link 48.0.4 builds for Balance, with the page's flag encoded twice over.
+        assertTrue(CoinPurchasePages.isWalletPage("aweme://webview/?url=https%3A%2F%2Finapp.tiktokv.com%2Ffalcon%2Fmain"
+                + "%2Fwallet%2Frecharge%3Fhide_status_bar%3D0%26flag%3D%252Fwallet%252Fhome%26entry%3Dsettings"));
+        assertTrue(CoinPurchasePages.isWalletPage("https://www.tiktok.com/falcon/webcast_mt/page/wallet_v2/index.html"));
+        assertTrue(CoinPurchasePages.isWalletPage("aweme://pipo/wallet/entry?enter_from=profile"));
+        assertTrue(CoinPurchasePages.isWalletPage(" sslocal://wallet/home "));
+
+        assertFalse("Get Coins sells coins", CoinPurchasePages.isWalletPage(GET_COINS));
+        assertFalse(CoinPurchasePages.isWalletPage(
+                "https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html"));
+        assertFalse("another site", CoinPurchasePages.isWalletPage("https://example.com/wallet/home"));
+        assertFalse(CoinPurchasePages.isWalletPage("aweme://webview/?url=https%3A%2F%2Fexample.com%2Fwallet%2Fhome"));
+        assertFalse("creator earnings", CoinPurchasePages.isWalletPage("aweme://pipo/creator_wallet/entry"));
+        assertFalse(CoinPurchasePages.isWalletPage("aweme://pipo/refund_wallet/entry/silent"));
+        assertFalse(CoinPurchasePages.isWalletPage("https://inapp.tiktokv.com/falcon/webcast_mt/page/gift_gallery/index.html"));
+        assertFalse(CoinPurchasePages.isWalletPage("aweme://webview/?url=&from=wallet"));
+        assertFalse(CoinPurchasePages.isWalletPage("aweme://user/profile?walletless=1"));
+        assertFalse(CoinPurchasePages.isWalletPage("wallet/home"));
+        assertFalse(CoinPurchasePages.isWalletPage(null));
+    }
+
     @Test
     public void theLogNamesThePageAndItsRouteButNoTokens() {
         assertEquals("https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html flag=/wallet/home",

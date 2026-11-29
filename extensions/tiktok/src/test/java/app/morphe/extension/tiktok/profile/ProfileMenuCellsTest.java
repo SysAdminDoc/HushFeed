@@ -18,6 +18,7 @@ import android.preference.Preference;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceScreen;
 
+import com.ss.android.ugc.profile.platform.base.data.Action;
 import com.ss.android.ugc.profile.platform.base.data.ProfileComponents;
 
 import java.util.ArrayList;
@@ -348,6 +349,78 @@ public class ProfileMenuCellsTest {
         odd.components.add("not a component");
         List<Object> withOdd = new ArrayList<>(List.of(odd));
         assertSame(withOdd, ProfileMenuCells.components(withOdd));
+    }
+
+    private static ProfileComponents opening(String name, String url) {
+        ProfileComponents node = node(name);
+        node.componentId = "content_section_cell_base_item";
+        Action action = new Action();
+        action.type = "router";
+        action.router = new Action.RouterInfo();
+        action.router.url = url;
+        node.actions = new ArrayList<>(List.of(action));
+        return node;
+    }
+
+    /**
+     * #194 again: Balance came back as "Wallet". TikTok's server names the cells, so whatever id
+     * the row has, a menu cell that opens the wallet goes with Balance, and so does the section it
+     * leaves empty. Get Coins, the profile header and every other page stay.
+     */
+    @Test public void aRenamedBalanceRowIsKnownByThePageItOpens() {
+        String walletPage = "aweme://webview/?url="
+                + "https%3A%2F%2Finapp.tiktokv.com%2Ffalcon%2Fmain%2Fwallet%2Frecharge%3Fflag%3D%252Fwallet%252Fhome";
+        ProfileComponents wallet = opening("content_section_cell_my_wallet", walletPage);
+        ProfileComponents assets = node("content_section_assets", wallet);
+        ProfileComponents coins = opening("content_section_cell_get_coins",
+                "https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html?flag=/wallet/recharge");
+        ProfileComponents activity = opening("content_section_cell_activity_center", "aweme://activity_center/home");
+        ProfileComponents tools = node("content_section_personal_tools", coins, activity);
+        List<Object> sections = new ArrayList<>(Arrays.asList(assets, tools));
+
+        assertSame("off, the Wallet row stays", sections, ProfileMenuCells.components(sections));
+        Settings.HIDE_PROFILE_MENU_MINIS_ICONS.save(true);
+        assertSame("the Minis switch leaves it too", sections, ProfileMenuCells.components(sections));
+
+        Settings.HIDE_PROFILE_MENU_BALANCE.save(true);
+        assertEquals("the Wallet section held only Wallet", List.of(tools), ProfileMenuCells.components(sections));
+        assertEquals(List.of(), ProfileMenuCells.components(assets.components));
+        assertSame("Get Coins and the other cells stay", tools.components, ProfileMenuCells.components(tools.components));
+        assertEquals("TikTok's own list is left as it was", List.of(assets, tools), sections);
+
+        // Beside a cell that stays, only the Wallet row goes.
+        ProfileComponents mixed = node("content_section_assets", activity, wallet);
+        assertEquals(List.of(mixed), ProfileMenuCells.components(new ArrayList<>(List.of(mixed))));
+        assertEquals(List.of(activity), ProfileMenuCells.components(mixed.components));
+
+        // The sheet some accounts get names its Balance row by TikTok's own id.
+        ProfileComponents sheetBalance = node(ProfileMenuCells.SEMI_POP_BALANCE);
+        ProfileComponents sheetSettings = node("settings_semi_pop_up_settings_and_privacy");
+        assertEquals(List.of(sheetSettings),
+                ProfileMenuCells.components(new ArrayList<>(List.of(sheetBalance, sheetSettings))));
+        assertTrue(ProfileMenuCells.hide("settings_semi_pop_up_balance"));
+
+        // The header isn't the menu: its entries stay wherever they go.
+        ProfileComponents headerBalance = opening("advanced_feature_balance", walletPage);
+        headerBalance.componentId = "advanced_feature_item";
+        List<Object> header = new ArrayList<>(List.of(headerBalance));
+        assertSame(header, ProfileMenuCells.components(header));
+
+        // An action that opens no page, or isn't one, leaves the cell alone.
+        ProfileComponents sheet = node("content_section_cell_qr_code");
+        Action noRoute = new Action();
+        noRoute.type = "sheet";
+        sheet.actions = new ArrayList<>(Arrays.asList(noRoute, "not an action", null));
+        List<Object> odd = new ArrayList<>(List.of(sheet));
+        assertSame(odd, ProfileMenuCells.components(odd));
+
+        // The report counts names, not lists them: "cell hidden" from the sheet's row, and the
+        // wallet cell found by the page it opens.
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains("profile menu balance: 2 found, 0 missing"));
+
+        PausedProcess.set(true);
+        assertSame("paused, TikTok's own menu", sections, ProfileMenuCells.components(sections));
     }
 
     @Test public void aPausedHushfeedLeavesTheMenuAlone() {

@@ -826,7 +826,8 @@
       "simspoof_mccmnc",
       "simspoof_op_name",
       "simspoof_presets",
-      "simspoof_feed_real"
+      "simspoof_feed_real",
+      "simspoof_keep_network"
     ],
     "Sanitize sharing links": [
       "custom_share_domain",
@@ -5070,6 +5071,12 @@
       "key": "simspoof_iso",
       "type": "string",
       "default": "us"
+    },
+    "simspoof_keep_network": {
+      "field": "SIM_SPOOF_KEEP_NETWORK",
+      "key": "simspoof_keep_network",
+      "type": "boolean",
+      "default": false
     },
     "simspoof_mccmnc": {
       "field": "SIMSPOOF_MCCMNC",

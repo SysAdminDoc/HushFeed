@@ -278,12 +278,20 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
      */
     static List<String> placement(Context context) {
         List<String> lines = new ArrayList<>();
-        // How many of TikTok's network stack answers went back to the real SIM (#415).
+        // How many of TikTok's network stack answers went back to the real SIM (#415), or why
+        // the stack keeps the preset instead (#560).
         long swapped = NetworkStackSim.swapped();
+        String kept = NetworkStackSim.keptReason();
+        String stack;
+        if (kept != null) {
+            stack = ", network stack kept on the preset (" + kept + (swapped > 0 ? ", after " + swapped
+                    + plural(swapped, " answer", " answers") + " went to the real SIM)" : ")");
+        } else {
+            stack = swapped > 0 ? ", network stack kept on the real SIM ("
+                    + swapped + plural(swapped, " answer)", " answers)") : "";
+        }
         lines.add("SIM spoof: " + (Settings.SIM_SPOOF.get()
-                ? "on, " + code(Settings.SIM_SPOOF_ISO.get()) : "off")
-                + (swapped > 0 ? ", network stack kept on the real SIM ("
-                        + swapped + plural(swapped, " answer)", " answers)") : ""));
+                ? "on, " + code(Settings.SIM_SPOOF_ISO.get()) : "off") + stack);
         // Whether feed responses picked the image servers, and whether they were used (#415).
         long used = NetworkStackSim.addressListsUsed();
         long setAside = NetworkStackSim.addressListsSetAside();

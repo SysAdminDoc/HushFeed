@@ -59,6 +59,28 @@ public class NetworkStackSimTest {
         Settings.SIM_SPOOF.resetToDefault();
         Settings.SIM_SPOOF_ISO.resetToDefault();
         Settings.SIMSPOOF_MCCMNC.resetToDefault();
+        Settings.SIM_SPOOF_KEEP_NETWORK.resetToDefault();
+    }
+
+    private static void vpn(boolean on) {
+        ConnectivityManager connectivity = (ConnectivityManager)
+            RuntimeEnvironment.getApplication().getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkCapabilities capabilities = ShadowNetworkCapabilities.newInstance();
+        Shadows.shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_WIFI);
+        if (on) Shadows.shadowOf(capabilities).addTransportType(NetworkCapabilities.TRANSPORT_VPN);
+        Shadows.shadowOf(connectivity).setNetworkCapabilities(connectivity.getActiveNetwork(), capabilities);
+    }
+
+    private void assertEveryAnswerStays() {
+        assertEquals("US", NetworkStackSim.region("US"));
+        assertEquals("us", NetworkStackSim.region("us"));
+        assertEquals("310260", NetworkStackSim.networkOperator("310260"));
+        assertEquals("310260", NetworkStackSim.simOperator("310260"));
+        assertEquals(INIT, NetworkStackSim.initRegion(INIT));
+        List<Object> addresses = feedAddresses();
+        assertSame(addresses, NetworkStackSim.imageAddresses(addresses));
+        assertEquals(0, NetworkStackSim.addressListsSetAside());
+        assertEquals(0, NetworkStackSim.swapped());
     }
 
     private static void phone(String simCountry, String networkCountry, String simOperator, String networkOperator) {
@@ -144,6 +166,65 @@ public class NetworkStackSimTest {
         assertEquals("310260", NetworkStackSim.networkOperator("310260"));
         assertEquals(INIT, NetworkStackSim.initRegion(INIT));
         assertEquals(0, NetworkStackSim.swapped());
+    }
+
+    /**
+     * #560: TikTok has run Russia in a restricted mode since 2022 (no new posts, foreign videos
+     * hidden). TTNet's config server picks the store region from the carrier region it's sent,
+     * so a Russian SIM put back into TTNet's getters got the phone a Russian store region, and
+     * with it a feed the reporter called gibberish and no posting. Russia keeps the preset now.
+     */
+    @Test public void aRussianSimKeepsThePresetEverywhere() {
+        phone("ru", "ru", "25001", "25001");
+        assertEveryAnswerStays();
+        phone("RU", "", "25099", "");
+        assertEveryAnswerStays();
+    }
+
+    @Test public void aRussianNetworkKeepsThePresetWhateverTheSim() {
+        phone("kz", "ru", "40101", "25002");
+        assertEveryAnswerStays();
+        phone("ru", "kz", "25002", "40101");
+        assertEveryAnswerStays();
+    }
+
+    /** #560: anyone else whose country needs the same gets it with the switch, as before 0.85.0. */
+    @Test public void theKeepSwitchPassesEveryAnswerAndTheFeedsAddressesThrough() {
+        Settings.SIM_SPOOF_KEEP_NETWORK.save(true);
+        assertEveryAnswerStays();
+        assertEquals(1, NetworkStackSim.addressListsUsed());
+
+        Settings.SIM_SPOOF_KEEP_NETWORK.save(false);
+        assertEquals("BD", NetworkStackSim.region("US"));
+    }
+
+    @Test public void theExportSaysWhyTheStackKeptThePreset() {
+        Settings.SIM_SPOOF_KEEP_NETWORK.save(true);
+        assertEquals("SIM spoof: on, US, network stack kept on the preset (Use the preset for TikTok's servers is on)",
+            ImageLoads.placement(null).get(0));
+        Settings.SIM_SPOOF_KEEP_NETWORK.save(false);
+
+        phone("ru", "ru", "25001", "25001");
+        assertEquals("SIM spoof: on, US, network stack kept on the preset (SIM from RU)",
+            ImageLoads.placement(null).get(0));
+        phone("bd", "cn", "47001", "46001");
+        assertEquals("SIM spoof: on, US, network stack kept on the preset (network from CN)",
+            ImageLoads.placement(null).get(0));
+
+        phone("bd", "bd", "47001", "47001");
+        NetworkStackSim.region("US");
+        NetworkStackSim.region("US");
+        vpn(true);
+        assertEquals("SIM spoof: on, US, network stack kept on the preset (VPN on, after 2 answers went to the real SIM)",
+            ImageLoads.placement(null).get(0));
+        vpn(false);
+        assertEquals("SIM spoof: on, US, network stack kept on the real SIM (2 answers)",
+            ImageLoads.placement(null).get(0));
+
+        Settings.SIM_SPOOF.save(false);
+        phone("ru", "ru", "25001", "25001");
+        assertEquals("SIM spoof: off, network stack kept on the real SIM (2 answers)",
+            ImageLoads.placement(null).get(0));
     }
 
     /** Through a VPN TikTok sees the VPN's address, which the preset matches (#415 loaded with one). */

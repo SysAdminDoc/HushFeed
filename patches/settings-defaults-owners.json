@@ -905,7 +905,8 @@
       "SIMSPOOF_MCCMNC",
       "SIMSPOOF_OP_NAME",
       "SIM_SPOOF_PRESETS",
-      "SIM_SPOOF_FEED_REAL"
+      "SIM_SPOOF_FEED_REAL",
+      "SIM_SPOOF_KEEP_NETWORK"
     ],
     "Skip content warnings": [
       "HIDE_SENSITIVE_WARNINGS",

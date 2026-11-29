@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SimPresetPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
+import app.morphe.extension.tiktok.spoof.sim.NetworkStackSim;
 import app.morphe.extension.tiktok.spoof.sim.SpoofSimPatch;
 import app.morphe.extension.tiktok.spoof.region.RegionSpoof;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -119,6 +120,19 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
                             + "while For You asks for videos with your phone's own SIM country "
                             + "and carrier. Your IP address and account history still count.",
                     Settings.SIM_SPOOF_FEED_REAL));
+        }
+        // TikTok's network stack gets the real SIM back while the spoof is on (#415), and its
+        // config server then hands out the real country's store region. Where that region is
+        // the one the spoof hides, this keeps the preset there too (#560). The SIM patch holds
+        // the network stack hooks, so the row needs only it.
+        if (SettingsStatus.simSpoofEnabled) {
+            addPreference(new TogglePreference(context, NetworkStackSim.KEEP_SWITCH,
+                    "TikTok's servers pick which country's TikTok you get by the SIM they're told "
+                            + "about. Hushfeed tells them your real SIM so pictures load where you "
+                            + "are, except in countries where TikTok is blocked or restricted. Turn "
+                            + "this on if your region won't change or you can't post. Pictures may "
+                            + "then not load without a VPN.",
+                    Settings.SIM_SPOOF_KEEP_NETWORK));
         }
         if (SettingsStatus.regionSpoofEnabled) {
             addPreference(new TogglePreference(context, "Match locale and timezone to country",

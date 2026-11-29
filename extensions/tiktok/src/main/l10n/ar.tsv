@@ -2079,6 +2079,8 @@ Play videos and mini dramas in their own language instead of TikTok's AI dub in 
 Match region fields in requests	مطابقة حقول المنطقة في الطلبات
 Keep the For You feed on your real SIM	إبقاء خلاصة «لك» على شريحتك الحقيقية
 With the SIM changed, TikTok can keep showing videos you've already watched. Turn this on to stop that. Sticker search and the rest of TikTok still see the SIM above, while For You asks for videos with your phone's own SIM country and carrier. Your IP address and account history still count.	مع تغيير شريحة SIM، قد يستمر TikTok في عرض فيديوهات سبق أن شاهدتها. فعّل هذا لإيقاف ذلك. يظل بحث الملصقات وبقية TikTok يرون الشريحة أعلاه، بينما تطلب «لك» فيديوهات ببلد شريحة هاتفك ومشغلها. لا يزال عنوان IP وسجل الحساب محسوبين.
+Use the preset for TikTok's servers	استخدام الإعداد المسبق لخوادم TikTok
+TikTok's servers pick which country's TikTok you get by the SIM they're told about. Hushfeed tells them your real SIM so pictures load where you are, except in countries where TikTok is blocked or restricted. Turn this on if your region won't change or you can't post. Pictures may then not load without a VPN.	تختار خوادم TikTok نسخة البلد التي تحصل عليها من TikTok حسب شريحة SIM التي تُبلَّغ بها. يبلغها Hushfeed بشريحتك الحقيقية لكي تُحمَّل الصور حيث أنت، إلا في البلدان التي يكون فيها TikTok محظورًا أو مقيّدًا. فعّل هذا إذا لم تتغير منطقتك أو لم تتمكن من النشر. قد لا تُحمَّل الصور حينها دون VPN.
 Show exact LIVE viewer counts	إظهار العدد الدقيق لمشاهدي LIVE
 A LIVE room shows how many people are watching as a rounded number like 1.2K. This shows the exact count instead.	تعرض غرفة LIVE عدد المشاهدين كرقم مقرب مثل 1.2K. يعرض هذا العدد الدقيق بدلا من ذلك.
 Offer LIVE quality in more rooms	إتاحة جودة LIVE في مزيد من الغرف

@@ -2196,6 +2196,10 @@ public class Settings extends BaseSettings {
     // Read by the region patch's request hooks as each For You request is built, so no restart.
     public static final BooleanSetting SIM_SPOOF_FEED_REAL =
             new BooleanSetting("simspoof_feed_real", FALSE, false, Setting.parent(SIM_SPOOF));
+    // Leaves TikTok's network stack on the preset, as before 0.85.0 (#560). TTNet reads its
+    // carrier region and init-region header as it starts, so a restart.
+    public static final BooleanSetting SIM_SPOOF_KEEP_NETWORK =
+            new BooleanSetting("simspoof_keep_network", FALSE, true, Setting.parent(SIM_SPOOF));
     // Network proxy. Off by default, and every value is read once as TikTok starts, before its
     // network stack is built, so each one takes a restart. The user name and password stay out
     // of backups: a backup file is easy to pass around.

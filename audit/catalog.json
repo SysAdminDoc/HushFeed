@@ -14450,6 +14450,13 @@
     "default": "T-Mobile",
     "type": "string",
     "row": "Operator name"
+   },
+   {
+    "key": "simspoof_keep_network",
+    "default": false,
+    "type": "bool",
+    "row": "Use the preset for TikTok's servers",
+    "restart": true
    }
   ],
   "surface": "app-start",

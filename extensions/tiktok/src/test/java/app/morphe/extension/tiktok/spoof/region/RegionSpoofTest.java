@@ -1019,6 +1019,9 @@ public class RegionSpoofTest {
             assertNull(simOnly.findPreference("simspoof_feed_real"));
             assertNull("only the region patch fills LIVE feed pages in", simOnly.findPreference("live_feed_countries"));
             assertNotNull(simOnly.findPreference("simspoof"));
+            // The SIM patch alone holds the network stack hooks the switch turns off (#560).
+            assertNotNull(screen.findPreference("simspoof_keep_network"));
+            assertNotNull(simOnly.findPreference("simspoof_keep_network"));
             SettingsStatus.regionSpoofEnabled = true;
             var liveCountries = (app.morphe.extension.tiktok.settings.preference.InputTextPreference)
                     screen.findPreference("live_feed_countries");

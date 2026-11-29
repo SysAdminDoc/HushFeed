@@ -41,11 +41,17 @@ import app.morphe.extension.tiktok.spoof.region.RegionSpoof;
  * does every answer when the phone has no SIM to read or the spoof is off. The app's own requests
  * and screens keep the preset, since the getters TikTok reads for them aren't these.
  *
- * <p>Two phones need the stack to keep the preset, and every answer stays for them (#523). One
- * whose SIM or network is from a country TikTok isn't offered in: with a Chinese SIM the stack
- * routed by CN and the app showed "No internet connection" for everyone in China who uses the
- * spoof to get in. And one whose traffic goes through a VPN, since the address TikTok sees is
- * then the VPN's and the preset is what matches it, which is how #415's phone loaded images too.
+ * <p>Some phones need the stack to keep the preset, and every answer stays for them. One whose
+ * SIM or network is from a country where TikTok isn't offered or is restricted (#523, #560).
+ * With a Chinese SIM the stack routed by CN and the app showed "No internet connection" for
+ * everyone in China who uses the spoof to get in. With a Russian SIM, TTNet's config server
+ * handed back a Russian store region: TTNet saves it, sends it as {@code x-tt-store-region} on
+ * sign-in and device registration requests, and TikTok's store region manager and region SDK
+ * take it as the region the app is in. Russia has had TikTok's restricted mode since 2022, so
+ * the feed went to Russia's and posting stopped. One whose traffic goes through a VPN, since the
+ * address TikTok sees is then the VPN's and the preset is what matches it, which is how #415's
+ * phone loaded images too. And one whose owner turned on {@link Settings#SIM_SPOOF_KEEP_NETWORK},
+ * for any other country that needs the same (#560).
  */
 @SuppressWarnings("unused")
 public final class NetworkStackSim {
@@ -59,11 +65,17 @@ public final class NetworkStackSim {
     private static final Object NO_DOMAIN_FIELD = new Object();
     private static final Map<Class<?>, Object> DOMAIN_FIELDS = new ConcurrentHashMap<>();
 
+    /** The settings row that keeps the preset by hand, as the export names it. */
+    public static final String KEEP_SWITCH = "Use the preset for TikTok's servers";
+    private static final AtomicBoolean KEPT_LOGGED = new AtomicBoolean();
+
     /**
-     * Where TikTok isn't offered, so a SIM from there is the one the spoof hides: mainland China,
-     * Hong Kong (TikTok left in 2020), India (banned since 2020), Iran, Afghanistan and North Korea.
+     * Where TikTok isn't offered or is restricted, so a SIM from there is the one the spoof
+     * hides. Not offered: mainland China, Hong Kong (TikTok left in 2020), India (banned since
+     * 2020), Iran, Afghanistan and North Korea. Restricted: Russia, where TikTok has stopped new
+     * posts and hidden foreign videos since 2022 (#560).
      */
-    private static final String[] NO_TIKTOK = {"cn", "hk", "in", "ir", "af", "kp"};
+    private static final String[] NOT_OFFERED_OR_RESTRICTED = {"cn", "hk", "in", "ir", "af", "kp", "ru"};
 
     private NetworkStackSim() {
     }
@@ -139,8 +151,8 @@ public final class NetworkStackSim {
      * phone in Bangladesh was sent to the preset country's servers. While the stack is on the real
      * SIM, the list goes back as one entry with no host: TikTok clears the addresses the last list
      * left and adds none, and each host is looked up on the phone's own network. Anywhere else
-     * (spoof off, a VPN, a SIM from where TikTok isn't offered) the list goes through as it came.
-     * Never throws into the feed.
+     * (spoof off, a VPN, a SIM from where TikTok isn't offered or is restricted, the keep switch)
+     * the list goes through as it came. Never throws into the feed.
      */
     public static List<?> imageAddresses(List<?> addresses) {
         if (addresses == null || addresses.isEmpty()) return addresses;
@@ -162,6 +174,22 @@ public final class NetworkStackSim {
     /** How many answers went back to the real SIM since the app started, for the diagnostic export. */
     static long swapped() {
         return SWAPPED.get();
+    }
+
+    /**
+     * Why the network stack keeps the preset right now, for the diagnostic export (#560): the
+     * keep switch, the SIM's or the network's country from {@link #NOT_OFFERED_OR_RESTRICTED},
+     * or a VPN. Null when it doesn't, or when the spoof is off and there's no preset to keep.
+     */
+    static String keptReason() {
+        try {
+            if (presetCountry() == null) return null;
+            TelephonyManager phone = phone();
+            return phone == null ? null : keptBy(phone);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Network stack keep reason", failure);
+            return null;
+        }
     }
 
     /** Feed address lists handed on as they came since the app started. */
@@ -186,6 +214,7 @@ public final class NetworkStackSim {
         ADDRESS_LISTS_USED.set(0);
         ADDRESS_LISTS_SET_ASIDE.set(0);
         ADDRESSES_LOGGED.set(false);
+        KEPT_LOGGED.set(false);
         synchronized (ADDRESS_HOSTS) {
             ADDRESS_HOSTS.clear();
         }
@@ -262,7 +291,8 @@ public final class NetworkStackSim {
     /**
      * The phone's own country when the network stack goes back to the real SIM instead of the
      * preset, or null when the preset stays: no phone to read, a SIM or network from where TikTok
-     * isn't offered, a VPN, no country on the SIM or the network, or one that is the preset.
+     * isn't offered or is restricted, a VPN, the keep switch, no country on the SIM or the
+     * network, or one that is the preset.
      */
     private static String realCountry(String preset) {
         TelephonyManager phone = phone();
@@ -309,18 +339,38 @@ public final class NetworkStackSim {
         return context == null ? null : (TelephonyManager) context.getSystemService(Context.TELEPHONY_SERVICE);
     }
 
-    /** True when the stack should keep the preset: a SIM or network where TikTok isn't offered, or a VPN. */
+    /** True when the stack should keep the preset, logged once with the reason. */
     private static boolean keepsThePreset(TelephonyManager phone) {
-        return noTikTok(phone.getSimCountryIso()) || noTikTok(phone.getNetworkCountryIso()) || onVpn();
+        String reason = keptBy(phone);
+        if (reason == null) return false;
+        if (KEPT_LOGGED.compareAndSet(false, true)) {
+            Logger.printInfo(() -> "Network stack kept on the preset: " + reason);
+        }
+        return true;
     }
 
-    static boolean noTikTok(String country) {
-        if (country == null) return false;
+    /**
+     * Why the stack keeps the preset, or null when it goes back to the real SIM: the keep
+     * switch, a SIM or network from where TikTok isn't offered or is restricted, or a VPN. Only
+     * a code from {@link #NOT_OFFERED_OR_RESTRICTED} is ever named, never any other country.
+     */
+    private static String keptBy(TelephonyManager phone) {
+        if (Settings.SIM_SPOOF_KEEP_NETWORK.get()) return KEEP_SWITCH + " is on";
+        String sim = notOfferedOrRestricted(phone.getSimCountryIso());
+        if (sim != null) return "SIM from " + sim;
+        String network = notOfferedOrRestricted(phone.getNetworkCountryIso());
+        if (network != null) return "network from " + network;
+        return onVpn() ? "VPN on" : null;
+    }
+
+    /** The country in capitals when TikTok isn't offered or is restricted there, else null. */
+    static String notOfferedOrRestricted(String country) {
+        if (country == null) return null;
         String code = country.trim().toLowerCase(Locale.ROOT);
-        for (String blocked : NO_TIKTOK) {
-            if (blocked.equals(code)) return true;
+        for (String listed : NOT_OFFERED_OR_RESTRICTED) {
+            if (listed.equals(code)) return listed.toUpperCase(Locale.ROOT);
         }
-        return false;
+        return null;
     }
 
     /**

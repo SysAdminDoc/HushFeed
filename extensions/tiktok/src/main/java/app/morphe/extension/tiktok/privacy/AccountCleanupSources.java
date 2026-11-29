@@ -275,6 +275,16 @@ public final class AccountCleanupSources {
             }
 
             @Override
+            public CleanupRunner.Request again(String id) {
+                CleanupRunner.Request again = source.again(id);
+                if (again == null) return null;
+                return () -> {
+                    check();
+                    again.send();
+                };
+            }
+
+            @Override
             public CleanupRunner.Request last() {
                 CleanupRunner.Request last = source.last();
                 if (last == null) return null;
@@ -419,6 +429,11 @@ public final class AccountCleanupSources {
             public void remove(String cid) throws Failure {
                 deleteComment(services, cid);
             }
+
+            @Override
+            public CleanupRunner.Request again(String cid) {
+                return () -> deleteCommentYouCantSee(services, cid);
+            }
         };
     }
 
@@ -434,6 +449,11 @@ public final class AccountCleanupSources {
             @Override
             public void remove(String cid) throws Failure {
                 deleteComment(services, cid);
+            }
+
+            @Override
+            public CleanupRunner.Request again(String cid) {
+                return () -> deleteCommentYouCantSee(services, cid);
             }
         };
     }
@@ -502,13 +522,33 @@ public final class AccountCleanupSources {
     /**
      * Deletes one comment with the comment panel's request. A status code TikTok answers for the
      * comment itself, as it does for a comment on a video that's been deleted or made private
-     * since, marks the refusal as about this comment only, so a run skips it and goes on (#557).
-     * A captcha or verify check, a 401, 403 or 429, an answer that isn't JSON and the signed-out
-     * code still stop the run.
+     * since, marks the refusal as about this comment only, so a run asks once more with
+     * {@link #deleteCommentYouCantSee} and skips it if that's refused too (#557). A captcha or
+     * verify check, a 401, 403 or 429, an answer that isn't JSON and the signed-out code still
+     * stop the run.
      */
     static void deleteComment(Services services, String cid) throws Failure {
+        deleteComment(services, cid, null);
+    }
+
+    /**
+     * Deletes one comment the way TikTok's comment panel does when it's opened from the comment
+     * history on a video you can't see anymore: a video made private since, or another account's
+     * Story that has expired. Comment history opens those with {@code no_permission_in_ch=1}, and
+     * the panel then adds {@link #NO_PERMISSION_SCENARIO}, which TikTok accepts where it refuses
+     * the plain delete (48.0.2 {@code CommentDeleteVM.aa3}, #557).
+     */
+    static void deleteCommentYouCantSee(Services services, String cid) throws Failure {
+        deleteComment(services, cid, NO_PERMISSION_SCENARIO);
+    }
+
+    /** The {@code scenario} the comment panel's Delete sends for a comment on a video you can't see. */
+    static final String NO_PERMISSION_SCENARIO = "5";
+
+    private static void deleteComment(Services services, String cid, String scenario) throws Failure {
         Map<String, String> form = new LinkedHashMap<>();
         form.put("cid", cid);
+        if (scenario != null) form.put("scenario", scenario);
         try {
             answered(post(services.network(), COMMENT_DELETE, form));
         } catch (Failure refused) {

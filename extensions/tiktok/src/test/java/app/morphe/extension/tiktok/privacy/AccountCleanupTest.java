@@ -629,9 +629,46 @@ public class AccountCleanupTest {
 
         assertEquals("Done. 3 removed, 2 skipped.", bannerText());
         assertEquals(List.of("c0", "c3"), account.comments);
-        assertEquals("each comment was asked about once", 5,
+        assertEquals("each refused comment was asked again the comment history's way", 7,
                 account.requests.stream().filter(request -> request.startsWith("doPost ")).count());
+        assertTrue(account.requests.contains("doPost /aweme/v1/comment/delete/ {cid=c3, scenario=5}"));
         assertFalse(AccountCleanup.running());
+    }
+
+    @Test public void aCommentOnAVideoYouCantSeeIsDeletedTheWayCommentHistoryDeletesIt() {
+        // #557: a plain delete of a comment on a video made private since is refused, while
+        // TikTok's own comment history deletes it. Its comment panel adds scenario 5 for those.
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(4);
+        account.commentsOnVideosYouCantSee.add("c1");
+        account.commentsOnVideosYouCantSee.add("c2");
+        AccountCleanup.servicesForTests = account;
+
+        AccountCleanup.start(activity, Kind.COMMENTS);
+        countDown();
+
+        assertEquals("Done. 4 removed.", bannerText());
+        assertTrue("left on the account: " + account.comments, account.comments.isEmpty());
+        List<String> posts = account.requests.stream().filter(request -> request.startsWith("doPost ")).toList();
+        assertEquals(List.of(
+                "doPost /aweme/v1/comment/delete/ {cid=c0}",
+                "doPost /aweme/v1/comment/delete/ {cid=c1}",
+                "doPost /aweme/v1/comment/delete/ {cid=c1, scenario=5}",
+                "doPost /aweme/v1/comment/delete/ {cid=c2}",
+                "doPost /aweme/v1/comment/delete/ {cid=c2, scenario=5}",
+                "doPost /aweme/v1/comment/delete/ {cid=c3}"), posts);
+        assertEquals("every request but the first waited", account.requests.size() - 1, pauses.size());
+    }
+
+    @Test public void aPickedCommentOnAVideoYouCantSeeIsDeletedToo() {
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(3);
+        account.commentsOnVideosYouCantSee.add("c1");
+        AccountCleanup.servicesForTests = account;
+
+        AccountCleanup.startPicked(activity, List.of("c1"));
+        countDown();
+
+        assertEquals("Done. 1 removed.", bannerText());
+        assertEquals(List.of("c0", "c2"), account.comments);
     }
 
     @Test public void aPickedCommentOnAVideoThatsGoneIsSkipped() {
@@ -680,7 +717,8 @@ public class AccountCleanupTest {
         countDown();
 
         assertEquals("TikTok refused. 0 removed, 10 skipped.", bannerText());
-        assertEquals(10, account.requests.stream().filter(request -> request.startsWith("doPost ")).count());
+        assertEquals("ten comments, each asked twice", 20,
+                account.requests.stream().filter(request -> request.startsWith("doPost ")).count());
         assertEquals(14, account.comments.size());
     }
 

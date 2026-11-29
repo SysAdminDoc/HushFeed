@@ -254,6 +254,9 @@ final class FakeTikTok {
             Object answer = account.commentDeleteAnswers.get(fields.get("cid"));
             if (answer instanceof RuntimeException) return new Call(null, (RuntimeException) answer);
             if (answer != null) return new Call(new RenamedResponse(answer));
+            if (account.commentsOnVideosYouCantSee.contains(fields.get("cid")) && !"5".equals(fields.get("scenario"))) {
+                return new Call(new RenamedResponse("{\"status_code\":2065,\"status_msg\":\"This video is private\"}"));
+            }
             return new Call(new RenamedResponse(account.deleteComment(url, fields)));
         }
     }
@@ -391,6 +394,12 @@ final class FakeTikTok {
          * an exception the request throws. The comment stays on the account.
          */
         final Map<String, Object> commentDeleteAnswers = new java.util.concurrent.ConcurrentHashMap<>();
+        /**
+         * Comments on videos you can't see anymore, by cid. TikTok refuses a plain delete of one
+         * and takes the one its comment panel sends from the comment history, with scenario 5
+         * (48.0.2 CommentDeleteVM.aa3 when isNoPermissionVideoFromCommentHistory).
+         */
+        final java.util.Set<String> commentsOnVideosYouCantSee = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
         Account withReposts(int count) {
             for (int index = 0; index < count; index++) reposts.add("r" + index);

@@ -18,7 +18,8 @@ import java.util.Set;
  * <p>Nothing here knows TikTok. A {@link Source} reads pages and removes items, a {@link Pacer}
  * waits, and the first refusal, captcha, rate limit or network error ends the run with the count
  * so far. The one exception is a refusal the source marks as about that item alone, such as a
- * comment on a video that's gone (#557): the item is skipped and counted, and the run goes on
+ * comment on a video that's gone (#557): the source's second way to remove it is tried after the
+ * usual pause, when it has one, and only then is the item skipped and counted. The run goes on
  * unless {@link #SKIPS_IN_A_ROW} of them come back to back.</p>
  */
 public final class CleanupRunner {
@@ -120,6 +121,14 @@ public final class CleanupRunner {
         void remove(String id) throws Failure;
 
         /**
+         * A second way to remove an item TikTok refused on its own, sent after the same pause as
+         * the rest before the item is skipped. Null when there's no other way.
+         */
+        default Request again(String id) {
+            return null;
+        }
+
+        /**
          * One more request once the list has run out, for what the list never shows, sent after
          * the same pause as the rest. Null when there's nothing more.
          */
@@ -203,13 +212,16 @@ public final class CleanupRunner {
                 for (String id : page.ids) {
                     if (id == null || id.isEmpty() || !tried.add(id)) continue;
                     if (!pause() || stopRequested) return End.STOPPED;
-                    try {
-                        source.remove(id);
-                    } catch (Failure refused) {
-                        if (stopRequested || !refused.onlyThisItem) throw refused;
+                    Failure refusedAlone = refusalOfThisItemOnly(() -> source.remove(id));
+                    Request again = refusedAlone == null ? null : source.again(id);
+                    if (again != null) {
+                        if (!pause() || stopRequested) return End.STOPPED;
+                        refusedAlone = refusalOfThisItemOnly(again);
+                    }
+                    if (refusedAlone != null) {
                         // A skipped item stays listed, so the same page read again brings
                         // nothing new from it and the run moves past it like a sticky one.
-                        lastRefusal = refused.getMessage();
+                        lastRefusal = refusedAlone.getMessage();
                         skipped++;
                         if (++skipsInARow >= SKIPS_IN_A_ROW) return End.REFUSED;
                         continue;
@@ -231,6 +243,20 @@ public final class CleanupRunner {
             return stopRequested ? End.STOPPED : failure.end;
         } catch (RuntimeException unexpected) {
             return stopRequested ? End.STOPPED : End.UNSUPPORTED;
+        }
+    }
+
+    /**
+     * Sends a removal and answers TikTok's refusal of that item alone, or null when it went. Any
+     * other refusal, or one that comes after Stop, ends the run.
+     */
+    private Failure refusalOfThisItemOnly(Request removal) throws Failure {
+        try {
+            removal.send();
+            return null;
+        } catch (Failure refused) {
+            if (stopRequested || !refused.onlyThisItem) throw refused;
+            return refused;
         }
     }
 

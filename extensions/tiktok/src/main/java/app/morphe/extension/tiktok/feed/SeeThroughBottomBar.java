@@ -75,10 +75,12 @@ final class SeeThroughBottomBar {
     static final int PILL_COLOR_ON_LIGHT = 0xD9FFFFFF, PILL_EDGE_ON_LIGHT = 0x1F000000;
     /**
      * The floating pill's proportions, HushGram's glass tab bar's: 5% of the bar's width clear on
-     * each side, at least 16dp, and never wider than 420dp on a wide screen.
+     * each side and at least 16dp. There's no cap on a wide screen: TikTok spreads its tabs over a
+     * tablet's whole width, and a pill held to a phone's 420dp sat in the middle with the bar
+     * empty on both sides (#567).
      */
     static final float PILL_SIDE_SHARE = 0.05f;
-    static final int PILL_MIN_SIDE_DP = 16, PILL_MAX_WIDTH_DP = 420;
+    static final int PILL_MIN_SIDE_DP = 16;
     /** The clear space under the pill, in dp: a hairline. */
     static final int PILL_GAP_DP = 1;
     /**
@@ -96,8 +98,7 @@ final class SeeThroughBottomBar {
     static int sidePx(int width, float density) {
         int minimum = Math.round(PILL_MIN_SIDE_DP * density);
         int byShare = Math.round(width * PILL_SIDE_SHARE);
-        int byWidth = Math.round((width - PILL_MAX_WIDTH_DP * density) / 2f);
-        return Math.max(minimum, Math.max(byShare, byWidth));
+        return Math.max(minimum, byShare);
     }
 
     /**

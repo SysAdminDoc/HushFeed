@@ -37,6 +37,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -157,7 +158,7 @@ public final class MediaCache {
         // and recovery has only the name the insert asked for to go on, so a crash after a
         // renamed insert left a row nothing would ever find. A rename at publish is harmless
         // because the journal is holding the row's URI by then.
-        String temporaryName = temporaryName(displayName);
+        String temporaryName = renamesAtPublish(collection) ? temporaryName(displayName) : displayName;
         String token = beginPending(context, collection, temporaryName, relativePath);
         Uri uri = null;
         try {
@@ -567,6 +568,19 @@ public final class MediaCache {
         while (start < end && path.charAt(start) == '/') start++;
         while (end > start && path.charAt(end - 1) == '/') end--;
         return path.substring(start, end);
+    }
+
+    /**
+     * Whether a row in this collection can take the reader's name when it's published. Android 10
+     * refuses a rename in the Files collection ("Movement of ... which isn't part of well-defined
+     * collection not allowed"), so a row there goes in under the reader's name and the publish
+     * only clears IS_PENDING, which Android 10 doesn't count as a move (#564). A crash then
+     * leaves the row under that name, where the journal's sweep still finds it.
+     */
+    static boolean renamesAtPublish(Uri collection) {
+        if (Build.VERSION.SDK_INT != Build.VERSION_CODES.Q) return true;
+        List<String> segments = collection.getPathSegments();
+        return segments.isEmpty() || !"file".equals(segments.get(segments.size() - 1));
     }
 
     /**

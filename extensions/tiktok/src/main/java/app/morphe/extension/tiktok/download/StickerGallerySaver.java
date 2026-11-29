@@ -955,18 +955,20 @@ public final class StickerGallerySaver {
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, relativePath);
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 
-        Uri uri = MediaCache.insertPending(
-                context, resolver, DownloadDestination.collectionUri(relativePath, video), values);
+        Uri collection = DownloadDestination.collectionUri(relativePath, video);
+        Uri uri = MediaCache.insertPending(context, resolver, collection, values);
         SaveRecords.Slot slot = SaveRecords.located(uri);
         try {
             writer.write(resolver, uri, directory);
             MediaBudget.checkDiskSpace(directory, 0);
             ContentValues complete = new ContentValues();
             // The row went in under a placeholder MediaStore could not collide with, so the
-            // publish is where it takes the name the reader asked for.
-            complete.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
+            // publish is where it takes the name the reader asked for. A row Android 10 can't
+            // rename went in under that name already (#564).
+            boolean renames = MediaCache.renamesAtPublish(collection);
+            if (renames) complete.put(MediaStore.MediaColumns.DISPLAY_NAME, displayName);
             complete.put(MediaStore.MediaColumns.IS_PENDING, 0);
-            completePending(context, resolver, uri, complete);
+            completePending(context, resolver, uri, complete, renames);
             SaveRecords.published(slot);
             return uri;
         } catch (Throwable ex) {
@@ -1171,12 +1173,13 @@ public final class StickerGallerySaver {
             Context context,
             ContentResolver resolver,
             Uri uri,
-            ContentValues values
+            ContentValues values,
+            boolean renames
     ) throws IOException {
         // The row went in under a placeholder, so a publish that does not name the file leaves
         // one called hushfeed-pending-1a2b3c.webp in the gallery. Nothing here reads the name
         // back afterwards, so this is where that gets caught.
-        if (values.getAsString(MediaStore.MediaColumns.DISPLAY_NAME) == null) {
+        if (renames && values.getAsString(MediaStore.MediaColumns.DISPLAY_NAME) == null) {
             throw new IOException("Sticker publish did not name the file");
         }
         if (resolver.update(uri, values, null, null) != 1) {

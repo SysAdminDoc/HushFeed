@@ -79,6 +79,8 @@ final class MediaFileWriter {
     static Saved publishForResult(Context context, File source, String name, String mime, String path, boolean video,
             long maxBytes, Publication owner) throws IOException {
         MediaBudget.check(null);
+        boolean sidecar = "application/x-subrip".equals(mime) || "text/plain".equals(mime) || "application/json".equals(mime);
+        if (sidecar && path != null) path = DownloadDestination.sidecarPath(path);
         File destinationDirectory = path == null
                 ? Environment.getExternalStorageDirectory()
                 : new File(Environment.getExternalStorageDirectory(), path);
@@ -91,8 +93,8 @@ final class MediaFileWriter {
             values.put(MediaStore.MediaColumns.RELATIVE_PATH, path);
             values.put(MediaStore.MediaColumns.IS_PENDING, 1);
             Uri collection;
-            if ("application/x-subrip".equals(mime) || "text/plain".equals(mime) || "application/json".equals(mime)) {
-                collection = MediaStore.Files.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY);
+            if (sidecar) {
+                collection = DownloadDestination.sidecarCollectionUri(path);
             } else if (mime.startsWith("audio/")) {
                 // Sound goes in the audio collection whatever folder the video chose; the
                 // video collection rejects it.
@@ -116,9 +118,9 @@ final class MediaFileWriter {
                 // The row went in under a name MediaStore could not collide with, so this is
                 // where it takes the one the reader asked for. A rename here is safe: the
                 // journal is holding the row's URI, so an interruption is recoverable whatever
-                // the row ends up called.
+                // the row ends up called. A row Android 10 can't rename went in under that name.
                 values.clear();
-                values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
+                if (MediaCache.renamesAtPublish(collection)) values.put(MediaStore.MediaColumns.DISPLAY_NAME, name);
                 values.put(MediaStore.MediaColumns.IS_PENDING, 0);
                 committing = true;
                 if (resolver.update(uri, values, null, null) != 1) throw new IOException("Could not publish gallery entry");

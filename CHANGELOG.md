@@ -4,6 +4,7 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+* With no connection at all, like in airplane mode, `Video bitrate limit` doesn't use its mobile data choice anymore. On the offline page that could ask for a quality the download never saved (#563).
 * New `Remember expanded comments` switch under Comments. Once you stretch the comments with the expand button, they open that way on the next videos too, until you shrink them again. It starts off (#558).
 * The comment filter button sits beside the translate button at the top of the comments now, instead of on top of it (#558).
 * `Hide Balance in the profile menu` also hides the row when TikTok calls it Wallet, and the Balance row in the sheet some accounts get from the same button (#194).

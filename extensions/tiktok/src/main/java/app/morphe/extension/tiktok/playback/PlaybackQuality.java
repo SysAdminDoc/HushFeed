@@ -195,7 +195,9 @@ public final class PlaybackQuality {
             Context context = Utils.getContext();
             ConnectivityManager manager = context == null ? null
                     : (ConnectivityManager) context.getSystemService(Context.CONNECTIVITY_SERVICE);
-            metered = manager != null && manager.isActiveNetworkMetered();
+            // With no network at all (airplane mode) Android calls the connection metered, which
+            // sent the offline page after the mobile data quality, a gear it never saved (#563).
+            metered = manager != null && manager.getActiveNetwork() != null && manager.isActiveNetworkMetered();
         } catch (Throwable ignored) {
             // No permission or no service: treat the connection as unmetered and change nothing.
         }
@@ -571,6 +573,7 @@ public final class PlaybackQuality {
             CACHE.clear();
         }
         parsedForTests = 0;
+        meteredState = null;
     }
 
     /** The variants that stay under this quality and limit, or null when the list is fine as it is. */

@@ -29,6 +29,9 @@ public class CoinPurchasePagesTest {
             "https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html?flag=/wallet/recharge&enter_from=balance";
     private static final String BALANCE =
             "https://inapp.tiktokv.com/falcon/webcast_mt/page/wallet_v2/recharge/index.html?flag=/wallet/home";
+    /** The two pages as 48.0.4 opened them on the S22, each in an sslocal://webview link. */
+    private static final String GET_COINS_4804 = "https://inapp.tiktokv.com/web-inapp/unified-wallet/coin/iap";
+    private static final String BALANCE_4804 = "https://inapp.tiktokv.com/web-inapp/wallet-main/balance";
 
     /** SparkActivity's shape as far as the extension reads it: a SparkContext field on the page. */
     public static final class SparkPage extends Activity {
@@ -64,6 +67,27 @@ public class CoinPurchasePagesTest {
         // Encoded twice over: the inner page's own flag was already encoded.
         assertTrue(CoinPurchasePages.isCoinPurchasePage("sslocal://webcast_webview?url="
                 + "https%3A%2F%2Fwebcast.tiktokv.us%2Ffalcon%2Flive_web%2Frecharge%2F%3Fflag%3D%252Fwallet%252Frecharge"));
+    }
+
+    /** 48.0.4's Get Coins is the unified wallet's coin store, with no recharge folder or flag. */
+    @Test
+    public void theUnifiedWalletCoinStoreIsACoinPurchasePage() {
+        assertTrue(CoinPurchasePages.isCoinPurchasePage(GET_COINS_4804));
+        assertTrue(CoinPurchasePages.isCoinPurchasePage(GET_COINS_4804 + "?enter_from=balance#top"));
+        assertTrue(CoinPurchasePages.isCoinPurchasePage("sslocal://webview?url="
+                + "https%3A%2F%2Finapp.tiktokv.com%2Fweb-inapp%2Funified-wallet%2Fcoin%2Fiap%3Fenter_from%3Dbalance"));
+
+        assertFalse("Balance", CoinPurchasePages.isCoinPurchasePage(BALANCE_4804));
+        assertFalse(CoinPurchasePages.isCoinPurchasePage("sslocal://webview?url="
+                + "https%3A%2F%2Finapp.tiktokv.com%2Fweb-inapp%2Fwallet-main%2Fbalance"));
+        assertFalse("the email notice", CoinPurchasePages.isCoinPurchasePage(
+                "https://inapp.tiktokv.com/web-inapp/unified-wallet/iap/open-email-notification"));
+        assertFalse(CoinPurchasePages.isCoinPurchasePage("https://inapp.tiktokv.com/web-inapp/unified-wallet/trampoline"));
+        assertFalse(CoinPurchasePages.isCoinPurchasePage("https://inapp.tiktokv.com/web-inapp/unified-wallet/coin"));
+        assertFalse("another site", CoinPurchasePages.isCoinPurchasePage("https://example.com/web-inapp/unified-wallet/coin/iap"));
+
+        assertTrue("48.0.4's Balance page is the wallet", CoinPurchasePages.isWalletPage(BALANCE_4804));
+        assertFalse("Get Coins sells coins", CoinPurchasePages.isWalletPage(GET_COINS_4804));
     }
 
     @Test
@@ -139,5 +163,24 @@ public class CoinPurchasePagesTest {
         Settings.HIDE_COIN_PURCHASES.save(true);
         assertFalse(CoinPurchasePages.closeSparkPage(page));
         assertFalse(page.isFinishing());
+    }
+
+    @Test
+    public void the4804GetCoinsPageClosesAndItsBalanceStaysOpen() {
+        Settings.HIDE_COIN_PURCHASES.save(true);
+        SparkPage balance = owner.get();
+        balance.context.url = "sslocal://webview?url=https%3A%2F%2Finapp.tiktokv.com%2Fweb-inapp%2Fwallet-main%2Fbalance";
+        assertFalse(CoinPurchasePages.closeSparkPage(balance));
+        assertFalse(balance.isFinishing());
+
+        ActivityController<SparkPage> second = Robolectric.buildActivity(SparkPage.class).setup();
+        try {
+            SparkPage getCoins = second.get();
+            getCoins.context.url = "sslocal://webview?url=https%3A%2F%2Finapp.tiktokv.com%2Fweb-inapp%2Funified-wallet%2Fcoin%2Fiap";
+            assertTrue(CoinPurchasePages.closeSparkPage(getCoins));
+            assertTrue(getCoins.isFinishing());
+        } finally {
+            second.destroy();
+        }
     }
 }

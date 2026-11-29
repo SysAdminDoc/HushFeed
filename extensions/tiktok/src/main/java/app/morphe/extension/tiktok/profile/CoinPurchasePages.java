@@ -24,7 +24,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * TikTok's coin purchase pages (#565), closed as they open while {@code Hide coin purchases} is on.
  *
  * <p>There are two. The Get Coins page that Balance links to is a web page in TikTok's Spark
- * container, on the wallet app's recharge address. The other is the pay SDK's own native page, a
+ * container, on the wallet app's recharge address or the unified wallet's coin store. The other is the pay SDK's own native page, a
  * full screen or a sheet, which lists the store's coin packages (and sits on loading placeholders
  * when the store has none to give). Either one closes before it draws, with a short note. Nothing is
  * bought, refused or sent, and the coins you have, Balance itself, gifts and earnings stay as they
@@ -90,16 +90,19 @@ public final class CoinPurchasePages {
     }
 
     /**
-     * Whether a page address is one of TikTok's coin purchase pages: a TikTok page on a
+     * Whether a page address is one of TikTok's coin purchase pages: a TikTok page on the unified
+     * wallet's coin store ({@code /web-inapp/unified-wallet/coin/iap}, Get Coins on 48.0.4), or on a
      * {@code recharge} path whose wallet route (its {@code flag}) is a recharge route or none, which
-     * leaves out Balance ({@code flag=/wallet/home}). An {@code aweme://} or {@code sslocal://} link
-     * is read for the page it wraps.
+     * leaves out Balance ({@code flag=/wallet/home}, and {@code /web-inapp/wallet-main/balance} on
+     * 48.0.4). An {@code aweme://} or {@code sslocal://} link is read for the page it wraps.
      */
     static boolean isCoinPurchasePage(String url) {
         String page = innerPage(url);
         if (page == null) return false;
         String path = tikTokPath(page);
-        if (path == null || !hasSegment(path, "recharge")) return false;
+        if (path == null) return false;
+        if (hasSegments(path, "coin", "iap")) return true;
+        if (!hasSegment(path, "recharge")) return false;
         String route = queryParameter(queryOf(page), "flag");
         if (route == null || route.trim().isEmpty()) return true;
         String routeLower = route.trim().toLowerCase(Locale.ROOT);
@@ -142,10 +145,13 @@ public final class CoinPurchasePages {
         return slash < 0 ? "" : location.substring(slash).toLowerCase(Locale.ROOT);
     }
 
-    /** A path with a {@code wallet} folder, or one named {@code wallet_} something ({@code wallet_v2}). */
+    /**
+     * A path with a {@code wallet} folder, or one named {@code wallet_} or {@code wallet-} something
+     * ({@code wallet_v2}, {@code wallet-main}, where 48.0.4's Balance page lives).
+     */
     private static boolean hasWalletSegment(String path) {
         for (String part : path.split("/")) {
-            if (part.equals("wallet") || part.startsWith("wallet_")) return true;
+            if (part.equals("wallet") || part.startsWith("wallet_") || part.startsWith("wallet-")) return true;
         }
         return false;
     }
@@ -193,6 +199,15 @@ public final class CoinPurchasePages {
     private static boolean hasSegment(String path, String segment) {
         for (String part : path.split("/")) {
             if (part.equals(segment)) return true;
+        }
+        return false;
+    }
+
+    /** A path holding {@code first} with {@code second} right after it, as in {@code /coin/iap}. */
+    private static boolean hasSegments(String path, String first, String second) {
+        String[] parts = path.split("/");
+        for (int at = 0; at + 1 < parts.length; at++) {
+            if (parts[at].equals(first) && parts[at + 1].equals(second)) return true;
         }
         return false;
     }

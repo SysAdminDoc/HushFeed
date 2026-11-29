@@ -2367,7 +2367,7 @@
       "type": "integer",
       "default": 500,
       "minimum": 0,
-      "maximum": 10000
+      "maximum": 2000
     },
     "follow_list_export_format": {
       "field": "FOLLOW_LIST_EXPORT_FORMAT",

@@ -18,6 +18,9 @@ import android.graphics.RectF;
 import android.graphics.Shader;
 import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
+import android.widget.ImageView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -405,14 +408,17 @@ public final class LocalOtherProfiles {
     /**
      * From the bind of the avatar at the top of a profile (ProfileAvatarAssem), with its
      * AvatarComponentView and the profile's User. Never throws.
+     *
+     * <p>The picture goes on the AvatarComponentView itself and finds the avatar it shows each
+     * time it draws ({@link #shownAvatar}). Its getRealAvatarView names the social avatar layer
+     * whenever that layer is visible, and on 48.0.2 the layer sits there empty with no size, so
+     * a picture worn by it had nowhere to draw.
      */
     public static void onHeaderAvatar(View avatar, Object user) {
         try {
             if (avatar == null) return;
             HookStatus.bound(FAMILY, "avatar bind");
-            Object real = Reflect.invoke(avatar, "getRealAvatarView");
-            View target = real instanceof View ? (View) real : avatar;
-            show(target, Reflect.string(user, "getUid", "uid"), Picture.AVATAR);
+            show(avatar, Reflect.string(user, "getUid", "uid"), Picture.AVATAR);
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not reach the avatar", error);
         }
@@ -524,13 +530,72 @@ public final class LocalOtherProfiles {
         }
     }
 
-    /** The picture filling its bounds, cropped from the centre, round for a profile picture. */
+    /** What an AvatarComponentView names its avatars by, the one TikTok shows first. */
+    private static final String[] AVATAR_GETTERS = {"getRealAvatarView", "getAvatar"};
+
+    /**
+     * The avatar {@code host} shows now: the one its getRealAvatarView names, then its plain
+     * avatar, each only while it's showing with a size, then the largest picture showing in it.
+     * Null when nothing in it shows.
+     */
+    @Nullable static View shownAvatar(ViewGroup host) {
+        for (String getter : AVATAR_GETTERS) {
+            Object view = Reflect.invoke(host, getter);
+            if (view instanceof View && placeIn(host, (View) view, null)) return (View) view;
+        }
+        return largestPicture(host, host, null);
+    }
+
+    @Nullable private static View largestPicture(ViewGroup host, ViewGroup group, @Nullable View best) {
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            if (child instanceof ViewGroup) {
+                best = largestPicture(host, (ViewGroup) child, best);
+            } else if (child instanceof ImageView && placeIn(host, child, null) && (best == null
+                    || (long) child.getWidth() * child.getHeight() > (long) best.getWidth() * best.getHeight())) {
+                best = child;
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Whether {@code view} shows inside {@code host} with a size, everything between them
+     * visible, and if so its place in {@code host}'s drawing into {@code out}.
+     */
+    static boolean placeIn(ViewGroup host, View view, @Nullable Rect out) {
+        if (view.getWidth() <= 0 || view.getHeight() <= 0) return false;
+        int left = 0, top = 0;
+        View walk = view;
+        while (walk != host) {
+            if (walk.getVisibility() != View.VISIBLE || walk.getAlpha() <= 0f) return false;
+            left += walk.getLeft() + Math.round(walk.getTranslationX());
+            top += walk.getTop() + Math.round(walk.getTranslationY());
+            ViewParent parent = walk.getParent();
+            if (!(parent instanceof View)) return false;
+            walk = (View) parent;
+            // The host's own scroll moves its foreground with its children, so only the views between count.
+            if (walk != host) {
+                left -= walk.getScrollX();
+                top -= walk.getScrollY();
+            }
+        }
+        if (out != null) out.set(left, top, left + view.getWidth(), top + view.getHeight());
+        return true;
+    }
+
+    /**
+     * The picture filling its bounds, cropped from the centre, round for a profile picture. Worn
+     * by a whole avatar view, a profile picture fills the avatar showing in it instead.
+     */
     static final class Overlay extends Drawable {
         final Bitmap bitmap;
         final boolean round;
         private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG | Paint.FILTER_BITMAP_FLAG);
         private final BitmapShader shader;
         private final Matrix matrix = new Matrix();
+        private final Rect area = new Rect();
+        private boolean placed;
 
         Overlay(Bitmap bitmap, boolean round) {
             this.bitmap = bitmap;
@@ -539,9 +604,25 @@ public final class LocalOtherProfiles {
             paint.setShader(shader);
         }
 
+        /** Where to draw: the avatar showing in the view this covers, or this drawable's bounds. */
+        @Nullable private Rect area() {
+            Callback callback = getCallback();
+            if (!round || !(callback instanceof ViewGroup)) return getBounds();
+            ViewGroup host = (ViewGroup) callback;
+            View shown = shownAvatar(host);
+            if (shown == null || !placeIn(host, shown, area)) return null;
+            if (!placed) {
+                placed = true;
+                Logger.printDebug(() -> "Local edits on other profiles: the picture covers "
+                        + shown.getClass().getName() + " " + area.toShortString() + " in "
+                        + host.getClass().getName() + " " + host.getWidth() + "x" + host.getHeight());
+            }
+            return area;
+        }
+
         @Override public void draw(@NonNull Canvas canvas) {
-            Rect bounds = getBounds();
-            if (bounds.isEmpty() || bitmap.getWidth() <= 0 || bitmap.getHeight() <= 0) return;
+            Rect bounds = area();
+            if (bounds == null || bounds.isEmpty() || bitmap.getWidth() <= 0 || bitmap.getHeight() <= 0) return;
             float scale = Math.max((float) bounds.width() / bitmap.getWidth(), (float) bounds.height() / bitmap.getHeight());
             matrix.setScale(scale, scale);
             matrix.postTranslate(bounds.left + (bounds.width() - bitmap.getWidth() * scale) / 2f,

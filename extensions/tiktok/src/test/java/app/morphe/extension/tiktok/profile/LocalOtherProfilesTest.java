@@ -17,6 +17,7 @@ import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.os.Looper;
 import android.preference.SwitchPreference;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
@@ -69,18 +70,32 @@ public class LocalOtherProfilesTest {
 
     private static final String NASA = "6754285743049982982";
 
-    /** Stands in for TikTok's AvatarComponentView: the picture itself sits in an inner view. */
+    /**
+     * Stands in for TikTok's AvatarComponentView on 48.0.2: the avatar, then the social avatar
+     * layer, visible and wrapping a picture with nothing in it. Its getRealAvatarView names that
+     * layer whenever it's visible, the way 48.0.2's does.
+     */
     public static final class AvatarComponent extends FrameLayout {
-        final ImageView real;
+        final ImageView avatar;
+        final FrameLayout social;
+        final ImageView socialPicture;
 
         public AvatarComponent(Context context) {
             super(context);
-            real = new ImageView(context);
-            addView(real);
+            avatar = new ImageView(context);
+            addView(avatar, new LayoutParams(80, 80, Gravity.CENTER));
+            social = new FrameLayout(context);
+            socialPicture = new ImageView(context);
+            social.addView(socialPicture, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT));
+            addView(social, new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.CENTER));
         }
 
-        public ImageView getRealAvatarView() {
-            return real;
+        public View getRealAvatarView() {
+            return social.getVisibility() == VISIBLE ? social : avatar;
+        }
+
+        public ImageView getAvatar() {
+            return avatar;
         }
     }
 
@@ -223,9 +238,9 @@ public class LocalOtherProfilesTest {
         Settings.LOCAL_OTHER_PROFILES.save(true);
         AvatarComponent avatar = new AvatarComponent(activity);
         Drawable stock = new ColorDrawable(Color.GREEN);
-        avatar.real.setForeground(stock);
+        avatar.setForeground(stock);
         LocalOtherProfiles.onHeaderAvatar(avatar, user(NASA));
-        assertSame("no picture yet", stock, avatar.real.getForeground());
+        assertSame("no picture yet", stock, avatar.getForeground());
 
         LocalOtherProfiles.Prepared prepared = LocalOtherProfiles.prepare(
                 new ByteArrayInputStream(png(300, 200, Color.RED)), Picture.AVATAR);
@@ -236,31 +251,47 @@ public class LocalOtherProfilesTest {
         assertTrue(LocalOtherProfiles.hasPicture(context, NASA, Picture.AVATAR));
         assertTrue(LocalOtherProfiles.file(context, NASA, Picture.AVATAR).getPath()
                 .contains(File.separator + LocalOtherProfiles.DIRECTORY + File.separator));
-        LocalOtherProfiles.Overlay overlay = overlayOn(avatar.real);
-        assertTrue(overlay.round);
-        Bitmap drawn = draw(overlay, 100, 100);
-        assertEquals(Color.RED, drawn.getPixel(50, 50));
-        assertEquals("round, so the corner stays clear", 0, Color.alpha(drawn.getPixel(2, 2)));
-        assertFalse("the outer view keeps its own look", avatar.getForeground() instanceof LocalOtherProfiles.Overlay);
+        assertTrue(overlayOn(avatar).round);
+        assertNull("the avatar inside keeps its own look", avatar.avatar.getForeground());
+        // Drawn the way the screen draws it: over the 80 by 80 avatar in the middle, though
+        // getRealAvatarView names the empty social layer.
+        Bitmap drawn = drawn(avatar);
+        assertEquals(Color.RED, drawn.getPixel(60, 50));
+        assertEquals(Color.RED, drawn.getPixel(95, 50));
+        assertEquals("round, so the avatar's corner stays clear", 0, Color.alpha(drawn.getPixel(23, 13)));
+        assertEquals("nothing past the avatar", 0, Color.alpha(drawn.getPixel(5, 50)));
+
+        // A social layer that shows a picture is the one covered, as TikTok shows it first.
+        avatar.socialPicture.setLayoutParams(new FrameLayout.LayoutParams(60, 60));
+        drawn = drawn(avatar);
+        assertEquals(Color.RED, drawn.getPixel(60, 50));
+        assertEquals("the 60 by 60 social layer is covered, not the avatar under it",
+                0, Color.alpha(drawn.getPixel(95, 50)));
+        // With neither showing there's nothing to cover.
+        avatar.social.setVisibility(View.GONE);
+        avatar.avatar.setVisibility(View.INVISIBLE);
+        assertEquals(0, Color.alpha(drawn(avatar).getPixel(60, 50)));
+        avatar.avatar.setVisibility(View.VISIBLE);
+        assertEquals(Color.RED, drawn(avatar).getPixel(95, 50));
 
         // Your own avatar and someone else's without a picture keep TikTok's.
         AvatarComponent mine = new AvatarComponent(activity);
         LocalOtherProfiles.onHeaderAvatar(mine, user("me"));
-        assertNull(mine.real.getForeground());
+        assertNull(mine.getForeground());
         AvatarComponent another = new AvatarComponent(activity);
         LocalOtherProfiles.onHeaderAvatar(another, user("1234"));
-        assertNull(another.real.getForeground());
+        assertNull(another.getForeground());
 
         // A recycled view bound to someone else gives up the picture.
         LocalOtherProfiles.onHeaderAvatar(avatar, user("1234"));
-        assertSame(stock, avatar.real.getForeground());
+        assertSame(stock, avatar.getForeground());
         LocalOtherProfiles.onHeaderAvatar(avatar, user(NASA));
-        overlayOn(avatar.real);
+        overlayOn(avatar);
 
         assertTrue(LocalOtherProfiles.reset(context, NASA));
         idle();
         assertFalse(LocalOtherProfiles.hasPicture(context, NASA, Picture.AVATAR));
-        assertSame("Use TikTok's puts the stock look back", stock, avatar.real.getForeground());
+        assertSame("Use TikTok's puts the stock look back", stock, avatar.getForeground());
 
         String report = String.join(" ", HookStatus.report());
         assertTrue(report, report.contains(LocalOtherProfiles.FAMILY + ": "));
@@ -278,11 +309,12 @@ public class LocalOtherProfilesTest {
         LocalOtherProfiles.onHeaderAvatar(avatar, user(NASA));
         Utils.awaitBackgroundTasksForTests();
         idle();
-        assertEquals(Color.BLUE, draw(overlayOn(avatar.real), 40, 40).getPixel(20, 20));
+        overlayOn(avatar);
+        assertEquals(Color.BLUE, drawn(avatar).getPixel(60, 50));
 
         Settings.LOCAL_OTHER_PROFILES.save(false);
         LocalOtherProfiles.onHeaderAvatar(avatar, user(NASA));
-        assertNull(avatar.real.getForeground());
+        assertNull(avatar.getForeground());
         assertTrue("turning the switch off keeps the picture for later", kept.isFile());
     }
 
@@ -573,6 +605,16 @@ public class LocalOtherProfilesTest {
         Drawable foreground = view.getForeground();
         assertTrue("no picture over " + view + ": " + foreground, foreground instanceof LocalOtherProfiles.Overlay);
         return (LocalOtherProfiles.Overlay) foreground;
+    }
+
+    /** {@code view} laid out at 120 by 100 and drawn whole, children and foreground. */
+    private static Bitmap drawn(View view) {
+        view.measure(View.MeasureSpec.makeMeasureSpec(120, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(100, View.MeasureSpec.EXACTLY));
+        view.layout(0, 0, 120, 100);
+        Bitmap bitmap = Bitmap.createBitmap(120, 100, Bitmap.Config.ARGB_8888);
+        view.draw(new Canvas(bitmap));
+        return bitmap;
     }
 
     private static Bitmap draw(Drawable drawable, int width, int height) {

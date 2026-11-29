@@ -66,6 +66,22 @@ class LocalOtherProfileAnchorsTest {
         }
     }
 
+    @Test fun `the avatar view still names both avatars the picture looks for`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val view = classes.getValue(AVATAR_COMPONENT_VIEW)
+            // The picture finds the avatar showing in the view by these two names (LocalOtherProfiles.shownAvatar).
+            val real = view.methods.singleOrNull { it.name == "getRealAvatarView" && it.parameterTypes.isEmpty() }
+            assertNotNull("$version: AvatarComponentView has no getRealAvatarView()", real)
+            assertEquals("Landroid/view/View;", real!!.returnType)
+            val avatar = view.methods.singleOrNull { it.name == "getAvatar" && it.parameterTypes.isEmpty() }
+            assertNotNull("$version: AvatarComponentView has no getAvatar()", avatar)
+            assertTrue("$version: getAvatar() is no ImageView",
+                extendsFramework(classes, avatar!!.returnType, setOf("Landroid/widget/ImageView;")))
+        }
+    }
+
     @Test fun `the picture background bind is the one that reads the image list and sets one image view`() {
         Fixtures.forEachDeclared { apk ->
             val classes = classes(apk)

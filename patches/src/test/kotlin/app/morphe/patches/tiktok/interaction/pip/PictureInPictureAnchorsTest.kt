@@ -249,6 +249,9 @@ class PictureInPictureAnchorsTest {
             val ask = hand.getReference<MethodReference>()!!
             assertEquals(EXTENSION, ask.definingClass)
             assertEquals("liveWindowLargeScreen", ask.name)
+            assertEquals(listOf("I"), ask.parameterTypes.map(CharSequence::toString))
+            // TikTok's answer is a boolean, and ART rejects an int wherever the check hands it on as one.
+            assertEquals("${apk.name}: the answer stays a boolean", "Z", ask.returnType)
             assertEquals(Opcode.MOVE_RESULT, patched[check.result + 2].opcode)
             assertEquals(answer, (patched[check.result + 2] as OneRegisterInstruction).registerA)
             assertEquals("${apk.name}: TikTok's device check changed",

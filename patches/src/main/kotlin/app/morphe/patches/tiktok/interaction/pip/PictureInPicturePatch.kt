@@ -253,7 +253,7 @@ internal fun MutableMethod.keepLiveWindowOnLargeScreens(result: Int) {
     addInstructions(
         result + 1,
         """
-            invoke-static/range { v$register .. v$register }, $EXTENSION->liveWindowLargeScreen(I)I
+            invoke-static/range { v$register .. v$register }, $EXTENSION->liveWindowLargeScreen(I)Z
             move-result v$register
         """,
     )

@@ -149,15 +149,15 @@ public class PictureInPictureTest {
     /** #413: with this switch on, TikTok's LIVE window stops refusing screens it files as tablets. */
     @Test public void theLiveWindowOpensOnScreensTikTokCallsLarge() {
         Settings.PICTURE_IN_PICTURE.save(false);
-        assertEquals("off, TikTok's answer stands", 1, PictureInPicture.liveWindowLargeScreen(1));
-        assertEquals(0, PictureInPicture.liveWindowLargeScreen(0));
+        assertTrue("off, TikTok's answer stands", PictureInPicture.liveWindowLargeScreen(1));
+        assertFalse(PictureInPicture.liveWindowLargeScreen(0));
 
         Settings.PICTURE_IN_PICTURE.save(true);
-        assertEquals(0, PictureInPicture.liveWindowLargeScreen(1));
-        assertEquals(0, PictureInPicture.liveWindowLargeScreen(0));
+        assertFalse(PictureInPicture.liveWindowLargeScreen(1));
+        assertFalse(PictureInPicture.liveWindowLargeScreen(0));
 
         SettingsStatus.pictureInPictureEnabled = false;
-        assertEquals("left out of the patch, TikTok's answer stands", 1, PictureInPicture.liveWindowLargeScreen(1));
+        assertTrue("left out of the patch, TikTok's answer stands", PictureInPicture.liveWindowLargeScreen(1));
     }
 
     /**

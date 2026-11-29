@@ -235,14 +235,17 @@ public final class PictureInPicture {
      * TikTok's answer to "is this a tablet or foldable?" inside its LIVE window's device check, as
      * the check should see it (#413). TikTok refuses the LIVE window on large screens, and its
      * answer counts the largest window it has ever been shown in, so a phone once run in a big
-     * window or split screen stays refused. Non-zero means large. Never throws.
+     * window or split screen stays refused. Non-zero means large. The answer goes back as a
+     * boolean, the kind TikTok's own answer is, so the register stays one wherever the check
+     * hands it on: ART rejects the whole class when an int reaches a boolean parameter. Never
+     * throws.
      */
-    public static int liveWindowLargeScreen(int large) {
+    public static boolean liveWindowLargeScreen(int large) {
         try {
-            return liveWindowLargeScreen(large != 0, enabled()) ? 1 : 0;
+            return liveWindowLargeScreen(large != 0, enabled());
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Couldn't decide the LIVE window's screen check", failure);
-            return large;
+            return large != 0;
         }
     }
 

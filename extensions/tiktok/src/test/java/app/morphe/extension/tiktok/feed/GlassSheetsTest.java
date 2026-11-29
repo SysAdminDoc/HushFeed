@@ -41,14 +41,18 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * Glass sheets and menus (#549): a sheet's solid surface becomes see-through glass of its own
  * color with Pill corners' radius, the fills in that color under it open up, a sheet or dialog in
- * its own window blurs the screen behind it on Android 12 and up, the side menu blurs the page
- * under it while TikTok says it's shown, and with the switch off everything goes back.
+ * its own window blurs the screen behind it on Android 12 and up (or the activity under it while it
+ * shows, where the phone can't blur across windows), the side menu blurs the page under it while
+ * TikTok says it's shown, and with the switch off everything goes back.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 33)
@@ -132,6 +136,21 @@ public class GlassSheetsTest {
         // Most see-through still leaves text readable over anything.
         assertEquals(0.6f, GlassSheets.share(true, "clear"), 0.001f);
         assertEquals(0.8f, GlassSheets.share(false, "clear"), 0.001f);
+        // A window with nothing blurred behind it is nearly solid, so busy text can't read through.
+        assertEquals(0.96f, GlassSheets.solidShare("standard"), 0.001f);
+        assertEquals(0.92f, GlassSheets.solidShare("clear"), 0.001f);
+        assertTrue(GlassSheets.solidShare("frosted") > GlassSheets.solidShare("standard"));
+        assertTrue(GlassSheets.solidShare("frosted") <= 0.98f);
+    }
+
+    @Test public void aWindowGetsThePhonesBlurThenTheActivityUnderItBlurredThenASolidTint() {
+        assertEquals(GlassSheets.Backing.WINDOW_BLUR, GlassSheets.backing(true, true, true));
+        assertEquals(GlassSheets.Backing.WINDOW_BLUR, GlassSheets.backing(true, true, false));
+        assertEquals(GlassSheets.Backing.BLUR_UNDER, GlassSheets.backing(true, false, true));
+        assertEquals(GlassSheets.Backing.SOLID_TINT, GlassSheets.backing(true, false, false));
+        // Before Android 12 nothing blurs, whatever the phone says.
+        assertEquals(GlassSheets.Backing.SOLID_TINT, GlassSheets.backing(false, true, true));
+        assertEquals(GlassSheets.Backing.SOLID_TINT, GlassSheets.backing(false, false, true));
     }
 
     @Test public void pillCornersSetTheSheetsRadius() {
@@ -269,10 +288,30 @@ public class GlassSheetsTest {
         assertEquals(backdrop.calls.toString(), "behind 0", backdrop.calls.get(backdrop.calls.size() - 1));
     }
 
-    @Test public void aTuxSheetWithNoBlurToBeHadKeepsAThickerTint() {
+    /** An activity whose content view the fake backdrop names "content". */
+    private static ActivityController<Activity> taggedActivity() {
+        ActivityController<Activity> owner = Robolectric.buildActivity(Activity.class).setup();
+        owner.get().findViewById(android.R.id.content).setTag("content");
+        return owner;
+    }
+
+    /** The names hookdetails prints for the family on a phone. */
+    private static java.util.Collection<?> bound() {
+        java.util.Map<?, ?> families = ReflectionHelpers.getStaticField(HookStatus.class, "FAMILIES");
+        Object family = families.get(GlassSheets.FAMILY);
+        return family == null ? List.of() : ReflectionHelpers.getField(family, "bound");
+    }
+
+    /** What ViewRootImpl tells the activity's window when it gets focus back. */
+    private static void focusBack(Activity activity) {
+        ReflectionHelpers.callInstanceMethod(activity.findViewById(android.R.id.content).getViewTreeObserver(),
+                "dispatchOnWindowFocusChange", ReflectionHelpers.ClassParameter.from(boolean.class, true));
+    }
+
+    @Test public void withNoCrossWindowBlurATuxSheetBlursTheActivityUnderItWhileItShows() {
         Settings.GLASS_SHEETS.save(true);
         backdrop.available = false;
-        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        Activity activity = taggedActivity().get();
         View surface = new View(activity);
         surface.setBackground(new ColorDrawable(Color.WHITE));
         Dialog dialog = sheetDialog(activity, surface);
@@ -281,8 +320,69 @@ public class GlassSheetsTest {
         settle(dialog.getWindow().getDecorView());
 
         assertTrue(surface.getBackground() instanceof GlassSheets.GlassColor);
-        assertFalse(((GlassSheets.GlassColor) surface.getBackground()).face.backdropBlurred);
-        assertTrue(backdrop.calls.toString(), backdrop.calls.isEmpty());
+        GlassSheets.Face face = ((GlassSheets.GlassColor) surface.getBackground()).face;
+        assertTrue("the tint thins over the blurred page", face.backdropBlurred);
+        assertFalse(face.nothingBehind);
+        assertEquals(List.of("view content on"), backdrop.calls);
+        assertTrue(bound().toString(), bound().contains("tux sheet blurred behind"));
+
+        // Laying out again blurs nothing twice.
+        settle(dialog.getWindow().getDecorView());
+        assertEquals(1, backdrop.calls.size());
+
+        dialog.dismiss();
+        idle();
+        assertEquals(List.of("view content on", "view content off"), backdrop.calls);
+
+        // The same sheet back again, then cancelled.
+        dialog.show();
+        GlassSheets.tuxSheetShown(dialog);
+        settle(dialog.getWindow().getDecorView());
+        assertEquals("view content on", backdrop.calls.get(backdrop.calls.size() - 1));
+        dialog.cancel();
+        idle();
+        assertEquals(backdrop.calls.toString(), "view content off", backdrop.calls.get(backdrop.calls.size() - 1));
+        assertEquals(4, backdrop.calls.size());
+    }
+
+    @Test public void theBlurUnderASheetComesOffWhenItHidesThePagePausesOrTheSwitchGoesOff() {
+        Settings.GLASS_SHEETS.save(true);
+        backdrop.available = false;
+        ActivityController<Activity> owner = taggedActivity();
+        Activity activity = owner.get();
+        View surface = new View(activity);
+        surface.setBackground(new ColorDrawable(Color.WHITE));
+        Dialog dialog = sheetDialog(activity, surface);
+        GlassSheets.tuxSheetShown(dialog);
+        settle(dialog.getWindow().getDecorView());
+        assertEquals(List.of("view content on"), backdrop.calls);
+
+        // Leaving the app with the sheet open, then coming back to it.
+        owner.pause();
+        assertEquals(List.of("view content on", "view content off"), backdrop.calls);
+        owner.resume();
+        assertEquals(List.of("view content on", "view content off", "view content on"), backdrop.calls);
+
+        // Hidden without a dismiss, the way a DialogFragment's stop hides it.
+        dialog.hide();
+        focusBack(activity);
+        assertEquals("view content off", backdrop.calls.get(backdrop.calls.size() - 1));
+        dialog.show();
+        GlassSheets.tuxSheetShown(dialog);
+        settle(dialog.getWindow().getDecorView());
+        assertEquals("view content on", backdrop.calls.get(backdrop.calls.size() - 1));
+
+        // The switch going off doesn't wait for a layout.
+        int before = backdrop.calls.size();
+        Settings.GLASS_SHEETS.save(false);
+        assertEquals(backdrop.calls.toString(), before + 1, backdrop.calls.size());
+        assertEquals("view content off", backdrop.calls.get(before));
+        dialog.getWindow().getDecorView().requestLayout();
+        settle(dialog.getWindow().getDecorView());
+        assertFalse(surface.getBackground() instanceof GlassSheets.GlassColor);
+        dialog.dismiss();
+        idle();
+        assertEquals("nothing's left blurred", before + 1, backdrop.calls.size());
     }
 
     @Config(sdk = 28)
@@ -298,7 +398,67 @@ public class GlassSheetsTest {
 
         assertTrue(surface.getBackground() instanceof GlassSheets.GlassColor);
         assertFalse(((GlassSheets.GlassColor) surface.getBackground()).face.backdropBlurred);
+        assertTrue("nothing blurs, so the tint is nearly solid",
+                ((GlassSheets.GlassColor) surface.getBackground()).face.nothingBehind);
         assertTrue(backdrop.calls.toString(), backdrop.calls.isEmpty());
+    }
+
+    @Test public void withNoCrossWindowBlurHushfeedsOwnDialogBlursTheSettingsUnderIt() {
+        Settings.GLASS_SHEETS.save(true);
+        backdrop.available = false;
+        Activity activity = taggedActivity().get();
+        Dialog dialog = new Dialog(activity);
+        dialog.setContentView(new View(activity));
+        dialog.show();
+        idle();
+
+        Drawable glass = GlassSheets.ownDialog(dialog.getWindow(), Color.rgb(30, 30, 46));
+        GlassSheets.Face face = ((GlassSheets.GlassGradient) glass).face;
+        assertTrue(face.backdropBlurred);
+        assertFalse(face.nothingBehind);
+        assertEquals(List.of("view content on"), backdrop.calls);
+        assertTrue(bound().toString(), bound().contains("own dialog blurred behind"));
+
+        // A second dialog over the first blurs the page once, and it stays blurred until both close.
+        Dialog second = new Dialog(activity);
+        second.setContentView(new View(activity));
+        second.show();
+        idle();
+        GlassSheets.ownDialog(second.getWindow(), Color.rgb(30, 30, 46));
+        assertEquals(1, backdrop.calls.size());
+        second.dismiss();
+        idle();
+        assertEquals(1, backdrop.calls.size());
+        dialog.dismiss();
+        idle();
+        assertEquals(List.of("view content on", "view content off"), backdrop.calls);
+
+        // Styled before it shows, it blurs once it's on screen.
+        Dialog early = new Dialog(activity);
+        early.setContentView(new View(activity));
+        GlassSheets.ownDialog(early.getWindow(), Color.rgb(30, 30, 46));
+        assertEquals(2, backdrop.calls.size());
+        early.show();
+        idle();
+        assertEquals("view content on", backdrop.calls.get(2));
+        early.dismiss();
+        idle();
+        assertEquals(List.of("view content on", "view content off", "view content on", "view content off"),
+                backdrop.calls);
+    }
+
+    @Test public void withNothingUnderItToBlurADialogGetsANearlySolidTint() {
+        Settings.GLASS_SHEETS.save(true);
+        backdrop.available = false;
+        Dialog dialog = new Dialog(RuntimeEnvironment.getApplication());
+        Drawable glass = GlassSheets.ownDialog(dialog.getWindow(), Color.rgb(30, 30, 46));
+        GlassSheets.Face face = ((GlassSheets.GlassGradient) glass).face;
+        assertFalse(face.backdropBlurred);
+        assertTrue(face.nothingBehind);
+        assertTrue(backdrop.calls.toString(), backdrop.calls.isEmpty());
+        assertEquals(Math.round(255 * 0.96f), Color.alpha(face.tint(false)));
+        assertTrue("thicker than a sharp backdrop's", Color.alpha(face.tint(false))
+                > Math.round(255 * GlassSheets.share(false, "standard")));
     }
 
     @Test public void hushfeedsOwnDialogsTurnToGlassWithTheSwitch() {

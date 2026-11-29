@@ -4,7 +4,12 @@
  */
 package app.morphe.extension.tiktok.feed;
 
+import android.app.Activity;
+import android.app.Application;
 import android.app.Dialog;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -21,6 +26,7 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
+import android.os.Bundle;
 import android.view.SurfaceView;
 import android.view.View;
 import android.view.ViewGroup;
@@ -31,6 +37,7 @@ import android.view.WindowManager;
 import androidx.annotation.Nullable;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
@@ -50,7 +57,9 @@ import java.util.WeakHashMap;
  * the sheet's own color is what keeps its text readable in the light theme and the dark one. On
  * Android 12 and up what's behind is blurred: a sheet's or a dialog's own window blurs the screen
  * under it, the comment sheet blurs the video behind it the way the bar does, and the side menu
- * blurs the profile page under it. Where nothing can blur, the tint is more solid.
+ * blurs the profile page under it. A phone that can't blur across windows gets the app's own
+ * screen under the sheet or dialog blurred instead, only while that window shows. Where nothing
+ * can blur, the tint is more solid, and nearly solid for a window with nothing blurred behind it.
  *
  * <p>Everything is read as a sheet lays out, so the switch needs no restart, and with it off the
  * next layout puts TikTok's surface back. A sheet with no solid surface to find is left as TikTok
@@ -95,6 +104,35 @@ public final class GlassSheets {
 
     private static final Map<View, Sheet> SHEETS = new WeakHashMap<>();
     private static final Map<Object, Menu> MENUS = new WeakHashMap<>();
+    /** The blur under each window's decor that asked for one, by that decor. */
+    private static final Map<View, Behind> BEHINDS = new WeakHashMap<>();
+    /** How many showing windows blur each activity's content, so stacked dialogs blur it once. */
+    private static final Map<View, Integer> BLURRED_UNDER = new WeakHashMap<>();
+    /** Activities paused since they were last resumed. */
+    private static final Map<Activity, Boolean> PAUSED = new WeakHashMap<>();
+    @Nullable private static WeakReference<Application> lifecycleOn;
+    @Nullable private static SharedPreferences switchWatched;
+    /** Held here, since SharedPreferences keeps its listeners weakly. */
+    private static final SharedPreferences.OnSharedPreferenceChangeListener SWITCH = (preferences, key) -> {
+        if (key == null || key.equals(Settings.GLASS_SHEETS.key)) syncBehinds(null);
+    };
+
+    /** What sits behind a sheet or dialog in its own window. */
+    enum Backing {
+        /** The phone blurs the screen behind the window. */
+        WINDOW_BLUR,
+        /** The phone can't blur across windows, so the activity's own content under it is blurred. */
+        BLUR_UNDER,
+        /** Nothing behind is blurred, so the tint is nearly solid. */
+        SOLID_TINT
+    }
+
+    /** Which backing a window gets: the phone's blur, else the activity's content blurred, else a solid tint. */
+    static Backing backing(boolean android12, boolean windowBlur, boolean activityUnder) {
+        if (!android12) return Backing.SOLID_TINT;
+        if (windowBlur) return Backing.WINDOW_BLUR;
+        return activityUnder ? Backing.BLUR_UNDER : Backing.SOLID_TINT;
+    }
 
     private GlassSheets() {
     }
@@ -139,6 +177,14 @@ public final class GlassSheets {
         hooksChecked = missingNoted = false;
         SHEETS.clear();
         MENUS.clear();
+        // A decor from an earlier test still holds its Behind as a listener: it must do nothing now.
+        for (Behind behind : new ArrayList<>(BEHINDS.values())) {
+            behind.wanted = false;
+            behind.on = false;
+        }
+        BEHINDS.clear();
+        BLURRED_UNDER.clear();
+        PAUSED.clear();
         backdrop = new SystemBackdrop();
     }
 
@@ -214,7 +260,9 @@ public final class GlassSheets {
     /**
      * Hushfeed's own dialogs, from SettingsUi.styleFramedDialog once it gave the window its panel:
      * with the switch on, the panel becomes glass of the same color and, where the phone can, the
-     * screen behind the dialog blurs. Returns the glass it put on, or null when it left the panel.
+     * screen behind the dialog blurs. A phone that can't blur across windows gets the settings
+     * under the dialog blurred while it shows. Returns the glass it put on, or null when it left
+     * the panel.
      */
     @Nullable
     public static Drawable ownDialog(Window window, int surfaceColor) {
@@ -223,13 +271,23 @@ public final class GlassSheets {
             noteMissing();
             float density = window.getContext().getResources().getDisplayMetrics().density;
             Face face = new Face(density, surfaceColor, radiusPx(Settings.GLASS_CORNERS.get(), density));
-            boolean blur = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && backdrop.windowBlurAvailable(window);
-            face.backdropBlurred = blur;
+            boolean android12 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+            boolean blur = android12 && backdrop.windowBlurAvailable(window);
+            View under = android12 && !blur ? contentUnder(window) : null;
+            Backing backing = backing(android12, blur, under != null);
+            face.backdropBlurred = backing != Backing.SOLID_TINT;
+            face.nothingBehind = backing == Backing.SOLID_TINT;
             GlassGradient glass = new GlassGradient(face);
             window.setBackgroundDrawable(glass);
             if (blur) {
                 backdrop.blurBackground(window, Math.round(WINDOW_BLUR_DP * density));
                 HookStatus.bound(FAMILY, "own dialog blurred");
+            }
+            Behind behind = BEHINDS.get(window.getDecorView());
+            if (backing == Backing.BLUR_UNDER) {
+                behindOf(window.getDecorView(), "own dialog").want(window, under, WINDOW_BLUR_DP * density);
+            } else if (behind != null) {
+                behind.drop();
             }
             HookStatus.bound(FAMILY, "own dialog");
             return glass;
@@ -259,6 +317,15 @@ public final class GlassSheets {
         float floor = blurred ? 0.6f : 0.8f;
         float shown = 1f - (1f - base) / SeeThroughBottomBar.opacityScale(opacity);
         return Math.max(floor, Math.min(0.97f, shown));
+    }
+
+    /**
+     * The tint of a sheet or dialog in its own window with nothing blurred behind it: 96% of its
+     * own color at Standard, never under 92%, so the busy text behind can't read through its own.
+     */
+    static float solidShare(String opacity) {
+        float shown = 1f - (1f - 0.96f) / SeeThroughBottomBar.opacityScale(opacity);
+        return Math.max(0.92f, Math.min(0.98f, shown));
     }
 
     /**
@@ -346,6 +413,8 @@ public final class GlassSheets {
         /** The fills under the glass in the sheet's own color, with the alpha each had. */
         final Map<Drawable, Integer> cleared = new WeakHashMap<>();
         boolean windowBlurred;
+        /** The activity's content blurred under a sheet in its own window, where the phone can't blur across windows. */
+        @Nullable Behind behind;
         /** Set by the side menu while the page under it is blurred. */
         boolean pageBlurred;
         boolean listening;
@@ -492,6 +561,7 @@ public final class GlassSheets {
             if (window != null) backdrop.blurBehind(window, 0);
             sheet.windowBlurred = false;
         }
+        if (sheet.behind != null) sheet.behind.drop();
         sheet.dressings = 0;
     }
 
@@ -558,23 +628,266 @@ public final class GlassSheets {
         own.setAlpha(0);
     }
 
-    /** A sheet in its own window blurs the screen behind it while the phone can. */
+    /**
+     * A sheet in its own window blurs the screen behind it while the phone can, else the
+     * activity's content under it while it shows, else gets a nearly solid tint.
+     */
     private static void blurWindow(Sheet sheet) {
         Window window = sheet.window.get();
-        if (window == null || sheet.face == null) return;
-        boolean want = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && backdrop.windowBlurAvailable(window);
+        View root = sheet.root.get();
+        if (window == null || root == null || sheet.face == null) return;
+        boolean android12 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S;
+        boolean windowBlur = android12 && backdrop.windowBlurAvailable(window);
+        View under = android12 && !windowBlur ? contentUnder(window) : null;
+        Backing backing = backing(android12, windowBlur, under != null);
+        boolean want = backing == Backing.WINDOW_BLUR;
         if (want != sheet.windowBlurred) {
             backdrop.blurBehind(window, want ? Math.round(WINDOW_BLUR_DP * sheet.face.density) : 0);
             sheet.windowBlurred = want;
             if (want) HookStatus.bound(FAMILY, sheet.kind + " blurred");
         }
-        backdropBlurred(sheet, want || sheet.pageBlurred);
+        if (backing == Backing.BLUR_UNDER) {
+            if (sheet.behind == null) sheet.behind = behindOf(root, sheet.kind);
+            sheet.behind.want(window, under, WINDOW_BLUR_DP * sheet.face.density);
+        } else if (sheet.behind != null) {
+            sheet.behind.drop();
+        }
+        boolean nothingBehind = backing == Backing.SOLID_TINT && !sheet.pageBlurred;
+        if (sheet.face.nothingBehind != nothingBehind) {
+            sheet.face.nothingBehind = nothingBehind;
+            sheet.glass.invalidateSelf();
+        }
+        backdropBlurred(sheet, want || backing == Backing.BLUR_UNDER || sheet.pageBlurred);
     }
 
     private static void backdropBlurred(Sheet sheet, boolean blurred) {
         if (sheet.face == null || sheet.face.backdropBlurred == blurred) return;
         sheet.face.backdropBlurred = blurred;
         sheet.glass.invalidateSelf();
+    }
+
+    // The activity under a window, blurred where the phone can't blur across windows.
+
+    /** The activity a context belongs to, through its wrappers, or null for none. */
+    @Nullable
+    static Activity activityOf(@Nullable Context context) {
+        for (int depth = 0; context != null && depth < 12; depth++) {
+            if (context instanceof Activity) return (Activity) context;
+            if (!(context instanceof ContextWrapper)) return null;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
+    }
+
+    /** The content of the activity {@code window} floats over, or null when there's none on screen to blur. */
+    @Nullable
+    static View contentUnder(Window window) {
+        Activity activity = activityOf(window.getContext());
+        if (activity == null || activity.getWindow() == window || activity.isFinishing() || activity.isDestroyed()) {
+            return null;
+        }
+        View content = activity.findViewById(android.R.id.content);
+        return content != null && content.isAttachedToWindow() ? content : null;
+    }
+
+    static Behind behindOf(View decor, String kind) {
+        Behind behind = BEHINDS.get(decor);
+        if (behind == null) {
+            behind = new Behind(decor, kind);
+            BEHINDS.put(decor, behind);
+            decor.addOnAttachStateChangeListener(behind);
+            watchSwitch();
+        }
+        return behind;
+    }
+
+    /** Looks again at every blur under a window, or only those over {@code activity}. */
+    static void syncBehinds(@Nullable Activity activity) {
+        for (Behind behind : new ArrayList<>(BEHINDS.values())) {
+            if (activity == null || behind.activity.get() == activity) behind.sync(false);
+        }
+    }
+
+    /** The switch going off takes every blur under a window off at once, not at the next layout. */
+    private static void watchSwitch() {
+        try {
+            SharedPreferences store = Setting.preferences.preferences;
+            if (store == switchWatched) return;
+            if (switchWatched != null) switchWatched.unregisterOnSharedPreferenceChangeListener(SWITCH);
+            store.registerOnSharedPreferenceChangeListener(SWITCH);
+            switchWatched = store;
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Glass sheets: could not watch the switch", failure);
+        }
+    }
+
+    private static void watchLifecycle(Activity activity) {
+        Application application = activity.getApplication();
+        if (application == null) return;
+        if (lifecycleOn != null && lifecycleOn.get() == application) return;
+        application.registerActivityLifecycleCallbacks(LIFECYCLE);
+        lifecycleOn = new WeakReference<>(application);
+    }
+
+    /** A paused activity keeps nothing blurred, and gets it back on resume while the window still shows. */
+    private static final Application.ActivityLifecycleCallbacks LIFECYCLE = new Application.ActivityLifecycleCallbacks() {
+        @Override public void onActivityResumed(Activity activity) {
+            PAUSED.remove(activity);
+            syncBehindsSafely(activity);
+        }
+
+        @Override public void onActivityPaused(Activity activity) {
+            PAUSED.put(activity, Boolean.TRUE);
+            syncBehindsSafely(activity);
+        }
+
+        @Override public void onActivityDestroyed(Activity activity) {
+            PAUSED.put(activity, Boolean.TRUE);
+            syncBehindsSafely(activity);
+        }
+
+        @Override public void onActivityCreated(Activity activity, @Nullable Bundle saved) {
+        }
+
+        @Override public void onActivityStarted(Activity activity) {
+        }
+
+        @Override public void onActivityStopped(Activity activity) {
+        }
+
+        @Override public void onActivitySaveInstanceState(Activity activity, Bundle out) {
+        }
+    };
+
+    private static void syncBehindsSafely(Activity activity) {
+        try {
+            syncBehinds(activity);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Glass sheets: could not follow the activity", failure);
+        }
+    }
+
+    private static void blurUnder(View content, float radius) {
+        Integer count = BLURRED_UNDER.get(content);
+        BLURRED_UNDER.put(content, count == null ? 1 : count + 1);
+        if (count == null) backdrop.blurView(content, radius);
+    }
+
+    private static void unblurUnder(View content) {
+        Integer count = BLURRED_UNDER.get(content);
+        if (count == null) return;
+        if (count > 1) {
+            BLURRED_UNDER.put(content, count - 1);
+            return;
+        }
+        BLURRED_UNDER.remove(content);
+        backdrop.blurView(content, 0f);
+    }
+
+    /**
+     * The activity's content blurred under one sheet or dialog in its own window (#549). It's on
+     * only while that window shows on a resumed activity with the switch on: a dismiss, cancel or
+     * hide, the activity pausing or the switch going off takes it off, and the activity coming
+     * back puts it back while the window still shows.
+     */
+    static final class Behind implements View.OnAttachStateChangeListener, ViewTreeObserver.OnWindowFocusChangeListener {
+        final String kind;
+        final WeakReference<View> decor;
+        WeakReference<View> content = new WeakReference<>(null);
+        WeakReference<Activity> activity = new WeakReference<>(null);
+        float radius;
+        boolean wanted;
+        boolean on;
+        @Nullable private WeakReference<View> focusWatched;
+
+        Behind(View decor, String kind) {
+            this.decor = new WeakReference<>(decor);
+            this.kind = kind;
+        }
+
+        /**
+         * Blurs {@code under} while {@code window} shows. The activity comes from the window's
+         * context: the content's own is the decor's context, not the activity, from Android 7 on.
+         */
+        void want(Window window, View under, float radius) {
+            View held = content.get();
+            if (held != null && held != under) {
+                // The window moved over another activity's content.
+                off();
+            }
+            content = new WeakReference<>(under);
+            Activity owner = activityOf(window.getContext());
+            activity = new WeakReference<>(owner);
+            if (owner != null) watchLifecycle(owner);
+            this.radius = radius;
+            wanted = true;
+            sync(false);
+        }
+
+        /** Stops asking: the sheet went back to TikTok's look or the window blurs itself now. */
+        void drop() {
+            wanted = false;
+            sync(false);
+        }
+
+        void sync(boolean detaching) {
+            View window = decor.get();
+            View under = content.get();
+            Activity owner = activity.get();
+            boolean want = wanted && !detaching && window != null && under != null && owner != null
+                    && window.isAttachedToWindow() && window.getVisibility() == View.VISIBLE
+                    && under.isAttachedToWindow() && !owner.isFinishing() && !PAUSED.containsKey(owner)
+                    && Settings.GLASS_SHEETS.get();
+            if (want == on) return;
+            if (want) {
+                blurUnder(under, radius);
+                on = true;
+                watchFocus(under);
+                HookStatus.bound(FAMILY, kind + " blurred behind");
+            } else {
+                off();
+            }
+        }
+
+        private void off() {
+            if (!on) return;
+            on = false;
+            View under = content.get();
+            if (under != null) unblurUnder(under);
+            View watched = focusWatched == null ? null : focusWatched.get();
+            if (watched != null && watched.getViewTreeObserver().isAlive()) {
+                watched.getViewTreeObserver().removeOnWindowFocusChangeListener(this);
+            }
+            focusWatched = null;
+        }
+
+        /** The activity's window getting focus back while this one is hidden (Dialog.hide) ends the blur. */
+        private void watchFocus(View under) {
+            if (focusWatched != null && focusWatched.get() == under) return;
+            under.getViewTreeObserver().addOnWindowFocusChangeListener(this);
+            focusWatched = new WeakReference<>(under);
+        }
+
+        @Override
+        public void onWindowFocusChanged(boolean hasFocus) {
+            if (!hasFocus) return;
+            try {
+                sync(false);
+            } catch (RuntimeException failure) {
+                Logger.printException(() -> "Glass sheets: could not look at the " + kind + " again", failure);
+            }
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View view) {
+            sync(false);
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            // Still attached while this runs, so the dismiss is said outright.
+            sync(true);
+        }
     }
 
     // The side menu's page under it.
@@ -773,6 +1086,8 @@ public final class GlassSheets {
         int alpha = 255;
         /** True while the window or the page behind is blurred, so the tint can be thinner. */
         boolean backdropBlurred;
+        /** True for a sheet or dialog in its own window with nothing blurred behind it: the tint is nearly solid. */
+        boolean nothingBehind;
         @Nullable GlassVideoBlur blur;
         String blurDetail = "blur";
         private boolean blurNoted;
@@ -830,7 +1145,8 @@ public final class GlassSheets {
 
         /** The tint's color for this draw. */
         int tint(boolean blurred) {
-            float share = share(blurred, Settings.GLASS_OPACITY.get());
+            String opacity = Settings.GLASS_OPACITY.get();
+            float share = !blurred && nothingBehind ? solidShare(opacity) : share(blurred, opacity);
             return SeeThroughBottomBar.withAlpha(base, 255f * share * alpha / 255f);
         }
 

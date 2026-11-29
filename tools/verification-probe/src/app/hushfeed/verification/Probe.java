@@ -519,6 +519,22 @@ public final class Probe extends Instrumentation {
                         Log.i(TAG, "ok video-link " + link);
                         break;
                     }
+                    case "repost-request": {
+                        // TikTok hides Repost on your own posts. Whether its server takes one is
+                        // what the button hik0w's module adds depends on, so this sends TikTok's
+                        // own request (UpvoteApi, tiktok/v1/upvote/publish) for one video id, or
+                        // value=delete takes it back (tiktok/v1/upvote/delete). The answer comes
+                        // as a second line, since the call can't run on the main thread.
+                        final String item = intent.getStringExtra("key");
+                        final boolean delete = "delete".equals(intent.getStringExtra("value"));
+                        if (item == null || !item.matches("\\d{6,25}")) {
+                            Log.i(TAG, "error repost-request needs key=<video id>");
+                            break;
+                        }
+                        new Thread(() -> Log.i(TAG, repostRequest(loader, item, delete)), "probe-repost").start();
+                        Log.i(TAG, "ok repost-request sending " + (delete ? "delete " : "publish ") + item);
+                        break;
+                    }
                     case "clear-test-clipboard": {
                         String aid = required(intent, "aid");
                         if (!aid.matches("[0-9]+")) throw new IllegalArgumentException("invalid video id");
@@ -6418,6 +6434,36 @@ public final class Probe extends Instrumentation {
          * objects by handle, opened this many levels down. Classes from java and android, and
          * fragments, views and contexts, whose fields hold what the user sees, are not opened.
          */
+        /**
+         * TikTok's repost request through its own UpvoteApi, blocking on the answer. Its
+         * Observable's {@code LJ()} is blockingFirst on 48.0.4 (subscribe, then wait).
+         */
+        private static String repostRequest(ClassLoader loader, String item, boolean delete) {
+            String kind = delete ? "delete" : "publish";
+            try {
+                Class<?> api = Class.forName("com.ss.android.ugc.aweme.upvote.api.UpvoteApi", true, loader);
+                Object instance = api.getField("LIZIZ").get(null);
+                Object observable;
+                if (delete) {
+                    observable = api.getMethod("deleteUpvote", String.class, Integer.class, String.class, String.class)
+                            .invoke(instance, item, null, null, null);
+                } else {
+                    observable = api.getMethod("publishUpvote", String.class, String.class, Boolean.class,
+                                    String.class, String.class, String.class, Long.class, Integer.class,
+                                    String.class, String.class, Boolean.class)
+                            .invoke(instance, item, null, Boolean.FALSE, null, null, null, null, null, null, null,
+                                    Boolean.FALSE);
+                }
+                Object answer = observable.getClass().getMethod("LJ").invoke(observable);
+                return "ok repost-request " + kind + " " + item + " answered "
+                        + (answer == null ? "null" : answer.getClass().getName() + describe(answer, 0));
+            } catch (java.lang.reflect.InvocationTargetException failure) {
+                return "ok repost-request " + kind + " " + item + " threw " + failure.getCause();
+            } catch (ReflectiveOperationException | RuntimeException failure) {
+                return "error repost-request " + kind + " " + failure;
+            }
+        }
+
         private static String describe(Object target, int depth) {
             StringBuilder out = new StringBuilder();
             for (Class<?> c = target.getClass(); c != null && !c.getName().startsWith("java.")

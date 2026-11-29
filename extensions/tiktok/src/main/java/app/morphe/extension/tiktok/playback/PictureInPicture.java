@@ -150,6 +150,13 @@ public final class PictureInPicture {
      * the window keeps every video near the largest's size rather than the largest alone.
      */
     static final int LIVE_VIDEO_SHARE = 8;
+    /**
+     * Videos fit into TikTok's LIVE window by {@link #fitLiveVideos}, each with the scale and pivot
+     * it had: scaleX, scaleY, pivotX, pivotY, and 1 when its pivot was set, then the scale given.
+     */
+    private static final Map<View, float[]> FITTED = new WeakHashMap<>();
+    /** A video this much wider or taller than the window, as drawn, wasn't sized for it. */
+    static final float OVERSIZE = 1.25f;
 
     private PictureInPicture() {
     }
@@ -360,9 +367,105 @@ public final class PictureInPicture {
             if (!enabled()) return;
             liveWindow = new WeakReference<>(activity);
             keepAsideWhileUp(activity.getWindow().getDecorView());
-        } else if (liveWindow.get() == activity) {
+            return;
+        }
+        unfitLiveVideos();
+        if (liveWindow.get() == activity) {
             bringBack();
             liveWindow = new WeakReference<>(null);
+        }
+    }
+
+    /**
+     * Fits each video in {@code root}, TikTok's LIVE window, that's drawn much bigger than the
+     * window into it, whole and centered. A room whose enter Ghost mode holds back has none of
+     * the room parts that size TikTok's player for the window, so the video kept its full screen
+     * size and the window showed only its top left corner (#554). A video sized for the window is
+     * left alone, and one fit here goes back to what it was once it's sized for the window again
+     * or the window closes ({@link #unfitLiveVideos}). Main thread only. Never throws.
+     */
+    public static void fitLiveVideos(View root) {
+        try {
+            int width = root == null ? 0 : root.getWidth();
+            int height = root == null ? 0 : root.getHeight();
+            if (width <= 0 || height <= 0) return;
+            for (View video : videoViews(root)) fit(video, root, width, height);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Picture-in-picture couldn't fit the LIVE into its window", failure);
+        }
+    }
+
+    private static void fit(View video, View root, int width, int height) {
+        int w = video.getWidth();
+        int h = video.getHeight();
+        float[] before = FITTED.get(video);
+        // TikTok set a scale of its own since: that's the one to keep and go back to.
+        if (before != null && (video.getScaleX() != before[5] || video.getScaleY() != before[5])) {
+            FITTED.remove(video);
+            before = null;
+        }
+        float scaleX = before == null ? video.getScaleX() : before[0];
+        float scaleY = before == null ? video.getScaleY() : before[1];
+        if (w <= 0 || h <= 0 || w * scaleX <= width * OVERSIZE && h * scaleY <= height * OVERSIZE) {
+            if (before != null) unfit(video, before);
+            return;
+        }
+        float[] at = offsetIn(video, root);
+        if (at == null) return;
+        float scale = Math.min(1f, Math.min(width / (float) w, height / (float) h));
+        if (before == null) {
+            before = new float[] {video.getScaleX(), video.getScaleY(), video.getPivotX(), video.getPivotY(),
+                    Build.VERSION.SDK_INT >= 28 && video.isPivotSet() ? 1 : 0, scale};
+            FITTED.put(video, before);
+        }
+        before[5] = scale;
+        if (scale < 0.999f) {
+            // Drawn at at + pivot * (1 - scale), which puts the scaled video in the window's middle.
+            float pivotX = ((width - scale * w) / 2f - at[0]) / (1 - scale);
+            float pivotY = ((height - scale * h) / 2f - at[1]) / (1 - scale);
+            if (video.getPivotX() != pivotX) video.setPivotX(pivotX);
+            if (video.getPivotY() != pivotY) video.setPivotY(pivotY);
+        }
+        if (video.getScaleX() != scale) video.setScaleX(scale);
+        if (video.getScaleY() != scale) video.setScaleY(scale);
+    }
+
+    /** Where {@code view}'s own box sits in {@code root}, before its scale, or null outside it. */
+    private static float[] offsetIn(View view, View root) {
+        float x = view.getLeft() + view.getTranslationX();
+        float y = view.getTop() + view.getTranslationY();
+        ViewParent parent = view.getParent();
+        while (parent instanceof View && parent != root) {
+            View at = (View) parent;
+            x += at.getLeft() + at.getTranslationX() - at.getScrollX();
+            y += at.getTop() + at.getTranslationY() - at.getScrollY();
+            parent = at.getParent();
+        }
+        if (parent != root) return null;
+        return new float[] {x - root.getScrollX(), y - root.getScrollY()};
+    }
+
+    /** Every video {@link #fitLiveVideos} fit goes back to the scale it had. Main thread only. */
+    public static void unfitLiveVideos() {
+        if (FITTED.isEmpty()) return;
+        for (Map.Entry<View, float[]> entry : new ArrayList<>(FITTED.entrySet())) {
+            View video = entry.getKey();
+            if (video != null) unfit(video, entry.getValue());
+        }
+        FITTED.clear();
+    }
+
+    private static void unfit(View video, float[] before) {
+        FITTED.remove(video);
+        // TikTok set a scale of its own since: that one stays.
+        if (video.getScaleX() != before[5] || video.getScaleY() != before[5]) return;
+        video.setScaleX(before[0]);
+        video.setScaleY(before[1]);
+        if (before[4] == 0 && Build.VERSION.SDK_INT >= 28) {
+            video.resetPivot();
+        } else {
+            video.setPivotX(before[2]);
+            video.setPivotY(before[3]);
         }
     }
 

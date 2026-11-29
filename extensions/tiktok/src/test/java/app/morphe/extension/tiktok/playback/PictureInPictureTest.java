@@ -746,6 +746,44 @@ public class PictureInPictureTest {
         assertEquals(View.VISIBLE, caption.getVisibility());
     }
 
+    /**
+     * #554: a held room's video keeps its full screen size in TikTok's LIVE window, which showed
+     * only its top left corner. It's fit into the window whole and centered, a video sized for the
+     * window is left alone, and each goes back once TikTok sizes it for the window or the window
+     * closes.
+     */
+    @Test public void aLiveVideoBiggerThanTheWindowIsFitIntoIt() {
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        TextureView held = new TextureView(activity);
+        content.addView(held, new FrameLayout.LayoutParams(1000, 1600));
+        relayout();
+
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("sized for the window", 1f, video.getScaleX(), 0f);
+        assertEquals(0.4f, held.getScaleX(), 0.0001f);
+        assertEquals(0.4f, held.getScaleY(), 0.0001f);
+        int[] at = new int[2];
+        held.getLocationInWindow(at);
+        assertEquals(0, at[0]);
+        assertEquals("400 by 640, centered in 800", 80, at[1]);
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("the next frame leaves it", 0.4f, held.getScaleX(), 0.0001f);
+
+        held.setLayoutParams(new FrameLayout.LayoutParams(400, 800));
+        relayout();
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("sized for the window by TikTok", 1f, held.getScaleX(), 0f);
+
+        held.setLayoutParams(new FrameLayout.LayoutParams(1000, 1600));
+        relayout();
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals(0.4f, held.getScaleX(), 0.0001f);
+        PictureInPicture.onModeChanged(activity, false);
+        assertEquals("the window closed", 1f, held.getScaleX(), 0f);
+        assertEquals(1f, held.getScaleY(), 0f);
+    }
+
     /** TikTok can swap the room's player while the window is up: the window keeps the new one. */
     @Test public void whenTikTokSwapsTheRoomsPlayerTheLiveWindowKeepsTheNewOne() {
         Settings.PICTURE_IN_PICTURE.save(true);

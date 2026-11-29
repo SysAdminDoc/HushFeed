@@ -4,18 +4,24 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.PictureInPictureParams;
 import android.content.Intent;
+import android.os.Looper;
+import android.view.Gravity;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -255,6 +261,171 @@ public class LiveUnseenRoomBarTest {
             LiveUnseenRoomBar.refresh(activity, page);
             assertNull(bar(content));
         } finally {
+            activity.finish();
+        }
+    }
+
+    /** A room page as TikTok's are in the small window: paused, with its view still showing. */
+    public static final class PausedPage {
+        final Room room = new Room();
+        private final Activity activity;
+        private final View view;
+
+        PausedPage(Activity activity, String id, View view) {
+            this.activity = activity;
+            this.view = view;
+            room.idStr = id;
+            room.createTime = System.currentTimeMillis() / 1000 - 125;
+            room.userCount = 1_234;
+        }
+
+        public Activity getActivity() {
+            return activity;
+        }
+
+        public boolean isResumed() {
+            return false;
+        }
+
+        public View getView() {
+            return view;
+        }
+    }
+
+    /** Lays the window out at Robolectric's screen size, 320 by 470. */
+    private static void layOut(Activity activity) {
+        View decor = activity.getWindow().getDecorView();
+        decor.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(470, View.MeasureSpec.EXACTLY));
+        decor.layout(0, 0, 320, 470);
+    }
+
+    private static int top(View bar) {
+        return ((FrameLayout.LayoutParams) bar.getLayoutParams()).topMargin;
+    }
+
+    /**
+     * Full size, the bar sits under the top of the room's video, which the Discover panel pushes
+     * down when it opens, and below anything of TikTok's to tap there. On the S22 the line sat on
+     * the panel's Event button.
+     */
+    @Test public void theBarSitsUnderTheVideosTopAndClearOfTikToksButtons() throws Exception {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout room = new FrameLayout(activity);
+        FrameLayout player = new FrameLayout(activity);
+        player.addView(new TextureView(activity), new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        FrameLayout.LayoutParams playerAt = new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        room.addView(player, playerAt);
+        View event = new View(activity);
+        event.setOnClickListener(v -> { });
+        event.setVisibility(View.GONE);
+        FrameLayout.LayoutParams eventAt = new FrameLayout.LayoutParams(60, 60);
+        eventAt.topMargin = 100;
+        room.addView(event, eventAt);
+        // The room's right column, never in the bar's way.
+        View column = new View(activity);
+        column.setOnClickListener(v -> { });
+        room.addView(column, new FrameLayout.LayoutParams(40, 300, Gravity.TOP | Gravity.END));
+        activity.setContentView(room);
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        LiveUnseenTest.RoomPage page = new LiveUnseenTest.RoomPage(activity, ROOM);
+        User owner = new User(7_000_000_001L, "Some Host");
+        owner.username = "some.host";
+        page.room.owner = owner;
+        page.room.createTime = System.currentTimeMillis() / 1000 - 125;
+        page.room.userCount = 1_234;
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new LiveUnseenTest.Interceptor(ENTER), "chain"));
+            LiveUnseenRoomBar.refresh(activity, page);
+            LinearLayout bar = bar(content);
+            assertNotNull(bar);
+            layOut(activity);
+            LiveUnseenRoomBar.refresh(activity, page);
+            int start = top(bar);
+            assertTrue("at the top: " + start, start < 60);
+
+            // The panel opens and pushes the video 100 down: the bar goes under its top.
+            playerAt.topMargin = 100;
+            player.setLayoutParams(playerAt);
+            layOut(activity);
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertEquals(108, top(bar));
+
+            // Something to tap where it would sit: the bar goes under that too.
+            event.setVisibility(View.VISIBLE);
+            layOut(activity);
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertEquals(168, top(bar));
+
+            // A video that starts halfway down was put there, not pushed: the bar stays at the top.
+            event.setVisibility(View.GONE);
+            playerAt.topMargin = content.getHeight() / 2;
+            player.setLayoutParams(playerAt);
+            layOut(activity);
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertEquals(start, top(bar));
+        } finally {
+            activity.finish();
+        }
+    }
+
+    /**
+     * The small window pauses the room's activity and its pages with it. The line looked for a
+     * resumed page, found none and left the window; there the page in front is the one the window
+     * shows. The held room's video kept its full screen size and the window showed only its top
+     * left corner, so it's fit into the window, whole, until the window closes.
+     */
+    @Test public void theSmallWindowKeepsTheLineAndShowsTheWholeVideo() throws Exception {
+        on();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout pager = new FrameLayout(activity);
+        FrameLayout shownView = new FrameLayout(activity);
+        TextureView video = new TextureView(activity);
+        shownView.addView(video, new FrameLayout.LayoutParams(960, 940));
+        pager.addView(shownView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        // The next room's page waits off screen.
+        FrameLayout besideView = new FrameLayout(activity);
+        besideView.setTranslationY(2_000);
+        pager.addView(besideView, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        activity.setContentView(pager);
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        layOut(activity);
+        PausedPage shown = new PausedPage(activity, ROOM, shownView);
+        PausedPage beside = new PausedPage(activity, "7571234567890123457", besideView);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(new LiveUnseenTest.Interceptor(ENTER), "chain"));
+            LiveUnseenButton.noteRoomFragment(shown);
+            LiveUnseenButton.noteRoomFragment(beside);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+            LiveUnseenRoomBar.paused(activity);
+
+            assertSame(shown, LiveUnseenButton.pageInFront(activity));
+            LiveUnseenRoomBar.refresh(activity, LiveUnseenButton.pageInFront(activity));
+            LinearLayout bar = bar(content);
+            assertNotNull("the line stays in the small window", bar);
+            String text = ((TextView) bar.getChildAt(1)).getText().toString();
+            assertTrue(text, text.startsWith("LIVE for 2:0") && text.endsWith("\n1.2K watching"));
+
+            // 960 by 940 in a 320 by 470 window: a third the size, the window's width and centered.
+            assertEquals(1 / 3f, video.getScaleX(), 0.0001f);
+            assertEquals(1 / 3f, video.getScaleY(), 0.0001f);
+            int[] at = new int[2];
+            video.getLocationInWindow(at);
+            assertEquals(0, at[0]);
+            assertEquals((470 - 940 / 3) / 2, at[1]);
+
+            // The window closes: the video's own size again.
+            PictureInPicture.onModeChanged(activity, false);
+            assertEquals(1f, video.getScaleX(), 0f);
+            assertEquals(1f, video.getScaleY(), 0f);
+        } finally {
+            PictureInPicture.unfitLiveVideos();
             activity.finish();
         }
     }

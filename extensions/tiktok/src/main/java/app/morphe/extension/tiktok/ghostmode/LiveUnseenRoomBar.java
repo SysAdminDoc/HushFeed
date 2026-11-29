@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.ghostmode;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
@@ -134,6 +135,10 @@ public final class LiveUnseenRoomBar {
         boolean wanted = LiveUnseenButton.enabled() && LiveUnseen.unbuilt(LiveRecordChip.roomKey(room))
                 && !activity.isFinishing() && !activity.isDestroyed()
                 && !FeedVisibility.isFeedWindow(activity) && (small || pausedOn.get() != activity);
+        // A held room's video keeps its full screen size in the small window, which then shows
+        // only its top left corner, so it's fit into the window (#554).
+        if (small && wanted) PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
+        else PictureInPicture.unfitLiveVideos();
         Host host = wanted && !small ? host(room) : null;
         String line = wanted ? line(room, nowMs, small ? "\n" : SEPARATOR) : "";
         if (host == null && line.isEmpty()) {
@@ -400,16 +405,48 @@ public final class LiveUnseenRoomBar {
         }
     }
 
-    /** Where the bar sits: under the status bar full size, in the corner in the small window. */
+    /** Where the bar sits: in the corner in the small window, else {@link #clearTop}. */
     private static void place(LinearLayout bar, boolean small) {
         Context context = bar.getContext();
         FrameLayout.LayoutParams params = (FrameLayout.LayoutParams) bar.getLayoutParams();
         int side = SettingsUi.dp(context, small ? SMALL_SIDE_DP : SIDE_DP);
-        int top = small ? side : belowStatusBar((View) bar.getParent()) + SettingsUi.dp(context, TOP_DP);
+        int top = small ? side : clearTop(bar, side);
         if (params.getMarginStart() == side && params.topMargin == top) return;
         params.setMarginStart(side);
         params.topMargin = top;
         bar.setLayoutParams(params);
+    }
+
+    /**
+     * The bar's top full size: under the status bar and the top of the room's video, and below
+     * anything of TikTok's to tap there. The Discover panel pushes the video down when it opens,
+     * and its Event button sat under the line (#554).
+     */
+    private static int clearTop(LinearLayout bar, int side) {
+        View content = (View) bar.getParent();
+        int gap = SettingsUi.dp(bar.getContext(), TOP_DP);
+        int top = belowStatusBar(content);
+        Rect area = new Rect();
+        if (content == null || !content.isShown() || !content.getGlobalVisibleRect(area)) return top + gap;
+        List<View> videos = PictureInPicture.videoViews(content);
+        if (!videos.isEmpty() && videos.get(0).getParent() instanceof View) {
+            int[] video = new int[2];
+            int[] from = new int[2];
+            ((View) videos.get(0).getParent()).getLocationInWindow(video);
+            content.getLocationInWindow(from);
+            int videoTop = video[1] - from[1];
+            // A video starting further down was placed there, not pushed down by a panel.
+            if (videoTop > top && videoTop < area.height() / 3) top = videoTop;
+        }
+        top += gap;
+        bar.measure(View.MeasureSpec.makeMeasureSpec(area.width(), View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(area.height(), View.MeasureSpec.AT_MOST));
+        int width = bar.getMeasuredWidth();
+        int left = content.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL ? area.width() - side - width : side;
+        List<Rect> taken = new ArrayList<>();
+        LiveRecordChip.tapTargets(content, bar, area, (long) area.width() * area.height() / 4, taken);
+        return LiveRecordChip.freeTop(top, bar.getMeasuredHeight(), left, left + width, taken, gap,
+                area.height() * 2 / 3);
     }
 
     /** How far down {@code content} the status bar reaches, 0 when the room starts below it. */

@@ -428,6 +428,10 @@ public final class LiveUnseenButton {
 
     /** The room page with the most of itself on screen, or the only page known. */
     static Object pageInFront(Activity activity) {
+        // The small window pauses the room's activity and its pages with it, so there the page in
+        // front is the one it shows, resumed or not. Asking for a resumed page found none, and the
+        // held room's line left the window with it (#554).
+        boolean small = inPictureInPicture(activity);
         Object best = null;
         Object only = null;
         int pages = 0;
@@ -436,14 +440,34 @@ public final class LiveUnseenButton {
             if (fragment == null || Reflect.invoke(fragment, "getActivity") != activity) continue;
             pages++;
             only = fragment;
-            int shown = LiveRecordChip.heightOnScreen(fragment);
+            int shown = small ? shownInWindow(fragment) : LiveRecordChip.heightOnScreen(fragment);
             if (shown > bestHeight) {
                 best = fragment;
                 bestHeight = shown;
             }
         }
-        if (best == null && pages == 1 && !Boolean.FALSE.equals(Reflect.invoke(only, "isResumed"))) best = only;
+        if (best == null && pages == 1 && (small || !Boolean.FALSE.equals(Reflect.invoke(only, "isResumed")))) {
+            best = only;
+        }
         return best;
+    }
+
+    /**
+     * How much of a room page the small window shows, in pixels: LiveRecordChip.heightOnScreen
+     * without its resumed check. At least half of the page, which only one page of the pager is.
+     */
+    private static int shownInWindow(Object fragment) {
+        if (Boolean.TRUE.equals(Reflect.invoke(fragment, "isRemoving"))
+                || Boolean.TRUE.equals(Reflect.invoke(fragment, "isDetached"))
+                || Boolean.TRUE.equals(Reflect.invoke(fragment, "isHidden"))) {
+            return 0;
+        }
+        Object view = Reflect.invoke(fragment, "getView");
+        if (!(view instanceof View) || !((View) view).isShown()) return 0;
+        Rect rect = new Rect();
+        if (!((View) view).getGlobalVisibleRect(rect)) return 0;
+        int height = ((View) view).getHeight();
+        return height > 0 && rect.height() * 2 >= height ? rect.height() : 0;
     }
 
     static void resetForTests() {

@@ -8,14 +8,19 @@ import static org.junit.Assert.assertSame;
 import android.graphics.SurfaceTexture;
 import android.view.Surface;
 
+import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.tiktok.SettingsContextRule;
+
 import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLog;
 
 /**
  * Where the player said it hangs its layer, as the frame save asks for it. The players and parent
@@ -25,6 +30,8 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class PlayerLayersTest {
+    @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+
     private final List<Player> players = new ArrayList<>();
 
     @After public void tearDown() {
@@ -173,6 +180,42 @@ public class PlayerLayersTest {
 
         PlayerLayers.live(null, stream, 0, 0);
         assertNull(PlayerLayers.placedUnder(next));
+    }
+
+    /**
+     * #554: TikTok's LIVE window asks for the layer under its SurfaceView on every layout pass,
+     * once a second, and none hangs there. It was said every time.
+     */
+    @Test public void aLayerWithNothingUnderItIsSaidOnceUntilOneIsFoundThere() {
+        boolean debug = BaseSettings.DEBUG.get();
+        BaseSettings.DEBUG.save(true);
+        ShadowLog.clear();
+        try {
+            Parent window = new Parent("f373045 SurfaceView[MainActivity]@0", 1);
+            for (int i = 0; i < 3; i++) assertNull(PlayerLayers.layerUnder(window));
+            assertEquals(1, said("f373045"));
+            assertNull(PlayerLayers.layerUnder(new Parent("f1ee887 SurfaceView[MainActivity]@0", 2)));
+            assertEquals("another layer is said on its own", 1, said("f1ee887"));
+            assertEquals(1, said("f373045"));
+
+            Player player = player();
+            PlayerLayers.reparented(player, window, 576, 1024, true);
+            assertSame(player.surface, PlayerLayers.layerUnder(window).surface);
+            PlayerLayers.detached(player);
+            assertNull(PlayerLayers.layerUnder(window));
+            assertNull(PlayerLayers.layerUnder(window));
+            assertEquals("said again once, after its layer went", 2, said("f373045"));
+        } finally {
+            BaseSettings.DEBUG.save(debug);
+        }
+    }
+
+    private static int said(String layer) {
+        int count = 0;
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+            if (item.msg != null && item.msg.contains("No player layer under " + layer)) count++;
+        }
+        return count;
     }
 
     @Test public void aLayerNameIsReadOnlyFromSurfaceControlsOwnShape() {

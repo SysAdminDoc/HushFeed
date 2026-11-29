@@ -367,6 +367,13 @@ public class SettingsStatus {
         offlineWatchedDeleteEnabled = true;
     }
 
+    /** Custom offline videos limit found the offline gear trims on this build and hooked them (#563). */
+    public static boolean offlineBestQualityEnabled = false;
+
+    public static void enableOfflineBestQuality() {
+        offlineBestQualityEnabled = true;
+    }
+
     public static void enableSimSpoof() {
         simSpoofEnabled = true;
     }

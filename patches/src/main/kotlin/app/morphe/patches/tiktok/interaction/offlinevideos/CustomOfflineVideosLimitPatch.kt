@@ -212,6 +212,25 @@ val customOfflineVideosLimitPatch = bytecodePatch(
             null
         }
 
+        // Best quality for Offline videos (#563). TikTok trims each video it saves to the last gear
+        // of its list, usually the lightest, in the download and again in each of the offline
+        // page's reads. All seven go through the extension or none do, since a page read left on
+        // TikTok's trim asks for a gear that was never saved. Required on a declared build, where
+        // OfflineVideoQualityAnchorsTest holds it, and left out with a note on any other.
+        val gearTrims = try {
+            val page = classDefByOrNull(OFFLINE_LIST_VM)
+                ?: throw PatchException("$PATCH_NAME: $OFFLINE_LIST_VM is not in the app.")
+            offlineGearTrims(
+                OfflineCacheVideosFingerprint.method,
+                page.methods.toList() + OfflineHeadStashFingerprint.method,
+                PATCH_NAME,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Best quality for Offline videos on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+
         settingsStatus.addInstruction(
             0,
             "invoke-static {}, " +
@@ -299,6 +318,15 @@ val customOfflineVideosLimitPatch = bytecodePatch(
         }
 
         unwatchedCount?.let { (task, found) -> countUnwatchedOfflineVideos(task, found) }
+
+        gearTrims?.let { found ->
+            retargetOfflineGearTrims(found)
+            settingsStatus.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOfflineBestQuality()V",
+            )
+        }
     }
 }
 

@@ -3613,7 +3613,9 @@
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/offline/CustomOfflineVideosLimitPatch.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/offline/OfflineVideoExpiry.java",
    "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/offlinevideos/OfflineWatchedDelete.kt",
-   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/offline/OfflineWatchedDelete.java"
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/offline/OfflineWatchedDelete.java",
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/offlinevideos/OfflineVideoQuality.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/offline/OfflineVideoQuality.java"
   ],
   "settings": [
    {
@@ -3643,6 +3645,12 @@
     "type": "bool",
     "row": "Delete watched offline videos",
     "restart": true
+   },
+   {
+    "key": "offline_best_quality",
+    "default": false,
+    "type": "bool",
+    "row": "Best quality for Offline videos"
    }
   ],
   "surface": "app-start",
@@ -3728,6 +3736,10 @@
      {
       "probe": "report",
       "expect": "registered_switches:[^\\n]*\\bofflineWatchedDelete\\b"
+     },
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\bofflineBestQuality\\b"
      }
     ],
     "auto": true

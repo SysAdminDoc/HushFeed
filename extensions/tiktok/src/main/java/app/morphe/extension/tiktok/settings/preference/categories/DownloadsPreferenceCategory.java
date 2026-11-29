@@ -411,6 +411,16 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                             "1 unwatched offline video left", "%1$d unwatched offline videos left")));
                 });
             }
+            if (SettingsStatus.offlineBestQualityEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Best quality for Offline videos",
+                        "Saves offline videos in the sharpest quality TikTok has instead of the "
+                                + "lighter one it usually picks. Each video takes more storage. "
+                                + "Videos you already saved stay as they are.",
+                        Settings.OFFLINE_BEST_QUALITY
+                ));
+            }
         }
     }
 

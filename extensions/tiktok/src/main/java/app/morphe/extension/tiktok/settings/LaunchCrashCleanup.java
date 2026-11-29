@@ -37,6 +37,7 @@ public final class LaunchCrashCleanup {
             app.morphe.extension.tiktok.profile.ProfileChanges.PREFS_NAME,
             app.morphe.extension.tiktok.feed.LiteVideoRegion.PREFS_NAME,
             app.morphe.extension.tiktok.inbox.PushDeliveryReport.PREFS_NAME,
+            app.morphe.extension.tiktok.offline.OfflineVideoQuality.PREFS_NAME,
     };
 
     private LaunchCrashCleanup() {

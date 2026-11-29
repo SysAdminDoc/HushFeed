@@ -14,6 +14,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.PLAYER_CONTROLLER
 import app.morphe.patches.tiktok.interaction.blockauthor.sessionPlaybackBridgePatch
+import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
 import app.morphe.patches.tiktok.interaction.live.LIVE_PLAY_FRAGMENT
 import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -413,7 +414,8 @@ val pictureInPicturePatch = bytecodePatch(
         "> Playback.",
 ) {
     category("Playback")
-    dependsOn(settingsPatch, sharedExtensionPatch, sessionPlaybackBridgePatch, pictureInPictureManifestPatch)
+    // The player layer hook tells TikTok's LIVE window what size the LIVE player draws at (#554).
+    dependsOn(settingsPatch, sharedExtensionPatch, sessionPlaybackBridgePatch, pictureInPictureManifestPatch, playerLayerPatch)
     compatibleWith(*AppCompatibilities.tiktok())
 
     execute {

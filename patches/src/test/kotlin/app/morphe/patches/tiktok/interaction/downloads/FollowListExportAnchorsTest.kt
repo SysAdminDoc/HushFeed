@@ -5,13 +5,16 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patches.tiktok.profile.RELATION_USER_CELL
 import app.morphe.patches.tiktok.profile.RelationCellBindFingerprint
 import app.morphe.takes
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import java.io.File
@@ -99,6 +102,56 @@ class FollowListExportAnchorsTest {
         }
     }
 
+    /**
+     * The export ends when TikTok's list says it has no more (#549): the screen keeps its list
+     * view model behind a lazy, the model's state getter hands back a payload, and the payload
+     * holds one object whose only field is the yes or no the model's own load-more logs as
+     * "hasMore". The extension finds each of these by that shape.
+     */
+    @Test
+    fun `each list screen's view model keeps TikTok's has-more flag where the extension reads it`() {
+        Fixtures.forEachDeclared { apk ->
+            val build = Build(apk)
+            val lazy = build.byType.getValue(VM_LAZY)
+            assertTrue("${apk.name}: lazy made test", lazy.methods.any { it.name == "isInitialized" && it.parameterTypes.isEmpty() && it.returnType == "Z" })
+            assertTrue("${apk.name}: lazy value", lazy.methods.any { it.name == "getValue" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/Object;" })
+            val base = build.byType.getValue(VIEW_MODEL)
+            assertTrue("${apk.name}: state getter", base.methods.any { it.name == "getState" && it.parameterTypes.isEmpty() && it.returnType.startsWith("L") })
+            for ((screen, model, state) in listOf(
+                Triple(FOLLOWERS_SCREEN, FOLLOWER_LIST_MODEL, FOLLOWER_STATE),
+                Triple(FOLLOWING_SCREEN, FOLLOWING_LIST_MODEL, FOLLOWING_STATE),
+            )) {
+                val label = "${apk.name}: $model"
+                assertTrue("$label is no AssemListViewModel", build.chain(model).any { it == LIST_VIEW_MODEL })
+                val screenClass = build.byType.getValue(screen)
+                val lazies = screenClass.fields.filter { it.type == VM_LAZY }.map { it.name }.toSet()
+                val castsFromLazy = screenClass.methods.any { method ->
+                    val body = method.implementation?.instructions?.toList().orEmpty()
+                    body.any { (it as? ReferenceInstruction)?.reference.let { ref -> ref is FieldReference && ref.name in lazies && ref.definingClass == screen } } &&
+                        body.any { it.opcode == Opcode.CHECK_CAST && ((it as ReferenceInstruction).reference as TypeReference).type == model }
+                }
+                assertTrue("$label: the screen's lazies $lazies never give it", castsFromLazy)
+
+                val payload = build.byType.getValue(state).methods
+                    .single { it.name == "getPayload" && it.parameterTypes.isEmpty() }.returnType
+                val holders = build.instanceFields(payload)
+                    .filter { field -> field.type.startsWith("L") && !platform(field.type) }
+                    .filter { field ->
+                        val inner = build.instanceFields(field.type)
+                        inner.size == 1 && inner.single().type == "Z"
+                    }
+                assertEquals("$label: one-flag objects in $payload", 1, holders.size)
+                val flag = build.instanceFields(holders.single().type).single()
+                val logsIt = build.byType.getValue(model).methods.any { method ->
+                    val body = method.implementation?.instructions?.toList().orEmpty()
+                    body.any { ((it as? ReferenceInstruction)?.reference as? StringReference)?.string?.contains("hasMore") == true } &&
+                        body.any { (it as? ReferenceInstruction)?.reference.let { ref -> ref is FieldReference && ref.definingClass == flag.definingClass && ref.name == flag.name } }
+                }
+                assertTrue("$label never reads ${flag.definingClass}->${flag.name} beside its hasMore log", logsIt)
+            }
+        }
+    }
+
     @Test
     fun `the extension's names for the cell and the account match the patches'`() {
         val root = File("../extensions/tiktok/src/main/java").takeIf { it.isDirectory }
@@ -106,6 +159,7 @@ class FollowListExportAnchorsTest {
         val source = File(root, "app/morphe/extension/tiktok/profile/FollowListExport.java").readText()
         assertTrue(source.contains("\"" + RELATION_USER_CELL.removePrefix("L").removeSuffix(";").replace('/', '.') + "\""))
         assertTrue(source.contains("\"" + USER.removePrefix("L").removeSuffix(";").replace('/', '.') + "\""))
+        assertTrue(source.contains("\"" + LIST_VIEW_MODEL.substringAfterLast('/').removeSuffix(";") + "\""))
         assertTrue(FOLLOW_LIST_EXPORT.startsWith("Lapp/morphe/extension/tiktok/profile/FollowListExport"))
     }
 
@@ -150,6 +204,22 @@ class FollowListExportAnchorsTest {
         val methods: Sequence<Pair<ClassDef, Method>>
             get() = byType.values.asSequence().flatMap { classDef -> classDef.methods.asSequence().map { classDef to it } }
 
+        /** The type and its superclasses in this dex, the type first. */
+        fun chain(type: String): List<String> {
+            val types = ArrayList<String>()
+            var current: String? = type
+            while (current != null && current !in types) {
+                types += current
+                current = byType[current]?.superclass
+            }
+            return types
+        }
+
+        /** The instance fields the type and its superclasses in this dex declare. */
+        fun instanceFields(type: String): List<Field> = chain(type)
+            .flatMap { byType[it]?.fields?.toList() ?: emptyList() }
+            .filter { it.accessFlags and AccessFlags.STATIC.value == 0 }
+
         fun holdsUser(type: String): Boolean {
             var current = byType[type]
             while (current != null) {
@@ -163,5 +233,13 @@ class FollowListExportAnchorsTest {
     private companion object {
         const val USER = "Lcom/ss/android/ugc/aweme/profile/model/User;"
         const val BASE_RELATION_SCREEN = "Lcom/ss/android/ugc/aweme/following/ui/BaseRelationFragment;"
+        const val VM_LAZY = "Lcom/bytedance/assem/arch/viewModel/AssemVMLazy;"
+        const val VIEW_MODEL = "Lcom/bytedance/assem/arch/viewModel/AssemViewModel;"
+        const val LIST_VIEW_MODEL = "Lcom/bytedance/ext_power_list/AssemListViewModel;"
+        const val MODELS = "Lcom/ss/android/ugc/profile/business/ur/following/ui/viewmodel/"
+        const val FOLLOWER_LIST_MODEL = "${MODELS}FollowerListViewModel;"
+        const val FOLLOWING_LIST_MODEL = "${MODELS}FollowingListViewModel;"
+        const val FOLLOWER_STATE = "${MODELS}states/FollowerRelationState;"
+        const val FOLLOWING_STATE = "${MODELS}states/FollowingRelationState;"
     }
 }

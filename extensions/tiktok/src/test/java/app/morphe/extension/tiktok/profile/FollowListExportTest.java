@@ -95,6 +95,9 @@ public class FollowListExportTest {
         int perPage = 20;
         int max = 1000;
         int added;
+        /** Suggested accounts below the list's own rows keep it scrolling past its end. */
+        boolean suggestionsBelow;
+        Runnable afterPage;
 
         RecyclerView(Context context) {
             super(context);
@@ -112,12 +115,75 @@ public class FollowListExportTest {
         }
 
         @Override public boolean canScrollVertically(int direction) {
-            return direction > 0 && added < max;
+            return direction > 0 && (suggestionsBelow || added < max);
         }
 
         @Override public void scrollBy(int x, int y) {
             scrolledAt.add(SystemClock.uptimeMillis());
-            postDelayed(() -> addFollows(perPage), 500);
+            postDelayed(() -> {
+                addFollows(perPage);
+                if (afterPage != null) afterPage.run();
+            }, 500);
+        }
+    }
+
+    /** TikTok's list view models' base, by the name the export knows it by. */
+    public static class AssemListViewModel {
+    }
+
+    /** The payload's has-more flag, alone in an object of its own as in TikTok's. */
+    public static final class More {
+        final boolean value;
+
+        More(boolean value) {
+            this.value = value;
+        }
+    }
+
+    /** The state's payload: the flag beside the page cursor and other numbers. */
+    public static final class Payload {
+        final More more;
+        final int cursor = 20;
+        final boolean friends = true;
+        final long time = 0L;
+
+        Payload(boolean more) {
+            this.more = new More(more);
+        }
+    }
+
+    public static final class State {
+        private final Payload payload;
+
+        State(boolean more) {
+            payload = new Payload(more);
+        }
+
+        public Payload getPayload() {
+            return payload;
+        }
+    }
+
+    public static final class ListModel extends AssemListViewModel {
+        State state = new State(true);
+
+        public State getState() {
+            return state;
+        }
+    }
+
+    /** The screen keeps its view model behind a lazy that makes it on first use. */
+    public static final class ModelLazy {
+        final ListModel model = new ListModel();
+        boolean made = true;
+
+        public boolean isInitialized() {
+            return made;
+        }
+
+        public Object getValue() {
+            made = true;
+            return model;
         }
     }
 
@@ -125,6 +191,7 @@ public class FollowListExportTest {
     public static final class Fragment {
         private final User user;
         private final Bundle arguments = new Bundle();
+        ModelLazy lists;
 
         Fragment(User user, String uid) {
             this.user = user;
@@ -174,6 +241,11 @@ public class FollowListExportTest {
 
     /** @nasa's Followers screen with {@code follows} rows loaded, a suggestion and a repeat among them. */
     private RecyclerView followers(int follows, FollowLists.Kind kind) {
+        return followers(follows, kind, null);
+    }
+
+    /** The same, with the screen's list view model behind {@code lists}. */
+    private RecyclerView followers(int follows, FollowLists.Kind kind, ModelLazy lists) {
         FrameLayout root = new FrameLayout(activity);
         RecyclerView list = new RecyclerView(activity);
         list.addFollows(follows);
@@ -185,7 +257,9 @@ public class FollowListExportTest {
         }
         root.addView(list, new ViewGroup.LayoutParams(-1, -1));
         activity.setContentView(root, new ViewGroup.LayoutParams(-1, -1));
-        FollowListExport.attach(new Fragment(user("11", "NASA"), "11"), root, kind);
+        Fragment fragment = new Fragment(user("11", "NASA"), "11");
+        fragment.lists = lists;
+        FollowListExport.attach(fragment, root, kind);
         // Laid out on the next frame, a moment on.
         idleFor(50);
         return list;
@@ -302,6 +376,86 @@ public class FollowListExportTest {
         assertTrue(csv.contains("nasa_fan_50"));
         assertFalse(csv.contains("nasa_fan_51"));
         assertEquals("Export CSV", pill().getText().toString());
+    }
+
+    /**
+     * #549 on the S22: the own Followers list held 8, 60 were asked for, and the suggested
+     * accounts under it kept it scrolling. TikTok says the list has no more, so the 8 are the
+     * whole list, saved at once with no scroll and no word of a partial file.
+     */
+    @Test public void aShortListTikTokSaysHasEndedIsSavedWholeAtOnce() throws Exception {
+        Settings.FOLLOW_LIST_EXPORT_COUNT.save(60);
+        ModelLazy lists = new ModelLazy();
+        lists.model.state = new State(false);
+        RecyclerView list = followers(8, FollowLists.Kind.FOLLOWERS, lists);
+        list.max = 8;
+        list.suggestionsBelow = true;
+
+        pill().performClick();
+        String said = awaitSaid();
+
+        assertTrue(said, said.startsWith("Saved 8 accounts to "));
+        assertFalse(said, said.contains("\n"));
+        assertTrue("it scrolled a list that had ended", list.scrolledAt.isEmpty());
+        assertEquals(9, read(files("tiktok-followers-nasa-").get(0)).trim().split("\n").length);
+    }
+
+    /** The word can come with the last page: the load ends one look later and says it's whole. */
+    @Test public void theLoadEndsALookAfterTikTokSaysTheListHasNoMore() throws Exception {
+        Settings.FOLLOW_LIST_EXPORT_COUNT.save(500);
+        ModelLazy lists = new ModelLazy();
+        RecyclerView list = followers(20, FollowLists.Kind.FOLLOWERS, lists);
+        list.max = 30;
+        list.suggestionsBelow = true;
+        list.afterPage = () -> {
+            if (list.added >= list.max) lists.model.state = new State(false);
+        };
+
+        pill().performClick();
+        idle();
+        assertEquals(1, list.scrolledAt.size());
+        idleFor(2 * ScrollLoader.STEP_MS + 100);
+        String said = awaitSaid();
+
+        assertTrue(said, said.startsWith("Saved 30 accounts to "));
+        assertFalse(said, said.contains("\n"));
+        assertEquals("a scroll after TikTok said the list had no more", 1, list.scrolledAt.size());
+        assertEquals("Export CSV", pill().getText().toString());
+    }
+
+    /** A load that ran out of rows: TikTok's own word decides, the scroll only without it. */
+    @Test public void tikToksWordDecidesWhetherAListThatRanOutIsWhole() {
+        assertEquals("the S22's own Followers list", FollowLists.End.DONE, FollowListExport.bottomEnd(false, true));
+        assertEquals(FollowLists.End.DONE, FollowListExport.bottomEnd(false, false));
+        assertEquals("TikTok has more but sent none", FollowLists.End.FAILED, FollowListExport.bottomEnd(true, false));
+        assertEquals(FollowLists.End.FAILED, FollowListExport.bottomEnd(null, true));
+        assertEquals(FollowLists.End.DONE, FollowListExport.bottomEnd(null, false));
+    }
+
+    @Test public void theFlagIsReadOnlyFromAViewModelTheScreenAlreadyMade() {
+        Fragment fragment = new Fragment(user("11", "NASA"), "11");
+        assertNull("no view model", FollowListExport.hasMore(fragment));
+        assertNull(FollowListExport.hasMore(null));
+
+        fragment.lists = new ModelLazy();
+        fragment.lists.made = false;
+        assertNull(FollowListExport.hasMore(fragment));
+        assertFalse("it made the view model", fragment.lists.made);
+
+        fragment.lists.made = true;
+        assertEquals(Boolean.TRUE, FollowListExport.hasMore(fragment));
+        fragment.lists.model.state = new State(false);
+        assertEquals(Boolean.FALSE, FollowListExport.hasMore(fragment));
+    }
+
+    /** Two objects in the payload that could each be the flag: neither is trusted. */
+    @Test public void aPayloadWithTwoPossibleFlagsGivesNoAnswer() {
+        assertEquals(Boolean.FALSE, FollowListExport.flagIn(new Payload(false)));
+        assertNull(FollowListExport.flagIn(new Object() {
+            final More one = new More(false);
+            final More two = new More(true);
+        }));
+        assertNull(FollowListExport.flagIn(null));
     }
 
     @Test public void tikToksAntiCrawlerCheckStopsItAtOnce() throws Exception {

@@ -24,6 +24,7 @@ import androidx.annotation.Nullable;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
+import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.text.NumberFormat;
 import java.util.ArrayList;
@@ -55,7 +56,9 @@ import app.morphe.extension.tiktok.settings.preference.FollowListExportPreferenc
  * <p>Nothing here asks TikTok for anything. The accounts are read out of the list's own rows, the
  * ones TikTok loaded to draw it. When the settings ask for more than it holds, the list is
  * scrolled by {@link ScrollLoader}, so TikTok's own load-more fetches the next pages at a
- * person's pace, the same requests a thumb on the list would make. A private list shows nobody,
+ * person's pace, the same requests a thumb on the list would make. The load ends when TikTok's
+ * own list says it has no more, so a list shorter than the count is saved as whole, though the
+ * suggested accounts under it keep it scrolling. A private list shows nobody,
  * so nobody is saved. A CAPTCHA (TikTok's anti-crawler event, or anything taking the screen's
  * focus), TikTok's error page for the list, leaving the list and Stop all end the loading at
  * once, and whatever was loaded by then is saved with a note that the file is partial.
@@ -72,6 +75,8 @@ public final class FollowListExport {
     static final String RELATION_CELL =
             "com.ss.android.ugc.profile.business.ur.following.ui.viewholder.assem.RelationUserCellAssem";
     private static final String USER_CLASS = "com.ss.android.ugc.aweme.profile.model.User";
+    /** The base class of TikTok's list view models, the Followers and Following lists' among them. */
+    static final String LIST_VIEW_MODEL = "AssemListViewModel";
 
     /** Why a running export was told to stop. */
     enum Halt { TAPPED, CHECK, ERROR }
@@ -101,6 +106,7 @@ public final class FollowListExport {
     /** Main thread only, like the rest of this class's state. */
     private static final List<Screen> SCREENS = new ArrayList<>();
     private static final Map<Class<?>, List<Field>> LIST_FIELDS = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, List<Method>> STATE_GETTERS = new ConcurrentHashMap<>();
     @Nullable private static Run running;
     private static volatile boolean itemLooked;
     @Nullable private static volatile Class<?> itemClass;
@@ -282,16 +288,18 @@ public final class FollowListExport {
                 Utils.showToastLong(L10n.t("No accounts are showing in this list"));
                 return;
             }
-            String owner = ownerName(screen.fragment.get());
+            Object fragment = screen.fragment.get();
+            String owner = ownerName(fragment);
             Format format = format();
-            if (wanted == 0 || loaded.size() >= wanted) {
+            // A list shorter than the count asked for, with TikTok saying it has no more, is whole.
+            if (wanted == 0 || loaded.size() >= wanted || Boolean.FALSE.equals(hasMore(fragment))) {
                 finish(activity, screen.kind, format, owner, loaded, FollowLists.End.DONE, wanted);
                 return;
             }
-            Run run = new Run(activity, screen.kind, format, owner, wanted, list, loaded);
+            Run run = new Run(activity, screen.kind, format, owner, wanted, fragment, list, loaded);
             running = run;
             Utils.showToastShort(L10n.t("Loading more of the list"));
-            run.loader = ScrollLoader.start(activity, list, wanted, run::count, run::ended);
+            run.loader = ScrollLoader.start(activity, list, wanted, run::count, run::atEnd, run::ended);
             refresh(activity);
         } catch (Throwable failure) {
             running = null;
@@ -307,20 +315,28 @@ public final class FollowListExport {
         final Format format;
         final String owner;
         final int wanted;
+        final WeakReference<Object> fragment;
         final WeakReference<View> list;
         /** The most accounts the list has held during the run. */
         List<Account> accounts;
         @Nullable ScrollLoader loader;
         @Nullable Halt halt;
 
-        Run(Activity activity, Kind kind, Format format, String owner, int wanted, View list, List<Account> loaded) {
+        Run(Activity activity, Kind kind, Format format, String owner, int wanted, @Nullable Object fragment,
+                View list, List<Account> loaded) {
             this.activity = new WeakReference<>(activity);
             this.kind = kind;
             this.format = format;
             this.owner = owner;
             this.wanted = wanted;
+            this.fragment = new WeakReference<>(fragment);
             this.list = new WeakReference<>(list);
             this.accounts = loaded;
+        }
+
+        /** TikTok's list says it has no more to load. */
+        boolean atEnd() {
+            return Boolean.FALSE.equals(hasMore(fragment.get()));
         }
 
         int count() {
@@ -344,10 +360,11 @@ public final class FollowListExport {
             if (running == this) running = null;
             FollowLists.End result = FollowLists.End.DONE;
             switch (end) {
+                case LIST_END:
+                    break;
                 case BOTTOM:
-                    // Still scrolling with nothing new: a page that never came, so the file is partial.
                     View view = list.get();
-                    if (view != null && view.canScrollVertically(1)) result = FollowLists.End.FAILED;
+                    result = bottomEnd(hasMore(fragment.get()), view != null && view.canScrollVertically(1));
                     break;
                 case COVERED:
                     result = FollowLists.End.STOPPED;
@@ -375,6 +392,137 @@ public final class FollowListExport {
             if (shown != null) refresh(shown);
             finish(shown, kind, format, owner, accounts, result, wanted);
         }
+    }
+
+    /**
+     * How a load that ran out of new rows ended. TikTok's own word wins: with nothing more to load
+     * the list is whole, with more it stopped answering. Without its word, a list that still
+     * scrolls had a page that never came.
+     */
+    static FollowLists.End bottomEnd(@Nullable Boolean more, boolean stillScrolls) {
+        boolean partial = more != null ? more : stillScrolls;
+        return partial ? FollowLists.End.FAILED : FollowLists.End.DONE;
+    }
+
+    /**
+     * TikTok's own word on whether the list has more to load, or null when it can't be read. The
+     * screen's list view model keeps it in its state's payload, set from each page's answer: the
+     * flag its own load-more checks and logs as "hasMore". Those names are renamed in every build,
+     * so the flag is found by its shape, the one object in the payload that holds nothing but a
+     * yes or no. Main thread.
+     */
+    @Nullable
+    static Boolean hasMore(@Nullable Object fragment) {
+        if (fragment == null) return null;
+        try {
+            for (Object value : fieldValues(fragment)) {
+                Object model = listModel(value);
+                Boolean more = model == null ? null : hasMoreIn(model);
+                if (more != null) {
+                    HookStatus.bound(HOOK_FAMILY, "list end flag");
+                    return more;
+                }
+            }
+        } catch (RuntimeException unreadable) {
+            Logger.printInfo(() -> "Follow list export couldn't read whether the list has more", unreadable);
+        }
+        return null;
+    }
+
+    /** The screen's list view model, when {@code value} is one or a lazy that has already made one. */
+    @Nullable
+    private static Object listModel(@Nullable Object value) {
+        if (value == null || value instanceof View || value instanceof Context || platform(value.getClass())) return null;
+        if (isListModel(value.getClass())) return value;
+        // Read only a view model already made: asking a lazy for one it hasn't made would make it.
+        if (!Boolean.TRUE.equals(Reflect.invoke(value, "isInitialized"))) return null;
+        Object made = Reflect.invoke(value, "getValue");
+        return made != null && isListModel(made.getClass()) ? made : null;
+    }
+
+    private static boolean isListModel(Class<?> type) {
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            if (LIST_VIEW_MODEL.equals(current.getSimpleName())) return true;
+        }
+        return false;
+    }
+
+    /**
+     * The flag in the view model's state. Its state getter has two shapes beside a list one of the
+     * same name, so each is asked until one answers with a payload.
+     */
+    @Nullable
+    private static Boolean hasMoreIn(Object model) {
+        for (Method getter : stateGetters(model.getClass())) {
+            Object state;
+            try {
+                state = getter.invoke(model);
+            } catch (ReflectiveOperationException | RuntimeException unreadable) {
+                continue;
+            }
+            Boolean more = flagIn(Reflect.invoke(state, "getPayload"));
+            if (more != null) return more;
+        }
+        return null;
+    }
+
+    private static List<Method> stateGetters(Class<?> type) {
+        List<Method> getters = STATE_GETTERS.get(type);
+        if (getters != null) return getters;
+        getters = new ArrayList<>();
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Method method : current.getDeclaredMethods()) {
+                if (!"getState".equals(method.getName()) || method.getParameterTypes().length != 0
+                        || method.getReturnType().isPrimitive() || Modifier.isStatic(method.getModifiers())) continue;
+                try {
+                    method.setAccessible(true);
+                    getters.add(method);
+                } catch (RuntimeException closed) {
+                    // Left out: a getter that can't be opened can't be asked either.
+                }
+            }
+        }
+        STATE_GETTERS.put(type, getters);
+        return getters;
+    }
+
+    /** The payload's has-more flag: the one object it holds whose only field is a yes or no. */
+    @Nullable
+    static Boolean flagIn(@Nullable Object payload) {
+        if (payload == null || platform(payload.getClass())) return null;
+        Boolean found = null;
+        for (Object held : fieldValues(payload)) {
+            if (held == null || platform(held.getClass())) continue;
+            Field only = onlyField(held.getClass());
+            if (only == null || only.getType() != boolean.class) continue;
+            if (found != null) return null;
+            try {
+                found = only.getBoolean(held);
+            } catch (IllegalAccessException | RuntimeException unreadable) {
+                return null;
+            }
+        }
+        return found;
+    }
+
+    /** The one instance field {@code type} and its superclasses hold, opened, or null. */
+    @Nullable
+    private static Field onlyField(Class<?> type) {
+        Field only = null;
+        for (Class<?> current = type; current != null && current != Object.class; current = current.getSuperclass()) {
+            for (Field field : current.getDeclaredFields()) {
+                if (Modifier.isStatic(field.getModifiers())) continue;
+                if (only != null) return null;
+                only = field;
+            }
+        }
+        if (only == null) return null;
+        try {
+            only.setAccessible(true);
+        } catch (RuntimeException closed) {
+            return null;
+        }
+        return only;
     }
 
     /**

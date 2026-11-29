@@ -149,6 +149,51 @@ public class ScrollLoaderTest {
         assertEquals("a scroll at the bottom", 2, list.scrolledAt.size());
     }
 
+    /**
+     * A list that says it has no more ends one look later, though it still scrolls (#549: the
+     * suggested accounts under a short Followers list), with no scroll sent after the word.
+     */
+    @Test public void aListThatSaysItHasNoMoreEndsALookLaterWithNoMoreScrolls() {
+        RecyclerView list = list(20, 10, 30);
+        list.scrollsForever = true;
+        boolean[] said = {false};
+        ScrollLoader.start(activity, list, 500, () -> list.rows, () -> said[0], (end, count) -> {
+            ends.add(end);
+            counts.add(count);
+        });
+        idle();
+        assertEquals(1, list.scrolledAt.size());
+        idleFor(600);
+        assertEquals(30, list.rows);
+        said[0] = true;
+
+        idleFor(ScrollLoader.STEP_MS);
+        assertTrue("it ended before reading the rows again", ends.isEmpty());
+        idleFor(ScrollLoader.STEP_MS);
+
+        assertEquals(List.of(ScrollLoader.End.LIST_END), ends);
+        assertEquals(List.of(30), counts);
+        assertEquals("a scroll after the list said it had no more", 1, list.scrolledAt.size());
+    }
+
+    /** A word taken back (a refresh, a page that turned out to have more) lets the load go on. */
+    @Test public void aWordTakenBackBeforeTheNextLookLetsTheLoadGoOn() {
+        RecyclerView list = list(12, 12, 1000);
+        boolean[] said = {true};
+        ScrollLoader.start(activity, list, 40, () -> list.rows, () -> said[0], (end, count) -> {
+            ends.add(end);
+            counts.add(count);
+        });
+        idle();
+        assertTrue(list.scrolledAt.isEmpty());
+        said[0] = false;
+
+        idleFor(60_000);
+
+        assertEquals(List.of(ScrollLoader.End.ENOUGH), ends);
+        assertEquals(List.of(48), counts);
+    }
+
     /** An error row at the bottom, or a page that never comes, while the list still scrolls. */
     @Test public void aListThatScrollsButNeverGrowsEnds() {
         RecyclerView list = list(12, 12, 1000);

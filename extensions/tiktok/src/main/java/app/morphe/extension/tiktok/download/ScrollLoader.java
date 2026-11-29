@@ -28,7 +28,9 @@ import app.morphe.extension.shared.Logger;
  * together than that. It stops at the count asked for, at the bottom of the list once nothing
  * more has come for {@link #QUIET_MS} ({@link #STALL_MS} while it still scrolls), and at once
  * when the screen loses its window focus
- * (a CAPTCHA, a sign-in prompt, a sheet or the notification shade over it) or is left.
+ * (a CAPTCHA, a sign-in prompt, a sheet or the notification shade over it) or is left. A list
+ * that can say it has no more ({@link AtEnd}) ends one look after it says so, since a list can
+ * keep scrolling past its own end (suggested accounts below a short Followers list).
  */
 public final class ScrollLoader {
     /** Between scrolls, and so between pages: at least the 1.5 seconds a person takes. */
@@ -47,6 +49,8 @@ public final class ScrollLoader {
         ENOUGH,
         /** The list's bottom, with nothing more coming. */
         BOTTOM,
+        /** The list said it has no more, and its rows were read again after that. */
+        LIST_END,
         /** Something took the screen's window focus: a CAPTCHA, a dialog, a sheet. */
         COVERED,
         /** The screen or the list went away, or another tab took its place. */
@@ -65,30 +69,44 @@ public final class ScrollLoader {
         void ended(End end, int count);
     }
 
+    /** Whether the list itself says it has nothing more to load. Main thread. */
+    public interface AtEnd {
+        boolean reached();
+    }
+
     private final WeakReference<Activity> screen;
     private final WeakReference<View> list;
     private final int wanted;
     private final Rows rows;
+    @Nullable private final AtEnd atEnd;
     private final Ended ended;
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable tick = this::tick;
     private int seen = -1;
     private long grewAt;
     private int scrolls;
+    private boolean endSeen;
     private boolean finished;
     private volatile boolean stopped;
 
-    private ScrollLoader(Activity screen, View list, int wanted, Rows rows, Ended ended) {
+    private ScrollLoader(Activity screen, View list, int wanted, Rows rows, @Nullable AtEnd atEnd, Ended ended) {
         this.screen = new WeakReference<>(screen);
         this.list = new WeakReference<>(list);
         this.wanted = wanted;
         this.rows = rows;
+        this.atEnd = atEnd;
         this.ended = ended;
     }
 
     /** Starts loading on the main thread; the first look comes at once, the first scroll with it. */
     public static ScrollLoader start(Activity screen, View list, int wanted, Rows rows, Ended ended) {
-        ScrollLoader loader = new ScrollLoader(screen, list, wanted, rows, ended);
+        return start(screen, list, wanted, rows, null, ended);
+    }
+
+    /** As above, for a list that can say it has no more: it ends one look after it says so. */
+    public static ScrollLoader start(Activity screen, View list, int wanted, Rows rows,
+            @Nullable AtEnd atEnd, Ended ended) {
+        ScrollLoader loader = new ScrollLoader(screen, list, wanted, rows, atEnd, ended);
         loader.handler.post(loader.tick);
         return loader;
     }
@@ -140,6 +158,18 @@ public final class ScrollLoader {
                 finish(End.ENOUGH, count);
                 return;
             }
+            // The list says it has no more. Its last page's rows can reach the list a moment after
+            // the word, so one more look reads them, with no scroll sent meanwhile.
+            if (atEnd != null && atEnd.reached()) {
+                if (endSeen) {
+                    finish(End.LIST_END, count);
+                    return;
+                }
+                endSeen = true;
+                handler.postDelayed(tick, STEP_MS);
+                return;
+            }
+            endSeen = false;
             boolean more = view.canScrollVertically(1);
             if (now - grewAt >= (more ? STALL_MS : QUIET_MS)) {
                 finish(End.BOTTOM, count);

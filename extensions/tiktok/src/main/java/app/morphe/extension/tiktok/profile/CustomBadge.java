@@ -4,7 +4,10 @@
  */
 package app.morphe.extension.tiktok.profile;
 
+import android.app.Activity;
+import android.app.Application;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.graphics.Canvas;
@@ -12,7 +15,11 @@ import android.graphics.ImageDecoder;
 import android.graphics.Paint;
 import android.graphics.RectF;
 import android.os.Build;
+import android.os.Bundle;
 import android.text.style.ReplacementSpan;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.Window;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -25,6 +32,8 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.ByteBuffer;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * The picture you picked to stand in for the blue check beside your own name (#549). It's copied
@@ -51,6 +60,11 @@ public final class CustomBadge {
     private static File cachedFile;
     private static long cachedModified, cachedLength;
     private static Bitmap cached;
+    /**
+     * Moves on each time the kept picture changes, so a span already laid out in a name on screen
+     * draws the new picture, or the blue check once it's gone, instead of the one it was made with.
+     */
+    private static volatile int generation;
 
     private CustomBadge() {}
 
@@ -123,8 +137,56 @@ public final class CustomBadge {
 
     /** The span that draws the picture in the blue check's own space, or null with no picture kept. */
     @Nullable static ReplacementSpan span(@Nullable Context context, ReplacementSpan nativeBadge) {
-        Bitmap picture = context == null ? null : bitmap(context);
-        return picture == null ? null : new PictureSpan(picture, nativeBadge);
+        if (context == null) return null;
+        int made = generation;
+        Bitmap picture = bitmap(context);
+        return picture == null ? null : new PictureSpan(context, picture, made, nativeBadge);
+    }
+
+    /**
+     * Has each screen shown again after the settings screen {@code from} draw anew (#549). TikTok
+     * keeps your profile's name laid out with the span in it, and its drawing recorded, so a
+     * picture removed or changed in settings stayed on the profile you went back to until TikTok
+     * restarted. Every view of each screen you go back through is invalidated once, which makes
+     * the name's span draw what's kept now. TikTok's first screen is the last one going back.
+     */
+    public static void redrawWhenShown(@Nullable Context from) {
+        Activity settings = activityOf(from);
+        Application application = settings == null ? null : settings.getApplication();
+        if (application == null) return;
+        Map<Activity, Boolean> redrawn = new WeakHashMap<>();
+        application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(Activity shown) {
+                if (shown == settings || redrawn.containsKey(shown)) return;
+                redrawn.put(shown, Boolean.TRUE);
+                Window window = shown.getWindow();
+                if (window != null) invalidateAll(window.getDecorView());
+                if (shown.isTaskRoot()) application.unregisterActivityLifecycleCallbacks(this);
+            }
+            @Override public void onActivityDestroyed(Activity item) { }
+            @Override public void onActivityCreated(Activity item, Bundle state) { }
+            @Override public void onActivityStarted(Activity item) { }
+            @Override public void onActivityPaused(Activity item) { }
+            @Override public void onActivityStopped(Activity item) { }
+            @Override public void onActivitySaveInstanceState(Activity item, Bundle state) { }
+        });
+    }
+
+    @Nullable private static Activity activityOf(@Nullable Context context) {
+        for (int depth = 0; context != null && depth < 8; depth++) {
+            if (context instanceof Activity) return (Activity) context;
+            if (!(context instanceof ContextWrapper)) return null;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
+    }
+
+    private static void invalidateAll(@Nullable View view) {
+        if (view == null) return;
+        view.invalidate();
+        if (!(view instanceof ViewGroup)) return;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) invalidateAll(group.getChildAt(i));
     }
 
     @Nullable static synchronized Bitmap bitmap(Context context) {
@@ -149,6 +211,7 @@ public final class CustomBadge {
     private static synchronized void forget() {
         cachedFile = null;
         cached = null;
+        generation++;
     }
 
     /** The bytes, or null when there are more than {@code limit}. */
@@ -197,15 +260,33 @@ public final class CustomBadge {
      * The picture, in the space the blue check would have taken and centred on the name's letters.
      * TikTok's header check counts a small gap beside the icon in its width, so the picture is drawn
      * at the icon's own height and the gap is left free.
+     *
+     * <p>It draws the picture kept now, not the one it was made with: a name TikTok laid out once
+     * keeps this span, so a new pick shows in it and a removed picture gives the check back.
      */
     static final class PictureSpan extends ReplacementSpan {
-        final Bitmap picture;
+        private final Context context;
         private final ReplacementSpan nativeBadge;
         private final Paint draw = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
+        @Nullable private Bitmap picture;
+        private int pictureFrom;
 
-        PictureSpan(Bitmap picture, ReplacementSpan nativeBadge) {
+        PictureSpan(Context context, Bitmap picture, int generation, ReplacementSpan nativeBadge) {
+            Context application = context.getApplicationContext();
+            this.context = application != null ? application : context;
             this.picture = picture;
+            this.pictureFrom = generation;
             this.nativeBadge = nativeBadge;
+        }
+
+        /** The picture kept now, or null once it's been removed. Read again only after a change. */
+        @Nullable Bitmap picture() {
+            int now = generation;
+            if (now != pictureFrom) {
+                picture = bitmap(context);
+                pictureFrom = now;
+            }
+            return picture;
         }
 
         @Override public int getSize(@NonNull Paint paint, CharSequence text, int start, int end,
@@ -221,6 +302,11 @@ public final class CustomBadge {
 
         @Override public void draw(@NonNull Canvas canvas, CharSequence text, int start, int end, float x,
                 int top, int y, int bottom, @NonNull Paint paint) {
+            Bitmap picture = picture();
+            if (picture == null) {
+                if (nativeBadge != null) nativeBadge.draw(canvas, text, start, end, x, top, y, bottom, paint);
+                return;
+            }
             int slot = getSize(paint, text, start, end, null);
             float side = iconSide(paint, text, start, end, slot);
             float left = x + (slot - side) / 2f;

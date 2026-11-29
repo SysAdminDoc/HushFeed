@@ -155,6 +155,91 @@ public class CustomBadgeTest {
         assertSame(check, badgeOf(name));
     }
 
+    /** Stands in for TikTok's blue check, and paints its whole slot so a test can see it drawn. */
+    private static final class PaintedCheck extends ReplacementSpan {
+        @Override public int getSize(Paint paint, CharSequence text, int start, int end, Paint.FontMetricsInt fm) {
+            return 40;
+        }
+
+        @Override public void draw(Canvas canvas, CharSequence text, int start, int end, float x, int top, int y,
+                int bottom, Paint paint) {
+            Paint fill = new Paint();
+            fill.setColor(Color.CYAN);
+            canvas.drawRect(x, top, x + 40, bottom, fill);
+        }
+    }
+
+    /**
+     * On the S22, `Remove the badge picture` left the picture on the profile you went back to
+     * until TikTok restarted: the name keeps the span it was laid out with. That span now draws
+     * the picture kept now, the check once it's gone, and a new pick straight away.
+     */
+    @Test public void aNameAlreadyLaidOutFollowsARemoveAndANewPick() throws Exception {
+        pick(png(64, 64, Color.RED));
+        SpannableStringBuilder name = LocalProfileAppearance.badgeText(new Object(),
+                new SpannableStringBuilder("me"), new PaintedCheck(), "account-a", LocalProfileAppearance.NICKNAME);
+        ReplacementSpan shown = badgeOf(name);
+        Paint paint = paint();
+        assertEquals(Color.RED, draw(shown, name, paint).getPixel(20, middle(paint)));
+
+        assertTrue(CustomBadge.remove(context));
+        assertEquals("the removed picture is still drawn", Color.CYAN, draw(shown, name, paint).getPixel(20, middle(paint)));
+
+        pick(png(64, 64, Color.BLUE));
+        assertEquals("a new pick didn't reach the name on screen", Color.BLUE,
+                draw(shown, name, paint).getPixel(20, middle(paint)));
+    }
+
+    /** A view that counts the times it's asked to draw again. */
+    private static final class CountingView extends android.view.View {
+        int invalidated;
+
+        CountingView(Context context) {
+            super(context);
+        }
+
+        @Override public void invalidate() {
+            invalidated++;
+            super.invalidate();
+        }
+    }
+
+    /**
+     * The profile you go back to after removing the picture draws again once, so its name's span
+     * draws the check. The settings screen itself isn't touched, and the one after the first screen
+     * of the task isn't either.
+     */
+    @Test public void theScreensYouGoBackToAfterSettingsDrawAgainOnce() {
+        try (var profileOwner = org.robolectric.Robolectric.buildActivity(android.app.Activity.class).setup();
+             var settingsOwner = org.robolectric.Robolectric.buildActivity(android.app.Activity.class)) {
+            android.app.Activity profile = profileOwner.get();
+            CountingView header = new CountingView(profile);
+            profile.setContentView(header);
+            header.invalidated = 0;
+            profileOwner.pause();
+            profileOwner.resume();
+            assertEquals("a plain resume draws again by itself, so this can't tell", 0, header.invalidated);
+            profileOwner.pause();
+            settingsOwner.setup();
+            android.app.Activity settings = settingsOwner.get();
+            CountingView row = new CountingView(settings);
+            settings.setContentView(row);
+            header.invalidated = 0;
+            row.invalidated = 0;
+
+            CustomBadge.redrawWhenShown(new android.view.ContextThemeWrapper(settings, android.R.style.Theme_Material));
+            settingsOwner.pause();
+            profileOwner.resume();
+            assertTrue("the profile you went back to kept its old drawing", header.invalidated > 0);
+            assertEquals("the settings screen was redrawn", 0, row.invalidated);
+
+            int once = header.invalidated;
+            profileOwner.pause();
+            profileOwner.resume();
+            assertEquals("the redraw stayed on after the first screen", once, header.invalidated);
+        }
+    }
+
     @Test public void aBigPhotoIsKeptSmall() throws Exception {
         pick(png(1200, 1200, Color.RED));
         Bitmap kept = CustomBadge.bitmap(context);

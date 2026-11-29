@@ -122,6 +122,7 @@ public final class CustomBadgePreference extends Preference {
                 }
                 Utils.runOnMainThread(() -> {
                     finish();
+                    CustomBadge.redrawWhenShown(window.get());
                     SettingsActionBanner.showNotice(TikTokPreferenceFragment.reportWindow(window, context),
                             Settings.LOCAL_PROFILE_VERIFIED_BADGE.get()
                                     ? L10n.t(context, "Badge picture saved. Open your profile to see it.")
@@ -169,6 +170,8 @@ public final class CustomBadgePreference extends Preference {
             return;
         }
         boolean gone = CustomBadge.remove(context);
+        // The profile you go back to drew the picture already, and keeps that drawing.
+        if (gone) CustomBadge.redrawWhenShown(context);
         refreshRows();
         SettingsActionBanner.showNotice(context, gone
                 ? L10n.t(context, "Badge picture removed. Your profile shows the blue check again.")

@@ -405,6 +405,15 @@
           "values": null
         },
         {
+          "key": "save_sound_button",
+          "title": "Default: save sound button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "save_episodes_button",
           "title": "Default: save episodes button",
           "description": null,

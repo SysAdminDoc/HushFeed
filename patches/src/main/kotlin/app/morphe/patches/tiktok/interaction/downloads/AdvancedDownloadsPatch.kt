@@ -29,6 +29,7 @@ import app.morphe.patches.tiktok.interaction.engagement.ProfileGridHolderBindFin
 import app.morphe.patches.tiktok.interaction.engagement.profileGridCountPatch
 import app.morphe.patches.tiktok.interaction.sharesheet.SHARE_SAVE_COVER
 import app.morphe.patches.tiktok.interaction.sharesheet.SHARE_SAVE_EPISODES
+import app.morphe.patches.tiktok.interaction.sharesheet.SHARE_SAVE_SOUND
 import app.morphe.patches.tiktok.interaction.sharesheet.addOwnedShareAction
 import app.morphe.patches.tiktok.interaction.sharesheet.ownedShareActionsPatch
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -437,6 +438,8 @@ val advancedDownloadsPatch = bytecodePatch(
         holdStoryReleaseForPicker(resolveStoryLongPressTimer().interceptStoryLongPress())
         hookStoryShareSave()
         addOwnedShareAction(SHARE_SAVE_COVER)
+        // Save sound, just the video's sound, right after Save cover in the same row (#562).
+        addOwnedShareAction(SHARE_SAVE_SOUND)
         // Save episodes on a short drama episode's share sheet: a checklist of the drama (#444).
         addOwnedShareAction(SHARE_SAVE_EPISODES)
         // The grid cell holder's bind, which the count hook above already found, for picking

@@ -311,6 +311,7 @@
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/StoryDownloads.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/ProfileAvatarSaver.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSaveCover.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSaveSound.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/QualitySelector.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/share/ShareSaveEpisodes.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/EpisodePicker.java",
@@ -370,6 +371,12 @@
     "default": false,
     "type": "bool",
     "row": "Save cover button in the share sheet"
+   },
+   {
+    "key": "save_sound_button",
+    "default": false,
+    "type": "bool",
+    "row": "Save sound button in the share sheet"
    },
    {
     "key": "save_episodes_button",
@@ -502,6 +509,103 @@
      {
       "set": {
        "save_cover_button": "false"
+      }
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "save-sound-button",
+    "what": "With Save sound button on, the share sheet lists a 'Save sound' action; with it off it does not.",
+    "steps": [
+     {
+      "set": {
+       "save_sound_button": "false"
+      }
+     },
+     {
+      "open": "feed"
+     },
+     {
+      "wait": 2500
+     },
+     {
+      "probe": "videoinfo",
+      "expect": "photo=false.*ad=false",
+      "retrySwipe": 8,
+      "precondition": true
+     },
+     {
+      "probe": "finddesc",
+      "extras": {
+       "desc": "Share",
+       "match": "contains",
+       "click": "true"
+      },
+      "expect": "ok finddesc found"
+     },
+     {
+      "wait": 1800
+     },
+     {
+      "probe": "findtext",
+      "extras": {
+       "text": "Save sound"
+      },
+      "expect": "ok findtext none"
+     },
+     {
+      "back": true
+     },
+     {
+      "set": {
+       "save_sound_button": "true"
+      }
+     },
+     {
+      "open": "feed"
+     },
+     {
+      "wait": 2500
+     },
+     {
+      "probe": "videoinfo",
+      "expect": "photo=false.*ad=false",
+      "retrySwipe": 8,
+      "precondition": true
+     },
+     {
+      "probe": "finddesc",
+      "extras": {
+       "desc": "Share",
+       "match": "contains",
+       "click": "true"
+      },
+      "expect": "ok finddesc found"
+     },
+     {
+      "wait": 1800
+     },
+     {
+      "probe": "hookdetails",
+      "extras": {
+       "family": "sound saves"
+      },
+      "expect": "share sheet button"
+     },
+     {
+      "probe": "findtext",
+      "extras": {
+       "text": "Save sound"
+      },
+      "expect": "ok findtext found"
+     },
+     {
+      "back": true
+     },
+     {
+      "set": {
+       "save_sound_button": "false"
       }
      }
     ],

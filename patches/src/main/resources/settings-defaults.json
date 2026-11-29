@@ -23,6 +23,7 @@
       "download_watermark_fallback",
       "download_cover",
       "save_cover_button",
+      "save_sound_button",
       "save_episodes_button",
       "download_without_sound",
       "download_progress",
@@ -4723,6 +4724,12 @@
     "save_profile_picture": {
       "field": "SAVE_PROFILE_PICTURE",
       "key": "save_profile_picture",
+      "type": "boolean",
+      "default": false
+    },
+    "save_sound_button": {
+      "field": "SAVE_SOUND_BUTTON",
+      "key": "save_sound_button",
       "type": "boolean",
       "default": false
     },

@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+## 0.86.0 (2026-11-29)
+
+### Changes
+
 * `Block this creator` shows up in a photo post's share sheet now, as well as a video's. TikTok builds that sheet as its own kind of share, and the button only looked for videos.
 * `Keep unsent messages` also covers a message that was sent and unsent while TikTok was closed or offline. When TikTok's servers still send what it said, it stays in the chat, marked unsent (#568).
 * New `Best quality for Offline videos` switch in Downloads. With it on, videos TikTok saves for offline viewing keep the sharpest quality it offers instead of the lighter one it usually picks, so each takes more storage. It starts off, and videos you already saved stay as they are (#563).

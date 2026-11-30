@@ -30,7 +30,7 @@ Most switches start off, so a freshly patched TikTok looks and works the way it 
 > [!IMPORTANT]
 > Hushfeed targets the global TikTok package, `com.zhiliaoapp.musically`, version [48.0.4](https://www.apkmirror.com/apk/tiktok-pte-ltd/tik-tok-including-musical-ly/tik-tok-including-musical-ly-48-0-4-release/). Patch that exact build, as the bundle or the APK ([step 1](#install) says which). See [Supported target](#supported-target) for the build details.
 
-Hushfeed v0.86.0 contains 159 patches for TikTok 48.0.4. New in this one: TikTok 48.0.4, a Save sound button, glass sheets and menus, Followers exports and SIM presets that take turns. It needs Morphe Manager 2.8.0 or newer. It needs Morphe Manager 2.8.0 or newer.
+Hushfeed v0.86.0 contains 158 patches for TikTok 48.0.4. New in this one: TikTok 48.0.4, a Save sound button, glass sheets and menus, Followers exports and SIM presets that take turns. It needs Morphe Manager 2.8.0 or newer.
 
 The main branch contains 159 patches, the same set as v0.86.0.
 

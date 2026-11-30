@@ -223,6 +223,14 @@ def catalog() -> tuple[int, list[str]]:
     return len(patches), sorted(versions, key=lambda v: tuple(map(int, v.split("."))))
 
 
+def global_count() -> int:
+    """How many patches apply to global TikTok. A Lite-only patch (0.86.0's `Dark mode`) is in the
+    bundle but not in that count, so a line about TikTok itself uses this one."""
+    return sum(1 for patch in catalog_patches()
+               if not patch.get("compatibility")
+               or any(app.get("packageName", TIKTOK) == TIKTOK for app in patch["compatibility"]))
+
+
 def spoken(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
@@ -469,11 +477,13 @@ def index(args) -> None:
         fail(f"CHANGELOG has no dated {args.version} heading. Run cut first.")
     groups = grouped_changelog(release_body)
     apks = "the supported APK" if len(targets) == 1 else f"all {counted(len(targets))} supported APKs"
-    readme_summary = undash(readme_summary)
+    on_tiktok = global_count()
+    # The README line adds the Manager floor itself, so a summary that ends with it would say it twice.
+    readme_summary = re.sub(r"\s*It needs Morphe Manager [\d.]+ or newer\.?\s*$", "", undash(readme_summary))
     description = undash(
-        f"Hushfeed v{args.version} has {count} patches for global TikTok {spoken(targets)} (com.zhiliaoapp.musically).\n\n"
+        f"Hushfeed v{args.version} has {on_tiktok} patches for global TikTok {spoken(targets)} (com.zhiliaoapp.musically).\n\n"
         + bundle_summary + "\n\n"
-        + f"All {count} patches applied to {apks}."
+        + f"All {on_tiktok} patches applied to {apks}."
         + (f" {args.device_line.strip()}" if args.device_line else "") + "\n\n"
         + f"Needs Morphe Manager {manager} or newer. Refresh the Hushfeed source to update. The .mpp is a patch "
         + "bundle, not a TikTok APK. Keep the manager's existing signing key when updating."
@@ -494,7 +504,7 @@ def index(args) -> None:
     readme = ROOT / "README.md"
     edits = {readme: fold_next_release(read(readme), targets, known_builds(args.apk, args.fixture_dirs, targets))}
     swap(edits, readme, r"^Hushfeed v\d+\.\d+\.\d+ contains \d+ patches for TikTok .*$",
-         f"Hushfeed v{args.version} contains {count} patches for TikTok {spoken(targets)}. New in this one: "
+         f"Hushfeed v{args.version} contains {on_tiktok} patches for TikTok {spoken(targets)}. New in this one: "
          f"{readme_summary} It needs Morphe Manager {manager} or newer.")
     swap(edits, readme, r"^The main branch contains \d+ patches, .*$",
          f"The main branch contains {count} patches, the same set as v{args.version}.")

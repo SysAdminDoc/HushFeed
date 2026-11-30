@@ -162,6 +162,7 @@ public class FeedScreenCoverageTest {
         put("video_button_size", YES, YES, NONE);
         put("video_buttons_over_rail", YES, YES, NONE);
         put("hold_save_to_download", YES, YES, NONE);
+        put("hold_save_with", YES, YES, NONE);
 
         // Video info. The text sizes, the date and the creator row hook TikTok's own owners,
         // which both windows share.

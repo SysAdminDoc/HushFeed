@@ -1297,8 +1297,7 @@ public final class GlassSheets {
         }
     }
 
-    /** The phone's own blurs, Android 12 and up. */
-    @android.annotation.TargetApi(31)
+    /** The phone's own blurs, Android 12 and up. Built on every phone, so each call checks the version. */
     static final class SystemBackdrop implements Backdrop {
         @Override
         public boolean windowBlurAvailable(Window window) {

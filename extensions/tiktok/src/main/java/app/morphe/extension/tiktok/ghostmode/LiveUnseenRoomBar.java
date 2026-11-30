@@ -505,7 +505,7 @@ public final class LiveUnseenRoomBar {
 
     /** How far down {@code content} the status bar reaches, 0 when the room starts below it. */
     private static int belowStatusBar(View content) {
-        if (content == null || Build.VERSION.SDK_INT < 23) return 0;
+        if (content == null) return 0;
         WindowInsets insets = content.getRootWindowInsets();
         if (insets == null) return 0;
         int[] at = new int[2];

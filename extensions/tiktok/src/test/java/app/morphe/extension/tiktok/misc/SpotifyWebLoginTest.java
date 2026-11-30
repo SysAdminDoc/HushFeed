@@ -4,6 +4,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -16,8 +17,16 @@ import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 
 import app.morphe.extension.shared.Utils;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.After;
 import org.junit.Before;
@@ -98,6 +107,58 @@ public class SpotifyWebLoginTest {
     private void land(WebView web, String url) {
         shadowOf(web).getWebViewClient().onPageStarted(web, url, null);
         shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /** Shaped like TikTok's WebViewHooker$MyInvocationHandler on 48.0.4: the wrapped provider sits in {@code real}. */
+    public static class FakeHookBase implements InvocationHandler {
+        public Object real;
+        final List<String> calls = new ArrayList<>();
+
+        @Override
+        public Object invoke(Object proxy, Method method, Object[] args) {
+            calls.add(method.getName());
+            return null;
+        }
+    }
+
+    /** Its per-WebView subclass, which also keeps the WebView it wraps. */
+    public static class FakeHook extends FakeHookBase {
+        WebView web;
+    }
+
+    private static Object provider(InvocationHandler handler) throws ClassNotFoundException {
+        Class<?> type = Class.forName("android.webkit.WebViewProvider");
+        return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler);
+    }
+
+    @Test
+    public void thePageGoesPastTikToksWebViewHooksToTheProviderTheyWrap() throws Exception {
+        String page = "https://accounts.spotify.com/authorize?client_id=" + CLIENT;
+        List<String> realCalls = new ArrayList<>();
+        Object[] realClient = {null};
+        Object real = provider((proxy, method, args) -> {
+            realCalls.add(method.getName() + (args != null && args.length == 1 && args[0] instanceof String ? " " + args[0] : ""));
+            if ("setWebViewClient".equals(method.getName())) realClient[0] = args[0];
+            return null;
+        });
+        WebView web = new WebView(login);
+        FakeHook hook = new FakeHook();
+        hook.real = real;
+        hook.web = web;
+        Field field = WebView.class.getDeclaredField("mProvider");
+        field.setAccessible(true);
+        field.set(web, provider(hook));
+        WebViewClient client = new WebViewClient();
+
+        assertTrue(SpotifyWebLogin.loadPastTikTokHooks(web, client, page));
+        assertSame("the sign-in page's own client handles its navigation", client, realClient[0]);
+        assertEquals(List.of("setWebViewClient", "loadUrl " + page), realCalls);
+        assertTrue("TikTok's delegates never see the page: " + hook.calls, hook.calls.isEmpty());
+    }
+
+    @Test
+    public void aWebViewTikTokDidNotWrapLoadsAsUsual() {
+        assertFalse(SpotifyWebLogin.loadPastTikTokHooks(new WebView(login), new WebViewClient(), "https://accounts.spotify.com/authorize"));
     }
 
     @Test

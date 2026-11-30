@@ -7,6 +7,7 @@ package app.morphe.patches.tiktok.misc.inbox
 import app.morphe.Fixtures
 import app.morphe.takes
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -98,6 +99,12 @@ class KeepUnsentAnchorsTest {
 
             // The ext update is handed the stored message second: the type the keep step reads its ext and sender from.
             val (_, extUpdate) = extUpdates.single()
+
+            // An instance method taking (Map, message, long, MessageBody): this is p0, the long fills p3 and p4,
+            // so the body is p5. Handing the long's upper half over as the body made ART reject the whole class.
+            assertTrue("$version: the ext update became static", !AccessFlags.STATIC.isSet(extUpdate.accessFlags))
+            assertEquals("$version: ext update parameters", "J", extUpdate.parameterTypes[2].toString())
+            assertEquals("$version: ext update argument registers", Triple("p1", "p2", "p5"), extUpdateArguments(extUpdate))
             val message = extUpdate.parameterTypes[1].toString()
             val messageClass = container.dexEntryNames.firstNotNullOfOrNull { entry ->
                 container.getEntry(entry)!!.dexFile.classes.firstOrNull { it.type == message }

@@ -127,6 +127,24 @@ internal fun appliedResultTypeIn(method: Method): String {
     return built.last()
 }
 
+/**
+ * The registers the ext update holds its new extensions, its stored message and its MessageBody
+ * in, as `pN` names. They come from the method's own parameters: the long between the message
+ * and the body takes two registers, so the body sits one further up than its place in the list
+ * says. Naming the long's upper half instead made ART reject the updater's whole
+ * class (0.86.0's release walk).
+ */
+internal fun extUpdateArguments(method: Method): Triple<String, String, String> {
+    val types = method.parameterTypes.map { it.toString() }
+    val body = types.indexOf("Lcom/bytedance/im/core/proto/MessageBody;")
+    if (types.size < 2 || types[0] != "Ljava/util/Map;" || body < 2) {
+        throw PatchException("$KEEP_UNSENT_PATCH: the ext update no longer takes (Map, message, ..., MessageBody): $types")
+    }
+    val receiver = if (AccessFlags.STATIC.isSet(method.accessFlags)) 0 else 1
+    fun register(index: Int) = "p" + (receiver + types.take(index).sumOf { if (it == "J" || it == "D") 2 else 1 })
+    return Triple(register(0), register(1), register(body))
+}
+
 @Suppress("unused")
 val keepUnsentMessagesPatch = bytecodePatch(
     name = "Keep unsent messages",
@@ -201,16 +219,17 @@ val keepUnsentMessagesPatch = bytecodePatch(
         // without the unsent keys when the message is kept. Its own first read of the map is
         // the one replaced, so nothing it does afterwards sees the old one.
         MessageExtUpdateFingerprint.method.apply {
+            val (ext, message, body) = extUpdateArguments(this)
             addInstructions(
                 0,
                 callThroughLocals(
                     KEEP_UNSENT_PATCH,
                     "invoke-static",
                     "$KEEP_UNSENT->keepExtUpdate(Ljava/util/Map;Ljava/lang/Object;Ljava/lang/Object;)Ljava/util/Map;",
-                    objectIn("p1"),
-                    objectIn("p2"),
-                    objectIn("p4"),
-                ) + "\nmove-result-object p1",
+                    objectIn(ext),
+                    objectIn(message),
+                    objectIn(body),
+                ) + "\nmove-result-object $ext",
             )
         }
 

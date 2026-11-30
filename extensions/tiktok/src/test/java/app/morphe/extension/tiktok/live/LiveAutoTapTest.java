@@ -14,6 +14,7 @@ import android.graphics.Rect;
 import android.os.Looper;
 import android.os.PowerManager;
 import android.os.SystemClock;
+import android.view.GestureDetector;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -630,6 +631,39 @@ public class LiveAutoTapTest {
 
         assertEquals("no taps after Stop", afterStop, downs());
         assertSame("the window's own callback is back", own, activity.getWindow().getCallback());
+        assertEquals("Auto tap", chip().getText().toString());
+    }
+
+    @Test public void aStopBetweenATapsDownAndUpCancelsThatPressSoItNeverBecomesALongPress() {
+        openRoom();
+        boolean[] longPress = {false};
+        GestureDetector detector = new GestureDetector(activity, new GestureDetector.SimpleOnGestureListener() {
+            @Override public void onLongPress(MotionEvent event) {
+                longPress[0] = true;
+            }
+        });
+        room.setOnTouchListener((view, event) -> {
+            touches.add(new int[]{event.getActionMasked(), Math.round(event.getX()), Math.round(event.getY())});
+            detector.onTouchEvent(event);
+            return true;
+        });
+        chip().performClick();
+        for (int waited = 0; waited < 3000; waited += 5) {
+            if (!touches.isEmpty() && touches.get(touches.size() - 1)[0] == MotionEvent.ACTION_DOWN) break;
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(5));
+        }
+        assertFalse("a tap went down", touches.isEmpty());
+        int held = touches.size() - 1;
+        assertEquals("caught a tap between its down and up", MotionEvent.ACTION_DOWN, touches.get(held)[0]);
+
+        // The LIVE menu's row stops it from another window, so no touch in the room ends that press.
+        chip().performClick();
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2));
+
+        // A cancel reaches the view unshifted (ViewGroup passes it on as is), so only its order is checked.
+        assertEquals("one touch after the held down, and no tap after Stop", held + 2, touches.size());
+        assertEquals("the stop cancels the press it left open", MotionEvent.ACTION_CANCEL, touches.get(held + 1)[0]);
+        assertFalse("the room never sees a long press", longPress[0]);
         assertEquals("Auto tap", chip().getText().toString());
     }
 

@@ -114,6 +114,11 @@ public final class LiveAutoTap {
     private static long lastFingerAt;
     private static long lastTapAt;
     private static int upGeneration;
+    // The injected tap still waiting for its up, so a stop can end it rather than leave it pressed (#335).
+    private static WeakReference<View> liftDecor = new WeakReference<>(null);
+    private static long liftDownAt;
+    private static float liftX;
+    private static float liftY;
     // A finger held still in menu mode stops the taps (#359): TikTok won't open its LIVE menu that soon after a like.
     private static int gesture;
     private static boolean fingerMoved;
@@ -967,9 +972,14 @@ public final class LiveAutoTap {
         long downAt = SystemClock.uptimeMillis();
         inject(decor, downAt, downAt, MotionEvent.ACTION_DOWN, x, y);
         lastTapAt = downAt;
+        liftDecor = new WeakReference<>(decor);
+        liftDownAt = downAt;
+        liftX = x;
+        liftY = y;
         int generation = ++upGeneration;
         HANDLER.postDelayed(() -> {
             if (generation != upGeneration) return;
+            liftDecor = new WeakReference<>(null);
             try {
                 inject(decor, downAt, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y);
             } catch (Throwable failure) {
@@ -1026,12 +1036,29 @@ public final class LiveAutoTap {
     private static void unwatch() {
         watching = false;
         fingerDown = false;
+        cancelLift();
         upGeneration++;
         Window window = watchedWindow;
         if (window != null && window.getCallback() == watchProxy) window.setCallback(watchedInner);
         watchedWindow = null;
         watchedInner = null;
         watchProxy = null;
+    }
+
+    /**
+     * Ends the injected tap whose up a stop is about to drop. A stop from the LIVE menu or a toggle comes
+     * from outside the room's window, so nothing else ends that press, and TikTok reads it as a long
+     * press 500 ms later and opens the share sheet (#335).
+     */
+    private static void cancelLift() {
+        View decor = liftDecor.get();
+        liftDecor = new WeakReference<>(null);
+        if (decor == null) return;
+        try {
+            inject(decor, liftDownAt, SystemClock.uptimeMillis(), MotionEvent.ACTION_CANCEL, liftX, liftY);
+        } catch (Throwable failure) {
+            Logger.printException(() -> "LIVE auto tap could not cancel its last tap", failure);
+        }
     }
 
     private static void finger(MotionEvent event) {
@@ -1041,8 +1068,10 @@ public final class LiveAutoTap {
             case MotionEvent.ACTION_DOWN:
             case MotionEvent.ACTION_POINTER_DOWN:
                 fingerDown = true;
-                // The new gesture replaces any half-sent tap: its up must not land in this one.
+                // The new gesture replaces any half-sent tap: its up must not land in this one,
+                // and the real down already cancels that press, so a stop has nothing left to end.
                 upGeneration++;
+                liftDecor = new WeakReference<>(null);
                 // Two fingers are a pinch, not the hold that opens the menu.
                 if (action == MotionEvent.ACTION_DOWN) watchHold(event);
                 else fingerMoved = true;

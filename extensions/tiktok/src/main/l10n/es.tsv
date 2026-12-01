@@ -3552,3 +3552,6 @@ Takes out the Comment bar with one-tap emoji that TikTok puts under some videos,
 Hide Not interested	Ocultar No me interesa
 # context: Summary of Hide Not interested; For You is TikTok's main feed tab
 Removes Not interested from the share sheet, so a stray press can't change your For You feed.	Quita No me interesa del panel de compartir para que un toque por error no cambie tu Para ti.
+# context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
+Light the glass rim	Iluminar el borde del cristal
+Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	Ilumina la píldora de cristal del feed principal desde arriba a la izquierda, así su borde brilla en la curva que mira a la luz y queda tenue donde se aparta de ella, en lugar de la simple línea brillante de la parte superior. Necesita Aspecto de cristal líquido y Android 13 o posterior.

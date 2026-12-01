@@ -649,6 +649,8 @@ final class SeeThroughBottomBar {
         private int alpha = 255;
         /** True for the white glass over TikTok's light bar (#436). */
         private boolean onLight;
+        /** The lit rim, made the first time Light the glass rim is on. */
+        private GlassEdgeLight edgeLight;
 
         GlassPill(float density) {
             this(density, true);
@@ -707,6 +709,11 @@ final class SeeThroughBottomBar {
             box.inset(in, in);
             canvas.drawRoundRect(box, Math.max(0f, radius - in), Math.max(0f, radius - in), sheen);
             box.set(bounds);
+            // Light the glass rim (#573) on the bar's dark glass; the plain rim where it can't.
+            if (forBar && !onLight && GlassEdgeLight.wanted()) {
+                if (edgeLight == null) edgeLight = new GlassEdgeLight();
+                if (edgeLight.draw(canvas, box, radius, density, alpha)) return;
+            }
             box.inset(rim / 2f, rim / 2f);
             canvas.drawRoundRect(box, Math.max(0f, radius - rim / 2f), Math.max(0f, radius - rim / 2f), edge);
         }

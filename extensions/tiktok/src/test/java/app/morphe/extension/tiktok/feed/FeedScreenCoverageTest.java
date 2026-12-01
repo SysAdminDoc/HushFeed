@@ -341,6 +341,8 @@ public class FeedScreenCoverageTest {
         put("glass_video_blur", YES, NONE, NONE);
         // And of the bent edge of that blur (#231).
         put("glass_refraction", YES, NONE, NONE);
+        // And of that pill's lit rim (#573).
+        put("glass_edge_light", YES, NONE, NONE);
         // The pill's height, corners, opacity and blur strength, and the lens's slide and ticks.
         put("glass_bar_height", YES, NONE, NONE);
         put("glass_corners", YES, NONE, NONE);

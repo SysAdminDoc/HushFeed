@@ -1557,6 +1557,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting GLASS_REFRACTION = new BooleanSetting(
             "glass_refraction", FALSE, false, Setting.parent(GLASS_VIDEO_BLUR));
     /**
+     * With Liquid glass look on Android 13 and newer, lights the glass pill's rim from the top
+     * left (#573): the curve facing the light shines, the edge fades where it turns away and the
+     * far curve catches a little back, in place of the plain line that brightens toward the top.
+     * The bar's dark glass only. Read on each draw.
+     */
+    public static final BooleanSetting GLASS_EDGE_LIGHT = new BooleanSetting(
+            "glass_edge_light", FALSE, false, Setting.parent(LIQUID_GLASS_BOTTOM_BAR));
+    /**
      * With Liquid glass look, how solid the glass's tint is: "clear", "light", "standard" or
      * "frosted", which scale the tint by a half, three quarters, one and 1.35. Glass sheets and
      * menus follow it too. Read on each draw.

@@ -568,6 +568,7 @@
       "glass_sheets",
       "glass_video_blur",
       "glass_refraction",
+      "glass_edge_light",
       "glass_blur_strength",
       "glass_opacity",
       "glass_bar_height",
@@ -2514,6 +2515,12 @@
       "key": "glass_corners",
       "type": "string",
       "default": "round"
+    },
+    "glass_edge_light": {
+      "field": "GLASS_EDGE_LIGHT",
+      "key": "glass_edge_light",
+      "type": "boolean",
+      "default": false
     },
     "glass_haptic_style": {
       "field": "GLASS_HAPTIC_STYLE",

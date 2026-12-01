@@ -559,6 +559,9 @@ public class Settings extends BaseSettings {
     /** Streak pop-ups, the in-app streak alert and the streak message TikTok drops into a chat. */
     public static final BooleanSetting HIDE_STREAK_POPUPS =
             new BooleanSetting("hide_streak_popups", FALSE);
+    /** Lets the alert banner TikTok slides in over the app go with a sideways swipe (#577). See InAppAlertSwipe. */
+    public static final BooleanSetting SWIPE_IN_APP_ALERTS_AWAY =
+            new BooleanSetting("swipe_in_app_alerts_away", FALSE);
     /**
      * Leaves a message in the chat when the other person unsends it. Messages you unsend
      * yourself are still removed. Off by default. See KeepUnsent.

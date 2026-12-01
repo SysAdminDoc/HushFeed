@@ -359,6 +359,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "adds to your chats.",
                     Settings.HIDE_STREAK_POPUPS
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Swipe alerts away sideways",
+                    "Swipe the alerts that slide in over TikTok, like someone sending you new "
+                            + "messages, left or right to close them. Swiping up and tapping work "
+                            + "as before.",
+                    Settings.SWIPE_IN_APP_ALERTS_AWAY
+            ));
         }
         if (SettingsStatus.expandActivityListEnabled) {
             addPreference(new TogglePreference(

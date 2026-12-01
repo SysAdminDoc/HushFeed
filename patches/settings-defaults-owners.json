@@ -739,7 +739,8 @@
       "HIDE_FOLLOWER_NOTIFICATIONS",
       "TURN_OFF_PUSH_NOTIFICATIONS",
       "HIDE_MESSAGE_STREAKS",
-      "HIDE_STREAK_POPUPS"
+      "HIDE_STREAK_POPUPS",
+      "SWIPE_IN_APP_ALERTS_AWAY"
     ],
     "Open external links directly": [
       "OPEN_EXTERNAL_LINKS"

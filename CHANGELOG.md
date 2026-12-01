@@ -7,6 +7,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * New `Hide Find your contacts` switch on the Inbox page, under Rows. It takes the Contacts row with its Find button out of the Inbox. Your phone's contacts permission stays as it is, and the switch starts off (#578).
+* New `Swipe alerts away sideways` switch on the Inbox page, under Controls. With it on, a banner TikTok slides in over the app, like someone sending you new messages, goes away with a swipe left or right. Swiping it up and tapping it work as before. It starts off (#577).
 
 ### Build
 

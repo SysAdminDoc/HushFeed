@@ -745,7 +745,8 @@
       "hide_follower_notifications",
       "turn_off_push_notifications",
       "hide_message_streaks",
-      "hide_streak_popups"
+      "hide_streak_popups",
+      "swipe_in_app_alerts_away"
     ],
     "Open external links directly": [
       "open_external_links"
@@ -5383,6 +5384,12 @@
       "key": "subtitle_language",
       "type": "string",
       "default": "original"
+    },
+    "swipe_in_app_alerts_away": {
+      "field": "SWIPE_IN_APP_ALERTS_AWAY",
+      "key": "swipe_in_app_alerts_away",
+      "type": "boolean",
+      "default": false
     },
     "swipe_left_action": {
       "field": "SWIPE_LEFT_ACTION",

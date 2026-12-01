@@ -3540,3 +3540,7 @@ Saves offline videos in the sharpest quality TikTok has instead of the lighter o
 Hide Find your contacts	Nascondi Trova i tuoi contatti
 # context: Summary of the row above; Contacts and Find are TikTok's labels on that Inbox row
 The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.	La riga Contatti con il suo pulsante Trova scompare dalla Posta in arrivo. Il permesso ai contatti del telefono non cambia.
+# context: Inbox row title: lets you close the alert banners that slide in over TikTok (like new messages) by swiping left or right
+Swipe alerts away sideways	Scorri di lato per chiudere gli avvisi
+# context: Summary of the row above
+Swipe the alerts that slide in over TikTok, like someone sending you new messages, left or right to close them. Swiping up and tapping work as before.	Scorri a sinistra o a destra gli avvisi che compaiono sopra TikTok, come quando qualcuno ti manda nuovi messaggi, per chiuderli. Scorrere verso l'alto e toccare funzionano come prima.

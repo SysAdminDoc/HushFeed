@@ -3540,3 +3540,7 @@ Saves offline videos in the sharpest quality TikTok has instead of the lighter o
 Hide Find your contacts	Kişilerini bul satırını gizle
 # context: Summary of the row above; Contacts and Find are TikTok's labels on that Inbox row
 The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.	Bul düğmeli Kişiler satırı Gelen Kutusu'ndan kalkar. Telefonunun kişiler izni değişmez.
+# context: Inbox row title: lets you close the alert banners that slide in over TikTok (like new messages) by swiping left or right
+Swipe alerts away sideways	Uyarıları yana kaydırarak kapat
+# context: Summary of the row above
+Swipe the alerts that slide in over TikTok, like someone sending you new messages, left or right to close them. Swiping up and tapping work as before.	TikTok'un üzerinde beliren uyarıları, örneğin biri sana yeni mesajlar gönderdiğinde, kapatmak için sola veya sağa kaydır. Yukarı kaydırma ve dokunma eskisi gibi çalışır.

@@ -3543,3 +3543,7 @@ Saves offline videos in the sharpest quality TikTok has instead of the lighter o
 Hide Find your contacts	ซ่อนค้นหารายชื่อติดต่อของคุณ
 # context: Summary of the row above; Contacts and Find are TikTok's labels on that Inbox row
 The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.	แถวรายชื่อติดต่อพร้อมปุ่มค้นหาจะหายไปจากกล่องขาเข้า สิทธิ์เข้าถึงรายชื่อติดต่อของโทรศัพท์ไม่เปลี่ยน
+# context: Inbox row title: lets you close the alert banners that slide in over TikTok (like new messages) by swiping left or right
+Swipe alerts away sideways	ปัดการแจ้งเตือนออกด้านข้าง
+# context: Summary of the row above
+Swipe the alerts that slide in over TikTok, like someone sending you new messages, left or right to close them. Swiping up and tapping work as before.	ปัดการแจ้งเตือนที่เลื่อนขึ้นมาบน TikTok เช่น เมื่อมีคนส่งข้อความใหม่ถึงคุณ ไปทางซ้ายหรือขวาเพื่อปิด การปัดขึ้นและการแตะยังใช้ได้เหมือนเดิม

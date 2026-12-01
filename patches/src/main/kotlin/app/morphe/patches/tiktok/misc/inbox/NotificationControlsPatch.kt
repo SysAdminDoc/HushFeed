@@ -11,6 +11,7 @@ import app.morphe.patcher.anyInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.util.addInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -18,6 +19,7 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.optimizer.InitPushTaskFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.privacy.invokeSitesOf
 import app.morphe.patches.tiktok.privacy.replaceSites
 import app.morphe.patches.tiktok.shared.guardAtEntry
@@ -181,6 +183,19 @@ val notificationControlsPatch = bytecodePatch(
             "return-void",
         )
         DmCommonBannerUpdateFingerprint.method.dismissStreakBanners("Notification controls")
+
+        // Swipe alerts away sideways (#577): required where InAppAlertSwipeAnchorsTest holds the
+        // banner frame, left out with a note on any other build so the rest still applies.
+        try {
+            resolveAlertSwipe(
+                "Notification controls",
+                InAppAlertInterceptFingerprint.method,
+                InAppAlertTouchFingerprint.method,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Notification controls] Left out the sideways alert swipe on ${packageMetadata.versionName}: ${problem.message}")
+        }
 
         // Turn off push notifications. TikTok's push setup is one startup task, so a guard at its
         // entry keeps the push service from starting for a launch with the switch on, and the

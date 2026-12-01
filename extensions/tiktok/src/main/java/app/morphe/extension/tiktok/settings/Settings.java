@@ -1436,6 +1436,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_STORY_CREATE = new BooleanSetting("hide_story_create", FALSE, true);
     /** The chip above the progress bar saying someone you follow reposted the video (#319). */
     public static final BooleanSetting HIDE_REPOST_CHIP = new BooleanSetting("hide_repost_chip", FALSE, true);
+    /** The "Comment..." bar with one-tap emoji TikTok puts under friends' videos in the feed (#576). */
+    public static final BooleanSetting HIDE_QUICK_COMMENT_BAR = new BooleanSetting("hide_quick_comment_bar", FALSE, true);
     /** The Add comment bar under a video opened from a profile, a hashtag or a sound, and the strip kept for it (#50). */
     public static final BooleanSetting HIDE_DETAIL_COMMENT_BAR = new BooleanSetting("hide_detail_comment_bar", FALSE);
     /** The progress bar, close button and pause/speed pill TikTok draws while Clear display is on (#97). */

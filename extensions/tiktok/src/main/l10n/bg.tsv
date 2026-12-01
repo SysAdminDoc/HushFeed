@@ -3547,3 +3547,7 @@ The Contacts row with its Find button leaves the Inbox. Your phone's contacts pe
 Swipe alerts away sideways	Затваряне на известията с плъзгане встрани
 # context: Summary of the row above
 Swipe the alerts that slide in over TikTok, like someone sending you new messages, left or right to close them. Swiping up and tapping work as before.	Плъзни наляво или надясно известията, които се появяват над TikTok, например че някой ти е изпратил нови съобщения, за да ги затвориш. Плъзгането нагоре и докосването работят както преди.
+# context: Feed row title: hides the Comment... bar with one-tap emoji TikTok shows under some videos, such as friends' posts
+Hide the quick comment bar	Скриване на лентата за бърз коментар
+# context: Summary of the row above; Comment is the placeholder text TikTok shows in that bar
+Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments.	Премахва лентата „Коментар“ с емоджита с едно докосване, която TikTok поставя под някои видеоклипове, например публикациите на приятелите ти. Бутонът за коментари вдясно пак отваря коментарите.

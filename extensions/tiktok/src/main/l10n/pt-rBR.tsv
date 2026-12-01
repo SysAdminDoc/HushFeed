@@ -3544,3 +3544,7 @@ The Contacts row with its Find button leaves the Inbox. Your phone's contacts pe
 Swipe alerts away sideways	Deslizar alertas para o lado
 # context: Summary of the row above
 Swipe the alerts that slide in over TikTok, like someone sending you new messages, left or right to close them. Swiping up and tapping work as before.	Deslize para a esquerda ou para a direita os alertas que aparecem por cima do TikTok, como quando alguém te manda mensagens novas, para fechá-los. Deslizar para cima e tocar funcionam como antes.
+# context: Feed row title: hides the Comment... bar with one-tap emoji TikTok shows under some videos, such as friends' posts
+Hide the quick comment bar	Ocultar a barra de comentário rápido
+# context: Summary of the row above; Comment is the placeholder text TikTok shows in that bar
+Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments.	Tira a barra Comentar com emojis de um toque que o TikTok põe embaixo de alguns vídeos, como os posts dos seus amigos. O botão de comentários à direita continua abrindo os comentários.

@@ -137,6 +137,16 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the interest buttons on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The quick comment bar under friends' videos (#576), the same way: required where
+        // QuickCommentBarAnchorsTest holds each trigger's answer, left out with a note anywhere else.
+        val quickCommentBar = try {
+            val base = classDefByOrNull(CELL_TRIGGER) ?: throw PatchException("$PATCH_NAME: $CELL_TRIGGER isn't in this TikTok.")
+            resolveQuickCommentBar(PATCH_NAME, base) { type -> mutableClassDefByOrNull(type)?.methods }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the quick comment bar on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The chip saying someone you follow reposted the video (#319), the same way: required where
         // RepostChipAnchorsTest holds the trigger's answer, left out with a note anywhere else.
         val repostChip = try {
@@ -263,6 +273,13 @@ val hideVideoOverlaysPatch = bytecodePatch(
         // The interest buttons go with Hide surveys; the switch decides in the extension.
         interestButtons?.dropInterestButtons(PATCH_NAME)
         interestButtons?.reportFeedComponents()
+        if (quickCommentBar != null) {
+            quickCommentBar.dropQuickCommentBar(PATCH_NAME)
+            status.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableQuickCommentBar()V",
+            )
+        }
         if (repostChip != null) {
             repostChip.dropRepostChip(PATCH_NAME)
             repostBar?.dropRepostBar()

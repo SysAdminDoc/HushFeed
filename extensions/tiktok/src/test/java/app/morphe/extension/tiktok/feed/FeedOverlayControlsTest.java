@@ -298,6 +298,35 @@ public class FeedOverlayControlsTest {
         }
     }
 
+    /**
+     * Issue #576: the quick comment bar under friends' videos has its own switch. Hide comment
+     * typing suggestions only took the emoji out of it, and Hide surveys isn't about it.
+     */
+    @Test public void theQuickCommentBarGoesWithItsOwnSwitchAndHonoursPause() {
+        try {
+            assertEquals(Boolean.FALSE, Settings.HIDE_QUICK_COMMENT_BAR.defaultValue);
+            assertTrue("the bar's switch should ask for a restart", Settings.HIDE_QUICK_COMMENT_BAR.rebootApp);
+            assertFalse(FeedOverlayControls.quickCommentBarHidden());
+            Settings.HIDE_FEED_SURVEYS.save(true);
+            Settings.HIDE_COMMENT_QUICK_REACTIONS.save(true);
+            assertFalse("another switch dropped the bar", FeedOverlayControls.quickCommentBarHidden());
+            Settings.HIDE_FEED_SURVEYS.resetToDefault();
+            Settings.HIDE_COMMENT_QUICK_REACTIONS.resetToDefault();
+            Settings.HIDE_QUICK_COMMENT_BAR.save(true);
+            assertTrue(FeedOverlayControls.quickCommentBarHidden());
+            PausedProcess.set(true);
+            assertFalse("a paused Hushfeed still dropped the bar", FeedOverlayControls.quickCommentBarHidden());
+            PausedProcess.set(false);
+            assertTrue(String.join(" ", HookStatus.report()).contains("quick comment bar"));
+        } finally {
+            PausedProcess.set(false);
+            HookStatus.clear();
+            Settings.HIDE_QUICK_COMMENT_BAR.resetToDefault();
+            Settings.HIDE_FEED_SURVEYS.resetToDefault();
+            Settings.HIDE_COMMENT_QUICK_REACTIONS.resetToDefault();
+        }
+    }
+
     /** The prompt to repost reaches the same bar without going through the chip's question. */
     @Test public void theRepostBarStaysOffWithTheChipsSwitchAndHonoursPause() {
         try {

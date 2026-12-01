@@ -149,6 +149,18 @@ public final class FeedOverlayControls {
         return hide ? "" : containerType;
     }
 
+    /**
+     * Whether the quick comment bar under a feed video stays off (#576): "Comment..." with a
+     * couple of emoji to send in one tap, which TikTok puts under friends' videos and some others.
+     * Asked by each of its triggers before TikTok mounts it; true answers the way a video with no
+     * bar does. Hide comment typing suggestions only covers the emoji row inside the bar.
+     */
+    public static boolean quickCommentBarHidden() {
+        boolean hide = Settings.HIDE_QUICK_COMMENT_BAR.get();
+        HookStatus.bound("quick comment bar", hide ? "bar kept off" : "bar left");
+        return hide;
+    }
+
     private static boolean isBrandZone(String name) {
         return name != null && name.toLowerCase(Locale.ROOT).contains("brand_zone");
     }

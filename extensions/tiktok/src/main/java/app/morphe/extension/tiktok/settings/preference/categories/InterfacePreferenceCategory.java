@@ -758,6 +758,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         Settings.HIDE_REPOST_CHIP
                 ));
             }
+            if (SettingsStatus.quickCommentBarEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the quick comment bar",
+                        "Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments.",
+                        Settings.HIDE_QUICK_COMMENT_BAR
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Hide Search this image prompts",

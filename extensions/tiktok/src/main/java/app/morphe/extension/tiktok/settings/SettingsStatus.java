@@ -952,6 +952,13 @@ public class SettingsStatus {
         repostChipEnabled = true;
     }
 
+    /** Hide video overlays found the quick comment bar's triggers and hooked them (#576). */
+    public static boolean quickCommentBarEnabled = false;
+
+    public static void enableQuickCommentBar() {
+        quickCommentBarEnabled = true;
+    }
+
     /** Hide video overlays found the music disc's two animation settings on this build and hooked them (#68). */
     public static boolean musicDiscSpinEnabled = false;
 

@@ -549,6 +549,7 @@
       "hide_following_all_button",
       "hide_story_create",
       "hide_repost_chip",
+      "hide_quick_comment_bar",
       "hide_detail_comment_bar",
       "hide_clear_display_controls",
       "keep_clear_display_seek_bar",
@@ -3252,6 +3253,12 @@
     "hide_promotional_music": {
       "field": "HIDE_PROMOTIONAL_MUSIC",
       "key": "hide_promotional_music",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_quick_comment_bar": {
+      "field": "HIDE_QUICK_COMMENT_BAR",
+      "key": "hide_quick_comment_bar",
       "type": "boolean",
       "default": false
     },

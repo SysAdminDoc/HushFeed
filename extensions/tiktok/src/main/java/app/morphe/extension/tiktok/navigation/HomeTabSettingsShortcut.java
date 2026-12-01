@@ -60,6 +60,7 @@ public final class HomeTabSettingsShortcut {
             ProfileTabWatchHistory.release();
             InboxTabReadReceipts.release();
             SearchInsteadOfHome.release();
+            SearchBottomTab.release();
         }
     });
     /** The tab the listener is on, so a rebuilt tab gets it again and an old one is let go. */
@@ -131,6 +132,7 @@ public final class HomeTabSettingsShortcut {
             ProfileTabWatchHistory.apply(activity);
             InboxTabReadReceipts.apply(activity);
             SearchInsteadOfHome.apply(activity);
+            SearchBottomTab.apply(activity);
             View home = FeedVisibility.homeTabView(activity);
             View current = attached.get();
             boolean wanted = Settings.HOME_TAB_OPENS_SETTINGS.get();
@@ -182,6 +184,7 @@ public final class HomeTabSettingsShortcut {
         ProfileTabWatchHistory.resetForTests();
         InboxTabReadReceipts.resetForTests();
         SearchInsteadOfHome.resetForTests();
+        SearchBottomTab.resetForTests();
         attached = new WeakReference<>(null);
         refused = new WeakReference<>(null);
     }

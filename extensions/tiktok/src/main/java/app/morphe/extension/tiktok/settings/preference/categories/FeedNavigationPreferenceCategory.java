@@ -142,6 +142,14 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                             + "Inbox is hidden, so the feed doesn't play when you open it.",
                     Settings.SEARCH_INSTEAD_OF_HOME
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Search in the bottom bar",
+                    "Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and "
+                            + "Home, Friends, Inbox and Profile stay where they are. Search instead of "
+                            + "Home replaces it while that's on.",
+                    Settings.SEARCH_BOTTOM_TAB
+            ));
         }
         addPreference(new TogglePreference(
                 context,

@@ -5910,7 +5910,8 @@
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/navigation/BottomTabLabels.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/navigation/StartPage.java",
    "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/navigation/FeedRefresh.java",
-   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/navigation/HomeTabSettingsShortcut.java"
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/navigation/HomeTabSettingsShortcut.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/navigation/SearchBottomTab.java"
   ],
   "settings": [
    {
@@ -5980,6 +5981,12 @@
     "default": false,
     "type": "bool",
     "row": "Search instead of Home"
+   },
+   {
+    "key": "search_bottom_tab",
+    "default": false,
+    "type": "bool",
+    "row": "Search in the bottom bar"
    },
    {
     "key": "keep_for_you_on_tab_tap",

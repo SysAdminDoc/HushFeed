@@ -5055,6 +5055,15 @@
           "values": null
         },
         {
+          "key": "search_bottom_tab",
+          "title": "Default: search bottom tab",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "start_page",
           "title": "Default: start page",
           "description": null,

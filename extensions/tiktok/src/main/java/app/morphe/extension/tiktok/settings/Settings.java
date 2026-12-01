@@ -784,6 +784,11 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting SEARCH_INSTEAD_OF_HOME = new BooleanSetting("search_instead_of_home", FALSE);
     /**
+     * One more bottom tab, after TikTok's last, that opens TikTok's search page (#558). Home,
+     * Friends, Inbox and Profile stay. It steps aside while Search instead of Home is on.
+     */
+    public static final BooleanSetting SEARCH_BOTTOM_TAB = new BooleanSetting("search_bottom_tab", FALSE);
+    /**
      * A long press on the Profile tab opens TikTok's Watch history (#199). Off by default: on some
      * accounts that press is TikTok's account switcher, which this takes over while it's on.
      */

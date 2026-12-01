@@ -391,6 +391,7 @@
       "profile_tab_switches_accounts",
       "inbox_tab_flips_read_receipts",
       "search_instead_of_home",
+      "search_bottom_tab",
       "start_page",
       "exit_with_one_back",
       "show_feed_buttons",
@@ -4821,6 +4822,12 @@
     "save_whole_profile": {
       "field": "SAVE_WHOLE_PROFILE",
       "key": "save_whole_profile",
+      "type": "boolean",
+      "default": false
+    },
+    "search_bottom_tab": {
+      "field": "SEARCH_BOTTOM_TAB",
+      "key": "search_bottom_tab",
       "type": "boolean",
       "default": false
     },

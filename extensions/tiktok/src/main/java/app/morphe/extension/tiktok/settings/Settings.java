@@ -9,6 +9,7 @@ package app.morphe.extension.tiktok.settings;
 import static java.lang.Boolean.FALSE;
 import static java.lang.Boolean.TRUE;
 
+import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.FloatSetting;
@@ -148,15 +149,16 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting IMPORTED_FONT = new BooleanSetting("imported_font", FALSE, true);
     // The same hook puts this file behind the text font, for emoji alone (#458).
     public static final BooleanSetting IMPORTED_EMOJI_FONT = new BooleanSetting("imported_emoji_font", FALSE, true);
-    // On by default: AMOLED dark theme is in a build only when it was picked, so black is the ask.
-    // Off puts TikTok's own dark grays back at the next start (#372).
-    public static final BooleanSetting AMOLED_DARK_MODE = new BooleanSetting("amoled_dark_mode", TRUE, true);
+    // Off by default, so AMOLED dark theme can be one of Morphe's default picks without turning
+    // every dark mode black (#521). Off keeps TikTok's own dark grays (#372). A phone that had it
+    // on under the old default keeps it on (migrateAmoledDefault).
+    public static final BooleanSetting AMOLED_DARK_MODE = new BooleanSetting("amoled_dark_mode", FALSE, true);
     // TikTok Lite only: its own dark theme, which nothing in Lite lets you pick (#543). Off leaves
     // Lite on the mode it saved, light unless something saved another.
     public static final BooleanSetting LITE_DARK_MODE = new BooleanSetting("lite_dark_mode", FALSE, true);
-    // Saved the first time a build with that switch runs (#521). For AMOLED dark theme to be
-    // picked by default its switch has to start off, or every dark mode turns black at the next
-    // update (#372), and this is what will keep it on for the people who already had it.
+    // Saved by 0.86.0 and the builds before this one each time a build with that switch ran, while
+    // the switch still started on. Nothing writes it now: migrateAmoledDefault reads it once, to
+    // keep AMOLED on for the phones that had it, and clears it (#521).
     public static final BooleanSetting AMOLED_SWITCH_BUILT_IN = new BooleanSetting(
             "amoled_switch_built_in", FALSE, false, false);
     /** Colors of Hushfeed's settings and its own pop-ups: TikTok's mode, or always dark or light (#434). */
@@ -2336,16 +2338,28 @@ public class Settings extends BaseSettings {
             DOWNLOAD_PATHS_MIGRATED.save(TRUE);
         }
         migrateCaptionWeight();
+        migrateAmoledDefault();
     }
 
-    /** Called at each start of a build with AMOLED dark mode's switch in it. */
-    public static void rememberAmoledSwitchBuiltIn() {
-        if (!AMOLED_SWITCH_BUILT_IN.savedValue()) AMOLED_SWITCH_BUILT_IN.save(TRUE);
-    }
-
-    /** Whether a build with AMOLED dark mode's switch has run on this phone. */
-    public static boolean amoledSwitchWasBuiltIn() {
-        return AMOLED_SWITCH_BUILT_IN.savedValue();
+    /**
+     * AMOLED dark mode's switch started on until it was put in Morphe's default picks, and starts
+     * off now (#521). A phone where a build with the switch already ran, with the switch never
+     * turned off, had it on, so it keeps it on. One that turned it off saved that, since off
+     * wasn't the default then, and keeps it off. Once: the marker is cleared, so a switch turned
+     * off from here on, which saves nothing now that off is the default, stays off.
+     */
+    public static void migrateAmoledDefault() {
+        if (!AMOLED_SWITCH_BUILT_IN.savedValue()) return;
+        if (Setting.preferences.preferences.contains(AMOLED_DARK_MODE.key)) {
+            AMOLED_SWITCH_BUILT_IN.save(FALSE);
+            return;
+        }
+        if (!Utils.isMainProcess()) {
+            // Only the main process saves; a process started before it follows the same answer.
+            if (!AMOLED_DARK_MODE.defaultValue) BooleanSetting.privateSetValue(AMOLED_DARK_MODE, TRUE);
+            return;
+        }
+        if (AMOLED_DARK_MODE.save(TRUE)) AMOLED_SWITCH_BUILT_IN.save(FALSE);
     }
 
     /** A Normal-weight captions switch left on becomes Caption boldness's Normal, once. */

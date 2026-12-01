@@ -1168,7 +1168,7 @@
       "field": "AMOLED_DARK_MODE",
       "key": "amoled_dark_mode",
       "type": "boolean",
-      "default": true
+      "default": false
     },
     "animated_text": {
       "field": "ANIMATED_TEXT",

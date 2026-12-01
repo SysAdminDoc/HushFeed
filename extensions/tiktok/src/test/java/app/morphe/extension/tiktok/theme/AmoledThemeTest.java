@@ -25,6 +25,7 @@ import android.webkit.WebView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.live.LivePanelTheme;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -44,10 +45,11 @@ import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 
 /**
- * The AMOLED dark mode switch (#372). With AMOLED dark theme patched in, the switch starts on and
- * nothing changes; off, every theme TikTok builds gets TikTok's own grays back, and the Compose
- * cards, the comment bar and the web pages keep TikTok's look. Here Material's light theme
- * stands in for the restore styles, so a restored theme reads light where the stock one reads dark.
+ * The AMOLED dark mode switch (#372). With AMOLED dark theme patched in, the switch starts off
+ * (#521), so every theme TikTok builds gets TikTok's own grays back, and the Compose cards, the
+ * comment bar and the web pages keep TikTok's look; on, nothing changes. Here Material's light
+ * theme stands in for the restore styles, so a restored theme reads light where the stock one
+ * reads dark. Most tests turn the switch on first and off where they need it.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -62,8 +64,9 @@ public class AmoledThemeTest {
     @Before public void setUp() {
         AmoledTheme.resetForTests();
         HookStatus.clear();
-        // Every test here runs the switch, which saves the marker, and a setting's value is static.
+        // A setting's value is static across tests.
         Settings.AMOLED_SWITCH_BUILT_IN.resetToDefault();
+        Settings.AMOLED_DARK_MODE.save(true);
         // The switch patch's registration, as a build with the default option has it.
         SettingsStatus.amoledDarkModeEnabled = true;
     }
@@ -72,7 +75,8 @@ public class AmoledThemeTest {
         AmoledTheme.resetForTests();
         SettingsStatus.amoledDarkModeEnabled = false;
         PausedProcess.set(false);
-        Settings.AMOLED_DARK_MODE.save(true);
+        Settings.AMOLED_DARK_MODE.resetToDefault();
+        Settings.AMOLED_SWITCH_BUILT_IN.resetToDefault();
         Utils.setContext(RuntimeEnvironment.getApplication());
         HookStatus.clear();
     }
@@ -105,29 +109,73 @@ public class AmoledThemeTest {
         Settings.AMOLED_DARK_MODE.save(false);
     }
 
-    @Test public void theSwitchStartsOn() {
-        assertTrue(Settings.AMOLED_DARK_MODE.defaultValue);
+    /** #521: AMOLED dark theme is a default pick, so including it leaves TikTok's grays alone. */
+    @Test public void theSwitchStartsOffSoANewlyIncludedPatchKeepsTikToksGrays() {
+        assertFalse(Settings.AMOLED_DARK_MODE.defaultValue);
+        Settings.AMOLED_DARK_MODE.resetToDefault();
         AmoledTheme.setForTests(BLACK, lightRestore());
-        assertTrue(AmoledTheme.on());
-        assertFalse(AmoledTheme.restoring());
+        assertFalse(AmoledTheme.on());
+        assertTrue(AmoledTheme.restoring());
     }
 
-    /** #521: what lets AMOLED dark theme be picked by default later without turning anyone's dark mode black. */
-    @Test public void aBuildWithTheSwitchRemembersThePhoneHadIt() {
-        assertFalse(Settings.amoledSwitchWasBuiltIn());
+    /** A phone a build with the switch ran on, the switch never turned off: it had AMOLED, and keeps it. */
+    @Test public void aPhoneThatHadTheSwitchOnKeepsAmoledAfterTheUpdate() {
+        oldBuildLeft(false);
         AmoledTheme.setForTests(BLACK, lightRestore());
-        assertTrue(AmoledTheme.on());
-        assertTrue(Settings.amoledSwitchWasBuiltIn());
+        assertTrue("AMOLED went gray on a phone that had it", AmoledTheme.on());
+        assertTrue("the answer wasn't saved", stored());
+        assertFalse("the marker would turn it back on after the reader turns it off",
+                Settings.AMOLED_SWITCH_BUILT_IN.get());
     }
 
-    @Test public void aBuildWithoutTheSwitchOrTheThemeRemembersNothing() {
-        SettingsStatus.amoledDarkModeEnabled = false;
+    @Test public void aPhoneThatNeverRanTheSwitchStartsOff() {
+        Settings.AMOLED_DARK_MODE.resetToDefault();
+        Settings.migrateAmoledDefault();
+        AmoledTheme.setForTests(BLACK, lightRestore());
+        assertFalse(AmoledTheme.on());
+        assertFalse(stored());
+    }
+
+    /** Off was saved under the old default, where off wasn't the default: it stays off. */
+    @Test public void aSwitchTurnedOffBeforeTheUpdateStaysOff() {
+        oldBuildLeft(true);
+        AmoledTheme.setForTests(BLACK, lightRestore());
+        assertFalse(AmoledTheme.on());
+        assertFalse(Settings.AMOLED_SWITCH_BUILT_IN.get());
+    }
+
+    /** Once: off is the default now and saves nothing, so a second start must not read the marker again. */
+    @Test public void aSwitchTurnedOffAfterTheUpdateStaysOffAtTheNextStart() {
+        oldBuildLeft(false);
         AmoledTheme.setForTests(BLACK, lightRestore());
         assertTrue(AmoledTheme.on());
-        SettingsStatus.amoledDarkModeEnabled = true;
+
+        switchOff();
+        assertFalse(stored());
         AmoledTheme.resetForTests();
-        assertTrue(AmoledTheme.on());
-        assertFalse(Settings.amoledSwitchWasBuiltIn());
+        AmoledTheme.setForTests(BLACK, lightRestore());
+        assertFalse("the reader's off came back on at the next start", AmoledTheme.on());
+        Settings.migrateAmoledDefault();
+        assertFalse(Settings.AMOLED_DARK_MODE.get());
+        assertFalse("a build with the switch marked the phone again", Settings.AMOLED_SWITCH_BUILT_IN.get());
+    }
+
+    /**
+     * What 0.86.0 leaves behind: its marker, and the switch's key only when it was turned off
+     * (on was its default then, which saves nothing). Then this build's settings start.
+     */
+    private static void oldBuildLeft(boolean turnedOff) {
+        Settings.AMOLED_DARK_MODE.resetToDefault();
+        if (turnedOff) {
+            // Off is this build's default, so only the raw key can stand for an old saved off.
+            Setting.preferences.preferences.edit().putBoolean(Settings.AMOLED_DARK_MODE.key, false).commit();
+        }
+        Settings.AMOLED_SWITCH_BUILT_IN.save(true);
+        Settings.migrateAmoledDefault();
+    }
+
+    private static boolean stored() {
+        return Setting.preferences.preferences.contains(Settings.AMOLED_DARK_MODE.key);
     }
 
     @Test public void offPutsTikToksGraysBack() {

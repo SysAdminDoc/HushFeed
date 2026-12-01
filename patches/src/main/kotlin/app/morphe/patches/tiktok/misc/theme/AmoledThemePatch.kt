@@ -33,9 +33,10 @@ val amoledThemePatch = resourcePatch(
     name = "AMOLED dark theme",
     description = "Makes TikTok's dark mode backgrounds pure black, or a dark color you pick " +
         "in this patch's options. Black lets OLED screens switch those pixels off. Light mode " +
-        "doesn't change. The AMOLED dark mode switch in Hushfeed settings > App starts on, and " +
-        "turning it off brings TikTok's own dark grays back.",
-    default = false,
+        "doesn't change. Turn it on with the AMOLED dark mode switch in Hushfeed settings > App. " +
+        "It starts off, so TikTok keeps its own dark grays until you do, and a phone that " +
+        "already had it on keeps it on.",
+    default = true,
 ) {
     category("Interface")
     compatibleWith(*AppCompatibilities.tiktok())

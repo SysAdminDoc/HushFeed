@@ -2,7 +2,7 @@
  {
   "name": "AMOLED dark theme",
   "category": "Interface",
-  "default": false,
+  "default": true,
   "kind": "runtime",
   "source": [
    "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/theme/AmoledThemePatch.kt",
@@ -14,7 +14,7 @@
   "settings": [
    {
     "key": "amoled_dark_mode",
-    "default": true,
+    "default": false,
     "type": "bool",
     "row": "AMOLED dark mode"
    }
@@ -54,8 +54,13 @@
    },
    {
     "id": "dark-surfaces",
-    "what": "Review: with TikTok's own Display set to Dark the comment sheet and the Inbox use the chosen color (pure black by default) rather than TikTok's dark gray, and with it set to Light they stay white.",
+    "what": "Review: with AMOLED dark mode on (it starts off, #521) and TikTok's own Display set to Dark the comment sheet and the Inbox use the chosen color (pure black by default) rather than TikTok's dark gray, and with it set to Light they stay white.",
     "steps": [
+     {
+      "set": {
+       "amoled_dark_mode": "true"
+      }
+     },
      {
       "theme": "dark"
      },

@@ -6397,6 +6397,15 @@
           "values": null
         },
         {
+          "key": "hide_inbox_contacts",
+          "title": "Default: hide inbox contacts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_inbox_tako",
           "title": "Default: hide inbox tako",
           "description": null,

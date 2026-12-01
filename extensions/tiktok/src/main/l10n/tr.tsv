@@ -3536,3 +3536,7 @@ Adds Save sound next to Download when you share a video, so you can save just it
 This video has no sound to save	Bu videonun kaydedilecek sesi yok
 Best quality for Offline videos	Çevrimdışı videolar için en iyi kalite
 Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.	Çevrimdışı videoları, TikTok'un genelde seçtiği daha hafif kalite yerine sunduğu en net kalitede kaydeder. Her video daha fazla depolama alanı kaplar. Daha önce kaydettiğin videolar olduğu gibi kalır.
+# context: Inbox row title: hides the Contacts row (with a Find button) that asks you to find your phone contacts on TikTok
+Hide Find your contacts	Kişilerini bul satırını gizle
+# context: Summary of the row above; Contacts and Find are TikTok's labels on that Inbox row
+The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.	Bul düğmeli Kişiler satırı Gelen Kutusu'ndan kalkar. Telefonunun kişiler izni değişmez.

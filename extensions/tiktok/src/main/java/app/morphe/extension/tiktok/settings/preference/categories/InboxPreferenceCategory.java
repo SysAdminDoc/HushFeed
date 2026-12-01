@@ -134,6 +134,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide Find your contacts",
+                    "The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.",
+                    Settings.HIDE_INBOX_CONTACTS
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide the Tako chat",
                     "The Tako assistant's conversation leaves the Inbox list. The Tako bubble on the feed has its own switch under Feed tabs.",
                     Settings.HIDE_INBOX_TAKO

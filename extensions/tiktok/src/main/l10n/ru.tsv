@@ -3743,3 +3743,7 @@ Adds Save sound next to Download when you share a video, so you can save just it
 This video has no sound to save	У видео нет звука для сохранения
 Best quality for Offline videos	Лучшее качество для офлайн-видео
 Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.	Сохраняет офлайн-видео в самом чётком качестве, которое есть в TikTok, а не в более лёгком, которое он обычно выбирает. Каждое видео занимает больше места. Уже сохранённые видео остаются как есть.
+# context: Inbox row title: hides the Contacts row (with a Find button) that asks you to find your phone contacts on TikTok
+Hide Find your contacts	Скрыть «Найти контакты»
+# context: Summary of the row above; Contacts and Find are TikTok's labels on that Inbox row
+The Contacts row with its Find button leaves the Inbox. Your phone's contacts permission isn't changed.	Строка «Контакты» с кнопкой «Найти» исчезает из Входящих. Разрешение на доступ к контактам телефона не меняется.

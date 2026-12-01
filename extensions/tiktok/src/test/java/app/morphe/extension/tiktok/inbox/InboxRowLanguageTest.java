@@ -148,6 +148,38 @@ public class InboxRowLanguageTest {
         }
     }
 
+    /**
+     * Issue #578: the Contacts row asking you to find your contacts goes by TikTok's own id for it,
+     * in any language, only with its own switch, and comes back when that switch is off.
+     */
+    @Test public void theContactsRowGoesWithItsOwnSwitchInAnyLanguage() throws Exception {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = owner.get();
+            for (BooleanSetting setting : settings) setting.save(true);
+            Settings.HIDE_INBOX_CONVERSATIONS.save(true);
+            for (String title : new String[]{"Contacts", "Kontakte", "連絡先"}) {
+                View row = row(activity, title, false);
+                Holder holder = new Holder(row);
+                InboxFilter.onRowBound(holder, 0, new ContactPermission());
+                assertEquals("another switch took the Contacts row", View.VISIBLE, row.getVisibility());
+                Settings.HIDE_INBOX_CONTACTS.save(true);
+                InboxFilter.onRowBound(holder, 0, new ContactPermission());
+                assertEquals(View.GONE, row.getVisibility());
+                assertEquals(0, row.getLayoutParams().height);
+                assertEquals(true, predicate.invoke(null, activity, row));
+                Settings.HIDE_INBOX_CONTACTS.save(false);
+                InboxFilter.onRowBound(holder, 0, new ContactPermission());
+                assertEquals(View.VISIBLE, row.getVisibility());
+                assertEquals(72, row.getLayoutParams().height);
+            }
+            assertNull("the Contacts row is no notice kind", InboxModelFilter.kindFor(new ContactPermission()));
+        } finally {
+            Settings.HIDE_INBOX_CONTACTS.resetToDefault();
+            Settings.HIDE_INBOX_CONVERSATIONS.save(false);
+            for (BooleanSetting setting : settings) setting.save(false);
+        }
+    }
+
     @Test public void archiveIdentityPreservesUnknownModels() {
         Object archive = new Archive(), conversation = new Object();
         assertSame(Settings.HIDE_INBOX_ARCHIVE, InboxModelFilter.settingFor(archive));
@@ -175,6 +207,8 @@ public class InboxRowLanguageTest {
         Pod(Kind kind) { dataType = kind; }
     }
     private static final class Archive { public String itemUniqueId() { return "archive_entrance"; } }
+    /** TikTok's ContactPermissionPod on 48.0.4 answers this id. */
+    private static final class ContactPermission { public String itemUniqueId() { return "contact_permission"; } }
     private static final class Entrance { public final Cell entranceCell = new Cell(); }
     private static final class Cell { public boolean isTako() { return true; } }
     private static final class Holder {

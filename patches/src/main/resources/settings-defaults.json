@@ -476,6 +476,7 @@
       "hide_inbox_new_followers",
       "hide_inbox_activity",
       "hide_inbox_archive",
+      "hide_inbox_contacts",
       "hide_inbox_tako",
       "hide_inbox_shop",
       "hide_inbox_bulletin_boards",
@@ -2908,6 +2909,12 @@
     "hide_inbox_bulletin_boards": {
       "field": "HIDE_INBOX_BULLETIN_BOARDS",
       "key": "hide_inbox_bulletin_boards",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_inbox_contacts": {
+      "field": "HIDE_INBOX_CONTACTS",
+      "key": "hide_inbox_contacts",
       "type": "boolean",
       "default": false
     },

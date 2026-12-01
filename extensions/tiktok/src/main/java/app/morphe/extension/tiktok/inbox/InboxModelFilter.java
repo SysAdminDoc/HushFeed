@@ -14,8 +14,16 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class InboxModelFilter {
     private InboxModelFilter() {}
 
+    /**
+     * The id of the Contacts row asking you to find your contacts (#578), TikTok's
+     * ContactPermissionPod. It answers this id and has none of the other rows' fields.
+     */
+    static final String CONTACTS_ROW_ID = "contact_permission";
+
     static BooleanSetting settingFor(Object row) {
-        if ("archive_entrance".equals(Reflect.invoke(row, "itemUniqueId"))) return Settings.HIDE_INBOX_ARCHIVE;
+        Object id = Reflect.invoke(row, "itemUniqueId");
+        if ("archive_entrance".equals(id)) return Settings.HIDE_INBOX_ARCHIVE;
+        if (CONTACTS_ROW_ID.equals(id)) return Settings.HIDE_INBOX_CONTACTS;
         // ActivityPod.dataType is FOLLOWER, ACTIVITY or SHOP, including cached pods.
         Object dataType = Reflect.readField(row, "dataType");
         if (dataType instanceof Enum<?>) {
@@ -45,7 +53,8 @@ public final class InboxModelFilter {
      */
     @androidx.annotation.Nullable
     static NoticeKinds.Kind kindFor(Object row) {
-        if ("archive_entrance".equals(Reflect.invoke(row, "itemUniqueId"))) return null;
+        Object id = Reflect.invoke(row, "itemUniqueId");
+        if ("archive_entrance".equals(id) || CONTACTS_ROW_ID.equals(id)) return null;
         Object dataType = Reflect.readField(row, "dataType");
         if (dataType instanceof Enum<?>) {
             return "FOLLOWER".equals(((Enum<?>) dataType).name()) ? NoticeKinds.Kind.FOLLOWERS : null;

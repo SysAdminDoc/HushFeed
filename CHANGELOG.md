@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Changes
+
+* New `Hide Find your contacts` switch on the Inbox page, under Rows. It takes the Contacts row with its Find button out of the Inbox. Your phone's contacts permission stays as it is, and the switch starts off (#578).
+
 ### Build
 
 * The release text now counts only the patches that apply to global TikTok when it says how many there are for TikTok, so a Lite-only patch no longer adds one. The README's release line also stops saying the Morphe Manager floor twice.

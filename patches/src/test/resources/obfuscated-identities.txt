@@ -26,6 +26,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/cleardisplay/Remembe
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/cleardisplay/RememberClearDisplayPatch.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentHeaderButtons.java|c09
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentHeaderButtons.java|eu7
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentHeaderButtons.java|evg
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentHeaderButtons.java|ewa
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentHeaderButtons.java|i4w
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentTools.java|iqr

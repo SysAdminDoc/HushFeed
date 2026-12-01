@@ -44,7 +44,12 @@ import java.util.WeakHashMap;
  * <p>They also keep the comment filter icon off the translate icon (#558). 48.0.4 lays both out
  * to the start of the expand button with the same margin, so when TikTok shows its filter icon
  * (its newest-first sort, for accounts in that test) and the translate icon shows too, the filter
- * covers translate. The icons that show are lined up toward the title instead (IconLine).
+ * covers translate. The icons that show are lined up toward the title instead (IconLine). The
+ * filter TikTok actually shows is another one, though: the bar's own layout puts a filter icon
+ * at the end of its title row, CommentPageActionBarAssem finds that one first, and the row ends
+ * where the expand button starts, so it covers translate from outside the expand button's row.
+ * Its end margin grows the way a banner holder's does (HolderFit), which puts it to the start of
+ * the translate icon.
  */
 public final class CommentHeaderButtons {
     /**
@@ -61,6 +66,12 @@ public final class CommentHeaderButtons {
      */
     static final String TOP_BAR_HOLDER_ID = "48.0.4:eu7";
     static final String SUGGESTION_HOLDER_ID = "48.0.4:ewa";
+    /**
+     * The comment filter icon at the end of the bar's title row (48.0.4's a4s layout). The expand
+     * button's row has one with the same id, but CommentPageActionBarAssem looks the id up from
+     * the bar (or the fragment's root, which reaches the bar first) and shows the title row's.
+     */
+    static final String FILTER_ICON_ID = "48.0.4:evg";
     /** How many of the bar's ancestors are searched for a button: bar slot, column, container. */
     private static final int DEPTH = 4;
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
@@ -197,19 +208,24 @@ public final class CommentHeaderButtons {
     }
 
     /**
-     * One of the top bar's banner holders. TikTok's own end margin is kept each time TikTok sets
-     * one; while the switch is on and the translate icon shows in the same band of the screen, the
-     * margin grows by however far the holder would still reach past the icon's start, and it goes
-     * back to TikTok's once no icon shows, the switch is off or the panel detaches.
+     * One of the top bar's banner holders, or the title row's filter icon. TikTok's own end margin
+     * is kept each time TikTok sets one; while the fit is on and the translate icon shows in the
+     * same band of the screen, the margin grows by however far the view would still reach past the
+     * icon's start, and it goes back to TikTok's once no icon shows, the fit is off or the panel
+     * detaches. The holders fit while the translate switch is on (#479), the filter icon while
+     * Hushfeed isn't paused (#558). A view in the expand button's own row is IconLine's.
      */
     private static final class HolderFit {
-        final boolean topBar;
+        static final int TOP_BAR = 0, SUGGESTION = 1, FILTER = 2;
+        final int kind;
+        final boolean translateSwitch;
         WeakReference<View> view;
         boolean searched;
         int tiktoks, written = -1;
 
-        HolderFit(boolean topBar) {
-            this.topBar = topBar;
+        HolderFit(int kind) {
+            this.kind = kind;
+            this.translateSwitch = kind != FILTER;
         }
 
         void apply(View bar, View icon) {
@@ -217,7 +233,7 @@ public final class CommentHeaderButtons {
             if (holder == null && !searched && bar.isAttachedToWindow()) {
                 searched = true;
                 holder = findIn(bar, RESOURCE_IDS.resolve(bar.getResources(), bar.getContext().getPackageName(),
-                        topBar ? TOP_BAR_HOLDER_ID : SUGGESTION_HOLDER_ID, false));
+                        kind == TOP_BAR ? TOP_BAR_HOLDER_ID : kind == SUGGESTION ? SUGGESTION_HOLDER_ID : FILTER_ICON_ID, false));
                 view = holder == null ? null : new WeakReference<>(holder);
             }
             if (holder == null || !(holder.getLayoutParams() instanceof ViewGroup.MarginLayoutParams)) return;
@@ -226,8 +242,9 @@ public final class CommentHeaderButtons {
             // A margin other than the last one written here is TikTok's (or the first look).
             if (current != written) tiktoks = current;
             int target = tiktoks;
-            if (Settings.COMMENT_TRANSLATE_BUTTON.get() && icon != null
-                    && holder.getVisibility() == View.VISIBLE && holder.getHeight() > 0) {
+            boolean on = translateSwitch ? Settings.COMMENT_TRANSLATE_BUTTON.get() : !Setting.isPaused();
+            if (on && icon != null && holder.getParent() != icon.getParent()
+                    && holder.isShown() && holder.getHeight() > 0) {
                 int[] at = new int[2], iconAt = new int[2];
                 holder.getLocationInWindow(at);
                 icon.getLocationInWindow(iconAt);
@@ -392,7 +409,11 @@ public final class CommentHeaderButtons {
         };
         final IconLine iconLine = new IconLine();
         final BannerFit bannerFit = new BannerFit();
-        final HolderFit[] holderFits = {new HolderFit(true), new HolderFit(false)};
+        final HolderFit[] holderFits = {
+                new HolderFit(HolderFit.TOP_BAR),
+                new HolderFit(HolderFit.SUGGESTION),
+                new HolderFit(HolderFit.FILTER),
+        };
         ViewTreeObserver observer;
 
         Binding(View view) {

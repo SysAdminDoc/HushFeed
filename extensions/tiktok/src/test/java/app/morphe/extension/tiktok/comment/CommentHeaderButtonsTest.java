@@ -201,12 +201,21 @@ public class CommentHeaderButtonsTest {
     private static final class BannerRow {
         /** The top bar holder's end margin as TikTok sets it, clearing only the close X. */
         static final int TIKTOKS_MARGIN = 30;
+        /** The title row's end margin, which stops it where the expand button starts (480 - 380). */
+        static final int TITLE_ROW_END = 100;
         final FrameLayout container;
         final RelativeLayout row;
         final View bar, closeButton, expandButton, anchor, banner, holder;
         final ImageView translate, translated, filter;
+        /** The bar's own title row and the filter icon at its end (48.0.4's a4s), or null. */
+        final LinearLayout titleRow;
+        final ImageView titleFilter;
 
         BannerRow(Activity activity) {
+            this(activity, false);
+        }
+
+        BannerRow(Activity activity, boolean withTitleRow) {
             container = new FrameLayout(activity);
             // The comment column under the row: the newer top bar's banner holder, then the bar.
             LinearLayout column = new LinearLayout(activity);
@@ -215,9 +224,29 @@ public class CommentHeaderButtonsTest {
             holder.setId(View.generateViewId());
             LinearLayout.LayoutParams holderParams = new LinearLayout.LayoutParams(-1, 36);
             holderParams.setMarginEnd(TIKTOKS_MARGIN);
-            column.addView(holder, holderParams);
-            bar = new View(activity);
-            column.addView(bar, new LinearLayout.LayoutParams(-1, 44));
+            if (withTitleRow) {
+                // The bar's layout: a column whose title row (the title, weight 1, then the
+                // 44-wide filter icon) sits level with the button row laid over it.
+                LinearLayout assem = new LinearLayout(activity);
+                assem.setOrientation(LinearLayout.VERTICAL);
+                titleRow = new LinearLayout(activity);
+                titleRow.addView(new View(activity), new LinearLayout.LayoutParams(0, 44, 1f));
+                titleFilter = new ImageView(activity);
+                titleFilter.setId(View.generateViewId());
+                titleRow.addView(titleFilter, new LinearLayout.LayoutParams(44, 44));
+                LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(-1, 44);
+                titleParams.setMarginEnd(TITLE_ROW_END);
+                assem.addView(titleRow, titleParams);
+                bar = assem;
+                column.addView(bar, new LinearLayout.LayoutParams(-1, 44));
+                column.addView(holder, holderParams);
+            } else {
+                titleRow = null;
+                titleFilter = null;
+                column.addView(holder, holderParams);
+                bar = new View(activity);
+                column.addView(bar, new LinearLayout.LayoutParams(-1, 44));
+            }
             container.addView(column, new FrameLayout.LayoutParams(-1, -2));
             row = new RelativeLayout(activity);
             closeButton = new ImageView(activity);
@@ -248,6 +277,12 @@ public class CommentHeaderButtonsTest {
             CommentHeaderButtons.resolveForTests(CommentHeaderButtons.EXPAND_BUTTON_ID, expandButton.getId());
             CommentHeaderButtons.resolveForTests(CommentHeaderButtons.SUGGESTION_HOLDER_ID, holder.getId());
             CommentHeaderButtons.resolveForTests(CommentHeaderButtons.TOP_BAR_HOLDER_ID, View.generateViewId());
+            CommentHeaderButtons.resolveForTests(CommentHeaderButtons.FILTER_ICON_ID,
+                    withTitleRow ? titleFilter.getId() : View.generateViewId());
+        }
+
+        int titleFilterMargin() {
+            return ((ViewGroup.MarginLayoutParams) titleFilter.getLayoutParams()).getMarginEnd();
         }
 
         int holderMargin() {
@@ -471,6 +506,66 @@ public class CommentHeaderButtonsTest {
             } finally {
                 PausedProcess.set(false);
             }
+        }
+    }
+
+    /**
+     * #558, still seen on 0.86.0: the filter TikTok shows is the one at the end of the bar's own
+     * title row, which ends where the expand button starts and so covers translate from outside
+     * the expand button's row.
+     */
+    @Test public void theTitleRowFilterIconMovesToTheStartOfTheTranslateIcon() {
+        Settings.COMMENT_TRANSLATE_BUTTON.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            BannerRow header = new BannerRow(owner.get(), true);
+            header.layout();
+            int spot = header.translate.getLeft();
+            int filterSpot = header.titleFilter.getLeft();
+            // TikTok's layout puts the filter over translate (what the reporter saw).
+            assertTrue(header.titleFilter.getRight() > spot && filterSpot < header.translate.getRight());
+            CompactCommentHeader.bindCountBar(header.bar);
+            idle();
+            header.relayout();
+            assertEquals(spot, header.translate.getLeft());
+            assertEquals(spot, header.titleFilter.getRight());
+            assertEquals(View.VISIBLE, header.titleFilter.getVisibility());
+            assertEquals(View.VISIBLE, header.translate.getVisibility());
+            int moved = header.titleFilterMargin();
+            assertTrue(moved > 0);
+            header.relayout();
+            assertEquals("further layouts leave it there", moved, header.titleFilterMargin());
+
+            // No translate icon: the filter gets TikTok's spot back, and comes over again with it.
+            header.translate.setVisibility(View.GONE);
+            header.relayout();
+            assertEquals(0, header.titleFilterMargin());
+            assertEquals(filterSpot, header.titleFilter.getLeft());
+            header.translate.setVisibility(View.VISIBLE);
+            header.relayout();
+            assertEquals(spot, header.titleFilter.getRight());
+
+            // TikTok hides the title row: nothing is measured off a row that isn't there.
+            header.titleRow.setVisibility(View.GONE);
+            header.relayout();
+            assertEquals(0, header.titleFilterMargin());
+            header.titleRow.setVisibility(View.VISIBLE);
+            header.relayout();
+            assertEquals(spot, header.titleFilter.getRight());
+
+            // Paused, Hushfeed leaves TikTok's row alone.
+            PausedProcess.set(true);
+            try {
+                header.relayout();
+                assertEquals(0, header.titleFilterMargin());
+                assertEquals(filterSpot, header.titleFilter.getLeft());
+            } finally {
+                PausedProcess.set(false);
+            }
+            header.relayout();
+            assertEquals(spot, header.titleFilter.getRight());
+
+            ((ViewGroup) header.bar.getParent()).removeView(header.bar);
+            assertEquals("detached, the filter has TikTok's margin", 0, header.titleFilterMargin());
         }
     }
 

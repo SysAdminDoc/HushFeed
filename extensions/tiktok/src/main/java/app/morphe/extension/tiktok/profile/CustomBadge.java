@@ -68,6 +68,11 @@ public final class CustomBadge {
 
     private CustomBadge() {}
 
+    /** Which kept picture is current: it moves on with each pick and each removal. */
+    static int generation() {
+        return generation;
+    }
+
     static File file(Context context) {
         return new File(context.getFilesDir(), FILE_NAME);
     }

@@ -8,12 +8,15 @@ import app.morphe.Fixtures
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.RegisterLiveness
+import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import app.morphe.util.namedRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
@@ -135,6 +138,111 @@ class LocalProfileAppearanceAnchorsTest {
             assertSame(capture, after[site.capture + 2])
             assertEquals(listOf(0, 11, 12, 6, 5), capture.namedRegisters())
             assertEquals(listOf("I", NICKNAME_OWNER, INTEGER, STRING), capture.getReference<MethodReference>()!!.parameterTypes.map(CharSequence::toString))
+        }
+    }
+
+    /**
+     * #549: with no name set, the bind hands the measured header (48.0.4 `LJJLL`) TikTok's own badge
+     * straight from v6, so neither the local check nor the picked picture reached it. That one call
+     * goes through the bridge, which selects the badge and marks the render the way the named header does.
+     */
+    @Test fun `a profile with no name set hands the measured header the selected badge under the render mark`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = find(apk)
+            val (original, site) = found.nickname
+            val measured = measured(found)
+            val stock = original.implementation!!.instructions.toList()
+            val noName = checkNotNull(original.measuredNoNameSite(measured.name)) {
+                "no single no-name call to the measured header that passes the badge on"
+            }
+            // The named header's own measured call, which never carries a badge, isn't this one and stays TikTok's.
+            val calls = stock.indices.filter { stock[it].getReference<MethodReference>()?.let { ref ->
+                ref.definingClass == NICKNAME_OWNER && ref.name == measured.name } == true }
+            assertTrue(calls.size > 1)
+            assertTrue(noName in calls)
+            assertEquals(listOf(12, 6), stock[noName].namedRegisters().take(2))
+            assertEquals(listOf(INTEGER, STRING, "I", "Z"), measured.parameterTypes.map(CharSequence::toString))
+
+            val patched = MutableMethod(original)
+            val before = patched.implementation!!.instructions.toList()
+            patched.replaceMeasuredNoName(noName, measured.name)
+            val after = patched.implementation!!.instructions.toList()
+            assertEquals(before.size, after.size)
+            before.forEachIndexed { index, instruction -> if (index != noName) assertSame(instruction, after[index]) }
+            assertEquals(Opcode.INVOKE_DIRECT, after[noName].opcode)
+            assertEquals("$NICKNAME_OWNER->$APPEARANCE_MEASURED($INTEGER$STRING" + "IZ)V", after[noName].getReference<MethodReference>().toString())
+            assertEquals(stock[noName].namedRegisters(), after[noName].namedRegisters())
+            // The badge branch's own edit still finds its site afterwards, the order the patch runs them in.
+            assertEquals(site, patched.nicknameAppearanceSite())
+            patched.replaceNicknameAppearance(site)
+
+            val bridge = nicknameMeasuredBridge(measured.name).implementation!!.instructions.toList()
+            val render = "$NICKNAME_OWNER->${measured.name}($INTEGER$STRING" + "IZ)V"
+            assertEquals(listOf("$NICKNAME_OWNER->$APPEARANCE_SELECT($INTEGER)$INTEGER", "$LOCAL_APPEARANCE->$BADGE_RENDER_BEGIN($INTEGER$STRING)V",
+                render, "$LOCAL_APPEARANCE->$BADGE_RENDER_END()V", render), bridge.mapNotNull { it.getReference<MethodReference>()?.toString() })
+            assertEquals(listOf("user_info_nickname"), bridge.mapNotNull { it.getReference<StringReference>()?.string })
+
+            // Another register in the badge's place, or a badge TikTok overwrote on the way, isn't hooked.
+            val args = stock[noName].namedRegisters()
+            val moved = MutableMethod(original).apply {
+                replaceInstruction(noName, "invoke-virtual { ${args.mapIndexed { at, r -> if (at == 1) 7 else r }.joinToString { "v$it" }} }, $render")
+            }
+            assertNull(moved.measuredNoNameSite(measured.name))
+            assertThrows(PatchException::class.java) { moved.replaceMeasuredNoName(noName, measured.name) }
+            val overwritten = MutableMethod(original).apply { addInstructionsWithLabels(noName, "const/4 v6, 0x0") }
+            assertNotNull(overwritten.nicknameAppearanceSite())
+            assertNull(overwritten.measuredNoNameSite(measured.name))
+        }
+    }
+
+    /**
+     * #549: the older header lays the name out only when its render key changes, and nothing in the key
+     * moved with a picked picture. The key passes through the extension between its build and the compare,
+     * after the verified decision that marks a render drawing our check.
+     */
+    @Test fun `the older header's render key goes through the extension before its compare`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = find(apk)
+            val (original, decision) = found.legacy
+            val site = checkNotNull(original.legacyCacheKeySite()) { "no single render key compare in the older header" }
+            assertTrue("the key is read before the verified decision", site.index > decision.index)
+            val stock = original.implementation!!.instructions.toList()
+            val kept = stock[site.index].getReference<FieldReference>()!!
+            assertEquals(LEGACY_NICKNAME_OWNER, kept.definingClass)
+            assertEquals(STRING, kept.type)
+
+            val patched = MutableMethod(original)
+            val before = patched.implementation!!.instructions.toList()
+            patched.replaceLegacyCacheKey(site)
+            val after = patched.implementation!!.instructions.toList()
+            assertEquals(original.implementation!!.registerCount, patched.implementation!!.registerCount)
+            assertEquals(before.size + 2, after.size)
+            before.forEachIndexed { index, instruction -> assertSame(instruction, after[index + if (index >= site.index) 2 else 0]) }
+            assertEquals("$LOCAL_APPEARANCE->$LEGACY_CACHE_KEY($STRING)$STRING", after[site.index].getReference<MethodReference>().toString())
+            assertTrue("the extension no longer declares the call", extensionSource().contains("public static String $LEGACY_CACHE_KEY(@Nullable String "))
+            assertEquals(listOf(site.key), after[site.index].namedRegisters())
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, after[site.index + 1].opcode)
+            assertEquals(listOf(site.key), after[site.index + 1].namedRegisters())
+            // The key compared, and the one kept for next time, is the extension's answer.
+            assertEquals(site.key, after[site.index + 3].namedRegisters().first())
+            assertTrue(after.drop(site.index + 4).any { it.opcode == Opcode.IPUT_OBJECT && it.namedRegisters().first() == site.key &&
+                it.getReference<FieldReference>()?.toString() == kept.toString() })
+            // The decision's edit still finds its site afterwards, the order the patch runs them in.
+            assertEquals(decision, patched.legacyAppearanceSite())
+            patched.replaceLegacyAppearance(decision)
+
+            // A key TikTok no longer keeps, or a jump onto the compare that skips the key's line, isn't hooked.
+            val store = stock.indices.first { at -> at > site.index && stock[at].opcode == Opcode.IPUT_OBJECT &&
+                stock[at].getReference<FieldReference>()?.toString() == kept.toString() }
+            val unkept = MutableMethod(original).apply { replaceInstruction(store, "nop") }
+            assertNull(unkept.legacyCacheKeySite())
+            assertThrows(PatchException::class.java) { unkept.replaceLegacyCacheKey(site) }
+            val jumped = MutableMethod(original).apply {
+                val compare = implementation!!.instructions.toList()[site.index] as BuilderInstruction
+                addInstructionsWithLabels(1, "goto/16 :key_compare", ExternalLabel("key_compare", compare))
+            }
+            assertNotNull(jumped.legacyAppearanceSite())
+            assertNull(jumped.legacyCacheKeySite())
         }
     }
 
@@ -329,6 +437,7 @@ class LocalProfileAppearanceAnchorsTest {
                     add(nicknameAppendBridge(protocolGetter, owner))
                 }
                 add(nicknameAddNameBridge())
+                add(nicknameMeasuredBridge(measured(found).name))
                 add(nicknameCachedBridge())
                 for (callback in listOf(NICKNAME_REPAINT, NAVBAR_NICKNAME_REPAINT, NAVBAR_ADD_NAME_REPAINT)) {
                     add(nicknameCurrentBridge(protocolGetter, callback))
@@ -687,13 +796,19 @@ class LocalProfileAppearanceAnchorsTest {
         }
     }
 
+    /** The measured header the named header hands its badge to (48.0.4 `LJJLL`). */
+    private fun measured(found: Found): Method = badgeSpanRenderers(found.classes.getValue(NICKNAME_OWNER),
+        found.classes.getValue(NAVBAR_NICKNAME_OWNER), found.legacy.first).single { it.second == HEADER_LAYOUT_BADGE_SPAN }.first
+
     /** The badge the extension hands TikTok for the own profile, a bare resource id that moves with each build. */
-    private fun extensionBadge(): Int {
-        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
-        val source = File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/LocalProfileAppearance.java")
-        return checkNotNull(Regex("""VERIFIED_BADGE = 0x([0-9a-f]{8});""").find(source.readText())) {
+    private fun extensionBadge(): Int =
+        checkNotNull(Regex("""VERIFIED_BADGE = 0x([0-9a-f]{8});""").find(extensionSource())) {
             "LocalProfileAppearance no longer declares VERIFIED_BADGE"
         }.groupValues[1].toLong(16).toInt()
+
+    private fun extensionSource(): String {
+        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+        return File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/LocalProfileAppearance.java").readText()
     }
 
     /** The class and every superclass and interface the build itself defines. */

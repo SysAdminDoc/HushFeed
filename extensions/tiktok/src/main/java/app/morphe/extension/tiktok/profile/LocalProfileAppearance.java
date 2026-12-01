@@ -93,6 +93,18 @@ public final class LocalProfileAppearance {
         if (LEGACY_NICKNAME.equals(localCheck.get())) localCheck.remove();
     }
 
+    /**
+     * The older header's render key, read after its verified decision and before it lays the name
+     * out (#549). TikTok skips that layout while the key matches the last one, and nothing in the
+     * key changes when a badge picture is picked, so the blue check it drew stayed until a restart.
+     * While this render draws the local check, the key carries which picture is kept, so a pick or
+     * a removal lays the name out again. Any other render keeps TikTok's key as it is.
+     */
+    @Nullable public static String legacyCacheKey(@Nullable String nativeKey) {
+        if (nativeKey == null || !LEGACY_NICKNAME.equals(localCheck.get())) return nativeKey;
+        return nativeKey + "|hushfeed badge " + CustomBadge.generation();
+    }
+
     /** Sets the span where TikTok would have, with the picked picture standing in for a check that's ours. */
     private static void placeBadge(SpannableStringBuilder text, Object span, int start, int end, int flags,
             String component, String path) {

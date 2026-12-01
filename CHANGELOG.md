@@ -33,6 +33,7 @@ Every Hushfeed release, newest first.
 * With `LIVE profile card background` on black or dark gray, the card's white boxes and round buttons no longer sit on it as pale patches, and its dark icons don't vanish. Each gray box now sits a shade lighter than the card with its text in the card's text color, and a one-color icon takes the text color too. Picking white over TikTok's dark card works the same way in reverse (#581).
 * `AMOLED dark theme` is now picked in Morphe Manager's simple mode. Its `AMOLED dark mode` switch in App starts off, so dark mode keeps TikTok's own grays until you turn it on and restart TikTok. If you had it on before this update, it stays on (#521).
 * New `Search in the bottom bar` switch in Feed tabs. It adds a Search tab after your last bottom tab that opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. It starts off, and `Search instead of Home` takes its place while that one's on (#558).
+* With no name set on your profile, TikTok's newer profile header shows the `Local verified badge` check and your `Badge picture` again. On the older header, picking or removing a badge picture shows up when you go back to your profile, without a restart (#549).
 
 ### Build
 

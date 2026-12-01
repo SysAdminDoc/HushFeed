@@ -80,6 +80,10 @@ internal const val APPEARANCE_CURRENT = "hushfeedCurrentNicknameRepaint"
 internal const val APPEARANCE_APPEND = "hushfeedAppendLocalNickname"
 internal const val APPEARANCE_ADD_NAME = "hushfeedAddNameText"
 internal const val APPEARANCE_CACHED = "hushfeedNativeNicknameCached"
+/** The bind's measured header call for a profile with no name set, which TikTok makes with its own badge only (#549). */
+internal const val APPEARANCE_MEASURED = "hushfeedMeasuredNickname"
+/** The extension call that ties the older header's render key to the kept badge picture (#549). */
+internal const val LEGACY_CACHE_KEY = "legacyCacheKey"
 /** Extension calls that mark a render drawing the local check and set each renderer's badge span (#549). */
 internal const val BADGE_RENDER_BEGIN = "beginBadgeRender"
 internal const val BADGE_RENDER_END = "endBadgeRender"
@@ -121,6 +125,7 @@ internal data class NicknameAppearanceSite(val branch: Int, val target: Int, val
 internal data class NoticeAppearanceSite(val index: Int, val visibility: Int, val view: Int)
 internal data class NavbarAppearanceSite(val branch: Int, val target: Int, val render: Int,
     val capture: Int, val addNameCapture: Int, val cached: Int)
+internal data class LegacyCacheKeySite(val index: Int, val key: Int)
 
 /** Whether some path leads from the instruction at [from] on to the one at [to]. */
 private fun ControlFlow.reaches(from: Int, to: Int): Boolean {
@@ -134,6 +139,32 @@ private fun ControlFlow.reaches(from: Int, to: Int): Boolean {
         pending += normal[at] + exceptional[at]
     }
     return false
+}
+
+/**
+ * The writes of [register] whose value can still be in it when the instruction at [site] runs. A later
+ * write ends a value's reach, except on its exception edges, since a throw comes before the write.
+ */
+private fun ControlFlow.reachingWrites(register: Int, site: Int): Set<Int> {
+    fun writes(at: Int): Boolean {
+        val written = (instructions[at] as? OneRegisterInstruction)?.registerA ?: return false
+        val opcode = instructions[at].opcode
+        return opcode.setsRegister() && (written == register || (opcode.setsWideRegister() && written + 1 == register))
+    }
+    return instructions.indices.filter { from ->
+        if (!writes(from)) return@filter false
+        val seen = BooleanArray(instructions.size)
+        val pending = ArrayDeque(normal[from])
+        while (pending.isNotEmpty()) {
+            val at = pending.removeFirst()
+            if (at == site) return@filter true
+            if (seen[at]) continue
+            seen[at] = true
+            if (!writes(at)) pending += normal[at]
+            pending += exceptional[at]
+        }
+        false
+    }.toSet()
 }
 
 /** Whether [register] still holds the copy the method's first instruction made whenever [site] runs. */
@@ -221,6 +252,51 @@ internal fun Method.nicknameAppearanceSite(): NicknameAppearanceSite? {
     } ?: return null
     if (boxed < 1 || code[boxed - 1].getReference<FieldReference>()?.toString() != "LX/0GqG;->LIZ:I" || nullValue <= capture) return null
     return NicknameAppearanceSite(branch, target(code, branch)!!, render, capture)
+}
+
+/**
+ * The bind's call to the measured header [measured] when the profile has no name set (48.0.4 `LJJLL`
+ * at 0x02aa, with the Add name text). It hands on v6 as TikTok left it, the same native badge or null
+ * the badge branch reads, so the local check never reached that header (#549).
+ */
+internal fun Method.measuredNoNameSite(measured: String): Int? {
+    val branch = nicknameAppearanceSite()?.branch ?: return null
+    val code = implementation!!.instructions.toList()
+    val site = code.indices.singleOrNull { at -> code[at].opcode == Opcode.INVOKE_VIRTUAL &&
+        code[at].calls("$NICKNAME_OWNER->$measured($INTEGER$STRING" + "IZ)V") && code[at].registers()?.take(2) == listOf(12, 6)
+    } ?: return null
+    val flow = ControlFlow.of(this)
+    val badge = flow.reachingWrites(6, branch)
+    return site.takeIf { badge.isNotEmpty() && flow.reachingWrites(6, site) == badge }
+}
+
+/**
+ * Where the older header has built its render key and is about to compare it with the one it kept
+ * (48.0.4 `Js` 0x010a). The key is a StringBuilder turned String, read against a String field of the
+ * component with Kotlin's equals, and stored in that field when they differ. TikTok skips laying the
+ * name out while they match, and the key has nothing of the badge picture in it.
+ */
+internal fun Method.legacyCacheKeySite(): LegacyCacheKeySite? {
+    if (legacyAppearanceSite() == null) return null
+    val code = implementation!!.instructions.toList()
+    val site = code.indices.mapNotNull { at ->
+        if (at < 2 || at + 1 >= code.size || code[at].opcode != Opcode.IGET_OBJECT) return@mapNotNull null
+        val field = code[at].getReference<FieldReference>() ?: return@mapNotNull null
+        val built = code[at - 2].getReference<MethodReference>() ?: return@mapNotNull null
+        if (field.definingClass != LEGACY_NICKNAME_OWNER || field.type != STRING || code[at - 2].opcode != Opcode.INVOKE_STATIC ||
+            built.returnType != STRING || built.parameterTypes.map(CharSequence::toString) != listOf("Ljava/lang/StringBuilder;") ||
+            code[at - 1].opcode != Opcode.MOVE_RESULT_OBJECT) return@mapNotNull null
+        val key = code[at - 1].namedRegisters().single()
+        if (!code[at + 1].calls("Lkotlin/jvm/internal/Intrinsics;->LJFF($OBJECT$OBJECT)Z") ||
+            code[at + 1].registers() != listOf(key, code[at].namedRegisters().first())) return@mapNotNull null
+        val kept = code.indices.any { it > at && code[it].opcode == Opcode.IPUT_OBJECT &&
+            code[it].namedRegisters().first() == key && code[it].getReference<FieldReference>()?.toString() == field.toString() }
+        LegacyCacheKeySite(at, key).takeIf { kept && key in 0..15 }
+    }.singleOrNull() ?: return null
+    // Only the key's own line runs into the field read, so no path skips the key's local part.
+    val flow = ControlFlow.of(this)
+    return site.takeIf { flow.instructions.indices.none { at -> at != site.index - 1 &&
+        (site.index in flow.normal[at] || site.index in flow.exceptional[at]) } }
 }
 
 internal fun Method.nicknameRepaintSite(): Int? {
@@ -625,6 +701,26 @@ internal fun nicknameRenderBridge(owner: String = NICKNAME_OWNER) = bridge(owner
         return-void
     """)
 
+/**
+ * The bind's measured header call for a profile with no name set (#549), [measured] being that header
+ * (48.0.4 `LJJLL`). The badge is chosen the way the named header's is, and the render is marked while
+ * it runs, so the badge span it sets carries the picked picture only when the check is ours.
+ */
+internal fun nicknameMeasuredBridge(measured: String) = bridge(NICKNAME_OWNER, APPEARANCE_MEASURED,
+    listOf(INTEGER, STRING, "I", "Z"), "V", 2, instructions = """
+        invoke-direct { p0, p1 }, $NICKNAME_OWNER->$APPEARANCE_SELECT($INTEGER)$INTEGER
+        move-result-object v0
+        if-eqz v0, :native_measured
+        const-string v1, "${component(NICKNAME_OWNER)}"
+        invoke-static { p1, v1 }, $LOCAL_APPEARANCE->$BADGE_RENDER_BEGIN($INTEGER$STRING)V
+        invoke-virtual { p0, v0, p2, p3, p4 }, $NICKNAME_OWNER->$measured($INTEGER${STRING}IZ)V
+        invoke-static {}, $LOCAL_APPEARANCE->$BADGE_RENDER_END()V
+        return-void
+        :native_measured
+        invoke-virtual { p0, p1, p2, p3, p4 }, $NICKNAME_OWNER->$measured($INTEGER${STRING}IZ)V
+        return-void
+    """)
+
 internal fun nicknameBeginBridge(getter: Method, owner: String) = bridge(owner, APPEARANCE_BEGIN,
     emptyList(), "V", 3, instructions = """
         ${uidRead(getter, 0, 2, "identity_ready")}
@@ -747,6 +843,26 @@ internal fun MutableMethod.replaceNicknameAppearance(site: NicknameAppearanceSit
     replaceInstruction(site.branch, "invoke-direct { p0, v6 }, $NICKNAME_OWNER->$APPEARANCE_SELECT($INTEGER)$INTEGER")
     addInstructionsWithLabels(site.branch + 1, "move-result-object v0\nif-nez v0, :native_badge_layout",
         ExternalLabel("native_badge_layout", target))
+}
+
+/** The no-name measured call keeps its registers and goes through the bridge, before the bind's other edits move it. */
+internal fun MutableMethod.replaceMeasuredNoName(site: Int, measured: String) {
+    if (measuredNoNameSite(measured) != site) throw PatchException("$APPEARANCE: no-name measured header changed")
+    val args = implementation!!.instructions.toList()[site].registers()!!
+    replaceInstruction(site, "invoke-direct { ${args.joinToString { "v$it" }} }, " +
+        "$NICKNAME_OWNER->$APPEARANCE_MEASURED($INTEGER$STRING" + "IZ)V")
+}
+
+/**
+ * The key passes through the extension between its build and the compare, so the key the component
+ * keeps for next time carries the badge picture too. Nothing jumps onto the compare's field read.
+ */
+internal fun MutableMethod.replaceLegacyCacheKey(site: LegacyCacheKeySite) {
+    if (legacyCacheKeySite() != site) throw PatchException("$APPEARANCE: older header render key changed")
+    addInstructionsWithLabels(site.index, """
+        invoke-static { v${site.key} }, $LOCAL_APPEARANCE->$LEGACY_CACHE_KEY($STRING)$STRING
+        move-result-object v${site.key}
+    """)
 }
 
 internal fun MutableMethod.replaceNicknameRepaint(index: Int) {
@@ -930,8 +1046,14 @@ internal fun hookLocalProfileAppearance() {
     val badgeSpans = badgeSpanRenderers(nicknameOwner, navbarOwner, legacy.first).map { (renderer, hook) ->
         Triple(renderer, hook, renderer.badgeSpanSites()?.size ?: throw PatchException("$APPEARANCE: missing badge span in ${renderer.name}"))
     }
+    val measured = badgeSpans.single { it.second == HEADER_LAYOUT_BADGE_SPAN }.first.name
+    val noName = nickname.first.measuredNoNameSite(measured)
+        ?: throw PatchException("$APPEARANCE: missing no-name measured header")
+    val legacyKey = legacy.first.legacyCacheKeySite()
+        ?: throw PatchException("$APPEARANCE: missing older header render key")
     val added = mapOf(LEGACY_NICKNAME_OWNER to listOf(APPEARANCE_LEGACY),
-        NICKNAME_OWNER to listOf(APPEARANCE_SELECT, APPEARANCE_RENDER, APPEARANCE_BEGIN, APPEARANCE_APPEND, APPEARANCE_ADD_NAME),
+        NICKNAME_OWNER to listOf(APPEARANCE_SELECT, APPEARANCE_RENDER, APPEARANCE_BEGIN, APPEARANCE_APPEND, APPEARANCE_ADD_NAME,
+            APPEARANCE_MEASURED),
         NAVBAR_NICKNAME_OWNER to listOf(APPEARANCE_SELECT, APPEARANCE_RENDER, APPEARANCE_BEGIN, APPEARANCE_APPEND, APPEARANCE_CACHED),
         NICKNAME_REPAINT to listOf(APPEARANCE_CURRENT), NAVBAR_NICKNAME_REPAINT to listOf(APPEARANCE_CURRENT),
         NAVBAR_ADD_NAME_REPAINT to listOf(APPEARANCE_CURRENT), RESTRICTION_OWNER to listOf(APPEARANCE_NOTICE))
@@ -950,14 +1072,19 @@ internal fun hookLocalProfileAppearance() {
         mutableClassDefBy(owner).methods.add(nicknameAppendBridge(protocolGetter, owner))
     }
     mutableClassDefBy(NICKNAME_OWNER).methods.add(nicknameAddNameBridge())
+    mutableClassDefBy(NICKNAME_OWNER).methods.add(nicknameMeasuredBridge(measured))
     mutableClassDefBy(NAVBAR_NICKNAME_OWNER).methods.add(nicknameCachedBridge())
     for (callback in listOf(NICKNAME_REPAINT, NAVBAR_NICKNAME_REPAINT, NAVBAR_ADD_NAME_REPAINT)) {
         mutableClassDefBy(callback).methods.add(nicknameCurrentBridge(protocolGetter, callback))
     }
     mutableClassDefBy(RESTRICTION_OWNER).methods.add(noticeAppearanceBridge(protocolGetter))
+    // The key's site is found through the native decision, so it goes in while that decision is still TikTok's.
+    mutable(legacy.first).replaceLegacyCacheKey(legacyKey)
     mutable(legacy.first).replaceLegacyAppearance(legacy.second)
     for ((renderer, hook, sites) in badgeSpans) mutable(renderer).replaceBadgeSpans(sites, hook)
     mutable(nickname.first).replaceNicknameAddName(addName)
+    // Before the badge branch becomes the selection, which the no-name site is checked against.
+    mutable(nickname.first).replaceMeasuredNoName(noName, measured)
     mutable(nickname.first).replaceNicknameAppearance(nickname.second)
     mutable(nickname.first).trackNicknameBinding()
     mutable(repaint.first).replaceNicknameRepaint(repaint.second)

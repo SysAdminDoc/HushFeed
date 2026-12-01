@@ -301,6 +301,40 @@ public class CustomBadgeTest {
         assertSame(check, placed(LocalProfileAppearance::headerBadgeSpan, check));
     }
 
+    /**
+     * The older header skips laying your name out while its render key matches the last one, and the
+     * key never changed with a pick, so the blue check stayed until a restart. While it draws our check
+     * the key follows the kept picture, and any other render keeps TikTok's key as it is.
+     */
+    @Test public void theOlderHeaderLaysYourNameOutAgainWhenThePictureChanges() throws Exception {
+        String tiktoks = "me|true|false|false|false|0|42.0";
+        assertSame("no render drawing our check", tiktoks, LocalProfileAppearance.legacyCacheKey(tiktoks));
+
+        assertEquals(Boolean.TRUE, LocalProfileAppearance.legacyBadge(Boolean.FALSE, "account-a", LocalProfileAppearance.LEGACY_NICKNAME));
+        String blueCheck = LocalProfileAppearance.legacyCacheKey(tiktoks);
+        assertEquals("the same render twice skips the layout, as TikTok meant", blueCheck,
+                LocalProfileAppearance.legacyCacheKey(tiktoks));
+        pick(png(64, 64, Color.RED));
+        String red = LocalProfileAppearance.legacyCacheKey(tiktoks);
+        assertNotEquals("a pick left the key as it was, so the blue check stays", blueCheck, red);
+        pick(png(64, 64, Color.GREEN));
+        String green = LocalProfileAppearance.legacyCacheKey(tiktoks);
+        assertNotEquals("a second pick left the key as it was", red, green);
+        CustomBadge.remove(context);
+        assertNotEquals("a removal left the key as it was, so the picture stays", green,
+                LocalProfileAppearance.legacyCacheKey(tiktoks));
+        assertTrue("TikTok's own key parts are kept", red.startsWith(tiktoks));
+        assertNull(LocalProfileAppearance.legacyCacheKey(null));
+
+        // TikTok's own check, someone else's header and the newer headers' marks leave the key alone.
+        assertEquals(Boolean.TRUE, LocalProfileAppearance.legacyBadge(Boolean.TRUE, "account-a", LocalProfileAppearance.LEGACY_NICKNAME));
+        assertSame(tiktoks, LocalProfileAppearance.legacyCacheKey(tiktoks));
+        assertEquals(Boolean.FALSE, LocalProfileAppearance.legacyBadge(Boolean.FALSE, "account-b", LocalProfileAppearance.LEGACY_NICKNAME));
+        assertSame(tiktoks, LocalProfileAppearance.legacyCacheKey(tiktoks));
+        LocalProfileAppearance.beginBadgeRender(null, LocalProfileAppearance.NICKNAME);
+        assertSame(tiktoks, LocalProfileAppearance.legacyCacheKey(tiktoks));
+    }
+
     @Test public void withNoPictureOrANonBadgeSpanTikToksSpanIsSetAsIs() {
         BlueCheck check = new BlueCheck();
         LocalProfileAppearance.beginBadgeRender(null, LocalProfileAppearance.NICKNAME);

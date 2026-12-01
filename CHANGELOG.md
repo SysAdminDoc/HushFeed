@@ -10,6 +10,7 @@ Every Hushfeed release, newest first.
 * New `Swipe alerts away sideways` switch on the Inbox page, under Controls. With it on, a banner TikTok slides in over the app, like someone sending you new messages, goes away with a swipe left or right. Swiping it up and tapping it work as before. It starts off (#577).
 * New `Hide the quick comment bar` switch on the Feed screen page, after the repost chip one. It takes out the Comment bar with one-tap emoji TikTok puts under some videos, like your friends' posts, and the comment button on the right still opens the comments. It starts off and needs a restart (#576).
 * The comment filter button moves out of the translate button's way on accounts where TikTok puts it in the row with the comment count. In 0.86.0 it still sat on top of translate there (#558).
+* `Hide surveys` also takes away the Interested and Not interested buttons TikTok puts under some videos to learn what you like, and the Follow and Not interested pair some videos get in the same spot (#439).
 
 ### Build
 

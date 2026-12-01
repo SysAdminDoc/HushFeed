@@ -299,6 +299,40 @@ public class FeedOverlayControlsTest {
     }
 
     /**
+     * Issue #439: kamik-hub's Not interested and Interested pills came from the bottom button
+     * container's relation buttons, which Hide surveys never reached. They go with that switch
+     * now, no other overlay switch drops them, and Pause leaves them to TikTok.
+     */
+    @Test public void theRelationButtonsGoWithSurveysAndHonourPause() {
+        try {
+            assertFalse(FeedOverlayControls.relationButtonsHidden());
+            assertFalse(FeedOverlayControls.feedbackButtonsHidden());
+            Settings.HIDE_REPOST_CHIP.save(true);
+            Settings.HIDE_QUICK_COMMENT_BAR.save(true);
+            assertFalse("another overlay switch dropped the buttons", FeedOverlayControls.relationButtonsHidden());
+            assertFalse("another overlay switch dropped the pills", FeedOverlayControls.feedbackButtonsHidden());
+            Settings.HIDE_REPOST_CHIP.resetToDefault();
+            Settings.HIDE_QUICK_COMMENT_BAR.resetToDefault();
+            Settings.HIDE_FEED_SURVEYS.save(true);
+            assertTrue(FeedOverlayControls.relationButtonsHidden());
+            // kamik-hub's pills on 0.86.0 came from the onboarding survey's early feedback trigger.
+            assertTrue(FeedOverlayControls.feedbackButtonsHidden());
+            PausedProcess.set(true);
+            assertFalse("a paused Hushfeed still dropped the buttons", FeedOverlayControls.relationButtonsHidden());
+            assertFalse("a paused Hushfeed still dropped the pills", FeedOverlayControls.feedbackButtonsHidden());
+            PausedProcess.set(false);
+            assertTrue(String.join(" ", HookStatus.report()).contains("relation buttons"));
+            assertTrue(String.join(" ", HookStatus.report()).contains("early feedback buttons"));
+        } finally {
+            PausedProcess.set(false);
+            HookStatus.clear();
+            Settings.HIDE_FEED_SURVEYS.resetToDefault();
+            Settings.HIDE_REPOST_CHIP.resetToDefault();
+            Settings.HIDE_QUICK_COMMENT_BAR.resetToDefault();
+        }
+    }
+
+    /**
      * Issue #576: the quick comment bar under friends' videos has its own switch. Hide comment
      * typing suggestions only took the emoji out of it, and Hide surveys isn't about it.
      */

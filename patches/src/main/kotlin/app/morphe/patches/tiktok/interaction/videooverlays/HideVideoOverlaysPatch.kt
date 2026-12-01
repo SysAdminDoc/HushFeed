@@ -137,6 +137,28 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the interest buttons on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The same buttons from the feed's bottom button container (#439), the relation buttons:
+        // required where RelationButtonsAnchorsTest holds the trigger, its reader and the check
+        // beside it, left out with a note anywhere else.
+        val relationButtons = try {
+            resolveRelationButtons(PATCH_NAME, RelationButtonTriggerFingerprint.method) { type ->
+                mutableClassDefByOrNull(type)?.methods
+            }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the relation buttons on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        // The onboarding survey's two pills in the same container (#439, 0.86.0), the same way:
+        // required where RelationButtonsAnchorsTest holds the early feedback trigger's answer.
+        val earlyFeedbackButtons = try {
+            val base = classDefByOrNull(CELL_TRIGGER) ?: throw PatchException("$PATCH_NAME: $CELL_TRIGGER isn't in this TikTok.")
+            resolveEarlyFeedbackButtons(PATCH_NAME, base) { type -> mutableClassDefByOrNull(type)?.methods }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the early feedback buttons on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The quick comment bar under friends' videos (#576), the same way: required where
         // QuickCommentBarAnchorsTest holds each trigger's answer, left out with a note anywhere else.
         val quickCommentBar = try {
@@ -273,6 +295,8 @@ val hideVideoOverlaysPatch = bytecodePatch(
         // The interest buttons go with Hide surveys; the switch decides in the extension.
         interestButtons?.dropInterestButtons(PATCH_NAME)
         interestButtons?.reportFeedComponents()
+        relationButtons?.dropRelationButtons(PATCH_NAME)
+        earlyFeedbackButtons?.dropEarlyFeedbackButtons(PATCH_NAME)
         if (quickCommentBar != null) {
             quickCommentBar.dropQuickCommentBar(PATCH_NAME)
             status.addInstruction(

@@ -3851,3 +3851,7 @@ Comment panel width	عرض لوحة التعليقات
 How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.	مقدار ما تأخذه التعليقات من عرض النافذة حين تكون بجانب الفيديو. القيمة 0 تُبقي عرض TikTok. أعد تشغيل TikTok لتطبيق هذا.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	عرض TikTok
+# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
+Search in the bottom bar	البحث في الشريط السفلي
+# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
+Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	يضيف تبويب «بحث» بعد آخر تبويب في الشريط السفلي. النقر عليه يفتح بحث TikTok، وتبقى الرئيسية والأصدقاء وصندوق الوارد والملف الشخصي في أماكنها. يحل «البحث بدلاً من الرئيسية» محله ما دام مفعلا.

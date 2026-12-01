@@ -3575,3 +3575,7 @@ Comment panel width	Ширина на панела с коментари
 How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.	Каква част от ширината на прозореца заемат коментарите, докато са до видеото. 0 запазва ширината на TikTok. Рестартирай TikTok, за да се приложи това.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	Ширината на TikTok
+# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
+Search in the bottom bar	„Търсене“ в долната лента
+# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
+Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Добавя раздел „Търсене“ след последния ти долен раздел. Докосването отваря търсенето на TikTok, а „Начало“, „Приятели“, „Входящи“ и „Профил“ остават на местата си. Опцията Търсене вместо „Начало“ го заменя, докато е включена.

@@ -3572,3 +3572,7 @@ Comment panel width	Largura do painel de comentários
 How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.	Quanto da largura da janela os comentários ocupam quando estão ao lado do vídeo. 0 mantém a largura do TikTok. Reinicie o TikTok para aplicar.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	Largura do TikTok
+# context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search
+Search in the bottom bar	Pesquisa na barra de baixo
+# context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
+Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Adiciona uma aba Pesquisa depois da sua última aba de baixo. Um toque abre a pesquisa do TikTok, e Início, Amigos, Caixa de entrada e Perfil ficam onde estão. Pesquisar no lugar de Início substitui ela enquanto estiver ligado.

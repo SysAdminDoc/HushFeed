@@ -81,7 +81,8 @@ public class LaunchCrashCleanupTest {
         Map<String, List<String>> expected = new TreeMap<>();
         expected.put("comment/StickerRecents.java", Arrays.asList("PREFS_NAME"));
         expected.put("diagnostics/JavaCrashCapture.java", Arrays.asList("PREFS_NAME"));
-        expected.put("download/SavedStickerSaves.java", Arrays.asList("PREFS_NAME", "PREFS_NAME", "PREFS_NAME"));
+        expected.put("download/SavedStickerSaves.java", Arrays.asList(
+                "PREFS_NAME", "PREFS_NAME", "PREFS_NAME", "PREFS_NAME"));
         expected.put("featuregatelab/FeatureGateLabStore.java", Arrays.asList("PREFS_NAME"));
         expected.put("feed/LiteVideoRegion.java", Arrays.asList("PREFS_NAME"));
         expected.put("ghostmode/LocalLikes.java", Arrays.asList("PREFS_NAME"));

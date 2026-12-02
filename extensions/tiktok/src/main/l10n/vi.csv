@@ -3293,7 +3293,7 @@ Keep two letters for,Giữ hai chữ cái cho
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Các quốc gia giữ hai chữ cái khi chọn Ba chữ cái. Ngăn cách các mã bằng dấu phẩy, như FJ, PNG."
 "%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s không phải mã quốc gia. Dùng hai hoặc ba chữ cái, như FJ hoặc FJI."
 Accent color,Màu nhấn
-The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.,Màu của các nút và chữ đỏ trong TikTok. Như khi vá giữ màu đã chọn khi vá. Dấu cộng theo dõi và các chấm chưa đọc luôn giữ màu đó.
+"The color of TikTok's buttons and red text, the follow plus and the unread dots. As patched keeps the one picked while patching.","Màu của các nút và chữ đỏ trong TikTok, dấu cộng theo dõi và các chấm chưa đọc. Như khi vá giữ màu đã chọn khi vá."
 As patched,Như khi vá
 TikTok red,Đỏ TikTok
 Blue,Xanh dương
@@ -3364,3 +3364,8 @@ The LIVE stayed at %1$s,LIVE vẫn ở %1$s
 Auto,Tự động
 "Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.","Đặt một nút vào cửa sổ thu nhỏ của video để mở menu Hushfeed với Lưu video, Sao chép tên người dùng và Chia sẻ. Video trước chuyển vào menu, và cả Video tiếp theo khi cửa sổ ở kích thước nhỏ nhất. Video vẫn tiếp tục phát trong cửa sổ."
 No picture from this LIVE yet,LIVE này chưa có hình
+Like color,Màu thích
+The heart on a video you liked and its animation. As patched keeps the color picked while patching.,Trái tim trên video bạn đã thích và hiệu ứng của nó. Như khi vá giữ màu đã chọn khi vá.
+Save color,Màu lưu
+The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.,Dấu trang trên video bạn đã lưu vào Yêu thích và hiệu ứng của nó. Như khi vá giữ màu đã chọn khi vá.
+TikTok yellow,Vàng TikTok

@@ -87,6 +87,29 @@ public final class AccentColors {
         return (literal & 0xFF000000) | rgb(hue, saturation, lightness);
     }
 
+    /** What {@link #familyShade} answers for a color that isn't a shade of the source. */
+    public static final int NOT_A_SHADE = -1;
+
+    /**
+     * [rgb] moved from [source]'s family to [target]'s, the way the patch moves the like heart's and
+     * the save bookmark's pictures: the hue turns by the target's turn, saturation scales and
+     * lightness keeps its distance, so a picture's darker edges stay darker. {@link #NOT_A_SHADE}
+     * when [rgb] isn't a shade of [source]: more than 25 degrees round the color wheel, washed out,
+     * or near black or white. White highlights and gray shadows stay as they are.
+     */
+    public static int familyShade(int rgb, int source, int target) {
+        double[] from = hsl(rgb & 0xFFFFFF);
+        double[] base = hsl(source & 0xFFFFFF);
+        double turn = Math.abs(from[0] - base[0]);
+        turn = Math.min(turn, 360.0 - turn);
+        if (turn > 25.0 || from[1] < 0.35 || from[2] < 0.15 || from[2] > 0.9) return NOT_A_SHADE;
+        double[] to = hsl(target & 0xFFFFFF);
+        double hue = ((to[0] + from[0] - base[0]) % 360.0 + 360.0) % 360.0;
+        double saturation = base[1] == 0.0 ? to[1] : clamp(from[1] * to[1] / base[1]);
+        double lightness = clamp(from[2] + to[2] - base[2]);
+        return rgb(hue, saturation, lightness);
+    }
+
     /** The index in [colors] (each 0xRRGGBB) of the one nearest [rgb] by eye, or -1 for none. */
     public static int nearest(int rgb, List<Integer> colors) {
         double[] wanted = lab(rgb);

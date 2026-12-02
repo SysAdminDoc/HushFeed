@@ -35,6 +35,7 @@ import app.morphe.extension.tiktok.settings.preference.SwitchListPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
 import app.morphe.extension.tiktok.theme.AccentColors;
 import app.morphe.extension.tiktok.theme.AccentPick;
+import app.morphe.extension.tiktok.theme.ReactionPick;
 
 /**
  * The app around the feed: its layout, search, the profile, posting and the system it runs on. The
@@ -69,11 +70,24 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
         return values.toArray(new String[0]);
     }
 
+    /** Save color's choices: the color rows' with TikTok's own yellow second. */
+    static final String[] SAVE_LABELS = {"As patched", "TikTok yellow", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"};
+
+    /** What Save color saves for each of {@link #SAVE_LABELS}. */
+    static String[] saveValues() {
+        List<String> values = new ArrayList<>();
+        values.add(AccentColors.AS_PATCHED);
+        values.add(ReactionPick.YELLOW);
+        values.addAll(AccentColors.PRESETS.keySet());
+        return values.toArray(new String[0]);
+    }
+
     public static boolean isAvailable() {
         return SettingsStatus.foldableSplitViewEnabled
                 || SettingsStatus.amoledDarkModeEnabled
                 || SettingsStatus.accentPickEnabled
                 || SettingsStatus.lynxTextPickEnabled
+                || SettingsStatus.reactionPickEnabled
                 || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled
                 || SettingsStatus.smallerTextSizesEnabled
@@ -192,7 +206,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             }
         }
         if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.accentPickEnabled
-                || SettingsStatus.lynxTextPickEnabled || SettingsStatus.liteDarkModeEnabled
+                || SettingsStatus.lynxTextPickEnabled || SettingsStatus.reactionPickEnabled
+                || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled
                 || SettingsStatus.smallerTextSizesEnabled || SettingsStatus.uiScaleEnabled
                 || SettingsStatus.turnOffHapticsEnabled || SettingsStatus.screenTransitionsEnabled
@@ -223,8 +238,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             // #591: the accent, switched without patching again. Custom lands on the nearest
             // color the build carries, and the editor says which.
             addPreference(new ColorPickPreference(context, "Accent color",
-                    "The color of TikTok's buttons and red text. As patched keeps the one picked "
-                            + "while patching. The follow plus and the unread dots keep that one either way.",
+                    "The color of TikTok's buttons and red text, the follow plus and the unread "
+                            + "dots. As patched keeps the one picked while patching.",
                     Settings.ACCENT_PICK, COLOR_LABELS, colorValues(), AccentPick::landsOn));
         }
         if (SettingsStatus.lynxTextPickEnabled) {
@@ -233,6 +248,18 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "The red words on TikTok's Lynx pages, like the suggested searches. As patched "
                             + "keeps the color picked while patching.",
                     Settings.LYNX_TEXT_PICK, COLOR_LABELS, colorValues(), null));
+        }
+        if (SettingsStatus.reactionPickEnabled) {
+            // #591: the liked heart and the saved bookmark, recolored as TikTok loads them, so a
+            // typed color shows exactly.
+            addPreference(new ColorPickPreference(context, "Like color",
+                    "The heart on a video you liked and its animation. As patched keeps the color "
+                            + "picked while patching.",
+                    Settings.LIKE_PICK, COLOR_LABELS, colorValues(), null));
+            addPreference(new ColorPickPreference(context, "Save color",
+                    "The bookmark on a video you saved to Favorites and its animation. As patched "
+                            + "keeps the color picked while patching.",
+                    Settings.SAVE_PICK, SAVE_LABELS, saveValues(), null));
         }
         if (SettingsStatus.smallerTextSizesEnabled) {
             // #476: the stops are on TikTok's own page, so this row only says where they are.

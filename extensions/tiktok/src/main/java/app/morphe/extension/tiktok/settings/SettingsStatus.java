@@ -112,6 +112,7 @@ public class SettingsStatus {
     public static boolean amoledDarkModeEnabled = false;
     public static boolean accentPickEnabled = false;
     public static boolean lynxTextPickEnabled = false;
+    public static boolean reactionPickEnabled = false;
     public static boolean liteDarkModeEnabled = false;
     public static boolean screenTransitionsEnabled = false;
     public static boolean appIconPickerEnabled = false;
@@ -603,6 +604,10 @@ public class SettingsStatus {
 
     public static void enableLynxTextPick() {
         lynxTextPickEnabled = true;
+    }
+
+    public static void enableReactionPick() {
+        reactionPickEnabled = true;
     }
 
     public static void enableLiteDarkMode() {

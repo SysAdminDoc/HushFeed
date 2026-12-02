@@ -3624,7 +3624,7 @@ Countries that keep their two letters with Three letters picked. Separate codes 
 # context: Settings > App, a picker under Appearance: the color of TikTok's buttons and red text, changed here without patching again
 Accent color	Akzentfarbe
 # context: Summary of the row above. As patched is a choice of Accent color. The follow plus is the small plus on a creator's picture; the unread dots are the red dots on unread things
-The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.	Die Farbe der Schaltflächen und des roten Texts in TikTok. Wie gepatcht behält die beim Patchen gewählte Farbe. Das Folgen-Plus und die Punkte für Ungelesenes behalten diese Farbe in jedem Fall.
+The color of TikTok's buttons and red text, the follow plus and the unread dots. As patched keeps the one picked while patching.	Die Farbe der Schaltflächen und des roten Texts in TikTok, des Folgen-Plus und der Punkte für Ungelesenes. Wie gepatcht behält die beim Patchen gewählte Farbe.
 # context: A choice of Accent color: keeps the color picked while patching
 As patched	Wie gepatcht
 # context: A choice of Accent color: TikTok's own red
@@ -3765,3 +3765,13 @@ Auto	Automatisch
 Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.	Setzt in das kleine Fenster eines Videos eine Taste, die das Hushfeed-Menü mit „Video speichern“, „Nutzernamen kopieren“ und „Teilen“ öffnet. „Vorheriges Video“ wandert ins Menü, bei kleinster Fenstergröße auch „Nächstes Video“. Das Video läuft im Fenster weiter.
 # context: Shown over a LIVE's small window after its next or previous arrow moved to another LIVE whose video hasn't started yet; it goes once the video shows
 No picture from this LIVE yet	Noch kein Bild von diesem LIVE
+# context: Settings > App, a picker under Appearance: the color of the heart on a liked video, changed here without patching again
+Like color	Like-Farbe
+# context: Summary of the row above. As patched is a choice of the row
+The heart on a video you liked and its animation. As patched keeps the color picked while patching.	Das Herz bei einem Video, das dir gefällt, und seine Animation. Wie gepatcht behält die beim Patchen gewählte Farbe.
+# context: Settings > App, a picker under Appearance: the color of the bookmark on a video saved to Favorites, changed here without patching again
+Save color	Speichern-Farbe
+# context: Summary of the row above. Favorites is TikTok's own name for the saved videos list
+The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.	Das Lesezeichen bei einem Video, das du in Favoriten gespeichert hast, und seine Animation. Wie gepatcht behält die beim Patchen gewählte Farbe.
+# context: A choice of Save color: TikTok's own yellow bookmark
+TikTok yellow	TikTok-Gelb

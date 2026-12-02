@@ -1483,6 +1483,7 @@ Light gray,Light gray
 Light the glass rim,Light the glass rim
 "Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.","Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up."
 Like,Like
+Like color,Like color
 Like or unlike the video,Like or unlike the video
 Like the video,Like the video
 Liked videos,Liked videos
@@ -2213,6 +2214,7 @@ Save as video,Save as video
 Save box for chat stickers,Save box for chat stickers
 Save build details,Save build details
 Save cancelled. Nothing was saved.,Save cancelled. Nothing was saved.
+Save color,Save color
 Save comments to Favorites,Save comments to Favorites
 Save cover,Save cover
 Save cover button in the share sheet,Save cover button in the share sheet
@@ -2844,9 +2846,10 @@ The already-saved check failed. Try again.,The already-saved check failed. Try a
 The backup didn't start and its partial file couldn't be removed. Delete it from the folder you chose.,The backup didn't start and its partial file couldn't be removed. Delete it from the folder you chose.
 The backup wasn't saved. Back up again when the file app is ready.,The backup wasn't saved. Back up again when the file app is ready.
 The banner at the top of the Inbox that invites you to start a group chat stops showing. Groups you're already in are unchanged.,The banner at the top of the Inbox that invites you to start a group chat stops showing. Groups you're already in are unchanged.
+The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.,The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.
 "The buttons, caption and tabs fade away instead of vanishing at once, and a touch during the fade brings them back. With Android's animations turned off they still vanish at once.","The buttons, caption and tabs fade away instead of vanishing at once, and a touch during the fade brings them back. With Android's animations turned off they still vanish at once."
 The catalog says this key is %1$s and this override is %2$s. Reset the override and make a new one.,The catalog says this key is %1$s and this override is %2$s. Reset the override and make a new one.
-The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.,The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.
+"The color of TikTok's buttons and red text, the follow plus and the unread dots. As patched keeps the one picked while patching.","The color of TikTok's buttons and red text, the follow plus and the unread dots. As patched keeps the one picked while patching."
 The comment button also opens a video's comments with its caption at the top. The caption over the video goes away while this is on.,The comment button also opens a video's comments with its caption at the top. The caption over the video goes away while this is on.
 The cover couldn't be saved. Try again.,The cover couldn't be saved. Try again.
 The diagnostic report couldn't be saved yet. Try again in a moment.,The diagnostic report couldn't be saved yet. Try again in a moment.
@@ -2869,6 +2872,7 @@ The frame couldn't be read. Try again.,The frame couldn't be read. Try again.
 The frame couldn't be saved. Try again.,The frame couldn't be saved. Try again.
 "The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up.","The glass pill's edges bend the blurred feed video behind them, like the rim of real glass, and its colors come through a little richer. Needs Blur the video behind the bar and Android 13 and up."
 The heading at the top. Leave it empty for none.,The heading at the top. Leave it empty for none.
+The heart on a video you liked and its animation. As patched keeps the color picked while patching.,The heart on a video you liked and its animation. As patched keeps the color picked while patching.
 The host can see you,The host can see you
 The host can see you now,The host can see you now
 The host sees you next time you open it,The host sees you next time you open it
@@ -3029,6 +3033,7 @@ TikTok starts as a new phone after the restart. Tap again to cancel.,TikTok star
 TikTok stopped loading more posts,TikTok stopped loading more posts
 "TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.","TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok."
 "TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first.","TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first."
+TikTok yellow,TikTok yellow
 TikTok's background play and Auto scroll,TikTok's background play and Auto scroll
 TikTok's color,TikTok's color
 TikTok's downloader: %1$s,TikTok's downloader: %1$s

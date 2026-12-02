@@ -2,7 +2,9 @@
   "patches": {
     "Accent color": [
       "ACCENT_PICK",
-      "LYNX_TEXT_PICK"
+      "LYNX_TEXT_PICK",
+      "LIKE_PICK",
+      "SAVE_PICK"
     ],
     "Activity status log": [
       "ACTIVITY_LOG"

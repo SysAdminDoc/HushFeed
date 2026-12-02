@@ -53,7 +53,8 @@ val accentColorPatch = resourcePatch(
         "Warnings stay red, and so can icons with the red drawn in. The feed's like heart and save " +
         "bookmark can take colors of their own. The buttons and red text can switch between " +
         "TikTok's red, the five colors and a color of your own later in Hushfeed settings > App, " +
-        "without patching again, and so can the text on Lynx pages.",
+        "without patching again, and so can the follow plus, the unread dots, the like heart, the " +
+        "save bookmark and the text on Lynx pages.",
     default = false,
 ) {
     category("Interface")
@@ -97,10 +98,11 @@ val accentColorPatch = resourcePatch(
         key = "inAppPicker",
         default = true,
         title = "Picker in Hushfeed settings",
-        description = "Adds Accent color and Lynx text color to Hushfeed settings > App, so the " +
-            "buttons, the red text and the text on Lynx pages can take TikTok's red, one of the five " +
+        description = "Adds Accent color, Lynx text color, Like color and Save color to Hushfeed " +
+            "settings > App, so the buttons, the red text, the follow plus, the unread dots, the text " +
+            "on Lynx pages, the like heart and the save bookmark can take TikTok's red, one of the five " +
             "colors or a color of your own without patching again. Turn this off if a 32-bit Morphe " +
-            "Manager runs out of memory: the color above then stays.",
+            "Manager runs out of memory: the colors above then stay.",
         required = false,
     )
     // The text on Lynx pages, the search page's suggested words among them, carries its own colors
@@ -108,6 +110,16 @@ val accentColorPatch = resourcePatch(
     dependsOn(lynxTextAccentPatch { followWallpaper == true || solidAccent(accent) != TIKTOK_ACCENT || inAppPicker != false })
     // The picker in Hushfeed settings rides AMOLED dark mode's theme hooks (#591).
     dependsOn(accentPickSwitchPatch { inAppPicker != false })
+    // The like heart, the save bookmark, the follow plus and the unread badges aren't theme tokens,
+    // so the picker recolors their files as TikTok loads them, from the colors patched here (#591).
+    dependsOn(reactionPickPatch({ inAppPicker != false }) { version ->
+        reactionPickFacts(
+            version,
+            checkedAccent(likeColor, "Like color"),
+            checkedAccent(saveColor, "Save color"),
+            if (followWallpaper == true) null else checkedAccent(accent),
+        )
+    })
     execute {
         // Checked before anything is read or written, so a refused color changes nothing.
         val target = checkedAccent(accent)

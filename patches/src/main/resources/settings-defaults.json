@@ -5,7 +5,9 @@
     ],
     "Accent color": [
       "accent_pick",
-      "lynx_text_pick"
+      "lynx_text_pick",
+      "like_pick",
+      "save_pick"
     ],
     "Account cleanup": [
       "tap_to_remove",
@@ -3866,6 +3868,12 @@
       "type": "boolean",
       "default": false
     },
+    "like_pick": {
+      "field": "LIKE_PICK",
+      "key": "like_pick",
+      "type": "string",
+      "default": "patched"
+    },
     "liked_grid_sort": {
       "field": "LIKED_GRID_SORT",
       "key": "liked_grid_sort",
@@ -4881,6 +4889,12 @@
       "key": "save_new_saved_stickers",
       "type": "boolean",
       "default": false
+    },
+    "save_pick": {
+      "field": "SAVE_PICK",
+      "key": "save_pick",
+      "type": "string",
+      "default": "patched"
     },
     "save_profile_picture": {
       "field": "SAVE_PROFILE_PICTURE",

@@ -166,6 +166,10 @@ public class Settings extends BaseSettings {
     public static final StringSetting ACCENT_PICK = new StringSetting("accent_pick", "patched", true);
     // The color of the red text on Lynx pages (#591), picked the same way. Read as TikTok starts.
     public static final StringSetting LYNX_TEXT_PICK = new StringSetting("lynx_text_pick", "patched", true);
+    // The liked heart's color and the saved bookmark's (#591), picked the same way; Save color also
+    // takes "yellow", TikTok's own. Read as TikTok starts.
+    public static final StringSetting LIKE_PICK = new StringSetting("like_pick", "patched", true);
+    public static final StringSetting SAVE_PICK = new StringSetting("save_pick", "patched", true);
     // TikTok Lite only: its own dark theme, which nothing in Lite lets you pick (#543). Off leaves
     // Lite on the mode it saved, light unless something saved another.
     public static final BooleanSetting LITE_DARK_MODE = new BooleanSetting("lite_dark_mode", FALSE, true);

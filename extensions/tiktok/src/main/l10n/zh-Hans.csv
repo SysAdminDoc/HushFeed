@@ -3293,7 +3293,7 @@ Keep two letters for,保留两个字母的国家
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","选择三个字母时仍保留两个字母的国家。用逗号分隔代码，如 FJ, PNG."
 "%1$s isn't a country code. Use two or three letters, like FJ or FJI.",%1$s 不是国家代码。请使用两个或三个字母，如 FJ 或 FJI.
 Accent color,强调色
-The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.,TikTok 按钮和红色文字的颜色。按补丁保留打补丁时选择的颜色。关注加号和未读圆点始终保持那个颜色.
+"The color of TikTok's buttons and red text, the follow plus and the unread dots. As patched keeps the one picked while patching.",TikTok 按钮和红色文字、关注加号和未读圆点的颜色。按补丁保留打补丁时选择的颜色.
 As patched,按补丁
 TikTok red,TikTok 红
 Blue,蓝色
@@ -3364,3 +3364,8 @@ The LIVE stayed at %1$s,LIVE 仍为 %1$s
 Auto,自动
 "Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.",在视频小窗口中放一个按钮，打开 Hushfeed 菜单，其中有保存视频、复制用户名和分享。“上一个视频”移到菜单中，窗口最小时“下一个视频”也会移入。视频继续在窗口中播放.
 No picture from this LIVE yet,此 LIVE 暂无画面
+Like color,点赞颜色
+The heart on a video you liked and its animation. As patched keeps the color picked while patching.,你点赞的视频上的爱心及其动画。按补丁保留打补丁时选择的颜色.
+Save color,收藏颜色
+The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.,你收藏的视频上的书签及其动画。按补丁保留打补丁时选择的颜色.
+TikTok yellow,TikTok 黄

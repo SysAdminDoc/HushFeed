@@ -35,10 +35,10 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * styles like a preset's and named {@code hushfeed_accent_pick_custom<n>} as a color too, and the
  * typed color takes the nearest of them by eye.
  *
- * <p>Only the theme's tokens follow the pick: the follow plus, the unread badges and the like and
- * save colors keep what was picked while patching, and the Lynx text has a row of its own. The
- * pick is read once per process, so a screen never mixes two colors: it takes effect at the next
- * start. Pausing Hushfeed reads as As patched.
+ * <p>The follow plus and the unread badges aren't theme tokens, so {@link ReactionPick} gives them
+ * the pick in a build whose patch handed it their files; the like and save colors and the Lynx
+ * text have rows of their own. The pick is read once per process, so a screen never mixes two
+ * colors: it takes effect at the next start. Pausing Hushfeed reads as As patched.
  */
 public final class AccentPick {
     static final String HOOK_FAMILY = "accent color";
@@ -116,6 +116,26 @@ public final class AccentPick {
         return index < 0 ? null : colors.get(index);
     }
 
+    /**
+     * The picked color as 0xRRGGBB, the one the buttons show: a preset's own, or the Custom color
+     * a typed one lands on. Null for As patched and whatever {@link #picked()} reads as nothing.
+     */
+    @Nullable
+    static Integer pickedColor() {
+        String pick = picked();
+        if (pick == null) return null;
+        Integer preset = AccentColors.PRESETS.get(pick);
+        if (preset != null) return preset;
+        if (!pick.startsWith(CUSTOM_KEY)) return null;
+        try {
+            int index = Integer.parseInt(pick.substring(CUSTOM_KEY.length()));
+            List<Integer> colors = customColors();
+            return index >= 0 && index < colors.size() ? colors.get(index) : null;
+        } catch (NumberFormatException notCustom) {
+            return null;
+        }
+    }
+
     private static List<Integer> customColors() {
         List<Integer> known = customColors;
         if (known != null) return known;
@@ -142,7 +162,10 @@ public final class AccentPick {
         return Collections.unmodifiableList(colors);
     }
 
-    /** Points this theme's accent tokens at the picked color. Never throws. */
+    /**
+     * Points this theme's accent tokens at the picked color, and fills the unread badges its
+     * resources hand out with it. Never throws.
+     */
     public static void apply(Resources.Theme theme) {
         if (theme == null) return;
         String pick = picked();
@@ -154,6 +177,7 @@ public final class AccentPick {
         } catch (Throwable failure) {
             HookStatus.threw(HOOK_FAMILY, "applyStyle", failure);
         }
+        ReactionPick.tintBadges(theme.getResources());
     }
 
     private static AmoledTheme.Ids ids(Resources resources, String pick) {

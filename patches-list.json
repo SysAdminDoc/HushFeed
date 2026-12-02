@@ -77,7 +77,7 @@
     },
     {
       "name": "Accent color",
-      "description": "Swaps the red of TikTok's main buttons and red text for blue, green, purple, orange, teal or a color code you type in this patch's options, or for the color of the phone's wallpaper theme on Android 12 and up. Unread dots and counts change with it. Warnings stay red, and so can icons with the red drawn in. The feed's like heart and save bookmark can take colors of their own. The buttons and red text can switch between TikTok's red, the five colors and a color of your own later in Hushfeed settings > App, without patching again, and so can the text on Lynx pages.",
+      "description": "Swaps the red of TikTok's main buttons and red text for blue, green, purple, orange, teal or a color code you type in this patch's options, or for the color of the phone's wallpaper theme on Android 12 and up. Unread dots and counts change with it. Warnings stay red, and so can icons with the red drawn in. The feed's like heart and save bookmark can take colors of their own. The buttons and red text can switch between TikTok's red, the five colors and a color of your own later in Hushfeed settings > App, without patching again, and so can the follow plus, the unread dots, the like heart, the save bookmark and the text on Lynx pages.",
       "category": "Interface",
       "use": false,
       "dependencies": [
@@ -173,7 +173,7 @@
         {
           "key": "inAppPicker",
           "title": "Picker in Hushfeed settings",
-          "description": "Adds Accent color and Lynx text color to Hushfeed settings > App, so the buttons, the red text and the text on Lynx pages can take TikTok's red, one of the five colors or a color of your own without patching again. Turn this off if a 32-bit Morphe Manager runs out of memory: the color above then stays.",
+          "description": "Adds Accent color, Lynx text color, Like color and Save color to Hushfeed settings > App, so the buttons, the red text, the follow plus, the unread dots, the text on Lynx pages, the like heart and the save bookmark can take TikTok's red, one of the five colors or a color of your own without patching again. Turn this off if a 32-bit Morphe Manager runs out of memory: the colors above then stay.",
           "required": false,
           "type": "kotlin.Boolean",
           "default": true,
@@ -191,6 +191,24 @@
         {
           "key": "lynx_text_pick",
           "title": "Default: lynx text pick",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "patched",
+          "values": null
+        },
+        {
+          "key": "like_pick",
+          "title": "Default: like pick",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "patched",
+          "values": null
+        },
+        {
+          "key": "save_pick",
+          "title": "Default: save pick",
           "description": null,
           "required": false,
           "type": "kotlin.String",
@@ -244,6 +262,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "account_cleanup_range",
+          "title": "Default: account cleanup range",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
           "values": null
         }
       ]

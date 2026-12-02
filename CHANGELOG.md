@@ -27,6 +27,7 @@ Every Hushfeed release, newest first.
 * A hold on the save button with `Hold TikTok's save button to download` on no longer speeds the video up while it saves. That happened when you were signed out, or when you pressed beside the icon on accounts where TikTok only counts the icon and its count (#499).
 * `Hide already seen videos` now also hides watched videos among the first ones TikTok shows as it opens. TikTok brings those back from what it kept last time, and they were checked before your watch record had been read (#585).
 * Exported diagnostics get a `[WHAT TIKTOK ANSWERED]` section. It says whether TikTok accepted or refused your last follow and your last like, with the code it gave and whether Hushfeed was on or paused at the time, and counts them since TikTok started. With `Log diagnostics` on it also says whether TikTok's own profile of that account still showed the follow a few seconds later, so a follow TikTok takes back afterwards shows up as one (#579).
+* That section also covers signing in. It names the last sign-in step TikTok turned down, like a code it won't send, with TikTok's error code and the reason it gave, and says when TikTok asked for a puzzle. Nothing from a sign-in TikTok accepted goes in it (#455).
 
 ### Bug Fixes
 

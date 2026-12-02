@@ -26,9 +26,10 @@ import org.robolectric.shadows.ShadowLog;
 import org.robolectric.shadows.ShadowToast;
 
 /**
- * The exported report says what TikTok answered the last follow and like. A follow TikTok
- * accepts and then undoes on its side looks on screen like one that worked (#579, Discussion
- * 553). The report only had the follow probe's own lines, which need logging on.
+ * The exported report says what TikTok answered the last follow, like and sign-in step. A follow
+ * TikTok accepts and then undoes on its side looks on screen like one that worked (#579,
+ * Discussion 553), and a sign-in code TikTok won't send says why only in its answer (#455). The
+ * report only had the follow probe's own lines, which need logging on, and no sign-in answer.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -38,6 +39,8 @@ public class FollowAnswersReportTest {
     private static final String TARGET_SEC_UID = "target-account-sec-uid";
     private static final String FOLLOW = "/aweme/v1/commit/follow/user/";
     private static final String LIKE = "/aweme/v1/commit/item/digg/";
+    private static final String SEND_CODE = "/passport/mobile/send_code/v1/";
+    private static final String MAX_ATTEMPTS = "Maximum number of attempts reached. Try again later.";
     private boolean previousDebug;
 
     @Before public void setUp() {
@@ -102,9 +105,43 @@ public class FollowAnswersReportTest {
         assertTrue(report, report.contains("likes since TikTok started: 0 accepted, 1 refused"));
     }
 
+    @Test public void aSignInCodeTikTokTurnedDownStaysInTheReport() {
+        signIn(SEND_CODE, "{\"data\":{\"captcha\":\"\",\"desc_url\":\"\",\"description\":\""
+                + MAX_ATTEMPTS + "\",\"error_code\":7},\"message\":\"error\"}");
+        // TikTok's own account refresh at a start is no step the user took, and an accepted step
+        // keeps nothing from its answer.
+        signIn("/passport/account/info/v2/", "{\"data\":{\"screen_name\":\"Dana Q\"},\"message\":\"success\"}");
+        signIn("/passport/user/login/", "{\"data\":{\"screen_name\":\"Dana Q\",\"user_id\":42},"
+                + "\"message\":\"success\"}");
+
+        String report = report();
+        assertTrue(report, report.contains("sign-in: TikTok accepted /passport/user/login/ at "));
+        assertTrue(report, report.contains(
+                "last sign-in step TikTok turned down: TikTok turned down " + SEND_CODE + " at "));
+        assertTrue(report, report.contains("(error_code 7: " + MAX_ATTEMPTS + "), with Hushfeed on"));
+        assertTrue(report, report.contains("sign-in steps since TikTok started: 1 accepted, 1 turned down"));
+        assertFalse(report, report.contains("account/info"));
+        assertFalse(report, report.contains("Dana Q"));
+        assertFalse(report, report.contains("asked for a puzzle"));
+    }
+
+    @Test public void aSignInStepTikTokWantsAPuzzleForSaysSo() {
+        signIn("/passport/user/login/", "{\"data\":{\"captcha\":\"a-puzzle\",\"description\":\"Verify to continue\","
+                + "\"error_code\":1105},\"message\":\"error\"}");
+
+        String report = report();
+        assertTrue(report, report.contains("sign-in: TikTok turned down /passport/user/login/ at "));
+        assertTrue(report, report.contains("(error_code 1105: Verify to continue), TikTok asked for a puzzle"));
+    }
+
     @Test public void nothingAnsweredLeavesTheSectionOut() {
         String report = report();
         assertFalse(report, report.contains(SECTION));
+    }
+
+    private static void signIn(String path, String body) {
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(path),
+                FollowResponseShapeTest.SsResponse.LIZJ(body, new FollowResponseShapeTest.RawResponse(200)));
     }
 
     private static String report() {

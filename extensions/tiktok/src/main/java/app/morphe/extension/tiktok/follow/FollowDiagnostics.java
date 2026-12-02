@@ -36,7 +36,8 @@ public final class FollowDiagnostics {
         // Gated on the debug switch, which keeps its value while paused, so Pause leaves these
         // diagnostics as they were; the export says so.
         app.morphe.extension.shared.diagnostics.HookStatus.runsWhilePaused(HOOK_FAMILY);
-        // What TikTok answered the last follow and like, said plainly in the export (#579).
+        // What TikTok answered the last follow, like and sign-in step, said plainly in the export
+        // (#579, #455).
         TikTokAnswers.register();
     }
     private static final int MAX_EVENTS_PER_SESSION = 160;
@@ -353,6 +354,10 @@ public final class FollowDiagnostics {
             logLiveEnterResponse(requestUrl(request), request, response);
             return;
         }
+        if (isSignInStep(fullPath)) {
+            logSignInResponse(fullPath, response);
+            return;
+        }
 
         String readbackPath = followReadbackPath(request);
         if (readbackPath == null || !reserveNetworkEvent()) return;
@@ -397,6 +402,34 @@ public final class FollowDiagnostics {
             Logger.printDebug(() -> line);
         } catch (Throwable throwable) {
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] like response read failed: " + throwable);
+        }
+    }
+
+    /**
+     * A sign-in step the user took, the same paths that hold a puzzle open: any /passport/ call
+     * but the ones TikTok makes by itself at every start, and a phone number change.
+     */
+    private static boolean isSignInStep(String path) {
+        if (path == null) return false;
+        String value = path.toLowerCase(Locale.ROOT);
+        if (!value.contains("/passport/") && !value.contains("/user/mobile/")) return false;
+        return "sign-in change".equals(CaptchaGate.heldActionFor(path));
+    }
+
+    /**
+     * A sign-in TikTok turns down says why only in its answer: "maximum number of attempts" on a
+     * code is error 7 (#455). The answer is read whether or not logging is on, so the report says
+     * what TikTok answered the last sign-in step. No phone number, email or code is read, and
+     * nothing from an accepted answer is kept.
+     */
+    private static void logSignInResponse(String path, Object response) {
+        try {
+            Object body = response == null ? null : readField(response, "LIZIZ");
+            String line = TikTokAnswers.INSTANCE.signIn(safeShort(path), body, responseCode(response));
+            if (!reserveNetworkEvent()) return;
+            Logger.printDebug(() -> "[Morphe TikTok FollowProbe] sign-in response " + line);
+        } catch (Throwable throwable) {
+            Logger.printDebug(() -> "[Morphe TikTok FollowProbe] sign-in response read failed: " + throwable);
         }
     }
 

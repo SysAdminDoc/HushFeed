@@ -195,7 +195,7 @@ public final class CaptchaGate {
      * others a hidden puzzle would fail with nothing on screen. The paths are TikTok 47.1.4's.
      * Telemetry also POSTs all the time, so the request method alone can't open the window.
      */
-    static String heldActionFor(String path) {
+    public static String heldActionFor(String path) {
         String action = writeActionFor(path);
         if (action != null || path == null) return action;
         String value = path.toLowerCase(Locale.ROOT);

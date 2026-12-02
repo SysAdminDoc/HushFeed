@@ -16,6 +16,8 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
@@ -103,6 +105,65 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
     val imageField = backgroundBind.backgroundImageField()
         ?: throw PatchException("$OTHER_PROFILES: the picture background bind sets no single SmartImageView.")
     mutableClassDefBy(PROFILE_BACKGROUND_COMPONENT).findMutableMethodOf(backgroundBind).addCoverHook(imageField, commonInfo)
+
+    // A kept cover reads as the profile's own picture background, so it shows as a banner on
+    // accounts that never set one (#549).
+    val user = classDefBy(PROFILE_USER)
+    val mediaType = user.backgroundGetter(BACKGROUND_MEDIA_TYPE_GETTER, "I")
+        ?: throw PatchException("$OTHER_PROFILES: $PROFILE_USER has no plain $BACKGROUND_MEDIA_TYPE_GETTER.")
+    val images = user.backgroundGetter(BACKGROUND_IMAGES_GETTER, LIST)
+        ?: throw PatchException("$OTHER_PROFILES: $PROFILE_USER has no plain $BACKGROUND_IMAGES_GETTER.")
+    val mutableUser = mutableClassDefBy(PROFILE_USER)
+    mutableUser.findMutableMethodOf(mediaType).addCoverGetterHook("coverMediaType(${OBJECT}I)I", objectResult = false)
+    mutableUser.findMutableMethodOf(images).addCoverGetterHook("coverImages($OBJECT$LIST)$LIST", objectResult = true)
+}
+
+/** User's getters for the background a profile set, by the readable names its model keeps. */
+internal const val BACKGROUND_MEDIA_TYPE_GETTER = "getProfileBackgroundMediaType"
+internal const val BACKGROUND_IMAGES_GETTER = "getProfileBackgroundImageUrlList"
+private const val LIST = "Ljava/util/List;"
+
+/**
+ * One of User's plain background getters: an instance method taking nothing that reads a field
+ * of its own class and returns it, two instructions with nothing that branches. TikTok's profile
+ * adapter (OldUserAndProfileUserAdapter) asks these to decide whether a profile gets a
+ * background and which picture it loads.
+ */
+internal fun ClassDef.backgroundGetter(name: String, returnType: String): Method? = methods.singleOrNull {
+    it.name == name && it.returnType == returnType && it.parameterTypes.isEmpty() &&
+        !AccessFlags.STATIC.isSet(it.accessFlags)
+}?.takeIf { it.isPlainFieldGetter() }
+
+internal fun Method.isPlainFieldGetter(): Boolean {
+    val instructions = implementation?.instructions?.toList() ?: return false
+    if (instructions.size != 2) return false
+    val (read, back) = instructions
+    val field = read.getReference<FieldReference>() ?: return false
+    return field.definingClass == definingClass && field.type == returnType &&
+        read.opcode in setOf(Opcode.IGET, Opcode.IGET_OBJECT) &&
+        back.opcode in setOf(Opcode.RETURN, Opcode.RETURN_OBJECT) &&
+        (read as TwoRegisterInstruction).registerA == (back as OneRegisterInstruction).registerA
+}
+
+/**
+ * Between a plain getter's read and its return: hands the extension the User and the value it
+ * read, and returns the extension's answer. Nothing branches onto the return, so the call can sit
+ * right before it.
+ */
+internal fun MutableMethod.addCoverGetterHook(call: String, objectResult: Boolean) {
+    val value = (implementation!!.instructions.elementAt(1) as OneRegisterInstruction).registerA
+    // A method taking nothing has `this` in its last register.
+    val self = implementation!!.registerCount - 1
+    if (value > 15 || self > 15) {
+        throw PatchException("$OTHER_PROFILES: $name keeps its value above v15.")
+    }
+    addInstructions(
+        1,
+        """
+            invoke-static { v$self, v$value }, $LOCAL_OTHER_PROFILES->$call
+            move-result${if (objectResult) "-object" else ""} v$value
+        """,
+    )
 }
 
 /** Two locals free at entry, below v16, so the hook's 4-bit instructions can use v0 and v1. */

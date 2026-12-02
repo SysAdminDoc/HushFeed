@@ -127,6 +127,7 @@ public class AccountFactsTest {
         user.avatarMedium = new Address("https://example.com/720.jpeg");
         user.avatarLarger = new Address("https://example.com/1080.jpeg");
         user.coverUrls = List.of(new Address("https://example.com/cover.jpeg"));
+        user.profileBackgroundImageUrlList = List.of("https://example.com/banner.jpeg");
         return user;
     }
 
@@ -183,6 +184,8 @@ public class AccountFactsTest {
         user.avatarMedium = new Address("https://example.com/720.jpeg");
         user.avatarLarger = new Address("https://example.com/1080.jpeg", "https://example.com/1080.webp");
         user.coverUrls = List.of(new Address(), new Address("https://example.com/cover.jpeg"));
+        // The banner the account set, apart from the cover; an address that isn't the web's is passed over (#549).
+        user.profileBackgroundImageUrlList = List.of("file:///data/kept_cover.jpg", "https://example.com/banner.jpeg");
 
         assertEquals(List.of(
                 "Joined=" + when(1_615_819_200L),
@@ -204,7 +207,8 @@ public class AccountFactsTest {
                 "Profile picture (small)=https://example.com/100.jpeg",
                 "Profile picture (medium)=https://example.com/720.jpeg",
                 "Profile picture (large)=https://example.com/1080.jpeg",
-                "Profile cover=https://example.com/cover.jpeg"
+                "Profile cover=https://example.com/cover.jpeg",
+                "Profile banner=https://example.com/banner.jpeg"
         ), lines(user));
     }
 
@@ -229,11 +233,13 @@ public class AccountFactsTest {
         user.avatarThumb = new Address("http://example.com/100.jpeg");
         user.avatarMedium = new Address();
         user.coverUrls = List.of(new Address("http://example.com/cover.jpeg"));
+        user.profileBackgroundImageUrlList = List.of("http://example.com/banner.jpeg");
         List<String> lines = lines(user);
         assertTrue(lines.toString(), lines.contains("Profile picture (small)=" + UNKNOWN));
         assertTrue(lines.toString(), lines.contains("Profile picture (medium)=" + UNKNOWN));
         assertTrue(lines.toString(), lines.contains("Profile picture (large)=" + UNKNOWN));
         assertFalse(lines.toString(), lines.stream().anyMatch(line -> line.startsWith("Profile cover=")));
+        assertFalse(lines.toString(), lines.stream().anyMatch(line -> line.startsWith("Profile banner=")));
     }
 
     @Test public void tappingAValueOnTheSheetCopiesJustThatValue() {
@@ -315,7 +321,7 @@ public class AccountFactsTest {
         Settings.ACCOUNT_FACTS_HIDE_PICTURES.save(true);
         assertEquals(List.of("Joined", "Language", "Gifter level", "Posts", "Liked videos", "Favorites",
                 "Reposts", "Username last changed", "Display name last changed", "Private account",
-                "User ID", "SecUID", "Profile cover"), labels(AccountFacts.shown(facts)));
+                "User ID", "SecUID", "Profile cover", "Profile banner"), labels(AccountFacts.shown(facts)));
 
         Settings.ACCOUNT_FACTS_HIDE_USER_ID.save(true);
         assertFalse(labels(AccountFacts.shown(facts)).contains("User ID"));

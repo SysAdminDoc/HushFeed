@@ -631,8 +631,8 @@ final class L10nTranslationsZh_Hans {
                 "当选中的帖子全都是你自己的时，在选择栏中添加垃圾桶按钮。它会从 5 开始倒计时，让你可以停止，然后从你的账号中逐个删除。删除的帖子无法恢复.");
         table.put("Adds an Auto tap button to LIVE rooms. Tap it to send taps to the stream at a steady pace, and tap it again to stop. It also stops when you leave or swipe to another room, leave TikTok or lock the screen.",
                 "在 LIVE 房间添加一个自动点击按钮。点击它即可以稳定的节奏点击直播画面，再次点击即可停止。当你离开或滑到其他房间、离开 TikTok 或锁屏时，它也会停止.");
-        table.put("Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. A cover shows only where TikTok shows a picture background. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.",
-                "在别人主页的 @用户名 下方加一个“在本机编辑”按钮。可以设置对方的粉丝、关注和获赞数，并为该账号挑选头像和封面。封面只在 TikTok 显示图片背景的地方出现。所有内容都只保存在这部手机上，不会发送给 TikTok，编辑器里的“用 TikTok 的”可以让这个主页恢复原样.");
+        table.put("Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.",
+                "在别人主页的 @用户名 下方加一个“在本机编辑”按钮。可以设置对方的粉丝、关注和获赞数，并为该账号挑选头像和封面。封面会作为横幅显示在对方主页顶部，即使对方从未设置过。所有内容都只保存在这部手机上，不会发送给 TikTok，编辑器里的“用 TikTok 的”可以让这个主页恢复原样.");
         table.put("Adds an Export button to anyone's Followers and Following lists. It scrolls the list at a person's pace to load more accounts, then saves each one's username, name, user ID and follow status in Download/Hushfeed. A private list stays private, and anything that opens over the list, like a CAPTCHA, stops it.",
                 "在任何人的“追随者”和“正在关注”列表中添加导出按钮。它会以正常人的速度滚动列表来加载更多帐户，然后把每个帐户的用户名、名字、用户 ID 和关注状态保存到 Download/Hushfeed。私密列表仍然保持私密，任何在列表上方打开的内容（例如 CAPTCHA）都会让它停止.");
         table.put("Adds space between the videos on profile grids, on top of TikTok's own thin line. Use 0 for TikTok's spacing.",

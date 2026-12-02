@@ -327,6 +327,7 @@ public final class LocalOtherProfiles {
             PICTURES.put(target.getPath(), new Kept(prepared.picture, target.lastModified(), target.length()));
             trimPictures();
         }
+        if (prepared.kind == Picture.COVER) coversKept = Boolean.TRUE;
         refresh(uid);
     }
 
@@ -346,6 +347,7 @@ public final class LocalOtherProfiles {
                 }
                 if (kept.exists() && !kept.delete()) pictures = false;
             }
+            coversKept = null;
         }
         refresh(uid);
         return counts && pictures;
@@ -404,6 +406,89 @@ public final class LocalOtherProfiles {
     }
 
     // ---- hooks ----
+
+    /** TikTok's media type for a picture background, as User's profile background fields carry it. */
+    static final int PICTURE_BACKGROUND = 1;
+
+    /**
+     * From User's getProfileBackgroundMediaType (#549). A profile with a cover kept here reads as
+     * one with a picture background, so TikTok lays its header out with a banner even for an
+     * account that never set one, and the picture background bind ({@link #onCover}) draws the
+     * cover there. TikTok's own value otherwise. Never throws.
+     */
+    public static int coverMediaType(Object user, int original) {
+        return keptCover(user) != null ? PICTURE_BACKGROUND : original;
+    }
+
+    /**
+     * From User's getProfileBackgroundImageUrlList: the kept cover's file in place of TikTok's
+     * addresses, so the background TikTok loads is the cover too. Its time is in the address, so
+     * a newly picked cover isn't taken from TikTok's image cache. TikTok's list otherwise. Never
+     * throws.
+     */
+    public static List<?> coverImages(Object user, List<?> original) {
+        try {
+            File kept = keptCover(user);
+            if (kept == null) return original;
+            List<String> local = new ArrayList<>(1);
+            local.add(android.net.Uri.fromFile(kept).buildUpon()
+                    .appendQueryParameter("t", String.valueOf(kept.lastModified())).build().toString());
+            return local;
+        } catch (Throwable error) {
+            return original;
+        }
+    }
+
+    /** The cover kept for this User's account while the switch is on, or null. */
+    @Nullable
+    static File keptCover(@Nullable Object user) {
+        try {
+            // Settings can't load before the application context exists.
+            Context context = Utils.getContext();
+            if (user == null || context == null || !enabled()) return null;
+            String uid = Reflect.string(user, "getUid", "uid");
+            if (!otherAccount(uid)) return null;
+            File kept = file(context, uid, Picture.COVER);
+            return kept.isFile() ? kept : null;
+        } catch (Throwable error) {
+            return null;
+        }
+    }
+
+    /** Whether any profile has a cover kept here, or null until the folder is read again. */
+    private static volatile Boolean coversKept;
+
+    /**
+     * True while the switch is on and a cover is kept here for some profile. Profile background
+     * opens TikTok's background gate for profiles on this, so a kept cover shows on accounts
+     * TikTok hasn't put in its background test. The folder is read once, then again after a
+     * cover is kept or a profile is put back. Never throws.
+     */
+    public static boolean anyCoverKept() {
+        try {
+            Context context = Utils.getContext();
+            if (context == null || !enabled()) return false;
+            Boolean known = coversKept;
+            if (known == null) {
+                String[] names = new File(context.getFilesDir(), DIRECTORY).list();
+                boolean found = false;
+                String suffix = "_" + Picture.COVER.suffix;
+                if (names != null) {
+                    for (String name : names) {
+                        if (name.endsWith(suffix)) {
+                            found = true;
+                            break;
+                        }
+                    }
+                }
+                known = found;
+                coversKept = known;
+            }
+            return known;
+        } catch (Throwable error) {
+            return false;
+        }
+    }
 
     /**
      * From the bind of the avatar at the top of a profile (ProfileAvatarAssem), with its

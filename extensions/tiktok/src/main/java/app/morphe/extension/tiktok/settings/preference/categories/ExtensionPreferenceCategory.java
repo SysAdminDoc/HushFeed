@@ -387,8 +387,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(context, "Local edits on other profiles",
                     "Adds an Edit on this phone button under the @username on someone else's profile. "
                             + "Set their follower, following and likes counts, and pick a profile "
-                            + "picture and a cover for them. A cover shows only where TikTok shows a "
-                            + "picture background. It's all kept on this phone, nothing is sent to "
+                            + "picture and a cover for them. The cover shows as a banner at the top of "
+                            + "their profile, even if they never set one. It's all kept on this phone, nothing is sent to "
                             + "TikTok, and Use TikTok's in the editor puts a profile back.",
                     Settings.LOCAL_OTHER_PROFILES));
             addPreference(new TogglePreference(context, "Local verified badge",

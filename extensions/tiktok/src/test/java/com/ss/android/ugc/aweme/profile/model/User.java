@@ -35,6 +35,9 @@ public class User {
     public Object avatarLarger;
     /** cover_url: a list of UrlModels. */
     public java.util.List<Object> coverUrls;
+    /** The banner an account set, TikTok's profile background picture: plain addresses. */
+    public java.util.List<String> profileBackgroundImageUrlList;
+    public int profileBackgroundMediaType;
 
     public String getUid() { return uid; }
     public String getUniqueId() { return uniqueId; }

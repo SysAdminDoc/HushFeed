@@ -12,11 +12,13 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.*
 import org.junit.Test
 import java.io.File
@@ -115,6 +117,51 @@ class LocalOtherProfileAnchorsTest {
             assertEquals("$EXTENSION->onCover(Landroid/view/View;Ljava/lang/Object;)V",
                 head[4].getReference<MethodReference>().toString())
             assertStockKept(bind, patched, 5)
+        }
+    }
+
+    /**
+     * A kept cover shows as a banner on a profile that never set one (#549): User's two background
+     * getters are plain field reads, TikTok's profile adapter asks both before it builds the
+     * profile_background component, and the hook between read and return hands the extension
+     * this User and the value read, then returns the extension's answer in the same register.
+     */
+    @Test fun `the background getters the profile adapter asks are plain reads the cover answers for`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val user = classes.getValue(PROFILE_USER)
+            val adapter = classes.values.flatMap { it.methods }.filter { method ->
+                val instructions = method.implementation?.instructions?.toList().orEmpty()
+                instructions.any { it.getReference<StringReference>()?.string == "profile_background" } &&
+                    instructions.any { it.getReference<StringReference>()?.string == "convert_data_old_2_new" }
+            }
+            assertEquals("$version: not one adapter building profile_background", 1, adapter.size)
+            val asked = adapter.single().implementation!!.instructions.mapNotNull {
+                it.getReference<MethodReference>()?.takeIf { ref -> ref.definingClass == PROFILE_USER }?.name
+            }.toSet()
+
+            fun check(name: String, type: String, call: String, moveResult: Opcode, back: Opcode) {
+                assertTrue("$version: the adapter never asks $name", name in asked)
+                val getter = user.backgroundGetter(name, type)
+                assertNotNull("$version: $name is no plain read of its own field", getter)
+                val stock = getter!!.implementation!!.instructions.toList()
+                val value = (stock[1] as OneRegisterInstruction).registerA
+                val self = getter.implementation!!.registerCount - 1
+
+                val patched = MutableMethod(getter).apply { addCoverGetterHook(call, objectResult = moveResult == Opcode.MOVE_RESULT_OBJECT) }
+                val body = patched.implementation!!.instructions.toList()
+                assertEquals(listOf(stock[0].opcode, Opcode.INVOKE_STATIC, moveResult, back), body.map { it.opcode })
+                assertEquals("$EXTENSION->$call", body[1].getReference<MethodReference>().toString())
+                val invoke = body[1] as FiveRegisterInstruction
+                assertEquals("$version: $name hands on something other than this User", self, invoke.registerC)
+                assertEquals("$version: $name hands on something other than what it read", value, invoke.registerD)
+                assertEquals(value, (body[2] as OneRegisterInstruction).registerA)
+                assertEquals(value, (body[3] as OneRegisterInstruction).registerA)
+            }
+            check(BACKGROUND_MEDIA_TYPE_GETTER, "I", "coverMediaType(Ljava/lang/Object;I)I", Opcode.MOVE_RESULT, Opcode.RETURN)
+            check(BACKGROUND_IMAGES_GETTER, "Ljava/util/List;",
+                "coverImages(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;", Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT)
         }
     }
 

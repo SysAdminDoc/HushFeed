@@ -102,6 +102,8 @@ public class WholeProfileSaveTest {
         public Address avatarLarger = new Address("https://p16.example.com/larger.jpeg");
         public Address avatarThumb = new Address("https://p16.example.com/thumb.jpeg");
         public List<Object> coverUrls = new ArrayList<>(List.of(new Address("https://p16.example.com/cover.jpeg")));
+        /** The banner the account set, TikTok's profile background picture (#549). */
+        public List<String> profileBackgroundImageUrlList = new ArrayList<>(List.of("https://p16.example.com/banner.jpeg"));
         public String youTubeRefreshToken = "a-refresh-token";
         public String bindPhone = "+15550100";
         public String email = "someone@example.com";
@@ -184,7 +186,7 @@ public class WholeProfileSaveTest {
     }
 
     private static final List<String> KEYS = List.of("username", "display_name", "user_id", "sec_uid",
-            "profile_url", "bio", "bio_url", "bio_email", "avatar_url", "cover_url", "followers", "following",
+            "profile_url", "bio", "bio_url", "bio_email", "avatar_url", "cover_url", "banner_url", "followers", "following",
             "friends", "posts", "likes", "private_account", "verified", "region", "created_at", "saved_at");
 
     @Test public void theDetailsFileHoldsWhatAViewerSeesInAFixedOrder() throws Exception {
@@ -202,6 +204,7 @@ public class WholeProfileSaveTest {
         assertTrue("a blank email", details.isNull("bio_email"));
         assertEquals("the largest picture", "https://p16.example.com/larger.jpeg", details.getString("avatar_url"));
         assertEquals("https://p16.example.com/cover.jpeg", details.getString("cover_url"));
+        assertEquals("https://p16.example.com/banner.jpeg", details.getString("banner_url"));
         assertEquals(1_000_000, details.getInt("followers"));
         assertEquals(50, details.getInt("following"));
         assertEquals(3, details.getInt("friends"));
@@ -226,7 +229,8 @@ public class WholeProfileSaveTest {
 
         assertEquals(KEYS, keys(details));
         for (String key : List.of("display_name", "sec_uid", "bio", "bio_url", "bio_email", "avatar_url",
-                "cover_url", "followers", "following", "friends", "likes", "verified", "region", "created_at")) {
+                "cover_url", "banner_url", "followers", "following", "friends", "likes", "verified", "region",
+                "created_at")) {
             assertTrue(key, details.isNull(key));
         }
         assertEquals(0, details.getInt("posts"));
@@ -259,18 +263,21 @@ public class WholeProfileSaveTest {
 
         List<Object> items = WholeProfileSave.items(new Account(), List.of(first, second), 0L);
 
-        assertEquals(5, items.size());
+        assertEquals(6, items.size());
         WholeProfileSave.Picture picture = (WholeProfileSave.Picture) items.get(0);
         assertEquals("nasa_profile", picture.base);
         assertEquals(List.of("https://p16.example.com/larger.jpeg"), picture.urls);
         WholeProfileSave.Picture cover = (WholeProfileSave.Picture) items.get(1);
         assertEquals("nasa_cover", cover.base);
         assertEquals(List.of("https://p16.example.com/cover.jpeg"), cover.urls);
-        WholeProfileSave.Details details = (WholeProfileSave.Details) items.get(2);
+        WholeProfileSave.Picture banner = (WholeProfileSave.Picture) items.get(2);
+        assertEquals("nasa_banner", banner.base);
+        assertEquals(List.of("https://p16.example.com/banner.jpeg"), banner.urls);
+        WholeProfileSave.Details details = (WholeProfileSave.Details) items.get(3);
         assertEquals("nasa_details.json", details.name);
         assertTrue(details.text.contains("\"username\": \"nasa\""));
-        assertSame(first, items.get(3));
-        assertSame(second, items.get(4));
+        assertSame(first, items.get(4));
+        assertSame(second, items.get(5));
     }
 
     @Test public void noPictureAndNoCoverLeaveTheDetailsAndPosts() {
@@ -278,6 +285,7 @@ public class WholeProfileSaveTest {
         account.avatarLarger = null;
         account.avatarThumb = null;
         account.coverUrls = new ArrayList<>(List.of(new Address("http://p16.example.com/not-https.jpeg")));
+        account.profileBackgroundImageUrlList = null;
         Post post = new Post("1", UID);
 
         List<Object> items = WholeProfileSave.items(account, List.of(post), 0L);
@@ -378,6 +386,7 @@ public class WholeProfileSaveTest {
         account.avatarLarger = null;
         account.avatarThumb = null;
         account.coverUrls = null;
+        account.profileBackgroundImageUrlList = null;
         View button = new View(activity);
         activity.setContentView(button);
 

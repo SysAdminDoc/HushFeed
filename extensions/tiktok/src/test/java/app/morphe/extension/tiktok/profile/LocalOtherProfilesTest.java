@@ -339,6 +339,53 @@ public class LocalOtherProfilesTest {
         LocalOtherProfiles.onCover(new ImageView(activity), null);
     }
 
+    /**
+     * A kept cover is the profile's banner even when the account never set one (#549): TikTok's
+     * profile adapter reads User's background getters, and with a cover kept they say picture
+     * background and hand over the cover's own file. Someone with no cover, your own profile, the
+     * switch off and a put-back profile all keep what TikTok sent.
+     */
+    @Test public void aKeptCoverReadsAsTheProfilesOwnPictureBackground() throws Exception {
+        com.ss.android.ugc.aweme.profile.model.User nasa = user(NASA);
+        java.util.List<String> tiktoks = java.util.Collections.singletonList("https://p16.example.com/bg.jpeg");
+        assertEquals("nothing kept yet", 0, LocalOtherProfiles.coverMediaType(nasa, 0));
+        assertSame(tiktoks, LocalOtherProfiles.coverImages(nasa, tiktoks));
+        assertFalse(LocalOtherProfiles.anyCoverKept());
+
+        LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(
+                new ByteArrayInputStream(png(400, 200, Color.BLUE)), Picture.COVER));
+        assertEquals("the switch is off", 2, LocalOtherProfiles.coverMediaType(nasa, 2));
+        assertSame(tiktoks, LocalOtherProfiles.coverImages(nasa, tiktoks));
+        assertFalse(LocalOtherProfiles.anyCoverKept());
+
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        assertTrue(LocalOtherProfiles.anyCoverKept());
+        assertEquals("a video background or none reads as a picture",
+                LocalOtherProfiles.PICTURE_BACKGROUND, LocalOtherProfiles.coverMediaType(nasa, 0));
+        assertEquals(LocalOtherProfiles.PICTURE_BACKGROUND, LocalOtherProfiles.coverMediaType(nasa, 2));
+        java.util.List<?> shown = LocalOtherProfiles.coverImages(nasa, null);
+        assertEquals(1, shown.size());
+        android.net.Uri address = android.net.Uri.parse((String) shown.get(0));
+        File kept = LocalOtherProfiles.file(context, NASA, Picture.COVER);
+        assertEquals("file", address.getScheme());
+        // A phone's files path starts with a slash; a Windows test path gains one before its drive letter.
+        assertEquals(android.net.Uri.fromFile(kept).getPath(), address.getPath().replaceFirst("^/(?=[A-Za-z]:)", ""));
+        assertTrue(kept.isFile());
+        assertEquals("a newly picked cover gets a new address", String.valueOf(kept.lastModified()),
+                address.getQueryParameter("t"));
+
+        assertEquals("your own profile stays TikTok's", 0, LocalOtherProfiles.coverMediaType(user("me"), 0));
+        assertSame(tiktoks, LocalOtherProfiles.coverImages(user("me"), tiktoks));
+        assertEquals("someone with no cover", 0, LocalOtherProfiles.coverMediaType(user("42"), 0));
+        assertEquals(0, LocalOtherProfiles.coverMediaType(null, 0));
+        assertSame(tiktoks, LocalOtherProfiles.coverImages(new Object(), tiktoks));
+
+        assertTrue(LocalOtherProfiles.reset(context, NASA));
+        assertEquals("put back", 0, LocalOtherProfiles.coverMediaType(nasa, 0));
+        assertSame(tiktoks, LocalOtherProfiles.coverImages(nasa, tiktoks));
+        assertFalse("the folder is read again after a reset", LocalOtherProfiles.anyCoverKept());
+    }
+
     @Test public void aFileThatIsntAPictureChangesNothing() throws Exception {
         Settings.LOCAL_OTHER_PROFILES.save(true);
         LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(

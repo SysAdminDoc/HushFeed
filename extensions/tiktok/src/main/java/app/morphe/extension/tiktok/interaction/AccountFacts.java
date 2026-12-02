@@ -42,6 +42,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.profile.ProfileBackground;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -63,8 +64,9 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * one of the videos behind the sheet gives it. A join date no model holds comes from the
  * account's ID, whose top 32 bits are the time TikTok made it.
  *
- * The links to the profile picture at each size and to the profile cover come last, read from the
- * same model's avatar and cover_url addresses, and the gifter points beside the level come from
+ * The links to the profile picture at each size, to the profile cover and to the banner come last,
+ * read from the same model's avatar, cover_url and profile background addresses (Profile cover
+ * hides the cover and the banner alike), and the gifter points beside the level come from
  * pay_grade's now_diamond, next_diamond and total_diamond_count. TikTok's app reads none of those
  * three itself on 48.0.2, so they're shown as sent, and only when above zero. The model has no
  * device or OS field. A tap on any value copies just that value (#549).
@@ -205,6 +207,14 @@ public final class AccountFacts {
         // Not every account has a cover, so a missing one gets no line.
         String cover = coverLink(sources);
         if (cover != null) facts.add(new Fact("Profile cover", cover));
+        // The banner some accounts set, TikTok's profile background picture, apart from the cover (#549).
+        for (Object source : sources) {
+            String banner = ProfileBackground.bannerUrl(source);
+            if (banner != null) {
+                facts.add(new Fact("Profile banner", banner));
+                break;
+            }
+        }
         return facts;
     }
 
@@ -428,7 +438,8 @@ public final class AccountFacts {
             case "Private account": return Settings.ACCOUNT_FACTS_HIDE_PRIVATE;
             case "User ID": return Settings.ACCOUNT_FACTS_HIDE_USER_ID;
             case "SecUID": return Settings.ACCOUNT_FACTS_HIDE_SEC_UID;
-            case "Profile cover": return Settings.ACCOUNT_FACTS_HIDE_COVER;
+            case "Profile cover":
+            case "Profile banner": return Settings.ACCOUNT_FACTS_HIDE_COVER;
             default: return label.startsWith("Profile picture (") ? Settings.ACCOUNT_FACTS_HIDE_PICTURES : null;
         }
     }

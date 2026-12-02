@@ -5,6 +5,7 @@ import static org.junit.Assert.*;
 import android.app.Activity;
 import android.app.Notification;
 import android.content.Intent;
+import android.media.projection.MediaProjectionConfig;
 import android.os.Looper;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -21,6 +22,10 @@ import org.robolectric.annotation.Config;
 @Config(manifest = Config.NONE)
 public class ScreenCaptureConsentTest {
     @Rule public final SettingsContextRule settings = new SettingsContextRule();
+
+    /** MediaProjectionManager's hidden EXTRA_MEDIA_PROJECTION_CONFIG. */
+    private static final String PROJECTION_CONFIG =
+            "android.media.projection.extra.EXTRA_MEDIA_PROJECTION_CONFIG";
 
     @After public void clear() {
         ScreenCapture.denied();
@@ -41,6 +46,21 @@ public class ScreenCaptureConsentTest {
     @Test @Config(sdk = {23, 33})
     public void displayOnlyConsentKeepsItsExistingRoute() {
         checkRequest(Intent.FLAG_ACTIVITY_NO_ANIMATION | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
+    }
+
+    /** #529: Screen records the whole screen, so Android's "A single app" choice never shows. */
+    @Test @Config(sdk = {34, 35})
+    public void screenConsentAsksAndroidForTheWholeScreen() {
+        Intent asked = consentAsked();
+        assertEquals(MediaProjectionConfig.createConfigForDefaultDisplay(),
+                asked.getParcelableExtra(PROJECTION_CONFIG));
+    }
+
+    /** Before Android 14 the whole screen was the only choice, and the request stays the plain one. */
+    @Test @Config(sdk = {23, 33})
+    public void olderAndroidAsksForScreenRecordingTheUsualWay() {
+        Intent asked = consentAsked();
+        assertFalse(asked.hasExtra(PROJECTION_CONFIG));
     }
 
     /** #265: the Record chip hides while the screen is filmed, so the notification carries the Stop. */
@@ -79,6 +99,16 @@ public class ScreenCaptureConsentTest {
             owner.destroy();
         } finally {
             LiveRecordChip.holdForTests(null, false);
+        }
+    }
+
+    /** What the consent screen hands Android when it opens. */
+    private static Intent consentAsked() {
+        try (var owner = Robolectric.buildActivity(ScreenRecordConsentActivity.class).setup()) {
+            var started = Shadows.shadowOf(owner.get()).getNextStartedActivityForResult();
+            assertNotNull(started);
+            assertNotNull(started.intent.getComponent());
+            return started.intent;
         }
     }
 

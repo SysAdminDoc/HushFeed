@@ -6,7 +6,9 @@ package app.morphe.extension.tiktok.live;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.media.projection.MediaProjectionConfig;
 import android.media.projection.MediaProjectionManager;
+import android.os.Build;
 import android.os.Bundle;
 
 import app.morphe.extension.shared.Logger;
@@ -25,12 +27,24 @@ public final class ScreenRecordConsentActivity extends Activity {
         if (state != null) return;
         try {
             MediaProjectionManager manager = (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
-            startActivityForResult(manager.createScreenCaptureIntent(), REQUEST);
+            startActivityForResult(consentIntent(manager), REQUEST);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not ask for screen recording", failure);
             ScreenCapture.denied();
             finish();
         }
+    }
+
+    /**
+     * The Screen source records the whole screen, so on Android 14 and later it asks for exactly
+     * that and Android skips its "A single app" or "Entire screen" choice (#529). Android before 14
+     * only ever offered the whole screen.
+     */
+    private static Intent consentIntent(MediaProjectionManager manager) {
+        if (Build.VERSION.SDK_INT >= 34) {
+            return manager.createScreenCaptureIntent(MediaProjectionConfig.createConfigForDefaultDisplay());
+        }
+        return manager.createScreenCaptureIntent();
     }
 
     @Override

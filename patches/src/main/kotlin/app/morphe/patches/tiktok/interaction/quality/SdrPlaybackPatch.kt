@@ -48,6 +48,24 @@ internal object SimVideoUrlModelSetBitRateFingerprint : Fingerprint(
     returnType = "V",
 )
 
+/**
+ * The doors into the adaptive (DASH) models the native engine reads whole and switches gears
+ * inside, HDR entries included (#575): two on the player's url model, two on its video.
+ */
+internal class AdaptiveModelSetterFingerprint(owner: String, setter: String, type: String) : Fingerprint(
+    definingClass = "$PLAYER_MODELS$owner;",
+    name = setter,
+    parameters = listOf(type),
+    returnType = "V",
+)
+
+internal val adaptiveModelSetters = listOf(
+    AdaptiveModelSetterFingerprint("SimVideoUrlModel", "setDashVideoModelMap", "Ljava/util/Map;"),
+    AdaptiveModelSetterFingerprint("SimVideoUrlModel", "setDashVideoModelStr", "Ljava/lang/String;"),
+    AdaptiveModelSetterFingerprint("SimVideo", "setVideoModelMap", "Ljava/util/Map;"),
+    AdaptiveModelSetterFingerprint("SimVideo", "setVideoModelStr", "Ljava/lang/String;"),
+)
+
 @Suppress("unused")
 val sdrPlaybackPatch = bytecodePatch(
     name = "Play SDR instead of HDR",
@@ -77,6 +95,16 @@ val sdrPlaybackPatch = bytecodePatch(
         ).forEach { (fingerprint, callback) ->
             fingerprint.method.addInstructions(0, """
                 invoke-static/range { p1 .. p1 }, $SDR->$callback(Ljava/util/List;)Ljava/util/List;
+                move-result-object p1
+            """)
+        }
+        // An adaptive video's gear list is empty and the engine picks out of the model instead,
+        // so each model loses its HDR entries on the way in too.
+        adaptiveModelSetters.forEach { fingerprint ->
+            val type = fingerprint.method.parameterTypes.single().toString()
+            val callback = if (type == "Ljava/util/Map;") "filterModelMap" else "filterModelJson"
+            fingerprint.method.addInstructions(0, """
+                invoke-static/range { p1 .. p1 }, $SDR->$callback($type)$type
                 move-result-object p1
             """)
         }

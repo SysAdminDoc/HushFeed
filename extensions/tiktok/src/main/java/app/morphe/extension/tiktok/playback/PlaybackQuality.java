@@ -372,7 +372,8 @@ public final class PlaybackQuality {
         // The getter is part of what is cached. Both getters can hand back the same unusable
         // string, and without this the first one to arrive answers for the second and Hook
         // status names only one of them.
-        JsonKey key = new JsonKey(getter, cap == 0 ? mode : mode + '@' + cap, original);
+        String choice = (cap == 0 ? mode : mode + '@' + cap) + (Settings.PLAY_SDR.get() ? "+sdr" : "");
+        JsonKey key = new JsonKey(getter, choice, original);
         synchronized (CACHE) {
             String cached = CACHE.get(key);
             if (cached != null) return cached;
@@ -576,8 +577,14 @@ public final class PlaybackQuality {
         meteredState = null;
     }
 
-    /** The variants that stay under this quality and limit, or null when the list is fine as it is. */
-    private static List<Object> keptVariants(List<?> variants, String mode, long cap) {
+    /**
+     * The variants that stay under this quality and limit, or null when the list is fine as it is.
+     * With Play SDR instead of HDR on, the choice is made among the SDR entries only, so the
+     * entry picked here isn't one the SDR hook on the player's setter would have dropped.
+     */
+    private static List<Object> keptVariants(List<?> all, String mode, long cap) {
+        List<Object> sdr = SdrPlayback.sdrVariants(all);
+        List<?> variants = sdr == null ? all : sdr;
         List<Variant> gears = new ArrayList<>();
         for (int i = 0; i < variants.size(); i++) gears.add(new Variant(variants.get(i), i));
         List<?> offered = underCap(gears, cap);
@@ -588,7 +595,7 @@ public final class PlaybackQuality {
         } else if (offered != gears) {
             for (Object gear : offered) kept.add(variants.get(((Variant) gear).index));
         } else {
-            return null;
+            return sdr;
         }
         return kept;
     }

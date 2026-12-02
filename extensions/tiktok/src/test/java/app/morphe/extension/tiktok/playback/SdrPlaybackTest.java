@@ -16,7 +16,11 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.PlaybackPreferenceCategory;
 import com.ss.android.ugc.aweme.base.model.UrlModel;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.After;
 import org.junit.Rule;
 import org.junit.Test;
@@ -99,6 +103,105 @@ public class SdrPlaybackTest {
         assertNull(SdrPlayback.filterPlayerUrlModelGears(null));
         List<Gear> allSdr = List.of(new Gear("1080p", 600, 0), new Gear("540p", 300, 0));
         assertSame(allSdr, SdrPlayback.filterPlayerUrlModelGears(allSdr));
+    }
+
+    @Test public void anyTypeButZeroIsHdrTheWayTikToksOwnFilterReadsIt() {
+        Settings.PLAY_SDR.save(true);
+        Gear newerHdr = new Gear("1080p", 900, 3);
+        Gear sdr = new Gear("720p", 500, 0);
+        assertEquals(List.of(sdr), SdrPlayback.filterPlayerUrlModelGears(List.of(newerHdr, sdr)));
+    }
+
+    private static Map<String, Object> entry(String gear, int hdrType) {
+        Map<String, Object> entry = new HashMap<>();
+        entry.put("gear_name", gear);
+        entry.put("hdr_type", hdrType);
+        entry.put("main_url", "https://example.com/" + gear + "-" + hdrType);
+        return entry;
+    }
+
+    private static Map<String, Object> model(List<Map<String, Object>> entries) {
+        Map<String, Object> dynamic = new HashMap<>();
+        dynamic.put("dynamic_type", "segment_base");
+        dynamic.put("dynamic_video_list", entries);
+        dynamic.put("dynamic_audio_list", List.of(Map.of("bitrate", 64000)));
+        Map<String, Object> model = new HashMap<>();
+        model.put("enable_video_dash_reconstruct", 1);
+        model.put("dynamic_video", dynamic);
+        return model;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<Object> videoList(Map<?, ?> model) {
+        return (List<Object>) ((Map<?, ?>) model.get("dynamic_video")).get("dynamic_video_list");
+    }
+
+    /** #575: an adaptive video's gears ride in the model the engine switches inside, not the gear list. */
+    @Test public void anAdaptiveModelMapLosesItsHdrEntries() {
+        Map<String, Object> hdr = entry("1080p", 1);
+        Map<String, Object> sdr1080 = entry("1080p", 0);
+        Map<String, Object> dolby = entry("720p", 4);
+        Map<String, Object> sdr540 = entry("540p", 0);
+        Map<String, Object> model = model(List.of(hdr, sdr1080, dolby, sdr540));
+
+        Settings.PLAY_SDR.save(false);
+        assertSame(model, SdrPlayback.filterModelMap(model));
+
+        Settings.PLAY_SDR.save(true);
+        Map<?, ?> filtered = SdrPlayback.filterModelMap(model);
+        assertEquals(List.of(sdr1080, sdr540), videoList(filtered));
+        assertEquals("the rest of the model rides along", 1, filtered.get("enable_video_dash_reconstruct"));
+        assertEquals(((Map<?, ?>) model.get("dynamic_video")).get("dynamic_audio_list"),
+                ((Map<?, ?>) filtered.get("dynamic_video")).get("dynamic_audio_list"));
+        assertEquals("TikTok's own model is never changed in place", 4, videoList(model).size());
+
+        Map<String, Object> onlyHdr = model(List.of(hdr, dolby));
+        assertSame(onlyHdr, SdrPlayback.filterModelMap(onlyHdr));
+        Map<String, Object> allSdr = model(List.of(sdr1080, sdr540));
+        assertSame(allSdr, SdrPlayback.filterModelMap(allSdr));
+        assertNull(SdrPlayback.filterModelMap(null));
+        Map<String, Object> other = new HashMap<>(Map.of("video_list", List.of()));
+        assertSame(other, SdrPlayback.filterModelMap(other));
+    }
+
+    @Test public void anAdaptiveModelStringLosesItsHdrEntries() throws Exception {
+        String model = "{\"enable_video_dash_reconstruct\":1,\"dynamic_video\":{\"dynamic_type\":\"segment_base\","
+                + "\"dynamic_video_list\":[{\"gear_name\":\"1080p\",\"hdr_type\":\"1\"},"
+                + "{\"gear_name\":\"1080p\",\"hdr_type\":0},{\"gear_name\":\"540p\"}]}}";
+
+        Settings.PLAY_SDR.save(false);
+        assertSame(model, SdrPlayback.filterModelJson(model));
+
+        Settings.PLAY_SDR.save(true);
+        JSONArray kept = new JSONObject(SdrPlayback.filterModelJson(model))
+                .getJSONObject("dynamic_video").getJSONArray("dynamic_video_list");
+        assertEquals(2, kept.length());
+        assertEquals(0, kept.getJSONObject(0).getInt("hdr_type"));
+        assertFalse("an entry without a type counts as SDR", kept.getJSONObject(1).has("hdr_type"));
+        assertEquals("the same model asked twice gets the same answer",
+                SdrPlayback.filterModelJson(model), SdrPlayback.filterModelJson(model));
+
+        String unreadable = "{\"dynamic_video\": hdr_type";
+        assertSame(unreadable, SdrPlayback.filterModelJson(unreadable));
+        assertEquals("", SdrPlayback.filterModelJson(""));
+        assertNull(SdrPlayback.filterModelJson(null));
+    }
+
+    @Test public void playbackQualityPicksAnSdrEntryOutOfAnAdaptiveModel() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        Map<String, Object> hdr = entry("1080p", 2);
+        hdr.put("bitrate", 900);
+        Map<String, Object> sdr1080 = entry("1080p", 0);
+        sdr1080.put("bitrate", 600);
+        Map<String, Object> sdr540 = entry("540p", 0);
+        sdr540.put("bitrate", 300);
+        Map<String, Object> model = model(List.of(hdr, sdr1080, sdr540));
+        Settings.PLAYBACK_QUALITY.save("highest");
+        Settings.PLAY_SDR.save(false);
+        assertEquals(List.of(hdr), videoList(PlaybackQuality.filterMap(model)));
+        Settings.PLAY_SDR.save(true);
+        assertEquals(List.of(sdr1080), videoList(PlaybackQuality.filterMap(model)));
+        assertEquals(List.of(sdr1080), videoList(SdrPlayback.filterModelMap(PlaybackQuality.filterMap(model))));
     }
 
     @Test public void aGearWithoutAReadableTypeCountsAsSdr() {

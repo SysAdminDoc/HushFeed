@@ -76,6 +76,7 @@ import app.morphe.patches.tiktok.misc.commenttools.resolveCompactCommentHeader
 import app.morphe.patches.tiktok.misc.commenttools.resolveLikeTouchListener
 import app.morphe.patches.tiktok.interaction.videooverlays.*
 import app.morphe.patches.tiktok.interaction.quality.ForceHdrOffFingerprint
+import app.morphe.patches.tiktok.interaction.quality.adaptiveModelSetters
 import app.morphe.patches.tiktok.interaction.quality.SimVideoSetBitRateFingerprint
 import app.morphe.patches.tiktok.interaction.quality.SimVideoUrlModelSetBitRateFingerprint
 import app.morphe.patches.tiktok.interaction.quality.SIM_BIT_RATE
@@ -951,17 +952,26 @@ class TikTokPatchAnchorsMatchFixturesTest {
     }
 
     /**
-     * Play SDR instead of HDR hooks TikTok's own HDR-off answer and both player gear setters, one
-     * method each. SdrPlayback counts hdrType 1 and 2 as HDR because SimBitRate.isHdr does.
+     * Play SDR instead of HDR hooks TikTok's own HDR-off answer, both player gear setters and the
+     * four adaptive model setters, one method each (#575). Each model setter is the only writer of
+     * the field it fills, so nothing reaches the engine past the hook. SdrPlayback counts every
+     * hdrType but 0 as HDR because TikTok's own SDR filter, the processUrl step that asks
+     * isForceHdrOff, keeps only the gears whose getHdrType is 0. The feed's adaptive model carries
+     * each entry's `hdr_type` inside `dynamic_video_list`, the keys the model filter reads.
      */
     @Test
-    fun `SDR playback hooks land on one method each and isHdr keeps its HDR types on every fixture`() {
+    fun `SDR playback hooks land on one method each and TikTok's own SDR rule keeps type 0 on every fixture`() {
         val models = "Lcom/ss/android/ugc/playerkit/simapicommon/model/"
         val expected = mapOf(
             ForceHdrOffFingerprint to "Lcom/ss/android/ugc/aweme/video/simplayer/PlayerConfigImpl;->isForceHdrOff()Z",
             SimVideoSetBitRateFingerprint to "${models}SimVideo;->setBitRate(Ljava/util/List;)V",
             SimVideoUrlModelSetBitRateFingerprint to "${models}SimVideoUrlModel;->setBitRate(Ljava/util/List;)V",
-        )
+        ) + adaptiveModelSetters.zip(listOf(
+            "${models}SimVideoUrlModel;->setDashVideoModelMap(Ljava/util/Map;)V",
+            "${models}SimVideoUrlModel;->setDashVideoModelStr(Ljava/lang/String;)V",
+            "${models}SimVideo;->setVideoModelMap(Ljava/util/Map;)V",
+            "${models}SimVideo;->setVideoModelStr(Ljava/lang/String;)V",
+        ))
         for (apk in fixtures()) {
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.asSequence()
@@ -972,13 +982,53 @@ class TikTokPatchAnchorsMatchFixturesTest {
                 }
                 assertEquals("${apk.name}: $signature", listOf(signature), taken.map { it.anchorSignature() })
             }
-            val isHdr = classes.single { it.type == "${models}SimBitRate;" }
-                .methods.single { it.name == "isHdr" && it.parameterTypes.isEmpty() }
-            val instructions = isHdr.implementation!!.instructions.toList()
-            assertEquals("${apk.name}: SimBitRate.isHdr literals", listOf(1, 2, 0),
-                instructions.filterIsInstance<NarrowLiteralInstruction>().map { it.narrowLiteral })
-            assertEquals("${apk.name}: SimBitRate.isHdr reads", List(2) { "${models}SimBitRate;->getHdrType()I" },
-                instructions.filterIsInstance<ReferenceInstruction>().map { it.reference.toString() })
+            val setters = adaptiveModelSetters.map { fingerprint ->
+                classes.flatMap { classDef -> classDef.methods.filter { fingerprint.takes(it, classDef) } }.single()
+            }
+            for (setter in setters) {
+                val field = setter.implementation!!.instructions.single { it.opcode == Opcode.IPUT_OBJECT }
+                    .let { (it as ReferenceInstruction).reference as FieldReference }
+                val writers = classes.flatMap { classDef ->
+                    classDef.methods.filter { method ->
+                        method.implementation?.instructions?.any { instruction ->
+                            instruction.opcode == Opcode.IPUT_OBJECT &&
+                                ((instruction as ReferenceInstruction).reference as FieldReference).let {
+                                    it.definingClass == field.definingClass && it.name == field.name
+                                }
+                        } == true
+                    }
+                }.map { it.anchorSignature() }
+                // SimVideo's getters build their model from the gear list once and keep it.
+                val owner = setter.definingClass
+                assertEquals("${apk.name}: writers of ${field.name} beside ${setter.name}", emptyList<String>(),
+                    writers.filter { it != setter.anchorSignature() && !it.startsWith("$owner->getVideoModel") })
+            }
+            val ownFilter = classes.flatMap { it.methods }.filter { method ->
+                method.implementation?.instructions?.any {
+                    ((it as? ReferenceInstruction)?.reference as? MethodReference)?.let { reference ->
+                        reference.name == "isForceHdrOff" && reference.definingClass.endsWith("ISimPlayerConfig;")
+                    } == true
+                } == true
+            }
+            val keepsTypeZero = ownFilter.any { method ->
+                val instructions = method.implementation!!.instructions.toList()
+                instructions.indices.any { i ->
+                    ((instructions[i] as? ReferenceInstruction)?.reference as? MethodReference)
+                        ?.toString() == "${models}SimBitRate;->getHdrType()I" &&
+                        instructions.getOrNull(i + 1)?.opcode == Opcode.MOVE_RESULT &&
+                        instructions.getOrNull(i + 2)?.opcode == Opcode.IF_NEZ &&
+                        (instructions[i + 1] as OneRegisterInstruction).registerA ==
+                        (instructions[i + 2] as OneRegisterInstruction).registerA
+                }
+            }
+            assertTrue("${apk.name}: TikTok's own SDR filter keeps the gears whose getHdrType is 0", keepsTypeZero)
+            val dashMap = classes.single { it.type == "Lcom/ss/android/ugc/aweme/feed/model/DashVideoModelUtil\$Companion;" }
+                .methods.single { it.name == "getDashMapFromVideo" }
+            val strings = dashMap.implementation!!.instructions.mapNotNull {
+                ((it as? ReferenceInstruction)?.reference as? StringReference)?.string
+            }.toSet()
+            assertTrue("${apk.name}: the adaptive model's keys", strings.containsAll(
+                listOf("dynamic_video", "dynamic_video_list", "hdr_type")))
         }
     }
 

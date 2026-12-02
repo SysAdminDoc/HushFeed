@@ -2904,6 +2904,15 @@
           "values": null
         },
         {
+          "key": "account_facts_hide_user_id",
+          "title": "Default: account facts hide user id",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "account_facts_hide_sec_uid",
           "title": "Default: account facts hide sec uid",
           "description": null,
@@ -5566,6 +5575,24 @@
           "type": "kotlin.Int",
           "default": 600,
           "values": null
+        },
+        {
+          "key": "foldable_split_view_panel_side",
+          "title": "Default: foldable split view panel side",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "tiktok",
+          "values": null
+        },
+        {
+          "key": "foldable_split_view_panel_width",
+          "title": "Default: foldable split view panel width",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
         }
       ]
     },
@@ -7540,6 +7567,15 @@
         {
           "key": "glass_refraction",
           "title": "Default: glass refraction",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "glass_edge_light",
+          "title": "Default: glass edge light",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -10248,6 +10284,15 @@
         {
           "key": "hide_speed_toasts",
           "title": "Default: hide speed toasts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "see_through_lock_prompt",
+          "title": "Default: see through lock prompt",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

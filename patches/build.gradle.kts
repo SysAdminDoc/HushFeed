@@ -450,7 +450,18 @@ tasks.withType<Test>().configureEach {
     dependsOn(verifyBouncyCastleBuildGraph)
 }
 
+// The patch list generator writes each option's KType, which reads "boolean (Kotlin reflection is
+// not available)" without kotlin-reflect. Patcher 2.7.0 stopped bringing it, so the generator
+// gets it on a classpath of its own and the bundle stays without it. 2.4.21 is the Kotlin every
+// org.jetbrains.kotlin request is held to (settings.gradle.kts).
+val patchListGeneratorRuntime: Configuration by configurations.creating {
+    isCanBeConsumed = false
+    isCanBeResolved = true
+}
+
 dependencies {
+    patchListGeneratorRuntime("org.jetbrains.kotlin:kotlin-reflect:2.4.21")
+
     compileOnly(libs.morphe.patcher)
 
     // Used by JsonGenerator.
@@ -991,7 +1002,7 @@ tasks {
         // build/libs/patches-<version>.mpp, which jar produces.
         dependsOn(jar)
 
-        classpath = sourceSets["main"].runtimeClasspath
+        classpath = sourceSets["main"].runtimeClasspath + patchListGeneratorRuntime
         mainClass.set("app.morphe.util.PatchListGeneratorKt")
         args(project.version.toString())
     }

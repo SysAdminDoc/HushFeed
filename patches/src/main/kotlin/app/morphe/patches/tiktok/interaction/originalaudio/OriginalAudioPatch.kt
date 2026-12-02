@@ -71,6 +71,44 @@ internal object AudioLanguageSwitchFingerprint : Fingerprint(
     strings = listOf("Enter switchAudioLanguage, languageCode="),
 )
 
+internal const val PLAY_MODEL = "Lcom/ss/android/ugc/playerkit/simapicommon/model/SimVideoUrlModel;"
+
+/** The log label both of TikTok's converters from a post to its play model load. */
+internal const val PLAY_MODEL_LABEL = "awemeToVideoUrlModel"
+
+/**
+ * TikTok's converter from a post to the model playing and preloading both start from (X.07U9.LJFF
+ * on 48.0.4). A post's line in the diagnostics comes from here (#463).
+ */
+internal object PlayModelFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = PLAY_MODEL,
+    parameters = listOf(AWEME),
+    strings = listOf(PLAY_MODEL_LABEL),
+)
+
+/**
+ * The same converter with a scene and a language (X.07U9.LJI on 48.0.4), which also sets the
+ * language a dub is picked by and hands the player the post's dub tracks.
+ */
+internal object DubbedPlayModelFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = PLAY_MODEL,
+    parameters = listOf(AWEME, "Ljava/lang/String;", "Ljava/lang/String;"),
+    strings = listOf(PLAY_MODEL_LABEL),
+)
+
+/**
+ * Hands the post to the extension first thing, so the diagnostics name which sound it plays and
+ * why. A range call, since the post's register is past v15 in the big converter.
+ */
+internal fun MutableMethod.notePostAtEntry() {
+    if (!AccessFlags.STATIC.isSet(accessFlags)) throw PatchException("$PATCH: the play model converter isn't static.")
+    if (parameterTypes.firstOrNull()?.toString() != AWEME) throw PatchException("$PATCH: the play model converter doesn't take the post first.")
+    if (isBranchTarget(0)) throw PatchException("$PATCH: a branch lands on the play model converter's first instruction.")
+    addInstruction(0, "invoke-static/range {p0 .. p0}, $ORIGINAL_AUDIO->notePost(Ljava/lang/Object;)V")
+}
+
 /** The switch's own log label for the language of the video's undubbed stream. */
 private const val ORIGINAL_LANGUAGE_LABEL = ", mOriginalLanguageCode="
 
@@ -172,6 +210,8 @@ val originalAudioPatch = bytecodePatch(
         val translatedVideo = TranslatedVideoFingerprint.method
         val languageFields = audioLanguageFields(AudioLanguageSwitchFingerprint.originalMethod)
         val languageSwitch = AudioLanguageSwitchFingerprint.method
+        val playModel = PlayModelFingerprint.method
+        val dubbedPlayModel = DubbedPlayModelFingerprint.method
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOriginalAudio()V",
@@ -179,5 +219,7 @@ val originalAudioPatch = bytecodePatch(
         dubTracks.passDubTracksThroughExtension()
         translatedVideo.passTranslatedVideoThroughExtension()
         languageSwitch.passAudioLanguageThroughExtension(languageFields)
+        playModel.notePostAtEntry()
+        dubbedPlayModel.notePostAtEntry()
     }
 }

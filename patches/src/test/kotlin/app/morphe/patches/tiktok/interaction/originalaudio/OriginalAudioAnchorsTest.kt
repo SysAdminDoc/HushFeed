@@ -323,6 +323,101 @@ class OriginalAudioAnchorsTest {
             ),
         )
 
+    /**
+     * Both converters from a post to the model playing and preloading start from hand the post to
+     * the extension before any of TikTok's code, so the diagnostics name its sound (#463).
+     */
+    @Test
+    fun `both converters from a post to its play model hand the post over first, on every build`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val loading = methodsLoading(apk, PLAY_MODEL_LABEL)
+            val converters = listOf(PlayModelFingerprint, DubbedPlayModelFingerprint).map { fingerprint ->
+                val taken = loading.filter { (classDef, method) -> fingerprint.takes(method, classDef) }
+                assertEquals("$version: ${fingerprint.javaClass.simpleName} matches", 1, taken.size)
+                taken.single().second
+            }
+            val signatures = converters.map { "${it.definingClass}->${it.name}${it.parameterTypes.map(CharSequence::toString)}" }
+            assertEquals("$version: two different converters", 2, signatures.toSet().size)
+
+            for (stock in converters) {
+                assertEquals("$version: the post comes first", AWEME, stock.parameterTypes.first().toString())
+                val converter = MutableMethod(stock)
+                // Static, and every parameter is an object, one register each.
+                val post = converter.implementation!!.registerCount - stock.parameterTypes.size
+                val before = converter.implementation!!.instructions.toList()
+
+                converter.notePostAtEntry()
+                val after = converter.implementation!!.instructions.toList()
+                assertEquals("$version: one call added", before.size + 1, after.size)
+                val call = after[0]
+                assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
+                assertEquals("$version: the call hands over the post", post, (call as RegisterRangeInstruction).startRegister)
+                assertEquals(1, call.registerCount)
+                val target = call.getReference<MethodReference>()!!
+                assertEquals(ORIGINAL_AUDIO, target.definingClass)
+                assertEquals("notePost", target.name)
+                assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+                assertEquals("V", target.returnType)
+                assertEquals(
+                    before.map { it.opcode }.filter { it != Opcode.NOP },
+                    after.drop(1).map { it.opcode }.filter { it != Opcode.NOP },
+                )
+                assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(converter))
+            }
+        }
+    }
+
+    /**
+     * The fields OriginalAudio.soundLine reads by name, with the types it expects, and the key the
+     * player reads a stream's dubs by, so the diagnostics line can't quietly go blank.
+     */
+    @Test
+    fun `the post fields the diagnostics line reads keep their names on every build`() {
+        val model = "Lcom/ss/android/ugc/aweme/feed/model/"
+        val string = "Ljava/lang/String;"
+        val read = mapOf(
+            AWEME to mapOf("aid" to string, "audio" to AUDIO, "translatedVideo" to TRANSLATED_VIDEO, "_video" to "${model}Video;"),
+            AUDIO to mapOf("TtsInfos" to "Ljava/util/List;"),
+            "${model}TtsInfos;" to mapOf("languageCode" to string),
+            TRANSLATED_VIDEO to mapOf("languageCode" to string, "lang" to string),
+            "${model}Video;" to mapOf("dVideoModel" to string, "captionModel" to "${model}CaptionModel;"),
+            "${model}CaptionModel;" to mapOf("originalCaptionLanguage" to "${model}CaptionLanguage;", "captionList" to "Ljava/util/List;"),
+            "${model}CaptionLanguage;" to mapOf("languageCode" to string, "languageId" to "J"),
+            "${model}CaptionItemModel;" to mapOf("languageCode" to string, "languageId" to "J"),
+        )
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = HashMap<String, ClassDef>()
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    if (classDef.type in read) classes[classDef.type] = classDef
+                }
+            }
+            for ((type, fields) in read) {
+                val declared = (classes[type] ?: error("$version: no $type")).fields.associate { it.name to it.type }
+                for ((name, fieldType) in fields) assertEquals("$version: $type->$name", fieldType, declared[name])
+            }
+            assertTrue(
+                "$version: nothing reads a stream's dubs by the key the line looks for",
+                methodsLoading(apk, "dynamic_dubbed_audios").isNotEmpty(),
+            )
+        }
+    }
+
+    @Test
+    fun `a play model converter that isn't static stops the patch`() {
+        val converter = MutableMethod(
+            ImmutableMethod(
+                "LX/Converter;", "convert", listOf(ImmutableMethodParameter(AWEME, null, null)), PLAY_MODEL,
+                AccessFlags.PUBLIC.value, null, null,
+                ImmutableMethodImplementation(2, listOf(ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0)), null, null),
+            ),
+        )
+        assertThrows(PatchException::class.java) { converter.notePostAtEntry() }
+    }
+
     private fun classOf(apk: java.io.File, type: String = AUDIO): ClassDef? {
         val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
         for (entry in container.dexEntryNames) {

@@ -7,6 +7,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -20,6 +21,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -113,6 +115,157 @@ public class OriginalAudioTest {
 
         SettingsStatus.originalAudioEnabled = false;
         assertEquals("id", OriginalAudio.audioLanguage("id", "ko"));
+    }
+
+    /**
+     * The reporter's drama on an Indonesian account: TikTok sent one sound and listed no dub, while
+     * its captions call Chinese the original. The line says so, so a log proves it without sound.
+     */
+    @Test public void aPostWithOnlyTheSoundTikTokSentSaysSoAndNamesItsOriginalLanguage() {
+        Post post = post("7673789440308858126");
+        post._video.captionModel = captions(null, 1L, caption(23L, "ind-ID"), caption(1L, "cmn-Hans-CN"));
+
+        assertEquals("Play original audio: video 7673789440308858126 plays the only sound TikTok sent, "
+                + "with no dub track, dubbed copy or dub in its stream listed; "
+                + "its captions name cmn-Hans-CN as the original language", soundLine(post));
+    }
+
+    /** Read from the fields themselves, so what the switch leaves out is still named (#463). */
+    @Test public void dubTracksAndADubbedCopyAreNamedAsLeftOut() {
+        Settings.ORIGINAL_AUDIO.save(true);
+        Post post = post("1");
+        post.audio.TtsInfos = new ArrayList<>();
+        post.audio.TtsInfos.add(track("id"));
+        post.audio.TtsInfos.add(track("en"));
+        post.translatedVideo = new Copy();
+        post.translatedVideo.lang = "id";
+        post._video.captionModel = captions("ko", 0L);
+
+        assertEquals("Play original audio: video 1 plays its own sound, left out dub tracks in id, en "
+                + "and a dubbed copy in id; its captions name ko as the original language", soundLine(post));
+    }
+
+    @Test public void aStreamThatCarriesDubsSaysTheSwitchToOneGoesBack() {
+        Post post = post("2");
+        post._video.dVideoModel = "{\"dynamic_dubbed_audios\":[{\"language\":\"id\"}]}";
+
+        assertEquals("Play original audio: video 2 plays its own sound, and its stream carries dubs, "
+                + "so a switch to one goes back to the original; its captions name no original language",
+                soundLine(post));
+    }
+
+    @Test public void theLineIsLoggedOncePerPostOnlyWithTheSwitchAndDiagnosticsOn() {
+        BaseSettings.DEBUG.save(true);
+        ShadowLog.clear();
+        try {
+            Post post = post("4242");
+            notePost(post);
+            assertEquals("switch off", 0, linesFor("video 4242 "));
+
+            Settings.ORIGINAL_AUDIO.save(true);
+            BaseSettings.DEBUG.save(false);
+            notePost(post);
+            assertEquals("diagnostics off", 0, linesFor("video 4242 "));
+
+            BaseSettings.DEBUG.save(true);
+            notePost(post);
+            notePost(post);
+            assertEquals("TikTok prepares a post more than once", 1, linesFor("video 4242 "));
+        } finally {
+            BaseSettings.DEBUG.resetToDefault();
+            ShadowLog.clear();
+        }
+    }
+
+    private static int linesFor(String text) {
+        int lines = 0;
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+            if (item.msg != null && item.msg.contains(text)) lines++;
+        }
+        return lines;
+    }
+
+    // Called by name so these tests compile against a build without the line.
+    private static String soundLine(Object post) {
+        return ReflectionHelpers.callStaticMethod(OriginalAudio.class, "soundLine",
+                ClassParameter.from(Object.class, post));
+    }
+
+    private static void notePost(Object post) {
+        ReflectionHelpers.callStaticMethod(OriginalAudio.class, "notePost",
+                ClassParameter.from(Object.class, post));
+    }
+
+    /** A post shaped like TikTok's feed model, with only its own sound and no captions. */
+    private static Post post(String aid) {
+        Post post = new Post();
+        post.aid = aid;
+        post.audio = new Audio();
+        post._video = new Video();
+        return post;
+    }
+
+    private static Track track(String language) {
+        Track track = new Track();
+        track.languageCode = language;
+        return track;
+    }
+
+    private static CaptionModel captions(String originalCode, long originalId, Caption... list) {
+        CaptionModel captions = new CaptionModel();
+        captions.originalCaptionLanguage = new CaptionLanguage();
+        captions.originalCaptionLanguage.languageCode = originalCode;
+        captions.originalCaptionLanguage.languageId = originalId;
+        captions.captionList = new ArrayList<>(java.util.Arrays.asList(list));
+        return captions;
+    }
+
+    private static Caption caption(long id, String code) {
+        Caption caption = new Caption();
+        caption.languageId = id;
+        caption.languageCode = code;
+        return caption;
+    }
+
+    // The field names are TikTok's own (Aweme, Audio, TtsInfos, TranslatedVideo, Video, CaptionModel).
+    public static final class Post {
+        public String aid;
+        public Audio audio;
+        public Copy translatedVideo;
+        public Video _video;
+    }
+
+    public static final class Audio {
+        public List<Object> TtsInfos;
+    }
+
+    public static final class Track {
+        public String languageCode;
+    }
+
+    public static final class Copy {
+        public String lang;
+        public String languageCode;
+    }
+
+    public static final class Video {
+        public String dVideoModel;
+        public CaptionModel captionModel;
+    }
+
+    public static final class CaptionModel {
+        public CaptionLanguage originalCaptionLanguage;
+        public List<Caption> captionList;
+    }
+
+    public static final class CaptionLanguage {
+        public String languageCode;
+        public long languageId;
+    }
+
+    public static final class Caption {
+        public long languageId;
+        public String languageCode;
     }
 
     private static void setPaused(boolean value) {

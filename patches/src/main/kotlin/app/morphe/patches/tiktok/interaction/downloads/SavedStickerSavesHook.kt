@@ -5,12 +5,15 @@
 package app.morphe.patches.tiktok.interaction.downloads
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.misc.comment.STICKER_API
 import app.morphe.patches.tiktok.misc.comment.isSavedStickersRead
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsWithLabels
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -19,10 +22,10 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
-import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
 internal const val SAVED_STICKER_SAVES = "Lapp/morphe/extension/tiktok/download/SavedStickerSaves;"
@@ -60,76 +63,85 @@ internal fun MutableMethod.addSavedStickerHook() {
     addInstructions(0, "invoke-static/range { p1 .. p1 }, $SAVED_STICKER_SAVES->onAdded(Ljava/lang/Object;)V")
 }
 
-/**
- * The end of TikTok's add to Saved (#597): the coroutine the sticker store helper runs once the
- * server took an add, whichever way it came (a comment's or a chat's Save sticker, the sticker
- * panel's own add). It reads the sticker back and hands it to the repository's add above, but a
- * comment's add reads none and the repository never hears of it, so the save hooks here. Its
- * class keeps the sticker it read, the sticker's id, and that id as text in the field read just
- * before the id for TikTok's "the text, else the number".
- */
-internal class SavedStickerAddEnd(val sticker: FieldReference, val id: FieldReference, val textId: FieldReference)
+/** The sticker store helper whose add to Saved every Save sticker runs (#597). */
+internal const val SAVED_STICKER_HELPER = "Lcom/ss/android/ugc/aweme/im/sticker/basic/stickerstore/BasicStickerStoreHelper;"
 
+private fun Instruction.methodCall(): MethodReference? = (this as? ReferenceInstruction)?.reference as? MethodReference
 private fun Instruction.fieldRead(): FieldReference? = (this as? ReferenceInstruction)?.reference as? FieldReference
+private fun Instruction.typeNamed(): String? = ((this as? ReferenceInstruction)?.reference as? TypeReference)?.type
+private fun registersOf(type: String) = if (type == "J" || type == "D") 2 else 1
 
-/** The add's end in [method] of [classDef], or null for any other method. */
-internal fun savedStickerAddEnd(method: Method, classDef: ClassDef): SavedStickerAddEnd? {
-    if (method.name != "invokeSuspend" || method.returnType != SAVED_STICKER_OBJECT ||
-        method.parameterTypes.map { it.toString() } != listOf(SAVED_STICKER_OBJECT) ||
-        AccessFlags.STATIC.isSet(method.accessFlags)
-    ) return null
-    val code = method.implementation?.instructions?.toList() ?: return null
-    val handsOn = code.any {
-        it.opcode == Opcode.INVOKE_INTERFACE && ((it as ReferenceInstruction).reference as MethodReference).let { call ->
-            call.name == "addFavouriteSticker" && call.parameterTypes.map { type -> type.toString() } == listOf(SAVED_STICKER_ITEM)
-        }
-    }
-    if (!handsOn) return null
-    val own = classDef.fields.filter { !AccessFlags.STATIC.isSet(it.accessFlags) }
-    val sticker = own.singleOrNull { it.type == SAVED_STICKER_ITEM } ?: return null
-    val id = own.singleOrNull { it.type == "J" } ?: return null
-    for (index in 2 until code.size - 1) {
-        val number = code[index]
-        if (number.opcode != Opcode.IGET_WIDE || number.fieldRead()?.name != id.name) continue
-        val text = code[index - 2].takeIf { it.opcode == Opcode.IGET_OBJECT }?.fieldRead() ?: continue
-        val spelled = (code[index + 1] as? ReferenceInstruction)?.reference as? MethodReference ?: continue
-        if (code[index - 1].opcode != Opcode.IF_NEZ || text.definingClass != classDef.type ||
-            text.type != "Ljava/lang/String;" || spelled.definingClass != "Ljava/lang/String;" ||
-            spelled.name != "valueOf" || spelled.parameterTypes.map { it.toString() } != listOf("J")
-        ) continue
-        return SavedStickerAddEnd(
-            ImmutableFieldReference(classDef.type, sticker.name, sticker.type),
-            ImmutableFieldReference(classDef.type, id.name, id.type),
-            ImmutableFieldReference.of(text),
-        )
-    }
-    return null
+/**
+ * StickerApiV2's im/sticker/favorites/update, the server's add to and removal from Saved: the
+ * sticker's id, its type, the action, the id as text, a flag, a string and the continuation.
+ */
+internal fun MethodReference.isSavedStickerUpdate(): Boolean {
+    val parameters = parameterTypes.map { it.toString() }
+    return definingClass == STICKER_API && returnType == SAVED_STICKER_OBJECT && parameters.size == 7 &&
+        parameters.subList(0, 6) == listOf("J", "I", "I", "Ljava/lang/String;", "Z", "Ljava/lang/String;")
 }
 
-internal object SavedStickerAddEndFingerprint : Fingerprint(
-    name = "invokeSuspend",
+/**
+ * The start of TikTok's add to Saved (#597): the sticker store helper's addFavSticker, which every
+ * Save sticker runs (a comment's, from the sticker menu or the long-press sheet, a chat sticker's
+ * or GIF's favourite, the sticker panel's own add) and the only method that sends the server an
+ * add. It takes the sticker's id, that id as text and its type in a row, and the continuation
+ * last. As a suspend function it runs again each time it resumes, then with its own continuation
+ * class and nothing in the other parameters. Each number here is a p register.
+ */
+internal class SavedStickerAddStart(val continuation: String, val id: Int, val textId: Int, val type: Int, val last: Int)
+
+/** The add's start, or null for any other method. */
+internal fun savedStickerAddStart(method: Method): SavedStickerAddStart? {
+    if (AccessFlags.STATIC.isSet(method.accessFlags) || method.returnType != SAVED_STICKER_OBJECT) return null
+    val types = method.parameterTypes.map { it.toString() }
+    val code = method.implementation?.instructions?.toList() ?: return null
+    val update = code.mapNotNull { it.methodCall() }.filter { it.isSavedStickerUpdate() }.singleOrNull() ?: return null
+    if (types.lastOrNull() != update.parameterTypes.last().toString()) return null
+    val adds = code.any { instruction ->
+        instruction.opcode == Opcode.SGET_OBJECT &&
+            instruction.fieldRead()?.let { it.name == "ADD" && it.type == it.definingClass } == true
+    }
+    if (!adds || types.count { it == "J" } != 1) return null
+    val id = types.indexOf("J")
+    if (types.getOrNull(id + 1) != "Ljava/lang/String;" || types.getOrNull(id + 2) != "I") return null
+    val tested = code.filter { it.opcode == Opcode.INSTANCE_OF }.mapNotNull { it.typeNamed() }.toSet()
+    val made = code.filter { it.opcode == Opcode.NEW_INSTANCE }.mapNotNull { it.typeNamed() }.toSet()
+    val continuation = tested.intersect(made).singleOrNull() ?: return null
+    fun p(index: Int) = 1 + types.take(index).sumOf(::registersOf)
+    return SavedStickerAddStart(continuation, p(id), p(id + 1), p(id + 2), p(types.size - 1))
+}
+
+internal object SavedStickerAddStartFingerprint : Fingerprint(
+    definingClass = SAVED_STICKER_HELPER,
     returnType = SAVED_STICKER_OBJECT,
-    parameters = listOf(SAVED_STICKER_OBJECT),
-    custom = { method, classDef -> savedStickerAddEnd(method, classDef) != null },
+    custom = { method, _ -> savedStickerAddStart(method) != null },
 )
 
 /**
- * Hands the extension the sticker the add read back (or null), its id and its id as text, first
- * thing, where nothing of the method's own is held yet.
+ * Hands the extension the sticker's id, id as text and type first thing, before any check of
+ * TikTok's, where none of the method's own registers is in use yet. A resume (its own continuation
+ * in the last parameter) skips the call, so one add is one call.
  */
-internal fun MutableMethod.addSavedStickerAddEndHook(end: SavedStickerAddEnd) {
-    val implementation = implementation ?: throw PatchException("Downloads: the add to Saved's end has no code")
-    val parameters = 1 + parameterTypes.size
+internal fun MutableMethod.addSavedStickerAddStartHook(start: SavedStickerAddStart) {
+    val implementation = implementation ?: throw PatchException("Downloads: the add to Saved's start has no code")
+    val parameters = 1 + parameterTypes.sumOf { registersOf(it.toString()) }
     if (implementation.registerCount - parameters < 4) {
-        throw PatchException("Downloads: the add to Saved's end has too few registers for its hook")
+        throw PatchException("Downloads: the add to Saved's start has too few registers for its hook")
     }
-    addInstructions(0, """
-        move-object/from16 v0, p0
-        iget-object v1, v0, ${end.sticker.definingClass}->${end.sticker.name}:${end.sticker.type}
-        iget-wide v2, v0, ${end.id.definingClass}->${end.id.name}:J
-        iget-object v0, v0, ${end.textId.definingClass}->${end.textId.name}:Ljava/lang/String;
-        invoke-static { v1, v2, v3, v0 }, $SAVED_STICKER_SAVES->onAddFinished(Ljava/lang/Object;JLjava/lang/String;)V
-    """)
+    addInstructionsWithLabels(
+        0,
+        """
+            move-object/from16 v0, p${start.last}
+            instance-of v0, v0, ${start.continuation}
+            if-nez v0, :saved_sticker_add_resumed
+            move-wide/from16 v0, p${start.id}
+            move-object/from16 v2, p${start.textId}
+            move/from16 v3, p${start.type}
+            invoke-static { v0, v1, v2, v3 }, $SAVED_STICKER_SAVES->onAddStarted(JLjava/lang/String;I)V
+        """,
+        ExternalLabel("saved_sticker_add_resumed", getInstruction(0)),
+    )
 }
 
 /** The sticker API's static getter and its saved stickers read, with the invoke the read takes. */

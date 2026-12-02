@@ -12,10 +12,19 @@ import app.morphe.takes
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
@@ -24,8 +33,9 @@ import org.junit.Test
 
 /**
  * Save all saved stickers and Save stickers as you save them (#597): the sticker API's read of the
- * Saved list, its static getter, and the repository's add to Saved. TikTok's fixtures hold each
- * to one method, and the bridges and the hook to what the verifier takes.
+ * Saved list, its static getter, the repository's add to Saved and the start of the add every Save
+ * sticker runs. TikTok's fixtures hold each to one method, and the bridges and the hooks to what
+ * the verifier takes.
  */
 class SavedStickerSavesAnchorsTest {
     @Test
@@ -61,39 +71,116 @@ class SavedStickerSavesAnchorsTest {
     }
 
     @Test
-    fun `the end of the add to Saved is one method in every retained fixture, with its sticker, id and id text`() {
+    fun `the start of the add to Saved is one method in every retained fixture, the only one that sends an add`() {
         fixtures { apk, classes ->
-            val ends = classes.flatMap { classDef ->
-                classDef.methods.filter { SavedStickerAddEndFingerprint.takes(it, classDef) }.map { it to classDef }
+            val starts = taken(SavedStickerAddStartFingerprint, classes)
+            assertEquals("$apk: the add's start", 1, starts.size)
+            val stock = starts.single()
+            val senders = classes.flatMap { it.methods }.filter { method ->
+                val code = method.implementation?.instructions?.toList().orEmpty()
+                code.any { it.methodCall()?.isSavedStickerUpdate() == true } &&
+                    code.any { it.opcode == Opcode.SGET_OBJECT && it.fieldRead()?.name == "ADD" }
             }
-            assertEquals("$apk: the add's end", 1, ends.size)
-            val (method, classDef) = ends.single()
-            val end = savedStickerAddEnd(method, classDef)!!
-            assertEquals(apk, listOf(classDef.type), listOf(end.sticker, end.id, end.textId).map { it.definingClass }.distinct())
-            assertEquals(apk, listOf(SAVED_STICKER_ITEM, "J", "Ljava/lang/String;"), listOf(end.sticker, end.id, end.textId).map { it.type })
-            for (field in listOf(end.sticker, end.id, end.textId)) {
-                assertTrue("$apk: ${field.name} is a field of ${classDef.type}",
-                    classDef.fields.any { it.name == field.name && it.type == field.type && !AccessFlags.STATIC.isSet(it.accessFlags) })
+            assertEquals("$apk: only the add's start sends an add to Saved", listOf(stock.signature()), senders.map { it.signature() })
+
+            // The request sends as sticker_id, sticker_type and str_sticker_id what the add took in
+            // the parameters the hook reads: the prologue copies each one into a local, and the
+            // request's own registers are filled from those locals.
+            val start = savedStickerAddStart(stock)!!
+            val parameters = Parameters(stock)
+            assertEquals("$apk: the id", "J", parameters.type(start.id))
+            assertEquals("$apk: the id as text", "Ljava/lang/String;", parameters.type(start.textId))
+            assertEquals("$apk: the type", "I", parameters.type(start.type))
+            assertEquals("$apk: the continuation", start.last, parameters.last)
+            val code = stock.implementation!!.instructions.toList()
+            val prologue = code.takeWhile { it.opcode !in BRANCHES }
+            fun local(p: Int): Int = prologue.filterIsInstance<TwoRegisterInstruction>()
+                .single { it.opcode in MOVES && it.registerB == parameters.register(p) }.registerA
+            val sent = code.indexOfFirst { it.methodCall()?.isSavedStickerUpdate() == true }
+            val request = code[sent] as RegisterRangeInstruction
+            fun filled(argument: Int): Int = code.subList(0, sent).filterIsInstance<TwoRegisterInstruction>()
+                .last { it.opcode in MOVES && it.registerA == request.startRegister + argument }.registerB
+            assertEquals("$apk: sticker_id", local(start.id), filled(1))
+            assertEquals("$apk: sticker_type", local(start.type), filled(3))
+            assertEquals("$apk: str_sticker_id", local(start.textId), filled(5))
+        }
+    }
+
+    /**
+     * The device's way in (#597): a comment's Save sticker, from the comment list's sticker menu
+     * and from the long-press sheet, walked through the classes TikTok itself runs to the add's
+     * start: the comment sticker click helper, its addStickerToFavourite coroutine, the sticker
+     * store helper interface and the helper behind it. A chat sticker's and a chat GIF's
+     * favourite and the sticker panel's own add reach the same method.
+     */
+    @Test
+    fun `a comment's Save sticker, a chat's and the sticker panel's add all reach the hooked start`() {
+        fixtures { apk, classes ->
+            val calls = Calls(classes)
+            val start = taken(SavedStickerAddStartFingerprint, classes).single()
+            val routes = mapOf(
+                "comment list sticker menu" to classes.flatMap { it.methods }.filter { method ->
+                    val code = method.implementation?.instructions?.toList().orEmpty()
+                    code.any { it.fieldRead()?.name == "MULTI_GENRE_QUICK_MENU" } &&
+                        code.any { call -> call.methodCall()?.parameterTypes?.any { it.toString() == COMMENT_STICKER } == true }
+                },
+                "comment long-press sheet" to classes.filter { it.type.endsWith("/CommentLongPressRepository;") }
+                    .flatMap { it.methods }.filter { method ->
+                        method.implementation?.instructions?.any { it.loadedString() == "save_sticker" } == true
+                    },
+                "chat sticker favourite" to coroutines(classes, "StoreStickerCardProtocolKt\$buildStoreStickerFavouriteAction"),
+                "chat GIF favourite" to coroutines(classes, "GifCardProtocolKt\$buildGifFavouriteAction"),
+                "sticker panel add" to coroutines(classes, "StickerGridPageWithinPowerCell\$updateStickerFavV2"),
+                "sticker panel menu" to coroutines(classes, "StickerGridPageWithinPowerCell\$onPopupActionClicked"),
+            )
+            val paths = routes.mapValues { (route, from) ->
+                assertTrue("$apk: no $route found", from.isNotEmpty())
+                calls.path(from, start) ?: throw AssertionError("$apk: the $route never reaches ${start.signature()}")
             }
+            val comment = paths.getValue("comment list sticker menu")
+            val shown = comment.joinToString(" > ") { it.signature() }
+            assertTrue("$apk: the comment's add goes through the comment sticker click helper: $shown",
+                comment.any { method -> method.parameterTypes.any { it.toString() == COMMENT_STICKER } })
+            assertTrue("$apk: and through its coroutine: $shown", comment.any { it.name == "invokeSuspend" })
+            assertTrue("$apk: the long-press sheet ends in the same click helper: ${paths.getValue("comment long-press sheet")}",
+                paths.getValue("comment long-press sheet").any { method -> method.parameterTypes.any { it.toString() == COMMENT_STICKER } })
         }
     }
 
     @Test
-    fun `the add's end hands the extension its sticker, id and id text before anything else`() {
+    fun `the add's start hands the extension its id, id text and type first, and skips TikTok resuming it`() {
         fixtures { apk, classes ->
-            val (stock, classDef) = classes.flatMap { classDef ->
-                classDef.methods.filter { SavedStickerAddEndFingerprint.takes(it, classDef) }.map { it to classDef }
-            }.single()
+            val stock = taken(SavedStickerAddStartFingerprint, classes).single()
+            val start = savedStickerAddStart(stock)!!
+            val parameters = Parameters(stock)
             val method = MutableMethod(stock)
-            method.addSavedStickerAddEndHook(savedStickerAddEnd(stock, classDef)!!)
+            method.addSavedStickerAddStartHook(start)
             val code = method.implementation!!.instructions.toList()
-            assertEquals(apk, listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.IGET_WIDE, Opcode.IGET_OBJECT,
-                Opcode.INVOKE_STATIC), code.take(5).map { it.opcode })
-            val target = (code[4] as ReferenceInstruction).reference as MethodReference
-            assertEquals(apk, "$SAVED_STICKER_SAVES->onAddFinished(Ljava/lang/Object;JLjava/lang/String;)V",
-                "${target.definingClass}->${target.name}(${target.parameterTypes.joinToString("")})${target.returnType}")
+            assertEquals(apk, listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.INSTANCE_OF, Opcode.IF_NEZ, Opcode.MOVE_WIDE_FROM16,
+                Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_FROM16, Opcode.INVOKE_STATIC), code.take(HOOK_SIZE).map { it.opcode })
+
+            val id = parameters.types.indexOf("J")
+            assertEquals("$apk: the continuation tested is the last parameter", parameters.register(parameters.last),
+                (code[0] as TwoRegisterInstruction).registerB)
+            assertEquals(apk, start.continuation, ((code[1] as ReferenceInstruction).reference as TypeReference).type)
+            assertEquals("$apk: TikTok resuming the add skips to its own first line", HOOK_SIZE,
+                (code[2] as BuilderOffsetInstruction).target.location.index)
+            assertEquals("$apk: the id", parameters.register(parameters.p(id)), (code[3] as TwoRegisterInstruction).registerB)
+            assertEquals("$apk: the id as text", parameters.register(parameters.p(id + 1)), (code[4] as TwoRegisterInstruction).registerB)
+            assertEquals("$apk: the type", parameters.register(parameters.p(id + 2)), (code[5] as TwoRegisterInstruction).registerB)
+            val hook = code[6] as FiveRegisterInstruction
+            assertEquals(apk, listOf(4, 0, 1, 2, 3), listOf(hook.registerCount, hook.registerC, hook.registerD, hook.registerE, hook.registerF))
+            assertEquals(apk, "$SAVED_STICKER_SAVES->onAddStarted(JLjava/lang/String;I)V", hook.methodCall()!!.signature())
+
+            // The continuation the hook tests for is the add's own: its body calls the add again
+            // each time the add resumes, with nothing in the arguments.
+            val own = classes.single { it.type == start.continuation }
+            assertTrue("$apk: ${own.type} resumes the add", own.methods.any { body ->
+                body.name == "invokeSuspend" && body.implementation?.instructions?.any { it.methodCall()?.signature() == stock.signature() } == true
+            })
             assertEquals("$apk: the stock body follows unchanged",
-                stock.implementation!!.instructions.map { it.opcode }, code.drop(5).map { it.opcode })
+                stock.implementation!!.instructions.map { kind(it.opcode) }.filter { it != Opcode.NOP },
+                code.drop(HOOK_SIZE).map { kind(it.opcode) }.filter { it != Opcode.NOP })
             assertEquals(apk, emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
         }
     }
@@ -143,6 +230,108 @@ class SavedStickerSavesAnchorsTest {
         }
     }
 
+    /** A method's parameters by p-number: `this` is p0, a long or a double takes two. */
+    private class Parameters(method: Method) {
+        val types = method.parameterTypes.map { it.toString() }
+        private val first = method.implementation!!.registerCount - (1 + types.sumOf { size(it) })
+        val last = p(types.size - 1)
+        fun p(index: Int) = 1 + types.take(index).sumOf { size(it) }
+        fun type(p: Int) = types[types.indices.single { p(it) == p }]
+        fun register(p: Int) = first + p
+    }
+
+    /**
+     * Who calls whom in a fixture, as far as a route through TikTok needs: a call to the method it
+     * names, a virtual or interface call to the few classes right under the named one that define
+     * it, and a coroutine or lambda made with new-instance to its invokeSuspend or invoke, which
+     * TikTok's launch or click runs later.
+     */
+    private class Calls(classes: List<ClassDef>) {
+        private val byType = classes.associateBy { it.type }
+        private val below = HashMap<String, MutableList<ClassDef>>()
+
+        init {
+            for (classDef in classes) {
+                for (above in listOfNotNull(classDef.superclass) + classDef.interfaces) below.getOrPut(above) { mutableListOf() }.add(classDef)
+            }
+        }
+
+        private fun ClassDef.defining(reference: MethodReference): Method? {
+            val parameters = reference.parameterTypes.map { it.toString() }
+            return methods.firstOrNull {
+                it.name == reference.name && it.returnType == reference.returnType && it.implementation != null &&
+                    it.parameterTypes.map { type -> type.toString() } == parameters
+            }
+        }
+
+        private fun next(method: Method): Set<Method> {
+            val out = LinkedHashSet<Method>()
+            for (instruction in method.implementation?.instructions ?: return out) {
+                val reference = (instruction as? ReferenceInstruction)?.reference
+                if (reference is MethodReference) {
+                    byType[reference.definingClass]?.defining(reference)?.let(out::add)
+                    if (instruction.opcode !in DISPATCHED) continue
+                    val under = below[reference.definingClass] ?: continue
+                    if (under.size <= MAX_UNDER) under.forEach { classDef -> classDef.defining(reference)?.let(out::add) }
+                } else if (instruction.opcode == Opcode.NEW_INSTANCE && reference is TypeReference) {
+                    byType[reference.type]?.methods
+                        ?.filter { (it.name == "invokeSuspend" || it.name == "invoke") && it.implementation != null }
+                        ?.forEach(out::add)
+                }
+            }
+            return out
+        }
+
+        /** The shortest run of calls from any of [from] to [to], or null past [MAX_DEPTH] calls. */
+        fun path(from: List<Method>, to: Method): List<Method>? {
+            val target = to.signature()
+            val parent = HashMap<String, Method?>()
+            val seen = HashMap<String, Method>()
+            var layer = from.filter { seen.putIfAbsent(it.signature(), it) == null }
+            layer.forEach { parent[it.signature()] = null }
+            repeat(MAX_DEPTH + 1) {
+                layer.firstOrNull { it.signature() == target }?.let { hit ->
+                    return generateSequence(hit) { parent[it.signature()] }.toList().reversed()
+                }
+                val nextLayer = ArrayList<Method>()
+                for (method in layer) for (callee in next(method)) {
+                    if (seen.putIfAbsent(callee.signature(), callee) != null) continue
+                    parent[callee.signature()] = method
+                    nextLayer.add(callee)
+                }
+                layer = nextLayer
+            }
+            return null
+        }
+    }
+
+    private fun coroutines(classes: List<ClassDef>, kotlinName: String): List<Method> = classes.filter { classDef ->
+        classDef.annotations.any { annotation ->
+            annotation.elements.any { it.name == "c" && (it.value as? StringEncodedValue)?.value?.contains(kotlinName) == true }
+        }
+    }.flatMap { it.methods }.filter { it.name == "invokeSuspend" && it.implementation != null }
+
+    private fun Instruction.methodCall() = (this as? ReferenceInstruction)?.reference as? MethodReference
+    private fun Instruction.fieldRead() = (this as? ReferenceInstruction)?.reference as? FieldReference
+    private fun Instruction.loadedString() = ((this as? ReferenceInstruction)?.reference as? StringReference)?.string
+    private fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+
+    private companion object {
+        const val HOOK_SIZE = 7
+        const val MAX_DEPTH = 10
+        const val MAX_UNDER = 8
+        const val COMMENT_STICKER = "Lcom/ss/android/ugc/aweme/comment/model/CommentStickerStruct;"
+        val DISPATCHED = setOf(Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE, Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE)
+        val MOVES = setOf(Opcode.MOVE, Opcode.MOVE_FROM16, Opcode.MOVE_16, Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16,
+            Opcode.MOVE_WIDE_16, Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
+        val BRANCHES = setOf(Opcode.IF_EQZ, Opcode.IF_NEZ, Opcode.IF_EQ, Opcode.IF_NE, Opcode.IF_LTZ, Opcode.IF_GEZ,
+            Opcode.IF_GTZ, Opcode.IF_LEZ, Opcode.IF_LT, Opcode.IF_GE, Opcode.IF_GT, Opcode.IF_LE, Opcode.GOTO,
+            Opcode.GOTO_16, Opcode.GOTO_32, Opcode.PACKED_SWITCH, Opcode.SPARSE_SWITCH)
+
+        fun size(type: String) = if (type == "J" || type == "D") 2 else 1
+        fun MethodReference.signature() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+    }
+
     private fun savedStickerSaves(methods: List<MutableMethod>) = ImmutableClassDef(
         SAVED_STICKER_SAVES, AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, "Ljava/lang/Object;",
         emptyList(), null, emptySet(), emptyList(), methods,
@@ -155,8 +344,6 @@ class SavedStickerSavesAnchorsTest {
 
     private fun taken(fingerprint: Fingerprint, classes: List<ClassDef>) =
         classes.flatMap { classDef -> classDef.methods.filter { fingerprint.takes(it, classDef) } }
-
-    private fun MethodReference.signature() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
 
     private fun fixtures(check: (String, List<ClassDef>) -> Unit) {
         val apks = Fixtures.apks()

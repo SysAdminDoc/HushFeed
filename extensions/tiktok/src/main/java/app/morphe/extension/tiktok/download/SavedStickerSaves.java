@@ -28,13 +28,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * The stickers on the Saved page of TikTok's sticker panel, saved to the sticker folder (#597).
  * Save all saved stickers reads the whole list from TikTok's own favorites call and saves each one
  * the way Save media saves a single sticker, as one run with a progress row and a toast at the
- * end. With Save stickers as you save them on, a sticker added to Saved is saved as it's added.
+ * end. With Save stickers as you save them on, a sticker added to Saved is saved as it's added:
+ * found on Saved by the id the add started with, or handed over by the repository's add.
  *
  * <p>Every sticker saved here is remembered by its id with where it landed, so a second run skips
  * the ones still there and saves again any whose file was deleted. The bridges at the bottom are
@@ -50,6 +54,12 @@ public final class SavedStickerSaves {
     static final long PAGE = 200;
     /** Reads before a list that keeps saying it has more is taken as all there is. */
     static final int MAX_PAGES = 50;
+    /**
+     * The waits before each look on Saved for a sticker whose add just started, 20 seconds in all:
+     * the add goes to the server first and the sticker shows up on Saved once it went through.
+     */
+    static final long[] LOOKUP_DELAYS_MS = {2_000, 3_000, 5_000, 10_000};
+    static volatile long[] lookupDelaysForTests;
 
     /** The hook status row the two add hooks report under. */
     public static final String HOOK_FAMILY = "saved sticker saves";
@@ -131,7 +141,7 @@ public final class SavedStickerSaves {
      */
     static List<Object> readAll(Reader reader) throws InterruptedException {
         List<Object> all = new ArrayList<>();
-        boolean answered = readPages(reader, stickers -> {
+        boolean answered = readPages(reader, MAX_PAGES, stickers -> {
             for (Object sticker : stickers) if (sticker != null) all.add(sticker);
             return true;
         });
@@ -144,10 +154,13 @@ public final class SavedStickerSaves {
         boolean take(List<?> stickers);
     }
 
-    /** Reads the saved stickers page by page as {@link #readAll} does. False when the first read got no answer. */
-    private static boolean readPages(Reader reader, Pages pages) throws InterruptedException {
+    /**
+     * Reads the saved stickers page by page as {@link #readAll} does, up to {@code maxPages}.
+     * False when the first read got no answer.
+     */
+    private static boolean readPages(Reader reader, int maxPages, Pages pages) throws InterruptedException {
         long cursor = 0;
-        for (int page = 0; page < MAX_PAGES; page++) {
+        for (int page = 0; page < maxPages; page++) {
             Object answer = reader.read(cursor, PAGE);
             if (answer == null) {
                 if (page == 0) return false;
@@ -287,8 +300,8 @@ public final class SavedStickerSaves {
      */
     public static void onAdded(Object sticker) {
         try {
-            if (sticker == null || !savesAsAdded()) return;
             HookStatus.bound(HOOK_FAMILY, "Saved list add");
+            if (sticker == null || !savesAsAdded()) return;
             queue(sticker);
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not save the added sticker", failure);
@@ -296,59 +309,133 @@ public final class SavedStickerSaves {
     }
 
     /**
-     * Called as TikTok's add to Saved ends, every way it's made (a comment's or a chat's Save
-     * sticker, the sticker panel's own add), with the sticker TikTok read back after the add, its
-     * id, and that id as text. A comment's add reads nothing back and ends with only the id, so
-     * the sticker is looked up on Saved, where the add just put it at the top (#597).
+     * Called first thing as TikTok's add to Saved starts, every way it's made: a comment's Save
+     * sticker (the sticker menu and the long-press sheet), a chat sticker's or GIF's favourite, the
+     * sticker panel's own add. It has the sticker's id, that id as text (a GIPHY or Tenor id for
+     * theirs) and its type, and the server hasn't had the add yet. A comment's add never reaches
+     * the repository, so with Save stickers as you save them on the sticker is looked up on Saved
+     * once the add has had time to land, and saved from there (#597). With Log diagnostics on, it
+     * says it ran before anything else, and why when nothing gets saved.
      */
-    public static void onAddFinished(Object sticker, long id, String textId) {
+    public static void onAddStarted(long id, String textId, int type) {
         try {
-            if (!savesAsAdded()) return;
-            HookStatus.bound(HOOK_FAMILY, "add to Saved finished");
-            if (sticker != null) {
-                queue(sticker);
+            String named = named(id, textId);
+            Logger.printDebug(() -> "Saved stickers: add to Saved started for sticker " + named + " (type " + type + ")");
+            HookStatus.bound(HOOK_FAMILY, "add to Saved started");
+            if (!available()) {
+                Logger.printDebug(() -> "Saved stickers: sticker " + named + " not saved, the Saved list read isn't patched in");
                 return;
             }
-            String named = textId != null && !textId.isEmpty() ? textId : String.valueOf(id);
-            boolean accepted = Utils.runOnBackgroundThread(() -> {
-                try {
-                    Object found = find(reader(), id, textId);
-                    if (found == null) {
-                        Logger.printInfo(() -> "Saved stickers: sticker " + named + " isn't on Saved, nothing saved");
-                    } else {
-                        queue(found);
-                    }
-                } catch (InterruptedException interrupted) {
-                    Thread.currentThread().interrupt();
-                } catch (RuntimeException failure) {
-                    Logger.printException(() -> "Could not find the added sticker " + named, failure);
-                }
-            });
-            if (!accepted) Logger.printInfo(() -> "Saved stickers: couldn't look up sticker " + named);
+            if (!Settings.SAVE_NEW_SAVED_STICKERS.get()) {
+                Logger.printDebug(() -> "Saved stickers: sticker " + named
+                        + " not saved, Save stickers as you save them is off");
+                return;
+            }
+            if (id == 0 && (textId == null || textId.isEmpty())) {
+                Logger.printInfo(() -> "Saved stickers: an add to Saved named no sticker, nothing saved");
+                return;
+            }
+            lookUp(id, textId, named, 0, 0);
         } catch (Throwable failure) {
-            Logger.printException(() -> "Could not save the added sticker", failure);
+            Logger.printException(() -> "Could not save the sticker added to Saved", failure);
         }
     }
 
-    /**
-     * The saved sticker with this id or text id, reading Saved from the newest until it turns
-     * up, or null when it isn't there.
-     */
-    static Object find(Reader reader, long id, String textId) throws InterruptedException {
-        Object[] found = {null};
-        readPages(reader, stickers -> {
-            for (Object sticker : stickers) {
-                if (sticker != null && isSticker(sticker, id, textId)) {
-                    found[0] = sticker;
-                    return false;
-                }
-            }
-            return true;
-        });
-        return found[0];
+    /** The sticker's id, else its id as text. */
+    private static String named(long id, String textId) {
+        return id != 0 || textId == null || textId.isEmpty() ? String.valueOf(id) : textId;
     }
 
-    /** Whether a saved sticker is the one with this id, or this id as text, or this GIPHY or Tenor id. */
+    private static ScheduledExecutorService lookups;
+
+    /** One thread of its own, so the looks wait on neither the shared pool nor the media workers. */
+    private static synchronized ScheduledExecutorService lookups() {
+        if (lookups == null) {
+            lookups = Executors.newSingleThreadScheduledExecutor(runnable -> {
+                Thread thread = new Thread(runnable, "hushfeed-saved-sticker-lookup");
+                thread.setDaemon(true);
+                return thread;
+            });
+        }
+        return lookups;
+    }
+
+    private static long[] lookupDelays() {
+        long[] fake = lookupDelaysForTests;
+        return fake != null ? fake : LOOKUP_DELAYS_MS;
+    }
+
+    /** Looks for the added sticker on Saved after the {@code look}th wait. */
+    private static void lookUp(long id, String textId, String named, int look, int unanswered) {
+        lookups().schedule(() -> look(id, textId, named, look, unanswered),
+                lookupDelays()[look], TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * One look on Saved for the added sticker. The add puts it at the top, so each look but the
+     * last reads the first page, and the last reads every page in case it landed further down. A
+     * sticker already queued, saving or in the sticker folder is left alone.
+     */
+    private static void look(long id, String textId, String named, int look, int unanswered) {
+        try {
+            Context context = Utils.getContext();
+            if (context != null && handled(context, id, textId)) {
+                Logger.printInfo(() -> "Saved stickers: sticker " + named + " is saving or saved already");
+                return;
+            }
+            int looks = lookupDelays().length;
+            boolean last = look == looks - 1;
+            Object[] found = {null};
+            boolean answered = readPages(reader(), last ? MAX_PAGES : 1, stickers -> {
+                for (Object sticker : stickers) {
+                    if (sticker != null && isSticker(sticker, id, textId)) {
+                        found[0] = sticker;
+                        return false;
+                    }
+                }
+                return true;
+            });
+            if (found[0] != null) {
+                queue(found[0]);
+                return;
+            }
+            int silent = answered ? unanswered : unanswered + 1;
+            if (!last) {
+                lookUp(id, textId, named, look + 1, silent);
+            } else if (silent == looks) {
+                Logger.printInfo(() -> "Saved stickers: sticker " + named + " not saved, Saved gave no answer in "
+                        + looks + " reads");
+            } else {
+                Logger.printInfo(() -> "Saved stickers: sticker " + named + " wasn't on Saved after "
+                        + looks + " reads, nothing saved");
+            }
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not find the sticker " + named + " on Saved", failure);
+        }
+    }
+
+    /** Whether the sticker with this id or id as text is queued, saving, or in the sticker folder. */
+    private static boolean handled(Context context, long id, String textId) {
+        SharedPreferences record = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+        List<String> keys = new ArrayList<>();
+        if (id != 0) keys.add("id " + id);
+        if (textId != null && !textId.isEmpty()) {
+            keys.add("id " + textId);
+            keys.add("third " + textId);
+            keys.add("third " + bare(textId));
+        }
+        for (String key : keys) {
+            if (PENDING.contains(key) || stillThere(context, record.getString(key, null))) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Whether a saved sticker is the one with this id, or this id as text, or this GIPHY or Tenor
+     * id, which TikTok's add may name with its g: or t: in front.
+     */
     static boolean isSticker(Object sticker, long id, String textId) {
         Object base = Reflect.readField(sticker, "stickerBase");
         if (base == null) return false;
@@ -357,12 +444,17 @@ public final class SavedStickerSaves {
         if (id != 0 && String.valueOf(id).equals(ownId)) return true;
         if (textId == null || textId.isEmpty()) return false;
         Object third = Reflect.readField(base, "thirdPartyStickerId");
-        return textId.equals(ownId) || (third != null && textId.equals(third.toString()));
+        return textId.equals(ownId) || (third != null && bare(textId).equals(bare(third.toString())));
+    }
+
+    /** A GIPHY or Tenor id without TikTok's g: or t: in front. */
+    private static String bare(String textId) {
+        return textId.startsWith("g:") || textId.startsWith("t:") ? textId.substring(2) : textId;
     }
 
     /**
      * Queues one added sticker's save, unless the same sticker is queued or saving already: the
-     * add's end and the repository's add both see a sticker the add read back.
+     * look on Saved and the repository's add can both find one sticker.
      */
     private static void queue(Object sticker) {
         Item item = item(sticker);
@@ -382,17 +474,17 @@ public final class SavedStickerSaves {
     static String saveAdded(Context app, Item item, Saver saver) {
         SharedPreferences record = app.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
         if (stillThere(app, record.getString(item.key, null))) {
-            Logger.printInfo(() -> "Saved stickers: " + item.key + " is in the sticker folder already");
+            Logger.printInfo(() -> "Saved stickers: " + item.key + " not saved again, it's in the sticker folder already");
             return null;
         }
         StickerGallerySaver.SaveResult result = saver.save(app, item.asset);
         if (result == null) {
-            Logger.printInfo(() -> "Saved stickers: " + item.key + " got no answer");
+            Logger.printInfo(() -> "Saved stickers: " + item.key + " not saved, the save got no answer");
             return null;
         }
         if (result.success) record.edit().putString(item.key, result.location).apply();
         Logger.printInfo(() -> "Saved stickers: " + item.key + (result.success
-                ? " saved as it was added to Saved" : " couldn't be saved: " + result.message));
+                ? " saved as it was added to Saved" : " not saved, the download or save failed: " + result.message));
         MediaJobScheduler.said(result.message);
         Utils.showToastShort(result.message);
         return result.message;

@@ -17,6 +17,7 @@ import android.graphics.Bitmap;
 import android.os.Environment;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -48,13 +49,15 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
  * Save all saved stickers (#597): every sticker on the Saved page saved through the same download
  * and gallery path as a single sticker, a still one as a PNG and a moving one in the format the
  * sticker setting picks, each once, a sticker that fails left out while the rest still land, and
- * the next run skipping what's still in the folder.
+ * the next run skipping what's still in the folder. Save stickers as you save them: the add to
+ * Saved's start found on Saved by its id and saved once, and a line for each reason it isn't.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, qualifiers = "en")
@@ -83,6 +86,9 @@ public class SavedStickerSavesTest {
         Settings.DOWNLOAD_STICKER_FORMAT.save("webp");
         directory = new File(Environment.getExternalStorageDirectory(), path);
         SavedStickerSaves.forgetForTests(context);
+        // Log diagnostics on, so the add's own lines are there to read.
+        BaseSettings.DEBUG.save(true);
+        ShadowLog.clear();
         https = new Https();
         https.serve(STILL, png(), "image/png");
         https.serve(MOVING, webp(), "image/webp");
@@ -93,8 +99,11 @@ public class SavedStickerSavesTest {
         https.close();
         SavedStickerSaves.saverForTests = null;
         SavedStickerSaves.readerForTests = null;
+        SavedStickerSaves.lookupDelaysForTests = null;
         SavedStickerSaves.forgetForTests(context);
         Settings.SAVE_NEW_SAVED_STICKERS.resetToDefault();
+        BaseSettings.DEBUG.resetToDefault();
+        ShadowLog.clear();
         SettingsStatus.savedStickerSavesEnabled = false;
         Settings.DOWNLOAD_STICKER_PATH.save(oldPath);
         Settings.DOWNLOAD_STICKER_FORMAT.save(oldFormat);
@@ -259,16 +268,18 @@ public class SavedStickerSavesTest {
         assertEquals(List.of(OTHER), saves);
     }
 
-    @Test public void a_sticker_saved_from_a_comment_is_found_on_saved_by_its_id_and_saved() throws Exception {
-        // A comment's Save sticker adds by id, and TikTok's add ends without the sticker itself:
-        // all the end has is the id, and the sticker is then at the top of Saved.
-        StickerItemFake giphy = sticker(0, StickerGallerySaver.TYPE_THIRD_PARTY_GIPHY, "gif", MOVING);
-        giphy.stickerBase.thirdPartyStickerId = "gph-7";
-        List<Object[]> asked = new CopyOnWriteArrayList<>();
+    @Test public void a_comments_save_sticker_is_found_on_saved_once_the_add_lands_and_saved() throws Exception {
+        // A comment's Save sticker runs TikTok's add to Saved, whose start hands over the
+        // sticker's id before the server has the add. The first look at Saved comes too early,
+        // a later one finds the sticker at the top and saves it (#597).
+        SavedStickerSaves.lookupDelaysForTests = new long[]{40, 40, 40, 40};
+        List<Long> asked = new CopyOnWriteArrayList<>();
+        int[] reads = {0};
         SavedStickerSaves.readerForTests = (cursor, count) -> {
-            asked.add(new Object[]{cursor, count});
-            if (cursor == 0) return new Page(List.of(still(61, STILL), still(62, OTHER)), true, 2L);
-            return new Page(List.of(giphy), false, 3L);
+            asked.add(cursor);
+            if (cursor != 0) return new Page(List.of(), false, cursor);
+            return reads[0]++ == 0 ? new Page(List.of(still(61, STILL)), true, 2L)
+                    : new Page(List.of(still(62, OTHER), still(61, STILL)), true, 2L);
         };
         List<String> saves = new CopyOnWriteArrayList<>();
         CountDownLatch[] saved = {new CountDownLatch(1)};
@@ -280,29 +291,81 @@ public class SavedStickerSavesTest {
         SettingsStatus.savedStickerSavesEnabled = true;
         Settings.SAVE_NEW_SAVED_STICKERS.save(true);
 
-        SavedStickerSaves.onAddFinished(null, 62, "62");
+        SavedStickerSaves.onAddStarted(62, "62", StickerGallerySaver.TYPE_STATIC);
+        assertTrue(logs(), logs().contains("Saved stickers: add to Saved started for sticker 62"));
         assertTrue("the sticker saved from a comment was never saved", saved[0].await(5, TimeUnit.SECONDS));
         assertEquals(List.of(OTHER), saves);
-        assertEquals("found on the first page, so no more was read", 1, asked.size());
+        assertEquals("one read before the add landed, one after, each of the first page only",
+                List.of(0L, 0L), asked);
 
+        // A GIPHY sticker's add names it by its GIPHY id with TikTok's g: in front. Here it sits
+        // past the first page, which only the last look reads.
+        StickerItemFake giphy = sticker(0, StickerGallerySaver.TYPE_THIRD_PARTY_GIPHY, "gif", MOVING);
+        giphy.stickerBase.thirdPartyStickerId = "gph-7";
+        asked.clear();
+        SavedStickerSaves.readerForTests = (cursor, count) -> {
+            asked.add(cursor);
+            if (cursor == 0) return new Page(List.of(still(62, OTHER), still(61, STILL)), true, 2L);
+            return new Page(List.of(giphy), false, 3L);
+        };
         saved[0] = new CountDownLatch(1);
-        SavedStickerSaves.onAddFinished(null, 0, "gph-7");
+        SavedStickerSaves.onAddStarted(0, "g:gph-7", StickerGallerySaver.TYPE_THIRD_PARTY_GIPHY);
         assertTrue("a GIPHY sticker is found by its GIPHY id", saved[0].await(5, TimeUnit.SECONDS));
         assertEquals(List.of(OTHER, MOVING), saves);
-
-        saved[0] = new CountDownLatch(1);
-        SavedStickerSaves.onAddFinished(null, 99, "99");
-        assertFalse("a sticker that isn't on Saved saves nothing", saved[0].await(300, TimeUnit.MILLISECONDS));
-
-        Settings.SAVE_NEW_SAVED_STICKERS.save(false);
-        SavedStickerSaves.onAddFinished(null, 61, "61");
-        assertFalse("with the switch off nothing is read or saved", saved[0].await(300, TimeUnit.MILLISECONDS));
-        assertEquals(List.of(OTHER, MOVING), saves);
+        assertEquals(List.of(0L, 0L, 0L, 0L, 2L), asked);
     }
 
-    @Test public void an_add_that_ends_with_its_sticker_and_reaches_the_repository_saves_once() throws Exception {
-        // The panel's own add ends with the sticker it read back and then hands it to the
-        // repository's add, so both hooks see the one sticker.
+    @Test public void an_add_that_never_shows_up_or_runs_with_the_switch_off_says_why_nothing_saved() throws Exception {
+        SavedStickerSaves.lookupDelaysForTests = new long[]{20, 20};
+        List<Long> asked = new CopyOnWriteArrayList<>();
+        SavedStickerSaves.readerForTests = (cursor, count) -> {
+            asked.add(cursor);
+            return new Page(List.of(still(61, STILL)), false, 1L);
+        };
+        List<String> saves = new CopyOnWriteArrayList<>();
+        SavedStickerSaves.saverForTests = (app, asset) -> {
+            saves.add(asset.url);
+            return StickerGallerySaver.SaveResult.failure("held");
+        };
+
+        Settings.SAVE_NEW_SAVED_STICKERS.save(true);
+        SavedStickerSaves.onAddStarted(60, "60", StickerGallerySaver.TYPE_STATIC);
+        assertTrue(logs(), logs().contains("Saved stickers: sticker 60 not saved, the Saved list read isn't patched in"));
+        Settings.SAVE_NEW_SAVED_STICKERS.save(false);
+        SettingsStatus.savedStickerSavesEnabled = true;
+
+        SavedStickerSaves.onAddStarted(61, "61", StickerGallerySaver.TYPE_STATIC);
+        String off = logs();
+        assertTrue(off, off.contains("Saved stickers: add to Saved started for sticker 61"));
+        assertTrue(off, off.contains("Saved stickers: sticker 61 not saved, Save stickers as you save them is off"));
+        Thread.sleep(200);
+        assertTrue("with the switch off nothing is read", asked.isEmpty());
+
+        Settings.SAVE_NEW_SAVED_STICKERS.save(true);
+        SavedStickerSaves.onAddStarted(99, "99", StickerGallerySaver.TYPE_STATIC);
+        awaitLog("Saved stickers: sticker 99 wasn't on Saved after 2 reads, nothing saved");
+        assertEquals(List.of(0L, 0L), asked);
+        assertTrue(saves.isEmpty());
+
+        // The download fails: the real saver, an address that answers 404.
+        String gone = "https://8.8.8.8/saved/gone";
+        https.fail(gone);
+        SavedStickerSaves.saverForTests = null;
+        SavedStickerSaves.readerForTests = (cursor, count) -> new Page(List.of(still(64, gone)), false, 1L);
+        SavedStickerSaves.onAddStarted(64, "64", StickerGallerySaver.TYPE_STATIC);
+        awaitLog("Saved stickers: id 64 not saved, the download or save failed");
+        assertNull(ledger().getString("id 64", null));
+    }
+
+    @Test public void an_add_the_repository_also_sees_saves_once() throws Exception {
+        // The panel's own add reads its sticker back and hands it to the repository's add, which
+        // saves it, so the look on Saved that the add's start asked for finds it saving already.
+        SavedStickerSaves.lookupDelaysForTests = new long[]{40};
+        List<Long> asked = new CopyOnWriteArrayList<>();
+        SavedStickerSaves.readerForTests = (cursor, count) -> {
+            asked.add(cursor);
+            return new Page(List.of(still(71, STILL)), false, 1L);
+        };
         CountDownLatch inSave = new CountDownLatch(1);
         CountDownLatch letGo = new CountDownLatch(1);
         List<String> saves = new CopyOnWriteArrayList<>();
@@ -319,12 +382,28 @@ public class SavedStickerSavesTest {
         SettingsStatus.savedStickerSavesEnabled = true;
         Settings.SAVE_NEW_SAVED_STICKERS.save(true);
 
-        SavedStickerSaves.onAddFinished(still(71, STILL), 71, "71");
-        assertTrue("the add's end never saved the sticker it had", inSave.await(5, TimeUnit.SECONDS));
+        SavedStickerSaves.onAddStarted(71, "71", StickerGallerySaver.TYPE_STATIC);
         SavedStickerSaves.onAdded(still(71, STILL));
+        assertTrue("the repository's add never saved the sticker it had", inSave.await(5, TimeUnit.SECONDS));
+        awaitLog("Saved stickers: sticker 71 is saving or saved already");
         letGo.countDown();
-        Thread.sleep(300);
+        Thread.sleep(200);
         assertEquals("one sticker, one save", List.of(STILL), saves);
+        assertTrue("nothing read for a sticker already saving", asked.isEmpty());
+    }
+
+    private static String logs() {
+        StringBuilder all = new StringBuilder();
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) all.append(item.msg).append('\n');
+        return all.toString();
+    }
+
+    private static void awaitLog(String line) throws InterruptedException {
+        long end = System.currentTimeMillis() + 5_000;
+        while (!logs().contains(line)) {
+            if (System.currentTimeMillis() > end) throw new AssertionError("never logged: " + line + "\n" + logs());
+            Thread.sleep(20);
+        }
     }
 
     /** One page of TikTok's favorites answer, as the reader finds it by name. */

@@ -1454,7 +1454,8 @@ public class SeeThroughBottomBarTest {
             assertEquals("the bar stays clear",
                     Color.TRANSPARENT, ((ColorDrawable) scene.bar.getBackground()).getColor());
 
-            // Later passes leave the spacer be, until the switch is turned off and on again.
+            // Later passes leave the spacer be while this video is shown, or until the switch is
+            // turned off and on again.
             VideoOverlayHider.applyTo(activity);
             assertEquals(View.VISIBLE, scene.spacer.getVisibility());
             Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
@@ -1463,6 +1464,141 @@ public class SeeThroughBottomBarTest {
             Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
             VideoOverlayHider.applyTo(activity);
             assertEquals(View.GONE, scene.spacer.getVisibility());
+        }
+    }
+
+    /** One feed cell with its spacer and caption frame, stacked in a pager page by page. */
+    private static final class Page {
+        final FrameLayout cell;
+        final View spacer;
+        final View anchor;
+
+        Page(Activity activity, FrameLayout pager) {
+            cell = new FrameLayout(activity);
+            cell.setId(CELL_ID);
+            spacer = new View(activity);
+            spacer.setId(SPACER_ID);
+            cell.addView(spacer);
+            anchor = new FrameLayout(activity);
+            anchor.setId(ANCHOR_ID);
+            cell.addView(anchor);
+            pager.addView(cell);
+        }
+    }
+
+    /** A pager of {@code count} cells under a bar at 900 to 1000, each caption clear of it. */
+    private static Page[] feed(Activity activity, int count) {
+        FrameLayout root = new FrameLayout(activity);
+        FrameLayout pager = new FrameLayout(activity);
+        root.addView(pager);
+        Page[] pages = new Page[count];
+        for (int i = 0; i < count; i++) pages[i] = new Page(activity, pager);
+        View bar = new FrameLayout(activity);
+        bar.setId(BAR_ID);
+        bar.setBackgroundColor(Color.BLACK);
+        root.addView(bar);
+        activity.setContentView(root);
+        root.layout(0, 0, 1080, 1000);
+        pager.layout(0, 0, 1080, 1000);
+        bar.layout(0, 900, 1080, 1000);
+        for (Page page : pages) {
+            page.cell.layout(0, 0, 1080, 1000);
+            page.spacer.layout(0, 864, 1080, 1000);
+            page.anchor.layout(0, 700, 1080, 880);
+        }
+        return pages;
+    }
+
+    /**
+     * Swipes to {@code shown}: it sits on the pager's top and the rest wait a page away. Two
+     * passes, the one that sees the new cell and the one its layout runs.
+     */
+    private static void swipeTo(Activity activity, Page[] pages, int shown) {
+        for (int i = 0; i < pages.length; i++) pages[i].cell.setTranslationY((i - shown) * 1000f);
+        VideoOverlayHider.applyTo(activity);
+        VideoOverlayHider.applyTo(activity);
+    }
+
+    /**
+     * The collapse carries the shown video's caption under the bar: the spacer comes back, and
+     * with it TikTok lays the caption out clear of the bar again.
+     */
+    private static void captionGoesUnder(Activity activity, Page page) {
+        assertEquals("the video didn't get the collapse", View.GONE, page.spacer.getVisibility());
+        page.anchor.layout(0, 800, 1080, 1000);
+        VideoOverlayHider.applyTo(activity);
+        assertEquals("the spacer must come back for this video", View.VISIBLE, page.spacer.getVisibility());
+        page.anchor.layout(0, 700, 1080, 880);
+        VideoOverlayHider.applyTo(activity);
+        assertEquals("the spacer stays while this video is shown", View.VISIBLE, page.spacer.getVisibility());
+    }
+
+    /**
+     * #582: one video whose caption went under the bar with the spacer collapsed kept the spacer
+     * for the rest of the session, so videos stopped above the clear tabs until TikTok was
+     * restarted or repatched. The spacer now stays for that video only, and a video that keeps
+     * the collapse starts the count toward ending it for good over.
+     */
+    @Test
+    public void oneVideoThatPutsItsCaptionUnderTheBarKeepsTheSpacerForItselfOnly() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Page[] pages = feed(activity, SeeThroughBottomBar.REFUSALS_FOR_GOOD + 1);
+
+            swipeTo(activity, pages, 0);
+            captionGoesUnder(activity, pages[0]);
+            swipeTo(activity, pages, 1);
+            assertTrue("one video ended the collapse for the session", SeeThroughBottomBar.collapseAllowed());
+            assertEquals(View.GONE, pages[1].spacer.getVisibility());
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.GONE, pages[1].spacer.getVisibility());
+
+            // TikTok reuses the first cell for a later video. Counted from the one that kept the
+            // collapse, these are the first ones in a row again, so it carries on.
+            for (int i = 1; i < SeeThroughBottomBar.REFUSALS_FOR_GOOD; i++) {
+                swipeTo(activity, pages, i == 1 ? 0 : i);
+                captionGoesUnder(activity, pages[i == 1 ? 0 : i]);
+            }
+            int next = SeeThroughBottomBar.REFUSALS_FOR_GOOD;
+            swipeTo(activity, pages, next);
+            assertTrue("the video that kept the collapse didn't start the count over",
+                    SeeThroughBottomBar.collapseAllowed());
+            assertEquals(View.GONE, pages[next].spacer.getVisibility());
+        }
+    }
+
+    /**
+     * A layout that anchors the caption to the cell's bottom puts it under the bar on every
+     * video. That many in a row end the collapse until the switch goes off, and the bar stays clear.
+     */
+    @Test
+    public void videosInARowThatPutTheirCaptionUnderTheBarEndTheCollapseForGood() {
+        Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Page[] pages = feed(activity, SeeThroughBottomBar.REFUSALS_FOR_GOOD + 1);
+            for (int i = 0; i < SeeThroughBottomBar.REFUSALS_FOR_GOOD; i++) {
+                swipeTo(activity, pages, i);
+                captionGoesUnder(activity, pages[i]);
+            }
+            int last = SeeThroughBottomBar.REFUSALS_FOR_GOOD;
+            swipeTo(activity, pages, last);
+            assertFalse("a layout that anchors the caption to the cell's bottom kept collapsing",
+                    SeeThroughBottomBar.collapseAllowed());
+            assertEquals(View.VISIBLE, pages[last].spacer.getVisibility());
+            View bar = activity.findViewById(BAR_ID);
+            assertEquals("the bar stays clear",
+                    Color.TRANSPARENT, ((ColorDrawable) bar.getBackground()).getColor());
+
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off and on again didn't give the collapse back",
+                    View.GONE, pages[last].spacer.getVisibility());
         }
     }
 

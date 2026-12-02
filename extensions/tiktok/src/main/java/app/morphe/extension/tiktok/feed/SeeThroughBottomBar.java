@@ -1636,8 +1636,25 @@ final class SeeThroughBottomBar {
      */
     private static final Map<View, Boolean> CLEAR_BEFORE = new WeakHashMap<>();
 
-    /** Set once a collapse put an overlay under the bar; the spacer then stays as TikTok has it. */
+    /**
+     * How many videos in a row have to put an overlay under the bar before the collapse ends for
+     * good, TikTok anchoring them to the cell's bottom on this phone. One used to be enough
+     * (#582): a single video laid out its own way kept the spacer for the rest of the session,
+     * and only a restart or a repatch brought the video back under the clear bar.
+     */
+    static final int REFUSALS_FOR_GOOD = 3;
+
+    /** Set once {@link #REFUSALS_FOR_GOOD} videos in a row put an overlay under the bar; the spacer then stays as TikTok has it. */
     private static boolean collapseRefused;
+
+    /** The feed cell the pager had settled on at the last pass that saw one. */
+    private static WeakReference<View> settled = new WeakReference<>(null);
+
+    /** Whether the collapse put an overlay under the bar in that cell: its spacer stays while it's shown. */
+    private static boolean settledRefused;
+
+    /** Videos in a row whose overlay went under the bar with the spacer collapsed. */
+    private static int refusalsInARow;
 
     /** The overlay the refusal blamed and where it sat against the bar, for the debug log. */
     private static String blamed = "";
@@ -1651,7 +1668,24 @@ final class SeeThroughBottomBar {
 
     /** Whether the spacer under the video may be collapsed. */
     static boolean collapseAllowed() {
-        return !collapseRefused;
+        return !collapseRefused && !settledRefused;
+    }
+
+    /**
+     * Notes the feed cell the pager has settled on. Moving on from a video that put an overlay
+     * under the bar gives the next one the collapse back, and moving on from one that kept it
+     * starts the count toward {@link #REFUSALS_FOR_GOOD} over.
+     *
+     * @return whether a spacer kept for the cell left behind may now go, which takes a pass
+     */
+    static boolean settledOn(View cell) {
+        View before = settled.get();
+        if (cell == null || cell == before) return false;
+        if (before != null && !settledRefused) refusalsInARow = 0;
+        boolean freed = settledRefused && !collapseRefused;
+        settled = new WeakReference<>(cell);
+        settledRefused = false;
+        return freed;
     }
 
     /** True while a bar's background is held, so the layout pass keeps running to put it back. */
@@ -1662,7 +1696,15 @@ final class SeeThroughBottomBar {
     /** Forgets the verdict and the measurements once the switch is off. */
     static void reset() {
         collapseRefused = false;
+        settledRefused = false;
+        refusalsInARow = 0;
+        settled = new WeakReference<>(null);
         CLEAR_BEFORE.clear();
+    }
+
+    /** Whether the collapse is refused for good, not just for the video shown. */
+    static boolean refusedForGood() {
+        return collapseRefused;
     }
 
     /**
@@ -1768,8 +1810,9 @@ final class SeeThroughBottomBar {
     /**
      * Compares the overlays with the bar. With the spacer in place ({@code collapsed} false) it
      * notes which overlays sit clear of the bar; once the spacer is collapsed it reports true, and
-     * remembers, when one that was clear has moved under it. Views not laid out, hidden, or
-     * entirely above or below the bar (a neighbouring cell) are not judged.
+     * keeps the spacer for the cell settled on (see {@link #settledOn}), when one that was clear
+     * has moved under it. Views not laid out, hidden, or entirely above or below the bar (a
+     * neighbouring cell) are not judged.
      */
     static boolean judge(View bar, List<View> overlays, boolean collapsed) {
         if (bar == null || !bar.isShown() || bar.getHeight() == 0) return false;
@@ -1781,7 +1824,10 @@ final class SeeThroughBottomBar {
             if (!collapsed) {
                 CLEAR_BEFORE.put(overlay, !under);
             } else if (under && Boolean.TRUE.equals(CLEAR_BEFORE.get(overlay))) {
-                collapseRefused = true;
+                if (!settledRefused) {
+                    settledRefused = true;
+                    if (++refusalsInARow >= REFUSALS_FOR_GOOD) collapseRefused = true;
+                }
                 blamed = "0x" + Integer.toHexString(overlay.getId()) + " at " + Math.round(top) + "-"
                         + Math.round(top + overlay.getHeight()) + ", bar top " + Math.round(barTop);
                 return true;

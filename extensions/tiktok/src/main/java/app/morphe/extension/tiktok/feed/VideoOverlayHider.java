@@ -1673,8 +1673,9 @@ public final class VideoOverlayHider {
      * Checks, with the spacer under each video collapsed, that the caption frame and the buttons'
      * column did not move under the bar. They sit in the same cell and TikTok may anchor them to
      * its bottom, in which case the collapse would put them behind the tabs: the spacer is then
-     * put back for good (until the switch is turned off) and only the bar's background is left
-     * clear. Before the collapse the same call notes which of them sit clear of the bar.
+     * put back and only the bar's background is left clear, for that video, or for good (until
+     * the switch is turned off) once several in a row do it (#582). Before the collapse the same
+     * call notes which of them sit clear of the bar.
      */
     private static void guardBottomSpacer(boolean[] hidden, List<List<View>> found, int[] selected,
             boolean seeThroughBar, int cellId) {
@@ -1711,6 +1712,11 @@ public final class VideoOverlayHider {
                 if (inSettledCell(overlay, cellId)) overlays.add(overlay);
             }
         }
+        // A spacer kept for one video's sake goes again for the next (#582: it used to stay until
+        // a restart); the layout asked for here runs the pass that collapses it.
+        if (!overlays.isEmpty() && SeeThroughBottomBar.settledOn(cellOf(overlays.get(0), cellId))) {
+            for (View bar : bars) bar.requestLayout();
+        }
         boolean refused = false;
         for (View bar : bars) {
             refused |= SeeThroughBottomBar.judge(bar, overlays, collapsed);
@@ -1726,8 +1732,9 @@ public final class VideoOverlayHider {
                 }
             }
             String detail = SeeThroughBottomBar.blamed() + strips + ", layers lifted " + WIDGETS_LIFTED.values();
-            Logger.printDebug(() -> "See-through bottom bar: the collapse put the caption or buttons under the bar, spacer kept ("
-                    + detail + ")");
+            String kept = SeeThroughBottomBar.refusedForGood() ? "spacer kept for good" : "spacer kept for this video";
+            Logger.printDebug(() -> "See-through bottom bar: the collapse put the caption or buttons under the bar, "
+                    + kept + " (" + detail + ")");
         }
     }
 

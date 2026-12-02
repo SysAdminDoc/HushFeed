@@ -3607,3 +3607,17 @@ Activity log	บันทึกกิจกรรม
 The activity log is empty	บันทึกกิจกรรมว่างเปล่า
 # context: Short toast (two lines of 28 characters at most) after the log was emptied
 Activity log cleared	ล้างบันทึกกิจกรรมแล้ว
+# context: Settings > Interface, a picker under Keep the letters after the flag: whether a country's code shows two letters (US) or three (USA)
+Country code letters	จำนวนตัวอักษรของรหัสประเทศ
+# context: Summary of the row above. US and USA are the codes for the United States, left as they are. Account facts is a share sheet button's name
+Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.	สองตัวอักษรจะแสดงเป็น US สามตัวอักษรจะแสดงเป็น USA ใช้กับข้างชื่อครีเอเตอร์ ข้างเวลาของความคิดเห็น และในข้อมูลบัญชี
+# context: A choice of Country code letters: codes like US
+Two letters	สองตัวอักษร
+# context: A choice of Country code letters: codes like USA
+Three letters	สามตัวอักษร
+# context: Settings > Interface, a text field under Country code letters: the countries whose code keeps two letters while Three letters is picked
+Keep two letters for	คงสองตัวอักษรไว้สำหรับ
+# context: Summary of the row above. Three letters is a choice of Country code letters. FJ and PNG are country codes, left as they are
+Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	ประเทศที่คงรหัสสองตัวอักษรไว้เมื่อเลือกสามตัวอักษร คั่นรหัสด้วยจุลภาค เช่น FJ, PNG
+# context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
+%1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s ไม่ใช่รหัสประเทศ ใช้สองหรือสามตัวอักษร เช่น FJ หรือ FJI

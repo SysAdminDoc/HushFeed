@@ -28,6 +28,7 @@ Every Hushfeed release, newest first.
 * `Hide already seen videos` now also hides watched videos among the first ones TikTok shows as it opens. TikTok brings those back from what it kept last time, and they were checked before your watch record had been read (#585).
 * Exported diagnostics get a `[WHAT TIKTOK ANSWERED]` section. It says whether TikTok accepted or refused your last follow and your last like, with the code it gave and whether Hushfeed was on or paused at the time, and counts them since TikTok started. With `Log diagnostics` on it also says whether TikTok's own profile of that account still showed the follow a few seconds later, so a follow TikTok takes back afterwards shows up as one (#579).
 * That section also covers signing in. It names the last sign-in step TikTok turned down, like a code it won't send, with TikTok's error code and the reason it gave, and says when TikTok asked for a puzzle. Nothing from a sign-in TikTok accepted goes in it (#455).
+* New `Country code letters` picker on the Feed screen page, under the flag rows. With `Three letters` picked, a country's code shows the way ISO 3166 writes it in three letters, like USA, PNG or NZL, by the creator's name, by a commenter's time and in Account facts. `Keep two letters for` lists the countries that stay at two, like FJ for Fiji. It starts on two letters (#592).
 
 ### Bug Fixes
 

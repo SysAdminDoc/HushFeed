@@ -3883,3 +3883,17 @@ Activity log	سجل النشاط
 The activity log is empty	سجل النشاط فارغ
 # context: Short toast (two lines of 28 characters at most) after the log was emptied
 Activity log cleared	تم مسح سجل النشاط
+# context: Settings > Interface, a picker under Keep the letters after the flag: whether a country's code shows two letters (US) or three (USA)
+Country code letters	عدد أحرف رمز الدولة
+# context: Summary of the row above. US and USA are the codes for the United States, left as they are. Account facts is a share sheet button's name
+Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.	حرفان يعني US وثلاثة تعني USA. ينطبق ذلك بجانب اسم صانع المحتوى وبجانب وقت التعليق وفي حقائق الحساب.
+# context: A choice of Country code letters: codes like US
+Two letters	حرفان
+# context: A choice of Country code letters: codes like USA
+Three letters	ثلاثة أحرف
+# context: Settings > Interface, a text field under Country code letters: the countries whose code keeps two letters while Three letters is picked
+Keep two letters for	إبقاء حرفين لـ
+# context: Summary of the row above. Three letters is a choice of Country code letters. FJ and PNG are country codes, left as they are
+Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	الدول التي تحتفظ بحرفيها عند اختيار ثلاثة أحرف. افصل بين الرموز بفواصل، مثل FJ, PNG.
+# context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
+%1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s ليس رمز دولة. استخدم حرفين أو ثلاثة أحرف، مثل FJ أو FJI.

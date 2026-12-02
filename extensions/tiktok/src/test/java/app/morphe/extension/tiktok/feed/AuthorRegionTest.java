@@ -336,6 +336,78 @@ public class AuthorRegionTest {
         }
     }
 
+    /** #592: Three letters shows the code ISO 3166 gives the same country, wherever the code shows. */
+    @Test
+    public void theCodeCanShowWithThreeLetters() {
+        Settings.SHOW_AUTHOR_REGION.save(true);
+        try {
+            assertEquals("two letters until three are picked", "PG", AuthorRegion.shown("PG"));
+
+            Settings.REGION_CODE_LETTERS.save(AuthorRegion.LETTERS_THREE);
+            assertArrayEquals(new String[]{null, "PNG"},
+                    AuthorRegion.decoration(playing("three", "kila", "Kila", "pg")));
+            assertEquals("USA", AuthorRegion.shown("US"));
+            assertEquals("AUS", AuthorRegion.shown("AU"));
+            assertEquals("NZL", AuthorRegion.shown("NZ"));
+            assertEquals("a code ISO 3166 has no country for stays as it is", "AA", AuthorRegion.shown("AA"));
+            assertEquals("ZZ", AuthorRegion.shown("ZZ"));
+            assertEquals("419", AuthorRegion.shown("419"));
+            assertNull(AuthorRegion.shown(null));
+
+            // The flag alone has no letters to change; with the letters kept after it, they're three.
+            Settings.REGION_AS_FLAG.save(true);
+            assertEquals("🇺🇸", AuthorRegion.shown("US"));
+            Settings.REGION_FLAG_WITH_CODE.save(true);
+            assertEquals("🇺🇸 USA", AuthorRegion.shown("US"));
+
+            Settings.REGION_CODE_LETTERS.save(AuthorRegion.LETTERS_TWO);
+            assertEquals("🇺🇸 US", AuthorRegion.shown("US"));
+        } finally {
+            Settings.REGION_FLAG_WITH_CODE.resetToDefault();
+            Settings.REGION_AS_FLAG.resetToDefault();
+            Settings.REGION_CODE_LETTERS.resetToDefault();
+            Settings.SHOW_AUTHOR_REGION.resetToDefault();
+        }
+    }
+
+    /** #592: a country on Keep two letters for keeps them, written with either code. */
+    @Test
+    public void aCountryOnTheKeepListStaysAtTwoLetters() {
+        Settings.REGION_CODE_LETTERS.save(AuthorRegion.LETTERS_THREE);
+        try {
+            Settings.REGION_CODE_KEEP_TWO.save("fj, PNG");
+            assertEquals("FJ", AuthorRegion.shown("FJ"));
+            assertEquals("PG", AuthorRegion.shown("PG"));
+            assertEquals("AUS", AuthorRegion.shown("AU"));
+
+            // A new list is read again, and spaces separate as well as commas.
+            Settings.REGION_CODE_KEEP_TWO.save("AU NZL");
+            assertEquals("FJI", AuthorRegion.shown("FJ"));
+            assertEquals("AU", AuthorRegion.shown("AU"));
+            assertEquals("NZ", AuthorRegion.shown("NZ"));
+
+            // The list does nothing while two letters are picked.
+            Settings.REGION_CODE_LETTERS.save(AuthorRegion.LETTERS_TWO);
+            assertEquals("FJ", AuthorRegion.shown("FJ"));
+        } finally {
+            Settings.REGION_CODE_KEEP_TWO.resetToDefault();
+            Settings.REGION_CODE_LETTERS.resetToDefault();
+        }
+    }
+
+    /** #592: the keep list's field refuses what isn't a country's two or three letters, and names it. */
+    @Test
+    public void theKeepListRefusesWhatIsntACountryCode() {
+        assertNull(AuthorRegion.keepTwoProblem(""));
+        assertNull(AuthorRegion.keepTwoProblem("FJ, png;\nnz"));
+        assertEquals("F1 isn't a country code. Use two or three letters, like FJ or FJI.",
+                AuthorRegion.keepTwoProblem("FJ, F1"));
+        assertEquals("ZZ isn't a country code. Use two or three letters, like FJ or FJI.",
+                AuthorRegion.keepTwoProblem("ZZ"));
+        assertEquals("Fiji isn't a country code. Use two or three letters, like FJ or FJI.",
+                AuthorRegion.keepTwoProblem("Fiji"));
+    }
+
     /** #410: an ad's made up region never shows as a country or teaches the comment caches. */
     @Test
     public void anAdsFakeRegionShowsNoCountry() {

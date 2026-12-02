@@ -3604,3 +3604,17 @@ Activity log	Registro de atividade
 The activity log is empty	O registro de atividade está vazio
 # context: Short toast (two lines of 28 characters at most) after the log was emptied
 Activity log cleared	Registro de atividade apagado
+# context: Settings > Interface, a picker under Keep the letters after the flag: whether a country's code shows two letters (US) or three (USA)
+Country code letters	Letras do código do país
+# context: Summary of the row above. US and USA are the codes for the United States, left as they are. Account facts is a share sheet button's name
+Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.	Duas letras mostram US, três mostram USA. Vale ao lado do nome do criador, ao lado da hora de um comentário e em Dados da conta.
+# context: A choice of Country code letters: codes like US
+Two letters	Duas letras
+# context: A choice of Country code letters: codes like USA
+Three letters	Três letras
+# context: Settings > Interface, a text field under Country code letters: the countries whose code keeps two letters while Three letters is picked
+Keep two letters for	Manter duas letras para
+# context: Summary of the row above. Three letters is a choice of Country code letters. FJ and PNG are country codes, left as they are
+Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	Países que mantêm as duas letras com Três letras escolhido. Separe os códigos com vírgulas, como FJ, PNG.
+# context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
+%1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s não é um código de país. Use duas ou três letras, como FJ ou FJI.

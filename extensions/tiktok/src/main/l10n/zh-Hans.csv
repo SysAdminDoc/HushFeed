@@ -3285,3 +3285,10 @@ Removes every time kept so far.,删除目前保留的所有时间.
 Activity log,活动记录
 The activity log is empty,活动记录为空
 Activity log cleared,活动记录已清除
+Country code letters,国家代码字母数
+"Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.",两个字母显示为 US，三个字母显示为 USA。适用于创作者名字旁、评论时间旁和账号事实中.
+Two letters,两个字母
+Three letters,三个字母
+Keep two letters for,保留两个字母的国家
+"Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","选择三个字母时仍保留两个字母的国家。用逗号分隔代码，如 FJ, PNG."
+"%1$s isn't a country code. Use two or three letters, like FJ or FJI.",%1$s 不是国家代码。请使用两个或三个字母，如 FJ 或 FJI.

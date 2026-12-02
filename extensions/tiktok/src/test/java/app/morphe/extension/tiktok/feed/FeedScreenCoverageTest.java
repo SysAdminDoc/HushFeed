@@ -224,6 +224,9 @@ public class FeedScreenCoverageTest {
         put("region_as_flag", YES, YES, NONE);
         // The letters kept after that flag (#547), the same label again.
         put("region_flag_with_code", YES, YES, NONE);
+        // How many letters that code has, and the countries that keep two (#592), the same label again.
+        put("region_code_letters", YES, YES, NONE);
+        put("region_code_keep_two", YES, YES, NONE);
         // The same row's country and date, moved under the caption beside it (#410).
         put("country_date_under_caption", YES, YES, NONE);
         // How that line looks, so it reaches where the line does (#500).

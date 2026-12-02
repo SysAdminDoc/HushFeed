@@ -15,6 +15,7 @@ import app.morphe.extension.shared.settings.IntegerSetting;
 import app.morphe.extension.tiktok.captions.CaptionStyle;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
 import app.morphe.extension.tiktok.feed.BurnInGuard;
+import app.morphe.extension.tiktok.feed.AuthorRegion;
 import app.morphe.extension.tiktok.feed.FeedTextSize;
 import app.morphe.extension.tiktok.feed.GridSort;
 import app.morphe.extension.tiktok.interaction.GestureActions;
@@ -23,6 +24,7 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.PopupLabelChecklistPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
@@ -548,6 +550,17 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Shows the country's two letters next to its flag, so a flag you don't recognize still tells you where it is.",
                     Settings.REGION_FLAG_WITH_CODE
             ));
+            addPreference(new ChoicePreference(context, "Country code letters", Settings.REGION_CODE_LETTERS,
+                    new String[]{"Two letters", "Three letters"},
+                    new String[]{AuthorRegion.LETTERS_TWO, AuthorRegion.LETTERS_THREE})
+                    .withNote("Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts."));
+            addPreference(new InputTextPreference(
+                    context,
+                    "Keep two letters for",
+                    "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.",
+                    Settings.REGION_CODE_KEEP_TWO)
+                    .withCheck(AuthorRegion::keepTwoProblem)
+                    .withNameKeyboard());
         }
         // TikTok Lite (#502) only adds the country after the date by the creator's name.
         if (SettingsStatus.authorRegionEnabled && SettingsStatus.authorRegionFullRowEnabled) {

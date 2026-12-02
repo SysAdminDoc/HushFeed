@@ -42,6 +42,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.feed.AuthorRegion;
 import app.morphe.extension.tiktok.profile.ProfileBackground;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -584,7 +585,7 @@ public final class AccountFacts {
         return format.format(new Date(seconds * 1000L));
     }
 
-    /** A region code with its country's name in the phone's language: "Germany (DE)". */
+    /** A region code with its country's name in the phone's language: "Germany (DE)", or "Germany (DEU)" with three letters picked (#592). */
     static String country(@Nullable String code, Locale locale) {
         if (code == null) return L10n.t(UNKNOWN);
         String upper = code.toUpperCase(Locale.ROOT);
@@ -594,7 +595,7 @@ public final class AccountFacts {
         // about the account, so the code is shown as it came.
         String generic = new Locale("", "ZZ").getDisplayCountry(locale);
         return name.isEmpty() || name.equalsIgnoreCase(upper) || name.equals(generic)
-                ? upper : name + " (" + upper + ")";
+                ? upper : name + " (" + AuthorRegion.letters(upper) + ")";
     }
 
     /** A language tag with its name in the phone's language: "German (de)". */

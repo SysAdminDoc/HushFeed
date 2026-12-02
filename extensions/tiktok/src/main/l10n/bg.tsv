@@ -3607,3 +3607,17 @@ Activity log	Дневник на активността
 The activity log is empty	Дневникът на активността е празен
 # context: Short toast (two lines of 28 characters at most) after the log was emptied
 Activity log cleared	Дневникът на активността е изчистен
+# context: Settings > Interface, a picker under Keep the letters after the flag: whether a country's code shows two letters (US) or three (USA)
+Country code letters	Букви в кода на държавата
+# context: Summary of the row above. US and USA are the codes for the United States, left as they are. Account facts is a share sheet button's name
+Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.	С две букви е US, с три е USA. Важи до името на автора, до часа на коментара и във Факти за акаунта.
+# context: A choice of Country code letters: codes like US
+Two letters	Две букви
+# context: A choice of Country code letters: codes like USA
+Three letters	Три букви
+# context: Settings > Interface, a text field under Country code letters: the countries whose code keeps two letters while Three letters is picked
+Keep two letters for	Запази две букви за
+# context: Summary of the row above. Three letters is a choice of Country code letters. FJ and PNG are country codes, left as they are
+Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	Държави, които запазват двете си букви, когато е избрано Три букви. Разделяй кодовете със запетаи, например FJ, PNG.
+# context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
+%1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s не е код на държава. Използвай две или три букви, например FJ или FJI.

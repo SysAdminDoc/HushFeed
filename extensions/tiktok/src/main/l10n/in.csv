@@ -3287,3 +3287,10 @@ Removes every time kept so far.,Menghapus semua waktu yang disimpan sejauh ini.
 Activity log,Log aktivitas
 The activity log is empty,Log aktivitas kosong
 Activity log cleared,Log aktivitas dihapus
+Country code letters,Huruf kode negara
+"Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.","Dua huruf tampil sebagai US, tiga huruf sebagai USA. Berlaku di samping nama kreator, di samping waktu komentar, dan di Fakta akun."
+Two letters,Dua huruf
+Three letters,Tiga huruf
+Keep two letters for,Tetap dua huruf untuk
+"Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Negara yang tetap memakai dua huruf saat Tiga huruf dipilih. Pisahkan kode dengan koma, seperti FJ, PNG."
+"%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s bukan kode negara. Gunakan dua atau tiga huruf, seperti FJ atau FJI."

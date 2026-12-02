@@ -1679,6 +1679,22 @@ public class Settings extends BaseSettings {
     /** The two letters kept after the flag, so a flag nobody knows still names its country (#547). */
     public static final BooleanSetting REGION_FLAG_WITH_CODE = new BooleanSetting("region_flag_with_code", FALSE,
             false, Setting.parent(REGION_AS_FLAG));
+    /** How many letters a country's code shows with: TikTok's two (US), or the three ISO 3166 gives it (USA) (#592). */
+    public static final StringSetting REGION_CODE_LETTERS = new StringSetting("region_code_letters", "two");
+    private static final Setting.Availability THREE_LETTER_CODES = new Setting.Availability() {
+        @Override
+        public boolean isAvailable() {
+            return "three".equals(REGION_CODE_LETTERS.get());
+        }
+
+        @Override
+        public java.util.List<Setting<?>> getParentSettings() {
+            return Collections.singletonList(REGION_CODE_LETTERS);
+        }
+    };
+    /** Countries that keep their two letters with three picked, by either code: "FJ, PNG" (#592). */
+    public static final StringSetting REGION_CODE_KEEP_TWO = new StringSetting("region_code_keep_two", "",
+            false, THREE_LETTER_CODES);
     /** The country and the post time on a line of their own under the caption, off the creator's row (#410). */
     public static final BooleanSetting COUNTRY_DATE_UNDER_CAPTION = new BooleanSetting("country_date_under_caption", FALSE);
     /** That line's own text size in points; 0 keeps the size of the post time it carries (#500). */

@@ -3285,3 +3285,10 @@ Removes every time kept so far.,Xóa mọi thời điểm đã lưu đến nay.
 Activity log,Nhật ký hoạt động
 The activity log is empty,Nhật ký hoạt động trống
 Activity log cleared,Đã xóa nhật ký hoạt động
+Country code letters,Số chữ cái của mã quốc gia
+"Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.","Hai chữ cái hiện US, ba chữ cái hiện USA. Áp dụng cạnh tên nhà sáng tạo, cạnh thời gian bình luận và trong Thông tin tài khoản."
+Two letters,Hai chữ cái
+Three letters,Ba chữ cái
+Keep two letters for,Giữ hai chữ cái cho
+"Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Các quốc gia giữ hai chữ cái khi chọn Ba chữ cái. Ngăn cách các mã bằng dấu phẩy, như FJ, PNG."
+"%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s không phải mã quốc gia. Dùng hai hoặc ba chữ cái, như FJ hoặc FJI."

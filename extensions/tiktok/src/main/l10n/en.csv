@@ -50,6 +50,7 @@ source,target
 %1$s is removed. Restart TikTok to see the change.,%1$s is removed. Restart TikTok to see the change.
 "%1$s is too long for a settings backup. Shorten it, then save the backup again.","%1$s is too long for a settings backup. Shorten it, then save the backup again."
 "%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US.","%1$s isn't a country code, so no video would ever match it. Use two letters, like GB, IE or US."
+"%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s isn't a country code. Use two or three letters, like FJ or FJI."
 "%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de.","%1$s isn't a language code, so no video would ever match it. Use two letters, like en, es or de."
 "%1$s isn't a language code. Use two letters, like en, es or de.","%1$s isn't a language code. Use two letters, like en, es or de."
 %1$s isn't in this Lab catalog.,%1$s isn't in this Lab catalog.
@@ -667,10 +668,12 @@ Couldn't undo the last change. Try again.,Couldn't undo the last change. Try aga
 Couldn't use that picture. Pick another.,Couldn't use that picture. Pick another.
 Couldn't write the details file. Save the post again.,Couldn't write the details file. Save the post again.
 Count a video as seen after,Count a video as seen after
+"Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG."
 Country and date opacity,Country and date opacity
 Country and date text size,Country and date text size
 Country and network preferences,Country and network preferences
 Country code,Country code
+Country code letters,Country code letters
 Country filters,Country filters
 Counts under the buttons,Counts under the buttons
 Cover,Cover
@@ -1366,6 +1369,7 @@ Keep the screen's refresh rate,Keep the screen's refresh rate
 Keep the video full size under comments,Keep the video full size under comments
 Keep this string to %1$s characters or fewer,Keep this string to %1$s characters or fewer
 Keep this structured value to %1$s KB or less,Keep this structured value to %1$s KB or less
+Keep two letters for,Keep two letters for
 Keep unsent messages,Keep unsent messages
 Keep videos out of Watch history,Keep videos out of Watch history
 Keep watching in a small window,Keep watching in a small window
@@ -2899,6 +2903,7 @@ This video has no sound to save,This video has no sound to save
 This video is already saved,This video is already saved
 This video's sound has no title to look for,This video's sound has no title to look for
 Three at once,Three at once
+Three letters,Three letters
 Thumbs down blocks the commenter,Thumbs down blocks the commenter
 "Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts.","Tick one preset to fill the SIM details, or several to use a different one each time TikTok starts."
 TikTok Beta,TikTok Beta
@@ -3030,6 +3035,8 @@ Turned off 1 override. Check it for TikTok %2$s.,Turned off 1 override. Check it
 Turns off at %1$s,Turns off at %1$s
 Turns on the dark theme TikTok Lite carries but never lets you pick. Restart TikTok Lite to see the change.,Turns on the dark theme TikTok Lite carries but never lets you pick. Restart TikTok Lite to see the change.
 Two at once,Two at once
+Two letters,Two letters
+"Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.","Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts."
 "Two letters, like us, gb or jp.","Two letters, like us, gb or jp."
 Type,Type
 "Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name."

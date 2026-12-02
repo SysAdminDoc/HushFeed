@@ -666,4 +666,21 @@ public class AccountFactsTest {
         assertEquals(UNKNOWN, AccountFacts.country(null, LOCALE));
         assertEquals(UNKNOWN, AccountFacts.language(null, LOCALE));
     }
+
+    /** #592: the code after the country's name has the letters Country code letters picked. */
+    @Test public void theRegionCanShowItsThreeLetterCode() {
+        Settings.REGION_CODE_LETTERS.save("three");
+        try {
+            assertEquals("Germany (DEU)", AccountFacts.country("de", LOCALE));
+            assertEquals("Papua New Guinea (PNG)", AccountFacts.country("PG", LOCALE));
+            assertEquals("ZZ", AccountFacts.country("zz", LOCALE));
+
+            Settings.REGION_CODE_KEEP_TWO.save("DE");
+            assertEquals("Germany (DE)", AccountFacts.country("de", LOCALE));
+        } finally {
+            Settings.REGION_CODE_KEEP_TWO.resetToDefault();
+            Settings.REGION_CODE_LETTERS.resetToDefault();
+        }
+        assertEquals("Germany (DE)", AccountFacts.country("de", LOCALE));
+    }
 }

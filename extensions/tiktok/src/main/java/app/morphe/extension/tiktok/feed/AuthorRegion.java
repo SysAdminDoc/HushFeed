@@ -24,16 +24,22 @@ import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.GestureActions;
 import app.morphe.extension.tiktok.navigation.FrontWindow;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.MissingResourceException;
 import java.util.Objects;
+import java.util.Set;
 import java.util.WeakHashMap;
 
 /**
@@ -768,17 +774,130 @@ public final class AuthorRegion {
      * flag on (#157), made of the two regional indicator letters every flag emoji is, or else the
      * code. With Keep the letters after the flag on too (#547) it's both, the flag and then the
      * code, since a small country's flag is hard to tell apart. Anything that isn't two letters
-     * A to Z stays as it is.
+     * A to Z stays as it is. Wherever the code shows, it has the letters Country code letters
+     * picked (#592).
      */
     public static String shown(String code) {
         if (!Settings.REGION_AS_FLAG.get()) {
-            return code;
+            return letters(code);
         }
         String flag = flag(code);
         if (flag == null) {
             return code;
         }
-        return Settings.REGION_FLAG_WITH_CODE.get() ? flag + " " + code : flag;
+        return Settings.REGION_FLAG_WITH_CODE.get() ? flag + " " + letters(code) : flag;
+    }
+
+    /** Country code letters' picks: TikTok's two letters, or ISO 3166's three. */
+    public static final String LETTERS_TWO = "two";
+    public static final String LETTERS_THREE = "three";
+
+    /** ISO 3166's countries, each two-letter code with its three-letter one, read once. */
+    private static Map<String, String> threeByTwo;
+    private static String keptFrom;
+    private static Set<String> kept = Collections.emptySet();
+
+    /**
+     * A country's code with as many letters as Country code letters asks for (#592): TikTok's
+     * two, or with Three letters picked the code ISO 3166 gives the same country, so US reads USA
+     * and PG reads PNG. A country on the Keep two letters for list stays at two, and so does a
+     * code ISO 3166 has no country for (AA, ZZ), which has no three-letter code to show.
+     */
+    public static String letters(String code) {
+        if (code == null || !LETTERS_THREE.equals(Settings.REGION_CODE_LETTERS.get())) {
+            return code;
+        }
+        String three = threeByTwo().get(code);
+        if (three == null || keptAtTwo().contains(code)) {
+            return code;
+        }
+        return three;
+    }
+
+    private static synchronized Map<String, String> threeByTwo() {
+        if (threeByTwo == null) {
+            Map<String, String> codes = new HashMap<>();
+            for (String two : Locale.getISOCountries()) {
+                try {
+                    String three = new Locale("", two).getISO3Country();
+                    if (three != null && three.length() == 3) {
+                        codes.put(two, three.toUpperCase(Locale.ROOT));
+                    }
+                } catch (MissingResourceException noThreeLetters) {
+                    // A listed country the platform has no three-letter code for keeps its two.
+                }
+            }
+            threeByTwo = codes;
+        }
+        return threeByTwo;
+    }
+
+    /** The two-letter code of a country written with two or three letters, or null for none. */
+    static String twoLettersOf(String entry) {
+        String upper = entry.toUpperCase(Locale.ROOT);
+        Map<String, String> codes = threeByTwo();
+        if (upper.length() == 2) {
+            return codes.containsKey(upper) ? upper : null;
+        }
+        if (upper.length() == 3) {
+            for (Map.Entry<String, String> country : codes.entrySet()) {
+                if (country.getValue().equals(upper)) {
+                    return country.getKey();
+                }
+            }
+        }
+        return null;
+    }
+
+    /** The countries on Keep two letters for, by their two letters, read again when it changes. */
+    private static synchronized Set<String> keptAtTwo() {
+        String value = Settings.REGION_CODE_KEEP_TWO.get();
+        if (value == null) {
+            value = "";
+        }
+        if (!value.equals(keptFrom)) {
+            Set<String> codes = new HashSet<>();
+            for (String entry : entries(value)) {
+                String two = twoLettersOf(entry);
+                if (two != null) {
+                    codes.add(two);
+                }
+            }
+            kept = codes;
+            keptFrom = value;
+        }
+        return kept;
+    }
+
+    /** What was typed, cut at commas, semicolons, spaces and new lines. */
+    private static List<String> entries(String value) {
+        List<String> entries = new ArrayList<>();
+        StringBuilder entry = new StringBuilder();
+        for (int i = 0; i <= value.length(); i++) {
+            char c = i < value.length() ? value.charAt(i) : ',';
+            if (c == ',' || c == ';' || Character.isWhitespace(c)) {
+                if (entry.length() > 0) {
+                    entries.add(entry.toString());
+                    entry.setLength(0);
+                }
+            } else {
+                entry.append(c);
+            }
+        }
+        return entries;
+    }
+
+    /** Keep two letters for's check: names the first entry that isn't a country's code. */
+    public static String keepTwoProblem(String value) {
+        if (value == null) {
+            return null;
+        }
+        for (String entry : entries(value)) {
+            if (twoLettersOf(entry) == null) {
+                return L10n.f("%1$s isn't a country code. Use two or three letters, like FJ or FJI.", entry);
+            }
+        }
+        return null;
     }
 
     /** The flag emoji for two letters A to Z, whatever the switches say, or null for anything else. */

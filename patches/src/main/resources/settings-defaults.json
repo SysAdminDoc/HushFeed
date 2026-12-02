@@ -895,6 +895,8 @@
       "show_author_region",
       "region_as_flag",
       "region_flag_with_code",
+      "region_code_letters",
+      "region_code_keep_two",
       "country_date_under_caption",
       "country_date_text_size",
       "country_date_opacity",
@@ -904,6 +906,8 @@
     "Show commenter handle and region": [
       "region_as_flag",
       "region_flag_with_code",
+      "region_code_letters",
+      "region_code_keep_two",
       "show_commenter_handle",
       "show_commenter_region",
       "color_commenter_names"
@@ -4687,6 +4691,18 @@
       "key": "region_as_flag",
       "type": "boolean",
       "default": false
+    },
+    "region_code_keep_two": {
+      "field": "REGION_CODE_KEEP_TWO",
+      "key": "region_code_keep_two",
+      "type": "string",
+      "default": ""
+    },
+    "region_code_letters": {
+      "field": "REGION_CODE_LETTERS",
+      "key": "region_code_letters",
+      "type": "string",
+      "default": "two"
     },
     "region_flag_with_code": {
       "field": "REGION_FLAG_WITH_CODE",

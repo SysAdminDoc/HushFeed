@@ -11973,6 +11973,24 @@
           "values": null
         },
         {
+          "key": "region_code_letters",
+          "title": "Default: region code letters",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "two",
+          "values": null
+        },
+        {
+          "key": "region_code_keep_two",
+          "title": "Default: region code keep two",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "country_date_under_caption",
           "title": "Default: country date under caption",
           "description": null,
@@ -12073,6 +12091,24 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "region_code_letters",
+          "title": "Default: region code letters",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "two",
+          "values": null
+        },
+        {
+          "key": "region_code_keep_two",
+          "title": "Default: region code keep two",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
           "values": null
         },
         {

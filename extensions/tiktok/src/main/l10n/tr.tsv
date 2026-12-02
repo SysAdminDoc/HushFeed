@@ -3604,3 +3604,17 @@ Activity log	Etkinlik kaydı
 The activity log is empty	Etkinlik kaydı boş
 # context: Short toast (two lines of 28 characters at most) after the log was emptied
 Activity log cleared	Etkinlik kaydı temizlendi
+# context: Settings > Interface, a picker under Keep the letters after the flag: whether a country's code shows two letters (US) or three (USA)
+Country code letters	Ülke kodu harfleri
+# context: Summary of the row above. US and USA are the codes for the United States, left as they are. Account facts is a share sheet button's name
+Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.	İki harf US, üç harf USA gösterir. İçerik üreticisinin adının yanında, yorum saatinin yanında ve Hesap bilgilerinde geçerlidir.
+# context: A choice of Country code letters: codes like US
+Two letters	İki harf
+# context: A choice of Country code letters: codes like USA
+Three letters	Üç harf
+# context: Settings > Interface, a text field under Country code letters: the countries whose code keeps two letters while Three letters is picked
+Keep two letters for	İki harfli kalacak ülkeler
+# context: Summary of the row above. Three letters is a choice of Country code letters. FJ and PNG are country codes, left as they are
+Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	Üç harf seçiliyken iki harfini koruyan ülkeler. Kodları virgülle ayır, örneğin FJ, PNG.
+# context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
+%1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s bir ülke kodu değil. İki ya da üç harf kullan, örneğin FJ ya da FJI.

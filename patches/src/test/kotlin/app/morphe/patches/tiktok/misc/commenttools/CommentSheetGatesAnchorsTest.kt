@@ -20,6 +20,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
@@ -37,6 +38,7 @@ private const val CONTAINER =
 private const val TUX_ICON = "Lcom/bytedance/tux/icon/TuxIconView;"
 private const val SHRINK_LISTENERS = "[setShowHeightChangeListenerForCommentDialog], scope not valid"
 private const val SHRINK_ABILITY = "Lcom/ss/android/ugc/feed/platform/cell/shrink/VideoShrinkAbility;"
+private const val SHRINK_COMPONENT = "Lcom/ss/android/ugc/feed/platform/cell/shrink/VideoShrinkComponent;"
 
 /** Two-register branches compare a value with another register; the zero tests compare with 0. */
 private val TWO_REGISTER_BRANCHES = setOf(Opcode.IF_EQ, Opcode.IF_NE, Opcode.IF_LT, Opcode.IF_GE, Opcode.IF_GT, Opcode.IF_LE)
@@ -218,6 +220,51 @@ class CommentSheetGatesAnchorsTest {
                     (set as? FiveRegisterInstruction)?.registerC == firstArgument
             },
         )
+    }
+
+    /**
+     * #556 follow-up: the feed shrinks the video by how much of the sheet shows out of its
+     * height, the two floats the ability's report takes. Every class that implements it takes
+     * them first, the feed cell hands them on unchanged to the call that scales the video, and
+     * the hook rewrites the shown height before any line reads it, leaving the rest of each body
+     * as it was.
+     */
+    @Test
+    fun `the video shrink reads the sheet's heights where the hook rewrites them`() = Fixtures.forEachDeclared { apk ->
+        val version = Fixtures.versionOf(apk)
+        val classes = classes(apk)
+        val report = classes.getValue(SHRINK_ABILITY).sheetShownReport()
+        val reports = sheetShownReports(classes.values, report)
+        val cell = reports.singleOrNull { it.definingClass == SHRINK_COMPONENT }
+        assertTrue("$version: the feed cell's own shrink is among ${reports.map { it.definingClass }}", cell != null)
+
+        // this, then the two floats and the options: the shown height is three from the end.
+        val shown = cell!!.implementation!!.registerCount - 3
+        assertTrue(
+            "$version: the feed cell no longer scales the video by the shown height and the sheet's",
+            cell.code().any { call ->
+                val reference = call.getReference<MethodReference>()
+                call is FiveRegisterInstruction && call.registerCount >= 3 && call.registerD == shown && call.registerE == shown + 1 &&
+                    reference?.parameterTypes?.take(2)?.map { it.toString() } == listOf("F", "F")
+            },
+        )
+        assertTrue(
+            "$version: the feed cell writes over the shown height",
+            cell.code().none { it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == shown },
+        )
+
+        reports.forEach { found ->
+            val first = found.implementation!!.registerCount - 3
+            val hooked = MutableMethod(found)
+            hooked.resolveStretchedSheetVideo()()
+            val code = hooked.code()
+            val call = code[0] as RegisterRangeInstruction
+            assertEquals("$version ${found.definingClass}: the hook", "shrinkShown", code[0].getReference<MethodReference>()?.name)
+            assertEquals("$version ${found.definingClass}: the floats it takes", first to 2, call.startRegister to call.registerCount)
+            assertEquals(Opcode.MOVE_RESULT, code[1].opcode)
+            assertEquals("$version ${found.definingClass}: the answer goes back into", first, (code[1] as OneRegisterInstruction).registerA)
+            assertEquals("$version ${found.definingClass}: the rest of the body", found.code().kinds(), code.drop(2).kinds())
+        }
     }
 
     /**

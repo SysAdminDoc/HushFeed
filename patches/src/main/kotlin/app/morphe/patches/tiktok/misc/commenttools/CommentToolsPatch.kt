@@ -7,6 +7,7 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.util.addInstruction
@@ -518,6 +519,20 @@ val commentToolsPatch = bytecodePatch(
             // The tap Remember expanded comments makes stretches the sheet with no animation, so
             // the comments don't show at half height first (#558).
             { CommentSheetExpandClickFingerprint.method.resolveInstantStretch() },
+            // A stretched sheet left the video shrunk into the strip above it, a tiny box under
+            // the status bar (#556): the feed's shrink reads it as closed instead.
+            {
+                val ability = classDefByOrNull(VIDEO_SHRINK_ABILITY)
+                    ?: throw PatchException("Comment tools: the video shrink ability is gone.")
+                val report = ability.sheetShownReport()
+                val owners = mutableListOf<ClassDef>()
+                classDefForEach { if (VIDEO_SHRINK_ABILITY in it.interfaces) owners += it }
+                val writes = sheetShownReports(owners, report).map { found ->
+                    mutableClassDefBy(found.definingClass).findMutableMethodOf(found).resolveStretchedSheetVideo()
+                }
+                val write: CommentToolsWrite = { writes.forEach { it() } }
+                write
+            },
         )
     }
 }

@@ -117,6 +117,36 @@ public class CommentSheetGatesTest {
         assertEquals("nothing asked", 0, CommentSheetGates.belowTopBar(0, 24, 2992, 150));
     }
 
+    /**
+     * #556 follow-up: TikTok shrinks the video into the room above the sheet, so a sheet stretched
+     * over the screen left it a tiny box under the status bar. A stretched sheet now reads as
+     * closed, and the video stays full size behind it, while being dragged down too.
+     */
+    @Test public void aStretchedSheetLeavesTheVideoFullSize() {
+        float screen = android.content.res.Resources.getSystem().getDisplayMetrics().heightPixels;
+        assertEquals(0f, CommentSheetGates.shrinkShown(screen - 24, screen - 24), 0f);
+        assertEquals("on its way down", 0f, CommentSheetGates.shrinkShown(screen / 3, screen - 24), 0f);
+        assertEquals("most of the screen", 0f, CommentSheetGates.shrinkShown(screen * 0.95f, screen * 0.95f), 0f);
+    }
+
+    @Test public void tikToksOwnSheetStillShrinksTheVideo() {
+        float screen = android.content.res.Resources.getSystem().getDisplayMetrics().heightPixels;
+        float sheet = screen * 0.7f;
+        assertEquals(sheet, CommentSheetGates.shrinkShown(sheet, sheet), 0f);
+        assertEquals("half way open", sheet / 2, CommentSheetGates.shrinkShown(sheet / 2, sheet), 0f);
+        assertEquals("closed", 0f, CommentSheetGates.shrinkShown(0f, screen), 0f);
+    }
+
+    @Test public void pausedTheStretchedSheetShrinksTheVideoAsTikTokDoes() {
+        float screen = android.content.res.Resources.getSystem().getDisplayMetrics().heightPixels;
+        app.morphe.extension.shared.settings.PausedProcess.set(true);
+        try {
+            assertEquals(screen - 24, CommentSheetGates.shrinkShown(screen - 24, screen - 24), 0f);
+        } finally {
+            app.morphe.extension.shared.settings.PausedProcess.set(false);
+        }
+    }
+
     @Test public void aSheetNotOnScreenKeepsTikToksHeight() {
         assertEquals(2968, CommentSheetGates.expandedHeight(null, 2968, 24));
         android.view.View loose = new android.view.View(org.robolectric.RuntimeEnvironment.getApplication());

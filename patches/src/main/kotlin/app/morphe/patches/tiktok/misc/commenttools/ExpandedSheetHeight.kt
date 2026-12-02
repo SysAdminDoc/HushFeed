@@ -13,7 +13,9 @@ import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.util.addInstructions
 import app.morphe.util.getFreeRegisterProvider
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
@@ -99,6 +101,62 @@ internal fun MutableMethod.resolveExpandedSheetHeight(): CommentToolsWrite {
                 iget-object v$view, v$view, ${site.sheet.definingClass}->${site.sheet.name}:${site.sheet.type}
                 invoke-static {v$view, v${site.height}, v${site.gap}}, $COMMENT_SHEET_GATES_DESCRIPTOR->expandedHeight(Landroid/view/View;II)I
                 move-result v${site.height}
+            """,
+        )
+    }
+}
+
+/**
+ * The cell ability the comment sheet reports its height to, so the feed can shrink the video into
+ * the room above it. Its name is kept by every declared build.
+ */
+internal const val VIDEO_SHRINK_ABILITY = "Lcom/ss/android/ugc/feed/platform/cell/shrink/VideoShrinkAbility;"
+
+/**
+ * The ability's report of the sheet (`Ou(FFLX/0Ih7;)V` on 48.0.4): how much of the sheet shows,
+ * how tall it is, and the shrink's options. The one abstract method that takes two floats and one
+ * object and returns nothing. Throws on any other count, so a build that reports the sheet some
+ * other way fails at patch time.
+ */
+internal fun ClassDef.sheetShownReport(): Method {
+    val reports = methods.filter { method ->
+        AccessFlags.ABSTRACT.isSet(method.accessFlags) && method.returnType == "V" &&
+            method.parameterTypes.map { it.toString() }.let { it.size == 3 && it[0] == "F" && it[1] == "F" && it[2].startsWith("L") }
+    }
+    return reports.singleOrNull()
+        ?: throw PatchException("Comment tools: the video shrink takes the sheet's heights in ${reports.size} methods, not one.")
+}
+
+/**
+ * The [report] in each class of [classes] that implements [VIDEO_SHRINK_ABILITY]: the feed cell's
+ * own shrink and the shop video's on 48.0.4. Throws when none has a body to hook.
+ */
+internal fun <C : ClassDef> sheetShownReports(classes: Iterable<C>, report: Method): List<Method> {
+    val parameters = report.parameterTypes.map { it.toString() }
+    val found = classes.filter { VIDEO_SHRINK_ABILITY in it.interfaces }.mapNotNull { owner ->
+        owner.methods.singleOrNull { method ->
+            method.name == report.name && method.returnType == report.returnType &&
+                method.parameterTypes.map { it.toString() } == parameters && method.implementation != null
+        }
+    }
+    if (found.isEmpty()) throw PatchException("Comment tools: no video shrink takes the sheet's heights any more.")
+    return found
+}
+
+/**
+ * The video kept full size behind a stretched comment sheet (#556): the height of the sheet that
+ * shows goes through CommentSheetGates.shrinkShown with the sheet's full height first thing in
+ * the report, so the video and the cell's padding both read the answer. The two floats are the
+ * first two parameters, next to each other, so the range form reaches them in any frame size.
+ */
+internal fun MutableMethod.resolveStretchedSheetVideo(): CommentToolsWrite {
+    if (isBranchTarget(0)) throw PatchException("Comment tools: the video shrink branches back to its first line.")
+    return {
+        addInstructions(
+            0,
+            """
+                invoke-static/range {p1 .. p2}, $COMMENT_SHEET_GATES_DESCRIPTOR->shrinkShown(FF)F
+                move-result p1
             """,
         )
     }

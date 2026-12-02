@@ -195,11 +195,16 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
         return code != null && code == LOADER_CANCELED;
     }
 
-    private static void count(String host, String kind, boolean canceled, long ran) {
+    /** Puts the section on the report, from the first image fetch or the first thing the image loader does. */
+    static void install() {
         if (!installed) {
             installed = true;
             LogBufferManager.registerReportSection(INSTANCE);
         }
+    }
+
+    private static void count(String host, String kind, boolean canceled, long ran) {
+        install();
         synchronized (HOSTS) {
             Host entry = HOSTS.get(host);
             if (entry == null) {
@@ -440,11 +445,20 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
 
     @Override
     public List<String> lines() {
+        List<String> lines = new ArrayList<>();
+        long fetched = hostLines(lines);
+        // What TikTok's image loader itself saw (#415). With Log diagnostics on this prints even when
+        // nothing went through the media loader, and says so, instead of leaving the report silent.
+        if (logDiagnosticsOn()) lines.addAll(ImageRoutes.lines(fetched));
+        return lines;
+    }
+
+    /** Adds where the phone is placed and the per-host counts to lines. Returns the image fetches started. */
+    private static long hostLines(List<String> lines) {
         List<Map.Entry<String, Host>> hosts;
         long fetched = 0, failed = 0, canceled = 0;
-        List<String> lines = new ArrayList<>();
         synchronized (HOSTS) {
-            if (HOSTS.isEmpty()) return lines;
+            if (HOSTS.isEmpty()) return 0;
         }
         // Outside the lock: Fresco's fetches take it, and a first read of a preferences file waits on the disk.
         lines.addAll(placement(Utils.getContext()));
@@ -481,9 +495,7 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
                 }
             }
         }
-        // What TikTok's image loader itself saw: addresses, where they came from, and its answers (#415).
-        if (logDiagnosticsOn()) lines.addAll(ImageRoutes.lines());
-        return lines;
+        return fetched;
     }
 
     private static boolean logDiagnosticsOn() {

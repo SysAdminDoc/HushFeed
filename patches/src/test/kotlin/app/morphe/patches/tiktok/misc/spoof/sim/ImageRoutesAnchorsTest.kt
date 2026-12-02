@@ -36,6 +36,12 @@ class ImageRoutesAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val hooks = checkHooks(apk.name, classes(apk))
             assertEquals("${apk.name}: every hook found", IMAGE_ROUTE_SPECS.map(::key), hooks.map { key(it.spec) })
+            // Without the request starts the report can't tell a phone where the server leaves the media loader off
+            // from one where it took every picture and answered none of them.
+            val start = hooks.singleOrNull { it.spec.name == "start" }
+            assertEquals("${apk.name}: the image request's start reaches the report",
+                "Lcom/ss/mediakit/image/MIOImageRequest;->start[Lcom/ss/mediakit/image/MIOImageCallback;]",
+                start?.let { key(it.spec) })
         }
     }
 

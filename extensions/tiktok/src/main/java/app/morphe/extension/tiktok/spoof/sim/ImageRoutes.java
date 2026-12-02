@@ -29,9 +29,14 @@ import org.json.JSONObject;
  * and where the loader got it, whether TikTok's route config moved the host, and what the loader
  * said when a fetch failed.
  *
- * <p>Six hooks feed it, all on names TikTok keeps: every entry the loader's DNS cache and its
+ * <p>Seven hooks feed it, all on names TikTok keeps: every entry the loader's DNS cache and its
  * backup list take (the host, the addresses and which resolver gave them), every route the
- * loader's URL dispatch answers, and every answer and early stop of an image request. Addresses never reach the report.
+ * loader's URL dispatch answers, and every start, answer and early stop of an image request. Addresses never reach the report.
+ *
+ * <p>This is TikTok's media loader, the video player's native loader that also fetches pictures
+ * once a server setting turns it on. Without that setting, or before the player has started it,
+ * Fresco's fetches go through TikTok's regular network stack and none of these hooks hear them, so
+ * the first line counts what the media loader took against every picture fetch the section saw.
  * Each one gets a letter, so the report can say a failing fetch went to address C and that C
  * came from TikTok's own resolver. URLs are cut down to their hosts, as in the rest of the
  * section. Only picture hosts show, since the loader's DNS cache and route dispatch serve videos
@@ -86,6 +91,13 @@ public final class ImageRoutes {
     private static final Map<String, Answer> ANSWERS = new LinkedHashMap<>();
     /** Guarded by LOCK. Requests that stopped before any answer, by the hosts they asked and why. */
     private static final Map<String, long[]> STOPS = new LinkedHashMap<>();
+    /** Guarded by LOCK. Picture requests the media loader started and how they ended, past every cap above. */
+    private static long startedRequests;
+    private static long loadedAnswers;
+    private static long failedAnswers;
+    private static long stoppedRequests;
+    /** The loader's per-stage times, in the order {@link Answer#longest} keeps them. */
+    private static final String[] STAGES = {"DNS", "connect", "TLS", "server wait"};
 
     private static final Object NO_FIELD = new Object();
     private static final Map<String, Object> FIELDS = new ConcurrentHashMap<>();
@@ -111,14 +123,19 @@ public final class ImageRoutes {
         long fastest = -1;
         long slowest = -1;
         String said;
+        /** The longest DNS, connect, TLS and server wait seen, in ms, -1 for none. */
+        final long[] longest = {-1, -1, -1, -1};
 
-        void add(int status, int retries, long total, String said) {
+        void add(int status, int retries, long total, long[] stages, String said) {
             times++;
             this.status = status;
             if (retries > this.retries) this.retries = retries;
             if (total >= 0) {
                 if (fastest < 0 || total < fastest) fastest = total;
                 if (total > slowest) slowest = total;
+            }
+            for (int i = 0; i < longest.length && i < stages.length; i++) {
+                if (stages[i] > longest[i]) longest[i] = stages[i];
             }
             if (said != null && !said.isEmpty()) this.said = said;
         }
@@ -151,6 +168,7 @@ public final class ImageRoutes {
             String name = ((String) host).trim().toLowerCase(Locale.ROOT);
             int type = intField(info, "mType", Integer.MIN_VALUE);
             if (name.isEmpty() || type == Integer.MIN_VALUE) return;
+            ImageLoads.install();
             String source = (backup ? "a backup entry from " : "") + source(type);
             Object list = field(info, "mIpList");
             Object error = field(info, "mErrorStr");
@@ -188,6 +206,7 @@ public final class ImageRoutes {
         try {
             String original = host(originalUrl);
             if (original == null) return;
+            ImageLoads.install();
             String moved = host(finalUrl);
             String outcome;
             if (state == 0) {
@@ -218,6 +237,25 @@ public final class ImageRoutes {
         }
     }
 
+    /**
+     * One picture request handed to the image loader, counted so the report can say which loader
+     * carried the pictures and how many requests never got an answer. Never throws into it.
+     */
+    public static void started(Object request) {
+        try {
+            if (request == null) return;
+            List<String> asked = askedHosts(request);
+            if (asked.isEmpty()) return;
+            ImageLoads.install();
+            synchronized (LOCK) {
+                startedRequests++;
+                addPictureHosts(asked);
+            }
+        } catch (Throwable ignored) {
+            // A request missing from the count beats a loader that throws.
+        }
+    }
+
     /** One answer the image loader gave a request, loaded or failed. Never throws into it. */
     public static void answered(Object request, Object response) {
         try {
@@ -231,11 +269,16 @@ public final class ImageRoutes {
             int status = detail == null ? -1 : intField(detail, "statusCode", -1);
             int retries = detail == null ? 0 : intField(detail, "retryCount", 0);
             long total = detail == null ? -1 : longField(detail, "totalTime", -1);
+            long[] stages = detail == null ? new long[0] : new long[]{longField(detail, "dnsTime", -1),
+                longField(detail, "connectTime", -1), longField(detail, "tlsTime", -1), longField(detail, "waitTime", -1)};
             String first = asked.isEmpty() ? used : asked.get(0);
             if (first == null) return;
+            ImageLoads.install();
             String endpoint = remote instanceof String ? address((String) remote) : null;
             if (!isAddress(endpoint)) endpoint = null;
             synchronized (LOCK) {
+                if (code == 0) loadedAnswers++;
+                else failedAnswers++;
                 addPictureHosts(asked);
                 if (used != null) addPictureHosts(Collections.singletonList(used));
                 // Once the answers are full, a new address would get a letter no line names.
@@ -251,7 +294,7 @@ public final class ImageRoutes {
                     answer = new Answer();
                     ANSWERS.put(key, answer);
                 }
-                answer.add(status, retries, total, code == 0 || detail == null ? null
+                answer.add(status, retries, total, stages, code == 0 || detail == null ? null
                     : said(field(detail, "extraInfo")));
             }
         } catch (Throwable ignored) {
@@ -271,7 +314,9 @@ public final class ImageRoutes {
             for (int i = 1; i < asked.size(); i++) key.append(i == 1 ? " then " : ", ").append(asked.get(i));
             key.append(": ").append(desc instanceof String && !((String) desc).isEmpty()
                 ? clean((String) desc) + " " : "").append("(code ").append(code).append(')');
+            ImageLoads.install();
             synchronized (LOCK) {
+                stoppedRequests++;
                 addPictureHosts(asked);
                 long[] times = STOPS.get(key.toString());
                 if (times == null) {
@@ -310,27 +355,40 @@ public final class ImageRoutes {
 
     /**
      * The scalar values in the loader's request log whose names speak of an error, as
-     * {@code name=value}, with URLs cut to hosts and addresses given their letters.
+     * {@code name=value}, with URLs cut to hosts and addresses given their letters. The native
+     * loader's log has no schema the Java side reads, so one level of nested objects counts too,
+     * as {@code parent.name}: every value under a parent named like an error, or the ones whose own
+     * names are.
      */
     private static String said(Object log) {
         if (!(log instanceof JSONObject) || WORTH_READING == null) return null;
-        JSONObject json = (JSONObject) log;
         StringBuilder out = new StringBuilder();
+        errorValues((JSONObject) log, "", false, true, out, 0);
+        if (out.length() == 0) return null;
+        return out.length() <= TEXT_LIMIT ? out.toString() : out.substring(0, TEXT_LIMIT - 3) + "...";
+    }
+
+    /** Adds up to three error values in total to out, from json and one level below it. Returns how many are in. */
+    private static int errorValues(JSONObject json, String prefix, boolean parentSaysError, boolean descend,
+                                   StringBuilder out, int kept) {
         Iterator<String> keys = json.keys();
-        int kept = 0;
         while (keys.hasNext() && kept < 3) {
             String key = keys.next();
             Object value = json.opt(key);
-            if (!WORTH_READING.matcher(key).matches()) continue;
+            boolean saysError = parentSaysError || WORTH_READING.matcher(key).matches();
+            if (value instanceof JSONObject) {
+                if (descend) kept = errorValues((JSONObject) value, key + ".", saysError, false, out, kept);
+                continue;
+            }
+            if (!saysError) continue;
             if (!(value instanceof String || value instanceof Number || value instanceof Boolean)) continue;
             String text = String.valueOf(value).trim();
             if (text.isEmpty()) continue;
             if (out.length() > 0) out.append(' ');
-            out.append(clean(key)).append('=').append(clean(text));
+            out.append(clean(prefix + key)).append('=').append(clean(text));
             kept++;
         }
-        if (out.length() == 0) return null;
-        return out.length() <= TEXT_LIMIT ? out.toString() : out.substring(0, TEXT_LIMIT - 3) + "...";
+        return kept;
     }
 
     /** One line of text with URLs cut to hosts, addresses as letters, and spaces folded. */
@@ -457,12 +515,17 @@ public final class ImageRoutes {
         return value instanceof Long ? (Long) value : otherwise;
     }
 
-    /** The report lines, or none when the image loader hasn't answered anything yet. */
-    static List<String> lines() {
+    /**
+     * The report lines, always at least the heading, which loader carried the pictures and the
+     * "none" lines, so a phone whose pictures never touched the media loader says so.
+     *
+     * @param fetches the picture fetches Fresco started since the app started, through either loader
+     */
+    static List<String> lines(long fetches) {
         List<String> lines = new ArrayList<>();
         synchronized (LOCK) {
-            if (PICTURE_HOSTS.isEmpty()) return lines;
             lines.add("Image loader, with Log diagnostics on:");
+            lines.add(carrier(fetches));
             // The lookups first, so their addresses have letters before the address lines are written.
             List<String> lookups = new ArrayList<>();
             for (String host : PICTURE_HOSTS) {
@@ -517,6 +580,13 @@ public final class ImageRoutes {
                     line.append(", ").append(answer.fastest == answer.slowest ? answer.fastest + " ms"
                         : answer.fastest + " to " + answer.slowest + " ms");
                 }
+                boolean firstStage = true;
+                for (int i = 0; i < STAGES.length; i++) {
+                    if (answer.longest[i] <= 0) continue;
+                    line.append(firstStage ? ", longest " : ", ").append(STAGES[i]).append(' ')
+                        .append(answer.longest[i]).append(" ms");
+                    firstStage = false;
+                }
                 if (answer.said != null) line.append(", said ").append(answer.said);
                 lines.add(line.toString());
             }
@@ -528,6 +598,32 @@ public final class ImageRoutes {
         return lines;
     }
 
+    /**
+     * Guarded by LOCK. Which loader carried this run's pictures. Fresco hands each network fetch
+     * to the media loader or to TikTok's regular network stack (the media loader also passes a
+     * fetch on to that stack when it isn't running), so what the media loader didn't take went there.
+     */
+    private static String carrier(long fetches) {
+        long ended = loadedAnswers + failedAnswers + stoppedRequests;
+        long took = Math.max(startedRequests, ended);
+        if (took == 0) {
+            if (fetches <= 0) return "Picture loader: no picture fetch has gone out since the app started";
+            return "Picture loader: TikTok's regular network stack carried " + (fetches == 1 ? "the 1 picture fetch"
+                : "all " + fetches + " picture fetches") + " since the app started, and its media loader took none";
+        }
+        String outcomes = " (" + loadedAnswers + " loaded, " + failedAnswers + " failed, " + stoppedRequests
+            + " stopped before an answer" + (startedRequests > ended ? ", " + (startedRequests - ended)
+            + " with no answer yet" : "") + ")";
+        if (took < fetches) {
+            return "Picture loader: TikTok's media loader took " + took + " of the " + fetches
+                + " picture fetches since the app started" + outcomes + ", and the other " + (fetches - took)
+                + " went through TikTok's regular network stack";
+        }
+        String what = took == fetches ? (fetches == 1 ? "the 1 picture fetch" : "all " + fetches + " picture fetches")
+            : took + (took == 1 ? " picture request" : " picture requests");
+        return "Picture loader: TikTok's media loader took " + what + " since the app started" + outcomes;
+    }
+
     static void resetForTests() {
         synchronized (LOCK) {
             LABELS.clear();
@@ -537,6 +633,10 @@ public final class ImageRoutes {
             ROUTES.clear();
             ANSWERS.clear();
             STOPS.clear();
+            startedRequests = 0;
+            loadedAnswers = 0;
+            failedAnswers = 0;
+            stoppedRequests = 0;
         }
         FIELDS.clear();
     }

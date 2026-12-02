@@ -58,6 +58,10 @@ public class ImageRoutesTest {
         public int statusCode;
         public int retryCount;
         public long totalTime;
+        public long dnsTime;
+        public long connectTime;
+        public long tlsTime;
+        public long waitTime;
         public JSONObject extraInfo;
     }
 
@@ -147,7 +151,7 @@ public class ImageRoutesTest {
         ImageRoutes.answered(request, new Response(0, "", detail(COMMON, "203.0.113.5:443", 200, 0, 420, null)));
         JSONObject log = new JSONObject()
             .put("err_msg", "connect to " + url(COMMON) + " at 198.51.100.7 timed out")
-            .put("trace", new JSONObject().put("err_inner", "nested stays out"))
+            .put("trace", new JSONObject().put("hop", "nested stays out"))
             .put("host_ip", "198.51.100.7")
             .put("fail_count", 2);
         ImageRoutes.answered(request, new Response(-10010, "native error", detail(COMMON, "198.51.100.7:443", 0, 2, 15020, log)));
@@ -165,6 +169,8 @@ public class ImageRoutesTest {
         assertTrue(lines.toString(), from > 0);
         assertEquals(Arrays.asList(
             "Image loader, with Log diagnostics on:",
+            "Picture loader: TikTok's media loader took 6 picture requests since the app started"
+                + " (2 loaded, 2 failed, 2 stopped before an answer)",
             "Address A: IPv4, from the phone's DNS",
             "Address B: IPv4, from the feed's address list",
             "Address C: IPv6, from a backup entry from Google's DNS over HTTPS",
@@ -222,9 +228,115 @@ public class ImageRoutesTest {
         List<String> loader = lines.subList(lines.indexOf("Image loader, with Log diagnostics on:"), lines.size());
         assertEquals(Arrays.asList(
             "Image loader, with Log diagnostics on:",
+            "Picture loader: TikTok's media loader took the 1 picture fetch since the app started"
+                + " (0 loaded, 0 failed, 1 stopped before an answer)",
             "Lookups: none of the picture hosts went through the loader's DNS cache",
             "Route config: no picture host went through TikTok's route dispatch",
             "Loader stopped before an answer, asking " + COMMON + ": task canceled (code -1004), 1 time"), loader);
+    }
+
+    /**
+     * Where TikTok's server leaves the media loader off for pictures, every fetch goes through the
+     * regular network stack and none of the loader's hooks hear a thing. The block still prints
+     * with Log diagnostics on and says which loader carried the pictures, instead of nothing.
+     */
+    @Test public void withNoMediaLoaderTheReportSaysTheRegularStackCarriedThePictures() {
+        BaseSettings.DEBUG.save(true);
+        ImageLoads.requested(new ImageLoadsTest.FetchState(url(COMMON)));
+        ImageLoads.requested(new ImageLoadsTest.FetchState(url(P19)));
+        ImageRoutes.resolved(VIDEO, new DnsInfo(0, "192.0.2.80", null));
+        ImageRoutes.dispatched(0, url(VIDEO), url(VIDEO));
+
+        List<String> lines = ImageLoads.sectionForTests().lines();
+        int from = lines.indexOf("Image loader, with Log diagnostics on:");
+        assertTrue(lines.toString(), from > 0);
+        assertEquals(Arrays.asList(
+            "Image loader, with Log diagnostics on:",
+            "Picture loader: TikTok's regular network stack carried all 2 picture fetches since the app started,"
+                + " and its media loader took none",
+            "Lookups: none of the picture hosts went through the loader's DNS cache",
+            "Route config: no picture host went through TikTok's route dispatch"), lines.subList(from, lines.size()));
+    }
+
+    @Test public void withNothingFetchedTheBlockStillPrintsWithLogDiagnosticsOn() {
+        assertEquals(new ArrayList<String>(), ImageLoads.sectionForTests().lines());
+
+        BaseSettings.DEBUG.save(true);
+        assertEquals(Arrays.asList(
+            "Image loader, with Log diagnostics on:",
+            "Picture loader: no picture fetch has gone out since the app started",
+            "Lookups: none of the picture hosts went through the loader's DNS cache",
+            "Route config: no picture host went through TikTok's route dispatch"),
+            ImageLoads.sectionForTests().lines());
+    }
+
+    @Test public void theLoaderLineSaysHowManyFetchesTheMediaLoaderTook() {
+        BaseSettings.DEBUG.save(true);
+        for (int i = 0; i < 3; i++) ImageLoads.requested(new ImageLoadsTest.FetchState(url(COMMON)));
+        for (int i = 0; i < 2; i++) ImageLoads.requested(new ImageLoadsTest.FetchState(url(P19)));
+        Request request = new Request(url(COMMON));
+        ImageRoutes.answered(request, new Response(0, "", detail(COMMON, "203.0.113.5:443", 200, 0, 180, null)));
+        ImageRoutes.answered(request, new Response(-10010, "native error", detail(COMMON, "203.0.113.5:443", 0, 0, 900, null)));
+        ImageRoutes.stopped(new Request(url(P19)), new LoaderError(-1004, "task canceled"));
+
+        assertEquals(Arrays.asList("Picture loader: TikTok's media loader took 3 of the 5 picture fetches since the"
+                + " app started (1 loaded, 1 failed, 1 stopped before an answer), and the other 2 went through"
+                + " TikTok's regular network stack"),
+            starting(ImageLoads.sectionForTests().lines(), "Picture loader"));
+    }
+
+    /** Requests the media loader started and never answered count apart, the way a stalled picture looks. */
+    @Test public void requestsTheMediaLoaderNeverAnsweredAreCounted() {
+        BaseSettings.DEBUG.save(true);
+        for (int i = 0; i < 4; i++) ImageLoads.requested(new ImageLoadsTest.FetchState(url(COMMON)));
+        Request loaded = new Request(url(COMMON));
+        ImageRoutes.started(loaded);
+        ImageRoutes.answered(loaded, new Response(0, "", detail(COMMON, "203.0.113.5:443", 200, 0, 180, null)));
+        ImageRoutes.started(new Request(url(COMMON), url(P19)));
+        ImageRoutes.started(new Request(url(SG)));
+        ImageRoutes.started(new Object());
+        ImageRoutes.started(null);
+        ImageRoutes.resolved(SG, new DnsInfo(4, "198.51.100.9", null));
+
+        List<String> lines = ImageLoads.sectionForTests().lines();
+        assertEquals(Arrays.asList("Picture loader: TikTok's media loader took 3 of the 4 picture fetches since the"
+                + " app started (1 loaded, 0 failed, 0 stopped before an answer, 2 with no answer yet), and the other 1"
+                + " went through TikTok's regular network stack"),
+            starting(lines, "Picture loader"));
+        // A host the loader was asked for and never answered from still shows how it was looked up.
+        assertEquals(Arrays.asList("Lookup " + SG + ": 1 time by TikTok's custom HTTPDNS (B)"), starting(lines, "Lookup "));
+    }
+
+    /** A failed fetch says where its time went, so a stalled lookup reads apart from a stalled connect. */
+    @Test public void aFailedFetchSaysWhereItsTimeWent() {
+        BaseSettings.DEBUG.save(true);
+        ImageLoads.requested(new ImageLoadsTest.FetchState(url(COMMON)));
+        Detail slow = detail(COMMON, "203.0.113.5:443", 0, 1, 15020, null);
+        slow.dnsTime = 3010;
+        slow.connectTime = 12000;
+        ImageRoutes.answered(new Request(url(COMMON)), new Response(-10010, "native error", slow));
+
+        assertEquals(Arrays.asList("Loader " + COMMON + " from address A: native error (code -10010), 1 time, HTTP 0,"
+                + " up to 1 retry, 15020 ms, longest DNS 3010 ms, connect 12000 ms"),
+            starting(ImageLoads.sectionForTests().lines(), "Loader "));
+    }
+
+    /** The loader's own error text, when its request log keeps it one level down, reaches the line. */
+    @Test public void theLoadersNestedErrorTextReachesTheLine() throws JSONException {
+        BaseSettings.DEBUG.save(true);
+        ImageLoads.requested(new ImageLoadsTest.FetchState(url(COMMON)));
+        JSONObject log = new JSONObject()
+            .put("error", new JSONObject().put("code", -110).put("desc", "connect to 203.0.113.5 timed out"))
+            .put("stage", new JSONObject().put("deeper", new JSONObject().put("err", "two levels down stays out")))
+            .put("net", new JSONObject().put("fail_step", "tcp").put("rtt", 0));
+        ImageRoutes.answered(new Request(url(COMMON)),
+            new Response(-10010, "native error", detail(COMMON, "203.0.113.5:443", 0, 0, 900, log)));
+
+        List<String> lines = ImageLoads.sectionForTests().lines();
+        assertEquals(Arrays.asList("Loader " + COMMON + " from address A: native error (code -10010), 1 time, HTTP 0,"
+                + " 900 ms, said error.code=-110 error.desc=connect to address A timed out net.fail_step=tcp"),
+            starting(lines, "Loader "));
+        assertFalse(lines.toString(), lines.toString().contains("two levels down") || lines.toString().contains("203.0.113"));
     }
 
     @Test public void oddObjectsNeverThrowAndCountNothing() {
@@ -242,7 +354,12 @@ public class ImageRoutesTest {
         ImageRoutes.stopped(new Object(), "not an error");
 
         assertEquals(List.of("SIM spoof: off", "TikTok's store region: not set yet",
-            "Since the app started: 1 image fetch, 0 failed", COMMON + ": 1 fetched, 0 failed"),
+            "Since the app started: 1 image fetch, 0 failed", COMMON + ": 1 fetched, 0 failed",
+            "Image loader, with Log diagnostics on:",
+            "Picture loader: TikTok's regular network stack carried the 1 picture fetch since the app started,"
+                + " and its media loader took none",
+            "Lookups: none of the picture hosts went through the loader's DNS cache",
+            "Route config: no picture host went through TikTok's route dispatch"),
             ImageLoads.sectionForTests().lines());
     }
 

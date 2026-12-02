@@ -14,6 +14,7 @@ import com.android.tools.smali.dexlib2.iface.Method
 internal const val IMAGE_ROUTES_DESCRIPTOR = "Lapp/morphe/extension/tiktok/spoof/sim/ImageRoutes;"
 
 private const val IMAGE_REQUEST = "Lcom/ss/mediakit/image/MIOImageRequest;"
+private const val IMAGE_CALLBACK = "Lcom/ss/mediakit/image/MIOImageCallback;"
 private const val IMAGE_RESPONSE = "Lcom/ss/mediakit/image/MIOImageResponse;"
 private const val IMAGE_ERROR = "Lcom/ss/mediakit/image/MIOImageError;"
 private const val LOADER_DNS_CACHE = "Lcom/ss/mediakit/net/IPCache;"
@@ -40,10 +41,14 @@ internal class ImageRouteSpec(
 }
 
 /**
- * #415: what the image loader saw below the Java fetcher. Its answers and early stops per request,
- * every entry its DNS cache and backup list take, and every route its URL dispatch hands back.
+ * #415: what the image loader saw below the Java fetcher. Its request starts, answers and early
+ * stops, every entry its DNS cache and backup list take, and every route its URL dispatch hands
+ * back. The starts let the report say which loader carried the pictures: Fresco hands a fetch to
+ * this media loader only when a server setting turns it on and the video player has it running,
+ * and to TikTok's regular network stack otherwise.
  */
 internal val IMAGE_ROUTE_SPECS = listOf(
+    ImageRouteSpec(IMAGE_REQUEST, "start", listOf(IMAGE_CALLBACK), "started(Ljava/lang/Object;)V", 0, 1),
     ImageRouteSpec(IMAGE_REQUEST, "onResponse", listOf(IMAGE_RESPONSE), "answered$TWO_OBJECTS", 0, 2),
     ImageRouteSpec(IMAGE_REQUEST, "onComplete", listOf(IMAGE_RESPONSE), "answered$TWO_OBJECTS", 0, 2),
     ImageRouteSpec(IMAGE_REQUEST, "onFailure", listOf(IMAGE_ERROR), "stopped$TWO_OBJECTS", 0, 2),

@@ -16,6 +16,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
@@ -109,6 +110,56 @@ class ProfileTabsAnchorsTest {
         }
     }
 
+    /**
+     * #574: the tabs you hide go from other people's profiles too, a creator's Shop tab included.
+     * Each profile's pager, yours and other people's, is its own class under the one the hooks sit
+     * in. Each may answer the two tab lists itself, but leaves the methods that read them to that
+     * class, calls a list only from its own answer up to the one it replaces, and never stores a
+     * list the strip is built from, so every tab list it gives goes through the filter.
+     */
+    @Test
+    fun `other people's profiles build their tabs from the filtered reads`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            val (order, pagerClass) = classes.flatMap { classDef ->
+                classDef.methods.filter { ProfileTabOrderFingerprint.takes(it, classDef) }.map { it to classDef }
+            }.single()
+            val lists = profileTabLists(pagerClass.methods, order)
+            val readers = profileTabSites(pagerClass.methods, lists).map { (method, _) -> method.signature() }.toSet()
+            val pagers = classes.filter { it.superclass == pagerClass.type }
+            assertTrue(
+                "$version: other people's profiles have their own pager under ${pagerClass.type}: ${pagers.map { it.type }}",
+                pagers.any { it.type == OTHER_PROFILE_PAGER },
+            )
+            pagers.forEach { profile ->
+                profile.methods.forEach { method ->
+                    assertFalse("$version: ${profile.type} reads a tab list in its own ${method.name}", method.signature() in readers)
+                    method.implementation?.instructions?.forEach { instruction ->
+                        val field = instruction.getReference<FieldReference>()
+                        assertFalse(
+                            "$version: ${profile.type}->${method.name} stores a tab list the filter never saw",
+                            instruction.opcode == Opcode.IPUT_OBJECT && field?.type == "Ljava/util/List;" &&
+                                (field.definingClass == pagerClass.type ||
+                                    field.definingClass == profile.type && profile.fields.none { it.name == field.name }),
+                        )
+                        val called = instruction.getReference<MethodReference>() ?: return@forEach
+                        if (called.definingClass !in setOf(pagerClass.type, profile.type)) return@forEach
+                        val list = lists.firstOrNull { it.signature() == called.signature() && it.returnType == called.returnType }
+                            ?: return@forEach
+                        assertTrue(
+                            "$version: ${profile.type}->${method.name} reads ${list.name} where the filter can't see it",
+                            instruction.opcode in SUPER_CALLS && method.signature() == list.signature(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    private fun MethodReference.signature() = name to parameterTypes.map(CharSequence::toString)
+
     @Test
     fun `a number loaded on the way to a name's own is not taken for it`() {
         // Music's branch loads 14 into another register for a service lookup before its own 3,
@@ -164,6 +215,12 @@ class ProfileTabsAnchorsTest {
 
     private companion object {
         const val USER = "Lcom/ss/android/ugc/aweme/profile/model/User;"
+
+        /** The pager of a profile that isn't yours. Its name is kept by every declared build. */
+        const val OTHER_PROFILE_PAGER =
+            "Lcom/ss/android/ugc/profile/platform/business/tabs/container/other/UserAwemePagerAssemV2;"
+
+        val SUPER_CALLS = setOf(Opcode.INVOKE_SUPER, Opcode.INVOKE_SUPER_RANGE)
 
         /** The names the checklist's rows hide (ProfileTabs.ROWS in the extension). */
         val CHECKLIST_NAMES = listOf(

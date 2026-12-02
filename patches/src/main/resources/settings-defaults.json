@@ -293,6 +293,9 @@
     "Drop the animated image cache": [
       "drop_animated_image_cache"
     ],
+    "Enable creator playlists": [
+      "creator_playlists"
+    ],
     "Enable voice comments": [
       "enable_voice_comments"
     ],
@@ -1793,6 +1796,12 @@
       "key": "creator_filter_exceptions",
       "type": "string",
       "default": ""
+    },
+    "creator_playlists": {
+      "field": "CREATOR_PLAYLISTS",
+      "key": "creator_playlists",
+      "type": "boolean",
+      "default": false
     },
     "custom_offline_video_limit": {
       "field": "CUSTOM_OFFLINE_VIDEO_LIMIT",

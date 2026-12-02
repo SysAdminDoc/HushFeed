@@ -73,6 +73,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.promotionalBannersEnabled
                 || SettingsStatus.profileShortcutsEnabled
                 || SettingsStatus.profileBackgroundEnabled
+                || SettingsStatus.creatorPlaylistsEnabled
                 || SettingsStatus.followStatusEnabled
                 || SettingsStatus.copyIdsEnabled
                 || SettingsStatus.hdUploadEnabled
@@ -334,7 +335,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
         if (SettingsStatus.keepFavoritesTabEnabled || SettingsStatus.promotionalBannersEnabled
                 || SettingsStatus.profileShortcutsEnabled || SettingsStatus.followStatusEnabled
                 || SettingsStatus.copyIdsEnabled || SettingsStatus.profileBackgroundEnabled
-                || SettingsStatus.videoOverlaysEnabled) {
+                || SettingsStatus.creatorPlaylistsEnabled || SettingsStatus.videoOverlaysEnabled) {
             addPreference(new SectionHeadingPreference(context, "Profile"));
         }
         if (SettingsStatus.keepFavoritesTabEnabled) {
@@ -564,6 +565,16 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "backgrounds other profiles have set. TikTok's servers may still refuse "
                             + "to save one for an account TikTok hasn't offered it to yet.",
                     Settings.PROFILE_BACKGROUND
+            ));
+        }
+        if (SettingsStatus.creatorPlaylistsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Allow playlists",
+                    "Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so "
+                            + "you can make playlists of your videos from your profile, the post page or a "
+                            + "video's menu. TikTok's servers may still refuse to save one.",
+                    Settings.CREATOR_PLAYLISTS
             ));
         }
         if (SettingsStatus.hdUploadEnabled || SettingsStatus.aiCastEntranceEnabled) {

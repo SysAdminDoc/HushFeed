@@ -3583,3 +3583,7 @@ Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and H
 Show likes on stories	Likes bei Storys anzeigen
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Zeigt die Zahl der Likes unter dem Like-Button in der Story einer anderen Person, wenn TikTok sie mitschickt. Dein eigenes Like zählt mit.
+# context: App page row title, under Profile after Profile background: turns on TikTok's own creator playlists (TikTok's Playlists feature) for an account TikTok hasn't given them to
+Allow playlists	Playlists erlauben
+# context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
+Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	Zeigt TikToks eigene Playlist-Option auf einem Konto, dem TikTok sie noch nicht angeboten hat, sodass du in deinem Profil, auf der Posten-Seite oder im Menü eines Videos Playlists aus deinen Videos erstellen kannst. TikToks Server können das Speichern trotzdem ablehnen.

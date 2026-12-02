@@ -3580,3 +3580,7 @@ Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and H
 Show likes on stories	Hekayələrdə bəyənmələri göstər
 # context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
 Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Başqasının hekayəsində bəyənmə düyməsinin altında bəyənmə sayını göstər, TikTok onu göndərəndə. Öz bəyənməniz də ona əlavə olunur.
+# context: App page row title, under Profile after Profile background: turns on TikTok's own creator playlists (TikTok's Playlists feature) for an account TikTok hasn't given them to
+Allow playlists	Pleylistlərə icazə ver
+# context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
+Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	TikTok-un öz pleylist seçimini TikTok-un hələ təklif etmədiyi hesabda göstərir, beləliklə videolarınızdan profilinizdə, paylaşım səhifəsində və ya videonun menyusunda pleylistlər yarada bilərsiniz. TikTok serverləri yenə də onu saxlamaqdan imtina edə bilər.

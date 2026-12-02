@@ -4678,6 +4678,70 @@
   "notes": "PerformanceSwitches.framesToPrepare(int) takes an argument, so the call probe cannot read it. The effect (Fresco decoding 0 frames ahead) is only memory and shows in animated comment stickers and GIFs; there is no stable on-screen difference to test. The learned notes (2026-10-10, #130) record that an earlier version froze comment stickers; open a video with animated comment stickers by hand with the switch on and confirm they still animate."
  },
  {
+  "name": "Enable creator playlists",
+  "category": "Interaction",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/profile/CreatorPlaylistsPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/profile/CreatorPlaylists.java"
+  ],
+  "settings": [
+   {
+    "key": "creator_playlists",
+    "default": false,
+    "type": "bool",
+    "row": "Allow playlists"
+   }
+  ],
+  "surface": "profile",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.creatorPlaylistsEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "creatorPlaylistsEnabled"
+      },
+      "expect": "\\bcreatorPlaylistsEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "permission-asked-on-profile",
+    "what": "With the switch on, opening the own profile makes TikTok read its playlist permission and the hook family records it.",
+    "steps": [
+     {
+      "set": {
+       "creator_playlists": "true"
+      }
+     },
+     {
+      "open": "profile"
+     },
+     {
+      "wait": 3000
+     },
+     {
+      "probe": "hookdetails",
+      "extras": {
+       "family": "creator playlists"
+      },
+      "expect": "^hookdetail creator playlists bound=.*playlist permission",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "Creating a playlist is a server call the account may refuse (the description says so), so the check stops at proving the permission read was asked and answered by the hook. Never create, rename or delete a playlist on a real account from the runner."
+ },
+ {
   "name": "Enable voice comments",
   "category": "Comments",
   "default": true,

@@ -1142,6 +1142,13 @@ public class SettingsStatus {
         profileBackgroundEnabled = true;
     }
 
+    /** Enable creator playlists put its switch in front of TikTok's playlist permission read. */
+    public static boolean creatorPlaylistsEnabled = false;
+
+    public static void enableCreatorPlaylists() {
+        creatorPlaylistsEnabled = true;
+    }
+
     /** Show commenter handle and region hooked the comment cell's name, reply label and time. */
     public static boolean commenterDetailsEnabled = false;
 

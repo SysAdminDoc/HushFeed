@@ -1959,6 +1959,9 @@ public class Settings extends BaseSettings {
     // Edit profile or a profile is built, but the allow-list value its profile requests send is
     // snapshotted once per account and process, so a change takes a restart to reach the server.
     public static final BooleanSetting PROFILE_BACKGROUND = new BooleanSetting("profile_background", FALSE, true);
+    // Enable creator playlists (#593), in the default selection with this off. TikTok reads its
+    // playlist permission each time the profile, a video's menu or Creator tools asks, so no restart.
+    public static final BooleanSetting CREATOR_PLAYLISTS = new BooleanSetting("creator_playlists", FALSE);
     // App lock. Off until the reader turns it on, and read as each screen starts, so no restart.
     // The delay is whole minutes TikTok may spend in the background before it asks again.
     public static final BooleanSetting APP_LOCK = new BooleanSetting("app_lock", FALSE);

@@ -290,6 +290,9 @@
     "Drop the animated image cache": [
       "DROP_ANIMATED_IMAGE_CACHE"
     ],
+    "Enable creator playlists": [
+      "CREATOR_PLAYLISTS"
+    ],
     "Enable voice comments": [
       "ENABLE_VOICE_COMMENTS"
     ],

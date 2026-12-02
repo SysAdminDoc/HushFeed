@@ -39,6 +39,7 @@ Every Hushfeed release, newest first.
 * `Keep unsent messages` no longer lets an unsend through when TikTok was started in the background for a DM and couldn't say yet who's signed in. It now asks TikTok's chat service, which always knows whose chats it's syncing, so a message unsent while TikTok was closed should stay in the chat (#596).
 * `Show where a video was posted` now puts the country beside the creator's name in the story viewer too, as a flag when `Show the country as a flag` is on. Each story gets its own country, photo stories included (#572).
 * New `Show likes on stories` switch under Playback puts the like count under the like button on someone else's story, when TikTok sends a count. Your own like adds to it. Off by default (#586).
+* New `Enable creator playlists` patch with an `Allow playlists` switch under App > Profile. It shows TikTok's own playlist option on accounts TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one. Off by default (#593).
 
 ### Build
 

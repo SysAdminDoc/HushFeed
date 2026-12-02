@@ -3977,6 +3977,55 @@
       ]
     },
     {
+      "name": "Enable creator playlists",
+      "description": "Lets you turn on TikTok's own playlists, so you can group your videos into playlists on your profile, for accounts TikTok hasn't offered them to yet. TikTok's servers may still refuse to save one. Starts off. Turn it on in Hushfeed settings > App.",
+      "category": "Interaction",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.0.4"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.0.4",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024800040,
+                "ARMEABI_V7A": 2024800040,
+                "X86": 2024800040,
+                "X86_64": 2024800040
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "creator_playlists",
+          "title": "Default: creator playlists",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Enable voice comments",
       "description": "Lets you turn on TikTok's voice comments, so you can record and post a spoken comment, for accounts that don't have them yet. It hasn't been tried on a real account, so it may not work. Starts off. Turn it on in Hushfeed settings > Comments.",
       "category": "Comments",

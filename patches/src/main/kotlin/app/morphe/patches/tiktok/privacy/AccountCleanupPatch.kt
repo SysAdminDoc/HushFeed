@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.privacy
 
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -19,6 +20,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.argumentRegister
 import app.morphe.util.cloneMutable
 import app.morphe.util.singleOrPatchException
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -85,6 +87,13 @@ val accountCleanupPatch = bytecodePatch(
             throw PatchException("Account cleanup: TikTok's general request service ($NETWORK_API) changed")
         }
         fillServiceBridge("networkService", NETWORK_API, apiHost)
+        // The profile's Reposts tab asks for your reposts with three things more on your own
+        // profile, and only that list says when you made each (#598). TikTok works them out
+        // with renamed calls, so these bridges make the same calls.
+        val repostsTab = repostsTabRequest(classDefBy(REPOSTS_TAB_VIEW_MODEL)) { type -> classDefByOrNull(type) }
+        fillRepostsTabBridge("ownRepostsTabScene", repostsTab.sceneSmali())
+        fillRepostsTabBridge("repostsTabCarriers", callSmali(repostsTab.carriers))
+        fillRepostsTabBridge("repostsTabExperiments", callSmali(repostsTab.experiments))
         if (hookQuickRemove(packageMetadata.versionName)) {
             SettingsStatusLoadFingerprint.method.addInstruction(0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableQuickRemove()V")
@@ -265,4 +274,113 @@ internal fun MutableMethod.makeService(service: String, recipe: ServiceRecipe) {
         move-result-object v0
         return-object v0
     """)
+}
+
+/** The profile's Reposts tab, which lists your reposts with when you made each (#598). */
+internal const val REPOSTS_TAB_VIEW_MODEL = "Lcom/ss/android/ugc/aweme/upvote/detail/reposttab/RepostListViewModel;"
+/** The tab's list request, the plain list's path with what the tab adds. */
+private const val MERGED_REPOST_LIST = "getRepostVideoListMerged"
+/** The tab's scene for your own profile, as TikTok's scene list names it. */
+private const val OWN_REPOSTS_TAB = "MY_UPVOTE_TAB"
+
+/**
+ * What the Reposts tab adds to its list request on your own profile, as TikTok works it out:
+ * its scene for your own tab (an entry of TikTok's scene list and the getter of its number), and
+ * the static calls whose answers it sends as the carrier types and the experiment flags.
+ */
+internal data class RepostsTabRequest(
+    val ownTab: FieldReference,
+    val sceneNumber: MethodReference,
+    val carriers: MethodReference,
+    val experiments: MethodReference,
+)
+
+private fun Instruction.mergedRepostList(): MethodReference? =
+    ((this as? ReferenceInstruction)?.reference as? MethodReference)?.takeIf { it.name == MERGED_REPOST_LIST }
+
+/**
+ * Reads [RepostsTabRequest] off the one method of [viewModel] that sends the tab's list request.
+ * The request's own declaration, which [classOf] finds on the API or one of its interfaces, names
+ * each argument, and the carrier types and the experiment flags each have to be the answer of a
+ * static call that takes nothing.
+ */
+internal fun repostsTabRequest(viewModel: ClassDef, classOf: (String) -> ClassDef?): RepostsTabRequest {
+    val senders = viewModel.methods.filter { method -> method.implementation?.instructions?.any { it.mergedRepostList() != null } == true }
+    val sender = senders.singleOrNull()
+        ?: throw PatchException("Account cleanup: ${senders.size} Reposts tab methods send its list request, expected 1")
+    val code = sender.implementation!!.instructions.toList()
+    val at = code.indexOfFirst { it.mergedRepostList() != null }
+    val request = code[at].mergedRepostList()!!
+    val types = request.parameterTypes.map { it.toString() }
+    val api = classOf(request.definingClass)
+        ?: throw PatchException("Account cleanup: no ${request.definingClass} for the Reposts tab's request")
+    val declared = (listOf(api) + api.interfaces.mapNotNull(classOf)).flatMap { it.methods }.firstOrNull { method ->
+        method.name == MERGED_REPOST_LIST && method.parameterTypes.map { it.toString() } == types && method.requestNames().any { it != null }
+    } ?: throw PatchException("Account cleanup: the Reposts tab's request has no declaration naming its arguments")
+    val names = declared.requestNames()
+
+    /** The static call whose answer the request sends as [name]. */
+    fun answerOf(name: String): MethodReference {
+        val index = names.indexOf(name)
+        if (index < 0 || types[index] != "Ljava/lang/String;") {
+            throw PatchException("Account cleanup: the Reposts tab's request sends no $name text")
+        }
+        val slot = 1 + types.take(index).sumOf { if (it == "J" || it == "D") 2 else 1 }
+        val register = code[at].argumentRegister(slot)
+            ?: throw PatchException("Account cleanup: the Reposts tab's request has no register for $name")
+        val written = (at - 1 downTo 1).firstOrNull { step ->
+            val instruction = code[step]
+            instruction.opcode.setsRegister() && (instruction as? OneRegisterInstruction)?.registerA == register
+        } ?: throw PatchException("Account cleanup: nothing gives the Reposts tab's $name")
+        val call = (code[written - 1] as? ReferenceInstruction)?.reference as? MethodReference
+        if (code[written].opcode != Opcode.MOVE_RESULT_OBJECT || code[written - 1].opcode != Opcode.INVOKE_STATIC ||
+            call == null || call.parameterTypes.isNotEmpty() || call.returnType != "Ljava/lang/String;"
+        ) throw PatchException("Account cleanup: the Reposts tab's $name isn't a static call's answer")
+        return ImmutableMethodReference.of(call)
+    }
+
+    val ownTabs = code.mapNotNull { instruction ->
+        if (instruction.opcode != Opcode.SGET_OBJECT) return@mapNotNull null
+        ((instruction as ReferenceInstruction).reference as FieldReference).takeIf { it.name == OWN_REPOSTS_TAB }
+    }.distinct()
+    val ownTab = ownTabs.singleOrNull()
+        ?: throw PatchException("Account cleanup: the Reposts tab reads ${ownTabs.size} $OWN_REPOSTS_TAB scenes, expected 1")
+    val numbers = code.mapNotNull { instruction ->
+        if (instruction.opcode != Opcode.INVOKE_VIRTUAL) return@mapNotNull null
+        ((instruction as ReferenceInstruction).reference as MethodReference).takeIf { call ->
+            call.definingClass == ownTab.type && call.parameterTypes.isEmpty() && call.returnType == "I"
+        }
+    }.distinct()
+    val sceneNumber = numbers.singleOrNull()
+        ?: throw PatchException("Account cleanup: the Reposts tab reads its scene's number ${numbers.size} ways, expected 1")
+    return RepostsTabRequest(
+        ImmutableFieldReference.of(ownTab), ImmutableMethodReference.of(sceneNumber),
+        answerOf("carrier_type"), answerOf("experiment_map"),
+    )
+}
+
+/** The scene bridge's body: the tab's scene for your own profile, as a number. */
+internal fun RepostsTabRequest.sceneSmali() = """
+    sget-object v0, ${ownTab.definingClass}->${ownTab.name}:${ownTab.type}
+    invoke-virtual {v0}, ${sceneNumber.descriptor()}
+    move-result v0
+    return v0
+"""
+
+/** A text bridge's body: what [call] answers. */
+internal fun callSmali(call: MethodReference) = """
+    invoke-static {}, ${call.descriptor()}
+    move-result-object v0
+    return-object v0
+"""
+
+/** Puts [smali] ahead of the stub's own body. The bridge's name comes first for ExtensionBridgeLookupTest. */
+private fun fillRepostsTabBridge(name: String, smali: String) = run {
+    val sources = mutableClassDefBy(ACCOUNT_CLEANUP_SOURCES)
+    val original = sources.methods.filter { it.name == name }
+        .singleOrPatchException("Account cleanup: extension $name bridge")
+    val bridge = original.cloneMutable(additionalRegisters = 1)
+    sources.methods.remove(original)
+    sources.methods.add(bridge)
+    bridge.addInstructions(0, smali)
 }

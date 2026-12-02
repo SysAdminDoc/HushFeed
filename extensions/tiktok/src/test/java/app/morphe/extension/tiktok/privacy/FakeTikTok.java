@@ -51,6 +51,18 @@ final class FakeTikTok {
         Object getRepostVideoListForCreator(@Query("user_id") String userId, @Query("offset") long offset,
                 @Query("count") int count, @Query("scene") int scene, @Query("creator_id") String creator);
 
+        /**
+         * The profile's Reposts tab's own list request, in 48.0.4's shape: the same path with the
+         * tab's scene, carrier types and experiment flags, and two parameters without a name.
+         */
+        @Get("tiktok/v1/upvote/item/list")
+        Object getRepostVideoListMerged(@Query("user_id") String userId, @Query("offset") long offset,
+                @Query("count") int count, @Query("scene") Integer scene,
+                @Query("carrier_type") String carrierType, @HeaderMap Object extra,
+                @HeaderMap List<Object> headers, @Query("upvote_scene") Integer upvoteScene,
+                @Query("is_non_personalized") boolean nonPersonalized,
+                @Query("experiment_map") String experiments);
+
         @FormUrlEncoded
         @Post("tiktok/v1/upvote/delete")
         Object deleteUpvote(@Field("item_id") String itemId, @Field("carrier_type") int carrierType,
@@ -356,6 +368,9 @@ final class FakeTikTok {
         }
     }
 
+    /** The upvote_scene 48.0.4's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
+    static final int OWN_REPOSTS_TAB = 201;
+
     /** The reposts list body. */
     public static final class RepostList {
         public int status_code;
@@ -459,6 +474,19 @@ final class FakeTikTok {
         /** When another account reposted each listed video, which is never yours to go by. */
         volatile long othersRepostTime = 1_749_200_000L;
 
+        /**
+         * What the Reposts tab adds to its list request on your own profile. Only a list asked
+         * for with all of it says who reposted each video and when; the plain list leaves
+         * upvote_lists out, as TikTok's server does (#598).
+         */
+        public Map<String, Object> repostTab() {
+            Map<String, Object> tab = new LinkedHashMap<>();
+            tab.put("upvote_scene", OWN_REPOSTS_TAB);
+            tab.put("carrier_type", "[0,1]");
+            tab.put("experiment_map", "{\"repost_tab_data_merge\":\"true\"}");
+            return tab;
+        }
+
         Account withReposts(int count) {
             for (int index = 0; index < count; index++) reposts.add("r" + index);
             return this;
@@ -546,14 +574,17 @@ final class FakeTikTok {
         @Override
         public Object reposts() {
             return service(UpvoteApi.class, requests, (method, arguments) -> {
-                if (method.equals("getRepostVideoList")) {
+                if (method.equals("getRepostVideoList") || method.equals("getRepostVideoListMerged")) {
                     int offset = (int) (long) (Long) arguments.get("offset");
                     int count = (Integer) arguments.get("count");
+                    boolean asTheTab = method.equals("getRepostVideoListMerged")
+                            && arguments.entrySet().containsAll(repostTab().entrySet());
                     RepostList body = new RepostList();
                     body.repostList = new ArrayList<>();
-                    body.upvoteLists = new ArrayList<>();
+                    body.upvoteLists = asTheTab ? new ArrayList<>() : null;
                     for (String id : page(reposts, offset, count)) {
                         body.repostList.add(new Entry(id, posted.getOrDefault(id, 0L)));
+                        if (!asTheTab) continue;
                         UpvoteList upvotes = new UpvoteList();
                         upvotes.itemId = id;
                         upvotes.upvotes.add(new Upvote("8123", othersRepostTime));

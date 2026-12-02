@@ -73,6 +73,12 @@ public final class AccountCleanupSources {
     interface Services {
         Object reposts() throws Failure;
 
+        /**
+         * What TikTok's own Reposts tab adds to its list request on your own profile, by query
+         * name. Only a list asked for that way says when you made each repost (#598).
+         */
+        Map<String, Object> repostTab() throws Failure;
+
         Object likedList() throws Failure;
 
         Object likes() throws Failure;
@@ -149,10 +155,39 @@ public final class AccountCleanupSources {
         return null;
     }
 
+    /**
+     * Filled by the patch: the upvote_scene the Reposts tab sends on your own profile, read from
+     * TikTok's own scene list. 0 unpatched.
+     */
+    public static int ownRepostsTabScene() {
+        return 0;
+    }
+
+    /** Filled by the patch: the carrier_type list the Reposts tab sends, as TikTok works it out. Null unpatched. */
+    public static String repostsTabCarriers() {
+        return null;
+    }
+
+    /** Filled by the patch: the experiment_map the Reposts tab sends, as TikTok works it out. Null unpatched. */
+    public static String repostsTabExperiments() {
+        return null;
+    }
+
     static final Services TIKTOK = new Services() {
         @Override
         public Object reposts() throws Failure {
             return TikTokCalls.singleton(UPVOTE_API);
+        }
+
+        @Override
+        public Map<String, Object> repostTab() throws Failure {
+            int scene = ownRepostsTabScene();
+            if (scene == 0) throw new Failure(End.UNSUPPORTED, "no Reposts tab scene");
+            Map<String, Object> tab = new HashMap<>();
+            tab.put("upvote_scene", scene);
+            tab.put("carrier_type", repostsTabCarriers());
+            tab.put("experiment_map", repostsTabExperiments());
+            return tab;
         }
 
         @Override
@@ -302,20 +337,21 @@ public final class AccountCleanupSources {
     }
 
     /**
-     * Reposts are listed by offset, as the profile's Reposts tab reads them, and taken back with
-     * the delete TikTok's own Remove repost sends for a video.
+     * Reposts are listed by offset with the request the profile's Reposts tab sends on your own
+     * profile, the one list that says when you made each repost (the plain list leaves that out,
+     * #598), and taken back with the delete TikTok's own Remove repost sends for a video.
      */
     static Source reposts(Services services, String uid) {
         return new Source() {
             @Override
             public Page fetch(long offset) throws Failure {
-                Map<String, Object> query = new HashMap<>();
+                Map<String, Object> query = new HashMap<>(services.repostTab());
                 query.put("user_id", uid);
                 query.put("offset", offset);
                 query.put("count", PAGE);
                 query.put("scene", 0);
                 Object body = TikTokCalls.await(TikTokCalls.call(
-                        services.reposts(), REPOST_LIST, "getRepostVideoList", query));
+                        services.reposts(), REPOST_LIST, "getRepostVideoListMerged", query));
                 TikTokCalls.checkStatus(body);
                 return new Page(ids(TikTokCalls.listIn(body, "repostList")), repostTimes(body, uid),
                         offset + PAGE, TikTokCalls.flagIn(body, "hasMore"));

@@ -84,6 +84,13 @@ public class AccountCleanupTest {
     private static final long JUN_8 = 1_749_355_200L;
     private static final String GOES_BY = "Reposts and comments go by when you made them. Likes and Favorites "
             + "go by the video's post date, since TikTok doesn't say when you liked or saved one.";
+    /**
+     * The first page of your reposts, asked for the way the profile's Reposts tab asks for it on
+     * your own profile, the only list that says when you reposted each video (#598).
+     */
+    private static final String REPOSTS_FIRST_PAGE = "getRepostVideoListMerged {user_id=7001, offset=0, count=20, "
+            + "scene=0, carrier_type=[0,1], upvote_scene=" + FakeTikTok.OWN_REPOSTS_TAB
+            + ", is_non_personalized=false, experiment_map={\"repost_tab_data_merge\":\"true\"}}";
 
     @Before public void setUp() {
         controller = Robolectric.buildActivity(Activity.class).setup().visible();
@@ -156,11 +163,11 @@ public class AccountCleanupTest {
         assertFalse(AccountCleanup.running());
         assertEquals(List.of(), account.reposts);
         assertEquals(List.of(
-                "getRepostVideoList {user_id=7001, offset=0, count=20, scene=0}",
+                REPOSTS_FIRST_PAGE,
                 "deleteUpvote {item_id=r0, carrier_type=0}",
                 "deleteUpvote {item_id=r1, carrier_type=0}",
                 "deleteUpvote {item_id=r2, carrier_type=0}",
-                "getRepostVideoList {user_id=7001, offset=0, count=20, scene=0}"), account.requests);
+                REPOSTS_FIRST_PAGE), account.requests);
         assertEquals("every request but the first waited", account.requests.size() - 1, pauses.size());
         for (long pause : pauses) assertTrue(pause + " ms", pause >= 1_500 && pause < 3_000);
     }
@@ -886,10 +893,10 @@ public class AccountCleanupTest {
         assertEquals("Done. 2 removed.\nSkipped one with no date", bannerText());
         assertEquals(List.of("r0", "r2", "r4"), account.reposts);
         assertEquals(List.of(
-                "getRepostVideoList {user_id=7001, offset=0, count=20, scene=0}",
+                REPOSTS_FIRST_PAGE,
                 "deleteUpvote {item_id=r1, carrier_type=0}",
                 "deleteUpvote {item_id=r3, carrier_type=0}",
-                "getRepostVideoList {user_id=7001, offset=0, count=20, scene=0}"), account.requests);
+                REPOSTS_FIRST_PAGE), account.requests);
     }
 
     @Test public void likesGoByTheVideosPostDateAndTheEndOutOfSightIsAToastALine() {

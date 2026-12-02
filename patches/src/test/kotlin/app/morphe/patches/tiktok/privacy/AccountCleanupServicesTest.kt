@@ -6,6 +6,7 @@ package app.morphe.patches.tiktok.privacy
 
 import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
+import app.morphe.util.addInstructions
 import app.morphe.util.cloneMutable
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -89,6 +90,54 @@ class AccountCleanupServicesTest {
             val apiHost = made.getValue(liked.single()).single()
             checkBridge("$version general requests", NETWORK_API, apiHost)
             checkBridgeCanReach("$version general requests", classes, NETWORK_API, apiHost)
+        }
+    }
+
+    @Test
+    fun `each build's Reposts tab request is read whole and its bridges make the same calls`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = mutableMapOf<String, ClassDef>()
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) classes[classDef.type] = classDef
+            }
+            val request = repostsTabRequest(classes.getValue(REPOSTS_TAB_VIEW_MODEL)) { classes[it] }
+            assertEquals(version, "MY_UPVOTE_TAB", request.ownTab.name)
+            assertEquals(version, request.ownTab.type, request.sceneNumber.definingClass)
+            assertTrue("$version: the carrier types and the experiment flags are two calls",
+                request.carriers != request.experiments)
+            // The bridges sit in the extension's package, so all they name has to be public.
+            val owner = classes.getValue(request.ownTab.definingClass)
+            assertTrue("$version: the scene list is public", AccessFlags.PUBLIC.isSet(owner.accessFlags))
+            assertTrue("$version: its own tab is public", owner.fields.single { it.name == request.ownTab.name }.let {
+                AccessFlags.PUBLIC.isSet(it.accessFlags) && AccessFlags.STATIC.isSet(it.accessFlags)
+            })
+            for (call in listOf(request.sceneNumber, request.carriers, request.experiments)) {
+                val type = classes.getValue(call.definingClass)
+                val declared = type.methods.single { method ->
+                    method.name == call.name && method.parameterTypes.isEmpty() && method.returnType == call.returnType
+                }
+                assertTrue("$version: ${call.definingClass}->${call.name} is public",
+                    AccessFlags.PUBLIC.isSet(type.accessFlags) && AccessFlags.PUBLIC.isSet(declared.accessFlags))
+            }
+            for ((name, returns, smali) in listOf(
+                Triple("ownRepostsTabScene", "I", request.sceneSmali()),
+                Triple("repostsTabCarriers", "Ljava/lang/String;", callSmali(request.carriers)),
+                Triple("repostsTabExperiments", "Ljava/lang/String;", callSmali(request.experiments)),
+            )) {
+                val stub = ImmutableMethod(
+                    ACCOUNT_CLEANUP_SOURCES, name, listOf(), returns,
+                    AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null,
+                    ImmutableMethodImplementation(1, listOf(
+                        ImmutableInstruction11n(Opcode.CONST_4, 0, 0),
+                        ImmutableInstruction11x(if (returns == "I") Opcode.RETURN else Opcode.RETURN_OBJECT, 0),
+                    ), null, null),
+                )
+                val bridge = stub.cloneMutable(additionalRegisters = 1)
+                bridge.addInstructions(0, smali)
+                assertEquals("$version $name", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(bridge))
+            }
         }
     }
 

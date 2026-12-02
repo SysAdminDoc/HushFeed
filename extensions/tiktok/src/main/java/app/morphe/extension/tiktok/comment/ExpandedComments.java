@@ -25,33 +25,25 @@ import app.morphe.extension.tiktok.settings.Settings;
  * anew for each video and clears its expanded flag). With the switch on, the click's own write of
  * that flag is kept ({@link #leftExpanded}), and when the container hands a new click to the
  * button while the last one left the comments expanded ({@link #bindExpandButton}), the button is
- * tapped once the sheet has settled at its own height. TikTok's click measures the sheet the
- * first time it runs and goes back to that height on the next tap, so the tap waits for layouts
- * to stop changing the sheet's height rather than firing on its first one. A sheet drawn at one
- * height for {@link #STEADY_FRAMES} frames in a row counts as settled too, and that tap stretches
- * the sheet with no animation ({@link #stretchDuration}), so the comments don't show at TikTok's
- * height and then grow.
+ * tapped on the sheet's first frame: once the window has laid the sheet out at TikTok's height
+ * and before that frame is drawn. The tap stretches the sheet with no animation
+ * ({@link #stretchDuration}) and the frame is called off, so the first frame the reader sees
+ * already has the sheet at full height. TikTok's click keeps the height it finds on its first run
+ * as the one to go back to, which is TikTok's own height there.
  *
  * <p>Off or paused, nothing is kept and nothing is tapped. A sheet that already fills most of the
  * window (Open the comments at full height, or one TikTok left stretched) is left alone, and so is
- * a hidden button, or a sheet the reader expanded or collapsed before the wait ran out.
+ * a hidden button, or a sheet the reader expanded or collapsed before its first frame.
  */
 public final class ExpandedComments {
     static final String FAMILY = "remember expanded comments";
-    /** How long the sheet's height has to stay put before the button is tapped. */
-    static final long SETTLE_MS = 250;
-    /**
-     * Frames drawn in a row at one height that also count as settled, so a sheet the window keeps
-     * drawing (TikTok slides it up) is tapped a few frames in instead of after the wait.
-     */
-    static final int STEADY_FRAMES = 6;
     /**
      * The share of the screen a sheet fills when it counts as stretched already. TikTok's own
      * sheet takes 68 to 73 percent, the expand button the window less 8dp.
      */
     static final float STRETCHED = 0.9f;
     private static final WeakHashMap<ViewGroup, Reopen> PENDING = new WeakHashMap<>();
-    /** Moves on with every tap on the button, so a wait set up before it stands down. */
+    /** Moves on with every tap on the button, so a tap set up before it stands down. */
     private static int taps;
     /** True only while the button is tapped for the reader. */
     private static boolean reopening;
@@ -107,16 +99,13 @@ public final class ExpandedComments {
         return screen > 0 && sheet >= screen * STRETCHED;
     }
 
-    /** One sheet waiting to settle before its button is tapped. */
+    /** One sheet waiting for its first frame before its button is tapped. */
     private static final class Reopen implements Runnable, ViewTreeObserver.OnGlobalLayoutListener,
             ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
         final WeakReference<View> button;
         final WeakReference<ViewGroup> sheet;
         final int tapsAtStart;
         ViewTreeObserver observer;
-        int height = -1;
-        /** Frames drawn in a row since the sheet was last laid out at a new height. */
-        int frames;
         boolean stopped;
 
         Reopen(View button, ViewGroup sheet, int tapsAtStart) {
@@ -140,49 +129,44 @@ public final class ExpandedComments {
             onGlobalLayout();
         }
 
+        /**
+         * Laid out: the frame's pre-draw comes next and taps there. A window that lays the sheet
+         * out and never draws it still gets the tap, once this frame is done.
+         */
         @Override public void onGlobalLayout() {
             ViewGroup view = sheet.get();
-            if (stopped || view == null || view.getHeight() <= 0 || view.getHeight() == height) return;
-            // Each new height starts the wait again, so an opening animation runs out first.
-            height = view.getHeight();
-            frames = 0;
+            if (stopped || view == null || view.getHeight() <= 0) return;
             view.removeCallbacks(this);
-            view.postDelayed(this, SETTLE_MS);
+            view.post(this);
         }
 
+        /**
+         * The sheet's first frame with a height: tapped before it is drawn, and the frame called
+         * off, so the window lays the stretched sheet out and draws that instead (#558).
+         */
         @Override public boolean onPreDraw() {
             ViewGroup view = sheet.get();
-            if (stopped || view == null || height <= 0 || view.getHeight() != height) return true;
-            // Drawn at one height frame after frame, the sheet has stopped growing: the tap goes
-            // out now rather than when the wait runs out (#558).
-            if (++frames == STEADY_FRAMES) {
-                view.removeCallbacks(this);
-                view.post(this);
-            }
-            return true;
+            if (stopped || view == null || view.getHeight() <= 0) return true;
+            return !tap();
         }
 
         @Override public void run() {
+            if (!stopped) tap();
+        }
+
+        /** Taps the button for the reader when it still should be. True when it was tapped. */
+        private boolean tap() {
             ViewGroup view = sheet.get();
             View chevron = button.get();
             try {
-                if (stopped || view == null || chevron == null) return;
-                if (taps != tapsAtStart) {
-                    // The reader tapped the button first, and that tap stands.
-                    stop();
-                    return;
-                }
-                if (view.getHeight() != height) {
-                    height = -1;
-                    onGlobalLayout();
-                    return;
-                }
                 stop();
+                // The reader tapped the button first, and that tap stands.
+                if (view == null || chevron == null || taps != tapsAtStart) return false;
                 if (!Settings.REMEMBER_COMMENTS_EXPANDED.get() || !Settings.COMMENTS_LEFT_EXPANDED.get()
-                        || Settings.HIDE_COMMENT_EXPAND_BUTTON.get()) return;
+                        || Settings.HIDE_COMMENT_EXPAND_BUTTON.get()) return false;
                 // The display rather than the sheet's own window, which may be no taller than the sheet.
                 int screen = view.getResources().getDisplayMetrics().heightPixels;
-                if (!chevron.isShown() || stretched(view.getHeight(), screen)) return;
+                if (!chevron.isShown() || stretched(view.getHeight(), screen)) return false;
                 HookStatus.bound(FAMILY, "comments opened expanded");
                 reopening = true;
                 try {
@@ -190,9 +174,10 @@ public final class ExpandedComments {
                 } finally {
                     reopening = false;
                 }
+                return true;
             } catch (Throwable failure) {
-                stop();
                 Logger.printException(() -> "Could not open the comments expanded", failure);
+                return false;
             }
         }
 
@@ -222,8 +207,6 @@ public final class ExpandedComments {
         @Override public void onViewDetachedFromWindow(View view) {
             unobserve();
             view.removeCallbacks(this);
-            height = -1;
-            frames = 0;
         }
     }
 }

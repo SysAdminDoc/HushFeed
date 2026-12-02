@@ -46,40 +46,61 @@ public class ExpandedCommentsTest {
     }
 
     @After public void restore() {
+        // Off screen, this test's sheets no longer count as the one the expand button stretched.
+        root.removeAllViews();
         PausedProcess.set(false);
         Settings.REMEMBER_COMMENTS_EXPANDED.save(remember);
         Settings.COMMENTS_LEFT_EXPANDED.save(leftExpanded);
         Settings.HIDE_COMMENT_EXPAND_BUTTON.save(hideExpand);
     }
 
+    /** Longer than any wait the tap ever had, so a test of "no tap" isn't cut short. */
+    private static final long WAIT_MS = 300;
+
     /**
      * A sheet as tall as [height] with an expand button in it. Its click does what TikTok's does
-     * once hooked: it writes the flag the other way and the write goes to leftExpanded.
+     * once hooked: it keeps the height it finds on its first run, writes the flag the other way
+     * (the write goes to leftExpanded), sets the sheet's height to the window less a gap or back
+     * to the kept one, and has the panel report the sheet to the video shrink. The panel reports
+     * the height it measured on its last layout, as TikTok's does from the animation's update.
      */
-    private static final class Sheet {
+    private final class Sheet {
         final FrameLayout view;
         final View button;
+        final int full = screen - 24;
+        final int start;
         boolean expanded;
         int clicks;
+        int own = -1;
         /** How long the last click's animation ran, through the hook TikTok's 200 ms goes to. */
         long duration = -1;
 
         Sheet(Activity activity, int height) {
+            start = height;
             view = new FrameLayout(activity);
             view.setLayoutParams(new FrameLayout.LayoutParams(-1, height, Gravity.BOTTOM));
             button = new View(activity);
             view.addView(button, new FrameLayout.LayoutParams(44, 44));
             button.setOnClickListener(v -> {
                 clicks++;
+                if (own <= 0) own = view.getHeight();
                 expanded = !expanded;
                 ExpandedComments.leftExpanded(expanded);
                 duration = ExpandedComments.stretchDuration(200);
+                view.getLayoutParams().height = expanded ? full : own;
+                view.requestLayout();
             });
         }
 
-        /** What the container does on a new video: a fresh click, the flag back to collapsed. */
+        /**
+         * What the container does on a new video: a fresh click, the flag back to collapsed, and
+         * the sheet at TikTok's height again.
+         */
         void bind() {
             expanded = false;
+            own = -1;
+            view.getLayoutParams().height = start;
+            view.requestLayout();
             ExpandedComments.bindExpandButton(button, view);
         }
     }
@@ -98,7 +119,7 @@ public class ExpandedCommentsTest {
     }
 
     private void waitOut() {
-        settle(ExpandedComments.SETTLE_MS + 1);
+        settle(WAIT_MS);
     }
 
     @Test public void comments_left_expanded_open_expanded_on_the_next_video() {
@@ -107,11 +128,10 @@ public class ExpandedCommentsTest {
         assertTrue("the tap on the button is remembered", Settings.COMMENTS_LEFT_EXPANDED.get());
 
         sheet.bind();
-        settle(ExpandedComments.SETTLE_MS / 2);
-        assertEquals("the button waits for the sheet to settle", 1, sheet.clicks);
-        settle(ExpandedComments.SETTLE_MS);
-        assertEquals("the button is tapped once the sheet has settled", 2, sheet.clicks);
+        waitOut();
+        assertEquals("the button is tapped for the new video", 2, sheet.clicks);
         assertTrue(sheet.expanded);
+        assertEquals("the sheet goes back to TikTok's height on the next tap", screen / 2, sheet.own);
         waitOut();
         assertEquals("one tap per new video", 2, sheet.clicks);
 
@@ -155,7 +175,6 @@ public class ExpandedCommentsTest {
         Sheet sheet = shown(screen / 2);
         Settings.COMMENTS_LEFT_EXPANDED.save(true);
         sheet.bind();
-        settle(ExpandedComments.SETTLE_MS / 2);
         sheet.button.performClick();
         waitOut();
         assertEquals("the reader's own tap stands, with no second one on top", 1, sheet.clicks);
@@ -182,32 +201,13 @@ public class ExpandedCommentsTest {
         assertEquals("a sheet that already fills the screen is not stretched again", 0, full.clicks);
     }
 
-    @Test public void the_wait_starts_again_while_the_sheet_is_still_growing() {
-        Settings.COMMENTS_LEFT_EXPANDED.save(true);
-        Sheet sheet = shown(screen / 3);
-        sheet.bind();
-        settle(ExpandedComments.SETTLE_MS - 50);
-        sheet.view.getLayoutParams().height = screen / 2;
-        sheet.view.requestLayout();
-        settle(100);
-        assertEquals("the first wait was called off by the new height", 0, sheet.clicks);
-        settle(ExpandedComments.SETTLE_MS);
-        assertEquals(1, sheet.clicks);
-    }
-
     @Test public void a_new_click_replaces_the_wait_for_the_old_one() {
         Settings.COMMENTS_LEFT_EXPANDED.save(true);
         Sheet sheet = shown(screen / 2);
         sheet.bind();
-        settle(ExpandedComments.SETTLE_MS / 2);
         sheet.bind();
-        // Past the first wait's end, short of the second's.
-        settle(ExpandedComments.SETTLE_MS - 50);
-        assertEquals("the first wait still ran", 0, sheet.clicks);
-        settle(100);
-        assertEquals(1, sheet.clicks);
         waitOut();
-        assertEquals(1, sheet.clicks);
+        assertEquals("one tap for the click bound last", 1, sheet.clicks);
     }
 
     @Test public void a_sheet_bound_before_it_is_attached_waits_for_its_window() {
@@ -217,7 +217,7 @@ public class ExpandedCommentsTest {
         waitOut();
         assertEquals(0, sheet.clicks);
         root.addView(sheet.view);
-        settle(ExpandedComments.SETTLE_MS * 2);
+        waitOut();
         assertEquals(1, sheet.clicks);
     }
 
@@ -238,38 +238,56 @@ public class ExpandedCommentsTest {
         assertEquals("only that tap", 200, ExpandedComments.stretchDuration(200));
     }
 
-    @Test public void a_sheet_drawn_at_one_height_is_tapped_a_few_frames_in() {
+    /**
+     * #558 again: the comments still showed at TikTok's height for 65 to 130 ms before they grew.
+     * The container binds the click before the sheet is on screen. The window's first frame lays
+     * the sheet out at TikTok's height, and the tap goes out in that frame's pre-draw, which is
+     * called off, so the first frame drawn has the sheet at full height.
+     */
+    @Test public void the_sheet_is_stretched_before_its_first_frame_is_drawn() {
         Settings.COMMENTS_LEFT_EXPANDED.save(true);
-        Sheet sheet = shown(screen / 2);
+        Sheet sheet = new Sheet(activity, screen / 2);
         sheet.bind();
-        drawFrames(sheet, ExpandedComments.STEADY_FRAMES - 1);
-        assertEquals("one frame short", 0, sheet.clicks);
-        drawFrames(sheet, 1);
-        assertEquals("tapped long before the wait runs out", 1, sheet.clicks);
-        assertEquals(0, sheet.duration);
+        root.addView(sheet.view);
+        assertEquals("nothing tapped before the sheet is laid out", 0, sheet.clicks);
+
+        layOutWindow();
+        assertEquals("the window lays the sheet out at TikTok's height", screen / 2, sheet.view.getHeight());
+        assertTrue("the frame at TikTok's height is called off", preDrawCancelled());
+        assertEquals("the tap goes out in that frame's pre-draw", 1, sheet.clicks);
+        assertTrue(sheet.expanded);
+        assertEquals("in one step", 0, sheet.duration);
+        assertEquals("the height to go back to is TikTok's", screen / 2, sheet.own);
+
+        layOutWindow();
+        assertEquals(sheet.full, sheet.view.getHeight());
+        assertFalse("the first frame drawn has the sheet at full height", preDrawCancelled());
         waitOut();
-        assertEquals("and only once", 1, sheet.clicks);
+        assertEquals("and no tap after it", 1, sheet.clicks);
     }
 
-    @Test public void frames_drawn_while_the_sheet_still_grows_start_the_count_again() {
-        Settings.COMMENTS_LEFT_EXPANDED.save(true);
-        Sheet sheet = shown(screen / 3);
+    @Test public void a_sheet_left_down_is_drawn_at_tiktoks_height() {
+        Sheet sheet = new Sheet(activity, screen / 2);
         sheet.bind();
-        drawFrames(sheet, ExpandedComments.STEADY_FRAMES - 1);
-        sheet.view.getLayoutParams().height = screen / 2;
-        sheet.view.requestLayout();
-        settle(20);
-        // The frame that laid out the new height may have counted as one.
-        drawFrames(sheet, ExpandedComments.STEADY_FRAMES - 2);
-        assertEquals("the frames at the old height don't count", 0, sheet.clicks);
-        drawFrames(sheet, 2);
-        assertEquals(1, sheet.clicks);
+        root.addView(sheet.view);
+        layOutWindow();
+        assertFalse(preDrawCancelled());
+        waitOut();
+        assertEquals(0, sheet.clicks);
     }
 
-    /** What the window does each frame it draws: pre-draw, then whatever that posted. */
-    private void drawFrames(Sheet sheet, int count) {
-        for (int i = 0; i < count; i++) sheet.view.getViewTreeObserver().dispatchOnPreDraw();
-        shadowOf(Looper.getMainLooper()).idle();
+    /** The window's layout pass, without the frame that would also run its pre-draw. */
+    private void layOutWindow() {
+        View top = activity.getWindow().getDecorView();
+        int width = activity.getResources().getDisplayMetrics().widthPixels;
+        top.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(screen, View.MeasureSpec.EXACTLY));
+        top.layout(0, 0, width, screen);
+    }
+
+    /** What the window asks before it draws a frame: true when a listener called it off. */
+    private boolean preDrawCancelled() {
+        return root.getViewTreeObserver().dispatchOnPreDraw();
     }
 
     @Test public void stretched_means_nine_tenths_of_the_screen_or_more() {

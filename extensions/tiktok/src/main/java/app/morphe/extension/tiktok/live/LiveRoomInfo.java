@@ -401,6 +401,13 @@ public final class LiveRoomInfo {
         return null;
     }
 
+    // The patch rewrites this to answer TikTok's current LIVE player, the one the debug panel
+    // reads those stats from, so the small window's menu can switch its quality (#413).
+    // Unpatched, there's none.
+    static Object nativePlayer() {
+        return null;
+    }
+
     /** The page with the most of itself on screen, or the only page known, or null. */
     private static Object pageInFront(Activity activity) {
         Object best = null;

@@ -3304,6 +3304,16 @@ Teal,Xanh mòng két
 LIVE time and viewers in the small window,Thời lượng và người xem LIVE trong cửa sổ thu nhỏ
 "A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.","LIVE trong cửa sổ thu nhỏ hiển thị bên cạnh video thời gian đã phát và số người đang xem, kể cả khi tắt Chế độ ẩn danh."
 Share in a LIVE's small window,Chia sẻ trong cửa sổ thu nhỏ của LIVE
-"Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.","Thêm Chia sẻ vào cửa sổ thu nhỏ của LIVE. Nút này mở bảng chia sẻ của điện thoại với liên kết của LIVE trong khi LIVE vẫn phát trong cửa sổ, và trên Android 14 trở lên bảng này có cả Ghi hình. Không có gì được gửi tới TikTok, nên vẫn dùng được khi bật Chế độ ẩn danh."
 Share this LIVE,Chia sẻ LIVE này
 No LIVE found to share. Reopen the LIVE.,Không thấy LIVE để chia sẻ. Hãy mở lại LIVE.
+The small window's button opens,Nút trong cửa sổ thu nhỏ mở
+Hushfeed menu,Menu Hushfeed
+Your phone's share sheet,Bảng chia sẻ của điện thoại
+"Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.","Thêm một nút vào cửa sổ thu nhỏ của LIVE để mở menu Hushfeed hoặc bảng chia sẻ của điện thoại trong khi LIVE vẫn phát trong cửa sổ. Không có gì được gửi tới TikTok, nên vẫn dùng được khi bật Chế độ ẩn danh."
+"Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.","Menu Hushfeed đổi chất lượng phát, ghi hình, sao chép tên người dùng của chủ phòng, chia sẻ LIVE và đặt chất lượng ghi. Trên Android 14 trở lên, bảng chia sẻ cũng có Ghi hình."
+Stream quality,Chất lượng phát
+Recording quality,Chất lượng ghi
+Switched to %1$s,Đã chuyển sang %1$s
+Recording quality: %1$s,Chất lượng ghi: %1$s
+Couldn't change the quality. Reopen the LIVE.,Không đổi được chất lượng. Hãy mở lại LIVE.
+No LIVE found. Reopen the LIVE.,Không thấy LIVE. Hãy mở lại LIVE.

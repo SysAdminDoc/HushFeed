@@ -1107,11 +1107,19 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting LIVE_BUTTONS_IN_MENU = new BooleanSetting("live_buttons_in_menu", FALSE);
     /**
-     * A Share button in TikTok's small window for a LIVE (#554, #413): it opens Android's share
-     * sheet with the room's link while the LIVE keeps playing there, and on Android 14 the sheet
-     * carries Record too. The LIVE controls patch. Read as the window's buttons are set, so no restart.
+     * A button in TikTok's small window for a LIVE (#554, #413): it opens Hushfeed's menu for the
+     * LIVE, or Android's share sheet with the room's link, while the LIVE keeps playing there (see
+     * {@link #LIVE_WINDOW_SHARE_OPENS}). The LIVE controls patch. Read as the window's buttons are
+     * set, so no restart.
      */
     public static final BooleanSetting LIVE_WINDOW_SHARE = new BooleanSetting("live_window_share", FALSE);
+    /**
+     * What that button opens (#413): "menu", Hushfeed's menu for the LIVE with its stream and
+     * recording qualities, Record, Copy username and Share, or "sheet", the phone's share sheet.
+     * Under {@link #LIVE_WINDOW_SHARE}. Read as the button is set and pressed, so no restart.
+     */
+    public static final StringSetting LIVE_WINDOW_SHARE_OPENS = new StringSetting(
+            "live_window_share_opens", "menu", false, Setting.parent(LIVE_WINDOW_SHARE));
     /**
      * Alerts you when your name comes up in a LIVE (#424); the LIVE controls patch. Read on each
      * message the room gets, so no restart.

@@ -3304,6 +3304,16 @@ Teal,青色
 LIVE time and viewers in the small window,小窗口中的 LIVE 时长和观看人数
 "A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.",小窗口中的 LIVE 会在视频旁显示已直播多久以及有多少人在观看，关闭幽灵模式时也会显示.
 Share in a LIVE's small window,在 LIVE 小窗口中分享
-"Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.",在 LIVE 小窗口中添加分享。它会打开手机的分享面板并附上 LIVE 的链接，LIVE 继续在窗口中播放；在 Android 14 或更高版本上，面板中还有记录。不会向 TikTok 发送任何内容，因此开启幽灵模式时也能使用.
 Share this LIVE,分享此 LIVE
 No LIVE found to share. Reopen the LIVE.,未找到可分享的 LIVE，请重新打开 LIVE.
+The small window's button opens,小窗口按钮打开
+Hushfeed menu,Hushfeed 菜单
+Your phone's share sheet,手机的分享面板
+"Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.",在 LIVE 小窗口中添加一个按钮，打开 Hushfeed 菜单或手机的分享面板，LIVE 继续在窗口中播放。不会向 TikTok 发送任何内容，因此开启幽灵模式时也能使用.
+"Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.",Hushfeed 菜单可以切换直播画质、录制、复制主播的用户名、分享 LIVE 并设置录制画质。在 Android 14 或更高版本上，分享面板也有记录.
+Stream quality,直播画质
+Recording quality,录制画质
+Switched to %1$s,已切换到 %1$s
+Recording quality: %1$s,录制画质：%1$s
+Couldn't change the quality. Reopen the LIVE.,无法切换画质，请重新打开 LIVE.
+No LIVE found. Reopen the LIVE.,未找到 LIVE，请重新打开 LIVE.

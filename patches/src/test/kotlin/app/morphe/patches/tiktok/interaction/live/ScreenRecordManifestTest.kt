@@ -66,5 +66,27 @@ class ScreenRecordManifestTest {
     fun `the declared names are the extension classes`() {
         assertEquals("app.morphe.extension.tiktok.live.ScreenRecordService", SCREEN_RECORD_SERVICE)
         assertEquals("app.morphe.extension.tiktok.live.ScreenRecordConsentActivity", SCREEN_RECORD_CONSENT)
+        assertEquals("app.morphe.extension.tiktok.live.LiveWindowMenuActivity", LIVE_WINDOW_MENU)
+    }
+
+    /**
+     * #413: the small window's menu is a see-through screen in a task of its own, so TikTok's
+     * window keeps playing behind it, out of the recent apps and closed to other apps.
+     */
+    @Test
+    fun `the small window's menu lands see-through in a task of its own, once`() {
+        val xml = manifest()
+        declareScreenRecording(xml)
+        declareLiveWindowMenu(xml)
+        declareLiveWindowMenu(xml)
+        val menus = xml.named("activity").filter { it.getAttribute("android:name") == LIVE_WINDOW_MENU }
+        assertEquals(1, menus.size)
+        val menu = menus.single()
+        assertEquals("false", menu.getAttribute("android:exported"))
+        assertEquals("true", menu.getAttribute("android:excludeFromRecents"))
+        assertTrue("no affinity attribute", menu.hasAttribute("android:taskAffinity"))
+        assertEquals("", menu.getAttribute("android:taskAffinity"))
+        assertEquals("@android:style/Theme.Translucent.NoTitleBar", menu.getAttribute("android:theme"))
+        assertEquals("the consent screen is still there", 2, xml.named("activity").size)
     }
 }

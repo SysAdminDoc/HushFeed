@@ -193,6 +193,11 @@ public final class LiveAudioOnly {
         audioOnlyRoom = new WeakReference<>(KEY.equals(pick) ? pickerRoom.get() : null);
     }
 
+    /** A pick from the small window's menu (#413) is the window's room's, as a picker's is its own. */
+    static void pickingIn(Object room) {
+        pickerRoom = new WeakReference<>(room);
+    }
+
     /**
      * Whether {@code room} is playing Audio only, picked there and not changed since. A screen
      * recording of it would show a still picture.

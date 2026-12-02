@@ -114,15 +114,33 @@ internal fun livePlayerStatsReads(panelText: Method): LivePlayerStatsReads {
 /**
  * Rewrites LiveRoomInfo.nativeStats to take the debug panel's route to the current player's
  * stats, with a null check at each step the panel skips, so a room with no player answers null.
+ * LiveRoomInfo.nativePlayer takes the same route and stops at the player itself, which the small
+ * window's menu switches the stream quality on (#413).
  */
 internal fun installLiveRoomInfoBridge(reads: LivePlayerStatsReads) {
     val extension = mutableClassDefBy(LIVE_ROOM_INFO_EXTENSION)
     fun bridge(name: String) = extension.methods.singleOrNull { it.name == name }
         ?: throw PatchException("LIVE controls: missing room line bridge $name")
-    val stub: MutableMethod = bridge("nativeStats")
-    if (stub.returnType != NATIVE_STATS_RETURN || stub.parameterTypes.isNotEmpty()) {
-        throw PatchException("LIVE controls: the room line bridge nativeStats has the wrong shape")
+    for ((name, toStats) in listOf("nativeStats" to true, "nativePlayer" to false)) {
+        val stub = bridge(name)
+        val method = liveRoomInfoBridge(stub, reads, toStats)
+        extension.methods.remove(stub)
+        extension.methods.add(method)
     }
+}
+
+/**
+ * The body [installLiveRoomInfoBridge] gives [stub]: the debug panel's route to the current
+ * player, then its stats when [toStats], with null for a room that has no player.
+ */
+internal fun liveRoomInfoBridge(stub: MutableMethod, reads: LivePlayerStatsReads, toStats: Boolean): MutableMethod {
+    if (stub.returnType != NATIVE_STATS_RETURN || stub.parameterTypes.isNotEmpty()) {
+        throw PatchException("LIVE controls: the room line bridge ${stub.name} has the wrong shape")
+    }
+    val stats = if (!toStats) "" else """
+        ${reads.statsInvoke} { v0 }, ${reads.stats}
+        move-result-object v0
+    """
     val method = stub.cloneMutable(additionalRegisters = 2)
     method.addInstructions(
         0,
@@ -138,14 +156,12 @@ internal fun installLiveRoomInfoBridge(reads: LivePlayerStatsReads) {
             if-eqz v0, :none
             iget-object v0, v0, ${reads.player}
             if-eqz v0, :none
-            ${reads.statsInvoke} { v0 }, ${reads.stats}
-            move-result-object v0
+            $stats
             return-object v0
             :none
             const/4 v0, 0x0
             return-object v0
         """,
     )
-    extension.methods.remove(stub)
-    extension.methods.add(method)
+    return method
 }

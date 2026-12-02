@@ -3645,9 +3645,29 @@ LIVE time and viewers in the small window	Време и зрители на LIVE
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	LIVE в малкия прозорец показва до видеото откога е в ефир и колко души гледат, и при изключен Режим призрак.
 # context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
 Share in a LIVE's small window	Споделяне в малкия прозорец на LIVE
-# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
-Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	Добавя Споделяне към малкия прозорец на LIVE. Отваря менюто за споделяне на телефона с връзката към LIVE, докато LIVE продължава в прозореца, а на Android 14 или по-нов менюто има и Запиши. Нищо не отива към TikTok, така че работи и с включен Режим призрак.
 # context: Spoken label of the Share button in a LIVE's small window
 Share this LIVE	Сподели този LIVE
 # context: Toast after Share in a LIVE's small window when the room it shows can't be found
 No LIVE found to share. Reopen the LIVE.	Няма LIVE за споделяне. Отвори LIVE отново.
+# context: Settings > Playback, LIVE rows: a choice under Share in a LIVE's small window, picking what the button in a LIVE's small picture-in-picture window opens
+The small window's button opens	Бутонът в малкия прозорец отваря
+# context: A choice of the row above, and the name of the button in a LIVE's small window that opens Hushfeed's own menu. Hushfeed is the app's name
+Hushfeed menu	Меню на Hushfeed
+# context: The other choice of that row: Android's own share menu
+Your phone's share sheet	Менюто за споделяне на телефона
+# context: Summary of the switch Share in a LIVE's small window. Ghost mode is the switch of that name in Hushfeed settings
+Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.	Добавя бутон към малкия прозорец на LIVE, който отваря менюто на Hushfeed или менюто за споделяне на телефона, докато LIVE продължава в прозореца. Нищо не отива към TikTok, така че работи и с включен Режим призрак.
+# context: Note under the choice row. Record is the button name (same as the existing Record string)
+Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.	Менюто на Hushfeed сменя качеството на потока, записва, копира потребителското име на водещия, споделя LIVE и задава качеството на записа. На Android 14 или по-нов менюто за споделяне има и Запиши.
+# context: Heading in the menu a LIVE's small window opens, over the qualities the LIVE's stream comes in
+Stream quality	Качество на потока
+# context: Heading in that menu over the qualities a LIVE recording can be saved at
+Recording quality	Качество на записа
+# context: Short toast after picking a stream quality in that menu. %1$s is the quality's name, like 720p or Audio only
+Switched to %1$s	Превключено на %1$s
+# context: Short toast after picking a recording quality in that menu. %1$s is the choice's name, like 720p or Same as the room
+Recording quality: %1$s	Качество на записа: %1$s
+# context: Short toast when the stream quality picked in that menu couldn't be switched to. Two lines of about 28 characters at most
+Couldn't change the quality. Reopen the LIVE.	Качеството не се смени. Отвори LIVE отново.
+# context: Short toast when the button in a LIVE's small window can't find the LIVE the window shows. Two lines of about 28 characters at most
+No LIVE found. Reopen the LIVE.	Няма LIVE. Отвори LIVE отново.

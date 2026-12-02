@@ -49,6 +49,8 @@ import java.util.List;
  * room's link over the window while it keeps playing, so sharing or saving a LIVE no longer
  * means going back to full screen. On Android 14 the sheet carries Record too, so there Share
  * takes Record's place between the arrows; below 14 Record keeps it. Nothing goes to TikTok.
+ * These hold the button set to open the share sheet; the menu it opens by default is
+ * LiveWindowMenuTest's.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28, qualifiers = "en")
@@ -86,6 +88,7 @@ public class LivePipShareTest {
         Settings.RECORD_LIVE.save(true);
         Settings.PICTURE_IN_PICTURE.save(true);
         Settings.LIVE_WINDOW_SHARE.save(true);
+        Settings.LIVE_WINDOW_SHARE_OPENS.save(LivePipRecord.OPENS_SHEET);
         room = Robolectric.buildActivity(ShareRoom.class).setup().get();
         room.current = new RoomPage(room, "7400000000000000001", "some.host");
         ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(room));
@@ -100,12 +103,14 @@ public class LivePipShareTest {
         ReflectionHelpers.setStaticField(LivePipRecord.class, "shown", LivePipRecord.HIDDEN);
         ReflectionHelpers.setStaticField(LivePipRecord.class, "shownRooms", LivePipRecord.NO_ARROWS);
         ReflectionHelpers.setStaticField(LivePipRecord.class, "shownShare", false);
+        ReflectionHelpers.setStaticField(LivePipRecord.class, "shownMenu", false);
         ReflectionHelpers.setStaticField(LivePipRecord.class, "receiver", null);
         SettingsStatus.liveControlsEnabled = false;
         SettingsStatus.pictureInPictureEnabled = false;
         Settings.RECORD_LIVE.save(Settings.RECORD_LIVE.defaultValue);
         Settings.PICTURE_IN_PICTURE.save(Settings.PICTURE_IN_PICTURE.defaultValue);
         Settings.LIVE_WINDOW_SHARE.save(Settings.LIVE_WINDOW_SHARE.defaultValue);
+        Settings.LIVE_WINDOW_SHARE_OPENS.save(Settings.LIVE_WINDOW_SHARE_OPENS.defaultValue);
     }
 
     @Test public void withRecordOffShareTakesTheMiddleBetweenTheArrows() {

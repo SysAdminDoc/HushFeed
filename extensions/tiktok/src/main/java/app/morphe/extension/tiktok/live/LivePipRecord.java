@@ -62,6 +62,11 @@ import java.util.WeakHashMap;
  * Android 14 the sheet carries Record or Stop as well. Between the arrows it takes the middle when
  * Record isn't there, or when the sheet has Record; a recording's Stop keeps its place. Nothing
  * goes to TikTok, so a room watched unseen stays unseen. Main thread only.
+ *
+ * <p>By default that button opens Hushfeed's menu for the LIVE instead (#413): the room's stream
+ * qualities, Record or Stop, Copy username, Share and the recording quality, in a task of its own
+ * so the window keeps playing. The menu always carries Record, so there it takes Record's place
+ * the way the Android 14 sheet does.
  */
 @SuppressWarnings("unused")
 public final class LivePipRecord {
@@ -101,6 +106,11 @@ public final class LivePipRecord {
     /** How long a room change takes before the arrows are checked again. */
     private static final long SETTLED_MS = 700;
 
+    /** What the Share switch's button opens (#413): Hushfeed's menu, or the phone's share sheet. */
+    public static final String[] OPENS_LABELS = {"Hushfeed menu", "Your phone's share sheet"};
+    public static final String[] OPENS_VALUES = {"menu", "sheet"};
+    static final String OPENS_SHEET = "sheet";
+
     /** No arrows: a LIVE outside a pager, the small window switch off, or no room for them. */
     static final Rooms NO_ARROWS = new Rooms(false, false, false);
 
@@ -137,6 +147,7 @@ public final class LivePipRecord {
     private static int shown = HIDDEN;
     private static Rooms shownRooms = NO_ARROWS;
     private static boolean shownShare;
+    private static boolean shownMenu;
     private static BroadcastReceiver receiver;
 
     /** Called with TikTok's buttons just before it sets them on the window. */
@@ -149,9 +160,11 @@ public final class LivePipRecord {
             shown = HIDDEN;
             shownRooms = NO_ARROWS;
             shownShare = false;
+            shownMenu = false;
             int state = LiveRecordChip.pipButtonState();
             Rooms rooms = rooms(activity);
             boolean share = shareWanted();
+            boolean menu = menuWanted();
             Context context = activity != null ? activity : Utils.getContext();
             if (context == null) return;
             List<Integer> slots = layout(remoteActions(theirs).size(), state, room(activity), rooms, share,
@@ -159,6 +172,7 @@ public final class LivePipRecord {
             shown = state;
             shownRooms = rooms;
             shownShare = share;
+            shownMenu = menu;
             if (!ours(slots)) return;
             List<RemoteAction> mine = buttons(context, theirs, slots, state, rooms);
             listen(context);
@@ -179,7 +193,8 @@ public final class LivePipRecord {
             int state = LiveRecordChip.pipButtonState();
             Rooms rooms = rooms(activity);
             boolean share = shareWanted();
-            if ((state == shown && rooms.equals(shownRooms) && share == shownShare)
+            boolean menu = menuWanted();
+            if ((state == shown && rooms.equals(shownRooms) && share == shownShare && menu == shownMenu)
                     || activity.isFinishing() || activity.isDestroyed()) {
                 return;
             }
@@ -191,6 +206,7 @@ public final class LivePipRecord {
             shown = state;
             shownRooms = rooms;
             shownShare = share;
+            shownMenu = menu;
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not update Record in the LIVE window", failure);
         }
@@ -267,37 +283,68 @@ public final class LivePipRecord {
         return SettingsStatus.liveControlsEnabled && Settings.LIVE_WINDOW_SHARE.get() && !Setting.isPaused();
     }
 
-    /** Whether the share sheet carries Record or Stop for {@code state}: Android 14 lets it hold one. */
-    static boolean sheetRecords(int state) {
-        return Build.VERSION.SDK_INT >= 34 && (state == RECORD || state == STOP);
+    /** Whether the button opens Hushfeed's menu (the default) rather than the phone's share sheet. */
+    static boolean menuWanted() {
+        return !OPENS_SHEET.equals(Settings.LIVE_WINDOW_SHARE_OPENS.get());
     }
 
-    /** Share, which opens the share sheet for the LIVE in the window. */
+    /**
+     * Whether what the button opens carries Record or Stop for {@code state}: the menu always
+     * does, and the share sheet does from Android 14, which lets it hold one.
+     */
+    static boolean sheetRecords(int state) {
+        return (state == RECORD || state == STOP) && (menuWanted() || Build.VERSION.SDK_INT >= 34);
+    }
+
+    /** The activity TikTok's small window belongs to, while it has one. */
+    static Activity windowActivity() {
+        return theirsOn.get();
+    }
+
+    /** Share, or the menu's button, which open the share sheet or the menu for the LIVE in the window. */
     @RequiresApi(26)
     static RemoteAction shareButton(Context context) {
         Intent intent = new Intent(ACTION_SHARE).setPackage(context.getPackageName()).putExtra(EXTRA_TOKEN, TOKEN);
         PendingIntent pending = PendingIntent.getBroadcast(context, 3, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        if (menuWanted()) {
+            String label = L10n.t("Hushfeed menu");
+            return new RemoteAction(menuIcon(), label, label, pending);
+        }
         return new RemoteAction(Icon.createWithResource("android", android.R.drawable.ic_menu_share),
                 L10n.t("Share"), L10n.t("Share this LIVE"), pending);
     }
 
     /**
-     * Share was pressed: the share sheet for the room the window shows now, opened as its own
-     * task so the window stays where it is and keeps playing.
+     * The button was pressed: Hushfeed's menu or the share sheet for the room the window shows
+     * now, opened as its own task so the window stays where it is and keeps playing.
      */
     static void onShare() {
         Activity activity = theirsOn.get();
         Context context = activity != null ? activity : Utils.getContext();
         if (context == null) return;
-        String link = liveLink(LiveRecordChip.pipRoom(activity));
+        Object room = LiveRecordChip.pipRoom(activity);
+        Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+        if (menuWanted()) {
+            if (room == null) {
+                Logger.printInfo(() -> "LIVE window menu: no room in the window");
+                Utils.showToastShort(L10n.t("No LIVE found. Reopen the LIVE."));
+                return;
+            }
+            try {
+                app.startActivity(LiveWindowMenuActivity.intent(app));
+            } catch (RuntimeException failure) {
+                Logger.printException(() -> "Could not open the menu for the LIVE window", failure);
+            }
+            return;
+        }
+        String link = liveLink(room);
         if (link == null) {
             Logger.printInfo(() -> "LIVE window share: no room with a host's username in the window");
             Utils.showToastShort(L10n.t("No LIVE found to share. Reopen the LIVE."));
             return;
         }
         try {
-            Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
             app.startActivity(shareSheet(app, link, LiveRecordChip.pipButtonState()));
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not open the share sheet for the LIVE window", failure);
@@ -311,7 +358,7 @@ public final class LivePipRecord {
     static Intent shareSheet(Context context, String link, int state) {
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link);
         Intent sheet = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        if (sheetRecords(state)) addRecord(context, sheet, state);
+        if (Build.VERSION.SDK_INT >= 34 && (state == RECORD || state == STOP)) addRecord(context, sheet, state);
         return sheet;
     }
 
@@ -465,6 +512,7 @@ public final class LivePipRecord {
         shown = HIDDEN;
         shownRooms = NO_ARROWS;
         shownShare = false;
+        shownMenu = false;
     }
 
     @RequiresApi(26)
@@ -518,6 +566,20 @@ public final class LivePipRecord {
                     ICON_PX * 0.04f, ICON_PX * 0.04f, paint);
         } else {
             canvas.drawCircle(middle, middle, ICON_PX * 0.3f, paint);
+        }
+        return Icon.createWithBitmap(bitmap);
+    }
+
+    /** Three white dots in a row, the menu's button, drawn like Record's dot. */
+    private static Icon menuIcon() {
+        Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        paint.setColor(Color.WHITE);
+        float middle = ICON_PX / 2f;
+        float gap = ICON_PX * 0.25f;
+        for (int dot = -1; dot <= 1; dot++) {
+            canvas.drawCircle(middle + dot * gap, middle, ICON_PX * 0.08f, paint);
         }
         return Icon.createWithBitmap(bitmap);
     }

@@ -273,11 +273,17 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "them in the menu you get by holding the middle of a LIVE.",
                     Settings.LIVE_BUTTONS_IN_MENU));
             addPreference(new TogglePreference(context, "Share in a LIVE's small window",
-                    "Adds Share to a LIVE's small window. It opens your phone's share sheet with the "
-                            + "LIVE's link while the LIVE keeps playing in the window, and on Android 14 or "
-                            + "later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost "
-                            + "mode on.",
+                    "Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's "
+                            + "share sheet while the LIVE keeps playing in the window. Nothing goes to "
+                            + "TikTok, so it works with Ghost mode on.",
                     Settings.LIVE_WINDOW_SHARE));
+            addPreference(new ChoicePreference(context, "The small window's button opens",
+                    Settings.LIVE_WINDOW_SHARE_OPENS,
+                    app.morphe.extension.tiktok.live.LivePipRecord.OPENS_LABELS,
+                    app.morphe.extension.tiktok.live.LivePipRecord.OPENS_VALUES)
+                    .withNote("Hushfeed's menu switches the stream quality, records, copies the host's "
+                            + "username, shares the LIVE and sets the recording quality. The share sheet "
+                            + "has Record too on Android 14 or later."));
             addPreference(new TogglePreference(context, "LIVE name alerts",
                     "Tells you when your name comes up in a LIVE, in the chat or said out loud in a room "
                             + "with captions on. You get a notification when TikTok's notifications are on, "

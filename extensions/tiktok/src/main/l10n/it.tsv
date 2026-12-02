@@ -3642,9 +3642,29 @@ LIVE time and viewers in the small window	Durata e spettatori della LIVE nella p
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	Una LIVE nella piccola finestra mostra accanto al video da quanto è in onda e quante persone la guardano, anche con la Modalità fantasma disattivata.
 # context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
 Share in a LIVE's small window	Condividi nella piccola finestra di un LIVE
-# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
-Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	Aggiunge Condividi alla piccola finestra di un LIVE. Apre il menu di condivisione del telefono con il link del LIVE mentre il LIVE continua nella finestra, e da Android 14 in poi il menu ha anche Registra. A TikTok non arriva nulla, quindi funziona anche con la Modalità fantasma attiva.
 # context: Spoken label of the Share button in a LIVE's small window
 Share this LIVE	Condividi questo LIVE
 # context: Toast after Share in a LIVE's small window when the room it shows can't be found
 No LIVE found to share. Reopen the LIVE.	Nessun LIVE da condividere. Riapri il LIVE.
+# context: Settings > Playback, LIVE rows: a choice under Share in a LIVE's small window, picking what the button in a LIVE's small picture-in-picture window opens
+The small window's button opens	Il pulsante della piccola finestra apre
+# context: A choice of the row above, and the name of the button in a LIVE's small window that opens Hushfeed's own menu. Hushfeed is the app's name
+Hushfeed menu	Menu di Hushfeed
+# context: The other choice of that row: Android's own share menu
+Your phone's share sheet	Il menu di condivisione del telefono
+# context: Summary of the switch Share in a LIVE's small window. Ghost mode is the switch of that name in Hushfeed settings
+Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.	Aggiunge alla piccola finestra di un LIVE un pulsante che apre il menu di Hushfeed o il menu di condivisione del telefono mentre il LIVE continua nella finestra. A TikTok non arriva nulla, quindi funziona anche con la Modalità fantasma attiva.
+# context: Note under the choice row. Record is the button name (same as the existing Record string)
+Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.	Il menu di Hushfeed cambia la qualità dello streaming, registra, copia il nome utente dell'host, condivide il LIVE e imposta la qualità di registrazione. Da Android 14 in poi il menu di condivisione ha anche Registra.
+# context: Heading in the menu a LIVE's small window opens, over the qualities the LIVE's stream comes in
+Stream quality	Qualità dello streaming
+# context: Heading in that menu over the qualities a LIVE recording can be saved at
+Recording quality	Qualità di registrazione
+# context: Short toast after picking a stream quality in that menu. %1$s is the quality's name, like 720p or Audio only
+Switched to %1$s	Passato a %1$s
+# context: Short toast after picking a recording quality in that menu. %1$s is the choice's name, like 720p or Same as the room
+Recording quality: %1$s	Qualità di registrazione: %1$s
+# context: Short toast when the stream quality picked in that menu couldn't be switched to. Two lines of about 28 characters at most
+Couldn't change the quality. Reopen the LIVE.	Qualità non cambiata. Riapri il LIVE.
+# context: Short toast when the button in a LIVE's small window can't find the LIVE the window shows. Two lines of about 28 characters at most
+No LIVE found. Reopen the LIVE.	Nessun LIVE trovato. Riapri il LIVE.

@@ -3921,9 +3921,29 @@ LIVE time and viewers in the small window	مدة LIVE والمشاهدون في 
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	يعرض LIVE في النافذة الصغيرة بجانب الفيديو منذ متى بدأ وعدد من يشاهدونه، حتى مع إيقاف وضع الشبح.
 # context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
 Share in a LIVE's small window	مشاركة في نافذة LIVE الصغيرة
-# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
-Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	يضيف مشاركة إلى نافذة LIVE الصغيرة. يفتح قائمة المشاركة في هاتفك مع رابط LIVE بينما يستمر LIVE في النافذة، وفي Android 14 أو أحدث تحتوي القائمة على تسجيل أيضًا. لا يُرسل شيء إلى TikTok، لذلك يعمل مع تشغيل وضع الشبح.
 # context: Spoken label of the Share button in a LIVE's small window
 Share this LIVE	مشاركة LIVE هذا
 # context: Toast after Share in a LIVE's small window when the room it shows can't be found
 No LIVE found to share. Reopen the LIVE.	لم يتم العثور على LIVE للمشاركة. أعد فتح LIVE.
+# context: Settings > Playback, LIVE rows: a choice under Share in a LIVE's small window, picking what the button in a LIVE's small picture-in-picture window opens
+The small window's button opens	زر النافذة الصغيرة يفتح
+# context: A choice of the row above, and the name of the button in a LIVE's small window that opens Hushfeed's own menu. Hushfeed is the app's name
+Hushfeed menu	قائمة Hushfeed
+# context: The other choice of that row: Android's own share menu
+Your phone's share sheet	قائمة المشاركة في هاتفك
+# context: Summary of the switch Share in a LIVE's small window. Ghost mode is the switch of that name in Hushfeed settings
+Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.	يضيف زرًا إلى نافذة LIVE الصغيرة يفتح قائمة Hushfeed أو قائمة المشاركة في هاتفك بينما يستمر LIVE في النافذة. لا يُرسل شيء إلى TikTok، لذلك يعمل مع تشغيل وضع الشبح.
+# context: Note under the choice row. Record is the button name (same as the existing Record string)
+Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.	تبدّل قائمة Hushfeed جودة البث وتسجّل وتنسخ اسم مستخدم المضيف وتشارك LIVE وتضبط جودة التسجيل. تحتوي قائمة المشاركة على تسجيل أيضًا في Android 14 أو أحدث.
+# context: Heading in the menu a LIVE's small window opens, over the qualities the LIVE's stream comes in
+Stream quality	جودة البث
+# context: Heading in that menu over the qualities a LIVE recording can be saved at
+Recording quality	جودة التسجيل
+# context: Short toast after picking a stream quality in that menu. %1$s is the quality's name, like 720p or Audio only
+Switched to %1$s	تم التبديل إلى %1$s
+# context: Short toast after picking a recording quality in that menu. %1$s is the choice's name, like 720p or Same as the room
+Recording quality: %1$s	جودة التسجيل: %1$s
+# context: Short toast when the stream quality picked in that menu couldn't be switched to. Two lines of about 28 characters at most
+Couldn't change the quality. Reopen the LIVE.	تعذر تغيير الجودة. أعد فتح LIVE.
+# context: Short toast when the button in a LIVE's small window can't find the LIVE the window shows. Two lines of about 28 characters at most
+No LIVE found. Reopen the LIVE.	لم يتم العثور على LIVE. أعد فتح LIVE.

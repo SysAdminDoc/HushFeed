@@ -3306,6 +3306,16 @@ Teal,Hijau kebiruan
 LIVE time and viewers in the small window,Durasi dan penonton LIVE di jendela kecil
 "A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.","LIVE di jendela kecil menampilkan sudah berapa lama siaran berjalan dan berapa orang yang menonton di samping video, juga saat Mode siluman mati."
 Share in a LIVE's small window,Bagikan di jendela kecil LIVE
-"Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.","Menambahkan Bagikan ke jendela kecil LIVE. Ini membuka menu berbagi ponsel dengan tautan LIVE sementara LIVE tetap diputar di jendela, dan di Android 14 atau lebih baru menu itu juga punya Rekam. Tidak ada yang dikirim ke TikTok, jadi tetap berfungsi saat Mode siluman aktif."
 Share this LIVE,Bagikan LIVE ini
 No LIVE found to share. Reopen the LIVE.,Tidak ada LIVE untuk dibagikan. Buka LIVE lagi.
+The small window's button opens,Tombol jendela kecil membuka
+Hushfeed menu,Menu Hushfeed
+Your phone's share sheet,Menu berbagi ponsel
+"Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.","Menambahkan tombol ke jendela kecil LIVE yang membuka menu Hushfeed atau menu berbagi ponsel sementara LIVE tetap diputar di jendela. Tidak ada yang dikirim ke TikTok, jadi tetap berfungsi saat Mode siluman aktif."
+"Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.","Menu Hushfeed mengganti kualitas siaran, merekam, menyalin nama pengguna host, membagikan LIVE, dan mengatur kualitas rekaman. Di Android 14 atau yang lebih baru, menu berbagi juga punya Rekam."
+Stream quality,Kualitas siaran
+Recording quality,Kualitas rekaman
+Switched to %1$s,Beralih ke %1$s
+Recording quality: %1$s,Kualitas rekaman: %1$s
+Couldn't change the quality. Reopen the LIVE.,Kualitas tidak berubah. Buka LIVE lagi.
+No LIVE found. Reopen the LIVE.,LIVE tidak ditemukan. Buka LIVE lagi.

@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import java.io.IOException;
 import java.net.UnknownHostException;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -25,6 +26,7 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
 
 /**
  * The export says which image hosts failed and how. #415's reporter saw every cover and avatar
@@ -259,6 +261,78 @@ public class ImageLoadsTest {
         assertTrue(lines.toString(), lines.contains("h0.example, other failures: 3 times"));
         assertTrue(lines.toString(), lines.contains(ImageLoads.OTHER_HOSTS + ": 6 fetched, 0 failed"));
         assertFalse(lines.toString(), lines.toString().contains("h" + ImageLoads.HOST_LIMIT + ".example"));
+    }
+
+    private static void advance(long millis) {
+        ShadowSystemClock.advanceBy(millis, TimeUnit.MILLISECONDS);
+    }
+
+    /**
+     * #415's 12-02 reports counted 20 to 62 "task canceled (code -1004)" per host as failures. The
+     * image loader gives that code only when TikTok's own image pipeline lets a fetch go, so those
+     * are cancels, and how long each ran tells a picture scrolled past from one stuck on its server.
+     */
+    @Test public void aFetchTikTokCanceledIsNoFailureAndSaysHowLongItRan() {
+        String common = "https://p16-common-sign.tiktokcdn.com/tos-alisg-avt-0068/a~tplv.heic?x-signature=SECRETSIG";
+        FetchState scrolledPast = new FetchState(common);
+        FetchState stuck = new FetchState(common);
+        FetchState broken = new FetchState(common);
+        ImageLoads.requested(scrolledPast);
+        ImageLoads.requested(stuck);
+        ImageLoads.requested(broken);
+        advance(300);
+        ImageLoads.failed(scrolledPast, new LoaderFailure("task canceled", -1004));
+        advance(9_000);
+        ImageLoads.failed(stuck, new LoaderFailure("task canceled", -1004));
+        advance(10_000);
+        ImageLoads.failed(broken, new LoaderFailure("native error", -10010));
+
+        assertEquals(List.of(
+            SIM_OFF,
+            NO_STORE_REGION,
+            "Since the app started: 3 image fetches, 1 failed, 2 canceled by TikTok before they finished",
+            "p16-common-sign.tiktokcdn.com: 3 fetched, 1 failed, 2 canceled by TikTok",
+            "p16-common-sign.tiktokcdn.com, canceled by TikTok before it finished: 2 times, 1 under 1 s,"
+                + " 1 at 5 to 15 s, longest 9.3 s",
+            "p16-common-sign.tiktokcdn.com, LoaderFailure: native error (code -10010): 1 time, 1 at 15 s or more,"
+                + " longest 19.3 s"), ImageLoads.sectionForTests().lines());
+    }
+
+    /** Only the image loader's own code says cancel. The same words or number anywhere else stay a failure. */
+    @Test public void onlyTheImageLoadersCancelCodeIsACancel() {
+        String sg = "https://p16-sign-sg.tiktokcdn.com/a.webp";
+        ImageLoads.failed(new FetchState(sg), new GeneralFailure("task canceled", -1004));
+        ImageLoads.failed(new FetchState(sg), new LoaderFailure("task canceled", -1));
+        ImageLoads.failed(new FetchState(sg), new IOException("task canceled"));
+        ImageLoads.failed(new FetchState(sg), new LoaderFailure("task canceled", -1004));
+        ImageLoads.failed(new FetchState(sg), null);
+
+        assertEquals(List.of(
+            SIM_OFF,
+            NO_STORE_REGION,
+            "Since the app started: 0 image fetches, 4 failed, 1 canceled by TikTok before it finished",
+            "p16-sign-sg.tiktokcdn.com: 0 fetched, 4 failed, 1 canceled by TikTok",
+            "p16-sign-sg.tiktokcdn.com, canceled by TikTok before it finished: 1 time",
+            "p16-sign-sg.tiktokcdn.com, GeneralFailure: task canceled (code -1004): 1 time",
+            "p16-sign-sg.tiktokcdn.com, LoaderFailure: task canceled (code -1): 1 time",
+            "p16-sign-sg.tiktokcdn.com, IOException: task canceled: 1 time",
+            "p16-sign-sg.tiktokcdn.com, no reason given: 1 time"), ImageLoads.sectionForTests().lines());
+    }
+
+    /** Start times stay bounded however many fetches never end. One past the bound just goes untimed. */
+    @Test public void fetchesThatNeverEndDontPileUpStartTimes() {
+        List<FetchState> running = new java.util.ArrayList<>();
+        for (int i = 0; i < 2_000; i++) {
+            FetchState state = new FetchState("https://p16-common-sign.tiktokcdn.com/" + i + ".webp");
+            running.add(state);
+            ImageLoads.requested(state);
+        }
+        advance(2_000);
+        ImageLoads.failed(running.get(0), new LoaderFailure("task canceled", -1004));
+        ImageLoads.failed(running.get(1_999), new LoaderFailure("task canceled", -1004));
+
+        assertEquals("p16-common-sign.tiktokcdn.com, canceled by TikTok before it finished: 2 times, 1 at 1 to 5 s,"
+            + " longest 2.0 s", ImageLoads.sectionForTests().lines().get(4));
     }
 
     @Test public void nothingFetchedSaysNothing() {

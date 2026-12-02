@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.spoof.sim;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.net.Uri;
+import android.os.SystemClock;
 
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -17,6 +18,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -32,6 +34,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * nothing in a report could say whether the images were refused by a CDN, never resolved, or
  * turned down on the phone as expired before a request went out. Every fetch and every failure
  * of Fresco's network producer passes through the two hooks here.
+ *
+ * <p>A fetch TikTok's image pipeline let go before it finished is counted apart from the
+ * failures, and every ending says how long the fetch ran, so a picture scrolled past reads apart
+ * from one that sat on a server that never answered.
  *
  * <p>Only the host goes in. An image URL's path and query carry signed tokens, so they never
  * reach the report, and a URL inside a failure's message is cut down to its host as well. The
@@ -60,6 +66,18 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
      * canceled", so without the code a report can't tell a lookup that failed from a timeout (#415).
      */
     private static final String[] CODE_GETTERS = {"getMIOErrorCode", "getErrorCode"};
+    /**
+     * The image loader's code for a fetch that was let go before it finished. The loader only
+     * gives it when TikTok's own image pipeline cancels the fetch, which it does once nothing
+     * waits for the picture any more, so it's no failure of the network. #415's reports counted
+     * hundreds of these as failures, and with spoof off the same hosts had none.
+     */
+    static final int LOADER_CANCELED = -1004;
+    private static final String LOADER_CODE = "getMIOErrorCode";
+    /** How many fetches still running keep their start time. Past it a fetch goes untimed. */
+    static final int START_LIMIT = 1024;
+    /** Guarded by itself. When each fetch still running began, by the elapsed clock. */
+    private static final Map<Object, Long> STARTED = new WeakHashMap<>();
     // Compiled where a refusal can't throw out of the class's initializer into Fresco's call.
     private static final Pattern URL = compiled(
         "(?i)\\b[a-z][a-z0-9+.-]*://([^/\\s?#:,;)\\}\\]\"']+)[^\\s,;)\\}\\]\"']*");
@@ -78,7 +96,47 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
     private static final class Host {
         long fetched;
         long failed;
-        final Map<String, long[]> kinds = new LinkedHashMap<>();
+        long canceled;
+        final Waits canceledAfter = new Waits();
+        final Map<String, Kind> kinds = new LinkedHashMap<>();
+    }
+
+    private static final class Kind {
+        long times;
+        final Waits after = new Waits();
+    }
+
+    /**
+     * How long fetches ran before they ended, in four spans, and the longest. A picture let go
+     * within a second was scrolled past; one that waited many seconds was stuck on its server.
+     */
+    static final class Waits {
+        private static final long[] EDGES = {1_000, 5_000, 15_000};
+        private static final String[] SPANS = {"under 1 s", "at 1 to 5 s", "at 5 to 15 s", "at 15 s or more"};
+        final long[] spans = new long[SPANS.length];
+        long longest = -1;
+
+        void add(long millis) {
+            if (millis < 0) return;
+            int span = 0;
+            while (span < EDGES.length && millis >= EDGES[span]) span++;
+            spans[span]++;
+            if (millis > longest) longest = millis;
+        }
+
+        /** ", 12 under 1 s, 3 at 5 to 15 s, longest 9.8 s", or "" when no fetch was timed. */
+        String describe() {
+            if (longest < 0) return "";
+            StringBuilder out = new StringBuilder();
+            for (int span = 0; span < spans.length; span++) {
+                if (spans[span] > 0) out.append(", ").append(spans[span]).append(' ').append(SPANS[span]);
+            }
+            return out.append(", longest ").append(seconds(longest)).toString();
+        }
+    }
+
+    static String seconds(long millis) {
+        return String.format(Locale.ROOT, "%.1f s", millis / 1000.0);
     }
 
     private ImageLoads() {
@@ -95,22 +153,48 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
     /** One image fetch the network producer is about to start. Never throws into Fresco. */
     public static void requested(Object fetchState) {
         try {
-            count(host(fetchState), null);
+            if (fetchState != null) {
+                synchronized (STARTED) {
+                    if (STARTED.size() < START_LIMIT) STARTED.put(fetchState, SystemClock.elapsedRealtime());
+                }
+            }
+            count(host(fetchState), null, false, -1);
         } catch (Throwable ignored) {
             // A report one fetch short beats an image load that throws.
         }
     }
 
-    /** One image fetch that failed, before Fresco hands the failure on. Never throws into it. */
+    /**
+     * One image fetch that ended without a picture, before Fresco hands the failure on: a
+     * failure, or a cancel by TikTok's own image pipeline. Never throws into it.
+     */
     public static void failed(Object fetchState, Throwable failure) {
         try {
-            count(host(fetchState), kind(failure));
+            long ran = -1;
+            if (fetchState != null) {
+                Long started;
+                synchronized (STARTED) {
+                    started = STARTED.remove(fetchState);
+                }
+                if (started != null) ran = Math.max(0, SystemClock.elapsedRealtime() - started);
+            }
+            boolean canceled = canceledByTikTok(failure);
+            count(host(fetchState), canceled ? null : kind(failure), canceled, ran);
         } catch (Throwable ignored) {
             // A report one failure short beats an image load that throws.
         }
     }
 
-    private static void count(String host, String kind) {
+    /** Whether the image loader says TikTok let this fetch go before it finished. */
+    static boolean canceledByTikTok(Throwable failure) {
+        if (failure == null) return false;
+        Object getter = codeMethod(failure.getClass());
+        if (getter == NO_CODE_METHOD || !LOADER_CODE.equals(((Method) getter).getName())) return false;
+        Integer code = code(failure);
+        return code != null && code == LOADER_CANCELED;
+    }
+
+    private static void count(String host, String kind, boolean canceled, long ran) {
         if (!installed) {
             installed = true;
             LogBufferManager.registerReportSection(INSTANCE);
@@ -125,21 +209,27 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
                     HOSTS.put(host, entry);
                 }
             }
+            if (canceled) {
+                entry.canceled++;
+                entry.canceledAfter.add(ran);
+                return;
+            }
             if (kind == null) {
                 entry.fetched++;
                 return;
             }
             entry.failed++;
-            long[] times = entry.kinds.get(kind);
+            Kind times = entry.kinds.get(kind);
             if (times == null) {
                 if (entry.kinds.size() >= KIND_LIMIT) kind = OTHER_KINDS;
                 times = entry.kinds.get(kind);
                 if (times == null) {
-                    times = new long[1];
+                    times = new Kind();
                     entry.kinds.put(kind, times);
                 }
             }
-            times[0]++;
+            times.times++;
+            times.after.add(ran);
         }
     }
 
@@ -208,12 +298,7 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
 
     /** The failure's own error code, through the first of {@link #CODE_GETTERS} its class has. */
     static Integer code(Throwable failure) {
-        Class<?> type = failure.getClass();
-        Object getter = CODE_METHODS.get(type);
-        if (getter == null) {
-            getter = codeGetter(type);
-            CODE_METHODS.put(type, getter);
-        }
+        Object getter = codeMethod(failure.getClass());
         if (getter == NO_CODE_METHOD) return null;
         try {
             Object value = ((Method) getter).invoke(failure);
@@ -221,6 +306,15 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
         } catch (ReflectiveOperationException | RuntimeException unreadable) {
             return null;
         }
+    }
+
+    private static Object codeMethod(Class<?> type) {
+        Object getter = CODE_METHODS.get(type);
+        if (getter == null) {
+            getter = codeGetter(type);
+            CODE_METHODS.put(type, getter);
+        }
+        return getter;
     }
 
     private static Object codeGetter(Class<?> type) {
@@ -346,7 +440,7 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
     @Override
     public List<String> lines() {
         List<Map.Entry<String, Host>> hosts;
-        long fetched = 0, failed = 0;
+        long fetched = 0, failed = 0, canceled = 0;
         List<String> lines = new ArrayList<>();
         synchronized (HOSTS) {
             if (HOSTS.isEmpty()) return lines;
@@ -358,21 +452,31 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
             hosts = new ArrayList<>(HOSTS.entrySet());
             Collections.sort(hosts, (a, b) -> {
                 int byFailed = Long.compare(b.getValue().failed, a.getValue().failed);
-                return byFailed != 0 ? byFailed : Long.compare(b.getValue().fetched, a.getValue().fetched);
+                if (byFailed != 0) return byFailed;
+                int byCanceled = Long.compare(b.getValue().canceled, a.getValue().canceled);
+                return byCanceled != 0 ? byCanceled : Long.compare(b.getValue().fetched, a.getValue().fetched);
             });
             for (Map.Entry<String, Host> entry : hosts) {
                 fetched += entry.getValue().fetched;
                 failed += entry.getValue().failed;
+                canceled += entry.getValue().canceled;
             }
             lines.add("Since the app started: " + fetched + " image " + plural(fetched, "fetch", "fetches")
-                + ", " + failed + " failed");
+                + ", " + failed + " failed" + (canceled > 0 ? ", " + canceled + " canceled by TikTok before "
+                + plural(canceled, "it", "they") + " finished" : ""));
             for (Map.Entry<String, Host> entry : hosts) {
                 Host host = entry.getValue();
                 lines.add(entry.getKey() + ": " + host.fetched + " fetched, " + host.failed + " failed"
+                    + (host.canceled > 0 ? ", " + host.canceled + " canceled by TikTok" : "")
                     + (fromTheFeed.contains(entry.getKey()) ? ", the feed named its addresses" : ""));
-                for (Map.Entry<String, long[]> kind : host.kinds.entrySet()) {
-                    lines.add(entry.getKey() + ", " + kind.getKey() + ": " + kind.getValue()[0]
-                        + plural(kind.getValue()[0], " time", " times"));
+                if (host.canceled > 0) {
+                    lines.add(entry.getKey() + ", canceled by TikTok before it finished: " + host.canceled
+                        + plural(host.canceled, " time", " times") + host.canceledAfter.describe());
+                }
+                for (Map.Entry<String, Kind> kind : host.kinds.entrySet()) {
+                    long times = kind.getValue().times;
+                    lines.add(entry.getKey() + ", " + kind.getKey() + ": " + times
+                        + plural(times, " time", " times") + kind.getValue().after.describe());
                 }
             }
         }
@@ -390,6 +494,9 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
     static void resetForTests() {
         synchronized (HOSTS) {
             HOSTS.clear();
+        }
+        synchronized (STARTED) {
+            STARTED.clear();
         }
         URI_METHODS.clear();
         installed = false;

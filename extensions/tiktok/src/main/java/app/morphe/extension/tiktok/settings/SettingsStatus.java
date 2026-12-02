@@ -349,6 +349,13 @@ public class SettingsStatus {
         downloadEnabled = true;
     }
 
+    /** Downloads put in the saved stickers read and the hook on a sticker added to Saved (#597). */
+    public static boolean savedStickerSavesEnabled = false;
+
+    public static void enableSavedStickerSaves() {
+        savedStickerSavesEnabled = true;
+    }
+
     /** Downloads found the Share to sheet TikTok opens after its own saves and hooked it. */
     public static boolean postDownloadShareSheetEnabled = false;
 

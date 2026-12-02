@@ -270,6 +270,8 @@ public class Settings extends BaseSettings {
     public static final StringSetting DOWNLOAD_STICKER_FORMAT = new StringSetting("download_sticker_format", "mp4");
     /** Hushfeed's own Save media box after a received chat sticker's tap (#274). */
     public static final BooleanSetting DM_STICKER_SAVE_BOX = new BooleanSetting("dm_sticker_save_box", TRUE);
+    /** A sticker added to Saved is saved to the sticker folder as it's added (#597). */
+    public static final BooleanSetting SAVE_NEW_SAVED_STICKERS = new BooleanSetting("save_new_saved_stickers", FALSE);
     public static final BooleanSetting SAVE_PROFILE_PICTURE = new BooleanSetting("save_profile_picture", FALSE);
     /** Holding a profile picture shows it full screen with a Save button instead of saving it at once (#467). */
     public static final BooleanSetting PROFILE_PICTURE_VIEWER = new BooleanSetting("profile_picture_viewer", FALSE,

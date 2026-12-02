@@ -642,7 +642,8 @@ public final class StickerGallerySaver {
         if (button != null) SettingsUi.setBusy(button, false, null);
     }
 
-    private static SaveResult saveSticker(Context context, StickerAsset asset) {
+    /** One sticker downloaded and written to the sticker folder, the way Save media saves it. */
+    static SaveResult saveSticker(Context context, StickerAsset asset) {
         MediaBudget.Deadline deadline = MediaBudget.deadline();
         IOException failure = new IOException("No sticker URL succeeded");
         for (String url : asset.urls) {
@@ -1391,7 +1392,7 @@ public final class StickerGallerySaver {
      * same image, and the thumbnail is a smaller still. Each is tried only when the one before
      * it has no HTTPS address.
      */
-    private static StickerAsset findSourceStickerAsset(Object source) {
+    static StickerAsset findSourceStickerAsset(Object source) {
         if (source == null) return null;
 
         Object base = readNamedField(source, "stickerBase");
@@ -1794,15 +1795,18 @@ public final class StickerGallerySaver {
         }
     }
 
-    private static final class SaveResult {
+    static final class SaveResult {
         final boolean success;
         final String message;
         final String path;
+        /** Where the file landed: its MediaStore address, or its path before Android 10. */
+        final String location;
 
-        private SaveResult(boolean success, String message, String path) {
+        private SaveResult(boolean success, String message, String path, String location) {
             this.success = success;
             this.message = message;
             this.path = path;
+            this.location = location;
         }
 
         static SaveResult success(String path, String uri, String format) {
@@ -1813,11 +1817,11 @@ public final class StickerGallerySaver {
             int slash = folder.lastIndexOf('/');
             if (slash > 0) folder = folder.substring(0, slash);
             return new SaveResult(true, L10n.f("Sticker saved to %1$s", folder),
-                    path + " (" + uri + ")");
+                    path + " (" + uri + ")", uri);
         }
 
         static SaveResult failure(String message) {
-            return new SaveResult(false, message, null);
+            return new SaveResult(false, message, null, null);
         }
     }
 }

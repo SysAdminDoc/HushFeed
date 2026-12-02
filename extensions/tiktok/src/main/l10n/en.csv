@@ -194,6 +194,7 @@ A removal is already running,A removal is already running
 "A small eye button at the top left of the main feed. Tap it and the buttons, caption and tabs go invisible but still take taps, which helps against burn-in on OLED screens. Tap it again to bring them back. They stay the way you left them across videos and restarts. Videos you open from a profile or search keep their controls.","A small eye button at the top left of the main feed. Tap it and the buttons, caption and tabs go invisible but still take taps, which helps against burn-in on OLED screens. Tap it again to bring them back. They stay the way you left them across videos and restarts. Videos you open from a profile or search keep their controls."
 "A small label on the feed shows the minutes or videos left of today's budget, whichever is closer to running out.","A small label on the feed shows the minutes or videos left of today's budget, whichever is closer to running out."
 "A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar.","A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar."
+"A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.","A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does."
 A tap on Home or on the For You tab while For You is showing no longer reloads it. The video you're on stays.,A tap on Home or on the For You tab while For You is showing no longer reloads it. The video you're on stays.
 "A tap shows the hidden controls again instead of pausing the video. They hide again after the delay, or after %1$d seconds if the delay is shorter.","A tap shows the hidden controls again instead of pausing the video. They hide again after the delay, or after %1$d seconds if the delay is shorter."
 "A tap still pauses and plays the video, but the big play icon doesn't show over it.","A tap still pauses and plays the video, but the big play icon doesn't show over it."
@@ -312,6 +313,7 @@ Allow storage for TikTok to save the clip,Allow storage for TikTok to save the c
 Allow voice comments,Allow voice comments
 Already marked as not interested,Already marked as not interested
 Already saved. Open TikTok to save another copy.,Already saved. Open TikTok to save another copy.
+Already saving your stickers,Already saving your stickers
 Also apply these filters to downloaded videos TikTok uses when the feed can't load enough new items.,Also apply these filters to downloaded videos TikTok uses when the feed can't load enough new items.
 Also change the region TikTok reports internally and set TikTok to the country's time zone. Keeps your interface language. Your IP address and your account's own rules still apply.,Also change the region TikTok reports internally and set TikTok to the country's time zone. Keeps your interface language. Your IP address and your account's own rules still apply.
 Also filter it,Also filter it
@@ -634,6 +636,7 @@ Couldn't read that file. Try again.,Couldn't read that file. Try again.
 Couldn't read that photo. Try another one.,Couldn't read that photo. Try another one.
 Couldn't read the list. Try again in a moment.,Couldn't read the list. Try again in a moment.
 Couldn't read this list. Close it and try again.,Couldn't read this list. Close it and try again.
+Couldn't read your saved stickers. Try again.,Couldn't read your saved stickers. Try again.
 Couldn't rebuild search. Try again.,Couldn't rebuild search. Try again.
 Couldn't recover a change. Restore a backup if needed.,Couldn't recover a change. Restore a backup if needed.
 Couldn't remove that video. Try again.,Couldn't remove that video. Try again.
@@ -1693,6 +1696,7 @@ No seen videos recorded yet.,No seen videos recorded yet.
 No share actions have been seen yet,No share actions have been seen yet
 No share actions match this search,No share actions match this search
 No sound to block on this video,No sound to block on this video
+No sticker could be saved. Try again.,No sticker could be saved. Try again.
 No stream found to record. Reopen the LIVE.,No stream found to record. Reopen the LIVE.
 No suggested accounts to clear,No suggested accounts to clear
 No text,No text
@@ -2039,6 +2043,7 @@ Reading the seen-history file,Reading the seen-history file
 Reading watch history,Reading watch history
 Reading who you follow (%1$s),Reading who you follow (%1$s)
 Reading your followers (%1$s),Reading your followers (%1$s)
+Reading your saved stickers,Reading your saved stickers
 Rebuild message search,Rebuild message search
 Rebuilding message search,Rebuilding message search
 Received message translation,Received message translation
@@ -2179,6 +2184,7 @@ Save a profile picture on a long press,Save a profile picture on a long press
 Save a story from its share sheet,Save a story from its share sheet
 Save a story on a long press,Save a story on a long press
 Save again,Save again
+Save all saved stickers,Save all saved stickers
 Save as video,Save as video
 Save box for chat stickers,Save box for chat stickers
 Save build details,Save build details
@@ -2203,6 +2209,7 @@ Save report,Save report
 Save seen history to a file,Save seen history to a file
 Save sound,Save sound
 Save sound button in the share sheet,Save sound button in the share sheet
+Save stickers as you save them,Save stickers as you save them
 Save stopped when Wi-Fi dropped. Retry on Wi-Fi.,Save stopped when Wi-Fi dropped. Retry on Wi-Fi.
 Save subtitles beside videos,Save subtitles beside videos
 Save the cover as well,Save the cover as well
@@ -2236,11 +2243,13 @@ Saved %1$s of %2$s. Save the rest on Wi-Fi.,Saved %1$s of %2$s. Save the rest on
 Saved %1$s of %2$s. Try the rest later.,Saved %1$s of %2$s. Try the rest later.
 Saved %1$s original photos,Saved %1$s original photos
 Saved %1$s seen videos to the file,Saved %1$s seen videos to the file
+Saved %1$s stickers,Saved %1$s stickers
 Saved %1$s videos,Saved %1$s videos
 Saved 1 seen video to the file,Saved 1 seen video to the file
 Saved in %1$s with %2$s of %3$s subtitles,Saved in %1$s with %2$s of %3$s subtitles
 Saved one account to %2$s,Saved one account to %2$s
 Saved one original photo,Saved one original photo
+Saved one sticker,Saved one sticker
 Saved one video,Saved one video
 "Saved photos, covers, story photos and stickers that don't move are the exact files TikTok sent, not a new JPEG or PNG. Some galleries and computers can't open HEIF or WebP.","Saved photos, covers, story photos and stickers that don't move are the exact files TikTok sent, not a new JPEG or PNG. Some galleries and computers can't open HEIF or WebP."
 Saved post,Saved post
@@ -2258,6 +2267,7 @@ Saved. Open the profile again.,Saved. Open the profile again.
 Saved. Restart TikTok to apply this.,Saved. Restart TikTok to apply this.
 Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.,Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.
 Saves at once,Saves at once
+"Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.","Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped."
 Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.,Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.
 Saves right now,Saves right now
 "Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies.","Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies."
@@ -3276,6 +3286,7 @@ Yes,Yes
 You can continue now.,You can continue now.
 You can pick up to %1$s at a time,You can pick up to %1$s at a time
 "You have %1$s. Update the patches in Morphe Manager, then patch TikTok again.","You have %1$s. Update the patches in Morphe Manager, then patch TikTok again."
+You have no saved stickers,You have no saved stickers
 You stay off the Profile views list of people whose profile you open. Needs Ghost mode on.,You stay off the Profile views list of people whose profile you open. Needs Ghost mode on.
 You stay off the viewer list of LIVEs you open. Tap the eye in a LIVE to let that host see you. Needs Ghost mode on.,You stay off the viewer list of LIVEs you open. Tap the eye in a LIVE to let that host see you. Needs Ghost mode on.
 You stay off the viewer list of stories you watch. Needs Ghost mode on.,You stay off the viewer list of stories you watch. Needs Ghost mode on.

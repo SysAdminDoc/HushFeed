@@ -3965,3 +3965,29 @@ Type a color code of six hex digits, like #2D7FF9.	اكتب رمز لون من �
 TikTok shows %1$s, the closest color this build carries.	يعرض TikTok اللون %1$s، وهو أقرب لون يحمله هذا الإصدار.
 # context: Label of a slider in the color editor that moves round the color wheel, next to the Brightness slider
 Hue	تدرّج اللون
+# context: Downloads settings row (#597); tapping it saves every sticker on TikTok's Saved stickers page to the sticker download folder
+Save all saved stickers	حفظ كل الملصقات المحفوظة
+# context: Summary of the Save all saved stickers row (#597); moving ones means animated stickers
+Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.	يحفظ كل ملصق في صفحة الملصقات المحفوظة في مجلد الملصقات، بما فيها الملصقات المتحركة. يتم تخطي ما حُفظ هنا من قبل.
+# context: Downloads settings switch (#597); each sticker the user adds to TikTok's Saved stickers is also downloaded to the sticker folder
+Save stickers as you save them	حفظ الملصقات في المجلد عند إضافتها إلى المحفوظات
+# context: Summary of the Save stickers as you save them switch (#597); Save media is TikTok's label for saving a sticker from a chat
+A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.	الملصق الذي تضيفه إلى الملصقات المحفوظة يُحفظ في مجلد الملصقات أيضًا، كما يفعل «حفظ الوسائط».
+# context: Toast (#597) when Save all saved stickers is tapped while a run is still going
+Already saving your stickers	جارٍ حفظ ملصقاتك بالفعل
+# context: Toast (#597) while the list of saved stickers is fetched before they are downloaded
+Reading your saved stickers	جارٍ قراءة ملصقاتك المحفوظة
+# context: Toast (#597) when TikTok's saved stickers list didn't load
+Couldn't read your saved stickers. Try again.	تعذّرت قراءة ملصقاتك المحفوظة. حاول مرة أخرى.
+# context: Toast (#597) when the Saved stickers page is empty
+You have no saved stickers	ليست لديك ملصقات محفوظة
+# context: Toast (#597) when every sticker of a Save all saved stickers run failed
+No sticker could be saved. Try again.	تعذّر حفظ أي ملصق. حاول مرة أخرى.
+# context: Toast (#597) at the end of Save all saved stickers, one sticker saved
+Saved one sticker	تم حفظ ملصق واحد
+# context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
+Saved %1$s stickers	تم حفظ %1$s ملصق
+Saved %1$s stickers|zero	تم حفظ %1$s ملصق
+Saved %1$s stickers|two	تم حفظ %1$s ملصقين
+Saved %1$s stickers|few	تم حفظ %1$s ملصقات
+Saved %1$s stickers|many	تم حفظ %1$s ملصقًا

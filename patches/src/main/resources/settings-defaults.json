@@ -288,6 +288,7 @@
       "download_unmetered_only",
       "download_sticker_format",
       "dm_sticker_save_box",
+      "save_new_saved_stickers",
       "download_video_path",
       "download_photo_path",
       "download_sticker_path",
@@ -4865,6 +4866,12 @@
     "save_episodes_button": {
       "field": "SAVE_EPISODES_BUTTON",
       "key": "save_episodes_button",
+      "type": "boolean",
+      "default": false
+    },
+    "save_new_saved_stickers": {
+      "field": "SAVE_NEW_SAVED_STICKERS",
+      "key": "save_new_saved_stickers",
       "type": "boolean",
       "default": false
     },

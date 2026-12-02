@@ -3686,3 +3686,25 @@ Type a color code of six hex digits, like #2D7FF9.	Digita un codice colore di se
 TikTok shows %1$s, the closest color this build carries.	TikTok mostra %1$s, il colore più vicino presente in questa build.
 # context: Label of a slider in the color editor that moves round the color wheel, next to the Brightness slider
 Hue	Tonalità
+# context: Downloads settings row (#597); tapping it saves every sticker on TikTok's Saved stickers page to the sticker download folder
+Save all saved stickers	Salva tutti gli sticker salvati
+# context: Summary of the Save all saved stickers row (#597); moving ones means animated stickers
+Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.	Salva nella cartella degli sticker ogni sticker della pagina degli sticker salvati, compresi quelli animati. Quelli già salvati qui vengono saltati.
+# context: Downloads settings switch (#597); each sticker the user adds to TikTok's Saved stickers is also downloaded to the sticker folder
+Save stickers as you save them	Salva gli sticker nella cartella appena li salvi
+# context: Summary of the Save stickers as you save them switch (#597); Save media is TikTok's label for saving a sticker from a chat
+A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.	Uno sticker che aggiungi agli sticker salvati viene salvato anche nella cartella degli sticker, come fa Salva i media.
+# context: Toast (#597) when Save all saved stickers is tapped while a run is still going
+Already saving your stickers	Sto già salvando i tuoi sticker
+# context: Toast (#597) while the list of saved stickers is fetched before they are downloaded
+Reading your saved stickers	Leggo i tuoi sticker salvati
+# context: Toast (#597) when TikTok's saved stickers list didn't load
+Couldn't read your saved stickers. Try again.	Impossibile leggere gli sticker salvati. Riprova.
+# context: Toast (#597) when the Saved stickers page is empty
+You have no saved stickers	Non hai sticker salvati
+# context: Toast (#597) when every sticker of a Save all saved stickers run failed
+No sticker could be saved. Try again.	Nessuno sticker salvato. Riprova.
+# context: Toast (#597) at the end of Save all saved stickers, one sticker saved
+Saved one sticker	Salvato uno sticker
+# context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
+Saved %1$s stickers	Salvati %1$s sticker

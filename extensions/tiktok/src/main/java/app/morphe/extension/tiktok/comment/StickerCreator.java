@@ -473,12 +473,12 @@ public final class StickerCreator {
         throw new NoSuchMethodException(target.getClass().getName() + "." + name);
     }
 
-    interface Suspend {
+    public interface Suspend {
         Object call(Object continuation);
     }
 
     /** A Predicate would need API 24, a floor above the payload's. */
-    interface Wanted {
+    public interface Wanted {
         boolean test(Object value);
     }
 
@@ -488,7 +488,14 @@ public final class StickerCreator {
      * Null when the bridges are missing or the call didn't finish in time.
      */
     static Object await(Suspend suspend) throws InterruptedException {
-        Class<?> type = continuationType();
+        return awaitWith(continuationType(), suspend);
+    }
+
+    /**
+     * As {@link #await}, for a bridge of another patch that answers the Continuation interface
+     * itself (the saved stickers read of #597). Null when {@code type} is.
+     */
+    public static Object awaitWith(Class<?> type, Suspend suspend) throws InterruptedException {
         if (type == null) return null;
         Class<?> contextType = null;
         for (Method method : type.getMethods()) {
@@ -544,7 +551,7 @@ public final class StickerCreator {
      * value, or a failure holding the exception. Null for a failure or anything {@code wanted}
      * turns down.
      */
-    static Object unbox(Object value, Wanted wanted) {
+    public static Object unbox(Object value, Wanted wanted) {
         for (int depth = 0; value != null && depth < 3; depth++) {
             if (value instanceof Throwable) {
                 Throwable failure = (Throwable) value;

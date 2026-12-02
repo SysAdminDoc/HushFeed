@@ -3326,3 +3326,14 @@ Lynx text color,Màu chữ Lynx
 "Type a color code of six hex digits, like #2D7FF9.","Nhập mã màu gồm sáu chữ số thập lục phân, như #2D7FF9."
 "TikTok shows %1$s, the closest color this build carries.","TikTok hiển thị %1$s, màu gần nhất có trong bản này."
 Hue,Sắc độ
+Save all saved stickers,Lưu tất cả nhãn dán đã lưu
+"Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.","Lưu mọi nhãn dán trong trang nhãn dán đã lưu vào thư mục nhãn dán, kể cả nhãn dán động. Những nhãn dán đã lưu ở đây trước đó sẽ được bỏ qua."
+Save stickers as you save them,Lưu nhãn dán vào thư mục ngay khi bạn lưu chúng
+"A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.","Nhãn dán bạn thêm vào nhãn dán đã lưu cũng được lưu vào thư mục nhãn dán, giống như Lưu phương tiện."
+Already saving your stickers,Đang lưu nhãn dán của bạn rồi
+Reading your saved stickers,Đang đọc nhãn dán đã lưu
+Couldn't read your saved stickers. Try again.,Không đọc được nhãn dán đã lưu. Hãy thử lại.
+You have no saved stickers,Bạn chưa lưu nhãn dán nào
+No sticker could be saved. Try again.,Không lưu được nhãn dán. Hãy thử lại.
+Saved one sticker,Đã lưu một nhãn dán
+Saved %1$s stickers,Đã lưu %1$s nhãn dán

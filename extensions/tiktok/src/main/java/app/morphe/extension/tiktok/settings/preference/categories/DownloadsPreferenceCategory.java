@@ -23,6 +23,7 @@ import app.morphe.extension.tiktok.settings.preference.ForgetSavedVideosPreferen
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.LikesExportPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
+import app.morphe.extension.tiktok.settings.preference.SaveSavedStickersPreference;
 import app.morphe.extension.tiktok.settings.preference.SavesNowPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.TikTokPreferenceFragment;
@@ -306,6 +307,12 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Tapping a sticker someone sent you in a chat opens a box with Save media. "
                             + "Holding one of TikTok's own stickers in a chat puts Save media in its menu too. Turn "
                             + "this off to skip both.", Settings.DM_STICKER_SAVE_BOX));
+            if (SettingsStatus.savedStickerSavesEnabled) {
+                addPreference(new SaveSavedStickersPreference(context));
+                addPreference(new TogglePreference(context, "Save stickers as you save them",
+                        "A sticker you add to Saved stickers is saved to the sticker folder too, "
+                                + "like Save media does.", Settings.SAVE_NEW_SAVED_STICKERS));
+            }
         }
         if (SettingsStatus.advancedDownloadsEnabled) {
             addPreference(new SectionHeadingPreference(context, "Long press"));

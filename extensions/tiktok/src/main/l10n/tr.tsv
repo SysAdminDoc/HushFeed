@@ -3686,3 +3686,25 @@ Type a color code of six hex digits, like #2D7FF9.	Altı onaltılık basamaklı 
 TikTok shows %1$s, the closest color this build carries.	TikTok %1$s rengini gösterir, bu sürümdeki en yakın renk.
 # context: Label of a slider in the color editor that moves round the color wheel, next to the Brightness slider
 Hue	Renk tonu
+# context: Downloads settings row (#597); tapping it saves every sticker on TikTok's Saved stickers page to the sticker download folder
+Save all saved stickers	Kaydedilen tüm çıkartmaları kaydet
+# context: Summary of the Save all saved stickers row (#597); moving ones means animated stickers
+Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.	Kaydedilen çıkartmalar sayfanızdaki her çıkartmayı, hareketliler dahil, çıkartma klasörüne kaydeder. Burada daha önce kaydedilenler atlanır.
+# context: Downloads settings switch (#597); each sticker the user adds to TikTok's Saved stickers is also downloaded to the sticker folder
+Save stickers as you save them	Çıkartmaları kaydettiğiniz anda klasöre kaydet
+# context: Summary of the Save stickers as you save them switch (#597); Save media is TikTok's label for saving a sticker from a chat
+A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.	Kaydedilen çıkartmalara eklediğiniz bir çıkartma, Medyayı kaydet gibi çıkartma klasörüne de kaydedilir.
+# context: Toast (#597) when Save all saved stickers is tapped while a run is still going
+Already saving your stickers	Çıkartmalarınız zaten kaydediliyor
+# context: Toast (#597) while the list of saved stickers is fetched before they are downloaded
+Reading your saved stickers	Kaydedilen çıkartmalarınız okunuyor
+# context: Toast (#597) when TikTok's saved stickers list didn't load
+Couldn't read your saved stickers. Try again.	Çıkartmalar okunamadı. Tekrar deneyin.
+# context: Toast (#597) when the Saved stickers page is empty
+You have no saved stickers	Kaydedilmiş çıkartmanız yok
+# context: Toast (#597) when every sticker of a Save all saved stickers run failed
+No sticker could be saved. Try again.	Çıkartma kaydedilemedi. Tekrar deneyin.
+# context: Toast (#597) at the end of Save all saved stickers, one sticker saved
+Saved one sticker	Bir çıkartma kaydedildi
+# context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
+Saved %1$s stickers	%1$s çıkartma kaydedildi

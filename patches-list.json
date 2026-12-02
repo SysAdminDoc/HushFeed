@@ -3939,6 +3939,15 @@
           "values": null
         },
         {
+          "key": "save_new_saved_stickers",
+          "title": "Default: save new saved stickers",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "download_video_path",
           "title": "Default: download video path",
           "description": null,

@@ -1226,7 +1226,7 @@ One more save waiting,又一保存等待
 One picked,一选一
 One value per line,每行一个值
 One video was recorded before each account kept its own list. It hides nothing until you add it here.,在每个账号保留自己的列表之前先录制一段视频。在你将其添加到此处之前，它不会隐藏任何内容.
-One was already saved,已经有一个被救了
+One was already saved,有一个之前已保存过
 Only bottom tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.,此处仅显示已加载到该设备上的底部选项卡 TikTok。这不会强制显示不可用的选项卡.
 Only fields the Lab can check and copy safely are shown.,仅显示实验室可以安全检查和复制的字段.
 Only from these countries,仅来自这些国家
@@ -3326,3 +3326,14 @@ Lynx text color,Lynx 文字颜色
 "Type a color code of six hex digits, like #2D7FF9.",请输入六位十六进制颜色代码，例如 #2D7FF9.
 "TikTok shows %1$s, the closest color this build carries.",TikTok 显示 %1$s，这是此版本中最接近的颜色.
 Hue,色相
+Save all saved stickers,保存全部已保存的贴纸
+"Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.",把已保存贴纸页面中的每个贴纸都保存到贴纸文件夹，动态贴纸也包括在内。之前在这里保存过的会跳过.
+Save stickers as you save them,保存贴纸时同时存到文件夹
+"A sticker you add to Saved stickers is saved to the sticker folder too, like Save media does.",你添加到已保存贴纸的贴纸也会保存到贴纸文件夹，和“保存媒体”一样.
+Already saving your stickers,正在保存你的贴纸
+Reading your saved stickers,正在读取已保存的贴纸
+Couldn't read your saved stickers. Try again.,无法读取已保存的贴纸，请重试.
+You have no saved stickers,你没有已保存的贴纸
+No sticker could be saved. Try again.,没有贴纸保存成功，请重试.
+Saved one sticker,已保存 1 个贴纸
+Saved %1$s stickers,已保存 %1$s 个贴纸

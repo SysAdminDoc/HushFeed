@@ -3640,3 +3640,11 @@ Teal	Firuzəyi
 LIVE time and viewers in the small window	Kiçik pəncərədə LIVE vaxtı və izləyicilər
 # context: Summary of the row above. Ghost mode is the switch of that name in Hushfeed settings
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	Kiçik pəncərədəki LIVE videonun yanında nə qədərdir yayımda olduğunu və neçə nəfərin izlədiyini göstərir, Xəyal rejimi söndürülü olanda da.
+# context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
+Share in a LIVE's small window	LIVE-ın kiçik pəncərəsində paylaşma
+# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
+Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	LIVE-ın kiçik pəncərəsinə Paylaşın düyməsini əlavə edir. LIVE pəncərədə oynamağa davam edərkən telefonunuzun paylaşma menyusunu LIVE-ın linki ilə açır, Android 14 və daha yenisində menyuda Yaz da olur. TikTok-a heç nə getmir, ona görə Xəyal rejimi açıq olanda da işləyir.
+# context: Spoken label of the Share button in a LIVE's small window
+Share this LIVE	Bu LIVE-ı paylaşın
+# context: Toast after Share in a LIVE's small window when the room it shows can't be found
+No LIVE found to share. Reopen the LIVE.	Paylaşılacaq LIVE tapılmadı. LIVE-ı yenidən açın.

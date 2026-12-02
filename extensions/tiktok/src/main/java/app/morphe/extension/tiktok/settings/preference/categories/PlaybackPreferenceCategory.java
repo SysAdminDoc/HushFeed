@@ -272,6 +272,12 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts "
                             + "them in the menu you get by holding the middle of a LIVE.",
                     Settings.LIVE_BUTTONS_IN_MENU));
+            addPreference(new TogglePreference(context, "Share in a LIVE's small window",
+                    "Adds Share to a LIVE's small window. It opens your phone's share sheet with the "
+                            + "LIVE's link while the LIVE keeps playing in the window, and on Android 14 or "
+                            + "later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost "
+                            + "mode on.",
+                    Settings.LIVE_WINDOW_SHARE));
             addPreference(new TogglePreference(context, "LIVE name alerts",
                     "Tells you when your name comes up in a LIVE, in the chat or said out loud in a room "
                             + "with captions on. You get a notification when TikTok's notifications are on, "

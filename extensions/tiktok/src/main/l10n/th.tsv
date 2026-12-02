@@ -3643,3 +3643,11 @@ Teal	สีเขียวอมฟ้า
 LIVE time and viewers in the small window	เวลาและผู้ชม LIVE ในหน้าต่างขนาดเล็ก
 # context: Summary of the row above. Ghost mode is the switch of that name in Hushfeed settings
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	LIVE ในหน้าต่างขนาดเล็กจะแสดงข้างวิดีโอว่าไลฟ์มานานเท่าไรและมีคนดูอยู่กี่คน แม้ปิดโหมดล่องหนอยู่ก็ตาม
+# context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
+Share in a LIVE's small window	แชร์ในหน้าต่างขนาดเล็กของ LIVE
+# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
+Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	เพิ่มปุ่มแชร์ในหน้าต่างขนาดเล็กของ LIVE โดยจะเปิดเมนูแชร์ของโทรศัพท์พร้อมลิงก์ของ LIVE ขณะที่ LIVE ยังเล่นต่อในหน้าต่าง และใน Android 14 ขึ้นไปเมนูจะมีบันทึกด้วย ไม่มีอะไรส่งไปยัง TikTok จึงใช้ได้แม้เปิดโหมดล่องหนอยู่
+# context: Spoken label of the Share button in a LIVE's small window
+Share this LIVE	แชร์ LIVE นี้
+# context: Toast after Share in a LIVE's small window when the room it shows can't be found
+No LIVE found to share. Reopen the LIVE.	ไม่พบ LIVE ที่จะแชร์ โปรดเปิด LIVE ใหม่อีกครั้ง

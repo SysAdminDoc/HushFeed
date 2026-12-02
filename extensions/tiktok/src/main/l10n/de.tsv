@@ -3643,3 +3643,11 @@ Teal	Petrol
 LIVE time and viewers in the small window	LIVE-Dauer und Zuschauer im kleinen Fenster
 # context: Summary of the row above. Ghost mode is the switch of that name in Hushfeed settings
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	Ein LIVE im kleinen Fenster zeigt neben dem Video, wie lange es schon läuft und wie viele zuschauen, auch wenn der Geistermodus aus ist.
+# context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
+Share in a LIVE's small window	Teilen im kleinen Fenster eines LIVE
+# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
+Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	Fügt dem kleinen Fenster eines LIVE „Teilen“ hinzu. Es öffnet das Teilen-Menü deines Handys mit dem Link zum LIVE, während das LIVE im Fenster weiterläuft, und ab Android 14 hat das Menü auch „Aufnehmen“. An TikTok geht nichts, daher funktioniert es auch mit eingeschaltetem Geistermodus.
+# context: Spoken label of the Share button in a LIVE's small window
+Share this LIVE	Dieses LIVE teilen
+# context: Toast after Share in a LIVE's small window when the room it shows can't be found
+No LIVE found to share. Reopen the LIVE.	Kein LIVE zum Teilen gefunden. LIVE neu öffnen.

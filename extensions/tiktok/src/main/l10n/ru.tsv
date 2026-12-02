@@ -3847,3 +3847,11 @@ Teal	Бирюзовый
 LIVE time and viewers in the small window	Время и зрители LIVE в маленьком окне
 # context: Summary of the row above. Ghost mode is the switch of that name in Hushfeed settings
 A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	LIVE в маленьком окне показывает рядом с видео, сколько длится эфир и сколько человек смотрят, и при выключенном режиме призрака.
+# context: Settings > Playback, LIVE rows: a switch that adds a Share button to the small picture-in-picture window a LIVE goes into
+Share in a LIVE's small window	Поделиться в маленьком окне LIVE
+# context: Summary of the row above. Share and Record are the button names (same as the existing Share and Record strings). Ghost mode is the switch of that name in Hushfeed settings
+Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.	Добавляет «Поделиться» в маленькое окно LIVE. Открывает меню «Поделиться» телефона со ссылкой на LIVE, пока LIVE продолжает идти в окне, а на Android 14 и новее в меню есть и «Запись». В TikTok ничего не уходит, поэтому работает и с включённым режимом призрака.
+# context: Spoken label of the Share button in a LIVE's small window
+Share this LIVE	Поделиться этим LIVE
+# context: Toast after Share in a LIVE's small window when the room it shows can't be found
+No LIVE found to share. Reopen the LIVE.	Нет LIVE, чтобы поделиться. Откройте LIVE заново.

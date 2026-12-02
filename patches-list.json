@@ -8980,6 +8980,15 @@
           "values": null
         },
         {
+          "key": "live_window_share",
+          "title": "Default: live window share",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "live_button_size",
           "title": "Default: live button size",
           "description": null,

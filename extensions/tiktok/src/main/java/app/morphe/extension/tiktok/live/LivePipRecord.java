@@ -20,6 +20,7 @@ import android.graphics.Paint;
 import android.graphics.RectF;
 import android.graphics.drawable.Icon;
 import android.os.Build;
+import android.service.chooser.ChooserAction;
 import android.view.View;
 import android.view.ViewGroup;
 
@@ -27,6 +28,9 @@ import androidx.annotation.RequiresApi;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.interaction.BioMentions;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -51,7 +55,13 @@ import java.util.WeakHashMap;
  * <p>With {@code Keep watching in a small window} on, the window also gets previous and next
  * arrows that move to the LIVE above or below, the way a swipe does in the room (#413). They sit
  * either side of TikTok's own button, or of Record when that shows, since a window holds three.
- * A LIVE opened on its own, outside TikTok's pager of rooms, gets no arrows. Main thread only.
+ * A LIVE opened on its own, outside TikTok's pager of rooms, gets no arrows.
+ *
+ * <p>With {@code Share in a LIVE's small window} on, the window gets Share too (#554, #413). It
+ * opens Android's share sheet with the room's link over the window, which keeps playing, and on
+ * Android 14 the sheet carries Record or Stop as well. Between the arrows it takes the middle when
+ * Record isn't there, or when the sheet has Record; a recording's Stop keeps its place. Nothing
+ * goes to TikTok, so a room watched unseen stays unseen. Main thread only.
  */
 @SuppressWarnings("unused")
 public final class LivePipRecord {
@@ -61,6 +71,7 @@ public final class LivePipRecord {
     static final String ACTION = "app.morphe.extension.tiktok.LIVE_PIP_RECORD";
     static final String ACTION_PREVIOUS = "app.morphe.extension.tiktok.LIVE_PIP_PREVIOUS";
     static final String ACTION_NEXT = "app.morphe.extension.tiktok.LIVE_PIP_NEXT";
+    static final String ACTION_SHARE = "app.morphe.extension.tiktok.LIVE_PIP_SHARE";
     /**
      * The window's buttons are broadcasts inside TikTok, which any app could send. Only the
      * buttons' PendingIntents carry this, so only a button starts a recording or changes the room.
@@ -73,9 +84,20 @@ public final class LivePipRecord {
     static final int STOP = 2;
     static final int SAVING = 3;
 
+    /**
+     * The window's spots, left to right, as {@link #layout} lays them out: TikTok's own buttons by
+     * their place in its list (0 and up), or one of these.
+     */
+    static final int SLOT_PREVIOUS = -1;
+    static final int SLOT_NEXT = -2;
+    static final int SLOT_RECORD = -3;
+    static final int SLOT_SHARE = -4;
+
     /** Phones allow three buttons; this is the count when the activity can't say. */
     private static final int ROOM = 3;
     private static final int ICON_PX = 72;
+    /** TikTok's red, for the share sheet's Record, which sits on a light or a dark sheet. */
+    private static final int SHEET_RED = 0xFFFE2C55;
     /** How long a room change takes before the arrows are checked again. */
     private static final long SETTLED_MS = 700;
 
@@ -111,8 +133,10 @@ public final class LivePipRecord {
     /** TikTok's own buttons, as it last set them, and the activity it set them on. */
     private static List<Object> theirs = Collections.emptyList();
     private static WeakReference<Activity> theirsOn = new WeakReference<>(null);
+    /** What the window's buttons were last laid out for, so a tick that changes nothing sends nothing. */
     private static int shown = HIDDEN;
     private static Rooms shownRooms = NO_ARROWS;
+    private static boolean shownShare;
     private static BroadcastReceiver receiver;
 
     /** Called with TikTok's buttons just before it sets them on the window. */
@@ -124,18 +148,22 @@ public final class LivePipRecord {
             theirsOn = new WeakReference<>(activity);
             shown = HIDDEN;
             shownRooms = NO_ARROWS;
+            shownShare = false;
             int state = LiveRecordChip.pipButtonState();
             Rooms rooms = rooms(activity);
+            boolean share = shareWanted();
             Context context = activity != null ? activity : Utils.getContext();
             if (context == null) return;
-            int room = room(activity);
-            if (!rooms.arrows && !fits(state, actions.size(), room)) return;
-            List<RemoteAction> mine = buttons(context, theirs, state, room, rooms);
+            List<Integer> slots = layout(remoteActions(theirs).size(), state, room(activity), rooms, share,
+                    sheetRecords(state));
+            shown = state;
+            shownRooms = rooms;
+            shownShare = share;
+            if (!ours(slots)) return;
+            List<RemoteAction> mine = buttons(context, theirs, slots, state, rooms);
             listen(context);
             actions.clear();
             actions.addAll(mine);
-            shown = recordShown(theirs, state, room, rooms) ? state : HIDDEN;
-            shownRooms = rooms;
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not add Record to the LIVE window", failure);
         }
@@ -150,60 +178,155 @@ public final class LivePipRecord {
         try {
             int state = LiveRecordChip.pipButtonState();
             Rooms rooms = rooms(activity);
-            if ((state == shown && rooms.equals(shownRooms)) || activity.isFinishing() || activity.isDestroyed()) return;
-            int room = room(activity);
-            List<RemoteAction> actions = buttons(activity, theirs, state, room, rooms);
-            boolean added = recordShown(theirs, state, room, rooms);
-            if (added || rooms.arrows) listen(activity);
-            activity.setPictureInPictureParams(new PictureInPictureParams.Builder().setActions(actions).build());
-            shown = added ? state : HIDDEN;
+            boolean share = shareWanted();
+            if ((state == shown && rooms.equals(shownRooms) && share == shownShare)
+                    || activity.isFinishing() || activity.isDestroyed()) {
+                return;
+            }
+            List<Integer> slots = layout(remoteActions(theirs).size(), state, room(activity), rooms, share,
+                    sheetRecords(state));
+            if (ours(slots)) listen(activity);
+            activity.setPictureInPictureParams(new PictureInPictureParams.Builder()
+                    .setActions(buttons(activity, theirs, slots, state, rooms)).build());
+            shown = state;
             shownRooms = rooms;
+            shownShare = share;
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not update Record in the LIVE window", failure);
         }
     }
 
-    /** TikTok's buttons, then the one for {@code state} when it has one and there's room. */
-    @RequiresApi(26)
-    static List<RemoteAction> buttons(Context context, List<?> theirs, int state, int room) {
-        return buttons(context, theirs, state, room, NO_ARROWS);
+    /**
+     * The window's spots, left to right. Without arrows, TikTok's buttons, then the one for
+     * {@code state} and Share while there's room; with one spot left for the two, Share when the
+     * sheet has Record, else Record. With arrows, previous and next either side of one button in
+     * the middle: Share when Record isn't there or the sheet has it, else the one for {@code state},
+     * else TikTok's first. In a window with room for two, that middle button and next, since moving
+     * on is what the arrows are for.
+     */
+    static List<Integer> layout(int theirs, int state, int room, Rooms rooms, boolean share, boolean sheetRecords) {
+        List<Integer> slots = new ArrayList<>(Math.max(room, theirs) + 1);
+        boolean record = state != HIDDEN;
+        boolean shareRecords = sheetRecords && state == RECORD;
+        if (!rooms.arrows || room < 2) {
+            for (int i = 0; i < theirs; i++) slots.add(i);
+            // One spot left for the two: Share when its sheet has Record, else Record.
+            if (record && share && room - theirs == 1) {
+                if (shareRecords) record = false;
+                else share = false;
+            }
+            if (record && fits(state, slots.size(), room)) slots.add(SLOT_RECORD);
+            if (share && slots.size() < room) slots.add(SLOT_SHARE);
+            return slots;
+        }
+        if (room >= 3) slots.add(SLOT_PREVIOUS);
+        if (share && (!record || shareRecords)) slots.add(SLOT_SHARE);
+        else if (record) slots.add(SLOT_RECORD);
+        else if (theirs > 0) slots.add(0);
+        slots.add(SLOT_NEXT);
+        return slots;
+    }
+
+    /** Whether {@code slots} hold any button of ours, so TikTok's own list won't do. */
+    static boolean ours(List<Integer> slots) {
+        for (int slot : slots) {
+            if (slot < 0) return true;
+        }
+        return false;
     }
 
     /**
-     * The window's buttons. Without arrows, TikTok's buttons and then the one for {@code state}
-     * when there's room. With them, previous and next either side of one button in the middle:
-     * the one for {@code state} when it has one, else TikTok's first. In a window with room for two,
-     * that middle button and next, since moving on is what the arrows are for. An arrow with no
-     * LIVE its way shows dimmed, so the buttons don't shift between rooms.
+     * The buttons for {@code slots}. An arrow with no LIVE its way shows dimmed, so the buttons
+     * don't shift between rooms.
      */
     @RequiresApi(26)
-    static List<RemoteAction> buttons(Context context, List<?> theirs, int state, int room, Rooms rooms) {
+    static List<RemoteAction> buttons(Context context, List<?> theirs, List<Integer> slots, int state, Rooms rooms) {
+        List<RemoteAction> own = remoteActions(theirs);
+        List<RemoteAction> actions = new ArrayList<>(slots.size());
+        for (int slot : slots) {
+            if (slot == SLOT_PREVIOUS) actions.add(arrow(context, ACTION_PREVIOUS, rooms.back));
+            else if (slot == SLOT_NEXT) actions.add(arrow(context, ACTION_NEXT, rooms.forward));
+            else if (slot == SLOT_RECORD) actions.add(button(context, state));
+            else if (slot == SLOT_SHARE) actions.add(shareButton(context));
+            else if (slot < own.size()) actions.add(own.get(slot));
+        }
+        return actions;
+    }
+
+    @RequiresApi(26)
+    private static List<RemoteAction> remoteActions(List<?> theirs) {
         List<RemoteAction> own = new ArrayList<>();
         for (Object action : theirs) {
             if (action instanceof RemoteAction) own.add((RemoteAction) action);
         }
-        if (!rooms.arrows || room < 2) {
-            if (fits(state, own.size(), room)) own.add(button(context, state));
-            return own;
-        }
-        RemoteAction middle = state != HIDDEN ? button(context, state) : own.isEmpty() ? null : own.get(0);
-        List<RemoteAction> actions = new ArrayList<>(3);
-        if (room >= 3) actions.add(arrow(context, ACTION_PREVIOUS, rooms.back));
-        if (middle != null) actions.add(middle);
-        actions.add(arrow(context, ACTION_NEXT, rooms.forward));
-        return actions;
+        return own;
     }
 
-    /** Whether {@link #buttons} puts the Record, Stop or saving button in. */
+    /** Whether the window offers Share: the switch is on and Hushfeed isn't paused. */
+    static boolean shareWanted() {
+        return SettingsStatus.liveControlsEnabled && Settings.LIVE_WINDOW_SHARE.get() && !Setting.isPaused();
+    }
+
+    /** Whether the share sheet carries Record or Stop for {@code state}: Android 14 lets it hold one. */
+    static boolean sheetRecords(int state) {
+        return Build.VERSION.SDK_INT >= 34 && (state == RECORD || state == STOP);
+    }
+
+    /** Share, which opens the share sheet for the LIVE in the window. */
     @RequiresApi(26)
-    static boolean recordShown(List<?> theirs, int state, int room, Rooms rooms) {
-        if (state == HIDDEN) return false;
-        if (rooms.arrows && room >= 2) return true;
-        int taken = 0;
-        for (Object action : theirs) {
-            if (action instanceof RemoteAction) taken++;
+    static RemoteAction shareButton(Context context) {
+        Intent intent = new Intent(ACTION_SHARE).setPackage(context.getPackageName()).putExtra(EXTRA_TOKEN, TOKEN);
+        PendingIntent pending = PendingIntent.getBroadcast(context, 3, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        return new RemoteAction(Icon.createWithResource("android", android.R.drawable.ic_menu_share),
+                L10n.t("Share"), L10n.t("Share this LIVE"), pending);
+    }
+
+    /**
+     * Share was pressed: the share sheet for the room the window shows now, opened as its own
+     * task so the window stays where it is and keeps playing.
+     */
+    static void onShare() {
+        Activity activity = theirsOn.get();
+        Context context = activity != null ? activity : Utils.getContext();
+        if (context == null) return;
+        String link = liveLink(LiveRecordChip.pipRoom(activity));
+        if (link == null) {
+            Logger.printInfo(() -> "LIVE window share: no room with a host's username in the window");
+            Utils.showToastShort(L10n.t("No LIVE found to share. Reopen the LIVE."));
+            return;
         }
-        return fits(state, taken, room);
+        try {
+            Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+            app.startActivity(shareSheet(app, link, LiveRecordChip.pipButtonState()));
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not open the share sheet for the LIVE window", failure);
+        }
+    }
+
+    /**
+     * Android's share sheet for {@code link}, in a task of its own. On Android 14 it also carries
+     * the window's Record or Stop, the same broadcast the window's own button sends.
+     */
+    static Intent shareSheet(Context context, String link, int state) {
+        Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link);
+        Intent sheet = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (sheetRecords(state)) addRecord(context, sheet, state);
+        return sheet;
+    }
+
+    @RequiresApi(34)
+    private static void addRecord(Context context, Intent sheet, int state) {
+        String label = state == STOP ? L10n.t("Stop") : L10n.t("Record");
+        sheet.putExtra(Intent.EXTRA_CHOOSER_CUSTOM_ACTIONS, new ChooserAction[]{
+                new ChooserAction.Builder(icon(state, SHEET_RED), label, recordIntent(context)).build()});
+    }
+
+    /** The LIVE's own link, the host's profile with /live, or null when the room names no username. */
+    static String liveLink(Object room) {
+        Object owner = room == null ? null : Reflect.readField(room, "owner");
+        String profile = BioMentions.profileLink(Reflect.string(owner, "getUsername", "username"));
+        return profile == null ? null : profile + "/live";
     }
 
     /** Previous or next LIVE, dimmed when there's none that way. */
@@ -341,6 +464,7 @@ public final class LivePipRecord {
         theirsOn = new WeakReference<>(null);
         shown = HIDDEN;
         shownRooms = NO_ARROWS;
+        shownShare = false;
     }
 
     @RequiresApi(26)
@@ -356,9 +480,7 @@ public final class LivePipRecord {
     /** The button for {@code state}: Record, Stop, or a dimmed one while the last one saves. */
     @RequiresApi(26)
     static RemoteAction button(Context context, int state) {
-        Intent intent = new Intent(ACTION).setPackage(context.getPackageName()).putExtra(EXTRA_TOKEN, TOKEN);
-        PendingIntent pending = PendingIntent.getBroadcast(context, 0, intent,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+        PendingIntent pending = recordIntent(context);
         String title;
         String description;
         if (state == STOP) {
@@ -371,17 +493,24 @@ public final class LivePipRecord {
             title = L10n.t("Record");
             description = L10n.t("Record this LIVE from now");
         }
-        RemoteAction action = new RemoteAction(icon(state), title, description, pending);
+        RemoteAction action = new RemoteAction(icon(state, Color.WHITE), title, description, pending);
         action.setEnabled(state != SAVING);
         return action;
     }
 
-    /** A dot to record and a square to stop, drawn white like the window's other buttons. */
-    private static Icon icon(int state) {
+    /** What the window's Record or Stop sends, which only it and the share sheet's carry. */
+    private static PendingIntent recordIntent(Context context) {
+        Intent intent = new Intent(ACTION).setPackage(context.getPackageName()).putExtra(EXTRA_TOKEN, TOKEN);
+        return PendingIntent.getBroadcast(context, 0, intent,
+                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
+    }
+
+    /** A dot to record and a square to stop, white like the window's other buttons, red in the sheet. */
+    private static Icon icon(int state, int color) {
         Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.WHITE);
+        paint.setColor(color);
         float middle = ICON_PX / 2f;
         if (state == STOP) {
             float half = ICON_PX * 0.23f;
@@ -397,7 +526,8 @@ public final class LivePipRecord {
         try {
             if (intent == null) return false;
             String action = intent.getAction();
-            return (ACTION.equals(action) || ACTION_PREVIOUS.equals(action) || ACTION_NEXT.equals(action))
+            return (ACTION.equals(action) || ACTION_PREVIOUS.equals(action) || ACTION_NEXT.equals(action)
+                    || ACTION_SHARE.equals(action))
                     && TOKEN.equals(intent.getStringExtra(EXTRA_TOKEN));
         } catch (RuntimeException unreadable) {
             // Another app's extras can name a class this process can't unparcel.
@@ -415,6 +545,7 @@ public final class LivePipRecord {
                 String action = intent.getAction();
                 if (ACTION_PREVIOUS.equals(action)) Utils.runOnMainThread(() -> onMove(-1));
                 else if (ACTION_NEXT.equals(action)) Utils.runOnMainThread(() -> onMove(1));
+                else if (ACTION_SHARE.equals(action)) Utils.runOnMainThread(LivePipRecord::onShare);
                 else Utils.runOnMainThread(LiveRecordChip::onPipButton);
             }
         };
@@ -422,6 +553,7 @@ public final class LivePipRecord {
         IntentFilter filter = new IntentFilter(ACTION);
         filter.addAction(ACTION_PREVIOUS);
         filter.addAction(ACTION_NEXT);
+        filter.addAction(ACTION_SHARE);
         if (Build.VERSION.SDK_INT >= 33) {
             app.registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {

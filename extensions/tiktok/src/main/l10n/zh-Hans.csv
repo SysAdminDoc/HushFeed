@@ -3303,3 +3303,7 @@ Orange,橙色
 Teal,青色
 LIVE time and viewers in the small window,小窗口中的 LIVE 时长和观看人数
 "A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.",小窗口中的 LIVE 会在视频旁显示已直播多久以及有多少人在观看，关闭幽灵模式时也会显示.
+Share in a LIVE's small window,在 LIVE 小窗口中分享
+"Adds Share to a LIVE's small window. It opens your phone's share sheet with the LIVE's link while the LIVE keeps playing in the window, and on Android 14 or later the sheet has Record too. Nothing goes to TikTok, so it works with Ghost mode on.",在 LIVE 小窗口中添加分享。它会打开手机的分享面板并附上 LIVE 的链接，LIVE 继续在窗口中播放；在 Android 14 或更高版本上，面板中还有记录。不会向 TikTok 发送任何内容，因此开启幽灵模式时也能使用.
+Share this LIVE,分享此 LIVE
+No LIVE found to share. Reopen the LIVE.,未找到可分享的 LIVE，请重新打开 LIVE.

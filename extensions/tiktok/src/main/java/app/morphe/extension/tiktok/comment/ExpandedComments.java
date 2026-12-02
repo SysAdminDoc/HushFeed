@@ -27,7 +27,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * button while the last one left the comments expanded ({@link #bindExpandButton}), the button is
  * tapped once the sheet has settled at its own height. TikTok's click measures the sheet the
  * first time it runs and goes back to that height on the next tap, so the tap waits for layouts
- * to stop changing the sheet's height rather than firing on its first one.
+ * to stop changing the sheet's height rather than firing on its first one. A sheet drawn at one
+ * height for {@link #STEADY_FRAMES} frames in a row counts as settled too, and that tap stretches
+ * the sheet with no animation ({@link #stretchDuration}), so the comments don't show at TikTok's
+ * height and then grow.
  *
  * <p>Off or paused, nothing is kept and nothing is tapped. A sheet that already fills most of the
  * window (Open the comments at full height, or one TikTok left stretched) is left alone, and so is
@@ -38,6 +41,11 @@ public final class ExpandedComments {
     /** How long the sheet's height has to stay put before the button is tapped. */
     static final long SETTLE_MS = 250;
     /**
+     * Frames drawn in a row at one height that also count as settled, so a sheet the window keeps
+     * drawing (TikTok slides it up) is tapped a few frames in instead of after the wait.
+     */
+    static final int STEADY_FRAMES = 6;
+    /**
      * The share of the screen a sheet fills when it counts as stretched already. TikTok's own
      * sheet takes 68 to 73 percent, the expand button the window less 8dp.
      */
@@ -45,6 +53,8 @@ public final class ExpandedComments {
     private static final WeakHashMap<ViewGroup, Reopen> PENDING = new WeakHashMap<>();
     /** Moves on with every tap on the button, so a wait set up before it stands down. */
     private static int taps;
+    /** True only while the button is tapped for the reader. */
+    private static boolean reopening;
 
     private ExpandedComments() {
     }
@@ -81,6 +91,17 @@ public final class ExpandedComments {
         }
     }
 
+    /**
+     * Injection point, on the length of the expand click's stretch animation (200 ms on 48.0.4).
+     * A tap made for the reader takes none, so the comments open at full height in one step
+     * instead of showing at TikTok's height and then growing. The reader's own taps keep
+     * TikTok's animation. Never throws.
+     */
+    @SuppressWarnings("unused")
+    public static long stretchDuration(long duration) {
+        return reopening ? 0L : duration;
+    }
+
     /** Whether a sheet this tall already fills most of a screen that tall. */
     static boolean stretched(int sheet, int screen) {
         return screen > 0 && sheet >= screen * STRETCHED;
@@ -88,12 +109,14 @@ public final class ExpandedComments {
 
     /** One sheet waiting to settle before its button is tapped. */
     private static final class Reopen implements Runnable, ViewTreeObserver.OnGlobalLayoutListener,
-            View.OnAttachStateChangeListener {
+            ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
         final WeakReference<View> button;
         final WeakReference<ViewGroup> sheet;
         final int tapsAtStart;
         ViewTreeObserver observer;
         int height = -1;
+        /** Frames drawn in a row since the sheet was last laid out at a new height. */
+        int frames;
         boolean stopped;
 
         Reopen(View button, ViewGroup sheet, int tapsAtStart) {
@@ -113,6 +136,7 @@ public final class ExpandedComments {
             if (observer != null && observer.isAlive()) return;
             observer = view.getViewTreeObserver();
             observer.addOnGlobalLayoutListener(this);
+            observer.addOnPreDrawListener(this);
             onGlobalLayout();
         }
 
@@ -121,8 +145,21 @@ public final class ExpandedComments {
             if (stopped || view == null || view.getHeight() <= 0 || view.getHeight() == height) return;
             // Each new height starts the wait again, so an opening animation runs out first.
             height = view.getHeight();
+            frames = 0;
             view.removeCallbacks(this);
             view.postDelayed(this, SETTLE_MS);
+        }
+
+        @Override public boolean onPreDraw() {
+            ViewGroup view = sheet.get();
+            if (stopped || view == null || height <= 0 || view.getHeight() != height) return true;
+            // Drawn at one height frame after frame, the sheet has stopped growing: the tap goes
+            // out now rather than when the wait runs out (#558).
+            if (++frames == STEADY_FRAMES) {
+                view.removeCallbacks(this);
+                view.post(this);
+            }
+            return true;
         }
 
         @Override public void run() {
@@ -147,18 +184,30 @@ public final class ExpandedComments {
                 int screen = view.getResources().getDisplayMetrics().heightPixels;
                 if (!chevron.isShown() || stretched(view.getHeight(), screen)) return;
                 HookStatus.bound(FAMILY, "comments opened expanded");
-                chevron.performClick();
+                reopening = true;
+                try {
+                    chevron.performClick();
+                } finally {
+                    reopening = false;
+                }
             } catch (Throwable failure) {
                 stop();
                 Logger.printException(() -> "Could not open the comments expanded", failure);
             }
         }
 
+        private void unobserve() {
+            if (observer != null && observer.isAlive()) {
+                observer.removeOnGlobalLayoutListener(this);
+                observer.removeOnPreDrawListener(this);
+            }
+            observer = null;
+        }
+
         void stop() {
             stopped = true;
             ViewGroup view = sheet.get();
-            if (observer != null && observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
-            observer = null;
+            unobserve();
             if (view != null) {
                 view.removeCallbacks(this);
                 view.removeOnAttachStateChangeListener(this);
@@ -171,10 +220,10 @@ public final class ExpandedComments {
         }
 
         @Override public void onViewDetachedFromWindow(View view) {
-            if (observer != null && observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
-            observer = null;
+            unobserve();
             view.removeCallbacks(this);
             height = -1;
+            frames = 0;
         }
     }
 }

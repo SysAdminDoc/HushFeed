@@ -61,6 +61,8 @@ public class ExpandedCommentsTest {
         final View button;
         boolean expanded;
         int clicks;
+        /** How long the last click's animation ran, through the hook TikTok's 200 ms goes to. */
+        long duration = -1;
 
         Sheet(Activity activity, int height) {
             view = new FrameLayout(activity);
@@ -71,6 +73,7 @@ public class ExpandedCommentsTest {
                 clicks++;
                 expanded = !expanded;
                 ExpandedComments.leftExpanded(expanded);
+                duration = ExpandedComments.stretchDuration(200);
             });
         }
 
@@ -216,6 +219,57 @@ public class ExpandedCommentsTest {
         root.addView(sheet.view);
         settle(ExpandedComments.SETTLE_MS * 2);
         assertEquals(1, sheet.clicks);
+    }
+
+    /**
+     * #558 follow-up: the comments showed at TikTok's height for about a second, then grew. The
+     * tap made for the reader stretches the sheet with no animation, and the reader's own taps
+     * keep TikTok's.
+     */
+    @Test public void the_tap_for_the_reader_stretches_the_sheet_in_one_step() {
+        Sheet sheet = shown(screen / 2);
+        sheet.button.performClick();
+        assertEquals("the reader's tap keeps TikTok's animation", 200, sheet.duration);
+
+        sheet.bind();
+        waitOut();
+        assertEquals(2, sheet.clicks);
+        assertEquals("the tap for the reader has none", 0, sheet.duration);
+        assertEquals("only that tap", 200, ExpandedComments.stretchDuration(200));
+    }
+
+    @Test public void a_sheet_drawn_at_one_height_is_tapped_a_few_frames_in() {
+        Settings.COMMENTS_LEFT_EXPANDED.save(true);
+        Sheet sheet = shown(screen / 2);
+        sheet.bind();
+        drawFrames(sheet, ExpandedComments.STEADY_FRAMES - 1);
+        assertEquals("one frame short", 0, sheet.clicks);
+        drawFrames(sheet, 1);
+        assertEquals("tapped long before the wait runs out", 1, sheet.clicks);
+        assertEquals(0, sheet.duration);
+        waitOut();
+        assertEquals("and only once", 1, sheet.clicks);
+    }
+
+    @Test public void frames_drawn_while_the_sheet_still_grows_start_the_count_again() {
+        Settings.COMMENTS_LEFT_EXPANDED.save(true);
+        Sheet sheet = shown(screen / 3);
+        sheet.bind();
+        drawFrames(sheet, ExpandedComments.STEADY_FRAMES - 1);
+        sheet.view.getLayoutParams().height = screen / 2;
+        sheet.view.requestLayout();
+        settle(20);
+        // The frame that laid out the new height may have counted as one.
+        drawFrames(sheet, ExpandedComments.STEADY_FRAMES - 2);
+        assertEquals("the frames at the old height don't count", 0, sheet.clicks);
+        drawFrames(sheet, 2);
+        assertEquals(1, sheet.clicks);
+    }
+
+    /** What the window does each frame it draws: pre-draw, then whatever that posted. */
+    private void drawFrames(Sheet sheet, int count) {
+        for (int i = 0; i < count; i++) sheet.view.getViewTreeObserver().dispatchOnPreDraw();
+        shadowOf(Looper.getMainLooper()).idle();
     }
 
     @Test public void stretched_means_nine_tenths_of_the_screen_or_more() {

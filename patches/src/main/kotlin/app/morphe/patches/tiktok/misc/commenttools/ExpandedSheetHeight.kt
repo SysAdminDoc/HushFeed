@@ -105,6 +105,49 @@ internal fun MutableMethod.resolveExpandedSheetHeight(): CommentToolsWrite {
 }
 
 /**
+ * Where the expand click sets the length of the animation that stretches the sheet: the index of
+ * the first `setDuration` after the first `ofInt`, and the low register of the long it takes.
+ * Throws when the stretch has no such call before the click's second animation, or when the long
+ * is out of a 4-bit pair, so a click shaped another way fails at patch time.
+ */
+internal fun Method.stretchDurationSite(): Pair<Int, Int> {
+    fun fail(why: String): Nothing = throw PatchException("Comment tools: the expand click $why.")
+    val instructions = implementation?.instructions?.toList() ?: fail("has no body")
+    fun calls(at: Int, owner: String, name: String) =
+        instructions[at].getReference<MethodReference>()?.let { it.definingClass == owner && it.name == name } == true
+    val animators = instructions.indices.filter { calls(it, "Landroid/animation/ValueAnimator;", "ofInt") }
+    val first = animators.firstOrNull() ?: fail("no longer animates the sheet")
+    val end = animators.getOrNull(1) ?: instructions.size
+    val site = (first + 1 until end).firstOrNull { calls(it, "Landroid/animation/ValueAnimator;", "setDuration") }
+        ?: fail("no longer sets how long the sheet takes to stretch")
+    val call = instructions[site] as FiveRegisterInstruction
+    if (call.registerCount != 3 || call.registerE != call.registerD + 1 || call.registerE > 15) {
+        fail("keeps the stretch's length out of a 4-bit register pair")
+    }
+    if (isBranchTarget(site)) fail("is branched onto at the stretch's length")
+    return site to call.registerD
+}
+
+/**
+ * Remember expanded comments opens the sheet at full height in one step (#558): the length of
+ * the stretch goes through ExpandedComments.stretchDuration, which takes it to 0 for a tap made
+ * for the reader. Looked up again at write time, since the writes before it move the click.
+ */
+internal fun MutableMethod.resolveInstantStretch(): CommentToolsWrite {
+    stretchDurationSite()
+    return {
+        val (site, low) = stretchDurationSite()
+        addInstructions(
+            site,
+            """
+                invoke-static {v$low, v${low + 1}}, $EXPANDED_COMMENTS_DESCRIPTOR->stretchDuration(J)J
+                move-result-wide v$low
+            """,
+        )
+    }
+}
+
+/**
  * The expand click's two writes of the container's expanded flag (`LLLLIIL` on 48.0.4), true as
  * it stretches the sheet and false as it lets it back down, as the index of each write and the
  * register it writes. Throws on any other count, so a click that keeps its state some other way

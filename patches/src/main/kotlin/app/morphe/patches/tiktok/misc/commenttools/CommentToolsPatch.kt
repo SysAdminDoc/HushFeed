@@ -515,6 +515,9 @@ val commentToolsPatch = bytecodePatch(
                 CommentSheetExpandClickFingerprint.method
                     .resolveRememberExpandedComments(mutableClassDefBy(COMMENT_PAGE_CONTAINER).methods)
             },
+            // The tap Remember expanded comments makes stretches the sheet with no animation, so
+            // the comments don't show at half height first (#558).
+            { CommentSheetExpandClickFingerprint.method.resolveInstantStretch() },
         )
     }
 }

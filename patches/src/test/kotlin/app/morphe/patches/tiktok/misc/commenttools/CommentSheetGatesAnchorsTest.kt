@@ -5,6 +5,7 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.absettings.APP_AB_INT
 import app.morphe.patches.tiktok.misc.absettings.MethodShape
 import app.morphe.takes
@@ -21,6 +22,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -216,6 +218,57 @@ class CommentSheetGatesAnchorsTest {
                     (set as? FiveRegisterInstruction)?.registerC == firstArgument
             },
         )
+    }
+
+    /**
+     * #558 follow-up: Remember expanded comments stretches the sheet in one step. The length the
+     * stretch takes is the 200 ms the first animation is given, and the hook sits on that call
+     * with the length in a 4-bit pair, after the height and flag hooks the patch writes first.
+     */
+    @Test
+    fun `the stretch's length can be cut where the click sets it`() = Fixtures.forEachDeclared { apk ->
+        val version = Fixtures.versionOf(apk)
+        val classes = classes(apk)
+        val (listener, click) = classes.values.flatMap { classDef ->
+            classDef.methods.filter { CommentSheetExpandClickFingerprint.takes(it, classDef) }.map { classDef to it }
+        }.single()
+        val code = click.code()
+        val (site, low) = click.stretchDurationSite()
+        val length = (lastWrite(code, site, low) as? WideLiteralInstruction)?.wideLiteral
+        assertEquals("$version: the stretch's length", 200L, length)
+        val writes = click.expandFlagWrites()
+        assertTrue(
+            "$version: the length is no longer set on the way that stretches the sheet",
+            click.expandedSheetSite().index < site && site < writes.last().first,
+        )
+
+        // The writes in the patch's order, on one copy of the click.
+        val hooked = MutableMethod(click)
+        val container = classes.getValue(CONTAINER).methods.map(::MutableMethod)
+        val height = hooked.resolveExpandedSheetHeight()
+        val remember = hooked.resolveRememberExpandedComments(container)
+        val instant = hooked.resolveInstantStretch()
+        height(); remember(); instant()
+        val after = hooked.code()
+        val hook = after.indexOfFirst { it.getReference<MethodReference>()?.name == "stretchDuration" }
+        assertTrue("$version: the stretch hook is missing", hook >= 0)
+        assertEquals("$version: only one", 1, after.count { it.getReference<MethodReference>()?.name == "stretchDuration" })
+        assertEquals("$version: the length it takes", low to low + 1, (after[hook] as FiveRegisterInstruction).let { it.registerC to it.registerD })
+        assertEquals(Opcode.MOVE_RESULT_WIDE, after[hook + 1].opcode)
+        assertEquals(low, (after[hook + 1] as OneRegisterInstruction).registerA)
+        assertEquals("$version: the call it feeds", "setDuration", after[hook + 2].getReference<MethodReference>()?.name)
+        assertTrue(
+            "$version: the sheet's height hook no longer comes before the stretch hook",
+            after.indexOfFirst { it.getReference<MethodReference>()?.name == "expandedHeight" } in 0 until hook,
+        )
+        assertEquals("$version: ${listener.type} lost lines", code.kinds().size + 4 + 2 + 2, after.kinds().size)
+    }
+
+    private fun List<Instruction>.kinds(): List<Opcode> = filter { it.opcode != Opcode.NOP }.map {
+        when (it.opcode) {
+            Opcode.GOTO_16, Opcode.GOTO_32 -> Opcode.GOTO
+            else -> it.opcode
+        }
     }
 
     /**

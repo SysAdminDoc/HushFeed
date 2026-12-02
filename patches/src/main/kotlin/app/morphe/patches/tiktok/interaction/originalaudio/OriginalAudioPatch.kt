@@ -12,10 +12,16 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val PATCH = "Play original audio"
 internal const val ORIGINAL_AUDIO = "Lapp/morphe/extension/tiktok/playback/OriginalAudio;"
@@ -49,6 +55,76 @@ internal object TranslatedVideoFingerprint : Fingerprint(
     returnType = TRANSLATED_VIDEO,
     parameters = emptyList(),
 )
+
+/**
+ * The player's switch to the sound of a post in another language (X.02yp.LJLLL on 48.0.4, which
+ * logs "switchAudioLanguage"), the third way a dub reaches the player (#463). TikTok dubs some
+ * mini dramas on its servers: every dub is an extra audio stream in the post's own video, with
+ * no dub track and no dubbed copy, and TikTok switches the playing video to the stream in the
+ * app's language as the video is prepared and again when its "AI dubbed" label shows. Both go
+ * through this method, which looks the language up among the video's streams and keeps the
+ * language of the stream that isn't a dub, so it can switch back.
+ */
+internal object AudioLanguageSwitchFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/lang/String;"),
+    strings = listOf("Enter switchAudioLanguage, languageCode="),
+)
+
+/** The switch's own log label for the language of the video's undubbed stream. */
+private const val ORIGINAL_LANGUAGE_LABEL = ", mOriginalLanguageCode="
+
+/**
+ * Where the switch keeps the original language: [holder], a field of the switch's class read
+ * from `this`, and [original], the String field of the holder's class it logs after
+ * [ORIGINAL_LANGUAGE_LABEL].
+ */
+internal data class AudioLanguageFields(val holder: FieldReference, val original: FieldReference)
+
+private fun FieldReference.smali() = "$definingClass->$name:$type"
+
+internal fun audioLanguageFields(switch: Method): AudioLanguageFields {
+    val code = switch.implementation?.instructions?.toList() ?: emptyList()
+    val label = code.indexOfFirst {
+        ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == ORIGINAL_LANGUAGE_LABEL
+    }
+    if (label < 0) throw PatchException("$PATCH: the audio language switch doesn't log its original language.")
+    val original = code.drop(label + 1).firstNotNullOfOrNull { instruction ->
+        if (instruction.opcode != Opcode.IGET_OBJECT) return@firstNotNullOfOrNull null
+        ((instruction as ReferenceInstruction).reference as FieldReference).takeIf { it.type == "Ljava/lang/String;" }
+    } ?: throw PatchException("$PATCH: the audio language switch's original language wasn't found.")
+    val holders = code.mapNotNull { instruction ->
+        if (instruction.opcode != Opcode.IGET_OBJECT) return@mapNotNull null
+        ((instruction as ReferenceInstruction).reference as FieldReference).takeIf {
+            it.definingClass == switch.definingClass && it.type == original.definingClass
+        }
+    }.distinctBy { it.smali() }
+    val holder = holders.singleOrNull()
+        ?: throw PatchException("$PATCH: expected one holder of the original language in the audio language switch, found ${holders.size}")
+    return AudioLanguageFields(holder, original)
+}
+
+/**
+ * Hands the language TikTok asks for, and the video's original one, to the extension first thing,
+ * and goes on with the language it answers. v0 is free there, before the method's own code. Its
+ * reads and the call are 4-bit forms, so the method's registers have to stay below v16.
+ */
+internal fun MutableMethod.passAudioLanguageThroughExtension(fields: AudioLanguageFields) {
+    val registers = implementation!!.registerCount
+    if (AccessFlags.STATIC.isSet(accessFlags)) throw PatchException("$PATCH: the audio language switch is static.")
+    if (registers > 16) throw PatchException("$PATCH: the audio language switch uses v$registers registers, past its hook's reach.")
+    if (registers - 2 < 1) throw PatchException("$PATCH: the audio language switch has no free register.")
+    if (isBranchTarget(0)) throw PatchException("$PATCH: a branch lands on the audio language switch's first instruction.")
+    addInstructions(
+        0,
+        """
+            iget-object v0, p0, ${fields.holder.smali()}
+            iget-object v0, v0, ${fields.original.smali()}
+            invoke-static {p1, v0}, $ORIGINAL_AUDIO->audioLanguage(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+            move-result-object p1
+        """,
+    )
+}
 
 /**
  * Runs [smali] for the returned register right before each return of a getter. Calls made from
@@ -94,11 +170,14 @@ val originalAudioPatch = bytecodePatch(
     execute {
         val dubTracks = DubTracksFingerprint.method
         val translatedVideo = TranslatedVideoFingerprint.method
+        val languageFields = audioLanguageFields(AudioLanguageSwitchFingerprint.originalMethod)
+        val languageSwitch = AudioLanguageSwitchFingerprint.method
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOriginalAudio()V",
         )
         dubTracks.passDubTracksThroughExtension()
         translatedVideo.passTranslatedVideoThroughExtension()
+        languageSwitch.passAudioLanguageThroughExtension(languageFields)
     }
 }

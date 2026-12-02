@@ -11,12 +11,14 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
- * Whether TikTok sees a post's AI dubs. A dub reaches a post two ways (mini dramas and other videos
- * TikTok dubs automatically): a track in the app's language, read through Audio.getTtsInfos, or a
- * whole dubbed copy of the video, read through Aweme.getTranslatedVideo. With the switch on both
- * answer null, the state of a post TikTok never dubbed, so the post's own video and sound play, a
- * save keeps them too, and no dub label shows. Read as each video is prepared, so the switch needs
- * no restart. Paused, the switch answers off.
+ * Whether TikTok sees a post's AI dubs. A dub reaches a post three ways (mini dramas and other
+ * videos TikTok dubs automatically): a track in the app's language, read through
+ * Audio.getTtsInfos, a whole dubbed copy of the video, read through Aweme.getTranslatedVideo, or
+ * an extra audio stream in the post's own video that the player switches to. With the switch on
+ * the first two answer null, the state of a post TikTok never dubbed, so the post's own video and
+ * sound play, a save keeps them too, and no dub label shows, and the third switches to the
+ * original stream instead. Read as each video is prepared, so the switch needs no restart.
+ * Paused, the switch answers off.
  */
 @SuppressWarnings({"unused", "rawtypes"})
 public final class OriginalAudio {
@@ -40,5 +42,18 @@ public final class OriginalAudio {
         if (translated == null || !on()) return translated;
         Logger.printDebug(() -> "Play original audio: left out a dubbed copy of the video");
         return null;
+    }
+
+    /**
+     * The language a playing video's sound switches to. A dub TikTok makes on its servers is an
+     * extra audio stream in the post's own video, and TikTok asks for the stream in the app's
+     * language; on, the answer is the language of the stream that isn't a dub, which switches a
+     * dubbed video back. A null original is one the player doesn't know, and then nothing
+     * switches (#463).
+     */
+    public static String audioLanguage(String requested, String original) {
+        if (requested == null || requested.equals(original) || !on()) return requested;
+        Logger.printDebug(() -> "Play original audio: kept " + original + " over the " + requested + " dub");
+        return original;
     }
 }

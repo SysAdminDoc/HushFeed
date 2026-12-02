@@ -50,6 +50,7 @@ Every Hushfeed release, newest first.
 * New `Activity status log` patch with a `Keep an activity log` switch under Inbox. It keeps the times TikTok showed people in your inbox as active, on this phone only, and `Show the activity log` lists them, newest first. TikTok only sends this for people who share their activity status with you. Off by default (#594).
 * Diagnostics no longer call every follow TikTok accepted a failed request. TikTok 48.0.4 keeps the HTTP status somewhere new, so follows came out as `response_not_success`, and likes, LIVE comments and LIVE likes had no status at all (#579).
 * `Show exact LIVE battle scores` now turns TikTok's cap off where a battle's rule first comes in from the server, before anything reads it. The supporters list takes the rule from there too, so it can show whole numbers where it said 1M+ (#552).
+* `Play original audio` now covers mini dramas TikTok dubs on its servers. There every dub is an extra sound track inside the episode itself, and TikTok switched to the one in your app language as the episode started, so the dub came back even with the switch on. Now it switches to the episode's own language instead (#463).
 
 ### Build
 

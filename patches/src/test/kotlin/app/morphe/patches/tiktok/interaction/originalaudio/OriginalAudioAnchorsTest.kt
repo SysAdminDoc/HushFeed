@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.interaction.originalaudio
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -13,29 +14,41 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22x
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableStringReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
+private const val SWITCH = "LX/Switch;"
+private const val HOLDER = "LX/Holder;"
+
 /**
  * Play original audio's anchors on each declared build: the feed model's getters for a post's dub
- * tracks and for its dubbed copy, the two ways a dub reaches the player. Each hook is applied to
- * the real getter, and neither field may have another reader in the app that plays or saves
- * video, or a dub could still get around it.
+ * tracks and for its dubbed copy, and the player's switch between a video's own audio streams,
+ * the three ways a dub reaches the player. Each hook is applied to the real method, and neither
+ * field may have another reader in the app that plays or saves video, or a dub could still get
+ * around it.
  */
 class OriginalAudioAnchorsTest {
     @Test
@@ -140,6 +153,137 @@ class OriginalAudioAnchorsTest {
             }
             assertTrue("$version: other readers of the dubbed copy: $others", others.isEmpty())
         }
+    }
+
+    /**
+     * A dub made on TikTok's servers is a stream of the post's own video, so neither getter sees
+     * it; the player's language switch does, and it looks up the language it's handed (#463).
+     */
+    @Test
+    fun `the audio language switch is on every build and looks up the language the extension answers`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val taken = methodsLoading(apk, "Enter switchAudioLanguage, languageCode=")
+                .filter { (classDef, method) -> AudioLanguageSwitchFingerprint.takes(method, classDef) }
+            assertEquals("$version: audio language switches matched", 1, taken.size)
+            val stockMethod = taken.single().second
+            val fields = audioLanguageFields(stockMethod)
+            assertEquals(stockMethod.definingClass, fields.holder.definingClass)
+            assertEquals("$version: the holder is the original language's class", fields.original.definingClass, fields.holder.type)
+            assertEquals("Ljava/lang/String;", fields.original.type)
+
+            val switch = MutableMethod(stockMethod)
+            val registers = switch.implementation!!.registerCount
+            val self = registers - 2
+            val language = registers - 1
+            val before = switch.implementation!!.instructions.toList()
+            val first = before.first()
+            assertEquals("$version: the switch reads the holder first", Opcode.IGET_OBJECT, first.opcode)
+            assertEquals(self, (first as TwoRegisterInstruction).registerB)
+            assertEquals(fields.holder.name, first.getReference<FieldReference>()?.name)
+            val lookups = before.filter { instruction ->
+                instruction.getReference<MethodReference>()?.let { it.name == "containsKey" || it.name == "get" } == true &&
+                    (instruction as? FiveRegisterInstruction)?.registerD == language
+            }
+            assertTrue("$version: the switch never looks up the language it's handed", lookups.isNotEmpty())
+
+            switch.passAudioLanguageThroughExtension(fields)
+            val after = switch.implementation!!.instructions.toList()
+            assertEquals("$version: two reads, a call and its result added", before.size + 4, after.size)
+            val holderRead = after[0] as TwoRegisterInstruction
+            assertEquals(Opcode.IGET_OBJECT, after[0].opcode)
+            assertEquals(0, holderRead.registerA)
+            assertEquals(self, holderRead.registerB)
+            assertEquals(fields.holder.name, after[0].getReference<FieldReference>()?.name)
+            val originalRead = after[1] as TwoRegisterInstruction
+            assertEquals(Opcode.IGET_OBJECT, after[1].opcode)
+            assertEquals(0, originalRead.registerA)
+            assertEquals(0, originalRead.registerB)
+            assertEquals(fields.original.name, after[1].getReference<FieldReference>()?.name)
+            val call = after[2] as FiveRegisterInstruction
+            assertEquals(Opcode.INVOKE_STATIC, after[2].opcode)
+            assertEquals(2, call.registerCount)
+            assertEquals("$version: TikTok's language goes first", language, call.registerC)
+            assertEquals(0, call.registerD)
+            val target = after[2].getReference<MethodReference>()!!
+            assertEquals(ORIGINAL_AUDIO, target.definingClass)
+            assertEquals("audioLanguage", target.name)
+            assertEquals(listOf("Ljava/lang/String;", "Ljava/lang/String;"), target.parameterTypes.map(CharSequence::toString))
+            assertEquals("Ljava/lang/String;", target.returnType)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, after[3].opcode)
+            assertEquals("$version: the answer replaces TikTok's language", language, (after[3] as OneRegisterInstruction).registerA)
+            assertEquals(
+                before.map { it.opcode }.filter { it != Opcode.NOP },
+                after.drop(4).map { it.opcode }.filter { it != Opcode.NOP },
+            )
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(switch))
+        }
+    }
+
+    @Test
+    fun `a switch that doesn't log its original language stops the patch`() {
+        val failure = assertThrows(PatchException::class.java) {
+            audioLanguageFields(switch(holderRead(), ImmutableInstruction10x(Opcode.RETURN_VOID)))
+        }
+        assertTrue(failure.message!!.contains("doesn't log its original language"))
+    }
+
+    @Test
+    fun `a switch with two holders of the original language stops the patch`() {
+        val failure = assertThrows(PatchException::class.java) {
+            audioLanguageFields(
+                switch(
+                    holderRead(), holderRead(name = "other"), label(), originalRead(),
+                    ImmutableInstruction10x(Opcode.RETURN_VOID),
+                ),
+            )
+        }
+        assertTrue(failure.message!!.contains("found 2"))
+    }
+
+    @Test
+    fun `a switch past v15 stops the patch before its hook goes in`() {
+        val wide = switch(holderRead(), label(), originalRead(), ImmutableInstruction10x(Opcode.RETURN_VOID), registers = 17)
+        val fields = audioLanguageFields(wide)
+        assertEquals("o", fields.original.name)
+        assertEquals("h", fields.holder.name)
+        val failure = assertThrows(PatchException::class.java) { MutableMethod(wide).passAudioLanguageThroughExtension(fields) }
+        assertTrue(failure.message!!.contains("past its hook's reach"))
+    }
+
+    private fun holderRead(name: String = "h") = ImmutableInstruction22c(
+        Opcode.IGET_OBJECT, 5, 7, ImmutableFieldReference(SWITCH, name, HOLDER),
+    )
+
+    private fun label() = ImmutableInstruction21c(
+        Opcode.CONST_STRING, 0, ImmutableStringReference(", mOriginalLanguageCode="),
+    )
+
+    private fun originalRead() = ImmutableInstruction22c(
+        Opcode.IGET_OBJECT, 0, 5, ImmutableFieldReference(HOLDER, "o", "Ljava/lang/String;"),
+    )
+
+    private fun switch(vararg body: Instruction, registers: Int = 9) = ImmutableMethod(
+        SWITCH, "s", listOf(ImmutableMethodParameter("Ljava/lang/String;", null, null)), "V",
+        AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, null, null,
+        ImmutableMethodImplementation(registers, body.toList(), null, null),
+    )
+
+    /** Every method of the build that loads [string], with its class. */
+    private fun methodsLoading(apk: java.io.File, string: String): List<Pair<ClassDef, Method>> {
+        val found = ArrayList<Pair<ClassDef, Method>>()
+        val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+        for (entry in container.dexEntryNames) {
+            for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                for (method in classDef.methods) {
+                    val loads = method.implementation?.instructions?.any {
+                        it.getReference<StringReference>()?.string == string
+                    } == true
+                    if (loads) found += classDef to method
+                }
+            }
+        }
+        return found
     }
 
     @Test

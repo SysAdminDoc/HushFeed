@@ -1,5 +1,6 @@
 package app.morphe.extension.tiktok.playback;
 
+import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
@@ -89,6 +90,29 @@ public class OriginalAudioTest {
 
         SettingsStatus.originalAudioEnabled = false;
         assertSame(copy, OriginalAudio.translatedVideo(copy));
+    }
+
+    /**
+     * A dub TikTok makes on its servers is a stream of the video itself, and the player switches
+     * to the one in the app's language. On, it switches to the video's own language (#463).
+     */
+    @Test public void aDubbedStreamSwitchGoesToTheOriginalOnlyWhileTheSwitchIsOn() {
+        assertEquals("id", OriginalAudio.audioLanguage("id", "ko"));
+
+        Settings.ORIGINAL_AUDIO.save(true);
+        assertEquals("ko", OriginalAudio.audioLanguage("id", "ko"));
+        assertEquals("ko", OriginalAudio.audioLanguage("ko", "ko"));
+        // No known original: nothing to switch to, so the player finds nothing and stays put.
+        assertNull(OriginalAudio.audioLanguage("id", null));
+        // TikTok asking for no language at all stays a request for none.
+        assertNull(OriginalAudio.audioLanguage(null, "ko"));
+
+        setPaused(true);
+        assertEquals("id", OriginalAudio.audioLanguage("id", "ko"));
+        setPaused(false);
+
+        SettingsStatus.originalAudioEnabled = false;
+        assertEquals("id", OriginalAudio.audioLanguage("id", "ko"));
     }
 
     private static void setPaused(boolean value) {

@@ -1354,9 +1354,16 @@ public final class FeedItemsFilter {
     public static FeedItemList filterCachedFeedList(FeedItemList feedItemList) {
         if (feedItemList == null || feedItemList.items == null) return null;
         markMainFeed(feedItemList);
+        SeenVideoHistory.awaitLoad(COLD_START_SEEN_WAIT_MS);
         filterCachedFeedItems("FeedItemList:cold-cache", feedItemList);
         return feedItemList.items.isEmpty() ? null : feedItemList;
     }
+
+    /**
+     * How long a list cached for a cold start waits for the seen record. TikTok reads that cache
+     * on a worker thread as it starts, before anything else asked for the record (#585).
+     */
+    static final long COLD_START_SEEN_WAIT_MS = 1_000;
 
     public static FeedItemList filterOfflineFeedList(FeedItemList feedItemList) {
         if (feedItemList == null || feedItemList.items == null) return null;
@@ -1379,6 +1386,7 @@ public final class FeedItemsFilter {
         }
         if (!Settings.FILTER_OFFLINE_FALLBACK_VIDEOS.get()) return feedItemList;
         markMainFeed(feedItemList);
+        SeenVideoHistory.awaitLoad(COLD_START_SEEN_WAIT_MS);
         filterCachedFeedItems(OFFLINE_FALLBACK_SOURCE, feedItemList);
         return feedItemList.items.isEmpty() ? null : feedItemList;
     }

@@ -280,8 +280,10 @@ public final class CurrentVideoAuthor {
                 // Mute feed videos hears only one of the routes TikTok starts a feed video by;
                 // this change is the one every route passes.
                 app.morphe.extension.tiktok.playback.FeedMute.onCurrentVideo(item.aweme);
+                app.morphe.extension.tiktok.playback.OriginalAudio.onCurrentVideo(item.aweme);
             } else {
                 CurrentVideoSound.clear();
+                app.morphe.extension.tiktok.playback.OriginalAudio.onCurrentVideo(null);
             }
         }
 

@@ -6,12 +6,17 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import android.os.Looper;
+
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.DiagnosticRedactor;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.follow.FollowDiagnostics;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -21,6 +26,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
@@ -118,16 +124,36 @@ public class OriginalAudioTest {
     }
 
     /**
-     * The reporter's drama on an Indonesian account: TikTok sent one sound and listed no dub, while
-     * its captions call Chinese the original. The line says so, so a log proves it without sound.
+     * The reporter's episode on an Indonesian account: TikTok sent one sound and listed no dub,
+     * while its captions call Chinese the original, written zh-Hans on the phone. The report leaves
+     * out every video id, so the line names the video by its length and a pseudonym instead, and
+     * the redactor has nothing in it to take out (#463).
      */
-    @Test public void aPostWithOnlyTheSoundTikTokSentSaysSoAndNamesItsOriginalLanguage() {
+    @Test public void theLineNamesTheVideoOnScreenByItsLengthAndAPseudonymNeverItsId() {
         Post post = post("7673789440308858126");
+        post._video.videoLength = 161_000;
+        post._video.captionModel = captions("zh-Hans", 0L);
+
+        String line = screenLine(post, 3, false);
+        assertEquals("Play original audio: the video on screen, video " + pseudonym("7673789440308858126")
+                + " (2m 41s long), plays the only sound TikTok sent, "
+                + "with no dub track, dubbed copy or dub in its stream listed; "
+                + "its captions name zh-Hans as the original language (3 seconds after it came on screen)", line);
+        assertFalse(line.contains("7673789440308858126"));
+        assertEquals(line, DiagnosticRedactor.redact(line));
+    }
+
+    /** The same episode's captions as another build lists them, by the caption's language id. */
+    @Test public void anOriginalLanguageNamedByItsCaptionsIdReadsTheSame() {
+        Post post = post("7673789440308858127");
+        post._video.videoLength = 9_400;
         post._video.captionModel = captions(null, 1L, caption(23L, "ind-ID"), caption(1L, "cmn-Hans-CN"));
 
-        assertEquals("Play original audio: video 7673789440308858126 plays the only sound TikTok sent, "
+        assertEquals("Play original audio: the video on screen, video " + pseudonym("7673789440308858127")
+                + " (9s long), plays the only sound TikTok sent, "
                 + "with no dub track, dubbed copy or dub in its stream listed; "
-                + "its captions name cmn-Hans-CN as the original language", soundLine(post));
+                + "its captions name cmn-Hans-CN as the original language (15 seconds after it came on screen)",
+                screenLine(post, 15, true));
     }
 
     /** Read from the fields themselves, so what the switch leaves out is still named (#463). */
@@ -141,40 +167,144 @@ public class OriginalAudioTest {
         post.translatedVideo.lang = "id";
         post._video.captionModel = captions("ko", 0L);
 
-        assertEquals("Play original audio: video 1 plays its own sound, left out dub tracks in id, en "
-                + "and a dubbed copy in id; its captions name ko as the original language", soundLine(post));
+        assertEquals("Play original audio: the video on screen, video " + pseudonym("1")
+                + ", plays its own sound, left out dub tracks in id, en and a dubbed copy in id; "
+                + "its captions name ko as the original language (3 seconds after it came on screen)",
+                screenLine(post, 3, false));
     }
 
+    /** With no original language yet the line says it's early, and the last look says none. */
     @Test public void aStreamThatCarriesDubsSaysTheSwitchToOneGoesBack() {
         Post post = post("2");
         post._video.dVideoModel = "{\"dynamic_dubbed_audios\":[{\"language\":\"id\"}]}";
 
-        assertEquals("Play original audio: video 2 plays its own sound, and its stream carries dubs, "
-                + "so a switch to one goes back to the original; its captions name no original language",
-                soundLine(post));
+        String start = "Play original audio: the video on screen, video " + pseudonym("2")
+                + ", plays its own sound, and its stream carries dubs, so a switch to one goes back to the original; ";
+        assertEquals(start + "its captions name no original language yet "
+                + "(3 seconds after it came on screen, looked at again at 15 seconds)", screenLine(post, 3, false));
+        assertEquals(start + "its captions name no original language (15 seconds after it came on screen)",
+                screenLine(post, 15, true));
     }
 
-    @Test public void theLineIsLoggedOncePerPostOnlyWithTheSwitchAndDiagnosticsOn() {
+    /**
+     * On the phone one open of the episode logged three lines with two answers: TikTok prepares a
+     * post before it shows and again as it plays, and only the second carried its captions. The
+     * line waits for the video on screen, says when it's early, and settles once (#463).
+     */
+    @Test public void aVideoWhoseCaptionsArriveLaterGetsAnEarlyLineThenOneSettledLine() {
+        logging(true);
+        try {
+            Post loaded = post("7673789440308858126");
+            loaded._video.videoLength = 161_000;
+            notePost(loaded);
+            onCurrentVideo(loaded);
+            idleFor(2_900);
+            String video = "video " + pseudonym("7673789440308858126") + " (2m 41s long)";
+            assertEquals("nothing before 3 seconds", 0, linesFor(video));
+
+            idleFor(100);
+            assertEquals(1, linesFor(video));
+            assertTrue(lastLine().endsWith("its captions name no original language yet "
+                    + "(3 seconds after it came on screen, looked at again at 15 seconds)"));
+
+            // TikTok turns the post into its player model again as it plays, captions and all.
+            Post playing = post("7673789440308858126");
+            playing._video.captionModel = captions("zh-Hans", 0L);
+            notePost(playing);
+            onCurrentVideo(loaded);
+            idleFor(12_000);
+            assertEquals(2, linesFor(video));
+            assertTrue(lastLine().endsWith(
+                    "its captions name zh-Hans as the original language (15 seconds after it came on screen)"));
+
+            idleFor(60_000);
+            assertEquals("one settled line per play", 2, linesFor(video));
+        } finally {
+            logging(false);
+        }
+    }
+
+    /** A video that came with its captions settles at the first look, with one line. */
+    @Test public void aVideoWithItsCaptionsGetsOneLine() {
+        logging(true);
+        try {
+            Post post = post("7000000000000000001");
+            post._video.captionModel = captions("ko", 0L);
+            onCurrentVideo(post);
+            idleFor(60_000);
+            assertEquals(1, linesFor("video " + pseudonym("7000000000000000001")));
+            assertTrue(lastLine().endsWith("ko as the original language (3 seconds after it came on screen)"));
+        } finally {
+            logging(false);
+        }
+    }
+
+    /** Posts loaded ahead of the one on screen are never named on their own (#463). */
+    @Test public void videosLoadedAheadAreNeverLogged() {
+        logging(true);
+        try {
+            notePost(post("7000000000000000002"));
+            notePost(post("7000000000000000003"));
+            idleFor(60_000);
+            assertEquals(0, linesFor("Play original audio"));
+        } finally {
+            logging(false);
+        }
+    }
+
+    /** A video swiped past before the first look gets no line, and the next one gets its own. */
+    @Test public void aVideoLeftBeforeThreeSecondsGetsNoLine() {
+        logging(true);
+        try {
+            onCurrentVideo(post("7000000000000000004"));
+            idleFor(1_000);
+            Post next = post("7000000000000000005");
+            next._video.captionModel = captions("ko", 0L);
+            onCurrentVideo(next);
+            idleFor(60_000);
+            assertEquals(0, linesFor("video " + pseudonym("7000000000000000004")));
+            assertEquals(1, linesFor("video " + pseudonym("7000000000000000005")));
+        } finally {
+            logging(false);
+        }
+    }
+
+    @Test public void theLineIsLoggedOnlyWithTheSwitchAndDiagnosticsOn() {
         BaseSettings.DEBUG.save(true);
         ShadowLog.clear();
         try {
-            Post post = post("4242");
-            notePost(post);
-            assertEquals("switch off", 0, linesFor("video 4242 "));
+            onCurrentVideo(post("4242"));
+            idleFor(60_000);
+            assertEquals("switch off", 0, linesFor("Play original audio"));
 
             Settings.ORIGINAL_AUDIO.save(true);
             BaseSettings.DEBUG.save(false);
-            notePost(post);
-            assertEquals("diagnostics off", 0, linesFor("video 4242 "));
+            onCurrentVideo(post("4243"));
+            idleFor(60_000);
+            assertEquals("diagnostics off", 0, linesFor("Play original audio"));
 
             BaseSettings.DEBUG.save(true);
-            notePost(post);
-            notePost(post);
-            assertEquals("TikTok prepares a post more than once", 1, linesFor("video 4242 "));
+            Post post = post("4244");
+            post._video.captionModel = captions("ko", 0L);
+            onCurrentVideo(post);
+            idleFor(60_000);
+            assertEquals(1, linesFor("video " + pseudonym("4244")));
         } finally {
+            onCurrentVideo(null);
             BaseSettings.DEBUG.resetToDefault();
             ShadowLog.clear();
         }
+    }
+
+    private static void logging(boolean on) {
+        if (on) {
+            BaseSettings.DEBUG.save(true);
+            Settings.ORIGINAL_AUDIO.save(true);
+        } else {
+            onCurrentVideo(null);
+            BaseSettings.DEBUG.resetToDefault();
+        }
+        ShadowLog.clear();
     }
 
     private static int linesFor(String text) {
@@ -185,9 +315,31 @@ public class OriginalAudioTest {
         return lines;
     }
 
-    // Called by name so these tests compile against a build without the line.
-    private static String soundLine(Object post) {
-        return ReflectionHelpers.callStaticMethod(OriginalAudio.class, "soundLine",
+    private static String lastLine() {
+        String last = null;
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+            if (item.msg != null && item.msg.contains("Play original audio")) last = item.msg;
+        }
+        return last;
+    }
+
+    private static String pseudonym(String aid) {
+        return FollowDiagnostics.pseudonym(aid).substring(0, 12);
+    }
+
+    private static void idleFor(long millis) {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(millis));
+    }
+
+    // Called by name so these tests compile against a build without them.
+    private static String screenLine(Object post, long seconds, boolean last) {
+        return ReflectionHelpers.callStaticMethod(OriginalAudio.class, "screenLine",
+                ClassParameter.from(Object.class, post), ClassParameter.from(long.class, seconds),
+                ClassParameter.from(boolean.class, last));
+    }
+
+    private static void onCurrentVideo(Object post) {
+        ReflectionHelpers.callStaticMethod(OriginalAudio.class, "onCurrentVideo",
                 ClassParameter.from(Object.class, post));
     }
 
@@ -249,6 +401,7 @@ public class OriginalAudioTest {
     }
 
     public static final class Video {
+        public int videoLength;
         public String dVideoModel;
         public CaptionModel captionModel;
     }

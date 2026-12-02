@@ -24,6 +24,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -480,7 +481,17 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
                 }
             }
         }
+        // What TikTok's image loader itself saw: addresses, where they came from, and its answers (#415).
+        if (logDiagnosticsOn()) lines.addAll(ImageRoutes.lines());
         return lines;
+    }
+
+    private static boolean logDiagnosticsOn() {
+        try {
+            return BaseSettings.DEBUG.get();
+        } catch (RuntimeException unreadable) {
+            return false;
+        }
     }
 
     private static String plural(long count, String one, String many) {
@@ -501,5 +512,6 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
         URI_METHODS.clear();
         installed = false;
         NetworkStackSim.resetForTests();
+        ImageRoutes.resetForTests();
     }
 }

@@ -166,6 +166,9 @@ val simSpoofPatch = bytecodePatch(
         val networkStack = planNetworkStackHooks(allClasses.asSequence()) { classDefByOrNull(it) }
         // The image server addresses a feed response picks follow the same SIM (#415).
         val feedAddresses = planFeedAddressHook(classDefByOrNull(FEED_COMPOSER))
+        // What the image loader below Fresco saw, for the report with Log diagnostics on (#415).
+        // Each one that's missing is left out, since it only adds report lines.
+        val imageRoutes = planImageRouteHooks { classDefByOrNull(it) }
 
         val replacements = mapOf(
             "getSimCountryIso" to "getCountryIso",
@@ -256,5 +259,8 @@ val simSpoofPatch = bytecodePatch(
                 .writeNetworkStackHook(hook.bridge)
         }
         mutableClassDefBy(FEED_COMPOSER).findMutableMethodOf(feedAddresses.method).writeFeedAddressHook()
+        imageRoutes.forEach { hook ->
+            mutableClassDefBy(hook.method.definingClass).findMutableMethodOf(hook.method).writeImageRouteHook(hook.spec)
+        }
     }
 }

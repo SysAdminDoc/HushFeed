@@ -30,6 +30,7 @@ Every Hushfeed release, newest first.
 * That section also covers signing in. It names the last sign-in step TikTok turned down, like a code it won't send, with TikTok's error code and the reason it gave, and says when TikTok asked for a puzzle. Nothing from a sign-in TikTok accepted goes in it (#455).
 * New `Country code letters` picker on the Feed screen page, under the flag rows. With `Three letters` picked, a country's code shows the way ISO 3166 writes it in three letters, like USA, PNG or NZL, by the creator's name, by a commenter's time and in Account facts. `Keep two letters for` lists the countries that stay at two, like FJ for Fiji. It starts on two letters (#592).
 * New `Accent color` picker on the App page, under Appearance, in builds patched with `Accent color`. It switches TikTok's buttons and red text between TikTok's red, blue, green, purple, orange and teal without patching again, and `As patched` keeps the color picked while patching. The follow plus, the unread dots and the like and save colors keep the color you patched with. A new pick needs a restart (#591).
+* `Sanitize sharing links` works in TikTok Lite. Links you share or copy there come out as the full link with the tracking taken off, instead of the short link Lite makes, and `Swap the website in shared links` works there too. Its rows are on the Privacy page, under Links. With `Clean up shared links` off, Lite makes its usual short link (#588).
 
 ### Bug Fixes
 

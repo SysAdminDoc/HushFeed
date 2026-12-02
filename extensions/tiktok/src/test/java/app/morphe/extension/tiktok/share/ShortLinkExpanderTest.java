@@ -215,6 +215,36 @@ public class ShortLinkExpanderTest {
         }
     }
 
+    /**
+     * #588: TikTok Lite's builders make the short link themselves, right after asking. They're
+     * handed the clean link, and left to build their own only when nothing would change it.
+     */
+    @Test public void tikTokLitesBuildersMakeTheirOwnLinkOnlyWhenNothingChangesIt() {
+        String full = VIDEO + "?u_code=abc&share_link_id=x";
+        try {
+            assertEquals("Clean up shared links starts on", VIDEO, ShareUrlSanitizer.rewriteLiteShareUrl(full));
+            assertNull("no link, so Lite's builder has it", ShareUrlSanitizer.rewriteLiteShareUrl(null));
+
+            BaseSettings.SANITIZE_SHARING_LINKS.save(false);
+            assertNull("off: Lite makes TikTok's own link", ShareUrlSanitizer.rewriteLiteShareUrl(full));
+            idle();
+            assertFalse("Copy the full link is off", ShortLinkExpander.watchingShortenedForTests());
+
+            Settings.EXPAND_SHORT_SHARE_LINKS.save(true);
+            assertNull(ShareUrlSanitizer.rewriteLiteShareUrl(full));
+            idle();
+            assertTrue("the short link Lite makes next is waited for", ShortLinkExpander.watchingShortenedForTests());
+            ShortLinkExpander.forgetForTests();
+
+            Settings.CUSTOM_SHARE_DOMAIN.save("vxtiktok.com");
+            assertEquals("a website to swap in still goes in", "https://vxtiktok.com/@nasa/video/7312345678901234567"
+                    + "?u_code=abc&share_link_id=x", ShareUrlSanitizer.rewriteLiteShareUrl(full));
+        } finally {
+            BaseSettings.SANITIZE_SHARING_LINKS.resetToDefault();
+            Settings.CUSTOM_SHARE_DOMAIN.resetToDefault();
+        }
+    }
+
     @Test public void onlyTheSwitchStartsIt() {
         assertFalse(ShortLinkExpander.wants(SHORT));
         Settings.EXPAND_SHORT_SHARE_LINKS.save(true);

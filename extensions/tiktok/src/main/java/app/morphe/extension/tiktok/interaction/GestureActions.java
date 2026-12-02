@@ -1082,6 +1082,55 @@ public final class GestureActions {
         swipeOpener = swipeOpener(Settings.SWIPE_LEFT_ACTION.get());
         swipeTracking = swipeOpener != null && onFeedPage(pager);
         swipeFired = false;
+        if (swipeTracking && swipeOpener == swipeCollectionOpener) noteFavoritesPlace();
+    }
+
+    /**
+     * TikTok's answer to whether something under the finger scrolls the swipe's way (static
+     * LJJJJ on the pager's base on 48.0.4), which the intercept asks before it takes a held swipe,
+     * and the answer it gets. On Following, Home's top tabs can still slide toward For You, so
+     * TikTok's yes handed the swipe to the tabs and a swipe set to comments or a collection
+     * switched to For You instead (#445). The tabs only hold the feed: a view holding the feed
+     * pager under the finger doesn't count here, while a photo carousel in the video, or anything
+     * beside the feed, still does. With no feed under the finger TikTok's answer stands.
+     */
+    public static boolean mainPagerChildScrolls(Object pager, int original, int dx, MotionEvent event) {
+        boolean scrolls = original != 0;
+        if (!scrolls || !swipeHeld || !swipeTracking || swipeFired || swipeOpener == null
+                || !(pager instanceof ViewGroup) || event == null || towardProfile(pager, dx) <= 0) {
+            return scrolls;
+        }
+        int found = scrollsUnder((View) pager, (int) event.getX(), (int) event.getY(), dx, false);
+        return (found & HOLDS_FEED) == 0 ? scrolls : (found & SCROLLS) != 0;
+    }
+
+    private static final int SCROLLS = 1;
+    private static final int HOLDS_FEED = 2;
+
+    /**
+     * The views under a point, walked the way TikTok's check walks them: the last drawn child
+     * first, visible ones only, each asked after what it holds. SCROLLS once one can scroll
+     * against {@code dx}, HOLDS_FEED when the feed pager is among them. A view holding the feed
+     * pager isn't asked itself.
+     */
+    static int scrollsUnder(View view, int x, int y, int dx, boolean self) {
+        int found = FEED_PAGER.equals(view.getClass().getName()) ? HOLDS_FEED : 0;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            int inX = x + view.getScrollX();
+            int inY = y + view.getScrollY();
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                View child = group.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE || inX < child.getLeft() || inX >= child.getRight()
+                        || inY < child.getTop() || inY >= child.getBottom()) {
+                    continue;
+                }
+                found |= scrollsUnder(child, inX - child.getLeft(), inY - child.getTop(), dx, true);
+                if ((found & SCROLLS) != 0) return found;
+            }
+        }
+        if (self && found == 0 && view.canScrollHorizontally(-dx)) found |= SCROLLS;
+        return found;
     }
 
     /** What a left swipe set to this choice opens, or null for one that opens nothing. */
@@ -1273,28 +1322,81 @@ public final class GestureActions {
         return found;
     }
 
+    /** Where Favorites sat in its cell the last time it showed, and the screen size then (#445). */
+    private static int[] shownInCell;
+    private static int shownOnWidth;
+    private static int shownOnHeight;
+
     /**
      * Where the popup goes, as TikTok's own long press measures it: left, top, right and bottom of
-     * the Favorites button in the comment button's cell. Measured by its place in the window rather
-     * than its visible part, since Clear display hides the rail and keeps its layout. The comment
-     * button, right above it on the rail, stands in for a build that moved it, and the right edge
-     * halfway down the screen for a cell with neither.
+     * the Favorites button in the comment button's cell, by its place in the window. The comment
+     * button, right above it on the rail, stands in for a build that moved it.
+     *
+     * <p>Clear display fades the rail out and then hides it, so its place goes stale: the popup
+     * sat lower than a swipe without Clear display put it (#445), and a cell laid out with the
+     * rail already hidden had no place at all. With the rail hidden, the popup goes where
+     * Favorites last showed in its cell on a screen this size, and failing that, the old
+     * measurement, then the right edge halfway down the screen.
      */
     static int[] anchorOf(View button, int width, int height) {
-        View anchor = null;
-        if (button != null) {
-            View cell = cellOf(button);
-            anchor = laidOut(cell, FAVORITE_POPUP_ANCHOR_IDS);
-            if (anchor == null) anchor = laidOut(cell, FAVORITE_BUTTON_IDS);
-            if (anchor == null && button.getWidth() > 0 && button.getHeight() > 0) anchor = button;
+        View cell = button == null ? null : cellOf(button);
+        View favorites = cell == null ? null : laidOut(cell, FAVORITE_POPUP_ANCHOR_IDS);
+        if (favorites == null && cell != null) favorites = laidOut(cell, FAVORITE_BUTTON_IDS);
+        if (favorites != null && showing(favorites, cell)) {
+            int[] place = placeOf(favorites);
+            int[] at = placeOf(cell);
+            shownInCell = new int[]{place[0] - at[0], place[1] - at[1], place[2] - at[0], place[3] - at[1]};
+            shownOnWidth = width;
+            shownOnHeight = height;
+            return place;
         }
-        if (anchor == null) {
-            int side = Math.max(1, width / 8);
-            return new int[]{width - side, height / 2 - side / 2, width, height / 2 + side / 2};
+        boolean buttonLaidOut = button != null && button.getWidth() > 0 && button.getHeight() > 0;
+        if (favorites == null && buttonLaidOut && showing(button, cell)) return placeOf(button);
+        int[] last = shownInCell;
+        if (cell != null && last != null && shownOnWidth == width && shownOnHeight == height) {
+            int[] at = placeOf(cell);
+            return new int[]{at[0] + last[0], at[1] + last[1], at[0] + last[2], at[1] + last[3]};
         }
+        if (favorites != null) return placeOf(favorites);
+        if (buttonLaidOut) return placeOf(button);
+        int side = Math.max(1, width / 8);
+        return new int[]{width - side, height / 2 - side / 2, width, height / 2 + side / 2};
+    }
+
+    /**
+     * At the touch down of a swipe set to a collection: where Favorites shows now, if it does, so
+     * the first swipe made in Clear display already knows where it goes.
+     */
+    static void noteFavoritesPlace() {
+        Activity activity = Utils.getVisibleActivity();
+        if (activity == null) return;
+        OnScreen screen = onScreen(Reflect.string(CurrentVideoAuthor.getAweme(), "getAid", "aid"));
+        if (screen.view == null) return;
+        android.util.DisplayMetrics metrics = activity.getResources().getDisplayMetrics();
+        anchorOf(screen.view, metrics.widthPixels, metrics.heightPixels);
+    }
+
+    /** Forgets where Favorites last showed; a test starts from nothing. */
+    static void forgetFavoritesPlaceForTests() {
+        shownInCell = null;
+    }
+
+    /** Left, top, right and bottom of a view by its place in the window. */
+    private static int[] placeOf(View view) {
         int[] at = new int[2];
-        anchor.getLocationInWindow(at);
-        return new int[]{at[0], at[1], at[0] + anchor.getWidth(), at[1] + anchor.getHeight()};
+        view.getLocationInWindow(at);
+        return new int[]{at[0], at[1], at[0] + view.getWidth(), at[1] + view.getHeight()};
+    }
+
+    /** Whether the view and everything up to its cell is visible and not faded all the way out. */
+    private static boolean showing(View view, View cell) {
+        for (View at = view; ; ) {
+            if (at.getVisibility() != View.VISIBLE || at.getAlpha() <= 0f) return false;
+            if (at == cell) return true;
+            ViewParent parent = at.getParent();
+            if (!(parent instanceof View)) return true;
+            at = (View) parent;
+        }
     }
 
     /** The first of these views the cell holds with a size, or null. */

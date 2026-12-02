@@ -15,6 +15,7 @@ Every Hushfeed release, newest first.
 * The video stays full size behind comments you've stretched to full height. It used to shrink into a tiny box in the strip under the status bar (#556).
 * New `Hide Not interested` switch on the Share sheet page. It takes Not interested out of the share sheet, so a stray press while you're reaching for Save can't change your For You feed. It starts off (#580).
 * With `Keep captions in Clear display` on, the kept caption no longer sits on top of the comments when you open them with a gesture in Clear display, like a double tap set to open comments. It comes back once they close (#456).
+* With `Swipe left` set to open comments or save to a collection, a left swipe on the Following tab does that instead of switching to For You. Photo posts still swipe through their photos first. In Clear display the collections popup now opens where it does with the buttons showing, beside Favorites, instead of lower down (#445).
 
 ### Build
 

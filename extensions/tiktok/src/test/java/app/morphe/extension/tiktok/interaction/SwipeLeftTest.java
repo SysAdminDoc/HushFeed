@@ -105,6 +105,7 @@ public class SwipeLeftTest {
         GestureActions.swipeCommentsOpener = original;
         GestureActions.swipeCollectionOpener = originalCollection;
         GestureActions.ANCHOR_IDS.clear();
+        GestureActions.forgetFavoritesPlaceForTests();
         Settings.SWIPE_LEFT_ACTION.resetToDefault();
     }
 
@@ -348,6 +349,159 @@ public class SwipeLeftTest {
                 GestureActions.anchorOf(comments, 1080, 2340));
         assertArrayEquals("the right edge halfway down", new int[]{945, 1103, 1080, 1237},
                 GestureActions.anchorOf(null, 1080, 2340));
+    }
+
+    /**
+     * Clear display fades the rail out and hides it, and its place goes stale: the popup sat
+     * lower than without Clear display (#445). With the rail hidden, the popup goes where
+     * Favorites last showed in its cell, for that cell and for one laid out with the rail already
+     * hidden, and a screen of another size goes back to measuring.
+     */
+    @Test public void inClearDisplayThePopupSitsWhereFavoritesShowed() {
+        GestureActions.forgetFavoritesPlaceForTests();
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        Context context = activity;
+        com.ss.android.ugc.aweme.common.widget.VerticalViewPager feed =
+                new com.ss.android.ugc.aweme.common.widget.VerticalViewPager(context);
+        activity.setContentView(feed);
+        FrameLayout cell = new FrameLayout(context);
+        FrameLayout rail = new FrameLayout(context);
+        View comments = new View(context);
+        View favorites = new View(context);
+        favorites.setId(0x7f0a2c7c);
+        rail.addView(comments);
+        rail.addView(favorites);
+        cell.addView(rail);
+        // The next video's cell, laid out while Clear display already hid its rail.
+        FrameLayout next = new FrameLayout(context);
+        FrameLayout nextRail = new FrameLayout(context);
+        View nextComments = new View(context);
+        View nextFavorites = new View(context);
+        nextFavorites.setId(0x7f0a2c7c);
+        nextRail.addView(nextComments);
+        nextRail.addView(nextFavorites);
+        nextRail.setVisibility(View.GONE);
+        next.addView(nextRail);
+        feed.addView(cell);
+        feed.addView(next);
+        feed.layout(0, 0, 1080, 2340);
+        cell.layout(0, 0, 1080, 2340);
+        next.layout(0, 2340, 1080, 4680);
+        rail.layout(950, 1200, 1080, 1800);
+        comments.layout(0, 100, 130, 230);
+        favorites.layout(0, 260, 130, 390);
+        int[] origin = new int[2];
+        feed.getLocationInWindow(origin);
+        int x = origin[0];
+        int y = origin[1];
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.0.4:id2", 0x7f0a2c7c);
+        int[] shown = {x + 950, y + 1460, x + 1080, y + 1590};
+        assertArrayEquals("with the rail showing", shown, GestureActions.anchorOf(comments, 1080, 2340));
+
+        // Clear display: faded out, then hidden, and what holds it moves while it's hidden.
+        rail.setAlpha(0f);
+        rail.setVisibility(View.GONE);
+        rail.layout(950, 1500, 1080, 2100);
+        assertArrayEquals("with the rail hidden", shown, GestureActions.anchorOf(comments, 1080, 2340));
+        rail.setVisibility(View.VISIBLE);
+        assertArrayEquals("faded all the way out", shown, GestureActions.anchorOf(comments, 1080, 2340));
+
+        feed.scrollTo(0, 2340);
+        assertArrayEquals("the next cell, laid out with the rail hidden", shown,
+                GestureActions.anchorOf(nextComments, 1080, 2340));
+        assertArrayEquals("a screen of another size measures again",
+                new int[]{945, 1103, 1080, 1237}, GestureActions.anchorOf(nextComments, 1080, 2340 + 1));
+        GestureActions.forgetFavoritesPlaceForTests();
+    }
+
+    /** Home's top tabs, which can still slide toward For You from Following. */
+    public static final class Tabs extends FrameLayout {
+        public Tabs(Context context) {
+            super(context);
+        }
+
+        @Override public boolean canScrollHorizontally(int direction) {
+            return direction > 0;
+        }
+    }
+
+    /** A photo carousel in a video, which scrolls until its last photo. */
+    public static final class Carousel extends View {
+        boolean more = true;
+
+        public Carousel(Context context) {
+            super(context);
+        }
+
+        @Override public boolean canScrollHorizontally(int direction) {
+            return more;
+        }
+    }
+
+    /**
+     * On Following, Home's top tabs can still slide toward For You, and TikTok's check of the
+     * children under the finger said so, so the pager left a held swipe to them and a swipe set
+     * to save to a collection switched to For You (#445). A view that only holds the feed doesn't
+     * count now: the swipe is the pager's, as on For You. A photo carousel in the video still
+     * takes its swipe, a swipe the other way and a place without the feed get TikTok's answer,
+     * and TikTok's own swipe and Do nothing keep the tabs sliding.
+     */
+    @Test public void onFollowingTheTopTabsDontTakeAHeldSwipe() {
+        Context context = RuntimeEnvironment.getApplication();
+        Tabs tabs = new Tabs(context);
+        com.ss.android.ugc.aweme.common.widget.VerticalViewPager feed =
+                new com.ss.android.ugc.aweme.common.widget.VerticalViewPager(context);
+        FrameLayout cell = new FrameLayout(context);
+        Carousel carousel = new Carousel(context);
+        carousel.setVisibility(View.GONE);
+        cell.addView(carousel);
+        feed.addView(cell);
+        tabs.addView(feed);
+        pager.addView(tabs);
+        pager.layout(0, 0, 1080, 2340);
+        tabs.layout(0, 0, 1080, 2340);
+        feed.layout(0, 0, 1080, 2340);
+        cell.layout(0, 0, 1080, 2340);
+        carousel.layout(0, 600, 1080, 1600);
+
+        Settings.SWIPE_LEFT_ACTION.save("collection");
+        assertFalse("the tabs don't take it", childScrolls(1, -20));
+        assertFalse("TikTok's no stays no", childScrolls(0, -20));
+        assertTrue("a swipe away from the profile", childScrolls(1, 20));
+        carousel.setVisibility(View.VISIBLE);
+        assertTrue("a photo carousel still swipes", childScrolls(1, -20));
+        carousel.more = false;
+        assertFalse("on its last photo the swipe is the pager's", childScrolls(1, -20));
+
+        tabs.removeView(feed);
+        tabs.addView(new FrameLayout(context));
+        tabs.getChildAt(0).layout(0, 0, 1080, 2340);
+        assertTrue("a tab without the feed keeps sliding", childScrolls(1, -20));
+        tabs.removeAllViews();
+        tabs.addView(feed);
+
+        Settings.SWIPE_LEFT_ACTION.save("comments");
+        assertFalse("set to comments", childScrolls(1, -20));
+        for (String action : new String[]{"default", "nothing"}) {
+            Settings.SWIPE_LEFT_ACTION.save(action);
+            assertTrue(action + " keeps the tabs sliding", childScrolls(1, -20));
+        }
+    }
+
+    /**
+     * A swipe from 900 moved by {@code dx} as the pager's intercept sees it, short of what opens
+     * anything on the test's screen, and the answer the intercept gets to TikTok's own answer,
+     * {@code original}, about the children under it.
+     */
+    private boolean childScrolls(int original, int dx) {
+        long start = SystemClock.uptimeMillis();
+        handle(MotionEvent.ACTION_DOWN, start, 900, 1000, false).recycle();
+        MotionEvent move = handle(MotionEvent.ACTION_MOVE, start, 900 + dx, 1000, false);
+        try {
+            return GestureActions.mainPagerChildScrolls(pager, original, dx, move);
+        } finally {
+            move.recycle();
+        }
     }
 
     @Test public void eachNewSwipeCountsAgain() {

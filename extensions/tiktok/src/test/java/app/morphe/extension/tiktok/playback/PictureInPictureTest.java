@@ -100,6 +100,9 @@ public class PictureInPictureTest {
     @After public void tearDown() {
         PictureInPicture.liveWindowGone(owner.get());
         PictureInPicture.bringBack();
+        // A LIVE window check a test left posted is dropped with its looper, and would otherwise
+        // keep every later test's checks from being posted.
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "surfaceCheckDue", false);
         setPaused(false);
         SettingsStatus.pictureInPictureEnabled = false;
         Settings.PICTURE_IN_PICTURE.save(Settings.PICTURE_IN_PICTURE.defaultValue);
@@ -317,8 +320,8 @@ public class PictureInPictureTest {
         assertNotSame(four.get(0).getActionIntent(), four.get(3).getActionIntent());
     }
 
-    /** #413: beside play or pause alone the menu is the second button; a window of two keeps play and next. */
-    @Test public void theMenuButtonSitsBesidePlayAloneAndANarrowWindowKeepsPlayAndNext() {
+    /** #413: beside play or pause alone the menu is the second button. */
+    @Test public void theMenuButtonSitsBesidePlayAlone() {
         Activity activity = owner.get();
         Settings.PICTURE_IN_PICTURE_MENU.save(true);
         List<RemoteAction> alone = PictureInPicture.actions(activity, true, false, true, true, 3);
@@ -327,11 +330,32 @@ public class PictureInPictureTest {
         assertEquals(PictureInPicture.ACTION_MENU, sentBy(alone.get(1)).getAction());
         assertFalse("no arrows, so no Previous to carry", PictureInPicture.previousInMenu(false, 3));
         assertEquals(1, PictureInPicture.actions(activity, true, false, true, true, 1).size());
+    }
 
+    /**
+     * #413: a feed video's window opens about 110dp wide on a 360dp phone, too narrow for three
+     * buttons whole, and the menu button never showed there. It now leads: Android grows a window
+     * whose buttons don't fit when it's tapped, and one that cuts buttons off cuts them from the
+     * end, so the menu stays and carries Previous and Next. With the menu off the window keeps play
+     * and Next.
+     */
+    @Test public void aNarrowWindowLeadsWithTheMenuWhichCarriesPreviousAndNext() {
+        Activity activity = owner.get();
+        Settings.PICTURE_IN_PICTURE_MENU.save(true);
         List<RemoteAction> narrow = PictureInPicture.actions(activity, true, true, true, true, 2);
-        assertEquals(2, narrow.size());
-        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(narrow.get(0)).getAction());
-        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(narrow.get(1)).getAction());
+        assertEquals(3, narrow.size());
+        assertEquals(PictureInPicture.ACTION_MENU, sentBy(narrow.get(0)).getAction());
+        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(narrow.get(1)).getAction());
+        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(narrow.get(2)).getAction());
+        assertTrue("the menu carries Previous", PictureInPicture.previousInMenu(true, 2));
+        assertTrue("and Next", PictureInPicture.nextInMenu(true, 2));
+        assertFalse("not in a window of three", PictureInPicture.nextInMenu(true, 3));
+
+        Settings.PICTURE_IN_PICTURE_MENU.save(false);
+        List<RemoteAction> plain = PictureInPicture.actions(activity, true, true, true, true, 2);
+        assertEquals(2, plain.size());
+        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(plain.get(0)).getAction());
+        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(plain.get(1)).getAction());
         assertFalse(PictureInPicture.previousInMenu(true, 2));
     }
 

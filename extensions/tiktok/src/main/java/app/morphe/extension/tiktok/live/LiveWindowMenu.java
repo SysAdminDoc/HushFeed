@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.live;
 
 import android.content.Context;
+import android.os.SystemClock;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -19,6 +20,7 @@ import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
 import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
 
 import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -48,6 +50,16 @@ final class LiveWindowMenu {
     static final int COPY_POST = 7;
     static final int SHARE_POST = 8;
     static final int PREVIOUS = 9;
+    static final int NEXT = 10;
+
+    /** How a quality tap ended (#413): the stream plays the pick, the player said no, or it stayed. */
+    static final int SWITCHED = 0;
+    static final int REFUSED = 1;
+    static final int STAYED = 2;
+
+    /** How long a quality tap waits for the player to read back the new quality. */
+    static final long CONFIRM_MS = 4000;
+    private static final long CHECK_EVERY_MS = 250;
 
     /** TikTok's own quality keys, best first, for a room whose quality list can't be read. */
     private static final String[] KEYS = {"origin", "uhd", "hd", "sd", "ld"};
@@ -119,16 +131,17 @@ final class LiveWindowMenu {
 
     /**
      * The menu for a video's small window: Save video (with Hushfeed's downloads in the build),
-     * Copy username, Share, and Previous when the menu button took its place. The rows name no
-     * video, since the window can move on while the menu is up; each acts on the video playing
-     * there when it's tapped.
+     * Copy username, Share, then Previous and Next when the window's buttons left them to the
+     * menu. The rows name no video, since the window can move on while the menu is up; each acts
+     * on the video playing there when it's tapped.
      */
-    static List<Row> feedRows(boolean canSave, boolean previous) {
+    static List<Row> feedRows(boolean canSave, boolean previous, boolean next) {
         List<Row> rows = new ArrayList<>();
         if (canSave) rows.add(new Row(SAVE, L10n.t("Save video"), null, null, false, true));
         rows.add(new Row(COPY_POST, L10n.t("Copy username"), null, null, false, true));
         rows.add(new Row(SHARE_POST, L10n.t("Share"), null, null, false, true));
         if (previous) rows.add(new Row(PREVIOUS, L10n.t("Previous video"), null, null, false, true));
+        if (next) rows.add(new Row(NEXT, L10n.t("Next video"), null, null, false, true));
         return rows;
     }
 
@@ -216,25 +229,138 @@ final class LiveWindowMenu {
     }
 
     /**
-     * Switches the playing stream to {@code key} through the player, the call TikTok's quality
-     * picker ends on, and notes it as a pick in {@code room}, so a kept quality and the recording
-     * at the quality being watched follow it. False when there's no player or it refused.
+     * How a switch to {@code key} ended, from the player's own answer ({@code null} while it has
+     * given none) and the quality it reads back now. Only the read-back counts as switched: a
+     * player that answered yes but still plays the old quality hasn't switched, and one that
+     * answered no has refused without waiting any longer.
      */
-    static boolean switchQuality(Object room, String key) {
+    static int verdict(String key, Boolean answer, String playingNow) {
+        if (key != null && key.equals(playingNow)) return SWITCHED;
+        return Boolean.FALSE.equals(answer) ? REFUSED : STAYED;
+    }
+
+    /**
+     * Switches the playing stream to {@code key} by the call TikTok's quality picker ends on, the
+     * player's switchResolution that reports back whether it worked, then says how it went once
+     * the player reads back the new quality, answers no, or {@link #CONFIRM_MS} pass. Only a
+     * switch the read-back confirms counts as a pick in {@code room}, so a kept quality and the
+     * recording at the quality being watched follow what plays, never a tap that didn't take.
+     */
+    static void switchQuality(Object room, String key, String label) {
         Object player = player();
-        if (player == null || key == null) return false;
-        try {
-            Method change = player.getClass().getMethod("switchResolution", String.class);
-            change.setAccessible(true);
-            change.invoke(player, key);
-        } catch (Throwable failure) {
-            Logger.printException(() -> "Could not switch the LIVE to " + key, failure);
-            return false;
+        if (player == null || key == null) {
+            Utils.showToastShort(L10n.t("Couldn't change the quality. Reopen the LIVE."));
+            return;
         }
-        Logger.printDebug(() -> "LIVE window menu: switched the stream to " + key);
-        LiveAudioOnly.pickingIn(room);
-        LiveControls.noteLiveQualityPick(key);
-        return true;
+        new QualitySwitch(room, player, key, label).start();
+    }
+
+    /** The player's switchResolution(String, callback), the one TikTok's picker calls, or null. */
+    private static Method answeringSwitch(Object player) {
+        for (Method method : player.getClass().getMethods()) {
+            Class<?>[] types = method.getParameterTypes();
+            if (method.getName().equals("switchResolution") && types.length == 2
+                    && types[0] == String.class && types[1].isInterface()) {
+                return method;
+            }
+        }
+        return null;
+    }
+
+    /** One quality tap, from the call to the toast that says how it went. Main thread only. */
+    private static final class QualitySwitch implements Runnable {
+        private final Object room;
+        private final Object player;
+        private final String key;
+        private final String label;
+        private final String before;
+        private final long deadline;
+        private volatile Boolean answer;
+        private boolean done;
+
+        QualitySwitch(Object room, Object player, String key, String label) {
+            this.room = room;
+            this.player = player;
+            this.key = key;
+            this.label = label;
+            this.before = playing(player);
+            this.deadline = SystemClock.uptimeMillis() + CONFIRM_MS;
+        }
+
+        void start() {
+            try {
+                Method answering = answeringSwitch(player);
+                if (answering != null) {
+                    answering.setAccessible(true);
+                    answering.invoke(player, key, callback(answering.getParameterTypes()[1]));
+                } else {
+                    Method change = player.getClass().getMethod("switchResolution", String.class);
+                    change.setAccessible(true);
+                    change.invoke(player, key);
+                }
+            } catch (Throwable failure) {
+                Logger.printException(() -> "Could not switch the LIVE to " + key, failure);
+                Utils.showToastShort(L10n.t("Couldn't change the quality. Reopen the LIVE."));
+                return;
+            }
+            run();
+        }
+
+        /** The player's callback: its one method takes whether the switch worked. */
+        private Object callback(Class<?> type) {
+            return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, args) -> {
+                if (method.getDeclaringClass() == Object.class) {
+                    switch (method.getName()) {
+                        case "equals": return proxy == args[0];
+                        case "hashCode": return System.identityHashCode(proxy);
+                        default: return "LIVE window menu quality callback";
+                    }
+                }
+                if (args != null && args.length == 1 && args[0] instanceof Boolean) {
+                    answer = (Boolean) args[0];
+                    Utils.runOnMainThread(this);
+                }
+                return null;
+            });
+        }
+
+        /** Reads the player back; says how it went, or looks again shortly until the time is up. */
+        @Override public void run() {
+            if (done) return;
+            String now = playing(player);
+            int verdict = verdict(key, answer, now);
+            if (verdict == STAYED && SystemClock.uptimeMillis() < deadline) {
+                Utils.runOnMainThreadDelayed(this, CHECK_EVERY_MS);
+                return;
+            }
+            done = true;
+            Boolean said = answer;
+            String answered = said == null ? "no answer" : said ? "yes" : "no";
+            if (verdict == SWITCHED) {
+                Logger.printDebug(() -> "LIVE window menu: switched the stream from " + before + " to " + key
+                        + ", the player answered " + answered + " and reads back " + now);
+                LiveAudioOnly.pickingIn(room);
+                LiveControls.noteLiveQualityPick(key);
+                Utils.showToastShort(L10n.f("Switched to %1$s", label));
+                return;
+            }
+            Logger.printInfo(() -> "LIVE window menu: asked for " + key + " while it played " + before
+                    + ", the player answered " + answered + " and still reads back " + now
+                    + (verdict == STAYED ? " after " + CONFIRM_MS + " ms" : ""));
+            if (now == null || now.isEmpty()) {
+                Utils.showToastShort(L10n.t("Couldn't change the quality. Reopen the LIVE."));
+            } else {
+                Utils.showToastShort(L10n.f("The LIVE stayed at %1$s", nameOf(room, now)));
+            }
+        }
+    }
+
+    /** What the menu calls {@code key} in {@code room}: TikTok's name for it, else Hushfeed's. */
+    private static String nameOf(Object room, String key) {
+        for (String[] quality : qualities(room)) {
+            if (quality[0].equals(key)) return quality[1];
+        }
+        return label(key, null);
     }
 
     /** What a tap on {@code row} does. Headings and a dimmed row do nothing. */
@@ -242,11 +368,7 @@ final class LiveWindowMenu {
         if (row == null || !row.enabled) return;
         switch (row.kind) {
             case QUALITY:
-                if (switchQuality(room, row.value)) {
-                    Utils.showToastShort(L10n.f("Switched to %1$s", row.label));
-                } else {
-                    Utils.showToastShort(L10n.t("Couldn't change the quality. Reopen the LIVE."));
-                }
+                switchQuality(room, row.value, row.label);
                 break;
             case RECORD:
                 LiveRecordChip.onPipButton();
@@ -290,6 +412,9 @@ final class LiveWindowMenu {
             }
             case PREVIOUS:
                 PictureInPicture.previousFromMenu();
+                break;
+            case NEXT:
+                PictureInPicture.nextFromMenu();
                 break;
             default:
                 break;

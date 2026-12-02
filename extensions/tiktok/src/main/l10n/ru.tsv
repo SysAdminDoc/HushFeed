@@ -3969,3 +3969,5 @@ Skipped %1$s with no date	Пропущено %1$s элемента без дат
 Skipped %1$s with no date|one	Пропущен %1$s элемент без даты
 Skipped %1$s with no date|few	Пропущено %1$s элемента без даты
 Skipped %1$s with no date|many	Пропущено %1$s элементов без даты
+# context: Toast after a stream quality tap in the LIVE small window's menu when the player still plays the old quality; %1$s is the quality it plays, like 720p or Original
+The LIVE stayed at %1$s	LIVE остался на %1$s

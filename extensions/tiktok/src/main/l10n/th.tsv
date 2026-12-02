@@ -3759,3 +3759,5 @@ Removing Favorites in %1$d	กำลังลบรายการโปรด�
 Skipped one with no date	ข้าม 1 รายการที่ไม่มีวันที่
 # context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
 Skipped %1$s with no date	ข้าม %1$s รายการที่ไม่มีวันที่
+# context: Toast after a stream quality tap in the LIVE small window's menu when the player still plays the old quality; %1$s is the quality it plays, like 720p or Original
+The LIVE stayed at %1$s	LIVE ยังอยู่ที่ %1$s

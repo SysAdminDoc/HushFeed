@@ -178,6 +178,9 @@ public class LiveWindowMenuTest {
         Settings.LIVE_WINDOW_SHARE_OPENS.save(Settings.LIVE_WINDOW_SHARE_OPENS.defaultValue);
         Settings.LIVE_RECORD_QUALITY.save(Settings.LIVE_RECORD_QUALITY.defaultValue);
         Settings.LIVE_AUDIO_ONLY.save(Settings.LIVE_AUDIO_ONLY.defaultValue);
+        Settings.OFFER_LIVE_QUALITY.save(Settings.OFFER_LIVE_QUALITY.defaultValue);
+        Settings.REMEMBER_LIVE_QUALITY.save(Settings.REMEMBER_LIVE_QUALITY.defaultValue);
+        Settings.REMEMBERED_LIVE_QUALITY.save(Settings.REMEMBERED_LIVE_QUALITY.defaultValue);
         ReflectionHelpers.setStaticField(SessionPlaybackHold.class, "current", null);
         ReflectionHelpers.setStaticField(SessionPlaybackHold.class, "nativeForTests", null);
         ReflectionHelpers.callStaticMethod(CurrentVideoAuthor.class, "resetForTests");
@@ -220,9 +223,21 @@ public class LiveWindowMenuTest {
 
     /** #413: a video's small window has its own rows, each on the video the window plays. */
     @Test public void aVideosWindowShowsSaveCopyShareAndPreviousWhenItTookThatButton() {
-        assertEquals(List.of("Save video", "Copy username", "Share"), names(LiveWindowMenu.feedRows(true, false)));
+        assertEquals(List.of("Save video", "Copy username", "Share"),
+                names(LiveWindowMenu.feedRows(true, false, false)));
         assertEquals(List.of("Copy username", "Share", "Previous video"),
-                names(LiveWindowMenu.feedRows(false, true)));
+                names(LiveWindowMenu.feedRows(false, true, false)));
+    }
+
+    /**
+     * #413: a window too narrow for three buttons leads with the menu button, so the menu carries
+     * Next as well as Previous, after the rest, in the order the window's arrows go.
+     */
+    @Test public void aNarrowWindowsMenuCarriesPreviousAndNext() {
+        List<LiveWindowMenu.Row> rows = LiveWindowMenu.feedRows(true, true, true);
+        assertEquals(List.of("Save video", "Copy username", "Share", "Previous video", "Next video"), names(rows));
+        assertEquals(LiveWindowMenu.PREVIOUS, rows.get(3).kind);
+        assertEquals(LiveWindowMenu.NEXT, rows.get(4).kind);
     }
 
     /**
@@ -362,6 +377,28 @@ public class LiveWindowMenuTest {
         assertEquals(List.of("Previous LIVE", "Hushfeed menu", "Next LIVE"), titles(new ArrayList<>(sent)));
     }
 
+    /**
+     * #413: changing what the button opens while a window is up gives that window the new button
+     * by itself, its icon included. It kept the three dots until the window was opened again.
+     */
+    @Test public void changingWhatTheButtonOpensRefreshesAnOpenWindowByItself() {
+        Settings.RECORD_LIVE.save(false);
+        LivePipRecord.addTo(tiktoks());
+        assertEquals(0, activity.sent);
+
+        Settings.LIVE_WINDOW_SHARE_OPENS.save(LivePipRecord.OPENS_SHEET);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("the window got its new buttons", 1, activity.sent);
+        List<RemoteAction> sheet = ReflectionHelpers.callInstanceMethod(activity.last, "getActions");
+        assertEquals(List.of("Previous LIVE", "Share", "Next LIVE"), titles(new ArrayList<>(sheet)));
+
+        Settings.LIVE_WINDOW_SHARE_OPENS.save("menu");
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(2, activity.sent);
+        List<RemoteAction> menu = ReflectionHelpers.callInstanceMethod(activity.last, "getActions");
+        assertEquals(List.of("Previous LIVE", "Hushfeed menu", "Next LIVE"), titles(new ArrayList<>(menu)));
+    }
+
     @Test public void theButtonWithNoRoomInTheWindowSaysToReopenTheLive() {
         activity.current = null;
         LivePipRecord.addTo(tiktoks());
@@ -409,6 +446,91 @@ public class LiveWindowMenuTest {
         assertEquals("ld", LiveControls.lastQualityPick());
         assertEquals("Switched to 360p", ShadowToast.getTextOfLatestToast());
         assertEquals("ld", LiveWindowMenu.playing(player));
+    }
+
+    /** The callback TikTok's quality picker hands the player: told whether the switch worked. */
+    public interface SwitchAnswer {
+        void answered(boolean worked);
+    }
+
+    /**
+     * Stands in for TikTok's LIVE player with the switch call that reports back, the one its
+     * picker makes. It can answer yes, no or nothing, and the stream can take the switch or not,
+     * the way the device's player left it at Original whatever it was asked.
+     */
+    public static final class AnsweringPlayer {
+        final List<String> switched = new ArrayList<>();
+        String current = "hd";
+        Boolean answers;
+        boolean takes;
+
+        public String getCurrentResolution() { return current; }
+
+        public void switchResolution(String key) {
+            switched.add(key);
+            if (takes) current = key;
+        }
+
+        public void switchResolution(String key, SwitchAnswer answer) {
+            switched.add(key);
+            if (takes) current = key;
+            if (answers != null) answer.answered(answers);
+        }
+    }
+
+    private AnsweringPlayer answering(Boolean answers, boolean takes) {
+        AnsweringPlayer answering = new AnsweringPlayer();
+        answering.answers = answers;
+        answering.takes = takes;
+        LiveWindowMenu.playerForTests = answering;
+        Settings.OFFER_LIVE_QUALITY.save(true);
+        Settings.REMEMBER_LIVE_QUALITY.save(true);
+        Settings.REMEMBERED_LIVE_QUALITY.save("");
+        return answering;
+    }
+
+    private static void waitOutTheSwitch() {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(6));
+    }
+
+    @Test public void aQualityTapThePlayerNeverTakesSaysTheLiveStayedAndKeepsNoPick() {
+        AnsweringPlayer answering = answering(null, false);
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, row(LiveWindowMenu.QUALITY, "ld"));
+        waitOutTheSwitch();
+        assertEquals(List.of("ld"), answering.switched);
+        assertEquals("The LIVE stayed at 720p", ShadowToast.getTextOfLatestToast());
+        assertEquals("only the one toast, never a Switched before it", 1, ShadowToast.shownToastCount());
+        assertNull("a switch that didn't take is no pick", LiveControls.lastQualityPick());
+        assertEquals("a switch that didn't take is never kept", "", Settings.REMEMBERED_LIVE_QUALITY.get());
+    }
+
+    @Test public void aQualityTapThePlayerRefusesSaysTheLiveStayedRightAway() {
+        answering(false, false);
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, row(LiveWindowMenu.QUALITY, "ld"));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("The LIVE stayed at 720p", ShadowToast.getTextOfLatestToast());
+        assertNull(LiveControls.lastQualityPick());
+    }
+
+    @Test public void aPlayerThatAnswersYesButStillPlaysTheOldQualityHasNotSwitched() {
+        answering(true, false);
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, row(LiveWindowMenu.QUALITY, "ld"));
+        waitOutTheSwitch();
+        assertEquals("The LIVE stayed at 720p", ShadowToast.getTextOfLatestToast());
+        assertEquals("", Settings.REMEMBERED_LIVE_QUALITY.get());
+    }
+
+    @Test public void aSwitchTheReadBackConfirmsCountsAsAPickAndIsKept() {
+        AnsweringPlayer answering = answering(true, true);
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, row(LiveWindowMenu.QUALITY, "ld"));
+        waitOutTheSwitch();
+        assertEquals(List.of("ld"), answering.switched);
+        assertEquals("Switched to 360p", ShadowToast.getTextOfLatestToast());
+        assertEquals("ld", LiveControls.lastQualityPick());
+        assertEquals("ld", Settings.REMEMBERED_LIVE_QUALITY.get());
+        assertEquals("the menu's check follows what plays", List.of("Original", "720p", "360p *"),
+                names(LiveWindowMenu.rows(room, LivePipRecord.HIDDEN, true,
+                        LiveWindowMenu.playing(answering))).subList(1, 4));
     }
 
     @Test public void anAudioOnlyTapIsTheWindowsRoomsOwn() {

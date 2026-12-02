@@ -72,7 +72,8 @@ public final class LiveWindowMenuActivity extends Activity {
                 finish();
                 return;
             }
-            rows = LiveWindowMenu.feedRows(SettingsStatus.advancedDownloadsEnabled, PictureInPicture.menuHasPrevious());
+            rows = LiveWindowMenu.feedRows(SettingsStatus.advancedDownloadsEnabled,
+                    PictureInPicture.menuHasPrevious(), PictureInPicture.menuHasNext());
             setContentView(sheet());
             return;
         }

@@ -13,6 +13,7 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -149,11 +150,26 @@ public final class LivePipRecord {
     private static boolean shownShare;
     private static boolean shownMenu;
     private static BroadcastReceiver receiver;
+    private static SharedPreferences choicesWatched;
+    /**
+     * Changing what the window's button opens, or Share, while a window is up gives it the new
+     * buttons then, icon and all (#413). Held here, since SharedPreferences keeps its listeners
+     * weakly.
+     */
+    private static final SharedPreferences.OnSharedPreferenceChangeListener CHOICES = (preferences, key) -> {
+        if (key != null && !key.equals(Settings.LIVE_WINDOW_SHARE_OPENS.key)
+                && !key.equals(Settings.LIVE_WINDOW_SHARE.key)) {
+            return;
+        }
+        Activity activity = theirsOn.get();
+        if (activity != null) update(activity);
+    };
 
     /** Called with TikTok's buttons just before it sets them on the window. */
     public static void addTo(List<Object> actions) {
         try {
             if (actions == null || Build.VERSION.SDK_INT < 26) return;
+            watchChoices();
             Activity activity = LiveRecordChip.hostActivity();
             theirs = new ArrayList<>(actions);
             theirsOn = new WeakReference<>(activity);
@@ -180,6 +196,18 @@ public final class LivePipRecord {
             actions.addAll(mine);
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not add Record to the LIVE window", failure);
+        }
+    }
+
+    private static void watchChoices() {
+        try {
+            SharedPreferences store = Setting.preferences.preferences;
+            if (store == choicesWatched) return;
+            if (choicesWatched != null) choicesWatched.unregisterOnSharedPreferenceChangeListener(CHOICES);
+            store.registerOnSharedPreferenceChangeListener(CHOICES);
+            choicesWatched = store;
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not watch the LIVE window's button choice", failure);
         }
     }
 

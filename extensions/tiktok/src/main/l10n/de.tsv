@@ -3759,3 +3759,5 @@ Removing Favorites in %1$d	Favoriten werden entfernt in %1$d
 Skipped one with no date	Einer ohne Datum übersprungen
 # context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
 Skipped %1$s with no date	%1$s ohne Datum übersprungen
+# context: Toast after a stream quality tap in the LIVE small window's menu when the player still plays the old quality; %1$s is the quality it plays, like 720p or Original
+The LIVE stayed at %1$s	Das LIVE bleibt bei %1$s

@@ -36,6 +36,8 @@ public final class FollowDiagnostics {
         // Gated on the debug switch, which keeps its value while paused, so Pause leaves these
         // diagnostics as they were; the export says so.
         app.morphe.extension.shared.diagnostics.HookStatus.runsWhilePaused(HOOK_FAMILY);
+        // What TikTok answered the last follow and like, said plainly in the export (#579).
+        TikTokAnswers.register();
     }
     private static final int MAX_EVENTS_PER_SESSION = 160;
     private static final long READBACK_WINDOW_MS = 30_000L;
@@ -313,6 +315,7 @@ public final class FollowDiagnostics {
             try {
                 readServerVerdict(response, context);
                 warnAboutRefusedFollowOnce(context);
+                TikTokAnswers.INSTANCE.follow(context, serverOutcome(context), logging);
             } catch (Throwable throwable) {
                 Logger.printDebug(() -> "[Morphe TikTok FollowProbe] verdict read failed: " + throwable);
             }
@@ -379,6 +382,7 @@ public final class FollowDiagnostics {
             if (refused && !"0".equals(type) && namesALikeOnScreen(path)) {
                 warnAboutRefusedLikeOnce(verdict);
             }
+            TikTokAnswers.INSTANCE.like(path, type, verdict, responseCode(response), refused);
             if (!reserveNetworkEvent()) return;
 
             String line = "[Morphe TikTok FollowProbe] like response"
@@ -710,6 +714,8 @@ public final class FollowDiagnostics {
         recentDirectContext = null;
         warnedAboutRefusedFollow.set(false);
         warnedAboutRefusedLike.set(false);
+        TikTokAnswers.INSTANCE.clear();
+        TikTokAnswers.register();
     }
 
     static int eventCountForTests() {
@@ -932,6 +938,8 @@ public final class FollowDiagnostics {
         Object body = readField(response, "LIZIZ");
         String userSignals = describeUserSignals(body);
         String match = targetMatch(userSignals, context);
+        String outcome = readbackOutcome(userSignals, context, match);
+        TikTokAnswers.INSTANCE.followChecked(context, outcome);
 
         return "responseClass=" + response.getClass().getName()
                 + " responseSuccess=" + responseSuccess(response)
@@ -939,7 +947,7 @@ public final class FollowDiagnostics {
                 + " bodyClass=" + className(body)
                 + " bodyFields=" + describeObjectFields(body)
                 + " targetMatch=" + match
-                + " readbackOutcome=" + readbackOutcome(userSignals, context, match)
+                + " readbackOutcome=" + outcome
                 + " userSignals=" + userSignals;
     }
 

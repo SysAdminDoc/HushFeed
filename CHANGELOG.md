@@ -26,6 +26,7 @@ Every Hushfeed release, newest first.
 * With `Watch LIVEs unseen` on, how long the host has been live and how many people are watching now follow the room a LIVE's small window moves to. After a couple of taps on the window's arrows they showed the room before, and then went away (#554).
 * A hold on the save button with `Hold TikTok's save button to download` on no longer speeds the video up while it saves. That happened when you were signed out, or when you pressed beside the icon on accounts where TikTok only counts the icon and its count (#499).
 * `Hide already seen videos` now also hides watched videos among the first ones TikTok shows as it opens. TikTok brings those back from what it kept last time, and they were checked before your watch record had been read (#585).
+* Exported diagnostics get a `[WHAT TIKTOK ANSWERED]` section. It says whether TikTok accepted or refused your last follow and your last like, with the code it gave and whether Hushfeed was on or paused at the time, and counts them since TikTok started. With `Log diagnostics` on it also says whether TikTok's own profile of that account still showed the follow a few seconds later, so a follow TikTok takes back afterwards shows up as one (#579).
 
 ### Bug Fixes
 

@@ -17,6 +17,11 @@ Every Hushfeed release, newest first.
 * With `Keep captions in Clear display` on, the kept caption no longer sits on top of the comments when you open them with a gesture in Clear display, like a double tap set to open comments. It comes back once they close (#456).
 * With `Swipe left` set to open comments or save to a collection, a left swipe on the Following tab does that instead of switching to For You. Photo posts still swipe through their photos first. In Clear display the collections popup now opens where it does with the buttons showing, beside Favorites, instead of lower down (#445).
 * New `Light the glass rim` switch on the Feed screen page, under the glass bar rows. With `Liquid glass look` on, the glass pill's edge is lit from the top left, so it shines on the curve facing the light, fades where the edge turns away and catches a little back on the far side, instead of the plain bright line along the top. The light adds to the video under it rather than covering it. It needs Android 13 or newer, starts off and doesn't need a restart (#573).
+* `Account facts` shows the account's user ID on a line of its own, right above the SecUID, and `Hide lines in Account facts` can leave it off. TikTok 48.0.4 stopped sending the gifter level with the profile, so it said Unknown on every account. It now comes from the account's videos behind the sheet when the profile lacks it, and shows on its own without the points (#581).
+
+### Bug Fixes
+
+* With `LIVE profile card background` on black or dark gray, the card's white boxes and round buttons no longer sit on it as pale patches, and its dark icons don't vanish. Each gray box now sits a shade lighter than the card with its text in the card's text color, and a one-color icon takes the text color too. Picking white over TikTok's dark card works the same way in reverse (#581).
 
 ### Build
 

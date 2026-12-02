@@ -2205,6 +2205,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ACCOUNT_FACTS_HIDE_NAME_CHANGE =
             new BooleanSetting("account_facts_hide_name_change", FALSE);
     public static final BooleanSetting ACCOUNT_FACTS_HIDE_PRIVATE = new BooleanSetting("account_facts_hide_private", FALSE);
+    public static final BooleanSetting ACCOUNT_FACTS_HIDE_USER_ID = new BooleanSetting("account_facts_hide_user_id", FALSE);
     public static final BooleanSetting ACCOUNT_FACTS_HIDE_SEC_UID = new BooleanSetting("account_facts_hide_sec_uid", FALSE);
     public static final BooleanSetting ACCOUNT_FACTS_HIDE_PICTURES = new BooleanSetting("account_facts_hide_pictures", FALSE);
     public static final BooleanSetting ACCOUNT_FACTS_HIDE_COVER = new BooleanSetting("account_facts_hide_cover", FALSE);

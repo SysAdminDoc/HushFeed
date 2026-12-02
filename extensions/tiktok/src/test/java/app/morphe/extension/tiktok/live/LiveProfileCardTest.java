@@ -63,6 +63,8 @@ public class LiveProfileCardTest {
     private static final int CHIP_PINK = 0xFFFFF1F3;
     private static final int FAINT_BLACK = 0x0D000000;
     private static final int LEVEL_LAVENDER = 0x33CCD4F1;
+    /** A gray box on a card picked black: 14% white over it. */
+    private static final int STEP_ON_BLACK = 0xFF242424;
 
     /** TikTok's card module enum keeps its constant names; these are the ones it has. */
     enum Module { HEADER, LIVE_EVENT, LIVE_PRODUCTS, ECOM, SHOP_EXPERIENCE_SCORE, GROUP_CHAT,
@@ -345,8 +347,8 @@ public class LiveProfileCardTest {
         assertEquals("a full-width layer of the same fill", BLACK, fill(card.layer));
         assertEquals("Automatic picks white on black", WHITE, card.name.getCurrentTextColor());
         assertEquals(WHITE, card.onLayer.getCurrentTextColor());
-        assertEquals("a narrower box is a fill of its own", WHITE, fill(card.box));
-        assertEquals(TIKTOK_TEXT, card.inBox.getCurrentTextColor());
+        assertEquals("a narrower white box steps off the black card (#581)", STEP_ON_BLACK, fill(card.box));
+        assertEquals("and its text reads like the card's", WHITE, card.inBox.getCurrentTextColor());
         assertEquals("a chip keeps its fill", CHIP, ((GradientDrawable) card.chip.getBackground()).getColor().getDefaultColor());
         assertEquals("and its text", CHIP_TEXT, card.chip.getCurrentTextColor());
 
@@ -361,8 +363,157 @@ public class LiveProfileCardTest {
         assertEquals(BLACK, fill(card.layer));
         assertEquals(YELLOW, card.name.getCurrentTextColor());
         assertEquals(YELLOW, late.getCurrentTextColor());
-        assertEquals(TIKTOK_TEXT, card.inBox.getCurrentTextColor());
+        assertEquals(STEP_ON_BLACK, fill(card.box));
+        assertEquals(YELLOW, card.inBox.getCurrentTextColor());
         assertEquals(CHIP_TEXT, card.chip.getCurrentTextColor());
+    }
+
+    /**
+     * #581: on a card picked black, TikTok's white boxes and 5% black round buttons stayed pale
+     * islands. A gray box takes a step off the card in either direction, and a colored one
+     * keeps its color.
+     */
+    @Test public void onACardTurnedDarkOrLightTikToksGrayBoxesStepOffIt() {
+        GradientSheet sheet = new GradientSheet(context, new int[] {0xFFF8F8F8, WHITE});
+        Settings.LIVE_CARD_BACKGROUND.save("black");
+        LiveProfileCard.paint(sheet.window);
+        assertEquals("the round button", STEP_ON_BLACK, fill(sheet.button));
+        LiveProfileCard.paint(sheet.window);
+        assertEquals("the next layout leaves it", STEP_ON_BLACK, fill(sheet.button));
+        assertEquals("the pale pink chip is a color", CHIP_PINK, shapeColor(sheet.chipFill));
+        assertEquals("the lavender level chip too", 0xFFF1F3F9, shapeColor(sheet.levelFill));
+        assertEquals("a faint line with nothing on it stays as it was", FAINT_BLACK, fill(sheet.divider));
+        assertEquals(CHIP, sheet.fanButton.getBackgroundTintList().getDefaultColor());
+
+        Card gray = new Card(context);
+        Settings.LIVE_CARD_BACKGROUND.save("dark_gray");
+        LiveProfileCard.paint(gray.root);
+        assertEquals("14% white over #262626", 0xFF444444, fill(gray.box));
+        assertEquals(WHITE, gray.inBox.getCurrentTextColor());
+
+        // TikTok's dark card picked white: its dark gray box steps the other way.
+        LiveProfileCard.resetForTests();
+        Card dark = new Card(context);
+        for (View view : new View[] {dark.surface, dark.layer}) view.setBackground(new ColorDrawable(0xFF181818));
+        dark.box.setBackground(new ColorDrawable(0xFF2A2A2A));
+        dark.inBox.setTextColor(0xFFE0E0E0);
+        Settings.LIVE_CARD_BACKGROUND.save("white");
+        LiveProfileCard.paint(dark.root);
+        assertEquals(WHITE, fill(dark.surface));
+        assertEquals("8% black over white", 0xFFEBEBEB, fill(dark.box));
+        assertEquals(BLACK, dark.inBox.getCurrentTextColor());
+
+        // A pick that keeps the card's tone leaves the boxes as TikTok drew them.
+        LiveProfileCard.resetForTests();
+        Card light = new Card(context);
+        Settings.LIVE_CARD_BACKGROUND.save("light_gray");
+        LiveProfileCard.paint(light.root);
+        assertEquals(WHITE, fill(light.box));
+        assertEquals(TIKTOK_TEXT, light.inBox.getCurrentTextColor());
+    }
+
+    /** TikTok keeps the room's card, so a box stepped off a black card goes back once the pick keeps the card light. */
+    @Test public void aSteppedBoxGetsTikToksLookBackWhenThePickNoLongerTurnsTheCard() {
+        Card card = new Card(context);
+        Settings.LIVE_CARD_BACKGROUND.save("black");
+        LiveProfileCard.paint(card.root);
+        assertEquals(STEP_ON_BLACK, fill(card.box));
+
+        Settings.LIVE_CARD_BACKGROUND.save("light_gray");
+        LiveProfileCard.paint(card.root);
+        assertEquals(0xFFE6E6E6, fill(card.surface));
+        assertEquals(WHITE, fill(card.box));
+        assertEquals("its text too", TIKTOK_TEXT, card.inBox.getCurrentTextColor());
+        assertEquals("text on the card still takes the ink", BLACK, card.name.getCurrentTextColor());
+
+        Settings.LIVE_CARD_BACKGROUND.save("black");
+        LiveProfileCard.paint(card.root);
+        Settings.LIVE_CARD_BACKGROUND.save("off");
+        LiveProfileCard.paint(card.root);
+        assertEquals(WHITE, fill(card.box));
+        assertEquals(TIKTOK_TEXT, card.inBox.getCurrentTextColor());
+    }
+
+    /**
+     * #581: TikTok's dark gray icons on its white card vanished on a black one. An icon of one
+     * gray ink, on the card or a gray box, takes the text color, a text's own icons included.
+     */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void onACardTurnedDarkTikToksGrayIconsTakeTheTextColor() throws Exception {
+        GradientSheet sheet = new GradientSheet(context, new int[] {0xFFF8F8F8, WHITE});
+        sheet.icon.setImageDrawable(glyph(TIKTOK_TEXT));
+        ImageView art = new ImageView(context);
+        art.setImageDrawable(glyph(CHIP));
+        ImageView photo = new ImageView(context);
+        photo.setImageDrawable(new ColorDrawable(0xFF202020));
+        ImageView pinkGlyph = new ImageView(context);
+        pinkGlyph.setImageDrawable(glyph(TIKTOK_TEXT));
+        LinearLayout rows = (LinearLayout) sheet.card.getChildAt(0);
+        rows.addView(art, new LinearLayout.LayoutParams(20, 20));
+        rows.addView(photo, new LinearLayout.LayoutParams(20, 20));
+        // Drawn over the pink chip's fill, beside it in one frame.
+        ((FrameLayout) sheet.chipFill.getParent()).addView(pinkGlyph, new FrameLayout.LayoutParams(20, 20));
+        android.graphics.drawable.Drawable chevron = glyph(0x8A161823);
+        chevron.setBounds(0, 0, 20, 20);
+        sheet.name.setCompoundDrawables(null, null, chevron, null);
+        android.graphics.drawable.Drawable flag = glyph(CHIP);
+        flag.setBounds(0, 0, 20, 20);
+        sheet.bio.setCompoundDrawables(flag, null, null, null);
+        sheet.window.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        sheet.window.layout(0, 0, 400, 800);
+        int chevronAsTikTokDrawsIt = middle(chevron);
+
+        Settings.LIVE_CARD_BACKGROUND.save("light_gray");
+        LiveProfileCard.paint(sheet.window);
+        assertNull("a pick that keeps the card light leaves the icons", sheet.icon.getColorFilter());
+        assertEquals(TIKTOK_TEXT, middle(sheet.icon.getDrawable()));
+
+        Settings.LIVE_CARD_BACKGROUND.save("black");
+        LiveProfileCard.paint(sheet.window);
+        assertEquals("the round button's icon goes white", WHITE, middle(sheet.icon.getDrawable()));
+        assertEquals("a text's gray icon too, at its own strength", 0x8AFFFFFF, middle(chevron));
+        assertNull("colored art stays", art.getColorFilter());
+        assertNull("a photo stays", photo.getColorFilter());
+        assertNull("a text's colored icon stays", sheet.bio.getCompoundDrawableTintList());
+        assertNull("an icon on a colored chip keeps its look", pinkGlyph.getColorFilter());
+        LiveProfileCard.paint(sheet.window);
+        assertEquals("the next layout leaves it", WHITE, middle(sheet.icon.getDrawable()));
+
+        Settings.LIVE_CARD_TEXT.save("yellow");
+        LiveProfileCard.paint(sheet.window);
+        assertEquals("a picked text color", YELLOW, middle(sheet.icon.getDrawable()));
+
+        // TikTok swaps the image for colored art: it shows as drawn.
+        sheet.icon.setImageDrawable(glyph(CHIP));
+        LiveProfileCard.paint(sheet.window);
+        assertEquals(CHIP, middle(sheet.icon.getDrawable()));
+
+        sheet.icon.setImageDrawable(glyph(TIKTOK_TEXT));
+        LiveProfileCard.paint(sheet.window);
+        assertEquals(YELLOW, middle(sheet.icon.getDrawable()));
+        pause(HushfeedPause.Reason.SWITCH);
+        LiveProfileCard.paint(sheet.window);
+        assertEquals("paused, TikTok's look comes back", TIKTOK_TEXT, middle(sheet.icon.getDrawable()));
+        assertEquals(chevronAsTikTokDrawsIt, middle(chevron));
+        assertNull(sheet.name.getCompoundDrawableTintList());
+        assertEquals(FAINT_BLACK, fill(sheet.button));
+    }
+
+    /** A glyph of one [color] with a clear ground around it, as an icon draws. */
+    private static android.graphics.drawable.Drawable glyph(int color) {
+        return new android.graphics.drawable.InsetDrawable(new ColorDrawable(color), 5);
+    }
+
+    /** The color [drawable] draws at its middle, as it shows. */
+    private static int middle(android.graphics.drawable.Drawable drawable) {
+        android.graphics.Rect bounds = drawable.getBounds();
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(bounds.width(), bounds.height(),
+                android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(bitmap);
+        canvas.translate(-bounds.left, -bounds.top);
+        drawable.draw(canvas);
+        return bitmap.getPixel(bounds.width() / 2, bounds.height() / 2);
     }
 
     @Test public void aTextColorAloneKeepsTikToksBackground() {
@@ -538,7 +689,7 @@ public class LiveProfileCardTest {
             Settings.LIVE_CARD_BACKGROUND.save("black");
             LiveProfileCard.paint(sheet.window);
             assertEquals(off, WHITE, sheet.name.getCurrentTextColor());
-            assertEquals(off, 0xFFEEEEEE, fill(sheet.button));
+            assertEquals(off, STEP_ON_BLACK, fill(sheet.button));
 
             if (off.equals("off")) Settings.LIVE_CARD_BACKGROUND.save("off");
             else pause(HushfeedPause.Reason.SWITCH);
@@ -611,7 +762,8 @@ public class LiveProfileCardTest {
     /** TikTok's round buttons are 5% black, gray on its white card and gone on a black one. */
     @Test public void aFaintRoundButtonKeepsTheGrayItShowedOnTikToksCard() {
         GradientSheet sheet = new GradientSheet(context, new int[] {0xFFF8F8F8, WHITE});
-        Settings.LIVE_CARD_BACKGROUND.save("black");
+        // A pick that keeps the card light; one that turns it dark steps the button off it instead (#581).
+        Settings.LIVE_CARD_BACKGROUND.save("light_gray");
         LiveProfileCard.paint(sheet.window);
         assertEquals("5% black over the sheet's #fbfbfb", 0xFFEEEEEE, fill(sheet.button));
         assertEquals("a faint line with nothing on it stays as it was", FAINT_BLACK, fill(sheet.divider));

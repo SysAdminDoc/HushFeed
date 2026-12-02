@@ -131,6 +131,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 Settings.ACCOUNT_FACTS_HIDE_NAME_CHANGE));
         items.add(new SwitchListPreference.Item(L10n.t(context, "Private account"),
                 Settings.ACCOUNT_FACTS_HIDE_PRIVATE));
+        items.add(new SwitchListPreference.Item(L10n.t(context, "User ID"), Settings.ACCOUNT_FACTS_HIDE_USER_ID));
         items.add(new SwitchListPreference.Item(L10n.t(context, "SecUID"), Settings.ACCOUNT_FACTS_HIDE_SEC_UID));
         items.add(new SwitchListPreference.Item(L10n.t(context, "Profile picture links"),
                 Settings.ACCOUNT_FACTS_HIDE_PICTURES));

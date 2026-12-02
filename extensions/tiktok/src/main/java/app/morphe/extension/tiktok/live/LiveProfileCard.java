@@ -6,7 +6,13 @@ package app.morphe.extension.tiktok.live;
 
 import android.app.Dialog;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableContainer;
@@ -25,8 +31,10 @@ import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
+import android.widget.ImageView;
 import android.widget.TextView;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -63,6 +71,13 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * card take the color they showed on TikTok's card. Icons keep their own colors. The card then
  * skips Dark LIVE panels. TikTok keeps a room's card for each time it opens, so once nothing is
  * picked or Hushfeed is paused, the card gets back each fill, text color and span it had.
+ *
+ * <p>A picked background that turns the card from light to dark, or back, would leave TikTok's
+ * gray boxes and round buttons as pale islands and its dark gray icons out of sight on black
+ * (#581). On such a card a gray fill of its own in the old card's tone takes a step off the new
+ * card instead, and what's on it reads like the card, and an icon of one gray ink in the old
+ * card's ink, on the card or on such a box, a text's own icons included, takes the text color.
+ * Colored fills, colored art and photos keep their look.
  */
 public final class LiveProfileCard {
     /** TikTok's profile card sheet, a name it keeps. */
@@ -79,6 +94,19 @@ public final class LiveProfileCard {
     private static final float SURFACE_SHARE = 0.9f;
     /** How far a gradient's stops may drift, per channel, and still read as one color. */
     private static final int MAX_GRADIENT_SPREAD = 0x20;
+    /** A fill this close to gray is gray; TikTok's pale pink chip (#fff1f3) is a color. */
+    private static final int MAX_NEUTRAL_SPREAD = 0x08;
+    /** How a gray box sits off a card turned dark: 14% white over it, #242424 on black. */
+    private static final int DARK_STEP = 0x24FFFFFF;
+    /** And off one turned light: 8% black over it, #ebebeb on white. */
+    private static final int LIGHT_STEP = 0x14000000;
+    /** An icon's ink: gray within this spread, its pixels within {@link #MAX_INK_DRIFT} of each other. */
+    private static final int MAX_ICON_SPREAD = 0x30;
+    private static final int MAX_INK_DRIFT = 0x20;
+    /** A pixel this opaque is ink; below it, the clear ground around an icon. */
+    private static final int MIN_INK_ALPHA = 0x10;
+    /** An icon is judged drawn this small. */
+    private static final float ICON_SAMPLE = 48f;
     private static final int NO_FILL = 0;
     private static final int OTHER_FILL = 1;
     private static final int SOLID_FILL = 2;
@@ -101,6 +129,12 @@ public final class LiveProfileCard {
     private static final Map<TextView, Boolean> INKED_TEXTS = Collections.synchronizedMap(new WeakHashMap<>());
     /** The spans put in for TikTok's gray ones, with each gray span's color. */
     private static final Map<ForegroundColorSpan, Integer> SPAN_COLORS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** The gray boxes stepped off a card turned dark or light; their own fill is in {@link #THIN_FILLS}. */
+    private static final Map<View, Boolean> STEPPED = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Each icon looked at on a card turned dark or light, and what it was given. */
+    private static final Map<ImageView, IconInk> ICONS = Collections.synchronizedMap(new WeakHashMap<>());
+    /** Each text's own icons looked at there, and what they were given. */
+    private static final Map<TextView, IconInk> TEXT_ICONS = Collections.synchronizedMap(new WeakHashMap<>());
     private static volatile boolean rowFailureLogged;
     private static volatile boolean paintFailureLogged;
     private static volatile boolean surfaceMissLogged;
@@ -295,27 +329,38 @@ public final class LiveProfileCard {
 
     private static void paintTree(View view, View surface, int original, int fill, int ink, int depth) {
         if (view == null || depth > MAX_TREE_DEPTH) return;
+        boolean turned = turned(original, fill);
         if (view == surface || PAINTED.containsKey(view)) {
             paintFill(view, fill, original);
         } else {
-            int kind = fillKind(view);
-            Integer color = solidColor(view.getBackground());
+            // A fill changed here before is judged by the one TikTok gave it.
+            Integer kept = THIN_FILLS.get(view);
+            int kind = kept == null ? fillKind(view) : Color.alpha(kept) < MIN_FILL_ALPHA ? NO_FILL : SOLID_FILL;
+            Integer color = kept != null ? kept : solidColor(view.getBackground());
             if (kind == SOLID_FILL && color != null && color == original
                     && view.getWidth() >= surface.getWidth() - 1) {
                 paintFill(view, fill, original);
-            } else if (kind != NO_FILL) {
-                // A fill of its own: it and everything on it keep TikTok's colors. One laid thin
-                // over the card takes the color it showed on TikTok's own, or its label would sit
-                // on whatever the new card makes of it (the gifter level chip, #487).
-                if (fill != 0 && color != null && Color.alpha(color) < 0xFF) thinFill(view, color, original);
-                return;
-            } else if (fill != 0 && isTintedButton(view, color, surface)) {
-                // TikTok's round buttons are a faint black over the card, gray only on white,
-                // so each takes the gray it showed there and keeps its icon (#487).
-                thinFill(view, color, original);
-                return;
+            } else if (turned && grayBox(view, kind, color, original, surface)) {
+                // Painted below like the card.
+                step(view, color, fill);
+            } else {
+                // Stepped off a card the picks no longer turn: it and what's on it get TikTok's look back first.
+                if (STEPPED.containsKey(view)) putBack(inside -> within(inside, view));
+                if (kind != NO_FILL) {
+                    // A fill of its own: it and everything on it keep TikTok's colors. One laid thin
+                    // over the card takes the color it showed on TikTok's own, or its label would sit
+                    // on whatever the new card makes of it (the gifter level chip, #487).
+                    if (fill != 0 && color != null && Color.alpha(color) < 0xFF) thinFill(view, color, original);
+                    return;
+                } else if (fill != 0 && isTintedButton(view, color, surface)) {
+                    // TikTok's round buttons are a faint black over the card, gray only on white,
+                    // so each takes the gray it showed there and keeps its icon (#487).
+                    thinFill(view, color, original);
+                    return;
+                }
             }
         }
+        boolean darkIcons = contrast(original) == 0xFF000000;
         if (view instanceof TextView) {
             TextView text = (TextView) view;
             if (text.getCurrentTextColor() != ink) {
@@ -323,6 +368,11 @@ public final class LiveProfileCard {
                 text.setTextColor(ink);
             }
             inkSpans(text, ink);
+            if (turned) inkTextIcons(text, ink, darkIcons);
+            else putBackTextIcons(text);
+        } else if (view instanceof ImageView) {
+            if (turned) inkIcon((ImageView) view, ink, darkIcons);
+            else putBackIcon((ImageView) view);
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
@@ -349,9 +399,185 @@ public final class LiveProfileCard {
         setFill(view, over(color, original));
     }
 
+    /** Whether the picked [fill] turns TikTok's [original] card from light to dark or back. */
+    static boolean turned(int original, int fill) {
+        return fill != 0 && contrast(fill) != contrast(original);
+    }
+
+    /**
+     * A gray fill of its own in the [original] card's tone, as it shows there: a white or gray
+     * box on a white card, or a round button that is a faint black over it. A colored fill isn't one.
+     */
+    private static boolean grayBox(View view, int kind, Integer color, int original, View surface) {
+        if (color == null || (kind == NO_FILL && !isTintedButton(view, color, surface))) return false;
+        if (spread(color) > MAX_NEUTRAL_SPREAD) return false;
+        return contrast(over(color, original)) == contrast(original);
+    }
+
+    /** Gives a gray box a step off the picked [fill], keeping its own [color] for {@link #restore}. */
+    private static void step(View view, int color, int fill) {
+        if (!THIN_FILLS.containsKey(view)) THIN_FILLS.put(view, color);
+        STEPPED.put(view, Boolean.TRUE);
+        setFill(view, over(contrast(fill) == 0xFFFFFFFF ? DARK_STEP : LIGHT_STEP, fill));
+    }
+
+    private static int spread(int color) {
+        int red = Color.red(color);
+        int green = Color.green(color);
+        int blue = Color.blue(color);
+        return Math.max(red, Math.max(green, blue)) - Math.min(red, Math.min(green, blue));
+    }
+
+    /**
+     * Draws an icon of one gray ink in the old card's ink ([darkIcons]) in [ink]. Each image is
+     * looked at once, and again when TikTok gives it another image or color.
+     */
+    private static void inkIcon(ImageView image, int ink, boolean darkIcons) {
+        Drawable drawable = image.getDrawable();
+        ColorFilter now = image.getColorFilter();
+        Drawable[] shown = {drawable};
+        IconInk seen = ICONS.get(image);
+        if (seen != null && seen.shows(shown, now, ink)) return;
+        // Judged as TikTok draws it.
+        ColorFilter own = seen != null && now == seen.shown ? (ColorFilter) seen.own : now;
+        if (now != own) image.setColorFilter(own);
+        Boolean gray = drawable == null ? Boolean.FALSE : grayInk(drawable, darkIcons);
+        if (gray == null) return;
+        ColorFilter inked = gray ? new PorterDuffColorFilter(ink, PorterDuff.Mode.SRC_IN) : own;
+        if (gray) image.setColorFilter(inked);
+        ICONS.put(image, new IconInk(shown, own, inked, gray ? ink : 0));
+    }
+
+    private static void putBackIcon(ImageView image) {
+        IconInk seen = ICONS.remove(image);
+        if (seen != null && seen.ink != 0 && image.getColorFilter() == seen.shown) image.setColorFilter((ColorFilter) seen.own);
+    }
+
+    /** The same for the icons a text draws beside itself, which take [ink] together or not at all. */
+    private static void inkTextIcons(TextView text, int ink, boolean darkIcons) {
+        Drawable[] drawables = text.getCompoundDrawables();
+        IconInk seen = TEXT_ICONS.get(text);
+        if (seen == null && drawables[0] == null && drawables[1] == null && drawables[2] == null && drawables[3] == null) return;
+        ColorStateList now = text.getCompoundDrawableTintList();
+        if (seen != null && seen.shows(drawables, now, ink)) return;
+        ColorStateList own = seen != null && now == seen.shown ? (ColorStateList) seen.own : now;
+        if (now != own) text.setCompoundDrawableTintList(own);
+        boolean gray = false;
+        for (Drawable drawable : drawables) {
+            if (drawable == null) continue;
+            Boolean one = grayInk(drawable, darkIcons);
+            if (one == null) return;
+            gray = one;
+            if (!gray) break;
+        }
+        ColorStateList inked = gray ? ColorStateList.valueOf(ink) : own;
+        if (gray) text.setCompoundDrawableTintList(inked);
+        TEXT_ICONS.put(text, new IconInk(drawables, own, inked, gray ? ink : 0));
+    }
+
+    private static void putBackTextIcons(TextView text) {
+        IconInk seen = TEXT_ICONS.remove(text);
+        if (seen != null && seen.ink != 0 && text.getCompoundDrawableTintList() == seen.shown) {
+            text.setCompoundDrawableTintList((ColorStateList) seen.own);
+        }
+    }
+
+    /**
+     * Whether [drawable], drawn as it shows, is one gray ink, dark or light as asked, on a clear
+     * ground. Null while it has no size yet.
+     */
+    static Boolean grayInk(Drawable drawable, boolean dark) {
+        int[] pixels;
+        try {
+            pixels = pixelsOf(drawable);
+        } catch (RuntimeException unreadable) {
+            // A hardware bitmap can't be drawn in software: it keeps its look.
+            return Boolean.FALSE;
+        }
+        return pixels == null ? null : grayInk(pixels, dark);
+    }
+
+    /**
+     * True for an icon's pixels: one gray ink, dark or light as asked, with clear pixels around
+     * it. A photo has no clear pixels, and colored art or art of two inks is more than one gray.
+     */
+    static boolean grayInk(int[] pixels, boolean dark) {
+        int clear = 0;
+        int first = 0;
+        boolean inked = false;
+        for (int pixel : pixels) {
+            if (Color.alpha(pixel) < MIN_INK_ALPHA) {
+                clear++;
+                continue;
+            }
+            if (spread(pixel) > MAX_ICON_SPREAD || (contrast(pixel) == 0xFFFFFFFF) != dark) return false;
+            if (!inked) {
+                inked = true;
+                first = pixel;
+            } else if (Math.abs(Color.red(pixel) - Color.red(first)) > MAX_INK_DRIFT
+                    || Math.abs(Color.green(pixel) - Color.green(first)) > MAX_INK_DRIFT
+                    || Math.abs(Color.blue(pixel) - Color.blue(first)) > MAX_INK_DRIFT) {
+                return false;
+            }
+        }
+        return inked && clear > 0;
+    }
+
+    /** [drawable] drawn alone and small, where it sits, its pixels, or null when it has no size yet. */
+    private static int[] pixelsOf(Drawable drawable) {
+        Rect bounds = drawable.getBounds();
+        int width = bounds.width();
+        int height = bounds.height();
+        if (width <= 0 || height <= 0) return null;
+        float scale = Math.min(1f, ICON_SAMPLE / Math.max(width, height));
+        int sampleWidth = Math.max(1, Math.round(width * scale));
+        int sampleHeight = Math.max(1, Math.round(height * scale));
+        Bitmap bitmap = Bitmap.createBitmap(sampleWidth, sampleHeight, Bitmap.Config.ARGB_8888);
+        try {
+            Canvas canvas = new Canvas(bitmap);
+            canvas.scale(scale, scale);
+            canvas.translate(-bounds.left, -bounds.top);
+            drawable.draw(canvas);
+            int[] pixels = new int[sampleWidth * sampleHeight];
+            bitmap.getPixels(pixels, 0, sampleWidth, 0, 0, sampleWidth, sampleHeight);
+            return pixels;
+        } finally {
+            bitmap.recycle();
+        }
+    }
+
+    /**
+     * What an icon, or a text's icons, showed when last looked at: TikTok's own color filter or
+     * tint, the one left on it, and the ink given (0 for none). The images are held weakly,
+     * since TikTok's can reach back to the view this is kept for.
+     */
+    private static final class IconInk {
+        final List<WeakReference<Drawable>> drawables = new ArrayList<>();
+        final Object own;
+        final Object shown;
+        final int ink;
+
+        IconInk(Drawable[] drawables, Object own, Object shown, int ink) {
+            for (Drawable drawable : drawables) this.drawables.add(new WeakReference<>(drawable));
+            this.own = own;
+            this.shown = shown;
+            this.ink = ink;
+        }
+
+        /** Whether nothing changed since: the same images, the color left on them, and the same ink wanted. */
+        boolean shows(Drawable[] current, Object currentLook, int wanted) {
+            if (current.length != drawables.size() || currentLook != shown || (ink != 0 && ink != wanted)) return false;
+            for (int i = 0; i < current.length; i++) {
+                if (drawables.get(i).get() != current[i]) return false;
+            }
+            return true;
+        }
+    }
+
     /** True while some card view still wears a color, a text color or an inked span from Hushfeed. */
     private static boolean anyChanged() {
-        return !PAINTED.isEmpty() || !THIN_FILLS.isEmpty() || !TEXT_COLORS.isEmpty() || !INKED_TEXTS.isEmpty();
+        return !PAINTED.isEmpty() || !THIN_FILLS.isEmpty() || !TEXT_COLORS.isEmpty() || !INKED_TEXTS.isEmpty()
+                || !ICONS.isEmpty() || !TEXT_ICONS.isEmpty();
     }
 
     /**
@@ -361,25 +587,41 @@ public final class LiveProfileCard {
      */
     static void restore(View root) {
         View window = root.getRootView();
+        putBack(view -> view.getRootView() == window);
+    }
+
+    private interface Where {
+        boolean holds(View view);
+    }
+
+    /** Puts back TikTok's own look on each changed view [where] holds. */
+    private static void putBack(Where where) {
         for (View view : keys(PAINTED)) {
-            if (view.getRootView() != window) continue;
+            if (!where.holds(view)) continue;
             int[] own = PAINTED.remove(view);
             if (own != null) putBack(view, own);
         }
         for (View view : keys(THIN_FILLS)) {
-            if (view.getRootView() != window) continue;
+            if (!where.holds(view)) continue;
+            STEPPED.remove(view);
             Integer own = THIN_FILLS.remove(view);
             if (own != null) setFill(view, own);
         }
         for (TextView text : keys(TEXT_COLORS)) {
-            if (text.getRootView() != window) continue;
+            if (!where.holds(text)) continue;
             ColorStateList own = TEXT_COLORS.remove(text);
             if (own != null) text.setTextColor(own);
         }
         for (TextView text : keys(INKED_TEXTS)) {
-            if (text.getRootView() != window) continue;
+            if (!where.holds(text)) continue;
             INKED_TEXTS.remove(text);
             swapSpans(text, SPAN_COLORS::get);
+        }
+        for (ImageView image : keys(ICONS)) {
+            if (where.holds(image)) putBackIcon(image);
+        }
+        for (TextView text : keys(TEXT_ICONS)) {
+            if (where.holds(text)) putBackTextIcons(text);
         }
     }
 
@@ -688,6 +930,9 @@ public final class LiveProfileCard {
         TEXT_COLORS.clear();
         INKED_TEXTS.clear();
         SPAN_COLORS.clear();
+        STEPPED.clear();
+        ICONS.clear();
+        TEXT_ICONS.clear();
         rowFailureLogged = false;
         paintFailureLogged = false;
         surfaceMissLogged = false;

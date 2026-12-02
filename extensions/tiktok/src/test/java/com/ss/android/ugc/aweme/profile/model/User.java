@@ -25,6 +25,8 @@ public class User {
     public String secUid;
     /** pay_grade in the profile response. */
     public UserHonor userHonor;
+    /** honor_info: the LIVE honor level alone, which a feed video's author model carries. */
+    public HonorStruct honorStruct;
     /** A UrlModel in TikTok; here anything with a urlList, which is all the avatar saver reads. */
     public Object avatar300;
     /** The other picture sizes, UrlModels in TikTok, as account facts reads them. */

@@ -69,6 +69,11 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * three itself on 48.0.2, so they're shown as sent, and only when above zero. The model has no
  * device or OS field. A tap on any value copies just that value (#549).
  *
+ * 48.0.4 builds the profile's model from a new profile response that carries uid, sec_uid and the
+ * register time but no pay_grade or region, so the gifter level falls back to honor_info's level
+ * on a video's author model, shown without points, and the numeric user ID gets a line of its
+ * own beside the SecUID (#581).
+ *
  * Hide lines in Account facts leaves chosen lines off, and Account facts in rounded bars draws
  * each line as a bar of its own. The level's line also carries now_diamond over next_diamond
  * while the account is short of the next level (#549).
@@ -141,8 +146,11 @@ public final class AccountFacts {
         }
         facts.add(new Fact("Language", language(text(sources, "language"), locale)));
         Object honor = honor(sources);
-        String level = level(honor == null ? null
-                : ((Number) Reflect.readField(honor, "level")).intValue(), locale);
+        // 48.0.4 builds the profile's model from its new profile response, which has no pay_grade,
+        // so the level read Unknown on every profile (#581). A feed video's author model still
+        // carries honor_info, the same LIVE level with no points, so then the level stands alone.
+        String level = level(honor == null ? liveHonorLevel(sources)
+                : Integer.valueOf(((Number) Reflect.readField(honor, "level")).intValue()), locale);
         // now_diamond, next_diamond and total_diamond_count: plain longs, so one left out reads 0.
         Object points = Reflect.readField(honor, "currentDiamond");
         String progress = progress(points, Reflect.readField(honor, "nextDiamond"), locale);
@@ -184,7 +192,10 @@ public final class AccountFacts {
         if (Boolean.TRUE.equals(secret)) {
             facts.add(new Fact("Private account", L10n.t("Yes")));
         }
-        // Last, as it's long and only useful copied.
+        // Last, as they're long and only useful copied: the numeric ID the Copy user ID button
+        // copies, then the SecUID (#581).
+        String uid = text(sources, "uid");
+        facts.add(new Fact("User ID", uid == null ? L10n.t(UNKNOWN) : uid));
         String secUid = text(sources, "secUid");
         facts.add(new Fact("SecUID", secUid == null ? L10n.t(UNKNOWN) : secUid));
         for (String[] picture : PICTURES) {
@@ -328,6 +339,20 @@ public final class AccountFacts {
         return null;
     }
 
+    /**
+     * honor_info's level in the first model holding one above 0, or null: the LIVE gifter level a
+     * feed video's author model carries, with no points beside it (#581). TikTok fills an empty
+     * honor_info with level 0, so a 0 here says nothing and isn't shown.
+     */
+    @Nullable
+    static Integer liveHonorLevel(List<Object> sources) {
+        for (Object source : sources) {
+            Object level = Reflect.readField(Reflect.readField(source, "honorStruct"), "level");
+            if (level instanceof Number && ((Number) level).intValue() > 0) return ((Number) level).intValue();
+        }
+        return null;
+    }
+
     /** The first web address any source holds under the getter or field, or null. */
     @Nullable
     private static String link(List<Object> sources, String getter, String field) {
@@ -401,6 +426,7 @@ public final class AccountFacts {
             case "Username last changed": return Settings.ACCOUNT_FACTS_HIDE_USERNAME_CHANGE;
             case "Display name last changed": return Settings.ACCOUNT_FACTS_HIDE_NAME_CHANGE;
             case "Private account": return Settings.ACCOUNT_FACTS_HIDE_PRIVATE;
+            case "User ID": return Settings.ACCOUNT_FACTS_HIDE_USER_ID;
             case "SecUID": return Settings.ACCOUNT_FACTS_HIDE_SEC_UID;
             case "Profile cover": return Settings.ACCOUNT_FACTS_HIDE_COVER;
             default: return label.startsWith("Profile picture (") ? Settings.ACCOUNT_FACTS_HIDE_PICTURES : null;

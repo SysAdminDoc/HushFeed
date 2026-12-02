@@ -3551,3 +3551,7 @@ Swipe the alerts that slide in over TikTok, like someone sending you new message
 Hide the quick comment bar	Schnellkommentar-Leiste ausblenden
 # context: Summary of the row above; Comment is the placeholder text TikTok shows in that bar
 Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments.	Entfernt die Kommentar-Leiste mit Emojis zum Antippen, die TikTok unter manche Videos setzt, etwa unter Beiträge deiner Freunde. Der Kommentar-Button rechts öffnet die Kommentare weiterhin.
+# context: Share sheet settings row; hides TikTok's Not interested button from the share sheet's actions row (#580). Not interested is TikTok's label on that button
+Hide Not interested	„Kein Interesse“ ausblenden
+# context: Summary of Hide Not interested; For You is TikTok's main feed tab
+Removes Not interested from the share sheet, so a stray press can't change your For You feed.	Entfernt „Kein Interesse“ aus dem Teilen-Menü, damit ein versehentlicher Tipp deinen „Für dich“-Feed nicht verändert.

@@ -3548,3 +3548,7 @@ Swipe the alerts that slide in over TikTok, like someone sending you new message
 Hide the quick comment bar	Hızlı yorum çubuğunu gizle
 # context: Summary of the row above; Comment is the placeholder text TikTok shows in that bar
 Takes out the Comment bar with one-tap emoji that TikTok puts under some videos, like your friends' posts. The comment button on the right still opens comments.	TikTok'un bazı videoların altına, örneğin arkadaşlarının gönderilerine koyduğu tek dokunuşla emoji gönderilen Yorum çubuğunu kaldırır. Sağdaki yorum düğmesi yorumları açmaya devam eder.
+# context: Share sheet settings row; hides TikTok's Not interested button from the share sheet's actions row (#580). Not interested is TikTok's label on that button
+Hide Not interested	İlgilenmiyorum düğmesini gizle
+# context: Summary of Hide Not interested; For You is TikTok's main feed tab
+Removes Not interested from the share sheet, so a stray press can't change your For You feed.	İlgilenmiyorum düğmesini paylaşım menüsünden kaldırır, böylece yanlışlıkla yapılan bir dokunuş Senin İçin akışını değiştirmez.

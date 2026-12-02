@@ -11601,6 +11601,15 @@
           "values": null
         },
         {
+          "key": "hide_share_not_interested",
+          "title": "Default: hide share not interested",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "share_block_author",
           "title": "Default: share block author",
           "description": null,

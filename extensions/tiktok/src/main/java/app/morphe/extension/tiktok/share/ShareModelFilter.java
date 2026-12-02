@@ -28,6 +28,8 @@ import java.util.Locale;
  */
 public final class ShareModelFilter {
     static final String FAMILY = "share sheet";
+    /** TikTok's key for its Not interested action, as ShareActionCatalog.canonical spells it. */
+    private static final String NOT_INTERESTED = "dislike";
 
     /**
      * The sheet being built now. The patch sets it first thing in the share model's constructor,
@@ -190,12 +192,14 @@ public final class ShareModelFilter {
     private static List<?> filter(List<?> items, boolean hideRow) {
         if (hideRow) return new ArrayList<>();
         String hidden = hiddenItems();
-        if (hidden.trim().isEmpty()) return items;
+        boolean hideNotInterested = Settings.HIDE_SHARE_NOT_INTERESTED.get();
+        if (hidden.trim().isEmpty() && !hideNotInterested) return items;
         List<Object> kept = new ArrayList<>(items.size());
         for (Object item : items) {
             String key = Reflect.string(item, "key", "key");
-            boolean hide = false;
-            if (key != null) {
+            boolean hide = hideNotInterested && key != null
+                    && NOT_INTERESTED.equals(ShareActionCatalog.canonical(key));
+            if (key != null && !hide) {
                 for (String entry : hidden.split("[,\\n]")) {
                     if (!entry.trim().isEmpty()
                             && ShareActionCatalog.canonical(entry).equals(ShareActionCatalog.canonical(key))) {

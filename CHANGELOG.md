@@ -13,6 +13,7 @@ Every Hushfeed release, newest first.
 * `Hide surveys` also takes away the Interested and Not interested buttons TikTok puts under some videos to learn what you like, and the Follow and Not interested pair some videos get in the same spot (#439).
 * With `Remember expanded comments` on, the comments open at full height in one step. Before, they showed at TikTok's usual height for about a second and then grew (#558).
 * The video stays full size behind comments you've stretched to full height. It used to shrink into a tiny box in the strip under the status bar (#556).
+* New `Hide Not interested` switch on the Share sheet page. It takes Not interested out of the share sheet, so a stray press while you're reaching for Save can't change your For You feed. It starts off (#580).
 
 ### Build
 

@@ -866,6 +866,7 @@
     "Share sheet tools": [
       "hide_share_channels",
       "hide_share_actions",
+      "hide_share_not_interested",
       "share_block_author",
       "hide_share_contacts",
       "share_tap_copies_link",
@@ -3409,6 +3410,12 @@
     "hide_share_new_group": {
       "field": "HIDE_SHARE_NEW_GROUP",
       "key": "hide_share_new_group",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_share_not_interested": {
+      "field": "HIDE_SHARE_NOT_INTERESTED",
+      "key": "hide_share_not_interested",
       "type": "boolean",
       "default": false
     },

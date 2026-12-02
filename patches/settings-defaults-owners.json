@@ -851,6 +851,7 @@
     "Share sheet tools": [
       "HIDE_SHARE_CHANNELS",
       "HIDE_SHARE_ACTIONS",
+      "HIDE_SHARE_NOT_INTERESTED",
       "SHARE_BLOCK_AUTHOR",
       "HIDE_SHARE_CONTACTS",
       "SHARE_TAP_COPIES_LINK",

@@ -17,9 +17,11 @@ import android.app.RemoteAction;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Rect;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ScrollView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
@@ -46,6 +48,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Proxy;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -421,6 +424,83 @@ public class LiveWindowMenuTest {
         assertEquals(List.of("# Stream quality", "Original", "720p", "360p", "Audio only *", "Stop"),
                 rows.subList(0, 6));
         assertTrue(rows.contains("540p *"));
+    }
+
+    /**
+     * #413: with the player on auto, the emulator's menu marked no stream quality at all. Auto is
+     * marked, first, and a tap on it closes the menu and switches nothing.
+     */
+    @Test public void aStreamOnAutoShowsAutoMarked() {
+        List<LiveWindowMenu.Row> rows = LiveWindowMenu.rows(room, LivePipRecord.HIDDEN, true, "auto");
+        assertEquals(List.of("# Stream quality", "Auto *", "Original", "720p", "360p"), names(rows).subList(0, 5));
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, rows.get(1));
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5));
+        assertEquals(List.of(), player.switched);
+        assertNull(ShadowToast.getTextOfLatestToast());
+        assertEquals("one the player names is marked as before",
+                List.of("# Stream quality", "Original", "720p *", "360p"),
+                names(LiveWindowMenu.rows(room, LivePipRecord.HIDDEN, true, "hd")).subList(0, 4));
+    }
+
+    /**
+     * #413: with the menu up, the emulator's LIVE window sat over the right half of six rows. The
+     * sheet sits above or below the window, wherever it is, and follows it when it moves.
+     */
+    @Test @Config(qualifiers = "+w360dp-h800dp-xhdpi")
+    public void theLiveMenuKeepsItsRowsClearOfTheWindow() {
+        LivePipRecord.addTo(tiktoks());
+        // The enlarged window where it sat over the menu, its default size there, and moved up.
+        menuClearOf(Robolectric.buildActivity(LiveWindowMenuActivity.class), new Rect(400, 944, 688, 1520),
+                new Rect(472, 1088, 688, 1520), new Rect(32, 96, 320, 672));
+    }
+
+    /** #413: the video window, upright or as Android turned it sideways, sat over Share and Previous. */
+    @Test @Config(qualifiers = "+w360dp-h800dp-xhdpi")
+    public void theVideoMenuKeepsItsRowsClearOfTheWindow() throws Exception {
+        // The window's hold keeps its player weakly, as TikTok owns it, so the test holds it here.
+        FeedPlayer feed = new FeedPlayer(new Post("1", "first.user", null));
+        playing(feed);
+        Settings.PICTURE_IN_PICTURE_MENU.save(true);
+        menuClearOf(Robolectric.buildActivity(LiveWindowMenuActivity.class,
+                        LiveWindowMenuActivity.feedIntent(RuntimeEnvironment.getApplication())),
+                new Rect(467, 1127, 688, 1520), new Rect(294, 1298, 688, 1520), new Rect(32, 96, 253, 489));
+        assertEquals("the window kept its video", 0, feed.at);
+    }
+
+    /** Opens the menu and moves the window to each of {@code windows}, the menu's rows clear of it each time. */
+    private static void menuClearOf(org.robolectric.android.controller.ActivityController<LiveWindowMenuActivity> opening,
+                                    Rect... windows) {
+        ReflectionHelpers.setStaticField(LiveWindowMenuActivity.class, "windowForTests", windows[0]);
+        try {
+            LiveWindowMenuActivity menu = opening.setup().visible().get();
+            assertFalse("the menu closed, saying " + ShadowToast.getTextOfLatestToast(), menu.isFinishing());
+            for (Rect window : windows) {
+                ReflectionHelpers.setStaticField(LiveWindowMenuActivity.class, "windowForTests", window);
+                Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
+                View sheet = first(menu.getWindow().getDecorView(), ScrollView.class);
+                assertNotNull(sheet);
+                int[] at = new int[2];
+                sheet.getLocationOnScreen(at);
+                Rect shown = new Rect(at[0], at[1], at[0] + sheet.getWidth(), at[1] + sheet.getHeight());
+                assertFalse("the sheet at " + shown + " is under the window at " + window,
+                        Rect.intersects(shown, window));
+                int rows = ((ViewGroup) sheet).getChildAt(0).getHeight();
+                assertTrue("the sheet at " + shown + " has room for rows", shown.height() >= Math.min(rows, 300));
+            }
+        } finally {
+            ReflectionHelpers.setStaticField(LiveWindowMenuActivity.class, "windowForTests", null);
+        }
+    }
+
+    private static View first(View view, Class<?> type) {
+        if (type.isInstance(view)) return view;
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View found = first(group.getChildAt(i), type);
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Test public void withoutAPlayerOrAStreamRecordingTheMenuKeepsWhatStillWorks() {

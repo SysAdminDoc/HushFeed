@@ -101,8 +101,9 @@ public final class PictureInPicture {
      * How wide a window has to be, in dp, to show three buttons whole. Android's are 48dp with a
      * small gap between, and it cuts off whatever doesn't fit from the end (emulator, Android 16:
      * a tall video's 110dp window showed previous and pause, and next was gone, #413). Two fit
-     * the smallest window Android opens, 108dp. Android 12 and later grow a window too small for
-     * its buttons when it's tapped, so a menu button put first still shows (#413).
+     * the smallest window Android opens, 108dp. Below this width a window gets two buttons at
+     * most: Android 12 and later grow a window too narrow for its buttons when it's tapped, from
+     * a 16:9 size of their own, which turned a tall video's window sideways (#413).
      */
     static final int THREE_BUTTONS_DP = 160;
 
@@ -228,11 +229,16 @@ public final class PictureInPicture {
     }
 
     /**
-     * Whether the menu carries Next too: a window too narrow for three buttons whole, where the
-     * menu leads and Android may cut Next off the end (#413).
+     * Whether the menu carries Next too: a window too narrow for three buttons, which shows only
+     * the menu and play or pause (#413).
      */
     static boolean nextInMenu(boolean arrows, int room) {
         return menuWanted() && arrows && room == 2;
+    }
+
+    /** The activity whose video plays in the small window this class opened, or null. */
+    public static Activity windowActivity() {
+        return opened.get();
     }
 
     /** Whether the open window's menu should carry Previous, as its buttons were last set. */
@@ -1449,7 +1455,7 @@ public final class PictureInPicture {
     }
 
     /** {@code most} buttons, or two in a window narrower than three need; a width of 0 is unknown. */
-    static int room(int most, float widthDp) {
+    public static int room(int most, float widthDp) {
         if (widthDp <= 0 || widthDp >= THREE_BUTTONS_DP) return most;
         return Math.min(most, 2);
     }
@@ -1463,11 +1469,11 @@ public final class PictureInPicture {
      * <p>With the menu switch on (#413), the menu button takes Previous's place in a window of
      * three, which the menu then carries, and comes after Next where Android allows a fourth.
      * Beside play or pause alone it's the second button. A window with room for two, a feed
-     * video's default 110dp one on a 360dp phone, gets the menu first too, then play or pause
-     * and Next: Android lays a window's buttons out in a row of 48dp each and cuts off the end of
-     * one too narrow, and from Android 12 grows such a window to fit them when it's tapped, so
-     * the menu always shows, and it carries Previous and Next. With the menu off, play or pause
-     * and Next.
+     * video's default 110dp one on a 360dp phone, gets the menu and play or pause, and the menu
+     * carries Previous and Next. Never three there: from Android 12 a tap on a window narrower
+     * than its buttons need (48dp each) grows it to fit them, and Android grows it from the 16:9
+     * size it keeps as the window's normal one, so a tall video's window turned sideways over the
+     * screen (#413). With the menu off, play or pause and Next.
      */
     @RequiresApi(26)
     static List<RemoteAction> actions(Context context, boolean playing, boolean arrows,
@@ -1487,10 +1493,14 @@ public final class PictureInPicture {
                 android.R.drawable.ic_media_next, L10n.t("Next video"));
         next.setEnabled(forward);
         if (room < ROOM_FOR_ARROWS) {
-            List<RemoteAction> two = new ArrayList<>(3);
-            if (menu) two.add(menuAction(context));
-            two.add(toggle);
-            two.add(next);
+            List<RemoteAction> two = new ArrayList<>(2);
+            if (menu) {
+                two.add(menuAction(context));
+                two.add(toggle);
+            } else {
+                two.add(toggle);
+                two.add(next);
+            }
             return two;
         }
         List<RemoteAction> all = new ArrayList<>(ROOM_FOR_ARROWS + 1);

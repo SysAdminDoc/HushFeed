@@ -3319,7 +3319,6 @@ Couldn't change the quality. Reopen the LIVE.,Không đổi được chất lư�
 No LIVE found. Reopen the LIVE.,Không thấy LIVE. Hãy mở lại LIVE.
 Save video,Lưu video
 Hushfeed menu in the small window,Menu Hushfeed trong cửa sổ thu nhỏ
-"Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.","Đặt một nút vào cửa sổ thu nhỏ của video, thay cho nút Video trước, để mở menu Hushfeed với Lưu video, Sao chép tên người dùng, Chia sẻ và Video trước. Video vẫn tiếp tục phát trong cửa sổ."
 Custom,Tùy chỉnh
 Lynx text color,Màu chữ Lynx
 "The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.","Các chữ đỏ trên các trang Lynx của TikTok, như các tìm kiếm gợi ý. Như khi vá giữ màu đã chọn khi vá."
@@ -3362,3 +3361,5 @@ Removing Favorites in %1$d,Xóa mục Yêu thích sau %1$d
 Skipped one with no date,Đã bỏ qua 1 mục không có ngày
 Skipped %1$s with no date,Đã bỏ qua %1$s mục không có ngày
 The LIVE stayed at %1$s,LIVE vẫn ở %1$s
+Auto,Tự động
+"Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.","Đặt một nút vào cửa sổ thu nhỏ của video để mở menu Hushfeed với Lưu video, Sao chép tên người dùng và Chia sẻ. Video trước chuyển vào menu, và cả Video tiếp theo khi cửa sổ ở kích thước nhỏ nhất. Video vẫn tiếp tục phát trong cửa sổ."

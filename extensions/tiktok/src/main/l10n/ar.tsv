@@ -3951,8 +3951,6 @@ No LIVE found. Reopen the LIVE.	لم يتم العثور على LIVE. أعد ف�
 Save video	حفظ الفيديو
 # context: Settings > Playback, a switch under Keep watching in a small window: puts a button in a video's small window that opens Hushfeed's own menu. Hushfeed is the app's name
 Hushfeed menu in the small window	قائمة Hushfeed في النافذة الصغيرة
-# context: Summary of the switch Hushfeed menu in the small window. Previous is the small window's previous video button; Save video, Copy username and Share are the menu's rows
-Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.	يضع في نافذة الفيديو الصغيرة زرا مكان زر الفيديو السابق يفتح قائمة Hushfeed مع حفظ الفيديو ونسخ اسم المستخدم ومشاركة والفيديو السابق. يستمر تشغيل الفيديو في النافذة.
 # context: The last choice of Accent color and Lynx text color: opens an editor where any color can be typed or picked with sliders
 Custom	مخصص
 # context: Settings > App, a picker under Appearance: the color of the red words on pages TikTok draws with its Lynx engine, like the search suggestions. Lynx is a name, keep it
@@ -4045,3 +4043,7 @@ Skipped %1$s with no date|few	تم تخطي %1$s عناصر بلا تاريخ
 Skipped %1$s with no date|many	تم تخطي %1$s عنصرًا بلا تاريخ
 # context: Toast after a stream quality tap in the LIVE small window's menu when the player still plays the old quality; %1$s is the quality it plays, like 720p or Original
 The LIVE stayed at %1$s	بقي البث المباشر على %1$s
+# context: A row under Stream quality in the menu a LIVE's small window opens, marked while TikTok picks the stream's quality on its own. TikTok's own quality picker calls it Auto
+Auto	تلقائي
+# context: Summary of the switch Hushfeed menu in the small window. Previous and Next are the small window's previous and next video buttons; Save video, Copy username and Share are the menu's rows
+Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.	يضع في نافذة الفيديو الصغيرة زرا يفتح قائمة Hushfeed مع حفظ الفيديو ونسخ اسم المستخدم ومشاركة. ينتقل الفيديو السابق إلى القائمة، والفيديو التالي أيضا عندما تكون النافذة بأصغر حجم. يستمر تشغيل الفيديو في النافذة.

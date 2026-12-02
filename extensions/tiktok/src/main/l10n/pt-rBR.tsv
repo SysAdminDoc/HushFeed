@@ -3672,8 +3672,6 @@ No LIVE found. Reopen the LIVE.	Nenhuma LIVE encontrada. Reabra a LIVE.
 Save video	Salvar vídeo
 # context: Settings > Playback, a switch under Keep watching in a small window: puts a button in a video's small window that opens Hushfeed's own menu. Hushfeed is the app's name
 Hushfeed menu in the small window	Menu do Hushfeed na janela pequena
-# context: Summary of the switch Hushfeed menu in the small window. Previous is the small window's previous video button; Save video, Copy username and Share are the menu's rows
-Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.	Coloca na janela pequena de um vídeo, no lugar de Vídeo anterior, um botão que abre o menu do Hushfeed com Salvar vídeo, Copiar nome de usuário, Compartilhar e Vídeo anterior. O vídeo continua tocando na janela.
 # context: The last choice of Accent color and Lynx text color: opens an editor where any color can be typed or picked with sliders
 Custom	Personalizado
 # context: Settings > App, a picker under Appearance: the color of the red words on pages TikTok draws with its Lynx engine, like the search suggestions. Lynx is a name, keep it
@@ -3758,3 +3756,7 @@ Skipped one with no date	Um sem data foi ignorado
 Skipped %1$s with no date	%1$s sem data foram ignorados
 # context: Toast after a stream quality tap in the LIVE small window's menu when the player still plays the old quality; %1$s is the quality it plays, like 720p or Original
 The LIVE stayed at %1$s	A LIVE continuou em %1$s
+# context: A row under Stream quality in the menu a LIVE's small window opens, marked while TikTok picks the stream's quality on its own. TikTok's own quality picker calls it Auto
+Auto	Automática
+# context: Summary of the switch Hushfeed menu in the small window. Previous and Next are the small window's previous and next video buttons; Save video, Copy username and Share are the menu's rows
+Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.	Coloca na janela pequena de um vídeo um botão que abre o menu do Hushfeed com Salvar vídeo, Copiar nome de usuário e Compartilhar. Vídeo anterior passa para o menu, e Próximo vídeo também quando a janela está no menor tamanho. O vídeo continua tocando na janela.

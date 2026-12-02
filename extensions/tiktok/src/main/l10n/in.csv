@@ -3321,7 +3321,6 @@ Couldn't change the quality. Reopen the LIVE.,Kualitas tidak berubah. Buka LIVE 
 No LIVE found. Reopen the LIVE.,LIVE tidak ditemukan. Buka LIVE lagi.
 Save video,Simpan video
 Hushfeed menu in the small window,Menu Hushfeed di jendela kecil
-"Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.","Menaruh tombol di jendela kecil video, menggantikan Video sebelumnya, yang membuka menu Hushfeed berisi Simpan video, Salin nama pengguna, Bagikan, dan Video sebelumnya. Video tetap diputar di jendela."
 Custom,Kustom
 Lynx text color,Warna teks Lynx
 "The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.","Kata-kata merah di halaman Lynx TikTok, seperti saran pencarian. Seperti saat patching mempertahankan warna yang dipilih saat patching."
@@ -3364,3 +3363,5 @@ Removing Favorites in %1$d,Menghapus Favorit dalam %1$d
 Skipped one with no date,Satu tanpa tanggal dilewati
 Skipped %1$s with no date,%1$s tanpa tanggal dilewati
 The LIVE stayed at %1$s,LIVE tetap di %1$s
+Auto,Otomatis
+"Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.","Menaruh tombol di jendela kecil video yang membuka menu Hushfeed berisi Simpan video, Salin nama pengguna, dan Bagikan. Video sebelumnya pindah ke menu, begitu juga Video berikutnya saat jendela berukuran paling kecil. Video tetap diputar di jendela."

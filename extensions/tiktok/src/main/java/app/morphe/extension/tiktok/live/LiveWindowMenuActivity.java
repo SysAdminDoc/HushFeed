@@ -9,10 +9,12 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.graphics.Color;
+import android.graphics.Rect;
 import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -31,9 +33,9 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.util.List;
 
 /**
- * The menu a LIVE's small window opens (#413): a dark sheet of rows at the bottom of the screen,
- * one tap each, over a see-through screen in a task of its own, so TikTok's window stays where it
- * is and keeps playing. A tap outside the sheet, Back, or leaving it closes it; a row does its
+ * The menu a LIVE's small window opens (#413): a dark sheet of rows above or below that window,
+ * whichever has more room, one tap each, over a see-through screen in a task of its own, so
+ * TikTok's window stays where it is and keeps playing. A tap outside the sheet, Back, or leaving it closes it; a row does its
  * thing and closes it. What the rows are and do is {@link LiveWindowMenu}'s. A video's small
  * window opens it too ({@link #feedIntent}), with that window's rows.
  */
@@ -48,8 +50,19 @@ public final class LiveWindowMenuActivity extends Activity {
     private static final int ACCENT = 0xFF25F4EE;
     private static final String CHECK = String.valueOf((char) 0x2713);
 
+    /** How often the sheet checks where the small window is, and its gap from it and the top. */
+    private static final long FOLLOW_MS = 250;
+    private static final int GAP_DP = 8;
+    private static final int TOP_DP = 24;
+    /** The small window's bounds on screen, for the tests, in place of the window's own. */
+    static Rect windowForTests;
+
     private Object room;
     private List<LiveWindowMenu.Row> rows;
+    private FrameLayout screen;
+    private ScrollView scroll;
+    private LinearLayout list;
+    private int bottomInset;
 
     /** Opens the menu in a task of its own, from any context. */
     static Intent intent(Context context) {
@@ -102,16 +115,16 @@ public final class LiveWindowMenuActivity extends Activity {
     }
 
     private View sheet() {
-        FrameLayout screen = new FrameLayout(this);
+        screen = new FrameLayout(this);
         screen.setBackgroundColor(SCRIM);
         screen.setOnClickListener(outside -> finish());
 
-        LinearLayout list = new LinearLayout(this);
+        list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
         list.setPadding(0, dp(8), 0, dp(8));
         for (LiveWindowMenu.Row row : rows) list.addView(row.kind == LiveWindowMenu.HEADER ? heading(row) : line(row));
 
-        ScrollView scroll = new ScrollView(this);
+        scroll = new ScrollView(this);
         scroll.addView(list);
         GradientDrawable background = new GradientDrawable();
         background.setColor(SHEET);
@@ -128,10 +141,84 @@ public final class LiveWindowMenuActivity extends Activity {
         screen.addView(scroll, place);
         screen.setOnApplyWindowInsetsListener((view, insets) -> {
             @SuppressWarnings("deprecation") int bottom = insets.getSystemWindowInsetBottom();
-            list.setPadding(0, dp(8), 0, dp(8) + bottom);
+            bottomInset = bottom;
+            place();
             return insets;
         });
+        place();
+        screen.post(follow);
         return screen;
+    }
+
+    /** Places the sheet clear of the small window, every {@link #FOLLOW_MS} while the menu is up. */
+    private final Runnable follow = new Runnable() {
+        @Override public void run() {
+            if (isFinishing() || screen == null) return;
+            place();
+            screen.postDelayed(this, FOLLOW_MS);
+        }
+    };
+
+    /**
+     * Puts the sheet above or below the small window, wherever there's more room, so the window
+     * never sits over a row (#413): the window stays on top of every app, so a row under it can't
+     * be read or tapped. With no window known, the sheet sits at the bottom as before.
+     */
+    private void place() {
+        if (screen == null || scroll == null) return;
+        int height = screen.getHeight() > 0 ? screen.getHeight() : getResources().getDisplayMetrics().heightPixels;
+        Rect window = windowOnScreen();
+        if (window != null) {
+            int[] at = new int[2];
+            screen.getLocationOnScreen(at);
+            window.offset(-at[0], -at[1]);
+        }
+        int[] margins = sheetMargins(window, height, dp(GAP_DP), dp(TOP_DP));
+        FrameLayout.LayoutParams place = (FrameLayout.LayoutParams) scroll.getLayoutParams();
+        int bottomPadding = dp(8) + (margins[1] == 0 ? bottomInset : 0);
+        if (place.topMargin != margins[0] || place.bottomMargin != margins[1]) {
+            place.topMargin = margins[0];
+            place.bottomMargin = margins[1];
+            scroll.setLayoutParams(place);
+        }
+        if (list.getPaddingBottom() != bottomPadding) list.setPadding(0, dp(8), 0, bottomPadding);
+    }
+
+    /**
+     * The sheet's top and bottom margins in a screen {@code height} tall, clear of {@code window}
+     * in the screen's own coordinates: below it, from a quarter down at least, or above it, from
+     * {@code top}, whichever has more room. A window that's unknown or fills the screen leaves the
+     * sheet at the bottom, from a quarter down.
+     */
+    static int[] sheetMargins(Rect window, int height, int gap, int top) {
+        int[] bottomSheet = {height / 4, 0};
+        if (window == null || window.isEmpty() || window.bottom <= 0 || window.top >= height) return bottomSheet;
+        int belowFrom = Math.max(height / 4, window.bottom + gap);
+        int belowRoom = height - belowFrom;
+        int aboveTo = window.top - gap;
+        int aboveRoom = aboveTo - top;
+        if (belowRoom <= 0 && aboveRoom <= 0) return bottomSheet;
+        if (belowRoom >= aboveRoom) return new int[] {belowFrom, 0};
+        return new int[] {top, height - aboveTo};
+    }
+
+    /** The small window the menu was opened from, on screen, while it's up; null when there's none. */
+    private Rect windowOnScreen() {
+        if (windowForTests != null) return new Rect(windowForTests);
+        boolean feed = getIntent() != null && getIntent().getBooleanExtra(EXTRA_FEED, false);
+        Activity owner = feed ? PictureInPicture.windowActivity() : LivePipRecord.windowActivity();
+        if (owner == null || Build.VERSION.SDK_INT < 26 || owner.isFinishing()
+                || !owner.isInPictureInPictureMode()) {
+            return null;
+        }
+        View decor = owner.getWindow().getDecorView();
+        if (decor.isAttachedToWindow() && decor.getWidth() > 0) {
+            int[] at = new int[2];
+            decor.getLocationOnScreen(at);
+            return new Rect(at[0], at[1], at[0] + decor.getWidth(), at[1] + decor.getHeight());
+        }
+        if (Build.VERSION.SDK_INT >= 30) return new Rect(owner.getWindowManager().getCurrentWindowMetrics().getBounds());
+        return null;
     }
 
     private View heading(LiveWindowMenu.Row row) {

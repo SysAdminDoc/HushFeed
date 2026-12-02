@@ -56,7 +56,9 @@ import java.util.WeakHashMap;
  * <p>With {@code Keep watching in a small window} on, the window also gets previous and next
  * arrows that move to the LIVE above or below, the way a swipe does in the room (#413). They sit
  * either side of TikTok's own button, or of Record when that shows, since a window holds three.
- * A LIVE opened on its own, outside TikTok's pager of rooms, gets no arrows.
+ * A window too narrow for three, the size a portrait LIVE opens at, gets that button and Next,
+ * and Hushfeed's menu, when the button opens it, carries Previous LIVE. A LIVE opened on its own,
+ * outside TikTok's pager of rooms, gets no arrows.
  *
  * <p>With {@code Share in a LIVE's small window} on, the window gets Share too (#554, #413). It
  * opens Android's share sheet with the room's link over the window, which keeps playing, and on
@@ -149,6 +151,12 @@ public final class LivePipRecord {
     private static Rooms shownRooms = NO_ARROWS;
     private static boolean shownShare;
     private static boolean shownMenu;
+    private static int shownRoom;
+    /** Whether the window's buttons left Previous LIVE to the menu, as last laid out, and whether there's a room above. */
+    private static boolean previousInMenu;
+    private static boolean previousBack;
+    /** The window's root, whose width picks how many buttons fit (#413). */
+    private static WeakReference<View> sizeWatched = new WeakReference<>(null);
     private static BroadcastReceiver receiver;
     private static SharedPreferences choicesWatched;
     /**
@@ -177,18 +185,23 @@ public final class LivePipRecord {
             shownRooms = NO_ARROWS;
             shownShare = false;
             shownMenu = false;
+            previousInMenu = false;
+            watchSize(activity);
             int state = LiveRecordChip.pipButtonState();
             Rooms rooms = rooms(activity);
             boolean share = shareWanted();
             boolean menu = menuWanted();
             Context context = activity != null ? activity : Utils.getContext();
             if (context == null) return;
-            List<Integer> slots = layout(remoteActions(theirs).size(), state, room(activity), rooms, share,
+            int room = room(activity);
+            List<Integer> slots = layout(remoteActions(theirs).size(), state, room, rooms, share,
                     sheetRecords(state));
             shown = state;
             shownRooms = rooms;
             shownShare = share;
             shownMenu = menu;
+            shownRoom = room;
+            notePrevious(slots, rooms);
             if (!ours(slots)) return;
             List<RemoteAction> mine = buttons(context, theirs, slots, state, rooms);
             listen(context);
@@ -222,11 +235,12 @@ public final class LivePipRecord {
             Rooms rooms = rooms(activity);
             boolean share = shareWanted();
             boolean menu = menuWanted();
-            if ((state == shown && rooms.equals(shownRooms) && share == shownShare && menu == shownMenu)
-                    || activity.isFinishing() || activity.isDestroyed()) {
+            int room = room(activity);
+            if ((state == shown && rooms.equals(shownRooms) && share == shownShare && menu == shownMenu
+                    && room == shownRoom) || activity.isFinishing() || activity.isDestroyed()) {
                 return;
             }
-            List<Integer> slots = layout(remoteActions(theirs).size(), state, room(activity), rooms, share,
+            List<Integer> slots = layout(remoteActions(theirs).size(), state, room, rooms, share,
                     sheetRecords(state));
             if (ours(slots)) listen(activity);
             activity.setPictureInPictureParams(new PictureInPictureParams.Builder()
@@ -235,6 +249,8 @@ public final class LivePipRecord {
             shownRooms = rooms;
             shownShare = share;
             shownMenu = menu;
+            shownRoom = room;
+            notePrevious(slots, rooms);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not update Record in the LIVE window", failure);
         }
@@ -246,7 +262,8 @@ public final class LivePipRecord {
      * sheet has Record, else Record. With arrows, previous and next either side of one button in
      * the middle: Share when Record isn't there or the sheet has it, else the one for {@code state},
      * else TikTok's first. In a window with room for two, that middle button and next, since moving
-     * on is what the arrows are for.
+     * on is what the arrows are for; when the middle one opens Hushfeed's menu, the menu carries
+     * Previous LIVE (#413).
      */
     static List<Integer> layout(int theirs, int state, int room, Rooms rooms, boolean share, boolean sheetRecords) {
         List<Integer> slots = new ArrayList<>(Math.max(room, theirs) + 1);
@@ -305,6 +322,46 @@ public final class LivePipRecord {
         }
         return own;
     }
+
+    /**
+     * Notes whether {@code slots} left Previous LIVE to Hushfeed's menu: the window has arrows,
+     * too little room for Previous, and the menu's button in the middle (#413).
+     */
+    private static void notePrevious(List<Integer> slots, Rooms rooms) {
+        previousInMenu = rooms.arrows && !slots.contains(SLOT_PREVIOUS) && slots.contains(SLOT_SHARE) && menuWanted();
+        previousBack = rooms.back;
+    }
+
+    /** Whether the LIVE window's menu carries Previous LIVE, as the window's buttons were last laid out. */
+    static boolean menuHasPrevious() {
+        return previousInMenu;
+    }
+
+    /** Whether there's a room above for the menu's Previous LIVE to go to. */
+    static boolean previousEnabled() {
+        return previousBack;
+    }
+
+    /**
+     * Watches the width of {@code activity}'s window. Android sizes the window after TikTok sets
+     * its buttons, and the reader can resize it, so the buttons are laid out again for the room
+     * the new width has (#413).
+     */
+    private static void watchSize(Activity activity) {
+        View watched = sizeWatched.get();
+        View decor = activity == null || activity.getWindow() == null ? null : activity.getWindow().getDecorView();
+        if (watched == decor) return;
+        if (watched != null) watched.removeOnLayoutChangeListener(RESIZED);
+        if (decor != null) decor.addOnLayoutChangeListener(RESIZED);
+        sizeWatched = new WeakReference<>(decor);
+    }
+
+    private static final View.OnLayoutChangeListener RESIZED =
+            (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                if (right - left == oldRight - oldLeft) return;
+                Activity activity = theirsOn.get();
+                if (activity != null && activity.getWindow().getDecorView() == view) view.post(() -> update(activity));
+            };
 
     /** Whether the window offers Share: the switch is on and Hushfeed isn't paused. */
     static boolean shareWanted() {
@@ -541,16 +598,32 @@ public final class LivePipRecord {
         shownRooms = NO_ARROWS;
         shownShare = false;
         shownMenu = false;
+        shownRoom = 0;
+        previousInMenu = false;
+        previousBack = false;
+        View watched = sizeWatched.get();
+        if (watched != null) watched.removeOnLayoutChangeListener(RESIZED);
+        sizeWatched = new WeakReference<>(null);
     }
 
+    /**
+     * How many buttons the window shows: as many as Android allows, and in a window that's up, no
+     * more than its width holds. Three in a portrait LIVE's 108dp window had Android grow it to fit
+     * them on a tap, from a 16:9 size of its own, which turned it sideways (#413).
+     */
     @RequiresApi(26)
     private static int room(Activity activity) {
         if (activity == null) return ROOM;
+        int most;
         try {
-            return activity.getMaxNumPictureInPictureActions();
+            most = activity.getMaxNumPictureInPictureActions();
         } catch (RuntimeException unknown) {
             return ROOM;
         }
+        if (!activity.isInPictureInPictureMode()) return most;
+        float density = activity.getResources().getDisplayMetrics().density;
+        int width = activity.getWindow().getDecorView().getWidth();
+        return PictureInPicture.room(most, density > 0 ? width / density : 0);
     }
 
     /** The button for {@code state}: Record, Stop, or a dimmed one while the last one saves. */

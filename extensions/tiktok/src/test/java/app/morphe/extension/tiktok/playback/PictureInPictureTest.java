@@ -335,19 +335,18 @@ public class PictureInPictureTest {
 
     /**
      * #413: a feed video's window opens about 110dp wide on a 360dp phone, too narrow for three
-     * buttons whole, and the menu button never showed there. It now leads: Android grows a window
-     * whose buttons don't fit when it's tapped, and one that cuts buttons off cuts them from the
-     * end, so the menu stays and carries Previous and Next. With the menu off the window keeps play
-     * and Next.
+     * buttons at 48dp each. With three, a tap had Android grow the window to fit them, and it grew
+     * it sideways (394x222 on the emulator) over the menu. Two fit, so the window keeps its shape:
+     * the menu, which carries Previous and Next, and play or pause. With the menu off the window
+     * keeps play and Next.
      */
-    @Test public void aNarrowWindowLeadsWithTheMenuWhichCarriesPreviousAndNext() {
+    @Test public void aNarrowWindowShowsTheMenuAndPlayWithPreviousAndNextInTheMenu() {
         Activity activity = owner.get();
         Settings.PICTURE_IN_PICTURE_MENU.save(true);
         List<RemoteAction> narrow = PictureInPicture.actions(activity, true, true, true, true, 2);
-        assertEquals(3, narrow.size());
+        assertEquals("two buttons fit the window without Android growing it", 2, narrow.size());
         assertEquals(PictureInPicture.ACTION_MENU, sentBy(narrow.get(0)).getAction());
         assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(narrow.get(1)).getAction());
-        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(narrow.get(2)).getAction());
         assertTrue("the menu carries Previous", PictureInPicture.previousInMenu(true, 2));
         assertTrue("and Next", PictureInPicture.nextInMenu(true, 2));
         assertFalse("not in a window of three", PictureInPicture.nextInMenu(true, 3));

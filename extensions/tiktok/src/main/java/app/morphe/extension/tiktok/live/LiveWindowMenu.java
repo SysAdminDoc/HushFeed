@@ -51,6 +51,13 @@ final class LiveWindowMenu {
     static final int SHARE_POST = 8;
     static final int PREVIOUS = 9;
     static final int NEXT = 10;
+    /** The stream on TikTok's own pick of quality, marked as what plays; a tap leaves it be. */
+    static final int AUTO = 11;
+    /** The LIVE above, in a window too narrow for its own Previous button (#413). */
+    static final int LIVE_PREVIOUS = 12;
+
+    /** The quality key TikTok's player names while it picks the quality itself. */
+    static final String AUTO_KEY = "auto";
 
     /** How a quality tap ended (#413): the stream plays the pick, the player said no, or it stayed. */
     static final int SWITCHED = 0;
@@ -96,9 +103,11 @@ final class LiveWindowMenu {
     /**
      * The menu for {@code room} with the recording in {@code state}. Stream quality first, while
      * the room has a player to switch: the qualities its stream offers, the one {@code playing}
-     * marked. Then Record or Stop (only while the room can be recorded from its stream), Copy
-     * username and Share (only when the room names its host), and last the recording quality,
-     * the setting's own choices with the saved one marked.
+     * marked, after an Auto row marked while the player picks the quality itself (#413). Then
+     * Record or Stop (only while the room can be recorded from its stream), Copy username and
+     * Share (only when the room names its host), Previous LIVE while the window's buttons left it
+     * to the menu, and last the recording quality, the setting's own choices with the saved one
+     * marked.
      */
     static List<Row> rows(Object room, int state, boolean canSwitch, String playing) {
         List<Row> rows = new ArrayList<>();
@@ -106,6 +115,9 @@ final class LiveWindowMenu {
         List<String[]> qualities = canSwitch ? qualities(room) : new ArrayList<>();
         if (!qualities.isEmpty()) {
             rows.add(new Row(HEADER, L10n.t("Stream quality"), null, null, false, false));
+            if (AUTO_KEY.equalsIgnoreCase(playing) && !offers(qualities, AUTO_KEY)) {
+                rows.add(new Row(AUTO, L10n.t("Auto"), null, AUTO_KEY, true, true));
+            }
             for (String[] quality : qualities) {
                 rows.add(new Row(QUALITY, quality[1], null, quality[0], quality[0].equals(playing), true));
             }
@@ -118,6 +130,10 @@ final class LiveWindowMenu {
         }
         String link = LivePipRecord.liveLink(room);
         if (link != null) rows.add(new Row(SHARE, L10n.t("Share"), null, link, false, true));
+        if (LivePipRecord.menuHasPrevious()) {
+            rows.add(new Row(LIVE_PREVIOUS, L10n.t("Previous LIVE"), null, null, false,
+                    LivePipRecord.previousEnabled()));
+        }
         if (records) {
             rows.add(new Row(HEADER, L10n.t("Recording quality"), null, null, false, false));
             int saved = LiveRecordQuality.indexOf(Settings.LIVE_RECORD_QUALITY.get());
@@ -153,6 +169,13 @@ final class LiveWindowMenu {
     static Object windowPost() {
         Object post = SessionPlaybackHold.currentPlayingAweme();
         return post != null ? post : CurrentVideoAuthor.getAweme();
+    }
+
+    private static boolean offers(List<String[]> qualities, String key) {
+        for (String[] quality : qualities) {
+            if (quality[0].equalsIgnoreCase(key)) return true;
+        }
+        return false;
     }
 
     private static Row recordRow(int state) {
@@ -412,6 +435,12 @@ final class LiveWindowMenu {
             }
             case PREVIOUS:
                 PictureInPicture.previousFromMenu();
+                break;
+            case LIVE_PREVIOUS:
+                LivePipRecord.onMove(-1);
+                break;
+            case AUTO:
+                // What plays already; TikTok's player keeps picking.
                 break;
             case NEXT:
                 PictureInPicture.nextFromMenu();

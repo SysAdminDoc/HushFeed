@@ -1114,16 +1114,40 @@ public class Settings extends BaseSettings {
      * A button in TikTok's small window for a LIVE (#554, #413): it opens Hushfeed's menu for the
      * LIVE, or Android's share sheet with the room's link, while the LIVE keeps playing there (see
      * {@link #LIVE_WINDOW_SHARE_OPENS}). The LIVE controls patch. Read as the window's buttons are
-     * set, so no restart.
+     * set, so no restart. Under {@link #PICTURE_IN_PICTURE} in a build with that patch, since Home
+     * leaves a LIVE with no window while it's off (#413).
      */
-    public static final BooleanSetting LIVE_WINDOW_SHARE = new BooleanSetting("live_window_share", FALSE);
+    public static final BooleanSetting LIVE_WINDOW_SHARE = new BooleanSetting("live_window_share", FALSE, false,
+            // Not Setting.parent(PICTURE_IN_PICTURE): that switch is declared further down this
+            // file, and a static initializer can't read it yet. Named inside the methods instead.
+            new Setting.Availability() {
+                @Override public boolean isAvailable() {
+                    return !SettingsStatus.pictureInPictureEnabled || PICTURE_IN_PICTURE.savedValue();
+                }
+
+                @Override public java.util.List<Setting<?>> getParentSettings() {
+                    return SettingsStatus.pictureInPictureEnabled
+                            ? java.util.Collections.singletonList(PICTURE_IN_PICTURE)
+                            : java.util.Collections.emptyList();
+                }
+            });
     /**
      * What that button opens (#413): "menu", Hushfeed's menu for the LIVE with its stream and
      * recording qualities, Record, Copy username and Share, or "sheet", the phone's share sheet.
      * Under {@link #LIVE_WINDOW_SHARE}. Read as the button is set and pressed, so no restart.
      */
     public static final StringSetting LIVE_WINDOW_SHARE_OPENS = new StringSetting(
-            "live_window_share_opens", "menu", false, Setting.parent(LIVE_WINDOW_SHARE));
+            "live_window_share_opens", "menu", false, new Setting.Availability() {
+                @Override public boolean isAvailable() {
+                    return LIVE_WINDOW_SHARE.isAvailable() && LIVE_WINDOW_SHARE.savedValue();
+                }
+
+                @Override public java.util.List<Setting<?>> getParentSettings() {
+                    java.util.List<Setting<?>> parents = new java.util.ArrayList<>(LIVE_WINDOW_SHARE.getParentSettings());
+                    parents.add(LIVE_WINDOW_SHARE);
+                    return parents;
+                }
+            });
     /**
      * Alerts you when your name comes up in a LIVE (#424); the LIVE controls patch. Read on each
      * message the room gets, so no restart.
@@ -1164,9 +1188,10 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting PICTURE_IN_PICTURE = new BooleanSetting("picture_in_picture", FALSE);
     /**
      * A button in a video's small window that opens Hushfeed's menu for the video playing there,
-     * with Save video, Copy username, Share and Previous (#413). It takes Previous's place when the
-     * window holds three buttons, and comes as a fourth where Android allows more. Read as the
-     * window's buttons are set, so no restart.
+     * with Save video, Copy username and Share (#413). It takes Previous's place when the window
+     * holds three buttons, and the menu carries Previous; at the smallest size, where the window
+     * holds two, it sits beside play or pause and the menu carries Next too. Where Android allows
+     * more it comes as a fourth. Read as the window's buttons are set, so no restart.
      */
     public static final BooleanSetting PICTURE_IN_PICTURE_MENU = new BooleanSetting(
             "picture_in_picture_menu", FALSE, false, Setting.parent(PICTURE_IN_PICTURE));

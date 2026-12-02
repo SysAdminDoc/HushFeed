@@ -526,9 +526,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "or later.",
                     Settings.PICTURE_IN_PICTURE));
             addPreference(new TogglePreference(context, "Hushfeed menu in the small window",
-                    "Puts a button in a video's small window, in place of Previous, that opens "
-                            + "Hushfeed's menu with Save video, Copy username, Share and Previous. "
-                            + "The video keeps playing in the window.",
+                    "Puts a button in a video's small window that opens Hushfeed's menu with Save "
+                            + "video, Copy username and Share. Previous moves into the menu, and Next "
+                            + "too while the window is at its smallest. The video keeps playing in the "
+                            + "window.",
                     Settings.PICTURE_IN_PICTURE_MENU));
             // The line follows the room pages Ghost mode's hooks hand over (#554).
             if (SettingsStatus.ghostModeEnabled) {

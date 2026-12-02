@@ -176,6 +176,30 @@ public final class AccountCleanup {
         }
     }
 
+    /**
+     * The countdown, and with a date range a line under it saying which items go (#598). Picked
+     * comments and the unfollows take no range.
+     */
+    static String countdownText(Context context, Kind kind, boolean picked, int seconds, CleanupRange range) {
+        if (picked || range.everything()) return countdownText(context, kind, picked, seconds);
+        String first;
+        switch (kind) {
+            case REPOSTS:
+                first = L10n.f(context, "Removing reposts in %1$d", seconds);
+                break;
+            case LIKES:
+                first = L10n.f(context, "Removing likes in %1$d", seconds);
+                break;
+            case COMMENTS:
+                first = L10n.f(context, "Removing comments in %1$d", seconds);
+                break;
+            default:
+                first = L10n.f(context, "Removing Favorites in %1$d", seconds);
+                break;
+        }
+        return first + "\n" + range.countdownLine(context, kind);
+    }
+
     static String countdownText(Context context, Kind kind, boolean picked, int seconds) {
         if (picked) return L10n.f(context, "Removing the picked comments in %1$d", seconds);
         switch (kind) {
@@ -260,6 +284,17 @@ public final class AccountCleanup {
         }
     }
 
+    /**
+     * As above, with a line for the items a date range left because their list gave no time
+     * (#598). With none it's the same.
+     */
+    static String endText(Context context, Kind kind, End end, int count, int skipped, int undated) {
+        String text = endText(context, kind, end, count, skipped);
+        if (undated <= 0 || kind == Kind.NOT_FOLLOWING_BACK || end == End.UNSUPPORTED) return text;
+        return text + "\n" + L10n.quantity(context, undated, "Skipped one with no date",
+                "Skipped %1$s with no date", String.valueOf(undated));
+    }
+
     static String endText(Context context, End end, int count) {
         switch (end) {
             case DONE:
@@ -284,6 +319,8 @@ public final class AccountCleanup {
         private final Kind kind;
         /** The comments picked from the history, or null for a whole list. */
         private final List<String> picked;
+        /** The date range, read once as the countdown starts so the run takes what it said. */
+        private final CleanupRange range;
         private final Runnable cancel = this::cancel;
         private final Runnable stop = this::stop;
         private volatile CleanupRunner runner;
@@ -303,6 +340,8 @@ public final class AccountCleanup {
             this.application = app != null ? app : context;
             this.kind = kind;
             this.picked = picked;
+            this.range = picked == null && kind != Kind.NOT_FOLLOWING_BACK ? CleanupRange.saved()
+                    : CleanupRange.EVERYTHING;
         }
 
         private Context ui() {
@@ -326,7 +365,7 @@ public final class AccountCleanup {
                 return;
             }
             String text = kind == Kind.NOT_FOLLOWING_BACK ? unfollowCountdownText(ui, unfollow.size(), seconds)
-                    : countdownText(ui, kind, picked != null, seconds);
+                    : countdownText(ui, kind, picked != null, seconds, range);
             if (!SettingsActionBanner.showProgress(ui, text, L10n.t(ui, "Cancel"), cancel, first)) {
                 cancelled = true;
                 finished(this);
@@ -460,7 +499,7 @@ public final class AccountCleanup {
                         Context ui = ui();
                         SettingsActionBanner.showProgress(ui, progressText(ui, kind, count),
                                 L10n.t(ui, "Stop"), stop, false);
-                    }));
+                    }), range.everything() ? null : range);
             runner = started;
             Context ui = ui();
             SettingsActionBanner.showProgress(ui, progressText(ui, kind, 0), L10n.t(ui, "Stop"), stop, true);
@@ -478,25 +517,38 @@ public final class AccountCleanup {
                 Logger.printInfo(() -> "Account cleanup " + kind + " ended " + result
                         + " after " + started.removed()
                         + (started.skipped() > 0 ? ", " + started.skipped() + " skipped" : "")
+                        + (range.everything() ? "" : ", range " + range.saveText()
+                        + ", " + started.undated() + " with no time")
                         + (refusal != null ? " (" + refusal + ")" : ""));
-                Utils.runOnMainThread(() -> end(result, started.removed(), started.skipped()));
+                Utils.runOnMainThread(() -> end(result, started.removed(), started.skipped(), started.undated()));
             };
             background(work);
         }
 
         private void end(End end, int count) {
-            end(end, count, 0);
+            end(end, count, 0, 0);
         }
 
-        private void end(End end, int count, int skipped) {
+        private void end(End end, int count, int skipped, int undated) {
             finished(this);
             SettingsActionBanner.dismissProgress(stop);
             Context ui = ui();
             String text = end == End.STOPPED && count == 0 && skipped == 0 && SignedInUser.id() == null
-                    ? L10n.t(ui, "Sign in to TikTok first") : endText(ui, kind, end, count, skipped);
-            // A notice in the settings window when it's open, a toast anywhere else.
-            SettingsActionBanner.showNotice(ui, text);
+                    ? L10n.t(ui, "Sign in to TikTok first") : endText(ui, kind, end, count, skipped, undated);
+            notice(ui, text);
         }
+    }
+
+    /**
+     * A notice in the settings window when it's open, a toast anywhere else, one toast for each
+     * line so none is cut off.
+     */
+    private static void notice(Context ui, String text) {
+        if (text.indexOf('\n') < 0 || SettingsActionBanner.isOpen(ui)) {
+            SettingsActionBanner.showNotice(ui, text);
+            return;
+        }
+        for (String line : text.split("\n")) Utils.showToastShort(line);
     }
 
     static void resetForTests() {

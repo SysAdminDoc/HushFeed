@@ -8,7 +8,8 @@
       "lynx_text_pick"
     ],
     "Account cleanup": [
-      "tap_to_remove"
+      "tap_to_remove",
+      "account_cleanup_range"
     ],
     "Activity status log": [
       "activity_log"
@@ -1052,6 +1053,12 @@
       "key": "accent_pick",
       "type": "string",
       "default": "patched"
+    },
+    "account_cleanup_range": {
+      "field": "ACCOUNT_CLEANUP_RANGE",
+      "key": "account_cleanup_range",
+      "type": "string",
+      "default": ""
     },
     "account_facts": {
       "field": "ACCOUNT_FACTS",

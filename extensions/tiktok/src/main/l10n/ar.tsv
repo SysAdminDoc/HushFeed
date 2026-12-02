@@ -2972,9 +2972,9 @@ Clean up your account	تنظيف حسابك
 Remove all reposts	إزالة جميع عمليات إعادة النشر
 Removes every repost from your account one after another.	يزيل كل إعادة نشر من حسابك واحدة تلو الأخرى.
 Remove all likes	إزالة كل الإعجابات
-Unlikes every video one after another.	يلغي الإعجاب من كل فيديو واحدا تلو الآخر.
+Unlikes every video one after another. A date range goes by the video's post date.	يلغي الإعجاب من كل فيديو واحدا تلو الآخر. ويُحتسب النطاق الزمني بتاريخ نشر الفيديو.
 Clear Favorites	مسح المفضلات
-Removes every video from Favorites one after another.	يزيل كل فيديو من المفضلات بالتتابع.
+Removes every video from Favorites one after another. A date range goes by the video's post date.	يزيل كل فيديو من المفضلات بالتتابع. ويُحتسب النطاق الزمني بتاريخ نشر الفيديو.
 Removing all reposts in %1$d	جار إزالة جميع عمليات إعادة النشر خلال %1$d
 Removing all likes in %1$d	إزالة جميع الإعجابات خلال %1$d
 Clearing Favorites in %1$d	مسح المفضلات خلال %1$d
@@ -3991,3 +3991,55 @@ Saved %1$s stickers|zero	تم حفظ %1$s ملصق
 Saved %1$s stickers|two	تم حفظ %1$s ملصقين
 Saved %1$s stickers|few	تم حفظ %1$s ملصقات
 Saved %1$s stickers|many	تم حفظ %1$s ملصقًا
+# context: Privacy settings row title (#598) under Clean up your account; sets which items the whole-list removals take by date
+Date range	النطاق الزمني
+# context: Second line of the Date range row summary (#598): what each cleanup list is dated by
+Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.	تُحتسب إعادات النشر والتعليقات بوقت إنشائك لها. وتُحتسب الإعجابات والمفضلات بتاريخ نشر الفيديو، لأن TikTok لا يذكر متى أعجبت بفيديو أو حفظته.
+# context: Date range choice and summary (#598): the cleanups take every item, as before the setting existed
+Everything	الكل
+# context: Date range choice (#598): only items made before a picked day
+Older than a date	أقدم من تاريخ
+# context: Date range choice (#598): only items made after a picked day
+Newer than a date	أحدث من تاريخ
+# context: Date range choice (#598): only items made from one picked day to another, both included
+Between two dates	بين تاريخين
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Older than %1$s	أقدم من %1$s
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Newer than %1$s	أحدث من %1$s
+# context: Date range row summary (#598); first and last day, both included
+From %1$s to %2$s	من %1$s إلى %2$s
+# context: Title of the date picker for Older than a date and Newer than a date (#598)
+Pick a day	اختر يومًا
+# context: Title of the first date picker for Between two dates (#598)
+Pick the first day	اختر اليوم الأول
+# context: Title of the second date picker for Between two dates (#598)
+Pick the last day	اختر اليوم الأخير
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted before %1$s	فقط الفيديوهات المنشورة قبل %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted after %1$s	فقط الفيديوهات المنشورة بعد %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598); both days included
+Only videos posted %1$s to %2$s	فقط الفيديوهات المنشورة من %1$s إلى %2$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones older than %1$s	فقط الأقدم من %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones newer than %1$s	فقط الأحدث من %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598); both days included
+Only ones from %1$s to %2$s	فقط ما بين %1$s و%2$s
+# context: Reposts cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing reposts in %1$d	جار إزالة عمليات إعادة النشر خلال %1$d
+# context: Likes cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing likes in %1$d	إزالة الإعجابات خلال %1$d
+# context: Comments cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing comments in %1$d	إزالة التعليقات خلال %1$d
+# context: Favorites cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing Favorites in %1$d	إزالة المفضلات خلال %1$d
+# context: Toast line after a cleanup with a date range (#598): one item had no time in TikTok's list, so it stayed
+Skipped one with no date	تم تخطي عنصر واحد بلا تاريخ
+# context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
+Skipped %1$s with no date	تم تخطي %1$s عنصر بلا تاريخ
+Skipped %1$s with no date|zero	تم تخطي %1$s عنصر بلا تاريخ
+Skipped %1$s with no date|two	تم تخطي %1$s عنصرين بلا تاريخ
+Skipped %1$s with no date|few	تم تخطي %1$s عناصر بلا تاريخ
+Skipped %1$s with no date|many	تم تخطي %1$s عنصرًا بلا تاريخ

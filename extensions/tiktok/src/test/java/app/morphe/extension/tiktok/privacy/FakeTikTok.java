@@ -320,12 +320,22 @@ final class FakeTikTok {
         return new Single(value, null, 0);
     }
 
-    /** A video as list bodies hold it. */
+    /** A video as list bodies hold it, with when it was posted (0 when the list doesn't say). */
     public static final class Video {
         public final String aid;
+        private final long createTime;
 
         Video(String aid) {
+            this(aid, 0L);
+        }
+
+        Video(String aid, long createTime) {
             this.aid = aid;
+            this.createTime = createTime;
+        }
+
+        public long getCreateTime() {
+            return createTime;
         }
     }
 
@@ -334,7 +344,11 @@ final class FakeTikTok {
         private final Video aweme;
 
         Entry(String aid) {
-            this.aweme = new Video(aid);
+            this(aid, 0L);
+        }
+
+        Entry(String aid, long posted) {
+            this.aweme = new Video(aid, posted);
         }
 
         public Video getAweme() {
@@ -347,6 +361,40 @@ final class FakeTikTok {
         public int status_code;
         public List<Object> repostList;
         public boolean hasMore;
+        /** Each listed video's reposts, as the Reposts tab reads them (UpvoteList). */
+        public List<Object> upvoteLists;
+    }
+
+    /** One video's reposts: the video's id and each repost of it, with who made it and when. */
+    public static final class UpvoteList {
+        public String itemId;
+        public List<Object> upvotes = new ArrayList<>();
+        public long timestamp;
+        public long cursor;
+    }
+
+    /** One repost (UpvoteStruct). */
+    public static final class Upvote {
+        public long createTime;
+        public Person user;
+
+        Upvote(String uid, long createTime) {
+            this.user = new Person(uid);
+            this.createTime = createTime;
+        }
+    }
+
+    /** The account that made a repost, by its id. */
+    public static final class Person {
+        private final String uid;
+
+        Person(String uid) {
+            this.uid = uid;
+        }
+
+        public String getUid() {
+            return uid;
+        }
     }
 
     /** The liked and Favorites list bodies. */
@@ -400,6 +448,16 @@ final class FakeTikTok {
          * (48.0.2 CommentDeleteVM.aa3 when isNoPermissionVideoFromCommentHistory).
          */
         final java.util.Set<String> commentsOnVideosYouCantSee = java.util.concurrent.ConcurrentHashMap.newKeySet();
+        /** When each video was posted, by id, in seconds; the lists give none for the rest. */
+        final Map<String, Long> posted = new java.util.concurrent.ConcurrentHashMap<>();
+        /**
+         * When you made each repost or comment, by id, in seconds. A repost with none has only
+         * {@link #othersRepostTime}'s repost listed; a comment with 0 lists no create_time, and
+         * one not here lists 1763000000.
+         */
+        final Map<String, Long> made = new java.util.concurrent.ConcurrentHashMap<>();
+        /** When another account reposted each listed video, which is never yours to go by. */
+        volatile long othersRepostTime = 1_749_200_000L;
 
         Account withReposts(int count) {
             for (int index = 0; index < count; index++) reposts.add("r" + index);
@@ -461,8 +519,9 @@ final class FakeTikTok {
             StringBuilder list = new StringBuilder();
             for (String cid : page(comments, offset, count)) {
                 if (list.length() > 0) list.append(',');
-                list.append("{\"cid\":\"").append(cid).append("\",\"text\":\"said ").append(cid)
-                        .append("\",\"create_time\":1763000000}");
+                long time = made.getOrDefault(cid, 1_763_000_000L);
+                list.append("{\"cid\":\"").append(cid).append("\",\"text\":\"said ").append(cid).append('"')
+                        .append(time > 0 ? ",\"create_time\":" + time : "").append('}');
             }
             return "{\"status_code\":0,\"comment_list\":[" + list + "],"
                     + "\"illegal_comment_list\":[{\"cid\":\"taken-down\",\"text\":\"gone\"}],"
@@ -492,7 +551,16 @@ final class FakeTikTok {
                     int count = (Integer) arguments.get("count");
                     RepostList body = new RepostList();
                     body.repostList = new ArrayList<>();
-                    for (String id : page(reposts, offset, count)) body.repostList.add(new Entry(id));
+                    body.upvoteLists = new ArrayList<>();
+                    for (String id : page(reposts, offset, count)) {
+                        body.repostList.add(new Entry(id, posted.getOrDefault(id, 0L)));
+                        UpvoteList upvotes = new UpvoteList();
+                        upvotes.itemId = id;
+                        upvotes.upvotes.add(new Upvote("8123", othersRepostTime));
+                        Long yours = made.get(id);
+                        if (yours != null) upvotes.upvotes.add(new Upvote((String) arguments.get("user_id"), yours));
+                        body.upvoteLists.add(upvotes);
+                    }
                     body.hasMore = offset + count < reposts.size();
                     return call(body);
                 }
@@ -567,10 +635,10 @@ final class FakeTikTok {
             }
         }
 
-        private static VideoList videoList(List<String> list, int cursor, int count) {
+        private VideoList videoList(List<String> list, int cursor, int count) {
             VideoList body = new VideoList();
             body.items = new ArrayList<>();
-            for (String id : page(list, cursor, count)) body.items.add(new Video(id));
+            for (String id : page(list, cursor, count)) body.items.add(new Video(id, posted.getOrDefault(id, 0L)));
             body.maxCursor = cursor + count;
             body.hasMore = cursor + count < list.size() ? 1 : 0;
             return body;

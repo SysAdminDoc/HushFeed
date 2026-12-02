@@ -2724,9 +2724,9 @@ Clean up your account	Почистване на акаунта
 Remove all reposts	Премахни всички повторни публикации
 Removes every repost from your account one after another.	Премахва всички повторни публикации от акаунта ти една след друга.
 Remove all likes	Премахни всички харесвания
-Unlikes every video one after another.	Премахва харесването от всяко видео едно след друго.
+Unlikes every video one after another. A date range goes by the video's post date.	Премахва харесването от всяко видео едно след друго. Периодът се преценява по датата на публикуване на видеото.
 Clear Favorites	Изчисти „Любими“
-Removes every video from Favorites one after another.	Премахва всички видеа от „Любими“ едно след друго.
+Removes every video from Favorites one after another. A date range goes by the video's post date.	Премахва всички видеа от „Любими“ едно след друго. Периодът се преценява по датата на публикуване на видеото.
 Removing all reposts in %1$d	Премахване на всички повторни публикации след %1$d
 Removing all likes in %1$d	Премахване на всички харесвания след %1$d
 Clearing Favorites in %1$d	Изчистване на „Любими“ след %1$d
@@ -3711,3 +3711,51 @@ No sticker could be saved. Try again.	Не се запази нито един �
 Saved one sticker	Запазен е един стикер
 # context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
 Saved %1$s stickers	Запазени са %1$s стикера
+# context: Privacy settings row title (#598) under Clean up your account; sets which items the whole-list removals take by date
+Date range	Период
+# context: Second line of the Date range row summary (#598): what each cleanup list is dated by
+Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.	Повторните публикации и коментарите се преценяват по това кога сте ги направили. Харесванията и „Любими“ се преценяват по датата на публикуване на видеото, защото TikTok не казва кога сте харесали или запазили видео.
+# context: Date range choice and summary (#598): the cleanups take every item, as before the setting existed
+Everything	Всичко
+# context: Date range choice (#598): only items made before a picked day
+Older than a date	По-стари от дата
+# context: Date range choice (#598): only items made after a picked day
+Newer than a date	По-нови от дата
+# context: Date range choice (#598): only items made from one picked day to another, both included
+Between two dates	Между две дати
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Older than %1$s	По-стари от %1$s
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Newer than %1$s	По-нови от %1$s
+# context: Date range row summary (#598); first and last day, both included
+From %1$s to %2$s	От %1$s до %2$s
+# context: Title of the date picker for Older than a date and Newer than a date (#598)
+Pick a day	Изберете ден
+# context: Title of the first date picker for Between two dates (#598)
+Pick the first day	Изберете първия ден
+# context: Title of the second date picker for Between two dates (#598)
+Pick the last day	Изберете последния ден
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted before %1$s	Само видеа, публикувани преди %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted after %1$s	Само видеа, публикувани след %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598); both days included
+Only videos posted %1$s to %2$s	Само видеа, публикувани от %1$s до %2$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones older than %1$s	Само по-старите от %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones newer than %1$s	Само по-новите от %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598); both days included
+Only ones from %1$s to %2$s	Само тези от %1$s до %2$s
+# context: Reposts cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing reposts in %1$d	Премахване на повторни публикации след %1$d
+# context: Likes cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing likes in %1$d	Премахване на харесвания след %1$d
+# context: Comments cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing comments in %1$d	Премахване на коментари след %1$d
+# context: Favorites cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing Favorites in %1$d	Премахване от „Любими“ след %1$d
+# context: Toast line after a cleanup with a date range (#598): one item had no time in TikTok's list, so it stayed
+Skipped one with no date	Пропуснат е един без дата
+# context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
+Skipped %1$s with no date	Пропуснати са %1$s без дата

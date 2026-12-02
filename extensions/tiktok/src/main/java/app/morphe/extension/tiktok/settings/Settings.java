@@ -1986,6 +1986,9 @@ public class Settings extends BaseSettings {
     // Off by default: with it on, a tap in your own Liked videos, Favorites or Reposts removes
     // the video instead of opening it (#401). Read at each tap by QuickRemove.
     public static final BooleanSetting TAP_TO_REMOVE = new BooleanSetting("tap_to_remove", FALSE);
+    // Empty takes everything, as the removals did before (#598). Read by CleanupRange when a
+    // countdown starts.
+    public static final StringSetting ACCOUNT_CLEANUP_RANGE = new StringSetting("account_cleanup_range", "");
     public static final BooleanSetting CAMERA_MIC_INDICATOR = new BooleanSetting("camera_mic_indicator", FALSE);
     // On once the patch is picked, which is the opt-in. A restart, because TikTok works its
     // signature hash out once and keeps it.

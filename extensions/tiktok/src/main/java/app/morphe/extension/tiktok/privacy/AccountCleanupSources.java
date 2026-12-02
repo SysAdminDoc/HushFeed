@@ -19,6 +19,7 @@ import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.End;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Failure;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Page;
@@ -316,8 +317,8 @@ public final class AccountCleanupSources {
                 Object body = TikTokCalls.await(TikTokCalls.call(
                         services.reposts(), REPOST_LIST, "getRepostVideoList", query));
                 TikTokCalls.checkStatus(body);
-                return new Page(ids(TikTokCalls.listIn(body, "repostList")), offset + PAGE,
-                        TikTokCalls.flagIn(body, "hasMore"));
+                return new Page(ids(TikTokCalls.listIn(body, "repostList")), repostTimes(body, uid),
+                        offset + PAGE, TikTokCalls.flagIn(body, "hasMore"));
             }
 
             @Override
@@ -351,7 +352,8 @@ public final class AccountCleanupSources {
                 Object body = TikTokCalls.await(TikTokCalls.call(
                         services.likedList(), LIKED_LIST, null, query));
                 TikTokCalls.checkStatus(body);
-                return new Page(ids(TikTokCalls.listIn(body, "items")),
+                List<?> items = TikTokCalls.listIn(body, "items");
+                return new Page(ids(items), videoTimes(items),
                         TikTokCalls.longIn(body, "maxCursor", cursor), TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -382,7 +384,8 @@ public final class AccountCleanupSources {
                 Object body = TikTokCalls.await(TikTokCalls.call(
                         services.favorites(), FAVORITES_LIST, null, query));
                 TikTokCalls.checkStatus(body);
-                return new Page(ids(TikTokCalls.listIn(body, "items")),
+                List<?> items = TikTokCalls.listIn(body, "items");
+                return new Page(ids(items), videoTimes(items),
                         TikTokCalls.longIn(body, "maxCursor", cursor), TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -421,8 +424,12 @@ public final class AccountCleanupSources {
             public Page fetch(long offset) throws Failure {
                 Comments page = commentPage(services, offset);
                 List<String> cids = new ArrayList<>();
-                for (Comment comment : page.comments) cids.add(comment.cid);
-                return new Page(cids, page.next, page.more);
+                Map<String, Long> times = new HashMap<>();
+                for (Comment comment : page.comments) {
+                    cids.add(comment.cid);
+                    if (comment.postedSeconds > 0) times.put(comment.cid, comment.postedSeconds);
+                }
+                return new Page(cids, times, page.next, page.more);
             }
 
             @Override
@@ -625,5 +632,51 @@ public final class AccountCleanupSources {
             if (id != null) ids.add(id);
         }
         return ids;
+    }
+
+    /**
+     * When each video was posted, by id. The liked and Favorites lists say nothing of when you
+     * liked or saved a video, so a date range goes by this for them (#598).
+     */
+    static Map<String, Long> videoTimes(List<?> items) {
+        Map<String, Long> times = new HashMap<>();
+        if (items == null) return times;
+        for (Object item : items) {
+            String id = TikTokCalls.idOf(item);
+            if (id == null) continue;
+            Object video = Reflect.property(item, "getAweme", "aweme");
+            long time = seconds(Reflect.property(video != null ? video : item, "getCreateTime", "createTime"));
+            if (time > 0) times.put(id, time);
+        }
+        return times;
+    }
+
+    /**
+     * When you reposted each video, by id. The list's {@code upvoteLists} hold each video's
+     * reposts with the time each was made, which is what the Reposts tab reads, and yours is the
+     * one by your account; the latest when there's more than one. A video with none of yours
+     * there has no time.
+     */
+    static Map<String, Long> repostTimes(Object body, String uid) {
+        Map<String, Long> times = new HashMap<>();
+        Object lists = Reflect.readField(body, "upvoteLists");
+        if (!(lists instanceof List)) return times;
+        for (Object list : (List<?>) lists) {
+            String id = Reflect.string(list, "getItemId", "itemId");
+            Object upvotes = Reflect.property(list, "getUpvotes", "upvotes");
+            if (id == null || !(upvotes instanceof List)) continue;
+            for (Object upvote : (List<?>) upvotes) {
+                Object user = Reflect.property(upvote, "getUser", "user");
+                if (user == null || !uid.equals(Reflect.string(user, "getUid", "uid"))) continue;
+                long time = seconds(Reflect.property(upvote, "getCreateTime", "createTime"));
+                Long known = times.get(id);
+                if (time > 0 && (known == null || time > known)) times.put(id, time);
+            }
+        }
+        return times;
+    }
+
+    private static long seconds(Object value) {
+        return value instanceof Number ? ((Number) value).longValue() : 0L;
     }
 }

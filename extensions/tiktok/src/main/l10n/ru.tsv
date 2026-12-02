@@ -2907,9 +2907,9 @@ Clean up your account	Очистка аккаунта
 Remove all reposts	Удалить все репосты
 Removes every repost from your account one after another.	Удаляет все репосты с аккаунта по одному.
 Remove all likes	Удалить все лайки
-Unlikes every video one after another.	Снимает лайк с каждого видео по очереди.
+Unlikes every video one after another. A date range goes by the video's post date.	Снимает лайк с каждого видео по очереди. Период считается по дате публикации видео.
 Clear Favorites	Очистить Избранное
-Removes every video from Favorites one after another.	Убирает все видео из Избранного по очереди.
+Removes every video from Favorites one after another. A date range goes by the video's post date.	Убирает все видео из Избранного по очереди. Период считается по дате публикации видео.
 Removing all reposts in %1$d	Удаление всех репостов через %1$d
 Removing all likes in %1$d	Удаление всех лайков через %1$d
 Clearing Favorites in %1$d	Очистка Избранного через %1$d
@@ -3918,3 +3918,54 @@ Saved %1$s stickers	Сохранено стикеров: %1$s
 Saved %1$s stickers|one	Сохранён %1$s стикер
 Saved %1$s stickers|few	Сохранено %1$s стикера
 Saved %1$s stickers|many	Сохранено %1$s стикеров
+# context: Privacy settings row title (#598) under Clean up your account; sets which items the whole-list removals take by date
+Date range	Период
+# context: Second line of the Date range row summary (#598): what each cleanup list is dated by
+Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.	Репосты и комментарии считаются по времени, когда вы их сделали. Лайки и Избранное считаются по дате публикации видео, потому что TikTok не сообщает, когда вы поставили лайк или сохранили видео.
+# context: Date range choice and summary (#598): the cleanups take every item, as before the setting existed
+Everything	Всё
+# context: Date range choice (#598): only items made before a picked day
+Older than a date	Старше даты
+# context: Date range choice (#598): only items made after a picked day
+Newer than a date	Новее даты
+# context: Date range choice (#598): only items made from one picked day to another, both included
+Between two dates	Между двумя датами
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Older than %1$s	Старше %1$s
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Newer than %1$s	Новее %1$s
+# context: Date range row summary (#598); first and last day, both included
+From %1$s to %2$s	С %1$s по %2$s
+# context: Title of the date picker for Older than a date and Newer than a date (#598)
+Pick a day	Выберите день
+# context: Title of the first date picker for Between two dates (#598)
+Pick the first day	Выберите первый день
+# context: Title of the second date picker for Between two dates (#598)
+Pick the last day	Выберите последний день
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted before %1$s	Только видео, опубликованные до %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted after %1$s	Только видео, опубликованные после %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598); both days included
+Only videos posted %1$s to %2$s	Только видео, опубликованные с %1$s по %2$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones older than %1$s	Только старше %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones newer than %1$s	Только новее %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598); both days included
+Only ones from %1$s to %2$s	Только с %1$s по %2$s
+# context: Reposts cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing reposts in %1$d	Удаление репостов через %1$d
+# context: Likes cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing likes in %1$d	Удаление лайков через %1$d
+# context: Comments cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing comments in %1$d	Удаление комментариев через %1$d
+# context: Favorites cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing Favorites in %1$d	Удаление из Избранного через %1$d
+# context: Toast line after a cleanup with a date range (#598): one item had no time in TikTok's list, so it stayed
+Skipped one with no date	Пропущен один элемент без даты
+# context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
+Skipped %1$s with no date	Пропущено %1$s элемента без даты
+Skipped %1$s with no date|one	Пропущен %1$s элемент без даты
+Skipped %1$s with no date|few	Пропущено %1$s элемента без даты
+Skipped %1$s with no date|many	Пропущено %1$s элементов без даты

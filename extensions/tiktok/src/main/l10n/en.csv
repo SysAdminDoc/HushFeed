@@ -405,6 +405,7 @@ Balance,Balance
 Bend the video at the edges,Bend the video at the edges
 Beside the bar,Beside the bar
 Best quality for Offline videos,Best quality for Offline videos
+Between two dates,Between two dates
 Bigger progress bar handle,Bigger progress bar handle
 Bio copied,Bio copied
 Black,Black
@@ -719,6 +720,7 @@ Dark gray,Dark gray
 Dark mode,Dark mode
 Data Saver,Data Saver
 Date instead of age,Date instead of age
+Date range,Date range
 Day before month,Day before month
 Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.,Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.
 "Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible.","Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible."
@@ -831,6 +833,7 @@ Errors,Errors
 Español,Español
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.
 Everyone you follow follows you back,Everyone you follow follows you back
+Everything,Everything
 Exit with one Back,Exit with one Back
 Expand activity list,Expand activity list
 Expanded,Expanded
@@ -941,6 +944,7 @@ Friends in the top tabs,Friends in the top tabs
 "Friends moves up to the tabs at the top of the feed, next to Following, and Discover takes its spot in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.","Friends moves up to the tabs at the top of the feed, next to Following, and Discover takes its spot in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are."
 Friends tab name,Friends tab name
 "Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger.","Friends won't see a green dot or Active now while you're in TikTok. Needs Ghost mode on. Their status may stop updating for you, and your last status can linger."
+From %1$s to %2$s,From %1$s to %2$s
 Frosted,Frosted
 Full changelog,Full changelog
 Full comment sort options,Full comment sort options
@@ -1635,6 +1639,8 @@ New device identity,New device identity
 New style 1,New style 1
 New style 2,New style 2
 New value,New value
+Newer than %1$s,Newer than %1$s
+Newer than a date,Newer than a date
 Newest first,Newest first
 Newest likes,Newest likes
 Newest saves,Newest saves
@@ -1752,6 +1758,8 @@ Offer clear screen in every LIVE room,Offer clear screen in every LIVE room
 Offer full screen in more LIVEs,Offer full screen in more LIVEs
 Offline videos,Offline videos
 Offline videos limit,Offline videos limit
+Older than %1$s,Older than %1$s
+Older than a date,Older than a date
 Oldest first,Oldest first
 "On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.","On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too."
 "On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too.","On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too."
@@ -1789,11 +1797,17 @@ Only bottom tabs TikTok has loaded on this device are shown here. This doesn't f
 Only fields the Lab can check and copy safely are shown.,Only fields the Lab can check and copy safely are shown.
 Only from these countries,Only from these countries
 Only on the sides of the video,Only on the sides of the video
+Only ones from %1$s to %2$s,Only ones from %1$s to %2$s
+Only ones newer than %1$s,Only ones newer than %1$s
+Only ones older than %1$s,Only ones older than %1$s
 Only show videos with these words,Only show videos with these words
 Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.,Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.
 Only the first %1$s are in the file.,Only the first %1$s are in the file.
 Only the first %1$s characters of the sample were checked.,Only the first %1$s characters of the sample were checked.
 Only these caption languages,Only these caption languages
+Only videos posted %1$s to %2$s,Only videos posted %1$s to %2$s
+Only videos posted after %1$s,Only videos posted after %1$s
+Only videos posted before %1$s,Only videos posted before %1$s
 Open,Open
 Open %1$s's profile,Open %1$s's profile
 Open Hushfeed settings,Open Hushfeed settings
@@ -1876,6 +1890,7 @@ Photos and stickers,Photos and stickers
 Pick a .ttf or .otf file of up to %1$s MB.,Pick a .ttf or .otf file of up to %1$s MB.
 Pick a built-in font,Pick a built-in font
 Pick a cover,Pick a cover
+Pick a day,Pick a day
 "Pick a folder on internal storage, not an SD card","Pick a folder on internal storage, not an SD card"
 Pick a picture to show in place of the blue check while Local verified badge is on. It's kept on this phone only and nobody else sees it.,Pick a picture to show in place of the blue check while Local verified badge is on. It's kept on this phone only and nobody else sees it.
 Pick a profile picture,Pick a profile picture
@@ -1892,6 +1907,8 @@ Pick stories to save,Pick stories to save
 Pick the actions to remove from the share sheet. Names you typed by hand that TikTok hasn't shown yet stay in the list above.,Pick the actions to remove from the share sheet. Names you typed by hand that TikTok hasn't shown yet stay in the list above.
 Pick the buttons to take off the column. The rest stay where they are.,Pick the buttons to take off the column. The rest stay where they are.
 "Pick the export TikTok sends from Settings and privacy > Account > Download your data, in JSON format. The videos it lists as liked or favorited are saved like picked videos, up to %1$s at a time.","Pick the export TikTok sends from Settings and privacy > Account > Download your data, in JSON format. The videos it lists as liked or favorited are saved like picked videos, up to %1$s at a time."
+Pick the first day,Pick the first day
+Pick the last day,Pick the last day
 "Pick the phone the effects server is told about, or type any model. An effect turned down for one phone may open for another. Empty means the Galaxy S24 Ultra.","Pick the phone the effects server is told about, or type any model. An effect turned down for one phone may open for another. Empty means the Galaxy S24 Ultra."
 "Pick the popups to stop. The list holds the ones TikTok has tried to show on this phone, so a popup appears here after its first showing. CAPTCHA, verification, sign-in, age, ban and legal consent screens are never listed or blocked.","Pick the popups to stop. The list holds the ones TikTok has tried to show on this phone, so a popup appears here after its first showing. CAPTCHA, verification, sign-in, age, ban and legal consent screens are never listed or blocked."
 Pick the rows to take off the card a tap on a name opens in a LIVE room. The rest stay where they are.,Pick the rows to take off the card a tap on a name opens in a LIVE room. The rest stay where they are.
@@ -2104,10 +2121,14 @@ Removed: %1$d,Removed: %1$d
 Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.,Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.
 Removes every repost from your account one after another.,Removes every repost from your account one after another.
 Removes every time kept so far.,Removes every time kept so far.
-Removes every video from Favorites one after another.,Removes every video from Favorites one after another.
+Removes every video from Favorites one after another. A date range goes by the video's post date.,Removes every video from Favorites one after another. A date range goes by the video's post date.
+Removing Favorites in %1$d,Removing Favorites in %1$d
 Removing all comments in %1$d,Removing all comments in %1$d
 Removing all likes in %1$d,Removing all likes in %1$d
 Removing all reposts in %1$d,Removing all reposts in %1$d
+Removing comments in %1$d,Removing comments in %1$d
+Removing likes in %1$d,Removing likes in %1$d
+Removing reposts in %1$d,Removing reposts in %1$d
 Removing the kept messages,Removing the kept messages
 Removing the picked comments in %1$d,Removing the picked comments in %1$d
 "Reopen Hushfeed settings, then choose the file","Reopen Hushfeed settings, then choose the file"
@@ -2120,6 +2141,7 @@ Report a problem,Report a problem
 Report saved to %1$s,Report saved to %1$s
 Repost with a comment,Repost with a comment
 Reposts,Reposts
+"Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.","Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one."
 Reposts removed: %1$d,Reposts removed: %1$d
 Required,Required
 Researched,Researched
@@ -2536,10 +2558,12 @@ Skip the Share to sheet after a save,Skip the Share to sheet after a save
 "Skip the puzzle TikTok shows while you're just browsing. A puzzle right after you like, follow, comment or repost still shows, and so do sign-in, SMS and two-step checks. If something stops working, turn this off.","Skip the puzzle TikTok shows while you're just browsing. A puzzle right after you like, follow, comment or repost still shows, and so do sign-in, SMS and two-step checks. If something stops working, turn this off."
 Skip the splash ad,Skip the splash ad
 Skip update checks,Skip update checks
+Skipped %1$s with no date,Skipped %1$s with no date
 Skipped a creator pattern that could stall: %1$s,Skipped a creator pattern that could stall: %1$s
 Skipped a creator pattern that's too long: %1$s,Skipped a creator pattern that's too long: %1$s
 Skipped a promo line,Skipped a promo line
 "Skipped entries are invalid, expired, already recorded, or older than the newest %1$s videos.","Skipped entries are invalid, expired, already recorded, or older than the newest %1$s videos."
+Skipped one with no date,Skipped one with no date
 Skipping videos from %1$s,Skipping videos from %1$s
 Skipping videos tagged %1$s,Skipping videos tagged %1$s
 Skipping videos with %1$s,Skipping videos with %1$s
@@ -3116,7 +3140,7 @@ Unfollow accounts that don't follow you back,Unfollow accounts that don't follow
 Unfollowed: %1$d,Unfollowed: %1$d
 Unknown (TikTok didn't send it),Unknown (TikTok didn't send it)
 Unknown resolution,Unknown resolution
-Unlikes every video one after another.,Unlikes every video one after another.
+Unlikes every video one after another. A date range goes by the video's post date.,Unlikes every video one after another. A date range goes by the video's post date.
 Unlock,Unlock
 Unlock TikTok,Unlock TikTok
 Unpersonalized For You videos,Unpersonalized For You videos

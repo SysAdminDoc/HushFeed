@@ -2721,9 +2721,9 @@ Clean up your account	Limpar sua conta
 Remove all reposts	Remover todos os reposts
 Removes every repost from your account one after another.	Apaga todos os reposts da sua conta, um por um.
 Remove all likes	Remover todas as curtidas
-Unlikes every video one after another.	Descurte cada vídeo, um após o outro.
+Unlikes every video one after another. A date range goes by the video's post date.	Descurte cada vídeo, um após o outro. Um intervalo de datas usa a data de publicação do vídeo.
 Clear Favorites	Limpar Favoritos
-Removes every video from Favorites one after another.	Remove cada vídeo dos Favoritos, um após o outro.
+Removes every video from Favorites one after another. A date range goes by the video's post date.	Remove cada vídeo dos Favoritos, um após o outro. Um intervalo de datas usa a data de publicação do vídeo.
 Removing all reposts in %1$d	Removendo todos os reposts em %1$d
 Removing all likes in %1$d	Removendo todas as curtidas em %1$d
 Clearing Favorites in %1$d	Limpando Favoritos em %1$d
@@ -3708,3 +3708,51 @@ No sticker could be saved. Try again.	Nenhum adesivo foi salvo. Tente de novo.
 Saved one sticker	Um adesivo salvo
 # context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
 Saved %1$s stickers	%1$s adesivos salvos
+# context: Privacy settings row title (#598) under Clean up your account; sets which items the whole-list removals take by date
+Date range	Intervalo de datas
+# context: Second line of the Date range row summary (#598): what each cleanup list is dated by
+Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.	Reposts e comentários contam pela data em que você os fez. Curtidas e Favoritos contam pela data de publicação do vídeo, porque o TikTok não informa quando você curtiu ou salvou um vídeo.
+# context: Date range choice and summary (#598): the cleanups take every item, as before the setting existed
+Everything	Tudo
+# context: Date range choice (#598): only items made before a picked day
+Older than a date	Mais antigos que uma data
+# context: Date range choice (#598): only items made after a picked day
+Newer than a date	Mais recentes que uma data
+# context: Date range choice (#598): only items made from one picked day to another, both included
+Between two dates	Entre duas datas
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Older than %1$s	Mais antigos que %1$s
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Newer than %1$s	Mais recentes que %1$s
+# context: Date range row summary (#598); first and last day, both included
+From %1$s to %2$s	De %1$s a %2$s
+# context: Title of the date picker for Older than a date and Newer than a date (#598)
+Pick a day	Escolha um dia
+# context: Title of the first date picker for Between two dates (#598)
+Pick the first day	Escolha o primeiro dia
+# context: Title of the second date picker for Between two dates (#598)
+Pick the last day	Escolha o último dia
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted before %1$s	Só vídeos publicados antes de %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted after %1$s	Só vídeos publicados depois de %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598); both days included
+Only videos posted %1$s to %2$s	Só vídeos publicados de %1$s a %2$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones older than %1$s	Só os mais antigos que %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones newer than %1$s	Só os mais recentes que %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598); both days included
+Only ones from %1$s to %2$s	Só os de %1$s a %2$s
+# context: Reposts cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing reposts in %1$d	Removendo reposts em %1$d
+# context: Likes cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing likes in %1$d	Removendo curtidas em %1$d
+# context: Comments cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing comments in %1$d	Removendo comentários em %1$d
+# context: Favorites cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing Favorites in %1$d	Removendo Favoritos em %1$d
+# context: Toast line after a cleanup with a date range (#598): one item had no time in TikTok's list, so it stayed
+Skipped one with no date	Um sem data foi ignorado
+# context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
+Skipped %1$s with no date	%1$s sem data foram ignorados

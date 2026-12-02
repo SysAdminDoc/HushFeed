@@ -2721,9 +2721,9 @@ Clean up your account	Hesabınızı təmizləyin
 Remove all reposts	Bütün yenidən paylaşmaları silin
 Removes every repost from your account one after another.	Hesabınızdakı bütün yenidən paylaşmaları bir-bir silir.
 Remove all likes	Bütün bəyənmələri silin
-Unlikes every video one after another.	Bütün videoların bəyənməsini bir-bir geri götürür.
+Unlikes every video one after another. A date range goes by the video's post date.	Bütün videoların bəyənməsini bir-bir geri götürür. Tarix aralığı videonun paylaşılma tarixinə görə seçilir.
 Clear Favorites	Favoritləri təmizləyin
-Removes every video from Favorites one after another.	Bütün videoları Favoritlərdən bir-bir silir.
+Removes every video from Favorites one after another. A date range goes by the video's post date.	Bütün videoları Favoritlərdən bir-bir silir. Tarix aralığı videonun paylaşılma tarixinə görə seçilir.
 Removing all reposts in %1$d	Yenidən paylaşmalar silinir: %1$d
 Removing all likes in %1$d	Bəyənmələr silinir: %1$d
 Clearing Favorites in %1$d	Favoritlər təmizlənir: %1$d
@@ -3708,3 +3708,51 @@ No sticker could be saved. Try again.	Stiker saxlanılmadı. Yenidən cəhd edin
 Saved one sticker	Bir stiker saxlanıldı
 # context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
 Saved %1$s stickers	%1$s stiker saxlanıldı
+# context: Privacy settings row title (#598) under Clean up your account; sets which items the whole-list removals take by date
+Date range	Tarix aralığı
+# context: Second line of the Date range row summary (#598): what each cleanup list is dated by
+Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.	Repostlar və şərhlər onları etdiyiniz vaxta görə seçilir. Bəyənmələr və Favoritlər videonun paylaşılma tarixinə görə seçilir, çünki TikTok videonu nə vaxt bəyəndiyinizi və ya saxladığınızı demir.
+# context: Date range choice and summary (#598): the cleanups take every item, as before the setting existed
+Everything	Hamısı
+# context: Date range choice (#598): only items made before a picked day
+Older than a date	Tarixdən köhnə
+# context: Date range choice (#598): only items made after a picked day
+Newer than a date	Tarixdən yeni
+# context: Date range choice (#598): only items made from one picked day to another, both included
+Between two dates	İki tarix arasında
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Older than %1$s	%1$s tarixindən köhnə
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Newer than %1$s	%1$s tarixindən yeni
+# context: Date range row summary (#598); first and last day, both included
+From %1$s to %2$s	%1$s tarixindən %2$s tarixinədək
+# context: Title of the date picker for Older than a date and Newer than a date (#598)
+Pick a day	Gün seçin
+# context: Title of the first date picker for Between two dates (#598)
+Pick the first day	İlk günü seçin
+# context: Title of the second date picker for Between two dates (#598)
+Pick the last day	Son günü seçin
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted before %1$s	Yalnız %1$s tarixindən əvvəl paylaşılan videolar
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted after %1$s	Yalnız %1$s tarixindən sonra paylaşılan videolar
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598); both days included
+Only videos posted %1$s to %2$s	Yalnız %1$s ilə %2$s arasında paylaşılan videolar
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones older than %1$s	Yalnız %1$s tarixindən köhnə olanlar
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones newer than %1$s	Yalnız %1$s tarixindən yeni olanlar
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598); both days included
+Only ones from %1$s to %2$s	Yalnız %1$s ilə %2$s arasındakılar
+# context: Reposts cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing reposts in %1$d	Yenidən paylaşmalar silinir: %1$d
+# context: Likes cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing likes in %1$d	Bəyənmələr silinir: %1$d
+# context: Comments cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing comments in %1$d	Şərhlər silinir: %1$d
+# context: Favorites cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing Favorites in %1$d	Favoritlər silinir: %1$d
+# context: Toast line after a cleanup with a date range (#598): one item had no time in TikTok's list, so it stayed
+Skipped one with no date	Tarixsiz bir element ötürüldü
+# context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
+Skipped %1$s with no date	Tarixsiz %1$s element ötürüldü

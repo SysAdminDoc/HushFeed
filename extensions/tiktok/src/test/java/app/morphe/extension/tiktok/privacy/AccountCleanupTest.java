@@ -8,6 +8,8 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.app.DatePickerDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Looper;
 import android.preference.Preference;
@@ -25,6 +27,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TimeZone;
 import java.util.function.IntConsumer;
 
 import app.morphe.extension.shared.Utils;
@@ -33,6 +36,7 @@ import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.profile.FollowLists;
 import app.morphe.extension.tiktok.privacy.AccountCleanupSources.Kind;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.End;
+import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsActionBanner;
 import app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference;
@@ -49,7 +53,9 @@ import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowAlertDialog;
+import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
+import org.robolectric.shadows.ShadowToast;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
@@ -69,6 +75,15 @@ public class AccountCleanupTest {
     private ShadowLooper looper;
     private final List<Long> pauses = Collections.synchronizedList(new ArrayList<>());
     private IntConsumer duringPause = pause -> { };
+    private final TimeZone zone = TimeZone.getDefault();
+
+    /** When June 5, 6, 7 and 8 of 2025 began in New York, the zone the date range tests run in. */
+    private static final long JUN_5 = 1_749_096_000L;
+    private static final long JUN_6 = 1_749_182_400L;
+    private static final long JUN_7 = 1_749_268_800L;
+    private static final long JUN_8 = 1_749_355_200L;
+    private static final String GOES_BY = "Reposts and comments go by when you made them. Likes and Favorites "
+            + "go by the video's post date, since TikTok doesn't say when you liked or saved one.";
 
     @Before public void setUp() {
         controller = Robolectric.buildActivity(Activity.class).setup().visible();
@@ -98,8 +113,14 @@ public class AccountCleanupTest {
         SignedInUser.secIdForTests = null;
         SettingsStatus.accountCleanupEnabled = false;
         SettingsStatus.ghostModeEnabled = false;
+        Settings.ACCOUNT_CLEANUP_RANGE.resetToDefault();
+        TimeZone.setDefault(zone);
         ReflectionHelpers.callStaticMethod(SettingsActionBanner.class, "dismissForTests");
         activity.finish();
+    }
+
+    private static void inNewYork() {
+        TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
     }
 
     private String bannerText() {
@@ -548,6 +569,13 @@ public class AccountCleanupTest {
                 AccountCleanup.endText(activity, unfollow, End.UNSUPPORTED, 0));
         assertEquals("the other kinds keep their words", "Done. 2 removed.",
                 AccountCleanup.endText(activity, Kind.LIKES, End.DONE, 2));
+        // #598: what a date range left for want of a time, on a line of its own.
+        assertEquals("Done. 2 removed.\nSkipped 3 with no date",
+                AccountCleanup.endText(activity, Kind.LIKES, End.DONE, 2, 0, 3));
+        assertEquals("Stopped. 1 removed, 1 skipped.\nSkipped one with no date",
+                AccountCleanup.endText(activity, comments, End.STOPPED, 1, 1, 1));
+        assertEquals("none with no date reads as before", "Done. 2 removed.",
+                AccountCleanup.endText(activity, Kind.LIKES, End.DONE, 2, 0, 0));
         assertEquals("Accounts to unfollow: 1. Starting in 3", AccountCleanup.unfollowCountdownText(activity, 1, 3));
         assertEquals("Cancelled", AccountCleanup.checkEndText(activity, FollowLists.End.STOPPED));
         assertEquals("Couldn't check who follows you back. Try again.",
@@ -565,9 +593,11 @@ public class AccountCleanupTest {
         assertEquals("Remove all reposts", rows.get(0).getTitle().toString());
         assertEquals("Removes every repost from your account one after another.", rows.get(0).getSummary().toString());
         assertEquals("Remove all likes", rows.get(1).getTitle().toString());
-        assertEquals("Unlikes every video one after another.", rows.get(1).getSummary().toString());
+        assertEquals("Unlikes every video one after another. A date range goes by the video's post date.",
+                rows.get(1).getSummary().toString());
         assertEquals("Clear Favorites", rows.get(2).getTitle().toString());
-        assertEquals("Removes every video from Favorites one after another.", rows.get(2).getSummary().toString());
+        assertEquals("Removes every video from Favorites one after another. A date range goes by the "
+                + "video's post date.", rows.get(2).getSummary().toString());
         assertEquals("Remove all comments", rows.get(3).getTitle().toString());
         assertEquals("Deletes every comment you've posted one after another.", rows.get(3).getSummary().toString());
         assertEquals("Remove selected comments", rows.get(4).getTitle().toString());
@@ -575,8 +605,11 @@ public class AccountCleanupTest {
         assertEquals("Unfollow accounts that don't follow you back", rows.get(5).getTitle().toString());
         assertEquals("Checks your followers first and says how many it found, then unfollows them one after "
                 + "another. Accounts that follow you back stay.", rows.get(5).getSummary().toString());
-        int heading = indexOf(privacy, rows.get(0)) - 1;
+        // The date range sits first under the heading, above the removals it applies to (#598).
+        int heading = indexOf(privacy, rows.get(0)) - 2;
         assertEquals("Clean up your account", privacy.getPreference(heading).getTitle().toString());
+        assertEquals("Date range", privacy.getPreference(heading + 1).getTitle().toString());
+        assertEquals("Everything\n" + GOES_BY, privacy.getPreference(heading + 1).getSummary().toString());
 
         // A tap starts the countdown, not a dialog.
         AccountCleanup.servicesForTests = new FakeTikTok.Account();
@@ -830,6 +863,159 @@ public class AccountCleanupTest {
         assertTrue(picker.getOnPreferenceClickListener().onPreferenceClick(picker));
         looper.idle();
         assertEquals("Sign in to TikTok first", bannerText());
+    }
+
+    @Test public void aDateRangeTakesTheRepostsYouMadeInItByWhenYouReposted() {
+        // #598: only the reposts made from June 5 to June 7, both days included.
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withReposts(5);
+        account.made.put("r0", JUN_5 - 1);
+        account.made.put("r1", JUN_5);
+        account.made.put("r3", JUN_8 - 1);
+        account.made.put("r4", JUN_8);
+        // r2 lists only another account's repost. Every video was posted inside the range, and
+        // another account reposted each there too; neither is when you reposted it.
+        for (String id : account.reposts) account.posted.put(id, JUN_6);
+        AccountCleanup.servicesForTests = account;
+        Settings.ACCOUNT_CLEANUP_RANGE.save("between 2025-06-05 2025-06-07");
+
+        AccountCleanup.start(activity, Kind.REPOSTS);
+        assertEquals("Removing reposts in 5\nOnly ones from Jun 5, 2025 to Jun 7, 2025", bannerText());
+        countDown();
+
+        assertEquals("Done. 2 removed.\nSkipped one with no date", bannerText());
+        assertEquals(List.of("r0", "r2", "r4"), account.reposts);
+        assertEquals(List.of(
+                "getRepostVideoList {user_id=7001, offset=0, count=20, scene=0}",
+                "deleteUpvote {item_id=r1, carrier_type=0}",
+                "deleteUpvote {item_id=r3, carrier_type=0}",
+                "getRepostVideoList {user_id=7001, offset=0, count=20, scene=0}"), account.requests);
+    }
+
+    @Test public void likesGoByTheVideosPostDateAndTheEndOutOfSightIsAToastALine() {
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withLikes(5);
+        account.posted.put("l0", JUN_5 - 1);
+        // June 5 itself isn't older than June 5.
+        account.posted.put("l1", JUN_5);
+        account.posted.put("l3", 1_600_000_000L);
+        account.posted.put("l4", JUN_8);
+        // l2's video lists no post time.
+        AccountCleanup.servicesForTests = account;
+        List<Runnable> later = new ArrayList<>();
+        AccountCleanup.executorForTests = later::add;
+        Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-05");
+
+        AccountCleanup.start(activity, Kind.LIKES);
+        assertEquals("Removing likes in 5\nOnly videos posted before Jun 5, 2025", bannerText());
+        countDown();
+        // Settings closed while it ran, so the end can't be a banner: one toast per line, since a
+        // toast cuts off what doesn't fit two lines.
+        content.setTag(null);
+        ShadowToast.reset();
+        later.get(0).run();
+        looper.idle();
+
+        assertEquals(List.of("l1", "l2", "l4"), account.likes);
+        assertEquals(2, ShadowToast.shownToastCount());
+        assertTrue(ShadowToast.showedToast("Done. 2 removed."));
+        assertTrue(ShadowToast.showedToast("Skipped one with no date"));
+    }
+
+    @Test public void aDateRangeLeavesTheUnavailableFavoritesAlone() {
+        // Those have no post date to go by, so the request that clears them all isn't sent.
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withFavorites(3).withUnavailableFavorites(2);
+        account.posted.put("f0", JUN_6 - 1);
+        account.posted.put("f1", JUN_6);
+        account.posted.put("f2", JUN_8);
+        AccountCleanup.servicesForTests = account;
+        Settings.ACCOUNT_CLEANUP_RANGE.save("newer 2025-06-05");
+
+        AccountCleanup.start(activity, Kind.FAVORITES);
+        assertEquals("Removing Favorites in 5\nOnly videos posted after Jun 5, 2025", bannerText());
+        countDown();
+
+        assertEquals("Done. 2 removed.", bannerText());
+        assertEquals(List.of("f0"), account.favorites);
+        assertEquals(List.of("u0", "u1"), account.unavailable);
+        assertEquals(List.of(
+                "list {cursor=0, count=20}",
+                "collect {aweme_id=f1, action=0}",
+                "collect {aweme_id=f2, action=0}",
+                "list {cursor=0, count=20}"), account.requests);
+    }
+
+    @Test public void commentsGoByWhenYouPostedThemAndPickedOnesTakeNoRange() {
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(4);
+        account.made.put("c0", JUN_8);
+        account.made.put("c1", JUN_7);
+        // c2 lists no create_time.
+        account.made.put("c2", 0L);
+        account.made.put("c3", JUN_5 - 1);
+        AccountCleanup.servicesForTests = account;
+        // Saved last day first, it reads the same.
+        Settings.ACCOUNT_CLEANUP_RANGE.save("between 2025-06-07 2025-06-05");
+
+        AccountCleanup.start(activity, Kind.COMMENTS);
+        assertEquals("Removing comments in 5\nOnly ones from Jun 5, 2025 to Jun 7, 2025", bannerText());
+        countDown();
+
+        assertEquals("Done. 1 removed.\nSkipped one with no date", bannerText());
+        assertEquals(List.of("c0", "c2", "c3"), account.comments);
+
+        AccountCleanup.startPicked(activity, List.of("c0"));
+        assertEquals("Removing the picked comments in 5", bannerText());
+        countDown();
+        assertEquals("Done. 1 removed.", bannerText());
+        assertEquals(List.of("c2", "c3"), account.comments);
+    }
+
+    @Test public void theDateRangeRowSetsTheRangeOnThePhonesCalendar() {
+        inNewYork();
+        SettingsStatus.ghostModeEnabled = true;
+        SettingsStatus.accountCleanupEnabled = true;
+        Preference range = row(privacyPage(), "action_cleanup_range");
+        assertEquals("Everything\n" + GOES_BY, range.getSummary().toString());
+
+        assertTrue(range.getOnPreferenceClickListener().onPreferenceClick(range));
+        looper.idle();
+        AlertDialog choices = (AlertDialog) ShadowDialog.getLatestDialog();
+        ListView list = choices.getListView();
+        assertEquals(4, list.getAdapter().getCount());
+        assertEquals(List.of("Everything", "Older than a date", "Newer than a date", "Between two dates"),
+                List.of(list.getAdapter().getItem(0).toString(), list.getAdapter().getItem(1).toString(),
+                        list.getAdapter().getItem(2).toString(), list.getAdapter().getItem(3).toString()));
+        assertEquals("the one set now is ticked", 0, list.getCheckedItemPosition());
+
+        list.performItemClick(list.getAdapter().getView(3, null, list), 3, 3);
+        looper.idle();
+        assertFalse(choices.isShowing());
+        DatePickerDialog first = (DatePickerDialog) ShadowDialog.getLatestDialog();
+        first.updateDate(2025, 5, 7);
+        assertTrue(first.getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+        looper.idle();
+        assertEquals("nothing is saved before the last day", "", Settings.ACCOUNT_CLEANUP_RANGE.get());
+
+        DatePickerDialog last = (DatePickerDialog) ShadowDialog.getLatestDialog();
+        assertTrue(last != first);
+        assertEquals("the last day can't be before the first", JUN_7 * 1000, last.getDatePicker().getMinDate());
+        last.updateDate(2025, 5, 9);
+        assertTrue(last.getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+        looper.idle();
+        assertEquals("between 2025-06-07 2025-06-09", Settings.ACCOUNT_CLEANUP_RANGE.get());
+        assertEquals("From Jun 7, 2025 to Jun 9, 2025\n" + GOES_BY, range.getSummary().toString());
+
+        // Everything takes the range off.
+        assertTrue(range.getOnPreferenceClickListener().onPreferenceClick(range));
+        looper.idle();
+        list = ((AlertDialog) ShadowDialog.getLatestDialog()).getListView();
+        assertEquals(3, list.getCheckedItemPosition());
+        list.performItemClick(list.getAdapter().getView(0, null, list), 0, 0);
+        looper.idle();
+        assertEquals("", Settings.ACCOUNT_CLEANUP_RANGE.get());
+        assertEquals("Everything\n" + GOES_BY, range.getSummary().toString());
     }
 
     private static Preference row(SettingsMenuPreference group, String key) {

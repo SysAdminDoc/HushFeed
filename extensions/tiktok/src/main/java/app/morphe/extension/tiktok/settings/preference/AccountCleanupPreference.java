@@ -41,7 +41,8 @@ public final class AccountCleanupPreference extends Preference implements Immedi
             case LIKES:
                 setKey(LIKES_KEY);
                 setTitle(L10n.t(context, "Remove all likes"));
-                setSummary(L10n.t(context, "Unlikes every video one after another."));
+                setSummary(L10n.t(context, "Unlikes every video one after another. A date range goes by the "
+                        + "video's post date."));
                 break;
             case COMMENTS:
                 setKey(COMMENTS_KEY);
@@ -57,7 +58,8 @@ public final class AccountCleanupPreference extends Preference implements Immedi
             default:
                 setKey(FAVORITES_KEY);
                 setTitle(L10n.t(context, "Clear Favorites"));
-                setSummary(L10n.t(context, "Removes every video from Favorites one after another."));
+                setSummary(L10n.t(context, "Removes every video from Favorites one after another. A date "
+                        + "range goes by the video's post date."));
                 break;
         }
         setOnPreferenceClickListener(preference -> {

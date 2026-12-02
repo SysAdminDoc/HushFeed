@@ -2659,9 +2659,9 @@ Clean up your account,清理你的账号
 Remove all reposts,移除所有转发
 Removes every repost from your account one after another.,逐一删除你账号中的所有转发.
 Remove all likes,取消所有点赞
-Unlikes every video one after another.,逐个取消每个视频的点赞.
+Unlikes every video one after another. A date range goes by the video's post date.,逐个取消每个视频的点赞。日期范围按视频的发布日期计算.
 Clear Favorites,清空收藏
-Removes every video from Favorites one after another.,逐个将视频移出收藏.
+Removes every video from Favorites one after another. A date range goes by the video's post date.,逐个将视频移出收藏。日期范围按视频的发布日期计算.
 Removing all reposts in %1$d,%1$d 秒后移除所有转发
 Removing all likes in %1$d,%1$d 秒后取消所有点赞
 Clearing Favorites in %1$d,%1$d 秒后清空收藏
@@ -3337,3 +3337,27 @@ You have no saved stickers,你没有已保存的贴纸
 No sticker could be saved. Try again.,没有贴纸保存成功，请重试.
 Saved one sticker,已保存 1 个贴纸
 Saved %1$s stickers,已保存 %1$s 个贴纸
+Date range,日期范围
+"Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.",转发和评论按你发布的时间计算。点赞和收藏按视频的发布日期计算，因为 TikTok 不会告知你何时点赞或收藏了视频.
+Everything,全部
+Older than a date,早于某个日期
+Newer than a date,晚于某个日期
+Between two dates,两个日期之间
+Older than %1$s,早于 %1$s
+Newer than %1$s,晚于 %1$s
+From %1$s to %2$s,%1$s 至 %2$s
+Pick a day,选择日期
+Pick the first day,选择开始日期
+Pick the last day,选择结束日期
+Only videos posted before %1$s,仅限 %1$s 之前发布的视频
+Only videos posted after %1$s,仅限 %1$s 之后发布的视频
+Only videos posted %1$s to %2$s,仅限 %1$s 至 %2$s 发布的视频
+Only ones older than %1$s,仅限早于 %1$s 的内容
+Only ones newer than %1$s,仅限晚于 %1$s 的内容
+Only ones from %1$s to %2$s,仅限 %1$s 至 %2$s 的内容
+Removing reposts in %1$d,%1$d 秒后移除转发
+Removing likes in %1$d,%1$d 秒后取消点赞
+Removing comments in %1$d,%1$d 秒后删除评论
+Removing Favorites in %1$d,%1$d 秒后移出收藏
+Skipped one with no date,已跳过 1 项无日期的内容
+Skipped %1$s with no date,已跳过 %1$s 项无日期的内容

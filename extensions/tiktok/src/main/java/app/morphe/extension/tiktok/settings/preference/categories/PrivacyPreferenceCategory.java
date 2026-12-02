@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.AccountCleanupPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.CleanupRangePreference;
 import app.morphe.extension.tiktok.settings.preference.CommentPickerPreference;
 import app.morphe.extension.tiktok.settings.preference.DeviceIdentityPreference;
 import app.morphe.extension.tiktok.settings.preference.GhostModePreference;
@@ -336,6 +337,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
         if (SettingsStatus.accountCleanupEnabled) {
             // Actions, not switches: each tap counts down with Cancel, then runs (#332).
             addPreference(new SectionHeadingPreference(context, "Clean up your account"));
+            // Which items the whole-list removals take, by date (#598).
+            addPreference(new CleanupRangePreference(context));
             addPreference(new AccountCleanupPreference(context, Kind.REPOSTS));
             addPreference(new AccountCleanupPreference(context, Kind.LIKES));
             addPreference(new AccountCleanupPreference(context, Kind.FAVORITES));

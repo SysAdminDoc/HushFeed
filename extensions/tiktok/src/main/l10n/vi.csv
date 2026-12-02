@@ -2659,9 +2659,9 @@ Clean up your account,Dọn dẹp tài khoản
 Remove all reposts,Xóa tất cả bài đăng lại
 Removes every repost from your account one after another.,Lần lượt xóa mọi bài đăng lại khỏi tài khoản của bạn.
 Remove all likes,Xóa tất cả lượt thích
-Unlikes every video one after another.,Lần lượt bỏ thích từng video.
+Unlikes every video one after another. A date range goes by the video's post date.,Lần lượt bỏ thích từng video. Khoảng ngày được tính theo ngày đăng video.
 Clear Favorites,Xóa mục Yêu thích
-Removes every video from Favorites one after another.,Lần lượt xóa từng video khỏi mục Yêu thích.
+Removes every video from Favorites one after another. A date range goes by the video's post date.,Lần lượt xóa từng video khỏi mục Yêu thích. Khoảng ngày được tính theo ngày đăng video.
 Removing all reposts in %1$d,Xóa tất cả bài đăng lại sau %1$d
 Removing all likes in %1$d,Xóa tất cả lượt thích sau %1$d
 Clearing Favorites in %1$d,Xóa mục Yêu thích sau %1$d
@@ -3337,3 +3337,27 @@ You have no saved stickers,Bạn chưa lưu nhãn dán nào
 No sticker could be saved. Try again.,Không lưu được nhãn dán. Hãy thử lại.
 Saved one sticker,Đã lưu một nhãn dán
 Saved %1$s stickers,Đã lưu %1$s nhãn dán
+Date range,Khoảng ngày
+"Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.","Bài đăng lại và bình luận được tính theo thời điểm bạn tạo. Lượt thích và mục Yêu thích được tính theo ngày đăng video, vì TikTok không cho biết bạn đã thích hay lưu video khi nào."
+Everything,Tất cả
+Older than a date,Cũ hơn một ngày
+Newer than a date,Mới hơn một ngày
+Between two dates,Giữa hai ngày
+Older than %1$s,Cũ hơn %1$s
+Newer than %1$s,Mới hơn %1$s
+From %1$s to %2$s,Từ %1$s đến %2$s
+Pick a day,Chọn một ngày
+Pick the first day,Chọn ngày đầu tiên
+Pick the last day,Chọn ngày cuối cùng
+Only videos posted before %1$s,Chỉ video đăng trước %1$s
+Only videos posted after %1$s,Chỉ video đăng sau %1$s
+Only videos posted %1$s to %2$s,Chỉ video đăng từ %1$s đến %2$s
+Only ones older than %1$s,Chỉ những mục cũ hơn %1$s
+Only ones newer than %1$s,Chỉ những mục mới hơn %1$s
+Only ones from %1$s to %2$s,Chỉ những mục từ %1$s đến %2$s
+Removing reposts in %1$d,Xóa bài đăng lại sau %1$d
+Removing likes in %1$d,Xóa lượt thích sau %1$d
+Removing comments in %1$d,Xóa bình luận sau %1$d
+Removing Favorites in %1$d,Xóa mục Yêu thích sau %1$d
+Skipped one with no date,Đã bỏ qua 1 mục không có ngày
+Skipped %1$s with no date,Đã bỏ qua %1$s mục không có ngày

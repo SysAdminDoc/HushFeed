@@ -1043,7 +1043,8 @@
       "UI_SCALE_PERCENT"
     ],
     "Account cleanup": [
-      "TAP_TO_REMOVE"
+      "TAP_TO_REMOVE",
+      "ACCOUNT_CLEANUP_RANGE"
     ]
   },
   "excluded": {

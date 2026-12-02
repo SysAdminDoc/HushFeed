@@ -2724,9 +2724,9 @@ Clean up your account	ล้างข้อมูลบัญชีของค�
 Remove all reposts	ลบรีโพสต์ทั้งหมด
 Removes every repost from your account one after another.	ลบรีโพสต์ทั้งหมดออกจากบัญชีของคุณตามลำดับ
 Remove all likes	ลบการถูกใจทั้งหมด
-Unlikes every video one after another.	ยกเลิกการถูกใจทุกวิดีโอทีละรายการ
+Unlikes every video one after another. A date range goes by the video's post date.	ยกเลิกการถูกใจทุกวิดีโอทีละรายการ ช่วงวันที่จะนับตามวันที่โพสต์วิดีโอ
 Clear Favorites	ล้างรายการโปรด
-Removes every video from Favorites one after another.	ลบทุกวิดีโอออกจากรายการโปรดทีละรายการ
+Removes every video from Favorites one after another. A date range goes by the video's post date.	ลบทุกวิดีโอออกจากรายการโปรดทีละรายการ ช่วงวันที่จะนับตามวันที่โพสต์วิดีโอ
 Removing all reposts in %1$d	กำลังลบรีโพสต์ทั้งหมดใน %1$d
 Removing all likes in %1$d	กำลังลบการถูกใจทั้งหมดใน %1$d
 Clearing Favorites in %1$d	กำลังล้างรายการโปรดใน %1$d
@@ -3711,3 +3711,51 @@ No sticker could be saved. Try again.	บันทึกสติกเกอร
 Saved one sticker	บันทึกสติกเกอร์ 1 ชิ้นแล้ว
 # context: Toast (#597) at the end of Save all saved stickers; %1$s is how many stickers were saved
 Saved %1$s stickers	บันทึกสติกเกอร์ %1$s ชิ้นแล้ว
+# context: Privacy settings row title (#598) under Clean up your account; sets which items the whole-list removals take by date
+Date range	ช่วงวันที่
+# context: Second line of the Date range row summary (#598): what each cleanup list is dated by
+Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.	รีโพสต์และความคิดเห็นนับตามเวลาที่คุณทำ ส่วนการถูกใจและรายการโปรดนับตามวันที่โพสต์วิดีโอ เพราะ TikTok ไม่บอกว่าคุณถูกใจหรือบันทึกวิดีโอเมื่อใด
+# context: Date range choice and summary (#598): the cleanups take every item, as before the setting existed
+Everything	ทั้งหมด
+# context: Date range choice (#598): only items made before a picked day
+Older than a date	เก่ากว่าวันที่
+# context: Date range choice (#598): only items made after a picked day
+Newer than a date	ใหม่กว่าวันที่
+# context: Date range choice (#598): only items made from one picked day to another, both included
+Between two dates	ระหว่างสองวันที่
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Older than %1$s	เก่ากว่า %1$s
+# context: Date range row summary (#598); %1$s is a day in the phone's date format
+Newer than %1$s	ใหม่กว่า %1$s
+# context: Date range row summary (#598); first and last day, both included
+From %1$s to %2$s	ตั้งแต่ %1$s ถึง %2$s
+# context: Title of the date picker for Older than a date and Newer than a date (#598)
+Pick a day	เลือกวัน
+# context: Title of the first date picker for Between two dates (#598)
+Pick the first day	เลือกวันแรก
+# context: Title of the second date picker for Between two dates (#598)
+Pick the last day	เลือกวันสุดท้าย
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted before %1$s	เฉพาะวิดีโอที่โพสต์ก่อน %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598)
+Only videos posted after %1$s	เฉพาะวิดีโอที่โพสต์หลัง %1$s
+# context: Second line of the Likes or Favorites cleanup countdown banner with a date range (#598); both days included
+Only videos posted %1$s to %2$s	เฉพาะวิดีโอที่โพสต์ตั้งแต่ %1$s ถึง %2$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones older than %1$s	เฉพาะรายการที่เก่ากว่า %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598)
+Only ones newer than %1$s	เฉพาะรายการที่ใหม่กว่า %1$s
+# context: Second line of the reposts or comments cleanup countdown banner with a date range (#598); both days included
+Only ones from %1$s to %2$s	เฉพาะรายการตั้งแต่ %1$s ถึง %2$s
+# context: Reposts cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing reposts in %1$d	กำลังลบรีโพสต์ใน %1$d
+# context: Likes cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing likes in %1$d	กำลังลบการถูกใจใน %1$d
+# context: Comments cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing comments in %1$d	กำลังลบความคิดเห็นใน %1$d
+# context: Favorites cleanup countdown with a date range set (#598); %1$d is seconds left
+Removing Favorites in %1$d	กำลังลบรายการโปรดใน %1$d
+# context: Toast line after a cleanup with a date range (#598): one item had no time in TikTok's list, so it stayed
+Skipped one with no date	ข้าม 1 รายการที่ไม่มีวันที่
+# context: Toast line after a cleanup with a date range (#598): items with no time in TikTok's list stayed; %1$s is the count
+Skipped %1$s with no date	ข้าม %1$s รายการที่ไม่มีวันที่

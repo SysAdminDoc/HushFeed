@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.privacy;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 
@@ -21,6 +22,10 @@ import java.util.Set;
  * comment on a video that's gone (#557): the source's second way to remove it is tried after the
  * usual pause, when it has one, and only then is the item skipped and counted. The run goes on
  * unless {@link #SKIPS_IN_A_ROW} of them come back to back.</p>
+ *
+ * <p>With a {@link Range}, only the items whose time it covers are removed (#598). The rest stay
+ * where they are and the run reads on past them, and an item the list gives no time for is left
+ * too and counted apart, since there's no telling which side of the range it falls on.</p>
  */
 public final class CleanupRunner {
     /** Shortest pause before a request, so a run reads like a person and not a script. */
@@ -53,17 +58,38 @@ public final class CleanupRunner {
         UNSUPPORTED
     }
 
-    /** One page of a list: the ids on it, where the next page starts and whether there is one. */
+    /**
+     * One page of a list: the ids on it, when each was made if the list says, where the next page
+     * starts and whether there is one.
+     */
     public static final class Page {
         final List<String> ids;
+        /** Seconds since 1970 by id, for the ids the list gave a time. */
+        final Map<String, Long> times;
         final long next;
         final boolean more;
 
         public Page(List<String> ids, long next, boolean more) {
+            this(ids, null, next, more);
+        }
+
+        public Page(List<String> ids, Map<String, Long> times, long next, boolean more) {
             this.ids = ids == null ? Collections.<String>emptyList() : ids;
+            this.times = times == null ? Collections.<String, Long>emptyMap() : times;
             this.next = next;
             this.more = more;
         }
+
+        /** When the item was made, in seconds, or 0 when the list didn't say. */
+        long timeOf(String id) {
+            Long time = times.get(id);
+            return time == null ? 0L : time;
+        }
+    }
+
+    /** The items a run removes, by when each was made. */
+    public interface Range {
+        boolean covers(long seconds);
     }
 
     /** A request that ended the run, or with {@link #onlyThisItem()} one the run skips. */
@@ -153,18 +179,26 @@ public final class CleanupRunner {
     private final Pacer pacer;
     private final Random random;
     private final Listener listener;
+    /** The items to remove, or null for every one. */
+    private final Range range;
     private final Set<String> tried = new HashSet<>();
     private volatile boolean stopRequested;
     private volatile int removed;
     private volatile int skipped;
+    private volatile int undated;
     /** What TikTok said about the last refusal, skipped or not, for the log. Null when none came. */
     private volatile String lastRefusal;
 
     public CleanupRunner(Source source, Pacer pacer, Random random, Listener listener) {
+        this(source, pacer, random, listener, null);
+    }
+
+    public CleanupRunner(Source source, Pacer pacer, Random random, Listener listener, Range range) {
         this.source = source;
         this.pacer = pacer;
         this.random = random;
         this.listener = listener;
+        this.range = range;
     }
 
     /** Asks the run to end before its next request. Safe from any thread. */
@@ -185,6 +219,11 @@ public final class CleanupRunner {
     /** Items TikTok wouldn't remove one by one, which the run went past. */
     public int skipped() {
         return skipped;
+    }
+
+    /** Items a range left because the list gave no time for them. */
+    public int undated() {
+        return undated;
     }
 
     /** What TikTok said about the last refusal, or null when none came. */
@@ -209,8 +248,17 @@ public final class CleanupRunner {
                 if (stopRequested) return End.STOPPED;
                 Page page = source.fetch(cursor);
                 boolean removedAny = false;
+                boolean leftAny = false;
                 for (String id : page.ids) {
                     if (id == null || id.isEmpty() || !tried.add(id)) continue;
+                    if (range != null) {
+                        long time = page.timeOf(id);
+                        if (time <= 0) undated++;
+                        if (time <= 0 || !range.covers(time)) {
+                            leftAny = true;
+                            continue;
+                        }
+                    }
                     if (!pause() || stopRequested) return End.STOPPED;
                     Failure refusedAlone = refusalOfThisItemOnly(() -> source.remove(id));
                     Request again = refusedAlone == null ? null : source.again(id);
@@ -235,6 +283,9 @@ public final class CleanupRunner {
                     stale = 0;
                     continue;
                 }
+                // Items a range leaves are new all the same: pages of them aren't a list stuck
+                // on items it keeps bringing back.
+                if (leftAny) stale = 0;
                 if (!page.more || page.next == cursor || ++stale >= STALE_PAGES) return finish();
                 cursor = page.next;
             }
@@ -260,9 +311,13 @@ public final class CleanupRunner {
         }
     }
 
-    /** Sends the source's last request, if it has one, and answers how the run ended. */
+    /**
+     * Sends the source's last request, if it has one, and answers how the run ended. That request
+     * is for what the list never shows, which has no time a range could go by, so a run with a
+     * range doesn't send it.
+     */
     private End finish() throws Failure {
-        Request last = source.last();
+        Request last = range == null ? source.last() : null;
         if (last == null) return End.DONE;
         if (!pause() || stopRequested) return End.STOPPED;
         last.send();

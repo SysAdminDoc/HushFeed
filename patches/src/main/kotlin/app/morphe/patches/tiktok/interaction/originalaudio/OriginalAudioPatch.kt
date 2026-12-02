@@ -5,8 +5,12 @@
 package app.morphe.patches.tiktok.interaction.originalaudio
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.checkCast
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -17,11 +21,14 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val PATCH = "Play original audio"
 internal const val ORIGINAL_AUDIO = "Lapp/morphe/extension/tiktok/playback/OriginalAudio;"
@@ -164,6 +171,101 @@ internal fun MutableMethod.passAudioLanguageThroughExtension(fields: AudioLangua
     )
 }
 
+/** The key TikTok keeps the viewer's auto dubbing preference under on the phone. */
+internal const val AUTO_DUBBING_KEY = "key_is_auto_dubbing_consumption_toggle_on_v2"
+internal const val CAPTION_KEVA_SERVICE = "Lcom/ss/android/ugc/aweme/service/ICaptionKevaService;"
+internal const val CAPTION_KEVA_SERVICE_IMPL = "Lcom/ss/android/ugc/aweme/service/CaptionKevaServiceImpl;"
+internal const val CLA_COMBINE_SETTINGS = "Lcom/ss/android/ugc/aweme/setting/serverpush/model/ClaCombineSettings;"
+
+private val isStatic: (Method, ClassDef) -> Boolean = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) }
+
+/**
+ * Where TikTok stores the viewer's auto dubbing preference on the phone (X.06wT.LJIILIIL on
+ * 48.0.4), with the state's number (#463).
+ */
+internal object AutoDubbingStoreFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("I"),
+    strings = listOf(AUTO_DUBBING_KEY),
+    custom = isStatic,
+)
+
+/** TikTok's read of that preference, as its state (X.06wT.LIZIZ, an enum, on 48.0.4). */
+internal object AutoDubbingStateFingerprint : Fingerprint(
+    parameters = listOf(),
+    strings = listOf(AUTO_DUBBING_KEY),
+    custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType.startsWith("L") },
+)
+
+/** The caption service TikTok's auto dubbing toggle calls (X.071w.LIZ on 48.0.4). */
+internal object CaptionKevaServiceFingerprint : Fingerprint(
+    returnType = CAPTION_KEVA_SERVICE,
+    parameters = listOf(),
+    // The getter casts what it loads to the service, so the type index finds it.
+    filters = listOf(checkCast(CAPTION_KEVA_SERVICE)),
+    custom = isStatic,
+)
+
+/**
+ * The caption service's setter for the auto dubbing preference, the one TikTok's own toggle calls:
+ * the only `(Z)V` method of [impl] that stores the state through [store] and sends it in a
+ * [CLA_COMBINE_SETTINGS] (as show_auto_dubbing) with the account's settings. Answers its name,
+ * which the [CAPTION_KEVA_SERVICE] interface declares too.
+ */
+internal fun autoDubbingSetter(impl: ClassDef, service: ClassDef, store: Method): String {
+    val setters = impl.methods.filter { method ->
+        method.returnType == "V" && method.parameterTypes.map(CharSequence::toString) == listOf("Z") &&
+            method.calls(store.definingClass, store.name, "V") &&
+            method.implementation?.instructions?.any {
+                it.opcode == Opcode.NEW_INSTANCE &&
+                    ((it as ReferenceInstruction).reference as? TypeReference)?.type == CLA_COMBINE_SETTINGS
+            } == true
+    }
+    val setter = setters.singleOrNull()
+        ?: throw PatchException("$PATCH: expected one auto dubbing setter in $CAPTION_KEVA_SERVICE_IMPL, found ${setters.map { it.name }}")
+    if (service.methods.none { it.name == setter.name && it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("Z") }) {
+        throw PatchException("$PATCH: $CAPTION_KEVA_SERVICE doesn't declare the auto dubbing setter ${setter.name}.")
+    }
+    return setter.name
+}
+
+private fun Method.calls(definingClass: String, name: String, returnType: String): Boolean =
+    implementation?.instructions?.any { instruction ->
+        ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.let {
+            it.definingClass == definingClass && it.name == name && it.returnType == returnType
+        } == true
+    } == true
+
+/**
+ * Fills OriginalAudio's two stubs with TikTok's own calls, so no obfuscated name is written into
+ * the extension: the state's enum name from [state], and the setter on the service [getter]
+ * answers, which then answers true.
+ */
+internal fun MutableClass.fillAutoDubbingStubs(state: Method, getter: Method, setter: String) {
+    fun stub(name: String) = methods.singleOrNull { it.name == name }
+        ?: throw PatchException("$PATCH: the extension has no $name.")
+    stub("tiktokDubbingState").addInstructions(
+        0,
+        """
+            invoke-static { }, ${state.definingClass}->${state.name}()${state.returnType}
+            move-result-object v0
+            invoke-virtual { v0 }, Ljava/lang/Enum;->name()Ljava/lang/String;
+            move-result-object v0
+            return-object v0
+        """,
+    )
+    stub("setTikTokDubbing").addInstructions(
+        0,
+        """
+            invoke-static { }, ${getter.definingClass}->${getter.name}()$CAPTION_KEVA_SERVICE
+            move-result-object v0
+            invoke-interface { v0, p0 }, $CAPTION_KEVA_SERVICE->$setter(Z)V
+            const/4 v0, 0x1
+            return v0
+        """,
+    )
+}
+
 /**
  * Runs [smali] for the returned register right before each return of a getter. Calls made from
  * it use a range because the returned register isn't guaranteed to be below v16.
@@ -221,5 +323,16 @@ val originalAudioPatch = bytecodePatch(
         languageSwitch.passAudioLanguageThroughExtension(languageFields)
         playModel.notePostAtEntry()
         dubbedPlayModel.notePostAtEntry()
+
+        val setter = autoDubbingSetter(
+            classDefBy(CAPTION_KEVA_SERVICE_IMPL),
+            classDefBy(CAPTION_KEVA_SERVICE),
+            AutoDubbingStoreFingerprint.originalMethod,
+        )
+        mutableClassDefBy(ORIGINAL_AUDIO).fillAutoDubbingStubs(
+            AutoDubbingStateFingerprint.originalMethod,
+            CaptionKevaServiceFingerprint.originalMethod,
+            setter,
+        )
     }
 }

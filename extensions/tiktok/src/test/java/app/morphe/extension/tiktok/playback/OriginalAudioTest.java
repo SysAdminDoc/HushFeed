@@ -6,6 +6,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import android.app.Activity;
 import android.os.Looper;
 
 import app.morphe.extension.shared.Utils;
@@ -16,6 +17,9 @@ import app.morphe.extension.tiktok.follow.FollowDiagnostics;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import java.lang.reflect.InvocationHandler;
+import java.lang.reflect.Method;
+import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,8 +28,10 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.Shadows;
 import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
@@ -291,6 +297,166 @@ public class OriginalAudioTest {
             assertEquals(1, linesFor("video " + pseudonym("4244")));
         } finally {
             onCurrentVideo(null);
+            BaseSettings.DEBUG.resetToDefault();
+            ShadowLog.clear();
+        }
+    }
+
+    /**
+     * The reporter's episode came as a separate encode with an Indonesian dub as its only sound
+     * when the app was in Bahasa Indonesia, byte for byte the same with the switch on or off, so
+     * nothing on the phone could switch it back. The switch now sets TikTok's own auto dubbing
+     * preference off the way TikTok's toggle does, once, and back on when the switch goes off
+     * (#463).
+     */
+    @Test public void theSwitchTurnsTikToksOwnAutoDubbingOffOnceAndBackOnWhenItGoesOff() throws Exception {
+        FakeDubbing dubbing = new FakeDubbing("DEFAULT_ON");
+        withDubbing(dubbing, () -> {
+            BaseSettings.DEBUG.save(true);
+            ShadowLog.clear();
+            onCurrentVideo(post("7100000000000000001"));
+            assertEquals("switch off: left alone", 0, dubbing.sets.size());
+
+            Settings.ORIGINAL_AUDIO.save(true);
+            onCurrentVideo(post("7100000000000000002"));
+            assertEquals("[false]", dubbing.sets.toString());
+            assertEquals("MANUALLY_OFF", dubbing.state);
+            assertEquals(1, linesFor("Play original audio: TikTok's own auto dubbing preference was DEFAULT_ON"
+                    + " and is now MANUALLY_OFF, set off"));
+
+            onCurrentVideo(post("7100000000000000003"));
+            onCurrentVideo(post("7100000000000000004"));
+            assertEquals("set once, not at every video", "[false]", dubbing.sets.toString());
+
+            Settings.ORIGINAL_AUDIO.save(false);
+            onCurrentVideo(post("7100000000000000005"));
+            assertEquals("[false, true]", dubbing.sets.toString());
+            assertEquals("MANUALLY_ON", dubbing.state);
+            onCurrentVideo(post("7100000000000000006"));
+            assertEquals("put back once", "[false, true]", dubbing.sets.toString());
+        });
+    }
+
+    /** A viewer who turned TikTok's auto dubbing off keeps it off after the switch goes off (#463). */
+    @Test public void autoDubbingTheViewerTurnedOffStaysOffAfterTheSwitch() throws Exception {
+        FakeDubbing dubbing = new FakeDubbing("MANUALLY_OFF");
+        withDubbing(dubbing, () -> {
+            Settings.ORIGINAL_AUDIO.save(true);
+            onCurrentVideo(post("7100000000000000011"));
+            Settings.ORIGINAL_AUDIO.save(false);
+            onCurrentVideo(post("7100000000000000012"));
+            assertEquals(0, dubbing.sets.size());
+            assertEquals("MANUALLY_OFF", dubbing.state);
+        });
+    }
+
+    /** Paused, or with the patch left out of a repatch, TikTok's preference is never touched (#463). */
+    @Test public void pausedOrUnpatchedTheAutoDubbingPreferenceIsLeftAlone() throws Exception {
+        FakeDubbing dubbing = new FakeDubbing("DEFAULT_ON");
+        withDubbing(dubbing, () -> {
+            Settings.ORIGINAL_AUDIO.save(true);
+            setPaused(true);
+            onCurrentVideo(post("7100000000000000021"));
+            setPaused(false);
+            SettingsStatus.originalAudioEnabled = false;
+            onCurrentVideo(post("7100000000000000022"));
+            assertEquals(0, dubbing.sets.size());
+        });
+    }
+
+    /**
+     * On the phone a drama opened from a link 8 seconds after a feed video came on screen, and
+     * that video's 15-second line still called it the video on screen. A page that comes to the
+     * front after the video did makes the later line say so (#463).
+     */
+    @Test public void aVideoLeftForAnotherPageIsNoLongerCalledTheVideoOnScreen() {
+        ActivityController<Activity> feed = Robolectric.buildActivity(Activity.class).setup();
+        Utils.setActivity(feed.get());
+        logging(true);
+        try {
+            Post post = post("7100000000000000031");
+            String video = "video " + pseudonym("7100000000000000031");
+            onCurrentVideo(post);
+            idleFor(3_000);
+            assertTrue(lastLine().startsWith("Play original audio: the video on screen, " + video));
+
+            // The link's own page comes up and then hands the drama to the main page.
+            ActivityController<Activity> link = Robolectric.buildActivity(Activity.class).setup();
+            feed.pause();
+            link.pause();
+            feed.resume();
+            idleFor(12_000);
+            assertEquals(2, linesFor(video));
+            assertTrue(lastLine(), lastLine().startsWith(
+                    "Play original audio: the video shown before another page opened, " + video));
+            assertFalse(lastLine().contains("the video on screen"));
+        } finally {
+            logging(false);
+            Utils.setActivity(null);
+        }
+    }
+
+    /** Leaving TikTok and coming back to the same video keeps it the video on screen (#463). */
+    @Test public void aVideoComeBackToIsStillTheVideoOnScreen() {
+        ActivityController<Activity> feed = Robolectric.buildActivity(Activity.class).setup();
+        Utils.setActivity(feed.get());
+        logging(true);
+        try {
+            String video = "video " + pseudonym("7100000000000000041");
+            onCurrentVideo(post("7100000000000000041"));
+            idleFor(3_000);
+            feed.pause();
+            feed.resume();
+            idleFor(12_000);
+            assertEquals(2, linesFor(video));
+            assertTrue(lastLine(), lastLine().startsWith("Play original audio: the video on screen, " + video));
+        } finally {
+            logging(false);
+            Utils.setActivity(null);
+        }
+    }
+
+    /** Stands in for TikTok's preference, answering by the state names TikTok's own enum uses. */
+    private static final class FakeDubbing implements InvocationHandler {
+        String state;
+        final List<Boolean> sets = new ArrayList<>();
+
+        FakeDubbing(String state) {
+            this.state = state;
+        }
+
+        @Override public Object invoke(Object proxy, Method method, Object[] args) {
+            switch (method.getName()) {
+                case "state":
+                    return state;
+                case "set":
+                    boolean on = (Boolean) args[0];
+                    sets.add(on);
+                    state = on ? "MANUALLY_ON" : "MANUALLY_OFF";
+                    return true;
+                case "hashCode":
+                    return System.identityHashCode(proxy);
+                case "equals":
+                    return proxy == args[0];
+                default:
+                    return "FakeDubbing";
+            }
+        }
+    }
+
+    // Found by name so these tests compile against a build without them.
+    private static void withDubbing(FakeDubbing fake, Runnable body) throws Exception {
+        Class<?> type = Class.forName(OriginalAudio.class.getName() + "$TikTokDubbing");
+        Object stock = ReflectionHelpers.getStaticField(OriginalAudio.class, "tiktokDubbing");
+        Object proxy = Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[] {type}, fake);
+        ReflectionHelpers.setStaticField(OriginalAudio.class, "tiktokDubbing", proxy);
+        try {
+            body.run();
+        } finally {
+            onCurrentVideo(null);
+            ReflectionHelpers.setStaticField(OriginalAudio.class, "tiktokDubbing", stock);
+            Setting<?> turnedOff = ReflectionHelpers.getStaticField(Settings.class, "ORIGINAL_AUDIO_TURNED_DUBBING_OFF");
+            turnedOff.resetToDefault();
             BaseSettings.DEBUG.resetToDefault();
             ShadowLog.clear();
         }

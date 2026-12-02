@@ -4,6 +4,11 @@
  */
 package app.morphe.extension.tiktok.playback;
 
+import android.app.Activity;
+import android.app.Application;
+import android.os.Bundle;
+
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -13,6 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.follow.FollowDiagnostics;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -26,8 +32,10 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * the first two answer null, the state of a post TikTok never dubbed, so the post's own video and
  * sound play, a save keeps them too, and no dub label shows, and the third switches to the
  * original stream instead. Read as each video is prepared, so the switch needs no restart.
- * Paused, the switch answers off. With diagnostic logging on, {@link #onCurrentVideo} names which
- * sound the video on screen plays and why.
+ * Paused, the switch answers off. A dub TikTok's server puts in place of the sound is a fourth
+ * way, and the switch sets TikTok's own auto dubbing preference off for it ({@link TikTokDubbing}).
+ * With diagnostic logging on, {@link #onCurrentVideo} names which sound the video on screen plays
+ * and why.
  */
 @SuppressWarnings({"unused", "rawtypes"})
 public final class OriginalAudio {
@@ -66,6 +74,75 @@ public final class OriginalAudio {
         return original;
     }
 
+    /**
+     * TikTok's own auto dubbing preference, the one its "auto dubbing" toggle sets (#463). Some
+     * dubs are none of the three above: for a mini drama TikTok's server sends a whole second
+     * encode with the dub as its only sound, picked by the app's language, so nothing on the phone
+     * can switch it back (the reporter's episode came in Chinese with the app in English and in
+     * Indonesian with the app in Bahasa Indonesia). The toggle keeps its state on the phone and
+     * sends it to TikTok with the account's caption and translation settings as
+     * show_auto_dubbing, the account's own word on whether it gets auto dubbed videos. With the
+     * switch on, the preference is set off the way that toggle sets it, once per change; turning
+     * the switch off turns it back on, unless it was off before the switch touched it. Paused,
+     * the account's preference is left as it is.
+     */
+    interface TikTokDubbing {
+        /** The preference's state by TikTok's own name for it, or null when it can't be read. */
+        String state();
+
+        /** Sets it the way TikTok's toggle does. False when the patch put no call here. */
+        boolean set(boolean on);
+    }
+
+    /** The state TikTok's toggle leaves when it's turned off. */
+    static final String DUBBING_TURNED_OFF = "MANUALLY_OFF";
+
+    static TikTokDubbing tiktokDubbing = new TikTokDubbing() {
+        @Override public String state() {
+            return tiktokDubbingState();
+        }
+
+        @Override public boolean set(boolean on) {
+            return setTikTokDubbing(on);
+        }
+    };
+
+    /** Lines the preference up with the switch, as each video comes on screen. */
+    static void followTikTokDubbing() {
+        if (Setting.isPaused()) return;
+        boolean wanted = on();
+        boolean turnedOff = Settings.ORIGINAL_AUDIO_TURNED_DUBBING_OFF.get();
+        if (!wanted && !turnedOff) return;
+        try {
+            String before = tiktokDubbing.state();
+            if (before == null) return;
+            if (wanted) {
+                if (DUBBING_TURNED_OFF.equals(before) || !tiktokDubbing.set(false)) return;
+                Settings.ORIGINAL_AUDIO_TURNED_DUBBING_OFF.save(true);
+            } else {
+                if (!tiktokDubbing.set(true)) return;
+                Settings.ORIGINAL_AUDIO_TURNED_DUBBING_OFF.save(false);
+            }
+            String after = tiktokDubbing.state();
+            Logger.printDebug(() -> "Play original audio: TikTok's own auto dubbing preference was " + before
+                    + " and is now " + after + ", set " + (wanted ? "off" : "back on")
+                    + " the way TikTok's auto dubbing toggle sets it, which also sends it with the account's"
+                    + " settings when signed in");
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Play original audio: couldn't set TikTok's auto dubbing preference", failure);
+        }
+    }
+
+    /** The patch puts TikTok's read of the preference's state here, as the name of its state. */
+    static String tiktokDubbingState() {
+        return null;
+    }
+
+    /** The patch puts TikTok's own toggle's call here, and then answers true. */
+    static boolean setTikTokDubbing(boolean on) {
+        return false;
+    }
+
     /** The video model key TikTok's player reads a stream's extra dubbed audio from. */
     private static final String STREAM_DUBS = "dynamic_dubbed_audios";
 
@@ -90,6 +167,40 @@ public final class OriginalAudio {
     /** Counts the videos that came on screen, so a judgement left from one before is dropped. */
     private static final AtomicInteger PLAYS = new AtomicInteger();
     private static volatile String onScreen;
+
+    /**
+     * Counts TikTok's pages coming to the front, each time one other than the last is resumed. A
+     * page opened over the video (a drama's deep link over the feed, #463: its own page resumed
+     * and then handed the drama to the main one) leaves the video current until the new page's
+     * video comes up, so a later look compares this with {@link #pagesAtPlay} before it calls the
+     * video the one on screen. Leaving TikTok and coming back to the same page counts nothing.
+     */
+    private static final AtomicInteger PAGES = new AtomicInteger();
+    private static volatile int pagesAtPlay;
+    private static volatile WeakReference<Activity> front = new WeakReference<>(null);
+    private static WeakReference<Application> followed = new WeakReference<>(null);
+
+    private static synchronized void followPages() {
+        Activity visible = Utils.getVisibleActivity();
+        Application application = visible == null ? null : visible.getApplication();
+        if (application == null || followed.get() == application) return;
+        followed = new WeakReference<>(application);
+        front = new WeakReference<>(visible);
+        application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(Activity resumed) {
+                if (front.get() == resumed) return;
+                front = new WeakReference<>(resumed);
+                PAGES.incrementAndGet();
+            }
+
+            @Override public void onActivityCreated(Activity created, Bundle state) { }
+            @Override public void onActivityStarted(Activity started) { }
+            @Override public void onActivityPaused(Activity paused) { }
+            @Override public void onActivityStopped(Activity stopped) { }
+            @Override public void onActivitySaveInstanceState(Activity saved, Bundle state) { }
+            @Override public void onActivityDestroyed(Activity destroyed) { }
+        });
+    }
 
     /** What a post's fields list for its sound. */
     static final class Sound {
@@ -148,7 +259,10 @@ public final class OriginalAudio {
             if (aid != null && aid.equals(onScreen)) return;
             onScreen = aid;
             int play = PLAYS.incrementAndGet();
+            if (aid != null) followTikTokDubbing();
             if (aid == null || !BaseSettings.DEBUG.get() || !on()) return;
+            followPages();
+            pagesAtPlay = PAGES.get();
             Utils.runOnMainThreadDelayed(() -> judge(aweme, play, false), EARLY_MS);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Play original audio: couldn't follow the video on screen", failure);
@@ -161,7 +275,8 @@ public final class OriginalAudio {
             long seconds = (last ? SETTLED_MS : EARLY_MS) / 1000;
             Sound sound = soundOf(aweme);
             boolean early = !last && sound.original == null;
-            String line = describe(who(aweme), sound, seconds, early);
+            boolean covered = PAGES.get() != pagesAtPlay;
+            String line = describe(who(aweme), sound, seconds, early, covered);
             Logger.printDebug(() -> line);
             if (early) Utils.runOnMainThreadDelayed(() -> judge(aweme, play, true), SETTLED_MS - EARLY_MS);
         } catch (RuntimeException failure) {
@@ -175,7 +290,7 @@ public final class OriginalAudio {
      */
     static String screenLine(Object aweme, long seconds, boolean last) {
         Sound sound = soundOf(aweme);
-        return describe(who(aweme), sound, seconds, !last && sound.original == null);
+        return describe(who(aweme), sound, seconds, !last && sound.original == null, false);
     }
 
     private static Sound soundOf(Object aweme) {
@@ -256,9 +371,14 @@ public final class OriginalAudio {
         return null;
     }
 
-    /** The diagnostics line for the sound of the video on screen with the switch on. */
-    static String describe(String who, Sound sound, long seconds, boolean early) {
-        StringBuilder line = new StringBuilder("Play original audio: the video on screen, ")
+    /**
+     * The diagnostics line for the sound of the video on screen with the switch on, or of the one
+     * shown before another of TikTok's pages came to the front ({@code covered}), which may no
+     * longer be on screen.
+     */
+    static String describe(String who, Sound sound, long seconds, boolean early, boolean covered) {
+        StringBuilder line = new StringBuilder("Play original audio: ")
+                .append(covered ? "the video shown before another page opened, " : "the video on screen, ")
                 .append(who).append(",");
         List<String> leftOut = new ArrayList<>();
         if (!sound.tracks.isEmpty()) leftOut.add("dub tracks in " + joined(sound.tracks, ", "));

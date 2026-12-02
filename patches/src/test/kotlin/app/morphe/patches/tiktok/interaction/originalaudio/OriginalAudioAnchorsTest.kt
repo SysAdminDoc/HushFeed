@@ -7,6 +7,7 @@ package app.morphe.patches.tiktok.interaction.originalaudio
 import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.getReference
@@ -17,6 +18,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -25,10 +27,13 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
+import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11n
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
@@ -404,6 +409,135 @@ class OriginalAudioAnchorsTest {
                 methodsLoading(apk, "dynamic_dubbed_audios").isNotEmpty(),
             )
         }
+    }
+
+    /**
+     * TikTok's own auto dubbing preference (#463): one store and one read of it on every build,
+     * the caption service getter its toggle calls, and one setter on that service that stores the
+     * state and sends it with the account's settings as show_auto_dubbing. The extension's two
+     * stubs call the read and the setter.
+     */
+    @Test
+    fun `TikTok's auto dubbing preference has one store, one read and one setter on every build`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val loading = methodsLoading(apk, AUTO_DUBBING_KEY)
+            val stores = loading.filter { (classDef, method) -> AutoDubbingStoreFingerprint.takes(method, classDef) }
+            val reads = loading.filter { (classDef, method) -> AutoDubbingStateFingerprint.takes(method, classDef) }
+            assertEquals("$version: stores of the preference", 1, stores.size)
+            assertEquals("$version: reads of the preference", 1, reads.size)
+            val store = stores.single().second
+            val read = reads.single().second
+
+            val stateType = read.returnType
+            val state = classOf(apk, stateType) ?: error("$version: no $stateType")
+            assertEquals("$version: the state is an enum", "Ljava/lang/Enum;", state.superclass)
+            val names = state.fields.filter { AccessFlags.ENUM.isSet(it.accessFlags) }.map { it.name }.toSet()
+            assertTrue("$version: $names", names.containsAll(listOf("MANUALLY_ON", "MANUALLY_OFF", "DEFAULT_ON", "DEFAULT_OFF")))
+
+            val getters = staticMethodsReturning(apk, CAPTION_KEVA_SERVICE)
+                .filter { (classDef, method) -> CaptionKevaServiceFingerprint.takes(method, classDef) }
+            assertEquals("$version: caption service getters", 1, getters.size)
+            val getter = getters.single().second
+
+            val impl = classOf(apk, CAPTION_KEVA_SERVICE_IMPL) ?: error("$version: no $CAPTION_KEVA_SERVICE_IMPL")
+            val service = classOf(apk, CAPTION_KEVA_SERVICE) ?: error("$version: no $CAPTION_KEVA_SERVICE")
+            assertTrue("$version: the service's class implements it", CAPTION_KEVA_SERVICE in impl.interfaces)
+            val setter = autoDubbingSetter(impl, service, store)
+
+            val settings = classOf(apk, CLA_COMBINE_SETTINGS) ?: error("$version: no $CLA_COMBINE_SETTINGS")
+            val serialized = settings.fields.flatMap { field ->
+                field.annotations.flatMap { it.elements }.mapNotNull { (it.value as? StringEncodedValue)?.value }
+            }
+            assertTrue("$version: $serialized", "show_auto_dubbing" in serialized)
+
+            val extension = MutableClass(stubs())
+            extension.fillAutoDubbingStubs(read, getter, setter)
+
+            val stateStub = extension.methods.single { it.name == "tiktokDubbingState" }
+            val stateCode = stateStub.implementation!!.instructions.toList()
+            assertEquals(
+                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT),
+                stateCode.take(5).map { it.opcode },
+            )
+            assertEquals("${read.definingClass}->${read.name}()$stateType", signature(stateCode[0]))
+            assertEquals("Ljava/lang/Enum;->name()Ljava/lang/String;", signature(stateCode[2]))
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(stateStub))
+
+            val setStub = extension.methods.single { it.name == "setTikTokDubbing" }
+            val setCode = setStub.implementation!!.instructions.toList()
+            assertEquals(
+                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_INTERFACE, Opcode.CONST_4, Opcode.RETURN),
+                setCode.take(5).map { it.opcode },
+            )
+            assertEquals("${getter.definingClass}->${getter.name}()$CAPTION_KEVA_SERVICE", signature(setCode[0]))
+            assertEquals("$CAPTION_KEVA_SERVICE->$setter(Z)V", signature(setCode[2]))
+            val call = setCode[2] as FiveRegisterInstruction
+            val service0 = (setCode[1] as OneRegisterInstruction).registerA
+            val parameter = setStub.implementation!!.registerCount - 1
+            assertEquals("$version: the service, then the switch's answer", listOf(service0, parameter), listOf(call.registerC, call.registerD))
+            assertEquals(1, (setCode[3] as NarrowLiteralInstruction).narrowLiteral)
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(setStub))
+        }
+    }
+
+    @Test
+    fun `a caption service without the auto dubbing setter stops the patch`() {
+        val store = ImmutableMethod("LX/Store;", "store", listOf(ImmutableMethodParameter("I", null, null)), "V", AccessFlags.STATIC.value, null, null, null)
+        val impl = ImmutableClassDef(
+            CAPTION_KEVA_SERVICE_IMPL, AccessFlags.PUBLIC.value, "Ljava/lang/Object;", listOf(CAPTION_KEVA_SERVICE), null, null, emptyList(),
+            listOf(
+                ImmutableMethod(
+                    CAPTION_KEVA_SERVICE_IMPL, "toggle", listOf(ImmutableMethodParameter("Z", null, null)), "V", AccessFlags.PUBLIC.value, null, null,
+                    ImmutableMethodImplementation(2, listOf(ImmutableInstruction10x(Opcode.RETURN_VOID)), null, null),
+                ),
+            ),
+        )
+        val service = ImmutableClassDef(
+            CAPTION_KEVA_SERVICE, AccessFlags.PUBLIC.value or AccessFlags.INTERFACE.value or AccessFlags.ABSTRACT.value,
+            "Ljava/lang/Object;", null, null, null, emptyList(), emptyList(),
+        )
+        assertThrows(PatchException::class.java) { autoDubbingSetter(impl, service, store) }
+    }
+
+    /** The extension's two stubs as the extension compiles them: an empty answer each. */
+    private fun stubs() = ImmutableClassDef(
+        ORIGINAL_AUDIO, AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, "Ljava/lang/Object;", null, null, null, emptyList(),
+        listOf(
+            ImmutableMethod(
+                ORIGINAL_AUDIO, "tiktokDubbingState", emptyList(), "Ljava/lang/String;", AccessFlags.STATIC.value, null, null,
+                ImmutableMethodImplementation(
+                    1, listOf(ImmutableInstruction11n(Opcode.CONST_4, 0, 0), ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0)), null, null,
+                ),
+            ),
+            ImmutableMethod(
+                ORIGINAL_AUDIO, "setTikTokDubbing", listOf(ImmutableMethodParameter("Z", null, null)), "Z", AccessFlags.STATIC.value, null, null,
+                ImmutableMethodImplementation(
+                    2, listOf(ImmutableInstruction11n(Opcode.CONST_4, 0, 0), ImmutableInstruction11x(Opcode.RETURN, 0)), null, null,
+                ),
+            ),
+        ),
+    )
+
+    private fun signature(instruction: Instruction): String {
+        val reference = instruction.getReference<MethodReference>()!!
+        return "${reference.definingClass}->${reference.name}(${reference.parameterTypes.joinToString("")})${reference.returnType}"
+    }
+
+    /** Every static method of the build that takes nothing and answers [type], with its class. */
+    private fun staticMethodsReturning(apk: java.io.File, type: String): List<Pair<ClassDef, Method>> {
+        val found = ArrayList<Pair<ClassDef, Method>>()
+        val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+        for (entry in container.dexEntryNames) {
+            for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                for (method in classDef.methods) {
+                    if (method.returnType == type && method.parameterTypes.isEmpty() && AccessFlags.STATIC.isSet(method.accessFlags)) {
+                        found += classDef to method
+                    }
+                }
+            }
+        }
+        return found
     }
 
     @Test

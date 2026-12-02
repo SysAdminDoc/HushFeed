@@ -1182,6 +1182,15 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting ORIGINAL_AUDIO = new BooleanSetting("original_audio", FALSE);
     /**
+     * Whether TikTok's own auto dubbing preference was last turned off by {@link #ORIGINAL_AUDIO}
+     * (#463). No row of its own: it is how turning the switch off knows to turn that preference
+     * back on, rather than one that was off before. Kept out of import and export like
+     * {@link #COMMENT_TRANSLATE_BUTTON_TURNED_ON}: the preference it describes lives in TikTok's
+     * storage on one phone.
+     */
+    public static final BooleanSetting ORIGINAL_AUDIO_TURNED_DUBBING_OFF =
+            new BooleanSetting("original_audio_turned_dubbing_off", FALSE, false, false);
+    /**
      * Keeps the playing video going in a small window when the reader leaves TikTok; the
      * Picture-in-picture patch. Read as the reader leaves, so no restart.
      */

@@ -103,10 +103,11 @@ public class Settings extends BaseSettings {
             Setting.parent(FOLDABLE_SPLIT_VIEW));
     /**
      * The split's comments panel in percent of the window's width (#589). 0 leaves TikTok's width;
-     * FoldableSplitView.panelShare holds anything else to 35 to 65.
+     * FoldableSplitView.panelShare holds anything else to 35 to 65. The top is written out, since
+     * scripts/gen-patch-defaults.ps1 reads it from this line; it's FoldableSplitView.MOST_PANEL_PERCENT.
      */
     public static final IntegerSetting FOLDABLE_SPLIT_VIEW_PANEL_WIDTH = new IntegerSetting("foldable_split_view_panel_width", 0, true,
-            Setting.parent(FOLDABLE_SPLIT_VIEW)).withRange(0, app.morphe.extension.tiktok.foldable.FoldableSplitView.MOST_PANEL_PERCENT);
+            Setting.parent(FOLDABLE_SPLIT_VIEW)).withRange(0, 65);
     public static final BooleanSetting DOWNLOAD_SUBTITLES = new BooleanSetting("download_subtitles", FALSE);
     // Each value below is read only while the switch above it is on, so its row greys with it
     // and says which switch to turn on, instead of taking a choice that does nothing.

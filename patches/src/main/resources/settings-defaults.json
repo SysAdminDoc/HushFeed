@@ -2450,7 +2450,7 @@
       "type": "integer",
       "default": 0,
       "minimum": 0,
-      "maximum": 80
+      "maximum": 65
     },
     "follow_list_export_button": {
       "field": "FOLLOW_LIST_EXPORT_BUTTON",

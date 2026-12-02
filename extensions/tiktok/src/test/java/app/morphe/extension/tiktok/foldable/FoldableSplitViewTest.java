@@ -565,6 +565,8 @@ public class FoldableSplitViewTest {
             assertEquals(560, FoldableSplitView.panelWidth(0));
             // Read through the row's range, whatever a backup or an older build stored (#589):
             // 1 percent left an 18 px panel and 80 a video too narrow for TikTok's top tabs.
+            assertEquals("the row and Default settings stop where the panel does",
+                    FoldableSplitView.MOST_PANEL_PERCENT, Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.maximum());
             Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(95);
             assertEquals("the video keeps a column", 910, FoldableSplitView.panelWidth(700));
             Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(1);

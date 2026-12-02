@@ -4,9 +4,11 @@ import static org.junit.Assert.*;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
+import android.graphics.Insets;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
+import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -57,17 +59,34 @@ public class ExpandedCommentsTest {
     /** Longer than any wait the tap ever had, so a test of "no tap" isn't cut short. */
     private static final long WAIT_MS = 300;
 
+    /** The gap TikTok's expand click keeps above the stretched sheet. */
+    private static final int GAP = 24;
+
+    /** A sheet view whose window bars the test sets; none set, the window's own. */
+    private static final class Barred extends FrameLayout {
+        WindowInsets insets;
+
+        Barred(Activity activity) {
+            super(activity);
+        }
+
+        @Override public WindowInsets getRootWindowInsets() {
+            return insets != null ? insets : super.getRootWindowInsets();
+        }
+    }
+
     /**
      * A sheet as tall as [height] with an expand button in it. Its click does what TikTok's does
      * once hooked: it keeps the height it finds on its first run, writes the flag the other way
-     * (the write goes to leftExpanded), sets the sheet's height to the window less a gap or back
-     * to the kept one, and has the panel report the sheet to the video shrink. The panel reports
-     * the height it measured on its last layout, as TikTok's does from the animation's update.
+     * (the write goes to leftExpanded), sets the sheet's height to the window less a gap, cut
+     * where the status bar is in its way, or back to the kept one, and has the panel report the
+     * sheet to the video shrink. The panel reports the height it measured on its last layout, as
+     * TikTok's does from the animation's update.
      */
     private final class Sheet {
-        final FrameLayout view;
+        final Barred view;
         final View button;
-        final int full = screen - 24;
+        final int full = screen - GAP;
         final int start;
         boolean expanded;
         int clicks;
@@ -79,7 +98,7 @@ public class ExpandedCommentsTest {
 
         Sheet(Activity activity, int height) {
             start = height;
-            view = new FrameLayout(activity);
+            view = new Barred(activity);
             view.setLayoutParams(new FrameLayout.LayoutParams(-1, height, Gravity.BOTTOM));
             button = new View(activity);
             view.addView(button, new FrameLayout.LayoutParams(44, 44));
@@ -90,7 +109,7 @@ public class ExpandedCommentsTest {
                 ExpandedComments.leftExpanded(expanded);
                 duration = ExpandedComments.stretchDuration(200);
                 int measured = view.getHeight();
-                view.getLayoutParams().height = expanded ? full : own;
+                view.getLayoutParams().height = expanded ? CommentSheetGates.expandedHeight(view, full, GAP) : own;
                 view.requestLayout();
                 reported = CommentSheetGates.shrinkShown(measured, measured);
             });
@@ -306,6 +325,57 @@ public class ExpandedCommentsTest {
         root.removeView(sheet.view);
         assertEquals("a sheet off screen doesn't count", screen / 2f,
                 CommentSheetGates.shrinkShown(screen / 2f, screen / 2f), 0f);
+    }
+
+    /**
+     * #558 on the device: a remembered open settled under the status bar, with the clock over the
+     * sheet's search row and its close button, while a stretch by hand stopped the gap below the
+     * bar. The panel slides the next video's sheet up from the bottom as it opens, and the tap for
+     * the reader goes out in its first frame, so the cut read the sheet still below the screen and
+     * found no bar in its way. Both opens now end where the sheet rests: same top, same height.
+     */
+    @Test @Config(sdk = 35) public void a_remembered_open_stops_below_the_status_bar_like_a_stretch_by_hand() {
+        int bar = 60;
+        WindowInsets insets = new WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.systemBars(), Insets.of(0, bar, 0, 0)).build();
+        FrameLayout panel = new FrameLayout(activity);
+        root.addView(panel, new FrameLayout.LayoutParams(-1, -1));
+
+        Sheet byHand = new Sheet(activity, screen / 2);
+        byHand.view.insets = insets;
+        panel.addView(byHand.view);
+        layOutWindow();
+        byHand.button.performClick();
+        layOutWindow();
+        int height = byHand.view.getHeight();
+        assertTrue("the bar is in the stretch's way", height < byHand.full);
+        assertEquals("by hand the top stops the gap below the bar", bar + GAP, restingTop(byHand.view));
+        assertTrue(Settings.COMMENTS_LEFT_EXPANDED.get());
+
+        // The next video: the container binds its click, and the panel slides its sheet up from
+        // the bottom as it comes on screen.
+        panel.removeView(byHand.view);
+        Sheet next = new Sheet(activity, screen / 2);
+        next.view.insets = insets;
+        next.bind();
+        panel.setTranslationY(screen / 2f);
+        panel.addView(next.view);
+        layOutWindow();
+        assertTrue("the frame at TikTok's height is called off", preDrawCancelled());
+        assertEquals("tapped in the sheet's first frame", 1, next.clicks);
+        assertEquals("in one step", 0, next.duration);
+
+        layOutWindow();
+        panel.setTranslationY(0f);
+        assertEquals("the remembered open is cut like the stretch by hand", height, next.view.getHeight());
+        assertEquals("and its top stops the gap below the bar", bar + GAP, restingTop(next.view));
+    }
+
+    /** Where a sheet's top sits in its window once nothing slides it. */
+    private static int restingTop(View view) {
+        int[] at = new int[2];
+        view.getLocationInWindow(at);
+        return at[1];
     }
 
     /** The window's layout pass, without the frame that would also run its pre-draw. */

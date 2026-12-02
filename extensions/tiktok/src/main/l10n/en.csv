@@ -772,6 +772,7 @@ Drama and Series,Drama and Series
 Draws a dark shadow under the line's letters so it stays readable on bright videos.,Draws a dark shadow under the line's letters so it stays readable on bright videos.
 "Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.","Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are."
 "Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.","Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden."
+"Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.","Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks."
 Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.,Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.
 "Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.","Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value."
 "Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen.","Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen."
@@ -2275,6 +2276,7 @@ Seconds per photo,Seconds per photo
 Security & permissions,Security & permissions
 See the saved videos that went away after Hushfeed remembered them,See the saved videos that went away after Hushfeed remembered them
 See-through bottom bar,See-through bottom bar
+See-through lock prompt,See-through lock prompt
 See-through status bar,See-through status bar
 Seek back / forward,Seek back / forward
 Seek bar on sound previews,Seek bar on sound previews

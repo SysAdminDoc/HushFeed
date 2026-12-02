@@ -591,6 +591,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                         "Hides TikTok's message when you pick a speed from the menu, or lock or unlock one with a hold.",
                         Settings.HIDE_SPEED_TOASTS));
             }
+            if (SettingsStatus.seeThroughLockPromptEnabled) {
+                addPreference(new TogglePreference(context, "See-through lock prompt",
+                        "Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark "
+                                + "see-through pill, so the video shows behind it. It still turns white once "
+                                + "letting go locks.",
+                        Settings.SEE_THROUGH_LOCK_PROMPT));
+            }
         }
         if (SettingsStatus.playbackQualityEnabled || SettingsStatus.sdrPlaybackEnabled
                 || SettingsStatus.h264PlaybackEnabled) {

@@ -438,6 +438,13 @@ public class SettingsStatus {
         holdSpeedSlideEnabled = true;
     }
 
+    /** The pull-down lock prompt's show and fill go through the extension, so it can be see-through (#587). */
+    public static boolean seeThroughLockPromptEnabled = false;
+
+    public static void enableSeeThroughLockPrompt() {
+        seeThroughLockPromptEnabled = true;
+    }
+
     /** TikTok's pull-down lock state takes the sideways slide too, so the slide can run up and down. */
     public static boolean holdSpeedAxisEnabled = false;
 

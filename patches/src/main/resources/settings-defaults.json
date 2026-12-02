@@ -783,6 +783,7 @@
       "hold_speed_slide_axis",
       "hold_speed_hud_size",
       "hide_speed_toasts",
+      "see_through_lock_prompt",
       "remembered_speed_v2"
     ],
     "Prefer H.264 playback": [
@@ -4822,6 +4823,12 @@
     "see_through_bottom_bar": {
       "field": "SEE_THROUGH_BOTTOM_BAR",
       "key": "see_through_bottom_bar",
+      "type": "boolean",
+      "default": false
+    },
+    "see_through_lock_prompt": {
+      "field": "SEE_THROUGH_LOCK_PROMPT",
+      "key": "see_through_lock_prompt",
       "type": "boolean",
       "default": false
     },

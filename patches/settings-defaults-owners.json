@@ -777,6 +777,7 @@
       "HOLD_SPEED_SLIDE_AXIS",
       "HOLD_SPEED_HUD_SIZE",
       "HIDE_SPEED_TOASTS",
+      "SEE_THROUGH_LOCK_PROMPT",
       "REMEMBERED_SPEED"
     ],
     "Prefer H.264 playback": [

@@ -53,7 +53,7 @@ import java.util.WeakHashMap;
  * a clear one and puts the original back, and it judges whether the collapse still pushed the
  * caption or the buttons under the bar.
  */
-final class SeeThroughBottomBar {
+public final class SeeThroughBottomBar {
     /** How far an overlay may reach into the bar, in pixels, before it counts as under it. */
     private static final float SLACK_PX = 2f;
 
@@ -64,10 +64,13 @@ final class SeeThroughBottomBar {
         }
     }
 
-    /** The floating pill's fill: dark and see-through, so the video shows behind the tabs. */
-    static final int PILL_COLOR = 0x99000000;
+    /**
+     * The floating pill's fill: dark and see-through, so the video shows behind the tabs. The
+     * see-through lock prompt wears it too (#587).
+     */
+    public static final int PILL_COLOR = 0x99000000;
     /** The pill's hairline, light enough to find the pill's edge over a dark video. */
-    static final int PILL_EDGE_COLOR = 0x40FFFFFF;
+    public static final int PILL_EDGE_COLOR = 0x40FFFFFF;
     /**
      * The pill where TikTok draws its tabs for a light bar, dark ink as on Home's Community grid
      * (#436): pale, so the dark tabs read, with a dark hairline to find its edge on white.

@@ -3260,3 +3260,5 @@ Hide Not interested,隐藏“不感兴趣”
 "Removes Not interested from the share sheet, so a stray press can't change your For You feed.",从分享面板中移除“不感兴趣”，避免误触改变你的“为你推荐”信息流.
 Light the glass rim,点亮玻璃边缘
 "Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.",从左上方照亮主信息流的玻璃药丸，让边缘在朝向光线的弧角处闪亮，在背光处保持暗淡，取代顶部那条普通的亮线。需要液态玻璃外观和 Android 13 及以上版本.
+See-through lock prompt,透明锁定提示
+"Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.",把下拉锁定保持速度的提示画成浮动底栏那样的深色透明药丸，让视频从后面透出来。松手即可锁定时，它仍会变成白色.

@@ -26,6 +26,7 @@ import android.view.ViewGroup;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.feed.SeeThroughBottomBar;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.PlaybackPreferenceCategory;
@@ -551,6 +552,62 @@ public class HoldSpeedHudTest {
         PlaybackSpeedPatch.holdLockBanner(null);
     }
 
+    /**
+     * #587: TikTok's lock prompt is a pale see-through white pill while it asks for the pull
+     * down, which reads as a gray box over the video, and turns solid white once letting go
+     * locks. With See-through lock prompt on, the pale pick is the floating bar's dark
+     * see-through pill and the pill gets the bar's thin edge; the solid pick stays TikTok's, so
+     * the moment letting go locks still stands out. Off, or paused, it's TikTok's again.
+     */
+    @Test
+    public void aSeeThroughLockPromptIsTheFloatingBarsPill() {
+        Settings.HOLD_SPEED_SLIDE.save(false);
+        int asking = 0x33FFFFFF;
+        int locks = Color.WHITE;
+        android.widget.LinearLayout lockBanner = new android.widget.LinearLayout(owner.get());
+        android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+        pill.setCornerRadius(200f);
+        pill.setColor(PlaybackSpeedPatch.holdLockPromptColor(asking));
+        lockBanner.setBackground(pill);
+        org.robolectric.shadows.ShadowGradientDrawable drawn = shadowOf(pill);
+        try {
+            PlaybackSpeedPatch.holdLockBanner(lockBanner);
+            assertEquals("off by default", asking, PlaybackSpeedPatch.holdLockPromptColor(asking));
+            assertEquals("off by default", asking, drawn.getLastSetColor());
+            assertEquals("off by default", 0, drawn.getStrokeWidth());
+
+            Settings.SEE_THROUGH_LOCK_PROMPT.save(true);
+            pill.setColor(PlaybackSpeedPatch.holdLockPromptColor(asking));
+            PlaybackSpeedPatch.holdLockBanner(lockBanner);
+            assertEquals(View.VISIBLE, lockBanner.getVisibility());
+            assertEquals("the prompt isn't the floating bar's pill",
+                    SeeThroughBottomBar.PILL_COLOR, drawn.getLastSetColor());
+            assertEquals("the prompt has no edge", Math.max(1, Math.round(density)), drawn.getStrokeWidth());
+            assertEquals(SeeThroughBottomBar.PILL_EDGE_COLOR, drawn.getStrokeColor());
+            assertEquals("the moment letting go locks lost its solid pill",
+                    locks, PlaybackSpeedPatch.holdLockPromptColor(locks));
+
+            PausedProcess.set(true);
+            assertEquals("paused still drew the see-through prompt", asking, PlaybackSpeedPatch.holdLockPromptColor(asking));
+            PlaybackSpeedPatch.holdLockBanner(lockBanner);
+            assertEquals("paused kept the edge", 0, drawn.getStrokeWidth());
+            PausedProcess.set(false);
+
+            Settings.SEE_THROUGH_LOCK_PROMPT.save(false);
+            PlaybackSpeedPatch.holdLockBanner(lockBanner);
+            assertEquals("off didn't give TikTok's pill back", asking, PlaybackSpeedPatch.holdLockPromptColor(asking));
+
+            // With the slide's bubble on, the bubble's padlock says it and the prompt still goes.
+            Settings.SEE_THROUGH_LOCK_PROMPT.save(true);
+            Settings.HOLD_SPEED_SLIDE.save(true);
+            PlaybackSpeedPatch.holdLockBanner(lockBanner);
+            assertEquals(View.INVISIBLE, lockBanner.getVisibility());
+        } finally {
+            PausedProcess.set(false);
+            Settings.SEE_THROUGH_LOCK_PROMPT.resetToDefault();
+        }
+    }
+
     @Test
     public void undoingTheLockPlaysTheDefaultSpeedWhenOneIsOn() {
         assertEquals(1f, PlaybackSpeedPatch.holdUnlockSpeed(1f), 0f);
@@ -901,6 +958,29 @@ public class HoldSpeedHudTest {
             assertTrue(Settings.HOLD_SPEED_SLIDE_AXIS.isAvailable());
         } finally {
             SettingsStatus.playbackSpeedEnabled = speed;
+            Utils.setContext(owner.get());
+        }
+    }
+
+    /** #587: the switch shows with the speed rows only when the patch reached the prompt. */
+    @Test
+    public void theSeeThroughLockPromptRowNeedsThePatchPartBehindIt() {
+        boolean speed = SettingsStatus.playbackSpeedEnabled;
+        SettingsStatus.playbackSpeedEnabled = true;
+        try (ActivityController<Host> controller = Robolectric.buildActivity(Host.class).setup()) {
+            Host host = controller.get();
+            Utils.setContext(host);
+            assertNull("the switch showed without the patch part behind it",
+                    playbackPage(host).findPreference(Settings.SEE_THROUGH_LOCK_PROMPT.key));
+
+            SettingsStatus.seeThroughLockPromptEnabled = true;
+            Preference row = playbackPage(host).findPreference(Settings.SEE_THROUGH_LOCK_PROMPT.key);
+            assertNotNull(row);
+            assertEquals("See-through lock prompt", String.valueOf(row.getTitle()));
+            assertFalse("new switches start off", Settings.SEE_THROUGH_LOCK_PROMPT.get());
+        } finally {
+            SettingsStatus.playbackSpeedEnabled = speed;
+            SettingsStatus.seeThroughLockPromptEnabled = false;
             Utils.setContext(owner.get());
         }
     }

@@ -406,6 +406,66 @@ class HoldSpeedAnchorsTest {
         }
     }
 
+    /**
+     * #587: the lock prompt's pill takes its color from two `(Z)I` pickers sharing one theme
+     * lookup, the one the show method colors it from and its twin for the state after it, which
+     * TikTok fades between. Every color either gives goes through the extension, and the show
+     * ends in the extension at every return.
+     */
+    @Test
+    fun `each declared build's lock prompt colors its pill from pickers the extension answers (#587)`() {
+        Fixtures.forEachDeclared { apk ->
+            val app = load(apk)
+            val (_, lockBanner, lockShow) = banners(app)
+            val pickers = lockPromptFillPickers(lockShow, lockBanner.methods)
+            assertEquals("${apk.name}: lock prompt fill pickers ${pickers.map { it.name }}", 2, pickers.size)
+            val showCalls = lockShow.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>()?.name }
+            assertTrue("${apk.name}: the show method colors the pill from a picker", pickers.any { it.name in showCalls })
+
+            pickers.forEach { picker ->
+                val stock = picker.implementation!!.instructions.count { it.opcode == Opcode.RETURN }
+                val patched = MutableMethod(picker)
+                patched.routeLockPromptFill()
+                val code = patched.implementation!!.instructions.toList()
+                val returns = code.withIndex().filter { it.value.opcode == Opcode.RETURN }
+                assertEquals("${apk.name}: ${picker.name}'s returns", stock, returns.size)
+                returns.forEach { (index, ret) ->
+                    val register = (ret as OneRegisterInstruction).registerA
+                    val call = code[index - 2]
+                    val move = code[index - 1]
+                    assertEquals("${apk.name}: ${picker.name} at $index", Opcode.INVOKE_STATIC_RANGE, call.opcode)
+                    assertEquals(
+                        "Lapp/morphe/extension/tiktok/speed/PlaybackSpeedPatch;->holdLockPromptColor(I)I",
+                        (call as ReferenceInstruction).reference.toString(),
+                    )
+                    assertEquals("${apk.name}: the call reads the returned color", register, (call as RegisterRangeInstruction).startRegister)
+                    assertEquals(1, call.registerCount)
+                    assertEquals(Opcode.MOVE_RESULT, move.opcode)
+                    assertEquals(register, (move as OneRegisterInstruction).registerA)
+                    assertTrue(
+                        "${apk.name}: a branch lands on ${picker.name}'s return past the call",
+                        (code[index] as BuilderInstruction).location.labels.isEmpty(),
+                    )
+                }
+            }
+
+            val show = MutableMethod(lockShow)
+            show.endHoldLockBannerShowInExtension()
+            val code = show.implementation!!.instructions.toList()
+            val self = show.implementation!!.registerCount - lockShow.parameterTypes.size - 1
+            val ends = code.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }
+            assertTrue("${apk.name}: the show method returns", ends.isNotEmpty())
+            ends.forEach { (index, _) ->
+                val call = code[index - 1]
+                assertEquals(
+                    "Lapp/morphe/extension/tiktok/speed/PlaybackSpeedPatch;->holdLockBanner(Landroid/view/View;)V",
+                    (call as ReferenceInstruction).reference.toString(),
+                )
+                assertEquals("${apk.name}: the banner is the show method's this", self, (call as RegisterRangeInstruction).startRegister)
+            }
+        }
+    }
+
     /** The receiver of the press method's event, the lock banner class and its show method. */
     private fun banners(app: Map<String, ClassDef>): Triple<Method, ClassDef, Method> {
         // Lazily: every method of every class in one list does not fit the test's heap.

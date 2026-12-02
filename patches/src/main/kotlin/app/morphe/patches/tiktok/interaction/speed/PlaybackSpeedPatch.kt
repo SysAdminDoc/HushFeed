@@ -609,18 +609,36 @@ val playbackSpeedPatch = bytecodePatch(
                     "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableHoldSpeedAxis()V",
                 )
             }
-            // Checked before anything goes in, so a build that leaves it out keeps the banner
-            // whole and only shows it beside the bubble.
-            try {
-                lockShow.hideHoldLockBannerOnShow()
-            } catch (problem: PatchException) {
-                if (packageMetadata.versionName in declaredVersions()) throw problem
-                println("[Playback speed] Left out hiding the hold lock banner on ${packageMetadata.versionName}: ${problem.message}")
-            }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableHoldSpeedSlide()V",
             )
+        }
+
+        // The lock prompt's show ends in the extension, which hides it for the slide's bubble or
+        // gives See-through lock prompt the floating bar's edge, and its fill pickers' colors go
+        // through the extension too (#587). Each part is checked before it goes in, so a build
+        // that leaves the show out keeps TikTok's prompt (beside the bubble, with the slide on),
+        // and one that leaves the pickers out keeps the switch off the page.
+        val lockPromptPickers = try {
+            lockPromptFillPickers(lockShow, mutableClassDefBy(lockShow.definingClass).methods)
+        } catch (problem: PatchException) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Playback speed] Left out the see-through lock prompt on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        try {
+            lockShow.endHoldLockBannerShowInExtension()
+            lockPromptPickers?.forEach { it.routeLockPromptFill() }
+            if (lockPromptPickers != null) {
+                SettingsStatusLoadFingerprint.method.addInstruction(
+                    0,
+                    "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSeeThroughLockPrompt()V",
+                )
+            }
+        } catch (problem: PatchException) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Playback speed] Left out the hold lock banner's hook on ${packageMetadata.versionName}: ${problem.message}")
         }
 
         SettingsStatusLoadFingerprint.method.addInstruction(0,

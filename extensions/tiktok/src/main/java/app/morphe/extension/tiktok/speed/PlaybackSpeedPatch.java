@@ -4,6 +4,8 @@
  */
 package app.morphe.extension.tiktok.speed;
 
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,6 +13,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.feed.SeeThroughBottomBar;
 import app.morphe.extension.tiktok.settings.Settings;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import java.lang.ref.WeakReference;
@@ -47,6 +50,8 @@ public final class PlaybackSpeedPatch {
     private static final Map<TextView, CharSequence> BANNER_TEXT = new WeakHashMap<>();
     /** The hold banner's parts hidden for the slide bubble, so only those are shown again. */
     private static final Map<View, Boolean> BANNER_CLEARED = new WeakHashMap<>();
+    /** Lock prompt pills given the floating bar's edge, so only those lose it again (#587). */
+    private static final Map<GradientDrawable, Boolean> LOCK_PROMPT_EDGED = new WeakHashMap<>();
     private static volatile float loggedHoldSpeed = Float.NaN;
 
     private static volatile float rememberedSpeed = 1.0f;
@@ -577,13 +582,48 @@ public final class PlaybackSpeedPatch {
      * letting go there locks. With Slide to change the hold speed on, the bubble's padlock says
      * that, so the pill is hidden as its show method ends. Nothing after that method sets it
      * visible, and its background is its own, so it goes whole rather than part by part.
+     * Otherwise, with See-through lock prompt on, its pill gets the floating bar's thin edge
+     * (#587); the edge stays through TikTok's recoloring and goes again once the switch is off.
      */
     public static void holdLockBanner(View banner) {
         try {
-            if (banner != null && HoldSpeedHud.enabled()) banner.setVisibility(View.INVISIBLE);
+            if (banner == null) return;
+            if (HoldSpeedHud.enabled()) {
+                banner.setVisibility(View.INVISIBLE);
+                return;
+            }
+            if (!(banner.getBackground() instanceof GradientDrawable)) return;
+            GradientDrawable pill = (GradientDrawable) banner.getBackground();
+            if (seeThroughLockPrompt()) {
+                float density = banner.getResources().getDisplayMetrics().density;
+                pill.setStroke(Math.max(1, Math.round(density)), SeeThroughBottomBar.PILL_EDGE_COLOR);
+                LOCK_PROMPT_EDGED.put(pill, Boolean.TRUE);
+            } else if (LOCK_PROMPT_EDGED.remove(pill) != null) {
+                pill.setStroke(0, Color.TRANSPARENT);
+            }
         } catch (RuntimeException ex) {
-            Logger.printException(() -> "Could not hide the hold lock banner", ex);
+            Logger.printException(() -> "Could not restyle the hold lock banner", ex);
         }
+    }
+
+    /**
+     * The lock prompt's fill, which TikTok picks for its two states from the theme: a pale
+     * see-through white while the prompt asks for the pull down, solid white once letting go
+     * locks. With See-through lock prompt on, any see-through pick is the floating bar's dark
+     * see-through pill (#587); a solid one stays TikTok's, so the moment letting go locks still
+     * stands out. TikTok fades between the two from these same picks.
+     */
+    public static int holdLockPromptColor(int color) {
+        try {
+            return Color.alpha(color) < 0xFF && seeThroughLockPrompt() ? SeeThroughBottomBar.PILL_COLOR : color;
+        } catch (RuntimeException ex) {
+            Logger.printException(() -> "Could not pick the lock prompt's color", ex);
+            return color;
+        }
+    }
+
+    private static boolean seeThroughLockPrompt() {
+        return !Setting.isPaused() && Settings.SEE_THROUGH_LOCK_PROMPT.get();
     }
 
     /**

@@ -135,11 +135,13 @@ private fun MutableMethod.routeThrough(literals: List<Pair<Int, Int>>, helper: S
 }
 
 /**
- * Slide to change the hold speed shows its own padlock, so the lock banner is hidden as its show
- * method returns: that method sets it visible and nothing after it does. The banner is the
- * method's `this`, which has to reach every return unchanged.
+ * The lock banner's show method ends in the extension, which has the last word on the banner:
+ * Slide to change the hold speed shows its own padlock, so the banner is hidden, and See-through
+ * lock prompt gives its pill the floating bar's edge (#587). That method sets it visible and
+ * sets its pill, and nothing after it does. The banner is the method's `this`, which has to
+ * reach every return unchanged.
  */
-internal fun MutableMethod.hideHoldLockBannerOnShow() {
+internal fun MutableMethod.endHoldLockBannerShowInExtension() {
     val code = implementation!!
     val wide = parameterTypes.count { it.toString() == "J" || it.toString() == "D" }
     val self = code.registerCount - parameterTypes.size - wide - 1
@@ -157,6 +159,67 @@ internal fun MutableMethod.hideHoldLockBannerOnShow() {
         addInstructionsAtControlFlowLabel(
             index,
             "invoke-static/range {p0 .. p0}, $EXTENSION->holdLockBanner(Landroid/view/View;)V",
+        )
+    }
+}
+
+private const val GRADIENT_SET_COLOR = "Landroid/graphics/drawable/GradientDrawable;->setColor(I)V"
+
+/**
+ * The lock prompt's fill pickers (#587). The banner's show method colors its pill from one of
+ * the banner's own `(Z)I` methods, which looks a theme color up for the prompt's state, and the
+ * fade between the two states runs from that method and its twin for the state after it. Both
+ * use the same lookup, which is how the twin is told from any other `(Z)I` the class grows: an
+ * int that isn't a color must never reach the extension's color rule. Each has to return.
+ */
+internal fun <M : Method> lockPromptFillPickers(lockShow: Method, banner: Iterable<M>): List<M> {
+    fun Method.isPicker() = returnType == "I" && parameterTypes.map(CharSequence::toString) == listOf("Z")
+    val show = lockShow.implementation!!.instructions.toList()
+    val fill = show.withIndex().firstNotNullOfOrNull { (index, instruction) ->
+        val reference = instruction.getReference<MethodReference>()
+        if (instruction.opcode != Opcode.INVOKE_VIRTUAL || reference == null ||
+            reference.definingClass != lockShow.definingClass || reference.returnType != "I" ||
+            reference.parameterTypes.map(CharSequence::toString) != listOf("Z")
+        ) return@firstNotNullOfOrNull null
+        val result = show.getOrNull(index + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT }
+            ?.let { (it as OneRegisterInstruction).registerA } ?: return@firstNotNullOfOrNull null
+        val set = show.drop(index + 2).firstOrNull { it.getReference<MethodReference>()?.toString() == GRADIENT_SET_COLOR }
+            ?: return@firstNotNullOfOrNull null
+        val color = (set as? FiveRegisterInstruction)?.registerD ?: (set as? RegisterRangeInstruction)?.let { it.startRegister + 1 }
+        reference.takeIf { color == result }
+    } ?: throw PatchException("Playback speed: the hold lock banner's show method colors its pill from no (Z)I method of its own.")
+    val picker = banner.firstOrNull { it.name == fill.name && it.isPicker() }
+        ?: throw PatchException("Playback speed: the hold lock banner has no ${fill.name}(Z)I.")
+    val lookups = picker.implementation?.instructions?.toList().orEmpty().mapNotNull { instruction ->
+        instruction.getReference<MethodReference>()?.takeIf {
+            instruction.opcode == Opcode.INVOKE_STATIC && it.returnType == "Ljava/lang/Integer;"
+        }?.toString()
+    }.distinct()
+    val lookup = lookups.singleOrNull()
+        ?: throw PatchException("Playback speed: the hold lock prompt's color lookup is one of $lookups.")
+    val pickers = banner.filter { method ->
+        method.isPicker() && method.implementation?.instructions?.toList().orEmpty().any {
+            it.getReference<MethodReference>()?.toString() == lookup
+        }
+    }
+    pickers.firstOrNull { method -> method.implementation!!.instructions.none { it.opcode == Opcode.RETURN } }?.let {
+        throw PatchException("Playback speed: the hold lock prompt's ${it.name}(Z)I never returns.")
+    }
+    return pickers
+}
+
+/** Every color a [lockPromptFillPickers] method gives goes through the extension's rule (#587). */
+internal fun MutableMethod.routeLockPromptFill() {
+    val returns = implementation!!.instructions.withIndex()
+        .filter { it.value.opcode == Opcode.RETURN }
+        .map { it.index to (it.value as OneRegisterInstruction).registerA }
+    returns.asReversed().forEach { (index, register) ->
+        addInstructionsAtControlFlowLabel(
+            index,
+            """
+                invoke-static/range {v$register .. v$register}, $EXTENSION->holdLockPromptColor(I)I
+                move-result v$register
+            """,
         )
     }
 }
@@ -410,7 +473,7 @@ internal fun routeSpeedToastShows(release: MutableMethod, menuHandler: MutableMe
  * of which is reworded, and compares the speed before the hold with a 2.0f of its own to pick
  * "for normal speed" over "to lock 2x speed", which goes through the hold speed like the
  * gesture's own. The plain banner builds its label once, so it is reworded as it is shown and
- * hidden. Returns the lock banner's show method, for [hideHoldLockBannerOnShow].
+ * hidden. Returns the lock banner's show method, for [endHoldLockBannerShowInExtension].
  */
 internal fun rewordHoldSpeedBanners(receiver: Method): MutableMethod {
     val calls = receiver.implementation!!.instructions.mapNotNull { instruction ->

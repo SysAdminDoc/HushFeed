@@ -461,7 +461,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     context,
                     "Allow voice comments",
                     "Show TikTok's button for recording a spoken comment, on accounts that don't "
-                            + "have it yet. It hasn't been tried on a real account, so it may not work.",
+                            + "have it yet. Other people can play what you post.",
                     Settings.ENABLE_VOICE_COMMENTS
             ));
         }

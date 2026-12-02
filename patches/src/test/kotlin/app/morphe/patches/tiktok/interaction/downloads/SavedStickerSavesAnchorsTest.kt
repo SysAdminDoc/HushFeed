@@ -61,6 +61,44 @@ class SavedStickerSavesAnchorsTest {
     }
 
     @Test
+    fun `the end of the add to Saved is one method in every retained fixture, with its sticker, id and id text`() {
+        fixtures { apk, classes ->
+            val ends = classes.flatMap { classDef ->
+                classDef.methods.filter { SavedStickerAddEndFingerprint.takes(it, classDef) }.map { it to classDef }
+            }
+            assertEquals("$apk: the add's end", 1, ends.size)
+            val (method, classDef) = ends.single()
+            val end = savedStickerAddEnd(method, classDef)!!
+            assertEquals(apk, listOf(classDef.type), listOf(end.sticker, end.id, end.textId).map { it.definingClass }.distinct())
+            assertEquals(apk, listOf(SAVED_STICKER_ITEM, "J", "Ljava/lang/String;"), listOf(end.sticker, end.id, end.textId).map { it.type })
+            for (field in listOf(end.sticker, end.id, end.textId)) {
+                assertTrue("$apk: ${field.name} is a field of ${classDef.type}",
+                    classDef.fields.any { it.name == field.name && it.type == field.type && !AccessFlags.STATIC.isSet(it.accessFlags) })
+            }
+        }
+    }
+
+    @Test
+    fun `the add's end hands the extension its sticker, id and id text before anything else`() {
+        fixtures { apk, classes ->
+            val (stock, classDef) = classes.flatMap { classDef ->
+                classDef.methods.filter { SavedStickerAddEndFingerprint.takes(it, classDef) }.map { it to classDef }
+            }.single()
+            val method = MutableMethod(stock)
+            method.addSavedStickerAddEndHook(savedStickerAddEnd(stock, classDef)!!)
+            val code = method.implementation!!.instructions.toList()
+            assertEquals(apk, listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.IGET_WIDE, Opcode.IGET_OBJECT,
+                Opcode.INVOKE_STATIC), code.take(5).map { it.opcode })
+            val target = (code[4] as ReferenceInstruction).reference as MethodReference
+            assertEquals(apk, "$SAVED_STICKER_SAVES->onAddFinished(Ljava/lang/Object;JLjava/lang/String;)V",
+                "${target.definingClass}->${target.name}(${target.parameterTypes.joinToString("")})${target.returnType}")
+            assertEquals("$apk: the stock body follows unchanged",
+                stock.implementation!!.instructions.map { it.opcode }, code.drop(5).map { it.opcode })
+            assertEquals(apk, emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
+        }
+    }
+
+    @Test
     fun `the bridges call what TikTok calls and pass the verifier's typing`() {
         val lines = mapOf("readSaved" to 11, "continuationType" to 2)
         val registers = mapOf("readSaved" to 13, "continuationType" to 1)

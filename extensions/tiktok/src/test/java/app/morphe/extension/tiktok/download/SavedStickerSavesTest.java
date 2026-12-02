@@ -259,6 +259,74 @@ public class SavedStickerSavesTest {
         assertEquals(List.of(OTHER), saves);
     }
 
+    @Test public void a_sticker_saved_from_a_comment_is_found_on_saved_by_its_id_and_saved() throws Exception {
+        // A comment's Save sticker adds by id, and TikTok's add ends without the sticker itself:
+        // all the end has is the id, and the sticker is then at the top of Saved.
+        StickerItemFake giphy = sticker(0, StickerGallerySaver.TYPE_THIRD_PARTY_GIPHY, "gif", MOVING);
+        giphy.stickerBase.thirdPartyStickerId = "gph-7";
+        List<Object[]> asked = new CopyOnWriteArrayList<>();
+        SavedStickerSaves.readerForTests = (cursor, count) -> {
+            asked.add(new Object[]{cursor, count});
+            if (cursor == 0) return new Page(List.of(still(61, STILL), still(62, OTHER)), true, 2L);
+            return new Page(List.of(giphy), false, 3L);
+        };
+        List<String> saves = new CopyOnWriteArrayList<>();
+        CountDownLatch[] saved = {new CountDownLatch(1)};
+        SavedStickerSaves.saverForTests = (app, asset) -> {
+            saves.add(asset.url);
+            saved[0].countDown();
+            return StickerGallerySaver.SaveResult.failure("held");
+        };
+        SettingsStatus.savedStickerSavesEnabled = true;
+        Settings.SAVE_NEW_SAVED_STICKERS.save(true);
+
+        SavedStickerSaves.onAddFinished(null, 62, "62");
+        assertTrue("the sticker saved from a comment was never saved", saved[0].await(5, TimeUnit.SECONDS));
+        assertEquals(List.of(OTHER), saves);
+        assertEquals("found on the first page, so no more was read", 1, asked.size());
+
+        saved[0] = new CountDownLatch(1);
+        SavedStickerSaves.onAddFinished(null, 0, "gph-7");
+        assertTrue("a GIPHY sticker is found by its GIPHY id", saved[0].await(5, TimeUnit.SECONDS));
+        assertEquals(List.of(OTHER, MOVING), saves);
+
+        saved[0] = new CountDownLatch(1);
+        SavedStickerSaves.onAddFinished(null, 99, "99");
+        assertFalse("a sticker that isn't on Saved saves nothing", saved[0].await(300, TimeUnit.MILLISECONDS));
+
+        Settings.SAVE_NEW_SAVED_STICKERS.save(false);
+        SavedStickerSaves.onAddFinished(null, 61, "61");
+        assertFalse("with the switch off nothing is read or saved", saved[0].await(300, TimeUnit.MILLISECONDS));
+        assertEquals(List.of(OTHER, MOVING), saves);
+    }
+
+    @Test public void an_add_that_ends_with_its_sticker_and_reaches_the_repository_saves_once() throws Exception {
+        // The panel's own add ends with the sticker it read back and then hands it to the
+        // repository's add, so both hooks see the one sticker.
+        CountDownLatch inSave = new CountDownLatch(1);
+        CountDownLatch letGo = new CountDownLatch(1);
+        List<String> saves = new CopyOnWriteArrayList<>();
+        SavedStickerSaves.saverForTests = (app, asset) -> {
+            saves.add(asset.url);
+            inSave.countDown();
+            try {
+                letGo.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+            return StickerGallerySaver.SaveResult.failure("held");
+        };
+        SettingsStatus.savedStickerSavesEnabled = true;
+        Settings.SAVE_NEW_SAVED_STICKERS.save(true);
+
+        SavedStickerSaves.onAddFinished(still(71, STILL), 71, "71");
+        assertTrue("the add's end never saved the sticker it had", inSave.await(5, TimeUnit.SECONDS));
+        SavedStickerSaves.onAdded(still(71, STILL));
+        letGo.countDown();
+        Thread.sleep(300);
+        assertEquals("one sticker, one save", List.of(STILL), saves);
+    }
+
     /** One page of TikTok's favorites answer, as the reader finds it by name. */
     public static final class Page {
         public final List<Object> stickers;

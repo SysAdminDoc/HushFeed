@@ -301,13 +301,18 @@ val downloadsPatch = bytecodePatch(
         hookDmStickerMenu()
 
         // Save all saved stickers, and Save stickers as you save them (#597): TikTok's own read of
-        // the Saved stickers list bridged into SavedStickerSaves, and its repository's add to Saved
-        // handed each new sticker. Both are found before either goes in. Required where
-        // SavedStickerSavesAnchorsTest holds them, left out with a note anywhere else, and then
-        // the two rows stay hidden.
+        // the Saved stickers list bridged into SavedStickerSaves, the end of its add to Saved
+        // (which every way of saving a sticker runs, a comment's too) and its repository's add
+        // (which Create and Photo to sticker also run) each handed the new sticker. All are found
+        // before any goes in. Required where SavedStickerSavesAnchorsTest holds them, left out with
+        // a note anywhere else, and then the two rows stay hidden.
         val savedStickers = try {
-            savedStickerRead(StickerApiGetterFingerprint.originalMethod, classDefBy(STICKER_API)) to
-                SavedStickerAddFingerprint.method
+            val addEnd = SavedStickerAddEndFingerprint.let { fingerprint ->
+                fingerprint.method to (savedStickerAddEnd(fingerprint.originalMethod, fingerprint.originalClassDef)
+                    ?: throw PatchException("Downloads: the add to Saved's end lost its sticker fields"))
+            }
+            Triple(savedStickerRead(StickerApiGetterFingerprint.originalMethod, classDefBy(STICKER_API)),
+                SavedStickerAddFingerprint.method, addEnd)
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[Downloads] Left out saving saved stickers on ${packageMetadata.versionName}: ${problem.message}")
@@ -316,6 +321,7 @@ val downloadsPatch = bytecodePatch(
         if (savedStickers != null) {
             mutableClassDefBy(SAVED_STICKER_SAVES).swapSavedStickerStubs(savedStickers.first)
             savedStickers.second.addSavedStickerHook()
+            savedStickers.third.let { (method, end) -> method.addSavedStickerAddEndHook(end) }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSavedStickerSaves()V",

@@ -6,6 +6,9 @@
 
 package app.morphe.extension.tiktok.settings;
 
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.download.SavedStickerSaves;
+
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayList;
@@ -354,6 +357,7 @@ public class SettingsStatus {
 
     public static void enableSavedStickerSaves() {
         savedStickerSavesEnabled = true;
+        HookStatus.bound(SavedStickerSaves.HOOK_FAMILY, "add to Saved hooked");
     }
 
     /** Downloads found the Share to sheet TikTok opens after its own saves and hooked it. */

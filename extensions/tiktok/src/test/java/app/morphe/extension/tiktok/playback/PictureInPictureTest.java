@@ -41,6 +41,7 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 import java.lang.ref.WeakReference;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.After;
@@ -1072,6 +1073,127 @@ public class PictureInPictureTest {
         assertEquals(View.VISIBLE, tabs.getVisibility());
         PictureInPicture.liveRoomSettled(activity);
         assertEquals("gone, so a late settle does nothing", View.VISIBLE, caption.getVisibility());
+    }
+
+    /**
+     * #554: after an arrow the window froze on the last room's frame, and full screen showed a
+     * stale frame in a corner, because the last room's surface stayed held at its old size. The
+     * arrow lets it follow its view again, and nothing holds it again from the last room's size.
+     */
+    @Test public void anArrowLetsGoOfTheLastRoomsHeldSurface() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        LiveSurface live = new LiveSurface(activity);
+        content.addView(live, new FrameLayout.LayoutParams(1080, 2160));
+        relayout();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        settle();
+        live.setLayoutParams(new FrameLayout.LayoutParams(400, 800));
+        relayout();
+        settle();
+        assertArrayEquals(new int[] {1080, 2160}, live.holder.fixed);
+
+        PictureInPicture.liveRoomMoving(activity, content);
+        assertNull("the last room's surface follows its view again", live.holder.fixed);
+        assertEquals(1, live.holder.followed);
+        PictureInPicture.liveRoomSettled(activity);
+        relayout();
+        settle();
+        assertNull("and isn't held again at the last room's size", live.holder.fixed);
+        assertEquals(1, live.holder.fixes);
+    }
+
+    /**
+     * #554: the next room's page can show only after the arrow's room has settled, and every
+     * frame then set it aside beside the last room's video, which the window kept showing,
+     * frozen. The last room's video stays only until the next room's shows, then goes aside.
+     */
+    @Test public void afterAnArrowTheNextRoomsVideoTakesOverFromTheLastRooms() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        assertEquals(View.INVISIBLE, tabs.getVisibility());
+
+        PictureInPicture.liveRoomMoving(activity, content);
+        PictureInPicture.liveRoomSettled(activity);
+        assertEquals("nothing else shows yet, so the last room stays", View.VISIBLE, cell.getVisibility());
+        assertEquals(View.INVISIBLE, tabs.getVisibility());
+
+        FrameLayout next = new FrameLayout(activity);
+        TextureView nextVideo = new TextureView(activity);
+        next.addView(nextVideo, new FrameLayout.LayoutParams(400, 700));
+        content.addView(next, new FrameLayout.LayoutParams(400, 700));
+        relayout();
+        decor.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals("the next room shows", View.VISIBLE, next.getVisibility());
+        assertTrue(nextVideo.isShown());
+        assertEquals("and the last room goes aside", View.INVISIBLE, cell.getVisibility());
+        decor.getViewTreeObserver().dispatchOnPreDraw();
+        assertEquals(View.VISIBLE, next.getVisibility());
+        assertEquals(View.INVISIBLE, cell.getVisibility());
+
+        PictureInPicture.liveWindowGone(activity);
+        assertEquals(View.VISIBLE, cell.getVisibility());
+        assertEquals(View.VISIBLE, tabs.getVisibility());
+    }
+
+    /**
+     * #554: a tap on a portrait LIVE's window once turned it sideways, 394x222, with the room
+     * frozen in its middle: Android grew it to fit its buttons with a stale shape. The window is
+     * asked back to the video's shape, through a nearby one, since Android ignores an ask within
+     * 0.05 of the shape it thinks it has. Once per turn.
+     */
+    @Test public void aLiveWindowTurnedSidewaysForAPortraitLiveIsTurnedBack() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        ActivityController<LiveRoom> controller = Robolectric.buildActivity(LiveRoom.class).setup().visible();
+        LiveRoom room = controller.get();
+        try {
+            FrameLayout content = new FrameLayout(room);
+            content.addView(new TextureView(room), new FrameLayout.LayoutParams(394, 788));
+            room.setContentView(content);
+            View root = room.getWindow().getDecorView();
+            layOut(root, 216, 432);
+            room.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+            PictureInPicture.onModeChanged(room, true);
+            settle();
+            assertEquals("an upright window is left alone", List.of(), room.shapes);
+
+            layOut(root, 394, 222);
+            settle();
+            assertEquals(List.of(new Rational(5, 8), new Rational(1, 2)), room.shapes);
+            layOut(root, 394, 220);
+            settle();
+            assertEquals("asked once while it stays sideways", 2, room.shapes.size());
+
+            layOut(root, 216, 432);
+            settle();
+            layOut(root, 394, 222);
+            settle();
+            assertEquals("and again the next time", 4, room.shapes.size());
+        } finally {
+            PictureInPicture.liveWindowGone(room);
+            controller.pause().stop().destroy();
+        }
+    }
+
+    /** A LIVE activity that keeps the window shapes it's asked for. */
+    public static class LiveRoom extends Activity {
+        final List<Rational> shapes = new ArrayList<>();
+
+        @Override public void setPictureInPictureParams(PictureInPictureParams params) {
+            Rational shape = ReflectionHelpers.getField(params, "mAspectRatio");
+            if (shape != null) shapes.add(shape);
+        }
+    }
+
+    private static void layOut(View root, int width, int height) {
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, width, height);
     }
 
     private void relayout() {

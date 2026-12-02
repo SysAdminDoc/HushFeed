@@ -185,6 +185,16 @@ public final class PictureInPicture {
     static final long SURFACE_CHECK_MS = 150;
     /** And this long after a hold, in case TikTok sized its player for the window after all. */
     static final long SURFACE_RECHECK_MS = 600;
+    /**
+     * The last room's videos as an arrow moves TikTok's LIVE window on (#554). They stay in the
+     * window only until the next room's video shows, so a page that comes in late isn't set
+     * aside beside the last room's frozen frame.
+     */
+    private static final Map<View, Boolean> OUTGOING = new WeakHashMap<>();
+    /** Whether the LIVE window, turned sideways for a portrait LIVE, was asked upright again (#554). */
+    private static boolean uprightAsked;
+    /** How long after the nearby shape the window is asked for its own. */
+    static final long UPRIGHT_MS = 300;
     static final String HOOK_FAMILY = "Picture-in-picture";
 
     private PictureInPicture() {
@@ -479,6 +489,7 @@ public final class PictureInPicture {
             liveWindow = new WeakReference<>(activity);
             leftLiveWindow = new WeakReference<>(null);
             phoneLayoutKept = false;
+            OUTGOING.clear();
             View decor = activity.getWindow().getDecorView();
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
@@ -486,6 +497,7 @@ public final class PictureInPicture {
         }
         releaseLiveSurfaces();
         unfitLiveVideos();
+        OUTGOING.clear();
         if (liveWindow.get() == activity) {
             bringBack();
             liveWindow = new WeakReference<>(null);
@@ -669,6 +681,7 @@ public final class PictureInPicture {
         try {
             View root = surfacesIn.get();
             if (root == null) return;
+            keepUpright(root);
             // An ordinary room's video can keep its full screen size in the window too (#554).
             fitLiveVideos(root);
             boolean changed = false;
@@ -678,6 +691,61 @@ public final class PictureInPicture {
             if (changed) checkLiveSurfacesSoon(SURFACE_RECHECK_MS);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't keep the LIVE whole", failure);
+        }
+    }
+
+    /**
+     * Turns TikTok's LIVE window upright again when it went sideways for a portrait LIVE (#554).
+     * A tap on a window too small for its buttons has Android grow it to fit them, and once it
+     * did that with a stale wide shape: the window went 394x222 with the room frozen in its
+     * middle. Android takes a new shape only when it's more than 0.05 from the one it thinks the
+     * window has, which may already be the LIVE's, so the window is asked for a nearby portrait
+     * shape first and then for the video's own. Once each time it turns sideways.
+     */
+    private static void keepUpright(View root) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        int width = root.getWidth();
+        int height = root.getHeight();
+        if (width <= 0 || height <= 0) return;
+        if (width <= height) {
+            uprightAsked = false;
+            return;
+        }
+        Activity activity = liveWindow.get();
+        if (uprightAsked || activity == null || activity.getWindow().getDecorView() != root
+                || !activity.isInPictureInPictureMode() || activity.isFinishing()) {
+            return;
+        }
+        View video = videoView(root);
+        if (video == null) return;
+        int videoWidth = video.getWidth();
+        int videoHeight = video.getHeight();
+        if (videoHeight <= videoWidth || videoHeight <= height * OVERSIZE) return;
+        Rational upright = shape(videoWidth, videoHeight);
+        if (upright == null) return;
+        Rational nearby = upright.floatValue() < 0.6f
+                ? new Rational(upright.getNumerator() * 5, upright.getDenominator() * 4)
+                : new Rational(upright.getNumerator() * 4, upright.getDenominator() * 5);
+        uprightAsked = true;
+        Logger.printDebug(() -> "Picture-in-picture turns the LIVE window back upright: it showed " + width + "x"
+                + height + " for a " + videoWidth + "x" + videoHeight + " video, so it asks " + nearby
+                + " and then " + upright);
+        HookStatus.bound(HOOK_FAMILY, "LIVE window turned upright");
+        askShape(activity, nearby);
+        WeakReference<Activity> owner = new WeakReference<>(activity);
+        Utils.runOnMainThreadDelayed(() -> askShape(owner.get(), upright), UPRIGHT_MS);
+    }
+
+    private static void askShape(Activity activity, Rational shape) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {
+            if (activity == null || activity != liveWindow.get() || activity.isFinishing()
+                    || !activity.isInPictureInPictureMode()) {
+                return;
+            }
+            activity.setPictureInPictureParams(new PictureInPictureParams.Builder().setAspectRatio(shape).build());
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Picture-in-picture couldn't turn the LIVE window upright", failure);
         }
     }
 
@@ -727,6 +795,7 @@ public final class PictureInPicture {
             View watched = surfacesIn.get();
             if (watched != null) watched.removeOnLayoutChangeListener(LIVE_LAID_OUT);
             surfacesIn = new WeakReference<>(null);
+            uprightAsked = false;
             BEFORE.clear();
             for (Map.Entry<SurfaceView, int[]> entry : new ArrayList<>(HELD.entrySet())) {
                 if (entry.getKey() != null) release(entry.getKey(), entry.getValue());
@@ -773,11 +842,26 @@ public final class PictureInPicture {
      * An arrow in TikTok's LIVE window is about to move {@code pager} to another room (#413).
      * The room pages beside the one shown were set aside with the rest, so everything inside the
      * pager comes back for the next room to slide in, and frames stop setting things aside until
-     * {@link #liveRoomSettled} picks the new room's video. Main thread only. Never throws.
+     * {@link #liveRoomSettled} picks the new room's video. The last room's surfaces follow their
+     * views again and its videos lose their fit, so nothing of it stays held over the next room or
+     * in full screen, and its videos are kept only until the next room's shows (#554). Main
+     * thread only. Never throws.
      */
     public static void liveRoomMoving(Activity activity, View pager) {
         try {
             if (activity == null || pager == null || liveWindow.get() != activity) return;
+            OUTGOING.clear();
+            for (WeakReference<View> kept : asideKept) {
+                View view = kept.get();
+                if (view instanceof TextureView || view instanceof SurfaceView) OUTGOING.put(view, Boolean.TRUE);
+            }
+            int held = HELD.size();
+            int outgoing = OUTGOING.size();
+            releaseLiveSurfaces();
+            unfitLiveVideos();
+            Logger.printDebug(() -> "Picture-in-picture lets the last room go as the LIVE window moves: " + held
+                    + " held surface(s) follow their views again, and its " + outgoing
+                    + " video(s) stay only until the next room's shows");
             stopKeeping();
             asideKept = Collections.emptyList();
             for (Iterator<SetAside> entries = setAside.iterator(); entries.hasNext(); ) {
@@ -792,13 +876,18 @@ public final class PictureInPicture {
         }
     }
 
-    /** The arrow's room has settled in TikTok's LIVE window: its video is kept alone again. Never throws. */
+    /**
+     * The arrow's room has settled in TikTok's LIVE window: its video is kept alone again, and its
+     * surfaces are watched and fit for the window the way the first room's were (#554). Never throws.
+     */
     public static void liveRoomSettled(Activity activity) {
         if (Build.VERSION.SDK_INT < 26) return;
         try {
             if (activity == null || liveWindow.get() != activity || !enabled()) return;
             if (!activity.isInPictureInPictureMode() || activity.isFinishing()) return;
-            keepAsideWhileUp(activity.getWindow().getDecorView());
+            View decor = activity.getWindow().getDecorView();
+            keepAsideWhileUp(decor);
+            holdLiveSurfaces(decor);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't keep the LIVE alone", failure);
         }
@@ -811,6 +900,7 @@ public final class PictureInPicture {
             if (activity == null || liveWindow.get() != activity) return;
             releaseLiveSurfaces();
             bringBack();
+            OUTGOING.clear();
             liveWindow = new WeakReference<>(null);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't let go of the LIVE window", failure);
@@ -1135,9 +1225,33 @@ public final class PictureInPicture {
             video.add(videos.get(0));
             return video;
         }
-        List<View> kept = liveKept(videos);
+        List<View> kept = roomVideos(videos);
         addOwnLiveViews(kept, root);
         return kept;
+    }
+
+    /**
+     * The room's videos to keep in TikTok's LIVE window ({@link #liveKept}), less the last room's
+     * after an arrow once another shows (#554). Only the last room's showing, they stay.
+     */
+    private static List<View> roomVideos(List<View> videos) {
+        List<View> kept = liveKept(videos);
+        if (OUTGOING.isEmpty()) return kept;
+        List<View> next = new ArrayList<>(kept.size());
+        for (View video : kept) {
+            if (!OUTGOING.containsKey(video)) next.add(video);
+        }
+        return next.isEmpty() ? kept : next;
+    }
+
+    /** Whether {@code kept} holds the last room's video while the next room's shows in {@code root}. */
+    private static boolean nextRoomShows(List<View> kept, View root) {
+        if (OUTGOING.isEmpty()) return false;
+        boolean last = false;
+        for (View view : kept) last |= OUTGOING.containsKey(view);
+        if (!last) return false;
+        List<View> now = roomVideos(videoViews(root));
+        return !now.isEmpty() && !OUTGOING.containsKey(now.get(0));
     }
 
     /**
@@ -1195,6 +1309,13 @@ public final class PictureInPicture {
             else gone = true;
         }
         if (liveWindow.get() != null) {
+            if (!gone && nextRoomShows(kept, root)) {
+                // The next room's page came in after the arrow's room settled (#554).
+                Logger.printDebug(() -> "Picture-in-picture keeps the next room's video in the LIVE window"
+                        + " and sets the last room's aside");
+                HookStatus.bound(HOOK_FAMILY, "LIVE window moved to the next room's video");
+                gone = true;
+            }
             if (gone || kept.isEmpty()) {
                 // TikTok swapped the room's player: everything comes back and the new one is
                 // kept, once it shows.

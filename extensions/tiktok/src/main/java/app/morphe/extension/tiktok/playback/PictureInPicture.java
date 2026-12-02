@@ -192,6 +192,36 @@ public final class PictureInPicture {
      * aside beside the last room's frozen frame.
      */
     private static final Map<View, Boolean> OUTGOING = new WeakHashMap<>();
+    /**
+     * Reads whether a video in TikTok's LIVE window shows the next room's picture after an arrow
+     * (#554). A test stands in its own, since Robolectric draws no surface.
+     */
+    interface PictureReader {
+        void read(View video, Picture answer);
+    }
+
+    /** A {@link PictureReader}'s answer, on the main thread: whether the video shows a moving picture. */
+    interface Picture {
+        void shows(boolean picture);
+    }
+
+    static final PictureReader PIXEL_COPY = PictureInPicture::readPicture;
+    static PictureReader pictures = PIXEL_COPY;
+    /** How often the next room's video is read after an arrow, at first and after {@link #PICTURE_SLOW_AFTER_MS}. */
+    static final long PICTURE_CHECK_MS = 500;
+    static final long PICTURE_SLOW_CHECK_MS = 2000;
+    static final long PICTURE_SLOW_AFTER_MS = 10000;
+    /** With no picture from the next room this long after an arrow, the window says so. */
+    static final long NO_PICTURE_MS = 1500;
+    /** Each video's last read, so a picture counts only once it moves: a frozen frame never does. */
+    private static final Map<View, int[]> LAST_READ = new WeakHashMap<>();
+    private static final int READ_SIZE = 8;
+    /** The current watch for the next room's picture; a new one, or none, drops the last. */
+    private static int pictureWatch;
+    private static long pictureWatchFrom;
+    /** The window's "no picture yet" line while it's up, and the last room's videos it hid. */
+    private static WeakReference<View> noPicture = new WeakReference<>(null);
+    private static final List<SetAside> HIDDEN_OUTGOING = new ArrayList<>();
     /** Whether the LIVE window, turned sideways for a portrait LIVE, was asked upright again (#554). */
     private static boolean uprightAsked;
     /** How long after the nearby shape the window is asked for its own. */
@@ -490,6 +520,7 @@ public final class PictureInPicture {
      * back when the window closes or grows back into the room. With it off the window is TikTok's.
      */
     private static void followLiveWindow(Activity activity, boolean inWindow) {
+        endPictureWatch();
         if (inWindow) {
             if (!enabled()) return;
             liveWindow = new WeakReference<>(activity);
@@ -856,6 +887,7 @@ public final class PictureInPicture {
     public static void liveRoomMoving(Activity activity, View pager) {
         try {
             if (activity == null || pager == null || liveWindow.get() != activity) return;
+            endPictureWatch();
             OUTGOING.clear();
             for (WeakReference<View> kept : asideKept) {
                 View view = kept.get();
@@ -884,7 +916,10 @@ public final class PictureInPicture {
 
     /**
      * The arrow's room has settled in TikTok's LIVE window: its video is kept alone again, and its
-     * surfaces are watched and fit for the window the way the first room's were (#554). Never throws.
+     * surfaces are watched and fit for the window the way the first room's were (#554). Then the
+     * next room's video is read until it shows a moving picture; with none after
+     * {@link #NO_PICTURE_MS} the last room's videos go, view and all, and the window says the room
+     * has no picture yet, so it never holds the last room's frozen frame. Never throws.
      */
     public static void liveRoomSettled(Activity activity) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -894,9 +929,20 @@ public final class PictureInPicture {
             View decor = activity.getWindow().getDecorView();
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
+            if (!OUTGOING.isEmpty()) watchForPicture(activity);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't keep the LIVE alone", failure);
         }
+    }
+
+    /**
+     * An arrow whose room never moved, the end of the list or a refused move: the room shown is
+     * the one it was on, kept alone again with nothing to wait for. Never throws.
+     */
+    public static void liveRoomStayed(Activity activity) {
+        if (activity == null || liveWindow.get() != activity) return;
+        OUTGOING.clear();
+        liveRoomSettled(activity);
     }
 
     /** The LIVE's activity is going away, window and all. Never throws. */
@@ -904,6 +950,7 @@ public final class PictureInPicture {
         try {
             if (activity != null && leftLiveWindow.get() == activity) leftLiveWindow = new WeakReference<>(null);
             if (activity == null || liveWindow.get() != activity) return;
+            endPictureWatch();
             releaseLiveSurfaces();
             bringBack();
             OUTGOING.clear();
@@ -911,6 +958,156 @@ public final class PictureInPicture {
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't let go of the LIVE window", failure);
         }
+    }
+
+    @RequiresApi(26)
+    private static void watchForPicture(Activity activity) {
+        endPictureWatch();
+        int watch = pictureWatch;
+        pictureWatchFrom = SystemClock.uptimeMillis();
+        LAST_READ.clear();
+        checkPicture(new WeakReference<>(activity), watch, 0);
+    }
+
+    /** One look at the next room's video: read it, and say there's no picture once it's been long enough. */
+    @RequiresApi(26)
+    private static void checkPicture(WeakReference<Activity> owner, int watch, int check) {
+        try {
+            Activity activity = owner.get();
+            if (watch != pictureWatch || activity == null || liveWindow.get() != activity
+                    || activity.isFinishing() || !activity.isInPictureInPictureMode()) {
+                return;
+            }
+            View decor = activity.getWindow().getDecorView();
+            View incoming = null;
+            for (View video : videoViews(decor)) {
+                if (!OUTGOING.containsKey(video)) {
+                    incoming = video;
+                    break;
+                }
+            }
+            if (incoming != null) {
+                pictures.read(incoming, picture -> {
+                    if (picture) pictureCame(owner.get(), watch);
+                });
+            }
+            if (watch != pictureWatch) return;
+            long waited = (long) check * PICTURE_CHECK_MS;
+            if (waited >= NO_PICTURE_MS && noPicture.get() == null) coverLastRoom(activity);
+            long next = waited < PICTURE_SLOW_AFTER_MS ? PICTURE_CHECK_MS : PICTURE_SLOW_CHECK_MS;
+            Utils.runOnMainThreadDelayed(() -> checkPicture(owner, watch, check + 1), next);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Picture-in-picture couldn't look for the next room's picture", failure);
+        }
+    }
+
+    /** The next room's video moves: the window shows it, without the "no picture yet" line. */
+    private static void pictureCame(Activity activity, int watch) {
+        if (watch != pictureWatch || activity == null || liveWindow.get() != activity) return;
+        pictureWatch++;
+        long after = SystemClock.uptimeMillis() - pictureWatchFrom;
+        boolean covered = noPicture.get() != null;
+        uncover();
+        keepAsideWhileUp(activity.getWindow().getDecorView());
+        Logger.printDebug(() -> "Picture-in-picture shows the next room's picture in the LIVE window after "
+                + after + " ms" + (covered ? ", and takes down its no picture line" : ""));
+        HookStatus.bound(HOOK_FAMILY, "LIVE window showed the next room's picture");
+    }
+
+    /**
+     * The next room has shown no picture yet: the last room's videos are hidden themselves, which
+     * a parent set aside doesn't do for a SurfaceView's frame, and a line over the window says so.
+     */
+    private static void coverLastRoom(Activity activity) {
+        for (View video : new ArrayList<>(OUTGOING.keySet())) {
+            if (video == null || video.getVisibility() != View.VISIBLE) continue;
+            HIDDEN_OUTGOING.add(new SetAside(video));
+            video.setVisibility(View.INVISIBLE);
+        }
+        View content = activity.findViewById(android.R.id.content);
+        ViewGroup host = content instanceof ViewGroup ? (ViewGroup) content
+                : (ViewGroup) activity.getWindow().getDecorView();
+        android.widget.TextView line = new android.widget.TextView(activity);
+        line.setText(L10n.t("No picture from this LIVE yet"));
+        line.setTextColor(0xFFFFFFFF);
+        line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
+        line.setGravity(android.view.Gravity.CENTER);
+        line.setBackgroundColor(0xFF000000);
+        int pad = Math.round(8 * activity.getResources().getDisplayMetrics().density);
+        line.setPadding(pad, pad, pad, pad);
+        host.addView(line, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT));
+        keepInLiveWindow(line);
+        noPicture = new WeakReference<>(line);
+        int hidden = HIDDEN_OUTGOING.size();
+        long after = SystemClock.uptimeMillis() - pictureWatchFrom;
+        Logger.printDebug(() -> "Picture-in-picture covers the last room's frame in the LIVE window: the next"
+                + " room showed no moving picture " + after + " ms after the arrow, so its " + hidden
+                + " video(s) are hidden and the window says so");
+        HookStatus.bound(HOOK_FAMILY, "LIVE window said the next room has no picture yet");
+    }
+
+    /** Takes down the "no picture yet" line. */
+    private static void uncover() {
+        View line = noPicture.get();
+        noPicture = new WeakReference<>(null);
+        if (line == null) return;
+        OWN_LIVE_VIEWS.remove(line);
+        if (line.getParent() instanceof ViewGroup) ((ViewGroup) line.getParent()).removeView(line);
+    }
+
+    /** Drops the watch, the line and the last room's videos it hid, which TikTok gets back as they were. */
+    private static void endPictureWatch() {
+        pictureWatch++;
+        uncover();
+        for (SetAside entry : HIDDEN_OUTGOING) {
+            View view = entry.view.get();
+            if (view != null && view.getVisibility() == View.INVISIBLE) view.setVisibility(entry.visibility);
+        }
+        HIDDEN_OUTGOING.clear();
+        LAST_READ.clear();
+    }
+
+    /**
+     * Reads a few pixels of {@code video}'s picture and answers yes once they differ from the
+     * last read: a frozen frame, or a surface with nothing drawn, never does. A LIVE drawn into a
+     * player layer under its SurfaceView is read from that layer.
+     */
+    private static void readPicture(View video, Picture answer) {
+        try {
+            android.graphics.Bitmap read = android.graphics.Bitmap.createBitmap(READ_SIZE, READ_SIZE,
+                    android.graphics.Bitmap.Config.ARGB_8888);
+            if (video instanceof TextureView) {
+                TextureView texture = (TextureView) video;
+                boolean drawn = texture.isAvailable() && texture.getBitmap(read) != null;
+                answer.shows(drawn && moved(video, read));
+                return;
+            }
+            if (!(video instanceof SurfaceView) || Build.VERSION.SDK_INT < 24) {
+                answer.shows(false);
+                return;
+            }
+            PlayerLayers.Layer layer = PlayerLayers.under((SurfaceView) video);
+            android.view.Surface surface = layer != null ? layer.surface : ((SurfaceView) video).getHolder().getSurface();
+            if (surface == null || !surface.isValid()) {
+                answer.shows(false);
+                return;
+            }
+            android.view.PixelCopy.request(surface, read, result -> answer.shows(
+                    result == android.view.PixelCopy.SUCCESS && moved(video, read)),
+                    new android.os.Handler(android.os.Looper.getMainLooper()));
+        } catch (RuntimeException gone) {
+            // PixelCopy turns down a surface that went away meanwhile.
+            answer.shows(false);
+        }
+    }
+
+    /** Whether {@code read} differs from {@code video}'s last read, kept for the next. */
+    private static boolean moved(View video, android.graphics.Bitmap read) {
+        int[] pixels = new int[READ_SIZE * READ_SIZE];
+        read.getPixels(pixels, 0, READ_SIZE, 0, 0, READ_SIZE, READ_SIZE);
+        int[] last = LAST_READ.put(video, pixels);
+        return last != null && !Arrays.equals(last, pixels);
     }
 
     /**

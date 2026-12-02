@@ -572,15 +572,17 @@ public final class LivePipRecord {
             pager.getClass().getMethod("setCurrentItem", int.class).invoke(pager, target);
         } catch (ReflectiveOperationException | RuntimeException failure) {
             Logger.printException(() -> "Could not move the LIVE window to another room", failure);
-            PictureInPicture.liveRoomSettled(activity);
+            PictureInPicture.liveRoomStayed(activity);
             return;
         }
         Logger.printDebug(() -> "LIVE window arrow: asked for room " + target + ", pager now on " + currentItem(pager));
         // The new room may set TikTok's buttons again, and either way the arrows follow it. Its
-        // video is then kept alone in the window, as the last room's was.
+        // video is then kept alone in the window, as the last room's was, and watched for a
+        // picture (#554). A pager that stayed put keeps the room it shows.
         Utils.runOnMainThreadDelayed(() -> {
             update(activity);
-            PictureInPicture.liveRoomSettled(activity);
+            if (currentItem(pager) == from) PictureInPicture.liveRoomStayed(activity);
+            else PictureInPicture.liveRoomSettled(activity);
         }, SETTLED_MS);
     }
 

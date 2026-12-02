@@ -3760,3 +3760,5 @@ The LIVE stayed at %1$s	El LIVE siguió en %1$s
 Auto	Automática
 # context: Summary of the switch Hushfeed menu in the small window. Previous and Next are the small window's previous and next video buttons; Save video, Copy username and Share are the menu's rows
 Puts a button in a video's small window that opens Hushfeed's menu with Save video, Copy username and Share. Previous moves into the menu, and Next too while the window is at its smallest. The video keeps playing in the window.	Pone en la ventana pequeña de un video un botón que abre el menú de Hushfeed con Guardar video, Copiar nombre de usuario y Compartir. Video anterior pasa al menú, y también Video siguiente cuando la ventana está en su tamaño más pequeño. El video sigue reproduciéndose en la ventana.
+# context: Shown over a LIVE's small window after its next or previous arrow moved to another LIVE whose video hasn't started yet; it goes once the video shows
+No picture from this LIVE yet	Este LIVE aún no tiene imagen

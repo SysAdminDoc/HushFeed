@@ -22,6 +22,7 @@ import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -1111,6 +1112,88 @@ public class AuthorRegionTest {
             SettingsStatus.authorRegionEnabled = enabled;
             Settings.SHOW_AUTHOR_HANDLE.resetToDefault();
             Settings.SHOW_AUTHOR_REGION.resetToDefault();
+            reset.invoke(null);
+        }
+    }
+
+    /** Stands in for TikTok's creator row component, which hands out the view it fills. */
+    public static final class RowComponent {
+        private final View containerView;
+
+        RowComponent(View containerView) {
+            this.containerView = containerView;
+        }
+
+        public View getContainerView() {
+            return containerView;
+        }
+    }
+
+    /**
+     * #572: TikTok's story viewer shows the feed's creator row over the story, bound to the story
+     * it's on. The player never names a photo story, so the country comes from the row's own bind:
+     * here nothing plays at all, and the row still gets each story's country as it's bound to it.
+     */
+    @Test
+    public void aStoryGetsTheCountryOfTheStoryItsRowIsBoundTo() throws Exception {
+        Method reset = CurrentVideoAuthor.class.getDeclaredMethod("resetForTests");
+        reset.setAccessible(true);
+        reset.invoke(null);
+        Settings.SHOW_AUTHOR_HANDLE.save(true);
+        Settings.SHOW_AUTHOR_REGION.save(true);
+        Settings.REGION_AS_FLAG.save(true);
+        String packageName = null;
+        try (ActivityController<MainActivity> feed = Robolectric.buildActivity(MainActivity.class).setup().visible()) {
+            MainActivity activity = feed.get();
+            packageName = activity.getPackageName();
+            FrameLayout root = new FrameLayout(activity);
+            // The viewer hides the main content, the Home tab with it.
+            View homeTab = new View(activity);
+            homeTab.setId(0x7f0a4b89);
+            homeTab.setSelected(true);
+            homeTab.setVisibility(View.GONE);
+            root.addView(homeTab, new FrameLayout.LayoutParams(60, 40));
+            FrameLayout storyPager = new FrameLayout(activity);
+            storyPager.setId(0x7f0a7001);
+            FrameLayout container = new FrameLayout(activity);
+            LinearLayout row = feedRow("Sam");
+            container.addView(row);
+            storyPager.addView(container);
+            root.addView(storyPager, new FrameLayout.LayoutParams(400, 800));
+            activity.setContentView(root);
+            FeedVisibility.resolveForTests(packageName, "48.0.4:ose", homeTab.getId());
+            FeedVisibility.resolveForTests(packageName, "vp_story_collection", storyPager.getId());
+            Utils.setContext(activity);
+            AuthorRegion.install(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            TextView name = (TextView) row.getChildAt(0);
+            RowComponent component = new RowComponent(container);
+
+            AuthorRegion.onRowBound(component, new Params(new Clip("story1", "samsmith", "Sam", "gb")));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            layOut(root);
+            root.getViewTreeObserver().dispatchOnGlobalLayout();
+            assertEquals("Sam" + AuthorRegion.SEPARATOR + AuthorRegion.flag("GB"), name.getText().toString());
+
+            // The next story is bound to the same row, and TikTok writes the name over it again.
+            name.setText("Sam");
+            AuthorRegion.onRowBound(component, new Params(new Clip("story2", "samsmith", "Sam", "us")));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("Sam" + AuthorRegion.SEPARATOR + AuthorRegion.flag("US"), name.getText().toString());
+
+            // A story with no country leaves the name as TikTok wrote it.
+            AuthorRegion.onRowBound(component, new Params(new Clip("story3", "samsmith", "Sam", null)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("Sam", name.getText().toString());
+        } finally {
+            AuthorRegion.restore();
+            if (packageName != null) {
+                FeedVisibility.resolveForTests(packageName, "48.0.4:ose", 0);
+                FeedVisibility.resolveForTests(packageName, "vp_story_collection", 0);
+            }
+            Settings.SHOW_AUTHOR_HANDLE.resetToDefault();
+            Settings.SHOW_AUTHOR_REGION.resetToDefault();
+            Settings.REGION_AS_FLAG.resetToDefault();
             reset.invoke(null);
         }
     }

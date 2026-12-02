@@ -7,7 +7,11 @@
 package app.morphe.patches.tiktok.interaction.authorregion
 
 import app.morphe.util.addInstruction
+import app.morphe.util.getReference
 import app.morphe.patcher.Fingerprint
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -32,6 +36,24 @@ internal object DetailActivityOnCreateFingerprint : Fingerprint(
     name = "onCreate",
     returnType = "V",
     parameters = listOf("Landroid/os/Bundle;"),
+)
+
+/**
+ * The bind of the creator's row, which TikTok's story viewer shows too (#572): the row component's
+ * one method taking an Object that isn't the bridge, which reads it as the bound VideoItemParams
+ * first thing. Its name is obfuscated (X1 on 48.0.4).
+ */
+internal object AuthorRowBindFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/feed/assem/videoauthorinfo/VideoAuthorInfoRelationAssem;",
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;"),
+    custom = { method, _ ->
+        !AccessFlags.BRIDGE.isSet(method.accessFlags) && !AccessFlags.SYNTHETIC.isSet(method.accessFlags) &&
+            method.implementation?.instructions?.take(3)?.any {
+                it.opcode == Opcode.CHECK_CAST &&
+                    it.getReference<TypeReference>()?.type == "Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;"
+            } == true
+    },
 )
 
 /**
@@ -85,6 +107,13 @@ val showAuthorRegionPatch = bytecodePatch(
             0,
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAuthorRegionFullRow()V",
+        )
+        // The story viewer's row is the feed's (#572). Each bind hands over the row and its item, which
+        // says which story the row is showing. An instance method taking one Object: p0 and p1.
+        AuthorRowBindFingerprint.method.addInstruction(
+            0,
+            "invoke-static/range { p0 .. p1 }, " +
+                "$EXTENSION_CLASS_DESCRIPTOR->onRowBound(Ljava/lang/Object;Ljava/lang/Object;)V",
         )
     }
 }

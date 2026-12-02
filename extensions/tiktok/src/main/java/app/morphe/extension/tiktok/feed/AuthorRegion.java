@@ -12,11 +12,13 @@ import android.text.Layout;
 import android.text.TextUtils;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.GlobalLayoutHook;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
@@ -32,6 +34,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.WeakHashMap;
 
 /**
  * Puts the country a video was posted from next to the creator's name on the feed, and on a
@@ -190,6 +193,72 @@ public final class AuthorRegion {
         Utils.runOnMainThread(AuthorRegion::apply);
     }
 
+    /**
+     * The story each creator's row was last bound to, by the row's own view (#572). TikTok's story
+     * viewer shows the feed's row, name and post time alike, and binds it again for every story it
+     * moves to. The player can't say which story is up, since it never names a photo story, so
+     * the row's own bind is what does. Weak both ways: the row and the story are TikTok's.
+     */
+    private static final Map<View, WeakReference<Object>> BOUND_ROWS = new WeakHashMap<>();
+
+    /**
+     * Called as TikTok binds a creator's row, on the feed and in the story viewer, with the row's
+     * component and the VideoItemParams it was handed.
+     */
+    public static void onRowBound(Object row, Object params) {
+        // The viewer binds the row again as it opens, so a switch turned on later still finds it.
+        if (!SettingsStatus.authorRegionEnabled || !Settings.SHOW_AUTHOR_REGION.get()) return;
+        try {
+            Object view = Reflect.property(row, "getContainerView", "containerView");
+            if (!(view instanceof View)) return;
+            Object story = Reflect.property(params, "getAweme", "aweme");
+            Object before;
+            synchronized (BOUND_ROWS) {
+                WeakReference<Object> previous = story == null
+                        ? BOUND_ROWS.remove(view)
+                        : BOUND_ROWS.put((View) view, new WeakReference<>(story));
+                before = previous == null ? null : previous.get();
+            }
+            // A story moved to need not lay the row out again, if its text came back the same.
+            if (before != story) onVideoChanged();
+        } catch (RuntimeException ex) {
+            Logger.printException(() -> "Could not read the creator row's story", ex);
+        }
+    }
+
+    /** The story the row holding {@code name} was last bound to, or null. */
+    static Object boundStory(View name) {
+        synchronized (BOUND_ROWS) {
+            for (View at = name; at != null; ) {
+                WeakReference<Object> story = BOUND_ROWS.get(at);
+                if (story != null) return story.get();
+                ViewParent parent = at.getParent();
+                at = parent instanceof View ? (View) parent : null;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Puts the country by the creator's name in TikTok's story viewer (#572), read off the story
+     * the row was bound to. Only the country: the handle and the engagement rate stay on the feed.
+     * False when the viewer isn't up or has nothing to show, which leaves the caller to put the
+     * row back.
+     */
+    private static boolean storyRow(Activity activity) {
+        if (!SettingsStatus.authorRegionEnabled || !Settings.SHOW_AUTHOR_REGION.get()
+                || !FeedVisibility.isStoryVisible(activity)) {
+            return false;
+        }
+        TextView name = findName(activity.findViewById(android.R.id.content));
+        if (name == null) return false;
+        String region = shown(region(boundStory(name)));
+        if (region == null) return false;
+        decorate(name, null, region);
+        HookStatus.bound("story country", "story row");
+        return true;
+    }
+
     private static void apply() {
         try {
             Activity activity = activityReference.get();
@@ -203,7 +272,7 @@ public final class AuthorRegion {
             }
 
             if (!FeedVisibility.isOnFeed(activity)) {
-                restore();
+                if (!storyRow(activity)) restore();
                 return;
             }
 

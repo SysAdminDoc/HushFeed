@@ -15,7 +15,7 @@ final class L10nTranslationsEs {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6740);
+        Map<String, String> table = new HashMap<>(6742);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6698,6 +6698,8 @@ final class L10nTranslationsEs {
                 "Vídeos con el sonido %1$s");
         table.put("Videos you like on this phone show up here",
                 "Los videos que te gustan en este teléfono aparecen aquí");
+        table.put("Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.",
+                "Los vídeos que guardas en TikTok Lite llegan sin la marca de agua. Un cambio se aplica a los vídeos que Lite carga después.");
         table.put("Videos you watch show up here",
                 "Los videos que ves aparecen aquí");
         table.put("Viewers",
@@ -6714,11 +6716,11 @@ final class L10nTranslationsEs {
                 "Esperar un día para aflojar el presupuesto");
         table.put("Wait a day to loosen the budget is on, so Hushfeed stays on",
                 "Esperar un día para aflojar el presupuesto está activado, así que Hushfeed sigue activo");
-        table.put("Wait before hiding the controls.",
-                "Esperar antes de ocultar los controles.");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Wait before hiding the controls.",
+                "Esperar antes de ocultar los controles.");
         table.put("Wait for loading to finish",
                 "Espera a que termine la carga");
         table.put("Waiting for Wi-Fi",
@@ -6837,11 +6839,11 @@ final class L10nTranslationsEs {
                 "Palabras, países e idiomas");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Picks audio or video when the save button sends it a link.",
                 "Solo funciona con YTDLnis (com.deniscerri.ytdl). Elige audio o video cuando el botón de guardar le envía un enlace.");
-        table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
-                "Solo funciona con YTDLnis (com.deniscerri.ytdl). Inicia la descarga en segundo plano sin mostrar su tarjeta de descarga.");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
+                "Solo funciona con YTDLnis (com.deniscerri.ytdl). Inicia la descarga en segundo plano sin mostrar su tarjeta de descarga.");
         table.put("Write grid dates the way TikTok does",
                 "Escribir las fechas de la cuadrícula como TikTok");
         table.put("Write the month as a word",
@@ -6960,11 +6962,11 @@ final class L10nTranslationsEs {
                 "depurar depuración registros logs");
         table.put("dialog popup greeting",
                 "diálogo ventana emergente saludo");
-        table.put("download button",
-                "botón de descarga descargar");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("download button",
+                "botón de descarga descargar");
         table.put("expanded",
                 "Expandido");
         table.put("picture in picture PiP",

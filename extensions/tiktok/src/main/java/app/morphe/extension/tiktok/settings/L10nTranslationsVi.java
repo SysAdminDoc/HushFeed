@@ -15,7 +15,7 @@ final class L10nTranslationsVi {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6740);
+        Map<String, String> table = new HashMap<>(6742);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6698,6 +6698,8 @@ final class L10nTranslationsVi {
                 "Video dùng âm thanh %1$s");
         table.put("Videos you like on this phone show up here",
                 "Các video bạn thích trên điện thoại này sẽ hiện ở đây");
+        table.put("Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.",
+                "Video bạn lưu trong TikTok Lite sẽ không có hình mờ. Thay đổi áp dụng cho các video Lite tải sau đó.");
         table.put("Videos you watch show up here",
                 "Các video bạn xem sẽ hiện ở đây");
         table.put("Viewers",
@@ -6714,11 +6716,11 @@ final class L10nTranslationsVi {
                 "Chờ một ngày để nới lỏng ngân sách");
         table.put("Wait a day to loosen the budget is on, so Hushfeed stays on",
                 "Tính năng chờ một ngày để nới lỏng ngân sách đang bật, do đó Hushfeed tiếp tục hoạt động");
-        table.put("Wait before hiding the controls.",
-                "Thời gian chờ trước khi ẩn các điều khiển.");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Wait before hiding the controls.",
+                "Thời gian chờ trước khi ẩn các điều khiển.");
         table.put("Wait for loading to finish",
                 "Đợi quá trình tải hoàn tất");
         table.put("Waiting for Wi-Fi",
@@ -6837,11 +6839,11 @@ final class L10nTranslationsVi {
                 "Từ ngữ, quốc gia và ngôn ngữ");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Picks audio or video when the save button sends it a link.",
                 "Chỉ hoạt động với YTDLnis (com.deniscerri.ytdl). Tự động chọn âm thanh hoặc video khi nút lưu gửi liên kết đến ứng dụng đó.");
-        table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
-                "Chỉ hoạt động với YTDLnis (com.deniscerri.ytdl). Bắt đầu tải xuống ở chế độ nền mà không hiển thị thẻ tải xuống.");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
+                "Chỉ hoạt động với YTDLnis (com.deniscerri.ytdl). Bắt đầu tải xuống ở chế độ nền mà không hiển thị thẻ tải xuống.");
         table.put("Write grid dates the way TikTok does",
                 "Viết ngày trên lưới như TikTok");
         table.put("Write the month as a word",
@@ -6960,11 +6962,11 @@ final class L10nTranslationsVi {
                 "gỡ lỗi gỡ lỗi nhật ký ghi nhật ký");
         table.put("dialog popup greeting",
                 "hộp thoại cửa sổ bật lên lời chào");
-        table.put("download button",
-                "nút tải xuống tải về");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("download button",
+                "nút tải xuống tải về");
         table.put("expanded",
                 "Đã mở rộng");
         table.put("picture in picture PiP",

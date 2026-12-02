@@ -21,6 +21,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.guardAtEntry
@@ -161,16 +162,24 @@ private fun MutableMethod.checkCameraPathRun(fieldIndex: Int) {
 val downloadsPatch = bytecodePatch(
     name = "Downloads",
     description = "Saves videos and photos without TikTok's watermark, even when the creator " +
-        "turned downloads off. You can also choose the folders and file names. On by default. " +
-        "Turn it off in Hushfeed settings > Downloads.",
+        "turned downloads off. You can also choose the folders and file names. In TikTok Lite, " +
+        "Lite's own save works on those videos too, and its copies come without the watermark. " +
+        "On by default. Turn it off in Hushfeed settings > Downloads.",
     default = true,
 ) {
     category("Downloads")
     dependsOn(settingsPatch, sharedExtensionPatch)
 
-    compatibleWith(*AppCompatibilities.tiktok())
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
 
     execute {
+        // Lite has none of the downloader hooks below (#588): its permissions are opened where
+        // they're read, and its page holds Remove watermark alone.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            openDownloadsOnLite()
+            return@execute
+        }
+
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableDownload()V",

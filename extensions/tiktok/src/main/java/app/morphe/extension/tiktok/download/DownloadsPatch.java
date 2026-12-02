@@ -11,6 +11,8 @@ import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
 import com.ss.android.ugc.aweme.base.model.UrlModel;
+import com.ss.android.ugc.aweme.feed.model.ACLCommonShare;
+import com.ss.android.ugc.aweme.feed.model.AwemeACLShare;
 import com.ss.android.ugc.aweme.feed.model.Video;
 
 import java.lang.reflect.Field;
@@ -61,6 +63,28 @@ public class DownloadsPatch {
             Logger.printInfo(() -> "[Morphe Downloads] remove_watermark=" + removeWatermark);
         }
         return removeWatermark;
+    }
+
+    /**
+     * TikTok Lite (#588): a video's permissions as Lite's reader is about to keep them. Lite reads
+     * the entries' fields itself, where TikTok asks getters the patch answers, so each download
+     * entry is set here: allowed (code 0), offered (show type 2), and asked for without the
+     * watermark (transcode 1) while Remove watermark is on. Sharing stays as TikTok sent it, and
+     * an entry TikTok left out stays out.
+     */
+    public static void openLiteDownloads(AwemeACLShare permissions) {
+        if (permissions == null) return;
+        boolean clean = shouldRemoveWatermark();
+        allowLiteEntry(permissions.downloadGeneral, clean);
+        allowLiteEntry(permissions.downloadMaskPanel, clean);
+        allowLiteEntry(permissions.downloadSharePanel, clean);
+    }
+
+    private static void allowLiteEntry(ACLCommonShare entry, boolean clean) {
+        if (entry == null) return;
+        entry.code = 0;
+        entry.showType = 2;
+        if (clean) entry.transcode = 1;
     }
 
     /** True to leave TikTok's post-save Share to sheet unbuilt; the save and its notice are untouched. */

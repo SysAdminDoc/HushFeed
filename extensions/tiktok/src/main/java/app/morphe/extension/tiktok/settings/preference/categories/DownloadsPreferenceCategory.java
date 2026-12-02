@@ -54,7 +54,8 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
     public static boolean isAvailable() {
         return SettingsStatus.downloadEnabled || SettingsStatus.advancedDownloadsEnabled
                 || SettingsStatus.customOfflineVideosEnabled
-                || SettingsStatus.subtitleToolsEnabled;
+                || SettingsStatus.subtitleToolsEnabled
+                || SettingsStatus.liteDownloadsEnabled;
     }
 
     @Override
@@ -64,6 +65,18 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
 
     @Override
     public void addPreferences(Context context) {
+        // TikTok Lite (#588) saves with its own downloader, which keeps its own folders and names,
+        // so the watermark is the one choice of this page that reaches it. The setting is read as
+        // Lite loads each video's permissions. TikTok's rows below carry the same switch.
+        if (SettingsStatus.liteDownloadsEnabled && !SettingsStatus.downloadEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Remove watermark",
+                    "Videos you save in TikTok Lite come without the watermark. A change applies to "
+                            + "videos Lite loads after it.",
+                    Settings.REMOVE_DOWNLOAD_WATERMARK
+            ));
+        }
         // The downloader is what reads the destinations and names. With only the offline
         // videos limit selected they were rows on a reachable page that changed nothing.
         if (SettingsStatus.downloadEnabled || SettingsStatus.advancedDownloadsEnabled) {

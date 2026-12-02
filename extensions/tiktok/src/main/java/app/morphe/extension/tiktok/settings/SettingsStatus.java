@@ -644,6 +644,16 @@ public class SettingsStatus {
     }
 
     /**
+     * Downloads hooked TikTok Lite's readers of a video's download permissions (#588). Lite saves
+     * with its own downloader, so of the Downloads page only Remove watermark reaches it.
+     */
+    public static boolean liteDownloadsEnabled = false;
+
+    public static void enableLiteDownloads() {
+        liteDownloadsEnabled = true;
+    }
+
+    /**
      * Always show publish date hooked TikTok's chat date headers and search result cards, the
      * places Use this date format everywhere reaches (#536). TikTok Lite has neither.
      */

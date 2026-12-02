@@ -3775,3 +3775,5 @@ Save color	Speichern-Farbe
 The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.	Das Lesezeichen bei einem Video, das du in Favoriten gespeichert hast, und seine Animation. Wie gepatcht behält die beim Patchen gewählte Farbe.
 # context: A choice of Save color: TikTok's own yellow bookmark
 TikTok yellow	TikTok-Gelb
+# context: Settings > Downloads in TikTok Lite, summary of Remove watermark: videos saved with Lite's own download come without TikTok's watermark, and a change reaches the videos Lite loads after it
+Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.	Videos, die du in TikTok Lite speicherst, kommen ohne Wasserzeichen. Eine Änderung gilt für Videos, die Lite danach lädt.

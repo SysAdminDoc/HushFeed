@@ -15,7 +15,7 @@ final class L10nTranslationsAr {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(7308);
+        Map<String, String> table = new HashMap<>(7310);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -7277,6 +7277,8 @@ final class L10nTranslationsAr {
                 "فيديوهات بصوت %1$s");
         table.put("Videos you like on this phone show up here",
                 "الفيديوهات التي تعجبك على هذا الهاتف تظهر هنا");
+        table.put("Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.",
+                "الفيديوهات التي تحفظها في TikTok Lite تأتي بدون العلامة المائية. يسري التغيير على الفيديوهات التي يحمّلها Lite بعده.");
         table.put("Videos you watch show up here",
                 "الفيديوهات التي تشاهدها تظهر هنا");
         table.put("Viewers",
@@ -7333,11 +7335,11 @@ final class L10nTranslationsAr {
                 "ما يتم إرساله كل يوم.");
         table.put("What the message says.",
                 "ما تقوله الرسالة.");
-        table.put("What's new",
-                "ما الجديد");
     }
 
     private static void fill59(Map<String, String> table) {
+        table.put("What's new",
+                "ما الجديد");
         table.put("What's new on TikTok",
                 "الجديد على TikTok");
         table.put("When Copy link gives a short vt.tiktok.com or vm.tiktok.com link, Hushfeed opens it once in the background to find the full video link and copies that instead. TikTok sees that visit, and it connects directly even when a proxy is on. Links you send to another app go out as they were.",
@@ -7456,11 +7458,11 @@ final class L10nTranslationsAr {
                 "أصفر");
         table.put("Yellow counts for private lists",
                 "أعداد صفراء للقوائم الخاصة");
-        table.put("Yes",
-                "نعم");
     }
 
     private static void fill60(Map<String, String> table) {
+        table.put("Yes",
+                "نعم");
         table.put("You can continue now.",
                 "يمكنك المتابعة الآن.");
         table.put("You can pick up to %1$s at a time",

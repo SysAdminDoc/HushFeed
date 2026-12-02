@@ -35,6 +35,7 @@ Every Hushfeed release, newest first.
 * New `Search in the bottom bar` switch in Feed tabs. It adds a Search tab after your last bottom tab that opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. It starts off, and `Search instead of Home` takes its place while that one's on (#558).
 * With no name set on your profile, TikTok's newer profile header shows the `Local verified badge` check and your `Badge picture` again. On the older header, picking or removing a badge picture shows up when you go back to your profile, without a restart (#549).
 * A cover you pick for someone else with `Local edits on other profiles` now shows as the banner across the top of their profile, even if they never set one, and `Profile background` doesn't need to be on for it. `Save whole profile` also saves the banner an account set, next to its cover. `Account facts` gets a `Profile banner` link, and turning off `Profile cover` in its list hides both (#549).
+* `Hide read receipts` now holds back the read mark newer TikTok builds send through their own chat layer when you open a chat, and the one they send for several chats at once. On 48.0.4 those went out anyway, so people still saw "Seen" (#595).
 
 ### Build
 

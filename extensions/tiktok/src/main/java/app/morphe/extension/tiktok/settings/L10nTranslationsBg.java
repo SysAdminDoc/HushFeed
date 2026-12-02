@@ -2702,8 +2702,8 @@ final class L10nTranslationsBg {
                 "Колко от видеото трябва да изгледаш, преди да бъде скрито следващия път. Нула го отчита след няколко секунди.");
         table.put("How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.",
                 "Колко от видеото прозира през стъклената капсула в основната лента. „Най-прозрачна“ показва най-много, а „Матирана“ най-малко.");
-        table.put("How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.",
-                "Каква част от ширината на прозореца заемат коментарите, докато са до видеото. 0 запазва ширината на TikTok. Рестартирай TikTok, за да се приложи това.");
+        table.put("How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.",
+                "Каква част от ширината на прозореца заемат коментарите, докато са до видеото. Използвай 0 за ширината на TikTok или от %1$d до %2$d процента. Рестартирай TikTok, за да се приложи това.");
         table.put("How much the video behind the glass pill on the main feed is blurred.",
                 "Колко се размазва видеото зад стъклената капсула в основната лента.");
         table.put("How round the corners are, in dp. TikTok's own cards use about 8.",

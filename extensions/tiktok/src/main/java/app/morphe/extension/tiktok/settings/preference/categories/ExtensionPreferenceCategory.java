@@ -179,10 +179,16 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                         .withNote("Where the comments sit while they're beside the video."));
             }
             if (SettingsStatus.splitPanelWidthEnabled) {
+                // 1 left an 18 px panel and 80 a video too narrow for TikTok's top tabs, so the
+                // row saves a share past 0 only inside the range its summary gives.
                 addPreference(new app.morphe.extension.tiktok.settings.preference.NumberInputPreference(context,
-                        "Comment panel width", "How much of the window's width the comments take while they're "
-                                + "beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.",
-                        Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH, "%1$s%%").zeroMeans("TikTok's width"));
+                        "Comment panel width", L10n.f(context, "How much of the window's width the comments take "
+                                + "while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. "
+                                + "Restart TikTok to apply this.",
+                                FoldableSplitView.LEAST_PANEL_PERCENT, FoldableSplitView.MOST_PANEL_PERCENT),
+                        Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH, "%1$s%%") {
+                    @Override protected int clamp(int value) { return FoldableSplitView.panelShare(value); }
+                }.zeroMeans("TikTok's width"));
             }
         }
         if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.accentPickEnabled

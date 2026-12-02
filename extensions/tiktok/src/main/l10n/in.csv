@@ -3269,7 +3269,7 @@ Where the comments sit while they're beside the video.,Letak komentar saat berad
 Right,Kanan
 Left,Kiri
 Comment panel width,Lebar panel komentar
-How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.,Seberapa banyak lebar jendela yang dipakai komentar saat berada di samping video. 0 mempertahankan lebar dari TikTok. Mulai ulang TikTok agar berlaku.
+"How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","Seberapa banyak lebar jendela yang dipakai komentar saat berada di samping video. Gunakan 0 untuk lebar dari TikTok, atau %1$d sampai %2$d persen. Mulai ulang TikTok agar berlaku."
 TikTok's width,Lebar dari TikTok
 Search in the bottom bar,Pencarian di bilah bawah
 "Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.","Menambahkan tab Pencarian setelah tab bawah terakhir Anda. Ketukan membuka pencarian TikTok, dan Beranda, Teman, Kotak Masuk, serta Profil tetap di tempatnya. Cari sebagai pengganti Beranda menggantikannya selama itu aktif."

@@ -2702,8 +2702,8 @@ final class L10nTranslationsVi {
                 "Thời lượng video bạn phải xem trước khi nó bị ẩn vào lần sau. Đặt 0 sẽ tính là đã xem sau vài giây.");
         table.put("How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.",
                 "Mức độ hiển thị của video xuyên qua thanh viên thuốc bằng kính trên bảng tin chính. Trong suốt nhất sẽ thấy rõ video nhất và Kính mờ sẽ thấy ít nhất.");
-        table.put("How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.",
-                "Bình luận chiếm bao nhiêu phần chiều rộng cửa sổ khi nằm bên cạnh video. 0 giữ chiều rộng của TikTok. Khởi động lại TikTok để áp dụng.");
+        table.put("How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.",
+                "Bình luận chiếm bao nhiêu phần chiều rộng cửa sổ khi nằm bên cạnh video. Dùng 0 để giữ chiều rộng của TikTok, hoặc từ %1$d đến %2$d phần trăm. Khởi động lại TikTok để áp dụng.");
         table.put("How much the video behind the glass pill on the main feed is blurred.",
                 "Mức độ làm mờ phần video nằm phía sau thanh viên thuốc bằng kính trên bảng tin chính.");
         table.put("How round the corners are, in dp. TikTok's own cards use about 8.",

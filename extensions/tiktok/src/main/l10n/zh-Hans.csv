@@ -3267,7 +3267,7 @@ Where the comments sit while they're beside the video.,评论在视频旁边时�
 Right,右侧
 Left,左侧
 Comment panel width,评论面板宽度
-How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.,评论在视频旁边时占窗口宽度的比例。0 保留 TikTok 的宽度。重新启动 TikTok 以应用此操作.
+"How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.",评论在视频旁边时占窗口宽度的比例。使用 0 保留 TikTok 的宽度，或使用 %1$d 到 %2$d 的百分比。重新启动 TikTok 以应用此操作.
 TikTok's width,TikTok 的宽度
 Search in the bottom bar,底部栏显示“搜索”
 "Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",在最后一个底部标签之后添加一个“搜索”标签。点击会打开 TikTok 的搜索，“首页”“朋友”“收件箱”和“个人主页”保持原位。开启“用搜索替换主页”时，它会取代这个标签.

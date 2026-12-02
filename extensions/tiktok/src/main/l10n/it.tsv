@@ -3569,7 +3569,7 @@ Left	Sinistra
 # context: Settings > Interface, a number under Comments beside the video: the comments panel's share of the window's width, in percent
 Comment panel width	Larghezza del pannello dei commenti
 # context: Summary of the row above
-How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.	Quanta parte della larghezza della finestra occupano i commenti quando sono accanto al video. 0 mantiene la larghezza di TikTok. Riavvia TikTok per applicare la modifica.
+How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.	Quanta parte della larghezza della finestra occupano i commenti quando sono accanto al video. Usa 0 per la larghezza di TikTok, oppure da %1$d a %2$d per cento. Riavvia TikTok per applicare la modifica.
 # context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
 TikTok's width	Larghezza di TikTok
 # context: Feed tabs row title: a Search tab added after the last bottom tab that opens TikTok's search

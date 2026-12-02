@@ -3115,8 +3115,8 @@ final class L10nTranslationsAr {
                 "مقدار ما تشاهده من مقطع فيديو قبل أن يخفى في المرة القادمة. الصفر يحتسبه بعد بضع ثوان.");
         table.put("How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.",
                 "كم يظهر من الفيديو عبر الحبة الزجاجية في الخلاصة الرئيسية. الأكثر شفافية يُظهر الأكثر، والمصنفر يُظهر الأقل.");
-        table.put("How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.",
-                "مقدار ما تأخذه التعليقات من عرض النافذة حين تكون بجانب الفيديو. القيمة 0 تُبقي عرض TikTok. أعد تشغيل TikTok لتطبيق هذا.");
+        table.put("How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.",
+                "مقدار ما تأخذه التعليقات من عرض النافذة حين تكون بجانب الفيديو. استخدم 0 لعرض TikTok، أو من %1$d إلى %2$d بالمئة. أعد تشغيل TikTok لتطبيق هذا.");
         table.put("How much the video behind the glass pill on the main feed is blurred.",
                 "مدى تعتيم الفيديو خلف الحبة الزجاجية في الخلاصة الرئيسية.");
         table.put("How round the corners are, in dp. TikTok's own cards use about 8.",

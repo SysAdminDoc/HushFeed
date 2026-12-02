@@ -563,8 +563,12 @@ public class FoldableSplitViewTest {
             // 40 percent of 700 dp at two pixels a dp.
             assertEquals(560, FoldableSplitView.panelWidth(700));
             assertEquals(560, FoldableSplitView.panelWidth(0));
+            // Read through the row's range, whatever a backup or an older build stored (#589):
+            // 1 percent left an 18 px panel and 80 a video too narrow for TikTok's top tabs.
             Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(95);
-            assertEquals("the video keeps a column", 1120, FoldableSplitView.panelWidth(700));
+            assertEquals("the video keeps a column", 910, FoldableSplitView.panelWidth(700));
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(1);
+            assertEquals("the comments keep a column", 490, FoldableSplitView.panelWidth(700));
             Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(0);
             assertEquals("no width picked", 700, FoldableSplitView.panelWidth(700));
             Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(40);
@@ -712,7 +716,150 @@ public class FoldableSplitViewTest {
             var width = (app.morphe.extension.tiktok.settings.preference.NumberInputPreference)
                     screen.findPreference("foldable_split_view_panel_width");
             width.setValue("95");
-            assertEquals("80", width.getValue());
+            assertEquals("65", width.getValue());
+            width.setValue("1");
+            assertEquals("35", width.getValue());
+            width.setValue("0");
+            assertEquals("TikTok's width", "0", width.getValue());
+            assertTrue(width.getSummary().toString(), width.getSummary().toString().contains("35 to 65"));
+        }
+    }
+
+    /** Like the other rows under a switch, the split's rows wait for Comments beside the video (#589). */
+    @Test public void theSplitRowsFollowCommentsBesideTheVideo() {
+        Settings.FOLDABLE_SPLIT_VIEW.save(false);
+        assertFalse(Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.isAvailable());
+        assertFalse(Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.isAvailable());
+        assertFalse(Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.isAvailable());
+        Settings.FOLDABLE_SPLIT_VIEW.save(true);
+        assertTrue(Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.isAvailable());
+        assertTrue(Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.isAvailable());
+        assertTrue(Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.isAvailable());
+    }
+
+    /**
+     * What TikTok lays over the whole window beside the split, as its watchers of the panel's
+     * width leave them (#589): the tab bar along the bottom (X/0UsG on 48.0.4), a seek layer it
+     * narrows (MainPageSeekAssem.kr) and the seek bar it gives an end margin (X/065h, through
+     * X/03ED's margin helper). Each takes the width the way the patched code hands it over.
+     */
+    private static final class Overlay {
+        final FrameLayout window;
+        final View tabBar, layer, seekBar;
+
+        Overlay(TestActivity activity) {
+            window = new FrameLayout(activity);
+            window.setLayoutDirection(activity.getResources().getConfiguration().getLayoutDirection());
+            tabBar = add(activity, 50);
+            layer = add(activity, 20);
+            seekBar = add(activity, 10);
+            activity.addContentView(window, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            // On screen and laid out once, so each view reads the app's direction before TikTok
+            // first moves it.
+            layOut();
+        }
+
+        private void layOut() {
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            window.measure(View.MeasureSpec.makeMeasureSpec(Split.WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY));
+            window.layout(0, 0, Split.WIDTH, 900);
+        }
+
+        private View add(TestActivity activity, int height) {
+            View view = new View(activity);
+            window.addView(view, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, height,
+                    Gravity.BOTTOM | Gravity.START));
+            return view;
+        }
+
+        Overlay hears(int panel) {
+            ViewGroup.MarginLayoutParams bar = (ViewGroup.MarginLayoutParams) tabBar.getLayoutParams();
+            if (FoldableSplitView.panelRoom(bar) != panel) {
+                FoldableSplitView.givePanelRoom(bar, panel);
+                tabBar.setLayoutParams(bar);
+            }
+
+            // The margin helper with only the end given, relative: absolute first, then end.
+            ViewGroup.MarginLayoutParams seek = (ViewGroup.MarginLayoutParams) seekBar.getLayoutParams();
+            if (window.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL) seek.leftMargin = panel;
+            else seek.rightMargin = panel;
+            seek.setMarginEnd(panel);
+            seekBar.setLayoutParams(seek);
+            FoldableSplitView.movePanelRoom(seekBar);
+
+            java.util.List<View> layers = java.util.Arrays.asList(layer, null);
+            FoldableSplitView.besidePanel(panel, layers);
+            for (View view : layers) {
+                if (view == null) continue;
+                view.getLayoutParams().width = panel == 0 ? ViewGroup.LayoutParams.MATCH_PARENT : Split.WIDTH - panel;
+                view.requestLayout();
+            }
+            layOut();
+            return this;
+        }
+
+        void assertSpans(String why, int left, int right) {
+            for (View view : new View[]{tabBar, layer, seekBar}) {
+                String which = why + (view == tabBar ? ": tab bar" : view == layer ? ": seek layer" : ": seek bar");
+                assertEquals(which, left, view.getLeft());
+                assertEquals(which, right, view.getRight());
+            }
+        }
+    }
+
+    /**
+     * With the comments moved left, TikTok's tab bar and seek bar kept their room for the panel at
+     * the right: the bar covered the comment box, its Create button sat on "Add comment", and the
+     * video column's foot was empty (#589). They sit under the video now.
+     */
+    @Test public void withTheCommentsOnTheLeftTheTabBarAndSeekBarSitUnderTheVideo() {
+        try (var owner = Robolectric.buildActivity(TestActivity.class).setup()) {
+            TestActivity activity = owner.get();
+            Utils.setActivity(activity);
+            Settings.FOLDABLE_SPLIT_VIEW.save(true);
+            Split tiktok = new Split(activity);
+            FoldableSplitView.placePanel(tiktok.drawer, tiktok.feed);
+            new Overlay(activity).hears(Split.PANEL)
+                    .assertSpans("TikTok's side", 0, Split.WIDTH - Split.PANEL);
+
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_LEFT);
+            Split left = new Split(activity);
+            FoldableSplitView.placePanel(left.drawer, left.feed);
+            left.show(activity).assertCommentsOnTheLeft("Left");
+            Overlay moved = new Overlay(activity);
+            moved.hears(Split.PANEL).assertSpans("Left", Split.PANEL, Split.WIDTH);
+            moved.hears(Split.PANEL / 2).assertSpans("the panel sliding", Split.PANEL / 2, Split.WIDTH);
+            moved.hears(0).assertSpans("the panel closed", 0, Split.WIDTH);
+            moved.hears(Split.PANEL).assertSpans("open again", Split.PANEL, Split.WIDTH);
+
+            // A window too narrow for the split builds none, so nothing keeps room at the start.
+            Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.save(800);
+            FoldableSplitView.shouldForceContainer();
+            new Overlay(activity).hears(Split.PANEL)
+                    .assertSpans("no split", 0, Split.WIDTH - Split.PANEL);
+        }
+    }
+
+    /** In Arabic TikTok's panel is on the left, so Right is the side whose room moves. */
+    @Test @Config(sdk = {28, 30}, qualifiers = "ar-ldrtl-w700dp-h900dp")
+    public void withTheCommentsOnTheRightInArabicTheTabBarAndSeekBarSitUnderTheVideo() {
+        try (var owner = Robolectric.buildActivity(TestActivity.class).setup()) {
+            TestActivity activity = owner.get();
+            Utils.setActivity(activity);
+            Settings.FOLDABLE_SPLIT_VIEW.save(true);
+            Split tiktok = new Split(activity);
+            FoldableSplitView.placePanel(tiktok.drawer, tiktok.feed);
+            new Overlay(activity).hears(Split.PANEL)
+                    .assertSpans("TikTok's side", Split.PANEL, Split.WIDTH);
+
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_RIGHT);
+            Split right = new Split(activity);
+            FoldableSplitView.placePanel(right.drawer, right.feed);
+            right.show(activity).assertCommentsOnTheRight("Right");
+            new Overlay(activity).hears(Split.PANEL)
+                    .assertSpans("Right", 0, Split.WIDTH - Split.PANEL);
         }
     }
 }

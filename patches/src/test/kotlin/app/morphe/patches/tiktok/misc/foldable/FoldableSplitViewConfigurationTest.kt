@@ -48,6 +48,7 @@ import java.io.File
 
 private const val FEED_ACTIVITY = "Lcom/ss/android/ugc/aweme/main/MainActivity;"
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/foldable/FoldableSplitView;"
+private const val MARGINS = "Landroid/view/ViewGroup\$MarginLayoutParams;"
 
 /** The feed activity's configuration change reaches the split view first (issue #26). */
 class FoldableSplitViewConfigurationTest {
@@ -272,6 +273,129 @@ class FoldableSplitViewConfigurationTest {
             MutableMethod(splitController(writesThis = true)).placeSplitPanel()
             fail("a constructor that writes over this was hooked")
         } catch (expected: PatchException) {
+        }
+    }
+
+    /**
+     * Comment panel side (#589): TikTok's tab bar keeps room for the panel at its end, so with the
+     * comments moved left it covered the comment box. Its read and write of that room go through
+     * the split view, with TikTok's own registers, and nothing else in the observer changes.
+     */
+    @Test
+    fun `each declared build's tab bar asks the split view which side the panel's room goes on`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = declaredMethods(apk).filter { it.isTabBarPanelRoom() }
+            assertEquals("observers that look like the tab bar's room for the panel", 1, found.size)
+
+            val mutable = MutableMethod(found.single())
+            val read = mutable.marginCalls("getMarginEnd").single()
+            val write = mutable.marginCalls("setMarginEnd").single()
+            val stock = mutable.implementation!!.instructions.toList()
+            val stockOpcodes = stock.map { it.opcode }
+            val params = (stock[read] as FiveRegisterInstruction).registerC
+            val written = (stock[write] as FiveRegisterInstruction).let { listOf(it.registerC, it.registerD) }
+            val landings = branchLandings(stock)
+            mutable.givePanelRoomOnItsSide()
+
+            val patched = mutable.implementation!!.instructions.toList()
+            assertEquals("the hook changed more than the bar's end margin",
+                stockOpcodes.mapIndexed { index, opcode -> if (index == read || index == write) Opcode.INVOKE_STATIC else opcode },
+                patched.map { it.opcode })
+            assertEquals(landings, branchLandings(patched))
+            assertCallsExtension(patched[read], "panelRoom", listOf(MARGINS), "I", listOf(params))
+            assertEquals("TikTok no longer compares the room it reads", Opcode.MOVE_RESULT, patched[read + 1].opcode)
+            assertCallsExtension(patched[write], "givePanelRoom", listOf(MARGINS, "I"), "V", written)
+            assertTrue("TikTok no longer applies the room it gave", patched.drop(write + 1).any {
+                it.getReference<MethodReference>()?.name == "setLayoutParams"
+            })
+        }
+    }
+
+    /**
+     * Comment panel side (#589): TikTok narrows the seek bar's layers to the window less the
+     * panel and leaves them at the window's start. The split view hears the panel's width and
+     * the layers first, on every way into the method.
+     */
+    @Test
+    fun `each declared build's seek layers reach the split view before TikTok sizes them`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = declaredMethods(apk).filter { it.isSeekLayersBesidePanel() }
+            assertEquals("methods that look like the seek layers' sizing", 1, found.size)
+
+            val mutable = MutableMethod(found.single())
+            val stock = mutable.implementation!!.instructions.toList()
+            val stockOpcodes = stock.map { it.opcode }
+            val landings = branchLandings(stock)
+            assertTrue("something jumps back to the first instruction", 0 !in landings.values)
+            mutable.moveSeekLayersBesidePanel()
+
+            val patched = mutable.implementation!!.instructions.toList()
+            assertEquals("the hook changed TikTok's own sizing",
+                stockOpcodes.filter { it != Opcode.NOP }.map(::kind),
+                patched.drop(1).map { it.opcode }.filter { it != Opcode.NOP }.map(::kind))
+            assertEquals(landings.map { (from, to) -> from + 1 to to + 1 }.toMap(), branchLandings(patched))
+            val call = patched[0] as RegisterRangeInstruction
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
+            val first = mutable.implementation!!.registerCount - 3
+            assertEquals("the call does not take the panel's width and the layers", first + 1, call.startRegister)
+            assertEquals(2, call.registerCount)
+            assertCallsExtension(call, "besidePanel", listOf("I", "Ljava/util/List;"), "V", null)
+        }
+    }
+
+    /**
+     * Comment panel side (#589): the seek bar's room for the panel, given at its end through
+     * TikTok's margin helper, goes to the split view right after; TikTok's jump past the helper
+     * when the view is missing goes past the hand-over too.
+     */
+    @Test
+    fun `each declared build's seek bar hands the view it gave room to the split view`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = declaredMethods(apk).filter { it.isSeekPanelRoom() }
+            assertEquals("observers that look like the seek bar's room for the panel", 1, found.size)
+
+            val mutable = MutableMethod(found.single())
+            val helper = mutable.marginHelperCalls().single()
+            val stock = mutable.implementation!!.instructions.toList()
+            val stockOpcodes = stock.map { it.opcode }
+            val view = (stock[helper] as? RegisterRangeInstruction)?.startRegister
+                ?: (stock[helper] as FiveRegisterInstruction).registerC
+            val landings = branchLandings(stock)
+            mutable.moveSeekBarRoom()
+
+            val patched = mutable.implementation!!.instructions.toList()
+            assertEquals("the hook changed TikTok's own observer",
+                (stockOpcodes.take(helper + 1) + Opcode.INVOKE_STATIC_RANGE + stockOpcodes.drop(helper + 1))
+                    .filter { it != Opcode.NOP }.map(::kind),
+                patched.map { it.opcode }.filter { it != Opcode.NOP }.map(::kind))
+            val moved = { index: Int -> if (index > helper) index + 1 else index }
+            assertEquals("a jump lands somewhere new, or on the hand-over",
+                landings.map { (from, to) -> moved(from) to moved(to) }.toMap(), branchLandings(patched))
+            val call = patched[helper + 1] as RegisterRangeInstruction
+            assertEquals("the hand-over does not take the view TikTok just moved", view, call.startRegister)
+            assertEquals(1, call.registerCount)
+            assertCallsExtension(call, "movePanelRoom", listOf("Landroid/view/View;"), "V", null)
+        }
+    }
+
+    /** Where each jump in a body lands, by index, read before anything moves (the targets are live). */
+    private fun branchLandings(instructions: List<Instruction>): Map<Int, Int> =
+        instructions.withIndex().mapNotNull { (index, instruction) ->
+            (instruction as? BuilderOffsetInstruction)?.let { index to it.target.location.index }
+        }.toMap()
+
+    private fun assertCallsExtension(
+        instruction: Instruction, name: String, parameters: List<String>, returnType: String, registers: List<Int>?,
+    ) {
+        val target = instruction.getReference<MethodReference>()!!
+        assertEquals(EXTENSION, target.definingClass)
+        assertEquals(name, target.name)
+        assertEquals(parameters, target.parameterTypes.map(CharSequence::toString))
+        assertEquals(returnType, target.returnType)
+        if (registers != null) {
+            val call = instruction as FiveRegisterInstruction
+            assertEquals("$name does not take TikTok's own registers", registers,
+                listOf(call.registerC, call.registerD, call.registerE, call.registerF, call.registerG).take(call.registerCount))
         }
     }
 

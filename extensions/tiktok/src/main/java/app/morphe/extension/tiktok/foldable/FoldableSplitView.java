@@ -21,6 +21,7 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.seen.SeenVideoHistory;
 import app.morphe.extension.tiktok.settings.Settings;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -175,6 +176,8 @@ public final class FoldableSplitView {
                 int threshold = threshold();
                 if (width <= 0) return force;
                 boolean wide = !besideOtherApps(activity) && width >= threshold;
+                // No split for this window, so nothing beside it keeps room at the start.
+                if (!wide) panelAtStart = false;
                 synchronized (BUILT_FOR) {
                     if (!BUILT_FOR.containsKey(activity)) BUILT_FOR.put(activity, new Built(wide, threshold));
                 }
@@ -235,8 +238,23 @@ public final class FoldableSplitView {
     /** Comment panel side's values. TikTok's own side is the end of the reading direction. */
     public static final String SIDE_TIKTOK = "tiktok", SIDE_RIGHT = "right", SIDE_LEFT = "left";
 
-    /** The widest share of the window Comment panel width gives the comments, so the video keeps a column. */
-    static final int MOST_PANEL_PERCENT = 80;
+    /**
+     * The narrowest and widest shares of the window Comment panel width gives the comments (#589).
+     * On a 673 dp foldable 1 percent left an 18 px panel and 80 left the video 353 px, too narrow
+     * for TikTok's top tabs. TikTok's own panel is 350 to 450 dp, about 35 percent of a tablet
+     * and 52 of a foldable's inner screen, so both ends keep each side usable.
+     */
+    public static final int LEAST_PANEL_PERCENT = 35, MOST_PANEL_PERCENT = 65;
+
+    /**
+     * Comment panel width's share as it applies: 0 for TikTok's width, anything else held to
+     * {@link #LEAST_PANEL_PERCENT} to {@link #MOST_PANEL_PERCENT}. The row saves through this
+     * and the panel reads through it, so a share from a backup or an older build can't squeeze
+     * either side.
+     */
+    public static int panelShare(int stored) {
+        return stored <= 0 ? 0 : Math.max(LEAST_PANEL_PERCENT, Math.min(MOST_PANEL_PERCENT, stored));
+    }
 
     /**
      * The comments panel's width in pixels, given what TikTok worked out (#589). TikTok sizes it
@@ -247,7 +265,7 @@ public final class FoldableSplitView {
      */
     public static int panelWidth(int stock) {
         try {
-            int percent = Math.min(MOST_PANEL_PERCENT, Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.get());
+            int percent = panelShare(Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.get());
             if (percent <= 0 || !Settings.FOLDABLE_SPLIT_VIEW.get()) return stock;
             Activity activity = Utils.getActivity();
             if (activity == null) return stock;
@@ -274,10 +292,12 @@ public final class FoldableSplitView {
         try {
             if (!(drawer instanceof ViewGroup) || feed == null) return;
             int wanted = wantedDirection(Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.get());
-            if (wanted < 0 || !Settings.FOLDABLE_SPLIT_VIEW.get()) return;
-            if (!decide(Utils.getActivity(), 0)) return;
             int own = drawer.getResources().getConfiguration().getLayoutDirection();
-            if (own == wanted) return;
+            if (wanted < 0 || own == wanted || !Settings.FOLDABLE_SPLIT_VIEW.get()
+                    || !decide(Utils.getActivity(), 0)) {
+                panelAtStart = false;
+                return;
+            }
             ViewGroup group = (ViewGroup) drawer;
             View frame = childHolding(group, feed);
             if (frame == null) {
@@ -290,9 +310,83 @@ public final class FoldableSplitView {
                 if (child != frame) child.setLayoutDirection(own);
             }
             feed.setLayoutDirection(own);
+            panelAtStart = true;
             HookStatus.bound(FAMILY, wanted == View.LAYOUT_DIRECTION_RTL ? "comments on the left" : "comments on the right");
         } catch (RuntimeException error) {
             Logger.printException(() -> "Could not put the comments on the picked side", error);
+        }
+    }
+
+    /**
+     * Whether the split's comments sit at the start of the app's reading direction, the left in
+     * English, because Comment panel side moved them there (#589). TikTok keeps room for the
+     * panel at the end of the views laid over the whole window, its tab bar and the seek bar's
+     * layers, so while this is on that room goes to the start instead. Set as each split is
+     * built, which is before TikTok first opens its panel and hands those views its width.
+     */
+    private static volatile boolean panelAtStart;
+
+    /**
+     * The room TikTok's tab bar keeps for the comments panel, in place of its own read of the
+     * bar's end margin (#589). TikTok compares it with the panel's new width before moving the bar.
+     */
+    public static int panelRoom(ViewGroup.MarginLayoutParams params) {
+        return panelAtStart ? params.getMarginStart() : params.getMarginEnd();
+    }
+
+    /**
+     * Gives TikTok's tab bar room for the comments panel on the panel's side, in place of its own
+     * setMarginEnd (#589); its setLayoutParams right after applies it. With the comments moved to
+     * the left, TikTok's room at the bar's end kept the bar under the comment box, its Create
+     * button on the "Add comment" field, and left the video column's foot empty.
+     */
+    public static void givePanelRoom(ViewGroup.MarginLayoutParams params, int width) {
+        if (!panelAtStart) {
+            params.setMarginEnd(width);
+            return;
+        }
+        params.setMarginStart(width);
+        params.setMarginEnd(0);
+    }
+
+    /**
+     * First thing as TikTok sizes the seek bar's layers beside the comments panel (#589). TikTok
+     * narrows each to the window less the panel and leaves it at the window's start, which with
+     * the comments moved there put the layers under the panel. They start past it instead, and
+     * back at the edge once the panel closes and TikTok gives them the whole width again.
+     */
+    public static void besidePanel(int panel, List<?> views) {
+        if (!panelAtStart || views == null) return;
+        try {
+            for (Object item : views) {
+                if (!(item instanceof View)) continue;
+                View view = (View) item;
+                ViewGroup.LayoutParams params = view.getLayoutParams();
+                if (!(params instanceof ViewGroup.MarginLayoutParams)) continue;
+                ((ViewGroup.MarginLayoutParams) params).setMarginStart(Math.max(0, panel));
+                view.setLayoutParams(params);
+            }
+        } catch (RuntimeException error) {
+            Logger.printException(() -> "Could not move the seek bar beside the comments", error);
+        }
+    }
+
+    /**
+     * Right after TikTok gives one more of the seek bar's views room for the comments panel at
+     * its end (#589). With the comments moved to the start, that room moves to the start too.
+     */
+    public static void movePanelRoom(View view) {
+        if (!panelAtStart || view == null) return;
+        try {
+            ViewGroup.LayoutParams params = view.getLayoutParams();
+            if (!(params instanceof ViewGroup.MarginLayoutParams)) return;
+            ViewGroup.MarginLayoutParams margins = (ViewGroup.MarginLayoutParams) params;
+            int room = margins.getMarginEnd();
+            margins.setMarginStart(room);
+            margins.setMarginEnd(0);
+            view.setLayoutParams(margins);
+        } catch (RuntimeException error) {
+            Logger.printException(() -> "Could not move the seek bar beside the comments", error);
         }
     }
 
@@ -318,5 +412,6 @@ public final class FoldableSplitView {
             BUILT_FOR.clear();
         }
         recreator = Activity::recreate;
+        panelAtStart = false;
     }
 }

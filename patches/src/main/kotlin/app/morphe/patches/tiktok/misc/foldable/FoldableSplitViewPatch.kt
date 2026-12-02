@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -30,7 +31,10 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
@@ -237,6 +241,126 @@ internal fun MutableMethod.placeSplitPanel() {
     }
 }
 
+private const val MARGINS = "Landroid/view/ViewGroup\$MarginLayoutParams;"
+internal const val MAIN_PAGE_SEEK = "Lcom/bytedance/tiktok/homepage/mainpagefragment/assem/MainPageSeekAssem;"
+private const val OBSERVER_CHANGE = "onChanged"
+
+/** Where a method calls [name] on MarginLayoutParams. */
+internal fun Method.marginCalls(name: String): List<Int> =
+    implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
+        instruction.opcode == Opcode.INVOKE_VIRTUAL && instruction.getReference<MethodReference>()?.let {
+            it.definingClass == MARGINS && it.name == name
+        } == true
+    }?.map { it.index } ?: emptyList()
+
+private fun Method.isObserverChange(): Boolean =
+    name == OBSERVER_CHANGE && returnType == "V" &&
+        parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;")
+
+/**
+ * TikTok's tab bar watching the comments panel's width (X/0UsG on 48.0.4, #589): an observer that
+ * reads the bar's end margin once, compares it with the panel's new width and sets it once.
+ */
+internal fun Method.isTabBarPanelRoom(): Boolean =
+    isObserverChange() && marginCalls("getMarginEnd").size == 1 && marginCalls("setMarginEnd").size == 1
+
+internal object TabBarPanelRoomFingerprint : Fingerprint(
+    name = OBSERVER_CHANGE,
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;"),
+    custom = { method, _ -> method.isTabBarPanelRoom() },
+)
+
+/**
+ * Hands the tab bar's room for the comments panel to the extension (#589), which keeps it on the
+ * panel's side: TikTok's read and write of the bar's end margin become calls with the same
+ * registers, and TikTok's own setLayoutParams after them still applies the result.
+ */
+internal fun MutableMethod.givePanelRoomOnItsSide() {
+    val read = marginCalls("getMarginEnd").single()
+    val write = marginCalls("setMarginEnd").single()
+    val params = getInstruction<FiveRegisterInstruction>(read).registerC
+    val written = getInstruction<FiveRegisterInstruction>(write)
+    replaceInstruction(read, "invoke-static {v$params}, $EXTENSION->panelRoom($MARGINS)I")
+    replaceInstruction(
+        write,
+        "invoke-static {v${written.registerC}, v${written.registerD}}, $EXTENSION->givePanelRoom(${MARGINS}I)V",
+    )
+}
+
+/**
+ * The seek bar's sizing of its layers beside the comments panel (MainPageSeekAssem.kr on 48.0.4,
+ * #589): a static of the seek bar's assem taking the window's width, the panel's and the layers.
+ */
+internal fun Method.isSeekLayersBesidePanel(): Boolean =
+    definingClass == MAIN_PAGE_SEEK && AccessFlags.STATIC.isSet(accessFlags) && returnType == "V" &&
+        parameterTypes.map(CharSequence::toString) == listOf("I", "I", "Ljava/util/List;")
+
+internal object SeekLayersBesidePanelFingerprint : Fingerprint(
+    definingClass = MAIN_PAGE_SEEK,
+    returnType = "V",
+    parameters = listOf("I", "I", "Ljava/util/List;"),
+    custom = { method, _ -> method.isSeekLayersBesidePanel() },
+)
+
+/** Hands the panel's width and the layers to the extension before TikTok sizes them (#589). */
+internal fun MutableMethod.moveSeekLayersBesidePanel() = addInstruction(
+    0,
+    "invoke-static/range {p1 .. p2}, $EXTENSION->besidePanel(ILjava/util/List;)V",
+)
+
+/** TikTok's margin helper: a static (View, start, top, end, bottom, relative, defaults mask). */
+private val MARGIN_HELPER = listOf(
+    "Landroid/view/View;", "Ljava/lang/Integer;", "Ljava/lang/Integer;", "Ljava/lang/Integer;",
+    "Ljava/lang/Integer;", "Z", "I",
+)
+
+/** Where a method calls TikTok's margin helper. */
+internal fun Method.marginHelperCalls(): List<Int> =
+    implementation?.instructions?.withIndex()?.filter { (_, instruction) ->
+        (instruction.opcode == Opcode.INVOKE_STATIC || instruction.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+            instruction.getReference<MethodReference>()?.let {
+                it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == MARGIN_HELPER
+            } == true
+    }?.map { it.index } ?: emptyList()
+
+/**
+ * The seek bar watching the comments panel's width (X/065h on 48.0.4, #589): an observer that
+ * gives one view room for the panel at its end through TikTok's margin helper, once, and sizes
+ * the seek layers ([isSeekLayersBesidePanel]).
+ */
+internal fun Method.isSeekPanelRoom(): Boolean =
+    isObserverChange() && marginHelperCalls().size == 1 &&
+        implementation!!.instructions.any { instruction ->
+            (instruction.opcode == Opcode.INVOKE_STATIC || instruction.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                instruction.getReference<MethodReference>()?.let {
+                it.definingClass == MAIN_PAGE_SEEK && it.returnType == "V" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("I", "I", "Ljava/util/List;")
+            } == true
+        }
+
+internal object SeekPanelRoomFingerprint : Fingerprint(
+    name = OBSERVER_CHANGE,
+    returnType = "V",
+    parameters = listOf("Ljava/lang/Object;"),
+    custom = { method, _ -> method.isSeekPanelRoom() },
+)
+
+/**
+ * Hands the view TikTok just gave room at its end to the extension (#589), which moves the room
+ * to the panel's side. Inserted after the helper, so TikTok's jump past the helper for a missing
+ * view goes past this too.
+ */
+internal fun MutableMethod.moveSeekBarRoom() {
+    val call = marginHelperCalls().single()
+    val view = when (val instruction = getInstruction<Instruction>(call)) {
+        is RegisterRangeInstruction -> instruction.startRegister
+        is FiveRegisterInstruction -> instruction.registerC
+        else -> throw PatchException("Split view: $definingClass->$name calls the margin helper in an unknown form.")
+    }
+    addInstruction(call + 1, "invoke-static/range {v$view .. v$view}, $EXTENSION->movePanelRoom(Landroid/view/View;)V")
+}
+
 /** An instance method that takes a configuration change itself, rather than a declaration. */
 internal fun Method.isConfigurationChange(): Boolean =
     name == "onConfigurationChanged" &&
@@ -295,8 +419,12 @@ val foldableSplitViewPatch = bytecodePatch(
             println("[Foldable split comment view] Left out Comment panel width on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
-        val splitController = try {
-            SplitControllerFingerprint.method
+        // Comment panel side also moves the room TikTok keeps for the panel under its tab bar and
+        // seek bar, so it needs all four or none: with the panel moved alone, the tab bar covered
+        // the comment box.
+        val panelSide = try {
+            listOf(SplitControllerFingerprint.method, TabBarPanelRoomFingerprint.method,
+                SeekLayersBesidePanelFingerprint.method, SeekPanelRoomFingerprint.method)
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[Foldable split comment view] Left out Comment panel side on ${packageMetadata.versionName}: ${problem.message}")
@@ -335,6 +463,13 @@ val foldableSplitViewPatch = bytecodePatch(
             }
         }
         panelWidth?.let { hookPart("Comment panel width", "enableSplitPanelWidth") { it.routeSplitPanelWidth() } }
-        splitController?.let { hookPart("Comment panel side", "enableSplitPanelSide") { it.placeSplitPanel() } }
+        panelSide?.let { (controller, tabBar, seekLayers, seekRoom) ->
+            hookPart("Comment panel side", "enableSplitPanelSide") {
+                controller.placeSplitPanel()
+                tabBar.givePanelRoomOnItsSide()
+                seekLayers.moveSeekLayersBesidePanel()
+                seekRoom.moveSeekBarRoom()
+            }
+        }
     }
 }

@@ -3674,3 +3674,15 @@ Save video	Guardar video
 Hushfeed menu in the small window	Menú de Hushfeed en la ventana pequeña
 # context: Summary of the switch Hushfeed menu in the small window. Previous is the small window's previous video button; Save video, Copy username and Share are the menu's rows
 Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.	Pone en la ventana pequeña de un video, en lugar de Video anterior, un botón que abre el menú de Hushfeed con Guardar video, Copiar nombre de usuario, Compartir y Video anterior. El video sigue reproduciéndose en la ventana.
+# context: The last choice of Accent color and Lynx text color: opens an editor where any color can be typed or picked with sliders
+Custom	Personalizado
+# context: Settings > App, a picker under Appearance: the color of the red words on pages TikTok draws with its Lynx engine, like the search suggestions. Lynx is a name, keep it
+Lynx text color	Color del texto de Lynx
+# context: Summary of Lynx text color. As patched is one of its choices
+The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.	Las palabras rojas de las páginas Lynx de TikTok, como las búsquedas sugeridas. Como se parcheó mantiene el color elegido al parchear.
+# context: Shown under the color code field when what was typed isn't a color. Keep #2D7FF9 as it is
+Type a color code of six hex digits, like #2D7FF9.	Escribe un código de color de seis dígitos hexadecimales, como #2D7FF9.
+# context: A line under the color code field: TikTok can only show the colors patched into it, and %1$s is the color code it will show, like #2D7FF9
+TikTok shows %1$s, the closest color this build carries.	TikTok muestra %1$s, el color más cercano que trae esta versión.
+# context: Label of a slider in the color editor that moves round the color wheel, next to the Brightness slider
+Hue	Tono

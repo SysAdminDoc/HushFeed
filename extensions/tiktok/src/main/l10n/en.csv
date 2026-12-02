@@ -698,6 +698,7 @@ Current,Current
 Current %1$s,Current %1$s
 Current state,Current state
 Current: %1$s,Current: %1$s
+Custom,Custom
 Custom SIM details,Custom SIM details
 Custom hold speed,Custom hold speed
 Custom value,Custom value
@@ -1279,6 +1280,7 @@ How round the main feed's floating pill and its glass lens are. Fully round give
 "How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.","How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through."
 How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps.,How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps.
 "How wide each edge strip is, as a percent of the screen width.","How wide each edge strip is, as a percent of the screen width."
+Hue,Hue
 Hushfeed,Hushfeed
 Hushfeed %1$s is out,Hushfeed %1$s is out
 Hushfeed blocked TikTok's reports here. It hasn't confirmed that you stay off viewer lists.,Hushfeed blocked TikTok's reports here. It hasn't confirmed that you stay off viewer lists.
@@ -1548,6 +1550,7 @@ Looking up the song,Looking up the song
 Loop a story,Loop a story
 "Lower, near the bottom","Lower, near the bottom"
 Lowest,Lowest
+Lynx text color,Lynx text color
 "MP3 (.mp3), plays anywhere","MP3 (.mp3), plays anywhere"
 MP3 didn't work. Saving TikTok's own file.,MP3 didn't work. Saving TikTok's own file.
 Make a sticker from a photo,Make a sticker from a photo
@@ -2859,6 +2862,7 @@ The quality you picked last,The quality you picked last
 The recording couldn't be saved. Try again.,The recording couldn't be saved. Try again.
 The recording couldn't start. Try again.,The recording couldn't start. Try again.
 The recovery record is damaged. Export a copy of the recording files or delete them.,The recovery record is damaged. Export a copy of the recording files or delete them.
+"The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.","The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching."
 The report couldn't be saved. Try again.,The report couldn't be saved. Try again.
 The request timed out. The list may be incomplete.,The request timed out. The list may be incomplete.
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.,The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.
@@ -2978,6 +2982,7 @@ TikTok reports no more items in this list.,TikTok reports no more items in this 
 TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.,TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.
 "TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work.","TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work."
 TikTok showed no posts to save,TikTok showed no posts to save
+"TikTok shows %1$s, the closest color this build carries.","TikTok shows %1$s, the closest color this build carries."
 TikTok shows its full screen button only in LIVEs streamed from a computer or a shared screen. This shows it in every other LIVE with a wide video.,TikTok shows its full screen button only in LIVEs streamed from a computer or a shared screen. This shows it in every other LIVE with a wide video.
 TikTok slips the videos it saved for offline viewing back into For You when it can't load enough new ones. This takes them all out. Your offline list stays as it is.,TikTok slips the videos it saved for offline viewing back into For You when it can't load enough new ones. This takes them all out. Your offline list stays as it is.
 TikTok sometimes tests a change that empties the Favorites tab on your profile. This keeps the tab and your saved videos.,TikTok sometimes tests a change that empties the Favorites tab on your profile. This keeps the tab and your saved videos.
@@ -3066,6 +3071,7 @@ Two letters,Two letters
 "Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts.","Two letters reads US, three reads USA. It applies by the creator's name, by a commenter's time and in Account facts."
 "Two letters, like us, gb or jp.","Two letters, like us, gb or jp."
 Type,Type
+"Type a color code of six hex digits, like #2D7FF9.","Type a color code of six hex digits, like #2D7FF9."
 "Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name."
 Type another model,Type another model
 "Type one language code here, like en.","Type one language code here, like en."

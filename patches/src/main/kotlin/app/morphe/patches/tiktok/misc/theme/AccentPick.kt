@@ -26,12 +26,69 @@ import org.w3c.dom.Element
  */
 internal const val ACCENT_PICK_PREFIX = "hushfeed_accent_pick_"
 
+/** The hues a Custom accent can land on, one every this many degrees round the wheel. */
+internal const val ACCENT_CUSTOM_HUE_STEP = 15
+
+/**
+ * How bright a Custom accent's colors come, as relative luminance: deep, middle, and about as bright
+ * as TikTok's red. White text on each keeps at least the 3:1 contrast it has on TikTok's red buttons.
+ */
+internal val ACCENT_CUSTOM_LUMINANCE = listOf(0.08, 0.15, 0.23)
+
+/** The HSL saturation of a Custom accent's hues. */
+private const val ACCENT_CUSTOM_SATURATION = 0.85
+
+/** The relative luminance of [rgb], as WCAG reads contrast from it. */
+internal fun relativeLuminance(rgb: Int): Double {
+    fun linear(channel: Int): Double {
+        val value = channel / 255.0
+        return if (value <= 0.04045) value / 12.92 else Math.pow((value + 0.055) / 1.055, 2.4)
+    }
+    return 0.2126 * linear(rgb shr 16 and 0xff) + 0.7152 * linear(rgb shr 8 and 0xff) + 0.0722 * linear(rgb and 0xff)
+}
+
+/** The color of [hue] and [saturation] whose relative luminance is [luminance], as `#RRGGBB`. */
+internal fun colorAtLuminance(hue: Double, saturation: Double, luminance: Double): String {
+    var low = 0.0
+    var high = 1.0
+    repeat(40) {
+        val middle = (low + high) / 2
+        if (relativeLuminance(rgb(Hsl(hue, saturation, middle))) < luminance) low = middle else high = middle
+    }
+    return "#" + String.format(Locale.ROOT, "%06X", rgb(Hsl(hue, saturation, (low + high) / 2)))
+}
+
+/**
+ * The colors a Custom accent lands on (#591): every hue at each brightness, then a gray at each. A
+ * theme can only take a color the APK carries, so the extension applies the nearest of these to
+ * whatever is typed. Their order is their resource names' order and never changes.
+ */
+internal val ACCENT_CUSTOM_COLORS: List<String> =
+    (0 until 360 step ACCENT_CUSTOM_HUE_STEP).flatMap { hue ->
+        ACCENT_CUSTOM_LUMINANCE.map { colorAtLuminance(hue.toDouble(), ACCENT_CUSTOM_SATURATION, it) }
+    } + ACCENT_CUSTOM_LUMINANCE.map { colorAtLuminance(0.0, 0.0, it) }
+
+/** The picker's key for Custom color [index] of [ACCENT_CUSTOM_COLORS]. */
+internal fun accentCustomKey(index: Int) = "custom$index"
+
 /**
  * The colors the picker offers, keyed the way the extension saves the pick: the patch option's
- * presets, each under the first word of its name.
+ * presets, each under the first word of its name, then the colors a Custom accent lands on.
  */
-internal val ACCENT_PICKS: Map<String, String> = ACCENT_PRESETS.entries
-    .associateTo(LinkedHashMap()) { (name, color) -> name.substringBefore(' ').lowercase(Locale.ROOT) to color }
+internal val ACCENT_PICKS: Map<String, String> = LinkedHashMap<String, String>().apply {
+    for ((name, color) in ACCENT_PRESETS) put(name.substringBefore(' ').lowercase(Locale.ROOT), color)
+    ACCENT_CUSTOM_COLORS.forEachIndexed { index, color -> put(accentCustomKey(index), color) }
+}
+
+/**
+ * The `<color>` lines naming each Custom color under its key, which is how the extension learns
+ * what it can land on: it reads `hushfeed_accent_pick_custom0` and on until a name is missing.
+ */
+internal fun accentCustomColorEntries(): String = buildString {
+    ACCENT_CUSTOM_COLORS.forEachIndexed { index, color ->
+        append("    <color name=\"$ACCENT_PICK_PREFIX${accentCustomKey(index)}\">${color.lowercase(Locale.ROOT)}</color>\n")
+    }
+}
 
 /** The attribute every palette style sets to [key]'s shade of its own value of accent token [index]. */
 internal fun accentPickValue(key: String, index: Int) = "$ACCENT_PICK_PREFIX${key}_value_$index"
@@ -140,6 +197,9 @@ internal fun checkAccentPick(): List<String> {
                 "Patch an unpatched APK.",
         )
     }
+    // The Custom colors go into colors.xml, which has to be free of them and whole.
+    decode("res/values/$WALLPAPER_COLORS_FILE", "res/values-v31/$WALLPAPER_COLORS_FILE")
+    wallpaperColorPaths(resourceFile("res"), ACCENT_PICK_PREFIX)
     return tokens.toList()
 }
 
@@ -148,17 +208,19 @@ internal fun accentStyleFiles(): List<File> = resourceFile("res").listFiles().or
     .filter { it.isDirectory && it.name.startsWith("values") }
     .map { it.resolve("styles.xml") }.filter { it.exists() }
 
-/** The picker's attributes and styles, after the siblings went into every palette style. */
+/** The picker's attributes, styles and Custom colors, after the siblings went into every palette style. */
 internal fun writeAccentPickResources(tokens: List<String>) {
     document("res/values/attrs.xml").use { declareAccentPickAttributes(it, tokens.size) }
     document("res/values/styles.xml").use { addAccentPickStyles(it, tokens) }
+    appendColorEntries(resourceFile("res").resolve("values").resolve(WALLPAPER_COLORS_FILE), accentCustomColorEntries())
 }
 
 /**
  * The picker's switch in Hushfeed settings and the hooks it rides on (#591), while [active] (the
  * patch's inAppPicker option). The hooks are AMOLED dark mode's: every theme TikTok builds
  * passes through the extension, which applies the picked color's style. Both patches can ask for
- * them, and they go in once.
+ * them, and they go in once. The Lynx text color row comes with it, since the Lynx text hooks
+ * are in whenever the picker is.
  */
 internal fun accentPickSwitchPatch(active: () -> Boolean) = bytecodePatch {
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -168,6 +230,10 @@ internal fun accentPickSwitchPatch(active: () -> Boolean) = bytecodePatch {
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAccentPick()V",
+        )
+        SettingsStatusLoadFingerprint.method.addInstruction(
+            0,
+            "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLynxTextPick()V",
         )
     }
 }

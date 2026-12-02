@@ -4,7 +4,8 @@
       "amoled_dark_mode"
     ],
     "Accent color": [
-      "accent_pick"
+      "accent_pick",
+      "lynx_text_pick"
     ],
     "Account cleanup": [
       "tap_to_remove"
@@ -4150,6 +4151,12 @@
       "key": "long_press_sides_only",
       "type": "boolean",
       "default": false
+    },
+    "lynx_text_pick": {
+      "field": "LYNX_TEXT_PICK",
+      "key": "lynx_text_pick",
+      "type": "string",
+      "default": "patched"
     },
     "mark_kept_unsent_messages": {
       "field": "MARK_KEPT_UNSENT_MESSAGES",

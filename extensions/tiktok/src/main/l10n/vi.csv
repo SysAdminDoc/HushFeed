@@ -3320,3 +3320,9 @@ No LIVE found. Reopen the LIVE.,Không thấy LIVE. Hãy mở lại LIVE.
 Save video,Lưu video
 Hushfeed menu in the small window,Menu Hushfeed trong cửa sổ thu nhỏ
 "Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.","Đặt một nút vào cửa sổ thu nhỏ của video, thay cho nút Video trước, để mở menu Hushfeed với Lưu video, Sao chép tên người dùng, Chia sẻ và Video trước. Video vẫn tiếp tục phát trong cửa sổ."
+Custom,Tùy chỉnh
+Lynx text color,Màu chữ Lynx
+"The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.","Các chữ đỏ trên các trang Lynx của TikTok, như các tìm kiếm gợi ý. Như khi vá giữ màu đã chọn khi vá."
+"Type a color code of six hex digits, like #2D7FF9.","Nhập mã màu gồm sáu chữ số thập lục phân, như #2D7FF9."
+"TikTok shows %1$s, the closest color this build carries.","TikTok hiển thị %1$s, màu gần nhất có trong bản này."
+Hue,Sắc độ

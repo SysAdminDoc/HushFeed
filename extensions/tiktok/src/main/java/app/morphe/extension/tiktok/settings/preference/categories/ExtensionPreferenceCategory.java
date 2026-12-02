@@ -21,6 +21,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.AppIconPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.CustomBadgePreference;
 import app.morphe.extension.tiktok.settings.preference.FollowListExportPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportedFontPreference;
@@ -32,6 +33,7 @@ import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsRowChecklistPreference;
 import app.morphe.extension.tiktok.settings.preference.SwitchListPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
+import app.morphe.extension.tiktok.theme.AccentColors;
 import app.morphe.extension.tiktok.theme.AccentPick;
 
 /**
@@ -56,10 +58,22 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
      * into the page, so the only way to that switch was the settings search. One list, here,
      * next to the rows it is a list of.
      */
+    /** The color rows' choices (#591), As patched first and then the presets in AccentColors' order. */
+    static final String[] COLOR_LABELS = {"As patched", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"};
+
+    /** What the setting saves for each of {@link #COLOR_LABELS}. */
+    static String[] colorValues() {
+        List<String> values = new ArrayList<>();
+        values.add(AccentColors.AS_PATCHED);
+        values.addAll(AccentColors.PRESETS.keySet());
+        return values.toArray(new String[0]);
+    }
+
     public static boolean isAvailable() {
         return SettingsStatus.foldableSplitViewEnabled
                 || SettingsStatus.amoledDarkModeEnabled
                 || SettingsStatus.accentPickEnabled
+                || SettingsStatus.lynxTextPickEnabled
                 || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled
                 || SettingsStatus.smallerTextSizesEnabled
@@ -171,7 +185,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                         Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH, "%1$s%%").zeroMeans("TikTok's width"));
             }
         }
-        if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.accentPickEnabled || SettingsStatus.liteDarkModeEnabled
+        if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.accentPickEnabled
+                || SettingsStatus.lynxTextPickEnabled || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled
                 || SettingsStatus.smallerTextSizesEnabled || SettingsStatus.uiScaleEnabled
                 || SettingsStatus.turnOffHapticsEnabled || SettingsStatus.screenTransitionsEnabled
@@ -199,15 +214,19 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             ));
         }
         if (SettingsStatus.accentPickEnabled) {
-            // #591: the accent, switched without patching again.
-            List<String> colors = AccentPick.COLORS;
-            String[] values = new String[colors.size() + 1];
-            values[0] = AccentPick.AS_PATCHED;
-            for (int i = 0; i < colors.size(); i++) values[i + 1] = colors.get(i);
-            addPreference(new ChoicePreference(context, "Accent color", Settings.ACCENT_PICK,
-                    new String[]{"As patched", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"}, values)
-                    .withNote("The color of TikTok's buttons and red text. As patched keeps the one picked "
-                            + "while patching. The follow plus and the unread dots keep that one either way."));
+            // #591: the accent, switched without patching again. Custom lands on the nearest
+            // color the build carries, and the editor says which.
+            addPreference(new ColorPickPreference(context, "Accent color",
+                    "The color of TikTok's buttons and red text. As patched keeps the one picked "
+                            + "while patching. The follow plus and the unread dots keep that one either way.",
+                    Settings.ACCENT_PICK, COLOR_LABELS, colorValues(), AccentPick::landsOn));
+        }
+        if (SettingsStatus.lynxTextPickEnabled) {
+            // #591: the red words on Lynx pages, which take a typed color exactly.
+            addPreference(new ColorPickPreference(context, "Lynx text color",
+                    "The red words on TikTok's Lynx pages, like the suggested searches. As patched "
+                            + "keeps the color picked while patching.",
+                    Settings.LYNX_TEXT_PICK, COLOR_LABELS, colorValues(), null));
         }
         if (SettingsStatus.smallerTextSizesEnabled) {
             // #476: the stops are on TikTok's own page, so this row only says where they are.

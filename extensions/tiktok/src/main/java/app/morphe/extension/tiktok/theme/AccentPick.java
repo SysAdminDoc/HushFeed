@@ -9,7 +9,8 @@ import android.content.res.Resources;
 
 import androidx.annotation.Nullable;
 
-import java.util.Arrays;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 import app.morphe.extension.shared.Utils;
@@ -29,21 +30,31 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * mode's switch, so whichever palette the theme took (standard, high contrast) shows in the
  * picked color. As patched changes nothing.
  *
- * <p>Only the theme's tokens follow the pick: the follow plus, the unread badges, the Lynx text
- * and the like and save colors keep what was picked while patching. The pick is read once per
- * process, so a screen never mixes two colors: it takes effect at the next start. Pausing
- * Hushfeed reads as As patched.
+ * <p>A typed Custom color can't be a style of its own, since a theme only takes colors the APK
+ * carries. The patch adds a spread of hues at three brightnesses, plus grays, each with its
+ * styles like a preset's and named {@code hushfeed_accent_pick_custom<n>} as a color too, and the
+ * typed color takes the nearest of them by eye.
+ *
+ * <p>Only the theme's tokens follow the pick: the follow plus, the unread badges and the like and
+ * save colors keep what was picked while patching, and the Lynx text has a row of its own. The
+ * pick is read once per process, so a screen never mixes two colors: it takes effect at the next
+ * start. Pausing Hushfeed reads as As patched.
  */
 public final class AccentPick {
     static final String HOOK_FAMILY = "accent color";
     static final String NAME_PREFIX = "hushfeed_accent_pick_";
 
+    /** What the Custom colors are named from: {@code hushfeed_accent_pick_custom0} and on. */
+    static final String CUSTOM_KEY = "custom";
+
+    /** The most Custom colors looked for, far past the patch's. */
+    private static final int CUSTOM_LIMIT = 512;
+
     /** The setting's value that keeps the color picked while patching. */
-    public static final String AS_PATCHED = "patched";
+    public static final String AS_PATCHED = AccentColors.AS_PATCHED;
 
     /** The picker's colors, as the patch names their resources, in the order the row lists them. */
-    public static final List<String> COLORS =
-            Arrays.asList("tiktok", "blue", "green", "purple", "orange", "teal");
+    public static final List<String> COLORS = new ArrayList<>(AccentColors.PRESETS.keySet());
 
     /** Nothing picked, read and kept, so the setting isn't read again. */
     private static final String NONE = "";
@@ -52,6 +63,9 @@ public final class AccentPick {
     private static volatile String decided;
     @Nullable
     private static volatile AmoledTheme.Ids ids;
+    /** The Custom colors this build carries, each 0xRRGGBB, looked up once. */
+    @Nullable
+    private static volatile List<Integer> customColors;
 
     private AccentPick() {}
 
@@ -66,11 +80,66 @@ public final class AccentPick {
             // Settings can't load before the app has a context; TikTok builds no screen before then.
             if (Utils.getContext() == null) return null;
             String pick = SettingsStatus.accentPickEnabled ? Settings.ACCENT_PICK.get() : AS_PATCHED;
-            known = COLORS.contains(pick) ? pick : NONE;
+            known = keyFor(pick);
             decided = known;
             if (!known.isEmpty()) HookStatus.bound(HOOK_FAMILY, known);
         }
         return known.isEmpty() ? null : known;
+    }
+
+    /**
+     * The name of the styles a saved value applies: a preset's own, the nearest Custom color's for a
+     * typed color, or {@link #NONE} for As patched and anything else.
+     */
+    static String keyFor(@Nullable String saved) {
+        if (saved == null) return NONE;
+        if (COLORS.contains(saved)) return saved;
+        Integer typed = AccentColors.parse(saved);
+        if (typed == null) return NONE;
+        int index = AccentColors.nearest(typed, customColors());
+        if (index < 0) {
+            // A build patched before Custom came in carries none of its colors.
+            HookStatus.missingMember(HOOK_FAMILY, "color", "res", NAME_PREFIX + CUSTOM_KEY + 0);
+            return NONE;
+        }
+        return CUSTOM_KEY + index;
+    }
+
+    /**
+     * The color a typed [rgb] lands on in this build, which is what the buttons show, or null when
+     * the build carries no Custom colors.
+     */
+    @Nullable
+    public static Integer landsOn(int rgb) {
+        List<Integer> colors = customColors();
+        int index = AccentColors.nearest(rgb, colors);
+        return index < 0 ? null : colors.get(index);
+    }
+
+    private static List<Integer> customColors() {
+        List<Integer> known = customColors;
+        if (known != null) return known;
+        Context context = Utils.getContext();
+        if (context == null) return Collections.emptyList();
+        known = lookUpCustomColors(context.getResources(), context.getPackageName());
+        customColors = known;
+        return known;
+    }
+
+    /** The Custom colors in [packageName], in the patch's order, until a name is missing. */
+    @SuppressWarnings("deprecation")
+    static List<Integer> lookUpCustomColors(Resources resources, String packageName) {
+        List<Integer> colors = new ArrayList<>();
+        try {
+            for (int index = 0; index < CUSTOM_LIMIT; index++) {
+                int id = resources.getIdentifier(NAME_PREFIX + CUSTOM_KEY + index, "color", packageName);
+                if (id == 0) break;
+                colors.add(resources.getColor(id) & 0xFFFFFF);
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(HOOK_FAMILY, "custom colors", failure);
+        }
+        return Collections.unmodifiableList(colors);
     }
 
     /** Points this theme's accent tokens at the picked color. Never throws. */
@@ -110,7 +179,13 @@ public final class AccentPick {
         decided = null;
     }
 
+    static void setCustomColorsForTests(@Nullable List<Integer> colors) {
+        customColors = colors;
+        decided = null;
+    }
+
     static void resetForTests() {
         setForTests(null);
+        customColors = null;
     }
 }

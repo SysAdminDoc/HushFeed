@@ -1,7 +1,8 @@
 {
   "patches": {
     "Accent color": [
-      "ACCENT_PICK"
+      "ACCENT_PICK",
+      "LYNX_TEXT_PICK"
     ],
     "Activity status log": [
       "ACTIVITY_LOG"

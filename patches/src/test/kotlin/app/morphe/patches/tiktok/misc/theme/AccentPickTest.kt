@@ -17,13 +17,17 @@ import org.w3c.dom.Element
 /**
  * The resources behind the Accent color picker in Hushfeed settings (#591): every palette style
  * keeps each picker color's shade of its accent tokens next to them, and each color gets styles
- * pointing the tokens at those shades, under the names the extension looks up.
+ * pointing the tokens at those shades, under the names the extension looks up. Custom adds a
+ * spread of colors a typed one lands on.
  */
 class AccentPickTest {
     @Test
     fun `the picker offers the patch option's colors under the extension's names`() {
-        assertEquals(listOf("tiktok", "blue", "green", "purple", "orange", "teal"), ACCENT_PICKS.keys.toList())
-        assertEquals(ACCENT_PRESETS.values.toList(), ACCENT_PICKS.values.toList())
+        assertEquals(
+            listOf("tiktok", "blue", "green", "purple", "orange", "teal") + (0 until 75).map { "custom$it" },
+            ACCENT_PICKS.keys.toList(),
+        )
+        assertEquals(ACCENT_PRESETS.values.toList() + ACCENT_CUSTOM_COLORS, ACCENT_PICKS.values.toList())
         assertEquals("hushfeed_accent_pick_blue_value_3", accentPickValue("blue", 3))
         assertEquals("hushfeed_accent_pick_blue_token_3", accentPickTokenStyle("blue", 3))
         assertEquals("hushfeed_accent_pick_blue", accentPickStyle("blue"))
@@ -133,6 +137,74 @@ class AccentPickTest {
                 }
             }
         }
+    }
+
+    /**
+     * Custom (#591) lands a typed color on the nearest of these: every hue at three brightnesses,
+     * then three grays. Each is dark enough for the white text TikTok puts on its red buttons.
+     */
+    @Test
+    fun `the Custom colors cover the wheel at three brightnesses, each readable under white text`() {
+        val hues = 360 / ACCENT_CUSTOM_HUE_STEP
+        assertEquals(hues * 3 + 3, ACCENT_CUSTOM_COLORS.size)
+        assertEquals("no color twice", ACCENT_CUSTOM_COLORS.size, ACCENT_CUSTOM_COLORS.toSet().size)
+        ACCENT_CUSTOM_COLORS.forEachIndexed { index, color ->
+            assertTrue(color, Regex("#[0-9A-F]{6}").matches(color))
+            val rgb = color.substring(1).toInt(16)
+            val luminance = relativeLuminance(rgb)
+            val wanted = ACCENT_CUSTOM_LUMINANCE[index % 3]
+            assertEquals("$index $color", wanted, luminance, 0.01)
+            assertTrue("$index $color: white text on it", 1.05 / (luminance + 0.05) >= 3.0)
+            if (index < hues * 3) {
+                val hue = hsl(rgb).h
+                val intended = (index / 3 * ACCENT_CUSTOM_HUE_STEP).toDouble()
+                val off = minOf(Math.abs(hue - intended), 360 - Math.abs(hue - intended))
+                assertTrue("$index $color has hue $hue, not $intended", off <= 3.0)
+            } else {
+                assertEquals("$index $color is a gray", 0.0, hsl(rgb).s, 0.0)
+            }
+        }
+    }
+
+    @Test
+    fun `each Custom color is a color resource under its key, in order`() {
+        val lines = accentCustomColorEntries().trimEnd().lines()
+        assertEquals(ACCENT_CUSTOM_COLORS.size, lines.size)
+        lines.forEachIndexed { index, line ->
+            assertEquals(
+                "    <color name=\"hushfeed_accent_pick_custom$index\">${ACCENT_CUSTOM_COLORS[index].lowercase()}</color>",
+                line,
+            )
+        }
+        assertEquals("custom3", accentCustomKey(3))
+    }
+
+    @Test
+    fun `an APK already holding a Custom color name is refused, and they never read as Lynx names`() {
+        val res = java.io.File.createTempFile("res", "").apply { delete(); mkdirs() }
+        try {
+            val (plain, _) = wallpaperColorPaths(res, ACCENT_PICK_PREFIX)
+            plain.parentFile.mkdirs()
+            plain.writeText("<resources>\n    <color name=\"white\">#ffffffff</color>\n</resources>\n")
+            appendColorEntries(plain, accentCustomColorEntries())
+            assertEquals("one closing tag", 1, Regex("</resources>").findAll(plain.readText()).count())
+            try {
+                wallpaperColorPaths(res, ACCENT_PICK_PREFIX)
+                org.junit.Assert.fail("accepted a second set of Custom colors")
+            } catch (refusal: app.morphe.patcher.patch.PatchException) {
+                assertTrue(refusal.message, refusal.message!!.endsWith("Nothing was changed."))
+            }
+            wallpaperColorPaths(res, LYNX_COLOR_PREFIX)
+        } finally {
+            res.deleteRecursively()
+        }
+    }
+
+    /** The extension's Lynx text color works the same shade out at runtime, so both pin one value. */
+    @Test
+    fun `the Lynx dark red under blue is the value the extension works out`() {
+        assertEquals("#5790fb", accentShade("#FF576F", "#2D7FF9"))
+        assertEquals("#0a6fd8", accentShade("#E10543", "#2D7FF9"))
     }
 
     private fun items(styles: Document, style: String): List<Pair<String, String>> =

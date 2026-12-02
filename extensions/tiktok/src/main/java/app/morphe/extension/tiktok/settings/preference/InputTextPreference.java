@@ -149,7 +149,7 @@ public class InputTextPreference extends EditTextPreference {
         } else if (value.length() > VALUE_DISPLAY_LIMIT) {
             shown = value.substring(0, VALUE_DISPLAY_LIMIT).trim() + "…";
         } else {
-            shown = value;
+            shown = shownValue(value);
         }
         String summary = baseSummary + "\n" + L10n.f(getContext(), "Current: %1$s", shown);
         String extra = note == null ? null : note.line(value == null ? "" : value);
@@ -163,6 +163,15 @@ public class InputTextPreference extends EditTextPreference {
         }
         built = summary;
         super.setSummary(summary + tail);
+    }
+
+    /**
+     * How a short saved value reads on the row's "Current:" line. A subclass whose values are
+     * names answers with what each is called; this runs from the constructor too, before a
+     * subclass has set its own fields.
+     */
+    protected String shownValue(String value) {
+        return value;
     }
 
     /**

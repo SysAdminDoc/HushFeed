@@ -52,7 +52,8 @@ val accentColorPatch = resourcePatch(
         "phone's wallpaper theme on Android 12 and up. Unread dots and counts change with it. " +
         "Warnings stay red, and so can icons with the red drawn in. The feed's like heart and save " +
         "bookmark can take colors of their own. The buttons and red text can switch between " +
-        "TikTok's red and the five colors later in Hushfeed settings > App, without patching again.",
+        "TikTok's red, the five colors and a color of your own later in Hushfeed settings > App, " +
+        "without patching again, and so can the text on Lynx pages.",
     default = false,
 ) {
     category("Interface")
@@ -96,13 +97,15 @@ val accentColorPatch = resourcePatch(
         key = "inAppPicker",
         default = true,
         title = "Picker in Hushfeed settings",
-        description = "Adds Accent color to Hushfeed settings > App, so the buttons and red text " +
-            "can take TikTok's red or one of the five colors without patching again. Turn this " +
-            "off if a 32-bit Morphe Manager runs out of memory: the color above then stays.",
+        description = "Adds Accent color and Lynx text color to Hushfeed settings > App, so the " +
+            "buttons, the red text and the text on Lynx pages can take TikTok's red, one of the five " +
+            "colors or a color of your own without patching again. Turn this off if a 32-bit Morphe " +
+            "Manager runs out of memory: the color above then stays.",
         required = false,
     )
-    // The text on Lynx pages, the search page's suggested words among them, carries its own colors (#163).
-    dependsOn(lynxTextAccentPatch { followWallpaper == true || solidAccent(accent) != TIKTOK_ACCENT })
+    // The text on Lynx pages, the search page's suggested words among them, carries its own colors
+    // (#163). With the picker its hooks are in whatever was picked here, for Lynx text color (#591).
+    dependsOn(lynxTextAccentPatch { followWallpaper == true || solidAccent(accent) != TIKTOK_ACCENT || inAppPicker != false })
     // The picker in Hushfeed settings rides AMOLED dark mode's theme hooks (#591).
     dependsOn(accentPickSwitchPatch { inAppPicker != false })
     execute {

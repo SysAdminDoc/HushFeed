@@ -153,9 +153,11 @@ public class Settings extends BaseSettings {
     // every dark mode black (#521). Off keeps TikTok's own dark grays (#372). A phone that had it
     // on under the old default keeps it on (migrateAmoledDefault).
     public static final BooleanSetting AMOLED_DARK_MODE = new BooleanSetting("amoled_dark_mode", FALSE, true);
-    // The accent picked in settings (#591): a color AccentPick names, or "patched" for the one
-    // picked while patching. Read as TikTok starts.
+    // The accent picked in settings (#591): a color AccentPick names, a color code for Custom, or
+    // "patched" for the one picked while patching. Read as TikTok starts.
     public static final StringSetting ACCENT_PICK = new StringSetting("accent_pick", "patched", true);
+    // The color of the red text on Lynx pages (#591), picked the same way. Read as TikTok starts.
+    public static final StringSetting LYNX_TEXT_PICK = new StringSetting("lynx_text_pick", "patched", true);
     // TikTok Lite only: its own dark theme, which nothing in Lite lets you pick (#543). Off leaves
     // Lite on the mode it saved, light unless something saved another.
     public static final BooleanSetting LITE_DARK_MODE = new BooleanSetting("lite_dark_mode", FALSE, true);

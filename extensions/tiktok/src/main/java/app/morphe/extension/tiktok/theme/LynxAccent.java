@@ -7,11 +7,16 @@ package app.morphe.extension.tiktok.theme;
 import android.content.Context;
 import android.content.res.Resources;
 
+import androidx.annotation.Nullable;
+
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * The accent for text on TikTok's Lynx pages, the "You may like" words in search among them (#163).
@@ -23,10 +28,23 @@ import app.morphe.extension.shared.Utils;
  * the preset's shade, or with Follow the wallpaper the system accent step on Android 12 and up.
  * A color without such a name, or one that isn't solid, stays as the page asked. Like the rest
  * of Accent color this is part of the build, so pausing Hushfeed leaves it.
+ *
+ * <p>Lynx text color in Hushfeed settings (#591) comes first when it isn't As patched: the two
+ * reds take that color's shade of them, worked out here, so a typed color shows exactly. It's read
+ * once per process, like the accent picker's, and pausing Hushfeed reads as As patched.
  */
 public final class LynxAccent {
     /** What the patch names each color a Lynx red becomes. */
     static final String PREFIX = "hushfeed_lynx_";
+
+    /** The reds Lynx pages draw text in: the "You may like" words on dark, then on light. */
+    static final int DARK_TEXT_RED = 0xFF576F;
+    static final int LIGHT_TEXT_RED = 0xE10543;
+
+    /** The Lynx text color picked in settings as 0xRRGGBB, null for As patched, once decided. */
+    @Nullable
+    private static volatile Integer picked;
+    private static volatile boolean pickDecided;
 
     /** Where the colors come from: the app's resources, or a stand-in in the tests. */
     interface Palette {
@@ -48,6 +66,11 @@ public final class LynxAccent {
     public static int color(int argb) {
         if ((argb >>> 24) != 0xFF) return argb;
         try {
+            Integer target = pick();
+            if (target != null) {
+                int rgb = argb & 0xFFFFFF;
+                return rgb == DARK_TEXT_RED || rgb == LIGHT_TEXT_RED ? AccentColors.shade(argb, target) : argb;
+            }
             Palette source = palette();
             if (source == null) return argb;
             int id = idFor(source, argb & 0xFFFFFF);
@@ -85,9 +108,34 @@ public final class LynxAccent {
         return palette;
     }
 
-    /** Only for the tests, which say which colors exist. Null puts the app's resources back. */
+    /** The color picked in Lynx text color, or null for As patched, a build without the row or a paused Hushfeed. */
+    @Nullable
+    private static Integer pick() {
+        if (pickDecided) return picked;
+        // Settings can't load before the app has a context; no Lynx page draws before then.
+        if (Utils.getContext() == null) return null;
+        Integer color = AccentColors.colorOf(SettingsStatus.lynxTextPickEnabled
+                ? Settings.LYNX_TEXT_PICK.get() : AccentColors.AS_PATCHED);
+        picked = color;
+        pickDecided = true;
+        if (color != null) HookStatus.bound("lynx text color", AccentColors.hex(color));
+        return color;
+    }
+
+    /**
+     * Only for the tests, which say which colors exist. Null puts the app's resources back. It
+     * stands in for the setting too: As patched with a palette, until {@link #setPickForTests}.
+     */
     static synchronized void setPaletteForTests(Palette source) {
         palette = source;
         ids.clear();
+        picked = null;
+        pickDecided = source != null;
+    }
+
+    /** Only for the tests: the color picked in Lynx text color, null for As patched. */
+    static void setPickForTests(@Nullable Integer color) {
+        picked = color;
+        pickDecided = true;
     }
 }

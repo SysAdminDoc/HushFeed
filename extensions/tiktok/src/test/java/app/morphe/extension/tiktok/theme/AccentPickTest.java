@@ -16,7 +16,6 @@ import static org.junit.Assert.assertTrue;
 import android.app.Application;
 import android.app.Dialog;
 import android.content.res.Resources;
-import android.preference.ListPreference;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
 
@@ -26,10 +25,11 @@ import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.categories.ExtensionPreferenceCategory;
 
-import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
@@ -67,8 +67,10 @@ public class AccentPickTest {
         AccentPick.resetForTests();
         AmoledTheme.resetForTests();
         SettingsStatus.accentPickEnabled = false;
+        SettingsStatus.lynxTextPickEnabled = false;
         PausedProcess.set(false);
         Settings.ACCENT_PICK.resetToDefault();
+        Settings.LYNX_TEXT_PICK.resetToDefault();
         Utils.setContext(RuntimeEnvironment.getApplication());
         HookStatus.clear();
     }
@@ -257,7 +259,67 @@ public class AccentPickTest {
         assertSame(AmoledTheme.Ids.NONE, AccentPick.lookUp(app().getResources(), app().getPackageName(), "blue"));
     }
 
-    /** The row is on App > Appearance only in a build with the picker, after As patched the six colors. */
+    /** A typed color takes the styles of the Custom color nearest it, which is what the editor shows. */
+    @Test public void aTypedColorTakesTheNearestCustomColor() {
+        AccentPick.setCustomColorsForTests(List.of(0xC81E1E, 0x1EA01E, 0x1E3CC8, 0x6E6E6E));
+        Settings.ACCENT_PICK.save("#1020F0");
+        AccentPick.setForTests(lightPick());
+        assertEquals("custom2", AccentPick.picked());
+        assertEquals(Integer.valueOf(0x1E3CC8), AccentPick.landsOn(0x1020F0));
+
+        AccentPick.setCustomColorsForTests(List.of(0xC81E1E, 0x1EA01E, 0x1E3CC8, 0x6E6E6E));
+        Settings.ACCENT_PICK.save("7A7F85");
+        assertEquals("a gray lands on the gray", "custom3", AccentPick.picked());
+
+        // A preset is still its own style, never a Custom color.
+        AccentPick.setCustomColorsForTests(List.of(0x2D7FF9));
+        Settings.ACCENT_PICK.save("blue");
+        assertEquals("blue", AccentPick.picked());
+    }
+
+    @Test public void aTypedColorInABuildWithoutCustomColorsChangesNothingAndSaysWhy() {
+        AccentPick.setCustomColorsForTests(List.of());
+        pick("#1020F0");
+        assertNull(AccentPick.picked());
+        assertNull(AccentPick.landsOn(0x1020F0));
+        assertTrue(HookStatus.missing(AccentPick.HOOK_FAMILY).toString(),
+                HookStatus.missing(AccentPick.HOOK_FAMILY).toString().contains("hushfeed_accent_pick_custom0"));
+    }
+
+    @Test
+    @SuppressWarnings("deprecation")
+    public void theCustomColorsAreReadInOrderUntilANameIsMissing() {
+        Map<String, Integer> named = new HashMap<>();
+        named.put("hushfeed_accent_pick_custom0", 0x7f060001);
+        named.put("hushfeed_accent_pick_custom1", 0x7f060002);
+        named.put("hushfeed_accent_pick_custom3", 0x7f060004);
+        Map<Integer, Integer> colors = new HashMap<>();
+        colors.put(0x7f060001, 0xFFC81E1E);
+        colors.put(0x7f060002, 0xFF1E3CC8);
+        Resources base = app().getResources();
+        Resources resources = new Resources(base.getAssets(), base.getDisplayMetrics(), base.getConfiguration()) {
+            @Override
+            public int getIdentifier(String name, String defType, String defPackage) {
+                assertEquals("color", defType);
+                Integer id = named.get(name);
+                return id == null ? 0 : id;
+            }
+
+            @Override
+            public int getColor(int id) {
+                return colors.get(id);
+            }
+        };
+
+        assertEquals(List.of(0xC81E1E, 0x1E3CC8),
+                AccentPick.lookUpCustomColors(resources, "com.zhiliaoapp.musically"));
+        assertEquals(List.of(), AccentPick.lookUpCustomColors(app().getResources(), app().getPackageName()));
+    }
+
+    /**
+     * The row is on App > Appearance only in a build with the picker: As patched and the six colors,
+     * then Custom. Lynx text color follows it in a build whose patch added it.
+     */
     @Test public void theAppPageShowsThePickerOnlyWhenThePatchPutItIn() {
         try (var owner = Robolectric.buildActivity(
                 app.morphe.extension.tiktok.interaction.GestureActionsTest.TestActivity.class).setup()) {
@@ -267,19 +329,33 @@ public class AccentPickTest {
             var without = activity.getPreferenceManager().createPreferenceScreen(activity);
             new ExtensionPreferenceCategory(activity, without);
             assertNull(without.findPreference(Settings.ACCENT_PICK.key));
+            assertNull(without.findPreference(Settings.LYNX_TEXT_PICK.key));
 
             SettingsStatus.accentPickEnabled = true;
             assertTrue("the App page has something on it", ExtensionPreferenceCategory.isAvailable());
             var with = activity.getPreferenceManager().createPreferenceScreen(activity);
             new ExtensionPreferenceCategory(activity, with);
-            ListPreference row = (ListPreference) with.findPreference(Settings.ACCENT_PICK.key);
-            assertNotNull(row);
+            assertTrue(with.findPreference(Settings.ACCENT_PICK.key) instanceof ColorPickPreference);
+            ColorPickPreference row = (ColorPickPreference) with.findPreference(Settings.ACCENT_PICK.key);
             assertEquals("Accent color", row.getTitle().toString());
-            assertEquals(Arrays.asList("patched", "tiktok", "blue", "green", "purple", "orange", "teal"),
-                    Arrays.asList(Arrays.stream(row.getEntryValues()).map(CharSequence::toString).toArray()));
-            assertEquals(Arrays.asList("As patched", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"),
-                    Arrays.asList(Arrays.stream(row.getEntries()).map(CharSequence::toString).toArray()));
             assertTrue(row.getSummary().toString(), row.getSummary().toString().contains("Restart TikTok"));
+            assertTrue(row.getSummary().toString(), row.getSummary().toString().contains("Current: As patched"));
+            assertNull("Lynx text color needs its own switch", with.findPreference(Settings.LYNX_TEXT_PICK.key));
+
+            SettingsStatus.accentPickEnabled = false;
+            SettingsStatus.lynxTextPickEnabled = true;
+            assertTrue("Lynx text color alone fills the App page", ExtensionPreferenceCategory.isAvailable());
+            SettingsStatus.accentPickEnabled = true;
+            Settings.LYNX_TEXT_PICK.save("#2d7ff9");
+            var both = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new ExtensionPreferenceCategory(activity, both);
+            assertTrue(both.findPreference(Settings.LYNX_TEXT_PICK.key) instanceof ColorPickPreference);
+            ColorPickPreference lynx = (ColorPickPreference) both.findPreference(Settings.LYNX_TEXT_PICK.key);
+            assertEquals("Lynx text color", lynx.getTitle().toString());
+            assertTrue(lynx.getSummary().toString(), lynx.getSummary().toString().contains("Restart TikTok"));
+            assertTrue(lynx.getSummary().toString(), lynx.getSummary().toString().contains("Current: #2D7FF9"));
+            assertEquals("right after Accent color",
+                    both.findPreference(Settings.ACCENT_PICK.key).getOrder() + 1, lynx.getOrder());
         }
     }
 }

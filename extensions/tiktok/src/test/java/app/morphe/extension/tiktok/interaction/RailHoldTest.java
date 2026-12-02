@@ -240,6 +240,25 @@ public class RailHoldTest {
     }
 
     /**
+     * #499: a hold on Like, beside the save button, ran TikTok's own long press like, so letting
+     * go liked the video. With the save-on-hold switch on that press is taken and does nothing;
+     * a tap still likes, and with the switch off TikTok's long press stands.
+     */
+    @Test public void aHoldOnLikeNeverLikesWhileHoldsSave() {
+        boolean wasEnabled = SettingsStatus.advancedDownloadsEnabled;
+        try {
+            SettingsStatus.advancedDownloadsEnabled = true;
+            assertFalse("switched off, TikTok's long press stands", RailHold.likeHoldTaken());
+            Settings.HOLD_SAVE_TO_DOWNLOAD.save(true);
+            assertTrue("switched on, the press is taken", RailHold.likeHoldTaken());
+            SettingsStatus.advancedDownloadsEnabled = false;
+            assertFalse("not without the download patch", RailHold.likeHoldTaken());
+        } finally {
+            SettingsStatus.advancedDownloadsEnabled = wasEnabled;
+        }
+    }
+
+    /**
      * #499: some accounts only get Favorites' long press for a press on the icon or its count.
      * With the save-on-hold switch on, a press anywhere on the button counts.
      */

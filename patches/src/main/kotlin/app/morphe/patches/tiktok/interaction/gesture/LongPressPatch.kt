@@ -232,6 +232,9 @@ val longPressPatch = bytecodePatch(
             letFavoritesHitTestSignedOut()
             letFavoritesHitTestTakeTheButton()
         }
+        // A hold on Like, beside the save button, ran TikTok's own long press like, which liked
+        // the video as the press ended. With the hold save on, that press does nothing (#499).
+        LikeLongPressFingerprint.method.takeLikeHoldWhenSaving()
         ShareViewCreatedFingerprint.method.routeLongClicks("setShareLongClick")
         // A creator's videos can get For You's full long-press menu instead of the small sheet (#120).
         LongPressSceneFingerprint.method.aliasProfileLongPressScene()

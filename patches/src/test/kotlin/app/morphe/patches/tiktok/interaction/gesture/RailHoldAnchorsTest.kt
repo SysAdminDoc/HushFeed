@@ -276,6 +276,39 @@ class RailHoldAnchorsTest {
         }
     }
 
+    /**
+     * #499: a hold on Like, beside the save button, ran TikTok's long press like. It's one method,
+     * with a local for the take's answer, and a timer marks the press long before calling it, so a
+     * press it answers as handled never ends as a tap.
+     */
+    @Test
+    fun `Like's long press is one method a timer calls after marking the press long, on every fixture`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val taken = build.methods.filter { (classDef, method) -> LikeLongPressFingerprint.takes(method, classDef) }.toList()
+            assertEquals("${apk.name}: ${taken.map { it.second.name }}", 1, taken.size)
+            val press = taken.single().second
+            val implementation = press.implementation!!
+            assertTrue("${apk.name}: ${press.name} has no local for the answer",
+                implementation.registerCount > press.parameterTypes.size + 1)
+            val timers = build.methods.filter { (classDef, method) ->
+                method.name == "run" && "Ljava/lang/Runnable;" in classDef.interfaces &&
+                    method.implementation?.instructions?.toList()?.let { instructions ->
+                        val call = instructions.indexOfFirst { instruction ->
+                            instruction.getReference<MethodReference>()?.let {
+                                it.definingClass == DIGG_CLASS && it.name == press.name &&
+                                    it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;")
+                            } == true
+                        }
+                        call > 0 && instructions.take(call).any {
+                            it.opcode == Opcode.IPUT_BOOLEAN && it.getReference<FieldReference>()?.definingClass == DIGG_CLASS
+                        }
+                    } == true
+            }.toList()
+            assertTrue("${apk.name}: no timer marks the press long before ${press.name}", timers.isNotEmpty())
+        }
+    }
+
     @Test
     fun `the patch answers the three asks and skips each button's menu`() {
         val root = File("src/main/kotlin").takeIf { it.isDirectory } ?: File("patches/src/main/kotlin")

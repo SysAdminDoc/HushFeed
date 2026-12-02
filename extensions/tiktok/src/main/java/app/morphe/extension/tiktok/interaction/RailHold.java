@@ -13,6 +13,7 @@ import android.view.ViewConfiguration;
 import java.util.Map;
 import java.util.WeakHashMap;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.BooleanSetting;
@@ -252,6 +253,20 @@ public final class RailHold {
     static boolean holdDownloads() {
         return Settings.HOLD_SAVE_TO_DOWNLOAD.get() && SettingsStatus.advancedDownloadsEnabled
                 && !HushfeedPause.isPaused();
+    }
+
+    /**
+     * TikTok's long press on Like, its like panel or a plain like, which liked the video as a
+     * hold there beside the save button ended (#499). While a hold saves the video, the press is
+     * taken: nothing opens and letting go doesn't like it. A tap still likes, and with the switch
+     * off TikTok's long press stands.
+     */
+    public static boolean likeHoldTaken() {
+        HookStatus.bound(FAMILY, "like long press");
+        if (!holdDownloads()) return false;
+        HookStatus.bound(FAMILY, "like long press taken");
+        Logger.printDebug(() -> "Rail hold: a long press on Like is taken while a hold saves the video");
+        return true;
     }
 
     /** Where TikTok gives the Share button, or one of its children, its long press. */

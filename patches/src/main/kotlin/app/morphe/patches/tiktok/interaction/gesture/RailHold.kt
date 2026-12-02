@@ -43,6 +43,8 @@ internal const val EDGE_SPEEDUP_ABILITY = "Lcom/ss/android/ugc/aweme/feed/longvi
 internal const val FAVORITES_TOUCH_LABEL = "getQuickFavoriteOnTouchDelegate"
 internal const val VIDEO_FAVORITE_ASSEM = "Lcom/ss/android/ugc/aweme/feed/favorite/VideoFavoriteAssem;"
 internal const val FAVORITES_BIND_LABEL = "VideoFavoriteAssem onBind"
+internal const val LIKE_LONG_PRESS_LOG = "Long press detected on digg button for aweme: "
+internal const val LIKE_LONG_PRESS_ROLLBACK = "long press rollback to click like: "
 private const val VIEW = "Landroid/view/View;"
 private const val ON_CLICK = "Landroid/view/View\$OnClickListener;"
 private const val ON_LONG_CLICK = "Landroid/view/View\$OnLongClickListener;"
@@ -434,6 +436,30 @@ internal fun MutableMethod.answerRailHitTests() {
         )
     }
 }
+
+/**
+ * TikTok's long press on Like: its like panel, which likes the video as the press ends, or a
+ * plain like where the panel is off ("long press rollback to click like"). Its touch listener
+ * and its long-click listener both call it, the first after marking the press as a long one so
+ * letting go isn't a tap. Two of its log lines pick it out of the class.
+ */
+internal object LikeLongPressFingerprint : Fingerprint(
+    definingClass = DIGG_CLASS,
+    returnType = "Z",
+    parameters = listOf(VIEW),
+    strings = listOf(LIKE_LONG_PRESS_LOG, LIKE_LONG_PRESS_ROLLBACK),
+)
+
+/**
+ * Answers TikTok's long press on Like as handled, before it likes or opens anything, while a
+ * hold saves the video (#499): a hold there beside the save button liked the video as it ended.
+ */
+internal fun MutableMethod.takeLikeHoldWhenSaving() =
+    guardAtEntry(
+        "Long-press controls",
+        "invoke-static {}, $RAIL_HOLD_EXTENSION->likeHoldTaken()Z",
+        "const/4 v0, 0x1\nreturn v0",
+    )
 
 /** Returns from the Comment button's long press before the emoji row when the press is held. */
 internal fun MutableMethod.skipCommentMenuWhenHeld() =

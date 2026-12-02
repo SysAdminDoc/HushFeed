@@ -8,6 +8,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
@@ -133,6 +134,38 @@ class RailHoldHookTest {
     @Test
     fun `a hold check that stopped asking a button is refused`() {
         assertThrows(PatchException::class.java) { holdCheck(withFavorites = false).answerRailHitTests() }
+    }
+
+    @Test
+    fun `Like's long press answers handled before anything of TikTok's runs when the extension says so`() {
+        val method = method(DIGG_CLASS, "is", listOf("Landroid/view/View;"), "Z", 11, """
+            const/4 v3, 0x0
+            const-string v0, "$LIKE_LONG_PRESS_LOG"
+            if-eqz p1, :done
+            const-string v0, "$LIKE_LONG_PRESS_ROLLBACK"
+            const/4 v3, 0x1
+            :done
+            return v3
+        """)
+        val before = method.implementation!!.instructions.toList()
+        val kept = branches(before)
+
+        method.takeLikeHoldWhenSaving()
+
+        val after = method.implementation!!.instructions.toList()
+        assertExtensionCall(after[0], "likeHoldTaken", listOf(), "Z")
+        assertEquals(0, (after[1] as OneRegisterInstruction).registerA)
+        assertEquals(Opcode.IF_EQZ, after[2].opcode)
+        assertEquals(0, (after[2] as OneRegisterInstruction).registerA)
+        assertEquals(Opcode.CONST_4, after[3].opcode)
+        assertEquals("taken, the press counts as handled", 1, (after[3] as NarrowLiteralInstruction).narrowLiteral)
+        assertEquals(0, (after[3] as OneRegisterInstruction).registerA)
+        assertEquals(Opcode.RETURN, after[4].opcode)
+        assertEquals(0, (after[4] as OneRegisterInstruction).registerA)
+        assertEquals("no take goes on to TikTok's first instruction", Opcode.NOP, after[after.targetOf(2)].opcode)
+        assertEquals(after.targetOf(2) + 1, after.indexOfFirst { it === before[0] })
+        before.forEachIndexed { index, instruction -> assertSame(instruction, after[after.size - before.size + index]) }
+        assertBranchesKept(kept, after)
     }
 
     @Test

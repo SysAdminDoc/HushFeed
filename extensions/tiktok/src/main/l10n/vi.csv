@@ -3292,3 +3292,12 @@ Three letters,Ba chữ cái
 Keep two letters for,Giữ hai chữ cái cho
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Các quốc gia giữ hai chữ cái khi chọn Ba chữ cái. Ngăn cách các mã bằng dấu phẩy, như FJ, PNG."
 "%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s không phải mã quốc gia. Dùng hai hoặc ba chữ cái, như FJ hoặc FJI."
+Accent color,Màu nhấn
+The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.,Màu của các nút và chữ đỏ trong TikTok. Như khi vá giữ màu đã chọn khi vá. Dấu cộng theo dõi và các chấm chưa đọc luôn giữ màu đó.
+As patched,Như khi vá
+TikTok red,Đỏ TikTok
+Blue,Xanh dương
+Green,Xanh lá
+Purple,Tím
+Orange,Cam
+Teal,Xanh mòng két

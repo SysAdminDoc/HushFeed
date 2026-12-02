@@ -33,7 +33,10 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * <p>The answer is read once per process, so a screen never mixes the two looks: the switch
  * takes effect at the next start. Pausing Hushfeed reads as off. A build patched without the
  * switch (the patch's inAppSwitch option off, for 32-bit Managers) has none of those hooks and
- * stays on.
+ * stays on, unless Accent color's picker put them in.
+ *
+ * <p>The same hooks hand every theme to {@link AccentPick} after the grays, which applies the
+ * accent color picked in Hushfeed settings (#591).
  */
 public final class AmoledTheme {
     static final String HOOK_FAMILY = "amoled dark mode";
@@ -101,7 +104,7 @@ public final class AmoledTheme {
 
     /** Called right after a Dialog's constructor, before its window reads the theme. */
     public static void dialog(Dialog dialog) {
-        if (dialog == null || !restoring()) return;
+        if (dialog == null || !themed()) return;
         try {
             restore(dialog.getContext());
         } catch (Throwable failure) {
@@ -111,7 +114,7 @@ public final class AmoledTheme {
 
     /** Called at the end of AppCompatActivity's setTheme with the activity. */
     public static void restore(Context context) {
-        if (context == null || !restoring()) return;
+        if (context == null || !themed()) return;
         try {
             restore(context.getTheme());
         } catch (Throwable failure) {
@@ -119,16 +122,27 @@ public final class AmoledTheme {
         }
     }
 
-    /** Puts TikTok's own value back on each surface this theme sets. Never throws. */
+    /**
+     * Puts TikTok's own value back on each surface this theme sets, then the picked accent on
+     * its tokens. Never throws.
+     */
     public static void restore(Resources.Theme theme) {
-        if (theme == null || !restoring()) return;
-        try {
-            for (int style : plan(theme, ids(theme.getResources()))) {
-                theme.applyStyle(style, true);
+        if (theme == null) return;
+        if (restoring()) {
+            try {
+                for (int style : plan(theme, ids(theme.getResources()))) {
+                    theme.applyStyle(style, true);
+                }
+            } catch (Throwable failure) {
+                HookStatus.threw(HOOK_FAMILY, "applyStyle", failure);
             }
-        } catch (Throwable failure) {
-            HookStatus.threw(HOOK_FAMILY, "applyStyle", failure);
         }
+        AccentPick.apply(theme);
+    }
+
+    /** Whether the themes TikTok builds get anything: TikTok's grays back, or a picked accent. */
+    static boolean themed() {
+        return restoring() || AccentPick.picked() != null;
     }
 
     /**
@@ -170,14 +184,23 @@ public final class AmoledTheme {
     }
 
     /** The restore resources in [packageName], numbered from 0 until one is missing. */
-    @SuppressWarnings("DiscouragedApi")
     static Ids lookUp(Resources resources, String packageName) {
+        return lookUpNamed(resources, packageName, STOCK_ATTRIBUTE, RESTORE_STYLE, RESTORE_ALL_STYLE);
+    }
+
+    /**
+     * Attributes named [attributePrefix] and styles named [stylePrefix] plus a number, from 0
+     * until one is missing, and the style named [allStyle] that does them all.
+     */
+    @SuppressWarnings("DiscouragedApi")
+    static Ids lookUpNamed(Resources resources, String packageName, String attributePrefix, String stylePrefix,
+            String allStyle) {
         int[] stock = new int[MAX_SURFACES];
         int[] restore = new int[MAX_SURFACES];
         int count = 0;
         while (count < MAX_SURFACES) {
-            int attribute = resources.getIdentifier(STOCK_ATTRIBUTE + count, "attr", packageName);
-            int style = resources.getIdentifier(RESTORE_STYLE + count, "style", packageName);
+            int attribute = resources.getIdentifier(attributePrefix + count, "attr", packageName);
+            int style = resources.getIdentifier(stylePrefix + count, "style", packageName);
             if (attribute == 0 || style == 0) break;
             stock[count] = attribute;
             restore[count] = style;
@@ -188,8 +211,7 @@ public final class AmoledTheme {
         int[] restoreStyles = new int[count];
         System.arraycopy(stock, 0, stockAttributes, 0, count);
         System.arraycopy(restore, 0, restoreStyles, 0, count);
-        return new Ids(stockAttributes, restoreStyles,
-                resources.getIdentifier(RESTORE_ALL_STYLE, "style", packageName));
+        return new Ids(stockAttributes, restoreStyles, resources.getIdentifier(allStyle, "style", packageName));
     }
 
     /**

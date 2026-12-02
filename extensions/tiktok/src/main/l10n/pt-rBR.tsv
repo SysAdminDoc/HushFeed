@@ -3618,3 +3618,21 @@ Keep two letters for	Manter duas letras para
 Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	Países que mantêm as duas letras com Três letras escolhido. Separe os códigos com vírgulas, como FJ, PNG.
 # context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
 %1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s não é um código de país. Use duas ou três letras, como FJ ou FJI.
+# context: Settings > App, a picker under Appearance: the color of TikTok's buttons and red text, changed here without patching again
+Accent color	Cor de destaque
+# context: Summary of the row above. As patched is a choice of Accent color. The follow plus is the small plus on a creator's picture; the unread dots are the red dots on unread things
+The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.	A cor dos botões e do texto vermelho do TikTok. Como no patch mantém a escolhida ao aplicar o patch. O mais de seguir e os pontos de não lido mantêm essa cor de qualquer forma.
+# context: A choice of Accent color: keeps the color picked while patching
+As patched	Como no patch
+# context: A choice of Accent color: TikTok's own red
+TikTok red	Vermelho do TikTok
+# context: A choice of Accent color
+Blue	Azul
+# context: A choice of Accent color
+Green	Verde
+# context: A choice of Accent color
+Purple	Roxo
+# context: A choice of Accent color
+Orange	Laranja
+# context: A choice of Accent color: a blue green
+Teal	Verde-azulado

@@ -77,7 +77,7 @@
     },
     {
       "name": "Accent color",
-      "description": "Swaps the red of TikTok's main buttons and red text for blue, green, purple, orange, teal or a color code you type in this patch's options, or for the color of the phone's wallpaper theme on Android 12 and up. Unread dots and counts change with it. Warnings stay red, and so can icons with the red drawn in. The feed's like heart and save bookmark can take colors of their own. It's built in while patching, so only patching again without it undoes it.",
+      "description": "Swaps the red of TikTok's main buttons and red text for blue, green, purple, orange, teal or a color code you type in this patch's options, or for the color of the phone's wallpaper theme on Android 12 and up. Unread dots and counts change with it. Warnings stay red, and so can icons with the red drawn in. The feed's like heart and save bookmark can take colors of their own. The buttons and red text can switch between TikTok's red and the five colors later in Hushfeed settings > App, without patching again.",
       "category": "Interface",
       "use": false,
       "dependencies": [
@@ -168,6 +168,24 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "inAppPicker",
+          "title": "Picker in Hushfeed settings",
+          "description": "Adds Accent color to Hushfeed settings > App, so the buttons and red text can take TikTok's red or one of the five colors without patching again. Turn this off if a 32-bit Morphe Manager runs out of memory: the color above then stays.",
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
+          "values": null
+        },
+        {
+          "key": "accent_pick",
+          "title": "Default: accent pick",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "patched",
           "values": null
         }
       ]

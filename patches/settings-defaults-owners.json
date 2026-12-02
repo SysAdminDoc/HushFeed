@@ -1,5 +1,8 @@
 {
   "patches": {
+    "Accent color": [
+      "ACCENT_PICK"
+    ],
     "Activity status log": [
       "ACTIVITY_LOG"
     ],

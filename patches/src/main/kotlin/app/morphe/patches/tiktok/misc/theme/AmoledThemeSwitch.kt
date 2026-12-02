@@ -277,6 +277,23 @@ internal fun hookAmoledThemeSwitch(): AmoledThemeSwitchSites {
 }
 
 /**
+ * The theme hooks, put in once however many patches ask for them: AMOLED dark mode's switch and
+ * Accent color's picker (#591) both ride them. Null when an earlier patch of this run already put
+ * them in, which AppCompatActivity's setTheme calling the extension shows: a second pass would
+ * find no applyStyle left to swap and wrap every hooked dialog twice.
+ */
+internal fun hookThemeSwitchesOnce(): AmoledThemeSwitchSites? =
+    if (themeHooksIn()) null else hookAmoledThemeSwitch()
+
+/** Whether AppCompatActivity's setTheme already hands the activity to the extension. */
+internal fun themeHooksIn(): Boolean {
+    val activity = AppCompatSetThemeFingerprint.matchAllOrNull().orEmpty().singleOrNull() ?: return false
+    return activity.method.implementation?.instructions?.any {
+        it.getReference<MethodReference>()?.toString() == ACTIVITY_RESTORE_HOOK
+    } == true
+}
+
+/**
  * The switch for AMOLED dark theme in Hushfeed settings, and the hooks it drives (#372), while
  * [active] (the patch's inAppSwitch option). Left out, it changes nothing: its hooks rebuild
  * about 700 of TikTok's classes, the most of any Hushfeed patch, and a 32-bit Morphe Manager
@@ -286,7 +303,7 @@ internal fun amoledThemeSwitchPatch(active: () -> Boolean) = bytecodePatch {
     dependsOn(settingsPatch, sharedExtensionPatch)
     execute {
         if (!active()) return@execute
-        hookAmoledThemeSwitch()
+        hookThemeSwitchesOnce()
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAmoledDarkMode()V",

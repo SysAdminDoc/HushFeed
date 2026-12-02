@@ -3294,3 +3294,12 @@ Three letters,Tiga huruf
 Keep two letters for,Tetap dua huruf untuk
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Negara yang tetap memakai dua huruf saat Tiga huruf dipilih. Pisahkan kode dengan koma, seperti FJ, PNG."
 "%1$s isn't a country code. Use two or three letters, like FJ or FJI.","%1$s bukan kode negara. Gunakan dua atau tiga huruf, seperti FJ atau FJI."
+Accent color,Warna aksen
+The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.,Warna tombol dan teks merah TikTok. Seperti saat patching mempertahankan warna yang dipilih saat patching. Tanda plus ikuti dan titik belum dibaca tetap memakai warna itu.
+As patched,Seperti saat patching
+TikTok red,Merah TikTok
+Blue,Biru
+Green,Hijau
+Purple,Ungu
+Orange,Oranye
+Teal,Hijau kebiruan

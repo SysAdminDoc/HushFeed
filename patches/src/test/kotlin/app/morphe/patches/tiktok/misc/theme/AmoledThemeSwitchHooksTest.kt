@@ -70,6 +70,10 @@ class AmoledThemeSwitchHooksTest {
                     AppCompatSetThemeFingerprint.clearMatch()
                     val sites = hookAmoledThemeSwitch()
                     AppCompatSetThemeFingerprint.clearMatch()
+                    // Accent color's picker asks for the same hooks (#591): once they're in, asking
+                    // again adds none, which the counts below hold to every patched method.
+                    assertEquals("$version: the hooks went in twice", null, hookThemeSwitchesOnce())
+                    AppCompatSetThemeFingerprint.clearMatch()
 
                     assertEquals("$version: every applyStyle call", stock.applyStyles, sites.applyStyles.size)
                     assertEquals("$version: every setTheme call", stock.setThemes, sites.setThemes.size)

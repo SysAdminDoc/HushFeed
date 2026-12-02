@@ -3292,3 +3292,12 @@ Three letters,三个字母
 Keep two letters for,保留两个字母的国家
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","选择三个字母时仍保留两个字母的国家。用逗号分隔代码，如 FJ, PNG."
 "%1$s isn't a country code. Use two or three letters, like FJ or FJI.",%1$s 不是国家代码。请使用两个或三个字母，如 FJ 或 FJI.
+Accent color,强调色
+The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.,TikTok 按钮和红色文字的颜色。按补丁保留打补丁时选择的颜色。关注加号和未读圆点始终保持那个颜色.
+As patched,按补丁
+TikTok red,TikTok 红
+Blue,蓝色
+Green,绿色
+Purple,紫色
+Orange,橙色
+Teal,青色

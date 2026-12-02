@@ -3,6 +3,9 @@
     "AMOLED dark theme": [
       "amoled_dark_mode"
     ],
+    "Accent color": [
+      "accent_pick"
+    ],
     "Account cleanup": [
       "tap_to_remove"
     ],
@@ -1038,6 +1041,12 @@
     ]
   },
   "settings": {
+    "accent_pick": {
+      "field": "ACCENT_PICK",
+      "key": "accent_pick",
+      "type": "string",
+      "default": "patched"
+    },
     "account_facts": {
       "field": "ACCOUNT_FACTS",
       "key": "account_facts",

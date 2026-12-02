@@ -32,6 +32,7 @@ import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsRowChecklistPreference;
 import app.morphe.extension.tiktok.settings.preference.SwitchListPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
+import app.morphe.extension.tiktok.theme.AccentPick;
 
 /**
  * The app around the feed: its layout, search, the profile, posting and the system it runs on. The
@@ -58,6 +59,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
     public static boolean isAvailable() {
         return SettingsStatus.foldableSplitViewEnabled
                 || SettingsStatus.amoledDarkModeEnabled
+                || SettingsStatus.accentPickEnabled
                 || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled
                 || SettingsStatus.smallerTextSizesEnabled
@@ -169,7 +171,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                         Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH, "%1$s%%").zeroMeans("TikTok's width"));
             }
         }
-        if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.liteDarkModeEnabled
+        if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.accentPickEnabled || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled
                 || SettingsStatus.smallerTextSizesEnabled || SettingsStatus.uiScaleEnabled
                 || SettingsStatus.turnOffHapticsEnabled || SettingsStatus.screenTransitionsEnabled
@@ -195,6 +197,17 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "doesn't change. Restart TikTok to see the change.",
                     Settings.AMOLED_DARK_MODE
             ));
+        }
+        if (SettingsStatus.accentPickEnabled) {
+            // #591: the accent, switched without patching again.
+            List<String> colors = AccentPick.COLORS;
+            String[] values = new String[colors.size() + 1];
+            values[0] = AccentPick.AS_PATCHED;
+            for (int i = 0; i < colors.size(); i++) values[i + 1] = colors.get(i);
+            addPreference(new ChoicePreference(context, "Accent color", Settings.ACCENT_PICK,
+                    new String[]{"As patched", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"}, values)
+                    .withNote("The color of TikTok's buttons and red text. As patched keeps the one picked "
+                            + "while patching. The follow plus and the unread dots keep that one either way."));
         }
         if (SettingsStatus.smallerTextSizesEnabled) {
             // #476: the stops are on TikTok's own page, so this row only says where they are.

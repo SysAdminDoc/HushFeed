@@ -3618,3 +3618,21 @@ Keep two letters for	İki hərfi saxlayan ölkələr
 Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.	Üç hərf seçiləndə iki hərfini saxlayan ölkələr. Kodları vergüllə ayırın, məsələn FJ, PNG.
 # context: Shown when Keep two letters for holds something that isn't a country code; %1$s is what was typed. FJ and FJI are Fiji's codes, left as they are
 %1$s isn't a country code. Use two or three letters, like FJ or FJI.	%1$s ölkə kodu deyil. İki və ya üç hərf yazın, məsələn FJ və ya FJI.
+# context: Settings > App, a picker under Appearance: the color of TikTok's buttons and red text, changed here without patching again
+Accent color	Vurğu rəngi
+# context: Summary of the row above. As patched is a choice of Accent color. The follow plus is the small plus on a creator's picture; the unread dots are the red dots on unread things
+The color of TikTok's buttons and red text. As patched keeps the one picked while patching. The follow plus and the unread dots keep that one either way.	TikTok düymələrinin və qırmızı mətninin rəngi. Patçdakı kimi patç zamanı seçilmiş rəngi saxlayır. İzləmə artısı və oxunmamış nöqtələr hər halda o rəngdə qalır.
+# context: A choice of Accent color: keeps the color picked while patching
+As patched	Patçdakı kimi
+# context: A choice of Accent color: TikTok's own red
+TikTok red	TikTok qırmızısı
+# context: A choice of Accent color
+Blue	Mavi
+# context: A choice of Accent color
+Green	Yaşıl
+# context: A choice of Accent color
+Purple	Bənövşəyi
+# context: A choice of Accent color
+Orange	Narıncı
+# context: A choice of Accent color: a blue green
+Teal	Firuzəyi

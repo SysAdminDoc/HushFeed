@@ -1396,27 +1396,72 @@ public class PictureInPictureTest {
             FrameLayout content = new FrameLayout(room);
             content.addView(new TextureView(room), new FrameLayout.LayoutParams(394, 788));
             room.setContentView(content);
+            // The layout pass the new content asked for, so it can't resize the window later.
+            settle();
             View root = room.getWindow().getDecorView();
             layOut(root, 216, 432);
             room.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
             PictureInPicture.onModeChanged(room, true);
             settle();
-            assertEquals("an upright window is left alone", List.of(), room.shapes);
+            assertEquals("asked once as it opens, so Android sizes it from its own shape",
+                    List.of(new Rational(5, 8), new Rational(1, 2)), room.shapes);
 
             layOut(root, 394, 222);
             settle();
-            assertEquals(List.of(new Rational(5, 8), new Rational(1, 2)), room.shapes);
+            assertEquals(List.of(new Rational(5, 8), new Rational(1, 2), new Rational(5, 8), new Rational(1, 2)),
+                    room.shapes);
             layOut(root, 394, 220);
             settle();
-            assertEquals("asked once while it stays sideways", 2, room.shapes.size());
+            assertEquals("asked once while it stays sideways", 4, room.shapes.size());
 
             layOut(root, 216, 432);
             settle();
             layOut(root, 394, 222);
             settle();
-            assertEquals("and again the next time", 4, room.shapes.size());
+            assertEquals("and again the next time", 6, room.shapes.size());
         } finally {
             PictureInPicture.liveWindowGone(room);
+            controller.pause().stop().destroy();
+        }
+    }
+
+    /**
+     * #413: Android works out the sizes it keeps for a window, its normal one and the one a tap
+     * grows it to, as the window's shape changes. A 9:16 window that opened at that shape kept the
+     * ones for Android's 16:9 default, 394x222, so a tap turned it sideways. Once it's up, a
+     * portrait window is asked for a nearby shape and then its own, and a landscape one isn't.
+     */
+    @Test public void aPortraitWindowIsAskedANearbyShapeAndItsOwnOnceItsUp() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        ActivityController<LiveRoom> controller = Robolectric.buildActivity(LiveRoom.class).setup().visible();
+        LiveRoom window = controller.get();
+        try {
+            FrameLayout content = new FrameLayout(window);
+            content.addView(new TextureView(window), new FrameLayout.LayoutParams(394, 788));
+            window.setContentView(content);
+            // The layout pass the new content asked for, so it can't resize the window later.
+            settle();
+            View root = window.getWindow().getDecorView();
+            layOut(root, 216, 432);
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<>(window));
+            window.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+            PictureInPicture.onModeChanged(window, true);
+            assertEquals("the video's own shape as it opens", List.of(new Rational(1, 2)), window.shapes);
+            settle();
+            assertEquals(List.of(new Rational(1, 2), new Rational(5, 8), new Rational(1, 2)), window.shapes);
+            PictureInPicture.onModeChanged(window, false);
+
+            window.shapes.clear();
+            content.getChildAt(0).setLayoutParams(new FrameLayout.LayoutParams(788, 394));
+            settle();
+            layOut(root, 432, 216);
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<>(window));
+            PictureInPicture.onModeChanged(window, true);
+            settle();
+            assertEquals("a landscape video's window keeps its shape", List.of(new Rational(2, 1)), window.shapes);
+            PictureInPicture.onModeChanged(window, false);
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<Activity>(null));
             controller.pause().stop().destroy();
         }
     }

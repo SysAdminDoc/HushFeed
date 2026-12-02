@@ -748,12 +748,35 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             }
         }
         if (setting.isAvailable()) return;
+        String note = waitingNote(context, setting, key -> {
+            Preference row = findPreference(key);
+            return row == null ? null : row.getTitle();
+        });
+        if (note == null) return;
+        CharSequence summary = pref.getSummary();
+        String body = summary == null ? "" : summary.toString();
+        // A number row's summary is lines ("0 to 1,000 videos", "Current: Off"), and a space ran
+        // the note into the last of them; it gets a line of its own there, and follows the
+        // sentence on a prose row. A choice row's summary is its value, "1.5x" or "Video", which
+        // read as "Video Turn on ... first." run on, so it gets its own line there too.
+        boolean ownLine = body.contains("\n") || pref instanceof android.preference.ListPreference;
+        String reason = body.isEmpty() ? note : (ownLine ? "\n" : " ") + note;
+        if (body.endsWith(reason)) return;
+        pref.setSummary(body + reason);
+        reasonSummaries.put(pref, reason);
+    }
+
+    /**
+     * What a row its parent holds back says: the switch to turn on first, or off, or the field to
+     * fill, named by the title {@code titleOf} gives that parent's key. Null when no parent has a
+     * title to name.
+     */
+    private static String waitingNote(Context context, Setting<?> setting, TitleOf titleOf) {
         String parentTitle = null;
         Setting<?> named = null;
         boolean turnOff = false;
         for (Setting<?> parent : setting.getParentSettings()) {
-            Preference row = findPreference(parent.key);
-            CharSequence title = row == null ? null : row.getTitle();
+            CharSequence title = titleOf.of(parent.key);
             if (title == null || title.length() == 0) continue;
             // A switch that's on can only hold the row back by being on (Setting.parentNot, as
             // Double tap waits on Double tap by corner), so it's named with "Turn off". "Turn on"
@@ -767,24 +790,54 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             }
             if (!on) break;
         }
-        if (parentTitle == null) return;
+        if (parentTitle == null) return null;
         // The YTDLnis rows wait on a text field holding one app's package, not on a switch, so
         // "Turn on" sent the reader looking for a toggle that isn't there.
-        String note = named == Settings.EXTERNAL_DOWNLOADER_PACKAGE
+        return named == Settings.EXTERNAL_DOWNLOADER_PACKAGE
                 ? L10n.f(context, "Put %1$s in %2$s first.", Settings.YTDLNIS_PACKAGE_NAME, parentTitle)
                 : turnOff ? L10n.f(context, "Turn off %1$s first.", parentTitle)
                 : L10n.f(context, "Turn on %1$s first.", parentTitle);
-        CharSequence summary = pref.getSummary();
-        String body = summary == null ? "" : summary.toString();
-        // A number row's summary is lines ("0 to 1,000 videos", "Current: Off"), and a space ran
-        // the note into the last of them; it gets a line of its own there, and follows the
-        // sentence on a prose row. A choice row's summary is its value, "1.5x" or "Video", which
-        // read as "Video Turn on ... first." run on, so it gets its own line there too.
-        boolean ownLine = body.contains("\n") || pref instanceof android.preference.ListPreference;
-        String reason = body.isEmpty() ? note : (ownLine ? "\n" : " ") + note;
-        if (body.endsWith(reason)) return;
-        pref.setSummary(body + reason);
-        reasonSummaries.put(pref, reason);
+    }
+
+    /** A setting key's row title, from the page shown or from the search index. */
+    private interface TitleOf {
+        CharSequence of(String key);
+    }
+
+    /** The title of {@code key}'s own row in the search index, or null when no page shows it. */
+    private CharSequence indexedTitle(String key) {
+        if (searchIndex == null || key == null) return null;
+        for (SearchResult result : searchIndex) {
+            if (result.member == null && key.equals(result.key)) return result.title;
+        }
+        return null;
+    }
+
+    /**
+     * A result whose setting waits on another one (#413). Its page greys the row and says which
+     * switch to turn on, and the result read as a row ready to use and said nothing of it. It's
+     * greyed here the same way, yet stays a row to tap, since its page is where that switch is.
+     */
+    private static final class WaitingResultPreference extends Preference {
+        WaitingResultPreference(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onBindView(View view) {
+            super.onBindView(view);
+            greyInside(view);
+        }
+
+        private static void greyInside(View view) {
+            if (!(view instanceof android.view.ViewGroup)) return;
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                child.setEnabled(false);
+                greyInside(child);
+            }
+        }
     }
 
     private void refreshRestartPending() {
@@ -1298,9 +1351,21 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                 searchScreen.addPreference(toggle);
                 continue;
             }
-            Preference row = new Preference(getActivity());
+            // A row its parent holds back reads as its page shows it: greyed, with the switch to
+            // turn on first (#413).
+            Setting<?> own = result.member == null ? Setting.getSettingFromPath(result.key) : null;
+            String note = own == null || own.isAvailable() ? null
+                    : waitingNote(getActivity(), own, this::indexedTitle);
+            Preference row = note == null ? new Preference(getActivity())
+                    : new WaitingResultPreference(getActivity());
             row.setTitle(result.title);
-            row.setSummary(result.displaySummary());
+            String summary = result.displaySummary();
+            if (note != null && !summary.endsWith(note)) {
+                boolean ownLine = summary.contains("\n")
+                        || !(own instanceof app.morphe.extension.shared.settings.BooleanSetting);
+                summary = summary.isEmpty() ? note : summary + (ownLine ? "\n" : " ") + note;
+            }
+            row.setSummary(summary);
             row.setOrder(order++);
             mark(row, resultIcon(result));
             row.setOnPreferenceClickListener(preference -> {

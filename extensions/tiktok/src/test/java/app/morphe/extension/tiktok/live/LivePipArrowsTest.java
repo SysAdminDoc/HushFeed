@@ -17,6 +17,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Looper;
+import android.view.TextureView;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import app.morphe.extension.shared.Utils;
@@ -242,6 +243,35 @@ public class LivePipArrowsTest {
             assertEquals(List.of("Previous LIVE", "Hushfeed menu", "Next LIVE"), sentTitles());
             assertTrue("Previous has its own button again",
                     LiveWindowMenu.rows(new Object(), LivePipRecord.HIDDEN, false, null).isEmpty());
+        } finally {
+            LivePipRecord.forget(room);
+            Settings.LIVE_WINDOW_SHARE.save(Settings.LIVE_WINDOW_SHARE.defaultValue);
+        }
+    }
+
+    /**
+     * #413: a tap on the narrow window grew it sideways until it was turned upright again, and its
+     * buttons were laid out again for that passing width: three in a window with room for two, so
+     * it showed Previous LIVE dimmed and the menu, and Next was gone. Around a portrait LIVE the
+     * window counts at the width it has upright, so its buttons stay as they were.
+     */
+    @Test public void aNarrowWindowPassingThroughSidewaysKeepsItsButtons() {
+        Settings.LIVE_WINDOW_SHARE.save(true);
+        try {
+            ((FrameLayout) room.pager.getParent()).addView(new TextureView(room), new FrameLayout.LayoutParams(108, 216));
+            // The layout pass the new view asked for, so it can't put the window back later.
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
+            LivePipRecord.addTo(new ArrayList<>(Collections.singletonList(LivePipRecord.button(room, LivePipRecord.STOP))));
+            room.inWindow = true;
+            room.sized(108, 216);
+            assertEquals(List.of("Hushfeed menu", "Next LIVE"), sentTitles());
+            int sent = room.sent;
+
+            room.sized(216, 108);
+            assertEquals(List.of("Hushfeed menu", "Next LIVE"), sentTitles());
+            assertEquals("nothing new to send", sent, room.sent);
+            room.sized(108, 216);
+            assertEquals(sent, room.sent);
         } finally {
             LivePipRecord.forget(room);
             Settings.LIVE_WINDOW_SHARE.save(Settings.LIVE_WINDOW_SHARE.defaultValue);

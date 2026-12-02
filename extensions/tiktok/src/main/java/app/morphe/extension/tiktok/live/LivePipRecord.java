@@ -611,7 +611,8 @@ public final class LivePipRecord {
     /**
      * How many buttons the window shows: as many as Android allows, and in a window that's up, no
      * more than its width holds. Three in a portrait LIVE's 108dp window had Android grow it to fit
-     * them on a tap, from a 16:9 size of its own, which turned it sideways (#413).
+     * them on a tap, from a 16:9 size of its own, which turned it sideways (#413). The width is
+     * the one the window has upright, so a window that passes through sideways keeps its buttons.
      */
     @RequiresApi(26)
     private static int room(Activity activity) {
@@ -624,7 +625,7 @@ public final class LivePipRecord {
         }
         if (!activity.isInPictureInPictureMode()) return most;
         float density = activity.getResources().getDisplayMetrics().density;
-        int width = activity.getWindow().getDecorView().getWidth();
+        int width = PictureInPicture.uprightWidth(activity.getWindow().getDecorView());
         return PictureInPicture.room(most, density > 0 ? width / density : 0);
     }
 

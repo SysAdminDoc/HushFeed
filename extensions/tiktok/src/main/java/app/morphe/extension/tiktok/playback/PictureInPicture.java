@@ -236,6 +236,8 @@ public final class PictureInPicture {
     private static boolean uprightAsked;
     /** How long after the nearby shape the window is asked for its own. */
     static final long UPRIGHT_MS = 300;
+    /** How long after a window opens it's asked for a nearby shape and its own again (#413). */
+    static final long SETTLE_SHAPE_MS = 600;
     static final String HOOK_FAMILY = "Picture-in-picture";
 
     private PictureInPicture() {
@@ -511,6 +513,7 @@ public final class PictureInPicture {
             // The buttons were picked before Android sized the window; these fit the window it opened.
             decor.addOnLayoutChangeListener(RESIZED);
             activity.setPictureInPictureParams(params(activity, videoView(decor), !readerPaused));
+            settleShapeSoon(activity);
             WeakReference<Activity> owner = new WeakReference<>(activity);
             for (long delay : RESUME_CHECKS_MS) {
                 Utils.runOnMainThreadDelayed(() -> keepPlaying(owner.get()), delay);
@@ -540,6 +543,7 @@ public final class PictureInPicture {
             View decor = activity.getWindow().getDecorView();
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
+            settleShapeSoon(activity);
             return;
         }
         releaseLiveSurfaces();
@@ -770,9 +774,7 @@ public final class PictureInPicture {
         if (videoHeight <= videoWidth || videoHeight <= height * OVERSIZE) return;
         Rational upright = shape(videoWidth, videoHeight);
         if (upright == null) return;
-        Rational nearby = upright.floatValue() < 0.6f
-                ? new Rational(upright.getNumerator() * 5, upright.getDenominator() * 4)
-                : new Rational(upright.getNumerator() * 4, upright.getDenominator() * 5);
+        Rational nearby = nearby(upright);
         uprightAsked = true;
         Logger.printDebug(() -> "Picture-in-picture turns the LIVE window back upright: it showed " + width + "x"
                 + height + " for a " + videoWidth + "x" + videoHeight + " video, so it asks " + nearby
@@ -783,17 +785,85 @@ public final class PictureInPicture {
         Utils.runOnMainThreadDelayed(() -> askShape(owner.get(), upright), UPRIGHT_MS);
     }
 
+    /**
+     * A portrait shape near {@code shape}, wider for a tall one, which Android takes as a change
+     * of shape where an ask within 0.05 of the one it thinks the window has is ignored.
+     */
+    static Rational nearby(Rational shape) {
+        return shape.floatValue() < 0.6f
+                ? new Rational(shape.getNumerator() * 5, shape.getDenominator() * 4)
+                : new Rational(shape.getNumerator() * 4, shape.getDenominator() * 5);
+    }
+
+    /**
+     * Asks {@code activity}'s window, once it's up, for a nearby shape and then its own (#413).
+     * Android works out the sizes it keeps for a window, its normal one and the one a tap grows
+     * it to, as the window's shape changes, and a window that opened at its shape already kept the
+     * ones worked out for Android's 16:9 default: a 9:16 LIVE window's mNormalBounds and
+     * mExpandedBounds were 394x222, so a tap that grew it turned it sideways, and the window was
+     * then turned upright again by {@link #keepUpright}. A portrait window only.
+     */
+    private static void settleShapeSoon(Activity activity) {
+        WeakReference<Activity> owner = new WeakReference<>(activity);
+        Utils.runOnMainThreadDelayed(() -> settleShape(owner.get()), SETTLE_SHAPE_MS);
+    }
+
+    private static void settleShape(Activity activity) {
+        if (Build.VERSION.SDK_INT < 26) return;
+        try {
+            if (activity == null || activity.isFinishing() || !activity.isInPictureInPictureMode()) return;
+            boolean feed = activity == opened.get();
+            if (!feed && activity != liveWindow.get()) return;
+            View decor = activity.getWindow().getDecorView();
+            int width = decor.getWidth();
+            int height = decor.getHeight();
+            if (width <= 0 || height <= width) return;
+            // The video window was opened at its video's shape. TikTok opened the LIVE one at a
+            // shape of its own, which the window shows now.
+            Rational own = feed ? videoShape(videoView(decor)) : shape(width, height);
+            if (own == null || own.floatValue() >= 1f) return;
+            Rational nearby = nearby(own);
+            Logger.printDebug(() -> "Picture-in-picture asks the " + (feed ? "video" : "LIVE") + " window, up at "
+                    + width + "x" + height + ", for " + nearby + " and then its own " + own
+                    + ", so Android sizes it from that shape and not from its 16:9 default");
+            HookStatus.bound(HOOK_FAMILY, "Window sizes worked out from its own shape");
+            askShape(activity, nearby);
+            WeakReference<Activity> owner = new WeakReference<>(activity);
+            Utils.runOnMainThreadDelayed(() -> askShape(owner.get(), own), UPRIGHT_MS);
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Picture-in-picture couldn't settle the window's shape", failure);
+        }
+    }
+
     private static void askShape(Activity activity, Rational shape) {
         if (Build.VERSION.SDK_INT < 26) return;
         try {
-            if (activity == null || activity != liveWindow.get() || activity.isFinishing()
-                    || !activity.isInPictureInPictureMode()) {
+            if (activity == null || activity != liveWindow.get() && activity != opened.get()
+                    || activity.isFinishing() || !activity.isInPictureInPictureMode()) {
                 return;
             }
             activity.setPictureInPictureParams(new PictureInPictureParams.Builder().setAspectRatio(shape).build());
         } catch (RuntimeException failure) {
-            Logger.printException(() -> "Picture-in-picture couldn't turn the LIVE window upright", failure);
+            Logger.printException(() -> "Picture-in-picture couldn't ask the window for its shape", failure);
         }
+    }
+
+    /**
+     * The window's width as it stands upright: its height while it's wider than tall around a
+     * portrait video, else its width (#413). A tap grew a tall video's window sideways until it was
+     * turned back, and buttons laid out for that passing width were three in a window with room
+     * for two, so it showed Previous LIVE dimmed and the menu, without Next.
+     */
+    public static int uprightWidth(View decor) {
+        int width = decor.getWidth();
+        int height = decor.getHeight();
+        if (width <= height) return width;
+        View video = videoView(decor);
+        if (video == null || video.getHeight() <= video.getWidth()) return width;
+        Logger.printDebug(() -> "Picture-in-picture fits the window's buttons to its upright width, " + height
+                + " px: the window is " + width + "x" + height + " around a " + video.getWidth() + "x"
+                + video.getHeight() + " video");
+        return height;
     }
 
     /** Holds {@code view}'s surface at the size its player draws, or lets it go. True when that changed. */
@@ -1765,7 +1835,7 @@ public final class PictureInPicture {
 
     /**
      * How many buttons the window shows whole: as many as Android allows (one when it won't say),
-     * and in a window that's up, no more than its width holds.
+     * and in a window that's up, no more than its width holds, counted upright ({@link #uprightWidth}).
      */
     @RequiresApi(26)
     private static int room(Activity activity) {
@@ -1777,7 +1847,7 @@ public final class PictureInPicture {
         }
         if (!activity.isInPictureInPictureMode()) return most;
         float density = activity.getResources().getDisplayMetrics().density;
-        int width = activity.getWindow().getDecorView().getWidth();
+        int width = uprightWidth(activity.getWindow().getDecorView());
         return room(most, density > 0 ? width / density : 0);
     }
 

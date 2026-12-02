@@ -37,9 +37,10 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * Show exact battle scores (#495) hands four of TikTok's own booleans to the extension: the
- * battle score cap's "capped" flag as its constructor stores it, the high score notice's read of
- * the server rule, and the two score writers' "show it whole" flags. Held to each declared build:
+ * Show exact battle scores (#495) hands five of TikTok's own booleans to the extension: the server
+ * rule's flag as its decoder stores it (#552), the battle score cap's "capped" flag as its
+ * constructor stores it, the high score notice's read of the server rule, and the two score
+ * writers' "show it whole" flags. Held to each declared build:
  * every fingerprint takes exactly one method, every hook site has the shape the hook writes
  * around with no branch landing on it, and the hooked bodies hand the right register over and
  * keep TikTok's own instructions.
@@ -60,6 +61,34 @@ class LiveBattleScoresAnchorsTest {
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
             val byType = classes.associateBy { it.type }
+
+            // The rule as it comes off the wire, for every message carrying it, supporters included (#552).
+            val decoder = only(classes, HighScoreRuleDecodeFingerprint, version)
+            val decoded = highScoreRuleWrite(decoder)
+            val decoderCode = decoder.implementation!!.instructions.toList()
+            assertEquals(Opcode.IPUT_BOOLEAN, decoderCode[decoded.index].opcode)
+            val stored = (decoderCode[decoded.index] as ReferenceInstruction).reference as FieldReference
+            assertEquals(HIGH_SCORE_CONTROL_CFG, stored.definingClass)
+            assertEquals("normalControlApplied", stored.name)
+            assertEquals((decoderCode[decoded.index] as TwoRegisterInstruction).registerA, decoded.register)
+            // The stored value is the boolean the reader just returned.
+            assertEquals(Opcode.MOVE_RESULT, decoderCode[decoded.index - 1].opcode)
+            assertEquals(decoded.register, (decoderCode[decoded.index - 1] as OneRegisterInstruction).registerA)
+            assertHooks(decoder, decoded, "battleScoreCap")
+            // The decoder is the only code that sets the flag, so every decoded rule passes the hook.
+            val setters = classes.flatMap { type ->
+                type.methods.filter { method ->
+                    method.implementation?.instructions?.any { instruction ->
+                        instruction.opcode == Opcode.IPUT_BOOLEAN &&
+                            ((instruction as ReferenceInstruction).reference as FieldReference).let {
+                                it.definingClass == HIGH_SCORE_CONTROL_CFG && it.name == "normalControlApplied"
+                            }
+                    } == true
+                }
+            }
+            assertEquals("$version: setters of the rule's flag",
+                listOf("${decoder.definingClass}->${decoder.name}"),
+                setters.map { "${it.definingClass}->${it.name}" })
 
             val rule = only(classes, BattleHighScoreRuleFingerprint, version)
             val capType = battleScoreCapType(rule)
@@ -166,7 +195,23 @@ class LiveBattleScoresAnchorsTest {
         )
         assertThrows(PatchException::class.java) { coHostScoreWholeRead(other) }
         assertTrue((other.implementation!!.instructions.first() as TwoRegisterInstruction).registerA == 0)
+
+        // A decoder that stores some other flag of the rule, or stores the rule's flag where a loop lands.
+        val elsewhere = decoder(ImmutableInstruction22c(Opcode.IPUT_BOOLEAN, 0, 1, ImmutableFieldReference(HIGH_SCORE_CONTROL_CFG, "other", "Z")))
+        assertThrows(PatchException::class.java) { highScoreRuleWrite(elsewhere) }
+        val applied = ImmutableFieldReference(HIGH_SCORE_CONTROL_CFG, "normalControlApplied", "Z")
+        val loopedStore = decoder(ImmutableInstruction22c(Opcode.IPUT_BOOLEAN, 0, 1, applied), ImmutableInstruction10t(Opcode.GOTO, -2))
+        assertThrows(PatchException::class.java) { highScoreRuleWrite(loopedStore) }
+        val twice = decoder(ImmutableInstruction22c(Opcode.IPUT_BOOLEAN, 0, 1, applied), ImmutableInstruction22c(Opcode.IPUT_BOOLEAN, 0, 1, applied))
+        assertThrows(PatchException::class.java) { highScoreRuleWrite(twice) }
+        assertEquals(BattleFlag(0, 0), highScoreRuleWrite(decoder(ImmutableInstruction22c(Opcode.IPUT_BOOLEAN, 0, 1, applied))))
     }
+
+    private fun decoder(vararg body: Instruction) = ImmutableMethod(
+        HIGH_SCORE_CONTROL_CFG_DECODER, "d", listOf(ImmutableMethodParameter("LX/Reader;", null, null)),
+        HIGH_SCORE_CONTROL_CFG, AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null,
+        ImmutableMethodImplementation(3, body.toList() + ImmutableInstruction10x(Opcode.RETURN_VOID), null, null),
+    )
 
     private companion object {
         const val BATTLE_VIEW = "Lcom/bytedance/tux/input/TuxTextView;"

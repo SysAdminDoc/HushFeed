@@ -14,6 +14,7 @@ Every Hushfeed release, newest first.
 * With `Remember expanded comments` on, the comments open at full height in one step. Before, they showed at TikTok's usual height for about a second and then grew (#558).
 * The video stays full size behind comments you've stretched to full height. It used to shrink into a tiny box in the strip under the status bar (#556).
 * New `Hide Not interested` switch on the Share sheet page. It takes Not interested out of the share sheet, so a stray press while you're reaching for Save can't change your For You feed. It starts off (#580).
+* With `Keep captions in Clear display` on, the kept caption no longer sits on top of the comments when you open them with a gesture in Clear display, like a double tap set to open comments. It comes back once they close (#456).
 
 ### Build
 

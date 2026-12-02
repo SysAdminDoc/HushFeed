@@ -286,7 +286,10 @@ public final class CaptionTools {
                 && activity != null && !activity.isFinishing() && !activity.isDestroyed()
                 && activity.hasWindowFocus() && FeedVisibility.isOnFeed(activity)
                 // It draws on the window's own view, above the daily hold's panel.
-                && !app.morphe.extension.tiktok.wellbeing.SessionBudget.isLocked();
+                && !app.morphe.extension.tiktok.wellbeing.SessionBudget.isLocked()
+                // And above the comment sheet, which shares the feed's window: comments opened
+                // by a gesture in clear display had the line over them (#456).
+                && !FeedVisibility.isCommentSheetVisible(activity);
         if (visible) {
             boolean newLine = !cue.contentEquals(text.getText());
             if (newLine) text.setText(cue);

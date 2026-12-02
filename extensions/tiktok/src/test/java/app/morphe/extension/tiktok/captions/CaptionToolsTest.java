@@ -737,6 +737,62 @@ public class CaptionToolsTest {
     }
 
     /**
+     * In clear display the comments open from a gesture (double tap), and their sheet is part of
+     * the feed's window, so the kept line sat on top of the comment list (#456). It goes while the
+     * sheet covers the feed and comes back once TikTok parks the sheet below the screen.
+     */
+    @Test public void theKeptCaptionStaysOffTheCommentSheet() {
+        try (var owner = Robolectric.buildActivity(CaptionActivity.class).setup().visible()) {
+            var activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout content = new FrameLayout(activity);
+            FrameLayout source = new FrameLayout(activity);
+            content.addView(source);
+            activity.setContentView(content);
+            owner.windowFocusChanged(true);
+            FrameLayout sheet = new FrameLayout(activity);
+            sheet.setId(View.generateViewId());
+            TextView title = new TextView(activity);
+            title.setId(View.generateViewId());
+            sheet.addView(title, new FrameLayout.LayoutParams(200, 80));
+            app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
+                    activity.getPackageName(), "48.0.4:q16", sheet.getId());
+            app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
+                    activity.getPackageName(), "48.0.4:wv_", title.getId());
+            try {
+                Settings.KEEP_CAPTIONS_CLEAR_DISPLAY.save(true);
+                CaptionTools.onVideoChanged("double-tapped");
+                CaptionTools.onCaption(source, "double-tapped", "EXPANDED", "Spoken over the comments");
+                CaptionTools.onClear(new Video("double-tapped"), true);
+                View decor = activity.getWindow().getDecorView();
+                TextView caption = find(decor, "Spoken over the comments");
+                assertNotNull(caption);
+                assertEquals(View.VISIBLE, caption.getVisibility());
+
+                // The double tap opens the comments: TikTok adds its sheet over the feed.
+                content.addView(sheet, new FrameLayout.LayoutParams(-1, -1));
+                lay(decor);
+                decor.getViewTreeObserver().dispatchOnPreDraw();
+                assertEquals("the kept caption covered the comment sheet", View.GONE, caption.getVisibility());
+                CaptionTools.onCaption(source, null, "EXPANDED", "Still talking");
+                assertEquals("a new cue brought the line back over the comments", View.GONE, caption.getVisibility());
+
+                // Closed, the sheet stays inflated below the screen.
+                sheet.setTranslationY(content.getHeight() + 100f);
+                decor.getViewTreeObserver().dispatchOnPreDraw();
+                assertEquals("the kept caption didn't come back after the comments closed",
+                        View.VISIBLE, caption.getVisibility());
+                assertEquals("Still talking", caption.getText().toString());
+            } finally {
+                app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
+                        activity.getPackageName(), "48.0.4:q16", 0);
+                app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
+                        activity.getPackageName(), "48.0.4:wv_", 0);
+            }
+        }
+    }
+
+    /**
      * Clear display dropped the kept line to a fixed 96 dp, near the bottom edge and below where
      * the reader had been looking (#141). It ends where TikTok's caption strip ended now, keeps
      * the old spot until a strip has been seen, and carries the spot to the next video.

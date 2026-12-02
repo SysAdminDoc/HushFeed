@@ -336,6 +336,31 @@ public class MediaCacheRecoveryTest {
         assertEquals(0, FakeMediaProvider.pendingOf(100L));
     }
 
+    /**
+     * #564, the second log: with the details file on, a video headed for DCIM/TikTok goes in
+     * Download/TikTok so the file can sit next to it, and that publish failed on Android 10 too.
+     * The video and its details file both go in through Downloads there, and both publish.
+     */
+    @Test
+    public void aVideoFromDcimAndItsDetailsBothPublishOnAndroid10() throws Exception {
+        String path = DownloadDetails.pairedPath("DCIM/TikTok");
+        File source = new File(context.getCacheDir(), "source.mp4");
+        Files.write(source.toPath(), "video".getBytes(StandardCharsets.UTF_8));
+
+        MediaFileWriter.Saved video = MediaFileWriter.publishForResult(
+                context, source, "clip.mp4", "video/mp4", path, true);
+        new DownloadDetails(new DownloadDetailsTest.Post("alice", "123")).save(context, video, path);
+
+        assertEquals("clip.mp4", FakeMediaProvider.nameOf(100L));
+        assertEquals("clip.txt", FakeMediaProvider.nameOf(101L));
+        for (long id : new long[]{100L, 101L}) {
+            assertEquals("Download/TikTok", FakeMediaProvider.pathOf(id));
+            assertEquals("downloads", FakeMediaProvider.collectionOf(id));
+            assertEquals("the row was left pending", 0, FakeMediaProvider.pendingOf(id));
+        }
+        assertJournalIsEmpty();
+    }
+
     /** Writes a token, ages it past the stale window, and runs one reconciliation. */
     private String reconcileStaleToken(String displayName, String folder) throws Exception {
         return reconcileStale(MediaCache.beginPending(context, COLLECTION, displayName, folder));

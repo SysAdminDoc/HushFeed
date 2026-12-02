@@ -384,8 +384,8 @@ public final class FollowDiagnostics {
             String line = "[Morphe TikTok FollowProbe] like response"
                     + " path=" + path
                     + " type=" + type
-                    + " responseSuccess=" + (response == null ? "n/a" : invokeValue(response, "LIZJ"))
-                    + " responseCode=" + (response == null ? "n/a" : invokeValue(response, "LIZ"))
+                    + " responseSuccess=" + responseSuccess(response)
+                    + " responseCode=" + responseCode(response)
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " riskCheck=" + (suppressed == null ? "none" : safeShort(suppressed))
@@ -448,8 +448,8 @@ public final class FollowDiagnostics {
             String suppressed = CaptchaGate.recentlySuppressedCheckId();
             String line = "[Morphe TikTok FollowProbe] live comment response"
                     + " path=" + path
-                    + " responseSuccess=" + (response == null ? "n/a" : invokeValue(response, "LIZJ"))
-                    + " responseCode=" + (response == null ? "n/a" : invokeValue(response, "LIZ"))
+                    + " responseSuccess=" + responseSuccess(response)
+                    + " responseCode=" + responseCode(response)
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " riskCheck=" + (suppressed == null ? "none" : safeShort(suppressed))
@@ -484,8 +484,8 @@ public final class FollowDiagnostics {
             String room = liveRoomId(request, fullPath);
             String suppressed = CaptchaGate.recentlySuppressedCheckId();
             String line = "[Morphe TikTok FollowProbe] live like response"
-                    + " responseSuccess=" + (response == null ? "n/a" : invokeValue(response, "LIZJ"))
-                    + " responseCode=" + (response == null ? "n/a" : invokeValue(response, "LIZ"))
+                    + " responseSuccess=" + responseSuccess(response)
+                    + " responseCode=" + responseCode(response)
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " riskCheck=" + (suppressed == null ? "none" : safeShort(suppressed))
@@ -518,7 +518,7 @@ public final class FollowDiagnostics {
             Object body = response == null ? null : readField(response, "LIZIZ");
             FollowVerdict verdict = FollowVerdict.of(body);
             String line = "[Morphe TikTok FollowProbe] live room enter response"
-                    + " responseCode=" + (response == null ? "n/a" : invokeValue(response, "LIZ"))
+                    + " responseCode=" + responseCode(response)
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " room=" + (room == null ? "not_found" : "noted")
@@ -856,8 +856,8 @@ public final class FollowDiagnostics {
         if (response == null) return;
 
         Object body = readField(response, "LIZIZ");
-        context.responseSuccess = invokeValue(response, "LIZJ");
-        context.responseCode = invokeValue(response, "LIZ");
+        context.responseSuccess = responseSuccess(response);
+        context.responseCode = responseCode(response);
         context.bodyFollowStatus = describeSimpleValue(firstPresentValue(body, "getFollowStatus", "followStatus"));
         context.bodyFollowerStatus = describeSimpleValue(firstPresentValue(body, "getFollowerStatus", "followerStatus"));
         context.bodyIsFollowSuccess = describeSimpleValue(firstPresentValue(body, "isFollowSuccess", "getFollowSuccess", "isFollow_success", "isFollowSuccess"));
@@ -934,8 +934,8 @@ public final class FollowDiagnostics {
         String match = targetMatch(userSignals, context);
 
         return "responseClass=" + response.getClass().getName()
-                + " responseSuccess=" + invokeValue(response, "LIZJ")
-                + " responseCode=" + invokeValue(response, "LIZ")
+                + " responseSuccess=" + responseSuccess(response)
+                + " responseCode=" + responseCode(response)
                 + " bodyClass=" + className(body)
                 + " bodyFields=" + describeObjectFields(body)
                 + " targetMatch=" + match
@@ -1275,6 +1275,39 @@ public final class FollowDiagnostics {
             return "true";
         }
         return "false";
+    }
+
+    /**
+     * The HTTP status of a parsed response. Since 47.7.2 the parsed response keeps it only in the
+     * raw response it holds in field LIZ (that one's int field LIZIZ), and its own LIZ and LIZJ
+     * became two-argument factories (48.0.4's X.08Vz), so asking it for LIZ() read "n/a" and
+     * every follow TikTok accepted was logged response_not_success (#579). The parsed response's
+     * own getter is still asked on a build that has one.
+     */
+    static String responseCode(Object response) {
+        if (response == null) return "n/a";
+        Object code = readField(rawResponse(response), "LIZIZ");
+        if (code instanceof Integer) return String.valueOf(code);
+        return invokeValue(response, "LIZ");
+    }
+
+    /**
+     * Whether the parsed response succeeded: the raw response's LIZJ(), which is its status in
+     * 200 to 299, then the parsed response's own LIZJ() on a build that has one, then the
+     * status itself.
+     */
+    static String responseSuccess(Object response) {
+        if (response == null) return "n/a";
+        String success = invokeValue(rawResponse(response), "LIZJ");
+        if ("n/a".equals(success)) success = invokeValue(response, "LIZJ");
+        if (!"n/a".equals(success)) return success;
+        String code = responseCode(response);
+        return code.matches("[0-9]{3}") ? String.valueOf(code.charAt(0) == '2') : "n/a";
+    }
+
+    private static Object rawResponse(Object response) {
+        Object raw = readField(response, "LIZ");
+        return raw == null || isSimpleValue(raw) ? null : raw;
     }
 
     private static String invokeString(Object target, String methodName) {

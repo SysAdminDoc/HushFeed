@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Patching in Morphe Manager 2.10.0 no longer stops at `Show the progress bar` with "Index 0 out of bounds for length 0". That Manager's patcher refused how the patch jumped back to TikTok's own check, and the jump is now written in a form it takes (#603).
 * `See-through bottom bar` no longer stops working partway through a session. One video laid out its own way, with its caption pushed under the tabs, used to put the room under every video back until TikTok was restarted or repatched. Now that video keeps the room and the next one goes back under the clear bar. It only stays off for good when three videos in a row do it. (#582)
 * With `LIVE profile card background` on black or dark gray, the card's white boxes and round buttons no longer sit on it as pale patches, and its dark icons don't vanish. Each gray box now sits a shade lighter than the card with its text in the card's text color, and a one-color icon takes the text color too. Picking white over TikTok's dark card works the same way in reverse (#581).
 * `AMOLED dark theme` is now picked in Morphe Manager's simple mode. Its `AMOLED dark mode` switch in App starts off, so dark mode keeps TikTok's own grays until you turn it on and restart TikTok. If you had it on before this update, it stays on (#521).

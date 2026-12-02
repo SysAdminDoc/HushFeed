@@ -398,8 +398,10 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 ));
             }
         }
-        // TikTok Lite's Always show publish date has no profile grid hooks (#502).
-        if (SettingsStatus.alwaysShowPublishDateEnabled && SettingsStatus.publishDateGridsEnabled) {
+        // TikTok Lite's profile grids are its own: its cell takes the dates, lengths and hidden
+        // counts (#588), but none of the corner, gap or sort hooks below (#502).
+        if (SettingsStatus.alwaysShowPublishDateEnabled
+                && (SettingsStatus.publishDateGridsEnabled || SettingsStatus.liteGridDatesEnabled)) {
             addPreference(new TogglePreference(
                     context,
                     "Show dates on profile grids",
@@ -428,6 +430,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Takes the view count and its play icon off each video on profile grids. Dates, lengths and the engagement rate you turned on move up in its place.",
                     Settings.HIDE_GRID_VIEW_COUNT
             ));
+        }
+        if (SettingsStatus.alwaysShowPublishDateEnabled && SettingsStatus.publishDateGridsEnabled) {
             addPreference(new TogglePreference(
                     context,
                     "Round the corners on profile grids",

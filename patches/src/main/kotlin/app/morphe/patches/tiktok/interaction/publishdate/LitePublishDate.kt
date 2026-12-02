@@ -172,21 +172,31 @@ internal val liteAuthorRowPatch = bytecodePatch {
 
     execute {
         if (!isTikTokLite(packageMetadata.packageName)) return@execute
-        val rows = LiteAuthorRowBindFingerprint.matchAllOrNull().orEmpty().map { it.method }
-        val row = rows.singleOrNull()
-            ?: throw PatchException("$LITE_ROW_WHAT: expected one in TikTok Lite, found ${rows.size}.")
+        val row = liteAuthorRow()
         row.hookLitePostTime(planLitePostTime(row))
     }
 }
 
+/** Lite's one author row bind, or the patch fails by name. */
+internal fun liteAuthorRow(): MutableMethod {
+    val rows = LiteAuthorRowBindFingerprint.matchAllOrNull().orEmpty().map { it.method }
+    return rows.singleOrNull()
+        ?: throw PatchException("$LITE_ROW_WHAT: expected one in TikTok Lite, found ${rows.size}.")
+}
+
 /**
  * Always show publish date in TikTok Lite (#502): the date by the creator's name, on For You too,
- * with the date options, through [liteAuthorRowPatch]. Lite's profile grids are its own, so their
- * rows stay TikTok's.
+ * with the date options, through [liteAuthorRowPatch]. Lite's profile grids are its own, and the
+ * grid patch hooks their cell for the dates, lengths and hidden counts (#588), so their rows show
+ * on Lite too, all but the ones for TikTok's corners, gaps and sorting.
  */
 internal fun showPublishDateOnLite() {
     SettingsStatusLoadFingerprint.method.addInstruction(
         0,
         "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAlwaysShowPublishDate()V",
+    )
+    SettingsStatusLoadFingerprint.method.addInstruction(
+        0,
+        "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteGridDates()V",
     )
 }

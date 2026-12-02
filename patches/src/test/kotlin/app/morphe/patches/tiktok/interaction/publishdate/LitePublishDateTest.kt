@@ -10,6 +10,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -103,6 +104,22 @@ class LitePublishDateTest {
         val constructor = MutableClass(classes.getValue(method.definingClass)).methods.first { it.name == "<init>" }
         val thrown = assertThrows(PatchException::class.java) { planLitePostTime(constructor) }
         assertTrue(thrown.message, thrown.message!!.startsWith("TikTok Lite's author row: "))
+    }
+
+    /**
+     * #588: Write grid dates the way TikTok does takes the writer Lite's author row uses, which
+     * the extension's stub calls from outside its class.
+     */
+    @Test
+    fun `Lite's author row hands grid dates the writer it uses itself`() {
+        val writer = row().tikTokDateWriter()
+        val owner = classes.getValue(writer.definingClass)
+        val method = owner.methods.single {
+            it.name == writer.name && it.parameterTypes.map(CharSequence::toString) == listOf("J", "Landroid/content/Context;")
+        }
+        assertEquals("Ljava/lang/String;", method.returnType)
+        assertTrue("public and static", AccessFlags.PUBLIC.isSet(method.accessFlags) && AccessFlags.STATIC.isSet(method.accessFlags))
+        assertTrue("in a public class", AccessFlags.PUBLIC.isSet(owner.accessFlags))
     }
 
     /** What the rest of Always show publish date hooks on TikTok, none of which Lite has. */

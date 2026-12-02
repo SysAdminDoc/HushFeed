@@ -618,6 +618,16 @@ public class SettingsStatus {
     }
 
     /**
+     * Always show publish date hooked TikTok Lite's own profile grid cell (#588): its dates,
+     * lengths and hidden counts, without TikTok's corners, gaps and sorting.
+     */
+    public static boolean liteGridDatesEnabled = false;
+
+    public static void enableLiteGridDates() {
+        liteGridDatesEnabled = true;
+    }
+
+    /**
      * Always show publish date hooked TikTok's chat date headers and search result cards, the
      * places Use this date format everywhere reaches (#536). TikTok Lite has neither.
      */

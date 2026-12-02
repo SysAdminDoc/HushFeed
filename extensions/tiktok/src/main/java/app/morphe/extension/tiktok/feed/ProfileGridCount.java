@@ -15,6 +15,7 @@ import android.text.style.DynamicDrawableSpan;
 import android.text.style.ImageSpan;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
@@ -25,7 +26,8 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * What a profile grid cell shows for its view count. The grid adapter's bind and the cell holder's
- * own bind both ask here right after TikTok formats the count, and Show engagement rate,
+ * own bind both ask here right after TikTok formats the count, as does TikTok Lite's own cell
+ * (#588), and Show engagement rate,
  * Always show publish date and Advanced downloads each add their part while their switch is on:
  * the rate after the count ("12.3K · 4.2%"), the date and the video's length on a line of their
  * own under it ("Oct 7 · 0:42"; Where the date goes on grids can put the date after the count or
@@ -93,6 +95,33 @@ public final class ProfileGridCount {
             view.setCompoundDrawablesRelative(null, null, null, null);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not take the play icon off a grid cell", ex);
+        }
+    }
+
+    /**
+     * Stands in for the setText of TikTok Lite's grid cell (#588). Lite's play icon is a view of
+     * its own, right before the count in the cell, so a hidden count takes that view away. Lite
+     * shows it again on every bind, so a recycled cell gets it back once the switch is off. The
+     * count's view sits at the bottom of the cell and grows upward, so a second line needs no
+     * room made for it.
+     */
+    public static void showOnLite(TextView view, CharSequence text) {
+        view.setText(text);
+        if (!hidesViews()) {
+            return;
+        }
+        try {
+            if (!(view.getParent() instanceof ViewGroup)) {
+                return;
+            }
+            ViewGroup cell = (ViewGroup) view.getParent();
+            int at = cell.indexOfChild(view);
+            View icon = at > 0 ? cell.getChildAt(at - 1) : null;
+            if (icon instanceof ImageView) {
+                icon.setVisibility(View.GONE);
+            }
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not take the play icon off a TikTok Lite grid cell", ex);
         }
     }
 

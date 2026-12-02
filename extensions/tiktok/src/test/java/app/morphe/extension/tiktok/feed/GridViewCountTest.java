@@ -19,6 +19,7 @@ import android.text.style.ImageSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -272,6 +273,51 @@ public class GridViewCountTest {
         ProfileGridCount.show(view, "1K");
         assertEquals(BAR_HEIGHT, barOf(view).getLayoutParams().height);
         assertEquals(0, barOf(view).getMinimumHeight());
+    }
+
+    /**
+     * #588: TikTok Lite's grid cell has its play icon as a view of its own, right before the
+     * count, which Lite shows again on every bind. A hidden count takes it away; otherwise the
+     * cell is left as Lite drew it, a date's line included.
+     */
+    @Test public void tikTokLiteLosesItsOwnPlayIconOnlyWhileTheCountIsHidden() {
+        FrameLayout cell = new FrameLayout(RuntimeEnvironment.getApplication());
+        View cover = new View(RuntimeEnvironment.getApplication());
+        ImageView icon = new ImageView(RuntimeEnvironment.getApplication());
+        TextView view = new TextView(RuntimeEnvironment.getApplication());
+        cell.addView(cover);
+        cell.addView(icon);
+        cell.addView(view);
+
+        ProfileGridCount.showOnLite(view, "1K\nOct 7, 2025");
+        assertEquals("1K\nOct 7, 2025", view.getText().toString());
+        assertEquals(View.VISIBLE, icon.getVisibility());
+        assertEquals(View.VISIBLE, cover.getVisibility());
+
+        Settings.HIDE_GRID_VIEW_COUNT.save(true);
+        ProfileGridCount.showOnLite(view, "Oct 7, 2025");
+        assertEquals("Oct 7, 2025", view.getText().toString());
+        assertEquals(View.GONE, icon.getVisibility());
+        assertEquals("only the icon goes", View.VISIBLE, cover.getVisibility());
+
+        // Lite's next bind shows the icon again before the count is set.
+        Settings.HIDE_GRID_VIEW_COUNT.save(false);
+        icon.setVisibility(View.VISIBLE);
+        ProfileGridCount.showOnLite(view, "1K");
+        assertEquals("1K", view.getText().toString());
+        assertEquals(View.VISIBLE, icon.getVisibility());
+
+        // A count without a cell around it, or the first view in it, is just set.
+        Settings.HIDE_GRID_VIEW_COUNT.save(true);
+        TextView alone = new TextView(RuntimeEnvironment.getApplication());
+        ProfileGridCount.showOnLite(alone, "");
+        assertEquals("", alone.getText().toString());
+        FrameLayout first = new FrameLayout(RuntimeEnvironment.getApplication());
+        TextView lead = new TextView(RuntimeEnvironment.getApplication());
+        first.addView(lead);
+        first.addView(new ImageView(RuntimeEnvironment.getApplication()));
+        ProfileGridCount.showOnLite(lead, "");
+        assertEquals(View.VISIBLE, first.getChildAt(1).getVisibility());
     }
 
     @Test public void pauseAndAMissingPatchKeepTheCount() {

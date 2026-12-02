@@ -41,6 +41,7 @@ public class PublishDateRowsTest {
     @After public void tearDown() {
         SettingsStatus.alwaysShowPublishDateEnabled = false;
         SettingsStatus.publishDateGridsEnabled = false;
+        SettingsStatus.liteGridDatesEnabled = false;
         SettingsStatus.publishDateEverywhereEnabled = false;
         Settings.ALWAYS_SHOW_PUBLISH_DATE.resetToDefault();
         Settings.PUBLISH_DATE_DAY_FIRST.resetToDefault();
@@ -85,8 +86,8 @@ public class PublishDateRowsTest {
     }
 
     /**
-     * TikTok Lite (#502) patches only the date by the creator's name. Its grid rows would change
-     * nothing there, so they're offered only where the grids were hooked.
+     * The grid rows are offered only where a grid was hooked. TikTok Lite's own grid cell (#588)
+     * takes the dates, lengths and hidden counts, but none of TikTok's corners, gaps or sorting.
      */
     @Test public void theGridRowsShowOnlyWhereTheGridsWereHooked() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
@@ -95,15 +96,28 @@ public class PublishDateRowsTest {
             SettingsStatus.alwaysShowPublishDateEnabled = true;
 
             SettingsStatus.publishDateGridsEnabled = false;
+            PreferenceScreen none = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new InterfacePreferenceCategory(activity, none);
+            assertNotNull(none.findPreference(Settings.ALWAYS_SHOW_PUBLISH_DATE.key));
+            assertNotNull(none.findPreference(Settings.PUBLISH_DATE_EXACT_TIME.key));
+            assertNotNull(none.findPreference(Settings.PUBLISH_DATE_INSTEAD_OF_AGE.key));
+            assertNull(none.findPreference(Settings.PUBLISH_DATE_ON_GRID.key));
+            assertNull(none.findPreference(Settings.VIDEO_LENGTH_ON_GRID.key));
+            assertNull(none.findPreference(Settings.HIDE_GRID_VIEW_COUNT.key));
+            assertNull(none.findPreference(Settings.ROUNDED_GRID_CORNERS.key));
+
+            SettingsStatus.liteGridDatesEnabled = true;
             PreferenceScreen lite = activity.getPreferenceManager().createPreferenceScreen(activity);
             new InterfacePreferenceCategory(activity, lite);
-            assertNotNull(lite.findPreference(Settings.ALWAYS_SHOW_PUBLISH_DATE.key));
-            assertNotNull(lite.findPreference(Settings.PUBLISH_DATE_EXACT_TIME.key));
-            assertNotNull(lite.findPreference(Settings.PUBLISH_DATE_INSTEAD_OF_AGE.key));
-            assertNull(lite.findPreference(Settings.PUBLISH_DATE_ON_GRID.key));
-            assertNull(lite.findPreference(Settings.VIDEO_LENGTH_ON_GRID.key));
-            assertNull(lite.findPreference(Settings.HIDE_GRID_VIEW_COUNT.key));
+            assertNotNull(lite.findPreference(Settings.PUBLISH_DATE_ON_GRID.key));
+            assertNotNull(lite.findPreference(Settings.PUBLISH_DATE_GRID_LIKE_TIKTOK.key));
+            assertNotNull(lite.findPreference(Settings.PUBLISH_DATE_GRID_SPOT.key));
+            assertNotNull(lite.findPreference(Settings.VIDEO_LENGTH_ON_GRID.key));
+            assertNotNull(lite.findPreference(Settings.HIDE_GRID_VIEW_COUNT.key));
             assertNull(lite.findPreference(Settings.ROUNDED_GRID_CORNERS.key));
+            assertNull(lite.findPreference(Settings.GRID_CORNER_RADIUS.key));
+            assertNull(lite.findPreference(Settings.GRID_GAP.key));
+            SettingsStatus.liteGridDatesEnabled = false;
 
             SettingsStatus.publishDateGridsEnabled = true;
             PreferenceScreen tiktok = activity.getPreferenceManager().createPreferenceScreen(activity);

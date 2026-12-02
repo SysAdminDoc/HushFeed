@@ -64,6 +64,8 @@ val alwaysShowPublishDatePatch = bytecodePatch(
     execute {
         if (isTikTokLite(packageMetadata.packageName)) {
             showPublishDateOnLite()
+            // Lite's grid dates can be written the way its author row writes its own (#588).
+            fillTikTokDateStub(liteAuthorRow().tikTokDateWriter())
             return@execute
         }
 

@@ -319,6 +319,7 @@ private fun carriesViewCount(
 /**
  * Hands each profile grid cell's view count text and its Aweme to the extension, in the old
  * adapter's bind and in the cell holder's own bind, since a build can set the count in either.
+ * TikTok Lite has neither and gets its own cell bind hooked instead (#588).
  * Show engagement rate, Always show publish date and Advanced downloads share it, so a build with
  * them installs the hooks once and each adds its part to the text: the rate after the count, the
  * date on a line of its own, the saved mark before it.
@@ -327,9 +328,13 @@ internal val profileGridCountPatch = bytecodePatch {
     dependsOn(sharedExtensionPatch)
 
     execute {
-        // TikTok Lite's profile grids are its own (#502). Always show publish date runs there
-        // without them, so this does nothing on Lite.
-        if (isTikTokLite(packageMetadata.packageName)) return@execute
+        // TikTok Lite's profile grids are its own (#502), with one cell bind that sets the count
+        // (#588).
+        if (isTikTokLite(packageMetadata.packageName)) {
+            val cell = liteProfileGridBind()
+            cell.hookLiteGridCount(planLiteGridCount(cell))
+            return@execute
+        }
         ProfileGridBindFingerprint.method.apply {
             if (AccessFlags.STATIC.isSet(accessFlags)) {
                 throw PatchException("$WHAT: the profile grid bind is static.")

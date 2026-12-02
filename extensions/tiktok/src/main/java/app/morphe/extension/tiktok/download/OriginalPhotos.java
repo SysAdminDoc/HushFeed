@@ -53,7 +53,7 @@ public final class OriginalPhotos {
      * a tap is never a tap that did nothing.
      */
     public static void startFromButton(Object aweme, Context context) {
-        startFromButton(aweme, context, false);
+        startFromButton(aweme, context, false, true);
     }
 
     /**
@@ -61,17 +61,26 @@ public final class OriginalPhotos {
      * own say over the app in Send links to another app (#570).
      */
     public static void startFromHold(Object aweme, Context context) {
-        startFromButton(aweme, context, true);
+        startFromButton(aweme, context, true, true);
     }
 
-    private static void startFromButton(Object aweme, Context context, boolean hold) {
+    /**
+     * Save video in the menu a video's small window opens (#413): the save button's, less the
+     * quality choice, since the window has no screen to ask on and the menu shows no dialog. The
+     * Downloads quality setting picks the rendition.
+     */
+    public static void startFromWindow(Object aweme, Context context) {
+        startFromButton(aweme, context, false, false);
+    }
+
+    private static void startFromButton(Object aweme, Context context, boolean hold, boolean ask) {
         if (aweme == null || context == null) {
             Utils.showToastShort(L10n.t("No video selected. Open a video first."));
             return;
         }
         if (PlayableVideo.refusedUpFront(aweme)) return;
         if (hold ? ExternalDownloader.handOffHold(aweme, context) : ExternalDownloader.handOff(aweme, context)) return;
-        if (QualityChoice.offer(aweme, context)) return;
+        if (ask && QualityChoice.offer(aweme, context)) return;
         if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, aweme);
         if (VideoDownloads.start(aweme, context)) return;
         boolean started;

@@ -3668,3 +3668,9 @@ Recording quality: %1$s	Qualidade da gravação: %1$s
 Couldn't change the quality. Reopen the LIVE.	Não deu para mudar a qualidade. Reabra a LIVE.
 # context: Short toast when the button in a LIVE's small window can't find the LIVE the window shows. Two lines of about 28 characters at most
 No LIVE found. Reopen the LIVE.	Nenhuma LIVE encontrada. Reabra a LIVE.
+# context: A row in the menu a video's small picture-in-picture window opens: saves the video playing there, the way Hushfeed's download button does
+Save video	Salvar vídeo
+# context: Settings > Playback, a switch under Keep watching in a small window: puts a button in a video's small window that opens Hushfeed's own menu. Hushfeed is the app's name
+Hushfeed menu in the small window	Menu do Hushfeed na janela pequena
+# context: Summary of the switch Hushfeed menu in the small window. Previous is the small window's previous video button; Save video, Copy username and Share are the menu's rows
+Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.	Coloca na janela pequena de um vídeo, no lugar de Vídeo anterior, um botão que abre o menu do Hushfeed com Salvar vídeo, Copiar nome de usuário, Compartilhar e Vídeo anterior. O vídeo continua tocando na janela.

@@ -8,9 +8,15 @@ import android.content.Context;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.download.ExternalDownloader;
+import app.morphe.extension.tiktok.download.OriginalPhotos;
+import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
+import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
 
 import java.lang.reflect.Method;
 import java.util.ArrayList;
@@ -24,7 +30,8 @@ import java.util.Set;
  * own share sheet there holds: the room's stream qualities (a tap switches the playing stream,
  * the way TikTok's picker ends up doing), Record or Stop, the host's username, Share, and the
  * quality recordings are saved at. Nothing goes to TikTok: the switch is the player's own, and
- * the rest stays on the phone. Main thread only.
+ * the rest stays on the phone. A video's small window opens the same menu with its own rows
+ * ({@link #feedRows}). Main thread only.
  */
 final class LiveWindowMenu {
     private LiveWindowMenu() {
@@ -36,6 +43,11 @@ final class LiveWindowMenu {
     static final int COPY = 3;
     static final int SHARE = 4;
     static final int RECORD_QUALITY = 5;
+    /** A video's small window's rows, each on the video playing there when it's tapped. */
+    static final int SAVE = 6;
+    static final int COPY_POST = 7;
+    static final int SHARE_POST = 8;
+    static final int PREVIOUS = 9;
 
     /** TikTok's own quality keys, best first, for a room whose quality list can't be read. */
     private static final String[] KEYS = {"origin", "uhd", "hd", "sd", "ld"};
@@ -103,6 +115,31 @@ final class LiveWindowMenu {
             }
         }
         return rows;
+    }
+
+    /**
+     * The menu for a video's small window: Save video (with Hushfeed's downloads in the build),
+     * Copy username, Share, and Previous when the menu button took its place. The rows name no
+     * video, since the window can move on while the menu is up; each acts on the video playing
+     * there when it's tapped.
+     */
+    static List<Row> feedRows(boolean canSave, boolean previous) {
+        List<Row> rows = new ArrayList<>();
+        if (canSave) rows.add(new Row(SAVE, L10n.t("Save video"), null, null, false, true));
+        rows.add(new Row(COPY_POST, L10n.t("Copy username"), null, null, false, true));
+        rows.add(new Row(SHARE_POST, L10n.t("Share"), null, null, false, true));
+        if (previous) rows.add(new Row(PREVIOUS, L10n.t("Previous video"), null, null, false, true));
+        return rows;
+    }
+
+    /**
+     * The video playing in a video's small window now: the one its player has, else the one the
+     * player last named. Read as a row is tapped rather than as the menu opens, so a window that
+     * moved on in between gets the video it shows.
+     */
+    static Object windowPost() {
+        Object post = SessionPlaybackHold.currentPlayingAweme();
+        return post != null ? post : CurrentVideoAuthor.getAweme();
     }
 
     private static Row recordRow(int state) {
@@ -215,26 +252,69 @@ final class LiveWindowMenu {
                 LiveRecordChip.onPipButton();
                 break;
             case COPY:
-                try {
-                    Utils.setClipboard(context, "Username", row.value);
-                    Utils.showToastShort(L10n.t("Username copied"));
-                } catch (RuntimeException failure) {
-                    Logger.printException(() -> "Could not copy the host's username", failure);
-                }
+                copy(context, row.value);
                 break;
             case SHARE:
-                try {
-                    context.startActivity(LivePipRecord.shareSheet(context, row.value, LivePipRecord.HIDDEN));
-                } catch (RuntimeException failure) {
-                    Logger.printException(() -> "Could not open the share sheet for the LIVE window", failure);
-                }
+                share(context, row.value);
                 break;
             case RECORD_QUALITY:
                 Settings.LIVE_RECORD_QUALITY.save(row.value);
                 Utils.showToastShort(L10n.f("Recording quality: %1$s", row.label));
                 break;
+            case SAVE:
+                // The save button's own save, so a tap is never one that did nothing: it says
+                // where the video goes, or why it can't.
+                OriginalPhotos.startFromWindow(windowPost(), context);
+                break;
+            case COPY_POST: {
+                Object author = Reflect.property(windowPost(), "getAuthor", "author");
+                String username = Reflect.string(author, "getUniqueId", "uniqueId");
+                if (username == null || username.isEmpty()) {
+                    noVideo("copy");
+                    break;
+                }
+                copy(context, username);
+                break;
+            }
+            case SHARE_POST: {
+                Object post = windowPost();
+                String link = post == null ? null : ExternalDownloader.shareUrl(post);
+                if (link == null) {
+                    noVideo("share");
+                    break;
+                }
+                // The way a shared link goes everywhere else: Clean up shared links and the
+                // chosen website apply here too.
+                share(context, ShareUrlSanitizer.rewriteShareUrl(link));
+                break;
+            }
+            case PREVIOUS:
+                PictureInPicture.previousFromMenu();
+                break;
             default:
                 break;
         }
+    }
+
+    private static void copy(Context context, String username) {
+        try {
+            Utils.setClipboard(context, "Username", username);
+            Utils.showToastShort(L10n.t("Username copied"));
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not copy the username from the small window", failure);
+        }
+    }
+
+    private static void share(Context context, String link) {
+        try {
+            context.startActivity(LivePipRecord.shareSheet(context, link, LivePipRecord.HIDDEN));
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not open the share sheet for the small window", failure);
+        }
+    }
+
+    private static void noVideo(String action) {
+        Logger.printInfo(() -> "Video window menu: no video in the window to " + action);
+        Utils.showToastShort(L10n.t("No video selected. Open a video first."));
     }
 }

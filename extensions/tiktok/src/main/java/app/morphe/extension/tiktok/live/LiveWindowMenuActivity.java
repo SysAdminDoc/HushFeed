@@ -24,7 +24,9 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.util.List;
 
@@ -32,9 +34,12 @@ import java.util.List;
  * The menu a LIVE's small window opens (#413): a dark sheet of rows at the bottom of the screen,
  * one tap each, over a see-through screen in a task of its own, so TikTok's window stays where it
  * is and keeps playing. A tap outside the sheet, Back, or leaving it closes it; a row does its
- * thing and closes it. What the rows are and do is {@link LiveWindowMenu}'s.
+ * thing and closes it. What the rows are and do is {@link LiveWindowMenu}'s. A video's small
+ * window opens it too ({@link #feedIntent}), with that window's rows.
  */
 public final class LiveWindowMenuActivity extends Activity {
+    /** Set when a video's small window opened the menu rather than a LIVE's. */
+    public static final String EXTRA_FEED ="app.morphe.extension.tiktok.WINDOW_MENU_FEED";
     private static final int SCRIM = 0x99000000;
     private static final int SHEET = 0xFF161616;
     private static final int TEXT = 0xFFFFFFFF;
@@ -51,11 +56,26 @@ public final class LiveWindowMenuActivity extends Activity {
         return new Intent(context, LiveWindowMenuActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
+    /** Opens the menu for a video's small window, in a task of its own (#413). */
+    public static Intent feedIntent(Context context) {
+        return intent(context).putExtra(EXTRA_FEED, true);
+    }
+
     @Override
     protected void onCreate(Bundle state) {
         setTheme(android.R.style.Theme_Translucent_NoTitleBar);
         super.onCreate(state);
         setTitle(L10n.t("Hushfeed menu"));
+        if (getIntent() != null && getIntent().getBooleanExtra(EXTRA_FEED, false)) {
+            if (LiveWindowMenu.windowPost() == null) {
+                Utils.showToastShort(L10n.t("No video selected. Open a video first."));
+                finish();
+                return;
+            }
+            rows = LiveWindowMenu.feedRows(SettingsStatus.advancedDownloadsEnabled, PictureInPicture.menuHasPrevious());
+            setContentView(sheet());
+            return;
+        }
         room = LiveRecordChip.pipRoom(LivePipRecord.windowActivity());
         Object player = LiveWindowMenu.player();
         rows = LiveWindowMenu.rows(room, LiveRecordChip.pipButtonState(), player != null,

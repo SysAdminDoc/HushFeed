@@ -274,6 +274,27 @@ public class QualityChoiceTest {
         assertNotNull("no choice came up", ShadowAlertDialog.getLatestAlertDialog());
     }
 
+    /**
+     * #413: Save video in a video's small window is the button's save less the choice, since the
+     * window has no screen to ask on: the Downloads quality setting picks, even with asking on.
+     */
+    @Test public void theSmallWindowsSaveTakesTheQualitySettingWithoutAsking() {
+        java.util.Set<String> saving = org.robolectric.util.ReflectionHelpers.getStaticField(VideoDownloads.class, "ACTIVE");
+        String quality = Settings.DOWNLOAD_VIDEO_QUALITY.savedValue();
+        // A save of it already under way, so this one says so rather than fetching it again.
+        saving.add("9");
+        try {
+            Settings.DOWNLOAD_VIDEO_QUALITY.save("720");
+            OriginalPhotos.startFromWindow(new VideoPost("9", FULL, MID), activity);
+            idle();
+            assertNull("the window's save asked for the quality", ShadowAlertDialog.getLatestAlertDialog());
+            assertEquals("it went on to the save", "Still saving the last one", ShadowToast.getTextOfLatestToast());
+        } finally {
+            saving.remove("9");
+            Settings.DOWNLOAD_VIDEO_QUALITY.save(quality);
+        }
+    }
+
     private static List<String> toStrings(CharSequence[] items) {
         List<String> strings = new ArrayList<>();
         for (CharSequence item : Arrays.asList(items)) strings.add(item.toString());

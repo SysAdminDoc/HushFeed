@@ -22,8 +22,11 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
 
 import com.bytedance.android.live.base.model.user.User;
 import com.bytedance.android.livesdkapi.depend.model.live.Room;
@@ -42,6 +45,7 @@ import org.robolectric.shadows.ShadowToast;
 import org.robolectric.util.ReflectionHelpers;
 
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Proxy;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -118,9 +122,13 @@ public class LiveWindowMenuTest {
     private LivePipShareTest.ShareRoom activity;
     private QualityRoom room;
     private Player player;
+    private boolean advancedDownloads;
 
     @Before public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
+        advancedDownloads = SettingsStatus.advancedDownloadsEnabled;
+        SettingsStatus.advancedDownloadsEnabled = false;
+        ReflectionHelpers.callStaticMethod(CurrentVideoAuthor.class, "resetForTests");
         SettingsStatus.liveControlsEnabled = true;
         SettingsStatus.pictureInPictureEnabled = true;
         Settings.RECORD_LIVE.save(true);
@@ -170,6 +178,138 @@ public class LiveWindowMenuTest {
         Settings.LIVE_WINDOW_SHARE_OPENS.save(Settings.LIVE_WINDOW_SHARE_OPENS.defaultValue);
         Settings.LIVE_RECORD_QUALITY.save(Settings.LIVE_RECORD_QUALITY.defaultValue);
         Settings.LIVE_AUDIO_ONLY.save(Settings.LIVE_AUDIO_ONLY.defaultValue);
+        ReflectionHelpers.setStaticField(SessionPlaybackHold.class, "current", null);
+        ReflectionHelpers.setStaticField(SessionPlaybackHold.class, "nativeForTests", null);
+        ReflectionHelpers.callStaticMethod(CurrentVideoAuthor.class, "resetForTests");
+        Settings.PICTURE_IN_PICTURE_MENU.save(Settings.PICTURE_IN_PICTURE_MENU.defaultValue);
+        BaseSettings.SANITIZE_SHARING_LINKS.resetToDefault();
+        SettingsStatus.advancedDownloadsEnabled = advancedDownloads;
+    }
+
+    /** A feed video's author, by the field TikTok's model has. */
+    public static final class Author {
+        public String uniqueId;
+
+        Author(String uniqueId) {
+            this.uniqueId = uniqueId;
+        }
+    }
+
+    /** A feed video, by the fields the window's menu reads. */
+    public static final class Post {
+        public String aid;
+        public Author author;
+        public String shareUrl;
+
+        Post(String aid, String username, String shareUrl) {
+            this.aid = aid;
+            this.author = new Author(username);
+            this.shareUrl = shareUrl;
+        }
+    }
+
+    /** TikTok's feed player, whose video is whichever one the window shows now. */
+    public static final class FeedPlayer {
+        final Post[] posts;
+        int at;
+
+        FeedPlayer(Post... posts) {
+            this.posts = posts;
+        }
+    }
+
+    /** #413: a video's small window has its own rows, each on the video the window plays. */
+    @Test public void aVideosWindowShowsSaveCopyShareAndPreviousWhenItTookThatButton() {
+        assertEquals(List.of("Save video", "Copy username", "Share"), names(LiveWindowMenu.feedRows(true, false)));
+        assertEquals(List.of("Copy username", "Share", "Previous video"),
+                names(LiveWindowMenu.feedRows(false, true)));
+    }
+
+    /**
+     * #413: the window can move on to another video while its menu is up, so a row acts on the
+     * video playing there when it's tapped, not the one that played when the menu opened.
+     */
+    @Test public void aVideoRowActsOnTheVideoPlayingWhenItsTappedNotWhenTheMenuOpened() throws Exception {
+        FeedPlayer feed = new FeedPlayer(new Post("1", "first.user", null), new Post("2", "second.user", null));
+        playing(feed);
+        LiveWindowMenuActivity menu = Robolectric.buildActivity(LiveWindowMenuActivity.class,
+                LiveWindowMenuActivity.feedIntent(RuntimeEnvironment.getApplication())).setup().get();
+        assertFalse("the menu found the window's video", menu.isFinishing());
+        assertEquals(List.of("Copy username", "Share"), names(menu.rows()));
+
+        feed.at = 1;
+        tagged(menu.getWindow().getDecorView(), LiveWindowMenu.COPY_POST).performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue("the menu stays open after a tap", menu.isFinishing());
+        ClipboardManager clipboard = (ClipboardManager) RuntimeEnvironment.getApplication()
+                .getSystemService(Context.CLIPBOARD_SERVICE);
+        assertEquals("second.user", clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+        assertEquals("Username copied", ShadowToast.getTextOfLatestToast());
+
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), null, feedRow(LiveWindowMenu.SHARE_POST));
+        Intent sheet = Shadows.shadowOf((Application) RuntimeEnvironment.getApplication()).getNextStartedActivity();
+        Intent send = sheet.getParcelableExtra(Intent.EXTRA_INTENT);
+        assertEquals("https://www.tiktok.com/@second.user/video/2", send.getStringExtra(Intent.EXTRA_TEXT));
+    }
+
+    /** #413: Share sends the post's link the way every shared link goes, so Clean up shared links applies. */
+    @Test public void aVideoShareSendsThePostsLinkCleanedUp() throws Exception {
+        BaseSettings.SANITIZE_SHARING_LINKS.save(true);
+        playing(new FeedPlayer(new Post("3", "third.user",
+                "https://www.tiktok.com/@third.user/video/3?u_code=abc&share_app_id=1233")));
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), null, feedRow(LiveWindowMenu.SHARE_POST));
+        Intent sheet = Shadows.shadowOf((Application) RuntimeEnvironment.getApplication()).getNextStartedActivity();
+        assertEquals(Intent.ACTION_CHOOSER, sheet.getAction());
+        assertTrue((sheet.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+        Intent send = sheet.getParcelableExtra(Intent.EXTRA_INTENT);
+        assertEquals("https://www.tiktok.com/@third.user/video/3", send.getStringExtra(Intent.EXTRA_TEXT));
+    }
+
+    /** #413: with no video in the window, the rows say so rather than doing nothing. */
+    @Test public void withNoVideoInTheWindowTheMenuClosesAndTheRowsSaySo() {
+        LiveWindowMenuActivity menu = Robolectric.buildActivity(LiveWindowMenuActivity.class,
+                LiveWindowMenuActivity.feedIntent(RuntimeEnvironment.getApplication())).setup().get();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertTrue(menu.isFinishing());
+        assertEquals("No video selected. Open a video first.", ShadowToast.getTextOfLatestToast());
+
+        for (int kind : new int[] {LiveWindowMenu.SAVE, LiveWindowMenu.COPY_POST, LiveWindowMenu.SHARE_POST}) {
+            ShadowToast.reset();
+            LiveWindowMenu.act(RuntimeEnvironment.getApplication(), null, feedRow(kind));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("row " + kind, "No video selected. Open a video first.", ShadowToast.getTextOfLatestToast());
+        }
+        assertNull(Shadows.shadowOf((Application) RuntimeEnvironment.getApplication()).getNextStartedActivity());
+    }
+
+    /** #413: Save video shows only where Hushfeed's downloads are in the build. */
+    @Test public void theVideoMenuOffersSaveOnlyWithDownloadsInTheBuild() throws Exception {
+        playing(new FeedPlayer(new Post("4", "fourth.user", null)));
+        SettingsStatus.advancedDownloadsEnabled = true;
+        LiveWindowMenuActivity menu = Robolectric.buildActivity(LiveWindowMenuActivity.class,
+                LiveWindowMenuActivity.feedIntent(RuntimeEnvironment.getApplication())).setup().get();
+        assertEquals(List.of("Save video", "Copy username", "Share"), names(menu.rows()));
+    }
+
+    /** Has the window's hold see {@code feed} as the player reporting progress. */
+    private static void playing(FeedPlayer feed) throws Exception {
+        Class<?> controls = Class.forName(SessionPlaybackHold.class.getName() + "$NativeControls");
+        Object fake = Proxy.newProxyInstance(controls.getClassLoader(), new Class<?>[] {controls},
+                (proxy, method, args) -> {
+                    switch (method.getName()) {
+                        case "currentAweme": return ((FeedPlayer) args[0]).posts[((FeedPlayer) args[0]).at];
+                        case "hashCode": return System.identityHashCode(proxy);
+                        case "equals": return proxy == args[0];
+                        case "toString": return "fake controls";
+                        default: return null;
+                    }
+                });
+        ReflectionHelpers.setStaticField(SessionPlaybackHold.class, "nativeForTests", fake);
+        SessionPlaybackHold.onPlayerProgress(feed, feed.posts[feed.at].aid);
+    }
+
+    private static LiveWindowMenu.Row feedRow(int kind) {
+        return new LiveWindowMenu.Row(kind, "row", null, null, false, true);
     }
 
     @Test public void theMenuIsTheDefaultAndTakesRecordsPlaceBetweenTheArrowsBelowAndroid14() {

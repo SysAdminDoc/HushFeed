@@ -767,6 +767,7 @@
     ],
     "Picture-in-picture": [
       "PICTURE_IN_PICTURE",
+      "PICTURE_IN_PICTURE_MENU",
       "LIVE_WINDOW_LINE"
     ],
     "Play original audio": [

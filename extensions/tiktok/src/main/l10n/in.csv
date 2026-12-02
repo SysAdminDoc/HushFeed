@@ -3319,3 +3319,6 @@ Switched to %1$s,Beralih ke %1$s
 Recording quality: %1$s,Kualitas rekaman: %1$s
 Couldn't change the quality. Reopen the LIVE.,Kualitas tidak berubah. Buka LIVE lagi.
 No LIVE found. Reopen the LIVE.,LIVE tidak ditemukan. Buka LIVE lagi.
+Save video,Simpan video
+Hushfeed menu in the small window,Menu Hushfeed di jendela kecil
+"Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.","Menaruh tombol di jendela kecil video, menggantikan Video sebelumnya, yang membuka menu Hushfeed berisi Simpan video, Salin nama pengguna, Bagikan, dan Video sebelumnya. Video tetap diputar di jendela."

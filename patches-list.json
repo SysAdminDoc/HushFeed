@@ -10023,6 +10023,15 @@
           "values": null
         },
         {
+          "key": "picture_in_picture_menu",
+          "title": "Default: picture in picture menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "live_window_line",
           "title": "Default: live window line",
           "description": null,

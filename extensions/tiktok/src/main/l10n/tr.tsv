@@ -3668,3 +3668,9 @@ Recording quality: %1$s	Kayıt kalitesi: %1$s
 Couldn't change the quality. Reopen the LIVE.	Kalite değişmedi. LIVE'ı yeniden aç.
 # context: Short toast when the button in a LIVE's small window can't find the LIVE the window shows. Two lines of about 28 characters at most
 No LIVE found. Reopen the LIVE.	LIVE bulunamadı. LIVE'ı yeniden aç.
+# context: A row in the menu a video's small picture-in-picture window opens: saves the video playing there, the way Hushfeed's download button does
+Save video	Videoyu kaydet
+# context: Settings > Playback, a switch under Keep watching in a small window: puts a button in a video's small window that opens Hushfeed's own menu. Hushfeed is the app's name
+Hushfeed menu in the small window	Küçük pencerede Hushfeed menüsü
+# context: Summary of the switch Hushfeed menu in the small window. Previous is the small window's previous video button; Save video, Copy username and Share are the menu's rows
+Puts a button in a video's small window, in place of Previous, that opens Hushfeed's menu with Save video, Copy username, Share and Previous. The video keeps playing in the window.	Bir videonun küçük penceresine, Önceki video yerine, Videoyu kaydet, Kullanıcı adını kopyala, Paylaş ve Önceki video seçenekleriyle Hushfeed menüsünü açan bir düğme koyar. Video pencerede oynamaya devam eder.

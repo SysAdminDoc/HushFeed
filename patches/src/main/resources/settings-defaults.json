@@ -773,6 +773,7 @@
     ],
     "Picture-in-picture": [
       "picture_in_picture",
+      "picture_in_picture_menu",
       "live_window_line"
     ],
     "Play SDR instead of HDR": [
@@ -4521,6 +4522,12 @@
     "picture_in_picture": {
       "field": "PICTURE_IN_PICTURE",
       "key": "picture_in_picture",
+      "type": "boolean",
+      "default": false
+    },
+    "picture_in_picture_menu": {
+      "field": "PICTURE_IN_PICTURE_MENU",
+      "key": "picture_in_picture_menu",
       "type": "boolean",
       "default": false
     },

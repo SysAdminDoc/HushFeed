@@ -34,6 +34,8 @@ import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.download.PlayerLayers;
 import app.morphe.extension.tiktok.feedfilter.LiveFilter;
+import app.morphe.extension.tiktok.live.LivePipRecord;
+import app.morphe.extension.tiktok.live.LiveWindowMenuActivity;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -86,6 +88,8 @@ public final class PictureInPicture {
     /** The window's arrows (#413): the video before or after this one in the same pager. */
     static final String ACTION_PREVIOUS = "app.morphe.extension.tiktok.PICTURE_IN_PICTURE_PREVIOUS";
     static final String ACTION_NEXT = "app.morphe.extension.tiktok.PICTURE_IN_PICTURE_NEXT";
+    /** The window's Hushfeed menu button (#413), with {@link Settings#PICTURE_IN_PICTURE_MENU} on. */
+    static final String ACTION_MENU = "app.morphe.extension.tiktok.PICTURE_IN_PICTURE_MENU";
 
     /** TikTok's own vertical pager, the one the feed and a video's own page swipe through. */
     static final String PAGER = "com.ss.android.ugc.aweme.common.widget.VerticalViewPager";
@@ -142,6 +146,8 @@ public final class PictureInPicture {
     private static WeakReference<View> asideRoot = new WeakReference<>(null);
     private static WeakReference<View> keptOn = new WeakReference<>(null);
     private static BroadcastReceiver toggle;
+    /** Whether the window's buttons left Previous to the menu, as last set (#413). */
+    private static boolean previousInMenu;
 
     /** TikTok's own LIVE window while it's up and kept to the room's video (#413), or null. */
     private static WeakReference<Activity> liveWindow = new WeakReference<>(null);
@@ -194,6 +200,29 @@ public final class PictureInPicture {
 
     static boolean enabled() {
         return SettingsStatus.pictureInPictureEnabled && Settings.PICTURE_IN_PICTURE.get();
+    }
+
+    /** Whether the window shows the Hushfeed menu button (#413). */
+    static boolean menuWanted() {
+        return Settings.PICTURE_IN_PICTURE_MENU.get();
+    }
+
+    /**
+     * Whether the menu carries Previous: the window has the arrows and room for three buttons
+     * only, so the menu button took Previous's place. With room for more, Previous keeps its own.
+     */
+    static boolean previousInMenu(boolean arrows, int room) {
+        return menuWanted() && arrows && room == ROOM_FOR_ARROWS;
+    }
+
+    /** Whether the open window's menu should carry Previous, as its buttons were last set. */
+    public static boolean menuHasPrevious() {
+        return previousInMenu;
+    }
+
+    /** Previous, from the window's menu once it took that button's place. */
+    public static void previousFromMenu() {
+        onMove(-1);
     }
 
     /** Where the note that Hushfeed turned TikTok's own LIVE window on is kept. */
@@ -1252,8 +1281,10 @@ public final class PictureInPicture {
         Rational shape = videoShape(video);
         if (shape != null) builder.setAspectRatio(shape);
         View pager = pagerOf(video);
+        int room = room(activity);
+        previousInMenu = previousInMenu(pager != null, room);
         builder.setActions(actions(activity, playing, pager != null,
-                canMove(pager, -1), canMove(pager, 1), room(activity)));
+                canMove(pager, -1), canMove(pager, 1), room));
         return builder.build();
     }
 
@@ -1286,6 +1317,11 @@ public final class PictureInPicture {
      * sits in a pager and the window has room for three. With room for two, play or pause and the
      * next arrow, since moving on is what a feed is for. An arrow with no video its way, or held
      * by a lock, shows dimmed and does nothing, so the buttons don't shift between videos.
+     *
+     * <p>With the menu switch on (#413), the menu button takes Previous's place in a window of
+     * three, which the menu then carries, and comes after Next where Android allows a fourth.
+     * Beside play or pause alone it's the second button. A window with room for two keeps play
+     * or pause and Next.
      */
     @RequiresApi(26)
     static List<RemoteAction> actions(Context context, boolean playing, boolean arrows,
@@ -1293,7 +1329,14 @@ public final class PictureInPicture {
         String label = playing ? L10n.t("Pause") : L10n.t("Play");
         RemoteAction toggle = action(context, ACTION_TOGGLE, 0,
                 playing ? android.R.drawable.ic_media_pause : android.R.drawable.ic_media_play, label);
-        if (!arrows || room < 2) return Collections.singletonList(toggle);
+        boolean menu = menuWanted();
+        if (!arrows || room < 2) {
+            if (!menu || room < 2) return Collections.singletonList(toggle);
+            List<RemoteAction> two = new ArrayList<>(2);
+            two.add(toggle);
+            two.add(menuAction(context));
+            return two;
+        }
         RemoteAction next = action(context, ACTION_NEXT, 2,
                 android.R.drawable.ic_media_next, L10n.t("Next video"));
         next.setEnabled(forward);
@@ -1303,22 +1346,51 @@ public final class PictureInPicture {
             two.add(next);
             return two;
         }
-        RemoteAction previous = action(context, ACTION_PREVIOUS, 1,
-                android.R.drawable.ic_media_previous, L10n.t("Previous video"));
-        previous.setEnabled(back);
-        List<RemoteAction> all = new ArrayList<>(ROOM_FOR_ARROWS);
-        all.add(previous);
+        List<RemoteAction> all = new ArrayList<>(ROOM_FOR_ARROWS + 1);
+        if (previousInMenu(arrows, room)) {
+            all.add(menuAction(context));
+        } else {
+            RemoteAction previous = action(context, ACTION_PREVIOUS, 1,
+                    android.R.drawable.ic_media_previous, L10n.t("Previous video"));
+            previous.setEnabled(back);
+            all.add(previous);
+        }
         all.add(toggle);
         all.add(next);
+        if (menu && room > ROOM_FOR_ARROWS) all.add(menuAction(context));
         return all;
     }
 
     @RequiresApi(26)
     private static RemoteAction action(Context context, String name, int code, int icon, String label) {
+        return new RemoteAction(Icon.createWithResource("android", icon), label, label, pending(context, name, code));
+    }
+
+    @RequiresApi(26)
+    private static RemoteAction menuAction(Context context) {
+        String label = L10n.t("Hushfeed menu");
+        return new RemoteAction(LivePipRecord.menuIcon(), label, label, pending(context, ACTION_MENU, 3));
+    }
+
+    private static PendingIntent pending(Context context, String name, int code) {
         Intent intent = new Intent(name).setPackage(context.getPackageName()).putExtra(EXTRA_TOKEN, TOKEN);
-        PendingIntent pending = PendingIntent.getBroadcast(context, code, intent,
+        return PendingIntent.getBroadcast(context, code, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-        return new RemoteAction(Icon.createWithResource("android", icon), label, label, pending);
+    }
+
+    /**
+     * The window's menu button: Hushfeed's menu for the video playing there, in a task of its
+     * own so the window stays up and keeps playing (#413).
+     */
+    static void onMenu() {
+        Activity activity = opened.get();
+        Context context = activity != null ? activity.getApplicationContext() : Utils.getContext();
+        if (context == null) return;
+        try {
+            context.startActivity(LiveWindowMenuActivity.feedIntent(context));
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not open the menu for the small window", failure);
+        }
     }
 
     private static void listen(Activity activity) {
@@ -1330,6 +1402,7 @@ public final class PictureInPicture {
                 String action = intent.getAction();
                 if (ACTION_PREVIOUS.equals(action)) onMove(-1);
                 else if (ACTION_NEXT.equals(action)) onMove(1);
+                else if (ACTION_MENU.equals(action)) onMenu();
                 else onToggle();
             }
         };
@@ -1337,6 +1410,7 @@ public final class PictureInPicture {
         IntentFilter filter = new IntentFilter(ACTION_TOGGLE);
         filter.addAction(ACTION_PREVIOUS);
         filter.addAction(ACTION_NEXT);
+        filter.addAction(ACTION_MENU);
         if (Build.VERSION.SDK_INT >= 33) {
             app.registerReceiver(toggle, filter, Context.RECEIVER_NOT_EXPORTED);
         } else {

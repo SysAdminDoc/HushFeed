@@ -570,8 +570,11 @@ public final class LivePipRecord {
         return Icon.createWithBitmap(bitmap);
     }
 
-    /** Three white dots in a row, the menu's button, drawn like Record's dot. */
-    private static Icon menuIcon() {
+    /**
+     * Three white dots in a row, the menu's button, drawn like Record's dot. A video's small
+     * window uses it too.
+     */
+    public static Icon menuIcon() {
         Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);

@@ -525,6 +525,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "on videos you open from a profile, search or a sound. Needs Android 8 "
                             + "or later.",
                     Settings.PICTURE_IN_PICTURE));
+            addPreference(new TogglePreference(context, "Hushfeed menu in the small window",
+                    "Puts a button in a video's small window, in place of Previous, that opens "
+                            + "Hushfeed's menu with Save video, Copy username, Share and Previous. "
+                            + "The video keeps playing in the window.",
+                    Settings.PICTURE_IN_PICTURE_MENU));
             // The line follows the room pages Ghost mode's hooks hand over (#554).
             if (SettingsStatus.ghostModeEnabled) {
                 addPreference(new TogglePreference(context, "LIVE time and viewers in the small window",

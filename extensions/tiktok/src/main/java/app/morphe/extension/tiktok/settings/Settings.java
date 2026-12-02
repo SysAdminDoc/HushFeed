@@ -1159,6 +1159,14 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting PICTURE_IN_PICTURE = new BooleanSetting("picture_in_picture", FALSE);
     /**
+     * A button in a video's small window that opens Hushfeed's menu for the video playing there,
+     * with Save video, Copy username, Share and Previous (#413). It takes Previous's place when the
+     * window holds three buttons, and comes as a fourth where Android allows more. Read as the
+     * window's buttons are set, so no restart.
+     */
+    public static final BooleanSetting PICTURE_IN_PICTURE_MENU = new BooleanSetting(
+            "picture_in_picture_menu", FALSE, false, Setting.parent(PICTURE_IN_PICTURE));
+    /**
      * How long a LIVE has been on and how many are watching, beside its video in the small window
      * with Ghost mode off too (#554). The window keeps only the video, so TikTok's own count goes.
      * Read once a second while the window is up, so no restart.

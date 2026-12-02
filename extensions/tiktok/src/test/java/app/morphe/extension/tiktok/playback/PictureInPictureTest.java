@@ -30,6 +30,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.live.LiveWindowMenuActivity;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
@@ -102,6 +103,7 @@ public class PictureInPictureTest {
         setPaused(false);
         SettingsStatus.pictureInPictureEnabled = false;
         Settings.PICTURE_IN_PICTURE.save(Settings.PICTURE_IN_PICTURE.defaultValue);
+        Settings.PICTURE_IN_PICTURE_MENU.save(Settings.PICTURE_IN_PICTURE_MENU.defaultValue);
         owner.pause().stop().destroy();
     }
 
@@ -283,6 +285,70 @@ public class PictureInPictureTest {
         assertEquals("a wide video's 197dp window", 3, PictureInPicture.room(3, 197f));
         assertEquals("a window not up yet", 3, PictureInPicture.room(3, 0f));
         assertEquals("never more than Android allows", 1, PictureInPicture.room(1, 110f));
+    }
+
+    /**
+     * #413: with its switch on, the Hushfeed menu button takes Previous's place in a window of
+     * three, and the menu carries Previous. Where Android allows a fourth button it comes after
+     * Next instead, and Previous keeps its own.
+     */
+    @Test public void theMenuButtonTakesPrevioussPlaceInAWindowOfThree() {
+        Activity activity = owner.get();
+        assertFalse("off by default", Settings.PICTURE_IN_PICTURE_MENU.get());
+        assertFalse(PictureInPicture.previousInMenu(true, 3));
+        Settings.PICTURE_IN_PICTURE_MENU.save(true);
+
+        List<RemoteAction> three = PictureInPicture.actions(activity, true, true, true, true, 3);
+        assertEquals(3, three.size());
+        assertEquals(PictureInPicture.ACTION_MENU, sentBy(three.get(0)).getAction());
+        assertEquals("Hushfeed menu", three.get(0).getTitle().toString());
+        assertTrue("the menu button carries the token", PictureInPicture.fromTheButton(sentBy(three.get(0))));
+        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(three.get(1)).getAction());
+        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(three.get(2)).getAction());
+        assertTrue("the menu carries Previous", PictureInPicture.previousInMenu(true, 3));
+
+        List<RemoteAction> four = PictureInPicture.actions(activity, true, true, true, true, 4);
+        assertEquals(4, four.size());
+        assertEquals(PictureInPicture.ACTION_PREVIOUS, sentBy(four.get(0)).getAction());
+        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(four.get(1)).getAction());
+        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(four.get(2)).getAction());
+        assertEquals(PictureInPicture.ACTION_MENU, sentBy(four.get(3)).getAction());
+        assertFalse("Previous keeps its own button", PictureInPicture.previousInMenu(true, 4));
+        assertNotSame(four.get(0).getActionIntent(), four.get(3).getActionIntent());
+    }
+
+    /** #413: beside play or pause alone the menu is the second button; a window of two keeps play and next. */
+    @Test public void theMenuButtonSitsBesidePlayAloneAndANarrowWindowKeepsPlayAndNext() {
+        Activity activity = owner.get();
+        Settings.PICTURE_IN_PICTURE_MENU.save(true);
+        List<RemoteAction> alone = PictureInPicture.actions(activity, true, false, true, true, 3);
+        assertEquals(2, alone.size());
+        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(alone.get(0)).getAction());
+        assertEquals(PictureInPicture.ACTION_MENU, sentBy(alone.get(1)).getAction());
+        assertFalse("no arrows, so no Previous to carry", PictureInPicture.previousInMenu(false, 3));
+        assertEquals(1, PictureInPicture.actions(activity, true, false, true, true, 1).size());
+
+        List<RemoteAction> narrow = PictureInPicture.actions(activity, true, true, true, true, 2);
+        assertEquals(2, narrow.size());
+        assertEquals(PictureInPicture.ACTION_TOGGLE, sentBy(narrow.get(0)).getAction());
+        assertEquals(PictureInPicture.ACTION_NEXT, sentBy(narrow.get(1)).getAction());
+        assertFalse(PictureInPicture.previousInMenu(true, 2));
+    }
+
+    /** #413: the menu button opens Hushfeed's menu for the window's video in a task of its own. */
+    @Test public void theMenuButtonOpensTheVideoMenuInATaskOfItsOwn() {
+        Activity activity = owner.get();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<>(activity));
+        try {
+            PictureInPicture.onMenu();
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<Activity>(null));
+        }
+        Intent opened = Shadows.shadowOf(activity.getApplication()).getNextStartedActivity();
+        assertEquals(LiveWindowMenuActivity.class.getName(), opened.getComponent().getClassName());
+        assertTrue("its own task, so the window stays", (opened.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+        assertTrue("the video menu, not the LIVE one",
+                opened.getBooleanExtra(LiveWindowMenuActivity.EXTRA_FEED, false));
     }
 
     @Test public void theVideosPagerIsItsNearestVerticalPager() {

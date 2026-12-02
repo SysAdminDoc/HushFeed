@@ -211,14 +211,24 @@ public final class PictureInPicture {
     static final long PICTURE_CHECK_MS = 500;
     static final long PICTURE_SLOW_CHECK_MS = 2000;
     static final long PICTURE_SLOW_AFTER_MS = 10000;
-    /** With no picture from the next room this long after an arrow, the window says so. */
+    /**
+     * With no picture from the next room this long after the arrow, by the clock, the window says
+     * so. TikTok's main thread can be busy for seconds as a room comes in, so the looks come late
+     * and a count of them ran to 5 s and more on the emulator (#554).
+     */
     static final long NO_PICTURE_MS = 1500;
     /** Each video's last read, so a picture counts only once it moves: a frozen frame never does. */
     private static final Map<View, int[]> LAST_READ = new WeakHashMap<>();
     private static final int READ_SIZE = 8;
     /** The current watch for the next room's picture; a new one, or none, drops the last. */
     private static int pictureWatch;
+    /** When the watched arrow moved the window: what the viewer waits from. */
     private static long pictureWatchFrom;
+    /** When the last arrow moved the window, for the watch its room's settling starts. */
+    private static long arrowAt;
+    /** Whether the watch has gone to its slow looks, which log only a read that says something new. */
+    private static boolean watchSlowed;
+    private static String lastReadSaid;
     /** The window's "no picture yet" line while it's up, and the last room's videos it hid. */
     private static WeakReference<View> noPicture = new WeakReference<>(null);
     private static final List<SetAside> HIDDEN_OUTGOING = new ArrayList<>();
@@ -888,6 +898,7 @@ public final class PictureInPicture {
         try {
             if (activity == null || pager == null || liveWindow.get() != activity) return;
             endPictureWatch();
+            arrowAt = SystemClock.uptimeMillis();
             OUTGOING.clear();
             for (WeakReference<View> kept : asideKept) {
                 View view = kept.get();
@@ -917,9 +928,10 @@ public final class PictureInPicture {
     /**
      * The arrow's room has settled in TikTok's LIVE window: its video is kept alone again, and its
      * surfaces are watched and fit for the window the way the first room's were (#554). Then the
-     * next room's video is read until it shows a moving picture; with none after
-     * {@link #NO_PICTURE_MS} the last room's videos go, view and all, and the window says the room
-     * has no picture yet, so it never holds the last room's frozen frame. Never throws.
+     * next room's video is read until it shows a moving picture; with none {@link #NO_PICTURE_MS}
+     * after the arrow the last room's videos go, view and all, and a black cover on top of the
+     * window says the room has no picture yet, so it never holds the last room's frozen frame.
+     * Never throws.
      */
     public static void liveRoomSettled(Activity activity) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -962,43 +974,83 @@ public final class PictureInPicture {
 
     @RequiresApi(26)
     private static void watchForPicture(Activity activity) {
+        long arrow = arrowAt;
         endPictureWatch();
         int watch = pictureWatch;
-        pictureWatchFrom = SystemClock.uptimeMillis();
+        long now = SystemClock.uptimeMillis();
+        pictureWatchFrom = arrow > 0 && arrow <= now ? arrow : now;
+        arrowAt = 0;
+        watchSlowed = false;
+        lastReadSaid = null;
         LAST_READ.clear();
-        checkPicture(new WeakReference<>(activity), watch, 0);
+        long settled = now - pictureWatchFrom;
+        Logger.printDebug(() -> "Picture-in-picture watches the LIVE window for the next room's picture: the room"
+                + " settled " + settled + " ms after the arrow, and it looks every " + PICTURE_CHECK_MS
+                + " ms and covers the window once " + NO_PICTURE_MS + " ms have passed with none");
+        checkPicture(new WeakReference<>(activity), watch, 0, now);
     }
 
-    /** One look at the next room's video: read it, and say there's no picture once it's been long enough. */
+    /**
+     * One look at the next room's video, {@code due} when it was asked for: read it, and say there's
+     * no picture once the arrow is long enough ago by the clock, however late the look came.
+     */
     @RequiresApi(26)
-    private static void checkPicture(WeakReference<Activity> owner, int watch, int check) {
+    private static void checkPicture(WeakReference<Activity> owner, int watch, int check, long due) {
         try {
             Activity activity = owner.get();
             if (watch != pictureWatch || activity == null || liveWindow.get() != activity
                     || activity.isFinishing() || !activity.isInPictureInPictureMode()) {
                 return;
             }
+            long now = SystemClock.uptimeMillis();
+            long waited = now - pictureWatchFrom;
             View decor = activity.getWindow().getDecorView();
+            List<View> videos = videoViews(decor);
             View incoming = null;
-            for (View video : videoViews(decor)) {
+            for (View video : videos) {
                 if (!OUTGOING.containsKey(video)) {
                     incoming = video;
                     break;
                 }
             }
+            if (waited < PICTURE_SLOW_AFTER_MS) {
+                View look = incoming;
+                int count = videos.size();
+                long late = now - due;
+                Logger.printDebug(() -> "Picture-in-picture looks for the next room's picture, look " + (check + 1)
+                        + ", " + waited + " ms after the arrow and " + late + " ms after it was due: "
+                        + (look == null ? "none of the " + count + " video(s) shown is the next room's"
+                        : "reads " + describe(look) + ", one of " + count + " video(s) shown"));
+            } else if (!watchSlowed) {
+                watchSlowed = true;
+                Logger.printDebug(() -> "Picture-in-picture still has no picture from the next room " + waited
+                        + " ms after the arrow: it looks every " + PICTURE_SLOW_CHECK_MS
+                        + " ms now, and logs a read only when it says something new");
+            }
             if (incoming != null) {
                 pictures.read(incoming, picture -> {
                     if (picture) pictureCame(owner.get(), watch);
+                    else noPictureYet(owner.get(), watch);
                 });
+            } else {
+                noPictureYet(activity, watch);
             }
             if (watch != pictureWatch) return;
-            long waited = (long) check * PICTURE_CHECK_MS;
-            if (waited >= NO_PICTURE_MS && noPicture.get() == null) coverLastRoom(activity);
             long next = waited < PICTURE_SLOW_AFTER_MS ? PICTURE_CHECK_MS : PICTURE_SLOW_CHECK_MS;
-            Utils.runOnMainThreadDelayed(() -> checkPicture(owner, watch, check + 1), next);
+            long nextDue = now + next;
+            Utils.runOnMainThreadDelayed(() -> checkPicture(owner, watch, check + 1, nextDue), next);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't look for the next room's picture", failure);
         }
+    }
+
+    /** A look found no picture from the next room: the window says so once the arrow is long enough ago. */
+    private static void noPictureYet(Activity activity, int watch) {
+        if (watch != pictureWatch || activity == null || liveWindow.get() != activity || activity.isFinishing()
+                || noPicture.get() != null) {
+            return;
+        }
+        if (SystemClock.uptimeMillis() - pictureWatchFrom >= NO_PICTURE_MS) coverLastRoom(activity);
     }
 
     /** The next room's video moves: the window shows it, without the "no picture yet" line. */
@@ -1010,50 +1062,86 @@ public final class PictureInPicture {
         uncover();
         keepAsideWhileUp(activity.getWindow().getDecorView());
         Logger.printDebug(() -> "Picture-in-picture shows the next room's picture in the LIVE window after "
-                + after + " ms" + (covered ? ", and takes down its no picture line" : ""));
+                + after + " ms" + (covered ? ", and takes down its no picture cover" : ""));
         HookStatus.bound(HOOK_FAMILY, "LIVE window showed the next room's picture");
     }
 
     /**
      * The next room has shown no picture yet: the last room's videos are hidden themselves, which
-     * a parent set aside doesn't do for a SurfaceView's frame, and a line over the window says so.
+     * a parent set aside doesn't do for a SurfaceView's frame, and a black {@link NoPictureCover}
+     * on top of the window says so. Each video in the window, and what was done to it, is logged:
+     * no test can see what Android composes.
      */
     private static void coverLastRoom(Activity activity) {
+        View decor = activity.getWindow().getDecorView();
+        List<View> found = new ArrayList<>();
+        collect(decor, found);
+        StringBuilder seen = new StringBuilder();
+        for (View video : found) seen.append(seen.length() == 0 ? "" : "; ").append(describe(video));
+        StringBuilder hid = new StringBuilder();
         for (View video : new ArrayList<>(OUTGOING.keySet())) {
             if (video == null || video.getVisibility() != View.VISIBLE) continue;
             HIDDEN_OUTGOING.add(new SetAside(video));
             video.setVisibility(View.INVISIBLE);
+            hid.append(hid.length() == 0 ? "" : "; ").append(describe(video));
         }
         View content = activity.findViewById(android.R.id.content);
-        ViewGroup host = content instanceof ViewGroup ? (ViewGroup) content
-                : (ViewGroup) activity.getWindow().getDecorView();
-        android.widget.TextView line = new android.widget.TextView(activity);
-        line.setText(L10n.t("No picture from this LIVE yet"));
-        line.setTextColor(0xFFFFFFFF);
-        line.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 12);
-        line.setGravity(android.view.Gravity.CENTER);
-        line.setBackgroundColor(0xFF000000);
-        int pad = Math.round(8 * activity.getResources().getDisplayMetrics().density);
-        line.setPadding(pad, pad, pad, pad);
-        host.addView(line, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
+        ViewGroup host = content instanceof ViewGroup ? (ViewGroup) content : (ViewGroup) decor;
+        NoPictureCover cover = new NoPictureCover(activity, L10n.t("No picture from this LIVE yet"), pictureWatchFrom);
+        host.addView(cover, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.MATCH_PARENT));
-        keepInLiveWindow(line);
-        noPicture = new WeakReference<>(line);
-        int hidden = HIDDEN_OUTGOING.size();
+        keepInLiveWindow(cover);
+        noPicture = new WeakReference<>(cover);
         long after = SystemClock.uptimeMillis() - pictureWatchFrom;
+        String in = idName(host) + " " + host.getWidth() + "x" + host.getHeight() + " as its child "
+                + (host.getChildCount() - 1) + " of " + host.getChildCount();
         Logger.printDebug(() -> "Picture-in-picture covers the last room's frame in the LIVE window: the next"
-                + " room showed no moving picture " + after + " ms after the arrow, so its " + hidden
-                + " video(s) are hidden and the window says so");
+                + " room showed no moving picture " + after + " ms after the arrow, so it hides "
+                + (hid.length() == 0 ? "none of the last room's videos, none showing" : "the last room's " + hid)
+                + ", and adds its black no picture cover, its own surface set on top of the window and every"
+                + " video surface in it, to " + in + ". The window's videos were: "
+                + (seen.length() == 0 ? "none" : seen));
         HookStatus.bound(HOOK_FAMILY, "LIVE window said the next room has no picture yet");
     }
 
-    /** Takes down the "no picture yet" line. */
+    /** Takes down the "no picture yet" cover. */
     private static void uncover() {
-        View line = noPicture.get();
+        View cover = noPicture.get();
         noPicture = new WeakReference<>(null);
-        if (line == null) return;
-        OWN_LIVE_VIEWS.remove(line);
-        if (line.getParent() instanceof ViewGroup) ((ViewGroup) line.getParent()).removeView(line);
+        if (cover == null) return;
+        OWN_LIVE_VIEWS.remove(cover);
+        if (cover.getParent() instanceof ViewGroup) ((ViewGroup) cover.getParent()).removeView(cover);
+    }
+
+    /**
+     * A video view as the log names it: kind, id, size, visibility, and for a SurfaceView whether it
+     * has a surface and a player layer under it. Android has no way to ask a SurfaceView's layer
+     * order, so that's left out.
+     */
+    static String describe(View view) {
+        int visibility = view.getVisibility();
+        StringBuilder said = new StringBuilder(view.getClass().getSimpleName()).append(' ').append(idName(view))
+                .append(' ').append(view.getWidth()).append('x').append(view.getHeight())
+                .append(visibility == View.VISIBLE ? " visible" : visibility == View.INVISIBLE ? " invisible" : " gone")
+                .append(view.isShown() ? " shown" : " not shown");
+        if (OUTGOING.containsKey(view)) said.append(" (the last room's)");
+        if (view instanceof SurfaceView) {
+            android.view.Surface surface = ((SurfaceView) view).getHolder().getSurface();
+            said.append(surface != null && surface.isValid() ? ", surface valid" : ", no surface");
+            PlayerLayers.Layer layer = PlayerLayers.under((SurfaceView) view);
+            said.append(layer != null ? ", player layer " + layer.width + "x" + layer.height : ", no player layer");
+        }
+        return said.toString();
+    }
+
+    private static String idName(View view) {
+        int id = view.getId();
+        if (id == View.NO_ID) return "(no id)";
+        try {
+            return "#" + view.getResources().getResourceEntryName(id);
+        } catch (RuntimeException unnamed) {
+            return "#" + Integer.toHexString(id);
+        }
     }
 
     /** Drops the watch, the line and the last room's videos it hid, which TikTok gets back as they were. */
@@ -1074,40 +1162,81 @@ public final class PictureInPicture {
      * player layer under its SurfaceView is read from that layer.
      */
     private static void readPicture(View video, Picture answer) {
+        long asked = SystemClock.uptimeMillis();
         try {
             android.graphics.Bitmap read = android.graphics.Bitmap.createBitmap(READ_SIZE, READ_SIZE,
                     android.graphics.Bitmap.Config.ARGB_8888);
             if (video instanceof TextureView) {
                 TextureView texture = (TextureView) video;
                 boolean drawn = texture.isAvailable() && texture.getBitmap(read) != null;
-                answer.shows(drawn && moved(video, read));
+                String outcome = drawn ? change(video, read) : "no frame drawn yet";
+                sayRead(video, "its texture", outcome, asked);
+                answer.shows(MOVED.equals(outcome));
                 return;
             }
             if (!(video instanceof SurfaceView) || Build.VERSION.SDK_INT < 24) {
+                sayRead(video, "nothing", "not a video this can read", asked);
                 answer.shows(false);
                 return;
             }
             PlayerLayers.Layer layer = PlayerLayers.under((SurfaceView) video);
             android.view.Surface surface = layer != null ? layer.surface : ((SurfaceView) video).getHolder().getSurface();
+            String from = layer != null ? "its player layer " + layer.width + "x" + layer.height : "its own surface";
             if (surface == null || !surface.isValid()) {
+                sayRead(video, from, "no surface to read", asked);
                 answer.shows(false);
                 return;
             }
-            android.view.PixelCopy.request(surface, read, result -> answer.shows(
-                    result == android.view.PixelCopy.SUCCESS && moved(video, read)),
-                    new android.os.Handler(android.os.Looper.getMainLooper()));
+            android.view.PixelCopy.request(surface, read, result -> {
+                String outcome = result == android.view.PixelCopy.SUCCESS ? change(video, read) : copyFailed(result);
+                sayRead(video, from, outcome, asked);
+                answer.shows(MOVED.equals(outcome));
+            }, new android.os.Handler(android.os.Looper.getMainLooper()));
         } catch (RuntimeException gone) {
             // PixelCopy turns down a surface that went away meanwhile.
+            sayRead(video, "its surface", "turned down: " + gone, asked);
             answer.shows(false);
         }
     }
 
-    /** Whether {@code read} differs from {@code video}'s last read, kept for the next. */
-    private static boolean moved(View video, android.graphics.Bitmap read) {
+    private static final String MOVED = "a picture that moved since the last read";
+
+    /** What a read of {@code video} found, the read kept for the next. Only {@link #MOVED} is a picture. */
+    private static String change(View video, android.graphics.Bitmap read) {
         int[] pixels = new int[READ_SIZE * READ_SIZE];
         read.getPixels(pixels, 0, READ_SIZE, 0, 0, READ_SIZE, READ_SIZE);
         int[] last = LAST_READ.put(video, pixels);
-        return last != null && !Arrays.equals(last, pixels);
+        if (last == null) return "a first frame, to compare the next read with";
+        return Arrays.equals(last, pixels) ? "the same frame as the last read" : MOVED;
+    }
+
+    /** PixelCopy's answer when it copied nothing. */
+    private static String copyFailed(int result) {
+        switch (result) {
+            case 2: // PixelCopy.ERROR_TIMEOUT
+                return "nothing, the copy timed out";
+            case 3: // PixelCopy.ERROR_SOURCE_NO_DATA
+                return "nothing, no frame was ever queued to it";
+            case 4: // PixelCopy.ERROR_SOURCE_INVALID
+                return "nothing, the surface is gone";
+            default:
+                return "nothing, the copy failed with " + result;
+        }
+    }
+
+    /**
+     * Logs one read of the next room's video, how long it took and what it found: each read for
+     * the watch's first {@link #PICTURE_SLOW_AFTER_MS}, and after that only one that found
+     * something new.
+     */
+    private static void sayRead(View video, String from, String outcome, long asked) {
+        long took = SystemClock.uptimeMillis() - asked;
+        long since = asked - pictureWatchFrom;
+        String said = from + outcome;
+        if (since >= PICTURE_SLOW_AFTER_MS && said.equals(lastReadSaid)) return;
+        lastReadSaid = said;
+        Logger.printDebug(() -> "Picture-in-picture read " + describe(video) + " from " + from + " " + since
+                + " ms after the arrow and found " + outcome + " (" + took + " ms)");
     }
 
     /**
@@ -1375,7 +1504,7 @@ public final class PictureInPicture {
     /**
      * Every TextureView and SurfaceView showing, the largest first, and in tree order where two are
      * the same size. The largest isn't always the one with a frame to read, so the Long press frame
-     * save reads down this list.
+     * save reads down this list. The LIVE window's {@link NoPictureCover} is never one.
      */
     public static List<View> videoViews(View root) {
         List<View> found = new ArrayList<>();
@@ -1396,7 +1525,8 @@ public final class PictureInPicture {
     }
 
     private static void collect(View view, List<View> found) {
-        if (view == null) return;
+        // The window's own cover holds a surface that's never a video.
+        if (view == null || view instanceof NoPictureCover) return;
         if (view instanceof TextureView || view instanceof SurfaceView) found.add(view);
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;

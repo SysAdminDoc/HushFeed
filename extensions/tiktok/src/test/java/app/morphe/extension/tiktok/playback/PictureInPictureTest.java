@@ -45,6 +45,7 @@ import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -56,6 +57,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -1238,6 +1240,102 @@ public class PictureInPictureTest {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
                     ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
         }
+    }
+
+    /**
+     * #554: on the emulator TikTok's main thread was busy for seconds while the next room came in,
+     * so the room settled late and every look at it came late. Counting looks, the window said the
+     * room had no picture only 5 s after the arrow. The wait is the clock's, from the arrow, so the
+     * first look past it covers the window.
+     */
+    @Test public void aRoomThatSettlesLateIsCoveredAtTheFirstLookPastTheWait() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        List<View> read = new ArrayList<>();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                pictureReader(new boolean[] {false}, read));
+        try {
+            PictureInPicture.liveRoomMoving(activity, content);
+            TextureView nextVideo = nextRoom(activity, content);
+            // TikTok's main thread is busy with the next room for nearly 3 s.
+            ShadowSystemClock.advanceBy(2900, TimeUnit.MILLISECONDS);
+            PictureInPicture.liveRoomSettled(activity);
+            View cover = cover(decor);
+            assertNotNull("the first look comes 2.9 s after the arrow, so the window says so then", cover);
+            assertTrue(cover.isShown());
+            assertEquals("after reading the next room's video once", List.of(nextVideo), read);
+            assertEquals(View.INVISIBLE, video.getVisibility());
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
+    }
+
+    /**
+     * #554: the window's black line was added but never seen on the emulator, which went on
+     * showing the last room's frame: a video surface can be composed above the window, or punch
+     * its hole through a line drawn before it. The cover is raised above every view beside it and
+     * carries a surface of its own set on top of the window, and that surface is never taken for
+     * one of the window's videos, nor read for the next room's picture.
+     */
+    @Test public void theNoPictureCoverIsOnTopOfTheWindowsVideosAndNeverOneOfThem() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        // TikTok raises the room's page.
+        content.setTranslationZ(8);
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        List<View> read = new ArrayList<>();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                pictureReader(new boolean[] {false}, read));
+        try {
+            PictureInPicture.liveRoomMoving(activity, content);
+            TextureView nextVideo = nextRoom(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
+            View line = cover(decor);
+            assertNotNull(line);
+            View cover = line;
+            while (cover.getParent() instanceof View && ((View) cover.getParent()).getId() != android.R.id.content) {
+                cover = (View) cover.getParent();
+            }
+            ViewGroup host = (ViewGroup) cover.getParent();
+            for (int i = 0; i < host.getChildCount(); i++) {
+                View beside = host.getChildAt(i);
+                if (beside != cover) assertTrue("drawn after every view beside it", cover.getZ() > beside.getZ());
+            }
+            SurfaceView own = null;
+            if (cover instanceof ViewGroup) {
+                for (int i = 0; i < ((ViewGroup) cover).getChildCount(); i++) {
+                    View child = ((ViewGroup) cover).getChildAt(i);
+                    if (child instanceof SurfaceView) own = (SurfaceView) child;
+                }
+            }
+            assertNotNull("the cover carries a surface of its own", own);
+            int layer = ReflectionHelpers.getField(own, "mSubLayer");
+            assertTrue("set on top of the window", layer > 0);
+            assertFalse("never one of the window's videos", PictureInPicture.videoViews(decor).contains(own));
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
+            assertFalse("nor read for the next room's picture", read.contains(own));
+            assertTrue("the next room's own video still is", read.contains(nextVideo));
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
+    }
+
+    /** The next room's page sliding into {@code pager} after an arrow, its video with no picture yet. */
+    private TextureView nextRoom(Activity activity, FrameLayout pager) {
+        FrameLayout next = new FrameLayout(activity);
+        TextureView nextVideo = new TextureView(activity);
+        next.addView(nextVideo, new FrameLayout.LayoutParams(400, 700));
+        pager.addView(next, new FrameLayout.LayoutParams(400, 700));
+        relayout();
+        return nextVideo;
     }
 
     /**

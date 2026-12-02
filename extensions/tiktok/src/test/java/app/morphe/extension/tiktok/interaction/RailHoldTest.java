@@ -261,6 +261,51 @@ public class RailHoldTest {
     }
 
     /**
+     * #499: signed out, Favorites told TikTok's hold check no press was on it without looking, so
+     * a hold on it saved the video and played it at the hold speed too. With the save-on-hold
+     * switch on it looks where the press landed, and a press on the button isn't held.
+     */
+    @Test public void aSignedOutHoldOnFavoritesSavesWithoutTheHoldSpeed() {
+        boolean wasEnabled = SettingsStatus.advancedDownloadsEnabled;
+        try {
+            SettingsStatus.advancedDownloadsEnabled = true;
+            assertTrue("signed in, Favorites always looks", RailHold.favoritesChecksPress(1));
+            assertFalse("switched off, a signed-out answer stands", RailHold.favoritesChecksPress(0));
+
+            Settings.HOLD_SAVE_TO_DOWNLOAD.save(true);
+            assertTrue("switched on, a signed-out press is looked at", RailHold.favoritesChecksPress(0));
+            assertTrue("and a press it finds on the button isn't held", RailHold.favoritesStopsHold(true));
+
+            SettingsStatus.advancedDownloadsEnabled = false;
+            assertFalse("nor without the download patch", RailHold.favoritesChecksPress(0));
+        } finally {
+            SettingsStatus.advancedDownloadsEnabled = wasEnabled;
+        }
+    }
+
+    /**
+     * #499: for accounts in TikTok's interaction-area test, Favorites measured only its icon and
+     * count for the hold check while the save took a press anywhere on the button, so a hold
+     * beside the icon saved and was sped up too. With the save on, the whole button is measured.
+     */
+    @Test public void aHoldBesideTheFavoritesIconSavesWithoutTheHoldSpeed() {
+        boolean wasEnabled = SettingsStatus.advancedDownloadsEnabled;
+        try {
+            SettingsStatus.advancedDownloadsEnabled = true;
+            assertFalse("TikTok's whole-button answer stands", RailHold.favoritesIconOnly(0));
+            assertTrue("switched off, the icon-only answer stands", RailHold.favoritesIconOnly(1));
+
+            Settings.HOLD_SAVE_TO_DOWNLOAD.save(true);
+            assertFalse("switched on, the whole button is measured", RailHold.favoritesIconOnly(1));
+
+            SettingsStatus.advancedDownloadsEnabled = false;
+            assertTrue("nor without the download patch", RailHold.favoritesIconOnly(1));
+        } finally {
+            SettingsStatus.advancedDownloadsEnabled = wasEnabled;
+        }
+    }
+
+    /**
      * Favorites as TikTok binds it signed out, in the landscape feed or on a post still going
      * out: a plain click and no long press, on screen so a real press runs.
      */

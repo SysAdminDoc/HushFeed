@@ -224,6 +224,14 @@ val longPressPatch = bytecodePatch(
         // Signed out, in the landscape feed and on a post still going out, TikTok gives Favorites
         // only a click and no long press at all, so the hold save brings one of its own (#499).
         FavoritesBindFingerprint.method.giveFavoritesItsOwnHold()
+        // Signed out, Favorites told the hold check a press was never on it, and some accounts
+        // measure only its icon, so a hold the save took was held at the hold speed too (#499).
+        // With the hold save on, it looks where the press is, across the whole button.
+        val favoritesHit = favoritesHitTest { classDefByOrNull(it) }
+        mutableClassDefBy(favoritesHit.definingClass).findMutableMethodOf(favoritesHit).apply {
+            letFavoritesHitTestSignedOut()
+            letFavoritesHitTestTakeTheButton()
+        }
         ShareViewCreatedFingerprint.method.routeLongClicks("setShareLongClick")
         // A creator's videos can get For You's full long-press menu instead of the small sheet (#120).
         LongPressSceneFingerprint.method.aliasProfileLongPressScene()

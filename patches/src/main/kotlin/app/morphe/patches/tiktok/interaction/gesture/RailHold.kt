@@ -252,6 +252,98 @@ internal fun MutableMethod.giveFavoritesItsOwnHold() {
     ).sortedByDescending { it.first }.forEach { (at, smali) -> addInstructions(at, smali) }
 }
 
+/**
+ * Favorites' answer to whether a press is on its button (a01 on 48.0.4), the only (FF)Z method of
+ * its assem. TikTok's hold check asks it, and so does the video's long-press panel. Signed out it
+ * says no before it looks, so a hold on the button the hold save gives its own long press was
+ * also held at the hold speed (#499).
+ */
+internal fun favoritesHitTest(lookup: (String) -> ClassDef?): Method {
+    val assem = lookup(VIDEO_FAVORITE_ASSEM)
+        ?: throw PatchException("Long-press controls: $VIDEO_FAVORITE_ASSEM is gone.")
+    val tests = assem.methods.filter { method ->
+        method.returnType == "Z" && method.implementation != null &&
+            method.parameterTypes.map(CharSequence::toString) == listOf("F", "F")
+    }
+    return tests.singleOrNull()
+        ?: throw PatchException("Long-press controls: Favorites answers ${tests.size} (FF)Z asks, not one.")
+}
+
+/**
+ * The index of the move of the hit test's isLogin() answer, which it asks once, first. Refused
+ * when a jump lands right after it, where the hook goes.
+ */
+internal fun Method.favoritesSignedInAnswer(): Int {
+    val instructions = implementation?.instructions?.toList()
+        ?: throw PatchException("Long-press controls: $definingClass->$name has no code.")
+    val asks = instructions.indices.filter { index ->
+        instructions[index].getReference<MethodReference>()?.let {
+            it.name == "isLogin" && it.returnType == "Z" && it.parameterTypes.isEmpty()
+        } == true && instructions.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT
+    }
+    val moveAt = (asks.singleOrNull()
+        ?: throw PatchException("Long-press controls: $definingClass->$name asks whether you're signed in ${asks.size} times, not once.")) + 1
+    if (moveAt + 1 in branchTargets()) {
+        throw PatchException("Long-press controls: a jump in $definingClass->$name lands after its sign-in answer.")
+    }
+    return moveAt
+}
+
+/**
+ * Hands the hit test's sign-in answer to the extension, which says yes signed out while the hold
+ * save is on, so the test looks at where the press landed and a press on the button isn't held.
+ */
+internal fun MutableMethod.letFavoritesHitTestSignedOut() {
+    val moveAt = favoritesSignedInAnswer()
+    val register = (implementation!!.instructions[moveAt] as OneRegisterInstruction).registerA
+    addInstructions(
+        moveAt + 1,
+        """
+            invoke-static/range {v$register .. v$register}, $RAIL_HOLD_EXTENSION->favoritesChecksPress(I)Z
+            move-result v$register
+        """,
+    )
+}
+
+/**
+ * The index of the move of the hit test's one static yes-or-no call that takes nothing, TikTok's
+ * tt_interaction_area_ux_opt check (08O9.LIZJ on 48.0.4): yes measures only the icon and its
+ * count, no the whole button. Refused when a jump lands right after it, where the hook goes.
+ */
+internal fun Method.favoritesIconOnlyAnswer(): Int {
+    val instructions = implementation?.instructions?.toList()
+        ?: throw PatchException("Long-press controls: $definingClass->$name has no code.")
+    val asks = instructions.indices.filter { index ->
+        instructions[index].opcode == Opcode.INVOKE_STATIC &&
+            instructions[index].getReference<MethodReference>()?.let {
+                it.returnType == "Z" && it.parameterTypes.isEmpty()
+            } == true && instructions.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT
+    }
+    val moveAt = (asks.singleOrNull()
+        ?: throw PatchException("Long-press controls: $definingClass->$name asks ${asks.size} area checks, not one.")) + 1
+    if (moveAt + 1 in branchTargets()) {
+        throw PatchException("Long-press controls: a jump in $definingClass->$name lands after its area check.")
+    }
+    return moveAt
+}
+
+/**
+ * Hands the hit test's area check to the extension, which says measure the whole button while the
+ * hold save is on: the save then takes a press anywhere on the button, so a press beside the icon
+ * isn't held at the hold speed as well (#499).
+ */
+internal fun MutableMethod.letFavoritesHitTestTakeTheButton() {
+    val moveAt = favoritesIconOnlyAnswer()
+    val register = (implementation!!.instructions[moveAt] as OneRegisterInstruction).registerA
+    addInstructions(
+        moveAt + 1,
+        """
+            invoke-static/range {v$register .. v$register}, $RAIL_HOLD_EXTENSION->favoritesIconOnly(I)Z
+            move-result v$register
+        """,
+    )
+}
+
 /** Whether the instruction is a Handler.removeCallbacks(Runnable) call. */
 internal fun Instruction.dropsCallbacks(): Boolean =
     opcode == Opcode.INVOKE_VIRTUAL && getReference<MethodReference>()?.let {

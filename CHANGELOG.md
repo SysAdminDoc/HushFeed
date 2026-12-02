@@ -24,6 +24,7 @@ Every Hushfeed release, newest first.
 * `Best quality for Offline videos` now works on videos TikTok streams adaptively, which is most of them. Those were still saved in the lighter quality TikTok picks, so offline videos stayed blurry with the switch on (#563).
 * On Android 14 and later, a LIVE recording with the `Screen` source asks Android for the entire screen straight away, so its choice between a single app and the entire screen doesn't come up. Android still asks you to allow the recording each time (#529).
 * With `Watch LIVEs unseen` on, how long the host has been live and how many people are watching now follow the room a LIVE's small window moves to. After a couple of taps on the window's arrows they showed the room before, and then went away (#554).
+* A hold on the save button with `Hold TikTok's save button to download` on no longer speeds the video up while it saves. That happened when you were signed out, or when you pressed beside the icon on accounts where TikTok only counts the icon and its count (#499).
 
 ### Bug Fixes
 

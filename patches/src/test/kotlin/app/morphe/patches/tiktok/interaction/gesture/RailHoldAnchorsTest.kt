@@ -1,6 +1,8 @@
 package app.morphe.patches.tiktok.interaction.gesture
 
 import app.morphe.Fixtures
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -11,11 +13,15 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -149,6 +155,72 @@ class RailHoldAnchorsTest {
             assertTrue("${apk.name}: signed out doesn't reach the plain click",
                 instructions.runsOnto(instructions.targetOf(login + 2), sites.plainClickAt))
         }
+    }
+
+    /**
+     * #499: Favorites' answer to TikTok's hold check was no without looking where the press landed
+     * when signed out, and measured only the icon and its count for some accounts, so a hold the
+     * save took was sped up too. Its sign-in answer and its area check go through the extension,
+     * and TikTok's own code runs on unchanged.
+     */
+    @Test
+    fun `Favorites' hit test hands its sign-in answer and its area check to the extension, on every fixture`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val hitTest = favoritesHitTest { build.byType[it] }
+            assertEquals(VIDEO_FAVORITE_ASSEM, hitTest.definingClass)
+            val stockCode = hitTest.implementation!!.instructions.toList()
+            val signInAt = hitTest.favoritesSignedInAnswer()
+            val areaAt = hitTest.favoritesIconOnlyAnswer()
+            assertTrue("${apk.name}: the sign-in answer no longer comes before the area check", signInAt < areaAt)
+            // Signed out, the stock code turns the press down at its first branch.
+            val signedIn = (stockCode[signInAt] as OneRegisterInstruction).registerA
+            val signedOut = stockCode.drop(signInAt + 1).first { it is OffsetInstruction }
+            assertTrue("${apk.name}: the sign-in answer isn't branched on next",
+                signedOut.opcode in listOf(Opcode.IF_EQZ, Opcode.IF_NEZ))
+            assertEquals(signedIn, (signedOut as OneRegisterInstruction).registerA)
+            // Yes measures the icon and its count, found by id; no measures the whole button.
+            val iconOnly = (stockCode[areaAt] as OneRegisterInstruction).registerA
+            val areaBranch = (areaAt + 1 until stockCode.size).first { stockCode[it] is OffsetInstruction }
+            assertEquals("${apk.name}: the area check isn't branched on next", Opcode.IF_EQZ, stockCode[areaBranch].opcode)
+            assertEquals(iconOnly, (stockCode[areaBranch] as OneRegisterInstruction).registerA)
+            val wholeButton = stockCode.targetOf(areaBranch)
+            assertTrue("${apk.name}: yes no longer finds the icon",
+                stockCode.subList(areaBranch + 1, wholeButton).any { it.getReference<MethodReference>()?.name == "findViewById" })
+            assertTrue("${apk.name}: no no longer measures the button's view",
+                stockCode.drop(wholeButton).take(8).any { instruction ->
+                    instruction.opcode == Opcode.INVOKE_STATIC && instruction.getReference<MethodReference>()?.let {
+                        it.returnType == "Landroid/graphics/Rect;" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;")
+                    } == true
+                })
+
+            fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+            val mutable = MutableMethod(hitTest)
+            val stock = mutable.implementation!!.instructions.map { kind(it.opcode) }.filter { it != Opcode.NOP }
+            mutable.letFavoritesHitTestSignedOut()
+            mutable.letFavoritesHitTestTakeTheButton()
+            val code = mutable.implementation!!.instructions.toList()
+            fun assertHook(at: Int, register: Int, call: String) {
+                val hook = code[at]
+                assertEquals(Opcode.INVOKE_STATIC_RANGE, hook.opcode)
+                assertEquals(register, (hook as RegisterRangeInstruction).startRegister)
+                assertEquals(1, hook.registerCount)
+                assertEquals("$RAIL_HOLD_EXTENSION->$call", (hook as ReferenceInstruction).reference.toString())
+                assertEquals(Opcode.MOVE_RESULT, code[at + 1].opcode)
+                assertEquals(register, (code[at + 1] as OneRegisterInstruction).registerA)
+            }
+            assertHook(signInAt + 1, signedIn, "favoritesChecksPress(I)Z")
+            // The sign-in hook's two instructions come first.
+            assertHook(areaAt + 3, iconOnly, "favoritesIconOnly(I)Z")
+            val hooks = setOf(signInAt + 1, signInAt + 2, areaAt + 3, areaAt + 4)
+            assertEquals("${apk.name}: TikTok's hit test changed", stock,
+                code.filterIndexed { index, _ -> index !in hooks }.map { kind(it.opcode) }.filter { it != Opcode.NOP })
+        }
+    }
+
+    @Test
+    fun `a Favorites assem without its one hit test stops the patch`() {
+        assertThrows(PatchException::class.java) { favoritesHitTest { null } }
     }
 
     private fun List<Instruction>.address(index: Int) = take(index).sumOf { it.codeUnits }

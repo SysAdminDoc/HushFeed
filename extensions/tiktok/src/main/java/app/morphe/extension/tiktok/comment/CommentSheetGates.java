@@ -103,14 +103,16 @@ public final class CommentSheetGates {
      * into the room above the sheet, so a sheet stretched over the screen (the expand button,
      * TikTok's pull to full screen, Open the comments at full height) left it a tiny box in the
      * strip under the status bar. A stretched sheet reads as closed instead: the video stays full
-     * size behind it. Any other sheet, paused, or a failure, and TikTok's numbers stand. Never
-     * throws.
+     * size behind it. So does a sheet the expand button is stretching: the panel reports each
+     * step of the stretch with the height it measured before that step, and the one step stretch
+     * that Remember expanded comments makes reports nothing but TikTok's height. Any other sheet,
+     * paused, or a failure, and TikTok's numbers stand. Never throws.
      */
     public static float shrinkShown(float shown, float sheet) {
         try {
             if (shown <= 0f || Setting.isPaused()) return shown;
             int screen = Resources.getSystem().getDisplayMetrics().heightPixels;
-            if (!ExpandedComments.stretched((int) sheet, screen)) return shown;
+            if (!ExpandedComments.stretched((int) sheet, screen) && !ExpandedComments.expandedNow()) return shown;
             HookStatus.bound(FAMILY, "video kept full size behind stretched comments");
             return 0f;
         } catch (Throwable failure) {

@@ -34,6 +34,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>Off or paused, nothing is kept and nothing is tapped. A sheet that already fills most of the
  * window (Open the comments at full height, or one TikTok left stretched) is left alone, and so is
  * a hidden button, or a sheet the reader expanded or collapsed before its first frame.
+ *
+ * <p>{@link #expandedNow} tells the video shrink the sheet is on its way to full height (#556):
+ * the panel reports a stretch with the height it measured before it, so the one step tap made
+ * here would otherwise shrink the video into the room above a sheet that is no longer there.
  */
 public final class ExpandedComments {
     static final String FAMILY = "remember expanded comments";
@@ -47,6 +51,9 @@ public final class ExpandedComments {
     private static int taps;
     /** True only while the button is tapped for the reader. */
     private static boolean reopening;
+    /** The sheet whose click TikTok bound last, and whether that click last stretched it. */
+    private static WeakReference<ViewGroup> boundSheet = new WeakReference<>(null);
+    private static boolean expanded;
 
     private ExpandedComments() {
     }
@@ -56,6 +63,7 @@ public final class ExpandedComments {
     public static void leftExpanded(boolean expanded) {
         try {
             taps++;
+            ExpandedComments.expanded = expanded;
             if (!Settings.REMEMBER_COMMENTS_EXPANDED.get()) return;
             if (Settings.COMMENTS_LEFT_EXPANDED.get() != expanded) Settings.COMMENTS_LEFT_EXPANDED.save(expanded);
         } catch (Throwable failure) {
@@ -71,6 +79,9 @@ public final class ExpandedComments {
     public static void bindExpandButton(View button, ViewGroup sheet) {
         try {
             if (button == null || sheet == null) return;
+            // The container cleared its own flag just before it built the click.
+            boundSheet = new WeakReference<>(sheet);
+            expanded = false;
             Reopen previous = PENDING.remove(sheet);
             if (previous != null) previous.stop();
             if (!Settings.REMEMBER_COMMENTS_EXPANDED.get() || !Settings.COMMENTS_LEFT_EXPANDED.get()
@@ -92,6 +103,15 @@ public final class ExpandedComments {
     @SuppressWarnings("unused")
     public static long stretchDuration(long duration) {
         return reopening ? 0L : duration;
+    }
+
+    /**
+     * Whether the expand button last stretched the sheet that is on screen now, the reader's tap
+     * or the one made for the reader. A sheet off screen, or none bound, is not.
+     */
+    static boolean expandedNow() {
+        ViewGroup sheet = boundSheet.get();
+        return expanded && sheet != null && sheet.isAttachedToWindow() && sheet.isShown();
     }
 
     /** Whether a sheet this tall already fills most of a screen that tall. */

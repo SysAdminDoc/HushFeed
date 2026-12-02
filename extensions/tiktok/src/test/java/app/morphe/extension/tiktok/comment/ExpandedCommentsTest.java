@@ -74,6 +74,8 @@ public class ExpandedCommentsTest {
         int own = -1;
         /** How long the last click's animation ran, through the hook TikTok's 200 ms goes to. */
         long duration = -1;
+        /** What the video shrink got from the panel's last report. */
+        float reported = -1;
 
         Sheet(Activity activity, int height) {
             start = height;
@@ -87,8 +89,10 @@ public class ExpandedCommentsTest {
                 expanded = !expanded;
                 ExpandedComments.leftExpanded(expanded);
                 duration = ExpandedComments.stretchDuration(200);
+                int measured = view.getHeight();
                 view.getLayoutParams().height = expanded ? full : own;
                 view.requestLayout();
+                reported = CommentSheetGates.shrinkShown(measured, measured);
             });
         }
 
@@ -274,6 +278,34 @@ public class ExpandedCommentsTest {
         assertFalse(preDrawCancelled());
         waitOut();
         assertEquals(0, sheet.clicks);
+    }
+
+    /**
+     * #556 on the remembered path: the panel reports the stretch with the height it measured
+     * before it, TikTok's, and the video shrank into the room above a sheet that was no longer
+     * there. While the expand button has the sheet stretched the video keeps its size, and TikTok's
+     * own sheet still shrinks it.
+     */
+    @Test public void the_video_keeps_its_size_behind_comments_opened_expanded() {
+        Sheet sheet = shown(screen / 2);
+        assertEquals("TikTok's sheet shrinks the video", screen / 2f,
+                CommentSheetGates.shrinkShown(screen / 2f, screen / 2f), 0f);
+        Settings.COMMENTS_LEFT_EXPANDED.save(true);
+        sheet.bind();
+        waitOut();
+        assertEquals(1, sheet.clicks);
+        assertEquals("the stretch's report of TikTok's height leaves the video full size", 0f, sheet.reported, 0f);
+        assertEquals("and so do the ones after it", 0f,
+                CommentSheetGates.shrinkShown(screen / 2f, screen / 2f), 0f);
+
+        sheet.button.performClick();
+        assertEquals("let back down, the video shrinks again", screen / 2f,
+                CommentSheetGates.shrinkShown(screen / 2f, screen / 2f), 0f);
+
+        sheet.button.performClick();
+        root.removeView(sheet.view);
+        assertEquals("a sheet off screen doesn't count", screen / 2f,
+                CommentSheetGates.shrinkShown(screen / 2f, screen / 2f), 0f);
     }
 
     /** The window's layout pass, without the frame that would also run its pre-draw. */

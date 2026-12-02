@@ -83,13 +83,29 @@ public final class LiveUnseenButton {
     public static void noteRoomFragment(Object fragment) {
         try {
             if (fragment == null) return;
-            Utils.runOnMainThread(() -> onRoomResumed(fragment));
+            Utils.runOnMainThread(() -> onRoomPage(fragment));
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not note the LIVE room page for Ghost mode", failure);
         }
     }
 
-    private static void onRoomResumed(Object fragment) {
+    /**
+     * Called as the room pager moves onto a LIVE room's page, with that page and non-zero, or zero
+     * as it moves off. The small window pauses the room's activity, so a room its arrows move to
+     * is made there and never resumes. The line knew only resumed rooms: it showed the room before
+     * and then left the window (#554).
+     */
+    public static void notePageShown(Object fragment, int shown) {
+        try {
+            if (fragment == null || shown == 0) return;
+            // Posted: the pager says which page is shown before it commits the pages it just made.
+            HANDLER.post(() -> onRoomPage(fragment));
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not note the LIVE room page shown for Ghost mode", failure);
+        }
+    }
+
+    private static void onRoomPage(Object fragment) {
         try {
             Object activityObject = Reflect.invoke(fragment, "getActivity");
             if (!(activityObject instanceof Activity)) return;

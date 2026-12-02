@@ -173,6 +173,28 @@ internal object LiveRoomEnterResetFingerprint : Fingerprint(
     strings = listOf("resetEnterRoom -> roomId="),
 )
 
+/**
+ * The LIVE room page's setUserVisibleHint, which the room pager calls with true on the page it
+ * moves onto. In TikTok's small window the room's activity stays paused, so a room the window's
+ * arrows move to never resumes, and this is how the eye's line learns of it (#554).
+ */
+internal fun liveRoomPageShown(classDefByOrNull: (String) -> ClassDef?): Method {
+    val page = classDefByOrNull(LIVE_PLAY_FRAGMENT)
+        ?: throw PatchException("Ghost mode: the LIVE room page $LIVE_PLAY_FRAGMENT is gone")
+    return page.methods.singleOrNull { method ->
+        method.name == "setUserVisibleHint" && method.returnType == "V" && method.implementation != null &&
+            method.parameterTypes.map(CharSequence::toString) == listOf("Z")
+    } ?: throw PatchException("Ghost mode: the LIVE room page no longer takes the pager's shown hint")
+}
+
+/** Hands the page and its hint to the eye's line first, as an int (a hook never takes Z). */
+internal fun MutableMethod.noteLiveRoomPageShown() {
+    addInstruction(
+        0,
+        "invoke-static/range {p0 .. p1}, $LIVE_UNSEEN_BUTTON_EXTENSION->notePageShown(Ljava/lang/Object;I)V",
+    )
+}
+
 /** What the eye's second enter is made of, all read off the page's own room enter (#420). */
 internal class LiveReEnter(
     /** The page's reset of a pending enter, so its send doesn't stop at the held one. */
@@ -619,5 +641,8 @@ val ghostModePatch = bytecodePatch(
             0,
             "invoke-static/range {p0 .. p0}, $LIVE_UNSEEN_BUTTON_EXTENSION->noteRoomFragment(Ljava/lang/Object;)V",
         )
+        // And each room the pager moves onto, since one the small window moves to never resumes (#554).
+        val roomShown = liveRoomPageShown { classDefByOrNull(it) }
+        mutableClassDefBy(roomShown.definingClass).findMutableMethodOf(roomShown).noteLiveRoomPageShown()
     }
 }

@@ -18,6 +18,7 @@ import com.android.tools.smali.dexlib2.iface.MethodImplementation
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
@@ -228,6 +229,47 @@ class LiveEnterHoldTest {
     @Test
     fun `a lancet without the send stops the patch`() {
         assertThrows(PatchException::class.java) { planLiveEnterHold(emptyLancet()) }
+    }
+
+    /**
+     * #554: TikTok's small window pauses the room's activity, so a room its arrows move to never
+     * resumes and the eye's line lost it. On each declared build the room page takes the pager's
+     * shown hint, and the line hears of it first, with the page and the hint as an int, while
+     * TikTok's own code runs on unchanged.
+     */
+    @Test
+    fun `each declared build tells the eye's line which LIVE room the pager moved onto`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val byType = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }.associateBy { it.type }
+            val shown = liveRoomPageShown { byType[it] }
+            assertEquals(LIVE_PLAY_FRAGMENT, shown.definingClass)
+            assertTrue("${apk.name}: instance method, p0 is the page", !AccessFlags.STATIC.isSet(shown.accessFlags))
+            assertTrue("${apk.name}: a path lands on the first instruction", 0 !in branchTargets(shown.implementation!!))
+            fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+            val mutable = MutableMethod(shown)
+            val stock = mutable.implementation!!.instructions.map { kind(it.opcode) }.filter { it != Opcode.NOP }
+
+            mutable.noteLiveRoomPageShown()
+            val code = mutable.implementation!!.instructions.toList()
+            val hook = code.first()
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, hook.opcode)
+            // p0 and p1 are the last two of the method's registers.
+            assertEquals(mutable.implementation!!.registerCount - 2, (hook as RegisterRangeInstruction).startRegister)
+            assertEquals(2, hook.registerCount)
+            assertEquals(
+                "$LIVE_UNSEEN_BUTTON_EXTENSION->notePageShown(Ljava/lang/Object;I)V",
+                (hook as ReferenceInstruction).reference.toString(),
+            )
+            assertEquals("${apk.name}: TikTok's hint changed", stock,
+                code.drop(1).map { kind(it.opcode) }.filter { it != Opcode.NOP })
+        }
+    }
+
+    @Test
+    fun `a room page without the pager's shown hint stops the patch`() {
+        assertThrows(PatchException::class.java) { liveRoomPageShown { null } }
     }
 
     private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction.isSend() =

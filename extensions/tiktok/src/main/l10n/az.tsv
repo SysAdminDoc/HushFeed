@@ -3584,3 +3584,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	Pleylistlərə icazə ver
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	TikTok-un öz pleylist seçimini TikTok-un hələ təklif etmədiyi hesabda göstərir, beləliklə videolarınızdan profilinizdə, paylaşım səhifəsində və ya videonun menyusunda pleylistlər yarada bilərsiniz. TikTok serverləri yenə də onu saxlamaqdan imtina edə bilər.
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	Fəaliyyət statusu
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	Fəaliyyət jurnalı saxlayın
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	TikTok-un gələnlər qutunuzdakı insanları aktiv göstərdiyi vaxtları yalnız bu telefonda saxlayır ki, sonra onlara baxa biləsiniz. TikTok bunu yalnız fəaliyyət statusunu sizinlə paylaşan insanlar üçün göstərir.
+# context: Row that opens the log in a window
+Show the activity log	Fəaliyyət jurnalını göstərin
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	Saxlanılan insanları və TikTok-un onları nə vaxt aktiv göstərdiyini, ən yenisi birinci olmaqla, siyahıya alır.
+# context: Row that empties the log at once, with no question first
+Clear the activity log	Fəaliyyət jurnalını təmizləyin
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	İndiyədək saxlanılan bütün vaxtları silir.
+# context: Title of the window that shows the log
+Activity log	Fəaliyyət jurnalı
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	Fəaliyyət jurnalı boşdur
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	Fəaliyyət jurnalı təmizləndi

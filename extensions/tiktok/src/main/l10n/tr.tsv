@@ -3584,3 +3584,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	Oynatma listelerine izin ver
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	TikTok'un henüz sunmadığı bir hesapta TikTok'un kendi oynatma listesi seçeneğini gösterir, böylece profilinden, paylaşım sayfasından veya bir videonun menüsünden videolarınla oynatma listeleri oluşturabilirsin. TikTok sunucuları yine de kaydetmeyi reddedebilir.
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	Etkinlik durumu
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	Etkinlik kaydı tut
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	TikTok'un gelen kutundaki kişileri etkin gösterdiği zamanları yalnızca bu telefonda saklar, böylece sonradan bakabilirsin. TikTok bunu yalnızca etkinlik durumunu seninle paylaşan kişiler için gösterir.
+# context: Row that opens the log in a window
+Show the activity log	Etkinlik kaydını göster
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	Saklanan kişileri ve TikTok'un onları ne zaman etkin gösterdiğini, en yeniden başlayarak listeler.
+# context: Row that empties the log at once, with no question first
+Clear the activity log	Etkinlik kaydını temizle
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	Şimdiye kadar saklanan tüm zamanları siler.
+# context: Title of the window that shows the log
+Activity log	Etkinlik kaydı
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	Etkinlik kaydı boş
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	Etkinlik kaydı temizlendi

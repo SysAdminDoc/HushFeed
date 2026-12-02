@@ -3275,3 +3275,13 @@ Show likes on stories,Hiện lượt thích trên tin (story)
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.","Hiện số lượt thích dưới nút thích trên tin của người khác, khi TikTok gửi con số này. Lượt thích của bạn cũng được cộng vào."
 Allow playlists,Cho phép danh sách phát
 "Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.","Hiện tùy chọn danh sách phát của chính TikTok trên tài khoản TikTok chưa cung cấp tính năng này, để bạn tạo danh sách phát từ video của mình trên hồ sơ, trang đăng hoặc menu của video. Máy chủ TikTok vẫn có thể từ chối lưu."
+Activity status,Trạng thái hoạt động
+Keep an activity log,Lưu nhật ký hoạt động
+"Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.","Lưu những lúc TikTok hiển thị người trong hộp thư của bạn là đang hoạt động, chỉ trên điện thoại này, để bạn xem lại sau. TikTok chỉ hiển thị điều này với những người chia sẻ trạng thái hoạt động với bạn."
+Show the activity log,Hiện nhật ký hoạt động
+"Lists the people kept and when TikTok showed them as active, newest first.","Liệt kê những người đã lưu và thời điểm TikTok hiển thị họ đang hoạt động, mới nhất trước."
+Clear the activity log,Xóa nhật ký hoạt động
+Removes every time kept so far.,Xóa mọi thời điểm đã lưu đến nay.
+Activity log,Nhật ký hoạt động
+The activity log is empty,Nhật ký hoạt động trống
+Activity log cleared,Đã xóa nhật ký hoạt động

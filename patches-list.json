@@ -222,6 +222,55 @@
       ]
     },
     {
+      "name": "Activity status log",
+      "description": "Keeps a log of when TikTok showed people in your inbox as active, on this phone only, so you can look back at it. TikTok only shows this for people who share their activity status with you. Starts off. Turn it on in Hushfeed settings > Inbox.",
+      "category": "Inbox",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.0.4"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.0.4",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024800040,
+                "ARMEABI_V7A": 2024800040,
+                "X86": 2024800040,
+                "X86_64": 2024800040
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "activity_log",
+          "title": "Default: activity log",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Advanced downloads",
       "description": "Adds more ways to save: pick the video quality, save full-size photos, the sound on its own or a photo post as one video, hold a profile picture or story to save it, save a story, a video's cover or a mini drama's episodes from the share sheet, put a save button on the video, and pick videos on a profile grid to save in one run (or delete your own picked posts). Starts off. Turn it on in Hushfeed settings > Downloads. The save button's switch is in Feed screen > Buttons on videos.",
       "category": "Downloads",

@@ -3584,3 +3584,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	Permitir playlists
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	Mostra a opção de playlists do próprio TikTok em uma conta para a qual o TikTok ainda não a ofereceu, para você criar playlists com seus vídeos pelo perfil, pela página de publicação ou pelo menu de um vídeo. Os servidores do TikTok ainda podem se recusar a salvá-la.
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	Status de atividade
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	Manter um registro de atividade
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	Guarda os horários em que o TikTok mostra pessoas da sua caixa de entrada como ativas, só neste celular, para você consultar depois. O TikTok só mostra isso para quem compartilha o status de atividade com você.
+# context: Row that opens the log in a window
+Show the activity log	Mostrar o registro de atividade
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	Lista as pessoas guardadas e quando o TikTok as mostrou como ativas, das mais recentes para as mais antigas.
+# context: Row that empties the log at once, with no question first
+Clear the activity log	Apagar o registro de atividade
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	Remove todos os horários guardados até agora.
+# context: Title of the window that shows the log
+Activity log	Registro de atividade
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	O registro de atividade está vazio
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	Registro de atividade apagado

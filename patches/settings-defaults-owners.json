@@ -1,5 +1,8 @@
 {
   "patches": {
+    "Activity status log": [
+      "ACTIVITY_LOG"
+    ],
     "Advanced downloads": [
       "DOWNLOAD_BUTTON",
       "HOLD_SAVE_TO_DOWNLOAD",

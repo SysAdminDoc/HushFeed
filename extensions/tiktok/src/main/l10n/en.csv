@@ -229,6 +229,9 @@ Active,Active
 Activity,Activity
 Activity center,Activity center
 Activity center (PIA),Activity center (PIA)
+Activity log,Activity log
+Activity log cleared,Activity log cleared
+Activity status,Activity status
 Add,Add
 "Add a Block sound button under Save on a sound's page, the one the spinning record on a video opens. It skips every video that uses that sound.","Add a Block sound button under Save on a sound's page, the one the spinning record on a video opens. It skips every video that uses that sound."
 Add a button beside the block control that saves the video on screen in one tap. Drag it wherever you like.,Add a button beside the block control that saves the video on screen in one tap. Drag it wherever you like.
@@ -513,6 +516,7 @@ Clear preset,Clear preset
 Clear search,Clear search
 Clear search history,Clear search history
 Clear seen videos,Clear seen videos
+Clear the activity log,Clear the activity log
 Clear the search,Clear the search
 Cleared. Tap to undo before TikTok closes.,Cleared. Tap to undo before TikTok closes.
 Clearing,Clearing
@@ -1327,6 +1331,7 @@ Keep a local record of what you have watched and hide those videos when the feed
 Keep a paused video paused,Keep a paused video paused
 "Keep a photo story on screen until you tap or swipe, instead of moving on after a few seconds.","Keep a photo story on screen until you tap or swipe, instead of moving on after a few seconds."
 Keep a streak going,Keep a streak going
+Keep an activity log,Keep an activity log
 Keep captions available,Keep captions available
 Keep captions in Clear display,Keep captions in Clear display
 Keep clear screen in the next LIVE,Keep clear screen in the next LIVE
@@ -1368,6 +1373,7 @@ Keep watching in a small window,Keep watching in a small window
 Keep your place in chats,Keep your place in chats
 "Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on.","Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on."
 "Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered.","Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered."
+"Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.","Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you."
 Kept an interrupted change. Restart TikTok to apply.,Kept an interrupted change. Restart TikTok to apply.
 Kept so far: %1$d,Kept so far: %1$d
 "Kept to %1$s, the nearest value this row allows","Kept to %1$s, the nearest value this row allows"
@@ -1472,6 +1478,7 @@ Liquid glass look,Liquid glass look
 Liquid glass when held,Liquid glass when held
 List export file type,List export file type
 Listen for your name,Listen for your name
+"Lists the people kept and when TikTok showed them as active, newest first.","Lists the people kept and when TikTok showed them as active, newest first."
 "Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone.","Lists the videos you watch on this phone, with who posted each one and its caption. It stays on your phone."
 Lite mode,Lite mode
 Live photo clip,Live photo clip
@@ -2066,6 +2073,7 @@ Removed: %1$d,Removed: %1$d
 "Removes Not interested from the share sheet, so a stray press can't change your For You feed.","Removes Not interested from the share sheet, so a stray press can't change your For You feed."
 Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.,Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.
 Removes every repost from your account one after another.,Removes every repost from your account one after another.
+Removes every time kept so far.,Removes every time kept so far.
 Removes every video from Favorites one after another.,Removes every video from Favorites one after another.
 Removing all comments in %1$d,Removing all comments in %1$d
 Removing all likes in %1$d,Removing all likes in %1$d
@@ -2417,6 +2425,7 @@ Show poll results before voting,Show poll results before voting
 Show search in LIVE,Show search in LIVE
 Show settings by category,Show settings by category
 Show the Not interested button,Show the Not interested button
+Show the activity log,Show the activity log
 Show the block button on videos,Show the block button on videos
 Show the block sound button,Show the block sound button
 Show the controls,Show the controls
@@ -2760,6 +2769,7 @@ The Tako assistant's conversation leaves the Inbox list. The Tako bubble on the 
 "The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok.","The Translate comments button in a LIVE room also needs a Japanese SIM. Turn on Override SIM details in Hushfeed settings > Region, set SIM country preset to Japan, NTT DOCOMO (44010), then restart TikTok."
 The Widget circle at the end of the stories tray goes. TikTok's home screen widget still works.,The Widget circle at the end of the stories tray goes. TikTok's home screen widget still works.
 The accounts TikTok suggests you follow no longer take up rows in the Inbox.,The accounts TikTok suggests you follow no longer take up rows in the Inbox.
+The activity log is empty,The activity log is empty
 The activity status control leaves the Inbox header. Whether others see you as active is unchanged.,The activity status control leaves the Inbox header. Whether others see you as active is unchanged.
 "The add people icon leaves the Inbox header. Only the shortcut goes, so friend suggestions elsewhere are unchanged.","The add people icon leaves the Inbox header. Only the shortcut goes, so friend suggestions elsewhere are unchanged."
 The already-saved check failed. Try again.,The already-saved check failed. Try again.

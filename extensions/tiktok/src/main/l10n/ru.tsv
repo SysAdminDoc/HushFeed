@@ -3791,3 +3791,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	Разрешить плейлисты
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	Показывает собственную функцию плейлистов TikTok на аккаунте, которому TikTok её ещё не предложил, чтобы вы могли собирать свои видео в плейлисты в профиле, на странице публикации или в меню видео. Серверы TikTok всё равно могут отказаться его сохранить.
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	Статус активности
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	Вести журнал активности
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	Сохраняет время, когда TikTok показывает людей из ваших входящих как активных, только на этом телефоне, чтобы вы могли посмотреть его позже. TikTok показывает это только для тех, кто делится с вами статусом активности.
+# context: Row that opens the log in a window
+Show the activity log	Показать журнал активности
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	Показывает сохранённых людей и когда TikTok отмечал их как активных, сначала самые новые.
+# context: Row that empties the log at once, with no question first
+Clear the activity log	Очистить журнал активности
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	Удаляет всё сохранённое время.
+# context: Title of the window that shows the log
+Activity log	Журнал активности
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	Журнал активности пуст
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	Журнал активности очищен

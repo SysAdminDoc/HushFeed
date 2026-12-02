@@ -3275,3 +3275,13 @@ Show likes on stories,在故事中显示点赞数
 "Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.",在别人的故事中，于点赞按钮下方显示点赞数（TikTok 发送该数字时）。你自己的点赞也会计入.
 Allow playlists,允许播放列表
 "Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.",在 TikTok 尚未开放此功能的帐号上显示 TikTok 自己的播放列表选项，让你可以在个人主页、发布页或视频菜单中用自己的视频创建播放列表。TikTok 的服务器仍可能拒绝保存.
+Activity status,活动状态
+Keep an activity log,保留活动记录
+"Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.",仅在此手机上保留 TikTok 将收件箱中的人显示为活跃的时间，方便你日后回看。TikTok 只会对与你分享活动状态的人显示此信息.
+Show the activity log,显示活动记录
+"Lists the people kept and when TikTok showed them as active, newest first.",列出已保留的人以及 TikTok 显示他们活跃的时间，最新的在前.
+Clear the activity log,清除活动记录
+Removes every time kept so far.,删除目前保留的所有时间.
+Activity log,活动记录
+The activity log is empty,活动记录为空
+Activity log cleared,活动记录已清除

@@ -40,6 +40,7 @@ Every Hushfeed release, newest first.
 * `Show where a video was posted` now puts the country beside the creator's name in the story viewer too, as a flag when `Show the country as a flag` is on. Each story gets its own country, photo stories included (#572).
 * New `Show likes on stories` switch under Playback puts the like count under the like button on someone else's story, when TikTok sends a count. Your own like adds to it. Off by default (#586).
 * New `Enable creator playlists` patch with an `Allow playlists` switch under App > Profile. It shows TikTok's own playlist option on accounts TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one. Off by default (#593).
+* New `Activity status log` patch with a `Keep an activity log` switch under Inbox. It keeps the times TikTok showed people in your inbox as active, on this phone only, and `Show the activity log` lists them, newest first. TikTok only sends this for people who share their activity status with you. Off by default (#594).
 
 ### Build
 

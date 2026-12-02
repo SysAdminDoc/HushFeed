@@ -305,6 +305,72 @@
   "notes": "The three rows (Remove all reposts, Remove all likes, Clear Favorites) change the signed-in account, so no automatic check presses them. Run them by hand on the S22 test account after seeding a few reposts, likes and Favorites: each shows a five second countdown with Cancel, then a running count with Stop, then the count it reached, and the profile tabs come back empty."
  },
  {
+  "name": "Activity status log",
+  "category": "Inbox",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/inbox/ActivityLogPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/ActivityLog.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/settings/preference/ShowActivityLogPreference.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/settings/preference/ClearActivityLogPreference.java"
+  ],
+  "settings": [
+   {
+    "key": "activity_log",
+    "default": false,
+    "type": "bool",
+    "row": "Keep an activity log"
+   }
+  ],
+  "surface": "inbox",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.activityLogEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "activityLogEnabled"
+      },
+      "expect": "\\bactivityLogEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "statuses-read-in-inbox",
+    "what": "With the switch on, opening the Inbox makes TikTok read a response of activity statuses and the hook family records it.",
+    "steps": [
+     {
+      "set": {
+       "activity_log": "true"
+      }
+     },
+     {
+      "open": "inbox"
+     },
+     {
+      "wait": 3000
+     },
+     {
+      "probe": "hookdetails",
+      "extras": {
+       "family": "activity log"
+      },
+      "expect": "^hookdetail activity log bound=.*activity statuses",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "TikTok only fetches statuses for people in the inbox, and only sends them for people who share their activity status with the account, so a test account with no such friend shows the read but keeps nothing. Owed natural check with a mutual friend who shares activity status: the log lists them by name with the time TikTok showed them active, and Clear the activity log empties it."
+ },
+ {
   "name": "Advanced downloads",
   "category": "Downloads",
   "default": true,

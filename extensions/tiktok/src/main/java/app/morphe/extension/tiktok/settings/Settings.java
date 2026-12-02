@@ -1798,6 +1798,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting KEEP_CHAT_PLACE =
             new BooleanSetting("keep_chat_place", FALSE);
+    /**
+     * #594: keeps when TikTok showed people in the inbox as active, in a file on this phone only.
+     * Read each time TikTok reads a response of activity statuses. See ActivityLog.
+     */
+    public static final BooleanSetting ACTIVITY_LOG =
+            new BooleanSetting("activity_log", FALSE);
     public static final StringSetting HIDE_INBOX_CUSTOM_TITLES =
             new StringSetting("hide_inbox_custom_titles", "");
     /**

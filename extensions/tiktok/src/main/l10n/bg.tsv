@@ -3587,3 +3587,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	Разрешаване на плейлисти
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	Показва собствената опция на TikTok за плейлисти в акаунт, на който TikTok още не я е предложил, за да правиш плейлисти от видеоклиповете си от профила, страницата за публикуване или менюто на видеоклип. Сървърите на TikTok пак може да откажат да запазят плейлиста.
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	Статус на активност
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	Водене на дневник на активността
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	Пази моментите, в които TikTok показва хората във входящата ти кутия като активни, само на този телефон, за да можеш да ги прегледаш по-късно. TikTok показва това само за хора, които споделят статуса си на активност с теб.
+# context: Row that opens the log in a window
+Show the activity log	Показване на дневника на активността
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	Показва запазените хора и кога TikTok ги е показал като активни, като най-новите са първи.
+# context: Row that empties the log at once, with no question first
+Clear the activity log	Изчистване на дневника на активността
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	Премахва всички запазени досега моменти.
+# context: Title of the window that shows the log
+Activity log	Дневник на активността
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	Дневникът на активността е празен
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	Дневникът на активността е изчистен

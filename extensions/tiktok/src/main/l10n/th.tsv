@@ -3587,3 +3587,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	อนุญาตเพลย์ลิสต์
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	แสดงตัวเลือกเพลย์ลิสต์ของ TikTok เองในบัญชีที่ TikTok ยังไม่ได้เปิดให้ เพื่อให้คุณสร้างเพลย์ลิสต์จากวิดีโอของคุณได้จากโปรไฟล์ หน้าโพสต์ หรือเมนูของวิดีโอ เซิร์ฟเวอร์ของ TikTok อาจยังปฏิเสธการบันทึก
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	สถานะกิจกรรม
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	เก็บบันทึกกิจกรรม
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	เก็บเวลาที่ TikTok แสดงว่าคนในกล่องข้อความของคุณกำลังใช้งานอยู่ ไว้ในโทรศัพท์เครื่องนี้เท่านั้น เพื่อให้คุณย้อนดูได้ TikTok แสดงข้อมูลนี้เฉพาะคนที่แชร์สถานะกิจกรรมกับคุณ
+# context: Row that opens the log in a window
+Show the activity log	แสดงบันทึกกิจกรรม
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	แสดงรายชื่อคนที่เก็บไว้และเวลาที่ TikTok แสดงว่าพวกเขากำลังใช้งาน โดยเรียงจากล่าสุด
+# context: Row that empties the log at once, with no question first
+Clear the activity log	ล้างบันทึกกิจกรรม
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	ลบเวลาทั้งหมดที่เก็บไว้จนถึงตอนนี้
+# context: Title of the window that shows the log
+Activity log	บันทึกกิจกรรม
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	บันทึกกิจกรรมว่างเปล่า
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	ล้างบันทึกกิจกรรมแล้ว

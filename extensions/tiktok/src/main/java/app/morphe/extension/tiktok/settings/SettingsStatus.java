@@ -141,6 +141,7 @@ public class SettingsStatus {
     public static boolean pinMoreChatsEnabled = false;
     public static boolean messageTimesEnabled = false;
     public static boolean keepChatPlaceEnabled = false;
+    public static boolean activityLogEnabled = false;
     public static boolean videoFitEnabled = false;
     public static boolean refreshRateEnabled = false;
     public static boolean cameraBrightnessEnabled = false;
@@ -759,6 +760,11 @@ public class SettingsStatus {
     /** The chat list's move to its newest message was found and hooked (#503). */
     public static void enableKeepChatPlace() {
         keepChatPlaceEnabled = true;
+    }
+
+    /** TikTok's reads of a response of activity statuses were found and hooked (#594). */
+    public static void enableActivityLog() {
+        activityLogEnabled = true;
     }
 
     public static void enableCommentTools() {

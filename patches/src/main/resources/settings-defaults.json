@@ -6,6 +6,9 @@
     "Account cleanup": [
       "tap_to_remove"
     ],
+    "Activity status log": [
+      "activity_log"
+    ],
     "Advanced downloads": [
       "download_button",
       "hold_save_to_download",
@@ -1136,6 +1139,12 @@
     "account_facts_hide_username_change": {
       "field": "ACCOUNT_FACTS_HIDE_USERNAME_CHANGE",
       "key": "account_facts_hide_username_change",
+      "type": "boolean",
+      "default": false
+    },
+    "activity_log": {
+      "field": "ACTIVITY_LOG",
+      "key": "activity_log",
       "type": "boolean",
       "default": false
     },

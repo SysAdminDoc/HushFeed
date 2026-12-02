@@ -3863,3 +3863,23 @@ Show the like count under the like button on someone else's story, when TikTok s
 Allow playlists	السماح بقوائم التشغيل
 # context: Summary of the row above; "one" in the last sentence is a playlist, which TikTok's server may refuse to save for such an account
 Shows TikTok's own playlist option on an account TikTok hasn't offered it to yet, so you can make playlists of your videos from your profile, the post page or a video's menu. TikTok's servers may still refuse to save one.	يعرض خيار قوائم التشغيل الخاص بـ TikTok على حساب لم يقدّمه له TikTok بعد، لتتمكن من إنشاء قوائم تشغيل لفيديوهاتك من ملفك الشخصي أو صفحة النشر أو قائمة الفيديو. قد ترفض خوادم TikTok حفظ القائمة.
+# context: Inbox page section heading over the activity log rows; TikTok's own name for the green active dot and "Active 5m ago" status (same words as in Hide activity status)
+Activity status	حالة النشاط
+# context: Switch under that heading: keeps a log on the phone of when TikTok showed people as active
+Keep an activity log	الاحتفاظ بسجل النشاط
+# context: Summary of that switch
+Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.	يحتفظ بالأوقات التي يُظهر فيها TikTok الأشخاص في صندوق الوارد على أنهم نشطون، على هذا الهاتف فقط، لتتمكن من الرجوع إليها. لا يُظهر TikTok ذلك إلا للأشخاص الذين يشاركونك حالة نشاطهم.
+# context: Row that opens the log in a window
+Show the activity log	عرض سجل النشاط
+# context: Summary of that row; "kept" means kept in the log
+Lists the people kept and when TikTok showed them as active, newest first.	يعرض الأشخاص المحفوظين ومتى أظهرهم TikTok نشطين، الأحدث أولًا.
+# context: Row that empties the log at once, with no question first
+Clear the activity log	مسح سجل النشاط
+# context: Summary of that row; "time" is each moment someone was seen active
+Removes every time kept so far.	يزيل كل الأوقات المحفوظة حتى الآن.
+# context: Title of the window that shows the log
+Activity log	سجل النشاط
+# context: Short toast (two lines of 28 characters at most) when there's nothing in the log
+The activity log is empty	سجل النشاط فارغ
+# context: Short toast (two lines of 28 characters at most) after the log was emptied
+Activity log cleared	تم مسح سجل النشاط

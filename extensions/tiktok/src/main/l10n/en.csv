@@ -535,6 +535,8 @@ Colors these settings and Hushfeed's own pop-ups.,Colors these settings and Hush
 "Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this.","Comma separated names exactly as the row under a profile's bio shows them, such as TikTok Studio or Your orders. Restart TikTok to apply this."
 Comment export failed,Comment export failed
 Comment media filename,Comment media filename
+Comment panel side,Comment panel side
+Comment panel width,Comment panel width
 Comment sort and dislike styles,Comment sort and dislike styles
 "Comment with live photos, the camera or audio","Comment with live photos, the camera or audio"
 Comments,Comments
@@ -1253,6 +1255,7 @@ How many lines of a long comment show before more.,How many lines of a long comm
 How many saves run at the same time. The others wait in line and start as each one ends.,How many saves run at the same time. The others wait in line and start as each one ends.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.
 How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.,How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.
+How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.,How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.
 How much the video behind the glass pill on the main feed is blurred.,How much the video behind the glass pill on the main feed is blurred.
 "How round the corners are, in dp. TikTok's own cards use about 8.","How round the corners are, in dp. TikTok's own cards use about 8."
 How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.,How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.
@@ -1419,6 +1422,7 @@ Leave out of the Inbox badge,Leave out of the Inbox badge
 "Leave out the interest picker, the language and gender questions, the creators to follow, the swipe up tutorial and TikTok's notification page when TikTok runs its setup. Consent, age and sign-in screens still show.","Leave out the interest picker, the language and gender questions, the creators to follow, the swipe up tutorial and TikTok's notification page when TikTok runs its setup. Consent, age and sign-in screens still show."
 Leave the sound out of the saved video. Save the sound as well still writes the sound file beside it if you want both.,Leave the sound out of the saved video. Save the sound as well still writes the sound file beside it if you want both.
 Leave when TikTok says time is up,Leave when TikTok says time is up
+Left,Left
 Left TikTok after no touch,Left TikTok after no touch
 Left edge strip,Left edge strip
 Length and views per like,Length and views per like
@@ -2112,6 +2116,7 @@ Reuse of content,Reuse of content
 Reviewed for TikTok %1$s,Reviewed for TikTok %1$s
 Reviewed presets,Reviewed presets
 Reviewed presets for TikTok %1$s,Reviewed presets for TikTok %1$s
+Right,Right
 Right away,Right away
 Right column,Right column
 Right edge strip,Right edge strip
@@ -2947,6 +2952,7 @@ TikTok's own value,TikTok's own value
 "TikTok's servers pick which country's TikTok you get by the SIM they're told about. Hushfeed tells them your real SIM so pictures load where you are, except in countries where TikTok is blocked or restricted. Turn this on if your region won't change or you can't post. Pictures may then not load without a VPN.","TikTok's servers pick which country's TikTok you get by the SIM they're told about. Hushfeed tells them your real SIM so pictures load where you are, except in countries where TikTok is blocked or restricted. Turn this on if your region won't change or you can't post. Pictures may then not load without a VPN."
 TikTok's size,TikTok's size
 TikTok's total: %1$s. Filtered accounts: %2$s.,TikTok's total: %1$s. Filtered accounts: %2$s.
+TikTok's width,TikTok's width
 Time and well-being,Time and well-being
 Time zone,Time zone
 Timed logging stopped,Timed logging stopped
@@ -3167,6 +3173,7 @@ When to send,When to send
 "When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later.","When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later."
 "When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual.","When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual."
 Where TikTok shows it,Where TikTok shows it
+Where the comments sit while they're beside the video.,Where the comments sit while they're beside the video.
 Where the date goes on grids,Where the date goes on grids
 Where the time goes,Where the time goes
 "While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen.","While Clear display is on, also hide the progress bar, the close button and the pause and speed buttons at the bottom. You can still drag along the bottom edge to move through the video. To leave Clear display, press and hold the video and tap Restore display, or pinch the screen."

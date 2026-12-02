@@ -3262,3 +3262,10 @@ Light the glass rim,Chiếu sáng viền kính
 "Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.","Chiếu sáng thanh viên thuốc bằng kính của bảng tin chính từ góc trên bên trái, để viền lấp lánh ở đường cong hướng về phía ánh sáng và mờ đi ở chỗ quay đi, thay cho đường sáng đơn giản dọc theo mép trên. Yêu cầu bật Giao diện kính lỏng (Liquid glass) và thiết bị chạy Android 13 trở lên."
 See-through lock prompt,Lời nhắc khóa trong suốt
 "Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.","Vẽ lời nhắc vuốt xuống để khóa tốc độ phát giữ giống thanh nổi dưới cùng, một viên thuốc tối màu trong suốt, để video hiện ra phía sau. Lời nhắc vẫn chuyển sang màu trắng khi thả tay sẽ khóa tốc độ."
+Comment panel side,Phía của bảng bình luận
+Where the comments sit while they're beside the video.,Vị trí của bình luận khi nằm bên cạnh video.
+Right,Phải
+Left,Trái
+Comment panel width,Chiều rộng bảng bình luận
+How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.,Bình luận chiếm bao nhiêu phần chiều rộng cửa sổ khi nằm bên cạnh video. 0 giữ chiều rộng của TikTok. Khởi động lại TikTok để áp dụng.
+TikTok's width,Chiều rộng của TikTok

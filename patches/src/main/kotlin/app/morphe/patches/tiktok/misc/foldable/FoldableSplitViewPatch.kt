@@ -13,14 +13,17 @@ import app.morphe.patcher.methodCall
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -29,7 +32,9 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/foldable/FoldableSplitView;"
@@ -109,6 +114,129 @@ internal fun MutableMethod.registerSplitContainerOnWideWindows(read: Int) {
     """)
 }
 
+internal const val SPLIT_DRAWER = "Lcom/ss/android/ugc/aweme/tablet/impl/business/split/split/DrawerLayout;"
+private const val VIEW = "Landroid/view/View;"
+
+/** The window sizes, in dp, TikTok's comments panel width steps at: 800 to 1199, 1200 to 1599, 1600 up. */
+private val SPLIT_PANEL_BREAKPOINTS = setOf(800L, 1199L, 1200L, 1599L, 1600L)
+
+/**
+ * TikTok's comments panel width for its split and its landscape comment page, in pixels (#589):
+ * a static `()I` that takes the window's longer side from `Math.max` and steps at the
+ * [SPLIT_PANEL_BREAKPOINTS], 0x7fffffff being the open top of the last step. X/06qp.LIZJ on 48.0.4.
+ */
+internal fun Method.isSplitPanelWidth(): Boolean {
+    if (!AccessFlags.STATIC.isSet(accessFlags) || returnType != "I" || parameterTypes.isNotEmpty()) return false
+    val instructions = implementation?.instructions?.toList() ?: return false
+    val literals = instructions.mapNotNullTo(HashSet()) { (it as? WideLiteralInstruction)?.wideLiteral }
+    return literals.containsAll(SPLIT_PANEL_BREAKPOINTS) && Int.MAX_VALUE.toLong() in literals &&
+        instructions.any { instruction ->
+            instruction.opcode == Opcode.INVOKE_STATIC &&
+                instruction.getReference<MethodReference>()?.toString() == "Ljava/lang/Math;->max(II)I"
+        }
+}
+
+internal object SplitPanelWidthFingerprint : Fingerprint(
+    returnType = "I",
+    parameters = emptyList(),
+    custom = { method, _ -> method.isSplitPanelWidth() },
+)
+
+/** Hands each width TikTok worked out to the extension, which may give Comment panel width's instead (#589). */
+internal fun MutableMethod.routeSplitPanelWidth() {
+    val returns = implementation!!.instructions.withIndex()
+        .filter { it.value.opcode == Opcode.RETURN }
+        .map { it.index to (it.value as OneRegisterInstruction).registerA }
+    if (returns.isEmpty()) throw PatchException("Split view: $definingClass->$name never returns a width.")
+    returns.asReversed().forEach { (index, register) ->
+        addInstructionsAtControlFlowLabel(
+            index,
+            """
+                invoke-static/range {v$register .. v$register}, $EXTENSION->panelWidth(I)I
+                move-result v$register
+            """,
+        )
+    }
+}
+
+/** The register number of the method's one View parameter, or null. */
+internal fun Method.viewParameterRegister(): Int? {
+    val types = parameterTypes.map(CharSequence::toString)
+    if (types.count { it == VIEW } != 1) return null
+    val registers = implementation?.registerCount ?: return null
+    var register = registers - numberOfParameterRegisters + if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
+    for (type in types) {
+        if (type == VIEW) return register
+        register += if (type == "J" || type == "D") 2 else 1
+    }
+    return null
+}
+
+/** The field of its own class an `iput-object` of [type] writes, when exactly one does, from [source] if given. */
+private fun Method.ownFieldWritten(type: String, source: Int? = null): FieldReference? =
+    implementation?.instructions?.filter { it.opcode == Opcode.IPUT_OBJECT }
+        ?.filter { source == null || (it as TwoRegisterInstruction).registerA == source }
+        ?.mapNotNull { it.getReference<FieldReference>() }
+        ?.filter { it.type == type && it.definingClass == definingClass }
+        ?.distinctBy { it.name }?.singleOrNull()
+
+/** The split controller's field holding its DrawerLayout, the drawer the comments panel opens from. */
+internal fun Method.splitDrawerField(): FieldReference? = ownFieldWritten(SPLIT_DRAWER)
+
+/** The split controller's field holding the feed's view, written from its one View parameter. */
+internal fun Method.splitFeedField(): FieldReference? = viewParameterRegister()?.let { ownFieldWritten(VIEW, it) }
+
+/**
+ * TikTok's split controller's constructor (X/1UUP on 48.0.4): it inflates the split, keeps its
+ * DrawerLayout and the feed's view, its one View parameter, in fields of its own, and adds the
+ * feed's view to the video's frame.
+ */
+internal fun Method.isSplitController(): Boolean =
+    name == "<init>" && splitDrawerField() != null && splitFeedField() != null &&
+        implementation!!.instructions.any { instruction ->
+            instruction.opcode == Opcode.INVOKE_VIRTUAL && instruction.getReference<MethodReference>()?.let {
+                it.name == "addView" && it.parameterTypes.map(CharSequence::toString) == listOf(VIEW)
+            } == true
+        }
+
+internal object SplitControllerFingerprint : Fingerprint(
+    name = "<init>",
+    returnType = "V",
+    custom = { method, _ -> method.isSplitController() },
+)
+
+/**
+ * Hands the split, once built, to Comment panel side (#589): the drawer and the feed's view, read
+ * back from the fields the constructor filled, since Redex may hand a parameter's register to
+ * something else by the end. `this` must survive to the end, so a body that writes it is refused.
+ */
+internal fun MutableMethod.placeSplitPanel() {
+    val drawer = splitDrawerField() ?: throw PatchException("Split view: $definingClass->$name keeps no one DrawerLayout.")
+    val feed = splitFeedField() ?: throw PatchException("Split view: $definingClass->$name keeps no one feed view.")
+    requireLocals("Split view", 2)
+    val body = implementation!!
+    val self = body.registerCount - numberOfParameterRegisters
+    if (body.instructions.any {
+            val written = (it as? OneRegisterInstruction)?.registerA
+            it.opcode.setsRegister() && (written == self || (it.opcode.setsWideRegister() && written == self - 1))
+        }) {
+        throw PatchException("Split view: $definingClass->$name writes over this before it returns.")
+    }
+    val returns = body.instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }.map { it.index }
+    if (returns.isEmpty()) throw PatchException("Split view: $definingClass->$name never returns.")
+    returns.asReversed().forEach { index ->
+        addInstructionsAtControlFlowLabel(
+            index,
+            """
+                move-object/from16 v0, p0
+                iget-object v1, v0, $feed
+                iget-object v0, v0, $drawer
+                invoke-static {v0, v1}, $EXTENSION->placePanel(Landroid/view/View;Landroid/view/View;)V
+            """,
+        )
+    }
+}
+
 /** An instance method that takes a configuration change itself, rather than a declaration. */
 internal fun Method.isConfigurationChange(): Boolean =
     name == "onConfigurationChanged" &&
@@ -158,6 +286,22 @@ val foldableSplitViewPatch = bytecodePatch(
             ?: throw PatchException("Split view: nothing between the feed activity and Activity takes configuration changes.")
         val feedContainer = FeedSplitContainerFingerprint.method
         val serverRead = feedContainer.splitContainerInitRead()
+        // Comment panel width and side (#589), each found before anything is written. A build
+        // without one keeps TikTok's width or side, and the row stays off the page.
+        val panelWidth = try {
+            SplitPanelWidthFingerprint.method
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Foldable split comment view] Left out Comment panel width on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        val splitController = try {
+            SplitControllerFingerprint.method
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Foldable split comment view] Left out Comment panel side on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         listOf(LiveCheck.method to true, ContainerCheck.method to false).forEach { (method, live) ->
             check(AccessFlags.STATIC.isSet(method.accessFlags)) {
                 "Split view: ${method.name} is not static, so p0 is not its first argument."
@@ -180,5 +324,17 @@ val foldableSplitViewPatch = bytecodePatch(
             .handConfigurationChangesToSplitView()
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFoldableSplitView()V")
+        fun hookPart(part: String, enable: String, hook: () -> Unit) {
+            try {
+                hook()
+                SettingsStatusLoadFingerprint.method.addInstruction(0,
+                    "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->$enable()V")
+            } catch (problem: PatchException) {
+                if (packageMetadata.versionName in declaredVersions()) throw problem
+                println("[Foldable split comment view] Left out $part on ${packageMetadata.versionName}: ${problem.message}")
+            }
+        }
+        panelWidth?.let { hookPart("Comment panel width", "enableSplitPanelWidth") { it.routeSplitPanelWidth() } }
+        splitController?.let { hookPart("Comment panel side", "enableSplitPanelSide") { it.placeSplitPanel() } }
     }
 }

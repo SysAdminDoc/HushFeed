@@ -11,11 +11,15 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
@@ -23,13 +27,17 @@ import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11n
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction11x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21s
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction21t
+import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction22c
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction23x
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction35c
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableFieldReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableTypeReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -163,7 +171,175 @@ class FoldableSplitViewConfigurationTest {
                 source.indexOf(".addInstructions(", execute))
         assertTrue("the patch no longer hands the feed's server value over",
             source.indexOf(".registerSplitContainerOnWideWindows(", execute) > execute)
+        // Comment panel width and side (#589) are found before anything is written, too.
+        listOf("SplitPanelWidthFingerprint.method", "SplitControllerFingerprint.method").forEach { lookup ->
+            assertTrue("$lookup is no longer found before anything is written",
+                source.indexOf(lookup, execute) in execute until source.indexOf(".addInstructions(", execute))
+        }
+        assertTrue(source.indexOf(".routeSplitPanelWidth()", execute) > execute)
+        assertTrue(source.indexOf(".placeSplitPanel()", execute) > execute)
     }
+
+    @Suppress("PrivatePropertyName")
+    private val PLACE_PANEL = listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.INVOKE_STATIC)
+
+    /** Comment panel width (#589): every width TikTok works out for its comments panel goes through the extension first. */
+    @Test
+    fun `each declared build's comments panel width goes through the split view`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = declaredMethods(apk).filter { it.isSplitPanelWidth() }
+            assertEquals("methods that look like the comments panel width", 1, found.size)
+
+            val mutable = MutableMethod(found.single())
+            val stock = mutable.implementation!!.instructions.toList()
+            val returned = stock.filter { it.opcode == Opcode.RETURN }.map { (it as OneRegisterInstruction).registerA }
+            assertTrue("the width never returns", returned.isNotEmpty())
+            mutable.routeSplitPanelWidth()
+
+            val patched = mutable.implementation!!.instructions.toList()
+            assertEquals("the hook changed more than what comes back",
+                stock.flatMap { if (it.opcode == Opcode.RETURN) listOf(Opcode.INVOKE_STATIC_RANGE, Opcode.MOVE_RESULT, Opcode.RETURN) else listOf(it.opcode) }.filter { it != Opcode.NOP }.map(::kind),
+                patched.map { it.opcode }.filter { it != Opcode.NOP }.map(::kind))
+            val returns = patched.withIndex().filter { it.value.opcode == Opcode.RETURN }
+            assertEquals(returned, returns.map { (it.value as OneRegisterInstruction).registerA })
+            returns.forEach { (index, instruction) ->
+                assertRoutesWidth(patched, index, (instruction as OneRegisterInstruction).registerA)
+            }
+        }
+    }
+
+    /** A jump straight onto a return still goes through the extension. */
+    @Test
+    fun `a width jumped to still goes through the split view`() {
+        val method = MutableMethod(ImmutableMethod(
+            "LX/Width;", "LIZ", emptyList(), "I", AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null,
+            ImmutableMethodImplementation(2, listOf(
+                ImmutableInstruction11n(Opcode.CONST_4, 0, 1),
+                ImmutableInstruction21t(Opcode.IF_EQZ, 1, 3),
+                ImmutableInstruction11n(Opcode.CONST_4, 0, 2),
+                ImmutableInstruction11x(Opcode.RETURN, 0),
+            ), null, null),
+        ))
+        method.routeSplitPanelWidth()
+
+        val patched = method.implementation!!.instructions.toList()
+        assertEquals(listOf(Opcode.CONST_4, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.INVOKE_STATIC_RANGE, Opcode.MOVE_RESULT, Opcode.RETURN),
+            patched.map { it.opcode })
+        assertEquals("the jump skips the extension", 3, (patched[1] as BuilderOffsetInstruction).target.location.index)
+        assertRoutesWidth(patched, 5, 0)
+    }
+
+    /** Comment panel side (#589): the split, once built, goes to the extension with the feed in it. */
+    @Test
+    fun `each declared build's split controller hands its drawer and feed to the split view`() {
+        Fixtures.forEachDeclared { apk ->
+            val found = declaredMethods(apk).filter { it.isSplitController() }
+            assertEquals("constructors that look like the split controller", 1, found.size)
+
+            val stock = found.single()
+            val drawer = stock.splitDrawerField()!!
+            val feed = stock.splitFeedField()!!
+            assertEquals(SPLIT_DRAWER, drawer.type)
+            assertEquals("Landroid/view/View;", feed.type)
+            val mutable = MutableMethod(stock)
+            val body = mutable.implementation!!.instructions.toList()
+            mutable.placeSplitPanel()
+
+            val patched = mutable.implementation!!.instructions.toList()
+            assertEquals("the hook changed TikTok's own constructor",
+                body.flatMap { if (it.opcode == Opcode.RETURN_VOID) PLACE_PANEL + Opcode.RETURN_VOID else listOf(it.opcode) }.filter { it != Opcode.NOP }.map(::kind),
+                patched.map { it.opcode }.filter { it != Opcode.NOP }.map(::kind))
+            val self = mutable.implementation!!.registerCount - mutable.parameterTypes.size - 1 -
+                mutable.parameterTypes.count { it.toString() == "J" || it.toString() == "D" }
+            patched.withIndex().filter { it.value.opcode == Opcode.RETURN_VOID }.forEach { (index, _) ->
+                assertPlacesPanel(patched, index, self, drawer.name, feed.name)
+            }
+        }
+    }
+
+    @Test
+    fun `a constructor that jumps to its end still places the panel, and one that writes over this is refused`() {
+        val method = MutableMethod(splitController(writesThis = false))
+        method.placeSplitPanel()
+
+        val patched = method.implementation!!.instructions.toList()
+        val end = patched.indexOfFirst { it.opcode == Opcode.RETURN_VOID }
+        assertEquals("the jump skips the extension", end - PLACE_PANEL.size,
+            (patched.single { it.opcode == Opcode.IF_EQZ } as BuilderOffsetInstruction).target.location.index)
+        assertPlacesPanel(patched, end, 2, "d", "f")
+
+        try {
+            MutableMethod(splitController(writesThis = true)).placeSplitPanel()
+            fail("a constructor that writes over this was hooked")
+        } catch (expected: PatchException) {
+        }
+    }
+
+    private fun declaredMethods(apk: File): List<Method> {
+        val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+        val found = mutableListOf<Method>()
+        container.dexEntryNames.forEach { entry ->
+            container.getEntry(entry)!!.dexFile.classes.forEach { classDef -> found += classDef.methods }
+        }
+        return found
+    }
+
+    /** dexlib2 widens a goto an insert pushes out of reach, which is still the same jump. */
+    private fun kind(opcode: Opcode): Opcode =
+        if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+
+    private fun assertRoutesWidth(patched: List<Instruction>, returnAt: Int, register: Int) {
+        val call = patched[returnAt - 2] as RegisterRangeInstruction
+        assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
+        assertEquals("the call does not take the width returned", register, call.startRegister)
+        assertEquals(1, call.registerCount)
+        val target = call.getReference<MethodReference>()!!
+        assertEquals(EXTENSION, target.definingClass)
+        assertEquals("panelWidth", target.name)
+        assertEquals(listOf("I"), target.parameterTypes.map(CharSequence::toString))
+        assertEquals("I", target.returnType)
+        assertEquals(Opcode.MOVE_RESULT, patched[returnAt - 1].opcode)
+        assertEquals("the answer is not what comes back", register, (patched[returnAt - 1] as OneRegisterInstruction).registerA)
+    }
+
+    private fun assertPlacesPanel(patched: List<Instruction>, returnAt: Int, self: Int, drawer: String, feed: String) {
+        val hook = patched.subList(returnAt - PLACE_PANEL.size, returnAt)
+        assertEquals(PLACE_PANEL, hook.map { it.opcode })
+        val copy = hook[0] as TwoRegisterInstruction
+        assertEquals("the hook does not read this", self, copy.registerB)
+        val holder = copy.registerA
+        val feedRead = hook[1] as TwoRegisterInstruction
+        assertEquals(holder, feedRead.registerB)
+        assertEquals(feed, feedRead.getReference<FieldReference>()!!.name)
+        val drawerRead = hook[2] as TwoRegisterInstruction
+        assertEquals(holder, drawerRead.registerB)
+        assertEquals(drawer, drawerRead.getReference<FieldReference>()!!.name)
+        val call = hook[3] as FiveRegisterInstruction
+        assertEquals(2, call.registerCount)
+        assertEquals("the drawer does not go first", drawerRead.registerA, call.registerC)
+        assertEquals("the feed does not go second", feedRead.registerA, call.registerD)
+        assertTrue("the feed is read over before the call", feedRead.registerA != drawerRead.registerA)
+        val target = call.getReference<MethodReference>()!!
+        assertEquals(EXTENSION, target.definingClass)
+        assertEquals("placePanel", target.name)
+        assertEquals(listOf("Landroid/view/View;", "Landroid/view/View;"), target.parameterTypes.map(CharSequence::toString))
+    }
+
+    /** `<init>(View)`: keeps a drawer and the feed, adds the feed, and jumps to its end when the feed is null. */
+    private fun splitController(writesThis: Boolean): Method = ImmutableMethod(
+        "LX/Split;", "<init>", listOf(ImmutableMethodParameter("Landroid/view/View;", null, null)), "V",
+        AccessFlags.PUBLIC.value or AccessFlags.CONSTRUCTOR.value, null, null,
+        ImmutableMethodImplementation(4, listOfNotNull(
+            ImmutableInstruction21c(Opcode.NEW_INSTANCE, 0, ImmutableTypeReference(SPLIT_DRAWER)),
+            ImmutableInstruction22c(Opcode.IPUT_OBJECT, 0, 2, ImmutableFieldReference("LX/Split;", "d", SPLIT_DRAWER)),
+            ImmutableInstruction22c(Opcode.IPUT_OBJECT, 3, 2, ImmutableFieldReference("LX/Split;", "f", "Landroid/view/View;")),
+            ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 2, 0, 3, 0, 0, 0,
+                ImmutableMethodReference("Landroid/view/ViewGroup;", "addView", listOf("Landroid/view/View;"), "V")),
+            ImmutableInstruction21t(Opcode.IF_EQZ, 3, 3),
+            ImmutableInstruction11n(Opcode.CONST_4, if (writesThis) 2 else 1, 0),
+            ImmutableInstruction10x(Opcode.RETURN_VOID),
+        ), null, null),
+    )
 
     /** What FeedSplitContainerFingerprint matches on, read straight off the dex. */
     private fun Method.matchesFeedSplitContainer(): Boolean =

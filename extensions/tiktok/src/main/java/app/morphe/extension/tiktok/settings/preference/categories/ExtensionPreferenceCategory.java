@@ -12,6 +12,7 @@ import android.preference.PreferenceScreen;
 import java.util.ArrayList;
 import java.util.List;
 
+import app.morphe.extension.tiktok.foldable.FoldableSplitView;
 import app.morphe.extension.tiktok.misc.EffectDeviceSpoof;
 import app.morphe.extension.tiktok.privacy.StoreIdentity;
 import app.morphe.extension.tiktok.font.EmojiFont;
@@ -153,6 +154,19 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new app.morphe.extension.tiktok.settings.preference.NumberInputPreference(context,
                     "Split comment minimum width", "Window width needed to enable the layout. Restart TikTok to apply this.",
                     Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP, "%1$s dp", "%1$s dp"));
+            // #589: each row only with the hook behind it.
+            if (SettingsStatus.splitPanelSideEnabled) {
+                addPreference(new ChoicePreference(context, "Comment panel side", Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE,
+                        new String[]{"TikTok default", "Right", "Left"},
+                        new String[]{FoldableSplitView.SIDE_TIKTOK, FoldableSplitView.SIDE_RIGHT, FoldableSplitView.SIDE_LEFT})
+                        .withNote("Where the comments sit while they're beside the video."));
+            }
+            if (SettingsStatus.splitPanelWidthEnabled) {
+                addPreference(new app.morphe.extension.tiktok.settings.preference.NumberInputPreference(context,
+                        "Comment panel width", "How much of the window's width the comments take while they're "
+                                + "beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.",
+                        Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH, "%1$s%%").zeroMeans("TikTok's width"));
+            }
         }
         if (SettingsStatus.amoledDarkModeEnabled || SettingsStatus.liteDarkModeEnabled
                 || SettingsStatus.systemFontEnabled

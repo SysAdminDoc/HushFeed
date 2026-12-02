@@ -3558,3 +3558,17 @@ Light the main feed's glass pill from the top left, so its rim shines on the cur
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	Avviso di blocco trasparente
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	Disegna l'avviso per scorrere verso il basso e bloccare la velocità accelerata come la barra inferiore fluttuante, una pillola scura e trasparente, così il video si vede dietro. Diventa comunque bianco quando rilasciare blocca la velocità.
+# context: Settings > Interface, a picker under Comments beside the video: which side of the window the comments panel sits on while it's beside the video
+Comment panel side	Lato del pannello dei commenti
+# context: Summary of the row above
+Where the comments sit while they're beside the video.	Dove stanno i commenti quando sono accanto al video.
+# context: A choice of Comment panel side: the comments sit on the right of the window
+Right	Destra
+# context: A choice of Comment panel side: the comments sit on the left of the window
+Left	Sinistra
+# context: Settings > Interface, a number under Comments beside the video: the comments panel's share of the window's width, in percent
+Comment panel width	Larghezza del pannello dei commenti
+# context: Summary of the row above
+How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.	Quanta parte della larghezza della finestra occupano i commenti quando sono accanto al video. 0 mantiene la larghezza di TikTok. Riavvia TikTok per applicare la modifica.
+# context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
+TikTok's width	Larghezza di TikTok

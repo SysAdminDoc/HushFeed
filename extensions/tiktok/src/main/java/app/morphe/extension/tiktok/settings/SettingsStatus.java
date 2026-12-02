@@ -18,6 +18,10 @@ public class SettingsStatus {
     public static void enableNetworkProxy() { networkProxyEnabled = true; }
     public static boolean foldableSplitViewEnabled;
     public static void enableFoldableSplitView() { foldableSplitViewEnabled = true; }
+    public static boolean splitPanelSideEnabled;
+    public static void enableSplitPanelSide() { splitPanelSideEnabled = true; }
+    public static boolean splitPanelWidthEnabled;
+    public static void enableSplitPanelWidth() { splitPanelWidthEnabled = true; }
     public static boolean subtitleToolsEnabled;
     public static void enableSubtitleTools() { subtitleToolsEnabled = true; }
     public static boolean captionsAvailableEnabled;

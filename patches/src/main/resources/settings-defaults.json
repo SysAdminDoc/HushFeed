@@ -415,7 +415,9 @@
     ],
     "Foldable split comment view": [
       "foldable_split_view",
-      "foldable_split_view_min_width_dp"
+      "foldable_split_view_min_width_dp",
+      "foldable_split_view_panel_side",
+      "foldable_split_view_panel_width"
     ],
     "Freeze TikTok's experiments": [
       "freeze_remote_config"
@@ -2389,6 +2391,20 @@
       "default": 600,
       "minimum": 320,
       "maximum": 1600
+    },
+    "foldable_split_view_panel_side": {
+      "field": "FOLDABLE_SPLIT_VIEW_PANEL_SIDE",
+      "key": "foldable_split_view_panel_side",
+      "type": "string",
+      "default": "tiktok"
+    },
+    "foldable_split_view_panel_width": {
+      "field": "FOLDABLE_SPLIT_VIEW_PANEL_WIDTH",
+      "key": "foldable_split_view_panel_width",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 80
     },
     "follow_list_export_button": {
       "field": "FOLLOW_LIST_EXPORT_BUTTON",

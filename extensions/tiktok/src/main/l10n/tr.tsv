@@ -3558,3 +3558,17 @@ Light the main feed's glass pill from the top left, so its rim shines on the cur
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	Şeffaf kilit uyarısı
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	Basılı tutma hızını aşağı çekip kilitleme uyarısını yüzen alt çubuk gibi koyu, şeffaf bir hap olarak çizer, böylece video arkasında görünür. Bırakmak kilitleyeceği anda yine beyaza döner.
+# context: Settings > Interface, a picker under Comments beside the video: which side of the window the comments panel sits on while it's beside the video
+Comment panel side	Yorum panelinin tarafı
+# context: Summary of the row above
+Where the comments sit while they're beside the video.	Yorumlar videonun yanındayken nerede durur.
+# context: A choice of Comment panel side: the comments sit on the right of the window
+Right	Sağ
+# context: A choice of Comment panel side: the comments sit on the left of the window
+Left	Sol
+# context: Settings > Interface, a number under Comments beside the video: the comments panel's share of the window's width, in percent
+Comment panel width	Yorum panelinin genişliği
+# context: Summary of the row above
+How much of the window's width the comments take while they're beside the video. 0 keeps TikTok's width. Restart TikTok to apply this.	Yorumlar videonun yanındayken pencere genişliğinin ne kadarını kaplar. 0, TikTok'un genişliğini korur. Bunu uygulamak için TikTok'u yeniden başlat.
+# context: What Comment panel width shows when it's 0: TikTok picks the panel's width itself
+TikTok's width	TikTok'un genişliği

@@ -10,6 +10,9 @@ import android.app.Activity;
 import android.content.res.Configuration;
 import android.graphics.Insets;
 import android.os.Build;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.WindowInsets;
 import android.view.WindowMetrics;
 import app.morphe.extension.shared.Logger;
@@ -227,6 +230,87 @@ public final class FoldableSplitView {
         } catch (RuntimeException error) {
             Logger.printException(() -> "Could not build the feed again for the new window width", error);
         }
+    }
+
+    /** Comment panel side's values. TikTok's own side is the end of the reading direction. */
+    public static final String SIDE_TIKTOK = "tiktok", SIDE_RIGHT = "right", SIDE_LEFT = "left";
+
+    /** The widest share of the window Comment panel width gives the comments, so the video keeps a column. */
+    static final int MOST_PANEL_PERCENT = 80;
+
+    /**
+     * The comments panel's width in pixels, given what TikTok worked out (#589). TikTok sizes it
+     * from the window's longer side, 350 to 450 dp or about a third of it on a foldable's inner
+     * screen, and both its split and its landscape comment page ask here. With Comment panel
+     * width set and the split on for this window, the panel takes that share of the window's
+     * width instead, whatever TikTok answered.
+     */
+    public static int panelWidth(int stock) {
+        try {
+            int percent = Math.min(MOST_PANEL_PERCENT, Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.get());
+            if (percent <= 0 || !Settings.FOLDABLE_SPLIT_VIEW.get()) return stock;
+            Activity activity = Utils.getActivity();
+            if (activity == null) return stock;
+            int width = widthDp(activity, null);
+            if (width <= 0 || !decide(activity, width)) return stock;
+            float density = activity.getResources().getDisplayMetrics().density;
+            return Math.round(width * density * percent / 100f);
+        } catch (RuntimeException error) {
+            Logger.printException(() -> "Could not size the comments panel", error);
+            return stock;
+        }
+    }
+
+    /**
+     * Puts the split's comments on the side Comment panel side picked (#589), once TikTok has
+     * built the split. {@code drawer} holds the video's frame, with {@code feed} in it, and the
+     * comments panel, which TikTok lays at the end of the drawer's reading direction: the right
+     * in English, the left in Arabic. Turning the drawer's direction around swaps the two sides.
+     * Every other child, and the feed itself, gets the app's own direction back, so the comments
+     * and the feed's buttons and captions aren't mirrored. The video's frame keeps the turned
+     * direction, which is what puts the video on the far side from the panel.
+     */
+    public static void placePanel(View drawer, View feed) {
+        try {
+            if (!(drawer instanceof ViewGroup) || feed == null) return;
+            int wanted = wantedDirection(Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.get());
+            if (wanted < 0 || !Settings.FOLDABLE_SPLIT_VIEW.get()) return;
+            if (!decide(Utils.getActivity(), 0)) return;
+            int own = drawer.getResources().getConfiguration().getLayoutDirection();
+            if (own == wanted) return;
+            ViewGroup group = (ViewGroup) drawer;
+            View frame = childHolding(group, feed);
+            if (frame == null) {
+                Logger.printDebug(() -> "Split view: the feed isn't in the split, so the comments stay on TikTok's side");
+                return;
+            }
+            group.setLayoutDirection(wanted);
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child != frame) child.setLayoutDirection(own);
+            }
+            feed.setLayoutDirection(own);
+            HookStatus.bound(FAMILY, wanted == View.LAYOUT_DIRECTION_RTL ? "comments on the left" : "comments on the right");
+        } catch (RuntimeException error) {
+            Logger.printException(() -> "Could not put the comments on the picked side", error);
+        }
+    }
+
+    /** The drawer direction that puts the panel, laid at its end, on the picked side, or -1 for TikTok's. */
+    static int wantedDirection(String side) {
+        if (SIDE_RIGHT.equals(side)) return View.LAYOUT_DIRECTION_LTR;
+        if (SIDE_LEFT.equals(side)) return View.LAYOUT_DIRECTION_RTL;
+        return -1;
+    }
+
+    /** The child of {@code group} that {@code view} sits in, or null when it isn't in the group. */
+    private static View childHolding(ViewGroup group, View view) {
+        for (View current = view; current != null; ) {
+            ViewParent parent = current.getParent();
+            if (parent == group) return current;
+            current = parent instanceof View ? (View) parent : null;
+        }
+        return null;
     }
 
     static void forgetForTests() {

@@ -412,7 +412,9 @@
     ],
     "Foldable split comment view": [
       "FOLDABLE_SPLIT_VIEW",
-      "FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP"
+      "FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP",
+      "FOLDABLE_SPLIT_VIEW_PANEL_SIDE",
+      "FOLDABLE_SPLIT_VIEW_PANEL_WIDTH"
     ],
     "Freeze TikTok's experiments": [
       "FREEZE_REMOTE_CONFIG"

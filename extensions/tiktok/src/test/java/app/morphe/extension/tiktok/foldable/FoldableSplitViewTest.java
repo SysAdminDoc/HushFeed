@@ -1,7 +1,14 @@
 package app.morphe.extension.tiktok.foldable;
 
 import static org.junit.Assert.*;
+import android.content.pm.ApplicationInfo;
 import android.content.res.Configuration;
+import android.preference.ListPreference;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.seen.SeenVideoHistory;
@@ -33,6 +40,9 @@ public class FoldableSplitViewTest {
 
     public static class TestActivity extends android.preference.PreferenceActivity {
         @Override public void onCreate(android.os.Bundle state) {
+            // TikTok's manifest has supportsRtl; without it no view turns right to left. Set
+            // before the window resolves its direction, which it keeps.
+            getApplicationInfo().flags |= ApplicationInfo.FLAG_SUPPORTS_RTL;
             setTheme(android.R.style.Theme_Material_NoActionBar);
             super.onCreate(state);
         }
@@ -45,9 +55,13 @@ public class FoldableSplitViewTest {
         Utils.setActivity(null);
         Settings.FOLDABLE_SPLIT_VIEW.save(false);
         Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.save(600);
+        Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_TIKTOK);
+        Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(0);
     }
     @After public void tearDown() {
         SettingsStatus.foldableSplitViewEnabled = false;
+        SettingsStatus.splitPanelSideEnabled = false;
+        SettingsStatus.splitPanelWidthEnabled = false;
         FoldableSplitView.forgetForTests();
         Utils.setActivity(null);
     }
@@ -530,6 +544,175 @@ public class FoldableSplitViewTest {
                 app.morphe.extension.tiktok.UiCapture.save(
                         activity.getWindow().getDecorView(), "foldable-settings.png");
             }
+        }
+    }
+
+    /**
+     * Comment panel width (#589): a share of the window's width in place of TikTok's, and only
+     * while the split is on for this window. TikTok's breakpoints answer 0 for a window under
+     * 800 dp on its longer side, and a picked width stands there too.
+     */
+    @Test @Config(sdk = {28, 30}, qualifiers = "w700dp-h900dp-xhdpi")
+    public void thePanelTakesThePickedShareOfTheWindowOnlyWhileTheSplitIsOn() {
+        try (var owner = Robolectric.buildActivity(TestActivity.class).setup()) {
+            TestActivity activity = owner.get();
+            Utils.setActivity(activity);
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(40);
+            assertEquals("the switch is off", 700, FoldableSplitView.panelWidth(700));
+            Settings.FOLDABLE_SPLIT_VIEW.save(true);
+            // 40 percent of 700 dp at two pixels a dp.
+            assertEquals(560, FoldableSplitView.panelWidth(700));
+            assertEquals(560, FoldableSplitView.panelWidth(0));
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(95);
+            assertEquals("the video keeps a column", 1120, FoldableSplitView.panelWidth(700));
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(0);
+            assertEquals("no width picked", 700, FoldableSplitView.panelWidth(700));
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_WIDTH.save(40);
+            Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.save(800);
+            assertEquals("narrower than the threshold", 700, FoldableSplitView.panelWidth(700));
+            Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.save(600);
+            activity.multiWindow = true;
+            assertEquals("beside other apps", 700, FoldableSplitView.panelWidth(700));
+            activity.multiWindow = false;
+            Utils.setActivity(null);
+            assertEquals("no activity", 700, FoldableSplitView.panelWidth(700));
+        }
+    }
+
+    /**
+     * TikTok's split as its constructor leaves it (layout fn8 on 48.0.4): the video's frame,
+     * full size, holding the feed, which TikTok narrows to make room, and the comments panel laid
+     * at the end. Laid out at a fixed size once it's on screen.
+     */
+    private static final class Split {
+        static final int WIDTH = 1000, PANEL = 300, FEED = 400;
+        final FrameLayout drawer, frame, panel;
+        final View feed;
+        final TextView comment;
+
+        Split(TestActivity activity) {
+            drawer = new FrameLayout(activity);
+            frame = new FrameLayout(activity);
+            feed = new View(activity);
+            frame.addView(feed, new FrameLayout.LayoutParams(FEED, ViewGroup.LayoutParams.MATCH_PARENT));
+            panel = new FrameLayout(activity);
+            comment = new TextView(activity);
+            panel.addView(comment);
+            drawer.addView(frame, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            drawer.addView(panel, new FrameLayout.LayoutParams(PANEL, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END));
+        }
+
+        Split show(TestActivity activity) {
+            // In a holder that reads the app's direction, as a window's root view does, so an
+            // inherited direction is the app's. A preference activity's own content has to stay,
+            // so the split goes beside it.
+            FrameLayout window = new FrameLayout(activity);
+            window.setLayoutDirection(activity.getResources().getConfiguration().getLayoutDirection());
+            window.addView(drawer, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            activity.addContentView(window, new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            drawer.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY));
+            drawer.layout(0, 0, WIDTH, 900);
+            return this;
+        }
+
+        int feedLeft() {
+            return frame.getLeft() + feed.getLeft();
+        }
+
+        void assertCommentsOnTheRight(String why) {
+            assertEquals(why, WIDTH - PANEL, panel.getLeft());
+            assertEquals(why, 0, feedLeft());
+        }
+
+        void assertCommentsOnTheLeft(String why) {
+            assertEquals(why, 0, panel.getLeft());
+            assertEquals(why, WIDTH - FEED, feedLeft());
+        }
+    }
+
+    /** Comment panel side (#589) on an app that reads left to right, TikTok's panel on the right. */
+    @Test public void thePanelGoesLeftWithTheCommentsAndFeedStillReadingLeftToRight() {
+        try (var owner = Robolectric.buildActivity(TestActivity.class).setup()) {
+            TestActivity activity = owner.get();
+            Utils.setActivity(activity);
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_LEFT);
+            Split off = new Split(activity);
+            FoldableSplitView.placePanel(off.drawer, off.feed);
+            off.show(activity).assertCommentsOnTheRight("the switch is off");
+
+            Settings.FOLDABLE_SPLIT_VIEW.save(true);
+            Split left = new Split(activity);
+            FoldableSplitView.placePanel(left.drawer, left.feed);
+            left.show(activity).assertCommentsOnTheLeft("Left");
+            assertEquals(View.LAYOUT_DIRECTION_LTR, left.comment.getLayoutDirection());
+            assertEquals(View.LAYOUT_DIRECTION_LTR, left.feed.getLayoutDirection());
+
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_RIGHT);
+            Split right = new Split(activity);
+            FoldableSplitView.placePanel(right.drawer, right.feed);
+            right.show(activity).assertCommentsOnTheRight("Right is TikTok's side here");
+
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_LEFT);
+            Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.save(800);
+            Split narrow = new Split(activity);
+            FoldableSplitView.placePanel(narrow.drawer, narrow.feed);
+            narrow.show(activity).assertCommentsOnTheRight("narrower than the threshold");
+
+            Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.save(600);
+            Split elsewhere = new Split(activity);
+            FoldableSplitView.placePanel(elsewhere.drawer, new View(activity));
+            elsewhere.show(activity).assertCommentsOnTheRight("a feed that isn't in the split");
+        }
+    }
+
+    /** In a right-to-left language TikTok puts the panel on the left, so Right is the one that moves it. */
+    // Arabic, since a left-to-right locale's own direction wins over ldrtl alone.
+    @Test @Config(sdk = {28, 30}, qualifiers = "ar-ldrtl-w700dp-h900dp")
+    public void thePanelGoesRightWithTheCommentsAndFeedStillReadingRightToLeft() {
+        try (var owner = Robolectric.buildActivity(TestActivity.class).setup()) {
+            TestActivity activity = owner.get();
+            Utils.setActivity(activity);
+            Settings.FOLDABLE_SPLIT_VIEW.save(true);
+            Split tiktok = new Split(activity);
+            FoldableSplitView.placePanel(tiktok.drawer, tiktok.feed);
+            tiktok.show(activity).assertCommentsOnTheLeft("TikTok default");
+
+            Settings.FOLDABLE_SPLIT_VIEW_PANEL_SIDE.save(FoldableSplitView.SIDE_RIGHT);
+            Split right = new Split(activity);
+            FoldableSplitView.placePanel(right.drawer, right.feed);
+            right.show(activity).assertCommentsOnTheRight("Right");
+            assertEquals(View.LAYOUT_DIRECTION_RTL, right.comment.getLayoutDirection());
+            assertEquals(View.LAYOUT_DIRECTION_RTL, right.feed.getLayoutDirection());
+        }
+    }
+
+    @Test public void thePanelRowsComeWithTheirHooksAndKeepTheirRanges() {
+        try (var owner = Robolectric.buildActivity(TestActivity.class).setup()) {
+            var activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.foldableSplitViewEnabled = true;
+            var screen = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new ExtensionPreferenceCategory(activity, screen);
+            assertNull(screen.findPreference("foldable_split_view_panel_side"));
+            assertNull(screen.findPreference("foldable_split_view_panel_width"));
+
+            SettingsStatus.splitPanelSideEnabled = true;
+            SettingsStatus.splitPanelWidthEnabled = true;
+            screen = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new ExtensionPreferenceCategory(activity, screen);
+            var side = (ListPreference) screen.findPreference("foldable_split_view_panel_side");
+            assertArrayEquals(new CharSequence[]{FoldableSplitView.SIDE_TIKTOK, FoldableSplitView.SIDE_RIGHT,
+                    FoldableSplitView.SIDE_LEFT}, side.getEntryValues());
+            assertEquals(FoldableSplitView.SIDE_TIKTOK, side.getValue());
+            var width = (app.morphe.extension.tiktok.settings.preference.NumberInputPreference)
+                    screen.findPreference("foldable_split_view_panel_width");
+            width.setValue("95");
+            assertEquals("80", width.getValue());
         }
     }
 }

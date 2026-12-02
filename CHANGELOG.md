@@ -21,6 +21,7 @@ Every Hushfeed release, newest first.
 * New `See-through lock prompt` switch on the Playback page, under the hold speed rows. The prompt TikTok shows while you hold a video with the pull-down lock on was a pale white box over the video. With the switch on it's drawn like the `Floating bottom bar`, a dark see-through pill with the same thin edge, and it still turns white once letting go locks. It starts off and doesn't need a restart (#587).
 * `Comments beside the video` has two new rows under it on the App page. `Comment panel side` puts the comments on the right or the left instead of where TikTok puts them, and the comments and the video's buttons still read the right way round. `Comment panel width` sets how much of the window the comments take, from 0 (TikTok's own width) up to 80 percent. Both only apply while the comments are beside the video, and both need a restart (#589).
 * `Play SDR instead of HDR` now also covers videos TikTok streams adaptively. Those carry their HDR version in a separate stream list the switch didn't touch, so the screen could still jump to full brightness on them (#575).
+* `Best quality for Offline videos` now works on videos TikTok streams adaptively, which is most of them. Those were still saved in the lighter quality TikTok picks, so offline videos stayed blurry with the switch on (#563).
 
 ### Bug Fixes
 

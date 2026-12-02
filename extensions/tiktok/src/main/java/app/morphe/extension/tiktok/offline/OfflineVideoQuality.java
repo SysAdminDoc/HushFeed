@@ -9,8 +9,13 @@ import android.content.SharedPreferences;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -37,6 +42,12 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
  * and TikTok's own choice otherwise, so a video saved before the switch was flipped, either way,
  * plays the file it has. With the switch off nothing is remembered, and a pick remembered for a
  * video TikTok downloads again is forgotten, since the new file is TikTok's choice.
+ *
+ * <p>A video TikTok plays adaptively (DASH) hands both trims an empty list, since
+ * {@code Video.getBitRate} hides its gears, and 0.86.0 left those alone, which on 48.0.4 is most
+ * videos: the offline files stayed blurry (#563). For such a video the sharpest gear comes out of
+ * the raw list, the trim keeps it alone, and the adaptive model is narrowed to its entry
+ * ({@link #pinModel}), so the downloader saves it and the page plays it back.
  *
  * <p>With nothing to say, each call is TikTok's own {@code takeLast}, exactly.
  */
@@ -66,7 +77,8 @@ public final class OfflineVideoQuality {
         List<?> tiktok = takeLast(count, gears);
         try {
             String id = idOf(aweme);
-            if (id == null || gears.isEmpty()) return tiktok;
+            boolean adaptive = gears.isEmpty() && adaptiveGears(video) != null;
+            if (id == null || (gears.isEmpty() && !adaptive)) return tiktok;
             if (count != 1 || !SettingsStatus.offlineBestQualityEnabled || !Settings.OFFLINE_BEST_QUALITY.get()) {
                 forget(id);
                 HookStatus.bound(FAMILY, "download TikTok's choice");
@@ -74,13 +86,13 @@ public final class OfflineVideoQuality {
             }
             Object best = best(gears, video);
             String key = keyOf(best);
-            if (key == null) {
+            if (key == null || (adaptive && !pinModel(video, best))) {
                 forget(id);
-                HookStatus.bound(FAMILY, "download with no gear to pick");
+                HookStatus.bound(FAMILY, key == null ? "download with no gear to pick" : "adaptive model without the best gear");
                 return tiktok;
             }
             remember(id, key);
-            HookStatus.bound(FAMILY, "download best");
+            HookStatus.bound(FAMILY, adaptive ? "download best adaptive" : "download best");
             Logger.printDebug(() -> "Offline video " + id + " saves " + QualitySelector.describe(best)
                     + " instead of " + (tiktok.isEmpty() ? "nothing" : QualitySelector.describe(tiktok.get(0))));
             return tiktok.size() == 1 && tiktok.get(0) == best ? tiktok : Collections.singletonList(best);
@@ -94,7 +106,8 @@ public final class OfflineVideoQuality {
     public static List<?> pageGears(int count, List<?> gears, Aweme aweme, Object video) {
         List<?> tiktok = takeLast(count, gears);
         try {
-            if (count != 1 || gears.isEmpty()) return tiktok;
+            boolean adaptive = gears.isEmpty() && adaptiveGears(video) != null;
+            if (count != 1 || (gears.isEmpty() && !adaptive)) return tiktok;
             String id = idOf(aweme);
             String key = id == null ? null : remembered(id);
             if (key == null) return tiktok;
@@ -105,11 +118,11 @@ public final class OfflineVideoQuality {
                 Object raw = QualitySelector.rawGears(video);
                 if (raw instanceof List<?>) gear = find((List<?>) raw, key);
             }
-            if (gear == null) {
+            if (gear == null || (adaptive && !pinModel(video, gear))) {
                 HookStatus.bound(FAMILY, "page without the saved gear");
                 return tiktok;
             }
-            HookStatus.bound(FAMILY, "page plays the saved gear");
+            HookStatus.bound(FAMILY, adaptive ? "page plays the saved adaptive gear" : "page plays the saved gear");
             return tiktok.size() == 1 && tiktok.get(0) == gear ? tiktok : Collections.singletonList(gear);
         } catch (Throwable error) {
             Logger.printException(() -> "Could not find the offline video's saved quality", error);
@@ -171,6 +184,112 @@ public final class OfflineVideoQuality {
             if (key.equals(keyOf(gear))) return gear;
         }
         return null;
+    }
+
+    /**
+     * The gears of a video TikTok plays adaptively (DASH), or null for any other video.
+     *
+     * <p>{@code Video.getBitRate} hands back an empty list for such a video, so TikTok's trim
+     * empties it and the download saves whatever its adaptive model or plain address offers,
+     * usually a light rendition. Its row still keeps every gear in the raw list, and the adaptive
+     * model is built from that list unless the server sent one.
+     */
+    static List<?> adaptiveGears(Object video) {
+        if (video == null || !Boolean.TRUE.equals(Reflect.invoke(video, "hasDashBitrate"))) return null;
+        Object raw = QualitySelector.rawGears(video);
+        return raw instanceof List<?> && !((List<?>) raw).isEmpty() ? (List<?>) raw : null;
+    }
+
+    /**
+     * Narrows the adaptive model a video carries, string and map alike, to the entry for
+     * {@code gear}, so the downloader and the player have only that one to pick. A video with no
+     * model yet builds one from the trimmed raw list, which is that gear alone. False when the
+     * video has a model and none of its entries is that gear, so the caller leaves it to TikTok.
+     */
+    static boolean pinModel(Object video, Object gear) {
+        Object text = Reflect.readField(video, "dVideoModel");
+        Object map = Reflect.readField(video, "dVideoModelV2");
+        String pinnedText = null;
+        Map<Object, Object> pinnedMap = null;
+        if (text instanceof String && !((String) text).trim().isEmpty()) {
+            pinnedText = pinnedJson((String) text, gear);
+            if (pinnedText == null) return false;
+        }
+        if (map instanceof Map<?, ?> && !((Map<?, ?>) map).isEmpty()) {
+            pinnedMap = pinnedMap((Map<?, ?>) map, gear);
+            if (pinnedMap == null) return false;
+        }
+        if (pinnedText != null && !set(video, "setVideoModelStr", String.class, pinnedText)) return false;
+        return pinnedMap == null || set(video, "setVideoModelMap", Map.class, pinnedMap);
+    }
+
+    private static String pinnedJson(String model, Object gear) {
+        try {
+            JSONObject root = new JSONObject(model);
+            JSONObject dynamic = root.optJSONObject("dynamic_video");
+            JSONArray entries = dynamic == null ? null : dynamic.optJSONArray("dynamic_video_list");
+            if (entries == null) return null;
+            JSONArray kept = new JSONArray();
+            for (int i = 0; i < entries.length(); i++) {
+                Object entry = entries.get(i);
+                if (isEntryFor(entry, gear)) kept.put(entry);
+            }
+            if (kept.length() == 0) return null;
+            dynamic.put("dynamic_video_list", kept);
+            return root.toString();
+        } catch (JSONException unreadable) {
+            return null;
+        }
+    }
+
+    private static Map<Object, Object> pinnedMap(Map<?, ?> model, Object gear) {
+        Object dynamic = model.get("dynamic_video");
+        Object entries = dynamic instanceof Map<?, ?> ? ((Map<?, ?>) dynamic).get("dynamic_video_list") : null;
+        if (!(entries instanceof List<?>)) return null;
+        List<Object> kept = new ArrayList<>();
+        for (Object entry : (List<?>) entries) {
+            if (isEntryFor(entry, gear)) kept.add(entry);
+        }
+        if (kept.isEmpty()) return null;
+        Map<Object, Object> pinnedDynamic = new LinkedHashMap<>((Map<?, ?>) dynamic);
+        pinnedDynamic.put("dynamic_video_list", kept);
+        Map<Object, Object> pinned = new LinkedHashMap<>(model);
+        pinned.put("dynamic_video", pinnedDynamic);
+        return pinned;
+    }
+
+    /**
+     * Whether a model entry is {@code gear}: the same file hash when both carry one, which is
+     * what TikTok's own model builder copies from the gear's address, and the same bitrate
+     * otherwise.
+     */
+    static boolean isEntryFor(Object entry, Object gear) {
+        Object playAddr = Reflect.property(gear, "getPlayAddr", "playAddr");
+        String gearHash = Reflect.string(playAddr, "getFileHash", "fileHash");
+        String entryHash = entryValue(entry, "file_hash");
+        if (gearHash != null && !gearHash.isEmpty() && entryHash != null && !entryHash.isEmpty()) {
+            return gearHash.equals(entryHash);
+        }
+        long rate = QualitySelector.bitRateOf(gear);
+        String entryRate = entryValue(entry, "bitrate");
+        return rate > 0 && entryRate != null && entryRate.equals(Long.toString(rate));
+    }
+
+    private static String entryValue(Object entry, String name) {
+        Object value = entry instanceof JSONObject ? ((JSONObject) entry).opt(name)
+                : entry instanceof Map<?, ?> ? ((Map<?, ?>) entry).get(name) : null;
+        if (value instanceof Number) return Long.toString(((Number) value).longValue());
+        return value == null || value == JSONObject.NULL ? null : value.toString().trim();
+    }
+
+    private static boolean set(Object target, String setter, Class<?> type, Object value) {
+        try {
+            target.getClass().getMethod(setter, type).invoke(target, value);
+            return true;
+        } catch (Throwable missing) {
+            Logger.printDebug(() -> "Offline video quality could not call " + setter + ": " + missing);
+            return false;
+        }
     }
 
     private static String idOf(Aweme aweme) {

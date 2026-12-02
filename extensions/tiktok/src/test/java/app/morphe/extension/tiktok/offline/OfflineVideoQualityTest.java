@@ -18,7 +18,13 @@ import android.preference.PreferenceScreen;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -77,6 +83,78 @@ public class OfflineVideoQualityTest {
         @Override public List<String> getUrlList() { return Collections.singletonList(url); }
         @Override public String getUrlKey() { return key; }
         @Override public long getSize() { return 1_000L; }
+
+        /** What TikTok's model builder copies into an adaptive entry's file_hash. */
+        public String getFileHash() { return "hash-" + key; }
+    }
+
+    /**
+     * A video TikTok plays adaptively: {@code getBitRate} hands back nothing, the row keeps every
+     * gear, and the server may have sent the adaptive model as a string, a map or neither.
+     */
+    public static final class DashVideo {
+        public List<Object> bitRateList;
+        public String dVideoModel;
+        public Map<?, ?> dVideoModelV2;
+
+        DashVideo(List<?> gears, String model, Map<?, ?> map) {
+            bitRateList = new ArrayList<>(gears);
+            dVideoModel = model;
+            dVideoModelV2 = map;
+        }
+
+        public boolean hasDashBitrate() { return true; }
+        public List<Object> getRawBitRate() { return bitRateList; }
+        public void setVideoModelStr(String model) { dVideoModel = model; }
+        public void setVideoModelMap(Map map) { dVideoModelV2 = map; }
+    }
+
+    private static String modelJson(List<Rendition> entries) {
+        try {
+            JSONArray list = new JSONArray();
+            for (Rendition gear : entries) {
+                list.put(new JSONObject().put("file_hash", gear.playAddr.getFileHash())
+                        .put("bitrate", gear.bitRate).put("main_url", "aHR0cHM6Ly9leGFtcGxlLmNvbQ=="));
+            }
+            JSONObject dynamic = new JSONObject().put("dynamic_type", "segment_base")
+                    .put("dynamic_video_list", list)
+                    .put("dynamic_audio_list", new JSONArray().put(new JSONObject().put("file_hash", "audio")));
+            return new JSONObject().put("video_id", "v1").put("dynamic_video", dynamic).toString();
+        } catch (JSONException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static Map<String, Object> modelMap(List<Rendition> entries) {
+        List<Object> list = new ArrayList<>();
+        for (Rendition gear : entries) {
+            Map<String, Object> entry = new LinkedHashMap<>();
+            entry.put("file_hash", gear.playAddr.getFileHash());
+            entry.put("bitrate", gear.bitRate);
+            list.add(entry);
+        }
+        Map<String, Object> dynamic = new LinkedHashMap<>();
+        dynamic.put("dynamic_video_list", list);
+        dynamic.put("dynamic_audio_list", Collections.singletonList(Collections.singletonMap("file_hash", "audio")));
+        Map<String, Object> model = new LinkedHashMap<>();
+        model.put("video_id", "v1");
+        model.put("dynamic_video", dynamic);
+        return model;
+    }
+
+    private static List<String> hashesIn(String model) throws JSONException {
+        JSONArray list = new JSONObject(model).getJSONObject("dynamic_video").getJSONArray("dynamic_video_list");
+        List<String> hashes = new ArrayList<>();
+        for (int i = 0; i < list.length(); i++) hashes.add(list.getJSONObject(i).getString("file_hash"));
+        return hashes;
+    }
+
+    private static List<Object> hashesIn(Map<?, ?> model) {
+        List<Object> hashes = new ArrayList<>();
+        for (Object entry : (List<?>) ((Map<?, ?>) model.get("dynamic_video")).get("dynamic_video_list")) {
+            hashes.add(((Map<?, ?>) entry).get("file_hash"));
+        }
+        return hashes;
     }
 
     /** A video with every gear its row kept, which Playback quality leaves whole for exactly this. */
@@ -226,13 +304,79 @@ public class OfflineVideoQualityTest {
         assertNull(OfflineVideoQuality.remembered("1"));
     }
 
-    /** A DASH video hands TikTok an empty list, which it saves differently; nothing is chosen for it. */
+    /** A video that isn't adaptive and hands TikTok an empty list has nothing to choose from. */
     @Test public void aVideoWithNoGearsIsLeftAlone() {
         switchOn();
         List<?> none = Collections.emptyList();
         assertEquals(none, OfflineVideoQuality.downloadGears(1, none, aweme("1"), video));
         assertNull(OfflineVideoQuality.remembered("1"));
         assertEquals(none, OfflineVideoQuality.pageGears(1, none, aweme("1"), video));
+    }
+
+    /**
+     * An adaptive video's trims get an empty list, which 0.86.0 left alone, so its offline file
+     * stayed blurry (#563). The sharpest gear is saved now, both model shapes are narrowed to its
+     * entry with the audio left in, and the page plays it back from the row it reads again.
+     */
+    @Test public void anAdaptiveVideoSavesItsSharpestGearAndThePagePlaysIt() throws JSONException {
+        switchOn();
+        List<?> none = Collections.emptyList();
+        DashVideo download = new DashVideo(gears, modelJson(gears), modelMap(gears));
+        assertEquals(Collections.singletonList(sharp), OfflineVideoQuality.downloadGears(1, none, aweme("1"), download));
+        assertEquals("key-1080p", OfflineVideoQuality.remembered("1"));
+        assertEquals(Collections.singletonList("hash-key-1080p"), hashesIn(download.dVideoModel));
+        assertEquals(Collections.singletonList("hash-key-1080p"), hashesIn(download.dVideoModelV2));
+        assertEquals("audio", new JSONObject(download.dVideoModel).getJSONObject("dynamic_video")
+                .getJSONArray("dynamic_audio_list").getJSONObject(0).getString("file_hash"));
+
+        DashVideo page = new DashVideo(gears, modelJson(gears), null);
+        assertEquals(Collections.singletonList(sharp), OfflineVideoQuality.pageGears(1, none, aweme("1"), page));
+        assertEquals(Collections.singletonList("hash-key-1080p"), hashesIn(page.dVideoModel));
+        assertNull(page.dVideoModelV2);
+    }
+
+    /** With no model sent, TikTok builds one from the trimmed raw list, which is the sharpest gear alone. */
+    @Test public void anAdaptiveVideoWithNoModelYetKeepsTheSharpestGearToBuildItFrom() {
+        switchOn();
+        List<?> none = Collections.emptyList();
+        DashVideo download = new DashVideo(gears, null, null);
+        assertEquals(Collections.singletonList(sharp), OfflineVideoQuality.downloadGears(1, none, aweme("1"), download));
+        assertNull(download.dVideoModel);
+        assertNull(download.dVideoModelV2);
+    }
+
+    /** A model with no entry for the sharpest gear can't be narrowed to it, so the save is TikTok's. */
+    @Test public void anAdaptiveModelWithoutTheSharpestGearIsLeftToTikTok() {
+        switchOn();
+        List<?> none = Collections.emptyList();
+        String model = modelJson(Arrays.asList(middle, light));
+        DashVideo download = new DashVideo(gears, model, modelMap(gears));
+        Map<?, ?> map = download.dVideoModelV2;
+        assertEquals(none, OfflineVideoQuality.downloadGears(1, none, aweme("1"), download));
+        assertNull(OfflineVideoQuality.remembered("1"));
+        assertEquals(model, download.dVideoModel);
+        assertSame("the map was narrowed though the string couldn't be", map, download.dVideoModelV2);
+    }
+
+    @Test public void withTheSwitchOffAnAdaptiveVideoIsTikToksTrim() {
+        SettingsStatus.offlineBestQualityEnabled = true;
+        List<?> none = Collections.emptyList();
+        String model = modelJson(gears);
+        DashVideo download = new DashVideo(gears, model, null);
+        assertEquals(none, OfflineVideoQuality.downloadGears(1, none, aweme("1"), download));
+        assertNull(OfflineVideoQuality.remembered("1"));
+        assertEquals(model, download.dVideoModel);
+        assertEquals(none, OfflineVideoQuality.pageGears(1, none, aweme("1"), download));
+        assertEquals(model, download.dVideoModel);
+    }
+
+    /** An entry without a file hash, as some server models send, is matched by its bitrate. */
+    @Test public void aModelEntryWithoutAFileHashIsMatchedByItsBitrate() throws JSONException {
+        JSONObject entry = new JSONObject().put("bitrate", 2_400_000);
+        assertTrue(OfflineVideoQuality.isEntryFor(entry, sharp));
+        assertFalse(OfflineVideoQuality.isEntryFor(entry, middle));
+        assertFalse("a hash that differs lost to an equal bitrate", OfflineVideoQuality.isEntryFor(
+                new JSONObject().put("bitrate", 2_400_000).put("file_hash", "other"), sharp));
     }
 
     /** A gear whose address has no url key is known by its name and bitrate, the same on both sides. */

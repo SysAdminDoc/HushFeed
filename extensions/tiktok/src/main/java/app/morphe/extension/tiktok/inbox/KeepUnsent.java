@@ -38,8 +38,9 @@ import app.morphe.extension.tiktok.settings.Settings;
  * writes down what the updater was handed. A recall by the signed-in account is applied as
  * usual, so unsending your own message still works.
  *
- * <p>When the recall carries no id, or nobody is signed in, there is no telling whose recall it
- * is, so it is applied. Keeping a message you meant to unsend would be worse than missing one.
+ * <p>When the recall carries no id, or neither TikTok nor its chat service says who is signed in,
+ * there is no telling whose recall it is, so it is applied. Keeping a message you meant to unsend
+ * would be worse than missing one.
  *
  * <p>An unsend can also reach a stored message without a recall, most often after the phone has
  * been offline: as the message's newer extensions, which say it was unsent, or as a refresh that
@@ -78,6 +79,9 @@ public final class KeepUnsent {
     /** The IM SDK's core object, which the updater works through. TikTok makes it as it starts. */
     private static volatile Object im;
     private static volatile Method getMsgId;
+    /** The chat service's uid getter, for when TikTok's account service doesn't answer yet. */
+    private static volatile Method coreUid;
+    private static volatile boolean selfUnknownLogged;
 
     private KeepUnsent() {}
 
@@ -108,10 +112,9 @@ public final class KeepUnsent {
 
     private static boolean decide(Object recallUpdater, String serverId, String recallUid, Object body, int type) {
         if (Boolean.TRUE.equals(REPLAYING.get())) return false;
-        boolean on = Settings.KEEP_UNSENT_MESSAGES.get();
-        String self = SignedInUser.id();
-        if (!on) return false;
+        if (!Settings.KEEP_UNSENT_MESSAGES.get()) return false;
         if (serverId == null || serverId.isEmpty() || recallUid == null || recallUid.isEmpty()) return false;
+        String self = self();
         if (self == null || self.equals(recallUid)) return false;
         updaterCreated(recallUpdater);
         try {
@@ -293,13 +296,54 @@ public final class KeepUnsent {
      * Null when it was the signed-in account, or nobody is signed in to tell.
      */
     private static String unsentByAnotherPerson(Map<?, ?> ext, Object message) throws Exception {
-        String self = SignedInUser.id();
+        String self = self();
         if (self == null) return null;
         Object named = ext.get(RECALL_UID);
         String recaller = named instanceof String && !((String) named).isEmpty()
                 ? (String) named
                 : String.valueOf(call(message, "getSender"));
         return recaller.isEmpty() || "0".equals(recaller) || self.equals(recaller) ? null : recaller;
+    }
+
+    /**
+     * The signed-in account's uid: TikTok's account service when it answers, else the chat
+     * service's own uid. A TikTok that was closed is often started again in the background for a
+     * DM, and there the chat service syncs (unsends included) before the account service says
+     * anyone is signed in (#596). The chat service can't sync without knowing whose chats they
+     * are, so its uid is there whenever an unsend is. Null when neither knows, logged once.
+     */
+    static String self() {
+        String id = SignedInUser.id();
+        if (id != null) return id;
+        Exception failure = null;
+        try {
+            Object core = im;
+            if (core != null) {
+                Method uid = coreUid;
+                if (uid == null || !uid.getDeclaringClass().isInstance(core)) {
+                    uid = core.getClass().getMethod("getUid");
+                    coreUid = uid;
+                }
+                long value = ((Number) uid.invoke(core)).longValue();
+                if (value > 0) return String.valueOf(value);
+            }
+        } catch (ReflectiveOperationException | RuntimeException ex) {
+            failure = ex;
+        }
+        if (!selfUnknownLogged) {
+            selfUnknownLogged = true;
+            Logger.printInfo(() -> "Keep unsent: let an unsend through, since neither TikTok nor its chat service "
+                    + "said who is signed in yet", failure);
+        }
+        return null;
+    }
+
+    /** Forgets the chat service and updater TikTok made, for a test that stands in for them. */
+    static void resetForTests() {
+        im = null;
+        updater = null;
+        coreUid = null;
+        selfUnknownLogged = false;
     }
 
     private static void writeDown(Object message, String recaller, Object body) {

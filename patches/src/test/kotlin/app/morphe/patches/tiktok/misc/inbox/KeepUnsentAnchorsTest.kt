@@ -5,6 +5,7 @@
 package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.Fixtures
+import app.morphe.classesOf
 import app.morphe.takes
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -182,6 +183,36 @@ class KeepUnsentAnchorsTest {
             val register = (returns.single() as OneRegisterInstruction).registerA
             val locals = body.registerCount - getters.single().parameterTypes.size - 1
             assertTrue("$version: the getter returns from v$register, not one of its $locals locals", register < locals)
+        }
+    }
+
+    /**
+     * A TikTok closed and started again in the background for a DM syncs its chats before the
+     * account service says anyone is signed in, so Keep unsent asks the chat service the updater
+     * works through, the one the patch takes hold of as it's made, for its uid by name (#596).
+     */
+    @Test
+    fun `the chat service the patch takes hold of says whose chats it syncs`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val byType = classes.associateBy { it.type }
+            val owner = classes.single { classDef ->
+                classDef.methods.any { method ->
+                    method.parameterTypes.map { it.toString() } == RECALL_PARAMETERS && RecallApplyFingerprint.takes(method, classDef)
+                }
+            }
+            val core = owner.methods.single { it.name == "<init>" && it.implementation != null }
+                .parameterTypes.getOrNull(3)?.toString() ?: error("$version: the updater's constructor has no fourth parameter")
+
+            fun declaresUid(type: String): Boolean {
+                val classDef = byType[type] ?: return false
+                return classDef.methods.any {
+                    it.name == "getUid" && it.returnType == "J" && it.parameterTypes.isEmpty() &&
+                        (it.accessFlags and AccessFlags.PUBLIC.value) != 0
+                } || classDef.interfaces.any { declaresUid(it) } || classDef.superclass?.let { declaresUid(it) } == true
+            }
+            assertTrue("$version: the chat service $core has no public getUid()J", declaresUid(core))
         }
     }
 }

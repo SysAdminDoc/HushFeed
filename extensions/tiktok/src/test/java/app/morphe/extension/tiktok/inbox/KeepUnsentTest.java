@@ -68,11 +68,19 @@ public class KeepUnsentTest {
         return Collections.unmodifiableMap(map);
     }
 
+    /** TikTok's chat service, which knows whose chats it syncs before the account service answers. */
+    public static final class FakeChatService {
+        private final long uid;
+        FakeChatService(long uid) { this.uid = uid; }
+        public long getUid() { return uid; }
+    }
+
     @Before public void start() throws Exception {
         previousUser = SignedInUser.idForTests;
         SignedInUser.idForTests = "1000";
         KeptUnsentStore.fileForTests = new File(folder.newFolder(), "kept.json");
         KeptUnsentStore.resetForTests();
+        KeepUnsent.resetForTests();
         Settings.KEEP_UNSENT_MESSAGES.save(false);
         Settings.MARK_KEPT_UNSENT_MESSAGES.save(true);
     }
@@ -83,6 +91,46 @@ public class KeepUnsentTest {
         SignedInUser.idForTests = previousUser;
         KeptUnsentStore.fileForTests = null;
         KeptUnsentStore.resetForTests();
+        KeepUnsent.resetForTests();
+    }
+
+    /**
+     * A TikTok closed and started again in the background for a DM syncs its chats before the
+     * account service says anyone is signed in (#596). The chat service's own uid still tells
+     * whose unsend it is, on every way an unsend arrives.
+     */
+    @Test public void anUnsendSyncedBeforeTheAccountServiceAnswersIsStillKept() {
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        SignedInUser.idForTests = "";
+        KeepUnsent.imCreated(new FakeChatService(1000));
+
+        assertTrue("a recall", KeepUnsent.shouldKeep(null, "5001", "2000", null, 7));
+        assertFalse("your own recall", KeepUnsent.shouldKeep(null, "5002", "1000", null, 7));
+
+        FakeStoredMessage stored = new FakeStoredMessage(5003, 2000, ext());
+        assertFalse("newer extensions", KeepUnsent.keepExtUpdate(ext("s:is_recalled", "1"), stored, null).containsKey("s:is_recalled"));
+
+        FakeArrivedMessage arrived = arrive(new FakeArrivedMessage(5004, 2000, "{\"text\":\"hi\"}", ext("s:is_recalled", "1")));
+        assertFalse("a message that arrives unsent", arrived.isRecalled());
+        FakeArrivedMessage mine = arrive(new FakeArrivedMessage(5005, 1000, "{\"text\":\"hi\"}", ext("s:is_recalled", "1")));
+        assertTrue("your own message, unsent from another phone", mine.isRecalled());
+
+        assertEquals(3, KeptUnsentStore.count());
+        assertEquals("1000", KeepUnsent.self());
+    }
+
+    @Test public void theAccountServiceStillComesFirstAndAChatServiceWithNoUidIsNobody() {
+        Settings.KEEP_UNSENT_MESSAGES.save(true);
+        KeepUnsent.imCreated(new FakeChatService(2000));
+        // The account service answers 1000, so 2000's recall is somebody else's.
+        assertEquals("1000", KeepUnsent.self());
+        assertTrue(KeepUnsent.shouldKeep(null, "5001", "2000", null, 7));
+
+        SignedInUser.idForTests = "";
+        KeepUnsent.imCreated(new FakeChatService(0));
+        assertEquals(null, KeepUnsent.self());
+        assertFalse(KeepUnsent.shouldKeep(null, "5002", "2000", null, 7));
+        assertEquals(1, KeptUnsentStore.count());
     }
 
     @Test public void anotherPersonsUnsendIsKeptOnlyWhileTheSwitchIsOn() {

@@ -603,4 +603,47 @@ public class LiveUnseenRoomBarTest {
             activity.finish();
         }
     }
+
+    /**
+     * #554: the small window keeps only a LIVE's video, so with Ghost mode off the room TikTok
+     * entered lost its own time and count there. With the switch on the line stands in for them
+     * in the window, and full size leaves the room to TikTok's own bar.
+     */
+    @Test public void theSmallWindowKeepsTheLineWithGhostModeOffWhenAsked() {
+        boolean pipInstalled = SettingsStatus.pictureInPictureEnabled;
+        SettingsStatus.pictureInPictureEnabled = true;
+        Settings.PICTURE_IN_PICTURE.save(true);
+        RoomActivity activity = Robolectric.buildActivity(RoomActivity.class).setup().get();
+        FrameLayout pager = new FrameLayout(activity);
+        TextureView video = new TextureView(activity);
+        pager.addView(video, new FrameLayout.LayoutParams(960, 940));
+        activity.setContentView(pager);
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        layOut(activity);
+        PausedPage page = new PausedPage(activity, ROOM, pager);
+        try {
+            activity.pictureInPicture = true;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNull("switched off, the window stays as TikTok left it", bar(content));
+
+            Settings.LIVE_WINDOW_LINE.save(true);
+            LiveUnseenRoomBar.refresh(activity, page);
+            LinearLayout bar = bar(content);
+            assertNotNull("the line stays in the small window", bar);
+            String text = ((TextView) bar.getChildAt(1)).getText().toString();
+            assertTrue(text, text.startsWith("LIVE for 2:0") && text.endsWith("\n1.2K watching"));
+            assertEquals("no host in the window", View.GONE, bar.getChildAt(0).getVisibility());
+            assertEquals("TikTok fits an entered room's video itself", 1f, video.getScaleX(), 0f);
+
+            activity.pictureInPicture = false;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertNull("full size, TikTok's own bar shows", bar(content));
+        } finally {
+            SettingsStatus.pictureInPictureEnabled = pipInstalled;
+            Settings.PICTURE_IN_PICTURE.resetToDefault();
+            Settings.LIVE_WINDOW_LINE.resetToDefault();
+            PictureInPicture.unfitLiveVideos();
+            activity.finish();
+        }
+    }
 }

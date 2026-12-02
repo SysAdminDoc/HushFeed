@@ -1144,6 +1144,13 @@ public class Settings extends BaseSettings {
      * Picture-in-picture patch. Read as the reader leaves, so no restart.
      */
     public static final BooleanSetting PICTURE_IN_PICTURE = new BooleanSetting("picture_in_picture", FALSE);
+    /**
+     * How long a LIVE has been on and how many are watching, beside its video in the small window
+     * with Ghost mode off too (#554). The window keeps only the video, so TikTok's own count goes.
+     * Read once a second while the window is up, so no restart.
+     */
+    public static final BooleanSetting LIVE_WINDOW_LINE = new BooleanSetting(
+            "live_window_line", FALSE, false, Setting.parent(PICTURE_IN_PICTURE));
     public static final BooleanSetting RESUME_VIDEO_AFTER_SCROLL = new BooleanSetting(
             "resume_video_after_scroll",
             TRUE,

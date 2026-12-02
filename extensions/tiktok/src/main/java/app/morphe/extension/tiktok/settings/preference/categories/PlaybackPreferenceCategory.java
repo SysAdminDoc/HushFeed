@@ -513,6 +513,13 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "on videos you open from a profile, search or a sound. Needs Android 8 "
                             + "or later.",
                     Settings.PICTURE_IN_PICTURE));
+            // The line follows the room pages Ghost mode's hooks hand over (#554).
+            if (SettingsStatus.ghostModeEnabled) {
+                addPreference(new TogglePreference(context, "LIVE time and viewers in the small window",
+                        "A LIVE in the small window shows how long it has been on and how many "
+                                + "people are watching beside the video, with Ghost mode off too.",
+                        Settings.LIVE_WINDOW_LINE));
+            }
         }
 
         if (SettingsStatus.playbackSpeedEnabled) {

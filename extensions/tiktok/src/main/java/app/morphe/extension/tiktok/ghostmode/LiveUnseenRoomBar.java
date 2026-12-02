@@ -136,15 +136,18 @@ public final class LiveUnseenRoomBar {
         if (activity == null) return;
         Object room = page == null ? null : LiveRecordChip.roomOf(page);
         boolean small = inPictureInPicture(activity);
-        boolean wanted = LiveUnseenButton.enabled() && LiveUnseen.unbuilt(LiveRecordChip.roomKey(room))
-                && !activity.isFinishing() && !activity.isDestroyed()
-                && !FeedVisibility.isFeedWindow(activity) && (small || pausedOn.get() != activity);
+        boolean inRoom = !activity.isFinishing() && !activity.isDestroyed() && !FeedVisibility.isFeedWindow(activity);
+        boolean unseen = LiveUnseenButton.enabled() && LiveUnseen.unbuilt(LiveRecordChip.roomKey(room))
+                && inRoom && (small || pausedOn.get() != activity);
+        // The small window keeps only the video, so a room TikTok entered loses its own count
+        // there too: the line stands in for it when asked (#554).
+        boolean wanted = unseen || (small && inRoom && lineInEveryWindow());
         // A held room's video keeps its full screen size in the small window, which then shows
         // only its top left corner, so it's fit into the window (#554). The window fits an
         // ordinary room's itself, so only full size undoes a fit.
-        if (small && wanted) PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
+        if (small && unseen) PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
         else if (!small) PictureInPicture.unfitLiveVideos();
-        Host host = wanted && !small ? host(room) : null;
+        Host host = unseen && !small ? host(room) : null;
         String line = wanted ? line(room, nowMs, small ? "\n" : SEPARATOR) : "";
         if (host == null && line.isEmpty()) {
             remove();
@@ -202,6 +205,12 @@ public final class LiveUnseenRoomBar {
 
     private static boolean inPictureInPicture(Activity activity) {
         return activity != null && Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode();
+    }
+
+    /** Whether every LIVE in the small window gets the line, Ghost mode or not (#554). */
+    static boolean lineInEveryWindow() {
+        return SettingsStatus.pictureInPictureEnabled && Settings.PICTURE_IN_PICTURE.get()
+                && Settings.LIVE_WINDOW_LINE.get();
     }
 
     private static FrameLayout roomContent(Activity activity) {

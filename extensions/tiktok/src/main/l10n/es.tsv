@@ -3636,3 +3636,7 @@ Purple	Morado
 Orange	Naranja
 # context: A choice of Accent color: a blue green
 Teal	Verde azulado
+# context: Settings > Playback, a switch under Keep watching in a small window: shows how long a LIVE has been on and how many watch, in the small window
+LIVE time and viewers in the small window	Tiempo y espectadores del LIVE en la ventana pequeña
+# context: Summary of the row above. Ghost mode is the switch of that name in Hushfeed settings
+A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.	Un LIVE en la ventana pequeña muestra junto al vídeo cuánto tiempo lleva y cuántas personas lo ven, también con el Modo fantasma desactivado.

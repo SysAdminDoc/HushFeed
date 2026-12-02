@@ -764,7 +764,8 @@
       "COMMENTS_FULL_HEIGHT"
     ],
     "Picture-in-picture": [
-      "PICTURE_IN_PICTURE"
+      "PICTURE_IN_PICTURE",
+      "LIVE_WINDOW_LINE"
     ],
     "Play original audio": [
       "ORIGINAL_AUDIO"

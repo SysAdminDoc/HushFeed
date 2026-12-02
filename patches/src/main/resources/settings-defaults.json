@@ -770,7 +770,8 @@
       "comments_full_height"
     ],
     "Picture-in-picture": [
-      "picture_in_picture"
+      "picture_in_picture",
+      "live_window_line"
     ],
     "Play SDR instead of HDR": [
       "play_sdr"
@@ -4042,6 +4043,12 @@
     "live_under_status_bar": {
       "field": "LIVE_UNDER_STATUS_BAR",
       "key": "live_under_status_bar",
+      "type": "boolean",
+      "default": false
+    },
+    "live_window_line": {
+      "field": "LIVE_WINDOW_LINE",
+      "key": "live_window_line",
       "type": "boolean",
       "default": false
     },

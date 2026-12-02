@@ -3579,3 +3579,7 @@ TikTok's width	Breite von TikTok
 Search in the bottom bar	Suche in der unteren Leiste
 # context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
 Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Fügt nach deinem letzten unteren Tab einen Suche-Tab hinzu. Ein Tippen öffnet die TikTok-Suche, und Startseite, Freunde, Posteingang und Profil bleiben, wo sie sind. Suche statt Startseite ersetzt ihn, solange das an ist.
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+Show likes on stories	Likes bei Storys anzeigen
+# context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
+Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Zeigt die Zahl der Likes unter dem Like-Button in der Story einer anderen Person, wenn TikTok sie mitschickt. Dein eigenes Like zählt mit.

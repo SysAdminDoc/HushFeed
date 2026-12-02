@@ -3783,3 +3783,7 @@ TikTok's width	Ширина TikTok
 Search in the bottom bar	«Поиск» в нижней панели
 # context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
 Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Добавляет вкладку «Поиск» после последней нижней вкладки. Нажатие открывает поиск TikTok, а Главная, Друзья, Входящие и Профиль остаются на своих местах. Пока включён «Поиск вместо Главной», он заменяет эту вкладку.
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+Show likes on stories	Показывать лайки в историях
+# context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
+Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Показывает число лайков под кнопкой лайка в чужой истории, когда TikTok присылает это число. Ваш собственный лайк тоже прибавляется.

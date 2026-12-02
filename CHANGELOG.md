@@ -38,6 +38,7 @@ Every Hushfeed release, newest first.
 * `Hide read receipts` now holds back the read mark newer TikTok builds send through their own chat layer when you open a chat, and the one they send for several chats at once. On 48.0.4 those went out anyway, so people still saw "Seen" (#595).
 * `Keep unsent messages` no longer lets an unsend through when TikTok was started in the background for a DM and couldn't say yet who's signed in. It now asks TikTok's chat service, which always knows whose chats it's syncing, so a message unsent while TikTok was closed should stay in the chat (#596).
 * `Show where a video was posted` now puts the country beside the creator's name in the story viewer too, as a flag when `Show the country as a flag` is on. Each story gets its own country, photo stories included (#572).
+* New `Show likes on stories` switch under Playback puts the like count under the like button on someone else's story, when TikTok sends a count. Your own like adds to it. Off by default (#586).
 
 ### Build
 

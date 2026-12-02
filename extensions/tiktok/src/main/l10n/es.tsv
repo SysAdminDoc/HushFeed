@@ -3576,3 +3576,7 @@ TikTok's width	Anchura de TikTok
 Search in the bottom bar	Búsqueda en la barra inferior
 # context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
 Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Añade una pestaña Búsqueda después de tu última pestaña inferior. Al tocarla se abre la búsqueda de TikTok, e Inicio, Amigos, Bandeja de entrada y Perfil se quedan donde están. Buscar en lugar de Inicio la sustituye mientras esté activado.
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+Show likes on stories	Mostrar los me gusta en las historias
+# context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
+Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Muestra el número de me gusta debajo del botón de me gusta en la historia de otra persona, cuando TikTok lo envía. Tu propio me gusta se suma.

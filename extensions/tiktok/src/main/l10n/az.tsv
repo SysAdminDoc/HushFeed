@@ -3576,3 +3576,7 @@ TikTok's width	TikTok-un eni
 Search in the bottom bar	Alt paneldə Axtarış
 # context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
 Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Son alt tabınızdan sonra Axtarış tabı əlavə edir. Toxunuş TikTok axtarışını açır, Ana səhifə, Dostlar, Gələnlər və Profil isə yerində qalır. Ana səhifə əvəzinə Axtarış açıq olanda bu tabın yerini o tutur.
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+Show likes on stories	Hekayələrdə bəyənmələri göstər
+# context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
+Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Başqasının hekayəsində bəyənmə düyməsinin altında bəyənmə sayını göstər, TikTok onu göndərəndə. Öz bəyənməniz də ona əlavə olunur.

@@ -977,7 +977,8 @@
     ],
     "Story controls": [
       "story_loop",
-      "story_photo_hold"
+      "story_photo_hold",
+      "story_like_count"
     ],
     "Subtitle tools": [
       "download_subtitles",
@@ -5412,6 +5413,12 @@
       "key": "store_identity_installer",
       "type": "string",
       "default": "com.android.vending"
+    },
+    "story_like_count": {
+      "field": "STORY_LIKE_COUNT",
+      "key": "story_like_count",
+      "type": "boolean",
+      "default": false
     },
     "story_loop": {
       "field": "STORY_LOOP",

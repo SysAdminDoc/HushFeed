@@ -17478,7 +17478,8 @@
   "kind": "runtime",
   "source": [
    "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/looping/StoryControlsPatch.kt",
-   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/StoryControls.java"
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/StoryControls.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/StoryLikeCount.java"
   ],
   "settings": [
    {
@@ -17492,6 +17493,12 @@
     "default": false,
     "type": "bool",
     "row": "Hold a photo story"
+   },
+   {
+    "key": "story_like_count",
+    "default": false,
+    "type": "bool",
+    "row": "Show likes on stories"
    },
    {
     "key": "story_seekbar",

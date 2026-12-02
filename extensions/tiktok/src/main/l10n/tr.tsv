@@ -3576,3 +3576,7 @@ TikTok's width	TikTok'un genişliği
 Search in the bottom bar	Alt çubukta Arama
 # context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
 Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	Son alt sekmenden sonra bir Arama sekmesi ekler. Dokunmak TikTok aramasını açar, Ana Sayfa, Arkadaşlar, Gelen Kutusu ve Profil yerinde kalır. Ana Sayfa yerine Arama açıkken bu sekmenin yerini o alır.
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+Show likes on stories	Hikayelerde beğenileri göster
+# context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
+Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	Başka birinin hikayesinde beğeni düğmesinin altında beğeni sayısını gösterir, TikTok bu sayıyı gönderdiğinde. Senin beğenin de sayıya eklenir.

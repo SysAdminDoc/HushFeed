@@ -2397,6 +2397,7 @@ Show how many were filtered,Show how many were filtered
 Show inbox filters,Show inbox filters
 Show last report,Show last report
 Show likes,Show likes
+Show likes on stories,Show likes on stories
 "Show likes, comments, shares and saves as a percentage of views, next to the creator's name and after the view count on profile grids.","Show likes, comments, shares and saves as a percentage of views, next to the creator's name and after the view count on profile grids."
 Show message times,Show message times
 Show notices at the top,Show notices at the top
@@ -2426,6 +2427,7 @@ Show the current spoken caption while the other controls are hidden.,Show the cu
 Show the day each video was posted under its view count on profile grids.,Show the day each video was posted under its view count on profile grids.
 Show the handle instead of the name,Show the handle instead of the name
 Show the hide button on videos,Show the hide button on videos
+"Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.","Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it."
 "Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar.","Show the main feed's tabs on a rounded, see-through dark pill that floats over the video. Needs See-through bottom bar."
 Show the mute button on videos,Show the mute button on videos
 Show the picture before saving,Show the picture before saving

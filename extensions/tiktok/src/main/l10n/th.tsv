@@ -3579,3 +3579,7 @@ TikTok's width	ความกว้างของ TikTok
 Search in the bottom bar	ค้นหาในแถบด้านล่าง
 # context: Summary of the row above; Home, Friends, Inbox and Profile are TikTok's names for its bottom tabs, and Search instead of Home is the Feed tabs row just above this one
 Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.	เพิ่มแท็บค้นหาต่อจากแท็บด้านล่างแท็บสุดท้ายของคุณ การแตะจะเปิดการค้นหาของ TikTok และหน้าแรก เพื่อน กล่องขาเข้า และโปรไฟล์จะยังอยู่ที่เดิม เมื่อเปิดค้นหาแทนหน้าแรกไว้ แท็บนี้จะถูกแทนที่
+# context: Playback page row title, under Loop a story and Hold a photo story: a like count shown under the heart on other people's stories
+Show likes on stories	แสดงยอดถูกใจในสตอรี่
+# context: Summary of the row above; "it" in the last sentence is the count, which goes up by one when you like the story yourself
+Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.	แสดงจำนวนการถูกใจใต้ปุ่มถูกใจในสตอรี่ของคนอื่น เมื่อ TikTok ส่งจำนวนนั้นมา การถูกใจของคุณเองจะถูกนับเพิ่มด้วย

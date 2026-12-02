@@ -3271,3 +3271,5 @@ How much of the window's width the comments take while they're beside the video.
 TikTok's width,TikTok 的宽度
 Search in the bottom bar,底部栏显示“搜索”
 "Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",在最后一个底部标签之后添加一个“搜索”标签。点击会打开 TikTok 的搜索，“首页”“朋友”“收件箱”和“个人主页”保持原位。开启“用搜索替换主页”时，它会取代这个标签.
+Show likes on stories,在故事中显示点赞数
+"Show the like count under the like button on someone else's story, when TikTok sends it. Your own like adds to it.",在别人的故事中，于点赞按钮下方显示点赞数（TikTok 发送该数字时）。你自己的点赞也会计入.

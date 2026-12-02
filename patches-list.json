@@ -13015,7 +13015,7 @@
     },
     {
       "name": "Story controls",
-      "description": "Lets a story replay when it ends instead of moving on, and keeps a photo story on screen until you tap or swipe. Starts off. Turn it on in Hushfeed settings > Playback.",
+      "description": "Lets a story replay when it ends instead of moving on and keeps a photo story on screen until you tap or swipe. It can also show the like count under the like button on someone else's story. Starts off. Turn it on in Hushfeed settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -13063,6 +13063,15 @@
         {
           "key": "story_photo_hold",
           "title": "Default: story photo hold",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "story_like_count",
+          "title": "Default: story like count",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

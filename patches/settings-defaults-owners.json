@@ -970,7 +970,8 @@
     ],
     "Story controls": [
       "STORY_LOOP",
-      "STORY_PHOTO_HOLD"
+      "STORY_PHOTO_HOLD",
+      "STORY_LIKE_COUNT"
     ],
     "Subtitle tools": [
       "DOWNLOAD_SUBTITLES",

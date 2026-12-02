@@ -925,6 +925,11 @@ public class Settings extends BaseSettings {
     /** Keeps a photo story on screen until you tap or swipe; the Story controls patch. */
     public static final BooleanSetting STORY_PHOTO_HOLD = new BooleanSetting("story_photo_hold", FALSE, true);
     /**
+     * Shows the like count under the like button on someone else's story; the Story controls
+     * patch. Read at each bind and before each frame, so no restart.
+     */
+    public static final BooleanSetting STORY_LIKE_COUNT = new BooleanSetting("story_like_count", FALSE);
+    /**
      * Keeps a LIVE preview in the feed from counting down into the room; the LIVE controls patch.
      * Read each time a preview would start its countdown, so no restart.
      */

@@ -116,6 +116,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Keep a photo story on screen until you tap or swipe, instead of moving on "
                             + "after a few seconds.",
                     Settings.STORY_PHOTO_HOLD));
+            addPreference(new TogglePreference(context, "Show likes on stories",
+                    "Show the like count under the like button on someone else's story, when "
+                            + "TikTok sends it. Your own like adds to it.",
+                    Settings.STORY_LIKE_COUNT));
         }
         if (SettingsStatus.liveControlsEnabled) {
             addPreference(new TogglePreference(context, "Stop LIVE previews opening by themselves",

@@ -6,6 +6,8 @@ package app.morphe.extension.tiktok.search;
 
 import android.app.Activity;
 import android.app.Application;
+import android.content.Context;
+import android.content.ContextWrapper;
 import android.content.res.Resources;
 import android.net.Uri;
 import android.os.Build;
@@ -37,8 +39,9 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  *
  * <p>The points card in #522 shows on a Vietnam account and never on ours, so the only way to
  * learn what builds it is the reporter's own export. With `Hide search rewards` and `Log
- * diagnostics` both on, every search window is walked once it settles, and each view TikTok put
- * there is kept once: its class, its resource entry name, the template a Lynx or web view loads
+ * diagnostics` both on, every search window, and TikTok's search page inside its main window, is
+ * walked once it settles, and each view TikTok put there is kept once: its class, its resource
+ * entry name, the template a Lynx or web view loads
  * (its place and the channel and bundle that name it, never its host or query), and whether it
  * was shown, hidden, or removed by the switch. No text, content description or user data is
  * read, and the export still runs every line through the redactor.
@@ -117,20 +120,45 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
                 @Override public void onActivitySaveInstanceState(Activity activity, Bundle state) { }
             };
 
-    /** Walks one search window each time it settles, until it pauses. */
-    private static final class Watcher implements ViewTreeObserver.OnGlobalLayoutListener, Runnable {
+    /**
+     * Walks one search window each time it settles, until it pauses, or one search page that
+     * lives inside another window each time it settles, while it is attached.
+     */
+    private static final class Watcher implements ViewTreeObserver.OnGlobalLayoutListener,
+            View.OnAttachStateChangeListener, Runnable {
         private final WeakReference<Activity> activity;
-        private final View decor;
+        private final View root;
+        /** The page's name for a page inside another window; null for a search window of its own. */
+        private final String page;
         private boolean posted;
 
-        Watcher(Activity activity, View decor) {
+        Watcher(Activity activity, View root, String page) {
             this.activity = new WeakReference<>(activity);
-            this.decor = decor;
+            this.root = root;
+            this.page = page;
         }
 
         void start() {
-            decor.getViewTreeObserver().addOnGlobalLayoutListener(this);
+            if (page == null) {
+                listen();
+                return;
+            }
+            // A page arrives before it is attached; its window's layouts reach it from then on.
+            root.addOnAttachStateChangeListener(this);
+            if (root.isAttachedToWindow()) listen();
+        }
+
+        private void listen() {
+            root.getViewTreeObserver().addOnGlobalLayoutListener(this);
             settle();
+        }
+
+        @Override public void onViewAttachedToWindow(View view) {
+            listen();
+        }
+
+        @Override public void onViewDetachedFromWindow(View view) {
+            stop(true);
         }
 
         @Override public void onGlobalLayout() {
@@ -138,9 +166,9 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
         }
 
         private void settle() {
-            if (posted) return;
+            if (posted || !recording()) return;
             posted = true;
-            decor.postDelayed(this, SETTLE_MS);
+            root.postDelayed(this, SETTLE_MS);
         }
 
         @Override public void run() {
@@ -149,19 +177,30 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
         }
 
         void stop(boolean walkLast) {
-            decor.removeCallbacks(this);
+            root.removeCallbacks(this);
             posted = false;
-            ViewTreeObserver observer = decor.getViewTreeObserver();
+            ViewTreeObserver observer = root.getViewTreeObserver();
             if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
             if (walkLast) walkNow();
         }
 
         private void walkNow() {
             try {
+                if (!recording()) return;
                 Activity window = activity.get();
-                if (window == null || !recording()) return;
-                String page = window.getClass().getSimpleName();
-                walk(page, decor);
+                if (page == null) {
+                    if (window == null) return;
+                    String name = window.getClass().getSimpleName();
+                    walk(name, root);
+                    for (View popup : popupsOf(window, root)) walk(name + " popup", popup);
+                    return;
+                }
+                if (!root.isShown()) return;
+                walk(page, root);
+                // The rest of the window (the feed under the page) only where it looks like a
+                // reward, which is how a pendant floating over the page would show up.
+                View decor = root.getRootView();
+                if (decor != root) walk(page + " window", decor, root);
                 for (View popup : popupsOf(window, decor)) walk(page + " popup", popup);
             } catch (Throwable failure) {
                 Logger.printException(() -> "Could not record the search page", failure);
@@ -185,6 +224,34 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not follow the search windows", failure);
         }
+    }
+
+    /**
+     * From TikTok's search page's onViewCreated (#522): the search box, what shows under it before
+     * you type and, as its child, the results. Since 48.0.4 that page lives inside TikTok's main
+     * window instead of a window of its own, so the window census above never walked it. It is
+     * walked each time it settles while attached, with the popups over it and whatever in the
+     * rest of its window looks like a reward. A page inside a search window is left to that
+     * window's own walk. Touches no view.
+     */
+    public static void watchSearchPage(Object page, View root) {
+        try {
+            if (page == null || root == null || !SearchSuggestions.shouldHideRewards()) return;
+            Activity window = activityOf(root.getContext());
+            if (window != null && isSearchWindow(window)) return;
+            new Watcher(window, root, page.getClass().getSimpleName()).start();
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not follow the search page", failure);
+        }
+    }
+
+    private static Activity activityOf(Context context) {
+        for (int depth = 0; context != null && depth < 8; depth++) {
+            if (context instanceof Activity) return (Activity) context;
+            if (!(context instanceof ContextWrapper)) return null;
+            context = ((ContextWrapper) context).getBaseContext();
+        }
+        return null;
     }
 
     /**
@@ -232,45 +299,55 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
 
     private static void watch(Activity activity) {
         if (WATCHERS.containsKey(activity) || activity.getWindow() == null) return;
-        Watcher watcher = new Watcher(activity, activity.getWindow().getDecorView());
+        Watcher watcher = new Watcher(activity, activity.getWindow().getDecorView(), null);
         WATCHERS.put(activity, watcher);
         watcher.start();
     }
 
     /** Keeps each view under {@code root} once, by what it is. Main thread only. */
     static void walk(String page, View root) {
+        walk(page, root, null);
+    }
+
+    /**
+     * With {@code skip}, the branch already walked is left out and only the shown views whose
+     * names look like a reward are kept.
+     */
+    private static void walk(String page, View root, View skip) {
         if (root == null || !recording()) return;
         Resources resources = root.getResources();
         int[] budget = {MAX_VIEWS_PER_WALK};
         Set<String> seenThisWalk = new HashSet<>();
-        visit(page, root, 0, resources, budget, seenThisWalk);
+        visit(page, root, 0, resources, budget, seenThisWalk, skip);
     }
 
     private static void visit(String page, View view, int depth, Resources resources, int[] budget,
-                              Set<String> seenThisWalk) {
-        if (budget[0]-- <= 0) return;
-        record(page, view, resources, seenThisWalk);
+                              Set<String> seenThisWalk, View skip) {
+        if (view == skip || budget[0]-- <= 0) return;
+        record(page, view, resources, seenThisWalk, skip != null);
         if (!(view instanceof ViewGroup) || depth + 1 >= MAX_DEPTH) return;
         ViewGroup group = (ViewGroup) view;
         for (int index = 0; index < group.getChildCount(); index++) {
             View child = group.getChildAt(index);
-            if (child != null) visit(page, child, depth + 1, resources, budget, seenThisWalk);
+            if (child != null) visit(page, child, depth + 1, resources, budget, seenThisWalk, skip);
         }
     }
 
-    private static void record(String page, View view, Resources resources, Set<String> seenThisWalk) {
+    private static void record(String page, View view, Resources resources, Set<String> seenThisWalk,
+                               boolean rewardsOnly) {
         String type = view.getClass().getName();
         String entry = entryName(view, resources);
         String template = template(view);
         // A framework leaf with no name of its own (a text, an icon, a spacer) says nothing about
         // which widget it sits in; the widget around it is kept instead.
         if (entry == null && template == null && isFramework(type) && !(view instanceof ViewGroup)) return;
+        boolean rewardLike = rewardLike(type) || rewardLike(entry) || rewardLike(template);
+        boolean shown = view.isShown();
+        if (rewardsOnly && !(rewardLike && shown)) return;
         StringBuilder line = new StringBuilder(page).append(": ").append(type);
         if (entry != null) line.append(" #").append(entry);
         if (template != null) line.append(" template ").append(template);
-        String state = view.isShown() ? "shown" : "hidden";
-        put(line.toString(), rewardLike(type) || rewardLike(entry) || rewardLike(template), state,
-                seenThisWalk);
+        put(line.toString(), rewardLike, shown ? "shown" : "hidden", seenThisWalk);
     }
 
     private static void note(String page, View view, String state) {
@@ -342,7 +419,8 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
         List<View> popups = new ArrayList<>();
         if (Build.VERSION.SDK_INT >= 29) {
             Set<android.os.IBinder> owners = new HashSet<>();
-            android.os.IBinder token = activity.getWindow().getAttributes().token;
+            android.os.IBinder token = activity == null || activity.getWindow() == null
+                    ? null : activity.getWindow().getAttributes().token;
             if (token != null) owners.add(token);
             if (decor.getWindowToken() != null) owners.add(decor.getWindowToken());
             for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {

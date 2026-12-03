@@ -197,6 +197,77 @@ public class SearchRewardsCensusTest {
         main.pause().stop().destroy();
     }
 
+    /** TikTok's search page, which since 48.0.4 is a fragment inside the main window. */
+    public static final class SearchResultFragmentNew {
+    }
+
+    @Test public void theSearchPageInsideTheMainWindowIsWalkedWithWhatLooksLikeARewardAroundIt() {
+        Activity main = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout window = new FrameLayout(main);
+        FrameLayout feed = new FrameLayout(main);
+        TextView caption = new TextView(main);
+        caption.setId(android.R.id.text2);
+        feed.addView(caption);
+        Card pendant = new Card(main);
+        pendant.setId(android.R.id.icon);
+        Card hiddenPendant = new Card(main);
+        hiddenPendant.setId(android.R.id.empty);
+        hiddenPendant.setVisibility(View.GONE);
+        FrameLayout page = page(main);
+        // Handed over from the page's onViewCreated, before it is attached.
+        SearchRewardsCensus.watchSearchPage(new SearchResultFragmentNew(), page);
+        window.addView(feed);
+        window.addView(pendant);
+        window.addView(hiddenPendant);
+        window.addView(page);
+        main.setContentView(window);
+        settle();
+
+        String card = "SearchResultFragmentNew: " + Card.class.getName() + " #summary, shown";
+        String floating = "SearchResultFragmentNew window: " + Card.class.getName() + " #icon, shown";
+        List<String> lines = SearchRewardsCensus.sectionForTests().lines();
+        assertTrue(lines.toString(), walks(card) > 0);
+        assertTrue(lines.toString(), walks("SearchResultFragmentNew: android.widget.TextView #text1, hidden") > 0);
+        assertTrue("a pendant floating over the page " + lines, walks(floating) > 0);
+        for (String line : lines) {
+            assertFalse("the feed under the page: " + line, line.contains("#text2"));
+            assertFalse("a hidden pendant outside the page: " + line, line.contains("#empty"));
+            assertFalse("the window around the page: " + line, line.startsWith("SearchResultFragmentNew window: android."));
+            assertFalse("the main window isn't a search window: " + line, line.startsWith("Activity: "));
+        }
+
+        // Leaving the page walks it one last time, and its window's layouts no longer reach it.
+        int before = walks(card);
+        window.removeView(page);
+        assertEquals(before + 1, walks(card));
+        window.requestLayout();
+        settle();
+        assertEquals(before + 1, walks(card));
+
+        // A page inside one of the search windows is left to that window's own walk.
+        SearchActivity search = Robolectric.buildActivity(SearchActivity.class).setup().get();
+        FrameLayout inside = page(search);
+        SearchRewardsCensus.watchSearchPage(new SearchResultFragmentNew(), inside);
+        search.setContentView(inside);
+        settle();
+        assertEquals(before + 1, walks(card));
+    }
+
+    private static void settle() {
+        shadowOf(Looper.getMainLooper()).idleFor(SearchRewardsCensus.SETTLE_MS + 50, TimeUnit.MILLISECONDS);
+    }
+
+    /** How many walks saw the view a census line starts with, 0 when none did. */
+    private static int walks(String start) {
+        for (String line : SearchRewardsCensus.sectionForTests().lines()) {
+            if (line.equals(start)) return 1;
+            if (line.startsWith(start + ", seen in ")) {
+                return Integer.parseInt(line.substring(start.length() + ", seen in ".length()).split(" ")[0]);
+            }
+        }
+        return 0;
+    }
+
     private static FrameLayout page(Activity activity) {
         FrameLayout page = new FrameLayout(activity);
         Card card = new Card(activity);

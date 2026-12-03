@@ -1,5 +1,6 @@
 package app.morphe.patches.tiktok.interaction.searchsuggestions
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -22,7 +23,8 @@ import org.junit.Test
 /**
  * `Hide search rewards` and its export (#522), held to every declared build: Shop search's coin
  * pendant, which no rewards service getter reaches, is found by its real name and handed to the
- * extension before TikTok fills it, and the main window installs the search page census.
+ * extension before TikTok fills it, the main window installs the search page census, and TikTok's
+ * search page, a fragment inside the main window on 48.0.4, hands itself to the census too.
  */
 class SearchRewardsCensusHookTest {
     @Test
@@ -52,18 +54,36 @@ class SearchRewardsCensusHookTest {
         }
     }
 
-    private fun assertHandsOver(stock: Method, hooked: MutableMethod, name: String, parameter: String, register: Int) {
+    @Test
+    fun `TikTok's search page in the main window hands itself and its view to the census first`() {
+        Fixtures.forEachDeclared { apk ->
+            val (_, stock) = taken(apk, "Lcom/ss/android/ugc/aweme/search/middle/BaseDiscoverAndSearchFragmentNew;",
+                SearchPageViewCreatedFingerprint)
+            assertFalse("onViewCreated is an instance method", AccessFlags.STATIC.isSet(stock.accessFlags))
+            val hooked = MutableMethod(stock).apply { watchSearchPage() }
+            // p0 is the page, p1 its view, p2 its saved state.
+            assertHandsOver(stock, hooked, "watchSearchPage", listOf("Ljava/lang/Object;", "Landroid/view/View;"),
+                stock.implementation!!.registerCount - 3)
+            val known = BridgeTypeFlow.check(stock).map { it.message }.toSet()
+            assertEquals("register types", emptyList<String>(), BridgeTypeFlow.check(hooked).map { it.message }.filter { it !in known })
+        }
+    }
+
+    private fun assertHandsOver(stock: Method, hooked: MutableMethod, name: String, parameter: String, register: Int) =
+        assertHandsOver(stock, hooked, name, listOf(parameter), register)
+
+    private fun assertHandsOver(stock: Method, hooked: MutableMethod, name: String, parameters: List<String>, register: Int) {
         val code = hooked.implementation!!.instructions.toList()
         val call = code.first()
         assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
         val reference = (call as ReferenceInstruction).reference as MethodReference
         assertEquals(SEARCH_REWARDS_CENSUS, reference.definingClass)
         assertEquals(name, reference.name)
-        assertEquals(listOf(parameter), reference.parameterTypes.map(CharSequence::toString))
+        assertEquals(parameters, reference.parameterTypes.map(CharSequence::toString))
         assertEquals("V", reference.returnType)
         call as RegisterRangeInstruction
         assertEquals("the hook is handed the wrong register", register, call.startRegister)
-        assertEquals(1, call.registerCount)
+        assertEquals(parameters.size, call.registerCount)
         assertEquals("the hook needs registers the method doesn't have",
             stock.implementation!!.registerCount, hooked.implementation!!.registerCount)
         assertEquals("TikTok's own code changed under the hook",

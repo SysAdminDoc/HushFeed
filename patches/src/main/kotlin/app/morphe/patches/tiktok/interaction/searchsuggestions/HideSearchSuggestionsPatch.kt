@@ -333,6 +333,27 @@ internal fun MutableMethod.installSearchRewardsCensus() {
 }
 
 /**
+ * TikTok's own search page (#522): the search box, what shows under it before you type and, as
+ * its child, the results. On 48.0.4 it is a fragment inside the main window rather than a window
+ * of its own, so the window census never walked it. A real name on a real class, and the page's
+ * view comes in as onViewCreated's first parameter.
+ */
+internal object SearchPageViewCreatedFingerprint : Fingerprint(
+    definingClass = SEARCH_FRAGMENT,
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
+
+/** Hands the page and its view to the census before the page's own work, which nothing branches around. */
+internal fun MutableMethod.watchSearchPage() {
+    addInstruction(
+        0,
+        "invoke-static/range {p0 .. p1}, $SEARCH_REWARDS_CENSUS->watchSearchPage(Ljava/lang/Object;Landroid/view/View;)V",
+    )
+}
+
+/**
  * Stops the search page filling itself with things to search for. TikTok asks for suggested
  * words before you have typed anything and shows them as "You might be interested in" and
  * "Popular searches"; with this on the page does not ask and does not show. What you searched
@@ -362,6 +383,7 @@ val hideSearchSuggestionsPatch = bytecodePatch(
         val discoverPage = DiscoverViewCreatedFingerprint.method
         val shopSearchCoin = ShopSearchCoinViewCreatedFingerprint.method
         val mainWindow = MainActivityOnCreateFingerprint.method
+        val searchPage = SearchPageViewCreatedFingerprint.method
         val hintModel = hintApplier.parameterTypes.single().toString()
         if (classDefBy(hintModel).methods.none {
                 it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
@@ -388,6 +410,7 @@ val hideSearchSuggestionsPatch = bytecodePatch(
         coinHotWord.forEach { it.answerLikeTheSwitchedOffHotWordService() }
         shopSearchCoin.hookShopSearchCoin()
         mainWindow.installSearchRewardsCensus()
+        searchPage.watchSearchPage()
 
         IntermediatePreloadEnableFingerprint.method.guard("const/4 v0, 0x0\n                    return v0")
         nativeGuess.guard("const/4 v0, 0x0\n                    return v0")

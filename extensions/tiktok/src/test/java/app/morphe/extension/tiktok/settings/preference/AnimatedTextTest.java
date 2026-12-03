@@ -23,6 +23,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.comment.CommentTools;
 import app.morphe.extension.tiktok.profile.FollowStatus;
 import app.morphe.extension.tiktok.profile.FollowStatusTest;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -70,6 +71,8 @@ public class AnimatedTextTest {
         if (activity != null) activity.setContentView(new View(activity));
         frames(AnimatedText.HIDDEN_CHECK_MS + 100);
         Settings.ANIMATED_TEXT.resetToDefault();
+        Settings.ANIMATED_TEXT_COMMENTS.resetToDefault();
+        Settings.ANIMATED_TEXT_COUNTS.resetToDefault();
         Settings.SHOW_FOLLOW_STATUS.resetToDefault();
         SettingsStatus.followStatusEnabled = previousFollowStatus;
         SignedInUser.idForTests = null;
@@ -281,7 +284,161 @@ public class AnimatedTextTest {
         assertFalse(AnimatedText.wears(handle));
     }
 
+    @Test public void tikToksOwnTextHasTwoSwitchesThatStartOff() {
+        for (app.morphe.extension.shared.settings.BooleanSetting setting : new app.morphe.extension.shared.settings.BooleanSetting[]{
+                Settings.ANIMATED_TEXT_COMMENTS, Settings.ANIMATED_TEXT_COUNTS}) {
+            assertFalse(setting.key, setting.defaultValue);
+            assertFalse(setting.key, setting.rebootApp);
+            assertTrue(setting.key, setting.includeWithImportExport);
+        }
+        Settings.ANIMATED_TEXT_COUNTS.save(true);
+        assertFalse("nothing's offered while Off", AnimatedText.offered(Settings.ANIMATED_TEXT_COUNTS));
+        Settings.ANIMATED_TEXT.save(AnimatedText.GRADIENT);
+        assertTrue(AnimatedText.offered(Settings.ANIMATED_TEXT_COUNTS));
+        assertFalse(AnimatedText.offered(Settings.ANIMATED_TEXT_COMMENTS));
+    }
+
+    @Test public void theSwitchesSitRightUnderAnimatedTextWhereTheBuildHasTheirText() {
+        boolean comments = SettingsStatus.commentToolsEnabled, overlays = SettingsStatus.videoOverlaysEnabled;
+        boolean rate = SettingsStatus.engagementRateEnabled, dates = SettingsStatus.alwaysShowPublishDateEnabled;
+        boolean downloads = SettingsStatus.advancedDownloadsEnabled;
+        try {
+            SettingsStatus.commentToolsEnabled = true;
+            SettingsStatus.videoOverlaysEnabled = true;
+            SettingsStatus.engagementRateEnabled = true;
+            SettingsStatus.alwaysShowPublishDateEnabled = false;
+            SettingsStatus.advancedDownloadsEnabled = false;
+            TikTokPreferenceFragment home = show();
+            int animated = home.findPreference(Settings.ANIMATED_TEXT.key).getOrder();
+            TogglePreference onComments = (TogglePreference) home.findPreference(Settings.ANIMATED_TEXT_COMMENTS.key);
+            TogglePreference onCounts = (TogglePreference) home.findPreference(Settings.ANIMATED_TEXT_COUNTS.key);
+            assertNotNull("no Animated comments row", onComments);
+            assertNotNull("no Animated counts row", onCounts);
+            assertEquals("Animated comments", String.valueOf(onComments.getTitle()));
+            assertEquals("Animated counts", String.valueOf(onCounts.getTitle()));
+            assertEquals("right under Animated text", animated + 1, onComments.getOrder());
+            assertEquals(animated + 2, onCounts.getOrder());
+            assertFalse(onComments.isChecked());
+            assertFalse(onCounts.isChecked());
+            assertEquals("Moves Animated text's colors along the text of comments too.",
+                    String.valueOf(onComments.getSummary()));
+            assertEquals("Moves Animated text's colors along the counts under a video's buttons, "
+                    + "and along the view counts on profile grids.", String.valueOf(onCounts.getSummary()));
+
+            // Only the counts a build hooks are named, and a build with none has no row.
+            SettingsStatus.engagementRateEnabled = false;
+            assertEquals("Moves Animated text's colors along the counts under a video's buttons.",
+                    String.valueOf(show().findPreference(Settings.ANIMATED_TEXT_COUNTS.key).getSummary()));
+            SettingsStatus.videoOverlaysEnabled = false;
+            SettingsStatus.alwaysShowPublishDateEnabled = true;
+            assertEquals("Moves Animated text's colors along the view counts on profile grids.",
+                    String.valueOf(show().findPreference(Settings.ANIMATED_TEXT_COUNTS.key).getSummary()));
+            SettingsStatus.alwaysShowPublishDateEnabled = false;
+            SettingsStatus.commentToolsEnabled = false;
+            TikTokPreferenceFragment bare = show();
+            assertNull(bare.findPreference(Settings.ANIMATED_TEXT_COUNTS.key));
+            assertNull(bare.findPreference(Settings.ANIMATED_TEXT_COMMENTS.key));
+        } finally {
+            SettingsStatus.commentToolsEnabled = comments;
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            SettingsStatus.engagementRateEnabled = rate;
+            SettingsStatus.alwaysShowPublishDateEnabled = dates;
+            SettingsStatus.advancedDownloadsEnabled = downloads;
+        }
+    }
+
+    @Test public void aCommentsOwnWordsWearThePickWhileItsSwitchIsOn() {
+        Settings.ANIMATED_TEXT.save(AnimatedText.RAINBOW);
+        // The commenter's name holds the comment's letters, and sits first in the cell.
+        TextView name = shown("nasa fan", 0xFF16161C);
+        TextView words = shown("nasa", 0xFF16161C);
+        CellComment comment = new CellComment("7", "nasa");
+        CommentTools.registerCommentCell(column, comment);
+        idle();
+        assertFalse("off to start with", AnimatedText.wears(words));
+
+        Settings.ANIMATED_TEXT_COMMENTS.save(true);
+        CommentTools.registerCommentCell(column, comment);
+        idle();
+        assertTrue("the comment's text didn't take the pick", AnimatedText.wears(words));
+        assertFalse("the name isn't the comment", AnimatedText.wears(name));
+        assertArrayEquals("dark letters on a light sheet", AnimatedText.RAINBOW_ON_LIGHT, lookOf(words).stops);
+        assertTrue(bound().toString(), bound().contains("comment text"));
+
+        // A long comment TikTok cut with its own "more" is found by its start.
+        String said = "Saw the launch from the beach this morning and the whole sky lit up orange";
+        TextView cut = shown(said.substring(0, 30) + (char) 0x2026 + " more", 0xFF16161C);
+        CommentTools.registerCommentCell(column, new CellComment("8", said));
+        idle();
+        assertTrue("TikTok's cut of a long comment", AnimatedText.wears(cut));
+
+        // The switch going off takes it back on the open sheet, with no bind.
+        Settings.ANIMATED_TEXT_COMMENTS.save(false);
+        idle();
+        assertFalse(AnimatedText.wears(words));
+        assertFalse(AnimatedText.wears(cut));
+        assertNull(words.getPaint().getShader());
+    }
+
+    @Test public void aGridsViewCountTakesTheSwitchWithoutAnotherBind() {
+        Settings.ANIMATED_TEXT.save(AnimatedText.GRADIENT);
+        TextView count = shown("12.3K", Color.WHITE);
+        app.morphe.extension.tiktok.feed.ProfileGridCount.show(count, "12.3K");
+        assertFalse("off to start with", AnimatedText.wears(count));
+        Settings.ANIMATED_TEXT_COUNTS.save(true);
+        idle();
+        assertTrue("a grid already bound didn't take the switch", AnimatedText.wears(count));
+        assertTrue(bound().toString(), bound().contains("grid view count"));
+        Settings.ANIMATED_TEXT.save(AnimatedText.OFF);
+        idle();
+        assertFalse(AnimatedText.wears(count));
+    }
+
+    @Test public void aTextPastTheScreensEdgeStaysStillAndTheLoopKeepsNoDeadLooks() {
+        TextView playing = shown("1.2M", Color.WHITE);
+        TextView next = shown("3,456", Color.WHITE);
+        AnimatedText.wear(playing, AnimatedText.GRADIENT, "test");
+        AnimatedText.wear(next, AnimatedText.GRADIENT, "test");
+        // The next video's cell, attached and shown but a screen below the playing one, the way
+        // the feed keeps it.
+        next.setTranslationY(5000f);
+        assertTrue(AnimatedText.onScreen(playing));
+        assertFalse(AnimatedText.onScreen(next));
+        float playingBefore = offset(playing), nextBefore = offset(next);
+        frames(500);
+        assertNotEquals("the colors on screen stopped", playingBefore, offset(playing), 0.01f);
+        assertEquals("a text off the screen was drawn", nextBefore, offset(next), 0.001f);
+
+        // Taken off, a look leaves the list the frame walks.
+        int before = AnimatedText.looks();
+        AnimatedText.takeOff(next);
+        assertEquals(before - 1, AnimatedText.looks());
+    }
+
     // ---- helpers ----
+
+    /** The bound comment the way a comment cell hands it over: an id, its words and a user. */
+    public static final class CellComment {
+        private final String cid;
+        private final String text;
+
+        CellComment(String cid, String text) {
+            this.cid = cid;
+            this.text = text;
+        }
+
+        public String getCid() {
+            return cid;
+        }
+
+        public String getText() {
+            return text;
+        }
+
+        public Object getUser() {
+            return null;
+        }
+    }
 
     /** Binds the page's row for {@code key} through the list's own adapter and reads its title. */
     private static void assertTitleWears(TikTokPreferenceFragment page, String key, boolean wanted) {

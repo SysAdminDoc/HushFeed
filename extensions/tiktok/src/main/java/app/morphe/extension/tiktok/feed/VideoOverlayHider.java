@@ -25,6 +25,7 @@ import android.view.Window;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
+import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
@@ -45,6 +46,7 @@ import app.morphe.extension.tiktok.seekbar.SeekbarTime;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
@@ -780,6 +782,8 @@ public final class VideoOverlayHider {
             View openedBar = VideoFit.fillsScreen() ? openedCommentBar(activity) : null;
             boolean liftForStrip = seeThroughBar || fillUnderBar;
             boolean counts = Settings.HIDE_RAIL_COUNTS.get();
+            // Animated counts (#606) finds the counts through the same walk, in every cell.
+            boolean animatedCounts = AnimatedText.offered(Settings.ANIMATED_TEXT_COUNTS);
             // The search box at the top of an opened video goes with the feed's search button,
             // when its own row says so too (#158).
             boolean detailSearchBox = Settings.HIDE_FEED_SEARCH_BUTTON.get()
@@ -816,7 +820,7 @@ public final class VideoOverlayHider {
                     || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled()
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
                     || openedBar != null || VideoUnderGestureBar.holdsAny() || PageUnderBar.holds()
-                    || anyRail || !HIDDEN_HERE.isEmpty() || !FADED_HERE.isEmpty() || !WIDGETS_LIFTED.isEmpty()
+                    || anyRail || animatedCounts || !HIDDEN_HERE.isEmpty() || !FADED_HERE.isEmpty() || !WIDGETS_LIFTED.isEmpty()
                     || !MUSIC_WRAPPERS_SQUEEZED.isEmpty()
                     || !SEEK_BARS_LIFTED.isEmpty()
                     || !LIVE_CAPTIONS_LIFTED.isEmpty()
@@ -907,6 +911,7 @@ public final class VideoOverlayHider {
                 int cellId = identifier(activity, activity.getPackageName(), CELL_ROOT_ID);
                 try {
                     collect(root, table, needsCell, found, cellId, cellId == 0);
+                    if (animatedCounts) wearCounts(found);
                     // Only a strip this class hid is ever put back, and that one was the
                     // column's, so the column is looked up only while the strip is wanted.
                     if (detailCommentBar || stripForBar || fillUnderBar) {
@@ -1268,6 +1273,25 @@ public final class VideoOverlayHider {
         int count = 0;
         for (String[] candidates : targets) count += candidates.length;
         return count;
+    }
+
+    /**
+     * Animated counts (#606): the like, comment, save and share counts the walk found, in every
+     * cell the feed keeps, wear Animated text's pick. Its loop leaves the ones off the screen be.
+     */
+    private static void wearCounts(List<List<View>> found) {
+        for (int i = 0; i < RAIL_COUNT_TEXT_IDS.length; i++) {
+            int at = firstCandidate(COUNT_TEXT_TARGET_START + i);
+            for (int c = 0; c < RAIL_COUNT_TEXT_IDS[i].length; c++) {
+                List<View> views = found.get(at + c);
+                for (int v = 0, n = views.size(); v < n; v++) {
+                    View view = views.get(v);
+                    if (view instanceof TextView) {
+                        AnimatedText.wearChosen((TextView) view, AnimatedText.FEED_COUNTS);
+                    }
+                }
+            }
+        }
     }
 
     /** Where a target's candidates start in the per-candidate arrays. */

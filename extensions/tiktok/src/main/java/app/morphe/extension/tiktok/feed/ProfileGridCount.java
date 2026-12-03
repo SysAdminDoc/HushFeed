@@ -23,6 +23,7 @@ import app.morphe.extension.tiktok.download.SavedVideoMark;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 
 /**
  * What a profile grid cell shows for its view count. The grid adapter's bind and the cell holder's
@@ -85,6 +86,7 @@ public final class ProfileGridCount {
         boolean hide = hidesViews();
         boolean lines = text != null && TextUtils.indexOf(text, '\n') >= 0;
         view.setText(!hide && lines ? iconOnCountLine(view, text) : text);
+        animate(view);
         if (hide || lines) {
             fitBar(view);
         }
@@ -107,6 +109,7 @@ public final class ProfileGridCount {
      */
     public static void showOnLite(TextView view, CharSequence text) {
         view.setText(text);
+        animate(view);
         if (!hidesViews()) {
             return;
         }
@@ -191,6 +194,24 @@ public final class ProfileGridCount {
 
     static boolean hidesViews() {
         return SettingsStatus.alwaysShowPublishDateEnabled && Settings.HIDE_GRID_VIEW_COUNT.get();
+    }
+
+    /** Whether this build hooks the grid's count, so Animated counts can reach it (#606). */
+    public static boolean hooked() {
+        return SettingsStatus.engagementRateEnabled || SettingsStatus.alwaysShowPublishDateEnabled
+                || SettingsStatus.advancedDownloadsEnabled;
+    }
+
+    /**
+     * Animated counts (#606). Every cell is noted, so the switch reaches the grid on screen as it
+     * changes; a cell wears the look only while the switch is on and a look is picked.
+     */
+    private static void animate(TextView view) {
+        try {
+            AnimatedText.wearChosen(view, AnimatedText.GRID_COUNTS);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not animate a grid cell's count", ex);
+        }
     }
 
     /**

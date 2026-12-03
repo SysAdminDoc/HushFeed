@@ -53,6 +53,7 @@ Every Hushfeed release, newest first.
 * After `Save` or `Use TikTok's` in `Edit on this phone`, the follower, following and likes counts on the open profile change right away, like the name and @username already did. A cover is the exception. A new one for a profile that had no banner when you opened it, or one taken off with `Use TikTok's`, changes on the next open, and only then does the toast ask you to open the profile again (#600).
 * `Lift text length limits` also lifts the hashtag cap TikTok's app puts on captions on some accounts, where it stops you at 5. With it on, a # typed past the cap stays and pasted hashtags aren't stripped. The app also stops holding the post back before it's sent, so your caption goes out as you wrote it. TikTok's servers can still turn down a post with too many hashtags (#593).
 * Patching with `Remove unused language packs` left on `all` is quicker. Keeping every language empties nothing, so the patch now checks the language files by name and no longer unpacks and reads all 207 of them, which took about 7 seconds of the patch (#608).
+* `Animated text` can color TikTok's own text too, with two new switches right under it that start off. `Animated comments` moves its colors along the words of comments, and `Animated counts` does the same for the counts under a video's buttons and the view counts on profile grids (#606).
 
 ### Bug Fixes
 

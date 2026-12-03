@@ -3782,3 +3782,15 @@ Edit button on profiles	Profillerde düzenle düğmesi
 Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.	Bu telefonda düzenle düğmesini başka birinin profilinde @kullanıcı adının altında da gösterir. Düğme her durumda profilin paylaşım sayfasında durur.
 # context: Summary of Local edits on other profiles in builds where Edit on this phone sits in a profile's share sheet
 Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	Başka birinin profilindeki paylaşım sayfasına Bu telefonda düzenle ekler. Takipçi, takip edilen ve beğeni sayılarını ayarla, o hesap için bir profil fotoğrafı ve kapak seç. Kapak, hiç ayarlamamış olsa bile profilinin üstünde afiş olarak görünür. Hepsi bu telefonda kalır, TikTok'a hiçbir şey gönderilmez ve düzenleyicideki TikTok değerleri profili eski haline döndürür.
+# context: Settings home, a switch right under Animated text: its moving colors also go on the text of comments
+Animated comments	Hareketli yorumlar
+# context: Settings home, a switch right under Animated comments: its moving colors also go on the like, comment, save and share counts under a video's buttons (the Counts under the buttons of the right column) and on the view counts of profile grids
+Animated counts	Hareketli sayılar
+# context: Summary of Animated comments
+Moves Animated text's colors along the text of comments too.	Hareketli metin renklerini yorumların metninde de hareket ettirir.
+# context: Summary of Animated counts in builds with both the video's buttons and profile grid counts
+Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids.	Hareketli metin renklerini bir videonun düğmelerinin altındaki sayılarda ve profil ızgaralarındaki görüntülenme sayılarında hareket ettirir.
+# context: Summary of Animated counts in builds with only the video's buttons
+Moves Animated text's colors along the counts under a video's buttons.	Hareketli metin renklerini bir videonun düğmelerinin altındaki sayılarda hareket ettirir.
+# context: Summary of Animated counts in builds with only profile grid counts
+Moves Animated text's colors along the view counts on profile grids.	Hareketli metin renklerini profil ızgaralarındaki görüntülenme sayılarında hareket ettirir.

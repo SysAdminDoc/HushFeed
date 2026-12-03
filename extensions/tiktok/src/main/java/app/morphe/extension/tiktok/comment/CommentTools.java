@@ -14,6 +14,7 @@ import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.widget.ImageView;
+import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
@@ -27,6 +28,7 @@ import app.morphe.extension.tiktok.blockauthor.VideoAuthor;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 import app.morphe.extension.tiktok.settings.L10n;
 
@@ -399,6 +401,7 @@ public final class CommentTools {
         // before the row's first layout instead of a frame after it.
         if (hidesAvatars()) hideControl(commentControl(itemView, AVATAR_IDS));
         hideRowControls(itemView);
+        if (AnimatedText.offered(Settings.ANIMATED_TEXT_COMMENTS)) animateCommentText(itemView, manager);
 
         boolean block = Settings.BLOCK_FROM_COMMENT.get();
         if (!block) {
@@ -1284,6 +1287,29 @@ public final class CommentTools {
     /* Classes the bind handed over as the comment itself rather than as a holder of one. */
     private static final Set<Class<?>> COMMENT_TYPES =
             Collections.newSetFromMap(new java.util.concurrent.ConcurrentHashMap<Class<?>, Boolean>());
+
+    /**
+     * Animated comments (#606): the comment's own words wear Animated text's pick. Posted like
+     * the links and the fold, the text isn't set during the bind, and ahead of them, since the
+     * fold no longer carries the whole comment.
+     */
+    private static void animateCommentText(View cell, Object manager) {
+        try {
+            Object comment = findComment(manager);
+            String raw = comment == null ? null : Reflect.string(comment, "getText", "text");
+            if (raw == null || raw.trim().isEmpty()) return;
+            cell.post(() -> {
+                try {
+                    TextView words = CommentFold.commentText(cell, raw);
+                    if (words != null) AnimatedText.wearChosen(words, AnimatedText.COMMENTS);
+                } catch (Throwable ex) {
+                    Logger.printException(() -> "Could not animate a comment's text", ex);
+                }
+            });
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not animate a comment's text", ex);
+        }
+    }
 
     /**
      * The bound comment: the object itself when it answers to {@code getCid} and {@code getUser}

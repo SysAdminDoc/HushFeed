@@ -3785,3 +3785,15 @@ Edit button on profiles	Bearbeiten-Schaltfläche im Profil
 Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.	Zeigt „Auf diesem Handy bearbeiten“ auch unter dem @Nutzernamen im Profil einer anderen Person. Im Teilen-Menü des Profils ist es so oder so.
 # context: Summary of Local edits on other profiles in builds where Edit on this phone sits in a profile's share sheet
 Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	Fügt dem Teilen-Menü im Profil einer anderen Person „Auf diesem Handy bearbeiten“ hinzu. Lege die Zahl der Follower, der Gefolgten und der Likes fest und wähle ein Profilbild und ein Titelbild für das Konto aus. Das Titelbild erscheint als Banner oben im Profil, auch wenn die Person nie eins festgelegt hat. Alles bleibt auf diesem Handy, nichts wird an TikTok gesendet, und „Werte von TikTok“ im Editor setzt ein Profil zurück.
+# context: Settings home, a switch right under Animated text: its moving colors also go on the text of comments
+Animated comments	Animierte Kommentare
+# context: Settings home, a switch right under Animated comments: its moving colors also go on the like, comment, save and share counts under a video's buttons (the Counts under the buttons of the right column) and on the view counts of profile grids
+Animated counts	Animierte Zahlen
+# context: Summary of Animated comments
+Moves Animated text's colors along the text of comments too.	Lässt die Farben von „Animierter Text“ auch über den Text von Kommentaren laufen.
+# context: Summary of Animated counts in builds with both the video's buttons and profile grid counts
+Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids.	Lässt die Farben von „Animierter Text“ über die Zahlen unter den Schaltflächen eines Videos und über die Aufrufzahlen in Profilrastern laufen.
+# context: Summary of Animated counts in builds with only the video's buttons
+Moves Animated text's colors along the counts under a video's buttons.	Lässt die Farben von „Animierter Text“ über die Zahlen unter den Schaltflächen eines Videos laufen.
+# context: Summary of Animated counts in builds with only profile grid counts
+Moves Animated text's colors along the view counts on profile grids.	Lässt die Farben von „Animierter Text“ über die Aufrufzahlen in Profilrastern laufen.

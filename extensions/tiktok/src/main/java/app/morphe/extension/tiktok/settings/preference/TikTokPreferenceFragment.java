@@ -50,6 +50,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SystemBarInsets;
 import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.feed.ProfileGridCount;
 import app.morphe.extension.tiktok.settings.preference.categories.CommentsPreferenceCategory;
 import app.morphe.extension.tiktok.settings.preference.categories.DebugPreferenceCategory;
 import app.morphe.extension.tiktok.settings.preference.categories.DownloadsPreferenceCategory;
@@ -1874,6 +1875,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         screen.addPreference(pauseRow(context));
         screen.addPreference(themeRow(context));
         screen.addPreference(animatedTextRow(context));
+        addAnimatedTikTokTextRows(screen, context);
         screen.addPreference(languageRow(context));
         if (Section.DIAGNOSTICS.isAvailable()) addMenu(screen, Section.DIAGNOSTICS);
         addAbout(screen);
@@ -2201,6 +2203,28 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             return true;
         });
         return animated;
+    }
+
+    /**
+     * Animated text on TikTok's own text (#606), right under its row: comments where the build has
+     * the comment tools, and the counts the build reaches, the ones under a video's buttons and
+     * the view counts on profile grids.
+     */
+    private static void addAnimatedTikTokTextRows(PreferenceScreen screen, Context context) {
+        if (SettingsStatus.commentToolsEnabled) {
+            screen.addPreference(mark(new TogglePreference(context, "Animated comments",
+                    "Moves Animated text's colors along the text of comments too.",
+                    Settings.ANIMATED_TEXT_COMMENTS), SettingsIcons.APPEARANCE));
+        }
+        boolean feed = SettingsStatus.videoOverlaysEnabled;
+        boolean grids = ProfileGridCount.hooked();
+        if (!feed && !grids) return;
+        String summary = feed && grids
+                ? "Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids."
+                : feed ? "Moves Animated text's colors along the counts under a video's buttons."
+                : "Moves Animated text's colors along the view counts on profile grids.";
+        screen.addPreference(mark(new TogglePreference(context, "Animated counts", summary,
+                Settings.ANIMATED_TEXT_COUNTS), SettingsIcons.APPEARANCE));
     }
 
     /**

@@ -11743,6 +11743,24 @@
           "values": null
         },
         {
+          "key": "animated_text_comments",
+          "title": "Default: animated text comments",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "animated_text_counts",
+          "title": "Default: animated text counts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "morphe_show_menu_icons",
           "title": "Default: morphe show menu icons",
           "description": null,

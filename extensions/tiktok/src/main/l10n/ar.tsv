@@ -4069,3 +4069,15 @@ Edit button on profiles	زر التعديل في الملفات الشخصية
 Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.	يعرض أيضاً «تعديل على هذا الهاتف» أسفل اسم المستخدم @ في ملف شخص آخر. ويبقى في ورقة مشاركة ملفه الشخصي في كل الأحوال.
 # context: Summary of Local edits on other profiles in builds where Edit on this phone sits in a profile's share sheet
 Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	يضيف «تعديل على هذا الهاتف» إلى ورقة المشاركة في ملف شخص آخر. اضبط أعداد المتابعين والمتابَعين والإعجابات، واختر له صورة ملف شخصي وغلافا. يظهر الغلاف كلافتة أعلى ملفه الشخصي، حتى لو لم يضع واحدة قط. يُحفظ كل ذلك على هذا الهاتف، ولا يُرسل شيء إلى TikTok، ويعيد زر «قيم TikTok» في المحرر الملف كما كان.
+# context: Settings home, a switch right under Animated text: its moving colors also go on the text of comments
+Animated comments	تعليقات متحركة
+# context: Settings home, a switch right under Animated comments: its moving colors also go on the like, comment, save and share counts under a video's buttons (the Counts under the buttons of the right column) and on the view counts of profile grids
+Animated counts	أعداد متحركة
+# context: Summary of Animated comments
+Moves Animated text's colors along the text of comments too.	يحرّك ألوان «نص متحرك» على نص التعليقات أيضاً.
+# context: Summary of Animated counts in builds with both the video's buttons and profile grid counts
+Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids.	يحرّك ألوان «نص متحرك» على العدادات أسفل أزرار الفيديو، وعلى أعداد المشاهدات في شبكات الملفات الشخصية.
+# context: Summary of Animated counts in builds with only the video's buttons
+Moves Animated text's colors along the counts under a video's buttons.	يحرّك ألوان «نص متحرك» على العدادات أسفل أزرار الفيديو.
+# context: Summary of Animated counts in builds with only profile grid counts
+Moves Animated text's colors along the view counts on profile grids.	يحرّك ألوان «نص متحرك» على أعداد المشاهدات في شبكات الملفات الشخصية.

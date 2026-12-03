@@ -875,6 +875,8 @@
       "hushfeed_language",
       "settings_theme",
       "animated_text",
+      "animated_text_comments",
+      "animated_text_counts",
       "morphe_show_menu_icons",
       "hide_settings_row",
       "settings_row_picks",
@@ -1218,6 +1220,18 @@
       "key": "animated_text",
       "type": "string",
       "default": "off"
+    },
+    "animated_text_comments": {
+      "field": "ANIMATED_TEXT_COMMENTS",
+      "key": "animated_text_comments",
+      "type": "boolean",
+      "default": false
+    },
+    "animated_text_counts": {
+      "field": "ANIMATED_TEXT_COUNTS",
+      "key": "animated_text_counts",
+      "type": "boolean",
+      "default": false
     },
     "app_lock": {
       "field": "APP_LOCK",

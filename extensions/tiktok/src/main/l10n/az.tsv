@@ -3782,3 +3782,15 @@ Edit button on profiles	Profillərdə düzəliş düyməsi
 Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.	«Bu telefonda düzəlt» düyməsini başqasının profilində @istifadəçi adının altında da göstərir. Hər halda profilin paylaşma panelində qalır.
 # context: Summary of Local edits on other profiles in builds where Edit on this phone sits in a profile's share sheet
 Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	Başqasının profilindəki paylaşma panelinə «Bu telefonda düzəlt» əlavə edir. Onun izləyici, izlənilən və bəyənmə saylarını təyin et, o hesab üçün profil şəkli və örtük seç. Örtük, heç vaxt qoymasa belə, profilinin yuxarısında banner kimi görünür. Hamısı bu telefonda saxlanılır, TikTok-a heç nə göndərilmir və redaktordakı «TikTok dəyərləri» profili əvvəlki halına qaytarır.
+# context: Settings home, a switch right under Animated text: its moving colors also go on the text of comments
+Animated comments	Animasiyalı şərhlər
+# context: Settings home, a switch right under Animated comments: its moving colors also go on the like, comment, save and share counts under a video's buttons (the Counts under the buttons of the right column) and on the view counts of profile grids
+Animated counts	Animasiyalı saylar
+# context: Summary of Animated comments
+Moves Animated text's colors along the text of comments too.	«Animasiyalı mətn» rənglərini şərhlərin mətni boyunca da hərəkət etdirir.
+# context: Summary of Animated counts in builds with both the video's buttons and profile grid counts
+Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids.	«Animasiyalı mətn» rənglərini videonun düymələrinin altındakı saylar, həmçinin profil şəbəkələrindəki baxış sayları boyunca hərəkət etdirir.
+# context: Summary of Animated counts in builds with only the video's buttons
+Moves Animated text's colors along the counts under a video's buttons.	«Animasiyalı mətn» rənglərini videonun düymələrinin altındakı saylar boyunca hərəkət etdirir.
+# context: Summary of Animated counts in builds with only profile grid counts
+Moves Animated text's colors along the view counts on profile grids.	«Animasiyalı mətn» rənglərini profil şəbəkələrindəki baxış sayları boyunca hərəkət etdirir.

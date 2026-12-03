@@ -806,6 +806,75 @@ public class VideoOverlayHiderTest {
     }
 
     @Test
+    public void animatedCountsDressTheCountsUnderTheButtonsInEveryCellOnlyWithItsSwitch() {
+        // #606: the walk that hides the counts finds them in every cell the feed keeps, so
+        // Animated counts dresses them there, and the walk runs for it only while it's offered.
+        int cellId = 0x7f0a0510;
+        int likeCountId = 0x7f0a0511;
+        int shareCountId = 0x7f0a0512;
+        VideoOverlayHider.resolveForTests("view_rootview", cellId);
+        VideoOverlayHider.resolveForTests("48.0.4:gfa", likeCountId);
+        VideoOverlayHider.resolveForTests("48.0.4:wfp", shareCountId);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            LinearLayout feed = new LinearLayout(activity);
+            feed.setOrientation(LinearLayout.VERTICAL);
+            TextView[] likes = new TextView[2];
+            TextView[] shares = new TextView[2];
+            TextView caption = null;
+            for (int i = 0; i < 2; i++) {
+                FrameLayout cell = new FrameLayout(activity);
+                cell.setId(cellId);
+                LinearLayout rail = new LinearLayout(activity);
+                likes[i] = new TextView(activity);
+                likes[i].setId(likeCountId);
+                likes[i].setText("1.2M");
+                shares[i] = new TextView(activity);
+                shares[i].setId(shareCountId);
+                shares[i].setText("3,456");
+                caption = new TextView(activity);
+                caption.setText("1.2M views of the launch");
+                rail.addView(likes[i]);
+                rail.addView(shares[i]);
+                rail.addView(caption);
+                cell.addView(rail);
+                feed.addView(cell);
+            }
+            activity.setContentView(feed);
+
+            Settings.ANIMATED_TEXT.save(app.morphe.extension.tiktok.settings.preference.AnimatedText.RAINBOW);
+            VideoOverlayHider.applyTo(activity);
+            assertFalse("off to start with",
+                    app.morphe.extension.tiktok.settings.preference.AnimatedText.wears(likes[0]));
+
+            Settings.ANIMATED_TEXT_COUNTS.save(true);
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < 2; i++) {
+                assertTrue("like count in cell " + i,
+                        app.morphe.extension.tiktok.settings.preference.AnimatedText.wears(likes[i]));
+                assertTrue("share count in cell " + i,
+                        app.morphe.extension.tiktok.settings.preference.AnimatedText.wears(shares[i]));
+                assertEquals("dressed, not hidden", View.VISIBLE, likes[i].getVisibility());
+            }
+            assertFalse("a text that isn't a count",
+                    app.morphe.extension.tiktok.settings.preference.AnimatedText.wears(caption));
+
+            // Off again, the counts on screen give the colors back without another walk.
+            Settings.ANIMATED_TEXT_COUNTS.save(false);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertFalse(app.morphe.extension.tiktok.settings.preference.AnimatedText.wears(likes[0]));
+            assertNull(likes[0].getPaint().getShader());
+        } finally {
+            Settings.ANIMATED_TEXT_COUNTS.resetToDefault();
+            Settings.ANIMATED_TEXT.resetToDefault();
+            for (String name : new String[]{"view_rootview", "48.0.4:gfa", "48.0.4:wfp"}) {
+                VideoOverlayHider.resolveForTests(name, 0);
+            }
+        }
+    }
+
+    @Test
     public void aPeekInsideTheGraceWindowIsNotHiddenAgain() {
         // On Android 11 and up a swipe from the top shows the bar transiently and the
         // insets report it visible, so the layout pass must not answer with another hide.

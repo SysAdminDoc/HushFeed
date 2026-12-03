@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -169,6 +170,35 @@ public final class CommentFold {
         ViewGroup group = (ViewGroup) view;
         for (int index = 0; index < group.getChildCount(); index++) {
             TextView found = findCommentTextView(group.getChildAt(index), comment, depth + 1);
+            if (found != null) return found;
+        }
+        return null;
+    }
+
+    /**
+     * The view showing a comment's own words (#606): one whose text is the comment, else TikTok's
+     * cut of a long one. A name can hold a short comment's letters, so a short one must match whole.
+     */
+    @Nullable
+    static TextView commentText(View cell, String comment) {
+        String said = comment.replace(ZERO_WIDTH_SPACE, "").trim();
+        if (said.isEmpty()) return null;
+        TextView whole = findWholeText(cell, said, 0);
+        if (whole != null || said.length() < MIN_CHARS_PER_LINE) return whole;
+        return findCommentTextView(cell, said, 0);
+    }
+
+    private static TextView findWholeText(View view, String said, int depth) {
+        if (view == null || depth > MAX_DEPTH) return null;
+        if (view instanceof TextView) {
+            CharSequence shown = ((TextView) view).getText();
+            return shown != null && shown.toString().replace(ZERO_WIDTH_SPACE, "").trim().equals(said)
+                    ? (TextView) view : null;
+        }
+        if (!(view instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) view;
+        for (int index = 0; index < group.getChildCount(); index++) {
+            TextView found = findWholeText(group.getChildAt(index), said, depth + 1);
             if (found != null) return found;
         }
         return null;

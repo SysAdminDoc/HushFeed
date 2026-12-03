@@ -10,6 +10,7 @@ import android.content.SharedPreferences;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
 import android.graphics.Matrix;
+import android.graphics.Rect;
 import android.graphics.Shader;
 import android.os.Build;
 import android.text.Layout;
@@ -22,12 +23,12 @@ import androidx.annotation.Nullable;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
-import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -37,6 +38,11 @@ import java.util.WeakHashMap;
  * runs through the hues. One frame callback moves every worn text that's on screen, runs only
  * while one is attached, and slows to a look twice a second while none of them shows. With
  * Android's animations off (Remove animations), the colors are drawn once and stay still.
+ *
+ * <p>TikTok's own text can wear it too, each kind behind a switch of its own (#606): comments,
+ * and the counts under a video's buttons and on profile grids. Those come by the dozen, so a
+ * frame walks a list kept as looks come and go and allocates nothing, and a text the feed keeps
+ * a page away, attached but off the screen, isn't drawn.
  */
 public final class AnimatedText implements Choreographer.FrameCallback {
     public static final String OFF = "off", GRADIENT = "gradient", RAINBOW = "rainbow";
@@ -56,20 +62,45 @@ public final class AnimatedText implements Choreographer.FrameCallback {
     static final int[] RAINBOW_ON_LIGHT = {0xFFC62828, 0xFFB04A00, 0xFF856A00, 0xFF2E7D32, 0xFF00796B,
             0xFF1565C0, 0xFF7B1FA2, 0xFFC62828};
 
+    /** Where a text sits, for hookdetails, and the switch it also needs, if any. */
+    public static final class Spot {
+        final String where;
+        @Nullable final BooleanSetting gate;
+
+        Spot(String where, @Nullable BooleanSetting gate) {
+            this.where = where;
+            this.gate = gate;
+        }
+    }
+
+    /** A comment's own text, behind Animated comments (#606). */
+    public static final Spot COMMENTS = new Spot("comment text", Settings.ANIMATED_TEXT_COMMENTS);
+    /** A count under a video's buttons, behind Animated counts (#606). */
+    public static final Spot FEED_COUNTS = new Spot("feed count", Settings.ANIMATED_TEXT_COUNTS);
+    /** A profile grid cell's view count, behind Animated counts (#606). */
+    public static final Spot GRID_COUNTS = new Spot("grid view count", Settings.ANIMATED_TEXT_COUNTS);
+
     private static final AnimatedText LOOP = new AnimatedText();
     /** The worn texts. A look holds its text weakly, since the text's listeners hold the look. */
     private static final Map<TextView, Look> WORN = new WeakHashMap<>();
+    /** The same looks in a list the frame walks by index, so a frame makes no iterator or copy. */
+    private static final ArrayList<Look> LOOKS = new ArrayList<>();
+    /** Where on the window a text shows, filled in place each frame. */
+    private static final Rect ON_SCREEN = new Rect();
     /**
      * Every text a hook said should wear the pick, Off included, and where it is. TikTok binds
      * your profile header once and keeps it, so a new pick is put on these right away instead
      * of waiting for a bind that never comes (#549).
      */
-    private static final Map<TextView, String> SPOTS = new WeakHashMap<>();
+    private static final Map<TextView, Spot> SPOTS = new WeakHashMap<>();
     /** The store the pick is watched in. The app has one; tests hand each test its own. */
     @Nullable private static SharedPreferences watched;
     /** Held here, since SharedPreferences keeps its listeners weakly. */
     private static final SharedPreferences.OnSharedPreferenceChangeListener PICKED = (preferences, key) -> {
-        if (key == null || key.equals(Settings.ANIMATED_TEXT.key)) rewear();
+        if (key == null || key.equals(Settings.ANIMATED_TEXT.key) || key.equals(Settings.ANIMATED_TEXT_COMMENTS.key)
+                || key.equals(Settings.ANIMATED_TEXT_COUNTS.key)) {
+            rewear();
+        }
     };
     private static boolean running;
 
@@ -81,15 +112,30 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         return GRADIENT.equals(value) || RAINBOW.equals(value) ? value : OFF;
     }
 
+    /** Whether a look is picked and {@code gate}'s switch is on, so a hook knows to look for its text. */
+    public static boolean offered(BooleanSetting gate) {
+        return gate.get() && !OFF.equals(choice());
+    }
+
+    /** The look {@code spot} wears now: the pick, or Off while its switch is off. */
+    private static String pickFor(Spot spot) {
+        return spot.gate == null || spot.gate.get() ? choice() : OFF;
+    }
+
     /**
      * Puts the picked look on {@code text}, or takes ours off while it's Off, and keeps it in
      * mind so a later pick reaches it without another bind. Main thread.
      */
     public static void wearChosen(@Nullable TextView text, String where) {
+        if (text != null) wearChosen(text, new Spot(where, null));
+    }
+
+    /** The same for TikTok's own text, which also needs its kind's switch on (#606). Main thread. */
+    public static void wearChosen(@Nullable TextView text, Spot spot) {
         if (text == null) return;
-        SPOTS.put(text, where);
+        SPOTS.put(text, spot);
         watch();
-        wear(text, choice(), where);
+        wear(text, pickFor(spot), spot.where);
     }
 
     /** Takes ours off {@code text}, for a text that no longer shows what was picked for it. */
@@ -100,10 +146,9 @@ public final class AnimatedText implements Choreographer.FrameCallback {
 
     /** Puts the current pick on every text a hook dressed. Main thread, from the store's listener. */
     static void rewear() {
-        String choice = choice();
-        for (Map.Entry<TextView, String> spot : new ArrayList<>(SPOTS.entrySet())) {
+        for (Map.Entry<TextView, Spot> spot : new ArrayList<>(SPOTS.entrySet())) {
             TextView text = spot.getKey();
-            if (text != null) wear(text, choice, spot.getValue());
+            if (text != null) wear(text, pickFor(spot.getValue()), spot.getValue().where);
         }
     }
 
@@ -137,6 +182,7 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         if (look != null) look.remove(text);
         look = new Look(text, choice);
         WORN.put(text, look);
+        LOOKS.add(look);
         text.addOnAttachStateChangeListener(look);
         text.addOnLayoutChangeListener(look);
         look.paint(text, phase(choice, now()));
@@ -158,6 +204,11 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         return running;
     }
 
+    /** How many looks the loop walks, for tests. */
+    static int looks() {
+        return LOOKS.size();
+    }
+
     /** How far along its round a look is at {@code now}, 0 to 1, and 0 while animations are off. */
     static float phase(String choice, long now) {
         if (!moving() || now <= 0L) return 0f;
@@ -167,6 +218,14 @@ public final class AnimatedText implements Choreographer.FrameCallback {
 
     private static long now() {
         return android.os.SystemClock.uptimeMillis();
+    }
+
+    /**
+     * Whether some of {@code text} is inside the window. The feed keeps the videos above and
+     * below the one playing attached and laid out past the screen's edge, counts and all.
+     */
+    static boolean onScreen(TextView text) {
+        return text.isShown() && text.getGlobalVisibleRect(ON_SCREEN);
     }
 
     private static void start() {
@@ -181,12 +240,16 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         boolean moving = moving();
         long now = frameTimeNanos / 1_000_000L;
         boolean attached = false, shown = false;
-        List<TextView> texts = new ArrayList<>(WORN.keySet());
-        for (TextView text : texts) {
-            Look look = text == null ? null : WORN.get(text);
-            if (look == null || !text.isAttachedToWindow()) continue;
+        for (int i = LOOKS.size() - 1; i >= 0; i--) {
+            Look look = LOOKS.get(i);
+            TextView text = look.text.get();
+            if (text == null) {
+                LOOKS.remove(i);
+                continue;
+            }
+            if (!text.isAttachedToWindow()) continue;
             attached = true;
-            if (!text.isShown()) continue;
+            if (!onScreen(text)) continue;
             shown = true;
             look.paint(text, moving ? phase(look.choice, now) : 0f);
         }
@@ -242,6 +305,7 @@ public final class AnimatedText implements Choreographer.FrameCallback {
 
         void remove(TextView view) {
             WORN.remove(view);
+            LOOKS.remove(this);
             view.removeOnAttachStateChangeListener(this);
             view.removeOnLayoutChangeListener(this);
             if (view.getPaint().getShader() == gradient) view.getPaint().setShader(null);

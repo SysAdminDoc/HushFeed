@@ -7,6 +7,7 @@ package app.morphe.patches.tiktok.misc.optimizer
 
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.decode
+import app.morphe.patcher.patch.listApkEntries
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.stringOption
@@ -123,8 +124,16 @@ val languagePackPurgerPatch = patch(
     )
 
     execute {
-        decode("assets/strings#lang_*")
-        val result = stripVerifiedLanguagePacks(resourceFile("."), targetLocales, languageInventories)
+        // Keeping every language empties nothing, so the entry names are enough and no pack is
+        // unpacked or hashed (#608).
+        val result = if (keepsEveryLanguage(targetLocales)) {
+            verifyKeptLanguagePacks(listApkEntries(LANGUAGE_ENTRY_PREFIX), languageInventories) { path, extract ->
+                resourceFile(path, extract)
+            }
+        } else {
+            decode("assets/strings#lang_*")
+            stripVerifiedLanguagePacks(resourceFile("."), targetLocales, languageInventories)
+        }
         if (result.retainedLocales == null) {
             // Build details keep "unverified": nothing here was checked against a reviewed APK.
             println("[Language Pack Purger] Kept every language pack. This APK's set isn't a reviewed one, so none could be removed.")

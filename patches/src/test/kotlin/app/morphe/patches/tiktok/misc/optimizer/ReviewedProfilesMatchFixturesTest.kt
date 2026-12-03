@@ -1,11 +1,17 @@
 package app.morphe.patches.tiktok.misc.optimizer
 
 import app.morphe.Fixtures
+import app.morphe.patcher.Patcher
+import app.morphe.patcher.PatcherConfig
+import app.morphe.patcher.patch.patch
+import app.morphe.patcher.patch.resourceFile
+import app.morphe.patches.tiktok.misc.diagnostics.BUILD_DETAILS_ASSET
 import java.io.File
 import java.io.InputStream
 import java.security.MessageDigest
 import java.util.zip.ZipFile
 import java.util.zip.ZipInputStream
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -158,6 +164,15 @@ class ReviewedProfilesMatchFixturesTest {
             if (contentManifest !in contract.contentManifestSha256) {
                 problems += "${apk.name}: language content manifest $contentManifest is not a reviewed one"
             }
+            // Keep-all reads the same inventory off the entry names alone, unpacking nothing (#608).
+            val unpacked = temporary.newFolder("entry-names-${apk.extension}")
+            val kept = verifyKeptLanguagePacks(files.keys, languageInventories) { path, extract ->
+                check(!extract) { "keep-all asked to extract $path" }
+                unpacked.resolve(path)
+            }
+            if (kept.retainedLocales != contract.directories) {
+                problems += "${apk.name}: keep-all from entry names reported ${kept.retainedLocales?.size} languages, not the reviewed set"
+            }
         }
         assertEquals("language inventories that do not describe the fixtures", emptyList<String>(), problems)
     }
@@ -168,6 +183,13 @@ class ReviewedProfilesMatchFixturesTest {
             val root = temporary.newFolder("languages-${Fixtures.versionOf(apk)}")
             val original = digests(apk) { it.startsWith(LANGUAGE_PREFIX) }
             assertTrue("native Turkish is missing from ${apk.name}", original.keys.any { it.startsWith("${LANGUAGE_PREFIX}tr/") })
+            val directories = original.keys.map { it.removePrefix(LANGUAGE_PREFIX).substringBefore('/') }.toSet()
+            val keptUnpacked = verifyKeptLanguagePacks(original.keys, languageInventories) { path, extract ->
+                check(!extract) { "keep-all asked to extract $path" }
+                root.resolve(path)
+            }
+            assertEquals("${apk.name}: keep-all from entry names", directories, keptUnpacked.retainedLocales)
+            assertTrue("${apk.name}: keep-all unpacked a language", root.walkTopDown().none(File::isFile))
             ZipFile(apk).use { zip ->
                 zip.entries().asSequence().filter { !it.isDirectory && it.name.startsWith(LANGUAGE_PREFIX) }
                     .forEach { entry ->
@@ -177,13 +199,14 @@ class ReviewedProfilesMatchFixturesTest {
                     }
             }
 
-            for (selection in listOf(null, "", "all")) {
-                assertEquals(0, stripVerifiedLanguagePacks(root, selection, languageInventories).files)
-                val retained = root.walkTopDown().filter(File::isFile).associate { file ->
-                    file.relativeTo(root).invariantSeparatorsPath to file.inputStream().use(::sha256)
-                }
-                assertEquals("${apk.name}: $selection changed a native language", original, retained)
+            // Unpacked by an earlier patch, every pack still stays as it was.
+            val keptUnpackedEarlier = verifyKeptLanguagePacks(original.keys, languageInventories) { path, _ -> root.resolve(path) }
+            assertEquals(0, keptUnpackedEarlier.files)
+            assertEquals(directories, keptUnpackedEarlier.retainedLocales)
+            val retained = root.walkTopDown().filter(File::isFile).associate { file ->
+                file.relativeTo(root).invariantSeparatorsPath to file.inputStream().use(::sha256)
             }
+            assertEquals("${apk.name}: keeping every language changed a native language", original, retained)
 
             assertTrue(stripVerifiedLanguagePacks(root, "en,tr", languageInventories).files > 0)
             for ((path, digest) in original) {
@@ -196,6 +219,57 @@ class ReviewedProfilesMatchFixturesTest {
                 }
             }
         }
+    }
+
+    /**
+     * The patch itself, run by the patcher on each declared host with its default `all` (#608):
+     * Build details say every reviewed pack was kept, and no language file was unpacked.
+     */
+    @Test
+    fun `the language patch on its default unpacks no language file on any declared host`() {
+        val option = languagePackPurgerPatch.options["locales"]
+        option.reset()
+        assertEquals("all", option.value)
+        Fixtures.forEachDeclared { apk ->
+            val entries = ZipFile(apk).use { zip ->
+                zip.entries().asSequence().filter { !it.isDirectory && it.name.startsWith(LANGUAGE_PREFIX) }.map { it.name }.toList()
+            }
+            assertTrue("${apk.name} has no language packs", entries.isNotEmpty())
+            var checked = false
+            val probe = patch(name = "keep every language probe") {
+                dependsOn(languagePackPurgerPatch)
+                execute {
+                    val facts = resourceFile(BUILD_DETAILS_ASSET).readLines()
+                        .associate { it.substringBefore('=') to it.substringAfter('=') }
+                    assertEquals("${apk.name}: Build details", "kept_all", facts["language_packs"])
+                    val unpacked = entries.filter { resourceFile(it, false).exists() }
+                    assertEquals("${apk.name}: language files unpacked", emptyList<String>(), unpacked)
+                    checked = true
+                }
+            }
+            val config = PatcherConfig(apk, temporary.newFolder())
+            Patcher(config).use { patcher ->
+                patcher += setOf(probe)
+                decodeOnRequest(config)
+                runBlocking { patcher().collect { result -> result.exception?.let { throw it } } }
+            }
+            assertTrue("${apk.name}: the probe never ran", checked)
+        }
+    }
+
+    /**
+     * Resources the way Morphe Manager decodes them for a patch bundle: only what a patch asks for.
+     * A patch handed to the patcher directly has no bundle, so the patcher decodes every resource
+     * before any patch runs and every language file is on disk whatever the patch does. Set after
+     * the patches are added, which is where the patcher picks its behaviors from their bundles.
+     */
+    private fun decodeOnRequest(config: PatcherConfig) {
+        // The behaviors are internal to the patcher, so they're reached by name.
+        val behavior = Class.forName("app.morphe.patcher.PatcherBehavior")
+        val onRequest = behavior.getField("ON_REQUEST_RESOURCE_DECODING").get(null)
+        config.javaClass.getMethod("setBehaviors\$morphe_patcher", Set::class.java).invoke(config, setOf(onRequest))
+        val uses = config.javaClass.getMethod("uses\$morphe_patcher", behavior)
+        assertEquals(true, uses.invoke(config, onRequest))
     }
 
     /** Every TikTok APK and split bundle in the fixture directory. */

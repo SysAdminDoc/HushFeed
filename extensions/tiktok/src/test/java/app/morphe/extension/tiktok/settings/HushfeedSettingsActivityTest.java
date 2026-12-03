@@ -24,7 +24,8 @@ import org.robolectric.annotation.LooperMode;
 
 /**
  * TikTok Lite (#48) shows Hushfeed's settings in Hushfeed's own screen, opened from "Open
- * Hushfeed settings" on the app icon's long-press menu.
+ * Hushfeed settings" on the app icon's long-press menu and the Hushfeed row in the profile's
+ * menu (#604).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 35, qualifiers = "en-w480dp-h960dp-night-mdpi")
@@ -87,6 +88,26 @@ public class HushfeedSettingsActivityTest {
         while (manager.getDynamicShortcuts().isEmpty() && System.currentTimeMillis() < until) Thread.sleep(20);
         assertEquals(1, manager.getDynamicShortcuts().size());
         assertEquals(LauncherSettingsShortcut.ID, manager.getDynamicShortcuts().get(0).getId());
+    }
+
+    /**
+     * The Hushfeed row in Lite's profile menu (#604) opens the screen on top of the app, without
+     * the icon shortcut's CLEAR_TASK, so Back comes back to the profile.
+     */
+    @Test public void theProfileMenuRowOpensTheScreenOnTopOfTheApp() {
+        Context context = RuntimeEnvironment.getApplication();
+        View.OnClickListener tap = LauncherSettingsShortcut.menuRowTap();
+        assertNotNull("the row has no tap", tap);
+        tap.onClick(new View(context));
+        Intent opened = Shadows.shadowOf(RuntimeEnvironment.getApplication()).getNextStartedActivity();
+        assertNotNull("the tap opened nothing", opened);
+        assertEquals(LauncherSettingsShortcut.ACTION, opened.getAction());
+        assertEquals(HushfeedSettingsActivity.class.getName(), opened.getComponent().getClassName());
+        assertTrue((opened.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+        assertEquals("the app would close under the page", 0, opened.getFlags() & Intent.FLAG_ACTIVITY_CLEAR_TASK);
+        try (var owner = Robolectric.buildActivity(HushfeedSettingsActivity.class, opened).setup()) {
+            assertFalse("the screen refused the row's intent", owner.get().isFinishing());
+        }
     }
 
     private static void settle(HushfeedSettingsActivity activity) {

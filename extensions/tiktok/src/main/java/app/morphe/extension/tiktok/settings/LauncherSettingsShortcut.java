@@ -11,6 +11,7 @@ import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
 import android.graphics.drawable.Icon;
 import android.os.Build;
+import android.view.View;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,17 +20,55 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 
 /**
- * "Open Hushfeed settings" on the app icon's long-press menu, in TikTok Lite (#48), whose feed has
- * none of the TikTok tabs a long press opens the page from. The launcher starts the shortcut as
- * the app itself, so {@link HushfeedSettingsActivity} stays unexported. Published each time the
- * app's main screen opens, which also renames it when the phone's language changes.
+ * TikTok Lite's ways into {@link HushfeedSettingsActivity}, since Lite's feed has none of the
+ * TikTok tabs a long press opens the page from: "Open Hushfeed settings" on the app icon's
+ * long-press menu (#48), and a Hushfeed row at the top of the profile's menu (#604). The launcher
+ * starts the shortcut as the app itself, so the screen stays unexported. The shortcut is
+ * published each time the app's main screen opens, which also renames it when the phone's
+ * language changes.
  */
 public final class LauncherSettingsShortcut {
     static final String ID = "hushfeed_settings";
     /** The action {@link TikTokActivityHook#initialize} opens the page for. */
     static final String ACTION = "morphe_settings";
 
+    /** Opens the page on top of the app, so Back comes back to the profile. */
+    private static final View.OnClickListener MENU_ROW_TAP = LauncherSettingsShortcut::openFromMenu;
+
     private LauncherSettingsShortcut() {
+    }
+
+    /**
+     * The tap on the Hushfeed row the Settings patch builds for TikTok Lite's profile menu, the one
+     * that lists Settings and privacy (#604). The menu closes itself after the tap.
+     */
+    public static View.OnClickListener menuRowTap() {
+        return MENU_ROW_TAP;
+    }
+
+    /**
+     * Puts the Hushfeed row first in TikTok Lite's profile menu unless Hide the Hushfeed row leaves
+     * it out, as {@link TikTokActivityHook#addSettingsRowFirst} does for TikTok's Settings and
+     * privacy. The patch calls this rather than branching inside Lite's menu builder (#264).
+     */
+    public static void addMenuRowFirst(List<Object> rows, Object row) {
+        if (rows != null && row != null && TikTokActivityHook.showSettingsRow()) rows.add(0, row);
+    }
+
+    private static void openFromMenu(View row) {
+        Context context = row != null ? row.getContext() : Utils.getContext();
+        if (context == null) return;
+        try {
+            // Without the icon shortcut's CLEAR_TASK, which would close the app under the page.
+            context.startActivity(settingsIntent(context).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "Could not open Hushfeed settings from the profile menu", failure);
+        }
+    }
+
+    /** The page in Hushfeed's own screen, as the icon's shortcut and the profile menu's row open it. */
+    static Intent settingsIntent(Context context) {
+        return new Intent(context, HushfeedSettingsActivity.class).setAction(ACTION);
     }
 
     /** Called from the app's main screen as it opens; the system call runs off the main thread. */
@@ -58,8 +97,7 @@ public final class LauncherSettingsShortcut {
     static void publishNow(Context context) {
         ShortcutManager manager = context.getSystemService(ShortcutManager.class);
         if (manager == null) return;
-        Intent intent = new Intent(context, HushfeedSettingsActivity.class)
-                .setAction(ACTION)
+        Intent intent = settingsIntent(context)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
         String label = L10n.t(context, "Open Hushfeed settings");
         ShortcutInfo.Builder shortcut = new ShortcutInfo.Builder(context, ID)

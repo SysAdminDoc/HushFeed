@@ -159,6 +159,26 @@ public class SettingsRowVisibilityTest {
         assertEquals(Arrays.asList("a", "b", row), rows);
     }
 
+    /** TikTok Lite's profile menu (#604): the row goes ahead of Lite's own and follows the same switch. */
+    @Test
+    public void theLiteMenuRowGoesFirstAndFollowsTheSwitch() {
+        Object row = new Object();
+        List<Object> rows = new ArrayList<>(Arrays.asList("Settings and privacy"));
+        LauncherSettingsShortcut.addMenuRowFirst(rows, row);
+        assertEquals(Arrays.asList(row, "Settings and privacy"), rows);
+
+        // Lite has no long press that opens the settings, so the switch can't take its row away.
+        Settings.HIDE_SETTINGS_ROW.save(true);
+        rows = new ArrayList<>();
+        LauncherSettingsShortcut.addMenuRowFirst(rows, row);
+        assertEquals(Arrays.asList(row), rows);
+
+        forYouTab();
+        rows = new ArrayList<>();
+        LauncherSettingsShortcut.addMenuRowFirst(rows, row);
+        assertTrue("a long press opens the settings and the switch is on, yet the row went in", rows.isEmpty());
+    }
+
     @Test
     public void theSwitchTravelsWithBackups() {
         assertTrue(Settings.HIDE_SETTINGS_ROW.includeWithImportExport);

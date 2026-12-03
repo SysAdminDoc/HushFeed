@@ -95,6 +95,16 @@ public class LiteDownloadsTest {
         assertEntry("the share panel's download", share.downloadSharePanel, 0, 2, 1);
     }
 
+    @Test public void saveVideoTakesTheCleanRouteWhileRemoveWatermarkIsOn() {
+        assertTrue(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+        assertTrue("Lite's route off, the clean one taken", DownloadsPatch.saveLiteVideoClean(false));
+        assertTrue(DownloadsPatch.saveLiteVideoClean(true));
+
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+        assertFalse("Lite's own answer with the switch off", DownloadsPatch.saveLiteVideoClean(false));
+        assertTrue(DownloadsPatch.saveLiteVideoClean(true));
+    }
+
     @Test public void entriesTikTokLeftOutStayOut() {
         DownloadsPatch.openLiteDownloads(null);
         AwemeACLShare share = new AwemeACLShare();

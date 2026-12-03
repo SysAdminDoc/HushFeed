@@ -14,8 +14,11 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val LITE_DOWNLOADS_AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val LITE_DOWNLOADS_SHARE = "Lcom/ss/android/ugc/aweme/feed/model/AwemeACLShare;"
@@ -78,17 +81,78 @@ internal fun MutableMethod.openLiteDownloadsAt(stores: List<Int>) {
     }
 }
 
+/** Lite's switch for its newer save route, the one that honors the transcode. */
+internal const val LITE_SAVE_ROUTE_SETTING = "video_download_opt"
+
+/** The extension call that answers Lite's switch while Remove watermark is on. */
+internal const val LITE_SAVE_CLEAN =
+    "Lapp/morphe/extension/tiktok/download/DownloadsPatch;->saveLiteVideoClean(Z)Z"
+
+/**
+ * TikTok Lite's Save video from the share sheet (#588), on 47.8.2. It asks a setting whether to
+ * take the newer route, which reads the download entry's transcode and saves the clean play
+ * address for transcode 1. With the setting off, which servers send today, it saves the download
+ * address, the copy with the watermark and the end card, whatever the transcode says.
+ */
+internal object LiteSaveVideoFingerprint : Fingerprint(
+    returnType = "V",
+    parameters = listOf("Ljava/util/Map;", LITE_DOWNLOADS_AWEME, "Ljava/util/Map;", "L"),
+    strings = listOf(LITE_SAVE_ROUTE_SETTING, "downloadVideoThenShare", "download_method"),
+)
+
+/**
+ * Where Save video keeps its answer to [LITE_SAVE_ROUTE_SETTING]: the index of the move-result
+ * after the first call returning a boolean once the setting's name is loaded. Throws before
+ * anything is written when that read isn't there, or when something jumps to right after it.
+ */
+internal fun planLiteSaveRoute(method: MutableMethod): Int {
+    val instructions = method.implementation?.instructions?.toList()
+        ?: throw PatchException("$LITE_DOWNLOADS_WHAT: ${method.definingClass} has no code.")
+    val name = instructions.indexOfFirst {
+        it.opcode in setOf(Opcode.CONST_STRING, Opcode.CONST_STRING_JUMBO) &&
+            it.getReference<StringReference>()?.string == LITE_SAVE_ROUTE_SETTING
+    }
+    val read = if (name < 0) null else (name + 1 until instructions.size).firstOrNull {
+        instructions[it].getReference<MethodReference>()?.returnType == "Z"
+    }
+    val kept = (read ?: -2) + 1
+    if (read == null || kept >= instructions.size || instructions[kept].opcode != Opcode.MOVE_RESULT) {
+        throw PatchException("$LITE_DOWNLOADS_WHAT: Save video no longer reads $LITE_SAVE_ROUTE_SETTING.")
+    }
+    if (kept + 1 < instructions.size && instructions[kept + 1].location.labels.isNotEmpty()) {
+        throw PatchException("$LITE_DOWNLOADS_WHAT: something in Save video jumps past its $LITE_SAVE_ROUTE_SETTING answer.")
+    }
+    return kept
+}
+
+/** The extension answers in place of Lite's setting, in the register the answer is kept in. */
+internal fun MutableMethod.takeLiteCleanRouteAt(kept: Int) {
+    val answer = getInstruction<OneRegisterInstruction>(kept).registerA
+    addInstructions(
+        kept + 1,
+        """
+            invoke-static/range { v$answer .. v$answer }, $LITE_SAVE_CLEAN
+            move-result v$answer
+        """,
+    )
+}
+
 /**
  * Downloads in TikTok Lite (#588): every reader of a video's permissions hands them to the
- * extension, which opens the download entries, and the Downloads page offers Remove watermark.
- * Every reader is planned before any is written.
+ * extension, which opens the download entries, Save video takes Lite's clean route while Remove
+ * watermark is on, and the Downloads page offers Remove watermark. Everything is planned before
+ * anything is written.
  */
 internal fun openDownloadsOnLite() {
     val readers = LiteAclReaderFingerprint.matchAllOrNull().orEmpty().map { it.method }
     if (readers.isEmpty()) {
         throw PatchException("$LITE_DOWNLOADS_WHAT: found none of Lite's readers of a video's permissions.")
     }
-    readers.map { it to planLiteAclStores(it) }.forEach { (reader, stores) -> reader.openLiteDownloadsAt(stores) }
+    val plans = readers.map { it to planLiteAclStores(it) }
+    val save = LiteSaveVideoFingerprint.method
+    val route = planLiteSaveRoute(save)
+    plans.forEach { (reader, stores) -> reader.openLiteDownloadsAt(stores) }
+    save.takeLiteCleanRouteAt(route)
     SettingsStatusLoadFingerprint.method.addInstruction(
         0,
         "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteDownloads()V",

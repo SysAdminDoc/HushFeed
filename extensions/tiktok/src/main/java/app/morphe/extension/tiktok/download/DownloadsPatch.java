@@ -87,6 +87,17 @@ public class DownloadsPatch {
         if (clean) entry.transcode = 1;
     }
 
+    /**
+     * TikTok Lite's Save video (#588): Lite's answer to whether it takes its newer save route,
+     * the one that reads the transcode above and saves the play address for transcode 1. With
+     * that route off, which is what servers send today, Lite saves the download address, and that
+     * copy carries the watermark and the end card whatever the transcode says. Remove watermark
+     * turns the route on; with it off Lite keeps its own answer.
+     */
+    public static boolean saveLiteVideoClean(boolean liteRoute) {
+        return liteRoute || shouldRemoveWatermark();
+    }
+
     /** True to leave TikTok's post-save Share to sheet unbuilt; the save and its notice are untouched. */
     public static boolean skipPostDownloadShareSheet() {
         return Settings.SKIP_POST_DOWNLOAD_SHARE_SHEET.get();

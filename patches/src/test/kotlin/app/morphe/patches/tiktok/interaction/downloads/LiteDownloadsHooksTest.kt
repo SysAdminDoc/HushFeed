@@ -14,10 +14,12 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -46,6 +48,59 @@ class LiteDownloadsHooksTest {
     private fun Instruction.keepsPermissions() = opcode == Opcode.IPUT_OBJECT && getReference<FieldReference>()?.let {
         it.definingClass == "Lcom/ss/android/ugc/aweme/feed/model/Aweme;" && it.name == "awemeACLShareInfo"
     } == true
+
+    private fun saves(): List<Pair<ClassDef, Method>> = classes.values.flatMap { owner ->
+        owner.methods.filter { LiteSaveVideoFingerprint.takes(it, owner) }.map { owner to it }
+    }
+
+    @Test
+    fun `Save video asks the extension right after reading its route setting`() {
+        // #588: Lite's share sheet Save video saved the download address (watermark and end card)
+        // because its route setting came back off, whatever the transcode said.
+        val (owner, method) = saves().single()
+        val stock = code(method)
+        val hooked = mutable(owner, method)
+        val kept = planLiteSaveRoute(hooked)
+        val answer = (method.implementation!!.instructions.toList()[kept] as OneRegisterInstruction).registerA
+
+        hooked.takeLiteCleanRouteAt(kept)
+
+        val after = code(hooked)
+        assertEquals("one call and its result added", stock.size + 2, after.size)
+        val at = after.indexOfFirst { it.opcode == Opcode.INVOKE_STATIC_RANGE && it.getReference<MethodReference>()?.toString() == LITE_SAVE_CLEAN }
+        val name = after.indexOfFirst { it.getReference<StringReference>()?.string == LITE_SAVE_ROUTE_SETTING }
+        assertEquals("the setting's read sits between its name and the call", true, name in 0 until at - 2)
+        assertEquals("Z", after[at - 2].getReference<MethodReference>()?.returnType)
+        assertEquals(Opcode.MOVE_RESULT, after[at - 1].opcode)
+        assertEquals("Lite's answer", answer, (after[at - 1] as OneRegisterInstruction).registerA)
+        val call = after[at] as RegisterRangeInstruction
+        assertEquals("handed to the extension", answer, call.startRegister)
+        assertEquals(1, call.registerCount)
+        assertEquals(Opcode.MOVE_RESULT, after[at + 1].opcode)
+        assertEquals("kept where Lite kept it", answer, (after[at + 1] as OneRegisterInstruction).registerA)
+        assertEquals("Lite branches on the extension's answer", Opcode.IF_EQZ, after[at + 2].opcode)
+        assertEquals(answer, (after[at + 2] as OneRegisterInstruction).registerA)
+        assertEquals("TikTok's own code", stock.map { it.opcode }, after.filterIndexed { index, _ -> index != at && index != at + 1 }.map { it.opcode })
+        val known = BridgeTypeFlow.check(method).map { it.message }.toSet()
+        assertEquals("register types", emptyList<String>(), BridgeTypeFlow.check(hooked).map { it.message }.filter { it !in known })
+    }
+
+    @Test
+    fun `Save video's clean route reads the transcode and its other route the download address`() {
+        val (_, method) = saves().single()
+        val calls = code(method).mapNotNull { it.getReference<MethodReference>() }
+        assertEquals(
+            "the clean route asks for the address the transcode names",
+            2,
+            calls.count {
+                it.definingClass == "Lcom/ss/android/ugc/aweme/main/homepage/utils/LynxPageUriParser;" &&
+                    it.returnType == "Ljava/lang/String;" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", "Z")
+            },
+        )
+        val fields = code(method).mapNotNull { it.getReference<FieldReference>() }
+        assertEquals(true, fields.any { it.definingClass == "Lcom/ss/android/ugc/aweme/feed/model/Video;" && it.name == "downloadAddr" })
+    }
 
     @Test
     fun `the video and story collection readers are the ones found`() {

@@ -36,6 +36,7 @@ import app.morphe.extension.tiktok.profile.LocalProfileCounts.SaveResult;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
 
@@ -567,12 +568,130 @@ public final class LocalOtherProfiles {
             File kept = keptCover(user);
             if (kept == null) return original;
             List<String> local = new ArrayList<>(1);
-            local.add(android.net.Uri.fromFile(kept).buildUpon()
-                    .appendQueryParameter("t", String.valueOf(kept.lastModified())).build().toString());
+            local.add(coverAddress(kept));
             return local;
         } catch (Throwable error) {
             return original;
         }
+    }
+
+    /** The kept cover's file with its time in the address, so a newly picked one isn't taken from TikTok's image cache. */
+    static String coverAddress(File kept) {
+        return android.net.Uri.fromFile(kept).buildUpon()
+                .appendQueryParameter("t", String.valueOf(kept.lastModified())).build().toString();
+    }
+
+    /** The slot TikTok's profile root shows a background in, and the name its component goes by. */
+    static final String BACKGROUND_SLOT = "profile_background";
+    /** Backgrounds made of kept covers, by the cover's path, so each bind of a profile gets the same one. */
+    private static final LinkedHashMap<String, Banner> BANNERS = new LinkedHashMap<>(16, 0.75f, true);
+    private static volatile java.lang.reflect.Method jsonRead;
+
+    private static final class Banner {
+        final long modified, length;
+        final Object components;
+
+        Banner(long modified, long length, Object components) {
+            this.modified = modified;
+            this.length = length;
+            this.components = components;
+        }
+    }
+
+    /**
+     * From the profile root's slot reader (ProfileRootBaseComponent) as it answers the
+     * profile_background slot (#599): the profile's ProfileUser, the background components TikTok
+     * has for it, TikTok's ProfileComponents class and its JSON reader. On 48.0.4 someone else's
+     * profile comes from the server with no background at all, so TikTok never built one there and
+     * {@link #onCover} never ran. With a cover kept for that account, this hands back a picture
+     * background made of the cover's file, read by TikTok's own reader the way the server's would
+     * be, so TikTok builds its banner and the cover bind draws the cover in it. TikTok's model isn't
+     * changed, and a background the account set itself is kept (the cover is drawn over it). Never
+     * throws.
+     */
+    @Nullable
+    public static Object coverComponents(@Nullable Object profile, @Nullable Object current,
+                                         @Nullable Class<?> type, @Nullable Class<?> reader) {
+        try {
+            HookStatus.bound(FAMILY, "cover slot");
+            if (current != null) return current;
+            Context context = Utils.getContext();
+            if (profile == null || type == null || reader == null || context == null || !enabled()) return null;
+            Object common = Reflect.property(profile, "getCommon", "common");
+            Object info = Reflect.property(common, "getUserProfileInfo", "userProfileInfo");
+            String uid = Reflect.string(info, "getUid", "uid");
+            if (!otherAccount(uid)) return null;
+            File kept = file(context, uid, Picture.COVER);
+            if (!kept.isFile()) return null;
+            long modified = kept.lastModified(), length = kept.length();
+            synchronized (BANNERS) {
+                Banner known = BANNERS.get(kept.getPath());
+                if (known != null && known.modified == modified && known.length == length
+                        && type.isInstance(known.components)) {
+                    return known.components;
+                }
+            }
+            java.lang.reflect.Method read = jsonReader(reader);
+            if (read == null) {
+                Logger.printDebug(() -> "Local edits on other profiles: TikTok's JSON reader has no (String, Class) read, so a kept cover can't make a banner");
+                return null;
+            }
+            Object made = read.invoke(null, bannerJson(coverAddress(kept)), type);
+            if (!type.isInstance(made)) {
+                Logger.printDebug(() -> "Local edits on other profiles: TikTok's JSON reader made no background of a kept cover");
+                return null;
+            }
+            synchronized (BANNERS) {
+                BANNERS.put(kept.getPath(), new Banner(modified, length, made));
+                Iterator<String> oldest = BANNERS.keySet().iterator();
+                while (BANNERS.size() > CACHED_PICTURES && oldest.hasNext()) {
+                    oldest.next();
+                    oldest.remove();
+                }
+            }
+            Logger.printDebug(() -> "Local edits on other profiles: a kept cover stands in for a profile with no background of its own");
+            return made;
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not make a banner of a kept cover", error);
+            return current;
+        }
+    }
+
+    /** A picture background as TikTok's server sends one in a profile's profile_background, made of this address. */
+    static String bannerJson(String address) throws JSONException {
+        JSONObject picture = new JSONObject()
+                .put("media_type", PICTURE_BACKGROUND)
+                .put("image_url_list", new JSONArray().put(address));
+        JSONObject data = new JSONObject()
+                .put("profile_bg_info", picture)
+                .put("auto_play", false)
+                .put("need_guide", false);
+        return new JSONObject()
+                .put("component_id", BACKGROUND_SLOT)
+                .put("name", BACKGROUND_SLOT)
+                .put("biz_data", data)
+                .toString();
+    }
+
+    /** The reader's one static {@code (String, Class) -> Object} method, or null when there isn't exactly one. */
+    @Nullable
+    private static java.lang.reflect.Method jsonReader(Class<?> reader) {
+        java.lang.reflect.Method known = jsonRead;
+        if (known != null && known.getDeclaringClass() == reader) return known;
+        java.lang.reflect.Method found = null;
+        for (java.lang.reflect.Method method : reader.getDeclaredMethods()) {
+            Class<?>[] parameters = method.getParameterTypes();
+            if (!java.lang.reflect.Modifier.isStatic(method.getModifiers()) || method.getReturnType() != Object.class
+                    || parameters.length != 2 || parameters[0] != String.class || parameters[1] != Class.class) {
+                continue;
+            }
+            if (found != null) return null;
+            found = method;
+        }
+        if (found == null) return null;
+        found.setAccessible(true);
+        jsonRead = found;
+        return found;
     }
 
     /** The cover kept for this User's account while the switch is on, or null. */

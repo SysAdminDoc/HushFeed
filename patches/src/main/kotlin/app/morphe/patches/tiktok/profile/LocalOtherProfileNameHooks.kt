@@ -23,6 +23,8 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val NAMES_EXTENSION = "Lapp/morphe/extension/tiktok/profile/LocalOtherProfileNames;"
@@ -152,6 +154,66 @@ internal fun MutableMethod.addProfileNameHook(commonInfo: Method) {
     )
 }
 
+// ---- the name at the top of someone else's profile and in its top bar ----
+
+/** The 48.0.4 header protocol that draws someone else's name; the renderers above draw only your own. */
+internal const val OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/nickname/ProfileInfoOtherNicknameProtocol;"
+/** Its top bar twin, which draws that name once the header scrolls away. */
+internal const val NAVBAR_OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/ProfileNavbarOtherNicknameProtocol;"
+internal const val PLATFORM_USER_PROFILE_INFO = "Lcom/ss/android/ugc/profile/platform/base/data/UserProfileInfo;"
+
+/** The other-profile name bind ([PROTOCOL_BIND]): takes nothing and answers whether it drew. */
+internal fun ClassDef.otherProfileNameBind(): Method? = methods.singleOrNull {
+    it.name == PROTOCOL_BIND && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
+}
+
+/** Where the name is final: [index] is the join, [name] the name's register, [self] the protocol's. */
+internal class OtherProfileNameSite(val index: Int, val name: Int, val self: Int, val scratch: List<Int>)
+
+/**
+ * The bind takes the server's describe text, or the profile's nickname when there's none, or
+ * nothing, and the three meet at the instruction right after the nickname read, where TikTok
+ * reads its NickNameData for the badge. The hook goes there, so the layout TikTok measures and
+ * the text it sets both get what the hook hands back (#599: on 48.0.4 the big name on someone
+ * else's profile comes only from here, never from the renderers above).
+ */
+internal fun Method.otherProfileNameSite(): OtherProfileNameSite? {
+    val code = implementation?.instructions?.toList() ?: return null
+    val read = code.indices.singleOrNull { at ->
+        code[at].getReference<MethodReference>()?.let {
+            it.definingClass == PLATFORM_USER_PROFILE_INFO && it.name == "getNickname" && it.parameterTypes.isEmpty()
+        } == true
+    } ?: return null
+    val result = code.getOrNull(read + 1)?.takeIf { it.opcode == Opcode.MOVE_RESULT_OBJECT } as? OneRegisterInstruction
+        ?: return null
+    val index = read + 2
+    val join = code.getOrNull(index)?.takeIf { it.opcode == Opcode.IGET_OBJECT } ?: return null
+    val data = join.getReference<FieldReference>() ?: return null
+    if (data.definingClass != PROFILE_PROTOCOL || data.name != PROTOCOL_DATA) return null
+    val name = result.registerA
+    val self = (join as TwoRegisterInstruction).registerB
+    if (name > 15) return null
+    val scratch = freeLocalsAt(index, setOf(name, self)).take(2)
+    if (scratch.size < 2) return null
+    return OtherProfileNameSite(index, name, self, scratch)
+}
+
+/** At the join, so every way through it passes the hook: swaps the name for the one to show. */
+internal fun MutableMethod.addOtherProfileNameHook(site: OtherProfileNameSite, commonInfo: Method) {
+    val (self, root) = site.scratch
+    addInstructionsAtControlFlowLabel(
+        site.index,
+        """
+            move-object/from16 v$self, v${site.self}
+            iget-object v$root, v$self, $PROFILE_PROTOCOL->$PROTOCOL_ROOT:$NAME_VIEW
+            invoke-virtual { v$self }, $PROFILE_PROTOCOL->${commonInfo.name}()$PROFILE_COMMON_INFO
+            move-result-object v$self
+            invoke-static { v$root, v$self, v${site.name} }, $NAMES_EXTENSION->otherProfileName($NAME_HOOK_PARAMETERS)$NAME_STRING
+            move-result-object v${site.name}
+        """,
+    )
+}
+
 // ---- the Inbox row ----
 
 /** Where an Inbox row reads its item's name and hands it to the row's name view. */
@@ -248,6 +310,14 @@ internal fun hookLocalOtherProfileNames() {
         ?: throw PatchException("$NAMES_FEATURE: missing a profile name renderer.")
     for (renderer in renderers) {
         mutableClassDefBy(renderer.definingClass).findMutableMethodOf(renderer).addProfileNameHook(protocolInfo)
+    }
+
+    for (owner in listOf(OTHER_NICKNAME_OWNER, NAVBAR_OTHER_NICKNAME_OWNER)) {
+        val bind = classDefBy(owner).otherProfileNameBind()
+            ?: throw PatchException("$NAMES_FEATURE: $owner has no name bind.")
+        val site = bind.otherProfileNameSite()
+            ?: throw PatchException("$NAMES_FEATURE: $owner's name no longer meets at one place before it's drawn.")
+        mutableClassDefBy(owner).findMutableMethodOf(bind).addOtherProfileNameHook(site, protocolInfo)
     }
 
     val inbox = classDefBy(CHAT_LIST_ROW).inboxNameSite()

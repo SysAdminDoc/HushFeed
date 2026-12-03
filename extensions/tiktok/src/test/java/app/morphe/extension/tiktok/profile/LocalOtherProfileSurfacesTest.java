@@ -272,6 +272,46 @@ public class LocalOtherProfileSurfacesTest {
         assertEquals("", Settings.LOCAL_OTHER_PROFILE_VALUES.get());
     }
 
+    /**
+     * #599 on 48.0.4: someone else's big header name and top bar name come from their own binds,
+     * handed the describe text, the nickname or nothing. The kept name shows there and a saved or
+     * cleared one shows at once; other text, your own profile and the switch off stay TikTok's.
+     */
+    @Test public void someoneElsesHeaderBindShowsTheKeptNameAndFollowsASave() {
+        FollowStatusTest.CommonInfo info = commonInfo(NASA);
+        LinearLayout root = new LinearLayout(activity);
+        TextView title = new TextView(activity);
+        root.addView(title);
+        assertEquals("the switch is off", "NASA", LocalOtherProfileNames.otherProfileName(root, info, "NASA"));
+        assertTrue(String.join(" ", HookStatus.report()).contains(LocalOtherProfiles.FAMILY + ": "));
+
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        assertEquals("nothing kept yet", "NASA", LocalOtherProfileNames.otherProfileName(root, info, "NASA"));
+        saveNames("Space Agency", "");
+        String shown = LocalOtherProfileNames.otherProfileName(root, info, "NASA");
+        assertEquals("Space Agency", shown);
+        title.setText(shown + " " + BADGE);
+        // A describe text that isn't the profile's name (a nickname TikTok rewrote), and no name at all, are left alone.
+        assertEquals("Moon Base", LocalOtherProfileNames.otherProfileName(root, info, "Moon Base"));
+        assertNull(LocalOtherProfileNames.otherProfileName(root, info, null));
+        // The bind can come before the header has its view; the name still shows.
+        assertEquals("Space Agency", LocalOtherProfileNames.otherProfileName(null, info, "NASA"));
+
+        // A new name shows at once in the header that already shows the kept one.
+        saveNames("Star Agency", "");
+        idle();
+        assertEquals("Star Agency " + BADGE, title.getText().toString());
+        // Clearing it shows TikTok's.
+        assertEquals(SaveResult.SAVED, LocalOtherProfiles.saveProfile(NASA, fields(""), names("", "")));
+        idle();
+        assertEquals("NASA " + BADGE, title.getText().toString());
+
+        FollowStatusTest.CommonInfo self = commonInfo("me");
+        self.userProfileInfo.nickname = "Me";
+        assertEquals("your own profile", "Me", LocalOtherProfileNames.otherProfileName(new LinearLayout(activity), self, "Me"));
+        assertEquals("no common info", "NASA", LocalOtherProfileNames.otherProfileName(root, null, "NASA"));
+    }
+
     @Test public void theProfileShowsTheKeptNameAndUsernameAndClearingThemShowsTikToksAtOnce() {
         Settings.LOCAL_OTHER_PROFILES.save(true);
         FollowStatusTest.CommonInfo info = commonInfo(NASA);

@@ -165,6 +165,83 @@ class LocalOtherProfileAnchorsTest {
         }
     }
 
+    /**
+     * #599 on 48.0.4: someone else's profile comes with no profile_background, so TikTok's profile
+     * root never built a background and the bind above never ran. The root's slot reader is where
+     * every build of that slot asks for its components (the first build and each update), and the
+     * hook before its background return hands the extension the ProfileUser, TikTok's answer,
+     * the ProfileComponents class and the JSON reader ProfileBackgroundComponent reads a
+     * background's data with, then returns the extension's answer as ProfileComponents.
+     */
+    @Test fun `the profile root's background slot answers what the extension hands back`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val root = classes.getValue(PROFILE_ROOT_COMPONENT)
+            val reader = root.profileSlotReader()
+            assertNotNull("$version: no single slot reader", reader)
+            val code = reader!!.implementation!!.instructions.toList()
+            assertTrue("$version: the reader doesn't answer profile_background",
+                code.any { it.getReference<StringReference>()?.string == "profile_background" })
+            // The root builds its slots from the reader's answer (qr), so a background it answers is built.
+            val builders = root.methods.filter { method ->
+                method != reader && method.implementation?.instructions?.any {
+                    it.getReference<MethodReference>()?.let { call -> call.definingClass == root.type && call.name == reader.name } == true
+                } == true
+            }
+            assertTrue("$version: nothing in the root builds from the reader", builders.isNotEmpty())
+            val site = reader.coverSlotSite()
+            assertNotNull("$version: the background isn't returned as it's read", site)
+            assertEquals(Opcode.RETURN_OBJECT, code[site!!.index].opcode)
+            assertEquals(PLATFORM_PROFILE_USER, code[site.index - 1].getReference<FieldReference>()!!.definingClass)
+            // The ProfileUser read is the root's own field, which the root fills from the profile reply.
+            val user = code.subList(0, site.index - 1).last {
+                it.opcode == Opcode.IGET_OBJECT && (it as TwoRegisterInstruction).registerA == site.profile
+            }
+            assertEquals(PLATFORM_PROFILE_USER, user.getReference<FieldReference>()!!.type)
+            val live = app.morphe.util.RegisterLiveness.of(reader).liveInto(site.index)
+            assertTrue(site.scratch.none { it in live || it == site.profile || it == site.components })
+
+            // The JSON reader: one static (String, Class) -> Object call in the background's static parser.
+            val json = classes.getValue(PROFILE_BACKGROUND_COMPONENT).backgroundJsonReader()
+            assertNotNull("$version: the background's parser has no one JSON reader", json)
+            val reads = classes.getValue(json!!).methods.filter {
+                com.android.tools.smali.dexlib2.AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "Ljava/lang/Object;" &&
+                    it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "Ljava/lang/Class;")
+            }
+            assertEquals("$version: the extension finds the reader's read by its shape", 1, reads.size)
+            // ProfileComponents keeps the JSON names the extension writes, and holds its data as a JSON object.
+            val components = classes.getValue(PROFILE_COMPONENTS)
+            assertEquals(setOf("componentId", "componentName", "bizData"),
+                components.fields.map { it.name }.filter { it in setOf("componentId", "componentName", "bizData") }.toSet())
+            // The background's data names the extension writes.
+            val strings = classes.getValue(PROFILE_BG_BIZ_DATA).fields.flatMap { it.annotations }.flatMap { it.elements }
+                .mapNotNull { (it.value as? com.android.tools.smali.dexlib2.iface.value.StringEncodedValue)?.value }
+            assertTrue("$version: ProfileBgBizData lost profile_bg_info", "profile_bg_info" in strings)
+            val info = classes.getValue(PROFILE_BG_INFO).fields.flatMap { it.annotations }.flatMap { it.elements }
+                .mapNotNull { (it.value as? com.android.tools.smali.dexlib2.iface.value.StringEncodedValue)?.value }
+            assertTrue("$version: ProfileBgInfo lost media_type or image_url_list", info.containsAll(listOf("media_type", "image_url_list")))
+
+            val patched = MutableMethod(reader).apply { addCoverSlotHook(site, json) }
+            val hook = patched.implementation!!.instructions.toList().subList(site.index, site.index + 6)
+            assertEquals(listOf(Opcode.CONST_CLASS, Opcode.CONST_CLASS, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT,
+                Opcode.CHECK_CAST, Opcode.RETURN_OBJECT), hook.map { it.opcode })
+            assertEquals(PROFILE_COMPONENTS, hook[0].getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()!!.type)
+            assertEquals(json, hook[1].getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()!!.type)
+            assertEquals("$EXTENSION->coverComponents(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Class;Ljava/lang/Class;)Ljava/lang/Object;",
+                hook[2].getReference<MethodReference>().toString())
+            val call = hook[2] as FiveRegisterInstruction
+            assertEquals(listOf(site.profile, site.components, (hook[0] as OneRegisterInstruction).registerA,
+                (hook[1] as OneRegisterInstruction).registerA), listOf(call.registerC, call.registerD, call.registerE, call.registerF))
+            assertEquals(site.components, (hook[3] as OneRegisterInstruction).registerA)
+            assertEquals(site.components, (hook[4] as OneRegisterInstruction).registerA)
+            assertEquals(site.components, (hook[5] as OneRegisterInstruction).registerA)
+            ProfileFixtures.assertStockKept(reader, patched, 5, at = site.index)
+            assertEquals(emptyList<app.morphe.BridgeTypeFlow.Problem>(),
+                app.morphe.BridgeTypeFlow.check(patched).filter { it.index in site.index until site.index + 6 })
+        }
+    }
+
     /** Two locals below v16 free at entry, nothing branching onto the first instruction, and no try block starting there. */
     private fun assertEntryIsFree(version: String, method: Method) {
         val implementation = method.implementation!!

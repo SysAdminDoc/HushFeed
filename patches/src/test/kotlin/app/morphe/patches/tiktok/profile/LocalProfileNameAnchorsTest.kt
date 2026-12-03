@@ -23,6 +23,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
@@ -183,6 +184,63 @@ class LocalProfileNameAnchorsTest {
                 assertEquals(name, (hook[7] as TwoRegisterInstruction).registerA)
                 assertOnlyReads(hook, setOf("$PROFILE_PROTOCOL->${getter.name}", "$EXTENSION->profileName"))
                 assertStockKept(renderer, patched, 8)
+            }
+        }
+    }
+
+    /**
+     * #599 on 48.0.4: someone else's profile draws its big name and its top bar name through
+     * ProfileInfoOtherNicknameProtocol and ProfileNavbarOtherNicknameProtocol, never through the
+     * renderers above, so the saved name never showed. Each bind's describe text, nickname and
+     * empty case meet at one instruction, and the hook there hands the extension the name the
+     * bind goes on to measure and set.
+     */
+    @Test fun `someone else's profile name binds draw the name the extension hands back`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val version = Fixtures.versionOf(apk)
+            val getter = commonInfo(classes)
+            for (owner in listOf(OTHER_NICKNAME_OWNER, NAVBAR_OTHER_NICKNAME_OWNER)) {
+                assertTrue("$version: $owner isn't a ProfilePlatformProtocol", PROFILE_PROTOCOL in chain(classes, owner))
+                val bind = classes.getValue(owner).otherProfileNameBind()
+                assertNotNull("$version: $owner has no name bind", bind)
+                val site = bind!!.otherProfileNameSite()
+                assertNotNull("$version: $owner's name no longer meets at one place", site)
+                val stock = bind.code()
+                // The nickname read lands in the name register right before the join.
+                assertEquals("$USER_PROFILE_INFO->getNickname()Ljava/lang/String;", stock[site!!.index - 2].called())
+                assertEquals(site.name, (stock[site.index - 1] as OneRegisterInstruction).registerA)
+                // The describe text lands in the same register on its way to the join.
+                val describe = stock.indices.first {
+                    stock[it].called() == "Lcom/ss/android/ugc/profile/platform/base/data/Describe;->getText()Ljava/lang/String;"
+                }
+                assertTrue("$version: the describe text comes after the join", describe < site.index)
+                assertEquals(site.name, (stock[describe + 1] as OneRegisterInstruction).registerA)
+                // The protocol's own register at the join is this: it reads the protocol's data there.
+                assertEquals(PROFILE_PROTOCOL, stock[site.index].getReference<FieldReference>()!!.definingClass)
+                val live = RegisterLiveness.of(bind).liveInto(site.index)
+                assertTrue("$version: the name isn't read after the join", site.name in live)
+                assertTrue(site.scratch.none { it in live || it == site.name || it == site.self })
+                // The bind hands the name on after the join, to be measured and drawn.
+                assertTrue("$version: $owner never hands its name on", stock.drop(site.index).any { site.name in it.registers() })
+
+                val patched = MutableMethod(bind).apply { addOtherProfileNameHook(site, getter) }
+                val code = patched.code()
+                val hook = code.subList(site.index, site.index + 6)
+                assertEquals(listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT,
+                    Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT), hook.map { it.opcode })
+                assertEquals(site.self, (hook[0] as TwoRegisterInstruction).registerB)
+                assertEquals("$EXTENSION->otherProfileName$PARAMETERS", hook[4].called())
+                assertEquals(site.name, hook[4].registers()[2])
+                assertEquals(site.name, (hook[5] as OneRegisterInstruction).registerA)
+                assertOnlyReads(hook, setOf("$PROFILE_PROTOCOL->${getter.name}", "$EXTENSION->otherProfileName"))
+                assertStockKept(bind, patched, 6, at = site.index)
+                assertEquals(emptyList<BridgeTypeFlow.Problem>(),
+                    BridgeTypeFlow.check(patched).filter { it.index in site.index until site.index + 6 })
+                // Every way to the join (describe text, nickname, none) now runs through the hook.
+                val landings = code.filterIsInstance<BuilderOffsetInstruction>().map { it.target.location.index }
+                assertTrue("$version: nothing met at the join", site.index in landings)
+                assertFalse("$version: a branch skips the hook", site.index + 6 in landings)
             }
         }
     }

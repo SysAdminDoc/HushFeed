@@ -437,6 +437,86 @@ public class LocalOtherProfilesTest {
         assertFalse("the folder is read again after a reset", LocalOtherProfiles.anyCoverKept());
     }
 
+    /** Stands in for TikTok's JSON reader: reads the background the way gson fills ProfileComponents. */
+    public static final class JsonReader {
+        static String last;
+
+        public static Object read(String json, Class<?> type) throws Exception {
+            last = json;
+            org.json.JSONObject read = new org.json.JSONObject(json);
+            com.ss.android.ugc.profile.platform.base.data.ProfileComponents made =
+                    (com.ss.android.ugc.profile.platform.base.data.ProfileComponents) type.getDeclaredConstructor().newInstance();
+            made.componentId = read.getString("component_id");
+            made.componentName = read.getString("name");
+            return made;
+        }
+    }
+
+    private static com.ss.android.ugc.profile.platform.base.data.ProfileUser profileUser(String uid) {
+        com.ss.android.ugc.profile.platform.base.data.ProfileUser profile = new com.ss.android.ugc.profile.platform.base.data.ProfileUser();
+        profile.common = new com.ss.android.ugc.profile.platform.base.data.ProfileCommonInfo();
+        profile.common.userProfileInfo = new com.ss.android.ugc.profile.platform.base.data.UserProfileInfo();
+        profile.common.userProfileInfo.uid = uid;
+        return profile;
+    }
+
+    /**
+     * #599 on 48.0.4: someone else's profile comes from the server with no profile_background, so
+     * TikTok never built a background and the cover never showed. The profile root's background
+     * slot answers a picture background made of the kept cover, read by TikTok's own JSON reader.
+     * A background the account set, your own profile, someone with no cover, the switch off and a
+     * put-back profile all keep TikTok's answer.
+     */
+    @Test public void aKeptCoverAnswersTheBackgroundSlotOfAProfileWithNone() throws Exception {
+        Class<?> type = com.ss.android.ugc.profile.platform.base.data.ProfileComponents.class;
+        com.ss.android.ugc.profile.platform.base.data.ProfileUser nasa = profileUser(NASA);
+        assertNull("nothing kept yet", LocalOtherProfiles.coverComponents(nasa, null, type, JsonReader.class));
+        LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(
+                new ByteArrayInputStream(png(400, 200, Color.BLUE)), Picture.COVER));
+        assertNull("the switch is off", LocalOtherProfiles.coverComponents(nasa, null, type, JsonReader.class));
+
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        assertNull("a reader with no (String, Class) read makes nothing",
+                LocalOtherProfiles.coverComponents(nasa, null, type, Object.class));
+        JsonReader.last = null;
+        Object made = LocalOtherProfiles.coverComponents(nasa, null, type, JsonReader.class);
+        assertTrue(type.isInstance(made));
+        assertEquals("profile_background", ((com.ss.android.ugc.profile.platform.base.data.ProfileComponents) made).componentName);
+        org.json.JSONObject background = new org.json.JSONObject(JsonReader.last);
+        assertEquals("profile_background", background.getString("component_id"));
+        org.json.JSONObject data = background.getJSONObject("biz_data");
+        org.json.JSONObject picture = data.getJSONObject("profile_bg_info");
+        assertEquals("a picture background", LocalOtherProfiles.PICTURE_BACKGROUND, picture.getInt("media_type"));
+        File kept = LocalOtherProfiles.file(context, NASA, Picture.COVER);
+        assertEquals(1, picture.getJSONArray("image_url_list").length());
+        assertEquals("the cover's own file, with its time", LocalOtherProfiles.coverAddress(kept),
+                picture.getJSONArray("image_url_list").getString(0));
+        assertFalse(data.getBoolean("auto_play"));
+        assertSame("each bind of the profile gets the same background", made,
+                LocalOtherProfiles.coverComponents(nasa, null, type, JsonReader.class));
+
+        com.ss.android.ugc.profile.platform.base.data.ProfileComponents tiktoks =
+                new com.ss.android.ugc.profile.platform.base.data.ProfileComponents();
+        assertSame("a background the account set stays", tiktoks,
+                LocalOtherProfiles.coverComponents(nasa, tiktoks, type, JsonReader.class));
+        assertNull("your own profile", LocalOtherProfiles.coverComponents(profileUser("me"), null, type, JsonReader.class));
+        assertNull("someone with no cover", LocalOtherProfiles.coverComponents(profileUser("42"), null, type, JsonReader.class));
+        assertNull(LocalOtherProfiles.coverComponents(null, null, type, JsonReader.class));
+        assertNull(LocalOtherProfiles.coverComponents(new Object(), null, type, JsonReader.class));
+
+        // A newly picked cover makes a new background, so TikTok binds the new picture.
+        LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(
+                new ByteArrayInputStream(png(900, 300, Color.RED)), Picture.COVER));
+        Object picked = LocalOtherProfiles.coverComponents(nasa, null, type, JsonReader.class);
+        assertTrue(type.isInstance(picked));
+        assertNotSame(made, picked);
+
+        assertTrue(LocalOtherProfiles.reset(context, NASA));
+        assertNull("put back", LocalOtherProfiles.coverComponents(nasa, null, type, JsonReader.class));
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains(LocalOtherProfiles.FAMILY + ": "));
+    }
+
     @Test public void aFileThatIsntAPictureChangesNothing() throws Exception {
         Settings.LOCAL_OTHER_PROFILES.save(true);
         LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(

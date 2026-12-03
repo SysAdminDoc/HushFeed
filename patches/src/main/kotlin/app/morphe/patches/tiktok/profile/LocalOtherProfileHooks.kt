@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstructions
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
@@ -106,6 +107,17 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
         ?: throw PatchException("$OTHER_PROFILES: the picture background bind sets no single SmartImageView.")
     mutableClassDefBy(PROFILE_BACKGROUND_COMPONENT).findMutableMethodOf(backgroundBind).addCoverHook(imageField, commonInfo)
 
+    // On 48.0.4 someone else's profile comes from the server with no profile_background at all,
+    // so TikTok never builds a background there and the bind above never runs. The profile root's
+    // slot reader answers one made of the kept cover instead (#599).
+    val slotReader = classDefBy(PROFILE_ROOT_COMPONENT).profileSlotReader()
+        ?: throw PatchException("$OTHER_PROFILES: $PROFILE_ROOT_COMPONENT has no single slot reader.")
+    val slot = slotReader.coverSlotSite()
+        ?: throw PatchException("$OTHER_PROFILES: the slot reader no longer returns the profile's background as it reads it.")
+    val jsonReader = backgroundOwner.backgroundJsonReader()
+        ?: throw PatchException("$OTHER_PROFILES: $PROFILE_BACKGROUND_COMPONENT no longer reads its data with one JSON reader.")
+    mutableClassDefBy(PROFILE_ROOT_COMPONENT).findMutableMethodOf(slotReader).addCoverSlotHook(slot, jsonReader)
+
     // A kept cover reads as the profile's own picture background, so it shows as a banner on
     // accounts that never set one (#549).
     val user = classDefBy(PROFILE_USER)
@@ -121,6 +133,88 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
     hookEnlargedAvatars()
     hookMessageAvatars()
     hookLocalOtherProfileNames()
+}
+
+internal const val PROFILE_ROOT_COMPONENT = "Lcom/ss/android/ugc/profile/platform/base/assemble/ProfileRootBaseComponent;"
+internal const val PLATFORM_PROFILE_USER = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileUser;"
+internal const val PROFILE_COMPONENTS = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponents;"
+internal const val PROFILE_BG_BIZ_DATA = "Lcom/ss/android/ugc/profile/platform/base/data/ProfileBgBizData;"
+/** ProfileUser's background components, by the readable name its model keeps (`profile_background` in JSON). */
+internal const val BACKGROUND_COMPONENTS_FIELD = "profileBackground"
+private const val CLASS = "Ljava/lang/Class;"
+private const val STRING = "Ljava/lang/String;"
+
+/**
+ * The profile root's slot reader (`Br` on 48.0.4): handed a slot's name (header, nav_bar,
+ * profile_tab, profile_background) and answering the components the profile has for it. TikTok
+ * builds the slot's component only when this answers something.
+ */
+internal fun ClassDef.profileSlotReader(): Method? = methods.singleOrNull {
+    !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == PROFILE_COMPONENTS && it.implementation != null &&
+        it.parameterTypes.map(CharSequence::toString) == listOf(STRING)
+}
+
+/**
+ * The background answer: [index] is the return right after the read of ProfileUser's background
+ * components, [profile] and [components] the read's registers, [scratch] two registers nothing
+ * reads after it.
+ */
+internal class CoverSlotSite(val index: Int, val profile: Int, val components: Int, val scratch: List<Int>)
+
+internal fun Method.coverSlotSite(): CoverSlotSite? {
+    val code = implementation?.instructions?.toList() ?: return null
+    val read = code.indices.singleOrNull { at ->
+        code[at].opcode == Opcode.IGET_OBJECT && code[at].getReference<FieldReference>()?.let {
+            it.definingClass == PLATFORM_PROFILE_USER && it.name == BACKGROUND_COMPONENTS_FIELD
+        } == true
+    } ?: return null
+    val answer = code.getOrNull(read + 1)?.takeIf { it.opcode == Opcode.RETURN_OBJECT } as? OneRegisterInstruction
+        ?: return null
+    val field = code[read] as TwoRegisterInstruction
+    if (answer.registerA != field.registerA || jumpedTo(read + 1)) return null
+    val profile = field.registerB
+    val components = field.registerA
+    if (profile > 15 || components > 15) return null
+    // Only the return reads anything past the read, so p0 and the slot's name are free here too.
+    val live = RegisterLiveness.of(this).liveInto(read + 1)
+    val scratch = (0 until minOf(16, implementation!!.registerCount))
+        .filter { it !in live && it != profile && it != components }
+        .take(2)
+    if (scratch.size < 2) return null
+    return CoverSlotSite(read + 1, profile, components, scratch)
+}
+
+/**
+ * TikTok's JSON reader for profile data (`X.0Ou1` on 48.0.4): the class of the one static
+ * `(String, Class) -> Object` call ProfileBackgroundComponent's static parser of a background's
+ * data makes. The extension reads the cover's background with it, the way the server's is read.
+ */
+internal fun ClassDef.backgroundJsonReader(): String? = methods
+    .filter {
+        AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == PROFILE_BG_BIZ_DATA &&
+            it.parameterTypes.map(CharSequence::toString) == listOf(STRING)
+    }
+    .flatMap { it.implementation?.instructions?.toList() ?: emptyList() }
+    .filter { it.opcode == Opcode.INVOKE_STATIC }
+    .mapNotNull { it.getReference<MethodReference>() }
+    .filter { it.returnType == OBJECT && it.parameterTypes.map(CharSequence::toString) == listOf(STRING, CLASS) }
+    .map { it.definingClass }
+    .distinct()
+    .singleOrNull()
+
+/** Before the background's return: hands back the extension's answer, TikTok's own when it has one. */
+internal fun MutableMethod.addCoverSlotHook(site: CoverSlotSite, jsonReader: String) {
+    val (type, reader) = site.scratch
+    addInstructions(
+        site.index,
+        """
+            const-class v$type, $PROFILE_COMPONENTS
+            const-class v$reader, $jsonReader
+            invoke-static { v${site.profile}, v${site.components}, v$type, v$reader }, $LOCAL_OTHER_PROFILES->coverComponents($OBJECT$OBJECT$CLASS$CLASS)$OBJECT
+            move-result-object v${site.components}
+            check-cast v${site.components}, $PROFILE_COMPONENTS
+        """,
+    )
 }
 
 /** User's getters for the background a profile set, by the readable names its model keeps. */

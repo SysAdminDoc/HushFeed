@@ -96,6 +96,41 @@ public final class LocalOtherProfileNames {
         }
     }
 
+    /**
+     * The name at the top of someone else's profile and in its top bar on 48.0.4, which
+     * ProfileInfoOtherNicknameProtocol and its top bar twin bind (the renderers {@link #profileName}
+     * hooks draw only your own). Handed over where the server's describe text, the profile's
+     * nickname and the empty case meet, before TikTok measures and sets the text ({@code root} is
+     * the part of the header the protocol draws in). Only the profile's own name is swapped. Never
+     * throws.
+     */
+    public static String otherProfileName(View root, Object commonInfo, String name) {
+        try {
+            HookStatus.bound(LocalOtherProfiles.FAMILY, "other profile name");
+            Identity identity = Identity.of(commonInfo);
+            if (name == null || identity == null || !identity.isName(name)) return name;
+            String shown = display(identity.uid, Name.NAME, name);
+            boolean fresh;
+            if (root != null) {
+                synchronized (WORN) {
+                    EnumMap<Name, Worn> kinds = WORN.get(root);
+                    Worn before = kinds == null ? null : kinds.get(Name.NAME);
+                    fresh = before == null || !before.shown.equals(shown) || !before.uid.equals(identity.uid);
+                }
+                remember(root, Name.NAME, identity.uid, name, shown);
+            } else {
+                fresh = true;
+            }
+            if (fresh && !shown.equals(name)) {
+                Logger.printDebug(() -> "Local edits on other profiles: the profile header shows the name kept on this phone");
+            }
+            return shown;
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not show a profile's name", error);
+            return name;
+        }
+    }
+
     /** The name on an Inbox row, with the row's item (a group has no account and is left alone). Never throws. */
     public static String inboxName(View text, Object item, String name) {
         try {

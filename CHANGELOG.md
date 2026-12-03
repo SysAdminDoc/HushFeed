@@ -54,6 +54,7 @@ Every Hushfeed release, newest first.
 * `Lift text length limits` also lifts the hashtag cap TikTok's app puts on captions on some accounts, where it stops you at 5. With it on, a # typed past the cap stays and pasted hashtags aren't stripped. The app also stops holding the post back before it's sent, so your caption goes out as you wrote it. TikTok's servers can still turn down a post with too many hashtags (#593).
 * Patching with `Remove unused language packs` left on `all` is quicker. Keeping every language empties nothing, so the patch now checks the language files by name and no longer unpacks and reads all 207 of them, which took about 7 seconds of the patch (#608).
 * `Animated text` can color TikTok's own text too, with two new switches right under it that start off. `Animated comments` moves its colors along the words of comments, and `Animated counts` does the same for the counts under a video's buttons and the view counts on profile grids (#606).
+* `Hide Popular LIVE on the search page` is a new switch right under `Hide suggestions on the search page`, and it starts off. It turns off the Popular LIVE list TikTok's search page shows before you type, the accounts that are live right now. Your search history and the suggestions switch work as before. With `Log diagnostics` on, the export lists the sections the search page asked for and each one the switch turned off (#610).
 
 ### Bug Fixes
 

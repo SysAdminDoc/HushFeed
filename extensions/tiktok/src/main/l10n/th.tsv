@@ -3797,3 +3797,7 @@ Moves Animated text's colors along the counts under a video's buttons, and along
 Moves Animated text's colors along the counts under a video's buttons.	ทำให้สีของ ข้อความเคลื่อนไหว เคลื่อนไปตามจำนวนใต้ปุ่มของวิดีโอ
 # context: Summary of Animated counts in builds with only profile grid counts
 Moves Animated text's colors along the view counts on profile grids.	ทำให้สีของ ข้อความเคลื่อนไหว เคลื่อนไปตามยอดดูในตารางโปรไฟล์
+# context: Settings, Search group, a switch right under Hide suggestions on the search page: hides TikTok's Popular LIVE section (accounts that are live right now, each with its photo) on the search page before you type
+Hide Popular LIVE on the search page	ซ่อน LIVE ยอดนิยมในหน้าค้นหา
+# context: Summary of Hide Popular LIVE on the search page
+Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	ซ่อนรายการ LIVE ยอดนิยมของบัญชีที่กำลังไลฟ์อยู่ในหน้าค้นหาของ TikTok ก่อนที่คุณจะพิมพ์ ประวัติการค้นหาของคุณจะยังคงอยู่

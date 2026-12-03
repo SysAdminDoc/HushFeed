@@ -538,6 +538,7 @@
     "Hide search suggestions": [
       "hide_search_rewards",
       "hide_search_suggestions",
+      "hide_search_popular_live",
       "discover_search_bar_only"
     ],
     "Hide sound page buttons": [
@@ -3432,6 +3433,12 @@
     "hide_root": {
       "field": "HIDE_ROOT",
       "key": "hide_root",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_search_popular_live": {
+      "field": "HIDE_SEARCH_POPULAR_LIVE",
+      "key": "hide_search_popular_live",
       "type": "boolean",
       "default": false
     },

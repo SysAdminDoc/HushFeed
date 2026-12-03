@@ -7047,7 +7047,7 @@
     },
     {
       "name": "Hide search suggestions",
-      "description": "Hides the searches TikTok suggests before you type, and can hide the search rewards banner. Your own search history stays. Starts off. Turn it on in Hushfeed settings > App.",
+      "description": "Hides the searches TikTok suggests before you type, and can hide the Popular LIVE list and the search rewards banner. Your own search history stays. Starts off. Turn it on in Hushfeed settings > App.",
       "category": "Search",
       "use": true,
       "dependencies": [
@@ -7095,6 +7095,15 @@
         {
           "key": "hide_search_suggestions",
           "title": "Default: hide search suggestions",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_search_popular_live",
+          "title": "Default: hide search popular live",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

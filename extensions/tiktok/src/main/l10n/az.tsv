@@ -3794,3 +3794,7 @@ Moves Animated text's colors along the counts under a video's buttons, and along
 Moves Animated text's colors along the counts under a video's buttons.	«Animasiyalı mətn» rənglərini videonun düymələrinin altındakı saylar boyunca hərəkət etdirir.
 # context: Summary of Animated counts in builds with only profile grid counts
 Moves Animated text's colors along the view counts on profile grids.	«Animasiyalı mətn» rənglərini profil şəbəkələrindəki baxış sayları boyunca hərəkət etdirir.
+# context: Settings, Search group, a switch right under Hide suggestions on the search page: hides TikTok's Popular LIVE section (accounts that are live right now, each with its photo) on the search page before you type
+Hide Popular LIVE on the search page	Axtarış səhifəsində Populyar LIVE-ı gizlədin
+# context: Summary of Hide Popular LIVE on the search page
+Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	TikTok-un axtarış səhifəsində yazmazdan əvvəl indi yayımda olan hesabların Populyar LIVE siyahısını gizlədin. Axtarış tarixçəniz qalır.

@@ -47,7 +47,7 @@ public final class SearchSuggestions {
             if ("show_suggest_search_words".equals(key)) return Integer.valueOf(0);
             if ("is_lynx_request_suggest".equals(key)) return Boolean.FALSE;
         }
-        return nativeValue;
+        return SearchPopularLive.filter(key, nativeValue);
     }
 
     public static int filterReentryVisibility(int nativeValue) {

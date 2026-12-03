@@ -531,6 +531,7 @@
     "Hide search suggestions": [
       "HIDE_SEARCH_REWARDS",
       "HIDE_SEARCH_SUGGESTIONS",
+      "HIDE_SEARCH_POPULAR_LIVE",
       "DISCOVER_SEARCH_BAR_ONLY"
     ],
     "Hide sound page buttons": [

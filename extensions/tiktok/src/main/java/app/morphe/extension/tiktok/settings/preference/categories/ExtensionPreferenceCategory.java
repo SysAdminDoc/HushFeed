@@ -376,6 +376,12 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide Popular LIVE on the search page",
+                    "Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.",
+                    Settings.HIDE_SEARCH_POPULAR_LIVE
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide search rewards",
                     "Hide the points banner under the search box and the coin counter floating over search results, which TikTok shows in some regions. Searching works as before.",
                     Settings.HIDE_SEARCH_REWARDS

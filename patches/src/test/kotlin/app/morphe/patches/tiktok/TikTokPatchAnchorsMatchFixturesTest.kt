@@ -27,6 +27,8 @@ import app.morphe.patches.tiktok.interaction.copyids.sharePackageField
 import app.morphe.patches.tiktok.interaction.downloads.drawsCommentImageWatermark
 import app.morphe.patches.tiktok.interaction.sharesheet.ShareSnapshotFingerprint
 import app.morphe.patches.tiktok.interaction.sharesheet.resolveSharePanel
+import app.morphe.patches.tiktok.interaction.searchsuggestions.MIDDLE_PAGE_SCHEMA_KEY
+import app.morphe.patches.tiktok.interaction.searchsuggestions.isMiddlePageSchemaReader
 import app.morphe.patches.tiktok.interaction.searchsuggestions.isSearchRewardsAccessor
 import app.morphe.patches.tiktok.interaction.speed.playerManagerSpeedBoundary
 import app.morphe.patches.tiktok.misc.settings.isSettingsComposeRowsMethod
@@ -154,6 +156,31 @@ class TikTokPatchAnchorsMatchFixturesTest {
                 gates.single().implementation!!.instructions.any {
                     it.opcode == Opcode.CONST_4 && (it as NarrowLiteralInstruction).narrowLiteral == 0
                 })
+        }
+    }
+
+    /**
+     * Issue #610. The search page's address has one reader on every build, and its built-in
+     * address still names its sections through ab_params, which is what the Popular LIVE switch
+     * reads. The reader returns on every path, so each return carries the note.
+     */
+    @Test
+    fun `search page address reader stays unique and names its sections on every retained fixture`() {
+        for (apk in fixtures()) {
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val readers = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
+                .flatMap { it.methods.asSequence() }
+                .filter(::isMiddlePageSchemaReader).toList()
+            assertEquals("${apk.name}: search page address readers ${readers.map { it.definingClass }}", 1, readers.size)
+            val code = readers.single().implementation!!.instructions.toList()
+            assertTrue("${apk.name}: the reader never returns the address",
+                code.any { it.opcode == Opcode.RETURN_OBJECT })
+            val strings = code.mapNotNull { (it as? ReferenceInstruction)?.reference as? StringReference }
+                .map { it.string }
+            assertTrue("${apk.name}: the reader lost its key", MIDDLE_PAGE_SCHEMA_KEY in strings)
+            assertTrue("${apk.name}: the built-in address no longer names its sections: $strings",
+                strings.any { it.startsWith("aweme://lynxview/") && "ab_params=" in it })
         }
     }
 

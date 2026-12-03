@@ -640,19 +640,21 @@ public class SeeThroughBottomBarTest {
                 SeeThroughBottomBar.iconMiddle(tab), 0f);
     }
 
-    /** HushGram's proportions: 5% of the width each side and at least 16dp, at any width. */
+    /** HushGram's proportions: 5% of the width each side, at least 16dp and at most 21dp. */
     @Test
     public void thePillKeepsHushGramsProportions() {
         // A 1080 px phone at 2.8125: 5% of the width.
         assertEquals(54, SeeThroughBottomBar.sidePx(1080, 2.8125f));
+        // The S22, 1080 px at 3: 5% of the width, under the 21dp cap.
+        assertEquals(54, SeeThroughBottomBar.sidePx(1080, 3f));
         // A narrow screen: at least 16dp.
         assertEquals(32, SeeThroughBottomBar.sidePx(400, 2f));
-        // A tablet in landscape, 2960 px at 2.0: still 5% a side, so the pill spans the bar the
-        // way TikTok spreads its tabs there. It stopped at 420dp, a third of the bar (#567).
-        assertEquals(148, SeeThroughBottomBar.sidePx(2960, 2f));
+        // A tablet in landscape, 2960 px at 2.0 (#567): the pill spans the bar the way TikTok
+        // spreads its tabs there, with a phone's gap a side. 5% would leave 148 px (74dp) empty.
+        assertEquals(42, SeeThroughBottomBar.sidePx(2960, 2f));
         Rect wide = new Rect();
         SeeThroughBottomBar.pillBounds(new Rect(0, 0, 2960, 120), 2f, false, wide);
-        assertEquals(2960 - 2 * 148, wide.width());
+        assertEquals(2960 - 2 * 42, wide.width());
 
         Rect out = new Rect();
         SeeThroughBottomBar.pillBounds(new Rect(0, 0, 1080, 150), 2.8125f, false, out);

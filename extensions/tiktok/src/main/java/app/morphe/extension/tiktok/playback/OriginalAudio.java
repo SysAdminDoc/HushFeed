@@ -103,7 +103,10 @@ public final class OriginalAudio {
         }
 
         @Override public boolean set(boolean on) {
-            return setTikTokDubbing(on);
+            Object service = tiktokCaptionService();
+            if (service == null) return false;
+            setTikTokDubbing(service, on);
+            return true;
         }
     };
 
@@ -138,9 +141,18 @@ public final class OriginalAudio {
         return null;
     }
 
-    /** The patch puts TikTok's own toggle's call here, and then answers true. */
-    static boolean setTikTokDubbing(boolean on) {
-        return false;
+    /** The patch puts TikTok's caption service here, the one its auto dubbing toggle calls. */
+    static Object tiktokCaptionService() {
+        return null;
+    }
+
+    /**
+     * The patch puts the toggle's own call on [service] here. It works on its two parameters
+     * alone: the compiled stub has no register past them, and a hook that used one for the
+     * service wrote over [on], so TikTok got a pointer for an answer and turned dubbing on
+     * whichever way the switch went (#463).
+     */
+    static void setTikTokDubbing(Object service, boolean on) {
     }
 
     /** The video model key TikTok's player reads a stream's extra dubbed audio from. */

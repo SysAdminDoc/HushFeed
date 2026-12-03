@@ -237,9 +237,11 @@ private fun Method.calls(definingClass: String, name: String, returnType: String
     } == true
 
 /**
- * Fills OriginalAudio's two stubs with TikTok's own calls, so no obfuscated name is written into
- * the extension: the state's enum name from [state], and the setter on the service [getter]
- * answers, which then answers true.
+ * Fills OriginalAudio's three stubs with TikTok's own calls, so no obfuscated name is written into
+ * the extension: the state's enum name from [state], the service [getter] answers, and [setter]
+ * called on that service with the switch's answer. The setter's stub is written with its two
+ * parameters only: d8 gives a stub no register past them, so one used for scratch is the answer
+ * itself (#463).
  */
 internal fun MutableClass.fillAutoDubbingStubs(state: Method, getter: Method, setter: String) {
     fun stub(name: String) = methods.singleOrNull { it.name == name }
@@ -254,14 +256,20 @@ internal fun MutableClass.fillAutoDubbingStubs(state: Method, getter: Method, se
             return-object v0
         """,
     )
-    stub("setTikTokDubbing").addInstructions(
+    stub("tiktokCaptionService").addInstructions(
         0,
         """
             invoke-static { }, ${getter.definingClass}->${getter.name}()$CAPTION_KEVA_SERVICE
             move-result-object v0
-            invoke-interface { v0, p0 }, $CAPTION_KEVA_SERVICE->$setter(Z)V
-            const/4 v0, 0x1
-            return v0
+            return-object v0
+        """,
+    )
+    stub("setTikTokDubbing").addInstructions(
+        0,
+        """
+            check-cast p0, $CAPTION_KEVA_SERVICE
+            invoke-interface { p0, p1 }, $CAPTION_KEVA_SERVICE->$setter(Z)V
+            return-void
         """,
     )
 }

@@ -731,6 +731,7 @@ val extensionClasses = listOf(
     "app/morphe/patches/tiktok/interaction/downloads/StickerSourceFixturesTest.class",
     "app/morphe/patches/tiktok/interaction/downloads/StoryHoldFixturesTest.class",
     "app/morphe/patches/tiktok/interaction/gesture/LikePressAnchorsTest.class",
+    "app/morphe/patches/tiktok/interaction/originalaudio/OriginalAudioStubsTest.class",
     "app/morphe/patches/tiktok/interaction/publishdate/LikedJumpHooksTest.class",
     "app/morphe/patches/tiktok/interaction/publishdate/SoundGridSortHooksTest.class",
     "app/morphe/patches/tiktok/interaction/seekbar/SoundSeekbarBridgesTest.class",

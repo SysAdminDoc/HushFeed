@@ -18,7 +18,6 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
-import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -451,6 +450,9 @@ class OriginalAudioAnchorsTest {
             }
             assertTrue("$version: $serialized", "show_auto_dubbing" in serialized)
 
+            // Stubs shaped the way d8 builds them, with no register past the parameters: a stand-in
+            // with a spare one hid the setter's hook writing the service over the switch's answer
+            // (#463). OriginalAudioStubsTest holds the built extension to this shape.
             val extension = MutableClass(stubs())
             extension.fillAutoDubbingStubs(read, getter, setter)
 
@@ -464,19 +466,32 @@ class OriginalAudioAnchorsTest {
             assertEquals("Ljava/lang/Enum;->name()Ljava/lang/String;", signature(stateCode[2]))
             assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(stateStub))
 
+            val serviceStub = extension.methods.single { it.name == "tiktokCaptionService" }
+            val serviceCode = serviceStub.implementation!!.instructions.toList()
+            assertEquals(
+                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.RETURN_OBJECT),
+                serviceCode.take(3).map { it.opcode },
+            )
+            assertEquals("${getter.definingClass}->${getter.name}()$CAPTION_KEVA_SERVICE", signature(serviceCode[0]))
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(serviceStub))
+
             val setStub = extension.methods.single { it.name == "setTikTokDubbing" }
+            assertEquals(listOf("Ljava/lang/Object;", "Z"), setStub.parameterTypes.map(Any::toString))
             val setCode = setStub.implementation!!.instructions.toList()
             assertEquals(
-                listOf(Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_INTERFACE, Opcode.CONST_4, Opcode.RETURN),
-                setCode.take(5).map { it.opcode },
+                listOf(Opcode.CHECK_CAST, Opcode.INVOKE_INTERFACE, Opcode.RETURN_VOID),
+                setCode.take(3).map { it.opcode },
             )
-            assertEquals("${getter.definingClass}->${getter.name}()$CAPTION_KEVA_SERVICE", signature(setCode[0]))
-            assertEquals("$CAPTION_KEVA_SERVICE->$setter(Z)V", signature(setCode[2]))
-            val call = setCode[2] as FiveRegisterInstruction
-            val service0 = (setCode[1] as OneRegisterInstruction).registerA
-            val parameter = setStub.implementation!!.registerCount - 1
-            assertEquals("$version: the service, then the switch's answer", listOf(service0, parameter), listOf(call.registerC, call.registerD))
-            assertEquals(1, (setCode[3] as NarrowLiteralInstruction).narrowLiteral)
+            assertEquals("$CAPTION_KEVA_SERVICE->$setter(Z)V", signature(setCode[1]))
+            val call = setCode[1] as FiveRegisterInstruction
+            val serviceParameter = setStub.implementation!!.registerCount - 2
+            val answer = setStub.implementation!!.registerCount - 1
+            assertEquals("$version: the service, then the switch's answer", listOf(serviceParameter, answer), listOf(call.registerC, call.registerD))
+            assertEquals(serviceParameter, (setCode[0] as OneRegisterInstruction).registerA)
+            assertTrue(
+                "$version: nothing before the call writes the switch's answer",
+                setCode.take(1).none { it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == answer },
+            )
             assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(setStub))
         }
     }
@@ -500,7 +515,7 @@ class OriginalAudioAnchorsTest {
         assertThrows(PatchException::class.java) { autoDubbingSetter(impl, service, store) }
     }
 
-    /** The extension's two stubs as the extension compiles them: an empty answer each. */
+    /** The extension's three stubs as d8 compiles them: an empty answer each, no spare register. */
     private fun stubs() = ImmutableClassDef(
         ORIGINAL_AUDIO, AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, "Ljava/lang/Object;", null, null, null, emptyList(),
         listOf(
@@ -511,10 +526,16 @@ class OriginalAudioAnchorsTest {
                 ),
             ),
             ImmutableMethod(
-                ORIGINAL_AUDIO, "setTikTokDubbing", listOf(ImmutableMethodParameter("Z", null, null)), "Z", AccessFlags.STATIC.value, null, null,
+                ORIGINAL_AUDIO, "tiktokCaptionService", emptyList(), "Ljava/lang/Object;", AccessFlags.STATIC.value, null, null,
                 ImmutableMethodImplementation(
-                    2, listOf(ImmutableInstruction11n(Opcode.CONST_4, 0, 0), ImmutableInstruction11x(Opcode.RETURN, 0)), null, null,
+                    1, listOf(ImmutableInstruction11n(Opcode.CONST_4, 0, 0), ImmutableInstruction11x(Opcode.RETURN_OBJECT, 0)), null, null,
                 ),
+            ),
+            ImmutableMethod(
+                ORIGINAL_AUDIO, "setTikTokDubbing",
+                listOf(ImmutableMethodParameter("Ljava/lang/Object;", null, null), ImmutableMethodParameter("Z", null, null)),
+                "V", AccessFlags.STATIC.value, null, null,
+                ImmutableMethodImplementation(2, listOf(ImmutableInstruction10x(Opcode.RETURN_VOID)), null, null),
             ),
         ),
     )

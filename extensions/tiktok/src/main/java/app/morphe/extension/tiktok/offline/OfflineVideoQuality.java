@@ -7,6 +7,9 @@ package app.morphe.extension.tiktok.offline;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -78,8 +81,12 @@ public final class OfflineVideoQuality {
         try {
             String id = idOf(aweme);
             boolean adaptive = gears.isEmpty() && adaptiveGears(video) != null;
-            if (id == null || (gears.isEmpty() && !adaptive)) return tiktok;
-            if (count != 1 || !SettingsStatus.offlineBestQualityEnabled || !Settings.OFFLINE_BEST_QUALITY.get()) {
+            boolean on = count == 1 && SettingsStatus.offlineBestQualityEnabled && Settings.OFFLINE_BEST_QUALITY.get();
+            if (id == null || (gears.isEmpty() && !adaptive)) {
+                if (on && id != null) report(id, "saves TikTok's play address, with no gear to pick", gears, video);
+                return tiktok;
+            }
+            if (!on) {
                 forget(id);
                 HookStatus.bound(FAMILY, "download TikTok's choice");
                 return tiktok;
@@ -89,12 +96,14 @@ public final class OfflineVideoQuality {
             if (key == null || (adaptive && !pinModel(video, best))) {
                 forget(id);
                 HookStatus.bound(FAMILY, key == null ? "download with no gear to pick" : "adaptive model without the best gear");
+                report(id, key == null ? "saves TikTok's pick, with no gear to pick"
+                        : "saves TikTok's pick, since its adaptive model has no " + QualitySelector.describe(best), gears, video);
                 return tiktok;
             }
             remember(id, key);
             HookStatus.bound(FAMILY, adaptive ? "download best adaptive" : "download best");
-            Logger.printDebug(() -> "Offline video " + id + " saves " + QualitySelector.describe(best)
-                    + " instead of " + (tiktok.isEmpty() ? "nothing" : QualitySelector.describe(tiktok.get(0))));
+            report(id, "saves " + QualitySelector.describe(best) + " instead of "
+                    + (tiktok.isEmpty() ? "nothing" : QualitySelector.describe(tiktok.get(0))), gears, video);
             return tiktok.size() == 1 && tiktok.get(0) == best ? tiktok : Collections.singletonList(best);
         } catch (Throwable error) {
             Logger.printException(() -> "Could not pick the offline video's quality", error);
@@ -289,6 +298,134 @@ public final class OfflineVideoQuality {
         } catch (Throwable missing) {
             Logger.printDebug(() -> "Offline video quality could not call " + setter + ": " + missing);
             return false;
+        }
+    }
+
+    /**
+     * One line per save under Log diagnostics (#563): the video by its short code, what was saved,
+     * every gear TikTok's trim was offered, every gear the row kept when that's more, the adaptive
+     * model's size and the row's play addresses. A save that stayed blurry then shows whether a
+     * sharper gear was there to pick. The line is only built when it is logged.
+     */
+    private static void report(String id, String outcome, List<?> offered, Object video) {
+        Logger.printDebug(() -> offerLine(id, outcome, offered, video));
+    }
+
+    static String offerLine(String id, String outcome, List<?> offered, Object video) {
+        StringBuilder line = new StringBuilder("Offline video ").append(codeOf(id)).append(' ').append(outcome)
+                .append(". TikTok offered ");
+        appendGears(line, offered);
+        Object raw = QualitySelector.rawGears(video);
+        if (raw instanceof List<?> && !sameGears((List<?>) raw, offered)) {
+            line.append(". The row keeps ");
+            appendGears(line, (List<?>) raw);
+        }
+        int entries = modelEntries(video);
+        if (entries >= 0) line.append(". Its adaptive model lists ").append(entries).append(entries == 1 ? " gear" : " gears");
+        appendAddress(line, "H.264", Reflect.readField(video, "playAddrValue"));
+        appendAddress(line, "HEVC", Reflect.readField(video, "playAddrBytevc1Value"));
+        return line.toString();
+    }
+
+    /** Gears past this many are counted, not named, so one line stays readable in an export. */
+    static final int MAX_NAMED_GEARS = 10;
+
+    private static void appendGears(StringBuilder line, List<?> gears) {
+        line.append(gears.size()).append(gears.size() == 1 ? " gear" : " gears");
+        for (int i = 0; i < gears.size() && i < MAX_NAMED_GEARS; i++) {
+            Object gear = gears.get(i);
+            line.append(i == 0 ? ": " : ", ").append(QualitySelector.describe(gear))
+                    .append(" at ").append(QualitySelector.bitRateOf(gear));
+            String codec = codecName(Reflect.property(gear, "isBytevc1", "isBytevc1"));
+            if (codec != null) line.append(' ').append(codec);
+            if (!QualitySelector.hasUsableAddress(gear)) line.append(" with no address");
+        }
+        if (gears.size() > MAX_NAMED_GEARS) line.append(" and ").append(gears.size() - MAX_NAMED_GEARS).append(" more");
+    }
+
+    /** TikTok's codec code for a gear, by name: 0 is H.264, 1 HEVC, 2 ByteVC2. Null when unreadable. */
+    private static String codecName(Object code) {
+        if (!(code instanceof Number)) return null;
+        switch (((Number) code).intValue()) {
+            case 0: return "H.264";
+            case 1: return "HEVC";
+            case 2: return "ByteVC2";
+            default: return "codec " + code;
+        }
+    }
+
+    private static boolean sameGears(List<?> raw, List<?> offered) {
+        if (raw.size() != offered.size()) return false;
+        for (int i = 0; i < raw.size(); i++) {
+            if (raw.get(i) != offered.get(i)) return false;
+        }
+        return true;
+    }
+
+    /** How many video entries the adaptive model lists, string or map, or -1 when it has none. */
+    private static int modelEntries(Object video) {
+        Object text = Reflect.readField(video, "dVideoModel");
+        if (text instanceof String && !((String) text).trim().isEmpty()) {
+            try {
+                JSONObject dynamic = new JSONObject((String) text).optJSONObject("dynamic_video");
+                JSONArray entries = dynamic == null ? null : dynamic.optJSONArray("dynamic_video_list");
+                if (entries != null) return entries.length();
+            } catch (JSONException unreadable) {
+                return -1;
+            }
+        }
+        Object map = Reflect.readField(video, "dVideoModelV2");
+        Object dynamic = map instanceof Map<?, ?> ? ((Map<?, ?>) map).get("dynamic_video") : null;
+        Object entries = dynamic instanceof Map<?, ?> ? ((Map<?, ?>) dynamic).get("dynamic_video_list") : null;
+        return entries instanceof List<?> ? ((List<?>) entries).size() : -1;
+    }
+
+    /** A play address the row carries beside its gears: its size on screen and on disk. */
+    private static void appendAddress(StringBuilder line, String codec, Object address) {
+        if (address == null) return;
+        line.append(". Its ").append(codec).append(" address is ");
+        Object width = Reflect.property(address, "getWidth", "width");
+        Object height = Reflect.property(address, "getHeight", "height");
+        if (width instanceof Number && height instanceof Number && ((Number) width).longValue() > 0) {
+            line.append(width).append('x').append(height);
+        } else {
+            line.append("unsized");
+        }
+        Object size = Reflect.property(address, "getSize", "size");
+        if (size instanceof Number && ((Number) size).longValue() > 0) {
+            line.append(", ").append(((Number) size).longValue() / 1024).append(" KB");
+        }
+        Object urls = Reflect.property(address, "getUrlList", "urlList");
+        if (!(urls instanceof List<?>) || ((List<?>) urls).isEmpty()) line.append(", with no URL");
+    }
+
+    /**
+     * The video's short code: the same for one video while TikTok runs, so a device check can
+     * follow it from line to line, and meaningless outside it. Letters only, so the export's
+     * redactor, which drops long digit runs, leaves it alone.
+     */
+    static String codeOf(String id) {
+        try {
+            MessageDigest digest = MessageDigest.getInstance("SHA-256");
+            digest.update(Salt.BYTES);
+            byte[] hash = digest.digest(id.getBytes(StandardCharsets.UTF_8));
+            char[] code = new char[CODE_LETTERS];
+            for (int i = 0; i < code.length; i++) code[i] = (char) ('a' + (hash[i] & 0xFF) % 26);
+            return new String(code);
+        } catch (Exception unavailable) {
+            // Never the id itself.
+            return "?";
+        }
+    }
+
+    static final int CODE_LETTERS = 6;
+
+    /** Made on the first code, not when TikTok loads the class. */
+    private static final class Salt {
+        static final byte[] BYTES = new byte[16];
+
+        static {
+            new SecureRandom().nextBytes(BYTES);
         }
     }
 

@@ -2,6 +2,7 @@ package app.morphe.extension.tiktok.offline;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNotEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNotSame;
 import static org.junit.Assert.assertNull;
@@ -27,6 +28,7 @@ import org.json.JSONException;
 import org.json.JSONObject;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.download.AdvancedDownloadsTest;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -44,6 +46,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowLog;
 
 /**
  * Best quality for Offline videos (#563): TikTok's seven {@code takeLast(1)} trims go through the
@@ -411,6 +414,120 @@ public class OfflineVideoQualityTest {
         assertNull("the oldest entry outlived the prune", OfflineVideoQuality.remembered("v1"));
         assertNull(OfflineVideoQuality.remembered("v" + (over - kept)));
         assertEquals("key" + (over - 1), OfflineVideoQuality.remembered("v" + (over - 1)));
+    }
+
+    /** A gear as 48.0.4's offline row has it: TikTok's name, a bitrate, its codec code and an address. */
+    public static final class Gear {
+        public final String gearName;
+        public final int bitRate;
+        public final int isBytevc1;
+        public final Address playAddr;
+
+        Gear(String name, int rate, int codec, boolean reachable) {
+            gearName = name;
+            bitRate = rate;
+            isBytevc1 = codec;
+            playAddr = new Address(reachable ? "https://example.com/" + name : "", "key-" + name);
+        }
+    }
+
+    /** One of a row's play addresses, which TikTok sizes on screen and on disk. */
+    public static final class SizedAddress extends UrlModel {
+        public final int width;
+        public final int height;
+        private final long size;
+
+        SizedAddress(int width, int height, long size) {
+            this.width = width;
+            this.height = height;
+            this.size = size;
+        }
+
+        @Override public List<String> getUrlList() { return Collections.singletonList("https://example.com/play"); }
+        @Override public long getSize() { return size; }
+    }
+
+    /** A row with its play addresses beside its gears, the way the offline feed sends it. */
+    public static final class AddressedVideo {
+        public final List<Object> bitRateList;
+        public final SizedAddress playAddrValue;
+        public final SizedAddress playAddrBytevc1Value;
+
+        AddressedVideo(List<?> gears, SizedAddress h264, SizedAddress hevc) {
+            bitRateList = new ArrayList<>(gears);
+            playAddrValue = h264;
+            playAddrBytevc1Value = hevc;
+        }
+
+        public List<Object> getRawBitRate() { return bitRateList; }
+    }
+
+    /**
+     * Under Log diagnostics each offline save names its video by a short code, never by the id
+     * the export blanks out, and lists every gear the trim was offered, every gear the row kept
+     * and the row's play addresses, so a blurry save shows whether anything sharper was there
+     * to pick (#563: 60 saves on the S22 each read "lowest_540_1 540p instead of lowest_540_1
+     * 540p" under "[id omitted]").
+     */
+    @Test public void aSaveIsReportedByShortCodeWithEveryGearItCouldHavePicked() {
+        Gear hevc = new Gear("normal_1080_1", 2_712_670, 1, true);
+        Gear h264 = new Gear("normal_720_0", 1_500_000, 0, true);
+        Gear stripped = new Gear("normal_2160_2", 9_000_000, 2, false);
+        Gear lowest = new Gear("lowest_540_1", 868_895, 1, true);
+        AddressedVideo row = new AddressedVideo(Arrays.asList(hevc, h264, stripped, lowest),
+                new SizedAddress(720, 1280, 3 * 1024 * 1024), new SizedAddress(1080, 1920, 5 * 1024 * 1024));
+        String id = "7441234567890123456";
+
+        String line = OfflineVideoQuality.offerLine(id, "saves normal_1080_1 1080p instead of lowest_540_1 540p",
+                Collections.singletonList(lowest), row);
+
+        String code = OfflineVideoQuality.codeOf(id);
+        assertTrue(code, code.matches("[a-z]{" + OfflineVideoQuality.CODE_LETTERS + "}"));
+        assertEquals("one video got two codes", code, OfflineVideoQuality.codeOf(id));
+        assertNotEquals("two videos got one code", code, OfflineVideoQuality.codeOf("7441234567890123457"));
+        assertFalse("the line names the video by its id: " + line, line.contains(id));
+        assertTrue(line, line.startsWith("Offline video " + code + " saves normal_1080_1 1080p instead of lowest_540_1 540p. "));
+        assertTrue(line, line.contains("TikTok offered 1 gear: lowest_540_1 540p at 868895 HEVC. "));
+        assertTrue(line, line.contains("The row keeps 4 gears: normal_1080_1 1080p at 2712670 HEVC, "
+                + "normal_720_0 720p at 1500000 H.264, normal_2160_2 2160p at 9000000 ByteVC2 with no address, "
+                + "lowest_540_1 540p at 868895 HEVC. "));
+        assertTrue(line, line.contains("Its H.264 address is 720x1280, 3072 KB. Its HEVC address is 1080x1920, 5120 KB"));
+    }
+
+    /** A row whose gears are the ones offered isn't listed twice, a long ladder is counted past ten, and an adaptive model is counted. */
+    @Test public void theReportListsTheRowOnlyWhenItKeepsMore() {
+        List<Gear> ladder = new ArrayList<>();
+        for (int i = 0; i < OfflineVideoQuality.MAX_NAMED_GEARS + 2; i++) ladder.add(new Gear("g" + i, 1_000 + i, 0, true));
+        String line = OfflineVideoQuality.offerLine("1", "saves g11", ladder, new Video(ladder));
+        assertFalse(line, line.contains("The row keeps"));
+        assertTrue(line, line.contains("TikTok offered 12 gears: g0 at 1000 H.264, "));
+        assertTrue(line, line.contains(", g9 at 1009 H.264 and 2 more"));
+        assertFalse(line, line.contains("g10"));
+
+        String adaptive = OfflineVideoQuality.offerLine("1", "saves 1080p 1080p", Collections.emptyList(),
+                new DashVideo(gears, modelJson(gears), null));
+        assertTrue(adaptive, adaptive.contains("TikTok offered 0 gears. The row keeps 3 gears: 1080p 1080p at 2400000, "));
+        assertTrue(adaptive, adaptive.endsWith("Its adaptive model lists 3 gears"));
+    }
+
+    /** With Log diagnostics on, the download itself writes that line, by code and never by id. */
+    @Test public void withLogDiagnosticsOnTheSaveWritesItsLine() {
+        switchOn();
+        BaseSettings.DEBUG.save(true);
+        ShadowLog.clear();
+        try {
+            String id = "7441234567890123456";
+            assertEquals(Collections.singletonList(sharp), OfflineVideoQuality.downloadGears(1, gears, aweme(id), video));
+            StringBuilder logs = new StringBuilder();
+            for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+                if (item.tag != null && item.tag.startsWith("morphe:")) logs.append(item.msg).append('\n');
+            }
+            assertTrue(logs.toString(), logs.toString().contains("Offline video " + OfflineVideoQuality.codeOf(id)
+                    + " saves 1080p 1080p instead of 540p 540p. TikTok offered 3 gears: 1080p 1080p at 2400000, "));
+            assertFalse(logs.toString(), logs.toString().contains(id));
+        } finally {
+            BaseSettings.DEBUG.resetToDefault();
+        }
     }
 
     /** The row shows only where the patch hooked the trims, beside the other offline rows, and starts off. */

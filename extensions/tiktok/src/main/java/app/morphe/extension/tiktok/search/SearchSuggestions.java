@@ -34,6 +34,7 @@ public final class SearchSuggestions {
      * banner is built until TikTok restarts with the switch off.
      */
     public static boolean filterRewardsLoaded(boolean loaded) {
+        SearchRewardsCensus.rewardsModuleAsked(loaded);
         return loaded && !shouldHideRewards();
     }
 

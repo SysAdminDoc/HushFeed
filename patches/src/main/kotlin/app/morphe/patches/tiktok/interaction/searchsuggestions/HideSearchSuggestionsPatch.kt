@@ -19,6 +19,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.callThroughLocals
@@ -302,6 +303,35 @@ internal fun MutableMethod.hookDiscoverPage() {
     addInstruction(0, "invoke-static/range {p1 .. p1}, $DISCOVER_EXTENSION->onViewCreated(Landroid/view/View;)V")
 }
 
+internal const val SEARCH_REWARDS_CENSUS = "Lapp/morphe/extension/tiktok/search/SearchRewardsCensus;"
+internal const val SHOP_SEARCH_COIN =
+    "Lcom/ss/android/ugc/aweme/ecommerce/search/pendant/coin/ui/EcSearchCoinAssem;"
+
+/**
+ * The coin pendant over Shop's search results (#522). TikTok's shopping module builds it from
+ * its own config, so none of the search rewards services above is asked first. A real name on a
+ * real class, and its view comes in as onViewCreated's only parameter.
+ */
+internal object ShopSearchCoinViewCreatedFingerprint : Fingerprint(
+    definingClass = SHOP_SEARCH_COIN,
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;"),
+)
+
+/** Hands the pendant's view to the extension before TikTok fills it, which hides it with the switch on. */
+internal fun MutableMethod.hookShopSearchCoin() {
+    addInstruction(0, "invoke-static/range {p1 .. p1}, $SEARCH_REWARDS_CENSUS->hideShopSearchCoin(Landroid/view/View;)V")
+}
+
+/**
+ * From the main window's onCreate, so the search windows opened after it can be recorded for the
+ * export while `Hide search rewards` and `Log diagnostics` are on (#522).
+ */
+internal fun MutableMethod.installSearchRewardsCensus() {
+    addInstruction(0, "invoke-static/range {p0 .. p0}, $SEARCH_REWARDS_CENSUS->install(Landroid/app/Activity;)V")
+}
+
 /**
  * Stops the search page filling itself with things to search for. TikTok asks for suggested
  * words before you have typed anything and shows them as "You might be interested in" and
@@ -330,6 +360,8 @@ val hideSearchSuggestionsPatch = bytecodePatch(
         val hintApplier = SearchHintApplierFingerprint.method
         val defaultHint = DefaultSearchHintFingerprint.method
         val discoverPage = DiscoverViewCreatedFingerprint.method
+        val shopSearchCoin = ShopSearchCoinViewCreatedFingerprint.method
+        val mainWindow = MainActivityOnCreateFingerprint.method
         val hintModel = hintApplier.parameterTypes.single().toString()
         if (classDefBy(hintModel).methods.none {
                 it.name == "<init>" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
@@ -354,6 +386,8 @@ val hideSearchSuggestionsPatch = bytecodePatch(
         // services come straight from their getters, so those take the not-downloaded branch.
         rewardsGetters.forEach { (method, getter) -> method.askBeforeLoadingSearchRewards(getter) }
         coinHotWord.forEach { it.answerLikeTheSwitchedOffHotWordService() }
+        shopSearchCoin.hookShopSearchCoin()
+        mainWindow.installSearchRewardsCensus()
 
         IntermediatePreloadEnableFingerprint.method.guard("const/4 v0, 0x0\n                    return v0")
         nativeGuess.guard("const/4 v0, 0x0\n                    return v0")

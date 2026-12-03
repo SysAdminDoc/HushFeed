@@ -116,6 +116,9 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
     val mutableUser = mutableClassDefBy(PROFILE_USER)
     mutableUser.findMutableMethodOf(mediaType).addCoverGetterHook("coverMediaType(${OBJECT}I)I", objectResult = false)
     mutableUser.findMutableMethodOf(images).addCoverGetterHook("coverImages($OBJECT$LIST)$LIST", objectResult = true)
+
+    // The kept picture full size too (#599).
+    hookEnlargedAvatars()
 }
 
 /** User's getters for the background a profile set, by the readable names its model keeps. */

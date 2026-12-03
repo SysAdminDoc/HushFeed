@@ -524,6 +524,21 @@ public final class LocalOtherProfiles {
         }
     }
 
+    /**
+     * From the full-size picture a tap on a profile's avatar opens (EnlargeAvatarActivity and its
+     * newer EnlargeAvatarOptActivity, #599), once the screen is showing: its AvatarComponentView
+     * and the User it shows. Never throws.
+     */
+    public static void onEnlargedAvatar(View avatar, Object user) {
+        try {
+            if (avatar == null) return;
+            HookStatus.bound(FAMILY, "full-size avatar");
+            show(avatar, Reflect.string(user, "getUid", "uid"), Picture.AVATAR);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not reach the full-size picture", error);
+        }
+    }
+
     private static final class Shown {
         final String uid;
         final Picture kind;

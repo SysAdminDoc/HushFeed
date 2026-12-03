@@ -8,6 +8,9 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import android.graphics.Color;
 import android.os.Looper;
 import android.view.Gravity;
 import android.view.View;
@@ -41,6 +44,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 
 /**
  * Show likes on stories (#586): the story like button's bind puts the story's like count under
@@ -49,6 +53,7 @@ import org.robolectric.annotation.Config;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 public class StoryLikeCountTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -347,6 +352,98 @@ public class StoryLikeCountTest {
         stats.likes = 42;
         frame();
         assertEquals("42", label.getText().toString());
+    }
+
+    /**
+     * #586 on 48.0.4: the count sat in the view tree under the heart but drew nothing. The story's
+     * like slot is a fixed 48dp around the 44dp heart frame, whose 28dp icon is centered, so the
+     * count only had the frame's last few pixels, and its pre-draw listener took the place of
+     * TextView's own, which a scrolling one-line text needs to come into view. Here the slot is
+     * laid out the way 48.0.4 lays it out, and the count has to put white pixels under the icon,
+     * inside the slot.
+     */
+    @Test public void theCountDrawsUnderTheIconInsideTheStorysFixedSlot() {
+        Settings.STORY_LIKE_COUNT.save(true);
+        Activity activity = controller.get();
+        float density = activity.getResources().getDisplayMetrics().density;
+        int slotWidth = Math.round(44 * density);
+        int slotHeight = Math.round(48 * density);
+        int iconSize = Math.round(28 * density);
+        // story_video_digg in a story's bottom bar: the 48dp slot, the column, the 44dp heart
+        // frame and its 28dp icon in the middle.
+        FrameLayout slot = new FrameLayout(activity);
+        LinearLayout storyColumn = new LinearLayout(activity);
+        storyColumn.setOrientation(LinearLayout.VERTICAL);
+        storyColumn.setClipChildren(false);
+        FrameLayout storyHeart = new FrameLayout(activity);
+        storyHeart.setClipChildren(false);
+        storyHeart.addView(new View(activity), new FrameLayout.LayoutParams(iconSize, iconSize, Gravity.CENTER));
+        LinearLayout.LayoutParams frame = new LinearLayout.LayoutParams(slotWidth, slotWidth);
+        frame.gravity = Gravity.END;
+        storyColumn.addView(storyHeart, frame);
+        slot.addView(storyColumn, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+        FrameLayout bar = new FrameLayout(activity);
+        bar.setBackgroundColor(Color.BLACK);
+        bar.addView(slot, new FrameLayout.LayoutParams(slotWidth, slotHeight));
+        activity.setContentView(bar);
+        button.contentView = slot;
+
+        StoryLikeCount.onBound(button, new VideoItemParams(new Story(new Stats(19))));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        TextView label = slot.findViewWithTag(StoryLikeCount.TAG);
+        assertNotNull("no count under the heart", label);
+        assertEquals("19", label.getText().toString());
+        bar.measure(View.MeasureSpec.makeMeasureSpec(slotWidth, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(slotHeight, View.MeasureSpec.EXACTLY));
+        bar.layout(0, 0, slotWidth, slotHeight);
+        frame();
+
+        Bitmap drawn = Bitmap.createBitmap(slotWidth, slotHeight, Bitmap.Config.ARGB_8888);
+        bar.draw(new Canvas(drawn));
+        int iconBottom = (slotWidth + iconSize) / 2;
+        int under = 0;
+        int over = 0;
+        for (int y = 0; y < slotHeight; y++) {
+            for (int x = 0; x < slotWidth; x++) {
+                int pixel = drawn.getPixel(x, y);
+                if (Color.red(pixel) < 200 || Color.green(pixel) < 200 || Color.blue(pixel) < 200) continue;
+                if (y >= iconBottom) under++;
+                else over++;
+            }
+        }
+        assertTrue("the count draws nothing in the slot under the icon", under > 0);
+        assertEquals("the count reaches up over the icon", 0, over);
+
+        assertEquals("starts right under the icon", -(slotWidth - iconSize) / 2,
+                ((LinearLayout.LayoutParams) label.getLayoutParams()).topMargin);
+        assertEquals(iconBottom, label.getTop());
+        assertTrue("the count leaves the slot", label.getBottom() <= slotHeight);
+        assertEquals(Color.WHITE, label.getCurrentTextColor());
+        assertEquals(StoryLikeCount.Label.SHADOW_COLOR, label.getShadowColor());
+        assertEquals(StoryLikeCount.Label.SHADOW_RADIUS, label.getShadowRadius(), 0f);
+        assertEquals(StoryLikeCount.Label.SHADOW_DY, label.getShadowDy(), 0f);
+        assertEquals(Gravity.TOP, label.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
+    }
+
+    @Test public void theGapUnderTheIconComesFromTheFrameAndIconSizes() {
+        Activity activity = controller.get();
+        FrameLayout frame = new FrameLayout(activity);
+        frame.setLayoutParams(new LinearLayout.LayoutParams(44, 44));
+        assertEquals("no icon", -1, StoryLikeCount.Label.gapUnderIcon(frame));
+        View icon = new View(activity);
+        frame.addView(icon, new FrameLayout.LayoutParams(28, 28, Gravity.CENTER));
+        assertEquals(8, StoryLikeCount.Label.gapUnderIcon(frame));
+        icon.setLayoutParams(new FrameLayout.LayoutParams(28, 28, Gravity.BOTTOM));
+        assertEquals(0, StoryLikeCount.Label.gapUnderIcon(frame));
+        FrameLayout.LayoutParams top = new FrameLayout.LayoutParams(28, 28, Gravity.TOP);
+        top.topMargin = 4;
+        icon.setLayoutParams(top);
+        assertEquals(12, StoryLikeCount.Label.gapUnderIcon(frame));
+        icon.setLayoutParams(new FrameLayout.LayoutParams(28, FrameLayout.LayoutParams.MATCH_PARENT));
+        assertEquals("an icon with no fixed size", -1, StoryLikeCount.Label.gapUnderIcon(frame));
+        assertEquals(-1, StoryLikeCount.Label.gapUnderIcon(icon));
+        assertEquals(-1, StoryLikeCount.Label.gapUnderIcon(null));
     }
 
     @Test public void eachStoryGetsItsOwnCountAndNoCountShowsNothing() {

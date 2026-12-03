@@ -16,6 +16,7 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewTreeObserver;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -272,11 +273,35 @@ public final class StoryLikeCount {
         return (tenths / 10) + (tenth == 0 ? "" : "." + tenth) + UNITS[index];
     }
 
-    /** The count under the heart. It follows the story it was last shown and the switch. */
+    /**
+     * The count under the heart. It follows the story it was last shown and the switch.
+     *
+     * <p>TikTok's own count under a feed video's heart is white with a soft shadow (48.0.4's count
+     * style: shadow #4E000000, radius 2, down 2), and this one matches it. The story's like slot is a
+     * fixed 48dp tall around a 44dp heart frame (#586), so the count starts right under the icon,
+     * in the frame's own space below it, and is drawn from its top so the numbers stay inside the
+     * slot even when the line's lower padding is cut off. One line laid out as wide as the label,
+     * never a scrolling one: a scrolling line is drawn in the middle of a very wide layout and only
+     * comes into view through TextView's own pre-draw scroll.
+     */
     @SuppressLint("ViewConstructor")
-    static final class Label extends TextView implements ViewTreeObserver.OnPreDrawListener {
+    static final class Label extends TextView {
+        /** TikTok's feed count shadow (style aby in 48.0.4), in pixels the way the style gives it. */
+        static final int SHADOW_COLOR = 0x4E000000;
+        static final float SHADOW_RADIUS = 2f;
+        static final float SHADOW_DY = 2f;
+        /** How far into the heart frame the count goes when the icon's size can't be read. */
+        private static final int UNKNOWN_GAP_DP = 4;
         private WeakReference<Object> story = new WeakReference<>(null);
         private ViewTreeObserver observer;
+        /**
+         * Rewrites the count before each frame. A listener of its own, never TextView's
+         * onPreDraw, which TextView needs for itself.
+         */
+        private final ViewTreeObserver.OnPreDrawListener eachFrame = () -> {
+            refresh();
+            return true;
+        };
 
         Label(Context context) {
             super(context);
@@ -284,14 +309,15 @@ public final class StoryLikeCount {
             setTextColor(Color.WHITE);
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             setTypeface(Typeface.DEFAULT_BOLD);
-            setGravity(Gravity.CENTER);
-            setSingleLine(true);
+            setGravity(Gravity.TOP | Gravity.CENTER_HORIZONTAL);
+            setMaxLines(1);
+            setHorizontallyScrolling(false);
             setIncludeFontPadding(false);
-            setShadowLayer(dp(2), 0, dp(1), 0x66000000);
+            setShadowLayer(SHADOW_RADIUS, 0, SHADOW_DY, SHADOW_COLOR);
             setVisibility(GONE);
         }
 
-        /** Centered under the heart, as wide as its frame, pulled up into the frame's padding. */
+        /** Centered under the heart, as wide as its frame, pulled up to just under the icon. */
         LinearLayout.LayoutParams under(View heart) {
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -301,8 +327,35 @@ public final class StoryLikeCount {
             if (frame instanceof LinearLayout.LayoutParams) {
                 params.gravity = ((LinearLayout.LayoutParams) frame).gravity;
             }
-            params.topMargin = -dp(4);
+            int gap = gapUnderIcon(heart);
+            params.topMargin = -(gap >= 0 ? gap : dp(UNKNOWN_GAP_DP));
             return params;
+        }
+
+        /**
+         * The empty part of the heart's frame under its icon, from their sizes (48.0.4: a 28dp icon
+         * centered in a 44dp frame, so 8dp), or -1 when they aren't fixed.
+         */
+        static int gapUnderIcon(View heart) {
+            if (!(heart instanceof ViewGroup) || ((ViewGroup) heart).getChildCount() == 0) return -1;
+            ViewGroup.LayoutParams frame = heart.getLayoutParams();
+            View icon = ((ViewGroup) heart).getChildAt(0);
+            ViewGroup.LayoutParams iconParams = icon.getLayoutParams();
+            if (frame == null || iconParams == null || frame.height <= 0 || iconParams.height <= 0
+                    || iconParams.height > frame.height) {
+                return -1;
+            }
+            int free = frame.height - iconParams.height;
+            int gravity = iconParams instanceof FrameLayout.LayoutParams
+                    ? ((FrameLayout.LayoutParams) iconParams).gravity & Gravity.VERTICAL_GRAVITY_MASK
+                    : Gravity.TOP;
+            if (gravity == Gravity.CENTER_VERTICAL) return free / 2;
+            if (gravity == Gravity.BOTTOM) return 0;
+            int below = free;
+            if (iconParams instanceof ViewGroup.MarginLayoutParams) {
+                below -= ((ViewGroup.MarginLayoutParams) iconParams).topMargin;
+            }
+            return Math.max(0, below);
         }
 
         void show(Object story) {
@@ -322,23 +375,17 @@ public final class StoryLikeCount {
         }
 
         @Override
-        public boolean onPreDraw() {
-            refresh();
-            return true;
-        }
-
-        @Override
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
             observer = getViewTreeObserver();
-            observer.addOnPreDrawListener(this);
+            observer.addOnPreDrawListener(eachFrame);
             refresh();
         }
 
         @Override
         protected void onDetachedFromWindow() {
             ViewTreeObserver current = observer != null && observer.isAlive() ? observer : getViewTreeObserver();
-            current.removeOnPreDrawListener(this);
+            current.removeOnPreDrawListener(eachFrame);
             observer = null;
             super.onDetachedFromWindow();
         }

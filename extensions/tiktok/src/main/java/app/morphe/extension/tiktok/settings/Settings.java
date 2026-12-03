@@ -2307,6 +2307,9 @@ public class Settings extends BaseSettings {
     // An Edit on this phone button on someone else's profile: counts, a profile picture and a cover
     // drawn only on this phone, kept by account ID (#549). The counts stay out of settings backups.
     public static final BooleanSetting LOCAL_OTHER_PROFILES = new BooleanSetting("local_other_profiles", FALSE);
+    // Builds whose profile share sheet has Hushfeed's rows get Edit on this phone there; this puts
+    // it back under the @username too (#599).
+    public static final BooleanSetting LOCAL_OTHER_PROFILE_BUTTON = new BooleanSetting("local_other_profile_button", FALSE);
     public static final StringSetting LOCAL_OTHER_PROFILE_VALUES =
             new StringSetting("local_other_profile_values", "", false, false);
     // Long-press a bio to copy it, and copy buttons for a profile's or a video's IDs on the share sheet.

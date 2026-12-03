@@ -3777,3 +3777,11 @@ The bookmark on a video you saved to Favorites and its animation. As patched kee
 TikTok yellow	สีเหลืองของ TikTok
 # context: Settings > Downloads in TikTok Lite, summary of Remove watermark: videos saved with Lite's own download come without TikTok's watermark, and a change reaches the videos Lite loads after it
 Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.	วิดีโอที่คุณบันทึกใน TikTok Lite จะไม่มีลายน้ำ การเปลี่ยนแปลงมีผลกับวิดีโอที่ Lite โหลดหลังจากนั้น
+# context: Toast after Use TikTok's in Edit on this phone, when the open profile already shows TikTok's own values again
+Reset to TikTok's	คืนค่าของ TikTok แล้ว
+# context: Settings > App, a switch right under Local edits on other profiles: Edit on this phone also shows under the @username, not only in the profile's share sheet
+Edit button on profiles	ปุ่มแก้ไขบนโปรไฟล์
+# context: Summary of the row above. The share sheet is the one a profile's share or more button opens
+Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.	แสดง แก้ไขบนโทรศัพท์นี้ ใต้ @ชื่อผู้ใช้ในโปรไฟล์ของคนอื่นด้วย ปุ่มนี้ยังอยู่ในเมนูแชร์ของโปรไฟล์นั้นเสมอ
+# context: Summary of Local edits on other profiles in builds where Edit on this phone sits in a profile's share sheet
+Adds Edit on this phone to the share sheet on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.	เพิ่ม แก้ไขบนโทรศัพท์นี้ ในเมนูแชร์ของโปรไฟล์คนอื่น ตั้งจำนวนผู้ติดตาม กำลังติดตาม และยอดถูกใจ แล้วเลือกรูปโปรไฟล์และภาพปกให้บัญชีนั้น ภาพปกจะแสดงเป็นแบนเนอร์ที่ด้านบนของโปรไฟล์ แม้เจ้าของจะไม่เคยตั้งไว้ก็ตาม ทุกอย่างเก็บไว้ในโทรศัพท์นี้ ไม่มีอะไรส่งไปที่ TikTok และปุ่ม ค่าของ TikTok ในตัวแก้ไขจะคืนโปรไฟล์กลับเป็นแบบเดิม

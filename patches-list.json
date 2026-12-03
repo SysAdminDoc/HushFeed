@@ -12487,6 +12487,15 @@
           "values": null
         },
         {
+          "key": "local_other_profile_button",
+          "title": "Default: local other profile button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "local_profile_verified_badge",
           "title": "Default: local profile verified badge",
           "description": null,

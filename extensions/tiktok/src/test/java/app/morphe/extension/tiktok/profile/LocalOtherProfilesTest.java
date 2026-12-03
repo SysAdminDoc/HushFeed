@@ -136,6 +136,57 @@ public class LocalOtherProfilesTest {
         Settings.SHOW_JOIN_DATE.save(false);
         Settings.SHOW_PROFILE_VIDEO_COUNT.save(false);
         Settings.SHOW_PROFILE_CHANGES.save(false);
+        Settings.LOCAL_OTHER_PROFILE_BUTTON.save(false);
+    }
+
+    /**
+     * Stands in for a relation protocol the patch adds the count bridge to (#600): TikTok's bind
+     * sets on the count view whatever the bridge hands back, and the bridge formats TikTok's
+     * number, takes a local one in its place and remembers the bind, the way the patch's does.
+     */
+    public static class CountProtocol {
+        final String uid;
+        final String component;
+
+        public CountProtocol(String uid, String component) {
+            this.uid = uid;
+            this.component = component;
+        }
+
+        void bind(TextView view, Number number) {
+            view.setText(hushfeedLocalProfileCount(1, number, "-", view));
+        }
+
+        private CharSequence hushfeedLocalProfileCount(int style, Number number, String empty, TextView view) {
+            CharSequence text = String.valueOf(number);
+            if (LocalProfileCounts.enabled()) {
+                Number local = LocalProfileCounts.override(uid, component);
+                if (local != null) text = LocalProfileCounts.choose(text, String.valueOf(local), local, uid, component);
+            }
+            LocalProfileCounts.boundCount(this, style, number, empty, view);
+            return text;
+        }
+    }
+
+    /** The older header's count component, whose bridge sets the text itself (#600). */
+    public static final class OlderCountComponent {
+        final String uid;
+
+        public OlderCountComponent(String uid) {
+            this.uid = uid;
+        }
+
+        void bind(TextView view, CharSequence text) {
+            hushfeedLocalProfileCount(view, text);
+        }
+
+        private void hushfeedLocalProfileCount(TextView view, CharSequence text) {
+            CharSequence shown = text;
+            Number local = LocalProfileCounts.enabled() ? LocalProfileCounts.override(uid, Metric.LIKES.component) : null;
+            if (local != null) shown = LocalProfileCounts.choose(text, "local " + local, local, uid, Metric.LIKES.component);
+            view.setText(shown);
+            LocalProfileCounts.boundOlderCount(this, view, text);
+        }
     }
 
     // ---- counts ----
@@ -494,7 +545,7 @@ public class LocalOtherProfilesTest {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
         idle();
         assertFalse(dialog.isShowing());
-        assertEquals("Saved. Open the profile again.", ShadowToast.getTextOfLatestToast());
+        assertEquals("nothing waits for a reopen", "Saved", ShadowToast.getTextOfLatestToast());
         assertEquals(Integer.valueOf(1200), LocalOtherProfiles.count(NASA, Metric.FOLLOWERS));
         assertNull(LocalOtherProfiles.count(NASA, Metric.LIKES));
 
@@ -503,9 +554,110 @@ public class LocalOtherProfilesTest {
         again.getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
         idle();
         assertFalse(again.isShowing());
-        assertEquals("Reset to TikTok's. Open the profile again.", ShadowToast.getTextOfLatestToast());
+        assertEquals("Reset to TikTok's", ShadowToast.getTextOfLatestToast());
         assertNull(LocalOtherProfiles.count(NASA, Metric.FOLLOWERS));
         assertEquals("", Settings.LOCAL_OTHER_PROFILE_VALUES.get());
+    }
+
+    /** #600: Save and Use TikTok's change the counts on the open profile, and the toast says when a reopen is still needed. */
+    @Test public void savingChangesTheCountsOnTheOpenProfileAndOnlyACoverWaitsForAReopen() throws Exception {
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        LinearLayout header = column();
+        TextView handle = text(header, "@nasa");
+        TextView followers = text(header, "");
+        TextView likes = text(header, "");
+        TextView gone = new TextView(activity);
+        // A subclass, the way a bound owner may extend the class the patch added the bridge to.
+        CountProtocol protocol = new CountProtocol(NASA, Metric.FOLLOWERS.component) { };
+        OlderCountComponent older = new OlderCountComponent(NASA);
+        protocol.bind(followers, 1000);
+        older.bind(likes, "52");
+        new CountProtocol(NASA, Metric.FOLLOWERS.component).bind(gone, 1000);
+        assertEquals("1000", followers.getText().toString());
+        assertEquals("52", likes.getText().toString());
+        FollowStatus.onHeaderText(handle, commonInfo(NASA));
+        idle();
+
+        AlertDialog dialog = openEditorFrom(header);
+        ((EditText) find(dialog, "local_other_profile_followers")).setText("1200");
+        ((EditText) find(dialog, "local_other_profile_likes")).setText("7");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        idle();
+        assertEquals("the open profile shows it at once", "1200", followers.getText().toString());
+        assertEquals("local 7", likes.getText().toString());
+        assertEquals("a count off screen is left for its next bind", "1000", gone.getText().toString());
+        assertEquals("Saved", ShadowToast.getTextOfLatestToast());
+
+        openEditorFrom(header).getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        idle();
+        assertEquals("1000", followers.getText().toString());
+        assertEquals("52", likes.getText().toString());
+        assertEquals("Reset to TikTok's", ShadowToast.getTextOfLatestToast());
+
+        // A cover kept for a profile whose header has no banner shows once the profile opens again.
+        LocalOtherProfiles.keep(context, NASA, LocalOtherProfiles.prepare(
+                new ByteArrayInputStream(png(8, 8, Color.RED)), Picture.COVER));
+        dialog = openEditorFrom(header);
+        ((EditText) find(dialog, "local_other_profile_followers")).setText("3");
+        dialog.getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        idle();
+        assertEquals("3", followers.getText().toString());
+        assertEquals("Saved. Open the profile again.", ShadowToast.getTextOfLatestToast());
+
+        // With the banner on screen, the cover is already there.
+        ImageView background = new ImageView(activity);
+        header.addView(background);
+        LocalOtherProfiles.onCover(background, commonInfo(NASA));
+        idle();
+        openEditorFrom(header).getButton(AlertDialog.BUTTON_POSITIVE).performClick();
+        idle();
+        assertEquals("Saved", ShadowToast.getTextOfLatestToast());
+
+        // TikTok laid the header out around the kept cover, so its own comes back on a reopen.
+        openEditorFrom(header).getButton(AlertDialog.BUTTON_NEUTRAL).performClick();
+        idle();
+        assertEquals("1000", followers.getText().toString());
+        assertEquals("Reset to TikTok's. Open the profile again.", ShadowToast.getTextOfLatestToast());
+
+        // With the switch off nothing is remembered, so a later save changes nothing on screen.
+        Settings.LOCAL_OTHER_PROFILES.save(false);
+        TextView quiet = text(header, "");
+        new CountProtocol(NASA, Metric.FOLLOWERS.component).bind(quiet, 9);
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        save(NASA, "44", "", "");
+        idle();
+        assertEquals("9", quiet.getText().toString());
+        assertEquals("44", followers.getText().toString());
+    }
+
+    /** #599: with the share sheet rows patched in, the page keeps the button only with its own switch on. */
+    @Test public void withTheShareSheetRowsTheButtonLeavesThePageUnlessItsSwitchIsOn() {
+        boolean sheet = SettingsStatus.copyIdsEnabled;
+        try {
+            SettingsStatus.copyIdsEnabled = true;
+            Settings.LOCAL_OTHER_PROFILES.save(true);
+            LinearLayout header = column();
+            TextView handle = text(header, "@nasa");
+            FollowStatus.onHeaderText(handle, commonInfo(NASA));
+            idle();
+            TextView edit = labelIn(header, FollowStatus.EDIT_TAG);
+            assertTrue("off the page by default", edit == null || edit.getVisibility() == View.GONE);
+
+            Settings.LOCAL_OTHER_PROFILE_BUTTON.save(true);
+            FollowStatus.onHeaderText(handle, commonInfo(NASA));
+            idle();
+            edit = labelIn(header, FollowStatus.EDIT_TAG);
+            assertNotNull(edit);
+            assertEquals(View.VISIBLE, edit.getVisibility());
+            assertEquals("Edit on this phone", edit.getText().toString());
+
+            Settings.LOCAL_OTHER_PROFILE_BUTTON.save(false);
+            FollowStatus.onHeaderText(handle, commonInfo(NASA));
+            idle();
+            assertEquals(View.GONE, edit.getVisibility());
+        } finally {
+            SettingsStatus.copyIdsEnabled = sheet;
+        }
     }
 
     @Test public void aPictureKeptWhileTheEditorIsOpenSaysSoInIt() throws Exception {
@@ -555,6 +707,35 @@ public class LocalOtherProfilesTest {
         assertNotNull("beside the own-profile counts editor", fragment.findPreference("local_profile_counts_editor"));
     }
 
+    /** #599: with the share sheet rows, Local edits says where the button is, and a switch right under it puts it back on the page. */
+    @Test public void withTheShareSheetRowsASwitchUnderLocalEditsPutsTheButtonBackOnThePage() {
+        boolean sheet = SettingsStatus.copyIdsEnabled;
+        try {
+            SettingsStatus.copyIdsEnabled = false;
+            assertNull(settings().findPreference(Settings.LOCAL_OTHER_PROFILE_BUTTON.key));
+            SettingsStatus.copyIdsEnabled = true;
+            TikTokPreferenceFragment fragment = settings();
+            SwitchPreference edits = (SwitchPreference) fragment.findPreference(Settings.LOCAL_OTHER_PROFILES.key);
+            String summary = edits.getSummary().toString();
+            assertTrue(summary, summary.startsWith("Adds Edit on this phone to the share sheet on someone else's profile."));
+            assertTrue(summary, summary.contains("Use TikTok's") && summary.contains("nothing is sent to TikTok"));
+            SwitchPreference button = (SwitchPreference) fragment.findPreference(Settings.LOCAL_OTHER_PROFILE_BUTTON.key);
+            assertNotNull(button);
+            assertFalse("off to start with", button.isChecked());
+            assertEquals("Edit button on profiles", button.getTitle());
+            assertTrue(button.getSummary().toString().contains("share sheet"));
+            android.preference.PreferenceGroup group = edits.getParent();
+            assertSame(group, button.getParent());
+            int at = -1;
+            for (int index = 0; index < group.getPreferenceCount(); index++) {
+                if (group.getPreference(index) == edits) at = index;
+            }
+            assertSame("right under Local edits on other profiles", button, group.getPreference(at + 1));
+        } finally {
+            SettingsStatus.copyIdsEnabled = sheet;
+        }
+    }
+
     // ---- helpers ----
 
     private AlertDialog openEditor() {
@@ -562,6 +743,11 @@ public class LocalOtherProfilesTest {
         TextView handle = text(header, "@nasa");
         FollowStatus.onHeaderText(handle, commonInfo(NASA));
         idle();
+        return openEditorFrom(header);
+    }
+
+    /** Taps Edit on this phone in a header FollowStatus already labeled. */
+    private AlertDialog openEditorFrom(LinearLayout header) {
         TextView edit = labelIn(header, FollowStatus.EDIT_TAG);
         assertNotNull(edit);
         assertTrue(edit.performClick());

@@ -938,6 +938,7 @@
       "yellow_private_lists",
       "local_profile_counts",
       "local_other_profiles",
+      "local_other_profile_button",
       "local_profile_verified_badge",
       "hide_own_profile_restriction_notice",
       "local_profile_count_values",
@@ -4101,6 +4102,12 @@
       "key": "local_hide_button_position",
       "type": "string",
       "default": ""
+    },
+    "local_other_profile_button": {
+      "field": "LOCAL_OTHER_PROFILE_BUTTON",
+      "key": "local_other_profile_button",
+      "type": "boolean",
+      "default": false
     },
     "local_other_profile_values": {
       "field": "LOCAL_OTHER_PROFILE_VALUES",

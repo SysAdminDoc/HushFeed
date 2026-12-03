@@ -37,6 +37,7 @@ class LocalProfileCountAnchorsTest {
         private const val TEXT = "Ljava/lang/CharSequence;"
         private const val NUMBER = "Ljava/lang/Number;"
         private const val STRING = "Ljava/lang/String;"
+        private const val TEXT_VIEW = "Landroid/widget/TextView;"
     }
 
     @Test fun `the declared build has one older count bind and four formatter results delivered to profile TextViews`() {
@@ -112,15 +113,22 @@ class LocalProfileCountAnchorsTest {
                 before.forEachIndexed { index, instruction -> if (index != site.index) assertSame(instruction, after[index]) }
                 assertEquals(Opcode.INVOKE_DIRECT, after[site.index].opcode)
                 val call = after[site.index] as FiveRegisterInstruction
-                assertEquals(4, call.registerCount)
+                assertEquals(5, call.registerCount)
                 assertEquals(patched.implementation!!.registerCount - patched.numberOfParameterRegisters, call.registerC)
-                assertEquals(site.registers, listOf(call.registerD, call.registerE, call.registerF))
+                assertEquals(site.registers, listOf(call.registerD, call.registerE, call.registerF, call.registerG))
+                // TikTok's own three arguments go first, as its formatter took them.
+                val stock = original.implementation!!.instructions.toList()[site.index] as FiveRegisterInstruction
+                assertEquals(listOf(stock.registerC, stock.registerD, stock.registerE), listOf(call.registerD, call.registerE, call.registerF))
                 val bridge = after[site.index].getReference<MethodReference>()!!
                 assertEquals(original.definingClass, bridge.definingClass)
-                assertEquals(listOf("I", NUMBER, STRING), bridge.parameterTypes.map(CharSequence::toString))
+                assertEquals(listOf("I", NUMBER, STRING, TEXT_VIEW), bridge.parameterTypes.map(CharSequence::toString))
                 assertEquals(TEXT, bridge.returnType)
                 assertEquals(Opcode.MOVE_RESULT_OBJECT, after[site.index + 1].opcode)
                 assertEquals("setText", after[site.index + 2].getReference<MethodReference>()!!.name)
+                // The view handed over is the one TikTok sets the count on, so Save can bind it again (#600).
+                val setter = after[site.index + 2] as FiveRegisterInstruction
+                assertEquals(setter.registerC, call.registerG)
+                assertNotEquals((after[site.index + 1] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA, call.registerG)
             }
         }
     }
@@ -181,15 +189,30 @@ class LocalProfileCountAnchorsTest {
                 assertEquals(0, sentToTint.registerD)
                 assertEquals(Opcode.MOVE_RESULT_OBJECT, code[tintAt + 1].opcode)
                 assertEquals(0, (code[tintAt + 1] as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA)
-                val shown = code[tintAt + 2]
-                assertEquals(if (legacy) Opcode.INVOKE_VIRTUAL else Opcode.RETURN_OBJECT, shown.opcode)
+                // Every bind, native or local, is kept with the owner and what it was bound from, so
+                // Save in the profile editor can run the count through here again (#600).
+                val firstParameter = bridge.implementation!!.registerCount - bridge.numberOfParameterRegisters
+                val record = code[tintAt + if (legacy) 3 else 2]
+                assertEquals(Opcode.INVOKE_STATIC, record.opcode)
+                assertEquals(if (legacy) "$LOCAL_COUNTS->boundOlderCount(Ljava/lang/Object;$TEXT_VIEW$TEXT)V"
+                    else "$LOCAL_COUNTS->boundCount(Ljava/lang/Object;I$NUMBER$STRING$TEXT_VIEW)V",
+                    record.getReference<MethodReference>().toString())
+                val sentToRecord = record as FiveRegisterInstruction
+                assertEquals((0 until if (legacy) 3 else 5).map { firstParameter + it },
+                    listOf(sentToRecord.registerC, sentToRecord.registerD, sentToRecord.registerE,
+                        sentToRecord.registerF, sentToRecord.registerG).take(sentToRecord.registerCount))
                 if (legacy) {
+                    val shown = code[tintAt + 2]
+                    assertEquals(Opcode.INVOKE_VIRTUAL, shown.opcode)
                     assertEquals("setText", shown.getReference<MethodReference>()!!.name)
                     assertEquals(0, (shown as FiveRegisterInstruction).registerD)
-                    assertEquals(Opcode.RETURN_VOID, code[tintAt + 3].opcode)
+                    assertEquals(Opcode.RETURN_VOID, code[tintAt + 4].opcode)
                 } else {
+                    val shown = code[tintAt + 3]
+                    assertEquals(Opcode.RETURN_OBJECT, shown.opcode)
                     assertEquals(0, (shown as com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction).registerA)
                 }
+                assertEquals(1, code.count { it.getReference<MethodReference>()?.name?.startsWith("bound") == true })
                 // The local text, when chosen, runs straight on into the same tint.
                 val chosen = code.indexOfFirst { it.getReference<MethodReference>()?.name == "choose" }
                 assertEquals(tintAt, chosen + 2)

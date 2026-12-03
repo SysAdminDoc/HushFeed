@@ -450,13 +450,26 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Show chosen counts on your own profile on this phone. Other people see the real counts.",
                     Settings.LOCAL_PROFILE_COUNTS));
             addPreference(new LocalProfileCountsPreference(context));
+            // With Hushfeed's share sheet rows patched in, the button lives in the sheet (#599).
             addPreference(new TogglePreference(context, "Local edits on other profiles",
-                    "Adds an Edit on this phone button under the @username on someone else's profile. "
+                    SettingsStatus.copyIdsEnabled
+                            ? "Adds Edit on this phone to the share sheet on someone else's profile. "
+                            + "Set their follower, following and likes counts, and pick a profile "
+                            + "picture and a cover for them. The cover shows as a banner at the top of "
+                            + "their profile, even if they never set one. It's all kept on this phone, nothing is sent to "
+                            + "TikTok, and Use TikTok's in the editor puts a profile back."
+                            : "Adds an Edit on this phone button under the @username on someone else's profile. "
                             + "Set their follower, following and likes counts, and pick a profile "
                             + "picture and a cover for them. The cover shows as a banner at the top of "
                             + "their profile, even if they never set one. It's all kept on this phone, nothing is sent to "
                             + "TikTok, and Use TikTok's in the editor puts a profile back.",
                     Settings.LOCAL_OTHER_PROFILES));
+            if (SettingsStatus.copyIdsEnabled) {
+                addPreference(new TogglePreference(context, "Edit button on profiles",
+                        "Also shows Edit on this phone under the @username on someone else's profile. "
+                                + "It's in their profile's share sheet either way.",
+                        Settings.LOCAL_OTHER_PROFILE_BUTTON));
+            }
             addPreference(new TogglePreference(context, "Local verified badge",
                     "Show a verified badge on your own profile on this phone. Other people see your real status.",
                     Settings.LOCAL_PROFILE_VERIFIED_BADGE));

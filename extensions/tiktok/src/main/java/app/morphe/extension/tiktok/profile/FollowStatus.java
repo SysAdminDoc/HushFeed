@@ -179,7 +179,8 @@ public final class FollowStatus {
             }
             // TikTok's own count of the account's videos, on any profile, yours included (#519).
             Integer videoCount = Settings.SHOW_PROFILE_VIDEO_COUNT.get() ? videos : null;
-            boolean editable = !own && LocalOtherProfiles.enabled() && LocalOtherProfiles.otherAccount(uid);
+            // Builds with Hushfeed's share sheet rows have the button there instead (#599).
+            boolean editable = !own && LocalOtherProfiles.editable(uid) && LocalOtherProfileEditor.onPage();
             String nickname = Reflect.string(profile, "getNickname", "nickname");
             TextView text = (TextView) view;
             // The item sets its text after this call returns, so read it once the bind is done.

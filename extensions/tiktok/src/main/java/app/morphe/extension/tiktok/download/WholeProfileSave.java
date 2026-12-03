@@ -55,7 +55,7 @@ public final class WholeProfileSave {
     /** The queue label, which is also the kind the start after a closed TikTok names. */
     static final String LABEL = "whole profile";
     /** How long the share sheet gets to close before the save gives up. */
-    static final long SHEET_WAIT_MS = 15_000L;
+    public static final long SHEET_WAIT_MS = 15_000L;
     /** The "same" choice of Whole profile video quality. */
     static final String SAME_QUALITY = "same";
 
@@ -99,9 +99,10 @@ public final class WholeProfileSave {
 
     /**
      * Back to the sheet's own window, which closes a dialog or a popup the way the Back button
-     * does. The profile's window is never sent one, so the profile stays open.
+     * does. The profile's window is never sent one, so the profile stays open. Edit on this phone
+     * in the same sheet closes it this way too (#599).
      */
-    private static void closeSheet(View sheet) {
+    public static void closeSheet(View sheet) {
         sheet.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK));
         sheet.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_UP, KeyEvent.KEYCODE_BACK));
     }

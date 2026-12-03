@@ -68,8 +68,10 @@ internal fun Method.profileCountFormats(): List<ProfileCountFormatSite> {
         val setter = code[at + 2] as? FiveRegisterInstruction ?: return@mapNotNull null
         if (!ref.isCountFormatter() || call.registerCount != 3 || code[at + 2].opcode != Opcode.INVOKE_VIRTUAL ||
             code[at + 2].getReference<MethodReference>()?.isTextSetter() != true || setter.registerCount != 2 ||
-            setter.registerD != result.registerA) return@mapNotNull null
-        ProfileCountFormatSite(at, ref, listOf(call.registerC, call.registerD, call.registerE))
+            setter.registerD != result.registerA || setter.registerC == result.registerA) return@mapNotNull null
+        // The view the setter writes to goes along too, so a saved edit can bind it again (#600).
+        // Only the result register is written before the setter, and it isn't the view.
+        ProfileCountFormatSite(at, ref, listOf(call.registerC, call.registerD, call.registerE, setter.registerC))
     }
 }
 
@@ -120,7 +122,7 @@ private fun uidRead(getter: Method) = """
 internal fun profileCountBridge(owner: String, getter: Method, formatter: MethodReference,
     metric: ProfileCountMetric? = null, identity: LegacyCountIdentity? = null): MutableMethod {
     val legacy = metric == null
-    val parameters = if (legacy) listOf(TEXT_VIEW, TEXT) else listOf("I", NUMBER, STRING)
+    val parameters = if (legacy) listOf(TEXT_VIEW, TEXT) else listOf("I", NUMBER, STRING, TEXT_VIEW)
     val bridge = MutableMethod(ImmutableMethod(owner, BRIDGE,
         parameters.map { ImmutableMethodParameter(it, null, null) }, if (legacy) "V" else TEXT,
         AccessFlags.PRIVATE.value or AccessFlags.SYNTHETIC.value, null, null,
@@ -156,7 +158,16 @@ internal fun profileCountBridge(owner: String, getter: Method, formatter: Method
         invoke-static { p0, v0 }, $PRIVATE_LISTS->tint(Ljava/lang/Object;$TEXT)$TEXT
         move-result-object v0
     """
-    val finish = tint + if (legacy) "invoke-virtual { p1, v0 }, $TEXT_VIEW->setText($TEXT)V\nreturn-void" else "return-object v0"
+    // Each bind is remembered with what it was bound from, so Save in the profile editor can run
+    // the counts on screen through this bridge again and show the edit at once (#600).
+    val finish = tint + if (legacy) """
+        invoke-virtual { p1, v0 }, $TEXT_VIEW->setText($TEXT)V
+        invoke-static { p0, p1, p2 }, $LOCAL_COUNTS->boundOlderCount(Ljava/lang/Object;$TEXT_VIEW$TEXT)V
+        return-void
+    """ else """
+        invoke-static { p0, p1, p2, p3, p4 }, $LOCAL_COUNTS->boundCount(Ljava/lang/Object;I$NUMBER$STRING$TEXT_VIEW)V
+        return-object v0
+    """
     // The newer layout hands over the real number, so Show what changed since your last visit
     // keeps it first; only Local profile counts goes on to swap the text.
     val gate = if (legacy) """
@@ -197,7 +208,7 @@ internal fun MutableMethod.replaceProfileCount(index: Int, registers: List<Int>,
     if (receiver > 15 || registers.any { it !in 0..15 } || AccessFlags.STATIC.isSet(accessFlags)) {
         throw PatchException("$COUNTS: $definingClass->$name cannot encode its owned count arguments")
     }
-    val args = if (legacy) "$TEXT_VIEW$TEXT" else "I$NUMBER$STRING"
+    val args = if (legacy) "$TEXT_VIEW$TEXT" else "I$NUMBER$STRING$TEXT_VIEW"
     replaceInstruction(index, "invoke-direct { p0, ${registers.joinToString(", ") { "v$it" }} }, $definingClass->$BRIDGE($args)${if (legacy) "V" else TEXT}")
 }
 

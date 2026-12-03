@@ -31,11 +31,15 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.comment.StickerCreator;
+import app.morphe.extension.tiktok.download.ScrollLoader;
+import app.morphe.extension.tiktok.download.WholeProfileSave;
 import app.morphe.extension.tiktok.profile.LocalOtherProfiles.Name;
 import app.morphe.extension.tiktok.profile.LocalOtherProfiles.Picture;
 import app.morphe.extension.tiktok.profile.LocalProfileCounts.Metric;
 import app.morphe.extension.tiktok.profile.LocalProfileCounts.SaveResult;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 import java.io.IOException;
@@ -51,7 +55,7 @@ import java.util.Map;
  * puts the profile back at once.
  */
 public final class LocalOtherProfileEditor {
-    static final String EDIT = "Edit on this phone";
+    public static final String EDIT = "Edit on this phone";
     static final String SUMMARY = "Leave a field empty to show TikTok's own value. Only this phone shows "
             + "these, and nothing is sent to TikTok.";
     static final String PICKER_TAG = "hushfeed_local_profile_picker";
@@ -97,6 +101,34 @@ public final class LocalOtherProfileEditor {
             show(activity, uid, handle);
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not open the editor", error);
+        }
+    }
+
+    /**
+     * Whether Edit on this phone also sits under the @username (#599). Builds whose share sheet
+     * gets Hushfeed's rows have it there, so the page keeps it only with its own switch on.
+     */
+    static boolean onPage() {
+        return !SettingsStatus.copyIdsEnabled || Settings.LOCAL_OTHER_PROFILE_BUTTON.get();
+    }
+
+    /**
+     * From Edit on this phone in the share sheet of someone else's profile (#599), with the
+     * button that was tapped: closes the sheet the way Back does, then opens the editor over the
+     * profile once it has focus again. Never throws.
+     */
+    public static void openFromSheet(@Nullable String uid, @Nullable String handle, @Nullable View button) {
+        try {
+            Activity activity = Utils.getVisibleActivity();
+            if (uid == null || handle == null || activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+            HookStatus.bound(LocalOtherProfiles.FAMILY, "share sheet edit");
+            View sheet = button == null ? null : button.getRootView();
+            if (sheet != null && sheet != activity.getWindow().getDecorView()) WholeProfileSave.closeSheet(sheet);
+            ScrollLoader.whenFocused(activity, WholeProfileSave.SHEET_WAIT_MS, () -> {
+                if (!activity.isFinishing() && !activity.isDestroyed()) show(activity, uid, handle);
+            }, () -> Utils.showToastLong(L10n.t("Close the share sheet and try again")));
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not open the editor from the share sheet", error);
         }
     }
 
@@ -190,9 +222,13 @@ public final class LocalOtherProfileEditor {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> save(dialog, uid, editors, names));
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view -> {
                 Context app = activity.getApplicationContext();
+                // TikTok laid the header out around a kept cover, so its own comes back on a reopen.
+                // Everything else shows TikTok's again at once (#600).
+                boolean keptCover = LocalOtherProfiles.hasPicture(app, uid, Picture.COVER);
                 boolean gone = LocalOtherProfiles.reset(app, uid);
-                Utils.showToastShort(gone ? L10n.t(app, "Reset to TikTok's. Open the profile again.")
-                        : L10n.t(app, "Couldn't save these choices. Try again."));
+                Utils.showToastShort(!gone ? L10n.t(app, "Couldn't save these choices. Try again.")
+                        : keptCover ? L10n.t(app, "Reset to TikTok's. Open the profile again.")
+                        : L10n.t(app, "Reset to TikTok's"));
                 if (gone) dialog.dismiss();
             });
         });
@@ -227,8 +263,11 @@ public final class LocalOtherProfileEditor {
         for (Name which : Name.values()) kept.put(which, names.get(which).getText().toString());
         Context app = context.getApplicationContext();
         SaveResult result = LocalOtherProfiles.saveProfile(uid, values, kept);
-        Utils.showToastShort(result == SaveResult.SAVED ? L10n.t(app, "Saved. Open the profile again.")
-                : L10n.t(app, "Couldn't save these choices. Try again."));
+        // Names and counts change on the open profile right away; only a cover the header has no
+        // banner for waits for the profile to open again (#600).
+        Utils.showToastShort(result != SaveResult.SAVED ? L10n.t(app, "Couldn't save these choices. Try again.")
+                : LocalOtherProfiles.coverWaits(app, uid) ? L10n.t(app, "Saved. Open the profile again.")
+                : L10n.t(app, "Saved"));
         if (result == SaveResult.SAVED) dialog.dismiss();
     }
 

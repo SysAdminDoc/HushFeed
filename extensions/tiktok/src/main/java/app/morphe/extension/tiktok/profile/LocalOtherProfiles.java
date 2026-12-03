@@ -103,6 +103,11 @@ public final class LocalOtherProfiles {
         return LocalProfileCounts.validUid(uid) && !uid.equals(SignedInUser.id());
     }
 
+    /** Whether this account's profile gets Edit on this phone: the switch is on and it isn't yours. */
+    public static boolean editable(@Nullable String uid) {
+        return enabled() && otherAccount(uid);
+    }
+
     // ---- counts and names ----
 
     /**
@@ -280,8 +285,12 @@ public final class LocalOtherProfiles {
                 return SaveResult.FAILED;
             }
         }
-        // On the main thread's own queue, where the views it changes live.
-        if (result == SaveResult.SAVED) Utils.runOnMainThread(() -> LocalOtherProfileNames.refresh(uid));
+        // On the main thread's own queue, where the views it changes live. The counts on screen go
+        // through their bridges again, so they change with the names (#600).
+        if (result == SaveResult.SAVED) Utils.runOnMainThread(() -> {
+            LocalOtherProfileNames.refresh(uid);
+            LocalProfileCounts.rebind();
+        });
         return result;
     }
 
@@ -779,6 +788,25 @@ public final class LocalOtherProfiles {
             Picture kind = kinds.get(index);
             Utils.runOnMainThread(() -> show(view, uid, kind));
         }
+    }
+
+    /**
+     * Whether a cover kept for this profile still waits for the profile to open again (#600): one
+     * is kept, and no picture background of that profile is on screen to show it. TikTok lays the
+     * header out with a banner only for a profile that had one when it opened.
+     */
+    static boolean coverWaits(@Nullable Context context, String uid) {
+        if (context == null || !hasPicture(context, uid, Picture.COVER)) return false;
+        synchronized (SHOWN) {
+            for (Map.Entry<View, Shown> entry : SHOWN.entrySet()) {
+                Shown shown = entry.getValue();
+                View view = entry.getKey();
+                if (view != null && shown.kind == Picture.COVER && shown.uid.equals(uid) && view.isAttachedToWindow()) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 
     /** What an AvatarComponentView names its avatars by, the one TikTok shows first. */

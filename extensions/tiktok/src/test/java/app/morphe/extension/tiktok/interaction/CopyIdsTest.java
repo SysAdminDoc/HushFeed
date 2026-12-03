@@ -35,6 +35,8 @@ import org.robolectric.shadows.ShadowToast;
 import java.util.List;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.profile.LocalOtherProfileEditor;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -587,6 +589,67 @@ public class CopyIdsTest {
             SettingsStatus.advancedDownloadsEnabled = advanced;
             Settings.SAVE_WHOLE_PROFILE.resetToDefault();
         }
+    }
+
+    /** #599: someone else's profile sheet gets Edit on this phone, and it opens the editor once the sheet is gone. */
+    @Test public void aProfileSheetOpensEditOnThisPhoneForSomeoneElseOnly() {
+        boolean follow = SettingsStatus.followStatusEnabled;
+        try {
+            SettingsStatus.followStatusEnabled = true;
+            SignedInUser.idForTests = "6800000000000000001";
+            assertFalse("off by default", labels(CopyIds.targetsOf(profile("6812345678901234567", "nasa")))
+                    .contains(LocalOtherProfileEditor.EDIT));
+            Settings.LOCAL_OTHER_PROFILES.save(true);
+            List<CopyIds.Target> targets = CopyIds.targetsOf(profile("6812345678901234567", "nasa"));
+            CopyIds.Target edit = targets.get(labels(targets).indexOf(LocalOtherProfileEditor.EDIT));
+            assertNotNull(edit.tap);
+            assertFalse("your own profile", labels(CopyIds.targetsOf(profile("6800000000000000001", "me")))
+                    .contains(LocalOtherProfileEditor.EDIT));
+            assertFalse("a video's sheet", labels(CopyIds.targetsOf(video("7312345678901234567")))
+                    .contains(LocalOtherProfileEditor.EDIT));
+            SettingsStatus.followStatusEnabled = false;
+            assertFalse("without Show follow status", labels(CopyIds.targetsOf(profile("6812345678901234567", "nasa")))
+                    .contains(LocalOtherProfileEditor.EDIT));
+            SettingsStatus.followStatusEnabled = true;
+
+            owner.visible().windowFocusChanged(true);
+            Utils.setActivity(activity);
+            FrameLayout panel = panel();
+            CopyIds.onSharePackage(profile("6812345678901234567", "nasa"));
+            CopyIds.onSharePanel(panel);
+            idle();
+            TextView button = findText(panel, "Edit on this phone");
+            assertNotNull(button);
+            // The sheet holds focus until it closes; the editor waits for the profile to get it back.
+            owner.windowFocusChanged(false);
+            assertTrue(button.performClick());
+            idle();
+            assertNull(ShadowAlertDialog.getLatestDialog());
+            owner.windowFocusChanged(true);
+            idle();
+            AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestDialog();
+            assertNotNull(dialog);
+            assertTrue(dialog.isShowing());
+            assertNotNull("the editor says whose profile it is", findText(dialog.getWindow().getDecorView(), "@nasa"));
+            dialog.dismiss();
+        } finally {
+            Settings.LOCAL_OTHER_PROFILES.resetToDefault();
+            SignedInUser.idForTests = null;
+            SettingsStatus.followStatusEnabled = follow;
+            Utils.setActivity(null);
+        }
+    }
+
+    private static TextView findText(View root, String text) {
+        if (root instanceof TextView && text.contentEquals(((TextView) root).getText())) return (TextView) root;
+        if (root instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) root;
+            for (int index = 0; index < group.getChildCount(); index++) {
+                TextView found = findText(group.getChildAt(index), text);
+                if (found != null) return found;
+            }
+        }
+        return null;
     }
 
     private static List<String> labels(List<CopyIds.Target> targets) {

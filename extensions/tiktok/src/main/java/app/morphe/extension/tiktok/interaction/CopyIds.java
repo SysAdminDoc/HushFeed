@@ -38,6 +38,8 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.AccountCountry;
 import app.morphe.extension.tiktok.download.WholeProfileSave;
+import app.morphe.extension.tiktok.profile.LocalOtherProfileEditor;
+import app.morphe.extension.tiktok.profile.LocalOtherProfiles;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -389,6 +391,12 @@ public final class CopyIds {
             if (account != null && AccountCountry.onProfiles()) {
                 String secUid = Reflect.string(user, "getSecUid", "secUid");
                 targets.add(new Target(SHOW_COUNTRY, () -> AccountCountry.tell(account, secUid)));
+            }
+            // Local edits on other profiles opens its editor from here, after the sheet closes (#599).
+            String handle = account == null ? null : Reflect.string(user, "getUniqueId", "uniqueId");
+            if (handle != null && LocalOtherProfiles.editable(account)) {
+                targets.add(new Target(LocalOtherProfileEditor.EDIT,
+                        (Tap) button -> LocalOtherProfileEditor.openFromSheet(account, handle, button)));
             }
             if (user != null && WholeProfileSave.enabled()) {
                 targets.add(new Target(SAVE_WHOLE_PROFILE, (Tap) button -> WholeProfileSave.start(user, button)));

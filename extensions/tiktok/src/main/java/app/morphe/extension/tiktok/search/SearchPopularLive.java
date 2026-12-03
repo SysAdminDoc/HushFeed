@@ -72,7 +72,7 @@ public final class SearchPopularLive {
      * the search page names while this switch is on, TikTok's own answer for everything else.
      */
     static Object filter(String key, Object nativeValue) {
-        if (key == null || !shouldHide() || !pageSwitches.contains(key) || !namesLive(key)) return nativeValue;
+        if (key == null || !shouldHide() || !pageNames(key) || !namesLive(key)) return nativeValue;
         Object off = off(nativeValue);
         if (ANSWERED.add(key)) {
             Logger.printDebug(() -> "Popular LIVE: answered " + key + " off (TikTok said " + nativeValue + ")");
@@ -82,12 +82,27 @@ public final class SearchPopularLive {
 
     /** Whether a switch's name has a word starting with "live": show_popular_live, liveCard. */
     static boolean namesLive(String key) {
+        return hasWordStarting(key, "live");
+    }
+
+    /**
+     * Whether a switch's name has a word starting with one of {@code starts}, its words split at
+     * underscores and at each capital: search_coin_task, incentiveBanner.
+     */
+    static boolean hasWordStarting(String key, String... starts) {
         if (key == null) return false;
         String spaced = key.replaceAll("([a-z0-9])([A-Z])", "$1_$2").toLowerCase(Locale.ROOT);
         for (String word : spaced.split("[^a-z0-9]+")) {
-            if (word.startsWith("live")) return true;
+            for (String start : starts) {
+                if (word.startsWith(start)) return true;
+            }
         }
         return false;
+    }
+
+    /** Whether the search page's address, as TikTok read it last, names this switch. */
+    static boolean pageNames(String key) {
+        return key != null && pageSwitches.contains(key);
     }
 
     /** "Off" in the type TikTok answered with, so the template reads it the way it reads its own. */

@@ -360,7 +360,7 @@ For one-app recording on Android 14 or newer, unreleased builds keep TikTok in t
 
 ### A photo post saved as a video still has TikTok's watermark
 
-A post that's one photo with a sound has no video on TikTok's servers, so TikTok's own Download builds one on your phone and adds its logo, the creator's handle and an end card. Choose Download image for a clean copy of the photo. Or turn on **Save photo posts as a video** under **Hushfeed settings > Downloads**, and Download video makes the MP4 itself from the original photo and the post's sound, with no marks.
+A photo post has no video on TikTok's servers, so TikTok's own Download as video builds one on your phone and adds its logo, the creator's handle and an end card. While **Remove watermark** is on (it starts on), Hushfeed makes that video itself from the post's photos and sound, with no marks. A post with a live photo in it still goes to TikTok's own render, and so does every photo post once **Remove watermark** is off. With **Download original photos** on, Download as video saves the original photos instead. Choose Download image for a clean copy of the photo, or turn on **Save photo posts as a video** under **Hushfeed settings > Downloads** to have Download video make the MP4 too.
 
 ### A LIVE bid or a payment fails
 

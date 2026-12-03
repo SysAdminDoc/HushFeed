@@ -115,6 +115,45 @@ internal fun MutableMethod.injectDownloadNameHook(pathField: FieldReference, awe
     )
 }
 
+/** The extension call that names the folder a photo post video's gallery copy really went to. */
+internal const val GALLERY_VIDEO_FOLDER =
+    "$EXTENSION_CLASS_DESCRIPTOR->galleryVideoFolder(Ljava/lang/String;)Ljava/lang/String;"
+
+/**
+ * Where the gallery copy step of TikTok's photo post video keeps the folder it looks in (#605):
+ * the move-result-object of its first call that takes nothing and returns a String, TikTok's
+ * DCIM/Camera path. Throws when there's none or when something jumps to right after it.
+ */
+internal fun planGalleryFolderLook(method: MutableMethod): Int {
+    val instructions = method.implementation?.instructions?.toList()
+        ?: throw PatchException("Downloads: ${method.definingClass} has no code.")
+    val call = instructions.indexOfFirst { instruction ->
+        instruction.opcode == Opcode.INVOKE_STATIC && instruction.getReference<MethodReference>()?.let {
+            it.parameterTypes.isEmpty() && it.returnType == "Ljava/lang/String;"
+        } == true
+    }
+    val kept = call + 1
+    if (call < 0 || kept >= instructions.size || instructions[kept].opcode != Opcode.MOVE_RESULT_OBJECT) {
+        throw PatchException("Downloads: the photo post video's gallery copy no longer asks for its folder.")
+    }
+    if (kept + 1 < instructions.size && instructions[kept + 1].location.labels.isNotEmpty()) {
+        throw PatchException("Downloads: something in the photo post video's gallery copy jumps past its folder.")
+    }
+    return kept
+}
+
+/** The extension turns TikTok's DCIM/Camera into the video folder, in the register it's kept in. */
+internal fun MutableMethod.lookInVideoFolderAt(kept: Int) {
+    val folder = getInstruction<OneRegisterInstruction>(kept).registerA
+    addInstructions(
+        kept + 1,
+        """
+            invoke-static/range { v$folder .. v$folder }, $GALLERY_VIDEO_FOLDER
+            move-result-object v$folder
+        """,
+    )
+}
+
 /**
  * Checks the four instructions the download path redirect is about to delete.
  *
@@ -572,6 +611,10 @@ val downloadsPatch = bytecodePatch(
             }.first()
             replaceInstruction(collectionIndex, "invoke-static {}, $EXTENSION_CLASS_DESCRIPTOR->getVideoCollectionUri()Landroid/net/Uri;")
         }
+
+        // TikTok's photo post video looks for its gallery copy where the redirect above no
+        // longer puts it (#605).
+        PhotoVideoGalleryCopyFingerprint.method.apply { lookInVideoFolderAt(planGalleryFolderLook(this)) }
 
         PhotoMediaStoreInsertFingerprint.method.apply {
             val collectionIndex = findInstructionIndicesReversedOrThrow {

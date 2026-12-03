@@ -46,6 +46,20 @@ public class DownloadsPatch {
         return path;
     }
 
+    private static final String TIKTOK_CAMERA_FOLDER = "/DCIM/Camera/";
+
+    /**
+     * The folder TikTok's photo post video (Download as video) looks in for the copy it just put
+     * in the gallery (#605). TikTok looks in DCIM/Camera, the copy goes to the video folder set
+     * here, so the look found nothing and TikTok said the download failed with the video saved.
+     * Any other folder TikTok names is left alone.
+     */
+    public static String galleryVideoFolder(String tiktokFolder) {
+        if (tiktokFolder == null || !tiktokFolder.endsWith(TIKTOK_CAMERA_FOLDER)) return tiktokFolder;
+        String root = tiktokFolder.substring(0, tiktokFolder.length() - TIKTOK_CAMERA_FOLDER.length());
+        return root + "/" + getVideoDownloadPath() + "/";
+    }
+
     public static android.net.Uri getVideoCollectionUri() {
         String path = getVideoDownloadPath();
         return DownloadDestination.collectionUri(path, true);

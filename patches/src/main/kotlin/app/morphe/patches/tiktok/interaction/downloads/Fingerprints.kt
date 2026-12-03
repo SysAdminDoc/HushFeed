@@ -63,6 +63,18 @@ internal object VideoDownloadUriFingerprint : Fingerprint(
     strings = listOf("/", "/Camera", "/Camera/", "video/mp4"),
 )
 
+/**
+ * The step of TikTok's photo post video (Download as video) that copies the finished video to the
+ * gallery and then looks for the copy in DCIM/Camera (#605). The download path redirect puts it
+ * in the video folder instead, so the look found nothing and TikTok reported a failure.
+ */
+internal object PhotoVideoGalleryCopyFingerprint : Fingerprint(
+    name = "call",
+    returnType = "Ljava/lang/Object;",
+    parameters = emptyList(),
+    strings = listOf("copyToMediaGallery path=", "copyToMediaGallery empty or canceled path="),
+)
+
 internal object AwemeGetVideoFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;",
     name = "getVideo",

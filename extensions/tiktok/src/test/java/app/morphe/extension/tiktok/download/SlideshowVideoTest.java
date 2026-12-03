@@ -50,11 +50,12 @@ public class SlideshowVideoTest {
     @Rule public final SettingsContextRule settings = new SettingsContextRule();
     private final List<CountDownLatch> holds = new ArrayList<>();
     private final Set<String> ownIds = new java.util.HashSet<>();
-    private boolean previousAsVideo, previousOriginals, previousPaused, previousAdvanced;
+    private boolean previousAsVideo, previousOriginals, previousPaused, previousAdvanced, previousWatermark;
     private int previousSeconds;
 
     @Before public void setUp() throws Exception {
         drainPool();
+        previousWatermark = Settings.REMOVE_DOWNLOAD_WATERMARK.savedValue();
         previousAsVideo = Settings.DOWNLOAD_PHOTOS_AS_VIDEO.savedValue();
         previousSeconds = Settings.PHOTO_VIDEO_SECONDS.savedValue();
         previousOriginals = Settings.DOWNLOAD_ORIGINAL_PHOTOS.savedValue();
@@ -77,6 +78,7 @@ public class SlideshowVideoTest {
         } finally {
             videoIds().removeAll(ownIds);
             photoIds().removeAll(ownIds);
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(previousWatermark);
             Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(previousAsVideo);
             Settings.PHOTO_VIDEO_SECONDS.save(previousSeconds);
             Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(previousOriginals);
@@ -273,8 +275,12 @@ public class SlideshowVideoTest {
         var one = post("slideshow-off-one", List.of(photo("https://example.com/one")));
         var two = post("slideshow-off-two", List.of(photo("https://example.com/one"), photo("https://example.com/two")));
         Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(false);
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
         assertFalse(OriginalPhotos.startImageAsVideo(one));
         assertFalse(OriginalPhotos.startPhotos(two, Set.of(0, 1), true));
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+        assertFalse("Remove watermark leaves the photo picker's save alone",
+                OriginalPhotos.startPhotos(two, Set.of(0, 1), true));
 
         Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(true);
         setPaused(true);
@@ -311,6 +317,34 @@ public class SlideshowVideoTest {
         assertNull(MediaJobScheduler.job("photo video " + ordinary.getAid()));
         assertNull(MediaJobScheduler.job("photo video " + live.getAid()));
         assertNull(ShadowAlertDialog.getLatestAlertDialog());
+    }
+
+    /**
+     * #605: on default settings (Save photo posts as a video off) Download as video ran TikTok's
+     * render, which stamps its logo, the handle and an end card. Remove watermark has Hushfeed
+     * make the video instead, unless Download original photos takes that save.
+     */
+    @Test public void removeWatermarkMakesTheVideoTikToksRenderWouldStamp() throws Exception {
+        holdWorkers();
+        Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(false);
+        assertTrue(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+        var post = post("slideshow-clean", List.of(photo("https://example.com/one"), photo("https://example.com/two")));
+
+        assertTrue("Hushfeed takes Download as video", OriginalPhotos.startImageAsVideo(post));
+        MediaJobScheduler.Job job = MediaJobScheduler.job("photo video " + post.getAid());
+        assertNotNull(job);
+        assertEquals("photo video", job.record.kind);
+        assertEquals("one video of them", 1, job.record.files);
+        assertNull("no photo save beside it", MediaJobScheduler.job("photos " + post.getAid()));
+        assertTrue(job.cancel());
+
+        Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(true);
+        var originals = post("slideshow-clean-originals", List.of(photo("https://example.com/one")));
+        assertTrue(OriginalPhotos.startImageAsVideo(originals));
+        assertNull("Download original photos keeps the save it had",
+                MediaJobScheduler.job("photo video " + originals.getAid()));
+        assertNotNull(MediaJobScheduler.job("photos " + originals.getAid()));
+        assertTrue(MediaJobScheduler.job("photos " + originals.getAid()).cancel());
     }
 
     @Test public void downloadVideoOnAOnePhotoPostQueuesThePhotoVideo() throws Exception {

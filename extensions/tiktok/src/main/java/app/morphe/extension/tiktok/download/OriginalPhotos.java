@@ -13,6 +13,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.L10n;
 import java.io.File;
 import java.util.ArrayList;
@@ -150,9 +151,11 @@ public final class OriginalPhotos {
      *
      * <p>With Save photo posts as a video on, Hushfeed makes that video itself, without the
      * logo and end card TikTok's render adds. Otherwise Download original photos saves the image.
+     * With neither on, Remove watermark still has Hushfeed make the video (#605): TikTok's render
+     * is the watermarked copy, the one Share, Download, Download as video saved.
      */
     public static boolean startImageAsVideo(Object aweme) {
-        boolean asVideo = SlideshowVideo.enabled();
+        boolean asVideo = SlideshowVideo.enabled() || cleanImageVideo();
         if (!asVideo && !Settings.DOWNLOAD_ORIGINAL_PHOTOS.get()) return false;
         Object info = Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo");
         // Keep the null-info video path outside this Photo Mode conversion hook.
@@ -161,6 +164,16 @@ public final class OriginalPhotos {
         if (raw instanceof List<?> && anyChosenIsLive(aweme, null)) return false;
         if (asVideo) return SlideshowVideo.start(aweme, null);
         return savePhotos(aweme, Utils.getContext(), null, true);
+    }
+
+    /**
+     * Remove watermark's video for TikTok's Download as video, unless Download original photos
+     * already takes that save. TikTok's own render also checked DCIM/Camera for its copy after
+     * Downloads put it in the video folder, so it said the download failed with the video saved.
+     */
+    private static boolean cleanImageVideo() {
+        return SettingsStatus.advancedDownloadsEnabled && !Settings.DOWNLOAD_ORIGINAL_PHOTOS.get()
+                && DownloadsPatch.shouldRemoveWatermark();
     }
 
     /**

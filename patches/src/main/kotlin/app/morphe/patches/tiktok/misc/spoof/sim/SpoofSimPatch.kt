@@ -169,6 +169,12 @@ val simSpoofPatch = bytecodePatch(
         // What the image loader below Fresco saw, for the report with Log diagnostics on (#415).
         // Each one that's missing is left out, since it only adds report lines.
         val imageRoutes = planImageRouteHooks { classDefByOrNull(it) }
+        // #607: the region request reads the SIM country and carrier only once the phone says a
+        // SIM is ready, so with no SIM card the preset never reached it. Its own ready checks
+        // are found here, before the first write, so a build that moved them fails by name.
+        val simStates = planSimStateHooks(
+            RegionRequestFingerprint.matchAllOrNull()?.map { it.originalMethod } ?: emptyList(),
+        ) { classDefByOrNull(it) }
 
         val replacements = mapOf(
             "getSimCountryIso" to "getCountryIso",
@@ -261,6 +267,10 @@ val simSpoofPatch = bytecodePatch(
         mutableClassDefBy(FEED_COMPOSER).findMutableMethodOf(feedAddresses.method).writeFeedAddressHook()
         imageRoutes.forEach { hook ->
             mutableClassDefBy(hook.method.definingClass).findMutableMethodOf(hook.method).writeImageRouteHook(hook.spec)
+        }
+        // Last, so each method is counted again after the string hooks above moved its code.
+        simStates.forEach { hook ->
+            mutableClassDefBy(hook.method.definingClass).findMutableMethodOf(hook.method).writeSimStateHooks(hook.gates)
         }
     }
 }

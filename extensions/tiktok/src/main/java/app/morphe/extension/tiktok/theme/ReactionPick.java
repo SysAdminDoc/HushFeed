@@ -245,6 +245,34 @@ public final class ReactionPick {
         }
     }
 
+    /**
+     * The badge TikTok's home screen made ahead of time for resource [id], filled with the picked
+     * accent when [id] is one of the badges. The bottom bar's Inbox count and dot come from that
+     * cache (PreDrawableInflate), which inflates them at launch, before {@link #tintBadges} runs,
+     * and hands out the very drawable it made or a copy of it, so the tint never reached them and
+     * the bar's count stayed red while the Inbox rows took the accent. Never throws.
+     */
+    @Nullable
+    public static Drawable homeBadge(@Nullable Drawable drawable, int id) {
+        if (drawable == null) return null;
+        try {
+            Plan known = plan();
+            if (known == null || known.badgeColor == NO_COLOR) return drawable;
+            for (int badge : known.badges) {
+                if (badge != id) continue;
+                if (fill(drawable, known.badgeColor)) {
+                    HookStatus.bound(HOOK_FAMILY, "home badge");
+                } else {
+                    HookStatus.missingMember(HOOK_FAMILY, "shape", "home", Integer.toHexString(id));
+                }
+                break;
+            }
+        } catch (Throwable failure) {
+            HookStatus.threw(HOOK_FAMILY, "home badge", failure);
+        }
+        return drawable;
+    }
+
     /** Fills [badge], a shape, with [rgb] in the state it shares, and says whether it was one. */
     static boolean fill(@Nullable Drawable badge, int rgb) {
         if (!(badge instanceof GradientDrawable)) return false;

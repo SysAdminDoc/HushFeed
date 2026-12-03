@@ -16,6 +16,7 @@ import static org.junit.Assert.fail;
 import android.content.res.Resources;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
+import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
@@ -318,6 +319,55 @@ public class ReactionPickTest {
         ReactionPick.tintBadges(resources);
         assertTrue("a badge the build lacks stays in Hushfeed's report, not TikTok's crash",
                 HookStatus.missing(ReactionPick.HOOK_FAMILY).toString().contains("'badges' hook"));
+    }
+
+    @Test public void aBadgeTheHomeScreenMadeBeforeTheTintTakesTheAccentWhenTheBarAsksForIt() {
+        GradientDrawable made = new GradientDrawable();
+        made.setColor(0xFF000000 | RED);
+        Drawable.ConstantState shared = made.getConstantState();
+        assertNotNull(shared);
+        GradientDrawable madeAhead = (GradientDrawable) shared.newDrawable();
+        Resources base = RuntimeEnvironment.getApplication().getResources();
+        @SuppressWarnings("deprecation")
+        Resources resources = new Resources(base.getAssets(), base.getDisplayMetrics(), base.getConfiguration()) {
+            @Override public Drawable getDrawable(int id, Theme theme) {
+                if (id == 21) return shared.newDrawable();
+                throw new NotFoundException(Integer.toHexString(id));
+            }
+        };
+        ReactionPick.setPlanForTests(new ReactionPick.Plan(Collections.emptyMap(), Collections.emptyMap(),
+                new int[]{21, 22}, BLUE));
+        ReactionPick.tintBadges(resources);
+        assertEquals("the tint alone leaves a badge made before it in TikTok's red (the bar's Inbox count)",
+                0xFF000000 | RED, painted(madeAhead));
+
+        assertSame(madeAhead, ReactionPick.homeBadge(madeAhead, 21));
+        assertEquals("handed to the bar, it takes the accent", 0xFF000000 | BLUE, painted(madeAhead));
+
+        GradientDrawable notABadge = new GradientDrawable();
+        notABadge.setColor(0xFF000000 | RED);
+        assertSame(notABadge, ReactionPick.homeBadge(notABadge, 30));
+        assertEquals("anything else the cache hands out stays as TikTok made it", 0xFF000000 | RED, painted(notABadge));
+        assertNull(ReactionPick.homeBadge(null, 21));
+        ColorDrawable flat = new ColorDrawable(0xFF000000 | RED);
+        assertSame(flat, ReactionPick.homeBadge(flat, 22));
+        assertTrue("a badge that isn't a shape is reported", HookStatus.missing(ReactionPick.HOOK_FAMILY).toString()
+                .contains("shape home#" + Integer.toHexString(22)));
+
+        ReactionPick.setPlanForTests(new ReactionPick.Plan(Collections.emptyMap(), Collections.emptyMap(),
+                new int[0], -1));
+        GradientDrawable asPatched = new GradientDrawable();
+        asPatched.setColor(0xFF000000 | RED);
+        ReactionPick.homeBadge(asPatched, 21);
+        assertEquals("As patched changes nothing", 0xFF000000 | RED, painted(asPatched));
+    }
+
+    /** The color [badge] draws with: one pixel of it, drawn. */
+    private static int painted(GradientDrawable badge) {
+        Bitmap bitmap = Bitmap.createBitmap(4, 4, Bitmap.Config.ARGB_8888);
+        badge.setBounds(0, 0, 4, 4);
+        badge.draw(new Canvas(bitmap));
+        return bitmap.getPixel(2, 2);
     }
 
     @Test public void openingAnAssetTheBuildLacksStillThrowsForLottieToCatch() {

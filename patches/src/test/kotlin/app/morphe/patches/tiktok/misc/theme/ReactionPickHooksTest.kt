@@ -145,6 +145,65 @@ class ReactionPickHooksTest {
     }
 
     @Test
+    fun `each declared build's home screen hands its tab badges to the extension before the bar gets them`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val cache = classes(apk).singleOrNull { it.type == PRE_DRAWABLE_INFLATE }
+            assertNotNull("$version: no $PRE_DRAWABLE_INFLATE", cache)
+            val getter = cache!!.preDrawableGetter()
+            assertNotNull("$version: no (int, Context) getter that falls back to Context.getDrawable", getter)
+            getter!!
+            val before = getter.implementation!!.instructions.toList()
+            val returns = before.indices.filter { before[it].opcode == Opcode.RETURN_OBJECT }
+            assertTrue("$version: the getter has two returns (cached copy, then made ahead or loaded)", returns.size >= 2)
+            val id = getter.implementation!!.registerCount - 2
+
+            val hooked = MutableMethod(getter)
+            val landings = hooked.implementation!!.instructions.filterIsInstance<BuilderOffsetInstruction>()
+                .associateWith { it.target.location.instruction }
+            assertTrue("$version: something branches straight to a return", landings.values.any { it?.opcode == Opcode.RETURN_OBJECT })
+            hooked.passHomeBadgesThroughReactionPick()
+            val after = hooked.implementation!!.instructions.toList()
+            assertEquals("$version: two instructions per return", code(before).size + 2 * returns.size, code(after).size)
+            val hookedReturns = after.indices.filter { after[it].opcode == Opcode.RETURN_OBJECT }
+            assertEquals(returns.size, hookedReturns.size)
+            for (at in hookedReturns) {
+                val returned = (after[at] as OneRegisterInstruction).registerA
+                val call = after[at - 2] as FiveRegisterInstruction
+                assertEquals("$version: the extension's call right before return $at", Opcode.INVOKE_STATIC, call.opcode)
+                val reference = call.getReference<MethodReference>()!!
+                assertEquals(REACTION_PICK_EXTENSION, reference.definingClass)
+                assertEquals("homeBadge", reference.name)
+                assertEquals(listOf("Landroid/graphics/drawable/Drawable;", "I"), reference.parameterTypes.map(Any::toString))
+                assertEquals("$version: what's returned and the id asked for", listOf(returned, id), listOf(call.registerC, call.registerD))
+                assertEquals(Opcode.MOVE_RESULT_OBJECT, after[at - 1].opcode)
+                assertEquals(returned, (after[at - 1] as OneRegisterInstruction).registerA)
+            }
+            assertEquals(
+                "$version: TikTok's own code round the hooks",
+                code(before).map { it.opcode },
+                code(after.filterIndexed { index, _ -> hookedReturns.none { index == it - 2 || index == it - 1 } }).map { it.opcode },
+            )
+            for ((branch, target) in landings) {
+                val now = branch.target.location.instruction
+                if (target?.opcode == Opcode.RETURN_OBJECT) {
+                    assertEquals("$version: a branch to a return runs the hook first", Opcode.INVOKE_STATIC, now?.opcode)
+                    assertEquals("homeBadge", now!!.getReference<MethodReference>()!!.name)
+                } else {
+                    assertSame("$version: a branch still lands where TikTok aimed it", target, now)
+                }
+            }
+            assertNoNewProblems(version, getter, hooked)
+            assertEquals(
+                "$version: only one getter of that shape takes the hook",
+                1,
+                cache.methods.count { it.returnType == "Landroid/graphics/drawable/Drawable;" && it.parameterTypes.map(Any::toString) == listOf("I", "Landroid/content/Context;") &&
+                    it.implementation?.instructions?.any { i -> i.getReference<MethodReference>()?.name == "getDrawable" } == true },
+            )
+        }
+    }
+
+    @Test
     fun `the line the extension reads names files each declared build has`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)

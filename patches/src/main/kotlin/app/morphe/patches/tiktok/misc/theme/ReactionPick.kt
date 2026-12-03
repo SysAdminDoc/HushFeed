@@ -18,6 +18,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
 import app.morphe.util.returnEarly
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -26,6 +27,7 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -44,6 +46,13 @@ private const val ASSET_MANAGER = "Landroid/content/res/AssetManager;"
 private const val DRAWABLE = "Landroid/graphics/drawable/Drawable;"
 private const val REACTION_OPEN = "$REACTION_PICK_EXTENSION->open(${ASSET_MANAGER}Ljava/lang/String;)Ljava/io/InputStream;"
 private const val REACTION_ICON = "$REACTION_PICK_EXTENSION->icon(${DRAWABLE}I)$DRAWABLE"
+private const val REACTION_HOME_BADGE = "$REACTION_PICK_EXTENSION->homeBadge(${DRAWABLE}I)$DRAWABLE"
+
+/**
+ * TikTok's home screen drawable cache. It makes the bottom bar's Inbox count and dot at launch and
+ * hands them to the tab when it builds a badge.
+ */
+internal const val PRE_DRAWABLE_INFLATE = "Lcom/ss/android/ugc/aweme/homepage/ui/inflate/PreDrawableInflate;"
 
 /** The index of every `AssetManager.open(String)` call in these instructions. */
 internal fun List<Instruction>.assetOpens(): List<Int> = indices.filter { index ->
@@ -131,6 +140,54 @@ internal fun MutableMethod.keepTuxIconThroughReactionPick(keep: TuxIconKeep) {
 }
 
 /**
+ * The home screen cache's getter for one drawable, `(int id, Context)`: the one that falls back to
+ * `Context.getDrawable(id)` when nothing was made ahead (LIZ on 48.0.4). Its sibling with the same
+ * signature only copies what's cached and goes through this one, so it isn't it.
+ */
+internal fun ClassDef.preDrawableGetter(): Method? = methods.singleOrNull { method ->
+    !AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == DRAWABLE &&
+        method.parameterTypes.map(Any::toString) == listOf("I", "Landroid/content/Context;") &&
+        method.implementation?.instructions?.any { instruction ->
+            instruction.getReference<MethodReference>()?.let {
+                it.definingClass == "Landroid/content/Context;" && it.name == "getDrawable" &&
+                    it.parameterTypes.map(Any::toString) == listOf("I")
+            } == true
+        } == true
+}
+
+/**
+ * Hands each drawable the home screen cache's getter returns, with the id it was asked for, to the
+ * extension, and returns what comes back, so the bottom bar's Inbox count and dot take the accent
+ * the Inbox rows already take (#591). Each hook takes over its return's label, so a branch to the
+ * return runs it too.
+ */
+internal fun MutableMethod.passHomeBadgesThroughReactionPick() {
+    val instructions = implementation!!.instructions.toList()
+    val id = implementation!!.registerCount - 2
+    if (AccessFlags.STATIC.isSet(accessFlags) || id < 1) {
+        throw PatchException("Accent color: the home screen's drawable getter isn't the one this patch read.")
+    }
+    if (instructions.any { it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == id }) {
+        throw PatchException("Accent color: the home screen's drawable getter reuses the id it was asked for.")
+    }
+    val returns = instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }
+    if (returns.isEmpty()) throw PatchException("Accent color: the home screen's drawable getter has no return.")
+    for ((index, instruction) in returns.sortedByDescending { it.index }) {
+        val drawable = (instruction as OneRegisterInstruction).registerA
+        if (maxOf(drawable, id) > 15) {
+            throw PatchException("Accent color: the home screen's drawable getter returns past v15, which the hook can't name.")
+        }
+        addInstructionsAtControlFlowLabel(
+            index,
+            """
+                invoke-static { v$drawable, v$id }, $REACTION_HOME_BADGE
+                move-result-object v$drawable
+            """,
+        )
+    }
+}
+
+/**
  * The line the extension reads (ReactionPick.patchedFacts): the colors this patch left the like
  * heart, the save bookmark and the follow plus in, and the files that draw them and the unread
  * badges on this build. [accent] is null when the follow plus follows the wallpaper, which leaves
@@ -186,6 +243,8 @@ internal fun reactionPickPatch(active: () -> Boolean, facts: (String?) -> String
         if (imageLoaders.isEmpty()) throw PatchException("Accent color: couldn't find where Lottie opens an animation's pictures.")
         val keep = classDefByOrNull(TUX_ICON_DRAWABLE)?.tuxIconConstructor()?.tuxIconKeep()
             ?: throw PatchException("Accent color: couldn't find where TikTok's icon drawable keeps its picture.")
+        classDefByOrNull(PRE_DRAWABLE_INFLATE)?.preDrawableGetter()
+            ?: throw PatchException("Accent color: couldn't find where TikTok's home screen hands out the tab badges it made ahead.")
         classDefByOrNull(REACTION_PICK_EXTENSION)?.methods?.singleOrNull { it.name == "patchedFacts" }
             ?: throw PatchException("Accent color: the extension has no place for the icon colors' file list.")
 
@@ -193,6 +252,7 @@ internal fun reactionPickPatch(active: () -> Boolean, facts: (String?) -> String
             match.method.openAssetsThroughReactionPick(match.method.implementation!!.instructions.toList().assetOpens())
         }
         (mutableClassDefBy(TUX_ICON_DRAWABLE).tuxIconConstructor() as MutableMethod).keepTuxIconThroughReactionPick(keep)
+        (mutableClassDefBy(PRE_DRAWABLE_INFLATE).preDrawableGetter() as MutableMethod).passHomeBadgesThroughReactionPick()
         mutableClassDefBy(REACTION_PICK_EXTENSION).methods.single { it.name == "patchedFacts" }.writeReactionPickFacts(line)
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,

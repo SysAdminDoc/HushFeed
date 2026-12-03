@@ -84,8 +84,11 @@ import app.morphe.patches.tiktok.interaction.quality.requireGearCodecField
 import app.morphe.patches.tiktok.interaction.quality.requirePlayerGearSetter
 import app.morphe.patches.tiktok.misc.comment.BIO_EDITOR_CLASSES
 import app.morphe.patches.tiktok.misc.comment.CommentInputLimitFingerprint
+import app.morphe.patches.tiktok.misc.comment.HashtagCapFingerprint
 import app.morphe.patches.tiktok.misc.comment.REPOST_NOTE_INPUTS
+import app.morphe.patches.tiktok.misc.comment.UploadRecoverViewFingerprint
 import app.morphe.patches.tiktok.misc.comment.bioLimitConstants
+import app.morphe.patches.tiktok.misc.comment.hashtagCapCalls
 import app.morphe.patches.tiktok.misc.comment.lengthFilterConstructions
 import app.morphe.patches.tiktok.misc.comment.repostNoteInputFingerprints
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -1298,8 +1301,9 @@ class TikTokPatchAnchorsMatchFixturesTest {
     /**
      * Lift text length limits: the comment keyboard's limit getter, the length filters each
      * repost note box builds (two alternatives in the video repost and reply boxes, one in the
-     * LIVE repost note box) and the bio editor's three comparisons with 160, on every declared
-     * build. The getter and both filter classes are R8 names that move each build.
+     * LIVE repost note box), the bio editor's three comparisons with 160, the post editor's
+     * hashtag cap getter and the upload failure banner's one read of it, on every declared build.
+     * The getters and both filter classes are R8 names that move each build.
      */
     @Test
     fun `length limit hooks resolve on every declared build`() {
@@ -1329,6 +1333,19 @@ class TikTokPatchAnchorsMatchFixturesTest {
                 }
             }
             assertEquals("${apk.name}: bio limit comparisons", 4, bioSites)
+
+            // #593: the post editor's hashtag cap (5 on accounts in TikTok's hashtag limit test).
+            val hashtagCaps = taken(HashtagCapFingerprint)
+            assertEquals("${apk.name}: hashtag cap getter", 1, hashtagCaps.size)
+            val hashtagCap = hashtagCaps.single()
+            assertTrue("${apk.name}: the hashtag cap getter returns",
+                hashtagCap.implementation!!.instructions.any { it.opcode == Opcode.RETURN })
+            val banners = taken(UploadRecoverViewFingerprint)
+            assertEquals("${apk.name}: upload failure banner", 1, banners.size)
+            val banner = banners.single().implementation!!.instructions.toList()
+            val reads = banner.hashtagCapCalls(hashtagCap.definingClass, hashtagCap.name)
+            assertEquals("${apk.name}: the upload failure banner's hashtag cap reads", 1, reads.size)
+            assertEquals("${apk.name}: the banner keeps the cap it reads", Opcode.MOVE_RESULT, banner[reads.single() + 1].opcode)
         }
     }
 

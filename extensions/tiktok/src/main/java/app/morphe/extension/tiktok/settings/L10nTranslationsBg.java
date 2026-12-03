@@ -3075,8 +3075,8 @@ final class L10nTranslationsBg {
                 "Позволява на LIVE да запълни екрана до горния ръб. Лентата на състоянието се връща, когато излезеш от LIVE. Плъзни надолу отгоре, за да я видиш за момент.");
         table.put("Let a LIVE reach the top edge with the clock and status icons over it, instead of a black strip. Hide the status bar in LIVE rooms takes them away instead.",
                 "Позволява на LIVE да стига до горния ръб, с часовника и иконите за състояние върху него, вместо черна ивица. „Скриване на лентата на състоянието в LIVE стаите“ вместо това ги премахва.");
-        table.put("Let comments, repost notes and your bio run past the length TikTok's app stops at. TikTok's servers can still turn down a long one.",
-                "Позволява коментарите, бележките към повторните публикации и биото ти да са по-дълги, отколкото приложението на TikTok разрешава. Сървърите на TikTok пак може да отхвърлят твърде дълъг текст.");
+        table.put("Let comments, repost notes and your bio run past the length TikTok's app stops at, and captions carry more hashtags than its cap. TikTok's servers can still turn down a long text or a post with many hashtags.",
+                "Позволява коментарите, бележките към повторните публикации и биото ти да са по-дълги, отколкото приложението на TikTok разрешава, а описанията да съдържат повече хаштагове от лимита му. Сървърите на TikTok пак може да отхвърлят твърде дълъг текст или публикация с много хаштагове.");
         table.put("Let other apps play until a video starts",
                 "Оставяне на другите приложения да свирят, докато не започне видео");
         table.put("Let screenshots, screen recording and Circle to Search work on TikTok again. Restart TikTok to apply this.",

@@ -11740,7 +11740,7 @@
   "checks": [
    {
     "id": "injected",
-    "what": "The patched dex routes the comment, repost note and bio limits through LengthLimits and the patch registered itself. (The dex-string steps show the extension class or constant is shipped, the whole extension is kept in the dex; the registered-switch step is what shows the patch ran.)",
+    "what": "The patched dex routes the comment, repost note and bio limits and the post editor's hashtag cap through LengthLimits and the patch registered itself. (The dex-string steps show the extension class or constant is shipped, the whole extension is kept in the dex; the registered-switch step is what shows the patch ran.)",
     "steps": [
      {
       "apk": "dex-string",

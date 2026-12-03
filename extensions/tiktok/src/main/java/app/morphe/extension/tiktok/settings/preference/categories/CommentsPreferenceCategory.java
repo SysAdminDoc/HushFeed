@@ -451,8 +451,9 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(
                     context,
                     "Lift text length limits",
-                    "Let comments, repost notes and your bio run past the length TikTok's app stops at. "
-                            + "TikTok's servers can still turn down a long one.",
+                    "Let comments, repost notes and your bio run past the length TikTok's app stops at, "
+                            + "and captions carry more hashtags than its cap. TikTok's servers can still "
+                            + "turn down a long text or a post with many hashtags.",
                     Settings.LIFT_LENGTH_LIMITS
             ));
         }

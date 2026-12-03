@@ -46,6 +46,7 @@ Every Hushfeed release, newest first.
 * With `Local edits on other profiles` on, tapping the profile picture of someone you picked one for opens your picture full size, not the one they set (#599).
 * The profile picture you pick for someone also shows on their Inbox row, at the top of your chat with them and beside their messages there. Group chats keep their own picture (#599).
 * `Edit on this phone` has two new fields, `Display name` and `Username`. What you type shows instead of their name and @username on their profile, in its top bar, on their Inbox row and over your chat with them. Only your phone shows it. Mentions, shares, a copied @username or link and searches still use their real name and @username, and their verified badge stays where it is. Leave a field empty, or clear it, and TikTok's own shows again right away. `Pause Hushfeed` shows TikTok's too (#599).
+* `Lift text length limits` also lifts the hashtag cap TikTok's app puts on captions on some accounts, where it stops you at 5. With it on, a # typed past the cap stays and pasted hashtags aren't stripped. The app also stops holding the post back before it's sent, so your caption goes out as you wrote it. TikTok's servers can still turn down a post with too many hashtags (#593).
 
 ### Bug Fixes
 

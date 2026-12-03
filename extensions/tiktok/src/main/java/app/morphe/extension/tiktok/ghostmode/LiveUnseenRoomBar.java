@@ -38,6 +38,8 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.BioMentions;
+import app.morphe.extension.tiktok.live.LiveMenuSheet;
+import app.morphe.extension.tiktok.live.LivePipRecord;
 import app.morphe.extension.tiktok.live.LiveRecordChip;
 import app.morphe.extension.tiktok.live.LiveRoomInfo;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
@@ -59,6 +61,10 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * is answered, and then the start comes from the room's ID, which carries the time the room was
  * made in its top 32 bits, the way a post ID does. The viewer count is the one TikTok loaded with
  * the room, written whole when Show exact counts or Show exact LIVE viewer counts is on.
+ *
+ * <p>With the LIVE controls patch in the build, the pill ends in the small window's three dots,
+ * which open Hushfeed's LIVE menu over the room (#554): stream quality, Record, Copy username and
+ * Share. TikTok's own room buttons need the enter, so a room watched unseen has none of them.
  *
  * <p>Redrawn with Ghost mode's eye ({@link LiveUnseenButton}), once a second. Main thread only.
  */
@@ -82,6 +88,8 @@ public final class LiveUnseenRoomBar {
     private static final int TOP_DP = 8;
     private static final int GAP_DP = 6;
     private static final int PICTURE_DP = 28;
+    /** The menu button at the pill's end, a tap target as tall as the host's picture. */
+    private static final int MENU_DP = 28;
     private static final int NAME_MAX_DP = 160;
     private static final int NAME_SP = 13;
     private static final int LINE_SP = 11;
@@ -94,6 +102,8 @@ public final class LiveUnseenRoomBar {
     private static WeakReference<Activity> pausedOn = new WeakReference<>(null);
     /** The host the bar on screen shows, which a tap opens. */
     private static Host drawnHost;
+    /** The room the bar on screen shows, which its menu button opens Hushfeed's menu for. */
+    private static WeakReference<Object> drawnRoom = new WeakReference<>(null);
     /** Whether the bar on screen is laid out for the small window, or null before it's laid out. */
     private static Boolean drawnSmall;
     private static boolean noImageView;
@@ -176,6 +186,10 @@ public final class LiveUnseenRoomBar {
         if (!Boolean.valueOf(small).equals(drawnSmall)) shape(text, small);
         if (host != null && !host.equals(drawnHost)) drawHost(pill, host);
         pill.setVisibility(host == null ? View.GONE : View.VISIBLE);
+        drawnRoom = new WeakReference<>(host == null ? null : room);
+        View menu = pill.getChildAt(2);
+        int menuShown = host != null && menuOffered() ? View.VISIBLE : View.GONE;
+        if (menu.getVisibility() != menuShown) menu.setVisibility(menuShown);
         if (!line.contentEquals(text.getText())) text.setText(line);
         text.setVisibility(line.isEmpty() ? View.GONE : View.VISIBLE);
         place(bar, small);
@@ -185,9 +199,13 @@ public final class LiveUnseenRoomBar {
         bar.setVisibility(hidden ? View.INVISIBLE : View.VISIBLE);
     }
 
-    /** The room's activity is pausing: the bar goes, unless the room carries on in the small window. */
+    /**
+     * The room's activity is pausing: the bar goes, unless the room carries on in the small window,
+     * and its menu closes either way.
+     */
     static void paused(Activity activity) {
         pausedOn = new WeakReference<>(activity);
+        LiveMenuSheet.dismiss();
         if (!inPictureInPicture(activity)) remove();
     }
 
@@ -199,7 +217,10 @@ public final class LiveUnseenRoomBar {
         View bar = barReference.get();
         barReference = new WeakReference<>(null);
         drawnHost = null;
+        drawnRoom = new WeakReference<>(null);
         drawnSmall = null;
+        // Its menu acts on the room the bar showed, which has left the screen.
+        if (bar != null) LiveMenuSheet.dismiss();
         if (bar != null && bar.getParent() instanceof ViewGroup) ((ViewGroup) bar.getParent()).removeView(bar);
     }
 
@@ -339,6 +360,14 @@ public final class LiveUnseenRoomBar {
         return intent;
     }
 
+    /**
+     * Opens the host's profile page, not the profile card a room TikTok entered shows (#554). That
+     * card is built on the room's DataChannel, which only the enter fills, and the first thing it
+     * does is ask TikTok's LIVE server for {@code /webcast/room/profile_card/} with the room's ID,
+     * the host's ID and the viewer's own account, then log {@code livesdk_live_profile_card_show}
+     * for the room: a request only someone in the room makes. The page asks for the profile with
+     * no room attached, and Ghost mode's profile visit switch covers it.
+     */
     private static void openHost(View pill) {
         Host host = drawnHost;
         Intent intent = profileIntent(pill.getContext(), host == null ? null : host.handle);
@@ -348,6 +377,30 @@ public final class LiveUnseenRoomBar {
             pill.getContext().startActivity(intent);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not open the LIVE host's profile", failure);
+        }
+    }
+
+    /**
+     * Whether the host's pill carries the button for Hushfeed's LIVE menu (#554), the one the small
+     * window's button opens (#413): with the LIVE controls patch in the build, which brings the
+     * menu. Full screen only, since the pill is.
+     */
+    static boolean menuOffered() {
+        return SettingsStatus.liveControlsEnabled;
+    }
+
+    /**
+     * Opens Hushfeed's menu for the room the bar shows, over the room in its own window: stream
+     * quality, Record, Copy username and Share. TikTok draws none of its own room buttons for a
+     * room watched unseen, and the menu sends nothing, so the room stays unentered.
+     */
+    private static void openMenu(View button) {
+        Object room = drawnRoom.get();
+        Context context = button.getContext();
+        if (room == null || !(context instanceof Activity)) return;
+        button.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        if (LiveMenuSheet.showOver((Activity) context, room)) {
+            HookStatus.bound(LiveUnseen.HOOK_FAMILY, "LIVE menu over a room watched unseen");
         }
     }
 
@@ -394,6 +447,20 @@ public final class LiveUnseenRoomBar {
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         nameParams.setMarginStart(SettingsUi.dp(activity, 8));
         pill.addView(name, nameParams);
+
+        // Hushfeed's LIVE menu, the small window's three dots, at the pill's end where TikTok's
+        // own room has its Follow button. A tap on it is its own, not the profile's.
+        ImageView menu = new ImageView(activity);
+        menu.setImageDrawable(LivePipRecord.menuIcon().loadDrawable(activity));
+        menu.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        menu.setContentDescription(L10n.t("Hushfeed menu"));
+        SettingsUi.markAsButton(menu);
+        menu.setOnClickListener(LiveUnseenRoomBar::openMenu);
+        menu.setVisibility(View.GONE);
+        int dots = SettingsUi.dp(activity, MENU_DP);
+        LinearLayout.LayoutParams menuParams = new LinearLayout.LayoutParams(dots, dots);
+        menuParams.setMarginStart(SettingsUi.dp(activity, 6));
+        pill.addView(menu, menuParams);
         bar.addView(pill, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 

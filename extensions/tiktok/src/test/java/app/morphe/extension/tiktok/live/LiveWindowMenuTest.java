@@ -12,6 +12,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.app.Application;
+import android.app.Dialog;
 import android.app.PendingIntent;
 import android.app.RemoteAction;
 import android.content.ClipboardManager;
@@ -673,6 +674,57 @@ public class LiveWindowMenuTest {
         LiveWindowMenuActivity quality = Robolectric.buildActivity(LiveWindowMenuActivity.class).setup().get();
         tagged(quality.getWindow().getDecorView(), LiveWindowMenu.QUALITY).performClick();
         assertEquals("the first quality row switches the player to it", List.of("origin"), player.switched);
+    }
+
+    /**
+     * #554: a full-screen LIVE Ghost mode watches unseen opens the same menu over the room, in a
+     * dialog of the room's own window. No screen of its own starts, so the room never pauses (a
+     * pause stops its recording), Previous LIVE stays the small window's, and a row acts and closes it.
+     */
+    @Test public void aFullScreenRoomsMenuOpensOverItInItsOwnWindowAndActs() {
+        ReflectionHelpers.setStaticField(LivePipRecord.class, "previousInMenu", true);
+        try {
+            assertTrue(LivePipRecord.menuHasPrevious());
+            assertTrue(LiveMenuSheet.showOver(activity, room));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Dialog dialog = LiveMenuSheet.shownForTests();
+            assertNotNull(dialog);
+            assertTrue(dialog.isShowing());
+            assertNull("no screen over the room", Shadows.shadowOf(activity).getNextStartedActivity());
+            assertNull(Shadows.shadowOf((Application) RuntimeEnvironment.getApplication()).getNextStartedActivity());
+            View decor = dialog.getWindow().getDecorView();
+            assertNull("Previous LIVE is the small window's", tagged(decor, LiveWindowMenu.LIVE_PREVIOUS));
+            assertEquals(List.of("# Stream quality", "Original", "720p *", "360p", "Record",
+                            "Copy username @some.host", "Share"),
+                    names(LiveWindowMenu.screenRows(room, LivePipRecord.RECORD, true, "hd")).subList(0, 7));
+
+            tagged(decor, LiveWindowMenu.COPY).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertFalse("a row closes the menu", dialog.isShowing());
+            ClipboardManager clipboard = (ClipboardManager) RuntimeEnvironment.getApplication()
+                    .getSystemService(Context.CLIPBOARD_SERVICE);
+            assertEquals("some.host", clipboard.getPrimaryClip().getItemAt(0).getText().toString());
+
+            assertTrue(LiveMenuSheet.showOver(activity, room));
+            tagged(LiveMenuSheet.shownForTests().getWindow().getDecorView(), LiveWindowMenu.QUALITY).performClick();
+            assertEquals("the first quality row switches the player to it", List.of("origin"), player.switched);
+
+            // The room leaving the screen closes it.
+            assertTrue(LiveMenuSheet.showOver(activity, room));
+            Dialog again = LiveMenuSheet.shownForTests();
+            LiveMenuSheet.dismiss();
+            assertFalse(again.isShowing());
+            assertNull(LiveMenuSheet.shownForTests());
+        } finally {
+            ReflectionHelpers.setStaticField(LivePipRecord.class, "previousInMenu", false);
+            LiveMenuSheet.dismiss();
+        }
+    }
+
+    @Test public void aFullScreenMenuWithNoRoomSaysToReopenTheLive() {
+        assertFalse(LiveMenuSheet.showOver(activity, null));
+        assertNull(LiveMenuSheet.shownForTests());
+        assertEquals("No LIVE found. Reopen the LIVE.", ShadowToast.getTextOfLatestToast());
     }
 
     @Test public void theMenuWithNoLiveInTheWindowClosesAtOnce() {

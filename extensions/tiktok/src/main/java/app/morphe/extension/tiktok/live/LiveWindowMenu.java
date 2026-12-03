@@ -33,7 +33,8 @@ import java.util.Set;
  * the way TikTok's picker ends up doing), Record or Stop, the host's username, Share, and the
  * quality recordings are saved at. Nothing goes to TikTok: the switch is the player's own, and
  * the rest stays on the phone. A video's small window opens the same menu with its own rows
- * ({@link #feedRows}). Main thread only.
+ * ({@link #feedRows}), and so does a full-screen LIVE Ghost mode watches unseen
+ * ({@link #screenRows}). Main thread only.
  */
 final class LiveWindowMenu {
     private LiveWindowMenu() {
@@ -141,6 +142,18 @@ final class LiveWindowMenu {
                 rows.add(new Row(RECORD_QUALITY, L10n.t(LiveRecordQuality.LABELS[i]), null,
                         LiveRecordQuality.VALUES[i], i == saved, true));
             }
+        }
+        return rows;
+    }
+
+    /**
+     * The menu over a full-screen LIVE Ghost mode watches unseen (#554): the small window's rows
+     * but Previous LIVE, which moves the window's own room.
+     */
+    static List<Row> screenRows(Object room, int state, boolean canSwitch, String playing) {
+        List<Row> rows = new ArrayList<>();
+        for (Row row : rows(room, state, canSwitch, playing)) {
+            if (row.kind != LIVE_PREVIOUS) rows.add(row);
         }
         return rows;
     }

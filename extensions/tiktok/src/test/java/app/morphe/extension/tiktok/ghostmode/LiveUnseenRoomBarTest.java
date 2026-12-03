@@ -22,6 +22,7 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.live.LiveMenuSheet;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -44,6 +45,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowDialog;
 
 /** #554: a LIVE watched unseen still shows its host, how long it's been on and how many watch. */
 @RunWith(RobolectricTestRunner.class)
@@ -263,6 +265,56 @@ public class LiveUnseenRoomBarTest {
             LiveUnseenRoomBar.refresh(activity, page);
             assertNull(bar(content));
         } finally {
+            activity.finish();
+        }
+    }
+
+    /**
+     * #554: with the LIVE controls patch in the build, the host's pill ends in the small window's
+     * menu button, which opens Hushfeed's LIVE menu over the room in its own window and enters
+     * nothing. Without that patch there's no button, and the pill still opens the profile.
+     */
+    @Test public void theHostsPillOpensHushfeedsLiveMenuOnlyWithTheLiveControls() throws Exception {
+        on();
+        boolean controls = SettingsStatus.liveControlsEnabled;
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        LiveUnseenTest.RoomPage page = new LiveUnseenTest.RoomPage(activity, ROOM);
+        User owner = new User(7_000_000_001L, "Some Host");
+        owner.username = "some.host";
+        page.room.owner = owner;
+        page.room.userCount = 1_234;
+        LiveUnseenTest.Interceptor enter = new LiveUnseenTest.Interceptor(ENTER);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(enter, "chain"));
+            SettingsStatus.liveControlsEnabled = false;
+            LiveUnseenRoomBar.refresh(activity, page);
+            LinearLayout pill = (LinearLayout) bar(content).getChildAt(0);
+            assertEquals("Some Host", ((TextView) pill.getChildAt(1)).getText().toString());
+            View menu = pill.getChildAt(2);
+            assertEquals("no menu without the LIVE controls", View.GONE, menu.getVisibility());
+
+            SettingsStatus.liveControlsEnabled = true;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertEquals(View.VISIBLE, menu.getVisibility());
+            assertEquals("Hushfeed menu", menu.getContentDescription().toString());
+            assertTrue(menu.performClick());
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Dialog dialog = ShadowDialog.getLatestDialog();
+            assertNotNull("the menu opened", dialog);
+            assertTrue(dialog.isShowing());
+            assertNull("not the profile, and no screen over the room",
+                    Shadows.shadowOf(activity).getNextStartedActivity());
+            assertTrue("nothing was sent", enter.sentWith.isEmpty());
+            assertEquals(1, LiveUnseen.heldForTests());
+
+            // The room leaving the screen closes the menu with the bar.
+            LiveUnseenRoomBar.paused(activity);
+            assertFalse(dialog.isShowing());
+            assertNull(bar(content));
+        } finally {
+            SettingsStatus.liveControlsEnabled = controls;
+            LiveMenuSheet.dismiss();
             activity.finish();
         }
     }

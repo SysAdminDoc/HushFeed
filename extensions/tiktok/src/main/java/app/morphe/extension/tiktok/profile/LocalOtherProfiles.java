@@ -539,6 +539,30 @@ public final class LocalOtherProfiles {
         }
     }
 
+    /**
+     * From a message avatar's load (#599), the small round picture of an Inbox row, a chat's top
+     * bar and each message: the view TikTok's loader draws into and the account it loads, or null
+     * for a group's picture, which takes ours off a reused row. Never throws.
+     */
+    public static void onMessageAvatar(Object view, @Nullable String uid) {
+        try {
+            if (!(view instanceof View)) return;
+            HookStatus.bound(FAMILY, "message avatar");
+            show((View) view, uid, Picture.AVATAR);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not reach a message avatar", error);
+        }
+    }
+
+    /**
+     * From a message avatar's load that names no account (a group's picture, or one loaded by its
+     * address alone): takes ours off the view, since the loader may have shown someone's before.
+     * Never throws.
+     */
+    public static void onAccountlessAvatar(Object view) {
+        onMessageAvatar(view, null);
+    }
+
     private static final class Shown {
         final String uid;
         final Picture kind;

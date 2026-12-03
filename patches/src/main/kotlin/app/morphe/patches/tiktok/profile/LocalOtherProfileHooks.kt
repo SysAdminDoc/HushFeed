@@ -117,8 +117,9 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
     mutableUser.findMutableMethodOf(mediaType).addCoverGetterHook("coverMediaType(${OBJECT}I)I", objectResult = false)
     mutableUser.findMutableMethodOf(images).addCoverGetterHook("coverImages($OBJECT$LIST)$LIST", objectResult = true)
 
-    // The kept picture full size too (#599).
+    // The kept picture full size and in messages too (#599).
     hookEnlargedAvatars()
+    hookMessageAvatars()
 }
 
 /** User's getters for the background a profile set, by the readable names its model keeps. */

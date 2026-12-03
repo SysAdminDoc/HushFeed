@@ -10,9 +10,11 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 import android.graphics.Color;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.view.View;
+import android.widget.ImageView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -39,7 +41,7 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 
 /**
- * #599: a kept profile picture on the full-size screen, on this phone only.
+ * #599: a kept profile picture on the full-size screen and on message avatars, on this phone only.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(manifest = Config.NONE, sdk = 28, qualifiers = "en-rUS")
@@ -118,6 +120,59 @@ public class LocalOtherProfileSurfacesTest {
         assertNull(big.getForeground());
         LocalOtherProfiles.onEnlargedAvatar(null, user(NASA));
         assertTrue(String.join(" ", HookStatus.report()).contains(LocalOtherProfiles.FAMILY + ": "));
+    }
+
+    @Test public void aKeptPictureShowsOnMessageAvatarsAndAGroupTakesItOff() throws Exception {
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        keepAvatar();
+        ImageView row = new ImageView(activity);
+        Drawable stock = new ColorDrawable(Color.GREEN);
+        row.setForeground(stock);
+        LocalOtherProfiles.onMessageAvatar(row, NASA);
+        assertTrue(overlayOn(row).round);
+
+        // The same view reused for a group (no account) or someone else gives it up.
+        LocalOtherProfiles.onMessageAvatar(row, null);
+        assertSame(stock, row.getForeground());
+        LocalOtherProfiles.onMessageAvatar(row, NASA);
+        overlayOn(row);
+        LocalOtherProfiles.onMessageAvatar(row, "1234");
+        assertSame(stock, row.getForeground());
+        LocalOtherProfiles.onMessageAvatar(row, "me");
+        assertSame(stock, row.getForeground());
+        // A load by a picture's address alone names no account either.
+        LocalOtherProfiles.onMessageAvatar(row, NASA);
+        overlayOn(row);
+        LocalOtherProfiles.onAccountlessAvatar(row);
+        assertSame(stock, row.getForeground());
+        // A loader whose view isn't a View is left alone.
+        LocalOtherProfiles.onMessageAvatar("not a view", NASA);
+        LocalOtherProfiles.onAccountlessAvatar("not a view");
+
+        // The chat's top bar and its messages each have their own view.
+        ImageView message = new ImageView(activity);
+        LocalOtherProfiles.onMessageAvatar(message, NASA);
+        LocalOtherProfiles.onMessageAvatar(row, NASA);
+        overlayOn(message);
+        overlayOn(row);
+
+        // Pause Hushfeed shows TikTok's, and so does the switch off.
+        PausedProcess.set(true);
+        LocalOtherProfiles.onMessageAvatar(row, NASA);
+        assertSame(stock, row.getForeground());
+        PausedProcess.set(false);
+        Settings.LOCAL_OTHER_PROFILES.save(false);
+        LocalOtherProfiles.onMessageAvatar(message, NASA);
+        assertNull(message.getForeground());
+        Settings.LOCAL_OTHER_PROFILES.save(true);
+        LocalOtherProfiles.onMessageAvatar(message, NASA);
+        LocalOtherProfiles.onMessageAvatar(row, NASA);
+
+        // Use TikTok's takes it off where it shows.
+        assertTrue(LocalOtherProfiles.reset(context, NASA));
+        idle();
+        assertSame(stock, row.getForeground());
+        assertNull(message.getForeground());
     }
 
     // ---- helpers ----

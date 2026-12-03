@@ -44,6 +44,7 @@ Every Hushfeed release, newest first.
 * The `IMAGE LOADS` part of the diagnostic report no longer counts a picture TikTok stopped waiting for as a failed one. Those get their own line with how long they ran, so a picture you scrolled past reads apart from one stuck on a server that never answered. Real failures say how long they took too (#415).
 * With `Log diagnostics` on, the `IMAGE LOADS` part of the report also follows TikTok's image loader down to the server. It starts by saying which of TikTok's two ways of fetching pictures carried them, its media loader or its regular network stack, and how many requests the media loader never answered. For pictures the media loader took, it says which server address each one went to and where that address came from, like your phone's DNS or a list the feed sent. It also says whether TikTok's route config moved a picture server somewhere else, how long a failed picture spent looking up and connecting, and what the loader said about it. Addresses show as letters, never the numbers themselves (#415).
 * With `Local edits on other profiles` on, tapping the profile picture of someone you picked one for opens your picture full size, not the one they set (#599).
+* The profile picture you pick for someone also shows on their Inbox row, at the top of your chat with them and beside their messages there. Group chats keep their own picture (#599).
 
 ### Bug Fixes
 

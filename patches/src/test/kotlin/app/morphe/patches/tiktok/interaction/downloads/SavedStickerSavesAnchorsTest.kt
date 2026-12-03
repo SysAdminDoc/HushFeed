@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
+import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -26,6 +27,10 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
+import java.io.File
+import java.nio.ByteBuffer
+import java.util.zip.ZipFile
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
@@ -33,9 +38,10 @@ import org.junit.Test
 
 /**
  * Save all saved stickers and Save stickers as you save them (#597): the sticker API's read of the
- * Saved list, its static getter, the repository's add to Saved and the start of the add every Save
- * sticker runs. TikTok's fixtures hold each to one method, and the bridges and the hooks to what
- * the verifier takes.
+ * Saved list, its static getter, the repository's add to Saved, the start of the add, the sticker
+ * store's front the chat module's add ends in, and the Retrofit handler the sticker request log
+ * hooks. TikTok's fixtures hold each to one method, and the bridges and the hooks to what the
+ * verifier takes.
  */
 class SavedStickerSavesAnchorsTest {
     @Test
@@ -107,11 +113,12 @@ class SavedStickerSavesAnchorsTest {
     }
 
     /**
-     * The device's way in (#597): a comment's Save sticker, from the comment list's sticker menu
-     * and from the long-press sheet, walked through the classes TikTok itself runs to the add's
-     * start: the comment sticker click helper, its addStickerToFavourite coroutine, the sticker
-     * store helper interface and the helper behind it. A chat sticker's and a chat GIF's
-     * favourite and the sticker panel's own add reach the same method.
+     * The way in through the app's own code (#597): a comment's Save sticker, from the comment
+     * list's sticker menu and from the long-press sheet, walked to the add's start: the comment
+     * sticker click helper, its addStickerToFavourite coroutine, the sticker store helper
+     * interface and the helper behind it. A chat sticker's and a chat GIF's favourite and the
+     * sticker panel's own add reach the same method. That helper only runs while TikTok's chat
+     * module isn't loaded; the next test follows the module's own.
      */
     @Test
     fun `a comment's Save sticker, a chat's and the sticker panel's add all reach the hooked start`() {
@@ -144,6 +151,113 @@ class SavedStickerSavesAnchorsTest {
             assertTrue("$apk: and through its coroutine: $shown", comment.any { it.name == "invokeSuspend" })
             assertTrue("$apk: the long-press sheet ends in the same click helper: ${paths.getValue("comment long-press sheet")}",
                 paths.getValue("comment long-press sheet").any { method -> method.parameterTypes.any { it.toString() == COMMENT_STICKER } })
+        }
+    }
+
+    /**
+     * Why the routes above aren't the phone's (#597): the sticker store helper they reach is
+     * TikTok's stand-in for while its chat module isn't loaded. The app names the module's own
+     * helper for the service, the module ships as a dex inside lib/<abi>/libdex_df_im_bootfinish.so,
+     * which TikTok loads itself and the patcher never opens, and it sends its own add to Saved. Its add still ends in the
+     * sticker store's front in the app's own code, which is one method and takes the hook.
+     */
+    @Test
+    fun `the chat module's own add to Saved, out of the patch's reach, ends in the hooked store front`() {
+        fixtures { apk, classes ->
+            val module = moduleClasses(apk, "im_bootfinish")
+            val types = classes.map { it.type }.toSet()
+            val service = classes.single { it.type == SAVED_STICKER_HELPER }.interfaces.single { it.endsWith("/IStickerStoreHelper;") }
+            // The helper and its $Service wrapper both take the interface; the wrapper is what the app names.
+            val implementers = module.filter { service in it.interfaces }
+            val helper = implementers.single { !it.type.endsWith("\$Service;") }
+            assertEquals("$apk: the helper and its service", setOf(helper.type, helper.type.removeSuffix(";") + "\$Service;"),
+                implementers.map { it.type }.toSet())
+            assertTrue("$apk: ${helper.type} is the module's own, not the app's", helper.type !in types)
+            val named = "${helper.type.removePrefix("L").removeSuffix(";").replace('/', '.')}\$Service"
+            assertTrue("$apk: the app names the module's helper ($named) for the service", classes.any { classDef ->
+                classDef.methods.any { method -> method.implementation?.instructions?.any { it.loadedString() == named } == true }
+            })
+
+            val sends = module.flatMap { it.methods }.filter { method ->
+                val code = method.implementation?.instructions?.toList().orEmpty()
+                code.any { it.methodCall()?.isSavedStickerUpdate() == true } &&
+                    code.any { it.opcode == Opcode.SGET_OBJECT && it.fieldRead()?.name == "ADD" }
+            }
+            assertTrue("$apk: the module sends no add of its own", sends.isNotEmpty())
+            val adds = helper.methods.filter { method ->
+                method.implementation?.instructions?.any { call -> sends.any { it.signature() == call.methodCall()?.signature() } } == true
+            }
+            assertTrue("$apk: ${helper.type} never sends the add", adds.isNotEmpty())
+
+            val fronts = taken(SavedStickerStoreFrontFingerprint, classes)
+            assertEquals("$apk: the store front", 1, fronts.size)
+            val front = fronts.single()
+            Calls(classes + module).path(adds, front)
+                ?: throw AssertionError("$apk: the module's add never reaches ${front.signature()}")
+            val store = classes.single { it.type == front.definingClass }.interfaces
+            assertTrue("$apk: the module hands its adds to the store the front stands for", module.flatMap { it.methods }.any { method ->
+                method.implementation?.instructions?.any { call ->
+                    call.methodCall()?.let { it.name == "addFavouriteSticker" && it.definingClass in store } == true
+                } == true
+            })
+        }
+    }
+
+    @Test
+    fun `the store front is one method, apart from the repository's add, and hands the sticker over first`() {
+        fixtures { apk, classes ->
+            val stock = taken(SavedStickerStoreFrontFingerprint, classes).single()
+            val owner = classes.single { it.type == stock.definingClass }
+            assertTrue("$apk: the front isn't the repository's add",
+                stock.signature() !in taken(SavedStickerAddFingerprint, classes).map { it.signature() })
+            val handedOn = stock.implementation!!.instructions.mapNotNull { it.methodCall() }.single { it.name == "addFavouriteSticker" }
+            assertTrue("$apk: ${handedOn.definingClass} is the front's own interface", handedOn.definingClass in owner.interfaces)
+
+            val method = MutableMethod(stock)
+            method.addSavedStickerStoreFrontHook()
+            val code = method.implementation!!.instructions.toList()
+            val hook = code.first() as RegisterRangeInstruction
+            assertEquals(apk, Opcode.INVOKE_STATIC_RANGE, code.first().opcode)
+            assertEquals(apk, "$SAVED_STICKER_SAVES->onStoreAdded(Ljava/lang/Object;)V", code.first().methodCall()!!.signature())
+            val registers = method.implementation!!.registerCount
+            assertEquals("$apk: the hook takes p1, the sticker", (registers - 1) to 1, hook.startRegister to hook.registerCount)
+            assertEquals("$apk: the stock body follows unchanged",
+                stock.implementation!!.instructions.map { it.opcode }, code.drop(1).map { it.opcode })
+            assertEquals(apk, emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
+        }
+    }
+
+    /**
+     * The sticker request log: every call to a Retrofit service of TikTok's, StickerApiV2's
+     * favorites/update among them, runs one InvocationHandler's invoke, which the log hooks first
+     * thing with the service method and its arguments.
+     */
+    @Test
+    fun `TikTok's Retrofit handler is one method and hands the log the service method and arguments first`() {
+        fixtures { apk, classes ->
+            val handlers = taken(RetrofitInvokeFingerprint, classes)
+            assertEquals("$apk: the Retrofit handler", 1, handlers.size)
+            val stock = handlers.single()
+            assertTrue("$apk: ${stock.definingClass} is an InvocationHandler",
+                "Ljava/lang/reflect/InvocationHandler;" in classes.single { it.type == stock.definingClass }.interfaces)
+            val api = classes.single { it.type == STICKER_API }
+            assertTrue("$apk: the sticker API is a service interface Retrofit proxies", AccessFlags.INTERFACE.isSet(api.accessFlags))
+            assertTrue("$apk: with its favorites/update", api.methods.any { method ->
+                ImmutableMethodReference(method.definingClass, method.name, method.parameterTypes, method.returnType).isSavedStickerUpdate()
+            })
+
+            val method = MutableMethod(stock)
+            method.addStickerRequestLog()
+            val code = method.implementation!!.instructions.toList()
+            val hook = code.first() as RegisterRangeInstruction
+            assertEquals(apk, "$SAVED_STICKER_SAVES->onApiCall(Ljava/lang/reflect/Method;[Ljava/lang/Object;)V",
+                code.first().methodCall()!!.signature())
+            val registers = method.implementation!!.registerCount
+            assertEquals("$apk: the hook takes p2 and p3, the method and its arguments", (registers - 2) to 2,
+                hook.startRegister to hook.registerCount)
+            assertEquals("$apk: the stock body follows unchanged",
+                stock.implementation!!.instructions.map { it.opcode }, code.drop(1).map { it.opcode })
+            assertEquals(apk, emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(method))
         }
     }
 
@@ -344,6 +458,24 @@ class SavedStickerSavesAnchorsTest {
 
     private fun taken(fingerprint: Fingerprint, classes: List<ClassDef>) =
         classes.flatMap { classDef -> classDef.methods.filter { fingerprint.takes(it, classDef) } }
+
+    /** The classes of one of TikTok's feature modules: a zip in lib/<abi>/libdex_df_<name>.so holding a classes.dex. */
+    private fun moduleClasses(apkName: String, name: String): List<ClassDef> {
+        val apk = Fixtures.apks().single { it.name == apkName }
+        val packed = ZipFile(apk).use { outer ->
+            val entry = outer.entries().asSequence().firstOrNull { it.name.matches(Regex("lib/[^/]+/libdex_df_$name\\.so")) }
+                ?: throw AssertionError("$apkName holds no $name module")
+            outer.getInputStream(entry).use { it.readBytes() }
+        }
+        val scratch = File.createTempFile("df_$name", ".zip")
+        try {
+            scratch.writeBytes(packed)
+            val dex = ZipFile(scratch).use { inner -> inner.getInputStream(inner.getEntry("classes.dex")).use { it.readBytes() } }
+            return DexBackedDexFile(Opcodes.getDefault(), ByteBuffer.wrap(dex)).classes.toList()
+        } finally {
+            scratch.delete()
+        }
+    }
 
     private fun fixtures(check: (String, List<ClassDef>) -> Unit) {
         val apks = Fixtures.apks()

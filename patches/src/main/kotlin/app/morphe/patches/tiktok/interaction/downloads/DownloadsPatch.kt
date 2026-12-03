@@ -313,6 +313,9 @@ val downloadsPatch = bytecodePatch(
         // the Saved stickers list bridged into SavedStickerSaves, the start of its add to Saved
         // (which every Save sticker runs, a comment's too) handed the sticker's id, and its
         // repository's add (which Create and Photo to sticker also run) handed the new sticker.
+        // Where TikTok's chat module does the add, in code the patch never sees, the sticker
+        // store's front in the app's own code hands the sticker over instead, and with Log
+        // diagnostics on each sticker request is logged with the code that sent it.
         // All are found before any goes in. Required where SavedStickerSavesAnchorsTest holds
         // them, left out with a note anywhere else, and then the two rows stay hidden.
         val savedStickers = try {
@@ -320,8 +323,9 @@ val downloadsPatch = bytecodePatch(
                 fingerprint.method to (savedStickerAddStart(fingerprint.originalMethod)
                     ?: throw PatchException("Downloads: the add to Saved lost its sticker parameters"))
             }
+            val ends = listOf(SavedStickerStoreFrontFingerprint.method, RetrofitInvokeFingerprint.method)
             Triple(savedStickerRead(StickerApiGetterFingerprint.originalMethod, classDefBy(STICKER_API)),
-                SavedStickerAddFingerprint.method, addStart)
+                listOf(SavedStickerAddFingerprint.method) + ends, addStart)
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[Downloads] Left out saving saved stickers on ${packageMetadata.versionName}: ${problem.message}")
@@ -329,7 +333,10 @@ val downloadsPatch = bytecodePatch(
         }
         if (savedStickers != null) {
             mutableClassDefBy(SAVED_STICKER_SAVES).swapSavedStickerStubs(savedStickers.first)
-            savedStickers.second.addSavedStickerHook()
+            val (repositoryAdd, storeFront, requests) = savedStickers.second
+            repositoryAdd.addSavedStickerHook()
+            storeFront.addSavedStickerStoreFrontHook()
+            requests.addStickerRequestLog()
             savedStickers.third.let { (method, start) -> method.addSavedStickerAddStartHook(start) }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,

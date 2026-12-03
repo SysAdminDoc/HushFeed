@@ -38,7 +38,7 @@ private const val SAVED_STICKER_OBJECT = "Ljava/lang/Object;"
  * The server's add calls it once it went through, and so do Create and Photo to sticker. The
  * interface keeps the name. Of its other implementations, one hands the add on to the repository
  * and one is an empty stand-in, so the one that does the work calls no other add and has more than
- * a return.
+ * a return. Once TikTok has loaded its chat module, the module's repository does the add instead.
  */
 internal fun Method.isSavedStickerAdd(): Boolean {
     if (name != "addFavouriteSticker" || returnType != "V" ||
@@ -63,7 +63,66 @@ internal fun MutableMethod.addSavedStickerHook() {
     addInstructions(0, "invoke-static/range { p1 .. p1 }, $SAVED_STICKER_SAVES->onAdded(Ljava/lang/Object;)V")
 }
 
-/** The sticker store helper whose add to Saved every Save sticker runs (#597). */
+/**
+ * The sticker store's front (0Hfv on TikTok 48.0.4), whose addFavouriteSticker hands the sticker on
+ * to whichever repository the store service names, through the interface it implements. Once
+ * TikTok has loaded its chat module, the module's own sticker store and repository do the add, and
+ * the patch never sees the module's code (a dex packed as lib/<abi>/libdex_df_im_bootfinish.so,
+ * which TikTok loads itself), so the add's start and the base repository's add above never run
+ * then. The module still puts every add it read back from the server through this front, a
+ * comment's Save sticker included (#597).
+ */
+internal fun Method.isSavedStickerStoreFront(classDef: ClassDef): Boolean {
+    if (name != "addFavouriteSticker" || returnType != "V" ||
+        parameterTypes.map { it.toString() } != listOf(SAVED_STICKER_ITEM) ||
+        AccessFlags.STATIC.isSet(accessFlags) || AccessFlags.ABSTRACT.isSet(accessFlags)
+    ) return false
+    val adds = implementation?.instructions?.mapNotNull { it.methodCall() }
+        ?.filter { it.name == "addFavouriteSticker" } ?: return false
+    val handedOn = adds.singleOrNull() ?: return false
+    return handedOn.definingClass in classDef.interfaces && handedOn.returnType == "V" &&
+        handedOn.parameterTypes.map { it.toString() } == listOf(SAVED_STICKER_ITEM)
+}
+
+internal object SavedStickerStoreFrontFingerprint : Fingerprint(
+    name = "addFavouriteSticker",
+    returnType = "V",
+    parameters = listOf(SAVED_STICKER_ITEM),
+    custom = { method, classDef -> method.isSavedStickerStoreFront(classDef) },
+)
+
+/** Hands the sticker to the extension before the front hands it on. */
+internal fun MutableMethod.addSavedStickerStoreFrontHook() {
+    addInstructions(0, "invoke-static/range { p1 .. p1 }, $SAVED_STICKER_SAVES->onStoreAdded(Ljava/lang/Object;)V")
+}
+
+internal const val RETROFIT = "Lcom/bytedance/retrofit2/Retrofit;"
+
+/**
+ * The InvocationHandler behind every Retrofit service of TikTok's (06Q1 on 48.0.4): its invoke takes
+ * the proxy, the service method and the arguments, and loads the method's request from Retrofit.
+ * StickerApiV2's favorites/update runs through it whichever module sends it.
+ */
+internal object RetrofitInvokeFingerprint : Fingerprint(
+    name = "invoke",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/reflect/Method;", "[Ljava/lang/Object;"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any {
+            it.methodCall()?.let { call -> call.definingClass == RETROFIT && call.name == "loadServiceMethod" } == true
+        } == true
+    },
+)
+
+/** Hands the extension the service method and its arguments first thing, for the sticker request log. */
+internal fun MutableMethod.addStickerRequestLog() {
+    addInstructions(0, "invoke-static/range { p2 .. p3 }, $SAVED_STICKER_SAVES->onApiCall(Ljava/lang/reflect/Method;[Ljava/lang/Object;)V")
+}
+
+/**
+ * The sticker store helper in the app's own code, whose add to Saved every Save sticker runs while
+ * TikTok's chat module isn't loaded (#597). Once it is, the module's helper takes its place.
+ */
 internal const val SAVED_STICKER_HELPER = "Lcom/ss/android/ugc/aweme/im/sticker/basic/stickerstore/BasicStickerStoreHelper;"
 
 private fun Instruction.methodCall(): MethodReference? = (this as? ReferenceInstruction)?.reference as? MethodReference

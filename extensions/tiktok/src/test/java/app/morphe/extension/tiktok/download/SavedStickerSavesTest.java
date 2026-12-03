@@ -26,6 +26,11 @@ import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.InputStream;
+import java.lang.annotation.ElementType;
+import java.lang.annotation.Retention;
+import java.lang.annotation.RetentionPolicy;
+import java.lang.annotation.Target;
+import java.lang.reflect.Proxy;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
@@ -390,6 +395,106 @@ public class SavedStickerSavesTest {
         Thread.sleep(200);
         assertEquals("one sticker, one save", List.of(STILL), saves);
         assertTrue("nothing read for a sticker already saving", asked.isEmpty());
+    }
+
+    @Test public void a_sticker_the_store_front_hands_over_is_saved_once_with_the_switch_on() throws Exception {
+        // Where TikTok's chat module does the add, the store front in the app's own code is the
+        // only hook it reaches. Without the module the front hands the sticker on to the
+        // repository's add, which is hooked too, and that is still one save.
+        List<String> saves = new CopyOnWriteArrayList<>();
+        CountDownLatch inSave = new CountDownLatch(1);
+        CountDownLatch letGo = new CountDownLatch(1);
+        SavedStickerSaves.saverForTests = (app, asset) -> {
+            saves.add(asset.url);
+            inSave.countDown();
+            try {
+                letGo.await(5, TimeUnit.SECONDS);
+            } catch (InterruptedException interrupted) {
+                Thread.currentThread().interrupt();
+            }
+            return StickerGallerySaver.SaveResult.failure("held");
+        };
+        SettingsStatus.savedStickerSavesEnabled = true;
+        SavedStickerSaves.onStoreAdded(still(81, STILL));
+        assertFalse("saved with Save stickers as you save them off", inSave.await(300, TimeUnit.MILLISECONDS));
+        assertTrue(logs(), logs().contains("Saved stickers: the sticker store added a sticker to Saved"));
+
+        Settings.SAVE_NEW_SAVED_STICKERS.save(true);
+        SavedStickerSaves.onStoreAdded(still(81, STILL));
+        SavedStickerSaves.onAdded(still(81, STILL));
+        assertTrue("the sticker the store added was never saved", inSave.await(5, TimeUnit.SECONDS));
+        letGo.countDown();
+        Thread.sleep(200);
+        assertEquals("one sticker, one save", List.of(STILL), saves);
+    }
+
+    /** A Retrofit method annotation the way TikTok's carry a path: in value(). */
+    @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) @interface Post { String value(); }
+    @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.METHOD) @interface Headers { String[] value(); }
+
+    /** A service shaped like StickerApiV2, plus a feed call and one sent to a full address. */
+    interface StickerService {
+        @Headers({"x-tt-store: 1"}) @Post("im/sticker/favorites/update")
+        Object update(long stickerId, int type, int action, String textId);
+
+        @Post("aweme/v1/feed/") Object feed(int count);
+
+        Object byAddress(String address);
+    }
+
+    /** TikTok's Retrofit handler: each call to a service runs its invoke, which the patch hooks first. */
+    private static StickerService service() {
+        return (StickerService) Proxy.newProxyInstance(StickerService.class.getClassLoader(),
+                new Class<?>[]{StickerService.class}, (proxy, method, arguments) -> {
+                    SavedStickerSaves.onApiCall(method, arguments);
+                    return null;
+                });
+    }
+
+    private static void saveStickerFromTheSheet(StickerService service) {
+        service.update(7212345678L, 1, 1, "sticker-text");
+    }
+
+    private static List<String> requestLines() {
+        List<String> lines = new ArrayList<>();
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+            if ("morphe: SavedStickerSaves".equals(item.tag) && item.msg.contains("a request to")) lines.add(item.msg);
+        }
+        return lines;
+    }
+
+    @Test public void a_sticker_request_is_logged_by_its_path_with_the_code_that_sent_it_only_with_log_diagnostics_on() {
+        StickerService service = service();
+        saveStickerFromTheSheet(service);
+        List<String> lines = requestLines();
+        assertEquals(lines.toString(), 1, lines.size());
+        String line = lines.get(0);
+        assertTrue(line, line.startsWith("Saved stickers: a request to im/sticker/favorites/update, sent from\n"));
+        assertTrue("the frames don't name the code that sent it: " + line, line.contains("saveStickerFromTheSheet"));
+        assertFalse("the proxy's frame was kept: " + line, line.contains("$Proxy"));
+        assertFalse("the handler's hook was kept: " + line, line.contains("SavedStickerSaves.onApiCall"));
+        int frames = line.split("\n  at ", -1).length - 1;
+        assertTrue(line, frames >= 2 && frames <= SavedStickerSaves.REQUEST_FRAMES);
+        for (String argument : new String[]{"7212345678", "sticker-text", "x-tt-store"}) {
+            assertFalse(argument + " was logged: " + line, line.contains(argument));
+        }
+
+        // A feed call names no sticker. A call sent to a full address is logged by its path alone.
+        ShadowLog.clear();
+        service.feed(20);
+        service.byAddress("https://api16-normal-useast5.tiktokv.com/aweme/v1/emoji/7212345678/list?user_id=987654&token=abc#top");
+        lines = requestLines();
+        assertEquals(lines.toString(), 1, lines.size());
+        line = lines.get(0);
+        assertTrue(line, line.startsWith("Saved stickers: a request to /aweme/v1/emoji/*/list, sent from\n"));
+        for (String gone : new String[]{"tiktokv", "7212345678", "987654", "token=", "#top"}) {
+            assertFalse(gone + " was logged: " + line, line.contains(gone));
+        }
+
+        BaseSettings.DEBUG.save(false);
+        ShadowLog.clear();
+        saveStickerFromTheSheet(service);
+        assertTrue("logged with Log diagnostics off", requestLines().isEmpty());
     }
 
     private static String logs() {

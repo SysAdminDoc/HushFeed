@@ -13,6 +13,7 @@ import android.provider.MediaStore;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.StickerCreator;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -21,10 +22,13 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.io.File;
 import java.io.IOException;
+import java.lang.annotation.Annotation;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -306,6 +310,145 @@ public final class SavedStickerSaves {
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not save the added sticker", failure);
         }
+    }
+
+    /**
+     * Called as the sticker store's front in TikTok's own code hands a sticker on to the Saved
+     * list, with the StickerItem. Once TikTok has loaded its chat module (a dex it ships packed
+     * as a native library and loads itself, which the patch can't reach), the module's sticker
+     * store and repository do the add, and a comment's Save sticker reaches neither of the hooks
+     * above: it sends the add,
+     * reads the sticker back and hands it here (#597). With Save stickers as you save them on, the
+     * sticker is saved the way {@link #onAdded} saves one, and an add that also reaches the
+     * repository's add is still one save.
+     */
+    public static void onStoreAdded(Object sticker) {
+        try {
+            HookStatus.bound(HOOK_FAMILY, "sticker store add");
+            Logger.printDebug(() -> "Saved stickers: the sticker store added a sticker to Saved");
+            if (sticker == null || !savesAsAdded()) return;
+            queue(sticker);
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not save the sticker the store added", failure);
+        }
+    }
+
+    /** The words a request's path has to name for {@link #onApiCall} to log it. */
+    private static final String[] STICKER_WORDS = {"sticker", "emoji", "emoticon", "favorite", "favourite"};
+    /** Frames logged with each sticker request. */
+    static final int REQUEST_FRAMES = 12;
+    /** Service methods seen, with the path each one's annotation names ("" for none). */
+    private static final Map<Method, String> DECLARED_PATHS = new ConcurrentHashMap<>();
+    private static final int MAX_DECLARED_PATHS = 4_096;
+
+    /**
+     * Called first thing for each call TikTok makes through a Retrofit service, with the service
+     * method and its arguments. With Log diagnostics on, a request whose path names a sticker, an
+     * emoji, an emoticon or a favourite is logged with the Java frames that sent it, so a report
+     * shows which code sends a Save sticker (#597). The path only: no host, query or fragment, and
+     * no segment with a number in it, so no id and nothing the reader typed. With Log diagnostics
+     * off it returns before anything else.
+     */
+    public static void onApiCall(Method method, Object[] arguments) {
+        try {
+            if (method == null || !Utils.hasContext() || !BaseSettings.DEBUG.get()) return;
+            String path = requestPath(method, arguments);
+            if (path == null || !namesSticker(path)) return;
+            HookStatus.bound(HOOK_FAMILY, "sticker requests");
+            String frames = callerFrames(new Throwable().getStackTrace(), REQUEST_FRAMES);
+            Logger.printDebug(() -> "Saved stickers: a request to " + path + ", sent from\n" + frames);
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not log a sticker request", failure);
+        }
+    }
+
+    /** The path a service method sends to: its annotation's, else a full address passed to it. */
+    static String requestPath(Method method, Object[] arguments) {
+        String declared = DECLARED_PATHS.get(method);
+        if (declared == null) {
+            declared = declaredPath(method);
+            if (DECLARED_PATHS.size() < MAX_DECLARED_PATHS) DECLARED_PATHS.put(method, declared);
+        }
+        if (!declared.isEmpty()) return pathOnly(declared);
+        if (arguments == null) return null;
+        for (Object argument : arguments) {
+            if (!(argument instanceof String)) continue;
+            String address = (String) argument;
+            if (address.startsWith("https://") || address.startsWith("http://") || address.startsWith("/")) {
+                return pathOnly(address);
+            }
+        }
+        return null;
+    }
+
+    /** The first method annotation whose value() is a path, as Retrofit's GET and POST hold one. */
+    private static String declaredPath(Method method) {
+        for (Annotation annotation : method.getDeclaredAnnotations()) {
+            try {
+                Method value = annotation.annotationType().getDeclaredMethod("value");
+                if (value.getReturnType() != String.class) continue;
+                Object path = value.invoke(annotation);
+                if (path instanceof String && ((String) path).indexOf('/') >= 0) return (String) path;
+            } catch (ReflectiveOperationException | RuntimeException notAPath) {
+                // An annotation with no value(), or one that won't give it, names no path.
+            }
+        }
+        return "";
+    }
+
+    /**
+     * The path alone: no scheme, host, query or fragment, and a segment that holds a digit and is
+     * longer than three characters, or starts with @, as "*", so an id or a handle never shows.
+     */
+    static String pathOnly(String address) {
+        String path = address;
+        int scheme = path.indexOf("://");
+        if (scheme >= 0) {
+            int slash = path.indexOf('/', scheme + 3);
+            path = slash >= 0 ? path.substring(slash) : "/";
+        }
+        for (char end : new char[]{'?', '#', ';'}) {
+            int cut = path.indexOf(end);
+            if (cut >= 0) path = path.substring(0, cut);
+        }
+        StringBuilder out = new StringBuilder();
+        String[] segments = path.split("/", -1);
+        for (int i = 0; i < segments.length; i++) {
+            if (i > 0) out.append('/');
+            String segment = segments[i];
+            boolean digit = false;
+            for (int c = 0; c < segment.length() && !digit; c++) digit = Character.isDigit(segment.charAt(c));
+            out.append(segment.startsWith("@") || (digit && segment.length() > 3) ? "*" : segment);
+        }
+        return out.length() > 200 ? out.substring(0, 200) : out.toString();
+    }
+
+    /** True for a path that names a sticker, an emoji, an emoticon or a favourite. */
+    static boolean namesSticker(String path) {
+        String lower = path.toLowerCase(Locale.ROOT);
+        for (String word : STICKER_WORDS) {
+            if (lower.contains(word)) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Up to {@code count} frames, one per line, past this class's own, the proxy's and the
+     * thread's, so the first is TikTok's service handler and the rest the code that called it.
+     */
+    static String callerFrames(StackTraceElement[] stack, int count) {
+        StringBuilder out = new StringBuilder();
+        String self = SavedStickerSaves.class.getName();
+        int kept = 0;
+        for (StackTraceElement frame : stack) {
+            if (kept == count) break;
+            String owner = frame.getClassName();
+            if (owner.equals(self) || owner.startsWith(self + "$") || owner.contains("$Proxy") || owner.equals("java.lang.reflect.Proxy")
+                    || owner.equals("java.lang.Thread") || owner.equals("dalvik.system.VMStack")) continue;
+            out.append("  at ").append(frame).append('\n');
+            kept++;
+        }
+        return out.toString();
     }
 
     /**

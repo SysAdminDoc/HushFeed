@@ -157,6 +157,26 @@ public class SearchBottomTabTest {
         assertOnlyTikToksTabs();
     }
 
+    /**
+     * The switch is flipped in Hushfeed's settings, a window of its own over TikTok's. Coming back
+     * resumes the main window, and that alone adds or takes away the tab, with no restart and
+     * without waiting for TikTok to lay the bar out again.
+     */
+    @Test public void theSwitchTakesEffectWhenTikTokComesBackWithoutARestart() {
+        installAndResume();
+        assertTabsThenSearch();
+
+        owner.pause();
+        Settings.SEARCH_BOTTOM_TAB.save(false);
+        owner.resume();
+        assertOnlyTikToksTabs();
+
+        owner.pause();
+        Settings.SEARCH_BOTTOM_TAB.save(true);
+        owner.resume();
+        assertTabsThenSearch();
+    }
+
     @Test public void theTabLooksLikeTikToksUnselectedTabs() {
         home.setSelected(true);
         home.title.setTextColor(0xFFFFFFFF);

@@ -19,6 +19,7 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
+import app.morphe.util.returnEarly
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -158,7 +159,7 @@ internal fun MutableMethod.writeReactionPickFacts(facts: String) {
     if (facts.any { it == '"' || it == '\\' || it < ' ' }) {
         throw PatchException("Accent color: the icon colors' file list holds a character smali can't carry.")
     }
-    addInstructions(0, "const-string v0, \"$facts\"\nreturn-object v0")
+    returnEarly(facts)
 }
 
 /**
@@ -185,14 +186,14 @@ internal fun reactionPickPatch(active: () -> Boolean, facts: (String?) -> String
         if (imageLoaders.isEmpty()) throw PatchException("Accent color: couldn't find where Lottie opens an animation's pictures.")
         val keep = classDefByOrNull(TUX_ICON_DRAWABLE)?.tuxIconConstructor()?.tuxIconKeep()
             ?: throw PatchException("Accent color: couldn't find where TikTok's icon drawable keeps its picture.")
-        val stub = classDefByOrNull(REACTION_PICK_EXTENSION)?.methods?.singleOrNull { it.name == "patchedFacts" }
+        classDefByOrNull(REACTION_PICK_EXTENSION)?.methods?.singleOrNull { it.name == "patchedFacts" }
             ?: throw PatchException("Accent color: the extension has no place for the icon colors' file list.")
 
         for (match in assetLoaders + imageLoaders) {
             match.method.openAssetsThroughReactionPick(match.method.implementation!!.instructions.toList().assetOpens())
         }
         (mutableClassDefBy(TUX_ICON_DRAWABLE).tuxIconConstructor() as MutableMethod).keepTuxIconThroughReactionPick(keep)
-        mutableClassDefBy(REACTION_PICK_EXTENSION).methods.single { it.name == stub.name }.writeReactionPickFacts(line)
+        mutableClassDefBy(REACTION_PICK_EXTENSION).methods.single { it.name == "patchedFacts" }.writeReactionPickFacts(line)
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableReactionPick()V",

@@ -3047,8 +3047,8 @@ final class L10nTranslationsEs {
                 "Menos vistos primero");
         table.put("Leave TikTok",
                 "Salir de TikTok");
-        table.put("Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.",
-                "Deja un campo vacío para mostrar el número de TikTok. Solo este teléfono muestra estos valores y no se envía nada a TikTok.");
+        table.put("Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.",
+                "Deja un campo vacío para mostrar el valor de TikTok. Solo este teléfono muestra estos valores y no se envía nada a TikTok.");
         table.put("Leave after no touch",
                 "Salir si no se toca la pantalla");
         table.put("Leave maximum empty to keep it unlimited.",

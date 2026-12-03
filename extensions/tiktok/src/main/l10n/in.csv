@@ -3188,7 +3188,7 @@ Glass sheets and menus,Panel dan menu kaca
 Local edits on other profiles,Edit lokal di profil lain
 "Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.","Menambahkan tombol Edit di ponsel ini di bawah @nama pengguna pada profil orang lain. Atur jumlah pengikut, mengikuti, dan suka, lalu pilih foto profil dan sampul untuk akun itu. Sampul tampil sebagai banner di bagian atas profilnya, meski mereka tidak pernah memasangnya. Semuanya disimpan di ponsel ini, tidak ada yang dikirim ke TikTok, dan Nilai TikTok di editor mengembalikan profil seperti semula."
 Edit on this phone,Edit di ponsel ini
-"Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.","Biarkan kolom kosong untuk menampilkan jumlah dari TikTok. Hanya ponsel ini yang menampilkan nilai ini, dan tidak ada yang dikirim ke TikTok."
+"Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.","Biarkan kolom kosong untuk menampilkan nilai dari TikTok. Hanya ponsel ini yang menampilkan nilai ini, dan tidak ada yang dikirim ke TikTok."
 Pick a profile picture,Pilih foto profil
 Pick a cover,Pilih sampul
 Use TikTok's,Nilai TikTok

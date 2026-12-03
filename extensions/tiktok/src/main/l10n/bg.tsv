@@ -3414,7 +3414,7 @@ Adds an Edit on this phone button under the @username on someone else's profile.
 # context: Small button under the @username on someone else's profile; opens an editor whose changes show only on this phone
 Edit on this phone	Промяна на този телефон
 # context: Explanation at the top of the editor for someone else's profile counts and pictures
-Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.	Оставете поле празно, за да се вижда броят от TikTok. Само този телефон показва тези стойности и нищо не се изпраща до TikTok.
+Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.	Оставете поле празно, за да се вижда стойността от TikTok. Само този телефон показва тези стойности и нищо не се изпраща до TikTok.
 # context: Button in the editor for someone else's profile: choose a photo to show as their avatar on this phone
 Pick a profile picture	Избор на снимка на профила
 # context: Button in the editor for someone else's profile: choose a photo to show as their profile cover (background) on this phone

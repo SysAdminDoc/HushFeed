@@ -3682,7 +3682,7 @@ Adds an Edit on this phone button under the @username on someone else's profile.
 # context: Small button under the @username on someone else's profile; opens an editor whose changes show only on this phone
 Edit on this phone	تعديل على هذا الهاتف
 # context: Explanation at the top of the editor for someone else's profile counts and pictures
-Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.	اترك الحقل فارغا لعرض عدد TikTok. لا يعرض هذه القيم إلا هذا الهاتف، ولا يُرسل شيء إلى TikTok.
+Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.	اترك الحقل فارغا لعرض قيمة TikTok نفسها. لا يعرض هذه القيم إلا هذا الهاتف، ولا يُرسل شيء إلى TikTok.
 # context: Button in the editor for someone else's profile: choose a photo to show as their avatar on this phone
 Pick a profile picture	اختيار صورة الملف الشخصي
 # context: Button in the editor for someone else's profile: choose a photo to show as their profile cover (background) on this phone

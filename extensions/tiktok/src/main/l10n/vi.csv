@@ -3186,7 +3186,7 @@ Glass sheets and menus,Bảng và menu dạng kính
 Local edits on other profiles,Chỉnh sửa cục bộ trên hồ sơ khác
 "Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.","Thêm nút Sửa trên điện thoại này dưới @tên người dùng trên hồ sơ của người khác. Đặt số người theo dõi, đang theo dõi và lượt thích, rồi chọn ảnh đại diện và ảnh bìa cho tài khoản đó. Ảnh bìa hiện thành biểu ngữ ở đầu hồ sơ, kể cả khi họ chưa từng đặt. Mọi thứ được giữ trên điện thoại này, không gửi gì cho TikTok, và nút Giá trị của TikTok trong trình chỉnh sửa đưa hồ sơ về như cũ."
 Edit on this phone,Sửa trên điện thoại này
-"Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.",Để trống một ô để hiện số của TikTok. Chỉ điện thoại này hiện các giá trị này và không gửi gì cho TikTok.
+"Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.",Để trống một ô để hiện giá trị của TikTok. Chỉ điện thoại này hiện các giá trị này và không gửi gì cho TikTok.
 Pick a profile picture,Chọn ảnh đại diện
 Pick a cover,Chọn ảnh bìa
 Use TikTok's,Giá trị của TikTok

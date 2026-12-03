@@ -180,11 +180,13 @@ public final class FollowStatus {
             // TikTok's own count of the account's videos, on any profile, yours included (#519).
             Integer videoCount = Settings.SHOW_PROFILE_VIDEO_COUNT.get() ? videos : null;
             boolean editable = !own && LocalOtherProfiles.enabled() && LocalOtherProfiles.otherAccount(uid);
+            String nickname = Reflect.string(profile, "getNickname", "nickname");
             TextView text = (TextView) view;
             // The item sets its text after this call returns, so read it once the bind is done.
             text.post(() -> {
                 try {
-                    if (isHandle(text.getText(), username)) {
+                    // A local @username (#599) stands in for the handle the labels go under.
+                    if (isHandle(text.getText(), username) || LocalOtherProfileNames.showsLocalHandle(text, uid)) {
                         place(text, headerText(text.getContext(), label, month, videoCount), null);
                         lastHandle = new WeakReference<>(text);
                         lastHandleUid = uid;
@@ -193,6 +195,7 @@ public final class FollowStatus {
                                 LocalOtherProfileEditor.EDIT) : null, null, EDIT_TAG);
                         if (edit != null) LocalOtherProfileEditor.dress(edit, uid, username);
                     }
+                    if (!own) LocalOtherProfileNames.onHeaderItem(text, uid, username, nickname);
                 } catch (Throwable error) {
                     Logger.printException(() -> "Follow status: could not label the profile header", error);
                 }

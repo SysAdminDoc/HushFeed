@@ -3047,8 +3047,8 @@ final class L10nTranslationsVi {
                 "Ít lượt xem nhất trước");
         table.put("Leave TikTok",
                 "Rời TikTok");
-        table.put("Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.",
-                "Để trống một ô để hiện số của TikTok. Chỉ điện thoại này hiện các giá trị này và không gửi gì cho TikTok.");
+        table.put("Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.",
+                "Để trống một ô để hiện giá trị của TikTok. Chỉ điện thoại này hiện các giá trị này và không gửi gì cho TikTok.");
         table.put("Leave after no touch",
                 "Tự động thoát khi không tương tác");
         table.put("Leave maximum empty to keep it unlimited.",

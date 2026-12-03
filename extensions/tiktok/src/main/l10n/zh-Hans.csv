@@ -3186,7 +3186,7 @@ Glass sheets and menus,玻璃面板和菜单
 Local edits on other profiles,在别人的主页上做本机修改
 "Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.",在别人主页的 @用户名 下方加一个“在本机编辑”按钮。可以设置对方的粉丝、关注和获赞数，并为该账号挑选头像和封面。封面会作为横幅显示在对方主页顶部，即使对方从未设置过。所有内容都只保存在这部手机上，不会发送给 TikTok，编辑器里的“用 TikTok 的”可以让这个主页恢复原样.
 Edit on this phone,在本机编辑
-"Leave a field empty to show TikTok's count. Only this phone shows these, and nothing is sent to TikTok.",某一项留空即显示 TikTok 的数字。只有这部手机会显示这些值，不会向 TikTok 发送任何内容.
+"Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.",某一项留空即显示 TikTok 的原始内容。只有这部手机会显示这些值，不会向 TikTok 发送任何内容.
 Pick a profile picture,选择头像
 Pick a cover,选择封面
 Use TikTok's,用 TikTok 的

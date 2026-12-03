@@ -21,6 +21,7 @@ import android.widget.LinearLayout;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.InboxPreferenceCategory;
@@ -88,11 +89,17 @@ public class InboxTrayCellsTest {
         private final boolean me;
         private final boolean unfollow;
         private final Object user;
+        private final String uid;
 
         StoryItem(boolean me, boolean unfollow, Object user) {
+            this(me, unfollow, user, null);
+        }
+
+        StoryItem(boolean me, boolean unfollow, Object user, String uid) {
             this.me = me;
             this.unfollow = unfollow;
             this.user = user;
+            this.uid = uid;
         }
 
         public boolean isMe() {
@@ -106,10 +113,83 @@ public class InboxTrayCellsTest {
         public Object getUser() {
             return user;
         }
+
+        public String getUid() {
+            return uid;
+        }
+    }
+
+    /** The Following feed's tray item: it says whose it is only by uid, with no isMe(). */
+    public static final class FollowingStoryItem {
+        private final String uid;
+        private final boolean unfollow;
+
+        FollowingStoryItem(String uid, boolean unfollow) {
+            this.uid = uid;
+            this.unfollow = unfollow;
+        }
+
+        public String getUid() {
+            return uid;
+        }
+
+        public boolean isUnfollow() {
+            return unfollow;
+        }
+
+        public Object getUser() {
+            return new Object();
+        }
+    }
+
+    /** A story page in the full-screen viewer, read the way TikTok's Aweme is: its author's uid. */
+    public static final class Page {
+        private final Author author;
+
+        Page(String uid) {
+            author = new Author(uid);
+        }
+
+        public Author getAuthor() {
+            return author;
+        }
+
+        @Override public String toString() {
+            return author.uid;
+        }
+    }
+
+    public static final class Author {
+        private final String uid;
+
+        Author(String uid) {
+            this.uid = uid;
+        }
+
+        public String getUid() {
+            return uid;
+        }
+    }
+
+    /** The story viewer's model, which holds the tray's items as TikTok's list view model does. */
+    public static final class StoryListModel {
+        private final List<Object> items;
+
+        StoryListModel(Object... items) {
+            this.items = java.util.Arrays.asList(items);
+        }
+
+        public List<Object> listGetAll() {
+            return items;
+        }
     }
 
     private static StoryItem story(boolean unfollow) {
         return new StoryItem(false, unfollow, new Object());
+    }
+
+    private static StoryItem story(String uid, boolean unfollow) {
+        return new StoryItem(false, unfollow, new Object(), uid);
     }
 
     public static final class TestActivity extends PreferenceActivity {
@@ -138,6 +218,8 @@ public class InboxTrayCellsTest {
 
     @After public void tearDown() {
         HookStatus.clear();
+        InboxFilter.resetStoryAccountsForTests();
+        SignedInUser.idForTests = null;
         Settings.HIDE_INBOX_SUGGESTED_LIVES.resetToDefault();
         Settings.HIDE_INBOX_SUGGESTED_STORIES.resetToDefault();
         Settings.HIDE_INBOX_WIDGET_GUIDE.resetToDefault();
@@ -252,6 +334,86 @@ public class InboxTrayCellsTest {
         InboxFilter.onStoryCellBound(cell, story(false));
         layOut();
         assertRestored(circle);
+    }
+
+    /**
+     * #449: the tray over the Following feed binds an item with no isMe(), so whose it is comes
+     * from its uid against the signed-in account's. Your own circle stays, and so does every
+     * circle while the account can't be read.
+     */
+    @Test public void theFollowingFeedsTrayLosesStoriesFromAccountsYouDontFollow() {
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        SignedInUser.idForTests = "100";
+        View suggested = tray.getChildAt(0);
+        InboxFilter.onStoryCellBound(new Cell(suggested), new FollowingStoryItem("200", true));
+        View followed = tray.getChildAt(1);
+        InboxFilter.onStoryCellBound(new Cell(followed), new FollowingStoryItem("300", false));
+        View own = tray.getChildAt(2);
+        InboxFilter.onStoryCellBound(new Cell(own), new FollowingStoryItem("100", true));
+        layOut();
+        assertCollapsed(suggested);
+        assertEquals(CELL_WIDTH, followed.getWidth());
+        assertEquals("your own circle stays", CELL_WIDTH, own.getWidth());
+
+        SignedInUser.idForTests = "";
+        InboxFilter.onStoryCellBound(new Cell(suggested), new FollowingStoryItem("200", true));
+        layOut();
+        assertRestored(suggested);
+    }
+
+    /**
+     * #449: tapping a circle opens the full-screen viewer, whose pages TikTok maps from the tray's
+     * items one by one. A story from an account you don't follow is dropped there too, so swiping
+     * never reaches it, and only while the switch is on.
+     */
+    @Test public void aStoryFromAnAccountYouDontFollowIsNoViewerPage() {
+        StoryItem suggested = story("200", true);
+        assertFalse("off by default", InboxFilter.dropStoryPage(suggested));
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        assertTrue(InboxFilter.dropStoryPage(suggested));
+        assertFalse(InboxFilter.dropStoryPage(story("300", false)));
+        assertFalse("your own", InboxFilter.dropStoryPage(new StoryItem(true, true, new Object(), "100")));
+        assertFalse("no account", InboxFilter.dropStoryPage(new StoryItem(false, true, null, "400")));
+        assertFalse(InboxFilter.dropStoryPage(null));
+        assertFalse("a highlight or anything else", InboxFilter.dropStoryPage(new Object()));
+        SignedInUser.idForTests = "100";
+        assertTrue(InboxFilter.dropStoryPage(new FollowingStoryItem("200", true)));
+        assertFalse(InboxFilter.dropStoryPage(new FollowingStoryItem("100", true)));
+        assertTrue(String.join(" ", HookStatus.report()).contains("suggested stories"));
+    }
+
+    /**
+     * #449: behind one of TikTok's experiments the Inbox viewer reads its stories straight from
+     * the tray's data. Every item the tray holds is asked as the list is read, the ones never
+     * bound on screen too, and the list that comes back loses their stories.
+     */
+    @Test public void theViewersWholeListLosesTheStoriesOfAccountsYouDontFollow() {
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        StoryListModel model = new StoryListModel(story("200", true), story("300", false), new Object());
+        List<Page> pages = java.util.Arrays.asList(new Page("300"), new Page("200"), new Page("500"));
+        InboxFilter.onStoryListRead(model);
+        assertEquals("[300, 500]", String.valueOf(InboxFilter.storyPages(pages)));
+
+        List<Page> kept = java.util.Arrays.asList(new Page("300"), new Page("500"));
+        assertTrue("nothing to drop hands the same list back", kept == InboxFilter.storyPages(kept));
+        assertTrue(InboxFilter.storyPages(java.util.Collections.emptyList()).isEmpty());
+        assertNull(InboxFilter.storyPages(null));
+
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(false);
+        assertTrue("off leaves the list alone", pages == InboxFilter.storyPages(pages));
+
+        // Following the account later takes it off the list of ones to drop.
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        InboxFilter.onStoryListRead(new StoryListModel(story("200", false)));
+        assertTrue(pages == InboxFilter.storyPages(pages));
+    }
+
+    /** A circle bound in the tray counts for the viewer too, as soon as it's bound. */
+    @Test public void aBoundCircleCountsForTheViewersList() {
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        InboxFilter.onStoryCellBound(new Cell(tray.getChildAt(0)), story("200", true));
+        assertEquals("[300]", String.valueOf(InboxFilter.storyPages(
+                java.util.Arrays.asList(new Page("200"), new Page("300")))));
     }
 
     @Test public void theStoriesRowShowsOnlyWhereTheBindWasHooked() {

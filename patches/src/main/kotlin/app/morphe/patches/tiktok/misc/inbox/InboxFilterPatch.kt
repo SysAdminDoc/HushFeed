@@ -120,6 +120,19 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the suggested stories switch on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The same stories in the full-screen viewer either tray opens and in the Following feed's
+        // tray (#449), held the same way by InboxTrayCellsAnchorsTest.
+        val storyViewer = try {
+            Triple(
+                listOf(InboxStoryPageFingerprint.method, FeedStoryPageFingerprint.method),
+                InboxStoryListFingerprint.method,
+                StorySkylightBindFingerprint.method,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out suggested stories in the story viewer on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         val widgetGuide = try {
             StoryWidgetGuideBindFingerprint.method
         } catch (problem: Exception) {
@@ -236,9 +249,15 @@ val inboxFilterPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxSuggestedLives()V",
             )
         }
-        // Stories from accounts the viewer doesn't follow, in the same tray (#462).
-        if (storyBind != null) {
-            storyBind.reportInboxStoryBind(PATCH_NAME)
+        // Stories from accounts the viewer doesn't follow, in the same tray (#462), in the
+        // Following feed's tray and in the full-screen viewer either tray opens (#449).
+        if (storyBind != null || storyViewer != null) {
+            storyBind?.reportInboxStoryBind(PATCH_NAME)
+            storyViewer?.let { (pages, list, followingBind) ->
+                pages.forEach { it.dropSuggestedStoryPages(PATCH_NAME) }
+                list.filterStoryViewerList(PATCH_NAME)
+                followingBind.reportInboxStoryBind(PATCH_NAME)
+            }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxSuggestedStories()V",

@@ -53,6 +53,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* With `Hide stories from accounts you don't follow` on, those stories stay out of the full-screen story viewer too, so swiping from one story to the next skips them. The stories row on the Following tab hides them as well. Before, only their circles left the Inbox tray (#449).
 * `SIM spoof` now works on a phone with no SIM card. TikTok only read the SIM country and carrier once the phone said a SIM was ready, so without one it skipped them and went by your connection's region (#607).
 * On a tablet, the glass bar's pill now leaves the same small gap at its sides a phone gets. In 0.86.0 it kept 5% of the screen's width clear on each side, which is a wide empty strip on a tablet in landscape (#567).
 * The `Settings` patch description now says where Hushfeed settings are in TikTok Lite. It used to send Lite users to Settings and privacy and the For You hold, which Lite doesn't have (#604).

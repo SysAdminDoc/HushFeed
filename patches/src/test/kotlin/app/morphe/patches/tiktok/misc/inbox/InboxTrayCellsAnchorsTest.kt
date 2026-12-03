@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -12,8 +13,12 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.junit.Assert.assertEquals
@@ -144,6 +149,158 @@ class InboxTrayCellsAnchorsTest {
         }
     }
 
+    @Test
+    fun `the Following feed's story cell goes to the extension first with an item that says its uid`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val native = bindOf(version, classes, STORY_SKYLIGHT_CELL, StorySkylightBindFingerprint)
+            assertFalse("$version: the story bind is static", AccessFlags.STATIC.isSet(native.accessFlags))
+            assertEquals("$version: the story bind takes the item and its payloads", 2, native.parameterTypes.size)
+
+            val cast = native.implementation!!.instructions.first { it.opcode == Opcode.CHECK_CAST }
+            val itemType = cast.getReference<TypeReference>()!!.type
+            val item = classes[itemType]
+            assertNotNull("$version: no $itemType", item)
+            for ((name, returns) in listOf(
+                "isUnfollow" to "Z",
+                "getUid" to "Ljava/lang/String;",
+                "getUser" to "Lcom/ss/android/ugc/aweme/profile/model/User;",
+            )) {
+                assertTrue(
+                    "$version: $itemType has no $name()",
+                    item!!.methods.any {
+                        it.name == name && it.returnType == returns && it.parameterTypes.isEmpty() &&
+                            !AccessFlags.STATIC.isSet(it.accessFlags)
+                    },
+                )
+            }
+
+            val (first, body) = hooked(native) { reportInboxStoryBind("Hide inbox items") }
+            val call = first.getReference<MethodReference>()!!
+            assertEquals(FILTER, call.definingClass)
+            assertEquals("onStoryCellBound", call.name)
+            val registers = first as FiveRegisterInstruction
+            assertEquals("$version: the cell and the item go over", 2, registers.registerCount)
+            assertEquals(body.registerCount - 3, registers.registerC)
+            assertEquals(body.registerCount - 2, registers.registerD)
+        }
+    }
+
+    /**
+     * #449: the full-screen viewer each tray opens maps the tray's items to its pages one at a time,
+     * and its list skips an item the mapping answers null for. The guard asks the extension about
+     * the item first and answers that null for a dropped one; a kept one runs TikTok's own mapping.
+     */
+    @Test
+    fun `each story viewer's page mapping asks the extension first and answers null for a dropped item`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            for ((type, fingerprint) in listOf(
+                INBOX_STORY_LIST_MODEL to InboxStoryPageFingerprint,
+                FEED_STORY_LIST_MODEL to FeedStoryPageFingerprint,
+            )) {
+                val classDef = classes[type]
+                assertNotNull("$version: no $type", classDef)
+                val taken = classDef!!.methods.filter { fingerprint.takes(it, classDef) }
+                assertEquals("$version: $type mappings matched ${taken.map { it.name }}", 1, taken.size)
+                val native = taken.single()
+                assertEquals(1, native.parameterTypes.size)
+                val stock = native.implementation!!.instructions.toList()
+                assertTrue(
+                    "$version: $type's mapping answers null for an item it has no story for",
+                    stock.withIndex().any { (index, instruction) ->
+                        instruction.opcode == Opcode.RETURN_OBJECT && stock.subList(0, index).any {
+                            it.opcode == Opcode.CONST_4 && (it as OneRegisterInstruction).registerA ==
+                                (instruction as OneRegisterInstruction).registerA && (it as NarrowLiteralInstruction).narrowLiteral == 0
+                        }
+                    },
+                )
+
+                val patched = MutableMethod(native).apply { dropSuggestedStoryPages("Hide inbox items") }
+                val after = patched.implementation!!.instructions.toList()
+                val call = after[0] as RegisterRangeInstruction
+                val target = after[0].getReference<MethodReference>()!!
+                assertEquals(FILTER, target.definingClass)
+                assertEquals("dropStoryPage", target.name)
+                assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+                assertEquals("Z", target.returnType)
+                assertEquals("$version: $type hands over its item", native.implementation!!.registerCount - 1, call.startRegister)
+                assertEquals(1, call.registerCount)
+                assertEquals(Opcode.MOVE_RESULT, after[1].opcode)
+                assertEquals(Opcode.IF_EQZ, after[2].opcode)
+                assertEquals("$version: a kept item runs TikTok's own mapping", 5, (after[2] as BuilderOffsetInstruction).target.location.index)
+                assertEquals(Opcode.CONST_4, after[3].opcode)
+                assertEquals(0, (after[3] as NarrowLiteralInstruction).narrowLiteral)
+                assertEquals(Opcode.RETURN_OBJECT, after[4].opcode)
+                assertEquals((after[3] as OneRegisterInstruction).registerA, (after[4] as OneRegisterInstruction).registerA)
+                assertEquals(Opcode.NOP, after[5].opcode)
+                assertEquals(stock.map { it.opcode }, after.drop(6).map { it.opcode })
+                assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+            }
+        }
+    }
+
+    /**
+     * #449: behind one of TikTok's experiments the Inbox viewer reads its stories straight from the
+     * tray's data, past the mapping. Its model goes to the extension as the list is read, and each
+     * list it returns goes through the extension's filter in a block after the body, the way the
+     * Following feed's loader is filtered, so TikTok's own code and labels keep their places.
+     */
+    @Test
+    fun `the Inbox viewer's list goes to the extension and every list it returns is filtered`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val classDef = classes[INBOX_STORY_LIST_MODEL]
+            assertNotNull("$version: no $INBOX_STORY_LIST_MODEL", classDef)
+            val taken = classDef!!.methods.filter { InboxStoryListFingerprint.takes(it, classDef) }
+            assertEquals("$version: list reads matched ${taken.map { it.name }}", 1, taken.size)
+            val native = taken.single()
+            val stock = native.implementation!!.instructions.toList()
+            val returns = stock.indices.filter { stock[it].opcode == Opcode.RETURN_OBJECT }
+            assertTrue("$version: the list read returns nothing", returns.isNotEmpty())
+
+            val patched = MutableMethod(native).apply { filterStoryViewerList("Hide inbox items") }
+            val after = patched.implementation!!.instructions.toList()
+            val read = after[0].getReference<MethodReference>()!!
+            assertEquals(FILTER, read.definingClass)
+            assertEquals("onStoryListRead", read.name)
+            assertEquals(listOf("Ljava/lang/Object;"), read.parameterTypes.map(CharSequence::toString))
+            assertEquals(
+                "$version: the model goes over",
+                native.implementation!!.registerCount - 1,
+                (after[0] as FiveRegisterInstruction).registerC,
+            )
+            fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+            val body = after.subList(1, stock.size + 1)
+            assertEquals(
+                "$version: TikTok's body, each return now a jump",
+                stock.map { if (it.opcode == Opcode.RETURN_OBJECT) Opcode.GOTO else it.opcode },
+                body.map { kind(it.opcode) },
+            )
+            for (index in returns) {
+                val register = (stock[index] as OneRegisterInstruction).registerA
+                val block = (body[index] as BuilderOffsetInstruction).target.location.index
+                assertTrue("$version: the return at $index jumps past TikTok's body", block > stock.size)
+                val filter = after[block] as RegisterRangeInstruction
+                val pages = after[block].getReference<MethodReference>()!!
+                assertEquals(FILTER, pages.definingClass)
+                assertEquals("storyPages", pages.name)
+                assertEquals(listOf("Ljava/util/List;"), pages.parameterTypes.map(CharSequence::toString))
+                assertEquals("Ljava/util/List;", pages.returnType)
+                assertEquals("$version: the return at $index hands over its own list", register, filter.startRegister)
+                assertEquals(1, filter.registerCount)
+                assertEquals(Opcode.MOVE_RESULT_OBJECT, after[block + 1].opcode)
+                assertEquals(register, (after[block + 1] as OneRegisterInstruction).registerA)
+                assertEquals(Opcode.RETURN_OBJECT, after[block + 2].opcode)
+                assertEquals(register, (after[block + 2] as OneRegisterInstruction).registerA)
+            }
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+        }
+    }
+
     /** Hooks a copy of [native] and checks the hook is the one new instruction, ahead of TikTok's body. */
     private fun hooked(
         native: com.android.tools.smali.dexlib2.iface.Method,
@@ -173,12 +330,14 @@ class InboxTrayCellsAnchorsTest {
         return taken.single()
     }
 
-    private val cellTypes = setOf(INBOX_LIVE_CELL, INBOX_LIVE_DOUBLE_CELL, WIDGET_GUIDE_CELL, STORY_INBOX_CELL)
+    private val cellTypes = setOf(
+        INBOX_LIVE_CELL, INBOX_LIVE_DOUBLE_CELL, WIDGET_GUIDE_CELL, STORY_INBOX_CELL, STORY_SKYLIGHT_CELL,
+    )
 
-    /** The three cells, then each class a LIVE cell casts its item to and that class's superclasses. */
+    /** The cells and the two story viewers' models, then each class a cell casts its item to and that class's superclasses. */
     private fun classesOf(apk: java.io.File): Map<String, ClassDef> {
         val found = HashMap<String, ClassDef>()
-        var wanted: Set<String> = cellTypes
+        var wanted: Set<String> = cellTypes + setOf(INBOX_STORY_LIST_MODEL, FEED_STORY_LIST_MODEL)
         repeat(4) {
             if (wanted.isEmpty()) return found
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())

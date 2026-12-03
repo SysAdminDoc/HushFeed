@@ -23,6 +23,7 @@ import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
@@ -31,8 +32,11 @@ import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.navigation.FrontWindow;
 
 import java.lang.ref.WeakReference;
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
@@ -258,6 +262,7 @@ public final class InboxFilter {
             if (!(found instanceof View)) return;
             View view = (View) found;
             boolean suggested = isSuggestedStory(item);
+            noteStoryAccount(item, suggested);
             STORY_CELLS.put(view, suggested);
             boolean hide = suggested && Settings.HIDE_INBOX_SUGGESTED_STORIES.get();
             HookStatus.bound("suggested stories", hide ? "cell hidden" : suggested ? "suggested, left" : "followed, left");
@@ -269,12 +274,107 @@ public final class InboxFilter {
 
     /**
      * {@code isUnfollow()} is also true for the viewer's own circle, whose follow status is always
-     * zero, and for an item with no account, so both are ruled out first and stay showing.
+     * zero, and for an item with no account, so both are ruled out first and stay showing. The
+     * Following feed's tray item has no {@code isMe()}, so its {@code getUid()} is held against the
+     * signed-in account's; an item that can't say whose it is stays.
      */
     static boolean isSuggestedStory(Object item) {
-        return Boolean.FALSE.equals(app.morphe.extension.tiktok.blockauthor.Reflect.invoke(item, "isMe"))
+        Object me = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(item, "isMe");
+        if (!(me instanceof Boolean)) {
+            Object uid = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(item, "getUid");
+            String own = SignedInUser.id();
+            if (!(uid instanceof String) || ((String) uid).isEmpty() || own == null || own.isEmpty()) return false;
+            me = own.equals(uid);
+        }
+        return Boolean.FALSE.equals(me)
                 && app.morphe.extension.tiktok.blockauthor.Reflect.invoke(item, "getUser") != null
                 && isSuggestedLive(item);
+    }
+
+    /**
+     * Accounts whose stories TikTok's tray items marked as from someone the viewer doesn't follow,
+     * by uid, so the full-screen story viewer skips their pages as well (#449). An item that says
+     * the viewer follows one takes it off again.
+     */
+    private static final Set<String> SUGGESTED_STORY_UIDS = Collections.synchronizedSet(new HashSet<>());
+
+    private static void noteStoryAccount(Object item, boolean suggested) {
+        Object uid = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(item, "getUid");
+        if (!(uid instanceof String) || ((String) uid).isEmpty()) return;
+        if (suggested) SUGGESTED_STORY_UIDS.add((String) uid);
+        else SUGGESTED_STORY_UIDS.remove(uid);
+    }
+
+    /**
+     * Called at the top of the story viewer's mapping from a tray item to the story it opens, for
+     * the Inbox's tray and the Following feed's. True drops the item: TikTok's own mapping answers
+     * null for an item it has no story for, and the viewer's list skips those, so a story from an
+     * account the viewer doesn't follow never becomes a page to swipe to (#449).
+     */
+    public static boolean dropStoryPage(Object item) {
+        try {
+            boolean suggested = isSuggestedStory(item);
+            noteStoryAccount(item, suggested);
+            if (!suggested) return false;
+            boolean drop = Settings.HIDE_INBOX_SUGGESTED_STORIES.get();
+            HookStatus.bound("suggested stories", drop ? "viewer page dropped" : "viewer page left");
+            return drop;
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Story page check failed", ex);
+            return false;
+        }
+    }
+
+    /**
+     * Called at the top of the Inbox story viewer's list read, with its view model. Some builds
+     * read the stories straight from the tray's data rather than through {@link #dropStoryPage},
+     * so every item the tray holds is asked here first, the ones off screen too.
+     */
+    public static void onStoryListRead(Object model) {
+        try {
+            Object items = app.morphe.extension.tiktok.blockauthor.Reflect.invoke(model, "listGetAll");
+            if (!(items instanceof Iterable)) return;
+            for (Object item : (Iterable<?>) items) noteStoryAccount(item, isSuggestedStory(item));
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Story list read failed", ex);
+        }
+    }
+
+    /**
+     * Called with each list the Inbox story viewer hands back: the stories of accounts the viewer
+     * doesn't follow leave it while the switch is on. The same list comes back when nothing goes.
+     */
+    public static List<?> storyPages(List<?> pages) {
+        try {
+            if (pages == null || pages.isEmpty() || SUGGESTED_STORY_UIDS.isEmpty()
+                    || !Settings.HIDE_INBOX_SUGGESTED_STORIES.get()) {
+                return pages;
+            }
+            List<Object> kept = null;
+            for (int index = 0; index < pages.size(); index++) {
+                Object page = pages.get(index);
+                boolean drop = SUGGESTED_STORY_UIDS.contains(authorUid(page));
+                if (drop && kept == null) kept = new ArrayList<>(pages.subList(0, index));
+                else if (!drop && kept != null) kept.add(page);
+            }
+            if (kept == null) return pages;
+            HookStatus.bound("suggested stories", "viewer pages dropped");
+            return kept;
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Story pages filter failed", ex);
+            return pages;
+        }
+    }
+
+    private static String authorUid(Object story) {
+        Object author = app.morphe.extension.tiktok.blockauthor.Reflect.property(story, "getAuthor", "author");
+        String uid = app.morphe.extension.tiktok.blockauthor.Reflect.string(author, "getUid", "uid");
+        return uid != null ? uid : app.morphe.extension.tiktok.blockauthor.Reflect.string(story, "getAuthorUid", "authorUid");
+    }
+
+    /** Forgets the accounts noted for the story viewer, for the tests. */
+    static void resetStoryAccountsForTests() {
+        SUGGESTED_STORY_UIDS.clear();
     }
 
     /** Called at the top of TikTok's bind of the Widget circle at the end of the stories tray. */

@@ -5,7 +5,9 @@
 package app.morphe.extension.tiktok.interaction;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
+import android.content.ContextWrapper;
 import android.graphics.Color;
 import android.graphics.Typeface;
 import android.text.TextUtils;
@@ -20,12 +22,19 @@ import android.widget.TextView;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.feed.model.AwemeStatistics;
 
+import org.json.JSONObject;
+
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.WeakHashMap;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.comment.AccountCountry;
 import app.morphe.extension.tiktok.feed.ExactCounts;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -33,11 +42,22 @@ import app.morphe.extension.tiktok.settings.Settings;
  * Show likes on stories (#586). The like button on someone else's story is a slot component of
  * its own, a vertical column that holds only the heart, and TikTok shows no count there. Its bind
  * hands over the story's VideoItemParams, and a story carries the same statistics a feed video
- * does, so the bind puts the like count under the heart when the story has one.
+ * does, so the bind puts the like count under the heart.
  *
- * <p>The label reads the count again before each frame. That's how your own like shows up:
- * TikTok's like adds one to the story's statistics, and the next frame writes the new number. A
- * story TikTok sends no count for, or a count of 0, shows nothing.
+ * <p>Someone else's story usually comes with its like count empty. For one of those the story's
+ * post is read once from {@link #DETAIL_PATH}, the one-post GET TikTok opens a shared link with
+ * (DetailApi$IDetailApi.queryAweme in 48.0.4), and its {@code statistics.digg_count} is shown.
+ * That GET carries only the post id and where the request came from. A story view is a separate
+ * request TikTok makes itself: the story view report POST ({@code /tiktok/story/view/report/v1})
+ * and the play report on {@code /aweme/v1/aweme/stats/}, the two Ghost mode holds back (#39).
+ * TikTok's own story preloader reads stories by id from the same detail service before they're
+ * shown. Nothing here sends either report.
+ *
+ * <p>Each story is read at most once for as long as its screen lives, off the main thread, and
+ * only while the switch is on (a paused Hushfeed answers it off). The label reads the count again
+ * before each frame. That's how your own like shows up: TikTok's like sets the story's liked state
+ * and adds one to its own count, and the next frame writes the new number. A post count read
+ * before your like gets one added for it, and one read with your like in it loses one on an unlike.
  */
 public final class StoryLikeCount {
     static final String TAG = "morphe_story_like_count";
@@ -46,8 +66,43 @@ public final class StoryLikeCount {
     private static final int MAX_DEPTH = 3;
     private static final long THOUSAND = 1_000L;
     private static final String[] UNITS = {"K", "M", "B"};
+    /** TikTok's one-post reply, the same read DramaEpisodes saves a post from. */
+    static final String DETAIL_PATH = "/aweme/v1/aweme/detail/";
+    /** Where a story's count came from, for Log diagnostics. */
+    static final String FROM_STORY = "story";
+    static final String FROM_DETAIL = "post detail";
+    /** Stories remembered per screen. A long run of stories stays well under it. */
+    private static final int MAX_STORIES = 500;
+
+    /** A signed GET to TikTok's API. Tests stand in for it. */
+    interface Source {
+        String get(String path, Map<String, String> query) throws Exception;
+    }
+
+    static volatile Source sourceForTests;
+
+    /** Each screen's stories by id. Main thread only; a screen's stories go with it. */
+    private static final Map<Context, Map<String, Count>> COUNTS = new WeakHashMap<>();
 
     private StoryLikeCount() {}
+
+    /** What's known about one story's count. Main thread only. */
+    static final class Count {
+        final String source;
+        /** Whether you had liked the story when its post was asked for. */
+        final boolean likedWhenAsked;
+        /** The post's count once its reply is in, or -1 until then and when it had none. */
+        long fetched = -1;
+
+        Count(String source, boolean likedWhenAsked) {
+            this.source = source;
+            this.likedWhenAsked = likedWhenAsked;
+        }
+    }
+
+    static void resetForTests() {
+        COUNTS.clear();
+    }
 
     /** The story like button's bind, called first with the component and its VideoItemParams. */
     public static void onBound(Object component, Object params) {
@@ -96,12 +151,106 @@ public final class StoryLikeCount {
         return null;
     }
 
-    /** The count to show for the story, or null when it has none to show. */
-    static String text(Object story) {
+    /**
+     * The count to show for the story, or null when it has none to show. The first time a story
+     * comes without a count of its own, its post is asked for, and the label shown it is written
+     * again when the reply is in.
+     */
+    static String text(Label label, Object story) {
         if (!(story instanceof Aweme)) return null;
         AwemeStatistics statistics = ((Aweme) story).getStatistics();
-        long likes = statistics == null ? 0 : statistics.getDiggCount();
+        long own = statistics == null ? 0 : statistics.getDiggCount();
+        String id = Reflect.string(story, "getAid", "aid");
+        if (id == null) return own > 0 ? format(own) : null;
+        Map<String, Count> counts = counts(label.getContext());
+        boolean liked = liked(story);
+        Count count = counts.get(id);
+        if (count == null) {
+            if (own > 0) {
+                count = new Count(FROM_STORY, liked);
+                Logger.printDebug(() -> "story like count from " + FROM_STORY + ": " + own);
+            } else {
+                count = new Count(FROM_DETAIL, liked);
+                ask(label, id, count);
+            }
+            counts.put(id, count);
+        }
+        long likes = count.fetched > 0
+                ? count.fetched + (liked ? 1 : 0) - (count.likedWhenAsked ? 1 : 0)
+                : own;
         return likes > 0 ? format(likes) : null;
+    }
+
+    /** Whether you've liked the story, the way TikTok's heart reads it. */
+    static boolean liked(Object story) {
+        Object digg = Reflect.property(story, "getUserDigg", "userDigg");
+        return digg instanceof Number && ((Number) digg).intValue() == 1;
+    }
+
+    /** The story's screen, so its stories are forgotten with it. */
+    private static Map<String, Count> counts(Context context) {
+        Context key = context;
+        while (!(key instanceof Activity) && key instanceof ContextWrapper) {
+            Context base = ((ContextWrapper) key).getBaseContext();
+            if (base == null || base == key) break;
+            key = base;
+        }
+        if (!(key instanceof Activity)) {
+            Context app = context.getApplicationContext();
+            key = app != null ? app : context;
+        }
+        Map<String, Count> counts = COUNTS.get(key);
+        if (counts == null) {
+            counts = new LinkedHashMap<String, Count>(16, 0.75f, true) {
+                @Override
+                protected boolean removeEldestEntry(Map.Entry<String, Count> eldest) {
+                    return size() > MAX_STORIES;
+                }
+            };
+            COUNTS.put(key, counts);
+        }
+        return counts;
+    }
+
+    /**
+     * Reads the story's post once, off the main thread. A failed or full-queue read isn't tried
+     * again for that story: the story's own count shows instead.
+     */
+    private static void ask(Label label, String id, Count count) {
+        WeakReference<Label> shown = new WeakReference<>(label);
+        boolean queued = Utils.runOnBackgroundThread(() -> {
+            long likes;
+            String failure = null;
+            try {
+                likes = fetch(id);
+            } catch (Throwable error) {
+                likes = -1;
+                failure = error.getClass().getSimpleName();
+            }
+            long read = likes;
+            String failed = failure;
+            Utils.runOnMainThread(() -> {
+                count.fetched = read;
+                Logger.printDebug(() -> "story like count from " + FROM_DETAIL
+                        + (failed != null ? " failed: " + failed : ": " + (read > 0 ? read : "none")));
+                Label current = shown.get();
+                if (current != null) current.refresh();
+            });
+        });
+        if (!queued) Logger.printDebug(() -> "story like count from " + FROM_DETAIL + " skipped: queue full");
+    }
+
+    /** The post's like count from its one-post reply, or -1 when the reply holds none. */
+    static long fetch(String id) throws Exception {
+        Map<String, String> query = new LinkedHashMap<>();
+        query.put("aweme_id", id);
+        Source forTests = sourceForTests;
+        Source source = forTests != null ? forTests : AccountCountry::fetch;
+        String json = source.get(DETAIL_PATH, query);
+        if (json == null) return -1;
+        JSONObject detail = new JSONObject(json).optJSONObject("aweme_detail");
+        JSONObject statistics = detail == null ? null : detail.optJSONObject("statistics");
+        return statistics == null ? -1 : statistics.optLong("digg_count", -1);
     }
 
     /**
@@ -162,7 +311,8 @@ public final class StoryLikeCount {
         }
 
         void refresh() {
-            String text = Settings.STORY_LIKE_COUNT.get() ? text(story.get()) : null;
+            // Off, or Hushfeed paused (the switch answers off then): no count and no request.
+            String text = Settings.STORY_LIKE_COUNT.get() ? text(this, story.get()) : null;
             if (text == null) {
                 if (getVisibility() != GONE) setVisibility(GONE);
                 return;

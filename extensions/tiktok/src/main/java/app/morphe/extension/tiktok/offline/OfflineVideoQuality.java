@@ -83,7 +83,7 @@ public final class OfflineVideoQuality {
             boolean adaptive = gears.isEmpty() && adaptiveGears(video) != null;
             boolean on = count == 1 && SettingsStatus.offlineBestQualityEnabled && Settings.OFFLINE_BEST_QUALITY.get();
             if (id == null || (gears.isEmpty() && !adaptive)) {
-                if (on && id != null) report(id, "saves TikTok's play address, with no gear to pick", gears, video);
+                if (on && id != null) logOffer(id, "saves TikTok's play address, with no gear to pick", gears, video);
                 return tiktok;
             }
             if (!on) {
@@ -96,13 +96,13 @@ public final class OfflineVideoQuality {
             if (key == null || (adaptive && !pinModel(video, best))) {
                 forget(id);
                 HookStatus.bound(FAMILY, key == null ? "download with no gear to pick" : "adaptive model without the best gear");
-                report(id, key == null ? "saves TikTok's pick, with no gear to pick"
+                logOffer(id, key == null ? "saves TikTok's pick, with no gear to pick"
                         : "saves TikTok's pick, since its adaptive model has no " + QualitySelector.describe(best), gears, video);
                 return tiktok;
             }
             remember(id, key);
             HookStatus.bound(FAMILY, adaptive ? "download best adaptive" : "download best");
-            report(id, "saves " + QualitySelector.describe(best) + " instead of "
+            logOffer(id, "saves " + QualitySelector.describe(best) + " instead of "
                     + (tiktok.isEmpty() ? "nothing" : QualitySelector.describe(tiktok.get(0))), gears, video);
             return tiktok.size() == 1 && tiktok.get(0) == best ? tiktok : Collections.singletonList(best);
         } catch (Throwable error) {
@@ -307,7 +307,7 @@ public final class OfflineVideoQuality {
      * model's size and the row's play addresses. A save that stayed blurry then shows whether a
      * sharper gear was there to pick. The line is only built when it is logged.
      */
-    private static void report(String id, String outcome, List<?> offered, Object video) {
+    private static void logOffer(String id, String outcome, List<?> offered, Object video) {
         Logger.printDebug(() -> offerLine(id, outcome, offered, video));
     }
 

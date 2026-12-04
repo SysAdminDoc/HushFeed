@@ -20,7 +20,9 @@ import android.os.Looper;
 import android.view.TextureView;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
+import com.bytedance.android.livesdk.pip.PipVideoViewContainDialog;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.lang.ref.WeakReference;
@@ -114,6 +116,29 @@ public class LivePipArrowsTest {
         }
     }
 
+    /** A LIVE activity whose current fragment is the room page it shows, as LivePlayActivity's is. */
+    public static class PagedRoom extends Room {
+        RoomPage current;
+
+        public Object getCurrentFragment() { return current; }
+    }
+
+    /** A room page, holding its room and TikTok's window dialog as LivePlayFragment does. */
+    public static class RoomPage {
+        private final Activity activity;
+        final com.bytedance.android.livesdkapi.depend.model.live.Room room =
+                new com.bytedance.android.livesdkapi.depend.model.live.Room();
+        final PipVideoViewContainDialog window = new PipVideoViewContainDialog();
+
+        RoomPage(Activity activity, String id, boolean dialogUp) {
+            this.activity = activity;
+            room.idStr = id;
+            window.showing = dialogUp;
+        }
+
+        public Activity getActivity() { return activity; }
+    }
+
     private Room room;
 
     @Before public void setUp() {
@@ -195,6 +220,92 @@ public class LivePipArrowsTest {
         assertEquals(List.of(2), room.pager.asked);
         LivePipRecord.onMove(-1);
         assertEquals(List.of(2, 1), room.pager.asked);
+    }
+
+    /**
+     * #554: after Next LIVE and Expand, the first room's window dialog stayed up over the new room
+     * as a transparent window holding its last frame, until Back. TikTok takes the dialog down only
+     * for the room the window grows back into, so a little after it grows back, the dialog of each
+     * room the arrows moved off goes, once, the way that Back took it.
+     */
+    @Test public void growingBackAfterAnArrowTakesDownTheDialogTheLastRoomLeftUp() {
+        PagedRoom paged = pagedRoom();
+        try {
+            RoomPage first = new RoomPage(paged, "1", true);
+            RoomPage second = new RoomPage(paged, "2", false);
+            paged.current = first;
+            LivePipRecord.addTo(new ArrayList<>());
+            paged.inWindow = true;
+            LivePipRecord.onMove(1);
+            assertEquals(List.of(2), paged.pager.asked);
+            paged.current = second;
+            idle(1000);
+            assertEquals("nothing comes down while the window is small", 0, first.window.dismissed);
+
+            paged.inWindow = false;
+            PictureInPicture.onModeChanged(paged, false);
+            assertEquals("not as the window grows", 0, first.window.dismissed);
+            idle(LivePipRecord.LEFT_DIALOG_CHECKS_MS[0]);
+            assertEquals(1, first.window.dismissed);
+            assertFalse(first.window.showing);
+            idle(3000);
+            assertEquals("once", 1, first.window.dismissed);
+            assertEquals("the room it grew back into has none to take down", 0, second.window.dismissed);
+        } finally {
+            LivePipRecord.forget(paged);
+        }
+    }
+
+    /**
+     * #554: the room the window grows back into keeps its dialog, which TikTok takes down itself,
+     * and so does every room while the window is small again or can't tell which room it shows.
+     */
+    @Test public void theRoomItGrewBackIntoAndAWindowSmallAgainKeepTheirDialogs() {
+        PagedRoom paged = pagedRoom();
+        try {
+            RoomPage first = new RoomPage(paged, "1", true);
+            RoomPage second = new RoomPage(paged, "2", true);
+            paged.current = first;
+            LivePipRecord.addTo(new ArrayList<>());
+            paged.inWindow = true;
+            LivePipRecord.onMove(1);
+            paged.current = second;
+            LivePipRecord.onMove(-1);
+            assertEquals(List.of(2, 1), paged.pager.asked);
+            paged.current = first;
+            idle(1000);
+
+            paged.inWindow = false;
+            PictureInPicture.onModeChanged(paged, false);
+            paged.inWindow = true;
+            idle(3000);
+            assertEquals("small again before the first look", 0, second.window.dismissed);
+
+            paged.inWindow = false;
+            paged.current = null;
+            PictureInPicture.onModeChanged(paged, false);
+            idle(3000);
+            assertEquals("no room it can tell it shows", 0, second.window.dismissed);
+
+            paged.current = first;
+            PictureInPicture.onModeChanged(paged, false);
+            idle(3000);
+            assertEquals("the room it grew back into is TikTok's to take down", 0, first.window.dismissed);
+            assertTrue(first.window.showing);
+            assertEquals(1, second.window.dismissed);
+        } finally {
+            LivePipRecord.forget(paged);
+        }
+    }
+
+    private PagedRoom pagedRoom() {
+        PagedRoom paged = Robolectric.buildActivity(PagedRoom.class).setup().get();
+        ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(paged));
+        return paged;
+    }
+
+    private static void idle(long ms) {
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
     }
 
     /**

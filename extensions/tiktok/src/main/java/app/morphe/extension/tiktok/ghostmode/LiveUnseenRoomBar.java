@@ -128,6 +128,20 @@ public final class LiveUnseenRoomBar {
             return size() > KNOWN_HOSTS_KEPT;
         }
     };
+    /** How many rooms of a LIVE list {@link #noteLiveList} reads. */
+    static final int LISTED_READ = 32;
+    /** How many hosts {@link #LISTED_HOSTS} keeps: two keys each for two lists' rooms. */
+    static final int LISTED_KEPT = 4 * LISTED_READ;
+    /**
+     * Hosts of the rooms in the LIVE lists TikTok opened a room from (#554), by "room:" and the
+     * room's key and by "user:" and the host's ID. Newest last.
+     */
+    private static final Map<String, Host> LISTED_HOSTS = new LinkedHashMap<String, Host>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Host> eldest) {
+            return size() > LISTED_KEPT;
+        }
+    };
+    private static final String ROOM_CLASS = "com.bytedance.android.livesdkapi.depend.model.live.Room";
     /** Rooms the log said where their host came from, or that none was found, once each. */
     private static final Set<String> HOST_NOTED = new HashSet<>();
 
@@ -278,7 +292,7 @@ public final class LiveUnseenRoomBar {
     }
 
     /** The room page's {@link #LIVE_WINDOW_DIALOG}, or null when it has none up. */
-    private static Object liveWindowDialog(Object page) {
+    public static Object liveWindowDialog(Object page) {
         if (page == null) return null;
         try {
             for (Class<?> type = page.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
@@ -313,8 +327,9 @@ public final class LiveUnseenRoomBar {
      * You page's LIVE button came with no host, and with Ghost mode holding back their enter
      * TikTok never filled one in, so the bar showed no pill and no menu. When the room names no
      * one, the page's enter config is read too: the room it was opened with as TikTok loaded it,
-     * the host details its opener passed along, and the room data it was opened with. Last comes
-     * the host the bar showed for this room, or for this host's ID, before. Read again each
+     * the host details its opener passed along, and the room data it was opened with. Then the
+     * room as the LIVE list it was opened from had it ({@link #noteLiveList}), and last the host
+     * the bar showed for this room, or for this host's ID, before. Read again each
      * second, so the pill shows as soon as any of them has the host. Main thread only.
      */
     static Host host(Object room, Object page) {
@@ -328,6 +343,10 @@ public final class LiveUnseenRoomBar {
         if (room == null) return null;
         String[] source = new String[1];
         Host found = fromEnterConfig(LiveRoomStream.enterConfigOf(page), room, key, ownerId, source);
+        if (found == null) {
+            found = listed(key, ownerId);
+            source[0] = "the LIVE list it was opened from";
+        }
         if (found == null) {
             found = known(key, ownerId);
             source[0] = "the host shown for it before";
@@ -462,6 +481,80 @@ public final class LiveUnseenRoomBar {
             if (host == null && ownerId != null) host = KNOWN_HOSTS.get("user:" + ownerId);
             return host;
         }
+    }
+
+    private static Host listed(String key, String ownerId) {
+        synchronized (LISTED_HOSTS) {
+            Host host = key == null ? null : LISTED_HOSTS.get("room:" + key);
+            if (host == null && ownerId != null) host = LISTED_HOSTS.get("user:" + ownerId);
+            return host;
+        }
+    }
+
+    /**
+     * TikTok is building the enter for a LIVE opened from {@code list}, the LIVE feed's items as
+     * it loaded them (#554). The For You page's LIVE button opens its rooms this way. The room page
+     * that opens names no host until its enter is answered, which Watch LIVEs unseen holds back,
+     * while the list's rooms come with theirs: TikTok reads the first one's host for its follow
+     * status right after this. So the hosts of the list's first {@link #LISTED_READ} rooms are
+     * kept, by room and by host ID, for {@link #host(Object, Object)}. Reads only what TikTok
+     * already loaded and sends nothing. Called first in that enter, on TikTok's thread. Never throws.
+     */
+    public static void noteLiveList(Object list) {
+        try {
+            if (!(list instanceof List) || !LiveUnseenButton.enabled()) return;
+            List<?> items = (List<?>) list;
+            int size = items.size();
+            int read = Math.min(size, LISTED_READ);
+            int named = 0;
+            boolean firstNamed = false;
+            for (int i = 0; i < read; i++) {
+                Object item = items.get(i);
+                Object room = listedRoom(item);
+                String key = LiveRecordChip.roomKey(room);
+                String ownerId = room == null ? null : ownerIdOf(room);
+                if (key == null && ownerId == null) continue;
+                Host host = host(room);
+                if (host == null) {
+                    // The item's own copy of the room as TikTok's server sent it.
+                    Object data = Reflect.readField(item, "data");
+                    if (data != null) host = fromRoomJson(String.valueOf(data), key, ownerId, false);
+                }
+                if (host == null) continue;
+                named++;
+                if (i == 0) firstNamed = true;
+                synchronized (LISTED_HOSTS) {
+                    if (key != null) LISTED_HOSTS.put("room:" + key, host);
+                    if (ownerId != null) LISTED_HOSTS.put("user:" + ownerId, host);
+                }
+            }
+            int rooms = read;
+            int hosts = named;
+            boolean first = firstNamed;
+            Logger.printDebug(() -> "LIVE host: a room opens from a LIVE list of " + size + ", and " + hosts
+                    + " of the " + rooms + " read name their host, the first " + (first ? "among them" : "not"));
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not read the hosts of the LIVE list a room opens from", failure);
+        }
+    }
+
+    /** The room a LIVE list's item holds, or null when it holds none. */
+    private static Object listedRoom(Object item) {
+        if (item == null) return null;
+        Object room = Reflect.invoke(item, "getRoom");
+        if (room == null) room = Reflect.readField(item, "room");
+        if (room == null) {
+            Object held = Reflect.readField(item, "item");
+            if (isRoom(held)) room = held;
+        }
+        return isRoom(room) ? room : null;
+    }
+
+    private static boolean isRoom(Object value) {
+        for (Class<?> type = value == null ? null : value.getClass(); type != null; type = type.getSuperclass()) {
+            if (ROOM_CLASS.equals(type.getName())) return true;
+        }
+        return false;
     }
 
     /**
@@ -800,6 +893,9 @@ public final class LiveUnseenRoomBar {
         noImageView = false;
         synchronized (KNOWN_HOSTS) {
             KNOWN_HOSTS.clear();
+        }
+        synchronized (LISTED_HOSTS) {
+            LISTED_HOSTS.clear();
         }
         synchronized (HOST_NOTED) {
             HOST_NOTED.clear();

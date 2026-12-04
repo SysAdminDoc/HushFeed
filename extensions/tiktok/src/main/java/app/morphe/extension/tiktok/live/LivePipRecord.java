@@ -147,6 +147,16 @@ public final class LivePipRecord {
     /** TikTok's own buttons, as it last set them, and the activity it set them on. */
     private static List<Object> theirs = Collections.emptyList();
     private static WeakReference<Activity> theirsOn = new WeakReference<>(null);
+    /**
+     * The room pages the window's arrows moved off, on the activity they belong to, until the
+     * window grows back into a room (#554). Each can still hold TikTok's window dialog.
+     */
+    private static final Map<Object, Boolean> LEFT_PAGES = new WeakHashMap<>();
+    private static WeakReference<Activity> leftOn = new WeakReference<>(null);
+    /** Which time the window grew back, so the looks from an earlier time stand down. */
+    private static int leftRound;
+    /** How long after the window grows back each look for a left page's window dialog comes. */
+    static final long[] LEFT_DIALOG_CHECKS_MS = {300, 1000, 2500};
     /** What the window's buttons were last laid out for, so a tick that changes nothing sends nothing. */
     private static int shown = HIDDEN;
     private static Rooms shownRooms = NO_ARROWS;
@@ -581,6 +591,7 @@ public final class LivePipRecord {
         Logger.printDebug(() -> "LIVE window arrow: " + direction + " from room " + from + " of " + count
                 + ", pager " + pager.getWidth() + "x" + pager.getHeight() + " shown " + pager.isShown());
         if (target < 0 || target >= count) return;
+        noteLeaving(activity, LiveRecordChip.currentPipPage(activity));
         // The window keeps the room's video alone, with the rooms beside it set aside (#413).
         PictureInPicture.liveRoomMoving(activity, pager);
         try {
@@ -605,9 +616,83 @@ public final class LivePipRecord {
         return state != HIDDEN && taken < room;
     }
 
+    /** The window's arrows are moving {@code activity}'s window off {@code page}, the room it shows. */
+    private static void noteLeaving(Activity activity, Object page) {
+        if (page == null) return;
+        if (leftOn.get() != activity) LEFT_PAGES.clear();
+        leftOn = new WeakReference<>(activity);
+        LEFT_PAGES.put(page, Boolean.TRUE);
+    }
+
+    /**
+     * TikTok's LIVE window grew back into its room or closed (#554). TikTok takes its window dialog
+     * down only for the room the window grows back into, so after Next LIVE and Expand the first
+     * room's dialog stayed up over the new room: a transparent window with that room's last frame,
+     * until Back took it down. A little after the window grows back, each room page the arrows
+     * moved off loses its dialog the way that Back took it. Main thread only. Never throws.
+     */
+    public static void liveWindowLeft(Activity activity) {
+        try {
+            if (activity == null || leftOn.get() != activity || LEFT_PAGES.isEmpty()) return;
+            WeakReference<Activity> owner = new WeakReference<>(activity);
+            int round = ++leftRound;
+            for (int i = 0; i < LEFT_DIALOG_CHECKS_MS.length; i++) {
+                boolean last = i == LEFT_DIALOG_CHECKS_MS.length - 1;
+                Utils.runOnMainThreadDelayed(() -> takeDownLeftDialogs(owner.get(), round, last),
+                        LEFT_DIALOG_CHECKS_MS[i]);
+            }
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "LIVE window couldn't look for the rooms it moved off", failure);
+        }
+    }
+
+    /**
+     * Takes down the window dialog of each room page the arrows moved off that's still up, unless
+     * the window shows that room again or is small again. The last look forgets the pages.
+     */
+    static void takeDownLeftDialogs(Activity activity, int round, boolean last) {
+        try {
+            if (round != leftRound || activity == null || leftOn.get() != activity) return;
+            if (activity.isFinishing() || activity.isDestroyed()) {
+                LEFT_PAGES.clear();
+                return;
+            }
+            // Small again: the pages wait for the window to grow back once more.
+            if (Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode()) return;
+            // TikTok takes down the dialog of the room the window grew back into itself, so a
+            // look that can't tell which room that is leaves every dialog be.
+            Object current = LiveRecordChip.currentPipPage(activity);
+            String shown = LiveRecordChip.roomKey(LiveRecordChip.roomOf(current));
+            if (shown == null) return;
+            int taken = 0;
+            for (Object page : new ArrayList<>(LEFT_PAGES.keySet())) {
+                if (page == null || page == current || shown.equals(LiveRecordChip.roomKey(LiveRecordChip.roomOf(page)))) continue;
+                Object dialog = LiveUnseenRoomBar.liveWindowDialog(page);
+                if (dialog == null) continue;
+                if (!Boolean.TRUE.equals(Reflect.invoke(dialog, "isShowing"))
+                        && !Boolean.TRUE.equals(Reflect.invoke(dialog, "isAdded"))) continue;
+                Reflect.invoke(dialog, "dismissAllowingStateLoss");
+                taken++;
+            }
+            int pages = LEFT_PAGES.size();
+            if (last) LEFT_PAGES.clear();
+            if (taken > 0) {
+                int count = taken;
+                Logger.printDebug(() -> "LIVE window took down " + count + " window dialog(s) left up by the "
+                        + pages + " room(s) its arrows moved off");
+            }
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "LIVE window couldn't take down a room's window dialog", failure);
+        }
+    }
+
     /** The activity went away, and with it the window TikTok set its buttons on. */
     static void forget(Activity activity) {
         PictureInPicture.liveWindowGone(activity);
+        if (activity != null && leftOn.get() == activity) {
+            LEFT_PAGES.clear();
+            leftOn = new WeakReference<>(null);
+        }
         if (activity != theirsOn.get()) return;
         theirs = Collections.emptyList();
         theirsOn = new WeakReference<>(null);

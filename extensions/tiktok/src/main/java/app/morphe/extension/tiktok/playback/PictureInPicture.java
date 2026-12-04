@@ -13,8 +13,13 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
+import android.graphics.Color;
+import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.Icon;
+import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.os.SystemClock;
 import android.util.Rational;
@@ -171,6 +176,17 @@ public final class PictureInPicture {
      * it had: scaleX, scaleY, pivotX, pivotY, and 1 when its pivot was set, then the scale given.
      */
     private static final Map<View, float[]> FITTED = new WeakHashMap<>();
+    /**
+     * Videos sized for TikTok's LIVE window that {@link #fitLiveVideos} moved back into the part of
+     * the window they show in (#554), each with the translation it had, then the one given.
+     */
+    private static final Map<View, float[]> PLACED = new WeakHashMap<>();
+    /** The window root class, which hands its background back inset for the system bars. */
+    private static final String DECOR_VIEW = "com.android.internal.policy.DecorView";
+    /** TikTok's LIVE window's root while it's backed in black (#554), with the background it had. */
+    private static WeakReference<View> backedIn = new WeakReference<>(null);
+    private static Drawable backedFrom;
+    private static Drawable backing;
     /** A video this much wider or taller than the window, as drawn, wasn't sized for it. */
     static final float OVERSIZE = 1.25f;
     /** A part of the window under this share of its width or height is a page still settling. */
@@ -549,6 +565,7 @@ public final class PictureInPicture {
             phoneLayoutKept = false;
             OUTGOING.clear();
             View decor = activity.getWindow().getDecorView();
+            backLiveWindow(decor);
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
             settleShapeSoon(activity);
@@ -556,6 +573,9 @@ public final class PictureInPicture {
         }
         releaseLiveSurfaces();
         unfitLiveVideos();
+        unbackLiveWindow();
+        // The rooms the window's arrows moved off can leave TikTok's dialog up over this one.
+        LivePipRecord.liveWindowLeft(activity);
         OUTGOING.clear();
         if (liveWindow.get() == activity) {
             bringBack();
@@ -653,8 +673,11 @@ public final class PictureInPicture {
         if (w <= 0 || h <= 0 || width <= 0 || height <= 0
                 || w * scaleX <= width * OVERSIZE && h * scaleY <= height * OVERSIZE) {
             if (before != null) unfit(video, before);
+            if (w > 0 && h > 0 && width > 0 && height > 0) place(video, root, box);
+            else unplace(video);
             return true;
         }
+        unplace(video);
         float[] at = offsetIn(video, root);
         if (at == null) return true;
         float scale = Math.min(1f, Math.min(width / (float) w, height / (float) h));
@@ -717,12 +740,144 @@ public final class PictureInPicture {
         return new float[] {x - root.getScrollX(), y - root.getScrollY()};
     }
 
+    /**
+     * Moves {@code video}, sized for the window but laid out hanging off one end of {@code box},
+     * the part of {@code root} it shows in, with the other end bare, into the middle of the box
+     * (#554). After Next LIVE, TikTok laid the next room's 495x880 video out 440 rows down a box
+     * from row 75 to 990, so its lower part hung under the window and the home screen showed in
+     * the rows above it. A video inside the box or covering it stays where TikTok put it, and so
+     * does one TikTok moved itself since.
+     */
+    private static void place(View video, View root, Rect box) {
+        float[] moved = PLACED.get(video);
+        if (moved != null && (video.getTranslationX() != moved[2] || video.getTranslationY() != moved[3])) {
+            // TikTok moved it itself since: that's where it stays.
+            PLACED.remove(video);
+            moved = null;
+        }
+        float[] at = video.getScaleX() == 1f && video.getScaleY() == 1f ? offsetIn(video, root) : null;
+        if (at == null) {
+            unplace(video);
+            return;
+        }
+        float fromX = moved == null ? video.getTranslationX() : moved[0];
+        float fromY = moved == null ? video.getTranslationY() : moved[1];
+        // Where TikTok laid it out, without the move made here.
+        float x = at[0] - video.getTranslationX() + fromX;
+        float y = at[1] - video.getTranslationY() + fromY;
+        int w = video.getWidth();
+        int h = video.getHeight();
+        float dx = misplaced(x, w, box.left, box.right);
+        float dy = misplaced(y, h, box.top, box.bottom);
+        if (dx == 0 && dy == 0) {
+            unplace(video);
+            return;
+        }
+        float toX = fromX + dx;
+        float toY = fromY + dy;
+        if (moved != null && moved[2] == toX && moved[3] == toY) return;
+        PLACED.put(video, new float[] {fromX, fromY, toX, toY});
+        video.setTranslationX(toX);
+        video.setTranslationY(toY);
+        Logger.printDebug(() -> "Picture-in-picture moves the LIVE's " + w + "x" + h + " video, laid out at "
+                + Math.round(x) + "," + Math.round(y) + ", into the middle of the " + box.width() + "x"
+                + box.height() + " it shows in");
+        HookStatus.bound(HOOK_FAMILY, "LIVE moved into the window");
+    }
+
+    /**
+     * How far a span {@code size} long laid out from {@code start} moves to sit in the middle of
+     * {@code lo} to {@code hi}: only one hanging more than {@link #SURFACE_SLACK} off one end with
+     * the other end bare by as much moves. Zero for one inside the span, covering it, or sliding
+     * in from one end with that end still covered.
+     */
+    static float misplaced(float start, int size, int lo, int hi) {
+        float end = start + size;
+        boolean offLow = start < lo - SURFACE_SLACK;
+        boolean offHigh = end > hi + SURFACE_SLACK;
+        boolean bareLow = start > lo + SURFACE_SLACK;
+        boolean bareHigh = end < hi - SURFACE_SLACK;
+        if (offHigh && bareLow || offLow && bareHigh) return lo + (hi - lo - size) / 2f - start;
+        return 0;
+    }
+
+    /** {@code video} goes back to where TikTok put it, unless TikTok moved it itself since. */
+    private static void unplace(View video) {
+        float[] moved = PLACED.remove(video);
+        if (moved == null || video.getTranslationX() != moved[2] || video.getTranslationY() != moved[3]) return;
+        video.setTranslationX(moved[0]);
+        video.setTranslationY(moved[1]);
+    }
+
+    /**
+     * Backs {@code root}, TikTok's LIVE window, in black while it's small (#554). LivePlayActivity's
+     * window is translucent, so any part of it the room's page left bare showed what's under the
+     * window: after Next LIVE, the home screen above the next room's video. A SurfaceView's video
+     * still shows, since it cuts its own hole through the window. A window with an opaque
+     * background keeps it.
+     */
+    private static void backLiveWindow(View root) {
+        if (root == null || backedIn.get() == root) return;
+        unbackLiveWindow();
+        Drawable had = handed(root);
+        if (had != null && had.getOpacity() == PixelFormat.OPAQUE) return;
+        Drawable black = new Backing();
+        backedFrom = had;
+        backing = black;
+        backedIn = new WeakReference<>(root);
+        root.setBackground(black);
+        Logger.printDebug(() -> "Picture-in-picture backs the LIVE window in black while it's small");
+    }
+
+    /** The LIVE window gets back the background it had, unless TikTok set one of its own since. */
+    private static void unbackLiveWindow() {
+        View root = backedIn.get();
+        Drawable ours = backing;
+        Drawable had = backedFrom;
+        backedIn = new WeakReference<>(null);
+        backing = null;
+        backedFrom = null;
+        if (root != null && ours != null && handed(root) == ours) root.setBackground(had);
+    }
+
+    /**
+     * The background {@code root} was handed. A DecorView hands it back wrapped, inset for the
+     * system bars, and wraps whatever it's handed again.
+     */
+    private static Drawable handed(View root) {
+        Drawable background = root.getBackground();
+        if (background instanceof InsetDrawable && background.getClass().getName().startsWith(DECOR_VIEW + "$")) {
+            Drawable inner = ((InsetDrawable) background).getDrawable();
+            if (inner != null) return inner;
+        }
+        return background;
+    }
+
+    /**
+     * Black that keeps the window's format. A DecorView makes its window's format its background's
+     * opacity, so an opaque black would turn the translucent window opaque, a change Android
+     * rebuilds the window's surface for while the LIVE plays in it.
+     */
+    private static final class Backing extends ColorDrawable {
+        Backing() {
+            super(Color.BLACK);
+        }
+
+        @Override public int getOpacity() {
+            return PixelFormat.TRANSPARENT;
+        }
+    }
+
     /** Every video {@link #fitLiveVideos} fit goes back to the scale it had. Main thread only. */
     public static void unfitLiveVideos() {
         // A fit still waiting on a page to settle waits no longer either.
         settlingIn = new WeakReference<>(null);
         settleTries = 0;
         settleDue = false;
+        for (View video : new ArrayList<>(PLACED.keySet())) {
+            if (video != null) unplace(video);
+        }
+        PLACED.clear();
         if (FITTED.isEmpty()) return;
         for (Map.Entry<View, float[]> entry : new ArrayList<>(FITTED.entrySet())) {
             View video = entry.getKey();
@@ -1097,6 +1252,7 @@ public final class PictureInPicture {
             if (activity == null || liveWindow.get() != activity) return;
             endPictureWatch();
             releaseLiveSurfaces();
+            unbackLiveWindow();
             bringBack();
             OUTGOING.clear();
             liveWindow = new WeakReference<>(null);

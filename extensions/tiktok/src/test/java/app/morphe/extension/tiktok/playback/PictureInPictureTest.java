@@ -16,7 +16,9 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.Rect;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Looper;
 import android.util.Rational;
 import android.view.Gravity;
@@ -957,6 +959,114 @@ public class PictureInPictureTest {
         assertEquals(scale, live.getScaleY(), 0.0001f);
         PictureInPicture.unfitLiveVideos();
         assertEquals(1f, live.getScaleX(), 0f);
+    }
+
+    /**
+     * #554: after Next LIVE, TikTok laid the next room's 495x880 video out 440 rows down a box
+     * from row 75 to 990 in the 495x990 window, so its lower part hung under the window and the
+     * home screen showed in the rows above it. A video sized for its box but hanging off one end
+     * with the other end bare moves into the box's middle, and goes back once TikTok lays it out
+     * in the box or the window closes. A move TikTok makes itself is where it goes back to.
+     */
+    @Test public void aLiveVideoLaidOutLowInItsBoxMovesIntoItsMiddle() {
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        FrameLayout box = new FrameLayout(activity);
+        FrameLayout.LayoutParams under = new FrameLayout.LayoutParams(300, 400);
+        under.topMargin = 50;
+        content.addView(box, under);
+        TextureView live = new TextureView(activity);
+        FrameLayout.LayoutParams low = new FrameLayout.LayoutParams(300, 350);
+        low.topMargin = 200;
+        box.addView(live, low);
+        relayout();
+
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("sized for its box, so not scaled", 1f, live.getScaleX(), 0f);
+        assertEquals("25 rows down the 400 row box, not 200", -175f, live.getTranslationY(), 0.01f);
+        int[] boxAt = new int[2];
+        box.getLocationInWindow(boxAt);
+        int[] at = new int[2];
+        live.getLocationInWindow(at);
+        assertEquals(boxAt[1] + 25, at[1]);
+        assertEquals(boxAt[0], at[0]);
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("the next look leaves it", -175f, live.getTranslationY(), 0.01f);
+        assertEquals("the room's own video sits where TikTok put it", 0f, video.getTranslationY(), 0f);
+
+        low.topMargin = 25;
+        live.setLayoutParams(low);
+        relayout();
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("TikTok laid it out in the box", 0f, live.getTranslationY(), 0f);
+
+        low.topMargin = 200;
+        live.setLayoutParams(low);
+        relayout();
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals(-175f, live.getTranslationY(), 0.01f);
+        live.setTranslationY(10);
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("moved from where TikTok moved it", -175f, live.getTranslationY(), 0.01f);
+        PictureInPicture.unfitLiveVideos();
+        assertEquals("the window closed: TikTok's own move", 10f, live.getTranslationY(), 0f);
+    }
+
+    /** #554: only a span hanging off one end of its box with the other end bare is moved. */
+    @Test public void onlyAVideoHangingOffOneEndWithTheOtherBareIsMoved() {
+        assertEquals("the S22's next room", -347.5f, PictureInPicture.misplaced(440, 880, 75, 990), 0.001f);
+        assertEquals("off the top, the bottom bare", 255f, PictureInPicture.misplaced(-200, 880, 0, 990), 0.001f);
+        assertEquals("laid out from the box's top", 0f, PictureInPicture.misplaced(75, 1000, 75, 990), 0f);
+        assertEquals("inside the box", 0f, PictureInPicture.misplaced(100, 500, 75, 990), 0f);
+        assertEquals("covering it", 0f, PictureInPicture.misplaced(-10, 1010, 0, 990), 0f);
+        assertEquals("within the slack", 0f, PictureInPicture.misplaced(2, 990, 0, 990), 0f);
+    }
+
+    /**
+     * #554: TikTok's LIVE window is translucent, so a part its room's page left bare showed what's
+     * under the window, the home screen after Next LIVE. While it's small it's backed in black, and
+     * gets its own background back after. An opaque background, and one TikTok sets while the
+     * window is up, stay.
+     */
+    @Test public void tiktoksTranslucentLiveWindowIsBackedInBlackWhileItsSmall() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        ColorDrawable clear = new ColorDrawable(Color.TRANSPARENT);
+        decor.setBackground(clear);
+        int format = activity.getWindow().getAttributes().format;
+        PictureInPicture.onModeChanged(activity, true);
+        assertTrue(decor.getBackground() instanceof ColorDrawable);
+        assertEquals(Color.BLACK, ((ColorDrawable) decor.getBackground()).getColor());
+        assertEquals("the window stays translucent, so Android keeps its surface",
+                format, activity.getWindow().getAttributes().format);
+        PictureInPicture.onModeChanged(activity, false);
+        assertSame(clear, decor.getBackground());
+        assertEquals(format, activity.getWindow().getAttributes().format);
+
+        ColorDrawable white = new ColorDrawable(Color.WHITE);
+        decor.setBackground(white);
+        PictureInPicture.onModeChanged(activity, true);
+        assertSame("opaque already", white, decor.getBackground());
+        PictureInPicture.onModeChanged(activity, false);
+        assertSame(white, decor.getBackground());
+
+        decor.setBackground(clear);
+        PictureInPicture.onModeChanged(activity, true);
+        ColorDrawable theirs = new ColorDrawable(Color.RED);
+        decor.setBackground(theirs);
+        PictureInPicture.onModeChanged(activity, false);
+        assertSame("TikTok's own, set while the window was up", theirs, decor.getBackground());
+    }
+
+    /** #554: with the switch off, TikTok's LIVE window keeps its own background. */
+    @Test public void withTheSwitchOffTheLiveWindowKeepsItsBackground() {
+        Settings.PICTURE_IN_PICTURE.save(false);
+        ColorDrawable clear = new ColorDrawable(Color.TRANSPARENT);
+        decor.setBackground(clear);
+        PictureInPicture.onModeChanged(owner.get(), true);
+        assertSame(clear, decor.getBackground());
+        PictureInPicture.onModeChanged(owner.get(), false);
+        assertSame(clear, decor.getBackground());
     }
 
     /**

@@ -17,6 +17,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.live.ENTER_ROOM_CONFIG
 import app.morphe.patches.tiktok.interaction.live.LIVE_PLAY_FRAGMENT
 import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -164,6 +165,32 @@ internal object LiveRoomEnterFingerprint : Fingerprint(
     parameters = listOf("J", "Z"),
     strings = listOf("param_live_enter_room_api_start_time", "pre_enter_cache"),
 )
+
+internal const val LIVE_UNSEEN_BAR_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/LiveUnseenRoomBar;"
+internal const val LIVE_FEED_EXTRA = "Lcom/bytedance/android/live/base/model/feed/FeedExtra;"
+
+/**
+ * The enter TikTok builds for a LIVE opened from a list of LIVEs (#554). The For You page's LIVE
+ * button hands it the LIVE feed's items as TikTok loaded them, with the feed's extra, the enter's
+ * source, a time and its log fields, and it builds the first room's enter config. Its caller then
+ * reads the first room's host for the follow status it passes along, so the list's rooms carry
+ * their hosts, while the room page they open names none until its enter is answered. Static, and
+ * the only method of that shape loading its live_square and related_live_tag log keys on 48.0.4.
+ */
+internal object LiveListEnterFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = ENTER_ROOM_CONFIG,
+    parameters = listOf("Ljava/util/List;", LIVE_FEED_EXTRA, "Ljava/lang/String;", "J", "Ljava/util/Map;"),
+    strings = listOf("live_square", "related_live_tag"),
+)
+
+/** Hands the LIVE list (p0) to the bar's host lookup first (#554); nothing is read back. */
+internal fun MutableMethod.noteLiveList() {
+    addInstruction(
+        0,
+        "invoke-static/range {p0 .. p0}, $LIVE_UNSEEN_BAR_EXTENSION->noteLiveList(Ljava/lang/Object;)V",
+    )
+}
 
 /** The room page's reset of an enter still pending, which cancels it and logs the room. */
 internal object LiveRoomEnterResetFingerprint : Fingerprint(
@@ -534,6 +561,10 @@ val ghostModePatch = bytecodePatch(
                 "Ghost mode: expected one LIVE room enter and one enter reset, found ${roomEnters.size} and ${roomResets.size}.",
             )
         }
+        val liveLists = LiveListEnterFingerprint.matchAllOrNull().orEmpty().map { it.method }
+        if (liveLists.size != 1) {
+            throw PatchException("Ghost mode: expected one enter for a LIVE opened from a list, found ${liveLists.size}.")
+        }
         val reEnter = planLiveReEnter(roomEnters.single(), roomResets.single()) { classDefByOrNull(it) }
         val unseen = mutableClassDefBy(LIVE_UNSEEN_EXTENSION)
         val reEnterStub = unseen.methods.filter { it.name == "enterAgain" }
@@ -644,5 +675,7 @@ val ghostModePatch = bytecodePatch(
         // And each room the pager moves onto, since one the small window moves to never resumes (#554).
         val roomShown = liveRoomPageShown { classDefByOrNull(it) }
         mutableClassDefBy(roomShown.definingClass).findMutableMethodOf(roomShown).noteLiveRoomPageShown()
+        // The hosts of the LIVE list a room opens from, for a room page that names none (#554).
+        liveLists.single().noteLiveList()
     }
 }

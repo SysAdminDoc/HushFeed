@@ -30,6 +30,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import com.bytedance.android.live.base.model.ImageModel;
 import com.bytedance.android.live.base.model.user.User;
+import com.bytedance.android.livesdk.model.FeedItem;
 import com.bytedance.android.livesdk.pip.PipVideoViewContainDialog;
 import com.bytedance.android.livesdkapi.depend.model.live.Room;
 import com.bytedance.android.livesdkapi.session.EnterRoomConfig;
@@ -264,6 +265,72 @@ public class LiveUnseenRoomBarTest {
         own.username = "own.host";
         room.owner = own;
         assertEquals("Own Host", LiveUnseenRoomBar.host(room, page).name);
+    }
+
+    /**
+     * #554: a room opened from For You's top LIVE icon with TikTok's Discover LIVE tray open named
+     * no host, and its enter config had none either, so it showed no pill. The LIVE list the room
+     * opens from has the host: each listed room's own, else the room data the server sent with it,
+     * each only for that room. The pill takes it from there by the room or by its host's ID, and
+     * only with Ghost mode on is the list read.
+     */
+    @Test public void aRoomNamingNoHostTakesItFromTheLiveListItOpensFrom() {
+        Room room = new Room();
+        room.idStr = ROOM;
+        Room listed = new Room();
+        listed.idStr = ROOM;
+        User owner = new User(7_000_000_001L, "Listed Host");
+        owner.username = "listed.host";
+        listed.owner = owner;
+        FeedItem first = new FeedItem();
+        first.room = listed;
+
+        LiveUnseenRoomBar.noteLiveList(Arrays.asList(first));
+        assertNull("Ghost mode off: the list isn't read", LiveUnseenRoomBar.host(room, null));
+
+        on();
+        LiveUnseenRoomBar.noteLiveList("not a list");
+        LiveUnseenRoomBar.noteLiveList(null);
+        LiveUnseenRoomBar.noteLiveList(Arrays.asList(null, new Object(), new FeedItem()));
+        assertNull(LiveUnseenRoomBar.host(room, null));
+
+        // Another host's room by its host's ID, and a room named only in the data sent with it.
+        Room secondListed = new Room();
+        secondListed.idStr = "7571234567890124000";
+        User secondOwner = new User(7_000_000_002L, "Second Host");
+        secondOwner.username = "second.host";
+        secondListed.owner = secondOwner;
+        FeedItem second = new FeedItem();
+        second.room = secondListed;
+        FeedItem third = new FeedItem();
+        third.room = new Room();
+        third.room.idStr = "7571234567890124003";
+        third.data = roomJson("7571234567890124003", "Data Host", "data.host");
+        FeedItem stray = new FeedItem();
+        stray.room = new Room();
+        stray.room.idStr = "7571234567890124004";
+        stray.data = roomJson("7571234567890124999", "Stray Host", "stray.host");
+        LiveUnseenRoomBar.noteLiveList(Arrays.asList(first, second, third, stray));
+
+        LiveUnseenRoomBar.Host host = LiveUnseenRoomBar.host(room, null);
+        assertNotNull(host);
+        assertEquals("Listed Host", host.name);
+        assertEquals("listed.host", host.handle);
+        Room secondsNext = new Room();
+        secondsNext.idStr = "7571234567890124002";
+        secondsNext.ownerUserId = 7_000_000_002L;
+        assertEquals("second.host", LiveUnseenRoomBar.host(secondsNext, null).handle);
+        Room thirdOpened = new Room();
+        thirdOpened.idStr = "7571234567890124003";
+        assertEquals("Data Host", LiveUnseenRoomBar.host(thirdOpened, null).name);
+        Room strayOpened = new Room();
+        strayOpened.idStr = "7571234567890124004";
+        assertNull("data sent for another room", LiveUnseenRoomBar.host(strayOpened, null));
+
+        // The room's own host always wins.
+        User own = new User(7_000_000_003L, "Own Host");
+        room.owner = own;
+        assertEquals("Own Host", LiveUnseenRoomBar.host(room, null).name);
     }
 
     /**

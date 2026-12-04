@@ -97,6 +97,19 @@ public class ContentShapeFilterTest {
             };
             return this;
         }
+        /** The same counts the way TikTok Lite 47.8.2 keeps them: fields, and no getters. */
+        Item liteCount(int index, long value) {
+            VideoStatsTest.LiteStatistics lite = new VideoStatsTest.LiteStatistics(30, 30, 30, 30, 30);
+            switch (index) {
+                case 0: lite.playCount = value; break;
+                case 1: lite.diggCount = value; break;
+                case 2: lite.commentCount = value; break;
+                case 3: lite.collectCount = value; break;
+                default: lite.shareCount = value;
+            }
+            statistics = lite;
+            return this;
+        }
 
         @Override public String getAid() { return aid; }
         @Override public boolean getIsTikTokStory() { return story; }
@@ -386,5 +399,32 @@ public class ContentShapeFilterTest {
         FeedItemsFilter.rebuildRangeFiltersForTests();
         assertEquals(Arrays.asList("below", "above"),
                 survivors(page(new Item("below").count(index, 9), new Item("above").count(index, 51))));
+    }
+
+    /**
+     * TikTok Lite 47.8.2's AwemeStatistics has the five counts as fields and none of TikTok's
+     * getters. A range read through the getter threw NoSuchMethodError there, which is no
+     * RuntimeException, so it got past the guard around each filter and left the whole response
+     * unfiltered, stories and all. Every range now reads Lite's fields.
+     */
+    @Test
+    public void everyRangeFiltersALiteResponseByItsCountFields() {
+        Settings.HIDE_STORY.save(true);
+        try {
+            for (int index = 0; index < rangeSettings().length; index++) {
+                rangeSettings()[index].save("10-50");
+                FeedItemsFilter.rebuildRangeFiltersForTests();
+                assertEquals("range " + index, Arrays.asList("lower", "inside", "upper", "noCounts"),
+                        survivors(page(new Item("below").liteCount(index, 9),
+                                new Item("lower").liteCount(index, 10),
+                                new Item("inside").liteCount(index, 30),
+                                new Item("story").story().liteCount(index, 30),
+                                new Item("upper").liteCount(index, 50),
+                                new Item("above").liteCount(index, 51), new Item("noCounts"))));
+                rangeSettings()[index].save(UNSET_RANGE);
+            }
+        } finally {
+            VideoStats.resetForTests();
+        }
     }
 }

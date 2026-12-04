@@ -721,16 +721,16 @@ public final class AdvancedFeedRules {
             int maxPerComment = Settings.MAX_VIEWS_PER_COMMENT.get();
             AwemeStatistics stats = (maxPerLike > 0 || maxPerComment > 0) ? item.getStatistics() : null;
             if (stats != null) {
-                long views = stats.getPlayCount();
+                long views = VideoStats.plays(stats);
                 if (views > 0 && maxPerLike > 0) {
-                    long likes = stats.getDiggCount();
+                    long likes = VideoStats.likes(stats);
                     if (likes >= 0) {
                         double ratio = likes == 0 ? Double.MAX_VALUE : views / (double) likes;
                         distance = Math.max(distance, ratio / maxPerLike - 1);
                     }
                 }
                 if (views > 0 && maxPerComment > 0) {
-                    long comments = stats.getCommentCount();
+                    long comments = VideoStats.comments(stats);
                     if (comments >= 0) {
                         double ratio = comments == 0 ? Double.MAX_VALUE : views / (double) comments;
                         distance = Math.max(distance, ratio / maxPerComment - 1);

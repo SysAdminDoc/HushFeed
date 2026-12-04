@@ -2180,7 +2180,8 @@ public final class FeedItemsFilter {
     private static String playCountOf(Aweme item) {
         try {
             AwemeStatistics statistics = item.getStatistics();
-            return statistics == null ? "-1" : String.valueOf(statistics.getPlayCount());
+            long plays = VideoStats.plays(statistics);
+            return statistics == null ? "-1" : plays == VideoStats.UNREAD ? "?" : String.valueOf(plays);
         } catch (Throwable failure) {
             return "?";
         }
@@ -2201,8 +2202,8 @@ public final class FeedItemsFilter {
 
             AwemeStatistics statistics = item.getStatistics();
             if (statistics != null) {
-                playCount = statistics.getPlayCount();
-                likeCount = statistics.getDiggCount();
+                playCount = Math.max(-1, VideoStats.plays(statistics));
+                likeCount = Math.max(-1, VideoStats.likes(statistics));
             }
 
             var imageInfos = item.getImageInfos();

@@ -762,7 +762,6 @@ Loaded-value file export failed,Ekspor berkas nilai yang dimuat gagal
 Loading gates…,Memuat gate…
 Creators hidden on this phone,Kreator yang disembunyikan di ponsel ini
 Lock today's budget,Kunci anggaran hari ini
-"Logging, hook status and reports","Log, status hook, dan laporan"
 Long press,Tekan lama
 Hold speed on Comment,Kecepatan tahan di Komentar
 A long press on Comment plays the video at the hold speed instead of opening the emoji row. It needs Long press on TikTok default and Seek from the edges off.,Tekan lama pada Komentar memutar video dengan kecepatan tahan alih-alih membuka baris emoji. Perlu Tekan lama pada bawaan TikTok dan Lompat dari tepi layar mati.
@@ -2217,7 +2216,6 @@ Unknown resolution,Resolusi tidak diketahui
 Your settings,Pengaturanmu
 Report a problem,Laporkan masalah
 Opens a GitHub report with your versions and settings filled in. Add what happened.,Membuka laporan GitHub dengan versi dan pengaturanmu yang sudah terisi. Tambahkan apa yang terjadi.
-Support Hushfeed,Dukung Hushfeed
 No app on this phone opens web links,Tidak ada aplikasi di ponsel ini yang membuka tautan web
 "Your feed","Feed kamu"
 "Saving and sharing","Menyimpan dan berbagi"
@@ -2635,7 +2633,6 @@ You stay off the Profile views list of people whose profile you open. Needs Ghos
 Hide typing,Sembunyikan status mengetik
 People you chat with won't see that you're typing. Needs Ghost mode on.,Orang yang kamu ajak chat tidak akan melihat bahwa kamu sedang mengetik. Mode siluman harus menyala.
 Show all settings as a list,Tampilkan semua setelan sebagai daftar
-Show settings by category,Tampilkan setelan menurut kategori
 Long-press Inbox for read receipts,Tekan lama Kotak masuk untuk tanda dibaca
 "Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.","Tekan dan tahan tab Kotak masuk untuk mengaktifkan atau mematikan Sembunyikan tanda sudah dibaca. Sebuah pesan menunjukkan statusnya. Ketukan biasa pada Kotak masuk tetap berfungsi seperti biasa. Jika menahan Kotak masuk sudah melakukan sesuatu untukmu, ini mengambil alih tekanan itu."
 Read receipts hidden,Tanda dibaca disembunyikan
@@ -3387,3 +3384,24 @@ Moves Animated text's colors along the counts under a video's buttons.,Menggerak
 Moves Animated text's colors along the view counts on profile grids.,Menggerakkan warna Teks animasi di sepanjang jumlah tayangan di kisi profil.
 Hide Popular LIVE on the search page,Sembunyikan LIVE Populer di halaman pencarian
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.,Sembunyikan daftar LIVE Populer berisi akun yang sedang siaran di halaman pencarian TikTok sebelum mengetik. Riwayat pencarian tetap ada.
+Your account could get banned,Akunmu bisa diblokir
+"Hushfeed changes the TikTok app, and ByteDance can suspend accounts that use changed apps. Switches marked with a red ! carry the most risk.","Hushfeed mengubah aplikasi TikTok, dan ByteDance bisa menangguhkan akun yang memakai aplikasi yang diubah. Sakelar yang bertanda ! merah paling berisiko."
+TikTok can see this. Using it can get your account suspended.,TikTok bisa melihat ini. Memakainya bisa membuat akunmu ditangguhkan.
+Content,Konten
+Media and storage,Media dan penyimpanan
+Look,Tampilan
+Colors and language,Warna dan bahasa
+"Theme, animated text and language","Tema, teks animasi, dan bahasa"
+Pause and diagnostics,Jeda dan diagnostik
+"Pause Hushfeed, logging, hook status and reports","Jeda Hushfeed, log, status hook, dan laporan"
+Show categories as a grid,Tampilkan kategori sebagai kisi
+Tap to apply changes,Ketuk untuk menerapkan perubahan
+Reset to defaults,Kembalikan ke default
+This page is already at its defaults,Halaman ini sudah memakai default
+Page reset to defaults,Halaman dikembalikan ke default
+Export settings,Ekspor setelan
+Import settings,Impor setelan
+If your account gets suspended,Jika akunmu ditangguhkan
+What to do,Yang harus dilakukan
+"Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.","Buka pemberitahuan blokir di TikTok lalu ketuk Ajukan banding. Jika sudah hilang, buka Pengaturan dan privasi, lalu Laporkan masalah, dan minta peninjauan. Jeda Hushfeed selama menunggu."
+TikTok's help page for banned accounts,Halaman bantuan TikTok untuk akun yang diblokir

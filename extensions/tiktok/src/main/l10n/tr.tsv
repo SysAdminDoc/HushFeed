@@ -796,7 +796,6 @@ Loaded-value file export failed	Yüklenen değer dosyası dışa aktarılamadı
 Loading gates…	Kapılar yükleniyor…
 Location-tagged videos	Konum etiketli videolar
 Lock today's budget	Bugünün bütçesini kilitle
-Logging, hook status and reports	Günlük kaydı, kanca durumu ve raporlar
 Long press	Uzun basma
 Hold speed on Comment	Yorumlar'da basılı tutma hızı
 A long press on Comment plays the video at the hold speed instead of opening the emoji row. It needs Long press on TikTok default and Seek from the edges off.	Yorumlar'a uzun basmak emoji satırını açmak yerine videoyu basılı tutma hızında oynatır. Uzun basma TikTok varsayılanında ve Kenarlardan sar kapalı olmalıdır.
@@ -2263,7 +2262,6 @@ About	Hakkında
 Your settings	Ayarların
 Report a problem	Sorun bildir
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Sürümlerin ve ayarların önceden doldurulmuş bir GitHub raporu açar. Ne olduğunu ekle.
-Support Hushfeed	Hushfeed'i destekle
 No app on this phone opens web links	Bu telefonda web bağlantılarını açan uygulama yok
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -2697,7 +2695,6 @@ You stay off the Profile views list of people whose profile you open. Needs Ghos
 Hide typing	Yazıyor durumunu gizle
 People you chat with won't see that you're typing. Needs Ghost mode on.	Sohbet ettiğin kişiler yazdığını görmez. Hayalet modu açık olmalı.
 Show all settings as a list	Tüm ayarları liste olarak göster
-Show settings by category	Ayarları kategoriye göre göster
 Long-press Inbox for read receipts	Gelen kutusuna uzun basarak okundu bilgisi
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Gelen kutusu sekmesine basılı tutarak Okundu bilgisini gizle seçeneğini açıp kapatın. Bir mesaj hangisi olduğunu söyler. Gelen kutusuna dokunmak eskisi gibi çalışır. Gelen kutusuna basılı tutmak sizde zaten bir şey yapıyorsa, bu seçenek o basışı devralır.
 Read receipts hidden	Okundu bilgileri gizli
@@ -3804,3 +3801,45 @@ Moves Animated text's colors along the view counts on profile grids.	Hareketli m
 Hide Popular LIVE on the search page	Arama sayfasında Popüler LIVE'ı gizle
 # context: Summary of Hide Popular LIVE on the search page
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	TikTok'un arama sayfasında sen yazmadan önce çıkan, şu anda yayında olan hesapların Popüler LIVE listesini gizle. Arama geçmişin kalır.
+# context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
+Your account could get banned	Hesabınız yasaklanabilir
+# context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
+Hushfeed changes the TikTok app, and ByteDance can suspend accounts that use changed apps. Switches marked with a red ! carry the most risk.	Hushfeed TikTok uygulamasını değiştirir ve ByteDance değiştirilmiş uygulama kullanan hesapları askıya alabilir. Kırmızı ! ile işaretli anahtarlar en çok riski taşır.
+# context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
+TikTok can see this. Using it can get your account suspended.	TikTok bunu görebilir. Kullanmak hesabınızın askıya alınmasına yol açabilir.
+# context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles
+Content	İçerik
+# context: Settings main page, a group label over the Playback and Downloads tiles
+Media and storage	Medya ve depolama
+# context: Settings main page, a group label (a noun: how the app looks) over the Interface and Colors and language tiles
+Look	Görünüm
+# context: Settings main page, a category tile holding the theme, Animated text and the language picker
+Colors and language	Renkler ve dil
+# context: Summary under the Colors and language tile
+Theme, animated text and language	Tema, hareketli metin ve dil
+# context: Settings main page, a category tile holding Pause Hushfeed, logging and the hook status
+Pause and diagnostics	Duraklatma ve tanılama
+# context: Summary under the Pause and diagnostics tile
+Pause Hushfeed, logging, hook status and reports	Hushfeed'i duraklatma, günlük kaydı, kanca durumu ve raporlar
+# context: Settings main page row that puts the category tiles back after Show all settings as a list
+Show categories as a grid	Kategorileri ızgara olarak göster
+# context: Green button shown while a change waits for TikTok to restart. Tapping it restarts TikTok
+Tap to apply changes	Değişiklikleri uygulamak için dokunun
+# context: Last row on each settings page. It puts that page's switches and choices back to how they started
+Reset to defaults	Varsayılanlara sıfırla
+# context: Notice after Reset to defaults when nothing on the page was changed
+This page is already at its defaults	Bu sayfa zaten varsayılan ayarlarda
+# context: Banner after Reset to defaults, with an Undo button beside it
+Page reset to defaults	Sayfa varsayılanlara sıfırlandı
+# context: Settings main page row that saves every Hushfeed setting to a file
+Export settings	Ayarları dışa aktar
+# context: Settings main page row that loads Hushfeed settings from a file
+Import settings	Ayarları içe aktar
+# context: Settings main page row that opens the steps below it in place
+If your account gets suspended	Hesabınız askıya alınırsa
+# context: Title of the row of steps under If your account gets suspended
+What to do	Ne yapmalı
+# context: The steps under What to do. Appeal is the button on TikTok's ban notice; Settings and privacy and Report a problem are TikTok's own menu and row
+Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	TikTok'taki yasak bildirimini açın ve İtiraz et'e dokunun. Bildirim yoksa Ayarlar ve gizlilik, ardından Sorun bildir bölümüne gidin ve inceleme isteyin. Beklerken Hushfeed'i duraklatın.
+# context: Link row under What to do, opens TikTok's help article on support.tiktok.com
+TikTok's help page for banned accounts	TikTok'un yasaklanan hesaplar için yardım sayfası

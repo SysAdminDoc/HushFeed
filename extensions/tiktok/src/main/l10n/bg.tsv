@@ -779,7 +779,6 @@ Loaded-value file export failed	Експортът на файла със зар
 Loading gates…	Зареждане на гейтовете…
 Creators hidden on this phone	Създатели, скрити на този телефон
 Lock today's budget	Заключване на днешния лимит
-Logging, hook status and reports	Записи, състояние на функциите и отчети
 Long press	Дълго натискане
 Hold speed on Comment	Скорост при задържане в „Коментар“
 A long press on Comment plays the video at the hold speed instead of opening the emoji row. It needs Long press on TikTok default and Seek from the edges off.	Дългото натискане на „Коментар“ пуска видеото със скоростта при задържане, вместо да отвори реда с емоджи. Изисква „Дълго натискане“ да е на „По подразбиране на TikTok“ и „Превъртане от краищата“ да е изключено.
@@ -2266,7 +2265,6 @@ About	Информация
 Your settings	Твоите настройки
 Report a problem	Съобщи за проблем
 Opens a GitHub report with your versions and settings filled in. Add what happened.	Отваря доклад в GitHub с попълнени версии и настройки. Добави какво се е случило.
-Support Hushfeed	Подкрепи Hushfeed
 No app on this phone opens web links	На този телефон няма приложение, което отваря уеб линкове
 # context: toast after a long press hides the Quick setups card from the settings home page; the page name is the one holding the row that brings it back
 # context: row on the Backup and restore page; shows or hides the Quick setups card on the settings home page
@@ -2700,7 +2698,6 @@ You stay off the Profile views list of people whose profile you open. Needs Ghos
 Hide typing	Скриване на писането
 People you chat with won't see that you're typing. Needs Ghost mode on.	Хората, с които си пишеш, няма да виждат, че пишеш. Изисква включен „Режим призрак“.
 Show all settings as a list	Показване на всички настройки като списък
-Show settings by category	Показване на настройките по категории
 Long-press Inbox for read receipts	Дълго натискане на „Входящи“ за потвържденията за прочитане
 Press and hold the Inbox tab to turn Hide read receipts on or off. A message says which. A tap on Inbox works as before. If holding Inbox does something for you already, this takes that press.	Натисни и задръж раздела „Входящи“, за да включиш или изключиш „Скриване на потвържденията за прочитане“. Съобщение показва кое от двете. Докосването на „Входящи“ работи както преди. Ако задържането на „Входящи“ вече прави нещо, тази настройка поема това натискане.
 Read receipts hidden	Потвържденията за прочитане са скрити
@@ -3807,3 +3804,45 @@ Moves Animated text's colors along the view counts on profile grids.	Движи 
 Hide Popular LIVE on the search page	Скриване на „Популярни LIVE“ на страницата за търсене
 # context: Summary of Hide Popular LIVE on the search page
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	Скрива списъка „Популярни LIVE“ с профили, които излъчват в момента, на страницата за търсене на TikTok, преди да започнеш да пишеш. Историята на търсенето ти остава.
+# context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
+Your account could get banned	Акаунтът ти може да бъде блокиран
+# context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
+Hushfeed changes the TikTok app, and ByteDance can suspend accounts that use changed apps. Switches marked with a red ! carry the most risk.	Hushfeed променя приложението TikTok, а ByteDance може да блокира акаунти, които използват променени приложения. Превключвателите с червен ! носят най-голям риск.
+# context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
+TikTok can see this. Using it can get your account suspended.	TikTok може да види това. Използването му може да доведе до блокиране на акаунта ти.
+# context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles
+Content	Съдържание
+# context: Settings main page, a group label over the Playback and Downloads tiles
+Media and storage	Мултимедия и хранилище
+# context: Settings main page, a group label (a noun: how the app looks) over the Interface and Colors and language tiles
+Look	Външен вид
+# context: Settings main page, a category tile holding the theme, Animated text and the language picker
+Colors and language	Цветове и език
+# context: Summary under the Colors and language tile
+Theme, animated text and language	Тема, анимиран текст и език
+# context: Settings main page, a category tile holding Pause Hushfeed, logging and the hook status
+Pause and diagnostics	Пауза и диагностика
+# context: Summary under the Pause and diagnostics tile
+Pause Hushfeed, logging, hook status and reports	Пауза на Hushfeed, записи, състояние на функциите и отчети
+# context: Settings main page row that puts the category tiles back after Show all settings as a list
+Show categories as a grid	Показване на категориите като мрежа
+# context: Green button shown while a change waits for TikTok to restart. Tapping it restarts TikTok
+Tap to apply changes	Докосни, за да приложиш промените
+# context: Last row on each settings page. It puts that page's switches and choices back to how they started
+Reset to defaults	Връщане на стандартните
+# context: Notice after Reset to defaults when nothing on the page was changed
+This page is already at its defaults	Тази страница вече е със стандартните настройки
+# context: Banner after Reset to defaults, with an Undo button beside it
+Page reset to defaults	Страницата е върната към стандартните настройки
+# context: Settings main page row that saves every Hushfeed setting to a file
+Export settings	Експортиране на настройките
+# context: Settings main page row that loads Hushfeed settings from a file
+Import settings	Импортиране на настройките
+# context: Settings main page row that opens the steps below it in place
+If your account gets suspended	Ако акаунтът ти бъде блокиран
+# context: Title of the row of steps under If your account gets suspended
+What to do	Какво да направиш
+# context: The steps under What to do. Appeal is the button on TikTok's ban notice; Settings and privacy and Report a problem are TikTok's own menu and row
+Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	Отвори известието за блокиране в TikTok и докосни „Обжалване“. Ако го няма, отиди в „Настройки и поверителност“, после „Докладване на проблем“ и поискай преглед. Сложи Hushfeed на пауза, докато чакаш.
+# context: Link row under What to do, opens TikTok's help article on support.tiktok.com
+TikTok's help page for banned accounts	Помощната страница на TikTok за блокирани акаунти

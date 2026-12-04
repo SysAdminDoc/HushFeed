@@ -29,6 +29,7 @@ import android.graphics.drawable.RippleDrawable;
 import android.graphics.drawable.StateListDrawable;
 import android.os.Build;
 import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -125,6 +126,22 @@ public final class SettingsUi {
     static final @ColorInt int LIGHT_SWITCH_TRACK_OFF = Color.rgb(116, 116, 127);
     /** An unchecked switch's thumb in either theme. */
     static final @ColorInt int SWITCH_THUMB = Color.WHITE;
+    /**
+     * The dark look's knob on an unchecked switch: lighter than its grey track, 3.3:1 against it,
+     * so the off state reads by the knob as well as by the track.
+     */
+    static final @ColorInt int DARK_SWITCH_THUMB_OFF = Color.rgb(217, 217, 222);
+    /**
+     * A checked switch's track in every look: 6.1:1 on the black page, 3.4:1 on the white card and
+     * 3.1:1 on the light page, with the white knob at 3.4:1 on it.
+     */
+    public static final @ColorInt int SWITCH_ON = 0xFF2E9E4C;
+    /** The pill every switch is drawn as, and its round knob. */
+    public static final int SWITCH_TRACK_WIDTH_DP = 52;
+    public static final int SWITCH_TRACK_HEIGHT_DP = 32;
+    public static final int SWITCH_KNOB_DP = 24;
+    /** The knob's side padding: two knobs and the track's padding fill the pill, so it travels 20. */
+    private static final int SWITCH_KNOB_SIDE_DP = 2;
 
     public static @ColorInt int rippleTint() {
         return (accent() & 0x00FFFFFF) | 0x26000000;
@@ -575,43 +592,40 @@ public final class SettingsUi {
         }
         boolean dark = isDarkMode();
         control.setTag(TAG_SWITCH_PAINT, dark);
-        int on = accentOn(dark);
+        // The Hush settings' pill (HushGram's ScreenColors): a 52 by 32 track, green under a white
+        // knob while on, grey under a lighter knob while off. A greyed switch shows both at half
+        // strength, checked first so a reader still sees which way it will come back.
+        int on = SWITCH_ON;
         int off = switchOffOn(dark);
-        int onThumb = onAccentOn(dark);
-        // A square-cornered track and thumb on the bundle's radius scale, not a pill: 40 by 24
-        // at the control radius, a 20 dp knob at the badge radius 2 dp inside it.
+        int onThumb = Color.WHITE;
+        int offThumb = dark ? DARK_SWITCH_THUMB_OFF : SWITCH_THUMB;
+        int width = dp(context, SWITCH_TRACK_WIDTH_DP);
+        int height = dp(context, SWITCH_TRACK_HEIGHT_DP);
         StateListDrawable track = new StateListDrawable();
-        // Checked-and-disabled first, or the -state_enabled entry below answers for it and a
-        // greyed switch looks the same on as off: a reader cannot see what state it will come
-        // back in when the parent is turned on again.
         track.addState(new int[]{-android.R.attr.state_enabled, android.R.attr.state_checked},
-                switchShape(context, ScreenColors.half(on), 40, 24, RADIUS_CONTROL));
+                pill(context, ScreenColors.half(on), width, height));
         track.addState(new int[]{-android.R.attr.state_enabled},
-                switchShape(context, ScreenColors.half(off), 40, 24, RADIUS_CONTROL));
-        track.addState(new int[]{android.R.attr.state_checked},
-                switchShape(context, on, 40, 24, RADIUS_CONTROL));
-        track.addState(new int[]{}, switchShape(context, off, 40, 24, RADIUS_CONTROL));
-        StateListDrawable thumb = new StateListDrawable();
-        thumb.addState(new int[]{-android.R.attr.state_enabled, android.R.attr.state_checked},
-                switchShape(context, ScreenColors.half(onThumb), 20, 20, RADIUS_BADGE));
-        thumb.addState(new int[]{-android.R.attr.state_enabled},
-                switchShape(context, ScreenColors.half(SWITCH_THUMB), 20, 20, RADIUS_BADGE));
-        thumb.addState(new int[]{android.R.attr.state_checked},
-                switchShape(context, onThumb, 20, 20, RADIUS_BADGE));
-        thumb.addState(new int[]{}, switchShape(context, SWITCH_THUMB, 20, 20, RADIUS_BADGE));
-        // Switch draws the thumb from the track's top to its bottom and starts it at the track's
-        // padding, so the bare shapes sat flush with the track's end at full height, and a thumb
-        // the card's colour (white on the light card, black on the dark one) read as a cut-off
-        // block. The layers hold the 20 dp knob 2 dp inside the track on every side, the gap that
-        // makes the badge radius concentric with the control radius: the thumb's 2 dp side
-        // padding lets it overhang a 16 dp slot, and the track's 4 dp padding keeps that overhang
-        // inside the 40 dp track.
-        int gap = dp(context, 2);
+                pill(context, ScreenColors.half(off), width, height));
+        track.addState(new int[]{android.R.attr.state_checked}, pill(context, on, width, height));
+        track.addState(new int[]{}, pill(context, off, width, height));
+        StateListDrawable knob = new StateListDrawable();
+        knob.addState(new int[]{-android.R.attr.state_enabled, android.R.attr.state_checked},
+                knob(context, ScreenColors.half(onThumb)));
+        knob.addState(new int[]{-android.R.attr.state_enabled}, knob(context, ScreenColors.half(offThumb)));
+        knob.addState(new int[]{android.R.attr.state_checked}, knob(context, onThumb));
+        knob.addState(new int[]{}, knob(context, offThumb));
+        // A layer of a set size reports no optical insets, so Switch keeps the pill as tall as
+        // itself with the knob in the middle of it, 4 dp in from either end.
+        LayerDrawable thumbLayer = new LayerDrawable(new Drawable[]{knob});
+        int knobSize = dp(context, SWITCH_KNOB_DP);
+        thumbLayer.setLayerSize(0, knobSize, knobSize);
+        thumbLayer.setLayerGravity(0, Gravity.CENTER);
+        int knobSide = dp(context, SWITCH_KNOB_SIDE_DP);
+        thumbLayer.setPadding(knobSide, 0, knobSide, 0);
         LayerDrawable trackLayer = new LayerDrawable(new Drawable[]{track});
-        trackLayer.setPadding(2 * gap, 0, 2 * gap, 0);
-        LayerDrawable thumbLayer = new LayerDrawable(new Drawable[]{thumb});
-        thumbLayer.setLayerInset(0, 0, gap, 0, gap);
-        thumbLayer.setPadding(gap, 0, gap, 0);
+        int slid = knobSize - 2 * knobSide;
+        int trackSide = (width - 2 * slid) / 2;
+        trackLayer.setPadding(trackSide, 0, trackSide, 0);
         control.setTrackTintList(null);
         control.setThumbTintList(null);
         control.setTrackDrawable(trackLayer);
@@ -620,18 +634,27 @@ public final class SettingsUi {
         // screen (a rebind after the look changed) showed the greyed entries until it was next
         // toggled.
         control.refreshDrawableState();
-        control.setSwitchMinWidth(dp(context, 40));
+        control.setSwitchMinWidth(width);
         control.setThumbTextPadding(0);
         control.setShowText(false);
         control.setSplitTrack(false);
         control.setMinimumHeight(dp(context, 48));
     }
 
-    private static GradientDrawable switchShape(Context context, int color, int width, int height, int radius) {
+    private static GradientDrawable pill(Context context, int color, int width, int height) {
         GradientDrawable shape = new GradientDrawable();
         shape.setColor(color);
-        shape.setCornerRadius(dp(context, radius));
-        shape.setSize(dp(context, width), dp(context, height));
+        shape.setCornerRadius(height / 2f);
+        shape.setSize(width, height);
+        return shape;
+    }
+
+    private static GradientDrawable knob(Context context, int color) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setShape(GradientDrawable.OVAL);
+        shape.setColor(color);
+        int size = dp(context, SWITCH_KNOB_DP);
+        shape.setSize(size, size);
         return shape;
     }
 

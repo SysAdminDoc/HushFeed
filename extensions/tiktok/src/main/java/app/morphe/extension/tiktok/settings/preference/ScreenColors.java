@@ -98,9 +98,12 @@ public final class ScreenColors {
         error = dark ? SettingsUi.DARK_ERROR : SettingsUi.LIGHT_ERROR;
     }
 
-    /** An unchecked switch's thumb, white on either theme's grey track. */
+    /**
+     * An unchecked switch's knob: a light grey on the dark look's grey track and white on the light
+     * look's, 3:1 or more from the track either way.
+     */
     @ColorInt int offThumb() {
-        return SettingsUi.SWITCH_THUMB;
+        return light ? SettingsUi.SWITCH_THUMB : SettingsUi.DARK_SWITCH_THUMB_OFF;
     }
 
     /**
@@ -128,12 +131,16 @@ public final class ScreenColors {
     }
 
     ColorStateList interactionOutline(@ColorInt int normal, @ColorInt int focused) {
+        return interactionOutline(normal, focused,
+                (normal & 0x00FFFFFF) | (Math.round(Color.alpha(normal) * 0.38f) << 24));
+    }
+
+    ColorStateList interactionOutline(@ColorInt int normal, @ColorInt int focused, @ColorInt int disabled) {
         return new ColorStateList(new int[][]{
                 {-android.R.attr.state_enabled}, {android.R.attr.state_focused},
                 {android.R.attr.state_hovered}, {android.R.attr.state_selected},
                 {android.R.attr.state_activated}, {android.R.attr.state_checked}, {}},
-                new int[]{(normal & 0x00FFFFFF) | (Math.round(Color.alpha(normal) * 0.38f) << 24),
-                        focused, focused, focused, focused, focused, normal});
+                new int[]{disabled, focused, focused, focused, focused, focused, normal});
     }
 
     /** A press in [color] at 20%, and none on a disabled row. */
@@ -154,15 +161,23 @@ public final class ScreenColors {
     }
 
     /**
-     * Paints [row] the way the page draws it. An [overview] row sits on the main page, full bleed;
+     * Paints [row] the way the page draws it. An [overview] row sits on the main page's cards;
      * any other is part of its section's inset card, which [first] opens and [last] closes.
      */
-    @SuppressWarnings("deprecation")
     void paintRow(View row, Preference preference, boolean overview, boolean first, boolean last) {
+        paintRow(row, preference, overview, first, last, 0);
+    }
+
+    /**
+     * As above, with [tint] for the row's line icon: the colour of the category whose page the row
+     * is on, or 0 for the heading colour.
+     */
+    @SuppressWarnings("deprecation")
+    void paintRow(View row, Preference preference, boolean overview, boolean first, boolean last, @ColorInt int tint) {
         TextView title = row.findViewById(android.R.id.title);
         if (title != null) {
             title.setTextColor(dimmedWhenDisabled(this.title));
-            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, overview ? 15 : 16);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
             title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
             title.setSingleLine(false);
             title.setMaxLines(Integer.MAX_VALUE);
@@ -191,12 +206,41 @@ public final class ScreenColors {
         paintChevron(row, preference);
         ImageView icon = row.findViewById(android.R.id.icon);
         if (icon != null) icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
-        if (icon != null && preference.getIcon() != null) paintIcon(icon, dp(row, 24));
+        if (icon != null && preference.getIcon() != null) {
+            int tile = CategoryTiles.color(preference);
+            if (tile != 0) paintTile(icon, tile);
+            else paintIcon(icon, dp(row, 24), tint == 0 ? heading : tint);
+        }
         paintSurface(row, preference, overview, first, last);
     }
 
     /** A row's icon at [size] in the heading colour, in a 38 dp frame that ends 14 dp before the text. */
     void paintIcon(ImageView icon, int size) {
+        paintIcon(icon, size, heading);
+    }
+
+    /**
+     * A category row's 30 dp tile in [color], its glyph in white 6 dp in from the edge, in a frame
+     * that ends 14 dp before the text. A screen reader skips it: the title says the same.
+     */
+    void paintTile(ImageView icon, @ColorInt int color) {
+        int size = dp(icon, CategoryTiles.TILE_DP);
+        ViewGroup.LayoutParams params = icon.getLayoutParams();
+        if (params != null && (params.width != size || params.height != size)) {
+            params.width = size;
+            params.height = size;
+            icon.setLayoutParams(params);
+        }
+        int inset = dp(icon, CategoryTiles.GLYPH_INSET_DP);
+        icon.setPadding(inset, inset, inset, inset);
+        icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        icon.setImageTintList(ColorStateList.valueOf(Color.WHITE));
+        icon.setBackground(CategoryTiles.tile(icon.getContext(), color));
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        placeIconFrame(icon, size);
+    }
+
+    void paintIcon(ImageView icon, int size, @ColorInt int color) {
         ViewGroup.LayoutParams params = icon.getLayoutParams();
         if (params != null && (params.width != size || params.height != size)) {
             params.width = size;
@@ -205,8 +249,12 @@ public final class ScreenColors {
         }
         icon.setPadding(0, 0, 0, 0);
         icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
-        icon.setImageTintList(dimmedWhenDisabled(heading));
+        icon.setImageTintList(dimmedWhenDisabled(color));
         icon.setBackground(null);
+        placeIconFrame(icon, size);
+    }
+
+    private static void placeIconFrame(ImageView icon, int size) {
         if (!(icon.getParent() instanceof View)) return;
         View frame = (View) icon.getParent();
         frame.setPaddingRelative(0, 0, dp(icon, 14), 0);
@@ -226,10 +274,16 @@ public final class ScreenColors {
     /** Keyed tag in the app's id space: what a row's surface was last painted as. */
     private static final int TAG_SURFACE = 0x7f7f4007;
 
+    /** A card's outer corners. The rows inside one meet square, a hairline between them. */
+    public static final int CARD_RADIUS_DP = 14;
+    /** How far a card keeps from either side of the screen. */
+    public static final int CARD_SIDE_DP = 18;
+
     /**
-     * The row's card: full bleed with no corners on the main page, its side and top edges pushed
-     * a pixel out of sight so rows meet on one hairline; inset 18 dp in a section, rounded where
-     * the card opens and closes, with 4 dp of air outside each end.
+     * The row's card, on the main page as on a category's: inset 18 dp from both sides, rounded
+     * where the card opens and closes and square where two rows meet, with 4 dp of air outside
+     * each end. Its edge keeps the full outline colour on a row that's turned off: the row's
+     * content dims, not the card. Follows HushGram's ScreenColors.paintSurface.
      */
     void paintSurface(View row, Preference preference, boolean overview, boolean first, boolean last) {
         boolean selectable = preference.isSelectable();
@@ -238,28 +292,47 @@ public final class ScreenColors {
         Integer look = (light ? 1 : 0) | (overview ? 2 : 0) | (first ? 4 : 0) | (last ? 8 : 0)
                 | (selectable ? 16 : 0);
         if (!look.equals(row.getTag(TAG_SURFACE)) || row.getBackground() == null) {
-            float radius = overview ? 0 : dp(row, SettingsUi.RADIUS_CARD);
+            float radius = dp(row, CARD_RADIUS_DP);
             GradientDrawable surface = new GradientDrawable();
             surface.setColor(card);
-            surface.setStroke(dp(row, 1), selectable ? interactionOutline(outline) : ColorStateList.valueOf(outline));
+            surface.setStroke(dp(row, 1), selectable ? interactionOutline(outline, heading, outline)
+                    : ColorStateList.valueOf(outline));
             float top = first ? radius : 0;
             float bottom = last ? radius : 0;
             surface.setCornerRadii(new float[]{top, top, top, top, bottom, bottom, bottom, bottom});
-            int side = overview ? -dp(row, 1) : dp(row, 18);
-            Drawable inset = new InsetDrawable(surface, side,
-                    overview ? -dp(row, 1) : first ? dp(row, 4) : -dp(row, 1), side,
-                    !overview && last ? dp(row, 4) : 0);
+            int side = dp(row, CARD_SIDE_DP);
+            Drawable inset = new InsetDrawable(surface, side, first ? dp(row, 4) : -dp(row, 1), side,
+                    last ? dp(row, 4) : 0);
             row.setBackground(selectable ? new RippleDrawable(interactionRipple(heading), inset, null).mutate() : inset);
             row.setTag(TAG_SURFACE, look);
         }
         // After the background: a view takes its background's padding, and an InsetDrawable's is
-        // its insets.
-        int horizontal = overview ? 20 : 30;
+        // its insets. The main page's text starts where the header's logo does.
+        int horizontal = overview ? SettingsHeader.SIDE_DP : 30;
         int vertical = overview ? 6 : 10;
-        row.setPaddingRelative(dp(row, horizontal), dp(row, vertical + (!overview && first ? 4 : 0)),
-                dp(row, horizontal), dp(row, vertical + (!overview && last ? 4 : 0)));
+        row.setPaddingRelative(dp(row, horizontal), dp(row, vertical + (first ? 4 : 0)),
+                dp(row, horizontal), dp(row, vertical + (last ? 4 : 0)));
         row.setMinimumHeight(dp(row, SettingsViewTogglePreference.KEY.equals(preference.getKey()) ? 48
-                : overview ? 52 : 64));
+                : overview ? 56 : 64));
+    }
+
+    /**
+     * A group's name over its card on the main page: quiet small capitals outside any card, lined
+     * up with the card's text.
+     */
+    void paintGroupLabel(View row) {
+        TextView title = row.findViewById(android.R.id.title);
+        if (title != null) {
+            title.setTextColor(summary);
+            title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
+            title.setTypeface(Typeface.create("sans-serif", Typeface.NORMAL));
+            title.setLetterSpacing(0.06f);
+            title.setAllCaps(true);
+        }
+        row.setBackground(null);
+        int side = SettingsHeader.SIDE_DP;
+        row.setPaddingRelative(dp(row, side), dp(row, 22), dp(row, side), dp(row, 8));
+        row.setMinimumHeight(0);
     }
 
     /** A section's heading: small capitals in the heading colour, lined up with the cards under it. */
@@ -319,7 +392,8 @@ public final class ScreenColors {
             frame.addView(image, slot);
         }
         int direction = 0;
-        if (preference instanceof SettingsMenuPreference && ((SettingsMenuPreference) preference).isExpandable()) {
+        if (preference instanceof SettingsMenuPreference && ((SettingsMenuPreference) preference).isExpandable()
+                && !((SettingsMenuPreference) preference).opensPage()) {
             direction = ((SettingsMenuPreference) preference).isExpanded() ? -1 : 1;
         }
         Drawable drawn = image.getDrawable();

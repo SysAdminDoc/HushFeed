@@ -24,6 +24,25 @@ public final class SectionHeadingPreference extends Preference {
         return new SectionHeadingPreference(context, title);
     }
 
+    /** Set on a group's name over its card on the main page, which is drawn quieter than a heading. */
+    private boolean groupLabel;
+
+    /** A group's name over its card of categories on the main page. */
+    static SectionHeadingPreference group(Context context, String title) {
+        SectionHeadingPreference label = new SectionHeadingPreference(context, title);
+        label.groupLabel = true;
+        return label;
+    }
+
+    boolean isGroupLabel() {
+        return groupLabel;
+    }
+
+    private void paint(View view) {
+        if (groupLabel) ScreenColors.current().paintGroupLabel(view);
+        else ScreenColors.current().paintHeading(view);
+    }
+
     /** Retains the constructor used by existing add-ons; headings now share one compact style. */
     public SectionHeadingPreference(Context context, String title, boolean compact) {
         this(context, title);
@@ -41,7 +60,7 @@ public final class SectionHeadingPreference extends Preference {
         SettingsUi.markHeading(title);
         layout.addView(title, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        ScreenColors.current().paintHeading(layout);
+        paint(layout);
         return layout;
     }
 
@@ -51,6 +70,6 @@ public final class SectionHeadingPreference extends Preference {
         TextView title = view.findViewById(android.R.id.title);
         if (title != null) title.setText(getTitle());
         // Read on each bind, so a theme change shows on the next one.
-        ScreenColors.current().paintHeading(view);
+        paint(view);
     }
 }

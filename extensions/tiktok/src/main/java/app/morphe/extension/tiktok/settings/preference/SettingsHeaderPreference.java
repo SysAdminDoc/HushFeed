@@ -130,6 +130,10 @@ public final class SettingsHeaderPreference extends Preference {
             toolbar.addView(statusView, new LinearLayout.LayoutParams(-2, -2));
         }
         refreshStatus();
+        // The bar carries the back arrow alone, as every Hush package's does (HushGram's
+        // SettingsDialog). Whether Hushfeed is on, paused or owed a restart stays in sight on the
+        // main page: its status card, and the green button while a restart is owed.
+        statusView.setVisibility(View.GONE);
         return header;
     }
 

@@ -201,7 +201,11 @@ public class AndroidTargetChangesGuardTest {
                 "not fetched or opened: only its length is counted, so Report a problem's link "
                         + "still fits once GitHub's sign-in page wraps it");
         REVIEWED_ADDRESSES.put("https://ko-fi.com/X8K126YVER",
-                "not fetched: the Support Hushfeed row, opened in the reader's browser");
+                "not fetched: the Support row, opened in the reader's browser");
+        REVIEWED_ADDRESSES.put("https://support.tiktok.com/en/safety-hc/account-and-user-safety/"
+                        + "content-violations-and-bans",
+                "not fetched: TikTok's help page for banned accounts under If your account gets "
+                        + "suspended, opened in the reader's browser");
         REVIEWED_ADDRESSES.put("https://api.github.com/repos/SysAdminDoc/HushFeed/releases/latest",
                 "fetched: the update check, only with Check for Hushfeed updates on, at most "
                         + "once a day, one GET with no redirect followed; GitHub's certificates "

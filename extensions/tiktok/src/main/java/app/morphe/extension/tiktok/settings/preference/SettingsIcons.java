@@ -95,6 +95,10 @@ final class SettingsIcons {
             case ABOUT: return ABOUT;
             case REPORT: return LINKS;
             case SUPPORT: return LIKE;
+            case PALETTE: return APPEARANCE;
+            case GRID: return FEED;
+            case LIST: return MENU;
+            case BLOCKED: return LOCK;
             default: return SETTINGS;
         }
     }

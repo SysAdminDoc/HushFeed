@@ -16,6 +16,7 @@ import android.os.Build;
 import android.text.Layout;
 import android.view.Choreographer;
 import android.view.View;
+import android.view.ViewParent;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -36,7 +37,7 @@ import java.util.WeakHashMap;
  * Animated text (#549): moving colors along a few named pieces of text, the way the settings
  * header's title moves. Gradient drifts TikTok's cyan and red the way that title does, Rainbow
  * runs through the hues. One frame callback moves every worn text that's on screen, runs only
- * while one is attached, and slows to a look twice a second while none of them shows. With
+ * while one is in a window, and slows to a look twice a second while none of them shows. With
  * Android's animations off (Remove animations), the colors are drawn once and stay still.
  *
  * <p>TikTok's own text can wear it too, each kind behind a switch of its own (#606): comments,
@@ -177,6 +178,9 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         }
         if (look != null && look.choice.equals(choice)) {
             look.paint(text, phase(look.choice, now()));
+            // A list puts a scrapped row back without attaching it again, so its bind is the
+            // only word that it shows once more.
+            if (text.isAttachedToWindow()) start();
             return;
         }
         if (look != null) look.remove(text);
@@ -228,6 +232,20 @@ public final class AnimatedText implements Choreographer.FrameCallback {
         return text.isShown() && text.getGlobalVisibleRect(ON_SCREEN);
     }
 
+    /**
+     * Whether {@code text} is in a window's views. Attached alone isn't enough: a ListView drops
+     * spare rows from its scrap heap without detaching them (opening a settings page with fewer
+     * rows than the main page leaves some), and such a row says it's attached for good. Its
+     * parents run out before the window's root, the way isShown() tells. getRootView() can't:
+     * it hands back the window's root for any view that says it's attached.
+     */
+    static boolean inWindow(View text) {
+        if (!text.isAttachedToWindow()) return false;
+        ViewParent parent = text.getParent();
+        while (parent instanceof View) parent = parent.getParent();
+        return parent != null;
+    }
+
     private static void start() {
         if (running || !moving()) return;
         running = true;
@@ -247,7 +265,7 @@ public final class AnimatedText implements Choreographer.FrameCallback {
                 LOOKS.remove(i);
                 continue;
             }
-            if (!text.isAttachedToWindow()) continue;
+            if (!inWindow(text)) continue;
             attached = true;
             if (!onScreen(text)) continue;
             shown = true;

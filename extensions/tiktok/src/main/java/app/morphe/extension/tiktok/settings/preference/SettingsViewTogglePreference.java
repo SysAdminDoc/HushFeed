@@ -25,18 +25,25 @@ public final class SettingsViewTogglePreference extends Preference implements Im
         setKey(KEY);
         setPersistent(false);
         setOnPreferenceClickListener(listener);
-        // After the search (-900) and before every row of the page (10000 and on).
-        setOrder(-850);
         refresh();
     }
 
-    /** Puts the title and the icon in step with the saved view. */
+    /**
+     * The order it takes in the list view: right after the search (-900), the way back to the
+     * categories where the reader starts.
+     */
+    static final int ORDER_IN_LIST = -850;
+    /** The order it takes under the categories: in a small card of its own after Report a problem. */
+    static final int ORDER_UNDER_CATEGORIES = 30_010;
+
+    /** Puts the title, the tile and the place in step with the saved view. */
     public void refresh() {
         Context context = getContext();
         boolean list = Settings.SETTINGS_AS_LIST.savedValue();
-        setTitle(L10n.t(context, list ? "Show settings by category" : "Show all settings as a list"));
-        setIcon(SettingsIcons.icon(context, list ? SettingsIcons.FEED : SettingsIcons.MENU,
-                ScreenColors.current().heading));
+        setTitle(L10n.t(context, list ? "Show categories as a grid" : "Show all settings as a list"));
+        setIcon(SettingsMenuPreference.lineIconDrawable(context,
+                list ? SettingsMenuPreference.Icon.GRID : SettingsMenuPreference.Icon.LIST));
+        setOrder(list ? ORDER_IN_LIST : ORDER_UNDER_CATEGORIES);
     }
 
     @Override public boolean actsOnTap() {

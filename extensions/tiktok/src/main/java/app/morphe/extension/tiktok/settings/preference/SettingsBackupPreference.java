@@ -89,6 +89,17 @@ public final class SettingsBackupPreference extends Preference
         });
     }
 
+    /**
+     * Export settings or Import settings on the main page: the file picker, as this page's own
+     * rows open it. False while a backup or restore is still going, when the caller opens this
+     * page instead, where the running row shows how far it got and how to stop it.
+     */
+    static boolean start(TikTokPreferenceFragment fragment, boolean export) {
+        if (BUSY.get() || DocumentOperation.heldAfterStop(DocumentOperation.Kind.SETTINGS_FILE)) return false;
+        pickFile(fragment, export ? EXPORT : IMPORT);
+        return true;
+    }
+
     /** Whether this is the acting row and the file app has kept it waiting long enough to offer a stop. */
     private boolean offersStop() {
         DocumentOperation acting = operation;

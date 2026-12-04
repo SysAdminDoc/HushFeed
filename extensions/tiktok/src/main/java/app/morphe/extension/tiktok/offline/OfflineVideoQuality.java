@@ -7,14 +7,23 @@ package app.morphe.extension.tiktok.offline;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -24,6 +33,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.comment.AccountCountry;
 import app.morphe.extension.tiktok.download.QualitySelector;
 import app.morphe.extension.tiktok.playback.H264Playback;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -51,6 +61,15 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
  * videos: the offline files stayed blurry (#563). For such a video the sharpest gear comes out of
  * the raw list, the trim keeps it alone, and the adaptive model is narrowed to its entry
  * ({@link #pinModel}), so the downloader saves it and the page plays it back.
+ *
+ * <p>The offline feed itself sends most videos with one gear, usually the lightest, while the same
+ * video in the For You feed lists up to six (#563: 60 saves on the S22, each offered one). For a
+ * video whose row has one gear, the download asks for the post's own entry (the one-post GET
+ * TikTok opens a shared link with), builds its gears in the row's gear class and saves the
+ * sharpest when it beats the row's. That gear's entry is kept on disk by the video's id, so the
+ * offline page, whose row still lists only the light gear, plays the file that was saved. The
+ * lookup runs only on TikTok's download thread, one post at a time, and a post that gave nothing
+ * isn't asked again.
  *
  * <p>With nothing to say, each call is TikTok's own {@code takeLast}, exactly.
  */
@@ -91,7 +110,31 @@ public final class OfflineVideoQuality {
                 HookStatus.bound(FAMILY, "download TikTok's choice");
                 return tiktok;
             }
-            Object best = best(gears, video);
+            List<?> row = rowGears(gears, video);
+            Object best = QualitySelector.choose(preferred(row), "highest");
+            String from = gearCount(row.size());
+            String instead = tiktok.isEmpty() ? "nothing" : QualitySelector.describe(tiktok.get(0));
+            if (!adaptive && row.size() == 1) {
+                Post post = post(id, row);
+                if (post.gears.isEmpty()) {
+                    from += " (its post " + post.missing + ")";
+                } else {
+                    List<Object> all = new ArrayList<>(row);
+                    all.addAll(post.gears);
+                    best = QualitySelector.choose(preferred(all), "highest");
+                    from = gearCount(row.size() + post.listed) + " (" + post.listed + " from its post)";
+                    int picked = indexOf(post.gears, best);
+                    String key = picked < 0 ? null : keyOf(best);
+                    if (key != null) {
+                        remember(id, key);
+                        keepEntry(id, post.entries.get(picked), post.listed);
+                        HookStatus.bound(FAMILY, "download best from its post");
+                        logOffer(id, "saves " + QualitySelector.describe(best) + ", the best of " + from
+                                + ", instead of " + instead, gears, video);
+                        return Collections.singletonList(best);
+                    }
+                }
+            }
             String key = keyOf(best);
             if (key == null || (adaptive && !pinModel(video, best))) {
                 forget(id);
@@ -101,9 +144,10 @@ public final class OfflineVideoQuality {
                 return tiktok;
             }
             remember(id, key);
+            dropEntry(id);
             HookStatus.bound(FAMILY, adaptive ? "download best adaptive" : "download best");
-            logOffer(id, "saves " + QualitySelector.describe(best) + " instead of "
-                    + (tiktok.isEmpty() ? "nothing" : QualitySelector.describe(tiktok.get(0))), gears, video);
+            logOffer(id, "saves " + QualitySelector.describe(best) + ", the best of " + from + ", instead of " + instead,
+                    gears, video);
             return tiktok.size() == 1 && tiktok.get(0) == best ? tiktok : Collections.singletonList(best);
         } catch (Throwable error) {
             Logger.printException(() -> "Could not pick the offline video's quality", error);
@@ -127,6 +171,8 @@ public final class OfflineVideoQuality {
                 Object raw = QualitySelector.rawGears(video);
                 if (raw instanceof List<?>) gear = find((List<?>) raw, key);
             }
+            // A gear the post's own list gave isn't in the row, so it's built again from its entry.
+            if (gear == null && !adaptive) gear = keptGear(id, key, rowGears(gears, video));
             if (gear == null || (adaptive && !pinModel(video, gear))) {
                 HookStatus.bound(FAMILY, "page without the saved gear");
                 return tiktok;
@@ -166,9 +212,40 @@ public final class OfflineVideoQuality {
      * apply. Null when no gear has a playable address.
      */
     static Object best(List<?> offered, Object video) {
+        return QualitySelector.choose(preferred(rowGears(offered, video)), "highest");
+    }
+
+    /**
+     * The gears Prefer H.264 video and Play SDR instead of HDR leave to pick from. An offline
+     * row's gears and a post's are TikTok's BitRate, which carries its codec as is_bytevc1 (0 is
+     * H.264) and lacks the player gear's getCodecType that Prefer H.264 reads, so the H.264 ones
+     * are kept here by that code first, when one of them has an address.
+     */
+    static List<?> preferred(List<?> gears) {
+        List<?> kept = gears;
+        if (gears.size() > 1 && SettingsStatus.h264PlaybackEnabled && Settings.PREFER_H264.get()) {
+            List<Object> h264 = new ArrayList<>();
+            boolean usable = false;
+            for (Object gear : gears) {
+                Object code = Reflect.property(gear, "isBytevc1", "isBytevc1");
+                if (code instanceof Number && ((Number) code).intValue() == 0) {
+                    h264.add(gear);
+                    usable |= QualitySelector.hasUsableAddress(gear);
+                }
+            }
+            if (usable) kept = h264;
+        }
+        return H264Playback.preferredGears(kept);
+    }
+
+    /** Every gear the row kept, or the ones TikTok's trim was offered when it kept none. */
+    static List<?> rowGears(List<?> offered, Object video) {
         Object raw = QualitySelector.rawGears(video);
-        List<?> all = raw instanceof List<?> && !((List<?>) raw).isEmpty() ? (List<?>) raw : offered;
-        return QualitySelector.choose(H264Playback.preferredGears(all), "highest");
+        return raw instanceof List<?> && !((List<?>) raw).isEmpty() ? (List<?>) raw : offered;
+    }
+
+    private static String gearCount(int count) {
+        return count + (count == 1 ? " gear" : " gears");
     }
 
     /**
@@ -429,6 +506,343 @@ public final class OfflineVideoQuality {
         }
     }
 
+    // ---- the post's own gears (#563) ----------------------------------------------------------
+
+    /** The one-post GET TikTok opens a shared link with. Its reply lists every gear the post has. */
+    static final String DETAIL_PATH = "/aweme/v1/aweme/detail/";
+
+    /** Where a post's reply comes from: TikTok's own client, or a test's. */
+    interface Source {
+        String get(String path, Map<String, String> query) throws Exception;
+    }
+
+    static volatile Source sourceForTests;
+
+    /** The least time between two lookups, so a batch of saves asks for one post at a time. */
+    static volatile long lookupPaceMillis = 1_000;
+
+    /**
+     * How long a gear picked from a post stays good for the download's other trim of the same
+     * video, which then takes it again without asking.
+     */
+    static final long FRESH_MILLIS = 10 * 60 * 1000L;
+
+    /** The folder in TikTok's files keeping the entry of each gear picked from a post, by video id. */
+    static final String ENTRIES_DIR = "hushfeed_offline_gear_entries";
+
+    /** How many new gears the post listed, kept beside the picked gear's entry. */
+    private static final String POST_GEARS = "hushfeed_post_gears";
+
+    static final int MAX_MISSES = 512;
+    static final int MAX_CACHED_ENTRIES = 64;
+
+    private static final Object LOOKUP_LOCK = new Object();
+    /** When the last lookup started, by System.nanoTime. Guarded by {@link #LOOKUP_LOCK}. */
+    private static long lastLookup;
+    private static boolean lookedUp;
+
+    /** Why a post gave nothing, by video id, so the same video isn't asked again. Guarded by itself. */
+    private static final Map<String, String> MISSES = lru(MAX_MISSES);
+    /** Kept entries the offline page read back, by video id. Guarded by itself. */
+    private static final Map<String, String> ENTRIES = lru(MAX_CACHED_ENTRIES);
+
+    private static Map<String, String> lru(int max) {
+        return new LinkedHashMap<String, String>(16, 0.75f, true) {
+            @Override protected boolean removeEldestEntry(Map.Entry<String, String> eldest) {
+                return size() > max;
+            }
+        };
+    }
+
+    /** The new gears a video's post lists, built in its row's gear class, with each one's entry. */
+    private static final class Post {
+        final List<Object> gears = new ArrayList<>();
+        final List<JSONObject> entries = new ArrayList<>();
+        /** How many new gears the post listed. */
+        int listed;
+        /** Why there are none, worded to follow "its post". */
+        String missing;
+    }
+
+    /**
+     * The gears the post of a video whose row has the one gear in {@code row} lists, other than
+     * that one. The download's other trim of the same video takes the gear picked moments ago
+     * again, without asking.
+     */
+    private static Post post(String id, List<?> row) {
+        Post post = new Post();
+        Object template = row.get(0);
+        JSONObject fresh = freshEntry(id);
+        String key = fresh == null ? null : remembered(id);
+        Object again = key == null ? null : build(template, fresh);
+        if (again != null && key.equals(keyOf(again))) {
+            post.gears.add(again);
+            post.entries.add(fresh);
+            post.listed = Math.max(1, fresh.optInt(POST_GEARS, 1));
+            return post;
+        }
+        String missed;
+        synchronized (MISSES) {
+            missed = MISSES.get(id);
+        }
+        if (missed != null) {
+            post.missing = missed;
+            return post;
+        }
+        if (Utils.isCurrentlyOnMainThread()) {
+            post.missing = "isn't asked for on the main thread";
+            return post;
+        }
+        try {
+            pace();
+            Map<String, String> query = new LinkedHashMap<>();
+            query.put("aweme_id", id);
+            Source forTests = sourceForTests;
+            Source source = forTests != null ? forTests : AccountCountry::fetch;
+            read(source.get(DETAIL_PATH, query), id, row, post);
+        } catch (InterruptedException stopped) {
+            Thread.currentThread().interrupt();
+            post.missing = "wasn't asked for, since the save was stopped";
+            return post;
+        } catch (Throwable error) {
+            post.gears.clear();
+            post.entries.clear();
+            post.missing = "didn't load (" + error.getClass().getSimpleName() + ")";
+        }
+        post.listed = post.gears.size();
+        if (post.gears.isEmpty()) {
+            synchronized (MISSES) {
+                MISSES.put(id, post.missing);
+            }
+        }
+        return post;
+    }
+
+    /** Waits out the least time between two lookups. */
+    private static void pace() throws InterruptedException {
+        synchronized (LOOKUP_LOCK) {
+            long wait = lookupPaceMillis - (System.nanoTime() - lastLookup) / 1_000_000L;
+            if (lookedUp && wait > 0) Thread.sleep(wait);
+            lastLookup = System.nanoTime();
+            lookedUp = true;
+        }
+    }
+
+    /** The post's gears out of its reply, each new one built like the row's gear. */
+    private static void read(String json, String id, List<?> row, Post post) throws JSONException {
+        JSONObject detail = json == null ? null : new JSONObject(json).optJSONObject("aweme_detail");
+        if (detail == null) {
+            post.missing = "came back empty";
+            return;
+        }
+        String aid = detail.optString("aweme_id", "");
+        if (!aid.isEmpty() && !aid.equals(id)) {
+            post.missing = "came back as another post";
+            return;
+        }
+        JSONObject video = detail.optJSONObject("video");
+        JSONArray entries = video == null ? null : video.optJSONArray("bit_rate");
+        if (entries == null || entries.length() == 0) {
+            post.missing = "lists no gears";
+            return;
+        }
+        Set<String> keys = new HashSet<>();
+        for (Object gear : row) {
+            String key = keyOf(gear);
+            if (key != null) keys.add(key);
+        }
+        for (int i = 0; i < entries.length(); i++) {
+            JSONObject entry = entries.optJSONObject(i);
+            Object gear = entry == null ? null : build(row.get(0), entry);
+            String key = gear == null || !QualitySelector.hasUsableAddress(gear) ? null : keyOf(gear);
+            if (key == null || !keys.add(key)) continue;
+            post.gears.add(gear);
+            post.entries.add(entry);
+        }
+        if (post.gears.isEmpty()) post.missing = "lists " + gearCount(entries.length()) + " and none new";
+    }
+
+    /**
+     * A gear in {@code template}'s class, with an address in the class of the template's own, set
+     * from a post's gear entry through their setters. Null when either can't be made or set.
+     */
+    static Object build(Object template, JSONObject entry) {
+        Object model = Reflect.property(template, "getPlayAddr", "playAddr");
+        JSONObject play = entry.optJSONObject("play_addr");
+        String urlKey = play == null ? "" : play.optString("url_key", "");
+        if (model == null || urlKey.isEmpty()) return null;
+        Object gear = newLike(template);
+        Object address = newLike(model);
+        if (gear == null || address == null) return null;
+        if (!put(address, "setUrlList", strings(play.optJSONArray("url_list"))) || !put(address, "setUrlKey", urlKey)) {
+            return null;
+        }
+        put(address, "setUri", play.optString("uri", ""));
+        put(address, "setWidth", play.optInt("width"));
+        put(address, "setHeight", play.optInt("height"));
+        put(address, "setSize", play.optLong("data_size"));
+        put(address, "setFileHash", play.optString("file_hash", ""));
+        put(address, "setaK", play.optString("player_access_key", ""));
+        if (!put(gear, "setGearName", entry.optString("gear_name", ""))
+                || !put(gear, "setBitRate", entry.optInt("bit_rate"))
+                || !put(gear, "setBytevc1", entry.optInt("is_bytevc1"))
+                || !put(gear, "setPlayAddr", address)) {
+            return null;
+        }
+        put(gear, "setQualityType", entry.optInt("quality_type"));
+        put(gear, "setFormat", entry.optString("format", ""));
+        put(gear, "setHdrType", entry.optInt("HDR_type"));
+        put(gear, "setHdrBit", entry.optInt("HDR_bit"));
+        return gear;
+    }
+
+    private static Object newLike(Object sample) {
+        try {
+            return sample.getClass().getConstructor().newInstance();
+        } catch (Throwable unbuildable) {
+            Logger.printDebug(() -> "Offline video quality could not make a " + sample.getClass().getName()
+                    + ": " + unbuildable);
+            return null;
+        }
+    }
+
+    /** Calls {@code target}'s public one-value setter that takes {@code value}. False when it has none. */
+    private static boolean put(Object target, String setter, Object value) {
+        for (Method method : target.getClass().getMethods()) {
+            Class<?>[] types = method.getParameterTypes();
+            if (types.length != 1 || !method.getName().equals(setter) || !takes(types[0], value)) continue;
+            try {
+                method.invoke(target, value);
+                return true;
+            } catch (Throwable refused) {
+                Logger.printDebug(() -> "Offline video quality could not call " + setter + ": " + refused);
+                return false;
+            }
+        }
+        return false;
+    }
+
+    private static boolean takes(Class<?> type, Object value) {
+        if (type == int.class) return value instanceof Integer;
+        if (type == long.class) return value instanceof Long;
+        return !type.isPrimitive() && (value == null || type.isInstance(value));
+    }
+
+    private static List<String> strings(JSONArray array) {
+        List<String> strings = new ArrayList<>();
+        for (int i = 0; array != null && i < array.length(); i++) {
+            String value = array.optString(i, "");
+            if (!value.isEmpty()) strings.add(value);
+        }
+        return strings;
+    }
+
+    private static int indexOf(List<?> list, Object item) {
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i) == item) return i;
+        }
+        return -1;
+    }
+
+    /** The gear the download saved from the post, built again from its kept entry, or null. */
+    private static Object keptGear(String id, String key, List<?> row) {
+        if (row.isEmpty()) return null;
+        JSONObject entry = keptEntry(id);
+        Object gear = entry == null ? null : build(row.get(0), entry);
+        return gear != null && key.equals(keyOf(gear)) ? gear : null;
+    }
+
+    /** Keeps the entry of the gear picked from a video's post, for the offline page. */
+    private static void keepEntry(String id, JSONObject entry, int listed) {
+        File file = entryFile(id);
+        if (file == null) return;
+        try {
+            String text = new JSONObject(entry.toString()).put(POST_GEARS, listed).toString();
+            File folder = file.getParentFile();
+            if (folder == null || (!folder.mkdirs() && !folder.isDirectory())) return;
+            File temp = new File(folder, file.getName() + ".tmp");
+            try (OutputStream out = new FileOutputStream(temp)) {
+                out.write(text.getBytes(StandardCharsets.UTF_8));
+            }
+            // Android replaces the file in one rename; a desktop JVM won't rename over one.
+            if (!temp.renameTo(file) && !(file.delete() && temp.renameTo(file))) {
+                if (!temp.delete()) Logger.printDebug(() -> "Offline video quality left " + temp.getName());
+                return;
+            }
+            synchronized (ENTRIES) {
+                ENTRIES.put(id, text);
+            }
+        } catch (Throwable error) {
+            Logger.printDebug(() -> "Offline video quality could not keep a post's gear: " + error);
+        }
+    }
+
+    /** The kept entry for a video, or null. */
+    private static JSONObject keptEntry(String id) {
+        String text;
+        synchronized (ENTRIES) {
+            text = ENTRIES.get(id);
+        }
+        if (text == null) {
+            File file = entryFile(id);
+            text = file == null || !file.isFile() ? null : readText(file);
+            if (text == null) return null;
+            synchronized (ENTRIES) {
+                ENTRIES.put(id, text);
+            }
+        }
+        return parse(text);
+    }
+
+    /** The entry kept for a video within {@link #FRESH_MILLIS}, or null. */
+    private static JSONObject freshEntry(String id) {
+        File file = entryFile(id);
+        if (file == null || !file.isFile()) return null;
+        long age = System.currentTimeMillis() - file.lastModified();
+        return age < 0 || age >= FRESH_MILLIS ? null : parse(readText(file));
+    }
+
+    private static JSONObject parse(String text) {
+        try {
+            return text == null ? null : new JSONObject(text);
+        } catch (JSONException unreadable) {
+            return null;
+        }
+    }
+
+    private static String readText(File file) {
+        try (InputStream in = new FileInputStream(file)) {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int count;
+            while ((count = in.read(buffer)) > 0) out.write(buffer, 0, count);
+            return new String(out.toByteArray(), StandardCharsets.UTF_8);
+        } catch (Throwable unreadable) {
+            return null;
+        }
+    }
+
+    /** Lets go of a video's kept entry. */
+    private static void dropEntry(String id) {
+        synchronized (ENTRIES) {
+            ENTRIES.remove(id);
+        }
+        File file = entryFile(id);
+        if (file != null && file.exists() && !file.delete()) {
+            Logger.printDebug(() -> "Offline video quality could not delete a kept gear");
+        }
+    }
+
+    /** Where a video's kept entry lives: by its id, which is digits only, else nowhere. */
+    static File entryFile(String id) {
+        Context context = Utils.getContext();
+        if (context == null || id.isEmpty() || id.length() > 32) return null;
+        for (int i = 0; i < id.length(); i++) {
+            if (id.charAt(i) < '0' || id.charAt(i) > '9') return null;
+        }
+        return new File(new File(context.getFilesDir(), ENTRIES_DIR), id + ".json");
+    }
+
     private static String idOf(Aweme aweme) {
         String id = aweme == null ? null : aweme.getAid();
         return id == null || id.isEmpty() ? null : id;
@@ -465,6 +879,7 @@ public final class OfflineVideoQuality {
             if (!preferences.contains(id)) return;
             preferences.edit().remove(id).apply();
             if (known > 0) known--;
+            dropEntry(id);
         }
     }
 
@@ -481,6 +896,7 @@ public final class OfflineVideoQuality {
             if (dropped >= count) break;
             if (saving.equals(entry.getKey())) continue;
             edit.remove(entry.getKey());
+            dropEntry(entry.getKey());
             dropped++;
         }
         int removed = dropped;
@@ -508,5 +924,16 @@ public final class OfflineVideoQuality {
         synchronized (LOCK) {
             known = -1;
         }
+        synchronized (LOOKUP_LOCK) {
+            lookedUp = false;
+        }
+        synchronized (MISSES) {
+            MISSES.clear();
+        }
+        synchronized (ENTRIES) {
+            ENTRIES.clear();
+        }
+        sourceForTests = null;
+        lookupPaceMillis = 1_000;
     }
 }

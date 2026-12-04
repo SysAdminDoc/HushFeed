@@ -16,12 +16,14 @@ import android.preference.Preference;
 import android.preference.PreferenceGroup;
 import android.preference.PreferenceScreen;
 
+import java.io.File;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicReference;
 
 import org.json.JSONArray;
 import org.json.JSONException;
@@ -523,7 +525,8 @@ public class OfflineVideoQualityTest {
                 if (item.tag != null && item.tag.startsWith("morphe:")) logs.append(item.msg).append('\n');
             }
             assertTrue(logs.toString(), logs.toString().contains("Offline video " + OfflineVideoQuality.codeOf(id)
-                    + " saves 1080p 1080p instead of 540p 540p. TikTok offered 3 gears: 1080p 1080p at 2400000, "));
+                    + " saves 1080p 1080p, the best of 3 gears, instead of 540p 540p. TikTok offered 3 gears: "
+                    + "1080p 1080p at 2400000, "));
             assertFalse(logs.toString(), logs.toString().contains(id));
         } finally {
             BaseSettings.DEBUG.resetToDefault();
@@ -555,6 +558,277 @@ public class OfflineVideoQualityTest {
             assertFalse("the switch starts on", Settings.OFFLINE_BEST_QUALITY.get());
         } finally {
             SettingsStatus.customOfflineVideosEnabled = offline;
+        }
+    }
+
+    /** 48.0.4's BitRate as it is made: empty, then filled through its setters. */
+    public static final class Settable {
+        private String gearName;
+        private int bitRate;
+        private int bytevc1;
+        private int hdrType;
+        private UrlModel playAddr;
+
+        public Settable() {
+        }
+
+        public String getGearName() { return gearName; }
+        public void setGearName(String name) { gearName = name; }
+        public int getBitRate() { return bitRate; }
+        public void setBitRate(int rate) { bitRate = rate; }
+        public int isBytevc1() { return bytevc1; }
+        public void setBytevc1(int codec) { bytevc1 = codec; }
+        public int getHdrType() { return hdrType; }
+        public void setHdrType(int type) { hdrType = type; }
+        public UrlModel getPlayAddr() { return playAddr; }
+        public void setPlayAddr(UrlModel address) { playAddr = address; }
+        public String getUrlKey() { return playAddr == null ? null : playAddr.getUrlKey(); }
+
+        @Override public String toString() { return gearName; }
+    }
+
+    /** 48.0.4's UrlModel, filled through its setters. */
+    public static final class SettableAddress extends UrlModel {
+        private List<String> urls = Collections.emptyList();
+        private String key;
+        private int width;
+        private int height;
+        private long size;
+
+        public SettableAddress() {
+        }
+
+        public void setUrlList(List<String> list) { urls = list; }
+        @Override public List<String> getUrlList() { return urls; }
+        public void setUrlKey(String value) { key = value; }
+        @Override public String getUrlKey() { return key; }
+        public void setWidth(int value) { width = value; }
+        public int getWidth() { return width; }
+        public void setHeight(int value) { height = value; }
+        public int getHeight() { return height; }
+        public void setSize(long value) { size = value; }
+        @Override public long getSize() { return size; }
+    }
+
+    /** The one light gear the offline feed sends for a video, as its row keeps it. */
+    private static Settable offlineGear() {
+        Settable gear = new Settable();
+        gear.setGearName("lowest_540_1");
+        gear.setBitRate(868_895);
+        gear.setBytevc1(1);
+        SettableAddress address = new SettableAddress();
+        address.setUrlList(Collections.singletonList("https://example.com/lowest_540_1"));
+        address.setUrlKey("key-lowest_540_1");
+        gear.setPlayAddr(address);
+        return gear;
+    }
+
+    /** One gear of a post's reply, the way the one-post GET lists it. */
+    private static JSONObject entry(String name, int rate, int codec, int side) throws JSONException {
+        JSONObject play = new JSONObject().put("uri", "v0" + name).put("url_key", "key-" + name)
+                .put("url_list", new JSONArray().put("https://example.com/" + name).put("https://backup.example.com/" + name))
+                .put("width", side).put("height", side * 16 / 9).put("data_size", 1_000_000L)
+                .put("file_hash", "hash-" + name).put("player_access_key", "");
+        return new JSONObject().put("gear_name", name).put("bit_rate", rate).put("quality_type", 10)
+                .put("is_bytevc1", codec).put("HDR_type", "").put("HDR_bit", "").put("format", "mp4")
+                .put("play_addr", play);
+    }
+
+    /** The one-post reply for {@code id}, listing {@code entries}. */
+    private static String reply(String id, JSONObject... entries) throws JSONException {
+        JSONArray gears = new JSONArray();
+        for (JSONObject entry : entries) gears.put(entry);
+        return new JSONObject().put("status_code", 0).put("aweme_detail", new JSONObject().put("aweme_id", id)
+                .put("video", new JSONObject().put("bit_rate", gears))).toString();
+    }
+
+    /** What the tests' TikTok client was asked, one path and query per lookup. */
+    private final List<String> asked = Collections.synchronizedList(new ArrayList<>());
+
+    private void answer(String json) {
+        OfflineVideoQuality.lookupPaceMillis = 0;
+        OfflineVideoQuality.sourceForTests = (path, query) -> {
+            asked.add(path + "?" + query);
+            return json;
+        };
+    }
+
+    /** TikTok's offline download runs off the main thread, the only place a post is asked for. */
+    private static List<?> download(List<?> gears, Aweme aweme, Object video) throws InterruptedException {
+        AtomicReference<Object> result = new AtomicReference<>();
+        Thread thread = new Thread(() -> {
+            try {
+                result.set(OfflineVideoQuality.downloadGears(1, gears, aweme, video));
+            } catch (Throwable error) {
+                result.set(error);
+            }
+        }, "offline download");
+        thread.start();
+        thread.join(10_000);
+        Object value = result.get();
+        if (value instanceof Throwable) throw new AssertionError((Throwable) value);
+        assertNotNull("the download never finished", value);
+        return (List<?>) value;
+    }
+
+    private static String nameOf(List<?> gears) {
+        assertEquals(1, gears.size());
+        return gears.get(0).toString();
+    }
+
+    /**
+     * #563: the offline feed sent each of 60 videos with one light gear, while the same video in
+     * the feed lists up to six. A row with one gear gets its post's own list, the sharpest gear
+     * is saved and the page, whose row still lists the light one alone, plays it back.
+     */
+    @Test public void aRowWithOneGearSavesTheSharpestGearItsPostListsAndThePagePlaysIt() throws Exception {
+        switchOn();
+        answer(reply("1", entry("normal_720_0", 1_200_000, 0, 720), entry("normal_1080_0", 2_400_000, 0, 1080),
+                entry("lowest_540_1", 868_895, 1, 540)));
+        List<Settable> row = Collections.singletonList(offlineGear());
+        Video one = new Video(row);
+
+        List<?> saved = download(row, aweme("1"), one);
+        assertEquals("normal_1080_0", nameOf(saved));
+        Settable sharp = (Settable) saved.get(0);
+        assertEquals(2_400_000, sharp.getBitRate());
+        assertEquals("H.264", 0, sharp.isBytevc1());
+        SettableAddress address = (SettableAddress) sharp.getPlayAddr();
+        assertEquals(Arrays.asList("https://example.com/normal_1080_0", "https://backup.example.com/normal_1080_0"),
+                address.getUrlList());
+        assertEquals(1080, address.getWidth());
+        assertEquals(1920, address.getHeight());
+        assertEquals(1_000_000L, address.getSize());
+        assertEquals(Collections.singletonList(OfflineVideoQuality.DETAIL_PATH + "?{aweme_id=1}"), asked);
+        assertEquals("key-normal_1080_0", OfflineVideoQuality.remembered("1"));
+
+        assertEquals("the download's other trim", "normal_1080_0", nameOf(download(row, aweme("1"), one)));
+        assertEquals("the other trim asked again", 1, asked.size());
+
+        OfflineVideoQuality.resetForTests();
+        List<?> played = OfflineVideoQuality.pageGears(1, row, aweme("1"), one);
+        assertEquals("the page played the light gear the download never saved", "normal_1080_0", nameOf(played));
+        assertEquals("key-normal_1080_0", ((Settable) played.get(0)).getUrlKey());
+        assertEquals(address.getUrlList(), ((Settable) played.get(0)).getPlayAddr().getUrlList());
+    }
+
+    /** Prefer H.264 video picks among the H.264 gears, which an offline row's gears say by their codec code. */
+    @Test public void preferH264KeepsTheSharpestH264GearOfThePost() throws Exception {
+        boolean h264 = SettingsStatus.h264PlaybackEnabled;
+        try {
+            switchOn();
+            List<Settable> row = Collections.singletonList(offlineGear());
+            answer(reply("1", entry("normal_1080_1", 2_712_670, 1, 1080), entry("normal_720_0", 1_500_000, 0, 720)));
+            assertEquals("normal_1080_1", nameOf(download(row, aweme("1"), new Video(row))));
+
+            SettingsStatus.h264PlaybackEnabled = true;
+            Settings.PREFER_H264.save(true);
+            answer(reply("2", entry("normal_1080_1", 2_712_670, 1, 1080), entry("normal_720_0", 1_500_000, 0, 720)));
+            assertEquals("normal_720_0", nameOf(download(row, aweme("2"), new Video(row))));
+        } finally {
+            SettingsStatus.h264PlaybackEnabled = h264;
+            Settings.PREFER_H264.resetToDefault();
+        }
+    }
+
+    /** A post that gives nothing new keeps TikTok's gear, and isn't asked for again. */
+    @Test public void aPostThatGivesNothingKeepsTikToksGearAndIsntAskedAgain() throws Exception {
+        switchOn();
+        List<Settable> row = Collections.singletonList(offlineGear());
+        Video one = new Video(row);
+        OfflineVideoQuality.lookupPaceMillis = 0;
+        OfflineVideoQuality.sourceForTests = (path, query) -> {
+            asked.add(path);
+            throw new java.io.IOException("no network");
+        };
+        assertSame(row.get(0), download(row, aweme("1"), one).get(0));
+        assertSame(row.get(0), download(row, aweme("1"), one).get(0));
+        assertEquals("a post that didn't load was asked for again", 1, asked.size());
+        assertEquals("key-lowest_540_1", OfflineVideoQuality.remembered("1"));
+
+        answer(reply("2", entry("lowest_540_1", 868_895, 1, 540)));
+        assertSame("a post listing only the row's gear", row.get(0), download(row, aweme("2"), one).get(0));
+        answer(reply("4", entry("normal_1080_0", 2_400_000, 0, 1080)));
+        assertSame("another post's reply", row.get(0), download(row, aweme("3"), one).get(0));
+        answer("{\"status_code\":2053}");
+        assertSame("a reply without the post", row.get(0), download(row, aweme("5"), one).get(0));
+        assertEquals(4, asked.size());
+        assertFalse(OfflineVideoQuality.entryFile("2").exists());
+    }
+
+    /** Only with the switch on, only off the main thread and only for a row with one gear. */
+    @Test public void aPostIsAskedForOnlyOffTheMainThreadForARowWithOneGear() throws Exception {
+        answer(reply("1", entry("normal_1080_0", 2_400_000, 0, 1080)));
+        List<Settable> row = Collections.singletonList(offlineGear());
+        Video one = new Video(row);
+
+        SettingsStatus.offlineBestQualityEnabled = true;
+        assertEquals("the switch off", "lowest_540_1", nameOf(download(row, aweme("1"), one)));
+        switchOn();
+        assertEquals("the main thread", "lowest_540_1", nameOf(OfflineVideoQuality.downloadGears(1, row, aweme("1"), one)));
+        assertEquals("a row with three gears", "1080p", nameOf(download(gears, aweme("1"), video)));
+        assertTrue(asked.isEmpty());
+
+        assertEquals("normal_1080_0", nameOf(download(row, aweme("1"), one)));
+        assertEquals(1, asked.size());
+    }
+
+    /** A batch of saves asks for one post at a time, at least the pace apart. */
+    @Test public void lookupsArePaced() throws Exception {
+        switchOn();
+        List<Long> started = Collections.synchronizedList(new ArrayList<>());
+        OfflineVideoQuality.lookupPaceMillis = 150;
+        OfflineVideoQuality.sourceForTests = (path, query) -> {
+            started.add(System.nanoTime());
+            return reply(query.get("aweme_id"), entry("normal_1080_0", 2_400_000, 0, 1080));
+        };
+        List<Settable> row = Collections.singletonList(offlineGear());
+        download(row, aweme("1"), new Video(row));
+        download(row, aweme("2"), new Video(row));
+        assertEquals(2, started.size());
+        long gap = (started.get(1) - started.get(0)) / 1_000_000L;
+        // The pace counts from the start of the first ask's wait, a moment before its reply was asked for.
+        assertTrue("two lookups " + gap + " ms apart", gap >= 140);
+    }
+
+    /** A save the switch then leaves to TikTok lets go of the post's gear, file and all. */
+    @Test public void aDownloadWithTheSwitchOffLetsGoOfThePostsGear() throws Exception {
+        switchOn();
+        answer(reply("1", entry("normal_1080_0", 2_400_000, 0, 1080)));
+        List<Settable> row = Collections.singletonList(offlineGear());
+        Video one = new Video(row);
+        assertEquals("normal_1080_0", nameOf(download(row, aweme("1"), one)));
+        File kept = OfflineVideoQuality.entryFile("1");
+        assertTrue(kept.isFile());
+
+        Settings.OFFLINE_BEST_QUALITY.save(false);
+        assertEquals("lowest_540_1", nameOf(download(row, aweme("1"), one)));
+        assertFalse(kept.exists());
+        assertNull(OfflineVideoQuality.remembered("1"));
+        assertEquals("lowest_540_1", nameOf(OfflineVideoQuality.pageGears(1, row, aweme("1"), one)));
+    }
+
+    /** Under Log diagnostics a save from the post names the gear it saved and how many it chose from. */
+    @Test public void withLogDiagnosticsASaveFromThePostSaysHowManyGearsItChoseFrom() throws Exception {
+        switchOn();
+        BaseSettings.DEBUG.save(true);
+        ShadowLog.clear();
+        try {
+            String id = "7441234567890123456";
+            answer(reply(id, entry("normal_720_0", 1_200_000, 0, 720), entry("normal_1080_0", 2_400_000, 0, 1080),
+                    entry("lowest_540_1", 868_895, 1, 540)));
+            List<Settable> row = Collections.singletonList(offlineGear());
+            download(row, aweme(id), new Video(row));
+            StringBuilder logs = new StringBuilder();
+            for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+                if (item.tag != null && item.tag.startsWith("morphe:")) logs.append(item.msg).append('\n');
+            }
+            assertTrue(logs.toString(), logs.toString().contains("Offline video " + OfflineVideoQuality.codeOf(id)
+                    + " saves normal_1080_0 1080p, the best of 3 gears (2 from its post), instead of lowest_540_1 540p."
+                    + " TikTok offered 1 gear: lowest_540_1 540p at 868895 HEVC"));
+            assertFalse(logs.toString(), logs.toString().contains(id));
+        } finally {
+            BaseSettings.DEBUG.resetToDefault();
         }
     }
 

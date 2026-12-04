@@ -4,8 +4,11 @@
 # Patcher-Version gate and it refuses the bundle: the gate is patcher's own
 # PatchBundleManifest.requiresNewerPatcher, a full semantic-version compare, so even a patch-level
 # step is refused (patcher 2.8.0's gate, run 2026-12-02, refuses a bundle that declares 2.8.1).
+# Stable Manager 2.10.2 and morphe-desktop/cli 2.6.3 bundle 2.8.2 (2026-12-03; Manager 2.10.1 had 2.8.1). 2.8.2 only moves
+# smali to a68ae1212f; 2.8.1 accepts a label after the last instruction of an inserted snippet
+# again. Every other dependency is 2.8.0's.
 # Stable Manager 2.10.0 and morphe-desktop 2.6.0 bundle 2.8.0 (2026-12-02); desktop 2.6.1 bundles
-# 2.8.1, which Manager has not shipped. 2.8.0 keeps 2.7.0's smali, ARSCLib and every other
+# 2.8.1. 2.8.0 keeps 2.7.0's smali, ARSCLib and every other
 # dependency. It turns addInstructions(index, smali) into a vararg of ExternalLabel (the old
 # three-argument form stays only as a hidden bridge, so a bundle built here calls a method
 # Manager 2.9.0 lacks) and deprecates addInstructionsWithLabels. It also rejects a label on the
@@ -30,19 +33,19 @@
 # constructor takes the bundle's OBB files after the signature block, DEX files are compressed
 # unless the app runs them from the APK, and every APK it writes is signed with v2 alone. 2.3.0
 # replaced the typed patch builders with patch().
-morphe-patcher = "2.8.0"
+morphe-patcher = "2.8.2"
 # First stable Manager release that bundled the patcher above. Nothing reads it since the release
 # fact check went (9f6217088), so the README's install step and the bug form have to match by hand.
-manager-floor = "2.10.0"
+manager-floor = "2.10.2"
 # Read by the app.morphe.patches settings plugin, not by anything in this repo: remove it and
 # configuration fails with "Version with alias smali not found in version catalog". The commit
 # resolves as com.github.MorpheApp.smali through JitPack. It is not waiting on an official
 # release, which google/smali 3.0.10 delivered on 2026-08-20: the pin has to match whatever the
-# patcher above was built against (2.8.0 and 2.7.0 ask for aee934e659, 2.6.0 for 5a5249e22f, 2.5.0 and 2.4.0 asked for 5eaff5a2c9, 2.0.1 to 2.3.0 asked for ac700e1942,
+# patcher above was built against (2.8.2 asks for a68ae1212f, 2.8.0 and 2.7.0 for aee934e659, 2.6.0 for 5a5249e22f, 2.5.0 and 2.4.0 asked for 5eaff5a2c9, 2.0.1 to 2.3.0 asked for ac700e1942,
 # 2.0.0 for 4220ae75f7), because a mismatch puts two copies of dexlib2 on the R8 classpath and
 # buildAndroid fails with "Classpath type already present".
 #noinspection GradleDependency
-smali = "aee934e659"
+smali = "a68ae1212f"
 # The Android Gradle plugin and Kotlin come from the app.morphe.patches settings plugin
 # (2.0.0 to 2.1.2 bring AGP 9.1.0 and Kotlin 2.4.21); nothing here pins them.
 annotation = "1.10.0"

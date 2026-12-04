@@ -94,7 +94,7 @@ Every Hushfeed release, newest first.
 ### Build
 
 * The release text now counts only the patches that apply to global TikTok when it says how many there are for TikTok, so a Lite-only patch no longer adds one. The README's release line also stops saying the Morphe Manager floor twice.
-* Built against Morphe patcher 2.8.0, the one stable Morphe Manager 2.10.0 and morphe-desktop 2.6.0 ship. Bundles from here on need Manager 2.10.0 or newer (#603).
+* Built against Morphe patcher 2.8.2, the one stable Morphe Manager 2.10.2 and morphe-desktop 2.6.3 ship. Bundles from here on need Manager 2.10.2 or newer (#603).
 * The patch list has the five options added since 0.86.0. Its generator needs Kotlin's reflection library to write an option's type, and patcher 2.7.0 stopped bringing it, so the generator gets it on a classpath of its own now. The bundle stays without it.
 
 ## 0.86.0 (2026-11-29)

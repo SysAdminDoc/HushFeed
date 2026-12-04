@@ -46,6 +46,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                 || SettingsStatus.feedMuteEnabled || SettingsStatus.keepPulledSoundsEnabled
                 || SettingsStatus.originalAudioEnabled
                 || SettingsStatus.backgroundPlayEnabled || SettingsStatus.pictureInPictureEnabled
+                || SettingsStatus.liteBackgroundPlayEnabled
                 || SettingsStatus.showSeekbarEnabled || SettingsStatus.seekbarThumbnailEnabled
                 || SettingsStatus.stopVideoLoopingEnabled || SettingsStatus.resumeVideoAfterScrollEnabled
                 // The comment sheet switch is a playback switch, and on a bundle with the
@@ -336,7 +337,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
         if (SettingsStatus.showSeekbarEnabled || SettingsStatus.seekbarThumbnailEnabled
                 || SettingsStatus.videoFitEnabled || SettingsStatus.feedMuteEnabled
                 || SettingsStatus.keepPulledSoundsEnabled || SettingsStatus.originalAudioEnabled
-                || SettingsStatus.backgroundPlayEnabled
+                || SettingsStatus.backgroundPlayEnabled || SettingsStatus.liteBackgroundPlayEnabled
                 || SettingsStatus.pictureInPictureEnabled) {
             addPreference(new SectionHeadingPreference(context, "Player"));
         }
@@ -516,6 +517,14 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "for one video and other videos stop as usual. Has no effect while "
                             + "Keep playing in the background is on. Restart TikTok to apply this.",
                     Settings.BACKGROUND_PLAY_MENU));
+        } else if (SettingsStatus.liteBackgroundPlayEnabled) {
+            // TikTok Lite (#611) keeps its own feed player going, which starts a video over by
+            // itself, and its long-press menu has no background play row to add.
+            addPreference(new TogglePreference(context, "Keep playing in the background",
+                    "The video you're watching keeps playing after you leave TikTok Lite or turn "
+                            + "the screen off, with a notification to pause it or close it. "
+                            + "Restart TikTok Lite to apply this.",
+                    Settings.BACKGROUND_PLAY));
         }
         if (SettingsStatus.pictureInPictureEnabled) {
             addPreference(new TogglePreference(context, "Keep watching in a small window",

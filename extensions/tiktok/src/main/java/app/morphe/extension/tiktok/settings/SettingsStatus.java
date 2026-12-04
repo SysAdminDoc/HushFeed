@@ -141,6 +141,12 @@ public class SettingsStatus {
     public static void enableBackgroundPlay() {
         backgroundPlayEnabled = true;
     }
+    /** TikTok Lite's own background play (#611): one switch, no replay or menu row. */
+    public static boolean liteBackgroundPlayEnabled = false;
+
+    public static void enableLiteBackgroundPlay() {
+        liteBackgroundPlayEnabled = true;
+    }
     public static boolean inboxFilterEnabled = false;
     public static boolean inboxFilterTabsEnabled = false;
     public static boolean messageSearchRebuildEnabled = false;

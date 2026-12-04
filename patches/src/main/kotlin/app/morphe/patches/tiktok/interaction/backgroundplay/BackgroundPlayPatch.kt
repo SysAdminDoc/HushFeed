@@ -6,6 +6,7 @@ package app.morphe.patches.tiktok.interaction.backgroundplay
 
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
@@ -13,6 +14,7 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstruction
@@ -260,13 +262,20 @@ val backgroundPlayPatch = bytecodePatch(
     name = "Keep playing in the background",
     description = "Keeps the video playing when you leave TikTok or turn the screen off, with " +
         "a notification to pause it. It can also start the video over when it ends. Handy for " +
-        "music and talks. If you only want it on some videos, a second switch adds TikTok's own row to the long-press menu. Starts off. Turn it on in Hushfeed settings > Playback, then restart TikTok.",
+        "music and talks. If you only want it on some videos, a second switch adds TikTok's own row to the long-press menu. " +
+        "TikTok Lite gets the main switch and a notification of Hushfeed's own. Starts off. Turn it on in Hushfeed settings > Playback, then restart TikTok.",
 ) {
     category("Playback")
-    dependsOn(settingsPatch, sharedExtensionPatch)
-    compatibleWith(*AppCompatibilities.tiktok())
+    dependsOn(settingsPatch, sharedExtensionPatch, liteBackgroundPlayManifestPatch)
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
 
     execute {
+        // TikTok Lite (#611) has no background play of its own to turn on: its feed's pauses go
+        // through the extension instead, and the replay and menu parts have nothing to work on.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            keepLitePlaying()
+            return@execute
+        }
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableBackgroundPlay()V",

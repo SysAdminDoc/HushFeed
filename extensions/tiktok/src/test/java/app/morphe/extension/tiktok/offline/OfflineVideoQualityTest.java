@@ -731,6 +731,142 @@ public class OfflineVideoQualityTest {
         }
     }
 
+    /** A row's one gear by name, bitrate and codec code, its address keyed like a post entry's. */
+    private static Settable rowGear(String name, int rate, int codec) {
+        Settable gear = new Settable();
+        gear.setGearName(name);
+        gear.setBitRate(rate);
+        gear.setBytevc1(codec);
+        SettableAddress address = new SettableAddress();
+        address.setUrlList(Collections.singletonList("https://example.com/" + name));
+        address.setUrlKey("key-" + name);
+        gear.setPlayAddr(address);
+        return gear;
+    }
+
+    /** What the extension logged under morphe tags since the last clear, one message a line. */
+    private static String morpheLogs() {
+        StringBuilder logs = new StringBuilder();
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+            if (item.tag != null && item.tag.startsWith("morphe:")) logs.append(item.msg).append('\n');
+        }
+        return logs.toString();
+    }
+
+    /**
+     * #563 on the S22: with Prefer H.264 on, 55 of 60 saves took HEVC or ByteVC2 gears, and the
+     * line named neither the saved gear's codec nor whether the post listed any H.264 gear. 48.0.4's
+     * BitRate says its codec only as is_bytevc1 (0 H.264, 1 HEVC, 2 ByteVC2), the same code its
+     * gear name ends in. The post here is shaped like the S22's: the row's one light HEVC gear,
+     * then HEVC at 1080p and 720p, the row's own gear again, two H.264 gears at 540p and a
+     * ByteVC2 one at 720p.
+     */
+    @Test public void preferH264PicksAmongTheH264GearsOfARealShapedPostAndTheLineSaysSo() throws Exception {
+        boolean h264 = SettingsStatus.h264PlaybackEnabled;
+        switchOn();
+        BaseSettings.DEBUG.save(true);
+        try {
+            List<Settable> row = Collections.singletonList(rowGear("adapt_540_1", 304_943, 1));
+            JSONObject[] post = {
+                    entry("adapt_lowest_1080_1", 907_537, 1, 1080), entry("adapt_lower_720_1", 610_000, 1, 720),
+                    entry("adapt_540_1", 304_943, 1, 540), entry("lower_540_0", 700_000, 0, 540),
+                    entry("lowest_540_0", 364_063, 0, 540), entry("adapt_lower_720_2", 500_000, 2, 720)};
+            String off = "7441234567890123451";
+            answer(reply(off, post));
+            ShadowLog.clear();
+            assertEquals("Prefer H.264 off", "adapt_lowest_1080_1", nameOf(download(row, aweme(off), new Video(row))));
+            assertTrue(morpheLogs(), morpheLogs().contains("Offline video " + OfflineVideoQuality.codeOf(off)
+                    + " saves adapt_lowest_1080_1 1080p HEVC, the best of 6 gears (5 from its post, 2 of them H.264),"
+                    + " instead of adapt_540_1 540p. TikTok offered 1 gear: adapt_540_1 540p at 304943 HEVC"));
+
+            SettingsStatus.h264PlaybackEnabled = true;
+            Settings.PREFER_H264.save(true);
+            String on = "7441234567890123452";
+            answer(reply(on, post));
+            ShadowLog.clear();
+            List<?> saved = download(row, aweme(on), new Video(row));
+            assertEquals("the sharper of the post's two H.264 gears", "lower_540_0", nameOf(saved));
+            assertEquals(0, ((Settable) saved.get(0)).isBytevc1());
+            assertTrue(morpheLogs(), morpheLogs().contains(" saves lower_540_0 540p H.264, the best of 6 gears"
+                    + " (5 from its post, 2 of them H.264), instead of adapt_540_1 540p."));
+            ShadowLog.clear();
+            assertEquals("the download's other trim", "lower_540_0", nameOf(download(row, aweme(on), new Video(row))));
+            assertTrue("the other trim's line counts what the post listed: " + morpheLogs(), morpheLogs().contains(
+                    " saves lower_540_0 540p H.264, the best of 6 gears (5 from its post, 2 of them H.264)"));
+
+            // A post with no H.264 gear, like the S22's other 55: the sharpest of the rest, and the line says why.
+            String none = "7441234567890123453";
+            answer(reply(none, entry("adapt_lowest_1080_1", 907_537, 1, 1080), entry("adapt_lower_720_2", 500_000, 2, 720),
+                    entry("adapt_540_1", 304_943, 1, 540)));
+            ShadowLog.clear();
+            assertEquals("adapt_lowest_1080_1", nameOf(download(row, aweme(none), new Video(row))));
+            assertTrue(morpheLogs(), morpheLogs().contains(" saves adapt_lowest_1080_1 1080p HEVC, the best of 3 gears"
+                    + " (2 from its post, none of them H.264), instead of adapt_540_1 540p."));
+
+            // An entry without its codec code goes by its name's last digit, never by the 0 a missing code reads as.
+            String bare = "7441234567890123454";
+            JSONObject uncoded = entry("adapt_lowest_1080_1", 907_537, 1, 1080);
+            uncoded.remove("is_bytevc1");
+            answer(reply(bare, uncoded, entry("lowest_540_0", 364_063, 0, 540)));
+            ShadowLog.clear();
+            assertEquals("lowest_540_0", nameOf(download(row, aweme(bare), new Video(row))));
+            assertTrue(morpheLogs(), morpheLogs().contains(" saves lowest_540_0 540p H.264, the best of 3 gears"
+                    + " (2 from its post, 1 of them H.264, 1 with no codec code), instead of adapt_540_1 540p."));
+            assertFalse(morpheLogs(), morpheLogs().contains("7441234567890123454"));
+        } finally {
+            SettingsStatus.h264PlaybackEnabled = h264;
+            Settings.PREFER_H264.resetToDefault();
+            BaseSettings.DEBUG.resetToDefault();
+        }
+    }
+
+    /** A post entry's codec code is its is_bytevc1, else its gear name's last digit, else 0 as TikTok reads it. */
+    @Test public void aPostEntrysCodecComesFromItsCodeThenItsName() throws Exception {
+        assertEquals(2, OfflineVideoQuality.codecCode(entry("normal_1080_0", 1, 2, 1080)));
+        JSONObject named = entry("adapt_lower_720_2", 1, 0, 720);
+        named.remove("is_bytevc1");
+        assertEquals(2, OfflineVideoQuality.codecCode(named));
+        assertEquals(1, OfflineVideoQuality.codecCode(named.put("gear_name", "lowest_540_1")));
+        assertEquals(0, OfflineVideoQuality.codecCode(named.put("gear_name", "normal_540_0")));
+        assertEquals(0, OfflineVideoQuality.codecCode(named.put("gear_name", "normal_540_7")));
+        assertEquals(0, OfflineVideoQuality.codecCode(named.put("gear_name", "540")));
+        assertEquals(0, OfflineVideoQuality.codecCode(named.put("gear_name", "_1")));
+        named.remove("gear_name");
+        assertEquals(0, OfflineVideoQuality.codecCode(named));
+    }
+
+    /**
+     * The download's other trim takes the gear picked moments ago again without asking, but not
+     * once Prefer H.264 video changed since: a save made again right after the switch flipped
+     * asks the post and picks by the new setting.
+     */
+    @Test public void aGearPickedBeforePreferH264ChangedIsntTakenAgain() throws Exception {
+        boolean h264 = SettingsStatus.h264PlaybackEnabled;
+        switchOn();
+        try {
+            List<Settable> row = Collections.singletonList(rowGear("adapt_540_1", 304_943, 1));
+            answer(reply("1", entry("adapt_lowest_1080_1", 907_537, 1, 1080), entry("lower_540_0", 700_000, 0, 540)));
+            assertEquals("adapt_lowest_1080_1", nameOf(download(row, aweme("1"), new Video(row))));
+            assertEquals("adapt_lowest_1080_1", nameOf(download(row, aweme("1"), new Video(row))));
+            assertEquals("the other trim asked again", 1, asked.size());
+
+            SettingsStatus.h264PlaybackEnabled = true;
+            Settings.PREFER_H264.save(true);
+            assertEquals("lower_540_0", nameOf(download(row, aweme("1"), new Video(row))));
+            assertEquals("the post wasn't asked again after the switch changed", 2, asked.size());
+            assertEquals("key-lower_540_0", OfflineVideoQuality.remembered("1"));
+            assertEquals("lower_540_0", nameOf(download(row, aweme("1"), new Video(row))));
+            assertEquals(2, asked.size());
+
+            Settings.PREFER_H264.save(false);
+            assertEquals("adapt_lowest_1080_1", nameOf(download(row, aweme("1"), new Video(row))));
+            assertEquals(3, asked.size());
+        } finally {
+            SettingsStatus.h264PlaybackEnabled = h264;
+            Settings.PREFER_H264.resetToDefault();
+        }
+    }
+
     /** A post that gives nothing new keeps TikTok's gear, and isn't asked for again. */
     @Test public void aPostThatGivesNothingKeepsTikToksGearAndIsntAskedAgain() throws Exception {
         switchOn();
@@ -824,7 +960,8 @@ public class OfflineVideoQualityTest {
                 if (item.tag != null && item.tag.startsWith("morphe:")) logs.append(item.msg).append('\n');
             }
             assertTrue(logs.toString(), logs.toString().contains("Offline video " + OfflineVideoQuality.codeOf(id)
-                    + " saves normal_1080_0 1080p, the best of 3 gears (2 from its post), instead of lowest_540_1 540p."
+                    + " saves normal_1080_0 1080p H.264, the best of 3 gears (2 from its post, 2 of them H.264),"
+                    + " instead of lowest_540_1 540p."
                     + " TikTok offered 1 gear: lowest_540_1 540p at 868895 HEVC"));
             assertFalse(logs.toString(), logs.toString().contains(id));
         } finally {

@@ -122,14 +122,15 @@ public final class OfflineVideoQuality {
                     List<Object> all = new ArrayList<>(row);
                     all.addAll(post.gears);
                     best = QualitySelector.choose(preferred(all), "highest");
-                    from = gearCount(row.size() + post.listed) + " (" + post.listed + " from its post)";
+                    from = gearCount(row.size() + post.listed) + " (" + post.listed + " from its post"
+                            + postCodecs(post) + ")";
                     int picked = indexOf(post.gears, best);
                     String key = picked < 0 ? null : keyOf(best);
                     if (key != null) {
                         remember(id, key);
-                        keepEntry(id, post.entries.get(picked), post.listed);
+                        keepEntry(id, post.entries.get(picked), post);
                         HookStatus.bound(FAMILY, "download best from its post");
-                        logOffer(id, "saves " + QualitySelector.describe(best) + ", the best of " + from
+                        logOffer(id, "saves " + describeWithCodec(best) + ", the best of " + from
                                 + ", instead of " + instead, gears, video);
                         return Collections.singletonList(best);
                     }
@@ -146,7 +147,7 @@ public final class OfflineVideoQuality {
             remember(id, key);
             dropEntry(id);
             HookStatus.bound(FAMILY, adaptive ? "download best adaptive" : "download best");
-            logOffer(id, "saves " + QualitySelector.describe(best) + ", the best of " + from + ", instead of " + instead,
+            logOffer(id, "saves " + describeWithCodec(best) + ", the best of " + from + ", instead of " + instead,
                     gears, video);
             return tiktok.size() == 1 && tiktok.get(0) == best ? tiktok : Collections.singletonList(best);
         } catch (Throwable error) {
@@ -246,6 +247,47 @@ public final class OfflineVideoQuality {
 
     private static String gearCount(int count) {
         return count + (count == 1 ? " gear" : " gears");
+    }
+
+    /** A gear by name and height, then its codec when it says one: "lower_540_0 540p H.264". */
+    static String describeWithCodec(Object gear) {
+        String codec = codecName(Reflect.property(gear, "isBytevc1", "isBytevc1"));
+        return QualitySelector.describe(gear) + (codec == null ? "" : " " + codec);
+    }
+
+    /**
+     * How many of the post's new gears are H.264, and how many entries named no codec code, to
+     * follow "N from its post". Empty when a kept entry from an older save didn't count them.
+     */
+    private static String postCodecs(Post post) {
+        if (post.h264 < 0) return "";
+        String line = ", " + (post.h264 == 0 ? "none" : String.valueOf(post.h264)) + " of them H.264";
+        return post.uncoded == 0 ? line : line + ", " + post.uncoded + " with no codec code";
+    }
+
+    /**
+     * Which of Prefer H.264 video and Play SDR instead of HDR narrowed a pick. A gear picked from
+     * a post is taken again without asking only under the same ones, so a save made again right
+     * after either switch changed asks the post and picks by the new setting.
+     */
+    static String pickRules() {
+        return (SettingsStatus.h264PlaybackEnabled && Settings.PREFER_H264.get() ? "h264" : "any codec")
+                + (Settings.PLAY_SDR.get() ? ", sdr" : "");
+    }
+
+    /**
+     * A post entry's codec code: its is_bytevc1, else the digit its gear name ends in (TikTok
+     * names a gear _0 for H.264, _1 for HEVC and _2 for ByteVC2, which matched the code on every
+     * gear the S22 logged), else 0, what TikTok's own model reads for an entry without the code.
+     */
+    static int codecCode(JSONObject entry) {
+        if (entry.has("is_bytevc1")) return entry.optInt("is_bytevc1");
+        String name = entry.optString("gear_name", "");
+        int last = name.length() - 1;
+        if (last >= 2 && name.charAt(last - 1) == '_' && name.charAt(last) >= '0' && name.charAt(last) <= '2') {
+            return name.charAt(last) - '0';
+        }
+        return 0;
     }
 
     /**
@@ -532,6 +574,10 @@ public final class OfflineVideoQuality {
 
     /** How many new gears the post listed, kept beside the picked gear's entry. */
     private static final String POST_GEARS = "hushfeed_post_gears";
+    /** How many of those were H.264. */
+    private static final String POST_H264 = "hushfeed_post_h264";
+    /** {@link #pickRules} when the gear was picked. */
+    private static final String PICK_RULES = "hushfeed_pick_rules";
 
     static final int MAX_MISSES = 512;
     static final int MAX_CACHED_ENTRIES = 64;
@@ -560,6 +606,10 @@ public final class OfflineVideoQuality {
         final List<JSONObject> entries = new ArrayList<>();
         /** How many new gears the post listed. */
         int listed;
+        /** How many of them are H.264, or -1 when that wasn't counted. */
+        int h264 = -1;
+        /** How many of them named no codec code of their own. */
+        int uncoded;
         /** Why there are none, worded to follow "its post". */
         String missing;
     }
@@ -567,18 +617,19 @@ public final class OfflineVideoQuality {
     /**
      * The gears the post of a video whose row has the one gear in {@code row} lists, other than
      * that one. The download's other trim of the same video takes the gear picked moments ago
-     * again, without asking.
+     * again, without asking, unless Prefer H.264 video or Play SDR instead of HDR changed since.
      */
     private static Post post(String id, List<?> row) {
         Post post = new Post();
         Object template = row.get(0);
         JSONObject fresh = freshEntry(id);
-        String key = fresh == null ? null : remembered(id);
+        String key = fresh == null || !pickRules().equals(fresh.optString(PICK_RULES)) ? null : remembered(id);
         Object again = key == null ? null : build(template, fresh);
         if (again != null && key.equals(keyOf(again))) {
             post.gears.add(again);
             post.entries.add(fresh);
             post.listed = Math.max(1, fresh.optInt(POST_GEARS, 1));
+            post.h264 = fresh.optInt(POST_H264, -1);
             return post;
         }
         String missed;
@@ -651,6 +702,7 @@ public final class OfflineVideoQuality {
             String key = keyOf(gear);
             if (key != null) keys.add(key);
         }
+        int h264 = 0;
         for (int i = 0; i < entries.length(); i++) {
             JSONObject entry = entries.optJSONObject(i);
             Object gear = entry == null ? null : build(row.get(0), entry);
@@ -658,7 +710,10 @@ public final class OfflineVideoQuality {
             if (key == null || !keys.add(key)) continue;
             post.gears.add(gear);
             post.entries.add(entry);
+            if (codecCode(entry) == 0) h264++;
+            if (!entry.has("is_bytevc1")) post.uncoded++;
         }
+        post.h264 = h264;
         if (post.gears.isEmpty()) post.missing = "lists " + gearCount(entries.length()) + " and none new";
     }
 
@@ -685,7 +740,7 @@ public final class OfflineVideoQuality {
         put(address, "setaK", play.optString("player_access_key", ""));
         if (!put(gear, "setGearName", entry.optString("gear_name", ""))
                 || !put(gear, "setBitRate", entry.optInt("bit_rate"))
-                || !put(gear, "setBytevc1", entry.optInt("is_bytevc1"))
+                || !put(gear, "setBytevc1", codecCode(entry))
                 || !put(gear, "setPlayAddr", address)) {
             return null;
         }
@@ -752,12 +807,16 @@ public final class OfflineVideoQuality {
         return gear != null && key.equals(keyOf(gear)) ? gear : null;
     }
 
-    /** Keeps the entry of the gear picked from a video's post, for the offline page. */
-    private static void keepEntry(String id, JSONObject entry, int listed) {
+    /**
+     * Keeps the entry of the gear picked from a video's post, for the offline page, with what the
+     * post listed and the rules it was picked under, for the download's other trim.
+     */
+    private static void keepEntry(String id, JSONObject entry, Post post) {
         File file = entryFile(id);
         if (file == null) return;
         try {
-            String text = new JSONObject(entry.toString()).put(POST_GEARS, listed).toString();
+            String text = new JSONObject(entry.toString()).put(POST_GEARS, post.listed).put(POST_H264, post.h264)
+                    .put(PICK_RULES, pickRules()).toString();
             File folder = file.getParentFile();
             if (folder == null || (!folder.mkdirs() && !folder.isDirectory())) return;
             File temp = new File(folder, file.getName() + ".tmp");

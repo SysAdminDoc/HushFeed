@@ -475,26 +475,14 @@ public class SettingsPagesTest {
             assertNull("the removed promotional introduction returned", subtitle);
             assertNull("Quick setups returned to home", home.findPreference("quick_setups"));
 
-            // The status line in the header takes the reader down to the status card, which is
-            // below the fold, without leaving the page.
+            // The bar carries the back arrow alone, the way every Hush package's does; the
+            // status card on the page says whether Hushfeed is on.
             layout(home.getView(), 390, 708);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             ListView list = home.getView().findViewById(android.R.id.list);
-            int card = positionOf(list, "hushfeed_status");
-            assertTrue("the status card shows without scrolling, so this proves nothing",
-                    card > list.getLastVisiblePosition());
+            assertTrue("the status card left the home page", positionOf(list, "hushfeed_status") >= 0);
             View status = home.getView().findViewWithTag("hushfeed_compact_status");
-            assertNotNull("the compact status is missing", status);
-            assertAccessibleButton(activity, status, String.valueOf(status.getContentDescription()));
-            assertTrue("the compact status has no spoken state", status.getContentDescription().length() > 0);
-            assertTrue("the compact status ignored the press", status.performClick());
-            activity.getFragmentManager().executePendingTransactions();
-            Shadows.shadowOf(Looper.getMainLooper()).idle();
-            layout(home.getView(), 390, 708);
-            assertSame("the compact status left the home page", home,
-                    activity.getFragmentManager().findFragmentById(android.R.id.content));
-            assertTrue("the compact status didn't bring the status card into view",
-                    list.getFirstVisiblePosition() <= card && card <= list.getLastVisiblePosition());
+            assertTrue("the bar still carries a status line", status == null || !status.isShown());
         }
     }
 
@@ -598,7 +586,7 @@ public class SettingsPagesTest {
 
     @Test
     @Config(qualifiers = "w480dp-h960dp-night-mdpi", fontScale = 1.3f)
-    public void theCompactHomeHeaderKeepsItsActionsReadableAtLargeText() {
+    public void theHomeHeaderAndRowsStayReadableAtLargeText() {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();
             Utils.setContext(activity);
@@ -611,8 +599,6 @@ public class SettingsPagesTest {
             layout(home.getView(), 480, 960);
             TextView title = home.getView().findViewWithTag("hushfeed_page_title");
             assertTextFits(title);
-            View status = home.getView().findViewWithTag("hushfeed_compact_status");
-            assertAccessibleButton(activity, status, String.valueOf(status.getContentDescription()));
             assertRootRowsReadable(home.getView().findViewById(android.R.id.list));
         }
     }

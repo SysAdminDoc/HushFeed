@@ -913,7 +913,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         // taken out and put back so the list rebinds the count.
         if (shown) screen.removePreference(restartPending);
         if (owed) screen.addPreference(restartPending);
-        if (masterHeader != null) masterHeader.refreshStatus();
 
         String generic = L10n.t(context, TogglePreference.RESTART_SENTENCE);
         // The sentence it replaces ends in a full stop and sits inside prose ("... Restart
@@ -1800,12 +1799,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         }
     }
 
-    /** Scrolls this page to one of its rows and flashes it, as a search result arrives. */
-    private void showRow(String key) {
-        View view = getView();
-        scrollToPreference(view == null ? null : view.findViewById(android.R.id.list), key);
-    }
-
     private static void scrollToPreference(ListView list, String key) {
         scrollToPreference(list, key, true);
     }
@@ -1921,8 +1914,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      */
     private void createMasterMenu(Context context, PreferenceScreen screen) {
         // The bar isn't a row: onCreateView pins it above the list, so it stays as the rows scroll.
-        masterHeader = SettingsHeaderPreference.master(context, this::navigateBack,
-                () -> showRow(SettingsStatusPreference.KEY));
+        masterHeader = SettingsHeaderPreference.master(context, this::navigateBack);
         pageHeader = new SettingsHeader(context);
         pageHeader.setOrder(-1000);
         screen.addPreference(pageHeader);
@@ -2636,7 +2628,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
     private void refreshStatusCard() {
         Preference status = findPreference(SettingsStatusPreference.KEY);
         if (status instanceof SettingsStatusPreference) ((SettingsStatusPreference) status).refresh();
-        if (masterHeader != null) masterHeader.refreshStatus();
     }
 
     /** A category's row on the main page: its tile and name, opening its page. */

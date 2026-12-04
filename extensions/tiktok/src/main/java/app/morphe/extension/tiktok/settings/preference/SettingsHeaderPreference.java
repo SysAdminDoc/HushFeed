@@ -19,9 +19,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import app.morphe.extension.shared.settings.HushfeedPause;
-import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragment;
-
 @SuppressWarnings("deprecation")
 public final class SettingsHeaderPreference extends Preference {
     /** The product name, which reads the same in every language and is not translated. */
@@ -37,24 +34,15 @@ public final class SettingsHeaderPreference extends Preference {
     private final String heading;
     private final String detail;
     private final Runnable backAction;
-    private Runnable statusAction;
-    private TextView statusView;
     private TextView titleView;
 
+    /**
+     * The main page's bar. It carries the back arrow alone, as every Hush package's does
+     * (HushGram's SettingsDialog): whether Hushfeed is on, paused or owed a restart stays in sight
+     * on the page itself, in its status card and the green button while a restart is owed.
+     */
     public static SettingsHeaderPreference master(Context context, Runnable backAction) {
-        return master(context, backAction, null);
-    }
-
-    public static SettingsHeaderPreference master(Context context, Runnable backAction, Runnable statusAction) {
-        SettingsHeaderPreference preference = new SettingsHeaderPreference(
-                context,
-                Kind.MASTER,
-                BRAND_MARK,
-                null,
-                backAction
-        );
-        preference.statusAction = statusAction;
-        return preference;
+        return new SettingsHeaderPreference(context, Kind.MASTER, BRAND_MARK, null, backAction);
     }
 
     public static SettingsHeaderPreference section(Context context, String title, Runnable backAction) {
@@ -93,79 +81,15 @@ public final class SettingsHeaderPreference extends Preference {
     }
 
     private View createMasterHeader() {
-        Context context = getContext();
-        LinearLayout header = createHeader(context, heading, backAction, true);
-        LinearLayout toolbar = header.findViewWithTag("hushfeed_toolbar");
+        LinearLayout header = createHeader(getContext(), heading, backAction, true);
         titleView = header.findViewWithTag("hushfeed_page_title");
-        statusView = SettingsUi.text(context, "", SettingsUi.TEXT_CAPTION,
-                SettingsUi.textSecondary(), 0);
-        statusView.setTag("hushfeed_compact_status");
-        statusView.setGravity(Gravity.CENTER_VERTICAL | Gravity.END);
-        statusView.setMinimumHeight(SettingsUi.dp(context, 48));
-        statusView.setMinimumWidth(SettingsUi.dp(context, 48));
-        statusView.setPaddingRelative(SettingsUi.dp(context, 8), 0, 0, 0);
-        if (statusAction != null) {
-            SettingsUi.markAsButton(statusView);
-            statusView.setFocusable(true);
-            statusView.setBackground(SettingsUi.pressAndFocusOver(context,
-                    SettingsUi.RADIUS_CONTROL, new android.graphics.drawable.ColorDrawable(
-                            SettingsUi.background())));
-            statusView.setOnClickListener(view -> statusAction.run());
-        }
-        if (context.getResources().getConfiguration().fontScale >= 1.3f) {
-            // Keep the product name whole when large text makes a single toolbar too narrow.
-            View brand = toolbar.getChildAt(1);
-            toolbar.removeView(brand);
-            LinearLayout state = new LinearLayout(context);
-            state.setOrientation(LinearLayout.VERTICAL);
-            state.setGravity(Gravity.START);
-            state.addView(brand, new LinearLayout.LayoutParams(-1, -2));
-            LinearLayout.LayoutParams statusParams = new LinearLayout.LayoutParams(-2, -2);
-            statusParams.gravity = Gravity.END;
-            state.addView(statusView, statusParams);
-            LinearLayout.LayoutParams stateParams = new LinearLayout.LayoutParams(0, -2, 1);
-            stateParams.setMarginStart(SettingsUi.dp(context, 8));
-            toolbar.addView(state, stateParams);
-        } else {
-            toolbar.addView(statusView, new LinearLayout.LayoutParams(-2, -2));
-        }
-        refreshStatus();
-        // The bar carries the back arrow alone, as every Hush package's does (HushGram's
-        // SettingsDialog). Whether Hushfeed is on, paused or owed a restart stays in sight on the
-        // main page: its status card, and the green button while a restart is owed.
-        statusView.setVisibility(View.GONE);
         return header;
-    }
-
-    /** Keeps the compact state truthful after returning from a page with restart-gated settings. */
-    public void refreshStatus() {
-        if (statusView == null) return;
-        boolean pending = !AbstractPreferenceFragment.restartPending.isEmpty();
-        boolean paused = HushfeedPause.isPaused();
-        String label = L10n.t(getContext(), pending ? "Restart pending" : paused ? "Paused" : "Active");
-        statusView.setText(label);
-        statusView.setTextColor(pending ? SettingsUi.accent() : SettingsUi.textSecondary());
-        android.graphics.drawable.GradientDrawable dot = new android.graphics.drawable.GradientDrawable();
-        dot.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-        dot.setColor(paused && !pending ? SettingsUi.textSecondary() : SettingsUi.accent());
-        int dotSize = SettingsUi.dp(getContext(), 6);
-        dot.setBounds(0, 0, dotSize, dotSize);
-        statusView.setCompoundDrawablesRelative(dot, null, null, null);
-        statusView.setCompoundDrawablePadding(SettingsUi.dp(getContext(), 6));
-        String description = pending ? label
-                : L10n.t(getContext(), paused ? "Hushfeed is paused" : "Hushfeed is active");
-        // The press scrolls this page down to the status card, so there's no other page to name.
-        statusView.setContentDescription(description);
     }
 
     @Override
     protected void onBindView(View view) {
         super.onBindView(view);
-        if (kind == Kind.MASTER) {
-            statusView = view.findViewWithTag("hushfeed_compact_status");
-            titleView = view.findViewWithTag("hushfeed_page_title");
-            refreshStatus();
-        }
+        if (kind == Kind.MASTER) titleView = view.findViewWithTag("hushfeed_page_title");
     }
 
     /**

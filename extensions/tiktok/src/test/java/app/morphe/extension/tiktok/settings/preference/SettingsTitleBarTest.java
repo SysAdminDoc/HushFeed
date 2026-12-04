@@ -162,7 +162,8 @@ public class SettingsTitleBarTest {
         assertEquals(1, namesShown());
         LinearLayout toolbar = page.getView().findViewWithTag("hushfeed_toolbar");
         assertTrue("Back stays in the bar", toolbar.getChildAt(0).isShown());
-        assertTrue("the status stays in the bar", page.getView().findViewWithTag("hushfeed_compact_status").isShown());
+        View status = page.getView().findViewWithTag("hushfeed_compact_status");
+        assertTrue("the bar holds the back arrow alone", status == null || !status.isShown());
     }
 
     @Test @Config(qualifiers = "w320dp-h480dp-notnight-mdpi")

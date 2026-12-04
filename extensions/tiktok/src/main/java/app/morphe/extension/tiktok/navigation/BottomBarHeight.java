@@ -28,7 +28,8 @@ import java.util.WeakHashMap;
  * tab, TikTok pins the icon to the top and the name to the bottom. On a taller bar those two move
  * half the difference each and keep the gap TikTok's own bar gives them. A shorter bar has no room
  * for both inside the selected tab's outline at TikTok's size, so they shrink with the tab, each
- * toward its own edge. TikTok also keeps a standard room
+ * toward its own edge. With the tab names hidden the icon has the tab to itself and keeps
+ * TikTok's size. TikTok also keeps a standard room
  * for the bar and pads its tabs differently once the room stops matching it, so the standard moves
  * along with the room.
  */
@@ -55,6 +56,9 @@ public final class BottomBarHeight {
     /** The tab views already moved, so one put back into its tab doesn't move twice. */
     private static final Set<ViewGroup.LayoutParams> moved =
             Collections.newSetFromMap(new WeakHashMap<>());
+
+    /** The bottom tabs whose content is moved or shrunk, kept only as long as TikTok keeps them. */
+    private static final Set<ViewGroup> cells = Collections.newSetFromMap(new WeakHashMap<>());
 
     private BottomBarHeight() {
     }
@@ -88,6 +92,9 @@ public final class BottomBarHeight {
         tikTokBarPixels = 0;
         tikTokNavDp = -1;
         moved.clear();
+        synchronized (cells) {
+            cells.clear();
+        }
     }
 
     /** A size read from the bar's dimension, in pixels. */
@@ -138,6 +145,9 @@ public final class BottomBarHeight {
             float scale = contentScale();
             if (shift == 0 && scale == 1f) return;
             ViewGroup tab = (ViewGroup) cell;
+            synchronized (cells) {
+                cells.add(tab);
+            }
             for (int i = 0; i < tab.getChildCount(); i++) moveInTab(tab.getChildAt(i), shift, scale);
             tab.setOnHierarchyChangeListener(new ViewGroup.OnHierarchyChangeListener() {
                 @Override
@@ -167,7 +177,7 @@ public final class BottomBarHeight {
         int vertical = frame.gravity & Gravity.VERTICAL_GRAVITY_MASK;
         if (frame.gravity != -1 && vertical == Gravity.CENTER_VERTICAL) return;
         if (!moved.add(frame)) return;
-        boolean atBottom = frame.gravity != -1 && vertical == Gravity.BOTTOM;
+        boolean atBottom = pinnedToBottom(frame);
         if (scale != 1f) {
             shrinkToEdge(child, atBottom, scale);
             child.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) ->
@@ -201,8 +211,58 @@ public final class BottomBarHeight {
                 atBottom ? tab.getHeight() - child.getTop() : -child.getTop()};
     }
 
-    private static void shrinkToEdge(View child, boolean atBottom, float scale) {
+    private static boolean pinnedToBottom(FrameLayout.LayoutParams frame) {
+        return frame.gravity != -1 && (frame.gravity & Gravity.VERTICAL_GRAVITY_MASK) == Gravity.BOTTOM;
+    }
+
+    /**
+     * The shrink a shorter bar's tab content gets right now. With the tab names hidden the icon is
+     * alone in its tab and fits a shorter one at TikTok's size, so it keeps that size and the bar
+     * loses only the room under it.
+     */
+    static float shrinkNow(float scale) {
+        if (scale == 1f) return 1f;
+        try {
+            return Settings.HIDE_BOTTOM_TAB_LABELS.get() ? 1f : scale;
+        } catch (Throwable unreadable) {
+            return scale;
+        }
+    }
+
+    /**
+     * Puts a shorter bar's tab content back in line with the tab names switch, called with a view
+     * in the tab once the switch shows or hides that tab's name.
+     */
+    public static void refitTab(View inTab) {
+        try {
+            float scale = contentScale();
+            if (scale == 1f) return;
+            ViewGroup tab = null;
+            Object up = inTab.getParent();
+            synchronized (cells) {
+                for (int depth = 0; depth < 8 && up instanceof ViewGroup; depth++, up = ((ViewGroup) up).getParent()) {
+                    if (cells.contains(up)) {
+                        tab = (ViewGroup) up;
+                        break;
+                    }
+                }
+            }
+            if (tab == null) return;
+            for (int i = 0; i < tab.getChildCount(); i++) {
+                View child = tab.getChildAt(i);
+                ViewGroup.LayoutParams params = child.getLayoutParams();
+                if (params instanceof FrameLayout.LayoutParams && moved.contains(params)) {
+                    shrinkToEdge(child, pinnedToBottom((FrameLayout.LayoutParams) params), scale);
+                }
+            }
+        } catch (Throwable problem) {
+            Logger.printException(() -> "Bottom bar height: left a tab as it was after its name changed", problem);
+        }
+    }
+
+    private static void shrinkToEdge(View child, boolean atBottom, float tabScale) {
         if (!(child.getParent() instanceof View)) return;
+        float scale = shrinkNow(tabScale);
         if (drawing.apply(child, edgeMatrix(child, atBottom, scale))) return;
         // Without an animation matrix, the view's own scale does it, until TikTok next sets that.
         float[] pivot = edgePivot(child, atBottom);

@@ -62,7 +62,7 @@ public final class BottomTabLabels {
         Keeper keeper = new Keeper(label, BottomNavigationTabOptions.normalizeRuntimeTag(tag));
         label.addOnAttachStateChangeListener(keeper);
         if (label.isAttachedToWindow()) keeper.onViewAttachedToWindow(label);
-        keeper.apply();
+        if (keeper.apply()) BottomBarHeight.refitTab(label);
     }
 
     /**
@@ -147,7 +147,7 @@ public final class BottomTabLabels {
          */
         @Override
         public boolean onPreDraw() {
-            apply();
+            if (apply()) BottomBarHeight.refitTab(label);
             return true;
         }
 

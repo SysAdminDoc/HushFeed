@@ -231,6 +231,58 @@ public class BottomBarHeightTest {
         assertEquals(118 - 11 * scale, drawn(name).bottom, 0.01f);
     }
 
+    /**
+     * With the tab names hidden the icon has a shorter tab to itself and keeps TikTok's size, so the
+     * bar loses only the room under it. Showing the names again shrinks the tab's content, and hiding
+     * them puts the icon back, without a restart.
+     */
+    @Test public void aShorterBarKeepsTheIconAtTikToksSizeWhileTheNamesAreHidden() {
+        pick(BottomBarHeight.SHORTER);
+        BottomBarHeight.barPixels(138);
+        BottomBarHeight.navHeight(49);
+        float scale = 42f / 49;
+        BottomBarHeight.drawing = (view, matrix) -> {
+            drawings.put(view, matrix);
+            return true;
+        };
+        Settings.HIDE_BOTTOM_TAB_LABELS.save(true);
+        try {
+            FrameLayout tab = new FrameLayout(RuntimeEnvironment.getApplication());
+            FrameLayout icon = new FrameLayout(tab.getContext());
+            tab.addView(icon, new FrameLayout.LayoutParams(60, 60, Gravity.TOP | Gravity.CENTER_HORIZONTAL));
+            margins(icon).topMargin = 11;
+            View name = new View(tab.getContext());
+            icon.addView(name, new FrameLayout.LayoutParams(40, 10, Gravity.BOTTOM));
+            BottomBarHeight.onBarCell(tab);
+            layOut(tab, 216, 118);
+            assertDrawn(icon, 11, 60, 60);
+
+            Settings.HIDE_BOTTOM_TAB_LABELS.save(false);
+            BottomBarHeight.refitTab(name);
+            assertDrawn(icon, 11 * scale, 60 * scale, 60 * scale);
+
+            Settings.HIDE_BOTTOM_TAB_LABELS.save(true);
+            BottomBarHeight.refitTab(name);
+            assertDrawn(icon, 11, 60, 60);
+        } finally {
+            Settings.HIDE_BOTTOM_TAB_LABELS.resetToDefault();
+        }
+    }
+
+    /** A view outside any bottom tab, or a bar at TikTok's height, is left alone. */
+    @Test public void refittingLeavesEverythingElseAlone() {
+        BottomBarHeight.drawing = (view, matrix) -> {
+            drawings.put(view, matrix);
+            return true;
+        };
+        FrameLayout other = new FrameLayout(RuntimeEnvironment.getApplication());
+        View inside = child(other, Gravity.TOP, 11, 0);
+        BottomBarHeight.refitTab(inside);
+        pick(BottomBarHeight.SHORTER);
+        BottomBarHeight.refitTab(inside);
+        assertTrue(drawings.isEmpty());
+    }
+
     private final Map<View, Matrix> drawings = new IdentityHashMap<>();
 
     private static void layOut(FrameLayout tab, int width, int height) {

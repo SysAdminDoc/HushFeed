@@ -8,6 +8,9 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.os.Looper;
+import android.text.Spanned;
+import android.text.style.AbsoluteSizeSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
@@ -40,6 +43,7 @@ public class FollowStatusTest {
     private ActivityController<Activity> owner;
     private Activity activity;
     private boolean previousSetting, previousJoinDate, previousVideoCount, previousStatus;
+    private float previousStatWord;
     private TimeZone previousZone;
 
     /** 2020-01-31T23:59:59 UTC, so the month turns over an hour east of Greenwich. */
@@ -80,6 +84,8 @@ public class FollowStatusTest {
         previousVideoCount = Settings.SHOW_PROFILE_VIDEO_COUNT.get();
         previousStatus = SettingsStatus.followStatusEnabled;
         previousZone = TimeZone.getDefault();
+        previousStatWord = FollowStatus.statWordPx;
+        FollowStatus.statWordPx = 0f;
         Settings.SHOW_FOLLOW_STATUS.save(true);
         Settings.SHOW_JOIN_DATE.save(false);
         Settings.SHOW_PROFILE_VIDEO_COUNT.save(false);
@@ -95,6 +101,7 @@ public class FollowStatusTest {
         Settings.SHOW_PROFILE_VIDEO_COUNT.save(previousVideoCount);
         SettingsStatus.followStatusEnabled = previousStatus;
         TimeZone.setDefault(previousZone);
+        FollowStatus.statWordPx = previousStatWord;
         SignedInUser.idForTests = null;
         if (owner != null) owner.close();
     }
@@ -233,6 +240,114 @@ public class FollowStatusTest {
         } finally {
             Locale.setDefault(locale);
         }
+    }
+
+    /**
+     * #519: the count read too small at the label's small print. It takes the size of the word
+     * under each of the header's numbers (Followers), read as the stats bind, and the handle's own
+     * size until one has. The rest of the line stays as it was.
+     */
+    @Test public void theVideoCountReadsAtTheSizeOfTheStatWords() {
+        Locale locale = Locale.getDefault();
+        Locale.setDefault(Locale.US);
+        try {
+            Settings.SHOW_PROFILE_VIDEO_COUNT.save(true);
+            // 48.0.4's header: the name block over the stats row, each stat a box holding its
+            // number over its word.
+            LinearLayout header = column();
+            LinearLayout names = child(header, LinearLayout.VERTICAL);
+            TextView handle = text(child(names, LinearLayout.HORIZONTAL), "@nasa");
+            handle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 36f);
+            LinearLayout followers = child(child(header, LinearLayout.HORIZONTAL), LinearLayout.VERTICAL);
+            TextView number = text(followers, "97.4M");
+            number.setTextSize(TypedValue.COMPLEX_UNIT_PX, 52f);
+            TextView word = text(followers, "Followers");
+            word.setTextSize(TypedValue.COMPLEX_UNIT_PX, 40f);
+            CommonInfo info = info("1", "nasa", 0, 1);
+            info.userStaticsInfo.awemeCount = 146;
+
+            // The header is labelled before any stat bound: the count takes the handle's size.
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            TextView label = (TextView) names.getChildAt(1);
+            assertEquals(FollowStatus.LABEL_TAG, label.getTag());
+            assertEquals("Follows you · 146 videos", label.getText().toString());
+            assertCount(label, "146 videos", 36);
+            assertEquals("the rest of the line keeps its size", 36f * 0.85f, label.getTextSize(), 0.01f);
+
+            // A number with no word beside it changes nothing.
+            LinearLayout lone = child(header, LinearLayout.VERTICAL);
+            TextView bare = text(lone, "12");
+            text(lone, "3");
+            LocalProfileCounts.boundOlderCount(new Object(), bare, "12");
+            idle();
+            assertCount(label, "146 videos", 36);
+
+            // The stats bind: the count copies the word's size, and the line its words.
+            LocalProfileCounts.boundCount(new Object(), 0, 97_400_000, "", number);
+            idle();
+            assertCount(label, "146 videos", 40);
+            assertEquals("Follows you · 146 videos", label.getText().toString());
+            assertEquals(36f * 0.85f, label.getTextSize(), 0.01f);
+
+            // The next profile's label knows the size already.
+            info = info("2", "nasa", 1, 0);
+            info.userStaticsInfo.awemeCount = 1;
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            assertEquals("Doesn't follow you back · 1 video", label.getText().toString());
+            assertCount(label, "1 video", 40);
+
+            // A label with no count has nothing to size.
+            Settings.SHOW_PROFILE_VIDEO_COUNT.save(false);
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            assertEquals("Doesn't follow you back", label.getText().toString());
+            CharSequence plain = label.getText();
+            assertEquals(0, plain instanceof Spanned
+                    ? ((Spanned) plain).getSpans(0, plain.length(), AbsoluteSizeSpan.class).length : 0);
+        } finally {
+            Locale.setDefault(locale);
+        }
+    }
+
+    @Test public void aStatsWordIsTheTextBesideItsNumberThatShowsNoDigit() {
+        LinearLayout box = column();
+        TextView number = text(box, "97.4M");
+        TextView word = text(box, "Followers");
+        assertSame(word, FollowStatus.statWord(number));
+
+        // A row that holds every number hands back the word, never another number.
+        LinearLayout row = column();
+        TextView following = text(row, "2");
+        text(row, "471M");
+        TextView likes = text(row, "Likes");
+        assertSame(likes, FollowStatus.statWord(following));
+
+        // No word beside the number: nothing, and no size is kept.
+        LinearLayout lone = column();
+        TextView bare = text(lone, "12");
+        text(lone, "3");
+        assertNull(FollowStatus.statWord(bare));
+        FollowStatus.statBound(bare);
+        assertEquals(0f, FollowStatus.statWordPx, 0f);
+        assertNull(FollowStatus.statWord(new TextView(activity)));
+        assertNull(FollowStatus.statWord(null));
+    }
+
+    private static void assertCount(TextView label, String count, int px) {
+        Spanned text = (Spanned) label.getText();
+        AbsoluteSizeSpan[] sizes = text.getSpans(0, text.length(), AbsoluteSizeSpan.class);
+        assertEquals(1, sizes.length);
+        assertEquals(count, text.subSequence(text.getSpanStart(sizes[0]), text.getSpanEnd(sizes[0])).toString());
+        assertEquals(px, sizes[0].getSize());
+    }
+
+    private LinearLayout child(LinearLayout parent, int orientation) {
+        LinearLayout layout = new LinearLayout(activity);
+        layout.setOrientation(orientation);
+        parent.addView(layout);
+        return layout;
     }
 
     @Test public void theJoinDateSharesTheLabelAndShowsWithFollowStatusOff() {

@@ -6,8 +6,11 @@ package app.morphe.extension.tiktok.profile;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.text.SpannableString;
+import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
+import android.text.style.AbsoluteSizeSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -74,6 +77,14 @@ public final class FollowStatus {
     /** The @username a header label was last placed under, and its profile, for a late count. */
     private static volatile WeakReference<TextView> lastHandle;
     private static volatile String lastHandleUid;
+    /**
+     * The size TikTok draws a profile's stat words at (Following, Followers, Likes under their
+     * numbers), in px, read from the last count a profile header bound, or 0 before the first.
+     * TikTok picks that style by experiment, so it is read rather than fixed (#519).
+     */
+    static volatile float statWordPx;
+    /** The header label last placed, so a stat bound after it can resize its video count. */
+    private static volatile WeakReference<TextView> lastHeaderLabel;
 
     private FollowStatus() {
     }
@@ -118,11 +129,98 @@ public final class FollowStatus {
         StringBuilder text = new StringBuilder();
         if (label != null) text.append(L10n.t(context, label));
         if (month != null) append(text, L10n.f(context, JOINED, month));
-        if (videos != null && videos >= 0) {
-            String count = NumberFormat.getIntegerInstance(Locale.getDefault()).format(videos);
-            append(text, L10n.quantity(context, videos, "%1$s video", "%1$s videos", count));
-        }
+        if (videos != null && videos >= 0) append(text, videoText(context, videos));
         return text.length() == 0 ? null : text.toString();
+    }
+
+    /** "22 videos" in the phone's language and digits (#519). */
+    static String videoText(Context context, int videos) {
+        String count = NumberFormat.getIntegerInstance(Locale.getDefault()).format(videos);
+        return L10n.quantity(context, videos, "%1$s video", "%1$s videos", count);
+    }
+
+    /**
+     * The header label {@link #headerText} words, with its video count, always last, drawn at the
+     * size of the header's stat words, so it reads like Followers and Likes rather than the small
+     * print the rest of the label is (#519). Before any stat has bound, the count takes the size
+     * of the handle it sits under.
+     */
+    @Nullable
+    static CharSequence headerLine(TextView anchor, @Nullable String label, @Nullable String month,
+                                   @Nullable Integer videos) {
+        Context context = anchor.getContext();
+        String text = headerText(context, label, month, videos);
+        if (text == null || videos == null || videos < 0) return text;
+        SpannableString line = new SpannableString(text);
+        float px = statWordPx > 0f ? statWordPx : anchor.getTextSize();
+        line.setSpan(new AbsoluteSizeSpan(Math.round(px)), text.length() - videoText(context, videos).length(),
+                text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return line;
+    }
+
+    /**
+     * From the profile count bridges, as TikTok binds a stat's number: the word under it gives
+     * the size a header label's video count is drawn at. A label placed before its stats bound
+     * gets its count resized here. Never throws.
+     */
+    static void statBound(@Nullable TextView count) {
+        try {
+            TextView word = statWord(count);
+            float px = word == null ? 0f : word.getTextSize();
+            if (px <= 0f || px == statWordPx) return;
+            statWordPx = px;
+            WeakReference<TextView> reference = lastHeaderLabel;
+            TextView label = reference == null ? null : reference.get();
+            if (label == null || !label.isAttachedToWindow()) return;
+            label.post(() -> {
+                try {
+                    resizeCount(label, px);
+                } catch (Throwable error) {
+                    Logger.printException(() -> "Follow status: could not resize the video count", error);
+                }
+            });
+        } catch (Throwable error) {
+            Logger.printDebug(() -> "Follow status: could not read a profile stat's size: " + error);
+        }
+    }
+
+    /**
+     * The word under a stat's number (Followers and the rest): the text beside {@code count} in
+     * its own box that shows no digit, so a layout that puts every number in one row never hands
+     * back another number. Null when there is none.
+     */
+    @Nullable
+    static TextView statWord(@Nullable TextView count) {
+        ViewParent parent = count == null ? null : count.getParent();
+        if (!(parent instanceof ViewGroup)) return null;
+        ViewGroup box = (ViewGroup) parent;
+        for (int index = 0; index < box.getChildCount(); index++) {
+            View child = box.getChildAt(index);
+            if (child == count || !(child instanceof TextView) || isOurs(child)) continue;
+            if (!hasDigit(((TextView) child).getText())) return (TextView) child;
+        }
+        return null;
+    }
+
+    private static boolean hasDigit(@Nullable CharSequence text) {
+        if (text == null) return false;
+        for (int index = 0; index < text.length(); index++) {
+            if (Character.isDigit(text.charAt(index))) return true;
+        }
+        return false;
+    }
+
+    /** Draws the video count a header label ends with at {@code px}; a label without one is left alone. */
+    static void resizeCount(TextView label, float px) {
+        CharSequence text = label.getText();
+        if (!(text instanceof Spanned)) return;
+        Spanned shown = (Spanned) text;
+        AbsoluteSizeSpan[] sizes = shown.getSpans(0, shown.length(), AbsoluteSizeSpan.class);
+        if (sizes.length != 1 || sizes[0].getSize() == Math.round(px)) return;
+        SpannableString line = new SpannableString(shown.toString());
+        line.setSpan(new AbsoluteSizeSpan(Math.round(px)), shown.getSpanStart(sizes[0]), shown.getSpanEnd(sizes[0]),
+                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        label.setText(line);
     }
 
     private static void append(StringBuilder text, String part) {
@@ -188,7 +286,8 @@ public final class FollowStatus {
                 try {
                     // A local @username (#599) stands in for the handle the labels go under.
                     if (isHandle(text.getText(), username) || LocalOtherProfileNames.showsLocalHandle(text, uid)) {
-                        place(text, headerText(text.getContext(), label, month, videoCount), null);
+                        TextView header = place(text, headerLine(text, label, month, videoCount), null, LABEL_TAG);
+                        lastHeaderLabel = header == null ? null : new WeakReference<>(header);
                         lastHandle = new WeakReference<>(text);
                         lastHandleUid = uid;
                         place(text, ProfileChanges.line(text.getContext(), uid), null, CHANGES_TAG);
@@ -370,7 +469,7 @@ public final class FollowStatus {
      * The climb never goes past {@code limit}, so a list cell's label stays inside the cell, where its
      * next bind can find it again. {@code label} is already in the phone's language; null hides it.
      */
-    static void place(TextView anchor, @Nullable String label, @Nullable View limit) {
+    static void place(TextView anchor, @Nullable CharSequence label, @Nullable View limit) {
         place(anchor, label, limit, LABEL_TAG);
     }
 
@@ -379,7 +478,7 @@ public final class FollowStatus {
      * the follow label when there is one, since a whole sentence beside the @username won't fit.
      */
     @Nullable
-    static TextView place(TextView anchor, @Nullable String label, @Nullable View limit, String tag) {
+    static TextView place(TextView anchor, @Nullable CharSequence label, @Nullable View limit, String tag) {
         boolean changes = CHANGES_TAG.equals(tag), edit = EDIT_TAG.equals(tag);
         View child = anchor;
         LinearLayout row = null;
@@ -408,7 +507,7 @@ public final class FollowStatus {
 
     /** The label shown, or null when {@code label} is null and any old one was hidden. */
     @Nullable
-    private static TextView show(LinearLayout layout, View after, TextView anchor, @Nullable String label,
+    private static TextView show(LinearLayout layout, View after, TextView anchor, @Nullable CharSequence label,
                                  boolean below, String tag) {
         TextView view = labelIn(layout, tag);
         if (label == null) {

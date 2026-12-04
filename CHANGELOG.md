@@ -55,6 +55,7 @@ Every Hushfeed release, newest first.
 * Patching with `Remove unused language packs` left on `all` is quicker. Keeping every language empties nothing, so the patch now checks the language files by name and no longer unpacks and reads all 207 of them, which took about 7 seconds of the patch (#608).
 * `Animated text` can color TikTok's own text too, with two new switches right under it that start off. `Animated comments` moves its colors along the words of comments, and `Animated counts` does the same for the counts under a video's buttons and the view counts on profile grids (#606).
 * `Hide Popular LIVE on the search page` is a new switch right under `Hide suggestions on the search page`, and it starts off. It turns off the Popular LIVE list TikTok's search page shows before you type, the accounts that are live right now. Your search history and the suggestions switch work as before. With `Log diagnostics` on, the export lists the sections the search page asked for and each one the switch turned off (#610).
+* The count `Show how many videos a profile has` adds under the @username is now as big as the Following, Followers and Likes words below it, so it's easier to read (#519).
 
 ### Bug Fixes
 

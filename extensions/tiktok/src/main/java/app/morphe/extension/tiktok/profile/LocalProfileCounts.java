@@ -131,11 +131,14 @@ public final class LocalProfileCounts {
      * the bridge's owner and TikTok's own arguments for it. Never throws.
      */
     public static void boundCount(Object owner, int style, Number number, String empty, TextView view) {
+        // The word under the count sizes the profile's video count in the header label (#519).
+        FollowStatus.statBound(view);
         remember(owner, view, new Bound(owner, style, number, empty, null));
     }
 
     /** From the older layout's count bridge, after it set the count TikTok formatted as {@code text}. Never throws. */
     public static void boundOlderCount(Object owner, TextView view, CharSequence text) {
+        FollowStatus.statBound(view);
         remember(owner, view, new Bound(owner, 0, null, null, text));
     }
 

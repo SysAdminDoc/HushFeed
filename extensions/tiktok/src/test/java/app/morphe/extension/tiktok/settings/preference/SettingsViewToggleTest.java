@@ -289,7 +289,7 @@ public class SettingsViewToggleTest {
         assertTrue("ending the search changed the view", Settings.SETTINGS_AS_LIST.get());
     }
 
-    @Test public void theRestartBarIsAnOutlinedButtonOnTheEighteenDpLine() throws Exception {
+    @Test public void theRestartBarIsAGreenButtonOnTheEighteenDpLine() throws Exception {
         openHome();
         AbstractPreferenceFragment.restartPending.add(Settings.REGION_SPOOF.key);
         Method refresh = TikTokPreferenceFragment.class.getDeclaredMethod("refreshRestartPending");
@@ -302,34 +302,33 @@ public class SettingsViewToggleTest {
                 holder.getBackground() instanceof ColorDrawable);
         assertEquals(dp(18), holder.getPaddingStart());
         assertEquals(dp(18), holder.getPaddingEnd());
-        assertEquals(dp(8), holder.getPaddingTop());
-        assertEquals(dp(8), holder.getPaddingBottom());
 
         TextView bar = holder.findViewWithTag(RestartPendingPreference.ROW_TAG);
         assertNotNull("no restart bar", bar);
-        assertEquals("Restart TikTok to apply this change", bar.getText().toString());
+        assertEquals("Tap to apply changes", bar.getText().toString());
+        assertTrue("a screen reader isn't told what's owed",
+                String.valueOf(bar.getContentDescription()).endsWith("Restart TikTok to apply this change"));
         assertTrue("the bar is shorter than 56 dp", bar.getHeight() >= dp(56));
         assertEquals(dp(18), bar.getLeft());
         assertEquals(WIDTH - dp(18), bar.getRight());
-        ScreenColors colors = ScreenColors.current();
-        assertEquals(colors.title, bar.getCurrentTextColor());
+        assertEquals(Color.WHITE, bar.getCurrentTextColor());
         assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 15,
                 owner.get().getResources().getDisplayMetrics()), bar.getTextSize(), 0.01f);
         Drawable arrow = bar.getCompoundDrawablesRelative()[0];
-        assertNotNull("the bar has no restart arrow", arrow);
-        assertEquals(new Rect(0, 0, dp(24), dp(24)), arrow.getBounds());
+        assertNotNull("the bar has no restart glyph", arrow);
+        assertEquals(new Rect(0, 0, dp(30), dp(30)), arrow.getBounds());
+        assertNotNull("the bar has no chevron at its end", bar.getCompoundDrawablesRelative()[2]);
 
         assertTrue("the bar shows no press", bar.getBackground() instanceof RippleDrawable);
         Drawable surface = ((RippleDrawable) bar.getBackground()).getDrawable(0);
         assertTrue(surface instanceof GradientDrawable);
-        assertEquals(dp(SettingsUi.RADIUS_SETTINGS_CARD), ((GradientDrawable) surface).getCornerRadius(), 0.01f);
+        assertEquals(dp(14), ((GradientDrawable) surface).getCornerRadius(), 0.01f);
         Bitmap bitmap = Bitmap.createBitmap(200, 60, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         canvas.drawColor(Color.BLACK);
         surface.setBounds(0, 0, 200, 60);
         surface.draw(canvas);
-        assertNear("the bar's edge isn't the heading colour", colors.heading, bitmap.getPixel(100, 0));
-        assertNear("the bar isn't filled with the card colour", colors.card, bitmap.getPixel(100, 30));
+        assertNear("the bar isn't green", 0xFF2E7D32, bitmap.getPixel(100, 30));
         bitmap.recycle();
     }
 

@@ -101,7 +101,10 @@ public class FeatureGateLabRestartRowTest {
             TextView row = row(lab);
             assertTrue(FeatureGateLabSession.restartNeeded());
             assertEquals("the forced gate offers no restart", View.VISIBLE, row.getVisibility());
-            assertEquals("Restart TikTok to apply this change", row.getText().toString());
+            // The same green button the settings pages show, with what's owed for a screen reader.
+            assertEquals("Tap to apply changes", row.getText().toString());
+            assertTrue(String.valueOf(row.getContentDescription())
+                    .endsWith("Restart TikTok to apply this change"));
 
             assertTrue(row.performClick());
             assertEquals(1, restarted.size());

@@ -1080,7 +1080,7 @@ public final class FeatureGateLabFragment extends Fragment {
         if (restartRow == null) return;
         boolean owed = FeatureGateLabSession.restartNeeded();
         restartRow.setVisibility(owed ? View.VISIBLE : View.GONE);
-        if (owed) restartRow.setText(RestartPendingPreference.label(restartRow.getContext()));
+        if (owed) RestartPendingPreference.refresh(restartRow);
     }
 
     /**

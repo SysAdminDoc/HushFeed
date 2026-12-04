@@ -4013,12 +4013,12 @@ Moves Animated text's colors along the view counts on profile grids.	Двига�
 Hide Popular LIVE on the search page	Скрыть «Популярные LIVE» на странице поиска
 # context: Summary of Hide Popular LIVE on the search page
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	Скрывать список «Популярные LIVE» с аккаунтами, которые сейчас в эфире, на странице поиска TikTok, пока вы ничего не ввели. История поиска сохраняется.
-# context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
-Your account could get banned	Ваш аккаунт могут заблокировать
-# context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
-TikTok doesn't allow changed versions of its app like this one, and it can suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you're worried. If your account really matters to you, try Hushfeed on a spare account first.	TikTok не разрешает изменённые версии своего приложения, такие как эта, и может заблокировать аккаунты, которые ими пользуются, иногда навсегда. Переключатели с красным ! меняют то, что приложение сообщает ByteDance, компании, которой принадлежит TikTok, поэтому она видит, когда они включены. Если вас это беспокоит, не включайте их. Если аккаунт для вас действительно важен, сначала попробуйте Hushfeed на запасном аккаунте.
+# context: Settings main page, the title of the notice card at the top about what using Hushfeed means for your TikTok account. Got it under it hides the card for good. The About row that shows the card again has the same title
+About your TikTok account	О вашем аккаунте TikTok
+# context: Body of that notice card. ByteDance is TikTok's parent company. The red ! is the red exclamation mark drawn beside the switches TikTok can see
+TikTok's terms don't allow changed versions of its app like this one, but so far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you'd rather play it safe.	Правила TikTok не разрешают изменённые версии его приложения, такие как эта, но пока никто не сообщал о блокировке аккаунта из-за Hushfeed. Переключатели с красным ! меняют то, что приложение сообщает ByteDance, компании, которой принадлежит TikTok, поэтому она видит, когда они включены. Если не хотите рисковать, не включайте их.
 # context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
-TikTok can see this. Using it can get your account suspended.	TikTok это видит. Из-за этого ваш аккаунт могут заблокировать.
+TikTok can see this.	TikTok это видит.
 # context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles
 Content	Контент
 # context: Settings main page, a group label over the Playback and Downloads tiles
@@ -4055,5 +4055,5 @@ What to do	Что делать
 Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	Откройте уведомление о блокировке в TikTok и нажмите «Обжаловать». Если его нет, откройте «Настройки и конфиденциальность», затем «Сообщить о проблеме» и попросите пересмотреть решение. Пока ждёте, поставьте Hushfeed на паузу.
 # context: Link row under What to do, opens TikTok's help article on support.tiktok.com
 TikTok's help page for banned accounts	Справка TikTok о заблокированных аккаунтах
-# context: Settings, About: the summary of the row that shows the risk notice (Your account could get banned) again, in a dialog, after Got it took it off the top of Hushfeed settings
+# context: Settings, About: the summary of the row that shows the risk notice (About your TikTok account) again, in a dialog, after Got it took it off the top of Hushfeed settings
 Read the warning from the top of these settings again	Прочитать ещё раз предупреждение из начала этих настроек

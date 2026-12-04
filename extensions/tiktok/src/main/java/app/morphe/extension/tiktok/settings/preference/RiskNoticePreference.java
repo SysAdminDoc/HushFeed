@@ -27,20 +27,20 @@ import android.widget.TextView;
 import app.morphe.extension.tiktok.settings.L10n;
 
 /**
- * The card at the top of the main page that says plainly what using Hushfeed can cost: a red "!",
- * "Your account could get banned" and a short why. Got it takes it off for good. It never shows on
+ * The card at the top of the main page that says plainly where your TikTok account stands: a red
+ * "!", "About your TikTok account" and a short why. Got it takes it off for good. It never shows on
  * a category's page.
  */
 @SuppressWarnings("deprecation")
 public final class RiskNoticePreference extends Preference {
     public static final String KEY = "hushfeed_risk_notice";
-    static final String TITLE = "Your account could get banned";
-    // In words anyone can follow, the way HushGram's riskText puts it: the app and its company named,
-    // what they can do, and a spare account first when the account matters.
-    static final String SUMMARY = "TikTok doesn't allow changed versions of its app like this one, and it can "
-            + "suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the "
-            + "app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if "
-            + "you're worried. If your account really matters to you, try Hushfeed on a spare account first.";
+    static final String TITLE = "About your TikTok account";
+    // Only what reports show: no Hushfeed user has reported a ban, so it says that, not HushGram's
+    // ban wording. The app and its company are named in words anyone can follow.
+    static final String SUMMARY = "TikTok's terms don't allow changed versions of its app like this one, but so "
+            + "far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what "
+            + "the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off "
+            + "if you'd rather play it safe.";
     static final String GOT_IT = "Got it";
     /** Tags the Got it button, for a test to find. */
     static final String BUTTON_TAG = "hushfeed_risk_notice_got_it";

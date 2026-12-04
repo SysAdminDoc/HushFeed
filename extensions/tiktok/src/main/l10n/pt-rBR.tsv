@@ -3800,12 +3800,12 @@ Moves Animated text's colors along the view counts on profile grids.	Move as cor
 Hide Popular LIVE on the search page	Ocultar LIVEs populares na página de pesquisa
 # context: Summary of Hide Popular LIVE on the search page
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	Oculte a lista de LIVEs populares, com contas transmitindo agora, na página de pesquisa do TikTok antes de digitar. Seu histórico de pesquisa é mantido.
-# context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
-Your account could get banned	Sua conta pode ser banida
-# context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
-TikTok doesn't allow changed versions of its app like this one, and it can suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you're worried. If your account really matters to you, try Hushfeed on a spare account first.	O TikTok não permite versões alteradas do app dele como esta, e pode suspender ou banir contas que as usam, às vezes para sempre. As chaves com um ! vermelho mudam o que o app informa à ByteDance, a empresa por trás do TikTok, então ela consegue ver quando estão ligadas. Deixe-as desligadas se estiver preocupado. Se sua conta é muito importante para você, teste o Hushfeed primeiro em uma conta secundária.
+# context: Settings main page, the title of the notice card at the top about what using Hushfeed means for your TikTok account. Got it under it hides the card for good. The About row that shows the card again has the same title
+About your TikTok account	Sobre sua conta do TikTok
+# context: Body of that notice card. ByteDance is TikTok's parent company. The red ! is the red exclamation mark drawn beside the switches TikTok can see
+TikTok's terms don't allow changed versions of its app like this one, but so far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you'd rather play it safe.	Os termos do TikTok não permitem versões alteradas do app dele como esta, mas até agora ninguém relatou uma conta banida por usar o Hushfeed. As chaves com um ! vermelho mudam o que o app informa à ByteDance, a empresa por trás do TikTok, então ela consegue ver quando estão ligadas. Deixe-as desligadas se preferir não arriscar.
 # context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
-TikTok can see this. Using it can get your account suspended.	O TikTok pode ver isto. Usar isso pode fazer sua conta ser suspensa.
+TikTok can see this.	O TikTok pode ver isto.
 # context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles
 Content	Conteúdo
 # context: Settings main page, a group label over the Playback and Downloads tiles
@@ -3842,5 +3842,5 @@ What to do	O que fazer
 Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	Abra o aviso de banimento no TikTok e toque em Recorrer. Se ele sumiu, vá em Configurações e privacidade, depois em Relatar um problema, e peça uma revisão. Pause o Hushfeed enquanto espera.
 # context: Link row under What to do, opens TikTok's help article on support.tiktok.com
 TikTok's help page for banned accounts	Página de ajuda do TikTok sobre contas banidas
-# context: Settings, About: the summary of the row that shows the risk notice (Your account could get banned) again, in a dialog, after Got it took it off the top of Hushfeed settings
+# context: Settings, About: the summary of the row that shows the risk notice (About your TikTok account) again, in a dialog, after Got it took it off the top of Hushfeed settings
 Read the warning from the top of these settings again	Leia de novo o aviso do topo destas configurações

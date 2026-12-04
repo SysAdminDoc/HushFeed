@@ -92,7 +92,7 @@ final class RowMarks {
 
     /** The line under a marked switch. */
     static String line(Context context) {
-        return L10n.t(context, "TikTok can see this. Using it can get your account suspended.");
+        return L10n.t(context, "TikTok can see this.");
     }
 
     /** Paints the marks [preference] earns on its [row], and takes off those it doesn't. */

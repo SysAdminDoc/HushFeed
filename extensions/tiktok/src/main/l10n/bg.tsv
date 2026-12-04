@@ -3803,12 +3803,12 @@ Moves Animated text's colors along the view counts on profile grids.	Движи 
 Hide Popular LIVE on the search page	Скриване на „Популярни LIVE“ на страницата за търсене
 # context: Summary of Hide Popular LIVE on the search page
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	Скрива списъка „Популярни LIVE“ с профили, които излъчват в момента, на страницата за търсене на TikTok, преди да започнеш да пишеш. Историята на търсенето ти остава.
-# context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
-Your account could get banned	Акаунтът ти може да бъде блокиран
-# context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
-TikTok doesn't allow changed versions of its app like this one, and it can suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you're worried. If your account really matters to you, try Hushfeed on a spare account first.	TikTok не позволява променени версии на приложението си като тази и може да спре или блокира акаунти, които ги използват, понякога завинаги. Превключвателите с червен ! променят това, което приложението казва на ByteDance, компанията зад TikTok, така че тя вижда кога са включени. Остави ги изключени, ако се притесняваш. Ако акаунтът ти наистина е важен, първо пробвай Hushfeed с резервен акаунт.
+# context: Settings main page, the title of the notice card at the top about what using Hushfeed means for your TikTok account. Got it under it hides the card for good. The About row that shows the card again has the same title
+About your TikTok account	За акаунта ти в TikTok
+# context: Body of that notice card. ByteDance is TikTok's parent company. The red ! is the red exclamation mark drawn beside the switches TikTok can see
+TikTok's terms don't allow changed versions of its app like this one, but so far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you'd rather play it safe.	Условията на TikTok не позволяват променени версии на приложението му като тази, но досега никой не е съобщил за блокиран акаунт заради Hushfeed. Превключвателите с червен ! променят това, което приложението казва на ByteDance, компанията зад TikTok, така че тя вижда кога са включени. Остави ги изключени, ако предпочиташ да не рискуваш.
 # context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
-TikTok can see this. Using it can get your account suspended.	TikTok може да види това. Използването му може да доведе до блокиране на акаунта ти.
+TikTok can see this.	TikTok може да види това.
 # context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles
 Content	Съдържание
 # context: Settings main page, a group label over the Playback and Downloads tiles
@@ -3845,5 +3845,5 @@ What to do	Какво да направиш
 Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	Отвори известието за блокиране в TikTok и докосни „Обжалване“. Ако го няма, отиди в „Настройки и поверителност“, после „Докладване на проблем“ и поискай преглед. Сложи Hushfeed на пауза, докато чакаш.
 # context: Link row under What to do, opens TikTok's help article on support.tiktok.com
 TikTok's help page for banned accounts	Помощната страница на TikTok за блокирани акаунти
-# context: Settings, About: the summary of the row that shows the risk notice (Your account could get banned) again, in a dialog, after Got it took it off the top of Hushfeed settings
+# context: Settings, About: the summary of the row that shows the risk notice (About your TikTok account) again, in a dialog, after Got it took it off the top of Hushfeed settings
 Read the warning from the top of these settings again	Прочети отново предупреждението от началото на тези настройки

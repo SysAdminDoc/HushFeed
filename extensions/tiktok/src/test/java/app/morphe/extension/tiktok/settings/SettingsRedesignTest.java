@@ -54,7 +54,8 @@ public class SettingsRedesignTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
     private static final String RISK_NOTICE = "hushfeed_risk_notice";
     private static final String RISK_AGAIN = "hushfeed_risk_notice_again";
-    private static final String RISK_LINE = "TikTok can see this. Using it can get your account suspended.";
+    private static final String RISK_LINE = "TikTok can see this.";
+    private static final String RISK_TITLE = "About your TikTok account";
     private final Map<Field, Boolean> statuses = new LinkedHashMap<>();
 
     public static class ThemeActivity extends Activity {
@@ -124,7 +125,7 @@ public class SettingsRedesignTest {
             assertTrue("the risk notice isn't on the main page", notice >= 0);
             assertTrue("the risk notice sits under the search", notice < positionOf(list, "action_search_settings"));
             View card = rendered(list, notice);
-            assertNotNull(findText(card, "Your account could get banned"));
+            assertNotNull(findText(card, RISK_TITLE));
             View gotIt = card.findViewWithTag("hushfeed_risk_notice_got_it");
             assertNotNull("the notice has no Got it", gotIt);
             assertEquals("Got it", String.valueOf(((TextView) gotIt).getText()));
@@ -155,7 +156,7 @@ public class SettingsRedesignTest {
             Preference again = home.findPreference(RISK_AGAIN);
             assertNotNull("About has no row for the notice", again);
             assertSame("the row isn't in About", about, again.getParent());
-            assertEquals("Your account could get banned", String.valueOf(again.getTitle()));
+            assertEquals(RISK_TITLE, String.valueOf(again.getTitle()));
             assertEquals("Read the warning from the top of these settings again", String.valueOf(again.getSummary()));
             assertFalse(again.isPersistent());
             assertTrue("the row isn't on screen in About", positionOf(list(home), RISK_AGAIN) >= 0);
@@ -165,11 +166,12 @@ public class SettingsRedesignTest {
             android.app.AlertDialog shown = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
             assertNotNull("a tap showed nothing", shown);
             assertTrue(shown.isShowing());
-            assertEquals("Your account could get banned", String.valueOf(Shadows.shadowOf(shown).getTitle()));
+            assertEquals(RISK_TITLE, String.valueOf(Shadows.shadowOf(shown).getTitle()));
             String message = String.valueOf(Shadows.shadowOf(shown).getMessage());
             assertTrue("not the notice's words: " + message,
-                    message.startsWith("TikTok doesn't allow changed versions of its app like this one")
-                            && message.endsWith("try Hushfeed on a spare account first."));
+                    message.startsWith("TikTok's terms don't allow changed versions of its app like this one")
+                            && message.contains("so far nobody has reported an account banned for using Hushfeed.")
+                            && message.endsWith("Leave those off if you'd rather play it safe."));
             assertTrue("reading it again turned the notice back on", Settings.RISK_NOTICE_DISMISSED.get());
             assertNull(home.findPreference(RISK_NOTICE));
             shown.dismiss();

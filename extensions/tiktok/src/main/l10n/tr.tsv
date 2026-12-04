@@ -3800,12 +3800,12 @@ Moves Animated text's colors along the view counts on profile grids.	Hareketli m
 Hide Popular LIVE on the search page	Arama sayfasında Popüler LIVE'ı gizle
 # context: Summary of Hide Popular LIVE on the search page
 Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.	TikTok'un arama sayfasında sen yazmadan önce çıkan, şu anda yayında olan hesapların Popüler LIVE listesini gizle. Arama geçmişin kalır.
-# context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
-Your account could get banned	Hesabınız yasaklanabilir
-# context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
-TikTok doesn't allow changed versions of its app like this one, and it can suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you're worried. If your account really matters to you, try Hushfeed on a spare account first.	TikTok, bunun gibi değiştirilmiş uygulama sürümlerine izin vermez ve bunları kullanan hesapları askıya alabilir ya da yasaklayabilir, bazen kalıcı olarak. Kırmızı ! işaretli anahtarlar, uygulamanın TikTok'un arkasındaki şirket olan ByteDance'e ilettiklerini değiştirir, bu yüzden şirket bunların açık olduğunu görebilir. Endişeleniyorsanız bunları kapalı bırakın. Hesabınız sizin için gerçekten önemliyse Hushfeed'i önce yedek bir hesapta deneyin.
+# context: Settings main page, the title of the notice card at the top about what using Hushfeed means for your TikTok account. Got it under it hides the card for good. The About row that shows the card again has the same title
+About your TikTok account	TikTok hesabınız hakkında
+# context: Body of that notice card. ByteDance is TikTok's parent company. The red ! is the red exclamation mark drawn beside the switches TikTok can see
+TikTok's terms don't allow changed versions of its app like this one, but so far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you'd rather play it safe.	TikTok'un koşulları bunun gibi değiştirilmiş uygulama sürümlerine izin vermez, ancak şu ana kadar kimse Hushfeed kullandığı için hesabının yasaklandığını bildirmedi. Kırmızı ! işaretli anahtarlar, uygulamanın TikTok'un arkasındaki şirket olan ByteDance'e ilettiklerini değiştirir, bu yüzden şirket bunların açık olduğunu görebilir. Riske girmek istemiyorsanız bunları kapalı bırakın.
 # context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
-TikTok can see this. Using it can get your account suspended.	TikTok bunu görebilir. Kullanmak hesabınızın askıya alınmasına yol açabilir.
+TikTok can see this.	TikTok bunu görebilir.
 # context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles
 Content	İçerik
 # context: Settings main page, a group label over the Playback and Downloads tiles
@@ -3842,5 +3842,5 @@ What to do	Ne yapmalı
 Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	TikTok'taki yasak bildirimini açın ve İtiraz et'e dokunun. Bildirim yoksa Ayarlar ve gizlilik, ardından Sorun bildir bölümüne gidin ve inceleme isteyin. Beklerken Hushfeed'i duraklatın.
 # context: Link row under What to do, opens TikTok's help article on support.tiktok.com
 TikTok's help page for banned accounts	TikTok'un yasaklanan hesaplar için yardım sayfası
-# context: Settings, About: the summary of the row that shows the risk notice (Your account could get banned) again, in a dialog, after Got it took it off the top of Hushfeed settings
+# context: Settings, About: the summary of the row that shows the risk notice (About your TikTok account) again, in a dialog, after Got it took it off the top of Hushfeed settings
 Read the warning from the top of these settings again	Bu ayarların en üstündeki uyarıyı yeniden oku

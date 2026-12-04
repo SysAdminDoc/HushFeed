@@ -4091,7 +4091,7 @@ Hide the Popular LIVE list of accounts streaming now on TikTok's search page bef
 # context: Settings main page, the title of the warning card at the top. Got it under it hides the card for good
 Your account could get banned	قد يتم حظر حسابك
 # context: Body of that warning card. The red ! is the red exclamation mark drawn beside the riskiest switches
-Hushfeed changes the TikTok app, and ByteDance can suspend accounts that use changed apps. Switches marked with a red ! carry the most risk.	يغيّر Hushfeed تطبيق TikTok، ويمكن لـ ByteDance تعليق الحسابات التي تستخدم تطبيقات معدّلة. المفاتيح التي عليها علامة ! حمراء هي الأكثر خطورة.
+TikTok doesn't allow changed versions of its app like this one, and it can suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you're worried. If your account really matters to you, try Hushfeed on a spare account first.	لا يسمح TikTok بالنسخ المعدّلة من تطبيقه مثل هذه النسخة، ويمكنه تعليق الحسابات التي تستخدمها أو حظرها، أحيانا بشكل دائم. المفاتيح التي عليها علامة ! حمراء تغيّر ما يخبر به التطبيق ByteDance، الشركة المالكة لـ TikTok، لذا يمكنها أن ترى متى تكون مفعّلة. اتركها متوقفة إذا كنت قلقا. وإذا كان حسابك مهما لك حقا، فجرّب Hushfeed على حساب احتياطي أولا.
 # context: Line under a switch marked with the red exclamation mark, also shown in the popup the mark opens
 TikTok can see this. Using it can get your account suspended.	يستطيع TikTok رؤية هذا. قد يؤدي استخدامه إلى تعليق حسابك.
 # context: Settings main page, a group label over the Feed filter, Feed navigation, Comments, Inbox and Share tiles

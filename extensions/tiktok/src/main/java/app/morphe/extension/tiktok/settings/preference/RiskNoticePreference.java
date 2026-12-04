@@ -34,7 +34,12 @@ import app.morphe.extension.tiktok.settings.L10n;
 public final class RiskNoticePreference extends Preference {
     public static final String KEY = "hushfeed_risk_notice";
     static final String TITLE = "Your account could get banned";
-    static final String SUMMARY = "Hushfeed changes the TikTok app, and ByteDance can suspend accounts that use changed apps. Switches marked with a red ! carry the most risk.";
+    // In words anyone can follow, the way HushGram's riskText puts it: the app and its company named,
+    // what they can do, and a spare account first when the account matters.
+    static final String SUMMARY = "TikTok doesn't allow changed versions of its app like this one, and it can "
+            + "suspend or ban accounts that use them, sometimes for good. Switches with a red ! change what the "
+            + "app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if "
+            + "you're worried. If your account really matters to you, try Hushfeed on a spare account first.";
     static final String GOT_IT = "Got it";
     /** Tags the Got it button, for a test to find. */
     static final String BUTTON_TAG = "hushfeed_risk_notice_got_it";

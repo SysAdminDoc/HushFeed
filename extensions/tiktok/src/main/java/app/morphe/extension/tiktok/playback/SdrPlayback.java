@@ -4,14 +4,21 @@
  */
 package app.morphe.extension.tiktok.playback;
 
+import android.media.MediaFormat;
+import android.os.Build;
+
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.WeakHashMap;
 import org.json.JSONArray;
 import org.json.JSONException;
 import org.json.JSONObject;
@@ -38,9 +45,40 @@ import org.json.JSONObject;
  * step that asks {@code isForceHdrOff} keeps the gears whose type is 0), and it's wider than
  * {@code SimBitRate.isHdr}'s {@code 1 || 2}, so a newer HDR kind goes too. A list with no SDR
  * gear in it goes back whole: a video only offered in HDR still plays.
+ *
+ * <p>Some HDR streams carry no mark at all. A Dolby Vision / HDR10+ post on 48.0.4 came with five
+ * gears of type 0 and an empty adaptive model, and the S22's panel still went to HDR for it
+ * (#575). So two more steps hold the picture SDR whatever the stream says. The player engine's
+ * Java decoder setup asks the decoder for SDR output ({@code color-transfer-request}, Android 12
+ * and later), which a decoder that can tone map honors and any other ignores. And on Android 15
+ * and later the layer the player draws into gets a desired HDR headroom of 1, so the panel isn't
+ * asked for any brightness past SDR white even when the frames stay HDR.
  */
 public final class SdrPlayback {
     static final String FAMILY = "SDR playback";
+
+    /** {@code MediaFormat.KEY_COLOR_TRANSFER_REQUEST}, the transfer a decoder is asked to put out. */
+    static final String TRANSFER_REQUEST = "color-transfer-request";
+    /** {@code MediaFormat.COLOR_TRANSFER_SDR_VIDEO}. */
+    static final int SDR_VIDEO = 3;
+    /** The headroom a held layer asks for: SDR white and nothing past it. 0 is the platform's "no limit". */
+    static final float SDR_HEADROOM = 1f;
+
+    /** Sets a layer's desired HDR headroom; {@code SurfaceControl.Transaction} on a phone. */
+    interface Headroom {
+        void set(Object layer, float ratio) throws Exception;
+    }
+
+    static Headroom headroomForTests;
+    /** Stands in for {@code Build.VERSION.SDK_INT} when not 0. */
+    static int sdkForTests;
+
+    /** Layers whose headroom this set, so each is set once and given back when the switch goes off. */
+    private static final Map<Object, Boolean> HELD = new WeakHashMap<>();
+    /** The SurfaceControl field of each player class, null when it has none. */
+    private static final Map<Class<?>, Field> LAYER_FIELDS = new HashMap<>();
+    private static volatile boolean describedDecoder;
+    private static volatile boolean describedLayer;
 
     /** The last few model strings and what they became, so a model set twice is parsed once. */
     private static final Map<String, String> MODELS = new LinkedHashMap<String, String>(8, 0.75f, true) {
@@ -190,6 +228,115 @@ public final class SdrPlayback {
     }
 
     /**
+     * Hooked just before the player engine configures a decoder with {@code format}: a video
+     * decoder is asked for SDR output. One that can tone map hands the player SDR frames, so the
+     * layer never holds an HDR picture; one that can't leaves the request unread.
+     */
+    public static void decodeAsSdr(MediaFormat format) {
+        try {
+            if (format == null || sdk() < 31 || !Settings.PLAY_SDR.get()) return;
+            String mime = format.getString(MediaFormat.KEY_MIME);
+            if (mime == null || !mime.startsWith("video/")) return;
+            format.setInteger(TRANSFER_REQUEST, SDR_VIDEO);
+            HookStatus.bound(FAMILY, "decoder SDR output");
+            if (describedDecoder) return;
+            describedDecoder = true;
+            Logger.printInfo(() -> "SDR playback asked the " + mime + " decoder for SDR output");
+        } catch (Throwable failure) {
+            // The player's own thread called in; the decoder starts as TikTok set it up.
+            HookStatus.threw(FAMILY, "decoder SDR output", failure);
+        }
+    }
+
+    /**
+     * Called each time TikTok's player hangs its layer ({@code PlayerLayers}): on Android 15 and
+     * later the layer's desired HDR headroom goes to 1, so the panel stays at SDR brightness
+     * whatever the stream is. With the switch off, a layer this held goes back to no limit.
+     */
+    public static void holdLayer(Object layer) {
+        if (layer == null || sdk() < 35) return;
+        boolean on;
+        try {
+            on = SettingsStatus.sdrPlaybackEnabled && Settings.PLAY_SDR.get();
+            synchronized (HELD) {
+                if (on == HELD.containsKey(layer)) return;
+                if (on) {
+                    HELD.put(layer, Boolean.TRUE);
+                } else {
+                    HELD.remove(layer);
+                }
+            }
+            Headroom headroom = headroomForTests;
+            if (headroom != null) {
+                headroom.set(layer, on ? SDR_HEADROOM : 0f);
+            } else {
+                setHeadroom(layer, on ? SDR_HEADROOM : 0f);
+            }
+        } catch (Throwable failure) {
+            // Marked all the same, so a layer that can't take it isn't tried on every reparent.
+            HookStatus.threw(FAMILY, "player layer headroom", failure);
+            return;
+        }
+        if (!on) return;
+        HookStatus.bound(FAMILY, "player layer headroom");
+        if (describedLayer) return;
+        describedLayer = true;
+        Logger.printInfo(() -> "SDR playback held the player's layer at SDR brightness (HDR headroom "
+                + SDR_HEADROOM + ", Android 15+)");
+    }
+
+    /**
+     * The layer a player draws into: TTPlayerSurface keeps its SurfaceControl in a field of that
+     * type (ProGuard named it), the only one it has. Null for anything else.
+     */
+    public static Object layerOf(Object player) {
+        if (player == null) return null;
+        try {
+            Class<?> type = player.getClass();
+            Field field;
+            synchronized (LAYER_FIELDS) {
+                if (LAYER_FIELDS.containsKey(type)) {
+                    field = LAYER_FIELDS.get(type);
+                } else {
+                    field = layerField(type);
+                    LAYER_FIELDS.put(type, field);
+                }
+            }
+            return field == null ? null : field.get(player);
+        } catch (Throwable unreadable) {
+            return null;
+        }
+    }
+
+    private static Field layerField(Class<?> type) {
+        for (Class<?> at = type; at != null && at != Object.class; at = at.getSuperclass()) {
+            for (Field field : at.getDeclaredFields()) {
+                if (!"android.view.SurfaceControl".equals(field.getType().getName())) continue;
+                field.setAccessible(true);
+                return field;
+            }
+        }
+        return null;
+    }
+
+    /** {@code SurfaceControl.Transaction.setDesiredHdrHeadroom}, Android 15's, read by name. */
+    private static void setHeadroom(Object layer, float ratio) throws Exception {
+        Class<?> control = Class.forName("android.view.SurfaceControl");
+        Class<?> type = Class.forName("android.view.SurfaceControl$Transaction");
+        Object transaction = type.getConstructor().newInstance();
+        try {
+            type.getMethod("setDesiredHdrHeadroom", control, float.class).invoke(transaction, layer, ratio);
+            type.getMethod("apply").invoke(transaction);
+        } finally {
+            type.getMethod("close").invoke(transaction);
+        }
+    }
+
+    private static int sdk() {
+        return sdkForTests != 0 ? sdkForTests : Build.VERSION.SDK_INT;
+    }
+
+    /**
      * Whether TikTok marks the gear HDR: any type but 0, the rule TikTok's own SDR filter keeps.
      * A gear without a readable type counts as SDR, so a renamed member leaves the list as TikTok
      * built it.
@@ -203,6 +350,16 @@ public final class SdrPlayback {
     static void resetForTests() {
         described = false;
         describedModel = false;
+        describedDecoder = false;
+        describedLayer = false;
+        headroomForTests = null;
+        sdkForTests = 0;
+        synchronized (HELD) {
+            HELD.clear();
+        }
+        synchronized (LAYER_FIELDS) {
+            LAYER_FIELDS.clear();
+        }
         synchronized (MODELS) {
             MODELS.clear();
         }

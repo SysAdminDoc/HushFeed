@@ -7,15 +7,18 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
+import android.media.MediaFormat;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.PlaybackPreferenceCategory;
 import com.ss.android.ugc.aweme.base.model.UrlModel;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -70,6 +73,7 @@ public class SdrPlaybackTest {
         Settings.PLAYBACK_QUALITY.save("auto");
         SettingsStatus.sdrPlaybackEnabled = false;
         SdrPlayback.resetForTests();
+        HookStatus.clear();
     }
 
     @Test public void offLeavesTheListAndTikTokAnswerAlone() {
@@ -244,5 +248,116 @@ public class SdrPlaybackTest {
             new PlaybackPreferenceCategory(activity, with);
             assertNotNull(with.findPreference(Settings.PLAY_SDR.key));
         }
+    }
+
+    /** TTPlayerSurface's shape: its layer in the one SurfaceControl field, named by ProGuard. */
+    public static final class LayerPlayer {
+        public android.view.SurfaceControl LIZ;
+        public Object LIZLLL = new Object();
+    }
+
+    /** What the headroom setter was asked: the layer and the ratio, in order. */
+    private final List<Object> asked = new ArrayList<>();
+
+    private void recordHeadroom() {
+        SdrPlayback.headroomForTests = (layer, ratio) -> {
+            asked.add(layer);
+            asked.add(ratio);
+        };
+    }
+
+    private static MediaFormat format(String mime) {
+        MediaFormat format = new MediaFormat();
+        format.setString(MediaFormat.KEY_MIME, mime);
+        return format;
+    }
+
+    @Test public void aVideoDecoderIsAskedForSdrOutputWithTheSwitchOnFromAndroid12() {
+        HookStatus.clear();
+        SdrPlayback.sdkForTests = 31;
+        Settings.PLAY_SDR.save(true);
+
+        MediaFormat hevc = format("video/hevc");
+        SdrPlayback.decodeAsSdr(hevc);
+        assertEquals(SdrPlayback.SDR_VIDEO, hevc.getInteger(SdrPlayback.TRANSFER_REQUEST));
+        MediaFormat dolby = format("video/dolby-vision");
+        SdrPlayback.decodeAsSdr(dolby);
+        assertEquals(SdrPlayback.SDR_VIDEO, dolby.getInteger(SdrPlayback.TRANSFER_REQUEST));
+        assertTrue(HookStatus.missing(SdrPlayback.FAMILY).isEmpty());
+        assertTrue(HookStatus.report().toString().contains(SdrPlayback.FAMILY));
+
+        MediaFormat audio = format("audio/mp4a-latm");
+        SdrPlayback.decodeAsSdr(audio);
+        assertFalse("an audio decoder is left alone", audio.containsKey(SdrPlayback.TRANSFER_REQUEST));
+        SdrPlayback.decodeAsSdr(new MediaFormat());
+        SdrPlayback.decodeAsSdr(null);
+
+        SdrPlayback.sdkForTests = 30;
+        MediaFormat older = format("video/hevc");
+        SdrPlayback.decodeAsSdr(older);
+        assertFalse("Android 11 has no such request", older.containsKey(SdrPlayback.TRANSFER_REQUEST));
+
+        SdrPlayback.sdkForTests = 35;
+        Settings.PLAY_SDR.save(false);
+        MediaFormat off = format("video/hevc");
+        SdrPlayback.decodeAsSdr(off);
+        assertFalse("the switch off leaves TikTok's format alone", off.containsKey(SdrPlayback.TRANSFER_REQUEST));
+    }
+
+    @Test public void thePlayersLayerIsHeldAtSdrBrightnessOnceAndLetGoWhenTheSwitchGoesOff() {
+        HookStatus.clear();
+        recordHeadroom();
+        SdrPlayback.sdkForTests = 35;
+        SettingsStatus.sdrPlaybackEnabled = true;
+        Settings.PLAY_SDR.save(true);
+        Object layer = new Object();
+        Object other = new Object();
+
+        SdrPlayback.holdLayer(layer);
+        SdrPlayback.holdLayer(layer);
+        assertEquals("one set per layer, at SDR white", List.of(layer, 1f), asked);
+        assertTrue(HookStatus.report().toString().contains(SdrPlayback.FAMILY));
+
+        Settings.PLAY_SDR.save(false);
+        SdrPlayback.holdLayer(layer);
+        SdrPlayback.holdLayer(layer);
+        SdrPlayback.holdLayer(other);
+        assertEquals("the switch off gives back only the layer it held, once", List.of(layer, 1f, layer, 0f), asked);
+
+        Settings.PLAY_SDR.save(true);
+        SdrPlayback.holdLayer(null);
+        SdrPlayback.sdkForTests = 34;
+        SdrPlayback.holdLayer(other);
+        SdrPlayback.sdkForTests = 35;
+        SettingsStatus.sdrPlaybackEnabled = false;
+        SdrPlayback.holdLayer(other);
+        assertEquals("before Android 15, or without the patch, nothing is set", 4, asked.size());
+    }
+
+    @Test public void aLayerThatWontTakeTheHeadroomIsTriedOnceAndNamed() {
+        HookStatus.clear();
+        SdrPlayback.sdkForTests = 35;
+        SettingsStatus.sdrPlaybackEnabled = true;
+        Settings.PLAY_SDR.save(true);
+        int[] tries = {0};
+        SdrPlayback.headroomForTests = (layer, ratio) -> {
+            tries[0]++;
+            throw new IllegalStateException("released");
+        };
+        Object layer = new Object();
+
+        SdrPlayback.holdLayer(layer);
+        SdrPlayback.holdLayer(layer);
+
+        assertEquals(1, tries[0]);
+        assertEquals(1, HookStatus.missing(SdrPlayback.FAMILY).size());
+    }
+
+    @Test public void theLayerIsReadFromThePlayersSurfaceControlFieldOnly() {
+        LayerPlayer player = new LayerPlayer();
+        assertNull("no layer built yet", SdrPlayback.layerOf(player));
+        assertNull(SdrPlayback.layerOf(new Object()));
+        assertNull(SdrPlayback.layerOf("TTPlayerVideoLayer-0"));
+        assertNull(SdrPlayback.layerOf(null));
     }
 }

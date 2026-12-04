@@ -6,17 +6,27 @@ package app.morphe.patches.tiktok.interaction.quality
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.packageMetadata
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val SDR = "Lapp/morphe/extension/tiktok/playback/SdrPlayback;"
 private const val PLAYER_MODELS = "Lcom/ss/android/ugc/playerkit/simapicommon/model/"
@@ -66,6 +76,58 @@ internal val adaptiveModelSetters = listOf(
     AdaptiveModelSetterFingerprint("SimVideo", "setVideoModelStr", "Ljava/lang/String;"),
 )
 
+private const val MEDIA_FORMAT = "Landroid/media/MediaFormat;"
+private const val SURFACE = "Landroid/view/Surface;"
+
+/**
+ * The player engine's Java decoder setup. It builds the MediaFormat and configures the decoder
+ * with it, straight on MediaCodec or through the engine's unified codec. Native code calls it by
+ * this name, so the name stays.
+ */
+internal object DecoderConfigureFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/ttm/player/AJMediaCodec;",
+    name = "configure",
+    returnType = "I",
+)
+
+/**
+ * Each call in [method] that configures a decoder: a MediaFormat first and a Surface after it
+ * (MediaCodec.configure, the unified codec's own). Pairs of the call's index and the register
+ * holding the format.
+ */
+internal fun decoderConfigureCalls(method: Method): List<Pair<Int, Int>> {
+    val instructions = method.implementation?.instructions?.toList() ?: emptyList()
+    return instructions.indices.mapNotNull { index ->
+        val call = instructions[index]
+        val reference = (call as? ReferenceInstruction)?.reference as? MethodReference ?: return@mapNotNull null
+        val types = reference.parameterTypes.map { it.toString() }
+        if (types.firstOrNull() != MEDIA_FORMAT || SURFACE !in types) return@mapNotNull null
+        val slot = if (call.opcode == Opcode.INVOKE_STATIC || call.opcode == Opcode.INVOKE_STATIC_RANGE) 0 else 1
+        val format = when (call) {
+            is FiveRegisterInstruction -> listOf(call.registerC, call.registerD, call.registerE, call.registerF, call.registerG)[slot]
+            is RegisterRangeInstruction -> call.startRegister + slot
+            else -> return@mapNotNull null
+        }
+        index to format
+    }
+}
+
+/**
+ * Hands the MediaFormat to the extension right before each decoder configure call, so a video
+ * decoder is asked for SDR output (#575). Nothing branches past the hook: it sits where the call
+ * was, a branch onto the call lands on it first.
+ */
+internal fun MutableMethod.askDecodersForSdr() {
+    val calls = decoderConfigureCalls(this)
+    if (calls.isEmpty()) throw PatchException("Play SDR instead of HDR: TikTok's decoder setup configures no decoder.")
+    calls.sortedByDescending { it.first }.forEach { (index, format) ->
+        addInstructionsAtControlFlowLabel(
+            index,
+            "invoke-static/range { v$format .. v$format }, $SDR->decodeAsSdr($MEDIA_FORMAT)V",
+        )
+    }
+}
+
 @Suppress("unused")
 val sdrPlaybackPatch = bytecodePatch(
     name = "Play SDR instead of HDR",
@@ -75,7 +137,8 @@ val sdrPlaybackPatch = bytecodePatch(
 ) {
     category("Playback")
     compatibleWith(*AppCompatibilities.tiktok())
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    // Player layers hands each layer the player hangs to SdrPlayback.holdLayer (#575).
+    dependsOn(settingsPatch, sharedExtensionPatch, playerLayerPatch)
     execute {
         ForceHdrOffFingerprint.method.apply {
             findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN }.forEach { index ->
@@ -107,6 +170,14 @@ val sdrPlaybackPatch = bytecodePatch(
                 invoke-static/range { p1 .. p1 }, $SDR->$callback($type)$type
                 move-result-object p1
             """)
+        }
+        // A stream with no HDR mark still decodes HDR (#575), so the decoder is asked for SDR.
+        val decoderSetup = if (packageMetadata.versionName in declaredVersions()) DecoderConfigureFingerprint.method
+            else DecoderConfigureFingerprint.methodOrNull
+        if (decoderSetup == null) {
+            println("[Play SDR instead of HDR] The decoder isn't asked for SDR on ${packageMetadata.versionName}: no decoder setup found.")
+        } else {
+            decoderSetup.askDecodersForSdr()
         }
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSdrPlayback()V")

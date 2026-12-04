@@ -10,6 +10,7 @@ import android.view.SurfaceView;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.playback.SdrPlayback;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayList;
@@ -87,6 +88,9 @@ public final class PlayerLayers {
      * layer where it hangs and only resizes, shows or hides it, as the helper does.
      */
     public static void reparented(Object player, Object parent, int width, int height, boolean visible) {
+        // Play SDR instead of HDR holds the layer at SDR brightness (#575). The LIVE player hands
+        // a Surface, which has no layer of its own to hold.
+        if (!(player instanceof Surface)) SdrPlayback.holdLayer(SdrPlayback.layerOf(player));
         try {
             Object under;
             synchronized (placed) {

@@ -384,7 +384,7 @@ val regionSpoofPatch = bytecodePatch(
     description = "Makes TikTok's region and time zone match the country you set for SIM " +
         "spoof. It changes every region check, sign-in included, and its store region switch is " +
         "experimental, so it isn't picked for you. Starts off. Turn it on in Hushfeed settings > " +
-        "Region.",
+        "Region. TikTok can see this one.",
     default = false,
 ) {
     category("Settings")

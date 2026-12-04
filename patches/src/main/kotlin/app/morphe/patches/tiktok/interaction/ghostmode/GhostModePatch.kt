@@ -587,7 +587,8 @@ val ghostModePatch = bytecodePatch(
         "you're typing. What TikTok already recorded stays. Each of the three has its own switch " +
         "under it, and separate ones hide your online status, let you watch LIVEs unseen and " +
         "keep your likes on the phone. " +
-        "Starts off. Turn it on in Hushfeed settings > Privacy.",
+        "Starts off. Turn it on in Hushfeed settings > Privacy. TikTok can see all of these but " +
+        "keeping your likes on the phone.",
 ) {
     category("Privacy")
     dependsOn(settingsPatch, sharedExtensionPatch)

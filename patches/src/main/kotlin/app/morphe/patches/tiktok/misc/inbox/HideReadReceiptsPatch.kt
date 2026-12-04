@@ -192,7 +192,7 @@ internal fun MutableMethod.hookBatchRead(unit: String) {
 val hideReadReceiptsPatch = bytecodePatch(
     name = "Hide read receipts",
     description = "Stops TikTok telling people you've read their messages. Your own unread badges still " +
-        "clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox.",
+        "clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
 ) {
     category("Inbox")
     dependsOn(settingsPatch, sharedExtensionPatch)

@@ -3339,7 +3339,7 @@
     },
     {
       "name": "Device privacy guard",
-      "description": "Stops TikTok reading what you copied and gives it a blank advertising ID. Can also hide a VPN connection and root status with details about root tools, and give TikTok a new device identity. Each switch starts off in Hushfeed settings > Privacy. Changing Hide root needs a restart.",
+      "description": "Stops TikTok reading what you copied and gives it a blank advertising ID. Can also hide a VPN connection and root status with details about root tools, and give TikTok a new device identity. Each switch starts off in Hushfeed settings > Privacy. Changing Hide root needs a restart. TikTok can see a new device identity.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -3633,7 +3633,7 @@
     },
     {
       "name": "Disable telemetry",
-      "description": "Stops TikTok sending usage statistics and crash reports to TikTok and the tracking services it uses, so less of what you do in the app leaves your phone. Starts off. Turn it on in Hushfeed settings > Privacy.",
+      "description": "Stops TikTok sending usage statistics and crash reports to TikTok and the tracking services it uses, so less of what you do in the app leaves your phone. Starts off. Turn it on in Hushfeed settings > Privacy. TikTok can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -5772,7 +5772,7 @@
     },
     {
       "name": "Ghost mode",
-      "description": "Stops TikTok telling people you viewed their story or profile, or that you're typing. What TikTok already recorded stays. Each of the three has its own switch under it, and separate ones hide your online status, let you watch LIVEs unseen and keep your likes on the phone. Starts off. Turn it on in Hushfeed settings > Privacy.",
+      "description": "Stops TikTok telling people you viewed their story or profile, or that you're typing. What TikTok already recorded stays. Each of the three has its own switch under it, and separate ones hide your online status, let you watch LIVEs unseen and keep your likes on the phone. Starts off. Turn it on in Hushfeed settings > Privacy. TikTok can see all of these but keeping your likes on the phone.",
       "category": "Privacy",
       "use": true,
       "dependencies": [
@@ -6998,7 +6998,7 @@
     },
     {
       "name": "Hide read receipts",
-      "description": "Stops TikTok telling people you've read their messages. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox.",
+      "description": "Stops TikTok telling people you've read their messages. Your own unread badges still clear as usual. Starts off. Turn it on in Hushfeed settings > Inbox. TikTok can see this one.",
       "category": "Inbox",
       "use": true,
       "dependencies": [
@@ -10566,7 +10566,7 @@
     },
     {
       "name": "Region spoof",
-      "description": "Makes TikTok's region and time zone match the country you set for SIM spoof. It changes every region check, sign-in included, and its store region switch is experimental, so it isn't picked for you. Starts off. Turn it on in Hushfeed settings > Region.",
+      "description": "Makes TikTok's region and time zone match the country you set for SIM spoof. It changes every region check, sign-in included, and its store region switch is experimental, so it isn't picked for you. Starts off. Turn it on in Hushfeed settings > Region. TikTok can see this one.",
       "category": "Settings",
       "use": false,
       "dependencies": [
@@ -11385,7 +11385,7 @@
     },
     {
       "name": "SIM spoof",
-      "description": "Makes TikTok see the SIM country and carrier you choose. It may not change your region, since TikTok also goes by your internet connection and account. Starts off. Turn it on in Hushfeed settings > Region.",
+      "description": "Makes TikTok see the SIM country and carrier you choose. It may not change your region, since TikTok also goes by your internet connection and account. Starts off. Turn it on in Hushfeed settings > Region. TikTok can see this one.",
       "category": "Settings",
       "use": true,
       "dependencies": [
@@ -13205,7 +13205,7 @@
     },
     {
       "name": "Stop recording watch history",
-      "description": "Stops TikTok adding the videos you watch to your Watch history. The catch: your views stop counting, and For You learns less about what you like. Starts off. Turn it on in Hushfeed settings > Privacy.",
+      "description": "Stops TikTok adding the videos you watch to your Watch history. The catch: your views stop counting, and For You learns less about what you like. Starts off. Turn it on in Hushfeed settings > Privacy. TikTok can see this one.",
       "category": "Privacy",
       "use": true,
       "dependencies": [

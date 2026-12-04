@@ -163,7 +163,7 @@ val watchHistoryPatch = bytecodePatch(
     name = "Stop recording watch history",
     description = "Stops TikTok adding the videos you watch to your Watch history. The catch: " +
         "your views stop counting, and For You learns less about what you like. Starts off. Turn " +
-        "it on in Hushfeed settings > Privacy.",
+        "it on in Hushfeed settings > Privacy. TikTok can see this one.",
 ) {
     category("Privacy")
     dependsOn(settingsPatch, sharedExtensionPatch)

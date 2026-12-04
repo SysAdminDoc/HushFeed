@@ -108,6 +108,7 @@ public class PictureInPictureTest {
         // A LIVE window check a test left posted is dropped with its looper, and would otherwise
         // keep every later test's checks from being posted.
         ReflectionHelpers.setStaticField(PictureInPicture.class, "surfaceCheckDue", false);
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "settleDue", false);
         setPaused(false);
         SettingsStatus.pictureInPictureEnabled = false;
         Settings.PICTURE_IN_PICTURE.save(Settings.PICTURE_IN_PICTURE.defaultValue);
@@ -922,6 +923,40 @@ public class PictureInPictureTest {
         PictureInPicture.onModeChanged(activity, false);
         assertEquals("the window closed", 1f, live.getScaleX(), 0f);
         assertEquals(1f, live.getScaleY(), 0f);
+    }
+
+    /**
+     * #554: after Next LIVE in the LIVE window, the next room's page was still sliding in when its
+     * video was measured, and 20 of the window's rows showed it, so a 452x805 video was fit into a
+     * 495x20 strip at 0.025 and stayed a speck. A sliver like that isn't the part it shows in: it
+     * keeps its size, and once the page has settled it's fit into its box. The pager clips the
+     * page sliding through it, the way TikTok's does, so 20 of its rows show.
+     */
+    @Test public void aLivePageStillSlidingInIsFitOnceItSettles() {
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        FrameLayout pager = new FrameLayout(activity);
+        FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(300, 300);
+        at.topMargin = 50;
+        content.addView(pager, at);
+        FrameLayout page = new FrameLayout(activity);
+        pager.addView(page, new FrameLayout.LayoutParams(300, 300));
+        TextureView live = new TextureView(activity);
+        page.addView(live, new FrameLayout.LayoutParams(1080, 1920, Gravity.CENTER));
+        relayout();
+        page.setTranslationY(280);
+
+        PictureInPicture.fitLiveVideos(decor);
+        assertEquals("not fit into the 20 rows that show yet", 1f, live.getScaleX(), 0f);
+        assertEquals(1f, live.getScaleY(), 0f);
+
+        page.setTranslationY(0);
+        settle();
+        float scale = 300 / 1920f;
+        assertEquals("fit into its box once the page has settled", scale, live.getScaleX(), 0.0001f);
+        assertEquals(scale, live.getScaleY(), 0.0001f);
+        PictureInPicture.unfitLiveVideos();
+        assertEquals(1f, live.getScaleX(), 0f);
     }
 
     /**

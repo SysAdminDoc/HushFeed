@@ -404,6 +404,16 @@ public final class LiveRoomStream {
         return id instanceof Number ? String.valueOf(((Number) id).longValue()) : "?";
     }
 
+    /** The enter config {@code page}, a LIVE room page, was opened with, or null. Never throws. */
+    public static Object enterConfigOf(Object page) {
+        if (page == null) return null;
+        try {
+            return fieldOfType(page, ENTER_ROOM_CONFIG);
+        } catch (Throwable unreadable) {
+            return null;
+        }
+    }
+
     private static Object fieldOfType(Object holder, String typeName) throws IllegalAccessException {
         for (Class<?> type = holder.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
             for (Field field : type.getDeclaredFields()) {

@@ -29,9 +29,17 @@ import java.lang.reflect.Field;
 import java.math.BigDecimal;
 import java.text.NumberFormat;
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -42,6 +50,7 @@ import app.morphe.extension.tiktok.live.LiveMenuSheet;
 import app.morphe.extension.tiktok.live.LivePipRecord;
 import app.morphe.extension.tiktok.live.LiveRecordChip;
 import app.morphe.extension.tiktok.live.LiveRoomInfo;
+import app.morphe.extension.tiktok.live.LiveRoomStream;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -108,6 +117,20 @@ public final class LiveUnseenRoomBar {
     private static Boolean drawnSmall;
     private static boolean noImageView;
 
+    /** How many hosts {@link #KNOWN_HOSTS} keeps. */
+    static final int KNOWN_HOSTS_KEPT = 64;
+    /**
+     * Hosts the bar showed, by "room:" and the room's key and by "user:" and the host's ID, for a
+     * room page that names no one (#554). Newest last.
+     */
+    private static final Map<String, Host> KNOWN_HOSTS = new LinkedHashMap<String, Host>(16, 0.75f, true) {
+        @Override protected boolean removeEldestEntry(Map.Entry<String, Host> eldest) {
+            return size() > KNOWN_HOSTS_KEPT;
+        }
+    };
+    /** Rooms the log said where their host came from, or that none was found, once each. */
+    private static final Set<String> HOST_NOTED = new HashSet<>();
+
     /** The room's host as the bar shows them. */
     static final class Host {
         final String name;
@@ -157,7 +180,7 @@ public final class LiveUnseenRoomBar {
         // ordinary room's itself, so only full size undoes a fit.
         if (small && unseen) PictureInPicture.fitLiveVideos(activity.getWindow().getDecorView());
         else if (!small) PictureInPicture.unfitLiveVideos();
-        Host host = unseen && !small ? host(room) : null;
+        Host host = unseen && !small ? host(room, page) : null;
         String line = wanted ? line(room, nowMs, small ? "\n" : SEPARATOR) : "";
         if (host == null && line.isEmpty()) {
             remove();
@@ -274,11 +297,197 @@ public final class LiveUnseenRoomBar {
 
     /** The host as the room TikTok loaded has them, or null when it names no one. */
     static Host host(Object room) {
-        Object owner = room == null ? null : Reflect.readField(room, "owner");
+        return hostOf(room == null ? null : Reflect.readField(room, "owner"));
+    }
+
+    /** The host as one of TikTok's LIVE users has them, or null when it names no one. */
+    private static Host hostOf(Object owner) {
         if (owner == null) return null;
         String handle = Reflect.string(owner, "getUsername", "username");
         String name = Reflect.firstNonBlank(Reflect.string(owner, "getNickName", "nickName"), handle);
         return name == null ? null : new Host(name, handle, picture(owner));
+    }
+
+    /**
+     * The host of {@code room} on {@code page}, its room page (#554). Rooms opened from the For
+     * You page's LIVE button came with no host, and with Ghost mode holding back their enter
+     * TikTok never filled one in, so the bar showed no pill and no menu. When the room names no
+     * one, the page's enter config is read too: the room it was opened with as TikTok loaded it,
+     * the host details its opener passed along, and the room data it was opened with. Last comes
+     * the host the bar showed for this room, or for this host's ID, before. Read again each
+     * second, so the pill shows as soon as any of them has the host. Main thread only.
+     */
+    static Host host(Object room, Object page) {
+        Host own = host(room);
+        String key = LiveRecordChip.roomKey(room);
+        String ownerId = ownerIdOf(room);
+        if (own != null) {
+            know(key, ownerId, own);
+            return own;
+        }
+        if (room == null) return null;
+        String[] source = new String[1];
+        Host found = fromEnterConfig(LiveRoomStream.enterConfigOf(page), room, key, ownerId, source);
+        if (found == null) {
+            found = known(key, ownerId);
+            source[0] = "the host shown for it before";
+        }
+        noteSource(key, found, source[0]);
+        if (found != null) know(key, ownerId, found);
+        return found;
+    }
+
+    /** The host's ID as {@code room} has it: its owner's, else the room's own owner_user_id. */
+    private static String ownerIdOf(Object room) {
+        Object owner = Reflect.readField(room, "owner");
+        String id = idText(Reflect.readField(owner, "idStr"));
+        if (id == null) id = idText(Reflect.readField(owner, "id"));
+        return id != null ? id : idText(Reflect.readField(room, "ownerUserId"));
+    }
+
+    /** An ID as text, or null when it's missing, blank or 0. */
+    private static String idText(Object id) {
+        if (id instanceof Number) {
+            long value = ((Number) id).longValue();
+            return value == 0 ? null : String.valueOf(value);
+        }
+        if (!(id instanceof String)) return null;
+        String text = ((String) id).trim();
+        return text.isEmpty() || "0".equals(text) ? null : text;
+    }
+
+    /** The host from the page's enter config, naming where it came from in {@code source}. */
+    private static Host fromEnterConfig(Object config, Object room, String key, String ownerId, String[] source) {
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        if (rooms == null) return null;
+        Object cached = Reflect.readField(rooms, "enterRoomCache");
+        if (cached != null && cached != room && key != null && key.equals(LiveRecordChip.roomKey(cached))) {
+            Host host = host(cached);
+            if (host != null) {
+                source[0] = "the room its page was opened with";
+                return host;
+            }
+        }
+        boolean entered = names(rooms, key, "roomId", "enterRoomId")
+                || names(rooms, ownerId, "userId", "enterUserId");
+        if (entered) {
+            Host host = fromExtraInfo(Reflect.readField(rooms, "configRoomExtraInfo"));
+            if (host != null) {
+                source[0] = "the host details its page was opened with";
+                return host;
+            }
+        }
+        Object json = Reflect.readField(rooms, "preLoadRoomInfo");
+        Host host = json instanceof String ? fromRoomJson((String) json, key, ownerId, entered) : null;
+        if (host != null) source[0] = "the room data its page was opened with";
+        return host;
+    }
+
+    /** Whether one of {@code fields} of the enter config's rooms data is {@code id}. */
+    private static boolean names(Object rooms, String id, String... fields) {
+        if (id == null) return false;
+        for (String field : fields) {
+            if (id.equals(idText(Reflect.readField(rooms, field)))) return true;
+        }
+        return false;
+    }
+
+    /** The host from the details a room's opener passes along: name, username and picture. */
+    private static Host fromExtraInfo(Object extra) {
+        if (extra == null) return null;
+        String handle = Reflect.string(extra, "getUsername", "username");
+        String name = Reflect.firstNonBlank(Reflect.string(extra, "getNickName", "nickName"), handle);
+        if (name == null) return null;
+        Object urls = Reflect.readField(extra, "avatarThumbUrls");
+        return new Host(name, handle, secure(urls instanceof List ? (List<?>) urls : null));
+    }
+
+    /**
+     * The host from the room data a page was opened with, the room as TikTok's server sends it.
+     * Only when it's this room's: its ID or its owner's is this room's, or it carries neither and
+     * the page was opened for this room.
+     */
+    static Host fromRoomJson(String json, String key, String ownerId, boolean entered) {
+        if (json == null || json.trim().isEmpty()) return null;
+        try {
+            JSONObject data = new JSONObject(json);
+            JSONObject owner = data.optJSONObject("owner");
+            if (owner == null) return null;
+            String roomId = Reflect.firstNonBlank(data.optString("id_str", null), jsonId(data, "id"));
+            String hostId = Reflect.firstNonBlank(owner.optString("id_str", null), jsonId(owner, "id"),
+                    jsonId(data, "owner_user_id"));
+            boolean ours = roomId != null ? roomId.equals(key)
+                    : hostId != null ? hostId.equals(ownerId) : entered;
+            if (!ours) return null;
+            String handle = Reflect.firstNonBlank(owner.optString("display_id", null), owner.optString("unique_id", null));
+            String name = Reflect.firstNonBlank(owner.optString("nickname", null), handle);
+            if (name == null) return null;
+            JSONObject avatar = owner.optJSONObject("avatar_thumb");
+            JSONArray urls = avatar == null ? null : avatar.optJSONArray("url_list");
+            List<Object> list = new ArrayList<>();
+            for (int i = 0; urls != null && i < urls.length(); i++) list.add(urls.opt(i));
+            return new Host(name.trim(), handle == null ? null : handle.trim(), secure(list));
+        } catch (JSONException unreadable) {
+            return null;
+        }
+    }
+
+    /** A JSON ID field as text, or null when it's missing or 0. */
+    private static String jsonId(JSONObject object, String field) {
+        Object id = object.opt(field);
+        return id == null || id == JSONObject.NULL ? null : idText(id instanceof Number ? id : String.valueOf(id));
+    }
+
+    /** The first secure address of {@code urls}, or null. */
+    private static String secure(List<?> urls) {
+        if (urls == null) return null;
+        for (Object url : urls) {
+            if (url instanceof String && "https".equalsIgnoreCase(Uri.parse((String) url).getScheme())) {
+                return (String) url;
+            }
+        }
+        return null;
+    }
+
+    private static void know(String key, String ownerId, Host host) {
+        synchronized (KNOWN_HOSTS) {
+            if (key != null) KNOWN_HOSTS.put("room:" + key, host);
+            if (ownerId != null) KNOWN_HOSTS.put("user:" + ownerId, host);
+        }
+    }
+
+    private static Host known(String key, String ownerId) {
+        synchronized (KNOWN_HOSTS) {
+            Host host = key == null ? null : KNOWN_HOSTS.get("room:" + key);
+            if (host == null && ownerId != null) host = KNOWN_HOSTS.get("user:" + ownerId);
+            return host;
+        }
+    }
+
+    /**
+     * The username of {@code room}'s host as the bar found it when the room itself names no one,
+     * for the menu's Copy username and Share (#554). Null when the bar has none.
+     */
+    public static String knownUsername(Object room) {
+        Host host = known(LiveRecordChip.roomKey(room), ownerIdOf(room));
+        return host == null || host.handle == null || host.handle.trim().isEmpty() ? null : host.handle;
+    }
+
+    /** Says once per room where a host the room didn't name came from, or that none was found. */
+    private static void noteSource(String key, Host host, String source) {
+        String room = key == null ? "?" : key;
+        String note = room + (host == null ? "" : " " + host.name);
+        synchronized (HOST_NOTED) {
+            if (HOST_NOTED.size() > KNOWN_HOSTS_KEPT) HOST_NOTED.clear();
+            if (!HOST_NOTED.add(note)) return;
+        }
+        if (host == null) {
+            Logger.printDebug(() -> "LIVE host: room " + room
+                    + " names no host, and neither does its page's enter config yet");
+        } else {
+            Logger.printDebug(() -> "LIVE host: room " + room + " names no host, so the pill shows "
+                    + host.name + " from " + source);
+        }
     }
 
     /** The address of the host's picture, or null when the room has none. */
@@ -286,12 +495,8 @@ public final class LiveUnseenRoomBar {
         for (String[] size : PICTURES) {
             Object image = Reflect.property(owner, size[0], size[1]);
             Object urls = image == null ? null : Reflect.readField(image, "mUrls");
-            if (!(urls instanceof List)) continue;
-            for (Object url : (List<?>) urls) {
-                if (url instanceof String && "https".equalsIgnoreCase(Uri.parse((String) url).getScheme())) {
-                    return (String) url;
-                }
-            }
+            String url = urls instanceof List ? secure((List<?>) urls) : null;
+            if (url != null) return url;
         }
         return null;
     }
@@ -593,5 +798,11 @@ public final class LiveUnseenRoomBar {
         remove();
         pausedOn = new WeakReference<>(null);
         noImageView = false;
+        synchronized (KNOWN_HOSTS) {
+            KNOWN_HOSTS.clear();
+        }
+        synchronized (HOST_NOTED) {
+            HOST_NOTED.clear();
+        }
     }
 }

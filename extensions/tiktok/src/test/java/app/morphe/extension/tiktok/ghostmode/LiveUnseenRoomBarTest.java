@@ -23,6 +23,7 @@ import android.widget.TextView;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.live.LiveMenuSheet;
+import app.morphe.extension.tiktok.live.LivePipRecord;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -31,6 +32,7 @@ import com.bytedance.android.live.base.model.ImageModel;
 import com.bytedance.android.live.base.model.user.User;
 import com.bytedance.android.livesdk.pip.PipVideoViewContainDialog;
 import com.bytedance.android.livesdkapi.depend.model.live.Room;
+import com.bytedance.android.livesdkapi.session.EnterRoomConfig;
 
 import java.io.IOException;
 import java.util.Arrays;
@@ -46,6 +48,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowDialog;
+import org.robolectric.util.ReflectionHelpers;
 
 /** #554: a LIVE watched unseen still shows its host, how long it's been on and how many watch. */
 @RunWith(RobolectricTestRunner.class)
@@ -166,6 +169,152 @@ public class LiveUnseenRoomBarTest {
 
         assertEquals("S", LiveUnseenRoomBar.initial("some host"));
         assertEquals("", LiveUnseenRoomBar.initial(""));
+    }
+
+    /** A room page as TikTok's are, with the enter config it was opened with. */
+    public static final class ConfigPage {
+        final Room room = new Room();
+        final EnterRoomConfig config = new EnterRoomConfig();
+        private final Activity activity;
+
+        ConfigPage(Activity activity, String id) {
+            this.activity = activity;
+            room.idStr = id;
+        }
+
+        public Activity getActivity() {
+            return activity;
+        }
+
+        public boolean isResumed() {
+            return true;
+        }
+    }
+
+    /** The room JSON a page can be opened with, for {@code roomId} and its host. */
+    private static String roomJson(String roomId, String nickname, String username) {
+        return "{\"id_str\":\"" + roomId + "\",\"owner\":{\"id_str\":\"7000000001\",\"nickname\":\""
+                + nickname + "\",\"display_id\":\"" + username + "\",\"avatar_thumb\":{\"url_list\":"
+                + "[\"http://images.example/plain.webp\",\"https://images.example/pre.webp\"]}}}";
+    }
+
+    /**
+     * #554: rooms opened from the For You page's LIVE button came with no host, and with their
+     * enter held TikTok never filled one in, so the bar had no pill and no menu. The page's enter
+     * config has the host: the room it was opened with, the host details passed along, or the
+     * room data, each only when it's this room's. A host found once stays for the room and for
+     * the host's other rooms, and the room's own host always comes first.
+     */
+    @Test public void aRoomNamingNoHostTakesItFromItsPagesEnterConfig() {
+        ConfigPage page = new ConfigPage(null, ROOM);
+        Room room = page.room;
+        room.ownerUserId = 7_000_000_001L;
+        EnterRoomConfig.RoomsData rooms = page.config.mRoomsData;
+        assertNull(LiveUnseenRoomBar.host(room, null));
+        assertNull("an empty config", LiveUnseenRoomBar.host(room, page));
+
+        rooms.preLoadRoomInfo = roomJson("7571234567890123999", "Other Host", "other.host");
+        assertNull("another room's data", LiveUnseenRoomBar.host(room, page));
+        rooms.preLoadRoomInfo = "not json";
+        assertNull(LiveUnseenRoomBar.host(room, page));
+
+        rooms.preLoadRoomInfo = roomJson(ROOM, "Pre Host", "pre.host");
+        LiveUnseenRoomBar.Host host = LiveUnseenRoomBar.host(room, page);
+        assertNotNull(host);
+        assertEquals("Pre Host", host.name);
+        assertEquals("pre.host", host.handle);
+        assertEquals("only a secure address", "https://images.example/pre.webp", host.picture);
+
+        // The host details passed along, only for the room the page was opened for.
+        EnterRoomConfig.ConfigRoomExtraInfo extra = new EnterRoomConfig.ConfigRoomExtraInfo();
+        extra.nickName = "Extra Host";
+        extra.username = "extra.host";
+        extra.avatarThumbUrls = Arrays.asList("https://images.example/extra.webp");
+        rooms.configRoomExtraInfo = extra;
+        rooms.roomId = 7_571_234_567_890_123_999L;
+        assertEquals("opened for another room", "Pre Host", LiveUnseenRoomBar.host(room, page).name);
+        rooms.enterRoomId = Long.parseLong(ROOM);
+        host = LiveUnseenRoomBar.host(room, page);
+        assertEquals("Extra Host", host.name);
+        assertEquals("extra.host", host.handle);
+        assertEquals("https://images.example/extra.webp", host.picture);
+
+        // The room it was opened with, once TikTok loaded it, comes first.
+        Room cached = new Room();
+        cached.idStr = ROOM;
+        User owner = new User(7_000_000_001L, "Cached Host");
+        owner.username = "cached.host";
+        cached.owner = owner;
+        rooms.enterRoomCache = cached;
+        assertEquals("Cached Host", LiveUnseenRoomBar.host(room, page).name);
+
+        // Found once, it stays for the room with the config gone, and for the host's next room.
+        assertEquals("Cached Host", LiveUnseenRoomBar.host(room, null).name);
+        Room next = new Room();
+        next.idStr = "7571234567890124000";
+        next.ownerUserId = 7_000_000_001L;
+        assertEquals("cached.host", LiveUnseenRoomBar.host(next, null).handle);
+        Room stranger = new Room();
+        stranger.idStr = "7571234567890124001";
+        stranger.ownerUserId = 7_000_000_002L;
+        assertNull(LiveUnseenRoomBar.host(stranger, null));
+
+        // The room's own host always wins.
+        User own = new User(7_000_000_003L, "Own Host");
+        own.username = "own.host";
+        room.owner = own;
+        assertEquals("Own Host", LiveUnseenRoomBar.host(room, page).name);
+    }
+
+    /**
+     * #554: a held room that names no host shows the line alone, then the pill and its menu as
+     * soon as its page's enter config has the host, which the next tick reads. The menu's Copy
+     * username and Share take that host too, and nothing is sent.
+     */
+    @Test public void aHeldRoomShowsThePillOnceItsPageHasTheHost() throws Exception {
+        on();
+        boolean controls = SettingsStatus.liveControlsEnabled;
+        SettingsStatus.liveControlsEnabled = true;
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        ViewGroup content = activity.findViewById(android.R.id.content);
+        ConfigPage page = new ConfigPage(activity, ROOM);
+        page.room.createTime = System.currentTimeMillis() / 1000 - 125;
+        page.room.userCount = 1_234;
+        LiveUnseenTest.Interceptor enter = new LiveUnseenTest.Interceptor(ENTER);
+        try {
+            assertThrows(IOException.class, () -> LiveUnseen.holdEnter(enter, "chain"));
+            LiveUnseenRoomBar.refresh(activity, page);
+            LinearLayout bar = bar(content);
+            assertNotNull(bar);
+            LinearLayout pill = (LinearLayout) bar.getChildAt(0);
+            assertEquals("no host yet", View.GONE, pill.getVisibility());
+            assertEquals(View.VISIBLE, bar.getChildAt(1).getVisibility());
+            assertNull(LiveUnseenRoomBar.knownUsername(page.room));
+
+            EnterRoomConfig.ConfigRoomExtraInfo extra = new EnterRoomConfig.ConfigRoomExtraInfo();
+            extra.nickName = "Extra Host";
+            extra.username = "extra.host";
+            page.config.mRoomsData.roomId = Long.parseLong(ROOM);
+            page.config.mRoomsData.configRoomExtraInfo = extra;
+            LiveUnseenRoomBar.refresh(activity, page);
+            assertEquals(View.VISIBLE, pill.getVisibility());
+            assertEquals("Extra Host", ((TextView) pill.getChildAt(1)).getText().toString());
+            assertEquals("the menu's dots", View.VISIBLE, pill.getChildAt(2).getVisibility());
+            assertEquals("extra.host", LiveUnseenRoomBar.knownUsername(page.room));
+            assertEquals("the menu's Share takes that host too", "https://www.tiktok.com/@extra.host/live",
+                    ReflectionHelpers.callStaticMethod(LivePipRecord.class, "liveLink",
+                            ReflectionHelpers.ClassParameter.from(Object.class, page.room)));
+
+            assertTrue(pill.performClick());
+            Intent started = Shadows.shadowOf(activity).getNextStartedActivity();
+            assertEquals("https://www.tiktok.com/@extra.host", started.getDataString());
+            assertTrue("nothing was sent", enter.sentWith.isEmpty());
+            assertEquals(1, LiveUnseen.heldForTests());
+        } finally {
+            SettingsStatus.liveControlsEnabled = controls;
+            LiveMenuSheet.dismiss();
+            activity.finish();
+        }
     }
 
     @Test public void theHostsProfileOpensInTikTokWithoutTheSmallWindow() {

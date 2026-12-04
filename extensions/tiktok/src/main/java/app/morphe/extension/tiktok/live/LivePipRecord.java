@@ -31,6 +31,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.ghostmode.LiveUnseenRoomBar;
 import app.morphe.extension.tiktok.interaction.BioMentions;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -438,11 +439,15 @@ public final class LivePipRecord {
 
     /**
      * Android's share sheet for {@code link}, in a task of its own. On Android 14 it also carries
-     * the window's Record or Stop, the same broadcast the window's own button sends.
+     * the window's Record or Stop, the same broadcast the window's own button sends. It opens as
+     * no user action, so the room it opens over hears no onUserLeaveHint: TikTok's LIVE window
+     * opens from there, and the full-screen room's Share dropped the room into the small window
+     * behind the sheet (#554).
      */
     static Intent shareSheet(Context context, String link, int state) {
         Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, link);
-        Intent sheet = Intent.createChooser(send, null).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        Intent sheet = Intent.createChooser(send, null)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_NO_USER_ACTION);
         if (Build.VERSION.SDK_INT >= 34 && (state == RECORD || state == STOP)) addRecord(context, sheet, state);
         return sheet;
     }
@@ -456,9 +461,19 @@ public final class LivePipRecord {
 
     /** The LIVE's own link, the host's profile with /live, or null when the room names no username. */
     static String liveLink(Object room) {
-        Object owner = room == null ? null : Reflect.readField(room, "owner");
-        String profile = BioMentions.profileLink(Reflect.string(owner, "getUsername", "username"));
+        String profile = BioMentions.profileLink(hostUsername(room));
         return profile == null ? null : profile + "/live";
+    }
+
+    /**
+     * The room's host's username: the room's own, else the one Ghost mode's host bar found for
+     * the room elsewhere when it names no one (#554). Null when neither knows it.
+     */
+    static String hostUsername(Object room) {
+        if (room == null) return null;
+        String username = Reflect.string(Reflect.readField(room, "owner"), "getUsername", "username");
+        if (username != null && !username.trim().isEmpty()) return username;
+        return LiveUnseenRoomBar.knownUsername(room);
     }
 
     /** Previous or next LIVE, dimmed when there's none that way. */

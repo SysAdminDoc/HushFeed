@@ -173,6 +173,14 @@ public final class PictureInPicture {
     private static final Map<View, float[]> FITTED = new WeakHashMap<>();
     /** A video this much wider or taller than the window, as drawn, wasn't sized for it. */
     static final float OVERSIZE = 1.25f;
+    /** A part of the window under this share of its width or height is a page still settling. */
+    static final int SLIVER = 4;
+    /** How many times a fit waits for a settling page, {@link #SURFACE_CHECK_MS} apart. */
+    static final int SETTLE_TRIES = 20;
+    /** The window's root while a fit waits for one of its pages to settle (#554). */
+    private static WeakReference<View> settlingIn = new WeakReference<>(null);
+    private static int settleTries;
+    private static boolean settleDue;
     /** A LIVE drawn within this many pixels of its view's size was drawn for it. */
     static final int SURFACE_SLACK = 2;
     /** LIVE surfaces {@link #holdLiveSurfaces} holds at the size their player draws, with that size. */
@@ -564,7 +572,9 @@ public final class PictureInPicture {
      * video kept its full screen size and the window showed only its top left corner, and an
      * ordinary room's full screen video, centered in a player box under the status bar's strip,
      * showed the middle of its frame at full size (#554). The part is the window less what the
-     * video's parents cut off. A video sized for the window is left alone, and one fit here goes
+     * video's parents cut off; while that's a sliver of the window, a page still sliding in or
+     * not laid out yet, the fit waits for it to settle and looks again ({@link #fitWhenSettled}).
+     * A video sized for the window is left alone, and one fit here goes
      * back to what it was once it's sized for the window again or the window closes
      * ({@link #unfitLiveVideos}). A view sized for the window whose player still draws at full size
      * is {@link #holdLiveSurfaces}'s. Main thread only. Never throws.
@@ -572,13 +582,50 @@ public final class PictureInPicture {
     public static void fitLiveVideos(View root) {
         try {
             if (root == null || root.getWidth() <= 0 || root.getHeight() <= 0) return;
-            for (View video : videoViews(root)) fit(video, root);
+            boolean moving = false;
+            for (View video : videoViews(root)) moving |= !fit(video, root);
+            if (moving) {
+                fitWhenSettled(root);
+            } else if (settlingIn.get() == root) {
+                settlingIn = new WeakReference<>(null);
+                settleTries = 0;
+            }
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't fit the LIVE into its window", failure);
         }
     }
 
-    private static void fit(View video, View root) {
+    /**
+     * Whether {@code box}, the part of {@code root} a video shows in, is a sliver of the window
+     * rather than a part a video is laid out to show in: under {@link #SLIVER}th of its width or
+     * height. A room page still sliding in after Next LIVE showed 20 of the window's rows.
+     */
+    private static boolean sliver(Rect box, View root) {
+        return box != null && (box.width() * SLIVER < root.getWidth() || box.height() * SLIVER < root.getHeight());
+    }
+
+    /**
+     * Fits {@code root}'s videos again once the page that shows one only as a sliver has settled,
+     * {@link #SURFACE_CHECK_MS} apart and {@link #SETTLE_TRIES} times at most: a pager's slide
+     * and a page's layout end without a layout of the window's own (#554).
+     */
+    private static void fitWhenSettled(View root) {
+        if (settlingIn.get() != root) {
+            settlingIn = new WeakReference<>(root);
+            settleTries = 0;
+        }
+        if (settleDue || settleTries >= SETTLE_TRIES) return;
+        settleTries++;
+        settleDue = true;
+        Utils.runOnMainThreadDelayed(() -> {
+            settleDue = false;
+            View again = settlingIn.get();
+            if (again != null) fitLiveVideos(again);
+        }, SURFACE_CHECK_MS);
+    }
+
+    /** Fits {@code video} into the part of {@code root} it shows in; false while that's a sliver. */
+    private static boolean fit(View video, View root) {
         int w = video.getWidth();
         int h = video.getHeight();
         float[] before = FITTED.get(video);
@@ -592,13 +639,24 @@ public final class PictureInPicture {
         int height = box == null ? 0 : box.height();
         float scaleX = before == null ? video.getScaleX() : before[0];
         float scaleY = before == null ? video.getScaleY() : before[1];
+        if (w > 0 && h > 0 && width > 0 && height > 0 && sliver(box, root)) {
+            // A page sliding in or not laid out yet: measured against the sliver, a 452x805
+            // video was fit into a 495x20 strip at 0.025 and stayed that small (#554). It keeps
+            // what it has until the page settles.
+            if (settleTries == 0) {
+                Logger.printDebug(() -> "Picture-in-picture waits to fit the LIVE's " + w + "x" + h
+                        + " video: it shows in " + width + "x" + height + " of the window's "
+                        + root.getWidth() + "x" + root.getHeight() + " while its page settles");
+            }
+            return false;
+        }
         if (w <= 0 || h <= 0 || width <= 0 || height <= 0
                 || w * scaleX <= width * OVERSIZE && h * scaleY <= height * OVERSIZE) {
             if (before != null) unfit(video, before);
-            return;
+            return true;
         }
         float[] at = offsetIn(video, root);
-        if (at == null) return;
+        if (at == null) return true;
         float scale = Math.min(1f, Math.min(width / (float) w, height / (float) h));
         float was = before == null ? 0 : before[5];
         if (before == null) {
@@ -621,6 +679,7 @@ public final class PictureInPicture {
                     + width + "x" + height + " it shows in, at " + scale);
             HookStatus.bound(HOOK_FAMILY, "LIVE fit into the window");
         }
+        return true;
     }
 
     /**
@@ -660,6 +719,10 @@ public final class PictureInPicture {
 
     /** Every video {@link #fitLiveVideos} fit goes back to the scale it had. Main thread only. */
     public static void unfitLiveVideos() {
+        // A fit still waiting on a page to settle waits no longer either.
+        settlingIn = new WeakReference<>(null);
+        settleTries = 0;
+        settleDue = false;
         if (FITTED.isEmpty()) return;
         for (Map.Entry<View, float[]> entry : new ArrayList<>(FITTED.entrySet())) {
             View video = entry.getKey();

@@ -249,6 +249,8 @@ public class LivePipShareTest {
         Intent sheet = LivePipRecord.shareSheet(room, "https://www.tiktok.com/@a/live", LivePipRecord.HIDDEN);
         assertNull(sheet.getParcelableArrayExtra(Intent.EXTRA_CHOOSER_CUSTOM_ACTIONS));
         assertTrue((sheet.getFlags() & Intent.FLAG_ACTIVITY_NEW_TASK) != 0);
+        assertTrue("TikTok takes a launch with no such flag for leaving, and shrinks the room (#554)",
+                (sheet.getFlags() & Intent.FLAG_ACTIVITY_NO_USER_ACTION) != 0);
     }
 
     /** TikTok's own button for the window, the one it hands over before setting them. */

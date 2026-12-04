@@ -1352,9 +1352,14 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
 
     private void createSearchMenu(Context context, PreferenceScreen screen) {
         if (searchScreen != null) return;
+        // The results show over every category, and ending the search goes back to the page it
+        // started on, as HushGram's does.
+        Section from = openPage;
+        closePage();
         // The list view's pages are fixed open, so they fold first like every other page does.
         if (settingsAsList()) showAsList(false);
         searchExpanded = expandedGroups();
+        if (from != null && !searchExpanded.contains(from.name())) searchExpanded.add(from.name());
         for (SettingsMenuPreference menu : sectionMenus.values()) menu.setExpanded(false);
         if (aboutMenu != null) aboutMenu.setExpanded(false);
         searchScreen = screen;
@@ -2801,7 +2806,6 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
 
     private void openSearch() {
         if (searchScreen != null) return;
-        closePage();
         createSearchMenu(getActivity(), getPreferenceScreen());
         View view = getView();
         ListView list = view == null ? null : view.findViewById(android.R.id.list);

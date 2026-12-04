@@ -16,6 +16,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.feedfilter.RegionFilter;
+import app.morphe.extension.tiktok.follow.VerifyTraffic;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.spoof.sim.SimPreset;
 import app.morphe.extension.tiktok.spoof.sim.SimPresets;
@@ -168,6 +169,7 @@ public final class RegionSpoof {
     private static final long SIGN_IN_FILL = 1;
     private static final long FEED_FILL = 2;
     private static final long LIVE_FEED_FILL = 3;
+    private static final long VERIFY_FILL = 4;
     private static final String SIGN_IN_PATH = "passport/";
     private static final String LIVE_FEED_PATH = "webcast/feed";
     /** Which country of LIVE feed countries the next LIVE feed page asks for. */
@@ -233,6 +235,9 @@ public final class RegionSpoof {
     /** The kind of fill a request's path asks for, with the switch it needs on. Zero for none. */
     private static long fillOf(@Nullable String path) {
         if (isSignIn(path)) return Settings.REGION_REQUEST_SPOOF.get() ? SIGN_IN_FILL : 0;
+        if (VerifyTraffic.isVerifyPath(path)) {
+            return Settings.REGION_REQUEST_SPOOF.get() || Settings.SIM_SPOOF.get() ? VERIFY_FILL : 0;
+        }
         if (isLiveFeed(path)) return liveCountries().length > 0 ? LIVE_FEED_FILL : 0;
         if (isForYouFeed(path) && Settings.SIM_SPOOF.get() && Settings.SIM_SPOOF_FEED_REAL.get()) {
             return FEED_FILL;
@@ -387,6 +392,10 @@ public final class RegionSpoof {
                 liveFeedFields(params);
                 return;
             }
+            if (fill == VERIFY_FILL) {
+                verifyFields(params);
+                return;
+            }
             if (!Settings.REGION_REQUEST_SPOOF.get()) return;
             if (fill == SIGN_IN_FILL) {
                 // A sign-in goes out with the fields TikTok set, so the account sees the real
@@ -431,8 +440,28 @@ public final class RegionSpoof {
     static final String SIM_OPERATOR_FIELD = "mcc_mnc";
     static final String SIM_OPERATOR_NAME_FIELD = "carrier";
 
-    @SuppressWarnings({"rawtypes", "unchecked"})
+    /*
+     * A request of TikTok's puzzle check or of its security SDK (#612). It goes out with the
+     * region fields TikTok set and the phone's own SIM, as it would without Hushfeed: the security
+     * SDK reads the phone for itself too, and a request naming another country than the phone
+     * does is one more thing for the check to doubt.
+     */
+    @SuppressWarnings("rawtypes")
+    private static void verifyFields(Map params) {
+        boolean sim = Settings.SIM_SPOOF.get();
+        if (sim) realSimFields(params, "Puzzle request");
+        else liveStartUpFields(params);
+        VerifyTraffic.letThrough((sim ? "Override SIM details" : "Match region fields in requests")
+                + " let a puzzle request go out with the phone's own region and SIM");
+    }
+
+    @SuppressWarnings("rawtypes")
     private static void realSimFields(Map params) {
+        realSimFields(params, "For You request");
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void realSimFields(Map params, String which) {
         TelephonyManager phone = (TelephonyManager) Utils.getContext().getSystemService(Context.TELEPHONY_SERVICE);
         List<String> set = new ArrayList<>();
         if (phone != null) {
@@ -459,7 +488,7 @@ public final class RegionSpoof {
         // whatever it says now, as a sign-in's do.
         List<String> live = liveStartUpFields(params);
         if (!BaseSettings.DEBUG.get()) return;
-        String line = "For You request fields put back to the phone's own SIM " + set
+        String line = which + " fields put back to the phone's own SIM " + set
                 + ", start-up copies put back " + live;
         if (line.equals(lastRequestReport)) return;
         lastRequestReport = line;

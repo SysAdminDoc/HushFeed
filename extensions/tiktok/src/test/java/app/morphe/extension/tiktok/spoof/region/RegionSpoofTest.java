@@ -6,6 +6,7 @@ import android.content.res.Resources;
 import android.os.Build;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.follow.VerifyTraffic;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.SimSpoofPreferenceCategory;
@@ -489,6 +490,70 @@ public class RegionSpoofTest {
             RegionSpoof.requestParams(params);
             RegionSpoof.requestDone();
         });
+    }
+
+    /**
+     * #612: a request of TikTok's puzzle check, or of its security SDK, goes out with the region
+     * fields TikTok set and the phone's own SIM, whichever of the two switches is on, and the
+     * diagnostics say so once. An ordinary request in the same setup still takes the preset.
+     */
+    @Test public void aPuzzleRequestGoesOutWithThePhonesOwnRegionAndSim() {
+        VerifyTraffic.resetForTests();
+        try {
+            Settings.REGION_REQUEST_SPOOF.save(true);
+            phoneSim("de", "", "26201", "Telekom.de");
+            Map<String, String> puzzle = simParams();
+            Map<String, String> ordinary = simParams();
+            withSystem(Locale.GERMANY, "Europe/Berlin", () -> {
+                RegionSpoof.requestUrl("https://verification-va.tiktokv.com/captcha/get?lang=en&aid=1233");
+                assertEquals("the getters answer TikTok's own inside a puzzle fill", "US", RegionSpoof.country("US"));
+                RegionSpoof.requestParams(puzzle);
+                RegionSpoof.requestDone();
+                assertEquals("JP", RegionSpoof.country("US"));
+                RegionSpoof.requestPath("/aweme/v1/user/profile/self/");
+                RegionSpoof.requestParams(ordinary);
+                RegionSpoof.requestDone();
+            });
+            assertEquals("the saved region was set to the preset", "US", puzzle.get("current_region"));
+            assertEquals("US", puzzle.get("residence"));
+            assertEquals("the network's country code was set to the preset's", "262", puzzle.get("carrier_region_v2"));
+            assertEquals("DE", puzzle.get("carrier_region"));
+            assertEquals("DE", puzzle.get("region"));
+            assertEquals("de", puzzle.get("sim_region"));
+            assertEquals("26201", puzzle.get("mcc_mnc"));
+            assertEquals("Telekom.de", puzzle.get("carrier"));
+            assertEquals("DE", puzzle.get("sys_region"));
+            assertEquals("Europe/Berlin", puzzle.get("timezone_name"));
+            assertEquals("the switch is live for any other request", "JP", ordinary.get("current_region"));
+            assertEquals("440", ordinary.get("carrier_region_v2"));
+            assertEquals("JP", ordinary.get("carrier_region"));
+
+            // The security SDK's requests with only the SIM override on.
+            Settings.REGION_REQUEST_SPOOF.save(false);
+            for (String path : new String[]{"/ms/get_seed", "/ri/report", "/sdi/get_token", "/vc/setting"}) {
+                Map<String, String> security = simParams();
+                RegionSpoof.requestPath(path);
+                RegionSpoof.requestParams(security);
+                RegionSpoof.requestDone();
+                assertEquals(path, "DE", security.get("carrier_region"));
+                assertEquals(path, "26201", security.get("mcc_mnc"));
+            }
+            assertEquals(java.util.Collections.singletonList("puzzle check, let through: Override SIM details "
+                            + "let a puzzle request go out with the phone's own region and SIM"),
+                    VerifyTraffic.reportLines());
+
+            // With both off nothing is let through, since nothing would have been changed.
+            VerifyTraffic.resetForTests();
+            Settings.SIM_SPOOF.save(false);
+            Map<String, String> untouched = simParams();
+            RegionSpoof.requestPath("/captcha/verify");
+            RegionSpoof.requestParams(untouched);
+            RegionSpoof.requestDone();
+            assertEquals(simParams(), untouched);
+            assertTrue(VerifyTraffic.reportLines().isEmpty());
+        } finally {
+            VerifyTraffic.resetForTests();
+        }
     }
 
     /** What TikTok's builder sends with the SIM preset set to Japan's NTT DOCOMO. */

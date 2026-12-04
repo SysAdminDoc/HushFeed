@@ -282,8 +282,10 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     @Override
     public List<String> lines() {
         List<String> lines = new ArrayList<>();
+        // What Hushfeed let through to TikTok's puzzle check, or changed for it (#612).
+        List<String> puzzle = VerifyTraffic.reportLines();
         synchronized (lock) {
-            if (lastFollow == null && lastLike == null && lastSignIn == null) return lines;
+            if (lastFollow == null && lastLike == null && lastSignIn == null && puzzle.isEmpty()) return lines;
             if (lastFollow != null) {
                 lines.add(lastFollow.line);
                 lines.add("follow check: " + (lastFollow.check != null ? lastFollow.check
@@ -309,6 +311,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
                         + signInsRefused + " turned down");
             }
         }
+        lines.addAll(puzzle);
         lines.add("android: " + Build.VERSION.RELEASE + " (SDK " + Build.VERSION.SDK_INT + ")");
         return lines;
     }

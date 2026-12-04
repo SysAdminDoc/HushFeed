@@ -279,6 +279,11 @@ public final class NetworkProxy {
         return config != null ? config : configured();
     }
 
+    /** Whether this process put the proxy in place as it started, for the puzzle check's diagnostics (#612). */
+    public static boolean routes() {
+        return active != null;
+    }
+
     /**
      * What TikTok's stacks are pointed at: the proxy itself, or the relay in front of one with a
      * password. Should the relay fail to start, they go to the proxy with no sign-in, and the

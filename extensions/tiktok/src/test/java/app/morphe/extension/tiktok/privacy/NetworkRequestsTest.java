@@ -151,6 +151,22 @@ public class NetworkRequestsTest {
                 NetworkRequests.sectionForTests().lines());
     }
 
+    /** The puzzle check's diagnostics (#612) count its requests and the security SDK's, and no others. */
+    @Test public void puzzleAndSecurityRequestsAreCountedForThePuzzleCheck() {
+        app.morphe.extension.tiktok.follow.VerifyTraffic.resetForTests();
+        try {
+            NetworkRequests.onCall(new Call(new Request("api16-normal-c-useast1a.tiktokv.com", new Body(3))));
+            assertTrue(app.morphe.extension.tiktok.follow.VerifyTraffic.reportLines().isEmpty());
+            NetworkRequests.onCall(new Call(new LiteRequest("GET",
+                    "https://verification-va.tiktokv.com/captcha/get?aid=1233", null)));
+            NetworkRequests.onCall(new Call(new Request("mssdk-va.tiktokv.com", new Body(40))));
+            assertEquals("puzzle and security requests since TikTok started: 2",
+                    app.morphe.extension.tiktok.follow.VerifyTraffic.reportLines().get(0));
+        } finally {
+            app.morphe.extension.tiktok.follow.VerifyTraffic.resetForTests();
+        }
+    }
+
     @Test public void nothingCountedSaysNothing() {
         assertTrue(NetworkRequests.sectionForTests().lines().isEmpty());
     }

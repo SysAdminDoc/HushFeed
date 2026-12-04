@@ -10,6 +10,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
+import app.morphe.extension.tiktok.follow.VerifyTraffic;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -68,6 +69,7 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
             RequestReader read = reader(request.getClass());
             String host = read.host(request);
             record(host, read.bodyLength(request));
+            if (VerifyTraffic.isVerifyHost(host)) VerifyTraffic.seenRequest();
             if (!bound) {
                 bound = true;
                 HookStatus.bound("api requests", "SsHttpCall chain");

@@ -39,6 +39,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.EarlyApplication;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.follow.VerifyTraffic;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference;
@@ -577,6 +578,49 @@ public class PrivacySwitchesTest {
         Settings.BLOCK_MOTION_SENSORS.save(false);
         assertTrue(ResourceBatteryGovernor.interceptSensorRegistration(manager, listener, accelerometer,
                 SensorManager.SENSOR_DELAY_NORMAL));
+    }
+
+    /**
+     * #612: while TikTok's puzzle check is open, the motion sensors go through, since a puzzle
+     * that reads none comes back however often it's solved. Before it opens, once it closes, and
+     * two minutes on from a puzzle that never said it closed, the switch refuses them again.
+     */
+    @Test public void aPuzzleCheckGetsTheMotionSensorsWhileItIsOpen() {
+        SensorManager manager = (SensorManager) context.getSystemService(Context.SENSOR_SERVICE);
+        Sensor rotation = ShadowSensor.newInstance(Sensor.TYPE_ROTATION_VECTOR);
+        SensorEventListener listener = new SensorEventListener() {
+            @Override public void onSensorChanged(SensorEvent event) {}
+            @Override public void onAccuracyChanged(Sensor sensor, int accuracy) {}
+        };
+        VerifyTraffic.resetForTests();
+        Settings.BLOCK_MOTION_SENSORS.save(true);
+        try {
+            assertFalse(ResourceBatteryGovernor.interceptSensorRegistration(manager, listener, rotation,
+                    SensorManager.SENSOR_DELAY_GAME, (android.os.Handler) null));
+            assertTrue(VerifyTraffic.reportLines().isEmpty());
+
+            ResourceBatteryGovernor.puzzleSensorsNext();
+            assertTrue(ResourceBatteryGovernor.interceptSensorRegistration(manager, listener, rotation,
+                    SensorManager.SENSOR_DELAY_GAME, (android.os.Handler) null));
+            assertTrue(ResourceBatteryGovernor.interceptSensorRegistration(manager, listener, rotation,
+                    SensorManager.SENSOR_DELAY_GAME));
+            assertEquals(java.util.Collections.singletonList(
+                            "puzzle check, let through: Block motion sensors let motion sensors through while the puzzle was open"),
+                    VerifyTraffic.reportLines());
+
+            ResourceBatteryGovernor.puzzleSensorsDone();
+            assertFalse("closed", ResourceBatteryGovernor.interceptSensorRegistration(manager, listener, rotation,
+                    SensorManager.SENSOR_DELAY_GAME));
+
+            ResourceBatteryGovernor.puzzleSensorsNext();
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(
+                    java.time.Duration.ofMillis(ResourceBatteryGovernor.PUZZLE_WINDOW_MS));
+            assertFalse("a puzzle that never said it closed", ResourceBatteryGovernor.interceptSensorRegistration(
+                    manager, listener, rotation, SensorManager.SENSOR_DELAY_GAME));
+        } finally {
+            ResourceBatteryGovernor.puzzleSensorsDone();
+            VerifyTraffic.resetForTests();
+        }
     }
 
     @Test public void theBenchmarkSwitchDisablesItsServiceAndOffOrPausePutsItBack() throws Exception {

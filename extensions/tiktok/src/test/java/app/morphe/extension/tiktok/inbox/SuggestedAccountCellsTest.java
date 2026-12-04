@@ -2,6 +2,8 @@ package app.morphe.extension.tiktok.inbox;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 import static org.robolectric.Shadows.shadowOf;
 
@@ -14,12 +16,16 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import com.ss.android.ugc.profile.business.ur.following.ui.FollowRelationTabActivity;
 
+import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 import org.junit.After;
@@ -353,5 +359,49 @@ public class SuggestedAccountCellsTest {
         SuggestedAccountCells.onBind(new Object());
         SuggestedAccountCells.onBind(new Cell(null));
         assertTrue(true);
+    }
+
+    /** What the Following tab's Trending creators request answers, with SuperAccountList's getter. */
+    public static final class Answer {
+        private final List<Object> users;
+
+        Answer(int count) {
+            users = new ArrayList<>(Collections.nCopies(count, new Object()));
+        }
+
+        public List<Object> getUserList() {
+            return users;
+        }
+    }
+
+    /** #449: with the switch off the Following tab gets TikTok's answer back as it came. */
+    @Test public void theFollowingTabKeepsTrendingCreatorsWhileTheSwitchIsOff() {
+        Answer answer = new Answer(12);
+        assertSame(answer, SuggestedAccountCells.followingTabCreators(answer));
+        assertNull(SuggestedAccountCells.followingTabCreators(null));
+    }
+
+    /**
+     * #449: with the switch on the answer comes back empty, so TikTok's own no-suggestions branch
+     * hides the grid and its Trending creators title. One whose list can't be read goes too.
+     */
+    @Test public void theFollowingTabGetsNoTrendingCreatorsWhileTheSwitchIsOn() {
+        Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS.save(true);
+        assertNull(SuggestedAccountCells.followingTabCreators(new Answer(12)));
+        assertNull(SuggestedAccountCells.followingTabCreators(new Object()));
+        assertNull(SuggestedAccountCells.followingTabCreators(null));
+    }
+
+    /** Pause Hushfeed puts TikTok's Trending creators back without touching the saved switch. */
+    @Test public void pausedTheFollowingTabKeepsTrendingCreators() {
+        Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS.save(true);
+        Answer answer = new Answer(3);
+        PausedProcess.set(true);
+        try {
+            assertSame(answer, SuggestedAccountCells.followingTabCreators(answer));
+        } finally {
+            PausedProcess.set(false);
+        }
+        assertNull(SuggestedAccountCells.followingTabCreators(answer));
     }
 }

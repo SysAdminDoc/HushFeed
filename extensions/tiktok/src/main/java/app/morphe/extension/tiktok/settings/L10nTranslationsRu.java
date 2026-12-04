@@ -15,7 +15,7 @@ final class L10nTranslationsRu {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(7192);
+        Map<String, String> table = new HashMap<>(7194);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6324,6 +6324,8 @@ final class L10nTranslationsRu {
                 "Кружок виджета в конце панели историй исчезает. Виджет TikTok на главном экране продолжает работать.");
         table.put("The accounts TikTok suggests you follow no longer take up rows in the Inbox.",
                 "Аккаунты, на которые TikTok предлагает подписаться, больше не занимают строки во Входящих.");
+        table.put("The accounts TikTok suggests you follow no longer take up rows in the Inbox. An empty Following tab no longer shows Trending creators either.",
+                "Аккаунты, на которые TikTok предлагает подписаться, больше не занимают строки во Входящих. Пустая вкладка «Подписки» тоже больше не показывает популярных авторов.");
         table.put("The activity log is empty",
                 "Журнал активности пуст");
         table.put("The activity status control leaves the Inbox header. Whether others see you as active is unchanged.",
@@ -6348,11 +6350,11 @@ final class L10nTranslationsRu {
                 "Цвет кнопок и красного текста TikTok, плюса подписки и точек непрочитанного. Как при патчинге оставляет цвет, выбранный при патчинге.");
         table.put("The comment button also opens a video's comments with its caption at the top. The caption over the video goes away while this is on.",
                 "Кнопка комментариев тоже открывает комментарии видео с подписью сверху. Подпись поверх видео исчезает, пока это включено.");
-        table.put("The cover couldn't be saved. Try again.",
-                "Не удалось сохранить обложку. Повторите попытку.");
     }
 
     private static void fill51(Map<String, String> table) {
+        table.put("The cover couldn't be saved. Try again.",
+                "Не удалось сохранить обложку. Повторите попытку.");
         table.put("The diagnostic report couldn't be saved yet. Try again in a moment.",
                 "Диагностический отчёт пока не удалось сохранить. Повторите попытку через момент.");
         table.put("The diagnostic report couldn't be saved. Try again.",
@@ -6471,11 +6473,11 @@ final class L10nTranslationsRu {
                 "Запись экрана не завершилась. Файлы можно экспортировать, но они могут не воспроизводиться.");
         table.put("The server asked us to wait. Try again later.",
                 "Сервер попросил подождать. Попробуйте позже.");
-        table.put("The setting couldn't finish updating. Its saved value is shown.",
-                "Настройка не смогла полностью обновиться. Показано её сохранённое значение.");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("The setting couldn't finish updating. Its saved value is shown.",
+                "Настройка не смогла полностью обновиться. Показано её сохранённое значение.");
         table.put("The settings backup was rejected. Nothing was altered.",
                 "Резервная копия настроек отклонена. Ничего не изменено.");
         table.put("The small window's button opens",
@@ -6594,11 +6596,11 @@ final class L10nTranslationsRu {
                 "В этом видео нет звука для распознавания");
         table.put("This video has no sound to save",
                 "У видео нет звука для сохранения");
-        table.put("This video is already saved",
-                "Это видео уже сохранено");
     }
 
     private static void fill53(Map<String, String> table) {
+        table.put("This video is already saved",
+                "Это видео уже сохранено");
         table.put("This video's sound has no title to look for",
                 "У звука этого видео нет названия для поиска");
         table.put("Three at once",
@@ -6717,11 +6719,11 @@ final class L10nTranslationsRu {
                 "TikTok перестал отвечать до конца списка, поэтому файл неполный.");
         table.put("TikTok stopped loading more posts",
                 "TikTok перестал загружать публикации");
-        table.put("TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",
-                "TikTok тестирует несколько наборов значков для нижней панели. Выберите один здесь или оставьте выбор за TikTok.");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",
+                "TikTok тестирует несколько наборов значков для нижней панели. Выберите один здесь или оставьте выбор за TikTok.");
         table.put("TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first.",
                 "TikTok считает ваш телефон устройством без ключей доступа, поэтому при входе запрашивает пароль или код по электронной почте или SMS. Менеджеры паролей не передают ключ доступа пропатченному приложению. Если двухэтапная проверка TikTok по-прежнему просит только ключ доступа, сначала добавьте электронную почту или SMS как способ подтверждения на tiktok.com или на другом телефоне.");
         table.put("TikTok yellow",
@@ -6840,11 +6842,11 @@ final class L10nTranslationsRu {
                 "Включить или выключить чистый вид");
         table.put("Turn Hushfeed back on",
                 "Снова включить Hushfeed");
-        table.put("Turn off %1$s first.",
-                "Сначала отключите %1$s.");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Turn off %1$s first.",
+                "Сначала отключите %1$s.");
         table.put("Turn off Line them up over the right column to move it",
                 "Сначала отключите «Выстроить над правой колонкой»");
         table.put("Turn off double tap to react",
@@ -6963,11 +6965,11 @@ final class L10nTranslationsRu {
                 "Под числом просмотров");
         table.put("Undid an interrupted change. Restart TikTok to apply.",
                 "Прерванная правка отменена. Перезапустите TikTok.");
-        table.put("Undo",
-                "Отменить");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("Undo",
+                "Отменить");
         table.put("Undo clearing seen videos",
                 "Отменить очистку просмотренных видео");
         table.put("Undo didn't finish. Some settings may still be changed.",
@@ -7086,11 +7088,11 @@ final class L10nTranslationsRu {
                 "Пользователи");
         table.put("Using TikTok's value",
                 "Используется значение TikTok");
-        table.put("Value",
-                "Значение");
     }
 
     private static void fill57(Map<String, String> table) {
+        table.put("Value",
+                "Значение");
         table.put("Value to return",
                 "Возвращаемое значение");
         table.put("Value: %1$s to %2$s",
@@ -7209,11 +7211,11 @@ final class L10nTranslationsRu {
                 "WebP, точно как прислал TikTok");
         table.put("What TikTok gets",
                 "Что получает TikTok");
-        table.put("What gets sent each day.",
-                "Что отправляется каждый день.");
     }
 
     private static void fill58(Map<String, String> table) {
+        table.put("What gets sent each day.",
+                "Что отправляется каждый день.");
         table.put("What the message says.",
                 "Что говорится в сообщении.");
         table.put("What's new",
@@ -7332,11 +7334,11 @@ final class L10nTranslationsRu {
                 "Фоновый режим YTDLnis");
         table.put("YTDLnis download type",
                 "Тип загрузки YTDLnis");
-        table.put("Yellow",
-                "Жёлтый");
     }
 
     private static void fill59(Map<String, String> table) {
+        table.put("Yellow",
+                "Жёлтый");
         table.put("Yellow counts for private lists",
                 "Жёлтые счётчики для скрытых списков");
         table.put("Yes",

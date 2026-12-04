@@ -637,6 +637,8 @@ Hide sharing apps	Скриване на приложенията за споде
 Hide stories tray	Скриване на реда с истории
 Hide stories	Скриване на историите
 The accounts TikTok suggests you follow no longer take up rows in the Inbox.	Акаунтите, които TikTok ти предлага да последваш, вече не заемат редове във „Входящи“.
+# context: Summary under Hide suggested accounts in the Inbox settings. Trending creators is the grid of accounts TikTok shows on the Following tab when that feed is empty; TikTok sends that title from its server, so no in-app label was read for this language
+The accounts TikTok suggests you follow no longer take up rows in the Inbox. An empty Following tab no longer shows Trending creators either.	Акаунтите, които TikTok ти предлага да последваш, вече не заемат редове във „Входящи“. Празният раздел „Следвате“ също вече не показва популярни автори.
 Hide suggested accounts	Скриване на предложените акаунти
 Hide surveys	Скриване на проучванията
 Hide tabs TikTok adds later unless you allow them.	Скрива разделите, които TikTok добави по-късно, освен ако не ги разрешиш.

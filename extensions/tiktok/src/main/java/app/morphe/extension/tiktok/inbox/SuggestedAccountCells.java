@@ -13,9 +13,11 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
 
+import java.util.List;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -89,6 +91,37 @@ public final class SuggestedAccountCells {
             view.post(() -> placeOnProfile(view));
         } catch (Throwable error) {
             Logger.printException(() -> "Could not collapse a suggestion cell", error);
+        }
+    }
+
+    /**
+     * Called with the Following tab's "Trending creators" answer as it arrives (#449): the
+     * accounts TikTok offers when the Following feed comes back empty. With Hide suggested
+     * accounts on it returns null, so TikTok takes its own no-suggestions branch, which hides the
+     * grid and its title and shows the tab's plain empty state. The request was already made as
+     * TikTok made it, and nothing is followed. Anything else, or any failure, hands the answer
+     * back as it came.
+     */
+    public static Object followingTabCreators(Object answer) {
+        try {
+            if (answer == null || !Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS.get()) return answer;
+            int accounts = accountCount(answer);
+            Logger.printInfo(() -> "Following tab: hid Trending creators (" + accounts + " accounts)");
+            HookStatus.bound(HOOK_FAMILY, "Following tab Trending creators");
+            return null;
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not hide the Following tab's Trending creators", error);
+            return answer;
+        }
+    }
+
+    /** How many accounts the answer carries, or -1 when it can't be read. */
+    private static int accountCount(Object answer) {
+        try {
+            Object users = answer.getClass().getMethod("getUserList").invoke(answer);
+            return users instanceof List ? ((List<?>) users).size() : 0;
+        } catch (ReflectiveOperationException | RuntimeException unreadable) {
+            return -1;
         }
     }
 

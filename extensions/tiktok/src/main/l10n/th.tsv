@@ -637,6 +637,8 @@ Hide sharing apps	ซ่อนแอปสำหรับแชร์
 Hide stories tray	ซ่อนถาดสตอรี่
 Hide stories	ซ่อนสตอรี่
 The accounts TikTok suggests you follow no longer take up rows in the Inbox.	บัญชีที่ TikTok แนะนำให้คุณติดตามจะไม่แสดงเป็นแถวในกล่องขาเข้าอีกต่อไป
+# context: Summary under Hide suggested accounts in the Inbox settings. Trending creators is the grid of accounts TikTok shows on the Following tab when that feed is empty; TikTok sends that title from its server, so no in-app label was read for this language
+The accounts TikTok suggests you follow no longer take up rows in the Inbox. An empty Following tab no longer shows Trending creators either.	บัญชีที่ TikTok แนะนำให้คุณติดตามจะไม่แสดงเป็นแถวในกล่องขาเข้าอีกต่อไป แท็บกำลังติดตามที่ว่างอยู่ก็จะไม่แสดงครีเอเตอร์ที่กำลังมาแรงอีกต่อไปเช่นกัน
 Hide suggested accounts	ซ่อนบัญชีที่แนะนำ
 Hide surveys	ซ่อนแบบสำรวจ
 Hide tabs TikTok adds later unless you allow them.	ซ่อนแท็บที่ TikTok เพิ่มในภายหลัง เว้นแต่คุณจะอนุญาต

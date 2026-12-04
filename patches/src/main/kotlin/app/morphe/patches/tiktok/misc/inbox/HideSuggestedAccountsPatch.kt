@@ -9,7 +9,10 @@ package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.patcher.patch.PatchException
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import app.morphe.util.findMutableMethodOf
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -37,8 +40,9 @@ private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/inb
 val hideSuggestedAccountsPatch = bytecodePatch(
     name = "Hide suggested accounts",
     description = "Hides TikTok's People you may like suggestions in the Inbox, on profiles, " +
-        "on the Friends tab and in the feed. It uses the same switch as Hide inbox items. Starts " +
-        "off. Turn it on in Hushfeed settings > Inbox.",
+        "on the Friends tab and in the feed, and the Trending creators grid on an empty Following " +
+        "tab. It uses the same switch as Hide inbox items. Starts off. Turn it on in Hushfeed " +
+        "settings > Inbox.",
 ) {
     category("Inbox")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -62,7 +66,55 @@ val hideSuggestedAccountsPatch = bytecodePatch(
         }
 
         collapseSuggestionCells()
+
+        FollowingTabCreatorsAnswerFingerprint.method.dropFollowingTabCreators()
     }
+}
+
+private const val SUPER_ACCOUNT_LIST = "Lcom/ss/android/ugc/aweme/friends/model/SuperAccountList;"
+private const val EMPTY_GUIDE = "Lcom/ss/android/ugc/aweme/feed/guide/EmptyGuideV2;"
+
+/**
+ * Where the Following tab's "Trending creators" answer arrives (#449). When the Following feed
+ * comes back empty, `EmptyGuideV2` asks `/aweme/v1/following/page/user/recommend/` for accounts
+ * and this callback reads the `SuperAccountList` it got: with users it fills the grid and its
+ * "Trending creators" title, without any it hides both and shows TikTok's plain empty state.
+ * Both types are real-named; the callback's class is not.
+ */
+internal object FollowingTabCreatorsAnswerFingerprint : Fingerprint(
+    name = "onSuccess",
+    returnType = "V",
+    parameters = emptyList(),
+    custom = { method, _ -> method.castsTo(EMPTY_GUIDE) && method.castsTo(SUPER_ACCOUNT_LIST) },
+)
+
+private fun Method.castsTo(type: String) = implementation?.instructions?.any {
+    it.opcode == Opcode.CHECK_CAST && (it as ReferenceInstruction).reference.toString() == type
+} == true
+
+/**
+ * Hands the answer to the extension right after TikTok casts it, and takes back what it
+ * returns: null with Hide suggested accounts on, so TikTok's own no-suggestions branch runs and
+ * the grid never fills. Nothing is followed and the request itself is left as TikTok sent it.
+ *
+ * @return the index of TikTok's cast the call follows.
+ */
+internal fun MutableMethod.dropFollowingTabCreators(): Int {
+    val instructions = implementation?.instructions?.toList() ?: emptyList()
+    val cast = instructions.indexOfFirst {
+        it.opcode == Opcode.CHECK_CAST && (it as ReferenceInstruction).reference.toString() == SUPER_ACCOUNT_LIST
+    }
+    if (cast < 0) throw PatchException("Hide suggested accounts: the Following tab's answer is no longer cast.")
+    val answer = (instructions[cast] as OneRegisterInstruction).registerA
+    addInstructions(
+        cast + 1,
+        """
+            invoke-static/range {v$answer .. v$answer}, $CELLS_EXTENSION_CLASS_DESCRIPTOR->followingTabCreators(Ljava/lang/Object;)Ljava/lang/Object;
+            move-result-object v$answer
+            check-cast v$answer, $SUPER_ACCOUNT_LIST
+        """,
+    )
+    return cast
 }
 
 private const val CELLS_EXTENSION_CLASS_DESCRIPTOR =

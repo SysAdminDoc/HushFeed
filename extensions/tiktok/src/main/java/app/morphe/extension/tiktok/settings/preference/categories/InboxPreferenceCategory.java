@@ -250,7 +250,11 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         addPreference(new TogglePreference(
                 context,
                 "Hide suggested accounts",
-                "The accounts TikTok suggests you follow no longer take up rows in the Inbox.",
+                // The Following tab's Trending creators come from Hide suggested accounts alone.
+                SettingsStatus.hideSuggestedAccountsEnabled
+                        ? "The accounts TikTok suggests you follow no longer take up rows in the Inbox. "
+                                + "An empty Following tab no longer shows Trending creators either."
+                        : "The accounts TikTok suggests you follow no longer take up rows in the Inbox.",
                 Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS
         ));
         }

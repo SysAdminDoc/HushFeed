@@ -713,6 +713,8 @@ Hide sharing apps	إخفاء تطبيقات المشاركة
 Hide stories tray	إخفاء شريط القصص
 Hide stories	إخفاء القصص
 The accounts TikTok suggests you follow no longer take up rows in the Inbox.	الحسابات التي يقترح TikTok متابعتها لم تعد تشغل صفوفًا في صندوق الوارد.
+# context: Summary under Hide suggested accounts in the Inbox settings. Trending creators is the grid of accounts TikTok shows on the Following tab when that feed is empty; TikTok sends that title from its server, so no in-app label was read for this language
+The accounts TikTok suggests you follow no longer take up rows in the Inbox. An empty Following tab no longer shows Trending creators either.	الحسابات التي يقترح TikTok متابعتها لم تعد تشغل صفوفًا في صندوق الوارد. ولم تعد علامة التبويب أتابعه الفارغة تعرض صناع المحتوى الرائجين أيضًا.
 Hide suggested accounts	إخفاء الحسابات المقترحة
 Hide surveys	إخفاء الاستطلاعات
 Hide tabs TikTok adds later unless you allow them.	إخفاء علامات التبويب التي يضيفها TikTok لاحقا ما لم تسمح بها.

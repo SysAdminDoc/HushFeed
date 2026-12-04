@@ -644,6 +644,8 @@ Hide stories	Hikayeleri gizle
 Hide stories from the feed.	Hikayeleri akıştan gizle.
 Hide stories tray	Hikaye şeridini gizle
 The accounts TikTok suggests you follow no longer take up rows in the Inbox.	TikTok'un takip etmen için önerdiği hesaplar artık Gelen Kutusu'nda satır kaplamaz.
+# context: Summary under Hide suggested accounts in the Inbox settings. Trending creators is the grid of accounts TikTok shows on the Following tab when that feed is empty; TikTok sends that title from its server, so no in-app label was read for this language
+The accounts TikTok suggests you follow no longer take up rows in the Inbox. An empty Following tab no longer shows Trending creators either.	TikTok'un takip etmen için önerdiği hesaplar artık Gelen Kutusu'nda satır kaplamaz. Boş bir Takip Edilenler sekmesi de artık trend içerik üreticilerini göstermez.
 Hide suggested accounts	Önerilen hesapları gizle
 Hide suggestions on the search page	Arama sayfasındaki önerileri gizle
 Hide surveys	Anketleri gizle

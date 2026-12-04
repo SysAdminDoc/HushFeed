@@ -9,6 +9,8 @@ import static org.junit.Assert.assertTrue;
 import android.app.Activity;
 import android.os.Looper;
 import android.text.Spanned;
+import android.text.TextUtils;
+import android.text.method.SingleLineTransformationMethod;
 import android.text.style.AbsoluteSizeSpan;
 import android.util.TypedValue;
 import android.view.View;
@@ -210,12 +212,12 @@ public class FollowStatusTest {
             Settings.SHOW_FOLLOW_STATUS.save(true);
             FollowStatus.onHeaderText(handle, info);
             idle();
-            assertEquals("Follows you · 1,234 videos", label.getText().toString());
+            assertEquals("Follows you\n1,234 videos", label.getText().toString());
 
             info.userStaticsInfo.awemeCount = 1;
             FollowStatus.onHeaderText(handle, info);
             idle();
-            assertEquals("Follows you · 1 video", label.getText().toString());
+            assertEquals("Follows you\n1 video", label.getText().toString());
 
             // Your own profile has no follow label, but its count shows.
             SignedInUser.idForTests = JANUARY_2020;
@@ -271,7 +273,7 @@ public class FollowStatusTest {
             idle();
             TextView label = (TextView) names.getChildAt(1);
             assertEquals(FollowStatus.LABEL_TAG, label.getTag());
-            assertEquals("Follows you · 146 videos", label.getText().toString());
+            assertEquals("Follows you\n146 videos", label.getText().toString());
             assertCount(label, "146 videos", 36);
             assertEquals("the rest of the line keeps its size", 36f * 0.85f, label.getTextSize(), 0.01f);
 
@@ -287,7 +289,7 @@ public class FollowStatusTest {
             LocalProfileCounts.boundCount(new Object(), 0, 97_400_000, "", number);
             idle();
             assertCount(label, "146 videos", 40);
-            assertEquals("Follows you · 146 videos", label.getText().toString());
+            assertEquals("Follows you\n146 videos", label.getText().toString());
             assertEquals(36f * 0.85f, label.getTextSize(), 0.01f);
 
             // The next profile's label knows the size already.
@@ -295,7 +297,7 @@ public class FollowStatusTest {
             info.userStaticsInfo.awemeCount = 1;
             FollowStatus.onHeaderText(handle, info);
             idle();
-            assertEquals("Doesn't follow you back · 1 video", label.getText().toString());
+            assertEquals("Doesn't follow you back\n1 video", label.getText().toString());
             assertCount(label, "1 video", 40);
 
             // A label with no count has nothing to size.
@@ -308,6 +310,77 @@ public class FollowStatusTest {
                     ? ((Spanned) plain).getSpans(0, plain.length(), AbsoluteSizeSpan.class).length : 0);
         } finally {
             Locale.setDefault(locale);
+        }
+    }
+
+    /**
+     * #519: follow status, the join month and the count at the stat words' size ran past the
+     * avatar on one line, which cut the count to "37…". The count now takes a line of its own,
+     * still at the stat size with the rest at the label's, and the label stops being one line so
+     * nothing in it is cut. A label of the count alone (@tiktok) or of no count stays one line.
+     */
+    @Test public void theVideoCountTakesALineOfItsOwnAfterTheRest() {
+        Locale locale = Locale.getDefault();
+        Locale.setDefault(Locale.US);
+        TimeZone.setDefault(TimeZone.getTimeZone("UTC"));
+        try {
+            Settings.SHOW_JOIN_DATE.save(true);
+            Settings.SHOW_PROFILE_VIDEO_COUNT.save(true);
+            LinearLayout header = column();
+            TextView handle = text(header, "@nasa");
+            handle.setTextSize(TypedValue.COMPLEX_UNIT_PX, 36f);
+            CommonInfo info = info(JANUARY_2020, "nasa", 1, 0);
+            info.userStaticsInfo.awemeCount = 376;
+            String joined = "Joined " + FollowStatus.joinMonth(JANUARY_2020, System.currentTimeMillis(),
+                    Locale.US, TimeZone.getDefault());
+
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            assertEquals(2, header.getChildCount());
+            TextView label = (TextView) header.getChildAt(1);
+            assertEquals("Doesn't follow you back · " + joined + "\n376 videos", label.getText().toString());
+            assertCount(label, "376 videos", 36);
+            assertEquals("the rest keeps the label's size", 36f * 0.85f, label.getTextSize(), 0.01f);
+            assertLines(label, true);
+
+            // The count alone, as on @tiktok's page or your own: the one line it was.
+            Settings.SHOW_FOLLOW_STATUS.save(false);
+            Settings.SHOW_JOIN_DATE.save(false);
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            assertEquals("376 videos", label.getText().toString());
+            assertCount(label, "376 videos", 36);
+            assertLines(label, false);
+
+            // Both parts back on: the same label takes the second line again.
+            Settings.SHOW_FOLLOW_STATUS.save(true);
+            Settings.SHOW_JOIN_DATE.save(true);
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            assertEquals("Doesn't follow you back · " + joined + "\n376 videos", label.getText().toString());
+            assertLines(label, true);
+
+            // No count: one line, cut at its end if it must be, as before #519.
+            Settings.SHOW_PROFILE_VIDEO_COUNT.save(false);
+            FollowStatus.onHeaderText(handle, info);
+            idle();
+            assertEquals("Doesn't follow you back · " + joined, label.getText().toString());
+            assertLines(label, false);
+            assertEquals(2, header.getChildCount());
+        } finally {
+            Locale.setDefault(locale);
+        }
+    }
+
+    /** A label of two lines keeps its line break and is never cut to one; any other is one line. */
+    private static void assertLines(TextView label, boolean two) {
+        if (two) {
+            assertTrue("a two-line label shows every line", label.getMaxLines() > 1);
+            assertNull("its line break isn't turned into a space", label.getTransformationMethod());
+        } else {
+            assertEquals(1, label.getMaxLines());
+            assertTrue(label.getTransformationMethod() instanceof SingleLineTransformationMethod);
+            assertEquals(TextUtils.TruncateAt.END, label.getEllipsize());
         }
     }
 

@@ -122,14 +122,21 @@ public final class FollowStatus {
         return headerText(context, label, month, null);
     }
 
-    /** As above, with how many videos the profile has last ("22 videos"), or none for null (#519). */
+    /**
+     * As above, with how many videos the profile has last ("22 videos"), or none for null (#519).
+     * The count gets a line of its own after anything else, since at the stat words' size it no
+     * longer fits beside the follow label and the join month before the avatar.
+     */
     @Nullable
     static String headerText(Context context, @Nullable String label, @Nullable String month,
                              @Nullable Integer videos) {
         StringBuilder text = new StringBuilder();
         if (label != null) text.append(L10n.t(context, label));
         if (month != null) append(text, L10n.f(context, JOINED, month));
-        if (videos != null && videos >= 0) append(text, videoText(context, videos));
+        if (videos != null && videos >= 0) {
+            if (text.length() > 0) text.append('\n');
+            text.append(videoText(context, videos));
+        }
         return text.length() == 0 ? null : text.toString();
     }
 
@@ -517,7 +524,6 @@ public final class FollowStatus {
         if (view == null) {
             view = new TextView(anchor.getContext());
             view.setTag(tag);
-            view.setSingleLine(true);
             view.setEllipsize(TextUtils.TruncateAt.END);
             LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -538,6 +544,10 @@ public final class FollowStatus {
                 Color.red(color), Color.green(color), Color.blue(color)));
         view.setTextSize(TypedValue.COMPLEX_UNIT_PX, anchor.getTextSize() * 0.85f);
         view.setTypeface(anchor.getTypeface());
+        // One line, cut at the end if it must, unless the video count has its own line after
+        // the rest (#519): then every line shows whole and a long first line wraps.
+        boolean lines = TextUtils.indexOf(label, '\n') >= 0;
+        if (lines == (view.getMaxLines() == 1)) view.setSingleLine(!lines);
         view.setText(label);
         view.setVisibility(View.VISIBLE);
         return view;

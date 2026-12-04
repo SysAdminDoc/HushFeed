@@ -7,6 +7,7 @@
  */
 package app.morphe.extension.tiktok.settings.preference;
 
+import android.app.AlertDialog;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -43,8 +44,42 @@ public final class RiskNoticePreference extends Preference {
     static final String GOT_IT = "Got it";
     /** Tags the Got it button, for a test to find. */
     static final String BUTTON_TAG = "hushfeed_risk_notice_got_it";
+    /** The About row that shows the notice again. */
+    static final String AGAIN_KEY = "hushfeed_risk_notice_again";
+    static final String AGAIN_SUMMARY = "Read the warning from the top of these settings again";
 
     private final Runnable dismiss;
+
+    /**
+     * The last row of About Hushfeed: the notice again, for whoever tapped Got it without reading
+     * it, since Got it takes the card off the top for good. It changes no setting, so the card
+     * stays off. The same row HushGram's About has (SysAdminDoc/HushGram, AboutCategory).
+     */
+    static Preference againRow(Context context) {
+        Preference row = new Preference(context);
+        row.setKey(AGAIN_KEY);
+        row.setPersistent(false);
+        row.setTitle(L10n.t(context, TITLE));
+        row.setSummary(L10n.t(context, AGAIN_SUMMARY));
+        row.setOnPreferenceClickListener(preference -> {
+            showAgain(context);
+            return true;
+        });
+        return row;
+    }
+
+    /** The card's words in a dialog, as HushGram's showRiskNotice puts them. */
+    static void showAgain(Context context) {
+        if (SettingsUi.dialogOpen(AGAIN_KEY, context)) return;
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setTitle(L10n.t(context, TITLE))
+                .setMessage(L10n.t(context, SUMMARY))
+                .setPositiveButton(L10n.t(context, "OK"), (target, which) -> target.dismiss())
+                .create();
+        dialog.show();
+        SettingsUi.dialogOpened(AGAIN_KEY, context, dialog);
+        SettingsUi.styleStandardAlertDialog(dialog);
+    }
 
     public RiskNoticePreference(Context context, Runnable dismiss) {
         super(context);

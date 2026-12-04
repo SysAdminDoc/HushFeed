@@ -3842,3 +3842,5 @@ What to do	Cosa fare
 Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	Apri l'avviso di sospensione in TikTok e tocca Fai ricorso. Se non c'è più, vai in Impostazioni e privacy, poi Segnala un problema, e chiedi una revisione. Metti in pausa Hushfeed mentre aspetti.
 # context: Link row under What to do, opens TikTok's help article on support.tiktok.com
 TikTok's help page for banned accounts	Pagina di assistenza di TikTok sugli account sospesi
+# context: Settings, About: the summary of the row that shows the risk notice (Your account could get banned) again, in a dialog, after Got it took it off the top of Hushfeed settings
+Read the warning from the top of these settings again	Rileggi l'avviso in cima a queste impostazioni

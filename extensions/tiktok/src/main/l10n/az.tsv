@@ -3842,3 +3842,5 @@ What to do	Nə etməli
 Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and privacy, then Report a problem, and ask for a review. Pause Hushfeed while you wait.	TikTok-da bloklama bildirişini açın və Appeal düyməsinə toxunun. Bildiriş yoxdursa, Settings and privacy, sonra Report a problem bölməsinə keçin və yoxlama istəyin. Gözləyərkən Hushfeed-i durdurun.
 # context: Link row under What to do, opens TikTok's help article on support.tiktok.com
 TikTok's help page for banned accounts	TikTok-un bloklanmış hesablar üçün kömək səhifəsi
+# context: Settings, About: the summary of the row that shows the risk notice (Your account could get banned) again, in a dialog, after Got it took it off the top of Hushfeed settings
+Read the warning from the top of these settings again	Bu ayarların yuxarısındakı xəbərdarlığı yenidən oxu

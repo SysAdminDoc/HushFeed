@@ -15,7 +15,7 @@ final class L10nTranslationsTr {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6806);
+        Map<String, String> table = new HashMap<>(6808);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4331,6 +4331,8 @@ final class L10nTranslationsTr {
                 "Okundu bilgileri gizli");
         table.put("Read receipts shown",
                 "Okundu bilgileri gösteriliyor");
+        table.put("Read the warning from the top of these settings again",
+                "Bu ayarların en üstündeki uyarıyı yeniden oku");
         table.put("Read-only list. Accounts won't be opened or unblocked.",
                 "Salt okunur liste. Hesaplar açılmaz ve engelleri kaldırılmaz.");
         table.put("Reading",
@@ -4377,11 +4379,11 @@ final class L10nTranslationsTr {
                 "Kayıt dosyaları silindi");
         table.put("Recording files need recovery",
                 "Kayıt dosyalarının kurtarılması gerekiyor");
-        table.put("Recording quality",
-                "Kayıt kalitesi");
     }
 
     private static void fill35(Map<String, String> table) {
+        table.put("Recording quality",
+                "Kayıt kalitesi");
         table.put("Recording quality: %1$s",
                 "Kayıt kalitesi: %1$s");
         table.put("Recording stopped early. Saved to %1$s",
@@ -4500,11 +4502,11 @@ final class L10nTranslationsTr {
                 "TikTok istediğinde değerleri değiştir");
         table.put("Replay a story from the start when it ends instead of moving to the next one. Tap or swipe to move on.",
                 "Bir hikaye bitince sonrakine geçmek yerine baştan oynatır. İlerlemek için dokunun veya kaydırın.");
-        table.put("Replay in the background",
-                "Arka planda yeniden oynat");
     }
 
     private static void fill36(Map<String, String> table) {
+        table.put("Replay in the background",
+                "Arka planda yeniden oynat");
         table.put("Report a newer phone to effects",
                 "Efektlere daha yeni bir telefon bildir");
         table.put("Report a newer phone to game LIVE",
@@ -4623,11 +4625,11 @@ final class L10nTranslationsTr {
                 "SOCKS5");
         table.put("STEM",
                 "STEM");
-        table.put("Safety Center",
-                "Güvenlik Merkezi");
     }
 
     private static void fill37(Map<String, String> table) {
+        table.put("Safety Center",
+                "Güvenlik Merkezi");
         table.put("Same as Download",
                 "İndir ile aynı");
         table.put("Same as Favorites grids",
@@ -4746,11 +4748,11 @@ final class L10nTranslationsTr {
                 "Paylaşım menüsünde Tüm profili kaydet");
         table.put("Save your likes from a TikTok data export",
                 "Beğenilerini TikTok veri dışa aktarımından kaydet");
-        table.put("Save, restore, reset and undo your settings",
-                "Ayarlarını kaydet, geri yükle, sıfırla ve geri al");
     }
 
     private static void fill38(Map<String, String> table) {
+        table.put("Save, restore, reset and undo your settings",
+                "Ayarlarını kaydet, geri yükle, sıfırla ve geri al");
         table.put("Saved",
                 "Kaydedildi");
         table.put("Saved %1$s",
@@ -4869,11 +4871,11 @@ final class L10nTranslationsTr {
                 "Ayar yedeği kaydediliyor");
         table.put("Saving the cover",
                 "Kapak kaydediliyor");
-        table.put("Saving the frame",
-                "Kare kaydediliyor");
     }
 
     private static void fill39(Map<String, String> table) {
+        table.put("Saving the frame",
+                "Kare kaydediliyor");
         table.put("Saving the live photo's clip",
                 "Canlı fotoğraf klibi kaydediliyor");
         table.put("Saving the profile picture",
@@ -4992,11 +4994,11 @@ final class L10nTranslationsTr {
                 "Şimdi gönder");
         table.put("Send links to another app",
                 "Bağlantıları başka bir uygulamaya gönder");
-        table.put("Sending feedback",
-                "Geri bildirim gönderme");
     }
 
     private static void fill40(Map<String, String> table) {
+        table.put("Sending feedback",
+                "Geri bildirim gönderme");
         table.put("Sending the message",
                 "Mesaj gönderiliyor");
         table.put("Sends TikTok's feed, search, comments and other app traffic through the proxy below. Videos and LIVE streams still connect directly. Saves and short-link lookups from Hushfeed also connect directly, after their own address checks. Other apps aren't affected.",
@@ -5115,11 +5117,11 @@ final class L10nTranslationsTr {
                 "Önce en kısa");
         table.put("Show",
                 "Göster");
-        table.put("Show @username beside a video instead of the display name the creator chose.",
-                "Videonun yanında içerik üreticisinin seçtiği görünen ad yerine @kullanıcıadı göster.");
     }
 
     private static void fill41(Map<String, String> table) {
+        table.put("Show @username beside a video instead of the display name the creator chose.",
+                "Videonun yanında içerik üreticisinin seçtiği görünen ad yerine @kullanıcıadı göster.");
         table.put("Show Block sound on sound pages",
                 "Ses sayfalarında Sesi engelle düğmesini göster");
         table.put("Show See translation",
@@ -5238,11 +5240,11 @@ final class L10nTranslationsTr {
                 "Yorumun zamanından sonra yorum yazanın hesabında ayarlı ülkeyi göster. TikTok'un ülke göndermediği hesaplardan gelen yorumlar olduğu gibi kalır.");
         table.put("Show the country a video was posted from next to the creator's name.",
                 "Videonun paylaşıldığı ülkeyi içerik üreticisinin adının yanında göster.");
-        table.put("Show the country and date under the caption",
-                "Ülkeyi ve tarihi açıklamanın altında göster");
     }
 
     private static void fill42(Map<String, String> table) {
+        table.put("Show the country and date under the caption",
+                "Ülkeyi ve tarihi açıklamanın altında göster");
         table.put("Show the country as a flag",
                 "Ülkeyi bayrakla göster");
         table.put("Show the current spoken caption while the other controls are hidden.",
@@ -5361,11 +5363,11 @@ final class L10nTranslationsTr {
                 "LIVE düğmelerinin boyutu");
         table.put("Size of the buttons on videos",
                 "Videolardaki düğmelerin boyutu");
-        table.put("Skip TikTok's setup screens",
-                "TikTok'un kurulum ekranlarını atla");
     }
 
     private static void fill43(Map<String, String> table) {
+        table.put("Skip TikTok's setup screens",
+                "TikTok'un kurulum ekranlarını atla");
         table.put("Skip content warnings",
                 "İçerik uyarılarını atla");
         table.put("Skip promo lines",
@@ -5484,11 +5486,11 @@ final class L10nTranslationsTr {
                 "Etkinlik sayfasını böl");
         table.put("Stack the buttons above TikTok's own on the right, starting over the avatar. They follow the column instead of staying where you dragged them.",
                 "Düğmeleri sağdaki TikTok düğmelerinin üstüne, avatarın üzerinden başlayarak dizer. Sürüklediğin yerde kalmak yerine sütunu takip ederler.");
-        table.put("Standard",
-                "Standart");
     }
 
     private static void fill44(Map<String, String> table) {
+        table.put("Standard",
+                "Standart");
         table.put("Start LIVEs at",
                 "LIVE'ları şu kalitede başlat");
         table.put("Start each new video at your default. A manual choice lasts until the video changes.",
@@ -5607,11 +5609,11 @@ final class L10nTranslationsTr {
                 "Önerilen %1$s hesap kapatıldıktan sonra durdu");
         table.put("Stopped after dismissing one suggested account",
                 "Önerilen bir hesap kapatıldıktan sonra durdu");
-        table.put("Stopped because you left the list",
-                "Listeden çıktığın için durdu");
     }
 
     private static void fill45(Map<String, String> table) {
+        table.put("Stopped because you left the list",
+                "Listeden çıktığın için durdu");
         table.put("Stopped because you left the profile",
                 "Profilden çıktığın için durdu");
         table.put("Stopped before anyone was read",
@@ -5730,11 +5732,11 @@ final class L10nTranslationsTr {
                 "%1$s kalitesine geçildi");
         table.put("System",
                 "Sistem");
-        table.put("System and other notices",
-                "Sistem ve diğer bildirimler");
     }
 
     private static void fill46(Map<String, String> table) {
+        table.put("System and other notices",
+                "Sistem ve diğer bildirimler");
         table.put("Tag saved videos with their details",
                 "Kaydedilen videolara ayrıntılarını etiket olarak yaz");
         table.put("Take Hushfeed out of TikTok's Settings and privacy. To open these settings, press and hold For You at the top of the feed, or Home if Long-press Home for Hushfeed settings is on. If neither press can open them, the row stays.",
@@ -5853,11 +5855,11 @@ final class L10nTranslationsTr {
                 "Bu dosyada %1$s videodan fazlası var. Hiçbir şey geri yüklenmedi.");
         table.put("That file was saved by a newer Hushfeed. Update Hushfeed, then try again.",
                 "Bu dosya Hushfeed'in daha yeni bir sürümüyle kaydedilmiş. Hushfeed'i güncelleyip tekrar deneyin.");
-        table.put("That folder name has a character Android doesn't allow. Use letters, numbers, spaces or dashes.",
-                "Bu klasör adında Android'in izin vermediği bir karakter var. Harf, rakam, boşluk veya kısa çizgi kullan.");
     }
 
     private static void fill47(Map<String, String> table) {
+        table.put("That folder name has a character Android doesn't allow. Use letters, numbers, spaces or dashes.",
+                "Bu klasör adında Android'in izin vermediği bir karakter var. Harf, rakam, boşluk veya kısa çizgi kullan.");
         table.put("That is %1$d minutes today",
                 "Bugün %1$d dakika etti");
         table.put("That is %1$d videos today",
@@ -5976,11 +5978,11 @@ final class L10nTranslationsTr {
                 "Tanılama raporu henüz kaydedilemedi. Birazdan yeniden dene.");
         table.put("The diagnostic report couldn't be saved. Try again.",
                 "Tanılama raporu kaydedilemedi. Yeniden dene.");
-        table.put("The end of the random window. If it's earlier than When to send, the window runs past midnight.",
-                "Rastgele aralığın sonu. Ne zaman gönderilsin saatinden önceyse aralık gece yarısını geçer.");
     }
 
     private static void fill48(Map<String, String> table) {
+        table.put("The end of the random window. If it's earlier than When to send, the window runs past midnight.",
+                "Rastgele aralığın sonu. Ne zaman gönderilsin saatinden önceyse aralık gece yarısını geçer.");
         table.put("The export wasn't saved. Try again.",
                 "Dışa aktarma kaydedilmedi. Tekrar dene.");
         table.put("The feed capture is still being saved",
@@ -6099,11 +6101,11 @@ final class L10nTranslationsTr {
                 "Ayar yedeği reddedildi. Hiçbir şey değiştirilmedi.");
         table.put("The small window's button opens",
                 "Küçük penceredeki düğme şunu açar");
-        table.put("The smallest value is above the largest",
-                "En küçük değer en büyük değerden yüksek");
     }
 
     private static void fill49(Map<String, String> table) {
+        table.put("The smallest value is above the largest",
+                "En küçük değer en büyük değerden yüksek");
         table.put("The song couldn't be looked up. Try again.",
                 "Şarkı aranamadı. Tekrar deneyin.");
         table.put("The sound couldn't be saved. Try again.",
@@ -6222,11 +6224,11 @@ final class L10nTranslationsTr {
                 "Bu videoda tanınacak bir ses yok");
         table.put("This video has no sound to save",
                 "Bu videonun kaydedilecek sesi yok");
-        table.put("This video is already saved",
-                "Bu video zaten kayıtlı");
     }
 
     private static void fill50(Map<String, String> table) {
+        table.put("This video is already saved",
+                "Bu video zaten kayıtlı");
         table.put("This video's sound has no title to look for",
                 "Bu videonun sesinin aranacak bir başlığı yok");
         table.put("Three at once",
@@ -6345,11 +6347,11 @@ final class L10nTranslationsTr {
                 "TikTok bazen telefonunun hızını çok bellek kullanabilen bir arka plan işleminde test eder. Bu, testin başlamasını engeller. Zaten çalışan bir test, TikTok yeniden başlayınca biter.");
         table.put("TikTok starts as a new phone after the restart. Tap again to cancel.",
                 "TikTok yeniden başlatmadan sonra yeni bir telefon gibi açılır. İptal etmek için tekrar dokun.");
-        table.put("TikTok stopped answering before the end of the list, so the file is partial.",
-                "TikTok listenin sonuna gelmeden yanıt vermeyi bıraktı, bu yüzden dosya eksik.");
     }
 
     private static void fill51(Map<String, String> table) {
+        table.put("TikTok stopped answering before the end of the list, so the file is partial.",
+                "TikTok listenin sonuna gelmeden yanıt vermeyi bıraktı, bu yüzden dosya eksik.");
         table.put("TikTok stopped loading more posts",
                 "TikTok daha fazla gönderi yüklemeyi bıraktı");
         table.put("TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.",
@@ -6468,11 +6470,11 @@ final class L10nTranslationsTr {
                 "Taşımak için Sağ sütunun üstüne diz ayarını kapat");
         table.put("Turn off double tap to react",
                 "Tepki için çift dokunmayı kapat");
-        table.put("Turn off haptics",
-                "Dokunsal titreşimi kapat");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("Turn off haptics",
+                "Dokunsal titreşimi kapat");
         table.put("Turn off push notifications",
                 "Anlık bildirimleri kapat");
         table.put("Turn off screen transitions",
@@ -6591,11 +6593,11 @@ final class L10nTranslationsTr {
                 "Bilinmiyor (TikTok göndermedi)");
         table.put("Unknown resolution",
                 "Bilinmeyen çözünürlük");
-        table.put("Unlikes every video one after another. A date range goes by the video's post date.",
-                "Her videonun beğenisini sırayla geri alır. Tarih aralığı videonun yayın tarihine göre seçilir.");
     }
 
     private static void fill53(Map<String, String> table) {
+        table.put("Unlikes every video one after another. A date range goes by the video's post date.",
+                "Her videonun beğenisini sırayla geri alır. Tarih aralığı videonun yayın tarihine göre seçilir.");
         table.put("Unlock",
                 "Kilidi aç");
         table.put("Unlock TikTok",
@@ -6714,11 +6716,11 @@ final class L10nTranslationsTr {
                 "Video kimliği kopyalandı");
         table.put("Video and details saved to %1$s",
                 "Video ve ayrıntılar %1$s konumuna kaydedildi");
-        table.put("Video bitrate limit",
-                "Video bit hızı sınırı");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Video bitrate limit",
+                "Video bit hızı sınırı");
         table.put("Video destination",
                 "Video kayıt konumu");
         table.put("Video download codec",
@@ -6837,11 +6839,11 @@ final class L10nTranslationsTr {
                 "Biri bir mesajı geri aldığında, mesaj kaybolmak yerine sohbetinizde kalır. Kendi geri aldığınız mesajlar yine de kaldırılır.");
         table.put("When the budget runs out, the video on screen plays to its end before the hold starts, and you can't swipe to another video meanwhile. If the fade already dimmed the feed, the hold starts right away. Needs a hold. It waits %1$d minutes at most.",
                 "Bütçe bittiğinde ekrandaki video, bekletme başlamadan önce sonuna kadar oynar ve bu sırada başka bir videoya kaydıramazsın. Karartma akışı zaten karartmışsa bekletme hemen başlar. Bir bekletme gerekir. En fazla %1$d dakika bekler.");
-        table.put("When the video without the watermark can't be fetched, save TikTok's own watermarked copy instead and say so. It's the size TikTok's own save uses, so it may be smaller than the quality you picked.",
-                "Filigransız video alınamazsa onun yerine TikTok'un kendi filigranlı kopyasını kaydet ve bunu söyle. Boyutu TikTok'un kendi kaydetmesinin kullandığı boyuttur, bu yüzden seçtiğin kaliteden küçük olabilir.");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("When the video without the watermark can't be fetched, save TikTok's own watermarked copy instead and say so. It's the size TikTok's own save uses, so it may be smaller than the quality you picked.",
+                "Filigransız video alınamazsa onun yerine TikTok'un kendi filigranlı kopyasını kaydet ve bunu söyle. Boyutu TikTok'un kendi kaydetmesinin kullandığı boyuttur, bu yüzden seçtiğin kaliteden küçük olabilir.");
         table.put("When to send",
                 "Ne zaman gönderilsin");
         table.put("When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later.",
@@ -6960,11 +6962,11 @@ final class L10nTranslationsTr {
                 "YouTube Music açılmadı. Kendin açıp sesi ara.");
         table.put("YouTube Music isn't installed",
                 "YouTube Music yüklü değil");
-        table.put("Your Long press choice runs only on the left and right thirds of the video. A press in the middle still opens TikTok's own menu. It needs a Long press choice other than TikTok default.",
-                "Uzun basma seçimin yalnızca videonun sol ve sağ üçte birinde çalışır. Ortada basmak yine TikTok'un kendi menüsünü açar. Uzun basma için TikTok varsayılanı dışında bir seçim gerekir.");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("Your Long press choice runs only on the left and right thirds of the video. A press in the middle still opens TikTok's own menu. It needs a Long press choice other than TikTok default.",
+                "Uzun basma seçimin yalnızca videonun sol ve sağ üçte birinde çalışır. Ortada basmak yine TikTok'un kendi menüsünü açar. Uzun basma için TikTok varsayılanı dışında bir seçim gerekir.");
         table.put("Your TikTok account changed. Choose the file again for this account.",
                 "TikTok hesabınız değişti. Bu hesap için dosyayı yeniden seçin.");
         table.put("Your account changed. Close this list and open it again.",

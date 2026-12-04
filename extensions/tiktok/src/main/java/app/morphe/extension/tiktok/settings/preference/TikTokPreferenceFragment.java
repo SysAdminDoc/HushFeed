@@ -2457,6 +2457,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         addReleaseNotes(context, screen);
         screen.addPreference(new MorpheTikTokAboutPreference(context));
         screen.addPreference(new LicensesPreference(context));
+        screen.addPreference(RiskNoticePreference.againRow(context));
     }
 
     private Preference addFeatureGateLab(PreferenceScreen screen) {

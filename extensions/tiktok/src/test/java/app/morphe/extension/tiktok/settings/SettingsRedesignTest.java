@@ -53,6 +53,7 @@ import org.robolectric.annotation.GraphicsMode;
 public class SettingsRedesignTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
     private static final String RISK_NOTICE = "hushfeed_risk_notice";
+    private static final String RISK_AGAIN = "hushfeed_risk_notice_again";
     private static final String RISK_LINE = "TikTok can see this. Using it can get your account suspended.";
     private final Map<Field, Boolean> statuses = new LinkedHashMap<>();
 
@@ -134,6 +135,54 @@ public class SettingsRedesignTest {
 
             TikTokPreferenceFragment again = attach(activity, null);
             assertNull("the notice came back after Got it", again.findPreference(RISK_NOTICE));
+        }
+    }
+
+    /**
+     * After Got it, About Hushfeed still has the notice: its last row shows the same words in a
+     * dialog and turns nothing back on. While the notice still shows, About has the row too.
+     */
+    @Test public void aboutReadsTheNoticeAgainAfterGotIt() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            Settings.RISK_NOTICE_DISMISSED.save(true);
+            TikTokPreferenceFragment home = attach(activity, null);
+            assertNull("the notice stays off the top", home.findPreference(RISK_NOTICE));
+            Preference about = home.findPreference("hub_about");
+            assertTrue(about.getOnPreferenceClickListener().onPreferenceClick(about));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Preference again = home.findPreference(RISK_AGAIN);
+            assertNotNull("About has no row for the notice", again);
+            assertSame("the row isn't in About", about, again.getParent());
+            assertEquals("Your account could get banned", String.valueOf(again.getTitle()));
+            assertEquals("Read the warning from the top of these settings again", String.valueOf(again.getSummary()));
+            assertFalse(again.isPersistent());
+            assertTrue("the row isn't on screen in About", positionOf(list(home), RISK_AGAIN) >= 0);
+
+            assertTrue(again.getOnPreferenceClickListener().onPreferenceClick(again));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            android.app.AlertDialog shown = org.robolectric.shadows.ShadowAlertDialog.getLatestAlertDialog();
+            assertNotNull("a tap showed nothing", shown);
+            assertTrue(shown.isShowing());
+            assertEquals("Your account could get banned", String.valueOf(Shadows.shadowOf(shown).getTitle()));
+            String message = String.valueOf(Shadows.shadowOf(shown).getMessage());
+            assertTrue("not the notice's words: " + message,
+                    message.startsWith("TikTok doesn't allow changed versions of its app like this one")
+                            && message.endsWith("try Hushfeed on a spare account first."));
+            assertTrue("reading it again turned the notice back on", Settings.RISK_NOTICE_DISMISSED.get());
+            assertNull(home.findPreference(RISK_NOTICE));
+            shown.dismiss();
+
+            Settings.RISK_NOTICE_DISMISSED.save(false);
+            TikTokPreferenceFragment fresh = attach(activity, null);
+            assertNotNull("the notice on top", fresh.findPreference(RISK_NOTICE));
+            Preference freshAbout = fresh.findPreference("hub_about");
+            assertTrue(freshAbout.getOnPreferenceClickListener().onPreferenceClick(freshAbout));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertNotNull("and About has it too", fresh.findPreference(RISK_AGAIN));
+        } finally {
+            Settings.RISK_NOTICE_DISMISSED.save(false);
         }
     }
 

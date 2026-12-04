@@ -161,8 +161,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
                         context,
                         "Keep likes on this phone",
                         "A like you give a video stays on this phone. The heart turns red, but TikTok "
-                                + "isn't told, so the creator never sees it and it isn't on your "
-                                + "profile. Needs Ghost mode on.",
+                                + "isn't told, so the creator never sees it. Your own Liked videos "
+                                + "tab shows it first, on this phone only. Needs Ghost mode on.",
                         Settings.GHOST_LOCAL_LIKES
                 ));
                 addPreference(new LocalLikesPreference(context));

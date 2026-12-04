@@ -429,8 +429,8 @@ final class L10nTranslationsBg {
                 "Добро място да спреш, ако искаш.");
         table.put("A green square in the top corner while TikTok has the camera open, and an orange diamond while it records sound. They go when the access ends.",
                 "Зелен квадрат в горния ъгъл, докато TikTok държи камерата отворена, и оранжев ромб, докато записва звук. Изчезват, когато достъпът приключи.");
-        table.put("A like you give a video stays on this phone. The heart turns red, but TikTok isn't told, so the creator never sees it and it isn't on your profile. Needs Ghost mode on.",
-                "Харесването, което даваш на видео, остава на този телефон. Сърцето става червено, но TikTok не разбира, така че създателят никога не го вижда и то не е в профила ти. Изисква включен „Режим призрак“.");
+        table.put("A like you give a video stays on this phone. The heart turns red, but TikTok isn't told, so the creator never sees it. Your own Liked videos tab shows it first, on this phone only. Needs Ghost mode on.",
+                "Харесването, което даваш на видео, остава на този телефон. Сърцето става червено, но TikTok не разбира, така че създателят никога не го вижда. Видеото се показва първо в раздела с харесани видеа в профила ти, само на този телефон. Изисква включен „Режим призрак“.");
         table.put("A link to one video opens just that video, and the feed won't swipe past it. It swipes again once another video plays, like after a refresh or a tap on Following, or when you come back to TikTok after %1$d minutes or more away. Auto-advance doesn't move on from it either.",
                 "Линк към едно видео отваря само това видео и лентата не се плъзга след него. Плъзгането се връща, щом тръгне друго видео, например след опресняване или докосване на „Следвате“, или когато се върнеш в TikTok след %1$d или повече минути. „Автоматично продължаване“ също не минава нататък от него.");
         table.put("A list is already being read",

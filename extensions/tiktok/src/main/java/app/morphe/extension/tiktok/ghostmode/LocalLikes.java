@@ -37,10 +37,11 @@ import java.util.concurrent.ConcurrentHashMap;
  * Keep likes on this phone. While Ghost mode and its Keep likes on this phone switch are on, a
  * like you give a video is answered in TikTok's network layer, right where it would be sent, the
  * way TikTok's server answers one it took. The heart turns red and nothing goes out, so the
- * creator isn't told and the video stays off your profile's Liked tab. The video is kept on the
- * phone for the signed-in account, and TikTok's own read of a video's like
+ * creator isn't told and TikTok's server never puts the video on your profile's Liked tab. The
+ * video is kept on the phone for the signed-in account, and TikTok's own read of a video's like
  * ({@code Aweme.getUserDigg}) answers liked for it from then on, so the heart is still red when
- * TikTok loads the video again.
+ * TikTok loads the video again. Your own Liked tab shows it first on this phone
+ * ({@link KeptLikesTab}).
  *
  * <p>Unliking a kept video takes it off the phone, and that unlike is answered here too. Any
  * other unlike goes out, since TikTok has that like. So does a like while the switch is off,
@@ -196,6 +197,7 @@ public final class LocalLikes {
             if (aid == null || aid.isEmpty()) return;
             if (value != 0) {
                 noteDetails(aid, aweme);
+                KeptLikesTab.remember(aid, aweme);
                 return;
             }
             load();

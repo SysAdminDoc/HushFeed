@@ -42,7 +42,7 @@ import java.util.Set;
  * Those rows are locked: the picker says so and never saves them, and nothing asks TikTok for
  * the episode another way, since the whole of it is what TikTok sells.
  */
-final class DramaEpisodes {
+public final class DramaEpisodes {
     static final String PATH = "/tiktok/v1/paid_content/collection/video";
     static final int PAGE_SIZE = 20;
     /** At most this many pages a drama: 600 episodes. */
@@ -293,10 +293,11 @@ final class DramaEpisodes {
 
     /**
      * Any post by its id, from the same one-post reply, for a save that starts from an id alone
-     * (a data export's likes). Null when TikTok sends no post for it: the creator deleted it or
-     * made it private. A request that fails throws, so it isn't taken for a missing post.
+     * (a data export's likes, a like kept on the phone for your Liked tab). Null when TikTok sends
+     * no post for it: the creator deleted it or made it private. A request that fails throws, so
+     * it isn't taken for a missing post.
      */
-    static Object post(String id) throws Exception {
+    public static Object post(String id) throws Exception {
         Map<String, String> query = new LinkedHashMap<>();
         query.put("aweme_id", id);
         String json = source().get(DETAIL_PATH, query);

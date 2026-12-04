@@ -20,6 +20,8 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.live.ENTER_ROOM_CONFIG
 import app.morphe.patches.tiktok.interaction.live.LIVE_PLAY_FRAGMENT
 import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerprint
+import app.morphe.patches.tiktok.interaction.publishdate.LikedListRequestFingerprint
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.isTikTokLite
@@ -36,11 +38,15 @@ import app.morphe.util.getReference
 import app.morphe.util.numberOfParameterRegisters
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10t
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
 // The classes each reporter lives in, a suffix like /Name;, shared by its fingerprint and the
 // narrowed search below.
@@ -463,6 +469,59 @@ internal fun MutableMethod.noteLikeChanges() {
     addInstructions(0, "invoke-static {p0, p1}, $LOCAL_LIKES_EXTENSION->setUserDigg(Ljava/lang/Object;I)V")
 }
 
+internal const val KEPT_LIKES_TAB_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/KeptLikesTab;"
+private const val KEPT_LIKES_FEED_LIST = "Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;"
+private const val KEPT_LIKES_DATE_JUMP = "Lapp/morphe/extension/tiktok/feed/LikedJump;"
+
+/**
+ * TikTok's Liked list request for kept likes on your own Liked tab (#615), on a declared build
+ * always and elsewhere where it's found. Throws by name when the request no longer returns its
+ * list, so nothing is written for a moved one.
+ */
+internal fun <M : Method> planKeptLikesTab(request: M?): M? {
+    if (request == null) return null
+    val code = request.implementation?.instructions?.toList()
+        ?: throw PatchException("Ghost mode: TikTok's Liked list request has no body.")
+    if (code.none { it.opcode == Opcode.RETURN_OBJECT }) {
+        throw PatchException("Ghost mode: TikTok's Liked list request returns no list.")
+    }
+    return request
+}
+
+/**
+ * Kept likes on your own Liked tab (#615). The Liked list request hands what it was asked for to
+ * the extension at its start, after Jump to a date's cursor where that's in, so the extension
+ * reads the cursor the request goes out with. Its p1 to p9 are the user id, the secure user id,
+ * the type, the wide cursor, the count, the two invalid-item counts and whether TikTok calls the
+ * page your own, a boolean taken as an int. Each `return-object` becomes a goto to one trailing
+ * block per register, past every try range, that hands the list to the extension, which puts the
+ * kept likes first in place, and returns it, so every label and handler stays where it was.
+ */
+internal fun MutableMethod.showKeptLikesOnLikedTab() {
+    val code = implementation ?: throw PatchException("Ghost mode: TikTok's Liked list request has no body.")
+    val returns = code.instructions.withIndex()
+        .filter { it.value.opcode == Opcode.RETURN_OBJECT }
+        .map { it.index to (it.value as OneRegisterInstruction).registerA }
+    val merge = ImmutableMethodReference(KEPT_LIKES_TAB_EXTENSION, "likedList", listOf(KEPT_LIKES_FEED_LIST), "V")
+    val blocks = returns.map { it.second }.distinct().associateWith { register ->
+        val block = code.instructions.size
+        code.addInstruction(BuilderInstruction3rc(Opcode.INVOKE_STATIC_RANGE, register, 1, merge))
+        code.addInstruction(BuilderInstruction11x(Opcode.RETURN_OBJECT, register))
+        block
+    }
+    returns.forEach { (index, register) ->
+        code.replaceInstruction(index, BuilderInstruction10t(Opcode.GOTO, code.newLabelForIndex(blocks.getValue(register))))
+    }
+    val instructions = code.instructions.toList()
+    val jumped = instructions.getOrNull(0)?.takeIf { it.opcode == Opcode.INVOKE_STATIC_RANGE }
+        ?.getReference<MethodReference>()?.let { it.definingClass == KEPT_LIKES_DATE_JUMP && it.name == "cursor" } == true &&
+        instructions.getOrNull(1)?.opcode == Opcode.MOVE_RESULT_WIDE
+    addInstructions(
+        if (jumped) 2 else 0,
+        "invoke-static/range { p1 .. p9 }, $KEPT_LIKES_TAB_EXTENSION->likedListAsked(Ljava/lang/String;Ljava/lang/String;IJIIII)V",
+    )
+}
+
 /**
  * The two coroutine bodies that send TikTok's activity status report (/tiktok/v1/activity_status/
  * report, the call that lights the green dot and "Active now" for your friends). The regular
@@ -552,6 +611,13 @@ val ghostModePatch = bytecodePatch(
         // Checked here so nothing is written for a moved send; planned again once the hold is in.
         planLocalLikeAnswer(lancet)
         val (likeRead, likeWrite) = planLikeState(mutableClassDefBy(AWEME).methods)
+        val likedList = planKeptLikesTab(
+            if (packageMetadata.versionName in declaredVersions()) LikedListRequestFingerprint.method
+            else LikedListRequestFingerprint.methodOrNull,
+        )
+        if (likedList == null) {
+            println("[Ghost mode] Kept likes stay off the Liked tab on ${packageMetadata.versionName}: no Liked list request found.")
+        }
         val roomResume = LivePlayFragmentResumeFingerprint.method
         val roomLeave = LiveRoomLeaveFingerprint.method
         val roomEnters = LiveRoomEnterFingerprint.matchAllOrNull().orEmpty().map { it.method }
@@ -653,6 +719,8 @@ val ghostModePatch = bytecodePatch(
         lancet.answerLikesLocally(planLocalLikeAnswer(lancet))
         likeRead.readKeptLikes()
         likeWrite.noteLikeChanges()
+        // And your own Liked tab shows the kept likes first, on this phone only (#615).
+        likedList?.showKeptLikesOnLikedTab()
         // TikTok takes the held enter as a failed one and leaves the room for the next LIVE.
         // The page stays when the failed enter was one Ghost mode held for its room.
         roomLeave.guardAtEntry(

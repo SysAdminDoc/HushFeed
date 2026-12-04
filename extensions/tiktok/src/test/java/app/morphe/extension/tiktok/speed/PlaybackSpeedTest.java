@@ -132,6 +132,9 @@ public class PlaybackSpeedTest {
             assertThrows(IllegalArgumentException.class, () -> PlaybackSpeedPatch.parseMenuSpeeds(value));
         }
     }
+    // The window the decor is measured to below: Robolectric's default one is 470 px tall, and
+    // the visible-rect check clips to the window, not to the hand-measured decor.
+    @Config(qualifiers = "w480dp-h960dp-night-mdpi")
     @Test public void speedOnlyPatchExposesControlsAndSavesFromActualSettingsScreen() throws Exception {
         try (var owner = Robolectric.buildActivity(app.morphe.extension.tiktok.captions.CaptionToolsTest.CaptionActivity.class).setup().visible()) {
             var activity = owner.get();
@@ -178,7 +181,8 @@ public class PlaybackSpeedTest {
             View shown = list.getChildAt(position - list.getFirstVisiblePosition());
             assertNotNull("Default speed was not laid out for its capture", shown);
             assertTrue(shown.isShown());
-            assertTrue(shown.getGlobalVisibleRect(new android.graphics.Rect()));
+            assertTrue("Default speed is clipped away: " + chain(shown),
+                    shown.getGlobalVisibleRect(new android.graphics.Rect()));
             app.morphe.extension.tiktok.UiCapture.save(decor, "playback-speed-settings.png");
         }
     }
@@ -296,5 +300,19 @@ public class PlaybackSpeedTest {
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             assertEquals("3", Settings.HOLD_SPEED.get());
         }
+    }
+
+    /** Each view from {@code view} up with its bounds, padding and scroll, for a failure message. */
+    private static String chain(View view) {
+        StringBuilder out = new StringBuilder();
+        for (Object at = view; at instanceof View; at = ((View) at).getParent()) {
+            View one = (View) at;
+            out.append(" < ").append(one.getClass().getSimpleName())
+                    .append(String.format(java.util.Locale.ROOT, "[%d,%d %dx%d pad %d/%d scroll %d clip %s]",
+                            one.getLeft(), one.getTop(), one.getWidth(), one.getHeight(), one.getPaddingTop(),
+                            one.getPaddingBottom(), one.getScrollY(),
+                            one instanceof android.view.ViewGroup && ((android.view.ViewGroup) one).getClipToPadding()));
+        }
+        return out.toString();
     }
 }

@@ -232,7 +232,9 @@ public class SettingsSearchLocationTest {
         row = visible(list, position(list, Settings.BLOCK_ADVERTISING_ID.key));
         assertTrue(row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null));
         settle();
-        assertFalse(row.isAttachedToWindow());
+        // It left the list. A row the list keeps to reuse still says it's attached, so the
+        // stale action has to be refused by the missing list, not by the window.
+        assertNull("the located row is still in the list", row.getParent());
         assertFalse(row.performAccessibilityAction(AccessibilityNodeInfo.ACTION_LONG_CLICK, null));
         assertFalse(Settings.BLOCK_ADVERTISING_ID.get());
     }
@@ -414,7 +416,16 @@ public class SettingsSearchLocationTest {
                     View highlighted =
                             original.getChildAt(target - original.getFirstVisiblePosition());
                     assertTrue(hasOverlay(highlighted));
-                    int other = Math.min(target + 1, original.getCount() - 1);
+                    // Another row of the found row's kind, which the list hands its view to.
+                    android.widget.ListAdapter rows = original.getAdapter();
+                    int other = -1;
+                    for (int candidate = 0; candidate < original.getCount() && other < 0; candidate++) {
+                        if (candidate != target
+                                && rows.getItemViewType(candidate) == rows.getItemViewType(target)) {
+                            other = candidate;
+                        }
+                    }
+                    assertTrue("no other row of the found row's kind", other >= 0);
                     recycled[0] = original.getAdapter().getView(other, highlighted, original);
                     assertSame(highlighted, recycled[0]);
                     assertFalse(hasOverlay(recycled[0]));

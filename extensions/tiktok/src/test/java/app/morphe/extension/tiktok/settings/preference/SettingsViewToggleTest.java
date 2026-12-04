@@ -56,7 +56,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * The row under the search switches the home page between pages folded under their rows and every
+ * The row after Report a problem switches the home page between pages folded under their rows and every
  * page open in one list, and the choice comes back on the next open, paused or not. The restart
  * bar and the search sit on the cards' 18 dp side line.
  */
@@ -220,12 +220,14 @@ public class SettingsViewToggleTest {
         }
     }
 
-    @Test public void theToggleSitsUnderTheSearchAndNamesTheViewATapGives() {
+    @Test public void theToggleFollowsReportAProblemAndNamesTheViewATapGives() {
         openHome();
         Preference toggle = keyed(SettingsViewTogglePreference.KEY);
-        int search = position(keyed("action_search_settings"));
-        assertEquals("the toggle isn't right under the search", search + 1, position(toggle));
-        assertTrue("the toggle isn't above the first page", position(toggle) < position(pages().get(0)));
+        assertEquals("the toggle isn't right under Report a problem",
+                position(keyed(TikTokPreferenceFragment.REPORT_PROBLEM_KEY)) + 1, position(toggle));
+        List<SettingsMenuPreference> pages = pages();
+        assertTrue("the toggle isn't under the categories",
+                position(toggle) > position(pages.get(pages.size() - 1)));
         assertEquals("Show all settings as a list", String.valueOf(toggle.getTitle()));
         assertNotNull("the toggle has no icon", toggle.getIcon());
         assertTrue("a tap switches in place", ((SettingsViewTogglePreference) toggle).actsOnTap());
@@ -238,7 +240,8 @@ public class SettingsViewToggleTest {
         assertTrue("the toggle isn't drawn as a page row", background instanceof InsetDrawable);
         InsetDrawable inset = (InsetDrawable) background;
         inset.setBounds(0, 0, row.getWidth(), row.getHeight());
-        assertEquals("the toggle isn't full bleed", -dp(1), inset.getDrawable().getBounds().left);
+        assertEquals("the toggle isn't a card on the cards' side margin", dp(ScreenColors.CARD_SIDE_DP),
+                inset.getDrawable().getBounds().left);
     }
 
     @Test public void aTapShowsEveryPageOpenAndATapBackFoldsThem() {
@@ -247,8 +250,11 @@ public class SettingsViewToggleTest {
 
         tap(keyed(SettingsViewTogglePreference.KEY));
         assertTrue("the list view wasn't saved", Settings.SETTINGS_AS_LIST.get());
-        assertEquals("Show settings by category",
+        assertEquals("Show categories as a grid",
                 String.valueOf(keyed(SettingsViewTogglePreference.KEY).getTitle()));
+        assertEquals("the way back to the categories isn't right under the search",
+                position(keyed("action_search_settings")) + 1,
+                position(keyed(SettingsViewTogglePreference.KEY)));
         assertEveryPageOpenInPlace();
 
         tap(keyed(SettingsViewTogglePreference.KEY));
@@ -264,7 +270,7 @@ public class SettingsViewToggleTest {
         pause.setAccessible(true);
         pause.invoke(null, HushfeedPause.Reason.SWITCH);
         openHome();
-        assertEquals("Show settings by category",
+        assertEquals("Show categories as a grid",
                 String.valueOf(keyed(SettingsViewTogglePreference.KEY).getTitle()));
         assertEveryPageOpenInPlace();
     }

@@ -169,23 +169,18 @@ public class SettingsActionFlowTest {
         assertEquals(0, fragment.getFragmentManager().getBackStackEntryCount());
     }
 
-    @Test public void searchOpenedFromAnExpandedLowerCategoryKeepsItsVisibleInputAcrossResultUpdates() {
+    @Test public void searchOpenedFromLowDownALongPageKeepsItsVisibleInputAcrossResultUpdates() {
         TikTokPreferenceFragment fragment = attach(new Bundle());
-        SettingsMenuPreference backup = (SettingsMenuPreference) fragment.findPreference("section_backup");
-        assertNotNull(backup);
-        assertTrue(backup.getOnPreferenceClickListener().onPreferenceClick(backup));
+        SettingsMenuPreference feedScreen = (SettingsMenuPreference) fragment.findPreference("section_interface");
+        assertNotNull(feedScreen);
+        assertTrue(feedScreen.getOnPreferenceClickListener().onPreferenceClick(feedScreen));
         settle(fragment);
-        assertTrue(backup.isExpanded());
+        assertTrue(feedScreen.isExpanded());
 
         ListView list = fragment.getView().findViewById(android.R.id.list);
-        int backupPosition = -1;
-        for (int position = 0; position < list.getCount(); position++) {
-            if (list.getItemAtPosition(position) == backup) backupPosition = position;
-        }
-        assertTrue(backupPosition > 0);
-        list.setSelection(backupPosition);
+        list.setSelection(list.getCount() - 1);
         settle(fragment);
-        assertTrue("the lower category was never scrolled into view", list.getFirstVisiblePosition() > 0);
+        assertTrue("the page was never scrolled down", list.getFirstVisiblePosition() > 0);
 
         Preference entry = fragment.findPreference("action_search_settings");
         assertTrue(entry instanceof SettingsSearchEntryPreference);
@@ -198,7 +193,7 @@ public class SettingsActionFlowTest {
         assertTrue("opening search did not focus the visible field; focusable=" + input.isFocusable()
                 + " enabled=" + input.isEnabled() + " touch=" + input.isInTouchMode()
                 + " descendantMode=" + list.getDescendantFocusability(), input.hasFocus());
-        assertFalse(backup.isExpanded());
+        assertFalse(feedScreen.isExpanded());
 
         for (String query : new String[]{"speed", "comment", "zzq_no_such_setting_zzq", ""}) {
             input.setText(query);
@@ -224,7 +219,7 @@ public class SettingsActionFlowTest {
         assertEquals(0, fragment.getFragmentManager().getBackStackEntryCount());
         assertTrue(fragment.closeInlineSearch());
         settle(fragment);
-        assertTrue("closing search lost the expanded lower category", backup.isExpanded());
+        assertTrue("ending the search left the page it started on", feedScreen.isExpanded());
     }
 
     /** #232: the empty box lists earlier searches, and each one runs again or goes away. */

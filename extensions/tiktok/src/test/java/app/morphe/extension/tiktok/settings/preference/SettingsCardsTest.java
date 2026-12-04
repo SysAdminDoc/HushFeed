@@ -63,10 +63,11 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * The main page's rows run full bleed with no corners. A section opens under its row as one inset
- * card, rounded where it starts and ends and split by its headings, and the search's results sit
- * on the same card. Every row leads with a decorative icon, and only a row that opens something
- * ends in a chevron. Text still wraps at twice the size.
+ * Every row sits on a card inset 18 dp from the sides, the main page's as well as a page's,
+ * rounded where the card starts and ends. A category opens as its own page, its rows on one card
+ * that its headings split, About folds open under its row, and the search's results sit on the
+ * same card. Every row leads with a decorative icon, and only a row that opens something ends in
+ * a chevron. Text still wraps at twice the size.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w360dp-h640dp-night-mdpi")
@@ -151,6 +152,24 @@ public class SettingsCardsTest {
         layoutPage();
     }
 
+    /** Closes what [tap] opened: Back on a category's page, a second tap on About. */
+    private void close(SettingsMenuPreference section) {
+        if (section.opensPage()) {
+            assertTrue(page.closeInlineSearch());
+            layoutPage();
+        } else tap(section);
+        assertFalse(section.getTitle() + " stayed open", section.isExpanded());
+    }
+
+    /** Where [wanted] is on the page, or -1. */
+    private int indexOf(Object wanted) {
+        ListAdapter adapter = adapter();
+        for (int position = 0; position < adapter.getCount(); position++) {
+            if (adapter.getItem(position) == wanted) return position;
+        }
+        return -1;
+    }
+
     /** Row [position], drawn by the page's own adapter at the page's width. */
     private View render(int position) {
         ListView list = list();
@@ -165,7 +184,7 @@ public class SettingsCardsTest {
         return render(position(row));
     }
 
-    /** Every section that opens in place under its row on the main page, About included. */
+    /** Every row on the main page that opens a page or folds open under itself, About included. */
     private List<SettingsMenuPreference> sections() {
         List<SettingsMenuPreference> sections = new ArrayList<>();
         ListAdapter adapter = adapter();
@@ -200,6 +219,10 @@ public class SettingsCardsTest {
             if (splitsCard(item)) {
                 if (!run.isEmpty()) runs.add(run);
                 run = new ArrayList<>();
+            } else if (startsOwnCard(item)) {
+                if (!run.isEmpty()) runs.add(run);
+                run = new ArrayList<>();
+                run.add(position);
             } else run.add(position);
         }
         if (!run.isEmpty()) runs.add(run);
@@ -209,6 +232,21 @@ public class SettingsCardsTest {
     private static boolean splitsCard(Object item) {
         return item instanceof SectionHeadingPreference || item instanceof PreferenceCategory
                 || item instanceof SettingsStatusPreference || item instanceof SettingsHeaderPreference;
+    }
+
+    /** Reset to defaults ends a page on a card of its own. */
+    private static boolean startsOwnCard(Object item) {
+        return item instanceof Preference
+                && TikTokPreferenceFragment.RESET_PAGE_KEY.equals(((Preference) item).getKey());
+    }
+
+    /**
+     * Whether the row at [position] opens its card. On a page the head is no card, so the first
+     * row under it opens one. About's first row carries on the card of About's own row.
+     */
+    private boolean opensCard(SettingsMenuPreference section, int run, int index, int position) {
+        if (index > 0) return false;
+        return run > 0 || section.opensPage() || position != position(section) + 1;
     }
 
     private static Drawable unwrapped(View row) {
@@ -258,39 +296,65 @@ public class SettingsCardsTest {
         return colors.getColorForState(new int[0], 0);
     }
 
-    @Test public void theMainPageRunsFullBleedRowsWithNoCorners() {
+    @Test public void theMainPageSitsOnInsetCardsRoundedWhereEachEnds() {
         openHome();
+        int corner = dp(ScreenColors.CARD_RADIUS_DP);
         for (String key : new String[]{"section_playback", TikTokPreferenceFragment.REPORT_PROBLEM_KEY,
                 TikTokPreferenceFragment.SUPPORT_KEY}) {
             View row = render(keyed(key));
             GradientDrawable card = card(row);
-            for (float radius : card.getCornerRadii()) assertEquals(key + " has corners", 0f, radius, 0f);
             assertEquals("the card takes the page's colours", ScreenColors.DARK.card,
                     card.getColor().getDefaultColor());
             Rect bounds = cardBounds(row);
-            assertEquals(key + "'s side stroke shows", -dp(1), bounds.left);
-            assertEquals(row.getWidth() + dp(1), bounds.right);
-            assertEquals("rows meet on one hairline", -dp(1), bounds.top);
-            assertEquals(row.getHeight(), bounds.bottom);
-            assertEquals(dp(20), row.getPaddingStart());
-            assertEquals(dp(20), row.getPaddingEnd());
-            assertEquals(dp(6), row.getPaddingTop());
-            assertEquals(dp(6), row.getPaddingBottom());
-            assertEquals(dp(52), row.getMinimumHeight());
-            assertTrue(row.getHeight() >= dp(52));
+            assertEquals(key + " isn't on the 18 dp line", dp(ScreenColors.CARD_SIDE_DP), bounds.left);
+            assertEquals(row.getWidth() - dp(ScreenColors.CARD_SIDE_DP), bounds.right);
+            assertEquals("the text starts where the header's logo does",
+                    dp(SettingsHeader.SIDE_DP), row.getPaddingStart());
+            assertEquals(dp(SettingsHeader.SIDE_DP), row.getPaddingEnd());
+            assertEquals(dp(56), row.getMinimumHeight());
+            assertTrue(row.getHeight() >= dp(56));
             TextView title = row.findViewById(android.R.id.title);
-            assertEquals(sp(15), title.getTextSize(), 0.01f);
+            assertEquals(sp(16), title.getTextSize(), 0.01f);
             TextView summary = row.findViewById(android.R.id.summary);
             if (summary != null && summary.getVisibility() == View.VISIBLE) {
                 assertEquals(sp(12), summary.getTextSize(), 0.01f);
             }
         }
+        // Report a problem and Support are cards of their own: rounded all round, air outside.
+        for (String key : new String[]{TikTokPreferenceFragment.REPORT_PROBLEM_KEY,
+                TikTokPreferenceFragment.SUPPORT_KEY}) {
+            View row = render(keyed(key));
+            for (float radius : card(row).getCornerRadii()) assertEquals(key + "'s corners", corner, radius, 0f);
+            Rect bounds = cardBounds(row);
+            assertEquals(dp(4), bounds.top);
+            assertEquals(row.getHeight() - dp(4), bounds.bottom);
+            assertEquals(dp(10), row.getPaddingTop());
+            assertEquals(dp(10), row.getPaddingBottom());
+        }
+        // Two categories under one heading share a card and meet square, on one hairline.
+        ListAdapter adapter = adapter();
+        int joined = -1;
+        for (int position = 1; position < adapter.getCount() && joined < 0; position++) {
+            if (isCategory(adapter.getItem(position)) && isCategory(adapter.getItem(position - 1))) joined = position;
+        }
+        assertTrue("no two categories in a row", joined > 0);
+        View row = render(joined);
+        assertEquals("rows meet on one hairline", -dp(1), cardBounds(row).top);
+        float[] corners = card(row).getCornerRadii();
+        for (int c = 0; c < 4; c++) assertEquals("a row inside a card has top corners", 0f, corners[c], 0f);
+        assertEquals(dp(6), row.getPaddingTop());
+    }
+
+    private static boolean isCategory(Object item) {
+        return item instanceof SettingsMenuPreference
+                && String.valueOf(((Preference) item).getKey()).startsWith("section_");
     }
 
     @Test @Config(sdk = {23, 34})
     public void everySectionOpensAsOneInsetCardThatItsHeadingsSplit() {
         openHome();
         boolean radii = Build.VERSION.SDK_INT >= 24;
+        int corner = dp(ScreenColors.CARD_RADIUS_DP);
         int headings = 0;
         int rows = 0;
         for (SettingsMenuPreference section : sections()) {
@@ -299,9 +363,10 @@ public class SettingsCardsTest {
             List<List<Integer>> runs = runs(section);
             assertFalse(section.getTitle() + " opened empty", runs.isEmpty());
             headings += runs.size() - 1;
-            for (List<Integer> run : runs) {
+            for (int r = 0; r < runs.size(); r++) {
+                List<Integer> run = runs.get(r);
                 for (int i = 0; i < run.size(); i++, rows++) {
-                    boolean first = i == 0;
+                    boolean first = opensCard(section, r, i, run.get(i));
                     boolean last = i == run.size() - 1;
                     View row = render(run.get(i));
                     String name = section.getTitle() + " > " + ((Preference) adapter().getItem(run.get(i))).getTitle();
@@ -312,8 +377,8 @@ public class SettingsCardsTest {
                     assertEquals(name + "'s bottom", row.getHeight() - (last ? dp(4) : 0), bounds.bottom);
                     if (radii) {
                         float[] corners = card(row).getCornerRadii();
-                        for (int c = 0; c < 4; c++) assertEquals(name + "'s top corners", first ? dp(10) : 0, corners[c], 0f);
-                        for (int c = 4; c < 8; c++) assertEquals(name + "'s bottom corners", last ? dp(10) : 0, corners[c], 0f);
+                        for (int c = 0; c < 4; c++) assertEquals(name + "'s top corners", first ? corner : 0, corners[c], 0f);
+                        for (int c = 4; c < 8; c++) assertEquals(name + "'s bottom corners", last ? corner : 0, corners[c], 0f);
                     }
                     assertEquals(name, dp(30), row.getPaddingStart());
                     assertEquals(name, dp(30), row.getPaddingEnd());
@@ -329,8 +394,7 @@ public class SettingsCardsTest {
                     }
                 }
             }
-            tap(section);
-            assertFalse(section.isExpanded());
+            close(section);
         }
         assertTrue("too few rows to mean anything: " + rows, rows > 100);
         assertTrue("no heading split a card", headings > 0);
@@ -370,40 +434,45 @@ public class SettingsCardsTest {
 
     @Test public void onlyARowThatOpensSomethingEndsInAChevron() {
         openHome();
-        SettingsMenuPreference playback = (SettingsMenuPreference) keyed("section_playback");
-        View closed = render(playback);
-        assertEquals("a closed section points down", 1, chevronDrawable(closed).direction);
-        ImageView slot = chevron(closed);
+        View category = render(keyed("section_playback"));
+        assertEquals("a category's row points on to its page", 0, chevronDrawable(category).direction);
+        ImageView slot = chevron(category);
         assertEquals(dp(16), slot.getLayoutParams().width);
         assertEquals(dp(24), slot.getLayoutParams().height);
         assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, slot.getImportantForAccessibility());
-        assertEquals(ScreenColors.DARK.summary, chevronDrawable(closed).color);
-        tap(playback);
-        assertEquals("an open one points up", -1, chevronDrawable(render(playback)).direction);
+        assertEquals(ScreenColors.DARK.summary, chevronDrawable(category).color);
+
+        SettingsMenuPreference about = (SettingsMenuPreference) keyed("hub_about");
+        assertEquals("About folded points down", 1, chevronDrawable(render(about)).direction);
+        tap(about);
+        assertEquals("About open points up", -1, chevronDrawable(render(about)).direction);
+        close(about);
 
         assertEquals("a link points on", 0,
                 chevronDrawable(render(keyed(TikTokPreferenceFragment.REPORT_PROBLEM_KEY))).direction);
 
-        SwitchPreference toggle = null;
-        ListPreference picker = null;
+        boolean toggleSeen = false;
+        boolean pickerSeen = false;
         for (SettingsMenuPreference section : sections()) {
-            if (!section.isExpanded()) tap(section);
+            if (toggleSeen && pickerSeen) break;
+            tap(section);
             Set<Object> inside = new HashSet<>();
             addDescendants(section, inside);
             for (Object item : inside) {
-                if (toggle == null && item instanceof SwitchPreference && ((Preference) item).isEnabled()) {
-                    toggle = (SwitchPreference) item;
+                if (indexOf(item) < 0) continue;
+                if (!toggleSeen && item instanceof SwitchPreference && ((Preference) item).isEnabled()) {
+                    assertNull("a switch says what it does with its switch", chevron(render((Preference) item)));
+                    toggleSeen = true;
                 }
-                if (picker == null && item instanceof ListPreference && ((Preference) item).isSelectable()) {
-                    picker = (ListPreference) item;
+                if (!pickerSeen && item instanceof ListPreference && ((Preference) item).isSelectable()) {
+                    assertEquals("a picker opens its choices", 0, chevronDrawable(render((Preference) item)).direction);
+                    pickerSeen = true;
                 }
             }
-            if (toggle != null && picker != null) break;
+            close(section);
         }
-        assertNotNull(toggle);
-        assertNotNull(picker);
-        assertNull("a switch says what it does with its switch", chevron(render(toggle)));
-        assertEquals("a picker opens its choices", 0, chevronDrawable(render(picker)).direction);
+        assertTrue("no switch to look at", toggleSeen);
+        assertTrue("no picker to look at", pickerSeen);
     }
 
     @Test public void theChevronIsMirroredForARightToLeftReader() {
@@ -427,10 +496,10 @@ public class SettingsCardsTest {
         assertTrue("an open section's points up", points[3] < points[1]);
     }
 
-    @Test public void everyRowLeadsWithADecorativeIconInTheHeadingColour() {
+    @Test public void everyRowLeadsWithADecorativeIconInItsCategorysColour() {
         openHome();
         int rows = 0;
-        SwitchPreference toggle = null;
+        boolean toggleSeen = false;
         for (SettingsMenuPreference section : sections()) {
             assertNotNull(section.getTitle() + " has no icon", section.getIcon());
             tap(section);
@@ -438,33 +507,43 @@ public class SettingsCardsTest {
                 for (int position : run) {
                     Preference row = (Preference) adapter().getItem(position);
                     assertNotNull(section.getTitle() + " > " + row.getTitle() + " has no icon", row.getIcon());
-                    if (toggle == null && row instanceof SwitchPreference) toggle = (SwitchPreference) row;
+                    // A switch TikTok can see wears the red mark in place of its icon (SettingsRedesignTest).
+                    if (!toggleSeen && row instanceof SwitchPreference && !RowMarks.marked(row)) {
+                        ImageView icon = render(position).findViewById(android.R.id.icon);
+                        assertNotNull(icon);
+                        assertEquals(View.VISIBLE, icon.getVisibility());
+                        assertEquals("the icon is decoration", View.IMPORTANT_FOR_ACCESSIBILITY_NO,
+                                icon.getImportantForAccessibility());
+                        assertNull(icon.getContentDescription());
+                        assertIconSlot(icon, section.pageColor());
+                        toggleSeen = true;
+                    }
                     rows++;
                 }
             }
+            close(section);
         }
         assertTrue("too few rows to mean anything: " + rows, rows > 100);
+        assertTrue("no switch to look at", toggleSeen);
 
-        assertNotNull(toggle);
-        View row = render(toggle);
-        ImageView icon = row.findViewById(android.R.id.icon);
-        assertNotNull(icon);
-        assertEquals(View.VISIBLE, icon.getVisibility());
-        assertEquals("the icon is decoration", View.IMPORTANT_FOR_ACCESSIBILITY_NO, icon.getImportantForAccessibility());
-        assertNull(icon.getContentDescription());
-        assertIconSlot(icon);
-
-        View menu = render(keyed("section_playback"));
-        assertIconSlot(menu.findViewById(android.R.id.icon));
+        // A category's own row leads with its tile: the glyph in white on the category's colour.
+        SettingsMenuPreference playback = (SettingsMenuPreference) keyed("section_playback");
+        ImageView tile = render(playback).findViewById(android.R.id.icon);
+        assertEquals(dp(CategoryTiles.TILE_DP), tile.getLayoutParams().width);
+        assertEquals(dp(CategoryTiles.TILE_DP), tile.getLayoutParams().height);
+        assertEquals(Color.WHITE, tile.getImageTintList().getDefaultColor());
+        assertTrue("the tile has no colour", tile.getBackground() instanceof GradientDrawable);
+        assertEquals(playback.pageColor(), ((GradientDrawable) tile.getBackground()).getColor().getDefaultColor());
+        assertEquals(View.IMPORTANT_FOR_ACCESSIBILITY_NO, tile.getImportantForAccessibility());
     }
 
-    private void assertIconSlot(ImageView icon) {
+    private void assertIconSlot(ImageView icon, int colour) {
         assertEquals(dp(24), icon.getLayoutParams().width);
         assertEquals(dp(24), icon.getLayoutParams().height);
         assertEquals(ImageView.ScaleType.CENTER_INSIDE, icon.getScaleType());
         assertNull("the line icon has no tile", icon.getBackground());
         ColorStateList tint = icon.getImageTintList();
-        assertEquals(ScreenColors.DARK.heading, tint.getDefaultColor());
+        assertEquals(colour, tint.getDefaultColor());
         assertEquals("a disabled row's icon dims", 0x61, Color.alpha(disabled(tint)));
         View frame = (View) icon.getParent();
         assertEquals(dp(14), frame.getPaddingEnd());
@@ -597,7 +676,7 @@ public class SettingsCardsTest {
         openHome();
         View row = render(keyed("section_playback"));
         assertEquals(ScreenColors.LIGHT.card, card(row).getColor().getDefaultColor());
-        assertEquals(ScreenColors.LIGHT.heading,
+        assertEquals("the tile's glyph stays white", Color.WHITE,
                 ((ImageView) row.findViewById(android.R.id.icon)).getImageTintList().getDefaultColor());
         assertEquals(ScreenColors.LIGHT.summary, chevronDrawable(row).color);
         assertEquals(ScreenColors.LIGHT.title,

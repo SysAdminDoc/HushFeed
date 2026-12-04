@@ -136,7 +136,12 @@ public class ScreenColorsAccessibilityTest {
         }
     }
 
-    @Test public void theSwitchIsARoundedRectangleOnTheScaleInEveryState() {
+    /**
+     * Every switch is the Hush settings' pill (HushGram's ScreenColors): a 52 by 32 dp track with
+     * fully rounded ends, green while on in both looks, and a round 24 dp knob, white on the green
+     * and lighter than the grey track while off. A greyed switch shows both at half strength.
+     */
+    @Test public void theSwitchIsAPillWithARoundKnobInEveryState() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = owner.get();
             Utils.setContext(activity);
@@ -145,27 +150,26 @@ public class ScreenColorsAccessibilityTest {
                 ScreenColors look = dark ? ScreenColors.DARK : ScreenColors.LIGHT;
                 Switch control = new Switch(activity);
                 SettingsUi.styleSwitch(control);
-                assertEquals(dp(activity, 40), control.getSwitchMinWidth());
+                assertEquals(dp(activity, 52), control.getSwitchMinWidth());
                 int[][] states = {
                         {android.R.attr.state_enabled, android.R.attr.state_checked},
                         {android.R.attr.state_enabled},
                         {-android.R.attr.state_enabled, android.R.attr.state_checked},
                         {-android.R.attr.state_enabled}};
-                int[] tracks = {look.accent, look.switchOff, ScreenColors.half(look.accent),
+                int[] tracks = {SettingsUi.SWITCH_ON, look.switchOff, ScreenColors.half(SettingsUi.SWITCH_ON),
                         ScreenColors.half(look.switchOff)};
-                int[] thumbs = {look.onAccent, look.offThumb(), ScreenColors.half(look.onAccent),
+                int[] thumbs = {Color.WHITE, look.offThumb(), ScreenColors.half(Color.WHITE),
                         ScreenColors.half(look.offThumb())};
                 for (int i = 0; i < states.length; i++) {
                     GradientDrawable track = shape(control.getTrackDrawable(), states[i]);
                     GradientDrawable thumb = shape(control.getThumbDrawable(), states[i]);
-                    assertEquals("the track became a capsule", GradientDrawable.RECTANGLE, track.getShape());
-                    assertEquals(GradientDrawable.RECTANGLE, thumb.getShape());
-                    assertEquals(dp(activity, 6), track.getCornerRadius(), 0.01f);
-                    assertEquals(dp(activity, 4), thumb.getCornerRadius(), 0.01f);
-                    assertEquals(dp(activity, 40), track.getIntrinsicWidth());
-                    assertEquals(dp(activity, 24), track.getIntrinsicHeight());
-                    assertEquals(dp(activity, 20), thumb.getIntrinsicWidth());
-                    assertEquals(dp(activity, 20), thumb.getIntrinsicHeight());
+                    assertEquals(GradientDrawable.RECTANGLE, track.getShape());
+                    assertEquals("the track's ends aren't round", dp(activity, 16), track.getCornerRadius(), 0.01f);
+                    assertEquals("the knob isn't round", GradientDrawable.OVAL, thumb.getShape());
+                    assertEquals(dp(activity, 52), track.getIntrinsicWidth());
+                    assertEquals(dp(activity, 32), track.getIntrinsicHeight());
+                    assertEquals(dp(activity, 24), thumb.getIntrinsicWidth());
+                    assertEquals(dp(activity, 24), thumb.getIntrinsicHeight());
                     assertEquals("track colour in state " + i, tracks[i], track.getColor().getDefaultColor());
                     assertEquals("thumb colour in state " + i, thumbs[i], thumb.getColor().getDefaultColor());
                 }
@@ -174,17 +178,16 @@ public class ScreenColorsAccessibilityTest {
     }
 
     /**
-     * The knob sits 2 dp inside the track on every side in both positions. Switch draws its thumb
-     * from the track's top to its bottom, so the bare shapes sat flush with the track's end, and
-     * the light look's white knob on the white card (and the dark on-knob, black on the black
-     * card) read as a cut-off block.
+     * The knob sits 4 dp inside the track on every side in both positions. Switch draws its thumb
+     * from the track's top to its bottom, so a bare knob sat flush with the track's end, and the
+     * light look's white knob on the white card read as a cut-off block.
      */
     @Test public void theKnobSitsInsideTheTrackInBothPositions() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = owner.get();
             Utils.setContext(activity);
-            int gap = dp(activity, 2);
-            int knob = dp(activity, 20);
+            int gap = dp(activity, 4);
+            int knob = dp(activity, 24);
             for (boolean dark : new boolean[]{true, false}) {
                 Utils.setIsDarkModeEnabled(dark);
                 ScreenColors look = dark ? ScreenColors.DARK : ScreenColors.LIGHT;
@@ -199,16 +202,19 @@ public class ScreenColorsAccessibilityTest {
                     control.draw(new Canvas(bitmap));
                     Rect track = control.getTrackDrawable().getBounds();
                     String where = (dark ? "dark" : "light") + (checked ? " on" : " off");
-                    assertEquals(where + " track width", dp(activity, 40), track.width());
-                    assertEquals(where + " track height", dp(activity, 24), track.height());
+                    assertEquals(where + " track width", dp(activity, 52), track.width());
+                    assertEquals(where + " track height", dp(activity, 32), track.height());
                     int left = checked ? track.right - gap - knob : track.left + gap;
                     int middleX = left + knob / 2;
                     int middleY = track.top + gap + knob / 2;
-                    int trackColour = checked ? look.accent : look.switchOff;
-                    int knobColour = checked ? look.onAccent : look.offThumb();
+                    int trackColour = checked ? SettingsUi.SWITCH_ON : look.switchOff;
+                    int knobColour = checked ? Color.WHITE : look.offThumb();
+                    // A pixel in from the knob's round edge, which is drawn smoothed.
+                    int edge = dp(activity, 1);
                     assertEquals(where + " knob", knobColour, bitmap.getPixel(middleX, middleY));
+                    assertEquals(where + " knob's near edge", knobColour, bitmap.getPixel(left + edge, middleY));
                     assertEquals(where + " knob's far edge", knobColour,
-                            bitmap.getPixel(left + knob - 1, middleY));
+                            bitmap.getPixel(left + knob - 1 - edge, middleY));
                     assertEquals(where + " gap before the knob", trackColour,
                             bitmap.getPixel(left - gap / 2, middleY));
                     assertEquals(where + " gap after the knob", trackColour,

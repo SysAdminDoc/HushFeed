@@ -44,8 +44,8 @@ import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 
 /**
- * The main page opens on Hushfeed's icon, its name and the version line, centred, with nothing on
- * it to tap. It's there on the main page only, and a search keeps it.
+ * The main page opens on Hushfeed's logo at the start, with its name over the version line beside
+ * it, and nothing on it to tap. It's there on the main page only, and a search keeps it.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, qualifiers = "w360dp-h640dp-night-mdpi")
@@ -150,60 +150,64 @@ public class SettingsHeaderTest {
         ListView list = list(home);
         ImageView icon = list.findViewWithTag(SettingsHeader.ICON);
         assertNotNull("the header isn't on screen at the top", icon);
-        LinearLayout column = (LinearLayout) icon.getParent();
-        assertEquals(LinearLayout.VERTICAL, column.getOrientation());
-        assertEquals(Gravity.CENTER_HORIZONTAL, column.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK);
-        assertEquals(dp(column, 24), column.getPaddingLeft());
-        assertEquals(dp(column, 28), column.getPaddingTop());
-        assertEquals(dp(column, 24), column.getPaddingRight());
-        assertEquals(dp(column, 20), column.getPaddingBottom());
-        assertEquals(3, column.getChildCount());
+        // HushGram's header: the logo at the start of one row, the name over the version beside it.
+        LinearLayout row = (LinearLayout) icon.getParent();
+        assertEquals(LinearLayout.HORIZONTAL, row.getOrientation());
+        assertEquals(Gravity.CENTER_VERTICAL, row.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
+        assertEquals(32, SettingsHeader.SIDE_DP);
+        assertEquals(dp(row, 32), row.getPaddingStart());
+        assertEquals(dp(row, 12), row.getPaddingTop());
+        assertEquals(dp(row, 32), row.getPaddingEnd());
+        assertEquals(dp(row, 8), row.getPaddingBottom());
+        assertEquals(2, row.getChildCount());
 
-        assertSame(icon, column.getChildAt(0));
-        assertEquals(dp(icon, 64), icon.getWidth());
-        assertEquals(dp(icon, 64), icon.getHeight());
+        assertSame(icon, row.getChildAt(0));
+        assertEquals(dp(icon, 44), icon.getWidth());
+        assertEquals(dp(icon, 44), icon.getHeight());
         assertEquals(ImageView.ScaleType.FIT_CENTER, icon.getScaleType());
         assertEquals("the icon is decoration", View.IMPORTANT_FOR_ACCESSIBILITY_NO, icon.getImportantForAccessibility());
         assertNotNull(icon.getDrawable());
-        int iconMiddle = icon.getLeft() + icon.getWidth() / 2;
-        assertEquals("the icon isn't centred", column.getWidth() / 2, iconMiddle, 1);
+        assertEquals("the logo isn't in line with the cards' text", dp(icon, 32), icon.getLeft());
 
-        TextView name = (TextView) column.getChildAt(1);
+        LinearLayout text = (LinearLayout) row.getChildAt(1);
+        assertEquals(LinearLayout.VERTICAL, text.getOrientation());
+        assertEquals("the name isn't 12 dp past the logo", dp(text, 12), text.getLeft() - icon.getRight());
+        assertEquals("the text doesn't reach the end padding", row.getWidth() - dp(row, 32), text.getRight());
+        assertEquals("the text isn't centred on the logo", icon.getTop() + icon.getHeight() / 2,
+                text.getTop() + text.getHeight() / 2, 1);
+        assertEquals(2, text.getChildCount());
+
+        TextView name = (TextView) text.getChildAt(0);
         assertSame(name, list.findViewWithTag(SettingsHeader.NAME));
         assertEquals("Hushfeed", name.getText().toString());
-        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 32,
+        assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 22,
                 name.getResources().getDisplayMetrics()), name.getTextSize(), 0.01f);
-        assertEquals(Typeface.create("sans-serif-medium", Typeface.NORMAL), name.getTypeface());
-        assertEquals(Gravity.CENTER, name.getGravity());
+        assertEquals(Typeface.create("sans-serif", Typeface.BOLD), name.getTypeface());
+        assertEquals(View.TEXT_ALIGNMENT_VIEW_START, name.getTextAlignment());
         assertTrue("the name isn't a heading", name.isAccessibilityHeading());
-        assertTrue("the name doesn't wear the gradient", ShimmerTitle.wears(name));
-        assertEquals("the gradient lost its full strength", Color.WHITE, name.getCurrentTextColor());
+        assertFalse("the name wears a gradient", ShimmerTitle.wears(name));
+        assertEquals("the name isn't in the title colour", colors.title, name.getCurrentTextColor());
         assertLettersReadOn(name, colors == ScreenColors.DARK);
-        assertEquals(dp(name, 12), ((LinearLayout.LayoutParams) name.getLayoutParams()).topMargin);
-        assertEquals(dp(name, 12), name.getTop() - icon.getBottom());
-        assertEquals("the name isn't centred", column.getWidth() / 2, name.getLeft() + name.getWidth() / 2, 1);
+        assertEquals(0, name.getLeft());
+        assertEquals(1, name.getMaxLines());
+        assertEquals(android.text.TextUtils.TruncateAt.END, name.getEllipsize());
         assertNotNull(name.getLayout());
         assertEquals("the name was cut", 1, name.getLineCount());
 
-        TextView version = (TextView) column.getChildAt(2);
+        TextView version = (TextView) text.getChildAt(1);
         assertSame(version, list.findViewWithTag(SettingsHeader.VERSION));
-        assertEquals(dp(version, 4), ((LinearLayout.LayoutParams) version.getLayoutParams()).topMargin);
         assertEquals(TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 13,
                 version.getResources().getDisplayMetrics()), version.getTextSize(), 0.01f);
         assertEquals(colors.summary, version.getCurrentTextColor());
-        assertEquals(Gravity.CENTER, version.getGravity());
+        assertEquals(View.TEXT_ALIGNMENT_VIEW_START, version.getTextAlignment());
         // A test build has no bundle version, so there's nothing to name and no gap is left for it.
         assertEquals("", Utils.getPatchesReleaseVersion());
         assertEquals(View.GONE, version.getVisibility());
-        assertEquals(name.getBottom() + dp(column, 20), column.getHeight());
+        assertEquals(dp(row, 12) + icon.getHeight() + dp(row, 8), row.getHeight());
     }
 
-    /**
-     * The name, drawn between sweeps, in the gradient its ground calls for: light letters on the
-     * black page, dark ones on the light page.
-     */
+    /** The name as drawn: light letters on the black page, dark ones on the light page. */
     private static void assertLettersReadOn(TextView name, boolean dark) {
-        ShimmerTitle.frameFor(name, ShimmerTitle.DRIFT_MS);
         Bitmap drawn = Bitmap.createBitmap(name.getWidth(), name.getHeight(), Bitmap.Config.ARGB_8888);
         name.draw(new Canvas(drawn));
         int letters = 0;
@@ -213,7 +217,7 @@ public class SettingsHeaderTest {
                 if (Color.alpha(pixel) < 250) continue;
                 letters++;
                 float luminance = Color.luminance(pixel);
-                assertTrue("a letter in the other theme's gradient: " + Integer.toHexString(pixel),
+                assertTrue("a letter in the other theme's colour: " + Integer.toHexString(pixel),
                         dark ? luminance > 0.25f : luminance < 0.2f);
             }
         }

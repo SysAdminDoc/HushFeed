@@ -67,7 +67,8 @@ public class SettingsActivityRecreationTest {
         }
     }
 
-    @Test public void fontScaleRecreationPreservesEveryExpandedCategoryWithoutABackStack() {
+    /** A category opens as its own page in the same fragment, and a font change keeps it open. */
+    @Test public void fontScaleRecreationKeepsTheOpenPageWithoutABackStack() {
         try (var owner = Robolectric.buildActivity(SettingsActivity.class, settingsIntent()).setup().visible()) {
             SettingsActivity before = owner.get();
             settle(before);
@@ -77,9 +78,9 @@ public class SettingsActivityRecreationTest {
             clickMenu(before, "Downloads");
             TikTokPreferenceFragment section = currentPage(before);
             assertSame(home, section);
-            clickMenu(before, "Feed filter");
             assertTrue(group(section, "section_downloads").isExpanded());
-            assertTrue(group(section, "section_feed_filter").isExpanded());
+            assertFalse("another category stayed open under the page",
+                    group(section, "section_feed_filter").isExpanded());
             assertNotNull(section.findPreference("download_video_quality"));
             assertEquals(0, before.getFragmentManager().getBackStackEntryCount());
 
@@ -92,16 +93,20 @@ public class SettingsActivityRecreationTest {
             assertTrue("Android's saved fragment state never reached onCreate", after.receivedSavedState);
             assertEquals(1.5f, after.getResources().getConfiguration().fontScale, 0f);
             TikTokPreferenceFragment restored = currentPage(after);
-            assertTrue("recreation collapsed Downloads", group(restored, "section_downloads").isExpanded());
-            assertTrue("recreation collapsed Feed filter", group(restored, "section_feed_filter").isExpanded());
+            assertTrue("recreation closed the Downloads page", group(restored, "section_downloads").isExpanded());
             assertEquals("restored fragments lost their container", containerId, restored.getId());
             assertNotSame(section, restored);
             assertNotNull(restored.findPreference("download_video_quality"));
             assertSame(container(after), restored.getView().getParent());
             assertEquals(0, after.getFragmentManager().getBackStackEntryCount());
 
+            // Back closes the page onto the main page, then leaves; no fragment was pushed.
             after.onBackPressed();
-            assertTrue("expanded categories added a Back destination", after.isFinishing());
+            settle(after);
+            assertFalse("Back on a page left settings", after.isFinishing());
+            assertFalse(group(currentPage(after), "section_downloads").isExpanded());
+            after.onBackPressed();
+            assertTrue(after.isFinishing());
         }
     }
 
@@ -140,7 +145,7 @@ public class SettingsActivityRecreationTest {
         }
     }
 
-    @Test public void directSectionIntentExpandsItsCategoryOnTheWholeMainList() {
+    @Test public void aDirectSectionIntentOpensItsPageAndBackShowsTheMainPage() {
         Intent intent = settingsIntent().putExtra("morphe_settings_section", "FEED_FILTER");
         try (var owner = Robolectric.buildActivity(SettingsActivity.class, intent).setup().visible()) {
             SettingsActivity activity = owner.get();
@@ -148,9 +153,15 @@ public class SettingsActivityRecreationTest {
             assertTrue(activity.initialized);
             TikTokPreferenceFragment page = currentPage(activity);
             assertTrue(group(page, "section_feed_filter").isExpanded());
-            assertTrue(hasMenu(page, "Downloads"));
+            assertNotNull("the page has no chips", page.getView().findViewWithTag("hushfeed_category_strip"));
             assertSame(container(activity), page.getView().getParent());
             assertEquals(0, activity.getFragmentManager().getBackStackEntryCount());
+            activity.onBackPressed();
+            settle(activity);
+            assertFalse("Back on the page settings opened onto left settings", activity.isFinishing());
+            assertSame(page, currentPage(activity));
+            assertFalse(group(page, "section_feed_filter").isExpanded());
+            assertTrue(hasMenu(page, "Downloads"));
             activity.onBackPressed();
             assertTrue(activity.isFinishing());
         }
@@ -174,12 +185,14 @@ public class SettingsActivityRecreationTest {
             assertNotSame(pageContainer, banner);
 
             clickMenu(activity, "Downloads");
-            assertSame("the opened section covered the live Undo action", banner,
+            assertTrue(group(currentPage(activity), "section_downloads").isExpanded());
+            assertSame("the opened page covered the live Undo action", banner,
                     settingsSurface.getChildAt(settingsSurface.getChildCount() - 1));
 
-            clickMenu(activity, "Downloads");
+            assertTrue(backArrow(currentPage(activity)).performClick());
+            settle(activity);
             assertFalse(group(currentPage(activity), "section_downloads").isExpanded());
-            assertSame("the collapsed category covered the live Undo action", banner,
+            assertSame("the main page coming back covered the live Undo action", banner,
                     settingsSurface.getChildAt(settingsSurface.getChildCount() - 1));
 
             TextView undo = banner.findViewWithTag("hushfeed_settings_action_button");
@@ -189,8 +202,12 @@ public class SettingsActivityRecreationTest {
         }
     }
 
-    /** Category expansion never changes where the toolbar's Back goes. */
-    @Test public void theBackArrowLeavesDirectAndRestoredExpandedCategories() {
+    /**
+     * The toolbar's Back closes a category's page onto the main page, whether settings opened on
+     * it or a recreation brought it back, and leaves settings from the main page. Pages never add
+     * a fragment to the back stack.
+     */
+    @Test public void theBackArrowClosesADirectOrRestoredPageThenLeaves() {
         Intent direct = settingsIntent().putExtra("morphe_settings_section", "FEED_FILTER");
         try (var owner = Robolectric.buildActivity(SettingsActivity.class, direct).setup().visible()) {
             SettingsActivity activity = owner.get();
@@ -198,7 +215,11 @@ public class SettingsActivityRecreationTest {
             assertTrue(group(currentPage(activity), "section_feed_filter").isExpanded());
             assertEquals(0, activity.getFragmentManager().getBackStackEntryCount());
             assertTrue(backArrow(currentPage(activity)).performClick());
-            assertTrue("the Back arrow on the page settings opened onto did nothing", activity.isFinishing());
+            settle(activity);
+            assertFalse("the Back arrow on the page settings opened onto left settings", activity.isFinishing());
+            assertFalse(group(currentPage(activity), "section_feed_filter").isExpanded());
+            assertTrue(backArrow(currentPage(activity)).performClick());
+            assertTrue("the Back arrow on the main page did nothing", activity.isFinishing());
         }
         try (var owner = Robolectric.buildActivity(SettingsActivity.class, settingsIntent()).setup().visible()) {
             SettingsActivity before = owner.get();
@@ -212,8 +233,12 @@ public class SettingsActivityRecreationTest {
             assertTrue(group(currentPage(after), "section_downloads").isExpanded());
             assertTrue(backArrow(currentPage(after)).performClick());
             settle(after);
-            assertTrue("the Back arrow treated expansion as navigation", after.isFinishing());
+            assertFalse("the Back arrow on the restored page left settings", after.isFinishing());
+            assertFalse(group(currentPage(after), "section_downloads").isExpanded());
             assertEquals(0, after.getFragmentManager().getBackStackEntryCount());
+            assertTrue(backArrow(currentPage(after)).performClick());
+            settle(after);
+            assertTrue(after.isFinishing());
         }
     }
 
@@ -233,14 +258,18 @@ public class SettingsActivityRecreationTest {
             assertFalse(activity.isFinishing());
             assertSame(home, currentPage(activity));
             assertTrue(home.findPreference("action_search_settings") instanceof SettingsSearchEntryPreference);
-            assertTrue(group(home, "section_downloads").isExpanded());
+            assertTrue("ending the search left the page it started on", group(home, "section_downloads").isExpanded());
             assertEquals(0, activity.getFragmentManager().getBackStackEntryCount());
+            activity.onBackPressed();
+            settle(activity);
+            assertFalse(activity.isFinishing());
+            assertFalse(group(home, "section_downloads").isExpanded());
             activity.onBackPressed();
             assertTrue(activity.isFinishing());
         }
     }
 
-    @Test public void aLegacyRestartMarkerExpandsTheMainListWithoutPushingAReturnPage() {
+    @Test public void aLegacyRestartMarkerOpensItsPageWithoutPushingAReturnPage() {
         Intent intent = settingsIntent().putExtra("hushfeed_settings_page", "section:DOWNLOADS#download_video_quality");
         try (var owner = Robolectric.buildActivity(SettingsActivity.class, intent).setup().visible()) {
             SettingsActivity activity = owner.get();
@@ -257,17 +286,24 @@ public class SettingsActivityRecreationTest {
             }
             assertTrue(target >= list.getFirstVisiblePosition() && target <= list.getLastVisiblePosition());
             activity.onBackPressed();
+            settle(activity);
+            assertFalse("Back on the restored page left settings", activity.isFinishing());
+            activity.onBackPressed();
             assertTrue(activity.isFinishing());
         }
     }
 
-    @Test public void anInlineRestartMarkerRestoresAllOpenCategoriesAndTheVisibleRow() {
+    /**
+     * A restart lands back on the page it started from at the row that was in view. Markers from
+     * before pages could name more than one open category; the last one named is the page.
+     */
+    @Test public void anInlineRestartMarkerRestoresTheOpenPageAndTheVisibleRow() {
         Intent intent = settingsIntent().putExtra("hushfeed_settings_page", "home:FEED_FILTER,DOWNLOADS#download_video_quality");
         try (var owner = Robolectric.buildActivity(SettingsActivity.class, intent).setup().visible()) {
             SettingsActivity activity = owner.get();
             settle(activity);
             TikTokPreferenceFragment home = currentPage(activity);
-            assertTrue(group(home, "section_feed_filter").isExpanded());
+            assertFalse(group(home, "section_feed_filter").isExpanded());
             assertTrue(group(home, "section_downloads").isExpanded());
             assertEquals(0, activity.getFragmentManager().getBackStackEntryCount());
             ListView list = home.getView().findViewById(android.R.id.list);

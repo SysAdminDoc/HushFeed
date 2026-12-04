@@ -172,7 +172,7 @@ public class NewSettingDotsTest {
         assertNull(title.getContentDescription());
     }
 
-    /** The whole way through: the real home page, the section opened and closed, then left. */
+    /** The whole way through: the real home page, the section's page opened and closed, then left. */
     @Test public void theHomePageDotsTheSectionWithANewSettingUntilItsRowIsSeen() {
         String fresh = Settings.HIDE_SHOP.key;
         assertNotNull(BaseSettings.PAUSED);
@@ -196,9 +196,10 @@ public class NewSettingDotsTest {
             assertTrue(section.getOnPreferenceClickListener().onPreferenceClick(section));
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertTrue("the new row has no dot", dotted(page, fresh));
-            assertFalse("the open section still has its dot", dotted(page, "section_feed_filter"));
+            assertFalse("the open page's head still has its dot", dotted(page, "section_feed_filter"));
 
-            assertTrue(section.getOnPreferenceClickListener().onPreferenceClick(section));
+            // Back on the page: the main page again.
+            assertTrue(page.closeInlineSearch());
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             assertFalse("the section kept its dot after its new row was seen", dotted(page, "section_feed_filter"));
 
@@ -208,7 +209,11 @@ public class NewSettingDotsTest {
         }
     }
 
-    /** Whether the row with [key] wears the dot, after scrolling it into view. */
+    /**
+     * Whether the row with [key] wears the dot, drawn by the list's own adapter after scrolling it
+     * into view. An open page's head takes no selection, so the list scrolls past it to the first
+     * row it can select: the head is drawn here the way the list draws it once it's back on screen.
+     */
     private static boolean dotted(TikTokPreferenceFragment page, String key) {
         ListView list = page.getView().findViewById(android.R.id.list);
         int position = -1;
@@ -222,8 +227,7 @@ public class NewSettingDotsTest {
         assertTrue("no row " + key, position >= 0);
         list.setSelectionFromTop(position, 0);
         Shadows.shadowOf(Looper.getMainLooper()).idle();
-        View row = list.getChildAt(position - list.getFirstVisiblePosition());
-        assertNotNull("row " + key + " isn't on screen", row);
+        View row = list.getAdapter().getView(position, null, list);
         TextView title = row.findViewById(android.R.id.title);
         assertNotNull(title);
         return title.getTag(NewSettingDots.TAG) != null;

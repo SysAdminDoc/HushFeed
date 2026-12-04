@@ -57,6 +57,7 @@ public class AnimatedTextTest {
     private boolean previousFollowStatus;
 
     @Before public void setUp() {
+        forgetEarlierTexts();
         scale(1f);
         HookStatus.clear();
         Settings.ANIMATED_TEXT.save(AnimatedText.OFF);
@@ -68,8 +69,10 @@ public class AnimatedTextTest {
 
     @After public void tearDown() {
         // Every worn text off the screen, so the one loop sees none and ends before the next test.
+        java.util.List<String> wornAtEnd = attachedWornTexts();
         if (activity != null) activity.setContentView(new View(activity));
         frames(AnimatedText.HIDDEN_CHECK_MS + 100);
+        java.util.List<String> wornAfterFrames = attachedWornTexts();
         Settings.ANIMATED_TEXT.resetToDefault();
         Settings.ANIMATED_TEXT_COMMENTS.resetToDefault();
         Settings.ANIMATED_TEXT_COUNTS.resetToDefault();
@@ -80,7 +83,40 @@ public class AnimatedTextTest {
         scale(1f);
         if (owner != null) owner.close();
         idle();
-        assertFalse("the loop outlived its texts", AnimatedText.running());
+        assertFalse("the loop outlived its texts: at the end " + wornAtEnd + ", after the frames "
+                + wornAfterFrames + ", now " + attachedWornTexts(), AnimatedText.running());
+    }
+
+    /**
+     * AnimatedText's state is static and outlives a test class. A text an earlier class wore (a
+     * settings row's title) stays in it until it's collected, and one whose activity was never
+     * destroyed still reads as attached, so a pick here re-wears it and keeps the loop going past
+     * this test. A loop an earlier class left going lost its frame when the looper was reset.
+     */
+    private static void forgetEarlierTexts() {
+        for (String held : new String[] {"LOOKS", "WORN", "SPOTS"}) {
+            Object kept = ReflectionHelpers.getStaticField(AnimatedText.class, held);
+            if (kept instanceof java.util.Collection) ((java.util.Collection<?>) kept).clear();
+            else ((java.util.Map<?, ?>) kept).clear();
+        }
+        ReflectionHelpers.setStaticField(AnimatedText.class, "running", false);
+    }
+
+    /** The worn texts still attached to a window, each with the views above it, for a failure message. */
+    private static java.util.List<String> attachedWornTexts() {
+        java.util.List<String> found = new java.util.ArrayList<>();
+        java.util.List<?> looks = ReflectionHelpers.getStaticField(AnimatedText.class, "LOOKS");
+        for (Object look : looks) {
+            java.lang.ref.WeakReference<TextView> held = ReflectionHelpers.getField(look, "text");
+            TextView text = held.get();
+            if (text == null || !text.isAttachedToWindow()) continue;
+            StringBuilder chain = new StringBuilder("\"" + text.getText() + "\"");
+            for (Object at = text.getParent(); at != null; at = ((android.view.ViewParent) at).getParent()) {
+                chain.append(" < ").append(at.getClass().getSimpleName());
+            }
+            found.add(chain.toString());
+        }
+        return found;
     }
 
     @Test public void itStartsOffAndAnOddValueReadsAsOff() {
@@ -121,6 +157,49 @@ public class AnimatedTextTest {
         frames(200);
         assertFalse("the loop keeps running with nothing on screen", AnimatedText.running());
         assertNotNull("a detached text keeps its look for when it's back", first.getPaint().getShader());
+    }
+
+    /**
+     * A ListView drops spare rows from its scrap heap without detaching them, so a settings row
+     * can say it's attached with no window above it after a page opens. The loop goes by the
+     * window, and a bind that puts such a row back starts it again.
+     */
+    @Test public void aRowAListDroppedWithoutDetachingItDoesntKeepTheLoopGoing() {
+        Settings.ANIMATED_TEXT.save(AnimatedText.GRADIENT);
+        Rows rows = new Rows(activity);
+        activity.setContentView(rows);
+        TextView title = new TextView(activity);
+        title.setText("Privacy");
+        title.setTextColor(Color.WHITE);
+        rows.addView(title);
+        AnimatedText.wearChosen(title, "settings row");
+        assertTrue(AnimatedText.running());
+
+        rows.drop(title);
+        assertTrue("the row should still say it's attached, the way a dropped scrap row does",
+                title.isAttachedToWindow());
+        frames(AnimatedText.HIDDEN_CHECK_MS + 100);
+        assertFalse("a row with no window kept the loop going", AnimatedText.running());
+
+        rows.putBack(title);
+        AnimatedText.wearChosen(title, "settings row");
+        assertTrue("the bind that put the row back didn't start the loop", AnimatedText.running());
+    }
+
+    /** Detaches and attaches a child the way a ListView's scrap heap does, with no window events. */
+    static final class Rows extends LinearLayout {
+        Rows(android.content.Context context) {
+            super(context);
+            setOrientation(VERTICAL);
+        }
+
+        void drop(View row) {
+            detachViewFromParent(row);
+        }
+
+        void putBack(View row) {
+            attachViewToParent(row, -1, row.getLayoutParams());
+        }
     }
 
     @Test public void removeAnimationsDrawsItStill() {
@@ -166,11 +245,11 @@ public class AnimatedTextTest {
         assertFalse(AnimatedText.wears(title));
     }
 
-    @Test public void theMainPageOffersTheChoiceBesideTheThemeAndTheRowTitlesMove() {
+    @Test public void colorsAndLanguageOffersTheChoiceBesideTheThemeAndTheRowTitlesMove() {
         SettingsStatus.followStatusEnabled = true;
         TikTokPreferenceFragment home = show();
         Preference row = home.findPreference(Settings.ANIMATED_TEXT.key);
-        assertNotNull("the home page has no Animated text row", row);
+        assertNotNull("Colors and language has no Animated text row", row);
         ChoicePreference choice = (ChoicePreference) row;
         assertEquals("Animated text", String.valueOf(choice.getTitle()));
         assertArrayEquals(new CharSequence[]{"off", "gradient", "rainbow"}, choice.getEntryValues());
@@ -181,6 +260,7 @@ public class AnimatedTextTest {
         assertTrue(summary, summary.contains("@username"));
         assertEquals("right after Settings theme", home.findPreference(Settings.SETTINGS_THEME.key).getOrder() + 1,
                 choice.getOrder());
+        openLook(home);
         assertTitleWears(home, Settings.SETTINGS_THEME.key, false);
         assertTitleWears(home, Settings.ANIMATED_TEXT.key, false);
 
@@ -189,6 +269,7 @@ public class AnimatedTextTest {
         idle();
         assertEquals("the pick rebuilds the page", 1, activity.recreated);
         TikTokPreferenceFragment again = show();
+        openLook(again);
         assertTitleWears(again, Settings.SETTINGS_THEME.key, true);
         assertTitleWears(again, Settings.ANIMATED_TEXT.key, true);
         String report = String.join(" ", HookStatus.report());
@@ -438,6 +519,14 @@ public class AnimatedTextTest {
         public Object getUser() {
             return null;
         }
+    }
+
+    /** Opens Colors and language, the page the theme and Animated text rows are on. */
+    private static void openLook(TikTokPreferenceFragment page) {
+        Preference look = page.findPreference("section_look");
+        assertNotNull("no Colors and language row", look);
+        assertTrue(look.getOnPreferenceClickListener().onPreferenceClick(look));
+        idle();
     }
 
     /** Binds the page's row for {@code key} through the list's own adapter and reads its title. */

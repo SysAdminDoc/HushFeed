@@ -10,7 +10,6 @@ import android.preference.Preference;
 import android.preference.PreferenceScreen;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
-import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
@@ -135,21 +134,21 @@ public class AddonContractTest {
             activity.getFragmentManager().executePendingTransactions();
             Shadows.shadowOf(Looper.getMainLooper()).idle();
 
+            // The add-on walks the screen's own rows and puts its row after the first of these it
+            // finds. With none of them it falls back to a "Hushfeed" heading the home page no
+            // longer has, and then to the end of the page under a heading of its own.
             PreferenceScreen screen = home.getPreferenceScreen();
             List<String> keys = new ArrayList<>();
-            int hushfeedHeading = -1;
             for (int index = 0; index < screen.getPreferenceCount(); index++) {
                 Preference row = screen.getPreference(index);
                 keys.add(row.getKey());
-                if (row instanceof SectionHeadingPreference && row.getTitle() != null
-                        && L10n.t(activity, "Hushfeed").contentEquals(row.getTitle())) {
-                    hushfeedHeading = index;
+                if (row.getKey() != null && row.getKey().startsWith("section_")) {
+                    assertTrue(row.getKey() + " is no category row on the home page",
+                            row instanceof SettingsMenuPreference);
                 }
             }
-            assertTrue("no Hushfeed heading for an add-on to fall back to", hushfeedHeading >= 0);
             for (String key : FEED_PAGE_KEYS) {
                 assertTrue(key + " is gone from the home page: " + keys, keys.contains(key));
-                assertTrue(key + " moved under the Hushfeed heading", keys.indexOf(key) < hushfeedHeading);
             }
         }
     }

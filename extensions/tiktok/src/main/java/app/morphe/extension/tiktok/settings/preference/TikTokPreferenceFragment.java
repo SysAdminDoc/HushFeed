@@ -1810,10 +1810,15 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
 
     /** A search result's row is flashed; a restart's return row comes back as it was left. */
     private static void scrollToPreference(ListView list, String key, boolean highlight) {
+        if (list == null) return;
+        scrollToPreference(list, key, highlight ? SettingsUi.dp(list.getContext(), 24) : 0, highlight);
+    }
+
+    /** Puts [key]'s row [top] pixels under the list's top edge. */
+    private static void scrollToPreference(ListView list, String key, int top, boolean highlight) {
         if (list == null || list.getAdapter() == null) {
             return;
         }
-        int top = highlight ? SettingsUi.dp(list.getContext(), 24) : 0;
         for (int position = 0; position < list.getAdapter().getCount(); position++) {
             Object item = list.getAdapter().getItem(position);
             if (item instanceof Preference && key.equals(((Preference) item).getKey())) {
@@ -2910,8 +2915,9 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                     if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
                     return;
                 }
-                // Before the page's rows reach the adapter there is nothing to scroll to yet.
-                if (position >= 0) scrollToPreference(list, key, false);
+                // Before the page's rows reach the adapter there is nothing to scroll to yet. The
+                // row keeps the room above it the first scroll gave it, without a second flash.
+                if (position >= 0) scrollToPreference(list, key, SettingsUi.dp(list.getContext(), 24), false);
             }
         };
         list.getViewTreeObserver().addOnGlobalLayoutListener(listener);

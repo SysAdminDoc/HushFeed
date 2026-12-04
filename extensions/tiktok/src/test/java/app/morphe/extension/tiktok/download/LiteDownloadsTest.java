@@ -7,20 +7,25 @@ package app.morphe.extension.tiktok.download;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.preference.Preference;
 import android.preference.PreferenceGroup;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.DownloadsPreferenceCategory;
 import com.ss.android.ugc.aweme.feed.model.ACLCommonShare;
 import com.ss.android.ugc.aweme.feed.model.AwemeACLShare;
+import com.ss.android.ugc.aweme.feed.model.Video;
+import com.ss.android.ugc.aweme.feed.model.VideoUrlModel;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import org.junit.After;
@@ -44,6 +49,7 @@ public class LiteDownloadsTest {
 
     @After public void tearDown() {
         Settings.REMOVE_DOWNLOAD_WATERMARK.resetToDefault();
+        BaseSettings.DEBUG.resetToDefault();
         SettingsStatus.liteDownloadsEnabled = false;
     }
 
@@ -103,6 +109,116 @@ public class LiteDownloadsTest {
         Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
         assertFalse("Lite's own answer with the switch off", DownloadsPatch.saveLiteVideoClean(false));
         assertTrue(DownloadsPatch.saveLiteVideoClean(true));
+    }
+
+    private static final String LITE_PICK = "https://lite.example/download-with-watermark.mp4";
+    private static final List<String> LITE_BACKUPS = List.of(LITE_PICK, "https://lite.example/backup.mp4");
+
+    /** A video as Lite 47.8.2 models it, with its HEVC play address beside the other two. */
+    private static class LiteVideo extends Video {
+        VideoUrlModel playAddrBytevc1;
+    }
+
+    /** A post as Lite's download is handed it. */
+    private static final class Post {
+        final LiteVideo video;
+        final boolean image;
+
+        Post(LiteVideo video, boolean image) {
+            this.video = video;
+            this.image = image;
+        }
+
+        public boolean isImage() {
+            return image;
+        }
+    }
+
+    private static class Address extends VideoUrlModel {
+        private final List<String> urls;
+
+        Address(String... urls) {
+            this.urls = Arrays.asList(urls);
+        }
+
+        @Override public List<String> getUrlList() {
+            return urls;
+        }
+    }
+
+    private static LiteVideo video(VideoUrlModel h264, VideoUrlModel play, VideoUrlModel hevc) {
+        LiteVideo video = new LiteVideo();
+        video.h264PlayAddr = h264;
+        video.playAddr = play;
+        video.playAddrBytevc1 = hevc;
+        return video;
+    }
+
+    private static String url(Object post) {
+        return DownloadsPatch.liteSaveUrl(post, "enter_from_share", LITE_PICK, LITE_BACKUPS);
+    }
+
+    private static List<?> urls(Object post) {
+        return DownloadsPatch.liteSaveUrls(post, "enter_from_share", LITE_PICK, LITE_BACKUPS);
+    }
+
+    /**
+     * #588: Lite's video download, where every Save video route meets, saved the address its route
+     * picked, and a route that picked the download address saved the copy with "TikTok Lite
+     * @handle" and the end card. With Remove watermark on it takes the H.264 play address, one file
+     * with the whole video and its sound, and falls back on that address's other hosts.
+     */
+    @Test public void everySaveTakesTheH264PlayAddressFirst() {
+        assertTrue(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+        Post post = new Post(video(new Address("https://h264.example/a.mp4", "https://h264.example/b.mp4"),
+                new Address("https://play.example/a.mp4"), new Address("https://hevc.example/a.mp4")), false);
+
+        assertEquals("https://h264.example/a.mp4", url(post));
+        assertEquals(List.of("https://h264.example/a.mp4", "https://h264.example/b.mp4"), urls(post));
+    }
+
+    /**
+     * Without an H.264 address the plain play address is taken, and the HEVC one last: Lite's own
+     * play address getter prefers HEVC, and the clean copy it saved had 3 seconds of video under
+     * 7.38 of sound. Blank hosts are passed over.
+     */
+    @Test public void thenThePlayAddressAndTheHevcOneLast() {
+        Address play = new Address("", "null", "https://play.example/a.mp4");
+        Post post = new Post(video(new Address(" "), play, new Address("https://hevc.example/a.mp4")), false);
+
+        assertEquals("https://play.example/a.mp4", url(post));
+        assertEquals(play.getUrlList(), urls(post));
+
+        post = new Post(video(null, null, new Address("https://hevc.example/a.mp4")), false);
+        assertEquals("https://hevc.example/a.mp4", url(post));
+        assertEquals(List.of("https://hevc.example/a.mp4"), urls(post));
+    }
+
+    @Test public void theSwitchOffAPhotoPostOrNoCleanAddressKeepLitesPick() {
+        Post post = new Post(video(new Address("https://h264.example/a.mp4"), null, null), false);
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+        assertEquals("the switch off", LITE_PICK, url(post));
+        assertSame(LITE_BACKUPS, urls(post));
+
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+        Post photos = new Post(video(new Address("https://h264.example/a.mp4"), null, null), true);
+        assertEquals("a photo post", LITE_PICK, url(photos));
+        assertSame(LITE_BACKUPS, urls(photos));
+        Post blank = new Post(video(new Address(""), new Address(), null), false);
+        assertEquals("no clean address", LITE_PICK, url(blank));
+        assertSame(LITE_BACKUPS, urls(blank));
+        assertEquals("no video", LITE_PICK, url(new Post(null, false)));
+        assertSame(LITE_BACKUPS, urls(new Post(null, false)));
+        assertEquals("no post", LITE_PICK, url(null));
+        assertSame(LITE_BACKUPS, urls(null));
+    }
+
+    @Test public void underLogDiagnosticsTheSaveStillTakesTheCleanAddress() {
+        BaseSettings.DEBUG.save(true);
+        Post post = new Post(video(new Address("https://h264.example/a.mp4?token=1"), null, null), false);
+
+        assertEquals("https://h264.example/a.mp4?token=1", DownloadsPatch.liteSaveUrl(post, null, null, null));
+        assertEquals("https://h264.example/a.mp4?token=1", url(post));
     }
 
     @Test public void entriesTikTokLeftOutStayOut() {

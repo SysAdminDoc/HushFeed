@@ -13,6 +13,7 @@ import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -137,11 +138,71 @@ internal fun MutableMethod.takeLiteCleanRouteAt(kept: Int) {
     )
 }
 
+/** The extension calls that name the address Lite's video download takes, and its fallbacks. */
+internal const val LITE_SAVE_URL =
+    "Lapp/morphe/extension/tiktok/download/DownloadsPatch;->liteSaveUrl(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Ljava/lang/String;"
+internal const val LITE_SAVE_URLS =
+    "Lapp/morphe/extension/tiktok/download/DownloadsPatch;->liteSaveUrls(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/String;Ljava/util/List;)Ljava/util/List;"
+
+/**
+ * TikTok Lite's video download (#588), on 47.8.2, where every Save video route meets: the share
+ * sheet's, the Lynx and web pages' download button, and download-then-share. It takes the video,
+ * where the save came from, the address to download and the ones to fall back on, all picked
+ * by the route. A route that picked the download address saved the copy with the watermark and
+ * the end card, whatever Remove watermark said.
+ */
+internal object LiteVideoDownloadFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(
+        LITE_DOWNLOADS_AWEME, "Ljava/lang/String;", "Ljava/lang/String;", "Ljava/util/List;",
+        "Ljava/lang/String;", "Ljava/lang/String;", "Z", "L", "L",
+    ),
+    strings = listOf("VideoDownloadManager downloadVideoInternal activity is null"),
+)
+
+/**
+ * The register the download's first parameter, the video, arrives in; the route's address and
+ * fallbacks follow it. Throws before anything is written when the method's shape moved or
+ * something jumps to its start.
+ */
+internal fun planLiteVideoDownload(method: MutableMethod): Int {
+    val implementation = method.implementation
+        ?: throw PatchException("$LITE_DOWNLOADS_WHAT: ${method.definingClass} has no download code.")
+    val types = method.parameterTypes.map { it.toString() }
+    if (types.take(4) != listOf(LITE_DOWNLOADS_AWEME, "Ljava/lang/String;", "Ljava/lang/String;", "Ljava/util/List;")) {
+        throw PatchException("$LITE_DOWNLOADS_WHAT: the video download no longer takes the video and its addresses first.")
+    }
+    val parameterRegisters = types.sumOf { if (it == "J" || it == "D") 2 else 1 }
+    val first = implementation.registerCount - parameterRegisters
+    val start = implementation.instructions.firstOrNull()
+    if (first < 0 || start == null) {
+        throw PatchException("$LITE_DOWNLOADS_WHAT: the video download has no room for its parameters.")
+    }
+    if (start.location.labels.isNotEmpty()) {
+        throw PatchException("$LITE_DOWNLOADS_WHAT: something in the video download jumps to its start.")
+    }
+    return first
+}
+
+/** The extension names the address the download takes and its fallbacks, before Lite reads either. */
+internal fun MutableMethod.takeLiteCleanAddressAt(first: Int) {
+    addInstructions(
+        0,
+        """
+            invoke-static/range { v$first .. v${first + 3} }, $LITE_SAVE_URL
+            move-result-object v${first + 2}
+            invoke-static/range { v$first .. v${first + 3} }, $LITE_SAVE_URLS
+            move-result-object v${first + 3}
+        """,
+    )
+}
+
 /**
  * Downloads in TikTok Lite (#588): every reader of a video's permissions hands them to the
  * extension, which opens the download entries, Save video takes Lite's clean route while Remove
- * watermark is on, and the Downloads page offers Remove watermark. Everything is planned before
- * anything is written.
+ * watermark is on, the video download every Save video route meets takes the clean address, and
+ * the Downloads page offers Remove watermark. Everything is planned before anything is written.
  */
 internal fun openDownloadsOnLite() {
     val readers = LiteAclReaderFingerprint.matchAllOrNull().orEmpty().map { it.method }
@@ -151,8 +212,11 @@ internal fun openDownloadsOnLite() {
     val plans = readers.map { it to planLiteAclStores(it) }
     val save = LiteSaveVideoFingerprint.method
     val route = planLiteSaveRoute(save)
+    val download = LiteVideoDownloadFingerprint.method
+    val first = planLiteVideoDownload(download)
     plans.forEach { (reader, stores) -> reader.openLiteDownloadsAt(stores) }
     save.takeLiteCleanRouteAt(route)
+    download.takeLiteCleanAddressAt(first)
     SettingsStatusLoadFingerprint.method.addInstruction(
         0,
         "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteDownloads()V",

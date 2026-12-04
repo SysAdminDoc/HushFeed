@@ -23,6 +23,7 @@ public class DownloadsPatch {
     private static volatile String lastLoggedPath;
     private static volatile Boolean lastLoggedRemoveWatermark;
     private static volatile String lastLoggedCleanSourceSignature;
+    private static volatile String lastLoggedLiteSaveSignature;
 
     public static String getVideoDownloadPath() {
         return getDownloadPath(Settings.DOWNLOAD_VIDEO_PATH.get(), DownloadDestination.Kind.VIDEO);
@@ -110,6 +111,75 @@ public class DownloadsPatch {
      */
     public static boolean saveLiteVideoClean(boolean liteRoute) {
         return liteRoute || shouldRemoveWatermark();
+    }
+
+    /**
+     * TikTok Lite's video download (#588), where every Save video route meets: the share sheet's,
+     * the Lynx and web pages' download button and download-then-share. Each hands it an address
+     * it picked earlier, and a route that read the download address, or a video whose permissions
+     * were read before Remove watermark was on, saved the copy with the watermark and the end
+     * card. While Remove watermark is on, the download takes the video's own clean address here:
+     * the H.264 play address first, which carries the whole video and its sound in one file, then
+     * the plain play address, then the HEVC one, the one Lite's own play address getter prefers.
+     * A photo post, a video with no clean address or the switch off keeps Lite's pick.
+     */
+    public static String liteSaveUrl(Object aweme, String from, String litePick, List<?> liteBackups) {
+        try {
+            Candidate clean = liteCleanAddress(aweme);
+            if (clean == null) return litePick;
+            String url = firstUsableUrl(getUrlListSafe(clean.model));
+            if (BaseSettings.DEBUG.get()) {
+                String signature = from + '|' + clean.name + '|' + redactUrl(url) + '|' + redactUrl(litePick);
+                if (!signature.equals(lastLoggedLiteSaveSignature)) {
+                    lastLoggedLiteSaveSignature = signature;
+                    Logger.printInfo(() -> "[Morphe Downloads] Lite Save video from " + from + " takes " + clean.name
+                            + " " + describeUrlModel(clean.model) + " in place of Lite's pick " + redactUrl(litePick));
+                }
+            }
+            return url;
+        } catch (Throwable ex) {
+            Logger.printException(() -> "[Morphe Downloads] Lite Save video address failure", ex);
+            return litePick;
+        }
+    }
+
+    /** The other addresses the same download falls back on, the clean address's own while it takes it. */
+    public static List<?> liteSaveUrls(Object aweme, String from, String litePick, List<?> liteBackups) {
+        try {
+            Candidate clean = liteCleanAddress(aweme);
+            return clean == null ? liteBackups : getUrlListSafe(clean.model);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "[Morphe Downloads] Lite Save video addresses failure", ex);
+            return liteBackups;
+        }
+    }
+
+    private static final String[] BYTEVC1_PLAY_ADDR_FIELDS = {"playAddrBytevc1Value", "playAddrBytevc1"};
+
+    private static Candidate liteCleanAddress(Object aweme) {
+        if (aweme == null || !shouldRemoveWatermark()) return null;
+        if (Boolean.TRUE.equals(Reflect.invoke(aweme, "isImage"))
+                || Boolean.TRUE.equals(Reflect.invoke(aweme, "isPhotoMode"))) return null;
+        Object video = Reflect.readField(aweme, "video");
+        if (video == null) video = Reflect.invoke(aweme, "getVideo");
+        if (!(video instanceof Video)) return null;
+        Video lite = (Video) video;
+        Candidate[] candidates = {
+                new Candidate("h264PlayAddr", playAddress(lite, H264_PLAY_ADDR_FIELDS)),
+                new Candidate("playAddr", playAddress(lite, PLAY_ADDR_FIELDS)),
+                new Candidate("playAddrBytevc1", playAddress(lite, BYTEVC1_PLAY_ADDR_FIELDS)),
+        };
+        for (Candidate candidate : candidates) {
+            if (candidate.usable) return candidate;
+        }
+        return null;
+    }
+
+    private static String firstUsableUrl(List<String> urls) {
+        for (String url : urls) {
+            if (url != null && !url.trim().isEmpty() && !"null".equalsIgnoreCase(url.trim())) return url;
+        }
+        return null;
     }
 
     /** True to leave TikTok's post-save Share to sheet unbuilt; the save and its notice are untouched. */

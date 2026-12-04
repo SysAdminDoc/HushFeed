@@ -102,6 +102,69 @@ class LiteDownloadsHooksTest {
         assertEquals(true, fields.any { it.definingClass == "Lcom/ss/android/ugc/aweme/feed/model/Video;" && it.name == "downloadAddr" })
     }
 
+    private fun downloads(): List<Pair<ClassDef, Method>> = classes.values.flatMap { owner ->
+        owner.methods.filter { LiteVideoDownloadFingerprint.takes(it, owner) }.map { owner to it }
+    }
+
+    private fun Method.reference() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+    private fun callersOf(method: Method): List<Method> {
+        val reference = method.reference()
+        return classes.values.flatMap { owner ->
+            owner.methods.filter { caller ->
+                caller.implementation?.instructions?.any { it.getReference<MethodReference>()?.toString() == reference } == true
+            }
+        }
+    }
+
+    private fun Method.loads(text: String) =
+        implementation?.instructions?.any { it.getReference<StringReference>()?.string == text } == true
+
+    @Test
+    fun `every Save video route meets in the one video download`() {
+        // #588: one save came out clean and another with "TikTok Lite @handle" and the end card;
+        // the share sheet, the pages' download button and download-then-share each pick an address
+        // and hand it to this one download.
+        val (_, download) = downloads().single()
+        val (_, save) = saves().single()
+        val callers = callersOf(download)
+        assertEquals("Save video and Lite's route helper", 2, callers.size)
+        assertEquals("the share sheet's Save video", 1, callers.count { it.reference() == save.reference() })
+        val helper = callers.single { it.reference() != save.reference() }
+        val routes = callersOf(helper)
+        assertEquals("the pages' download button", true, routes.any { it.loads("XDownloadVideoMethod") })
+        assertEquals("download then share", true, routes.any { it.loads("downloadVideoForShare") })
+    }
+
+    @Test
+    fun `the video download asks the extension for its address and fallbacks before reading either`() {
+        val (owner, method) = downloads().single()
+        val stock = code(method)
+        val hooked = mutable(owner, method)
+        val first = planLiteVideoDownload(hooked)
+        val moves = stock.filter { it.opcode == Opcode.MOVE_OBJECT_FROM16 }.map { (it as TwoRegisterInstruction).registerB }
+        assertEquals("Lite reads the route's address from the third parameter", true, first + 2 in moves)
+        assertEquals("and its fallbacks from the fourth", true, first + 3 in moves)
+
+        hooked.takeLiteCleanAddressAt(first)
+
+        val after = code(hooked)
+        assertEquals("two calls and their results added", stock.size + 4, after.size)
+        for ((at, call) in listOf(0 to LITE_SAVE_URL, 2 to LITE_SAVE_URLS)) {
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, after[at].opcode)
+            assertEquals(call, after[at].getReference<MethodReference>()?.toString())
+            val range = after[at] as RegisterRangeInstruction
+            assertEquals("the video, where it came from, the address and the fallbacks", first, range.startRegister)
+            assertEquals(4, range.registerCount)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, after[at + 1].opcode)
+        }
+        assertEquals("the address kept where Lite reads it", first + 2, (after[1] as OneRegisterInstruction).registerA)
+        assertEquals("the fallbacks kept where Lite reads them", first + 3, (after[3] as OneRegisterInstruction).registerA)
+        assertEquals("TikTok's own code", stock.map { it.opcode }, after.drop(4).map { it.opcode })
+        val known = BridgeTypeFlow.check(method).map { it.message }.toSet()
+        assertEquals("register types", emptyList<String>(), BridgeTypeFlow.check(hooked).map { it.message }.filter { it !in known })
+    }
+
     @Test
     fun `the video and story collection readers are the ones found`() {
         assertEquals(

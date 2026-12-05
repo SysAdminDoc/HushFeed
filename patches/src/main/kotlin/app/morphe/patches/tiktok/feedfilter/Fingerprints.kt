@@ -1457,6 +1457,9 @@ internal object ShareGuideFingerprint : Fingerprint(
  * size, so the strings are looked for in the handler or in that method (see
  * [liveRequestTypeCheck]). The same six callers reach it on both builds. Without the strings the
  * search is narrowed by the page's log_pb read, which about fifteen methods make on each build.
+ *
+ * <p>48.1.3 ({@code LX/0NO4;->LJLIIL}) added an object ({@code LX/1Pwp;}) between that int and the
+ * mask, so whatever follows the booleans may be an int or an object.
  */
 internal object LiveDrawRoomPageFingerprint : Fingerprint(
     filters = listOf(methodCall(definingClass = "Lcom/bytedance/android/live/base/model/feed/FeedExtra;", name = "getLogPb")),
@@ -1467,7 +1470,7 @@ internal object LiveDrawRoomPageFingerprint : Fingerprint(
                 "Lcom/bytedance/android/live/base/model/feed/FeedExtra;", "Ljava/lang/String;", "I") &&
             parameters.last() == "I" &&
             parameters.subList(5, parameters.size - 1).let { flags ->
-                flags.firstOrNull() == "Z" && flags.dropWhile { it == "Z" }.all { it == "I" }
+                flags.firstOrNull() == "Z" && flags.dropWhile { it == "Z" }.all { it == "I" || it.startsWith("L") }
             } &&
             (method.returnType == "V" || method.returnType == "I") &&
             method.liveRequestTypeCheck(classDef) != null

@@ -107,6 +107,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.followStatusEnabled
                 || SettingsStatus.copyIdsEnabled
                 || SettingsStatus.hdUploadEnabled
+                || SettingsStatus.schedulePostsEnabled
                 || SettingsStatus.aiCastEntranceEnabled
                 || SettingsStatus.refreshRateEnabled
                 || SettingsStatus.cameraBrightnessEnabled
@@ -661,7 +662,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.CREATOR_PLAYLISTS
             ));
         }
-        if (SettingsStatus.hdUploadEnabled || SettingsStatus.aiCastEntranceEnabled) {
+        if (SettingsStatus.hdUploadEnabled || SettingsStatus.schedulePostsEnabled
+                || SettingsStatus.aiCastEntranceEnabled) {
             addPreference(new SectionHeadingPreference(context, "Posting"));
         }
         if (SettingsStatus.hdUploadEnabled) {
@@ -671,6 +673,16 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Post every video as if you'd turned on TikTok's own HD upload on the post page. "
                             + "A clip TikTok doesn't count as high quality posts as before.",
                     Settings.ALWAYS_UPLOAD_HD
+            ));
+        }
+        if (SettingsStatus.schedulePostsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Schedule posts",
+                    "Shows TikTok's own Schedule option on the post page, so you can pick a date and "
+                            + "time for a post. TikTok's servers still decide whether a scheduled "
+                            + "post goes up.",
+                    Settings.SCHEDULE_POSTS
             ));
         }
         if (SettingsStatus.aiCastEntranceEnabled) {

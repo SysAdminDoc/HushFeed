@@ -72,7 +72,9 @@ final class RowMarks {
             Settings.REGION_STORE_SPOOF.key,
             Settings.REGION_REQUEST_SPOOF.key,
             // A new Android ID and advertising ID: TikTok sees a phone it hasn't met.
-            DeviceIdentityPreference.KEY)));
+            DeviceIdentityPreference.KEY,
+            // A scheduled post reaches TikTok's servers from an account they didn't offer it to.
+            Settings.SCHEDULE_POSTS.key)));
 
     /** The red on the dark look: Material's error at tone 60, 5.3:1 on the black page. */
     static final int DARK_RED = 0xFFFF5449;

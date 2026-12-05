@@ -3844,3 +3844,7 @@ Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and p
 TikTok's help page for banned accounts	Página de ayuda de TikTok sobre cuentas suspendidas
 # context: Settings, About: the summary of the row that shows the risk notice (About your TikTok account) again, in a dialog, after Got it took it off the top of Hushfeed settings
 Read the warning from the top of these settings again	Vuelve a leer la advertencia del principio de esta configuración
+# context: Settings, App page, Posting: the title of the switch that shows TikTok's own Schedule row on the post page (D#364)
+Schedule posts	Programar publicaciones
+# context: Settings, App page, Posting: the description of Schedule posts. Schedule is the name of TikTok's own row on the post page
+Shows TikTok's own Schedule option on the post page, so you can pick a date and time for a post. TikTok's servers still decide whether a scheduled post goes up.	Muestra la opción Programar de TikTok en la página de publicación, para que elijas fecha y hora para una publicación. Los servidores de TikTok siguen decidiendo si una publicación programada sale.

@@ -871,6 +871,9 @@
       "expand_short_share_links",
       "morphe_sanitize_sharing_links"
     ],
+    "Schedule posts": [
+      "schedule_posts"
+    ],
     "Settings": [
       "morphe_language",
       "hushfeed_language",
@@ -4957,6 +4960,12 @@
     "save_whole_profile": {
       "field": "SAVE_WHOLE_PROFILE",
       "key": "save_whole_profile",
+      "type": "boolean",
+      "default": false
+    },
+    "schedule_posts": {
+      "field": "SCHEDULE_POSTS",
+      "key": "schedule_posts",
       "type": "boolean",
       "default": false
     },

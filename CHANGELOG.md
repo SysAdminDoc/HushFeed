@@ -102,6 +102,7 @@ Every Hushfeed release, newest first.
 * A profile grid you have open now follows `Show dates on profile grids`, `Show video length on profile grids`, `Hide view counts on profile grids` and the other grid rows as you change them, in TikTok and TikTok Lite. Turning one off used to leave the grid as it was until you restarted the app (#588).
 * With `Automatic clear display` on, the notification bubble TikTok shows as it opens sits over the Inbox tab's spot again, the way it does without Clear display. Clear display put the bottom bar away before TikTok had laid it out, so the bubble had nothing to point at and landed at the far left of the screen (#456).
 * On a tablet, `Floating bottom bar` draws its pill behind TikTok's centered group of tabs on Inbox, Profile and the other pages outside the feed, so Home and Profile show again and the lens sits on the tab you picked. The pill used to stretch across the whole bar and spread the tabs into the empty space TikTok keeps at the sides, where they got cut off. When you switch between the feed and those pages, the lens now slides over from where it was instead of jumping in from the side (#567).
+* New `Schedule posts` switch under App > Posting, next to `Always upload in HD`. It's off to start. Turn it on and the post page shows TikTok's own Schedule option, so you can pick a date and time for a post even if TikTok hasn't offered it to your account. TikTok's servers still decide whether a scheduled post goes up (#364).
 
 ### Build
 

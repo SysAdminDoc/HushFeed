@@ -1207,6 +1207,13 @@ public class SettingsStatus {
         creatorPlaylistsEnabled = true;
     }
 
+    /** Schedule posts put its switch in front of the post page's non-shop schedule check. */
+    public static boolean schedulePostsEnabled = false;
+
+    public static void enableSchedulePosts() {
+        schedulePostsEnabled = true;
+    }
+
     /** Show commenter handle and region hooked the comment cell's name, reply label and time. */
     public static boolean commenterDetailsEnabled = false;
 

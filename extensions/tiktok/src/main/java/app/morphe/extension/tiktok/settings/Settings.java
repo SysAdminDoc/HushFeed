@@ -2150,6 +2150,11 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting ALWAYS_UPLOAD_HD = new BooleanSetting("always_upload_hd", FALSE);
     /**
+     * Has the post page offer TikTok's own Schedule row on an account that isn't a shop creator;
+     * the Schedule posts patch (D#364). The page asks each time it builds the row, so no restart.
+     */
+    public static final BooleanSetting SCHEDULE_POSTS = new BooleanSetting("schedule_posts", FALSE);
+    /**
      * Takes the AI Cast button (AI Self, AI Theater inside TikTok) off the camera's side toolbar;
      * the Feed filter patch. TikTok asks as the camera builds its toolbar, so the next camera
      * opened follows the switch.

@@ -3844,3 +3844,7 @@ Open the ban notice in TikTok and tap Appeal. If it's gone, go to Settings and p
 TikTok's help page for banned accounts	TikTok-un bloklanmış hesablar üçün kömək səhifəsi
 # context: Settings, About: the summary of the row that shows the risk notice (About your TikTok account) again, in a dialog, after Got it took it off the top of Hushfeed settings
 Read the warning from the top of these settings again	Bu ayarların yuxarısındakı xəbərdarlığı yenidən oxu
+# context: Settings, App page, Posting: the title of the switch that shows TikTok's own Schedule row on the post page (D#364)
+Schedule posts	Paylaşımları planlaşdır
+# context: Settings, App page, Posting: the description of Schedule posts. Schedule is the name of TikTok's own row on the post page
+Shows TikTok's own Schedule option on the post page, so you can pick a date and time for a post. TikTok's servers still decide whether a scheduled post goes up.	Paylaşım səhifəsində TikTok-un öz Planlaşdır seçimini göstərir, beləliklə paylaşım üçün tarix və saat seçə bilərsiniz. Planlaşdırılmış paylaşımın yayımlanıb-yayımlanmayacağına yenə də TikTok serverləri qərar verir.

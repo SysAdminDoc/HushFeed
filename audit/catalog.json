@@ -14968,6 +14968,82 @@
   "notes": "Copy link only writes the clipboard (no recipient is touched; the share sheet's contact row is never tapped). The Share button is clicked by its 47.6.3 view id w_q (view-id-anchors.txt SHARE_BUTTON_IDS); the English \"Copy link\" label is unverified on a phone: if probe click answers \"no shown view matches\" read the rail with probe views, and note the copy happens at the sheet cell's click. On 47.1.4 Copy link gives a short vt.tiktok.com link with no query (seen 2026-10-16), so both checks turn on expand_short_share_links (Copy the full link for short links), which swaps in the full link through the same sanitizer. A full link proves the expander, its query the sanitize switch. video-link answers \"not-a-tiktok-video-url host=... query=... path=<shape>\" when the swap didn't happen (shape is video, photo, t-short, short, root or other-N-segments, never the link), and \"clip=empty\" when nothing was copied. The setting key is the shared morphe_sanitize_sharing_links (BaseSettings), not in Settings.java. The swap domain (custom_share_domain) must be empty for the plain-URL expectation, which is its default; the checks do not touch it because the runner cannot send an empty value (an empty -e value is dropped by the shell). 47.1.4 also hands out the tiktok.com/t/<code>/ short form, which the expander didn't take until 2026-10-16: the switch-off check then read host=www.tiktok.com query=false with no /video/. Why the switch-off check reads a short link: TikTok's share sheet sends a link that still has its query to its server to be made short (AwemeChannelShareProtocol, getPreShareLinkShortenUrl, only when the first link has query parameters), after the tracker method this patch rewrites. With Clean up shared links on the query is gone and the link goes out full; with it off the server's short link reaches the clipboard without passing the rewrite, so the expander has to wait for it there (ShortLinkExpander.watchShortened, 2026-10-16). Each copy check picks a video first: on 2026-10-16 the feed served a photo post, whose cleaned link is /photo/<id> and which the probe reports as not-a-tiktok-video-url (path=photo, query=false), so the /video/ expectation failed with the cleanup working."
  },
  {
+  "name": "Schedule posts",
+  "category": "Interaction",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/schedule/SchedulePostsPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/upload/ScheduledPosts.java"
+  ],
+  "settings": [
+   {
+    "key": "schedule_posts",
+    "default": false,
+    "type": "bool",
+    "row": "Schedule posts"
+   }
+  ],
+  "surface": "settings",
+  "checks": [
+   {
+    "id": "patch-applied",
+    "what": "SettingsStatus.schedulePostsEnabled is true, so the patch is in this APK and the extension loaded it.",
+    "steps": [
+     {
+      "probe": "fields",
+      "extras": {
+       "class": "app.morphe.extension.tiktok.settings.SettingsStatus",
+       "names": "schedulePostsEnabled"
+      },
+      "expect": "\\bschedulePostsEnabled=true\\b",
+      "waitMs": 1500
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "setting-stored",
+    "what": "The Schedule posts switch exists, starts off and reads back what was written.",
+    "steps": [
+     {
+      "probe": "get",
+      "extras": {
+       "key": "schedule_posts"
+      },
+      "expect": "schedule_posts=(true|false)"
+     },
+     {
+      "set": {
+       "schedule_posts": "true"
+      }
+     },
+     {
+      "probe": "get",
+      "extras": {
+       "key": "schedule_posts"
+      },
+      "expect": "schedule_posts=true"
+     },
+     {
+      "set": {
+       "schedule_posts": "false"
+      }
+     },
+     {
+      "probe": "get",
+      "extras": {
+       "key": "schedule_posts"
+      },
+      "expect": "schedule_posts=false"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "The behavior (the post page's non-shop schedule check answering yes, ScheduledPosts.offer) is only reachable by starting a post, which the audit never does. ScheduledPosts.offer takes an int, so the call probe (no-argument methods only) cannot reach it. The proof is the SettingsStatus flag set by the patched hook plus the switch round trip. A maintainer who wants the full proof turns the switch on, picks a clip, taps Next and looks for TikTok's Schedule row on the post page, then backs out without posting."
+ },
+ {
   "name": "Settings",
   "category": "Settings",
   "default": true,

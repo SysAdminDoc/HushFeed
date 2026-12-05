@@ -855,6 +855,9 @@
       "EXPAND_SHORT_SHARE_LINKS",
       "SANITIZE_SHARING_LINKS"
     ],
+    "Schedule posts": [
+      "SCHEDULE_POSTS"
+    ],
     "Settings": [
       "MORPHE_LANGUAGE",
       "HUSHFEED_LANGUAGE",

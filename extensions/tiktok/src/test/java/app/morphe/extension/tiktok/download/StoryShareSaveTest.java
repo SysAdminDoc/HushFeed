@@ -235,8 +235,21 @@ public class StoryShareSaveTest {
         assertFalse(StoryShareSave.owns(null));
 
         assertFalse("TikTok's own save was taken", StoryShareSave.click(tiktoks, activity));
+        assertFalse("TikTok's own save was taken package first",
+                StoryShareSave.clickPackageFirst(tiktoks, new SharePackage(story()), activity));
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertNull("TikTok's own save said something", ShadowToast.getTextOfLatestToast());
+    }
+
+    @Test public void aPackageFirstTapSavesTheStoryTheButtonWasBuiltFor() {
+        Shadows.shadowOf(RuntimeEnvironment.getApplication())
+                .grantPermissions(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
+        Object ours = StoryShareSave.actions(new SharePackage(story()), row("report")).get(0);
+
+        assertTrue("the 48.1.3 tap went on to TikTok's download",
+                StoryShareSave.clickPackageFirst(ours, new SharePackage(story()), RuntimeEnvironment.getApplication()));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("This story isn't available to save", ShadowToast.getTextOfLatestToast());
     }
 
     @Test public void aTapSavesTheStoryTheButtonWasBuiltFor() {

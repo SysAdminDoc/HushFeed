@@ -49,6 +49,9 @@ private const val SAVE_SHARE_PACKAGE = "Lcom/ss/android/ugc/aweme/sharer/model/S
 /** TikTok's key for its video save action. */
 internal const val NATIVE_SAVE_KEY = "save"
 
+/** The click's parameters: (Context, BaseSharePackage), which 48.1.3's action interface turns around. */
+private val SAVE_CLICK_ORDERS = setOf(listOf(SAVE_CONTEXT, SAVE_BASE_PACKAGE), listOf(SAVE_BASE_PACKAGE, SAVE_CONTEXT))
+
 /** The save action's constructor: the activity, the post, three log strings and their default mask. */
 internal val SAVE_ACTION_PARAMETERS =
     listOf(SAVE_ACTIVITY, SAVE_AWEME, SAVE_STRING, SAVE_STRING, SAVE_STRING, "I")
@@ -90,13 +93,14 @@ internal fun Method.isEnableCheck(): Boolean =
         !AccessFlags.STATIC.isSet(accessFlags) && implementation != null
 
 /**
- * The action's click: an instance `(Context, BaseSharePackage)V` that casts the package to a
- * SharePackage. The class has two more methods of that signature, an empty one and one that hands
- * the tap to the panel's shared click helper, and neither casts.
+ * The action's click: an instance `(Context, BaseSharePackage)V` (`(BaseSharePackage, Context)V` on
+ * 48.1.3) that casts the package to a SharePackage. The class has two more methods of that
+ * signature, an empty one and one that hands the tap to the panel's shared click helper, and
+ * neither casts.
  */
 internal fun ClassDef.saveClicks(): List<Method> = methods.filter { method ->
     !AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "V" &&
-        method.parameterTypes.map(CharSequence::toString) == listOf(SAVE_CONTEXT, SAVE_BASE_PACKAGE) &&
+        method.parameterTypes.map(CharSequence::toString) in SAVE_CLICK_ORDERS &&
         method.implementation?.instructions?.any { instruction ->
             instruction.opcode == Opcode.CHECK_CAST &&
                 ((instruction as ReferenceInstruction).reference as? TypeReference)?.type == SAVE_SHARE_PACKAGE
@@ -223,13 +227,17 @@ internal fun MutableMethod.answerStorySaveEnable() {
 
 /** A tap on an action StoryShareSave built saves its story, and TikTok's download never starts. */
 internal fun MutableMethod.takeStorySaveClick() {
-    check(
-        !AccessFlags.STATIC.isSet(accessFlags) && returnType == "V" &&
-            parameterTypes.map(CharSequence::toString) == listOf(SAVE_CONTEXT, SAVE_BASE_PACKAGE),
-    ) { "$SHARE_SAVE: $definingClass->$name is not the save action's click" }
+    val parameters = parameterTypes.map(CharSequence::toString)
+    check(!AccessFlags.STATIC.isSet(accessFlags) && returnType == "V" && parameters in SAVE_CLICK_ORDERS) {
+        "$SHARE_SAVE: $definingClass->$name is not the save action's click"
+    }
     guardAtEntry(
         SHARE_SAVE,
-        "invoke-static/range { p0 .. p1 }, $STORY_SHARE_SAVE->click(Ljava/lang/Object;$SAVE_CONTEXT)Z",
+        if (parameters.first() == SAVE_CONTEXT) {
+            "invoke-static/range { p0 .. p1 }, $STORY_SHARE_SAVE->click(Ljava/lang/Object;$SAVE_CONTEXT)Z"
+        } else {
+            "invoke-static/range { p0 .. p2 }, $STORY_SHARE_SAVE->clickPackageFirst(Ljava/lang/Object;Ljava/lang/Object;$SAVE_CONTEXT)Z"
+        },
         "return-void",
     )
 }

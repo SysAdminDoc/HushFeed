@@ -124,6 +124,22 @@ public final class SeeThroughBottomBar {
         out.set(bar.left + side, bar.top - rise + inset, bar.right - side, bar.bottom - gap - inset);
     }
 
+    /**
+     * The room {@code bounds} leaves a bar's tabs with {@code left} and {@code right} side padding,
+     * put in {@code out}. TikTok's tablet bar (48.1.3) has two styles. On the video tabs it
+     * narrows the bar itself into a centered floating box; on Inbox, Profile and its other pages
+     * it keeps the bar the window's width and pads its sides, so the tabs sit in a centered group
+     * 464 to 608dp wide. A pill over the whole padded bar spread the tabs into the padding, where
+     * the bar clips them: Home and Profile vanished and the lens sat over nothing (#567). Inside
+     * the padding is where TikTok lays the tabs out, so the pill goes there, the same width and
+     * place in both styles. A phone's bar has no side padding and keeps its pill.
+     */
+    static Rect tabRoom(Rect bounds, int left, int right, Rect out) {
+        int from = bounds.left + Math.max(0, left);
+        out.set(from, bounds.top, Math.max(from, bounds.right - Math.max(0, right)), bounds.bottom);
+        return out;
+    }
+
     /** The gap kept between the feed's progress line and the pill's top, in dp. */
     static final int SEEK_BAR_CLEAR_DP = 4;
 
@@ -461,6 +477,9 @@ public final class SeeThroughBottomBar {
         final Rect pillRect = new Rect();
         /** The Pill height and Pill corners the pill was last laid out with. */
         private String height, corners;
+        /** The bar's side padding the pill was last laid out inside ({@link #tabRoom}, #567). */
+        private int padLeft, padRight;
+        private final Rect room = new Rect();
         /** True while the pill is painted for TikTok's light bar ({@link #tabsOnLight}, #436). */
         boolean onLight;
         /**
@@ -495,11 +514,17 @@ public final class SeeThroughBottomBar {
             layOut(bounds);
         }
 
-        /** Places the pill in {@code bounds} by the Pill height and Pill corners picked. */
+        /**
+         * Places the pill in {@code bounds}, inside the bar's side padding, by the Pill height and
+         * Pill corners picked.
+         */
         private void layOut(Rect bounds) {
             height = Settings.GLASS_BAR_HEIGHT.get();
             corners = Settings.GLASS_CORNERS.get();
-            pillBounds(bounds, density, "compact".equals(height), pillRect);
+            ViewGroup bar = bar();
+            padLeft = bar == null ? 0 : bar.getPaddingLeft();
+            padRight = bar == null ? 0 : bar.getPaddingRight();
+            pillBounds(tabRoom(bounds, padLeft, padRight, room), density, "compact".equals(height), pillRect);
             Drawable inner = getDrawable();
             if (inner instanceof GradientDrawable) {
                 ((GradientDrawable) inner).setCornerRadius(cornerPx(corners, false, pillRect.height(), density));
@@ -507,12 +532,20 @@ public final class SeeThroughBottomBar {
             inner.setBounds(pillRect);
         }
 
+        /**
+         * True when the pill was laid out with another Pill height, Pill corners or side padding
+         * than {@code bar} has now. TikTok switches its tablet bar's style by its padding, which
+         * gives the background no new bounds when the bar keeps its size (#567).
+         */
+        private boolean laidOutStale(ViewGroup bar) {
+            return !Settings.GLASS_BAR_HEIGHT.get().equals(height) || !Settings.GLASS_CORNERS.get().equals(corners)
+                    || bar != null && (bar.getPaddingLeft() != padLeft || bar.getPaddingRight() != padRight);
+        }
+
         @Override
         public void draw(Canvas canvas) {
-            if (!Settings.GLASS_BAR_HEIGHT.get().equals(height) || !Settings.GLASS_CORNERS.get().equals(corners)) {
-                layOut(getBounds());
-            }
             ViewGroup bar = bar();
+            if (laidOutStale(bar)) layOut(getBounds());
             if (bar != null) {
                 watch.on(bar);
                 // Also here, so the first frame already has them in place.
@@ -572,9 +605,11 @@ public final class SeeThroughBottomBar {
                 watch.off();
                 return true;
             }
+            boolean stale = laidOutStale(bar);
+            if (stale) layOut(getBounds());
             placeTabs(bar, pillRect, density);
             // A tab's new ink redraws the tab alone, never the bar's background under it.
-            if (followTabs(bar)) invalidateSelf();
+            if (followTabs(bar) || stale) invalidateSelf();
             return true;
         }
 
@@ -924,6 +959,9 @@ public final class SeeThroughBottomBar {
         private float drawnLeft = Float.NaN, drawnRight = Float.NaN;
         /** Where the slide runs from and to, and when it began. */
         private float fromLeft, fromRight, toLeft, toRight;
+        /** How far across its window the bar sat at the last draw that found a tab. */
+        private int drawnBarX;
+        private final int[] barAt = new int[2];
         private long slideStart;
         /** When this lens last drew itself, 0 before its first lens. */
         private long lastDraw;
@@ -987,6 +1025,21 @@ public final class SeeThroughBottomBar {
             float left = target.left, right = target.right;
             float inset = LENS_INSET_DP * density;
             long now = SystemClock.uptimeMillis();
+            // The lens's places are in the bar's pixels, but TikTok's tablet bar moves across the
+            // window between its two styles: a centered floating box on the video tabs, the
+            // window's width on the others (#567). A slide from a place kept in the old bar's
+            // pixels started off by as much as the bar moved, so the lens jumped. Kept places move
+            // with the bar, and the slide runs from where the lens was on screen.
+            bar.getLocationInWindow(barAt);
+            int barX = barAt[0];
+            if (!Float.isNaN(drawnLeft) && barX != drawnBarX) {
+                float moved = drawnBarX - barX;
+                fromLeft += moved;
+                fromRight += moved;
+                toLeft += moved;
+                toRight += moved;
+            }
+            drawnBarX = barX;
             holdOverStall(now);
             if (Float.isNaN(dragX) && !Float.isNaN(pressX) && Settings.GLASS_LIQUID_HOLD.get()) {
                 // Held (#440): the lens goes to the finger, sliding there as it would to a tab.
@@ -1008,11 +1061,12 @@ public final class SeeThroughBottomBar {
                 toLeft = left;
                 toRight = right;
                 bubbleFrom = 1f;
+                float moved = last == null ? 0f : last.barX - barX;
                 if (last != null && now - last.at < LENS_MEMORY_MS
-                        && (last.left != left || last.right != right)) {
+                        && (last.left + moved != left || last.right + moved != right)) {
                     // A lens this bar showed moments ago: carry on from where that one was.
-                    fromLeft = last.left;
-                    fromRight = last.right;
+                    fromLeft = last.left + moved;
+                    fromRight = last.right + moved;
                     slideStart = now;
                 } else {
                     // The first tab found, or the first in a while: no slide in from nowhere.
@@ -1044,6 +1098,7 @@ public final class SeeThroughBottomBar {
             written = spot;
             spot.left = shown.left;
             spot.right = shown.right;
+            spot.barX = barX;
             spot.at = now;
             tick(bar, shown.centerX());
             paintBubble(canvas, bar, area, alpha, onLight);
@@ -1296,9 +1351,10 @@ public final class SeeThroughBottomBar {
             return from + (to - from) * done;
         }
 
-        /** A lens's last drawn sides and the uptime it was drawn at. */
+        /** A lens's last drawn sides, how far across its window the bar sat, and the uptime it was drawn at. */
         private static final class LensSpot {
             float left, right;
+            int barX;
             long at;
         }
     }

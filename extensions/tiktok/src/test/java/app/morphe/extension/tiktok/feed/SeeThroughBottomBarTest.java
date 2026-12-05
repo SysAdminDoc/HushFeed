@@ -192,7 +192,7 @@ public class SeeThroughBottomBarTest {
             assertEquals(SeeThroughBottomBar.PILL_COLOR, pill.getColor().getDefaultColor());
             float density = activity.getResources().getDisplayMetrics().density;
             floating.setBounds(0, 0, 1080, 150);
-            assertEquals(standardPill(density), pill.getBounds());
+            assertEquals(standardPill(density, 5, 7), pill.getBounds());
             android.view.ViewGroup parent = (android.view.ViewGroup) scene.bar.getParent();
             assertFalse("the bar's parent clips the pill's top", parent.getClipChildren());
 
@@ -255,7 +255,7 @@ public class SeeThroughBottomBarTest {
             assertEquals("the glass moved the tabs", Arrays.asList(5, 6, 7, 8), padding(scene.bar));
             float density = activity.getResources().getDisplayMetrics().density;
             glass.setBounds(0, 0, 1080, 150);
-            assertEquals(standardPill(density), glass.getDrawable().getBounds());
+            assertEquals(standardPill(density, 5, 7), glass.getDrawable().getBounds());
 
             VideoOverlayHider.applyTo(activity);
             assertSame("a pass swapped the glass for a new one", glass, scene.bar.getBackground());
@@ -299,10 +299,13 @@ public class SeeThroughBottomBarTest {
         return Arrays.asList(view.getPaddingLeft(), view.getPaddingTop(), view.getPaddingRight(), view.getPaddingBottom());
     }
 
-    /** The standard pill on a 1080 x 150 bar: HushGram's side margins, 4dp above the top and a hairline under. */
-    private static Rect standardPill(float density) {
-        int side = SeeThroughBottomBar.sidePx(1080, density);
-        return new Rect(side, -Math.round(4 * density), 1080 - side, 150 - Math.round(density));
+    /**
+     * The standard pill on a 1080 x 150 bar with {@code left} and {@code right} side padding:
+     * HushGram's side margins in from the padding (#567), 4dp above the top and a hairline under.
+     */
+    private static Rect standardPill(float density, int left, int right) {
+        int side = SeeThroughBottomBar.sidePx(1080 - left - right, density);
+        return new Rect(left + side, -Math.round(4 * density), 1080 - right - side, 150 - Math.round(density));
     }
 
     /**
@@ -530,6 +533,196 @@ public class SeeThroughBottomBarTest {
             for (int k = 1; k < 4; k++) {
                 assertEquals("tab " + k + " kept its offset", 0f, bar.getChildAt(k).getTranslationX(), 0f);
             }
+        } finally {
+            animatorScale(1f);
+        }
+    }
+
+    /**
+     * Five named tabs sharing a {@code width} x 150 bar by weight, as TikTok lays them out, inside
+     * {@code padding} on each side, their names in {@code ink}.
+     */
+    private static LinearLayout tabletBar(Context context, int width, int padding, int ink) {
+        LinearLayout bar = new LinearLayout(context);
+        for (int i = 0; i < 5; i++) {
+            FrameLayout tab = new FrameLayout(context);
+            android.widget.TextView name = new android.widget.TextView(context);
+            name.setText("Tab " + i);
+            name.setTextColor(ink);
+            tab.addView(name);
+            bar.addView(tab, new LinearLayout.LayoutParams(0, 150, 1f));
+        }
+        bar.setPadding(padding, 0, padding, 0);
+        layOutBar(bar, width);
+        return bar;
+    }
+
+    private static void layOutBar(LinearLayout bar, int width) {
+        bar.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY));
+        bar.layout(0, 0, width, 150);
+    }
+
+    /** The lens at {@code expected}, give or take a float's rounding at the end of a slide. */
+    private static void assertLensAt(String message, android.graphics.RectF expected, android.graphics.RectF actual) {
+        assertEquals(message, expected.left, actual.left, 0.01f);
+        assertEquals(message, expected.right, actual.right, 0.01f);
+        assertEquals(message, expected.top, actual.top, 0.01f);
+        assertEquals(message, expected.bottom, actual.bottom, 0.01f);
+    }
+
+    /** Every tab of {@code bar} as drawn, inside the bar's side padding, where a LinearLayout clips. */
+    private static void assertTabsInsidePadding(LinearLayout bar) {
+        for (int k = 0; k < bar.getChildCount(); k++) {
+            View tab = bar.getChildAt(k);
+            float left = tab.getLeft() + tab.getTranslationX();
+            assertTrue("tab " + k + " went into the bar's padding, where the bar clips it",
+                    left >= bar.getPaddingLeft() && left + tab.getWidth() <= bar.getWidth() - bar.getPaddingRight());
+        }
+    }
+
+    /**
+     * TikTok's tablet bar on Inbox, Profile and its other pages keeps the bar the window's width
+     * and pads its sides, so the tabs sit in a centered group (48.1.3, #567). The pill goes over
+     * that group and the tabs spread over it without going into the padding, where the bar clips
+     * them (Home and Profile vanished), and the lens sits on the selected tab. TikTok taking the
+     * padding off with the bar the same size gives the background no new bounds, and the pill
+     * still spans the bar the way it does on a phone.
+     */
+    @Test
+    public void onATabletsPaddedBarThePillAndTheTabsStayInsideThePadding() {
+        animatorScale(0f);
+        try {
+            float density = context.getResources().getDisplayMetrics().density;
+            SeeThroughBottomBar.GlassLensBackground lens = new SeeThroughBottomBar.GlassLensBackground(density);
+            LinearLayout bar = tabletBar(context, 2560, 1000, Color.WHITE);
+            select(bar, 4);
+            bar.setBackground(lens);
+            lens.setBounds(0, 0, 2560, 150);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(
+                    android.graphics.Bitmap.createBitmap(2560, 150, android.graphics.Bitmap.Config.ARGB_8888));
+
+            lens.draw(canvas);
+            Rect pill = new Rect();
+            SeeThroughBottomBar.pillBounds(new Rect(1000, 0, 1560, 150), density, false, pill);
+            assertEquals("the pill isn't over TikTok's group of tabs", pill, lens.pillRect);
+            assertTabsInsidePadding(bar);
+            float inner = SeeThroughBottomBar.TAB_INNER_DP * density;
+            for (int k = 0; k < 5; k++) {
+                assertEquals("tab " + k, SeeThroughBottomBar.slotMiddle(pill.left + inner, pill.right - inner, 5, k),
+                        middle(bar.getChildAt(k)), 1f);
+            }
+            assertLensAt("the lens isn't on Profile", lensAt(bar, 4), lens.lensBounds());
+            View profile = bar.getChildAt(4);
+            float profileLeft = profile.getLeft() + profile.getTranslationX();
+            assertTrue("the lens isn't over Profile's place", lens.lensBounds().centerX() > profileLeft
+                    && lens.lensBounds().centerX() < profileLeft + profile.getWidth());
+
+            bar.setPadding(0, 0, 0, 0);
+            layOutBar(bar, 2560);
+            lens.draw(canvas);
+            SeeThroughBottomBar.pillBounds(new Rect(0, 0, 2560, 150), density, false, pill);
+            assertEquals("with no side padding the pill isn't a phone's", pill, lens.pillRect);
+            assertLensAt("the lens left Profile", lensAt(bar, 4), lens.lensBounds());
+        } finally {
+            animatorScale(1f);
+        }
+    }
+
+    /**
+     * A white page on a tablet (#567): TikTok inks its tabs dark there, so the plain pill and the
+     * glass go light behind them, with every tab, Home and Profile too, inside TikTok's group.
+     */
+    @Test
+    public void onAWhiteTabletPageThePillGoesLightBehindEveryTab() {
+        float density = context.getResources().getDisplayMetrics().density;
+        android.graphics.Canvas canvas = new android.graphics.Canvas(
+                android.graphics.Bitmap.createBitmap(2560, 150, android.graphics.Bitmap.Config.ARGB_8888));
+        LinearLayout bar = tabletBar(context, 2560, 1000, Color.BLACK);
+        select(bar, 0);
+
+        SeeThroughBottomBar.FloatingBackground plain = new SeeThroughBottomBar.FloatingBackground(density);
+        bar.setBackground(plain);
+        plain.setBounds(0, 0, 2560, 150);
+        plain.draw(canvas);
+        assertEquals("the pill stayed dark under TikTok's dark tabs", SeeThroughBottomBar.PILL_COLOR_ON_LIGHT,
+                ((GradientDrawable) plain.getDrawable()).getColor().getDefaultColor());
+        assertTabsInsidePadding(bar);
+
+        SeeThroughBottomBar.GlassLensBackground glass = new SeeThroughBottomBar.GlassLensBackground(density);
+        bar.setBackground(glass);
+        glass.setBounds(0, 0, 2560, 150);
+        glass.draw(canvas);
+        assertTrue("the glass stayed dark under TikTok's dark tabs", glass.onLight);
+        assertTabsInsidePadding(bar);
+        assertLensAt("the lens isn't on Home", lensAt(bar, 0), glass.lensBounds());
+    }
+
+    /**
+     * TikTok's tablet bar moves across the window between its styles: a centered floating box on
+     * Home, the window's width with padded sides on Profile (48.1.3, #567). The lens kept its place
+     * in the bar's pixels, so picking Profile slid it in from as far off as the bar moved. It slides
+     * from where it was on screen, the pill stays put, and a new lens on the moved bar does the same.
+     */
+    @Test
+    public void theLensSlidesFromWhereItWasOnScreenWhenTikTokMovesTheBar() {
+        animatorScale(1f);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            float density = activity.getResources().getDisplayMetrics().density;
+            FrameLayout root = new FrameLayout(activity);
+            activity.setContentView(root);
+            LinearLayout bar = tabletBar(activity, 480, 0, Color.WHITE);
+            FrameLayout.LayoutParams at = new FrameLayout.LayoutParams(480, 150);
+            at.leftMargin = 300;
+            root.addView(bar, at);
+            select(bar, 0);
+            SeeThroughBottomBar.GlassLensBackground lens = new SeeThroughBottomBar.GlassLensBackground(density);
+            bar.setBackground(lens);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            lens.setBounds(0, 0, 480, 150);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(
+                    android.graphics.Bitmap.createBitmap(1080, 150, android.graphics.Bitmap.Config.ARGB_8888));
+            lens.draw(canvas);
+            assertLensAt("the lens isn't on Home", lensAt(bar, 0), lens.lensBounds());
+            int[] window = new int[2];
+            bar.getLocationInWindow(window);
+            float homeOnScreen = window[0] + lens.lensBounds().left;
+            int pillOnScreen = window[0] + lens.pillRect.left;
+
+            // Profile: the bar takes the window's width and pads its sides around the same group.
+            at.width = 1080;
+            at.leftMargin = 0;
+            bar.setLayoutParams(at);
+            bar.setPadding(300, 0, 300, 0);
+            select(bar, 4);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            lens.setBounds(0, 0, 1080, 150);
+            lens.draw(canvas);
+            bar.getLocationInWindow(window);
+            assertEquals("the pill moved with TikTok's style", pillOnScreen, window[0] + lens.pillRect.left);
+            assertEquals("the lens jumped across the screen as TikTok moved the bar",
+                    homeOnScreen, window[0] + lens.lensBounds().left, 0.5f);
+            frames(lens, canvas, SeeThroughBottomBar.LENS_SLIDE_MS);
+            assertLensAt("the lens didn't settle on Profile", lensAt(bar, 4), lens.lensBounds());
+            float profileOnScreen = window[0] + lens.lensBounds().left;
+
+            // Back to Home, with a new lens for the floating box.
+            at.width = 480;
+            at.leftMargin = 300;
+            bar.setLayoutParams(at);
+            bar.setPadding(0, 0, 0, 0);
+            select(bar, 0);
+            SeeThroughBottomBar.GlassLensBackground next = new SeeThroughBottomBar.GlassLensBackground(density);
+            bar.setBackground(next);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            next.setBounds(0, 0, 480, 150);
+            next.draw(canvas);
+            bar.getLocationInWindow(window);
+            assertEquals("the new lens slid on from a spot off by the bar's move",
+                    profileOnScreen, window[0] + next.lensBounds().left, 0.5f);
+            frames(next, canvas, SeeThroughBottomBar.LENS_SLIDE_MS);
+            assertLensAt("the new lens didn't settle on Home", lensAt(bar, 0), next.lensBounds());
         } finally {
             animatorScale(1f);
         }

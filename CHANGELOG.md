@@ -101,6 +101,7 @@ Every Hushfeed release, newest first.
 * On TikTok Lite, the count ranges (views, likes, comments, favorites, shares), `Maximum views per like` and `Maximum views per comment` work now. Lite keeps a video's counts in a different shape, so setting any of them made the feed filter fail and let the whole list through unfiltered (#588).
 * A profile grid you have open now follows `Show dates on profile grids`, `Show video length on profile grids`, `Hide view counts on profile grids` and the other grid rows as you change them, in TikTok and TikTok Lite. Turning one off used to leave the grid as it was until you restarted the app (#588).
 * With `Automatic clear display` on, the notification bubble TikTok shows as it opens sits over the Inbox tab's spot again, the way it does without Clear display. Clear display put the bottom bar away before TikTok had laid it out, so the bubble had nothing to point at and landed at the far left of the screen (#456).
+* On a tablet, `Floating bottom bar` draws its pill behind TikTok's centered group of tabs on Inbox, Profile and the other pages outside the feed, so Home and Profile show again and the lens sits on the tab you picked. The pill used to stretch across the whole bar and spread the tabs into the empty space TikTok keeps at the sides, where they got cut off. When you switch between the feed and those pages, the lens now slides over from where it was instead of jumping in from the side (#567).
 
 ### Build
 

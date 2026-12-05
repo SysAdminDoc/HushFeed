@@ -2691,11 +2691,12 @@
     },
     {
       "name": "Confirm feed interactions",
-      "description": "Asks for a second tap before Follow, a like, or a quick repost goes through, so a stray tap doesn't count. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Asks for a second tap before Follow, a like, or a quick repost goes through, so a stray tap doesn't count. It can also count the likes and follows you send each day and hold one that comes too soon after the last. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
         "Block author button",
+        "Follow diagnostics",
         "Patch",
         "Settings"
       ],
@@ -2771,6 +2772,42 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "count_likes_follows",
+          "title": "Default: count likes follows",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "daily_like_limit",
+          "title": "Default: daily like limit",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0",
+          "values": null
+        },
+        {
+          "key": "daily_follow_limit",
+          "title": "Default: daily follow limit",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0",
+          "values": null
+        },
+        {
+          "key": "like_follow_wait",
+          "title": "Default: like follow wait",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0",
           "values": null
         }
       ]

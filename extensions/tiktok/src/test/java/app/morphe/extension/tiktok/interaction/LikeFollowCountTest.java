@@ -336,6 +336,8 @@ public class LikeFollowCountTest {
         Class<?> answers = Class.forName("app.morphe.extension.tiktok.follow.TikTokAnswers");
         java.lang.reflect.Field instance = answers.getDeclaredField("INSTANCE");
         instance.setAccessible(true);
-        return (List<String>) answers.getMethod("lines").invoke(instance.get(null));
+        java.lang.reflect.Method lines = answers.getMethod("lines");
+        lines.setAccessible(true);
+        return (List<String>) lines.invoke(instance.get(null));
     }
 }

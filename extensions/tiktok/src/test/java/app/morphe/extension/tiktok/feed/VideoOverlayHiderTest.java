@@ -1401,7 +1401,7 @@ public class VideoOverlayHiderTest {
         int tabsId = 0x7f0a0b28;
         int homeId = 0x7f0a0b29;
         int cellId = 0x7f0a0b2a;
-        VideoOverlayHider.resolveForTests("48.0.4:osm", tabsId);
+        VideoOverlayHider.resolveForTests("48.1.3:osk", tabsId);
         VideoOverlayHider.resolveForTests("view_rootview", cellId);
         try (var main = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = main.get();
@@ -1424,7 +1424,7 @@ public class VideoOverlayHiderTest {
             root.addView(tabs, new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT, 40, android.view.Gravity.BOTTOM));
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
-                    activity.getPackageName(), "48.0.4:ose", homeId);
+                    activity.getPackageName(), "48.1.3:osc", homeId);
             activity.setContentView(root);
 
             // The automatic clear lands before the window's first layout pass.
@@ -1458,7 +1458,7 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(false, 2));
             app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
-                    RuntimeEnvironment.getApplication().getPackageName(), "48.0.4:ose", 0);
+                    RuntimeEnvironment.getApplication().getPackageName(), "48.1.3:osc", 0);
         }
     }
 

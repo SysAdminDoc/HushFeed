@@ -15,7 +15,7 @@ final class L10nTranslationsBg {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6832);
+        Map<String, String> table = new HashMap<>(6836);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -5702,6 +5702,8 @@ final class L10nTranslationsBg {
                 "Размер на кръговете с истории");
         table.put("Story position",
                 "Позиция в историята");
+        table.put("Story ring color",
+                "Цвят на кръга около историята");
         table.put("Story saved to %1$s",
                 "Историята е запазена в %1$s");
         table.put("Streak",
@@ -5730,11 +5732,11 @@ final class L10nTranslationsBg {
                 "Субтитри: %1$s");
         table.put("Support",
                 "Поддръжка");
-        table.put("Swap lists",
-                "Размени списъците");
     }
 
     private static void fill46(Map<String, String> table) {
+        table.put("Swap lists",
+                "Размени списъците");
         table.put("Swap the website in shared links",
                 "Смяна на сайта в споделените линкове");
         table.put("Swipe LIVEs in your Following row's order",
@@ -5853,11 +5855,11 @@ final class L10nTranslationsBg {
                 "Този шаблон за създател е твърде дълъг и не е добавен: %1$s");
         table.put("That export lists no liked or favorited videos",
                 "В този експорт няма харесани или любими видеа");
-        table.put("That file has more than %1$s watch-history entries.",
-                "Този файл има повече от %1$s записа в историята на гледане.");
     }
 
     private static void fill47(Map<String, String> table) {
+        table.put("That file has more than %1$s watch-history entries.",
+                "Този файл има повече от %1$s записа в историята на гледане.");
         table.put("That file is larger than %1$s MB. Choose a seen-history file saved by Hushfeed.",
                 "Този файл е по-голям от %1$s MB. Избери файл с история на гледаните, запазен от Hushfeed.");
         table.put("That file is larger than %1$s MB. Choose a smaller font file.",
@@ -5976,11 +5978,11 @@ final class L10nTranslationsBg {
                 "Контролата за статуса на активност изчезва от горната част на „Входящи“. Дали другите те виждат като активен, не се променя.");
         table.put("The add people icon leaves the Inbox header. Only the shortcut goes, so friend suggestions elsewhere are unchanged.",
                 "Иконата за добавяне на хора изчезва от горната част на „Входящи“. Изчезва само прекият път, така че предложенията за приятели на други места не се променят.");
-        table.put("The already-saved check failed. Try again.",
-                "Проверката за вече запазени не успя. Опитай пак.");
     }
 
     private static void fill48(Map<String, String> table) {
+        table.put("The already-saved check failed. Try again.",
+                "Проверката за вече запазени не успя. Опитай пак.");
         table.put("The backup didn't start and its partial file couldn't be removed. Delete it from the folder you chose.",
                 "Резервното копие не започна и частичният му файл не можа да се премахне. Изтрий го от папката, която избра.");
         table.put("The backup wasn't saved. Back up again when the file app is ready.",
@@ -6099,11 +6101,11 @@ final class L10nTranslationsBg {
                 "Последното избрано качество");
         table.put("The recording couldn't be saved. Try again.",
                 "Записът не можа да се запази. Опитай пак.");
-        table.put("The recording couldn't start. Try again.",
-                "Записът не можа да започне. Опитай пак.");
     }
 
     private static void fill49(Map<String, String> table) {
+        table.put("The recording couldn't start. Try again.",
+                "Записът не можа да започне. Опитай пак.");
         table.put("The recovery record is damaged. Export a copy of the recording files or delete them.",
                 "Данните за възстановяване са повредени. Експортирай копие на файловете от записа или ги изтрий.");
         table.put("The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.",
@@ -6112,6 +6114,8 @@ final class L10nTranslationsBg {
                 "Отчетът не можа да се запази. Опитай пак.");
         table.put("The request timed out. The list may be incomplete.",
                 "Времето за заявката изтече. Списъкът може да е непълен.");
+        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.",
+                "Кръгът около история, която още не си гледал. Кръговете около гледаните истории остават сиви. Рестартирай TikTok, за да се приложи това.");
         table.put("The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.",
                 "Редът с аватари на истории в горната част на „Входящи“ изчезва. Историите пак се пускат от лентата и от профилите.");
         table.put("The saved-video choice couldn't open. Try again.",
@@ -6220,13 +6224,13 @@ final class L10nTranslationsBg {
                 "Тази публикация със снимки вече е запазена");
         table.put("This preset isn't available for your installed TikTok version.",
                 "Тази готова настройка не е налична за инсталираната ти версия на TikTok.");
+    }
+
+    private static void fill50(Map<String, String> table) {
         table.put("This profile picture isn't available to save",
                 "Тази профилна снимка не може да се запази");
         table.put("This screen recording has no sound",
                 "Този запис на екрана няма звук");
-    }
-
-    private static void fill50(Map<String, String> table) {
         table.put("This setting isn't available. Search for another setting.",
                 "Тази настройка не е налична. Потърси друга настройка.");
         table.put("This setting's value can't be copied on this build, so it can't be overridden. Reset the override.",
@@ -6343,13 +6347,13 @@ final class L10nTranslationsBg {
                 "TikTok отказа да покаже коментарите ти");
         table.put("TikTok refused. %1$d removed, %2$d skipped.",
                 "TikTok отказа. Премахнати: %1$d, пропуснати: %2$d.");
+    }
+
+    private static void fill51(Map<String, String> table) {
         table.put("TikTok refused. %1$d removed.",
                 "TikTok отказа. Премахнати: %1$d.");
         table.put("TikTok refused. %1$d unfollowed.",
                 "TikTok отказа. Спряно следване: %1$d.");
-    }
-
-    private static void fill51(Map<String, String> table) {
         table.put("TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.",
                 "TikTok премахва видеата, запазени за офлайн гледане, след определено време, понякога само след два дни, независимо дали са гледани. Когато това е включено, те остават, докато не ги изтриеш в настройките „Офлайн видеа“ на TikTok. TikTok пак може да изчисти гледаните, когато на телефона ти не остава място.");
         table.put("TikTok reports additional filtered accounts. This list is incomplete.",
@@ -6466,13 +6470,13 @@ final class L10nTranslationsBg {
                 "Проследяване, достъп до устройството и линкове");
         table.put("Translate button in comments",
                 "Бутон за превод в коментарите");
+    }
+
+    private static void fill52(Map<String, String> table) {
         table.put("Translate comments as they load, using TikTok's own translator.",
                 "Превежда коментарите, докато се зареждат, с преводача на TikTok.");
         table.put("Translate draft",
                 "Преведи черновата");
-    }
-
-    private static void fill52(Map<String, String> table) {
         table.put("Translate into",
                 "Превод на");
         table.put("Translated message",
@@ -6589,13 +6593,13 @@ final class L10nTranslationsBg {
                 "Под @потребителското име в профил показва как са се променили последователите, следваните, харесванията и видеата му, откакто го отвори последно. Числата се пазят само на този телефон.");
         table.put("Under the @username on a profile, yours included, show how many videos it has, as TikTok counts them.",
                 "Под @потребителското име в профила, включително в твоя, показва колко видеоклипа има според TikTok.");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Under the @username on someone else's profile, show the month and year the account was made. It's read from the account's ID, so very old accounts show nothing.",
                 "Под @потребителското име в чужд профил показва месеца и годината на създаване на акаунта. Те се разчитат от ID на акаунта, затова при много стари акаунти не се показва нищо.");
         table.put("Under the view count",
                 "Под броя гледания");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Undid an interrupted change. Restart TikTok to apply.",
                 "Отменена прекъсната промяна. Рестартирай TikTok.");
         table.put("Undo",
@@ -6712,13 +6716,13 @@ final class L10nTranslationsBg {
                 "Потребителското име е копирано");
         table.put("Username last changed",
                 "Последна смяна на потребителското име");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Usernames or group chat names, separated by commas or new lines. Each chat must already exist. A group is found by the name your Inbox shows for it.",
                 "Потребителски имена или имена на групови чатове, разделени със запетаи или нови редове. Всеки чат трябва вече да съществува. Групата се намира по името, което показва „Входящи“ за нея.");
         table.put("Users",
                 "Потребители");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Using TikTok's value",
                 "Използва се стойността на TikTok");
         table.put("Value",
@@ -6835,13 +6839,13 @@ final class L10nTranslationsBg {
                 "WebP, точно както го е изпратил TikTok");
         table.put("What TikTok gets",
                 "Какво получава TikTok");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("What gets sent each day.",
                 "Какво се изпраща всеки ден.");
         table.put("What the message says.",
                 "Какво пише в съобщението.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("What to do",
                 "Какво да направиш");
         table.put("What's new",
@@ -6958,13 +6962,13 @@ final class L10nTranslationsBg {
                 "Описанието се изписва върху видеото: %1$s");
         table.put("YTDLnis background mode",
                 "Фонов режим на YTDLnis");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("YTDLnis download type",
                 "Тип изтегляне в YTDLnis");
         table.put("Yellow",
                 "Жълт");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("Yellow counts for private lists",
                 "Жълти бройки за скрити списъци");
         table.put("Yes",

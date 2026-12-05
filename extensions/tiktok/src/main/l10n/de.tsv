@@ -3873,3 +3873,7 @@ The trays at the top of the Inbox and the Following feed. Your own circle always
 Story circle size	Größe der Story-Kreise
 # context: Inbox page, Story circle size: the line under the chosen value; only the circles change size, the account names under them don't (#449)
 The circles in the trays at the top of the Inbox and the Following feed. The names under them keep their size.	Die Kreise in den Leisten oben im Posteingang und im Folge ich-Feed. Die Namen darunter behalten ihre Größe.
+# context: Inbox page: title of a pick for the color of the ring TikTok draws around a story the viewer hasn't watched yet (#449)
+Story ring color	Farbe des Story-Rings
+# context: Inbox page, note under Story ring color: only the ring of an unwatched story changes, watched ones keep TikTok's gray ring, and the pick takes effect after a restart (#449)
+The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.	Der Ring um eine Story, die du noch nicht angesehen hast. Ringe um angesehene Storys bleiben grau. TikTok neu starten, damit das gilt.

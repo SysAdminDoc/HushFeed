@@ -46,6 +46,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.inboxSuggestedStoriesEnabled
                 || SettingsStatus.inboxWidgetGuideEnabled
                 || SettingsStatus.storyTrayLayoutEnabled
+                || SettingsStatus.storyRingColorEnabled
                 || SettingsStatus.chatDeclutterEnabled
                 || SettingsStatus.expandActivityListEnabled
                 || SettingsStatus.bundleActivityLikesEnabled
@@ -257,6 +258,13 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     new String[]{"TikTok's size", "Small", "Large"},
                     new String[]{"tiktok", "small", "large"})
                     .withNote("The circles in the trays at the top of the Inbox and the Following feed. The names under them keep their size."));
+        }
+        if (SettingsStatus.storyRingColorEnabled) {
+            addPreference(new ChoicePreference(context, "Story ring color", Settings.STORY_RING_COLOR,
+                    new String[]{"TikTok's color", "TikTok red", "Blue", "Green", "Purple", "Orange", "Teal"},
+                    new String[]{"stock", "tiktok", "blue", "green", "purple", "orange", "teal"})
+                    .withNote("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. "
+                            + "Restart TikTok to apply this."));
         }
         if (SettingsStatus.inboxFilterEnabled || SettingsStatus.hideSuggestedAccountsEnabled) {
         addPreference(new TogglePreference(

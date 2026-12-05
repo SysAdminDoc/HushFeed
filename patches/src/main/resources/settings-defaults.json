@@ -494,6 +494,7 @@
       "hide_inbox_widget_guide",
       "story_tray_shows",
       "story_circle_size",
+      "story_ring_color",
       "hide_inbox_new_followers",
       "hide_inbox_activity",
       "hide_inbox_archive",
@@ -5589,6 +5590,12 @@
       "key": "story_photo_hold",
       "type": "boolean",
       "default": false
+    },
+    "story_ring_color": {
+      "field": "STORY_RING_COLOR",
+      "key": "story_ring_color",
+      "type": "string",
+      "default": "stock"
     },
     "story_seekbar": {
       "field": "STORY_SEEKBAR",

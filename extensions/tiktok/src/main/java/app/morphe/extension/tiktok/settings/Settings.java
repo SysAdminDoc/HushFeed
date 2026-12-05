@@ -1841,6 +1841,8 @@ public class Settings extends BaseSettings {
     public static final StringSetting STORY_TRAY_SHOWS = new StringSetting("story_tray_shows", "all");
     /** How big the circles in the Inbox and Following stories trays are: TikTok's, small or large (#449). */
     public static final StringSetting STORY_CIRCLE_SIZE = new StringSetting("story_circle_size", "tiktok");
+    /** The ring around an unseen story: TikTok's own or a preset color, read once per start (#449). */
+    public static final StringSetting STORY_RING_COLOR = new StringSetting("story_ring_color", "stock", true);
     public static final BooleanSetting HIDE_INBOX_NEW_FOLLOWERS = new BooleanSetting("hide_inbox_new_followers", FALSE);
     public static final BooleanSetting HIDE_INBOX_ACTIVITY = new BooleanSetting("hide_inbox_activity", FALSE);
     public static final BooleanSetting HIDE_INBOX_ARCHIVE = new BooleanSetting("hide_inbox_archive", FALSE);

@@ -1085,6 +1085,13 @@ public class SettingsStatus {
         storyTrayLayoutEnabled = true;
     }
 
+    /** Hide inbox items found the story ring's colors and their resolver on this build and hooked both. */
+    public static boolean storyRingColorEnabled = false;
+
+    public static void enableStoryRingColor() {
+        storyRingColorEnabled = true;
+    }
+
     /** Hide profile shortcuts found the profile picture's Thoughts bubble on this build and hooked it. */
     public static boolean profileThoughtsEnabled = false;
 

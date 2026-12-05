@@ -31,6 +31,13 @@ import org.robolectric.annotation.GraphicsMode;
 public class GlassPillDrawingTest {
     private static final int GRAY = 0xFF808080;
     private static final int W = 400, H = 100;
+    /**
+     * The bars wearing the drawables under test, held as a window holds TikTok's bar. A drawable
+     * holds its view only weakly, as its callback, and the lens finds its bar through that
+     * callback. A bar nothing else held could be collected before the draw, and then no lens drew:
+     * the first test in a fresh worker loads the graphics classes as it draws, which collected it.
+     */
+    private static final java.util.List<android.view.View> BARS = new java.util.ArrayList<>();
 
     /** The pill reads Pill corners and Glass opacity as it draws. */
     @Before
@@ -41,6 +48,7 @@ public class GlassPillDrawingTest {
     @After
     public void tearDown() {
         Settings.GLASS_OPACITY.save("standard");
+        BARS.clear();
     }
 
     private static Bitmap drawn(Drawable pill) {
@@ -101,6 +109,7 @@ public class GlassPillDrawingTest {
         bar.layout(0, 0, W, H);
         bar.getChildAt(2).setSelected(true);
         bar.setBackground(background);
+        BARS.add(bar);
     }
 
     /**
@@ -217,6 +226,7 @@ public class GlassPillDrawingTest {
                 android.view.View.MeasureSpec.makeMeasureSpec(H, android.view.View.MeasureSpec.EXACTLY));
         bar.layout(0, 0, W, H);
         bar.setBackground(background);
+        BARS.add(bar);
         return bar;
     }
 

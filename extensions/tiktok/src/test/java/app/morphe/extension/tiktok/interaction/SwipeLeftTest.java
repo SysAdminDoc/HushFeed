@@ -504,6 +504,106 @@ public class SwipeLeftTest {
         }
     }
 
+    /** The stories tray on Following, a RecyclerView by the things read of it. */
+    public static final class RecyclerView extends FrameLayout {
+        /** Whether it can scroll on toward its end, and back toward its start. */
+        boolean more = true;
+        boolean back = true;
+        boolean sideways = true;
+
+        public RecyclerView(Context context) {
+            super(context);
+        }
+
+        public LayoutManager getLayoutManager() {
+            return new LayoutManager(sideways);
+        }
+
+        @Override public boolean canScrollHorizontally(int direction) {
+            return direction > 0 ? more : back;
+        }
+    }
+
+    /** Its layout manager, which says whether it lays the list out sideways. */
+    public static final class LayoutManager {
+        private final boolean sideways;
+
+        LayoutManager(boolean sideways) {
+            this.sideways = sideways;
+        }
+
+        public boolean canScrollHorizontally() {
+            return sideways;
+        }
+    }
+
+    /**
+     * On Following the stories tray sits over the top of the feed and scrolls sideways itself. A
+     * drag that starts on it is the tray's: it opens nothing once the tray reaches its end and the
+     * finger keeps going, nor from a tray already at its end or one too short to scroll, and the
+     * intercept gets the tray's own answer, so Home's top tabs don't take it to For You either
+     * (#445). A photo carousel keeps a drag that started short of its last photo the same way. A
+     * swipe on the video below the tray, or on a carousel already on its last photo, still opens
+     * the popup.
+     */
+    @Test public void aDragOnTheStoriesTrayStaysTheTrays() {
+        Context context = RuntimeEnvironment.getApplication();
+        Tabs tabs = new Tabs(context);
+        FrameLayout following = new FrameLayout(context);
+        com.ss.android.ugc.aweme.common.widget.VerticalViewPager feed =
+                new com.ss.android.ugc.aweme.common.widget.VerticalViewPager(context);
+        FrameLayout cell = new FrameLayout(context);
+        Carousel carousel = new Carousel(context);
+        RecyclerView tray = new RecyclerView(context);
+        cell.addView(carousel);
+        feed.addView(cell);
+        following.addView(feed);
+        following.addView(tray);
+        tabs.addView(following);
+        pager.addView(tabs);
+        for (View view : new View[]{pager, tabs, following, feed, cell}) view.layout(0, 0, 1080, 2340);
+        carousel.layout(0, 600, 1080, 1600);
+        tray.layout(0, 200, 1080, 400);
+        assertTrue(GestureActions.sidewaysList(tray));
+        assertFalse(GestureActions.sidewaysList(cell));
+        Settings.SWIPE_LEFT_ACTION.save("collection");
+
+        long start = SystemClock.uptimeMillis();
+        handle(MotionEvent.ACTION_DOWN, start, 900, 300, false).recycle();
+        MotionEvent move = handle(MotionEvent.ACTION_MOVE, start, 880, 300, false);
+        assertTrue("the tray keeps the drag while it scrolls", GestureActions.mainPagerChildScrolls(pager, 1, -20, move));
+        move.recycle();
+        tray.more = false;
+        move = handle(MotionEvent.ACTION_MOVE, start, 600, 305, false);
+        assertFalse("at its end the tabs don't take it", GestureActions.mainPagerChildScrolls(pager, 1, -300, move));
+        move.recycle();
+        handle(MotionEvent.ACTION_MOVE, start, 200, 310, false).recycle();
+        handle(MotionEvent.ACTION_UP, start, 200, 310, true).recycle();
+        assertEquals("dragged on past the tray's end", 0, collected);
+
+        swipe(900, 300, 600, 305, 200, 310);
+        assertEquals("from a tray already at its end", 0, collected);
+        tray.back = false;
+        swipe(900, 300, 600, 305, 200, 310);
+        assertEquals("from a tray too short to scroll", 0, collected);
+        tray.sideways = false;
+        swipe(900, 300, 600, 305, 200, 310);
+        assertEquals("a list that doesn't lie sideways isn't a tray", 1, collected);
+
+        swipe(900, 1800, 600, 1805, 200, 1810);
+        assertEquals("on the video below the tray", 2, collected);
+
+        start = SystemClock.uptimeMillis();
+        handle(MotionEvent.ACTION_DOWN, start, 900, 1000, false).recycle();
+        carousel.more = false;
+        handle(MotionEvent.ACTION_MOVE, start, 600, 1005, false).recycle();
+        handle(MotionEvent.ACTION_MOVE, start, 200, 1010, false).recycle();
+        handle(MotionEvent.ACTION_UP, start, 200, 1010, true).recycle();
+        assertEquals("a carousel that reached its last photo during the drag", 2, collected);
+        swipe(900, 1000, 600, 1005, 200, 1010);
+        assertEquals("from a carousel already on its last photo", 3, collected);
+    }
+
     @Test public void eachNewSwipeCountsAgain() {
         Settings.SWIPE_LEFT_ACTION.save("comments");
         swipe(900, 1000, 200, 1000);

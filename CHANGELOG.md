@@ -71,6 +71,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* With `Swipe left` set to open comments or save to a collection, a sideways drag on the stories at the top of Following now just scrolls them. Dragging on past the last story used to open the comments or the collections popup (#445).
 * `Sort pinned videos with the rest` now works with `Original order` too. It used to do nothing there, so pinned videos stayed at the top. They now go where TikTok's own order puts them, by date (newest or oldest first) or by views, worked out from the videos after them (#449).
 * Blocking a creator with Hushfeed's block button, or with Block in the share sheet over the playing video, now takes the feed on to the next video once TikTok confirms it. Their other videos already loaded in the feed go too, the way TikTok's own block clears them (#449).
 * New `Hide Thoughts in the Inbox` switch on the Inbox page. The Thoughts circles in the stories tray at the top of the Inbox go, note bubbles and all, and the circles after them close the gap. `Hide Thoughts on profiles` still covers the bubble above a profile picture (#449).

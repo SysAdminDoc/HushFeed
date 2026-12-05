@@ -31,6 +31,7 @@ import app.morphe.extension.tiktok.download.OriginalSoundDownloads;
 import app.morphe.extension.tiktok.download.ExternalDownloader;
 import app.morphe.extension.tiktok.download.FrameSaver;
 import app.morphe.extension.tiktok.download.OriginalPhotos;
+import app.morphe.extension.tiktok.download.ScrollLoader;
 import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
 import app.morphe.extension.tiktok.feedfilter.SoundIdentity;
 import app.morphe.extension.tiktok.notinterested.AlsoFilter;
@@ -1069,6 +1070,12 @@ public final class GestureActions {
     private static boolean swipeFired;
     /** What this gesture opens once it counts, picked at its touch down. */
     private static Runnable swipeOpener;
+    /**
+     * The view this gesture started on that drags sideways itself, picked at its touch down: the
+     * stories tray on Following, or a photo carousel short of its last photo. The drag stays that
+     * view's to its end, even once the view runs out of room, so it opens nothing (#445).
+     */
+    private static WeakReference<View> swipeChild;
 
     /** Each event, at the start of the pager's dispatch: before anything in it asks whether it may page. */
     public static void onMainPagerDispatch(Object pager, MotionEvent event) {
@@ -1082,7 +1089,54 @@ public final class GestureActions {
         swipeOpener = swipeOpener(Settings.SWIPE_LEFT_ACTION.get());
         swipeTracking = swipeOpener != null && onFeedPage(pager);
         swipeFired = false;
+        swipeChild = null;
+        if (swipeTracking && pager instanceof ViewGroup) {
+            View taker = dragTakerUnder((View) pager, (int) swipeDownX, (int) swipeDownY,
+                    towardProfile(pager, -1) > 0 ? -1 : 1, false, false);
+            if (taker != null && !FEED_PAGER.equals(taker.getClass().getName())) swipeChild = new WeakReference<>(taker);
+        }
         if (swipeTracking && swipeOpener == swipeCollectionOpener) noteFavoritesPlace();
+    }
+
+    /**
+     * The view under a touch down that takes a sideways drag toward the profile itself, walked the
+     * way {@link #scrollsUnder} walks: anything that can still scroll against {@code dx}, and
+     * outside the feed pager a list laid out sideways wherever it has scrolled to (the stories
+     * tray on Following, which hands the drag on once it reaches its end). A view holding the feed
+     * pager, Home's top tabs, isn't asked, and inside the feed only what can still scroll counts,
+     * so a photo carousel on its last photo leaves the swipe to the pager. Null when nothing takes
+     * it, or the feed pager itself when the feed is under the finger and nothing in it does.
+     */
+    static View dragTakerUnder(View view, int x, int y, int dx, boolean self, boolean inFeed) {
+        boolean feed = FEED_PAGER.equals(view.getClass().getName());
+        View found = feed ? view : null;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            int inX = x + view.getScrollX();
+            int inY = y + view.getScrollY();
+            for (int i = group.getChildCount() - 1; i >= 0; i--) {
+                View child = group.getChildAt(i);
+                if (child.getVisibility() != View.VISIBLE || inX < child.getLeft() || inX >= child.getRight()
+                        || inY < child.getTop() || inY >= child.getBottom()) {
+                    continue;
+                }
+                View under = dragTakerUnder(child, inX - child.getLeft(), inY - child.getTop(), dx, true, inFeed || feed);
+                if (under == null) continue;
+                if (!FEED_PAGER.equals(under.getClass().getName())) return under;
+                found = under;
+            }
+        }
+        if (self && found == null && (view.canScrollHorizontally(-dx)
+                || !inFeed && (view.canScrollHorizontally(dx) || sidewaysList(view)))) {
+            return view;
+        }
+        return found;
+    }
+
+    /** A RecyclerView whose layout manager lays it out sideways, scrolled or not. */
+    static boolean sidewaysList(View view) {
+        return ScrollLoader.isList(view) && Boolean.TRUE.equals(
+                Reflect.invoke(Reflect.invoke(view, "getLayoutManager"), "canScrollHorizontally"));
     }
 
     /**
@@ -1092,7 +1146,9 @@ public final class GestureActions {
      * TikTok's yes handed the swipe to the tabs and a swipe set to comments or a collection
      * switched to For You instead (#445). The tabs only hold the feed: a view holding the feed
      * pager under the finger doesn't count here, while a photo carousel in the video, or anything
-     * beside the feed, still does. With no feed under the finger TikTok's answer stands.
+     * beside the feed, still does. With no feed under the finger TikTok's answer stands. A drag
+     * that started on a view that drags sideways itself gets that view's own answer, so the stories
+     * tray keeps it while it scrolls and, at its end, neither the tabs nor anything else takes it.
      */
     public static boolean mainPagerChildScrolls(Object pager, int original, int dx, MotionEvent event) {
         boolean scrolls = original != 0;
@@ -1100,6 +1156,8 @@ public final class GestureActions {
                 || !(pager instanceof ViewGroup) || event == null || towardProfile(pager, dx) <= 0) {
             return scrolls;
         }
+        View child = swipeChild == null ? null : swipeChild.get();
+        if (child != null) return child.canScrollHorizontally(-dx);
         int found = scrollsUnder((View) pager, (int) event.getX(), (int) event.getY(), dx, false);
         return (found & HOLDS_FEED) == 0 ? scrolls : (found & SCROLLS) != 0;
     }
@@ -1184,11 +1242,12 @@ public final class GestureActions {
      * photo carousel for one, keeps the rest from both, so only a swipe nothing else wanted gets
      * this far. With Swipe left set to comments or to a collection, a clearly sideways move toward
      * the profile from the feed page opens the video's comments or TikTok's collections popup, once
-     * a swipe, where TikTok itself would page.
+     * a swipe, where TikTok itself would page. A drag that started on a view that drags sideways
+     * itself (the stories tray on Following) opens nothing, even past that view's end (#445).
      */
     public static void onMainPagerTouch(Object pager, MotionEvent event) {
         if (event == null || event.getActionMasked() != MotionEvent.ACTION_MOVE) return;
-        if (!swipeTracking || swipeFired || !swipePagingOn || swipeOpener == null) return;
+        if (!swipeTracking || swipeFired || !swipePagingOn || swipeOpener == null || swipeChild != null) return;
         float dx = event.getX() - swipeDownX;
         float dy = event.getY() - swipeDownY;
         if (towardProfile(pager, dx) < swipeDistance() || Math.abs(dx) < 2 * Math.abs(dy)) return;

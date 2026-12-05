@@ -301,6 +301,50 @@ class InboxTrayCellsAnchorsTest {
         }
     }
 
+    /**
+     * #449: the LIVE circles in the tray above the Following feed, for Stories tray shows and Story
+     * circle size. Each class TikTok picks between binds its own item; only the cell goes over.
+     */
+    @Test
+    fun `each Following tray LIVE cell goes to the extension first and its bind keeps its body`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            for ((type, fingerprint) in FOLLOWING_LIVE_CELLS.zip(FollowingLiveBindFingerprints)) {
+                val native = bindOf(version, classes, type, fingerprint)
+                assertFalse("$version: $type's bind is static", AccessFlags.STATIC.isSet(native.accessFlags))
+                assertEquals("$version: $type", 1, native.parameterTypes.size)
+                val body = native.implementation!!
+                val before = body.instructions.filter { it.opcode != Opcode.NOP }
+                val method = MutableMethod(native)
+                method.reportTrayLiveBind("Hide inbox items")
+                val after = method.implementation!!.instructions.filter { it.opcode != Opcode.NOP }
+                // A bind whose frame is too big for a plain call to name the cell (one of them on
+                // 48.1.3) copies it into a local first, which nothing holds yet at the top.
+                val call = after.indexOfFirst { it.opcode == Opcode.INVOKE_STATIC }
+                assertTrue("$version: $type's call comes first, after at most one copy", call in 0..1)
+                assertEquals("$version: $type's bind follows untouched",
+                    before.map { it.opcode }, after.drop(call + 1).map { it.opcode })
+                val target = after[call].getReference<MethodReference>()!!
+                assertEquals(FILTER, target.definingClass)
+                assertEquals("onTrayLiveCellBound", target.name)
+                assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+                val invoke = after[call] as FiveRegisterInstruction
+                assertEquals("$version: $type hands over the cell", 1, invoke.registerCount)
+                val self = body.registerCount - 2
+                if (call == 0) {
+                    assertEquals(self, invoke.registerC)
+                } else {
+                    val copy = after[0]
+                    assertEquals(Opcode.MOVE_OBJECT_FROM16, copy.opcode)
+                    assertEquals("$version: $type's copy reads the cell", self, (copy as TwoRegisterInstruction).registerB)
+                    assertEquals(copy.registerA, invoke.registerC)
+                    assertTrue("$version: $type's copy lands in a local", copy.registerA < self)
+                }
+            }
+        }
+    }
+
     /** Hooks a copy of [native] and checks the hook is the one new instruction, ahead of TikTok's body. */
     private fun hooked(
         native: com.android.tools.smali.dexlib2.iface.Method,
@@ -332,7 +376,7 @@ class InboxTrayCellsAnchorsTest {
 
     private val cellTypes = setOf(
         INBOX_LIVE_CELL, INBOX_LIVE_DOUBLE_CELL, WIDGET_GUIDE_CELL, STORY_INBOX_CELL, STORY_SKYLIGHT_CELL,
-    )
+    ) + FOLLOWING_LIVE_CELLS
 
     /** The cells and the two story viewers' models, then each class a cell casts its item to and that class's superclasses. */
     private fun classesOf(apk: java.io.File): Map<String, ClassDef> {

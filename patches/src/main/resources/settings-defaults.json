@@ -492,6 +492,8 @@
       "hide_inbox_suggested_lives",
       "hide_inbox_suggested_stories",
       "hide_inbox_widget_guide",
+      "story_tray_shows",
+      "story_circle_size",
       "hide_inbox_new_followers",
       "hide_inbox_activity",
       "hide_inbox_archive",
@@ -5564,6 +5566,12 @@
       "type": "string",
       "default": "com.android.vending"
     },
+    "story_circle_size": {
+      "field": "STORY_CIRCLE_SIZE",
+      "key": "story_circle_size",
+      "type": "string",
+      "default": "tiktok"
+    },
     "story_like_count": {
       "field": "STORY_LIKE_COUNT",
       "key": "story_like_count",
@@ -5587,6 +5595,12 @@
       "key": "story_seekbar",
       "type": "boolean",
       "default": false
+    },
+    "story_tray_shows": {
+      "field": "STORY_TRAY_SHOWS",
+      "key": "story_tray_shows",
+      "type": "string",
+      "default": "all"
     },
     "stretch_video_to_screen": {
       "field": "STRETCH_VIDEO_TO_SCREEN",

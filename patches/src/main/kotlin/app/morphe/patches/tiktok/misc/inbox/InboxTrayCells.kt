@@ -200,3 +200,36 @@ internal fun MutableMethod.reportWidgetGuideBind(patch: String) = addInstruction
         objectIn("p0"),
     ),
 )
+
+/**
+ * The LIVE circles in the tray above the Following feed (#449): one account going LIVE, the cell
+ * that stacks several, the LIVE event circle and the variants TikTok's experiments pick between.
+ * Each binds its own item, and Stories tray shows and Story circle size only need the cell, so the
+ * same call goes in front of each one's bind.
+ */
+internal val FOLLOWING_LIVE_CELLS = listOf(
+    "Lcom/ss/android/ugc/aweme/business/live/cell/LiveSkylightBigAvatarCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/LiveSkylightDoubleBigAvatarCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/LiveSkylightWidgetCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/FollowingLiveSkylightBigAvatarCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/FollowingLiveSkylightDoubleBigAvatarCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/FollowingLiveOnlySkylightBigAvatarCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/FollowingLiveOnlySkylightDoubleBigAvatarCell;",
+    "Lcom/ss/android/ugc/aweme/business/live/cell/FollowingLiveEventSkylightCell;",
+)
+
+/** One bind per cell class in [FOLLOWING_LIVE_CELLS], in the same order. */
+internal val FollowingLiveBindFingerprints = FOLLOWING_LIVE_CELLS.map { type ->
+    Fingerprint(definingClass = type, name = "onBindItemView", returnType = "V")
+}
+
+/** Hands a Following tray LIVE cell to the Inbox filter before TikTok binds it. */
+internal fun MutableMethod.reportTrayLiveBind(patch: String) = addInstructions(
+    0,
+    callThroughLocals(
+        patch,
+        "invoke-static",
+        "$INBOX_FILTER->onTrayLiveCellBound(Ljava/lang/Object;)V",
+        objectIn("p0"),
+    ),
+)

@@ -1078,6 +1078,13 @@ public class SettingsStatus {
         inboxWidgetGuideEnabled = true;
     }
 
+    /** Hide inbox items hooked the trays' story and LIVE cells, so Stories tray shows and Story circle size work. */
+    public static boolean storyTrayLayoutEnabled = false;
+
+    public static void enableStoryTrayLayout() {
+        storyTrayLayoutEnabled = true;
+    }
+
     /** Hide profile shortcuts found the profile picture's Thoughts bubble on this build and hooked it. */
     public static boolean profileThoughtsEnabled = false;
 

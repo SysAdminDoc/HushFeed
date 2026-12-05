@@ -1837,6 +1837,10 @@ public class Settings extends BaseSettings {
     /** The Widget circle at the end of the Inbox's stories tray (#449). */
     public static final BooleanSetting HIDE_INBOX_WIDGET_GUIDE =
             new BooleanSetting("hide_inbox_widget_guide", FALSE);
+    /** What the Inbox and Following stories trays show: stories and LIVEs, stories only or LIVEs only (#449). */
+    public static final StringSetting STORY_TRAY_SHOWS = new StringSetting("story_tray_shows", "all");
+    /** How big the circles in the Inbox and Following stories trays are: TikTok's, small or large (#449). */
+    public static final StringSetting STORY_CIRCLE_SIZE = new StringSetting("story_circle_size", "tiktok");
     public static final BooleanSetting HIDE_INBOX_NEW_FOLLOWERS = new BooleanSetting("hide_inbox_new_followers", FALSE);
     public static final BooleanSetting HIDE_INBOX_ACTIVITY = new BooleanSetting("hide_inbox_activity", FALSE);
     public static final BooleanSetting HIDE_INBOX_ARCHIVE = new BooleanSetting("hide_inbox_archive", FALSE);

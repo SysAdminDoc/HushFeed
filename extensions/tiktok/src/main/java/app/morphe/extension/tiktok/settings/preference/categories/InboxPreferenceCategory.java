@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.inbox.KeepUnsent;
 import app.morphe.extension.tiktok.inbox.NoticeKinds;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.ClearActivityLogPreference;
 import app.morphe.extension.tiktok.settings.preference.ClearKeptMessagesPreference;
 import app.morphe.extension.tiktok.settings.preference.ClockTimePreference;
@@ -44,6 +45,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.inboxSuggestedLivesEnabled
                 || SettingsStatus.inboxSuggestedStoriesEnabled
                 || SettingsStatus.inboxWidgetGuideEnabled
+                || SettingsStatus.storyTrayLayoutEnabled
                 || SettingsStatus.chatDeclutterEnabled
                 || SettingsStatus.expandActivityListEnabled
                 || SettingsStatus.bundleActivityLikesEnabled
@@ -245,6 +247,16 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     "The Widget circle at the end of the stories tray goes. TikTok's home screen widget still works.",
                     Settings.HIDE_INBOX_WIDGET_GUIDE
             ));
+        }
+        if (SettingsStatus.storyTrayLayoutEnabled) {
+            addPreference(new ChoicePreference(context, "Stories tray shows", Settings.STORY_TRAY_SHOWS,
+                    new String[]{"Stories and LIVEs", "Stories only", "LIVEs only"},
+                    new String[]{"all", "stories", "lives"})
+                    .withNote("The trays at the top of the Inbox and the Following feed. Your own circle always stays."));
+            addPreference(new ChoicePreference(context, "Story circle size", Settings.STORY_CIRCLE_SIZE,
+                    new String[]{"TikTok's size", "Small", "Large"},
+                    new String[]{"tiktok", "small", "large"})
+                    .withNote("The circles in the trays at the top of the Inbox and the Following feed. The names under them keep their size."));
         }
         if (SettingsStatus.inboxFilterEnabled || SettingsStatus.hideSuggestedAccountsEnabled) {
         addPreference(new TogglePreference(

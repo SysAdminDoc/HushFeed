@@ -67,7 +67,7 @@ val inboxFilterPatch = bytecodePatch(
     name = "Hide inbox items",
     description = "Lets you hide Inbox rows you don't use, like message requests, TikTok Shop, " +
         "the stories row and the On this day memory in it, plus call buttons and sticker suggestions in chats. Each has its own " +
-        "switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
+        "switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
         "Unread and Starred tabs on any account, a way to rebuild message search, room to pin " +
         "more than 5 chats, the time under each chat message and a way to keep your place in a " +
         "chat you scrolled up in. Starts off. " +
@@ -138,6 +138,15 @@ val inboxFilterPatch = bytecodePatch(
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[$PATCH_NAME] Left out the Widget circle switch on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        // The LIVE circles in the Following feed's tray, for Stories tray shows and Story circle
+        // size (#449), held the same way by InboxTrayCellsAnchorsTest.
+        val followingLives = try {
+            FollowingLiveBindFingerprints.map { it.method }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the Following tray's LIVEs on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
         // Show inbox filters, held the same way by InboxFilterTabsAnchorsTest.
@@ -268,6 +277,16 @@ val inboxFilterPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxWidgetGuide()V",
+            )
+        }
+
+        // What the trays show and how big their circles are (#449). The story and LIVE cells hooked
+        // above carry it, and the Following tray's LIVE circles are handed over here.
+        if (liveBinds != null || storyBind != null || storyViewer != null) {
+            followingLives?.forEach { it.reportTrayLiveBind(PATCH_NAME) }
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryTrayLayout()V",
             )
         }
 

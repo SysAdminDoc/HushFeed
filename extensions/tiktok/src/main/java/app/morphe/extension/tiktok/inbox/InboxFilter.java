@@ -181,6 +181,7 @@ public final class InboxFilter {
             boolean hide = Settings.HIDE_INBOX_ON_THIS_DAY.get();
             HookStatus.bound("on this day", hide ? "cell hidden" : "cell left");
             setCellHidden(view, hide);
+            StoryTray.size(view);
         } catch (Throwable ex) {
             Logger.printException(() -> "On this day cell bind failed", ex);
         }
@@ -195,14 +196,25 @@ public final class InboxFilter {
         }
         if (!LIVE_CELLS.isEmpty()) {
             boolean hide = Settings.HIDE_INBOX_SUGGESTED_LIVES.get();
+            boolean lives = StoryTray.hidesLives();
             for (Map.Entry<View, Boolean> cell : LIVE_CELLS.entrySet()) {
-                if (cell.getKey() != null) setCellHidden(cell.getKey(), hide && Boolean.TRUE.equals(cell.getValue()));
+                if (cell.getKey() != null) setCellHidden(cell.getKey(), lives || (hide && Boolean.TRUE.equals(cell.getValue())));
+            }
+        }
+        if (!TRAY_LIVE_CELLS.isEmpty()) {
+            boolean lives = StoryTray.hidesLives();
+            for (View cell : TRAY_LIVE_CELLS.keySet()) {
+                if (cell != null) setCellHidden(cell, lives);
             }
         }
         if (!STORY_CELLS.isEmpty()) {
             boolean hide = Settings.HIDE_INBOX_SUGGESTED_STORIES.get();
             for (Map.Entry<View, Boolean> cell : STORY_CELLS.entrySet()) {
-                if (cell.getKey() != null) setCellHidden(cell.getKey(), hide && Boolean.TRUE.equals(cell.getValue()));
+                View view = cell.getKey();
+                if (view != null) {
+                    setCellHidden(view, StoryTray.hidesStory(Boolean.TRUE.equals(OWN_STORY_CELLS.get(view)))
+                            || (hide && Boolean.TRUE.equals(cell.getValue())));
+                }
             }
         }
         if (!WIDGET_GUIDE_CELLS.isEmpty()) {
@@ -221,6 +233,10 @@ public final class InboxFilter {
     private static final WeakHashMap<View, Boolean> LIVE_CELLS = new WeakHashMap<>();
     /** Story circles in the tray, each with whether its account is one the viewer doesn't follow (#462). */
     private static final WeakHashMap<View, Boolean> STORY_CELLS = new WeakHashMap<>();
+    /** Story circles in either tray, each with whether it's the viewer's own, which LIVEs only keeps (#449). */
+    private static final WeakHashMap<View, Boolean> OWN_STORY_CELLS = new WeakHashMap<>();
+    /** The LIVE circles in the tray above the Following feed (#449). */
+    private static final WeakHashMap<View, Boolean> TRAY_LIVE_CELLS = new WeakHashMap<>();
     /** The Widget circle at the end of the tray (#449). */
     private static final WeakHashMap<View, Boolean> WIDGET_GUIDE_CELLS = new WeakHashMap<>();
 
@@ -238,7 +254,8 @@ public final class InboxFilter {
             LIVE_CELLS.put(view, suggested);
             boolean hide = suggested && Settings.HIDE_INBOX_SUGGESTED_LIVES.get();
             HookStatus.bound("suggested LIVEs", hide ? "cell hidden" : suggested ? "suggested, left" : "followed, left");
-            setCellHidden(view, hide);
+            setCellHidden(view, hide || StoryTray.hidesLives());
+            StoryTray.size(view);
         } catch (Throwable ex) {
             Logger.printException(() -> "LIVE cell bind failed", ex);
         }
@@ -264,11 +281,33 @@ public final class InboxFilter {
             boolean suggested = isSuggestedStory(item);
             noteStoryAccount(item, suggested);
             STORY_CELLS.put(view, suggested);
+            boolean own = StoryTray.isOwn(item);
+            OWN_STORY_CELLS.put(view, own);
             boolean hide = suggested && Settings.HIDE_INBOX_SUGGESTED_STORIES.get();
             HookStatus.bound("suggested stories", hide ? "cell hidden" : suggested ? "suggested, left" : "followed, left");
-            setCellHidden(view, hide);
+            setCellHidden(view, hide || StoryTray.hidesStory(own));
+            StoryTray.size(view);
         } catch (Throwable ex) {
             Logger.printException(() -> "Story cell bind failed", ex);
+        }
+    }
+
+    /**
+     * Called at the top of TikTok's bind of a LIVE circle in the tray above the Following feed
+     * (#449). Stories only takes it out of the tray, and Story circle size sizes it.
+     */
+    public static void onTrayLiveCellBound(Object cell) {
+        try {
+            Object found = app.morphe.extension.tiktok.blockauthor.Reflect.readField(cell, "itemView");
+            if (!(found instanceof View)) return;
+            View view = (View) found;
+            TRAY_LIVE_CELLS.put(view, Boolean.TRUE);
+            boolean hide = StoryTray.hidesLives();
+            HookStatus.bound("story tray", hide ? "Following LIVE hidden" : "Following LIVE left");
+            setCellHidden(view, hide);
+            StoryTray.size(view);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Following tray LIVE cell bind failed", ex);
         }
     }
 
@@ -387,6 +426,7 @@ public final class InboxFilter {
             boolean hide = Settings.HIDE_INBOX_WIDGET_GUIDE.get();
             HookStatus.bound("widget circle", hide ? "cell hidden" : "cell left");
             setCellHidden(view, hide);
+            StoryTray.size(view);
         } catch (Throwable ex) {
             Logger.printException(() -> "Widget circle bind failed", ex);
         }

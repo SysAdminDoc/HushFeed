@@ -298,7 +298,7 @@ public final class ReactionPick {
                         rows ? colorOf(Settings.LIKE_PICK.get()) : null,
                         rows ? colorOf(Settings.SAVE_PICK.get()) : null,
                         AccentPick.pickedColor(),
-                        (type, name) -> resources.getIdentifier(name, type, packageName));
+                        (type, name) -> pictureId(resources, packageName, type, name));
                 if (known.isEmpty()) known = NONE;
             }
         } catch (Throwable failure) {
@@ -382,6 +382,21 @@ public final class ReactionPick {
             }
         }
         return found;
+    }
+
+    /**
+     * The id of a picture the patch's facts name: they only hold raw and drawable resources, so
+     * any other type is 0 (none) and no view id is ever looked up here.
+     */
+    private static int pictureId(Resources resources, String packageName, String type, String name) {
+        switch (type) {
+            case "raw":
+                return resources.getIdentifier(name, "raw", packageName);
+            case "drawable":
+                return resources.getIdentifier(name, "drawable", packageName);
+            default:
+                return 0;
+        }
     }
 
     /** [stock] with every pixel [recolor] moves moved and each pixel's alpha kept, or null when none moved. */

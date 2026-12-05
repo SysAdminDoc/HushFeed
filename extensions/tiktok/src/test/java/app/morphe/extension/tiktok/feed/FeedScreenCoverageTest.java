@@ -404,6 +404,13 @@ public class FeedScreenCoverageTest {
         // The story viewer only.
         put("confirm_story_like", NONE, NONE, NONE);
         put("confirm_quick_repost", YES, UNCHECKED, NONE);
+        // Counted where TikTok sends the like or follow, whichever window it came from, a LIVE
+        // room's Follow included (#619).
+        put("count_likes_follows", YES, YES, YES);
+        put("daily_like_limit", YES, YES, YES);
+        put("daily_follow_limit", YES, YES, YES);
+        // The wait holds the heart, a double tap and Follow, which a LIVE room doesn't have.
+        put("like_follow_wait", YES, YES, NONE);
     }
 
     private final Map<Field, Boolean> statuses = new LinkedHashMap<>();

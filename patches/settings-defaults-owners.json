@@ -209,7 +209,11 @@
       "CONFIRM_LIKE",
       "CONFIRM_COMMENT_LIKE",
       "CONFIRM_STORY_LIKE",
-      "CONFIRM_QUICK_REPOST"
+      "CONFIRM_QUICK_REPOST",
+      "COUNT_LIKES_FOLLOWS",
+      "DAILY_LIKE_LIMIT",
+      "DAILY_FOLLOW_LIMIT",
+      "LIKE_FOLLOW_WAIT"
     ],
     "Copy bio and IDs": [
       "COPY_IDS",

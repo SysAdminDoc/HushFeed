@@ -3878,3 +3878,28 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 Hide Thoughts in the Inbox	Ocultar Thoughts en la Bandeja de entrada
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
 The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	Los círculos de Thoughts de la bandeja de historias desaparecen, con sus burbujas de notas. La burbuja sobre una foto de perfil la oculta «Ocultar Thoughts en los perfiles».
+Count my likes and follows	Contar mis me gusta y seguimientos
+After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	Tras cada me gusta o seguimiento que envías, una nota breve dice cuántos has enviado en las últimas 24 horas. Quitar un me gusta o dejar de seguir no cuenta. El recuento se queda en este teléfono.
+Daily like limit	Límite diario de me gusta
+Daily follow limit	Límite diario de seguimientos
+Wait between likes and follows	Espera entre me gusta y seguimientos
+A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.	Un recordatorio que te pones tú, no un límite de TikTok. La nota tras cada me gusta dice cuándo estás cerca y cuándo lo has alcanzado, y el me gusta se envía igual. Necesita “Contar mis me gusta y seguimientos” activado.
+A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.	Un recordatorio que te pones tú, no un límite de TikTok. La nota tras cada seguimiento dice cuándo estás cerca y cuándo lo has alcanzado, y el seguimiento se envía igual. Necesita “Contar mis me gusta y seguimientos” activado.
+# context: Wait between likes and follows: the note under the picker; Follow is TikTok's own Follow button (#619)
+A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.	Un me gusta desde el corazón o con doble toque, o un toque en Seguir, que llegue antes de este tiempo tras tu último me gusta o seguimiento no se envía, y una nota te pide esperar. Quitar un me gusta o dejar de seguir no se retiene.
+%1$d likes a day	%1$d me gusta al día
+%1$d follows a day	%1$d seguimientos al día
+1 second	1 segundo
+2 seconds	2 segundos
+3 seconds	3 segundos
+5 seconds	5 segundos
+# context: Count my likes and follows: toast after a like or follow with no daily limit set; the counts cover the last 24 hours (#619)
+Likes today: %1$d, follows: %2$d	Me gusta hoy: %1$d, seguimientos: %2$d
+%1$d of %2$d likes today. Limit reached.	%1$d de %2$d me gusta hoy. Límite alcanzado.
+%1$d of %2$d follows today. Limit reached.	%1$d de %2$d seguimientos hoy. Límite alcanzado.
+%1$d of %2$d likes today. Close to your limit.	%1$d de %2$d me gusta hoy. Cerca de tu límite.
+%1$d of %2$d follows today. Close to your limit.	%1$d de %2$d seguimientos hoy. Cerca de tu límite.
+%1$d of %2$d likes today	%1$d de %2$d me gusta hoy
+%1$d of %2$d follows today	%1$d de %2$d seguimientos hoy
+# context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
+Wait a moment before your next like or follow	Espera un poco antes de otro me gusta o seguimiento

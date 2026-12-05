@@ -3878,3 +3878,28 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 Hide Thoughts in the Inbox	Esconder o Thoughts na Caixa de entrada
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
 The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	Os círculos do Thoughts na bandeja de stories somem, com os balões de nota. O balão acima de uma foto de perfil é escondido por "Esconder o Thoughts nos perfis".
+Count my likes and follows	Contar minhas curtidas e follows
+After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	Depois de cada curtida ou follow que você envia, uma nota curta diz quantos você enviou nas últimas 24 horas. Descurtir e deixar de seguir não contam. A contagem fica neste celular.
+Daily like limit	Limite diário de curtidas
+Daily follow limit	Limite diário de follows
+Wait between likes and follows	Espera entre curtidas e follows
+A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.	Um lembrete que você define para si, não um limite do TikTok. A nota depois de cada curtida diz quando você está perto e quando chegou nele, e a curtida vai mesmo assim. Precisa de “Contar minhas curtidas e follows” ligado.
+A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.	Um lembrete que você define para si, não um limite do TikTok. A nota depois de cada follow diz quando você está perto e quando chegou nele, e o follow vai mesmo assim. Precisa de “Contar minhas curtidas e follows” ligado.
+# context: Wait between likes and follows: the note under the picker; Follow is TikTok's own Follow button (#619)
+A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.	Uma curtida pelo coração ou com toque duplo, ou um toque em Seguir, que vier antes desse tempo depois da sua última curtida ou follow não é enviada, e uma nota pede para você esperar. Descurtir e deixar de seguir não são retidos.
+%1$d likes a day	%1$d curtidas por dia
+%1$d follows a day	%1$d follows por dia
+1 second	1 segundo
+2 seconds	2 segundos
+3 seconds	3 segundos
+5 seconds	5 segundos
+# context: Count my likes and follows: toast after a like or follow with no daily limit set; the counts cover the last 24 hours (#619)
+Likes today: %1$d, follows: %2$d	Curtidas hoje: %1$d, follows: %2$d
+%1$d of %2$d likes today. Limit reached.	%1$d de %2$d curtidas hoje. Limite atingido.
+%1$d of %2$d follows today. Limit reached.	%1$d de %2$d follows hoje. Limite atingido.
+%1$d of %2$d likes today. Close to your limit.	%1$d de %2$d curtidas hoje. Perto do seu limite.
+%1$d of %2$d follows today. Close to your limit.	%1$d de %2$d follows hoje. Perto do seu limite.
+%1$d of %2$d likes today	%1$d de %2$d curtidas hoje
+%1$d of %2$d follows today	%1$d de %2$d follows hoje
+# context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
+Wait a moment before your next like or follow	Espere um pouco antes da próxima curtida ou follow

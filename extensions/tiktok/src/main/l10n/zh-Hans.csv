@@ -3419,3 +3419,25 @@ Story ring color,故事圆环颜色
 The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.,你还没看过的故事周围的圆环。已看过的故事圆环保持灰色。重新启动 TikTok 以应用此操作.
 Hide Thoughts in the Inbox,在收件箱中隐藏想法
 "The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.",故事托盘中的想法圆圈会连同便签气泡一起消失。头像上方的气泡由“隐藏对个人资料的想法”隐藏.
+Count my likes and follows,统计我的点赞和关注
+"After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.",每次你点赞或关注后，都会有一条简短提示，告诉你过去 24 小时内发出了多少个。取消点赞和取消关注不计入。计数只保存在这部手机上.
+Daily like limit,每日点赞上限
+Daily follow limit,每日关注上限
+Wait between likes and follows,点赞和关注之间的等待时间
+"A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.",这是你给自己设的提醒，不是 TikTok 的限制。每次点赞后的提示会告诉你何时接近、何时达到这个数，点赞照常发出。需要开启“统计我的点赞和关注”.
+"A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.",这是你给自己设的提醒，不是 TikTok 的限制。每次关注后的提示会告诉你何时接近、何时达到这个数，关注照常发出。需要开启“统计我的点赞和关注”.
+"A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.",通过爱心或双击点赞，或点按“关注”，如果距上次点赞或关注还不到这段时间，就不会发出，并会提示你稍等。取消点赞和取消关注不受限制.
+%1$d likes a day,每天 %1$d 个赞
+%1$d follows a day,每天关注 %1$d 人
+1 second,1 秒
+2 seconds,2 秒
+3 seconds,3 秒
+5 seconds,5 秒
+"Likes today: %1$d, follows: %2$d",今日点赞：%1$d，关注：%2$d
+%1$d of %2$d likes today. Limit reached.,今日点赞 %1$d/%2$d。已达到上限.
+%1$d of %2$d follows today. Limit reached.,今日关注 %1$d/%2$d。已达到上限.
+%1$d of %2$d likes today. Close to your limit.,今日点赞 %1$d/%2$d。快到上限了.
+%1$d of %2$d follows today. Close to your limit.,今日关注 %1$d/%2$d。快到上限了.
+%1$d of %2$d likes today,今日点赞 %1$d/%2$d
+%1$d of %2$d follows today,今日关注 %1$d/%2$d
+Wait a moment before your next like or follow,请稍等片刻再点赞或关注

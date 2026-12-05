@@ -1385,6 +1385,42 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     L10n.f(context, "Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.",
                             TapConfirmation.CONFIRM_WINDOW_SECONDS),
                     Settings.CONFIRM_QUICK_REPOST));
+            // #619: a count of what went out today, the reader's own limits, and a wait between taps.
+            addPreference(new TogglePreference(context, "Count my likes and follows",
+                    "After each like or follow you send, a short note says how many you've sent in the last "
+                            + "24 hours. Unlikes and unfollows don't count. The count stays on this phone.",
+                    Settings.COUNT_LIKES_FOLLOWS));
+            addPreference(new ChoicePreference(context, "Daily like limit", Settings.DAILY_LIKE_LIMIT,
+                    limitLabels(context, true), LIMIT_VALUES)
+                    .withNote("A reminder you set for yourself, not one from TikTok. The note after each like "
+                            + "says when you're close to it and when you've reached it, and the like still goes "
+                            + "through. It needs Count my likes and follows on."));
+            addPreference(new ChoicePreference(context, "Daily follow limit", Settings.DAILY_FOLLOW_LIMIT,
+                    limitLabels(context, false), LIMIT_VALUES)
+                    .withNote("A reminder you set for yourself, not one from TikTok. The note after each follow "
+                            + "says when you're close to it and when you've reached it, and the follow still goes "
+                            + "through. It needs Count my likes and follows on."));
+            addPreference(new ChoicePreference(context, "Wait between likes and follows", Settings.LIKE_FOLLOW_WAIT,
+                    new String[]{"Off", "1 second", "2 seconds", "3 seconds", "5 seconds"},
+                    new String[]{"0", "1", "2", "3", "5"})
+                    .withNote("A like from the heart or a double tap, or a tap on Follow, that comes sooner than "
+                            + "this after your last like or follow doesn't go through, and a note asks you to wait. "
+                            + "Unlikes and unfollows aren't held."));
         }
+    }
+
+    /** The daily limits' values, "0" for none; Count my likes and follows reads them. */
+    private static final String[] LIMIT_VALUES = {"0", "100", "200", "300", "500", "1000"};
+
+    /** Each daily limit's choices: Off, then each count worded for likes or for follows. */
+    private static String[] limitLabels(Context context, boolean likes) {
+        String[] labels = new String[LIMIT_VALUES.length];
+        labels[0] = "Off";
+        for (int index = 1; index < LIMIT_VALUES.length; index++) {
+            int count = Integer.parseInt(LIMIT_VALUES[index]);
+            labels[index] = likes ? L10n.f(context, "%1$d likes a day", count)
+                    : L10n.f(context, "%1$d follows a day", count);
+        }
+        return labels;
     }
 }

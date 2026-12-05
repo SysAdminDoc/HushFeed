@@ -5,8 +5,16 @@ source,target
 %1$d fields overridden,%1$d fields overridden
 %1$d fields will be overridden when requested,%1$d fields will be overridden when requested
 %1$d filtered out,%1$d filtered out
+%1$d follows a day,%1$d follows a day
 %1$d gates selected,%1$d gates selected
+%1$d likes a day,%1$d likes a day
 %1$d minutes left,%1$d minutes left
+%1$d of %2$d follows today,%1$d of %2$d follows today
+%1$d of %2$d follows today. Close to your limit.,%1$d of %2$d follows today. Close to your limit.
+%1$d of %2$d follows today. Limit reached.,%1$d of %2$d follows today. Limit reached.
+%1$d of %2$d likes today,%1$d of %2$d likes today
+%1$d of %2$d likes today. Close to your limit.,%1$d of %2$d likes today. Close to your limit.
+%1$d of %2$d likes today. Limit reached.,%1$d of %2$d likes today. Limit reached.
 %1$d rejected,%1$d rejected
 %1$d results,%1$d results
 %1$d results so far,%1$d results so far
@@ -143,13 +151,17 @@ source,target
 1 min left,1 min left
 1 result,1 result
 1 result so far,1 result so far
+1 second,1 second
 1 unwatched offline video left,1 unwatched offline video left
 1 video left,1 video left
 "1, from Background play in the long-press menu","1, from Background play in the long-press menu"
 2 GB reached. Recording goes on in a new video.,2 GB reached. Recording goes on in a new video.
+2 seconds,2 seconds
 2 taps a second,2 taps a second
 "2, from Keep playing in the background","2, from Keep playing in the background"
+3 seconds,3 seconds
 4 taps a second,4 taps a second
+5 seconds,5 seconds
 6 taps a second,6 taps a second
 8 taps a second,8 taps a second
 A LIVE in the feed can count down and take you into the room on its own. This keeps you in the feed until you tap it.,A LIVE in the feed can count down and take you into the room on its own. This keeps you in the feed until you tap it.
@@ -173,6 +185,7 @@ A file named hushfeed-safe-mode in TikTok's folder under Android/data paused Hus
 A forced value applies to this copy of TikTok whichever account is signed in. It can't get past a check the server makes.,A forced value applies to this copy of TikTok whichever account is signed in. It can't get past a check the server makes.
 "A good place to stop, if you want one.","A good place to stop, if you want one."
 "A green square in the top corner while TikTok has the camera open, and an orange diamond while it records sound. They go when the access ends.","A green square in the top corner while TikTok has the camera open, and an orange diamond while it records sound. They go when the access ends."
+"A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.","A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held."
 "A like you give a video stays on this phone. The heart turns red, but TikTok isn't told, so the creator never sees it. Your own Liked videos tab shows it first, on this phone only. Needs Ghost mode on.","A like you give a video stays on this phone. The heart turns red, but TikTok isn't told, so the creator never sees it. Your own Liked videos tab shows it first, on this phone only. Needs Ghost mode on."
 "A link to one video opens just that video, and the feed won't swipe past it. It swipes again once another video plays, like after a refresh or a tap on Following, or when you come back to TikTok after %1$d minutes or more away. Auto-advance doesn't move on from it either.","A link to one video opens just that video, and the feed won't swipe past it. It swipes again once another video plays, like after a refresh or a tap on Following, or when you come back to TikTok after %1$d minutes or more away. Auto-advance doesn't move on from it either."
 A list is already being read,A list is already being read
@@ -190,6 +203,8 @@ A press on Share under a video copies its link instead of opening the share shee
 A profile is already being saved,A profile is already being saved
 "A profile's share sheet gets an Account country button. It asks TikTok where that account is based, or where its latest videos were posted from.","A profile's share sheet gets an Account country button. It asks TikTok where that account is based, or where its latest videos were posted from."
 "A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched.","A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched."
+"A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.","A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on."
+"A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.","A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on."
 A removal is already running,A removal is already running
 "A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another.","A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another."
 "A small eye button at the top left of the main feed. Tap it and the buttons, caption and tabs go invisible but still take taps, which helps against burn-in on OLED screens. Tap it again to bring them back. They stay the way you left them across videos and restarts. Videos you open from a profile or search keep their controls.","A small eye button at the top left of the main feed. Tap it and the buttons, caption and tabs go invisible but still take taps, which helps against burn-in on OLED screens. Tap it again to bring them back. They stay the way you left them across videos and restarts. Videos you open from a profile or search keep their controls."
@@ -293,6 +308,7 @@ After 1 minute,After 1 minute
 After 15 minutes,After 15 minutes
 After 5 minutes,After 5 minutes
 "After a LIVE you open from the row at the top of Following, swiping takes you through the row's other LIVEs in the order they sit there, starting with the next one. TikTok's own picks come after them.","After a LIVE you open from the row at the top of Following, swiping takes you through the row's other LIVEs in the order they sit there, starting with the next one. TikTok's own picks come after them."
+"After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone."
 After the view count,After the view count
 "After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on.","After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on."
 All,All
@@ -685,6 +701,7 @@ Couldn't undo the last change. Try again.,Couldn't undo the last change. Try aga
 Couldn't use that picture. Pick another.,Couldn't use that picture. Pick another.
 Couldn't write the details file. Save the post again.,Couldn't write the details file. Save the post again.
 Count a video as seen after,Count a video as seen after
+Count my likes and follows,Count my likes and follows
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG."
 Country and date opacity,Country and date opacity
 Country and date text size,Country and date text size
@@ -718,6 +735,8 @@ Cuts the tracking bits out of links you share.,Cuts the tracking bits out of lin
 DM translation preview,DM translation preview
 Daily budget,Daily budget
 "Daily budgets, reminders and the hold","Daily budgets, reminders and the hold"
+Daily follow limit,Daily follow limit
+Daily like limit,Daily like limit
 Daily time budget,Daily time budget
 Daily video budget,Daily video budget
 Dark,Dark
@@ -1507,6 +1526,7 @@ Likes aren't available for this video,Likes aren't available for this video
 Likes cleared,Likes cleared
 Likes range,Likes range
 Likes removed: %1$d,Likes removed: %1$d
+"Likes today: %1$d, follows: %2$d","Likes today: %1$d, follows: %2$d"
 Limit background traffic,Limit background traffic
 Limits,Limits
 Line them up over the right column,Line them up over the right column
@@ -3287,7 +3307,9 @@ Visual search on paused videos,Visual search on paused videos
 Volume,Volume
 Wait a day to loosen the budget,Wait a day to loosen the budget
 "Wait a day to loosen the budget is on, so Hushfeed stays on","Wait a day to loosen the budget is on, so Hushfeed stays on"
+Wait a moment before your next like or follow,Wait a moment before your next like or follow
 Wait before hiding the controls.,Wait before hiding the controls.
+Wait between likes and follows,Wait between likes and follows
 Wait for loading to finish,Wait for loading to finish
 Waiting for Wi-Fi,Waiting for Wi-Fi
 Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.,Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.

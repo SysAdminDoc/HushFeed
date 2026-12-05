@@ -213,7 +213,11 @@
       "confirm_like",
       "confirm_comment_like",
       "confirm_story_like",
-      "confirm_quick_repost"
+      "confirm_quick_repost",
+      "count_likes_follows",
+      "daily_like_limit",
+      "daily_follow_limit",
+      "like_follow_wait"
     ],
     "Copy bio and IDs": [
       "copy_ids",
@@ -1812,6 +1816,12 @@
       "type": "boolean",
       "default": false
     },
+    "count_likes_follows": {
+      "field": "COUNT_LIKES_FOLLOWS",
+      "key": "count_likes_follows",
+      "type": "boolean",
+      "default": false
+    },
     "country_date_opacity": {
       "field": "COUNTRY_DATE_OPACITY",
       "key": "country_date_opacity",
@@ -1889,6 +1899,18 @@
       "key": "custom_speeds",
       "type": "string",
       "default": ""
+    },
+    "daily_follow_limit": {
+      "field": "DAILY_FOLLOW_LIMIT",
+      "key": "daily_follow_limit",
+      "type": "string",
+      "default": "0"
+    },
+    "daily_like_limit": {
+      "field": "DAILY_LIKE_LIMIT",
+      "key": "daily_like_limit",
+      "type": "string",
+      "default": "0"
     },
     "dark_live_panels": {
       "field": "DARK_LIVE_PANELS",
@@ -3909,6 +3931,12 @@
       "key": "lift_length_limits",
       "type": "boolean",
       "default": false
+    },
+    "like_follow_wait": {
+      "field": "LIKE_FOLLOW_WAIT",
+      "key": "like_follow_wait",
+      "type": "string",
+      "default": "0"
     },
     "like_pick": {
       "field": "LIKE_PICK",

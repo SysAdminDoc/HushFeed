@@ -3421,3 +3421,25 @@ Story ring color,Warna cincin Story
 The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.,Cincin di sekitar Story yang belum kamu tonton. Cincin di sekitar Story yang sudah kamu lihat tetap abu-abu. Mulai ulang TikTok agar berlaku.
 Hide Thoughts in the Inbox,Sembunyikan Thoughts di Kotak Masuk
 "The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.","Lingkaran Thoughts di deret Story hilang beserta gelembung catatannya. Gelembung di atas foto profil disembunyikan oleh ""Sembunyikan Thoughts di profil""."
+Count my likes and follows,Hitung suka dan ikuti saya
+"After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","Setelah setiap suka atau ikuti yang kamu kirim, catatan singkat menunjukkan berapa banyak yang sudah kamu kirim dalam 24 jam terakhir. Batal suka dan berhenti mengikuti tidak dihitung. Hitungannya tetap di ponsel ini."
+Daily like limit,Batas suka harian
+Daily follow limit,Batas ikuti harian
+Wait between likes and follows,Jeda antara suka dan ikuti
+"A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.","Pengingat yang kamu atur sendiri, bukan batas dari TikTok. Catatan setelah setiap suka memberi tahu saat kamu hampir mencapainya dan saat sudah mencapainya, dan suka tetap terkirim. Perlu “Hitung suka dan ikuti saya” aktif."
+"A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.","Pengingat yang kamu atur sendiri, bukan batas dari TikTok. Catatan setelah setiap ikuti memberi tahu saat kamu hampir mencapainya dan saat sudah mencapainya, dan ikuti tetap terkirim. Perlu “Hitung suka dan ikuti saya” aktif."
+"A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.","Suka dari ikon hati atau ketuk dua kali, atau ketukan pada Ikuti, yang datang lebih cepat dari ini setelah suka atau ikuti terakhirmu tidak dikirim, dan catatan memintamu menunggu. Batal suka dan berhenti mengikuti tidak ditahan."
+%1$d likes a day,%1$d suka sehari
+%1$d follows a day,%1$d ikuti sehari
+1 second,1 detik
+2 seconds,2 detik
+3 seconds,3 detik
+5 seconds,5 detik
+"Likes today: %1$d, follows: %2$d","Suka hari ini: %1$d, ikuti: %2$d"
+%1$d of %2$d likes today. Limit reached.,%1$d dari %2$d suka hari ini. Batas tercapai.
+%1$d of %2$d follows today. Limit reached.,%1$d dari %2$d ikuti hari ini. Batas tercapai.
+%1$d of %2$d likes today. Close to your limit.,%1$d dari %2$d suka hari ini. Hampir mencapai batas.
+%1$d of %2$d follows today. Close to your limit.,%1$d dari %2$d ikuti hari ini. Hampir mencapai batas.
+%1$d of %2$d likes today,%1$d dari %2$d suka hari ini
+%1$d of %2$d follows today,%1$d dari %2$d ikuti hari ini
+Wait a moment before your next like or follow,Tunggu sebentar sebelum suka atau ikuti berikutnya

@@ -256,7 +256,10 @@ public final class FollowDiagnostics {
     }
 
     public static void logNetworkRequest(Object request) {
-        String path = followPath(request);
+        String requested = requestPath(request);
+        // Every like and follow passes here as it goes out, logging on or off (#619).
+        app.morphe.extension.tiktok.interaction.LikeFollowCount.onRequest(request, requested);
+        String path = followPathOf(requested);
         if (path == null || !reserveNetworkEvent()) return;
 
         FollowRequestContext context = rememberNetworkContext(request, path);
@@ -1563,7 +1566,10 @@ public final class FollowDiagnostics {
     }
 
     private static String followPath(Object request) {
-        String path = requestPath(request);
+        return followPathOf(requestPath(request));
+    }
+
+    private static String followPathOf(String path) {
         return "follow".equals(CaptchaGate.writeActionFor(path)) ? safeShort(path) : null;
     }
 

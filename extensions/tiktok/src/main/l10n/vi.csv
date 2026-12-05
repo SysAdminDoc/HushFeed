@@ -3419,3 +3419,25 @@ Story ring color,Màu vòng tin
 The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.,Vòng quanh tin bạn chưa xem. Vòng quanh tin bạn đã xem vẫn giữ màu xám. Khởi động lại TikTok để áp dụng.
 Hide Thoughts in the Inbox,Ẩn mục Suy nghĩ trong Hộp thư đến
 "The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.","Các vòng tròn Suy nghĩ trong khay chứa tin sẽ bị gỡ, cùng bong bóng ghi chú. Bong bóng phía trên ảnh đại diện do ""Ẩn mục Suy nghĩ trên trang cá nhân"" ẩn."
+Count my likes and follows,Đếm lượt thích và theo dõi của tôi
+"After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","Sau mỗi lượt thích hoặc theo dõi bạn gửi, một ghi chú ngắn cho biết bạn đã gửi bao nhiêu trong 24 giờ qua. Bỏ thích và bỏ theo dõi không được tính. Số đếm chỉ lưu trên điện thoại này."
+Daily like limit,Giới hạn lượt thích mỗi ngày
+Daily follow limit,Giới hạn lượt theo dõi mỗi ngày
+Wait between likes and follows,Chờ giữa các lượt thích và theo dõi
+"A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.","Một lời nhắc bạn tự đặt, không phải giới hạn của TikTok. Ghi chú sau mỗi lượt thích cho biết khi bạn sắp chạm và khi đã chạm mức này, và lượt thích vẫn được gửi. Cần bật “Đếm lượt thích và theo dõi của tôi”."
+"A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.","Một lời nhắc bạn tự đặt, không phải giới hạn của TikTok. Ghi chú sau mỗi lượt theo dõi cho biết khi bạn sắp chạm và khi đã chạm mức này, và lượt theo dõi vẫn được gửi. Cần bật “Đếm lượt thích và theo dõi của tôi”."
+"A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.","Lượt thích từ trái tim hoặc nhấn đúp, hay một lần chạm nút Theo dõi, đến sớm hơn khoảng này sau lượt thích hoặc theo dõi gần nhất sẽ không được gửi, và một ghi chú nhắc bạn chờ. Bỏ thích và bỏ theo dõi không bị giữ lại."
+%1$d likes a day,%1$d lượt thích mỗi ngày
+%1$d follows a day,%1$d lượt theo dõi mỗi ngày
+1 second,1 giây
+2 seconds,2 giây
+3 seconds,3 giây
+5 seconds,5 giây
+"Likes today: %1$d, follows: %2$d","Lượt thích hôm nay: %1$d, theo dõi: %2$d"
+%1$d of %2$d likes today. Limit reached.,%1$d/%2$d lượt thích hôm nay. Đã đạt giới hạn.
+%1$d of %2$d follows today. Limit reached.,%1$d/%2$d lượt theo dõi hôm nay. Đã đạt giới hạn.
+%1$d of %2$d likes today. Close to your limit.,%1$d/%2$d lượt thích hôm nay. Sắp đạt giới hạn.
+%1$d of %2$d follows today. Close to your limit.,%1$d/%2$d lượt theo dõi hôm nay. Sắp đạt giới hạn.
+%1$d of %2$d likes today,%1$d/%2$d lượt thích hôm nay
+%1$d of %2$d follows today,%1$d/%2$d lượt theo dõi hôm nay
+Wait a moment before your next like or follow,Chờ một chút rồi hãy thích hoặc theo dõi tiếp

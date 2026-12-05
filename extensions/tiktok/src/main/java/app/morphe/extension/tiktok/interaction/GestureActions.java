@@ -121,6 +121,8 @@ public final class GestureActions {
             return answeredTap;
         }
         boolean answer = runDoubleTap(doubleTapAction(event), event);
+        // Not swallowed, the tap goes on to TikTok's own like.
+        if (!answer) answer = heldForTheWait();
         if (event != null) {
             answeredTapDown = event.getDownTime();
             answeredTapAt = event.getEventTime();
@@ -180,7 +182,21 @@ public final class GestureActions {
 
     /** {@link #onDoubleTap(MotionEvent)} for a tap with no event to tell it apart by. */
     public static boolean onDoubleTap() {
-        return runDoubleTap(doubleTapAction(null), null);
+        return runDoubleTap(doubleTapAction(null), null) || heldForTheWait();
+    }
+
+    /**
+     * Whether a gesture about to like the video on screen waits out Wait between likes and
+     * follows (#619). Too soon, it's dropped with a note and nothing is sent; otherwise the wait
+     * starts again from it. A video already liked, or none to read, isn't held.
+     */
+    static boolean heldForTheWait() {
+        if (LikeFollowCount.waitMs() <= 0) return false;
+        Object aweme = onScreenAweme();
+        if (aweme == null || Boolean.TRUE.equals(Reflect.invoke(aweme, "isLike"))) return false;
+        if (LikeFollowCount.tooSoon()) return true;
+        LikeFollowCount.noteTap();
+        return false;
     }
 
     /** The double tap choice that jumps back or forward by which third the tap landed in (#555). */
@@ -450,11 +466,11 @@ public final class GestureActions {
     static boolean runAction(String action) {
         if ("nothing".equals(action)) return true;
         if ("like".equals(action)) {
-            likeOnScreenVideo();
+            if (!heldForTheWait()) likeOnScreenVideo();
             return true;
         }
         if ("like_toggle".equals(action)) {
-            toggleOnScreenLike();
+            if (!heldForTheWait()) toggleOnScreenLike();
             return true;
         }
         if ("copy_link".equals(action)) {

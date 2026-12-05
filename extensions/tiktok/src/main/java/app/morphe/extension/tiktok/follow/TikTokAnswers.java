@@ -284,8 +284,12 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         List<String> lines = new ArrayList<>();
         // What Hushfeed let through to TikTok's puzzle check, or changed for it (#612).
         List<String> puzzle = VerifyTraffic.reportLines();
+        // The two counts Count my likes and follows keeps, numbers only (#619).
+        String counted = app.morphe.extension.tiktok.interaction.LikeFollowCount.reportLine();
         synchronized (lock) {
-            if (lastFollow == null && lastLike == null && lastSignIn == null && puzzle.isEmpty()) return lines;
+            if (lastFollow == null && lastLike == null && lastSignIn == null && puzzle.isEmpty()
+                    && counted == null) return lines;
+            if (counted != null) lines.add(counted);
             if (lastFollow != null) {
                 lines.add(lastFollow.line);
                 lines.add("follow check: " + (lastFollow.check != null ? lastFollow.check

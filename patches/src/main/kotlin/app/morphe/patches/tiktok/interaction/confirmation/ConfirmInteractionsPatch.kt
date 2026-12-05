@@ -18,6 +18,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.blockAuthorPatch
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.follow.followDiagnosticsPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.requireLocals
@@ -188,12 +189,13 @@ internal fun MutableMethod.hookStoryLike() {
 val confirmInteractionsPatch = bytecodePatch(
     name = "Confirm feed interactions",
     description = "Asks for a second tap before Follow, a like, or a quick repost goes " +
-        "through, so a stray tap doesn't count. Starts off. Turn it on in Hushfeed settings > " +
-        "Feed screen.",
+        "through, so a stray tap doesn't count. It can also count the likes and follows you " +
+        "send each day and hold one that comes too soon after the last. Starts off. Turn it on " +
+        "in Hushfeed settings > Feed screen.",
 ) {
     category("Interaction")
     compatibleWith(*AppCompatibilities.tiktok())
-    dependsOn(settingsPatch, sharedExtensionPatch, blockAuthorPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, blockAuthorPatch, followDiagnosticsPatch)
     execute {
         listOf(FollowClickFingerprint to "follow", LikeClickFingerprint to "like").forEach { (fingerprint, callback) ->
             val method = fingerprint.method

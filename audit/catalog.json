@@ -3227,7 +3227,8 @@
   "kind": "runtime",
   "source": [
    "patches/src/main/kotlin/app/morphe/patches/tiktok/interaction/confirmation/ConfirmInteractionsPatch.kt",
-   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/TapConfirmation.java"
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/TapConfirmation.java",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/interaction/LikeFollowCount.java"
   ],
   "settings": [
    {
@@ -3259,6 +3260,30 @@
     "default": false,
     "type": "bool",
     "row": "Confirm before liking a story"
+   },
+   {
+    "key": "count_likes_follows",
+    "default": false,
+    "type": "bool",
+    "row": "Count my likes and follows"
+   },
+   {
+    "key": "daily_like_limit",
+    "default": "0",
+    "type": "string",
+    "row": "Daily like limit"
+   },
+   {
+    "key": "daily_follow_limit",
+    "default": "0",
+    "type": "string",
+    "row": "Daily follow limit"
+   },
+   {
+    "key": "like_follow_wait",
+    "default": "0",
+    "type": "string",
+    "row": "Wait between likes and follows"
    }
   ],
   "surface": "feed",

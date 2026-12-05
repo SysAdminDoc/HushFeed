@@ -3878,3 +3878,28 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 Hide Thoughts in the Inbox	Gələnlərdə Thoughts-u gizlədin
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
 The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	Hekayə panelindəki Thoughts dairələri qeyd baloncukları ilə birlikdə yox olur. Profil şəklinin üstündəki baloncuğu «Profillərdə Thoughts-u gizlədin» gizlədir.
+Count my likes and follows	Bəyənmə və izləmələrimi say
+After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	Göndərdiyiniz hər bəyənmə və ya izləmədən sonra qısa bir qeyd son 24 saatda neçəsini göndərdiyinizi deyir. Bəyənmənin və izləmənin geri götürülməsi sayılmır. Say bu telefonda qalır.
+Daily like limit	Gündəlik bəyənmə limiti
+Daily follow limit	Gündəlik izləmə limiti
+Wait between likes and follows	Bəyənmə və izləmələr arasında gözləmə
+A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.	Bu, TikTok-un deyil, özünüz üçün qoyduğunuz xatırlatmadır. Hər bəyənmədən sonrakı qeyd ona yaxınlaşdığınızı və çatdığınızı deyir, bəyənmə isə yenə göndərilir. Bunun üçün “Bəyənmə və izləmələrimi say” açıq olmalıdır.
+A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.	Bu, TikTok-un deyil, özünüz üçün qoyduğunuz xatırlatmadır. Hər izləmədən sonrakı qeyd ona yaxınlaşdığınızı və çatdığınızı deyir, izləmə isə yenə göndərilir. Bunun üçün “Bəyənmə və izləmələrimi say” açıq olmalıdır.
+# context: Wait between likes and follows: the note under the picker; Follow is TikTok's own Follow button (#619)
+A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.	Ürəyə və ya iki dəfə toxunmaqla bəyənmə, ya da İzlə düyməsinə toxunuş son bəyənmə və ya izləmədən bundan tez gəlsə, göndərilmir və qeyd gözləməyinizi xahiş edir. Bəyənmənin və izləmənin geri götürülməsi saxlanmır.
+%1$d likes a day	Gündə %1$d bəyənmə
+%1$d follows a day	Gündə %1$d izləmə
+1 second	1 saniyə
+2 seconds	2 saniyə
+3 seconds	3 saniyə
+5 seconds	5 saniyə
+# context: Count my likes and follows: toast after a like or follow with no daily limit set; the counts cover the last 24 hours (#619)
+Likes today: %1$d, follows: %2$d	Bu gün bəyənmə: %1$d, izləmə: %2$d
+%1$d of %2$d likes today. Limit reached.	Bu gün %1$d / %2$d bəyənmə. Limitə çatdınız.
+%1$d of %2$d follows today. Limit reached.	Bu gün %1$d / %2$d izləmə. Limitə çatdınız.
+%1$d of %2$d likes today. Close to your limit.	Bu gün %1$d / %2$d bəyənmə. Limitə yaxınsınız.
+%1$d of %2$d follows today. Close to your limit.	Bu gün %1$d / %2$d izləmə. Limitə yaxınsınız.
+%1$d of %2$d likes today	Bu gün %1$d / %2$d bəyənmə
+%1$d of %2$d follows today	Bu gün %1$d / %2$d izləmə
+# context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
+Wait a moment before your next like or follow	Bir az gözləyin, sonra bəyənin və ya izləyin

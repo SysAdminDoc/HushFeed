@@ -4165,3 +4165,28 @@ The ring around a story you haven't watched yet. Rings around stories you've see
 Hide Thoughts in the Inbox	إخفاء Thoughts في صندوق الوارد
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation
 The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.	تختفي دوائر Thoughts في شريط القصص مع فقاعات ملاحظاتها. أما الفقاعة فوق صورة الملف الشخصي فيخفيها خيار «إخفاء Thoughts في الملفات الشخصية».
+Count my likes and follows	عدّ إعجاباتي ومتابعاتي
+After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.	بعد كل إعجاب أو متابعة ترسلها، تظهر ملاحظة قصيرة بعدد ما أرسلته خلال آخر 24 ساعة. إلغاء الإعجاب وإلغاء المتابعة لا يُحتسبان. يبقى العدد على هذا الهاتف.
+Daily like limit	حد الإعجابات اليومي
+Daily follow limit	حد المتابعات اليومي
+Wait between likes and follows	الانتظار بين الإعجابات والمتابعات
+A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.	تذكير تضعه لنفسك، وليس حدًا من TikTok. الملاحظة بعد كل إعجاب تخبرك متى تقترب منه ومتى تصل إليه، ويتم الإعجاب رغم ذلك. يتطلب تشغيل «عدّ إعجاباتي ومتابعاتي».
+A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.	تذكير تضعه لنفسك، وليس حدًا من TikTok. الملاحظة بعد كل متابعة تخبرك متى تقترب منه ومتى تصل إليه، وتتم المتابعة رغم ذلك. يتطلب تشغيل «عدّ إعجاباتي ومتابعاتي».
+# context: Wait between likes and follows: the note under the picker; Follow is TikTok's own Follow button (#619)
+A like from the heart or a double tap, or a tap on Follow, that comes sooner than this after your last like or follow doesn't go through, and a note asks you to wait. Unlikes and unfollows aren't held.	الإعجاب من القلب أو بالنقر المزدوج، أو الضغط على «متابعة»، إذا جاء قبل انقضاء هذه المدة بعد آخر إعجاب أو متابعة لا يتم، وتطلب منك ملاحظة أن تنتظر. إلغاء الإعجاب وإلغاء المتابعة لا يتأخران.
+%1$d likes a day	%1$d إعجاب يوميًا
+%1$d follows a day	%1$d متابعة يوميًا
+1 second	ثانية واحدة
+2 seconds	ثانيتان
+3 seconds	3 ثوانٍ
+5 seconds	5 ثوانٍ
+# context: Count my likes and follows: toast after a like or follow with no daily limit set; the counts cover the last 24 hours (#619)
+Likes today: %1$d, follows: %2$d	الإعجابات اليوم: %1$d، المتابعات: %2$d
+%1$d of %2$d likes today. Limit reached.	%1$d من %2$d إعجاب اليوم. وصلت إلى الحد.
+%1$d of %2$d follows today. Limit reached.	%1$d من %2$d متابعة اليوم. وصلت إلى الحد.
+%1$d of %2$d likes today. Close to your limit.	%1$d من %2$d إعجاب اليوم. اقتربت من حدك.
+%1$d of %2$d follows today. Close to your limit.	%1$d من %2$d متابعة اليوم. اقتربت من حدك.
+%1$d of %2$d likes today	%1$d من %2$d إعجاب اليوم
+%1$d of %2$d follows today	%1$d من %2$d متابعة اليوم
+# context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
+Wait a moment before your next like or follow	انتظر قليلًا قبل الإعجاب أو المتابعة التالية

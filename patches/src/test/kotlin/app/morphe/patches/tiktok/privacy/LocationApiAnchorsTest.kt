@@ -12,9 +12,10 @@ import org.junit.Test
 /**
  * Issue #379: location-v6.tiktokv.us was still asked with Block location on. TikTok's own
  * location API never goes through LocationManager; it is built on location.tiktokv.com, which a
- * backend caller turns into its v6 URL. Every literal naming a location.tiktokv host has to be
- * that exact host, loaded in a method the redirect's fingerprint takes, or a request would still
- * leave the phone.
+ * backend caller turns into its v6 URL. 48.1.3 added an IPv6 network detect report that posts to
+ * location-v6.tiktokv.com itself, with location.tiktokv.v6.com in its headers. Every literal naming
+ * a location host has to be one the redirect knows, loaded in a method one of its fingerprints
+ * takes, or a request would still leave the phone.
  */
 class LocationApiAnchorsTest {
     @Test
@@ -33,7 +34,7 @@ class LocationApiAnchorsTest {
                         }.orEmpty().map { it.string }.filter { "location.tiktokv" in it || "location-v6" in it }
                         if (hosts.isEmpty()) return@forEach
                         named += "${classDef.type}->${method.name} $hosts"
-                        if (hosts.any { it != LOCATION_API_HOST } || !LocationApiHostFingerprint.takes(method, classDef)) {
+                        if (hosts.any { it !in LOCATION_API_HOSTS } || LOCATION_HOST_FINGERPRINTS.none { it.takes(method, classDef) }) {
                             missed += "${classDef.type}->${method.name} $hosts"
                         }
                     }

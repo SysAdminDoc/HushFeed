@@ -13,12 +13,28 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 internal const val LOCATION_API_HOST = "https://location.tiktokv.com"
+internal const val LOCATION_V6_HOST = "https://location-v6.tiktokv.com"
+internal const val LOCATION_V6_ISOLATION_HOST = "https://location.tiktokv.v6.com"
+
+/** Every location host literal the redirect sends through the extension. */
+internal val LOCATION_API_HOSTS = setOf(LOCATION_API_HOST, LOCATION_V6_HOST, LOCATION_V6_ISOLATION_HOST)
 
 /**
  * The loads of TikTok's own location API host (#379): the Retrofit service built on it and the
  * backend caller that turns it into the v6 URL it asks. Two on 47.9.3.
  */
 internal object LocationApiHostFingerprint : Fingerprint(strings = listOf(LOCATION_API_HOST))
+
+/**
+ * 48.1.3's IPv6 network detect report, which posts to location-v6 directly: its transport builds the
+ * Retrofit service on the host (Ipv6CollectionTransport), and the report's headers name the v6
+ * location host as TTNet's isolation info (a static map's <clinit>).
+ */
+internal object LocationV6HostFingerprint : Fingerprint(strings = listOf(LOCATION_V6_HOST))
+internal object LocationV6IsolationHostFingerprint : Fingerprint(strings = listOf(LOCATION_V6_ISOLATION_HOST))
+
+internal val LOCATION_HOST_FINGERPRINTS =
+    listOf(LocationApiHostFingerprint, LocationV6HostFingerprint, LocationV6IsolationHostFingerprint)
 
 /**
  * TikTok's own cached lookup of its package: a static method that takes a PackageManager, the

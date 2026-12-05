@@ -1135,7 +1135,11 @@ public final class BlockAuthorOverlay {
         BlockAuthorService.block(author, result -> {
             requestInFlight = false;
             setButtonEnabled(true);
-            if (result == BlockAuthorService.Result.CONFIRMED && advance != null) advance.advance();
+            if (result == BlockAuthorService.Result.CONFIRMED) {
+                // TikTok's own clean-up after a block: the account's other videos leave the feed (#449).
+                TikTokBlockEvent.post(author);
+                if (advance != null) advance.advance();
+            }
             reportBlockResult(author, result);
         });
     }
@@ -1223,6 +1227,7 @@ public final class BlockAuthorOverlay {
             BlockAuthorService.unblock(author, result -> {
                 requestInFlight = false;
                 setButtonEnabled(true);
+                if (result == BlockAuthorService.Result.CONFIRMED) TikTokBlockEvent.postUnblock(author);
                 reportUnblockResult(author, result);
             });
         });

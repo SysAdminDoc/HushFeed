@@ -17,6 +17,8 @@ import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.BlockAuthorMessages;
 import app.morphe.extension.tiktok.blockauthor.BlockAuthorOverlay;
 import app.morphe.extension.tiktok.blockauthor.BlockAuthorService;
+import app.morphe.extension.tiktok.blockauthor.BlockFeedAdvance;
+import app.morphe.extension.tiktok.blockauthor.TikTokBlockEvent;
 import app.morphe.extension.tiktok.blockauthor.BlockGlyphDrawable;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.blockauthor.VideoAuthor;
@@ -270,12 +272,17 @@ public final class ShareBlockAuthor {
                     || !built.matches(sharePackage, post(sharePackage), SignedInUser.id())) return true;
             Activity activity = context instanceof Activity ? (Activity) context : Utils.getVisibleActivity();
             WeakReference<Activity> from = new WeakReference<>(activity);
+            // A sheet opened over the feed: the feed moves past the video once the block is
+            // confirmed and the sheet has closed, the way TikTok's own block leaves it (#449).
+            BlockFeedAdvance advance = BlockFeedAdvance.captureUnderSheet(built.author);
             request(built, false, result -> {
                 if (!built.account.equals(SignedInUser.id())) return;
                 if (result != BlockAuthorService.Result.CONFIRMED) {
                     notice(BlockAuthorMessages.blockFailure(Utils.getContext(), result, built.author.label()));
                     return;
                 }
+                TikTokBlockEvent.post(built.author);
+                if (advance != null) advance.advance();
                 // An older banner's Undo already follows this block. Don't replace it with another.
                 synchronized (IN_FLIGHT) {
                     Pending pending = IN_FLIGHT.get(built.account + ":" + built.author.uid);
@@ -285,8 +292,9 @@ public final class ShareBlockAuthor {
                 Runnable undo = () -> {
                     if (!built.account.equals(SignedInUser.id()) || !undone.compareAndSet(false, true)) return;
                     request(built, true, outcome -> {
-                        if (built.account.equals(SignedInUser.id())) notice(BlockAuthorMessages.unblockResult(
-                                Utils.getContext(), outcome, built.author.label()));
+                        if (!built.account.equals(SignedInUser.id())) return;
+                        if (outcome == BlockAuthorService.Result.CONFIRMED) TikTokBlockEvent.postUnblock(built.author);
+                        notice(BlockAuthorMessages.unblockResult(Utils.getContext(), outcome, built.author.label()));
                     });
                 };
                 String message = L10n.f("Blocked %1$s", built.author.label());

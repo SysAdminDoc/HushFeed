@@ -8,6 +8,8 @@ import static org.junit.Assert.*;
 
 import android.app.Activity;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Looper;
+import android.view.View;
 import android.widget.ImageView;
 
 import app.morphe.extension.shared.Utils;
@@ -21,6 +23,9 @@ import app.morphe.extension.tiktok.blockauthor.VideoAuthor;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import com.ss.android.ugc.aweme.common.widget.VerticalViewPager;
+import com.ss.android.ugc.aweme.feed.component.BlockAuthorComponent.BlockUserEvent;
+import com.ss.android.ugc.aweme.feed.component.BlockAuthorComponent.UnblockUserEvent;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage;
 
@@ -31,6 +36,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
+import org.robolectric.Shadows;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -175,6 +182,8 @@ public class ShareBlockAuthorTest {
         ReflectionHelpers.callStaticMethod(CurrentVideoAuthor.class, "update",
                 ReflectionHelpers.ClassParameter.from(Object.class, new Params(behind)));
         assertEquals("300", CurrentVideoAuthor.get().uid);
+        BlockUserEvent.POSTED.clear();
+        UnblockUserEvent.POSTED.clear();
         AwemeSharePackage sheet = sheet("200");
         Object action = action(sheet);
         assertTrue(ShareBlockAuthor.click(action, activity, sheet));
@@ -187,6 +196,7 @@ public class ShareBlockAuthorTest {
         assertTrue(undos.isEmpty());
         block.callback.onResult(BlockAuthorService.Result.CONFIRMED);
         assertEquals(1, undos.size());
+        assertEquals("200", BlockUserEvent.POSTED.get(0).LIZ.getUid());
         undos.get(0).run();
         Request undo = requests.get(1);
         assertSame(block.author, undo.author);
@@ -194,7 +204,45 @@ public class ShareBlockAuthorTest {
         assertTrue(undo.undo);
         undo.callback.onResult(BlockAuthorService.Result.CONFIRMED);
         assertTrue(notices.get(0).startsWith("Unblocked "));
+        assertEquals("200", UnblockUserEvent.POSTED.get(0).LIZ.getUid());
         assertEquals("300", CurrentVideoAuthor.get().uid);
+        BlockUserEvent.POSTED.clear();
+        UnblockUserEvent.POSTED.clear();
+    }
+
+    /**
+     * A block from the sheet over the playing video takes the feed past it once the sheet has
+     * closed, and TikTok's own block event goes out for the rest of its clean-up (#449).
+     */
+    @Test public void aBlockFromTheSheetOverThePlayingVideoMovesTheFeedOnceTheSheetCloses() {
+        ActivityController<Activity> feed = Robolectric.buildActivity(Activity.class).setup().visible()
+                .windowFocusChanged(true);
+        activity = feed.get();
+        Utils.setActivity(activity);
+        VerticalViewPager pager = new VerticalViewPager(activity);
+        activity.setContentView(pager);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        View root = pager.getRootView();
+        root.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, 400, 800);
+        ReflectionHelpers.callStaticMethod(CurrentVideoAuthor.class, "update",
+                ReflectionHelpers.ClassParameter.from(Object.class, new Params(new Post("200", "video200"))));
+        BlockUserEvent.POSTED.clear();
+        feed.windowFocusChanged(false); // The sheet has the window.
+        AwemeSharePackage sheet = sheet("200");
+        assertTrue(ShareBlockAuthor.click(action(sheet), activity, sheet));
+        requests.get(0).callback.onResult(BlockAuthorService.Result.CONFIRMED);
+        assertEquals(1, BlockUserEvent.POSTED.size());
+        assertEquals("200", BlockUserEvent.POSTED.get(0).LIZ.getUid());
+        assertTrue(BlockUserEvent.POSTED.get(0).LIZ.isBlock());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals("the feed waits for the sheet to close", 0, pager.advances);
+        feed.windowFocusChanged(true);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(1, pager.advances);
+        assertEquals(4, pager.current);
+        BlockUserEvent.POSTED.clear();
     }
 
     /** A photo post's sheet comes as "aweme_photo" (48.1.3), and its creator can be blocked too. */

@@ -44,4 +44,12 @@ public class User {
     public String getNickname() { return nickname; }
     public int getFollowStatus() { return followStatus; }
     public int getFollowerStatus() { return followerStatus; }
+
+    /** The setters TikTok's chat block uses to build the account its block event carries. */
+    private boolean block;
+    public void setUid(String uid) { this.uid = uid; }
+    public void setSecUid(String secUid) { this.secUid = secUid; }
+    public void setNickname(String nickname) { this.nickname = nickname; }
+    public void setBlock(boolean block) { this.block = block; }
+    public boolean isBlock() { return block; }
 }

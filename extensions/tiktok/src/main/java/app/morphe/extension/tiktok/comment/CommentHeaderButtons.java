@@ -41,7 +41,7 @@ import java.util.WeakHashMap;
  * holders in the comment column under the row, with an end margin TikTok works out from the
  * buttons, which grows by however far the holder still reaches past the icon (HolderFit).
  *
- * <p>They also keep the comment filter icon off the translate icon (#558). 48.0.4 lays both out
+ * <p>They also keep the comment filter icon off the translate icon (#558). 48.1.3 lays both out
  * to the start of the expand button with the same margin, so when TikTok shows its filter icon
  * (its newest-first sort, for accounts in that test) and the translate icon shows too, the filter
  * covers translate. The icons that show are lined up toward the title instead (IconLine). The
@@ -57,21 +57,21 @@ public final class CommentHeaderButtons {
      * and the expand chevron, which DefaultCommentPageContainerFragment shows only to accounts in
      * the {@code comment_panel_full_page} experiment.
      */
-    static final String CLOSE_BUTTON_ID = "48.0.4:c09";
-    static final String EXPAND_BUTTON_ID = "48.0.4:i4w";
+    static final String CLOSE_BUTTON_ID = "48.1.3:c27";
+    static final String EXPAND_BUTTON_ID = "48.1.3:i5c";
     /**
      * The newer top bar's two banner holders in the comment column, both of the 47.9.3 comment
      * panel layout and kept as ViewGroups by CommentPageActionBarAssem: the top bar's own and the
      * one the suggested search lands in.
      */
-    static final String TOP_BAR_HOLDER_ID = "48.0.4:eu7";
-    static final String SUGGESTION_HOLDER_ID = "48.0.4:ewa";
+    static final String TOP_BAR_HOLDER_ID = "48.1.3:euv";
+    static final String SUGGESTION_HOLDER_ID = "48.1.3:ewy";
     /**
-     * The comment filter icon at the end of the bar's title row (48.0.4's a4s layout). The expand
+     * The comment filter icon at the end of the bar's title row (48.1.3's a4s layout). The expand
      * button's row has one with the same id, but CommentPageActionBarAssem looks the id up from
      * the bar (or the fragment's root, which reaches the bar first) and shows the title row's.
      */
-    static final String FILTER_ICON_ID = "48.0.4:evg";
+    static final String FILTER_ICON_ID = "48.1.3:ew5";
     /** How many of the bar's ancestors are searched for a button: bar slot, column, container. */
     private static final int DEPTH = 4;
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
@@ -281,7 +281,7 @@ public final class CommentHeaderButtons {
 
     /**
      * The icons the expand button's row lays out to the start of that button: the translate icons
-     * and, on 48.0.4, the comment filter icon, all with TikTok's same rule and margin, so two that
+     * and, on 48.1.3, the comment filter icon, all with TikTok's same rule and margin, so two that
      * show at once sit on one spot. Each icon that shows is laid out to the start of the one that
      * shows before it in the row, which leaves translate where it was and puts the filter to its
      * start. An icon gets TikTok's rule back once no icon before it shows, while Hushfeed is

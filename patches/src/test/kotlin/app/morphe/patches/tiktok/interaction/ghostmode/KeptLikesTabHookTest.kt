@@ -132,7 +132,7 @@ class KeptLikesTabHookTest {
     @Test
     fun `a request that returns no list stops the patch, and no request leaves the tab alone`() {
         val noList: Method = ImmutableMethod(
-            "LX/0903;",
+            "LX/07Ej;",
             "LJIIIIZZ",
             null,
             "Lcom/ss/android/ugc/aweme/feed/model/FeedItemList;",

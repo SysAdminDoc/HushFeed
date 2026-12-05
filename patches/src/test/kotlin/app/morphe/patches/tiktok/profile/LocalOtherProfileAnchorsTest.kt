@@ -48,9 +48,16 @@ class LocalOtherProfileAnchorsTest {
                     "Landroid/view/ViewGroup;", "Landroid/view/View;")))
             // The User the hook reads is the bind's own argument: TikTok's real model class.
             assertTrue(classes.containsKey(PROFILE_USER))
-            // The avatar's view really is what the bind loads: it calls into that view.
+            // The avatar's view really is what the bind loads: it calls into that view, or (48.1.3) hands
+            // it to a static helper that takes one of the view's interfaces first.
+            val avatarTypes = setOf(AVATAR_COMPONENT_VIEW) +
+                classes.getValue(AVATAR_COMPONENT_VIEW).interfaces.map(CharSequence::toString)
             assertTrue("$version: the bind never uses the avatar view", bind.implementation!!.instructions.any {
-                it.getReference<MethodReference>()?.definingClass == AVATAR_COMPONENT_VIEW
+                it.getReference<MethodReference>()?.let { call ->
+                    call.definingClass == AVATAR_COMPONENT_VIEW ||
+                        (it.opcode == Opcode.INVOKE_STATIC || it.opcode == Opcode.INVOKE_STATIC_RANGE) &&
+                        call.parameterTypes.firstOrNull()?.toString() in avatarTypes
+                } == true
             })
             assertEntryIsFree(version, bind)
 

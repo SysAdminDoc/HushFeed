@@ -601,7 +601,7 @@ public final class LocalOtherProfiles {
     /**
      * From the profile root's slot reader (ProfileRootBaseComponent) as it answers the
      * profile_background slot (#599): the profile's ProfileUser, the background components TikTok
-     * has for it, TikTok's ProfileComponents class and its JSON reader. On 48.0.4 someone else's
+     * has for it, TikTok's ProfileComponents class and its JSON reader. On 48.1.3 someone else's
      * profile comes from the server with no background at all, so TikTok never built one there and
      * {@link #onCover} never ran. With a cover kept for that account, this hands back a picture
      * background made of the cover's file, read by TikTok's own reader the way the server's would

@@ -17,7 +17,7 @@ class SharePanelFixturesTest {
     @Test
     fun `every declared native panel safely reports its action row in both layouts`() {
         val expected = mapOf(
-            "48.0.4" to ("LX/0J3w;" to 0x7f0a0138),
+            "48.1.3" to ("LX/0M3U;" to 0x7f0a0138),
         )
         assertEquals(Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->

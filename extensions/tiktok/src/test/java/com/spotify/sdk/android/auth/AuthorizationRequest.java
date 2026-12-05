@@ -5,7 +5,7 @@ import android.os.Parcel;
 import android.os.Parcelable;
 
 /**
- * Test fixture for the Spotify SDK's AuthorizationRequest as TikTok 48.0.4 carries it, parcelled
+ * Test fixture for the Spotify SDK's AuthorizationRequest as TikTok 48.1.3 carries it, parcelled
  * the way its writeToParcel writes: the client id, response type, redirect and state, the scopes,
  * the show-dialog byte, the campaign and a bundle of custom parameters.
  */

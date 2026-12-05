@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLog;
 
 /**
- * The answer to a follow or like as TikTok 48.0.4 hands it over (#579). Its parsed response
+ * The answer to a follow or like as TikTok 48.1.3 hands it over (#579). Its parsed response
  * keeps the HTTP status only in the raw response it holds, and its own LIZ and LIZJ are
  * two-argument factories, so a read of LIZ() and LIZJ() on it found nothing and every follow
  * TikTok accepted was reported as response_not_success.
@@ -93,7 +93,7 @@ public class FollowResponseShapeTest {
         return lines.get(0);
     }
 
-    /** 48.0.4's raw response (X.07EJ): the status in int field LIZIZ, LIZJ() its 200 to 299 check. */
+    /** 48.1.3's raw response (X.0AQe): the status in int field LIZIZ, LIZJ() its 200 to 299 check. */
     public static final class RawResponse {
         public final String LIZ = "url";
         public final int LIZIZ;
@@ -109,7 +109,7 @@ public class FollowResponseShapeTest {
     }
 
     /**
-     * 48.0.4's parsed response (X.08Vz): the raw response in LIZ, the body in LIZIZ, LIZIZ() its
+     * 48.1.3's parsed response (X.0AsR): the raw response in LIZ, the body in LIZIZ, LIZIZ() its
      * success check, and LIZ and LIZJ static factories that each take two arguments.
      */
     public static final class SsResponse {

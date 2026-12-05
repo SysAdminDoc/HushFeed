@@ -172,7 +172,7 @@ internal class BubbleSlotSite(val index: Int, val group: Int, val count: Int)
 /**
  * The literal [register] holds at [at]: the value of the last write to it from [from] on, when
  * that write is a narrow const, else null. 48.0.2 loads each group number right before its test,
- * 48.0.4 loads all three ahead of the tests.
+ * 48.1.3 loads all three ahead of the tests.
  */
 internal fun List<Instruction>.literalAt(at: Int, register: Int, from: Int): Int? {
     for (index in at - 1 downTo maxOf(from, 0)) {

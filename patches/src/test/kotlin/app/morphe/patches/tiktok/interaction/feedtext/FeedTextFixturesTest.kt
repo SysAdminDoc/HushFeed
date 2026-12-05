@@ -31,11 +31,11 @@ class FeedTextFixturesTest {
     @Test
     fun `all declared hosts resolve native owners and safely size before line breaking`() {
         val expected = mapOf(
-            "48.0.4" to Triple("LX/08ba;", "LX/08Ld;", 0x7f0a20ba to 0x7f0a89bc),
+            "48.1.3" to Triple("LX/06rc;", "LX/0Bm4;", 0x7f0a2057 to 0x7f0a88ee),
         )
         // The instruction after each of the factory's two calls to the builder's font input. 47.7.3
-        // had them at 86 and 276. 48.0.2's LJLLLL calls 08LG.LJII at 83 and 273.
-        val sizeInputIndexes = mapOf("48.0.4" to listOf(84, 274))
+        // had them at 86 and 276, 48.0.4 at 84 and 274. 48.0.2's LJLLLL calls 08LG.LJII at 83 and 273.
+        val sizeInputIndexes = mapOf("48.1.3" to listOf(98, 295))
         assertEquals(Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
@@ -51,24 +51,25 @@ class FeedTextFixturesTest {
             assertEquals(listOf(ids.second), resources.getValue("title"))
             assertEquals(POST_TIME_IDS.toList(), resources.getValue("tv_post_time"))
             assertEquals(2, native.sizeInputs.size)
-            assertEquals(listOf(2, 10), native.sizeInputs.map { it.builderRegister })
+            assertEquals(listOf(1, 9), native.sizeInputs.map { it.builderRegister })
             assertEquals(sizeInputIndexes.getValue(version), native.sizeInputs.map { it.index })
             assertEquals(30, native.layoutFactory.implementation!!.registerCount)
-            assertEquals("LIZJ", native.builderPaint.name)
-            assertEquals("LJIIJ", native.builderSize.name)
-            assertEquals("LJFF", native.builderCache.name)
+            // 48.0.4's builder named them LIZJ, LJIIJ and LJFF.
+            assertEquals("LIZ", native.builderPaint.name)
+            assertEquals("LJIIIIZZ", native.builderSize.name)
+            assertEquals("LIZLLL", native.builderCache.name)
             assertEquals(6, native.layoutCaches.size)
-            assertEquals("LJLLILLLL", native.refreshOriginal.name)
-            assertEquals("LJLLL", native.refreshTranslated.name)
+            assertEquals("LJLJL", native.refreshOriginal.name)
+            assertEquals("LJLJLLL", native.refreshTranslated.name)
             // The author binder's name moves between builds (47.7.3: lr, 47.8.3: vr, 47.9.1: Dr, 47.9.2: Jr,
-            // 47.9.3: Sr, 48.0.2: Gs).
-            assertEquals("Fs", native.authorBind.name)
-            assertEquals("LLLIIIIL", native.authorView.name)
+            // 47.9.3: Sr, 48.0.2: Gs, 48.0.4: Fs).
+            assertEquals("Et", native.authorBind.name)
+            assertEquals("LLJLILLLLZIIL", native.authorView.name)
             assertTrue(native.authorLoader.implementation!!.instructions.any {
                 it is NarrowLiteralInstruction && it.narrowLiteral == ids.second
             })
             // The post date beside the name: the same owner loads it, as the same kind of text view.
-            assertEquals("LLLIIIL", native.dateView.name)
+            assertEquals("LLJLL", native.dateView.name)
             assertEquals(AUTHOR, native.dateView.definingClass)
             assertEquals(native.authorView.type, native.dateView.type)
             val loaderCode = native.authorLoader.implementation!!.instructions.toList()

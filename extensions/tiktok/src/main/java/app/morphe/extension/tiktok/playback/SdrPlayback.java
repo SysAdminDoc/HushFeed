@@ -36,7 +36,7 @@ import org.json.JSONObject;
  *
  * <p>An adaptive (DASH) video doesn't play from that list. Its gears ride in a model the player
  * hands the native engine whole, {@code dynamic_video.dynamic_video_list}, and the engine's own
- * switching picks among them, HDR entries included; on 48.0.4 such a video's gear list is empty
+ * switching picks among them, HDR entries included; on 48.1.3 such a video's gear list is empty
  * (#575). So the four doors into those models, {@code SimVideoUrlModel.setDashVideoModelMap} and
  * {@code setDashVideoModelStr} and {@code SimVideo.setVideoModelMap} and {@code setVideoModelStr},
  * lose their HDR entries the same way.

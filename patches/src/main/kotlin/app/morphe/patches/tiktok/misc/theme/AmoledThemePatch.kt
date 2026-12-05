@@ -171,8 +171,8 @@ internal const val RESTORE_ALL_STYLE = "${AMOLED_RESTORE_PREFIX}restore_all"
 /**
  * The theme attributes the switch can put back, sorted so each keeps one index: every surface
  * item, and every item whose value is one of the repainted colors itself (`@color/a2a`). On
- * 48.0.2 those are the dark app themes' g7r to g8f (g7g to g85 on 47.9.3), which point straight
- * at the palette.
+ * 48.1.3 those are the dark app themes' g7w to g8k (g7r to g8f on 48.0.2, g7g to g85 on 47.9.3),
+ * which point straight at the palette.
  */
 internal fun restorableAttributes(styles: List<Document>, surfaces: Set<String>, colors: Set<String>): List<String> {
     val names = TreeSet(surfaces)
@@ -324,12 +324,12 @@ internal fun renamedPathCollisions(
  * (47.4.3 added two), and an older build's names there are an accent and see-through white
  * overlays, which the patch painted black until this was read off the fixture (AmoledPaletteTest
  * holds every fixture's block to its entry here). Only the declared build is listed, so a build
- * the bundle moves to needs its own entry read off its fixture. 48.0.2's sit at a2a to a2n, well
+ * the bundle moves to needs its own entry read off its fixture. 48.1.3's sit at a2_ to a2m, well
  * short of 47.6.3's a3w to a49, so a shift by one would have painted other colors. The block's pure
  * black is a token of its own and stays.
  */
 internal val DARK_BACKGROUND_COLORS: Map<String, Set<String>> = linkedMapOf(
-    "48.0.4" to setOf("a2a", "a2c", "a2d", "a2f", "a2n"),
+    "48.1.3" to setOf("a2_", "a2b", "a2c", "a2e", "a2m"),
 )
 
 /** This build's background grays, or a refusal: a name carried over from another build is a guess. */
@@ -386,17 +386,17 @@ internal fun declaredVersions(): Set<String> =
  * another surface tier, which is why only a build whose names were read is patched.
  */
 internal val SURFACE_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.0.4" to setOf("agv", "c7", "ail", "air", "ait", "c1", "agy", "agq", "agr", "ags", "agw", "agx", "aip", "ain"),
+    "48.1.3" to setOf("agx", "c7", "ain", "ait", "aiv", "c1", "ah0", "ags", "agt", "agu", "agy", "agz", "air", "aip"),
 )
 
 /**
- * Surface items a palette sets lighter than [isDarkOpaqueLiteral]'s gate. UISheetFlat3 (aip) is
+ * Surface items a palette sets lighter than [isDarkOpaqueLiteral]'s gate. UISheetFlat3 (aip on 47.9.3, air on 48.1.3) is
  * #484848 in a_b and #363A41 and #2E3239 in the two tinted palettes the dark-mode experiment
  * applies, so under the 0x40 gate only the default palette's toast went black. These are taken
  * up to [RAISED_SURFACE_CEILING]; every value they hold is a raised sheet gray, never text.
  */
 internal val RAISED_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.0.4" to setOf("aip"),
+    "48.1.3" to setOf("air"),
 )
 
 internal const val RAISED_SURFACE_CEILING = 0x50

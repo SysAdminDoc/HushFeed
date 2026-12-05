@@ -359,7 +359,7 @@ public class StoryLikeCountTest {
      * like slot is a fixed 48dp around the 44dp heart frame, whose 28dp icon is centered, so the
      * count only had the frame's last few pixels, and its pre-draw listener took the place of
      * TextView's own, which a scrolling one-line text needs to come into view. Here the slot is
-     * laid out the way 48.0.4 lays it out, and the count has to put white pixels under the icon,
+     * laid out the way 48.1.3 lays it out, and the count has to put white pixels under the icon,
      * inside the slot.
      */
     @Test public void theCountDrawsUnderTheIconInsideTheStorysFixedSlot() {

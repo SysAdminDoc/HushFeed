@@ -239,7 +239,7 @@ class ReactionPickHooksTest {
 
     @Test
     fun `the line goes into the extension's stub and an unread build is refused`() {
-        val facts = reactionPickFacts("48.0.4", "#2D7FF9", "#FACE15", "#FE2C55")
+        val facts = reactionPickFacts("48.1.3", "#2D7FF9", "#FACE15", "#FE2C55")
         val stub = MutableMethod(
             ImmutableMethod(
                 REACTION_PICK_EXTENSION, "patchedFacts", listOf(), "Ljava/lang/String;",

@@ -37,7 +37,7 @@ internal const val HIGH_SCORE_CONTROL_CFG_DECODER =
 
 /**
  * Where the high score rule is read off the wire (_HighScoreControlCfg_ProtoDecoder.LIZLLL on
- * 48.0.4), for every battle message and response that carries one: the battle info, the battle
+ * 48.1.3), for every battle message and response that carries one: the battle info, the battle
  * message and the supporters' (LinkMicBattleArmiesMessage). The supporters list is a Lynx page
  * handed those decoded messages whole, and it reads normal_control_applied itself, so the rule is
  * cleared here, before anything reads it (#552). The only writer of the field in the app.

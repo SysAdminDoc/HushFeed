@@ -67,7 +67,7 @@ public final class BrowserPrivacyGuard {
      * the puzzle CAPTCHA's folder there is trusted: that's what LIVEs and the Shop open
      * (lf16-cdn-tos.tiktokcdn-us.com/obj/static-tx/oec-captcha-ttweb/..., read off a 47.1.4 LIVE
      * on 2026-10-11). The puzzle answers TikTok through its bridge, so withholding it there left
-     * a check that could never pass (#87). 48.0.4 serves the same frontend from two more folders,
+     * a check that could never pass (#87). 48.1.3 serves the same frontend from two more folders,
      * for its va, sg and in regions: sf16-website-login.neutral.ttwstatic.com under
      * tiktok_web_login_static, and sf16-website-login.neutral.tiktokcdn-eu.com under
      * tiktok_web_login_static_eu (#612). Outside the US those were the puzzle's pages, and the

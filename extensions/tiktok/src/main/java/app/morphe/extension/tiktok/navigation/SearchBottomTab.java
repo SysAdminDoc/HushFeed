@@ -37,7 +37,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  *
  * <p>TikTok has no Search tab to turn on. Its tab keys name SEARCH, but no tab protocol stands
  * behind that key, and the server's tab layout fills exactly five spots. So the tab is a view of
- * Hushfeed's own in TikTok's bar. On 48.0.4 that bar is a horizontal LinearLayout that TikTok
+ * Hushfeed's own in TikTok's bar. On 48.1.3 that bar is a horizontal LinearLayout that TikTok
  * clears and refills with one cell per tab, each 0 wide with a weight of 1. A sixth cell with the
  * same weight takes an even share, and TikTok's tabs keep their order and their child positions,
  * so Home, Friends, Inbox and Profile stay where TikTok's code looks for them.

@@ -1,2 +1,2 @@
 com.zhiliaoapp.musically.go/47.8.2=470802
-com.zhiliaoapp.musically/48.0.4=2024800040
+com.zhiliaoapp.musically/48.1.3=2024801030

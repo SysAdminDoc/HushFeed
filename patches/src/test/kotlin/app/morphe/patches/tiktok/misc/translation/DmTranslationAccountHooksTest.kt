@@ -53,9 +53,9 @@ class DmTranslationAccountHooksTest {
         assertEquals(listOf(0, 1), constants(targets.login))
         assertEquals(listOf(0, 0, 4, 1), constants(targets.logout))
         assertEquals(listOf(71776, 2, 0), constants(targets.switch))
-        val adapter = classes.getValue("LX/1IvS;").methods.single { it.name == "onAccountResult" }
+        val adapter = classes.getValue("LX/1BQb;").methods.single { it.name == "onAccountResult" }
         assertTrue(adapter.implementation!!.instructions.any {
-            it.getReference<MethodReference>()?.let { call -> call.definingClass == "LX/039i;" && call.name == "onAccountResult" } == true
+            it.getReference<MethodReference>()?.let { call -> call.definingClass == "LX/03DO;" && call.name == "onAccountResult" } == true
         })
     }
 
@@ -117,11 +117,11 @@ class DmTranslationAccountHooksTest {
 
     @Test fun `successful account switch broadcasts before its UI continuation while failure preserves false`() = withClasses { classes ->
         val callers = listOf(
-            classes.getValue("LX/1Fri;").methods.single { it.name == "then" } to true,
-            classes.getValue("LX/0xfV;").methods.single { it.name == "run" } to false,
+            classes.getValue("LX/1L0F;").methods.single { it.name == "then" } to true,
+            classes.getValue("LX/0pnF;").methods.single { it.name == "run" } to false,
             // 47.9.3's LY/ARunnableS98S0100000_33_I1 run$34 (AccountAfterSwitchAccountHook), now a class of its own.
-            classes.getValue("LX/0xfU;").methods.single { it.name == "run" } to true,
-            classes.getValue("LY/ARunnableS69S0200000_34_I1;").methods.single { it.name == "LIZ\$24" } to true,
+            classes.getValue("LX/0pnE;").methods.single { it.name == "run" } to true,
+            classes.getValue("LY/ARunnableS80S0200000_37_I1;").methods.single { it.name == "LIZ\$24" } to true,
         )
         for ((method, success) in callers) {
             val code = method.implementation!!.instructions.toList()
@@ -144,8 +144,8 @@ class DmTranslationAccountHooksTest {
                 }
                 assertEquals(mapOf(call.registerC to 0, call.registerD to 0), loads)
             }
-            if (method.definingClass == "LX/1Fri;") assertTrue(index < code.indexOfFirst {
-                it.getReference<MethodReference>()?.let { continuation -> continuation.definingClass == "LX/1Fs4;" && continuation.name == "LIZIZ" } == true
+            if (method.definingClass == "LX/1L0F;") assertTrue(index < code.indexOfFirst {
+                it.getReference<MethodReference>()?.let { continuation -> continuation.definingClass == "LX/1L15;" && continuation.name == "LIZIZ" } == true
             })
         }
     }

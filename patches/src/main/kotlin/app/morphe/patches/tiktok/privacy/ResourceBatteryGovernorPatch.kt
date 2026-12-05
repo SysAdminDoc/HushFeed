@@ -27,7 +27,7 @@ private const val LISTENER_AND_SENSOR = "Landroid/hardware/SensorEventListener;L
 
 /**
  * The permission certificates TikTok's puzzle check names as it registers and unregisters the
- * motion sensors it reads while it's being solved (#612). 48.0.4 loads the first in three methods
+ * motion sensors it reads while it's being solved (#612). 48.1.3 loads the first in three methods
  * (the puzzle dialog's onCreate and its two sensor collectors) and the second in their three
  * counterparts, each right before the call it covers.
  */

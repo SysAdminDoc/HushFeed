@@ -91,10 +91,10 @@ public final class CoinPurchasePages {
 
     /**
      * Whether a page address is one of TikTok's coin purchase pages: a TikTok page on the unified
-     * wallet's coin store ({@code /web-inapp/unified-wallet/coin/iap}, Get Coins on 48.0.4), or on a
+     * wallet's coin store ({@code /web-inapp/unified-wallet/coin/iap}, Get Coins on 48.1.3), or on a
      * {@code recharge} path whose wallet route (its {@code flag}) is a recharge route or none, which
      * leaves out Balance ({@code flag=/wallet/home}, and {@code /web-inapp/wallet-main/balance} on
-     * 48.0.4). An {@code aweme://} or {@code sslocal://} link is read for the page it wraps.
+     * 48.1.3). An {@code aweme://} or {@code sslocal://} link is read for the page it wraps.
      */
     static boolean isCoinPurchasePage(String url) {
         String page = innerPage(url);
@@ -147,7 +147,7 @@ public final class CoinPurchasePages {
 
     /**
      * A path with a {@code wallet} folder, or one named {@code wallet_} or {@code wallet-} something
-     * ({@code wallet_v2}, {@code wallet-main}, where 48.0.4's Balance page lives).
+     * ({@code wallet_v2}, {@code wallet-main}, where 48.1.3's Balance page lives).
      */
     private static boolean hasWalletSegment(String path) {
         for (String part : path.split("/")) {

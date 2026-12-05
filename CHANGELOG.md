@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hushfeed moves to TikTok 48.1.3, and only that one. 48.0.4 isn't supported anymore. Get the 48.1.3 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * Likes you keep on the phone with Ghost mode's `Keep likes on this phone` now show on your own Liked videos tab, newest first at the top, ahead of the likes TikTok has. They're only on this phone. TikTok still never gets them as likes, and unliking one takes it off the tab the next time the tab loads (#615).
 * The settings have a new look, the same one the other Hush packages use. Categories sit on cards in five groups (Privacy, Content, Media and storage, Look and App), each with a colored icon, and a category opens as a page of its own. Chips along its top hop to the next page, and `Reset to defaults` at the end puts the page back, with Undo. Switches are pills that turn green when on. `Show all settings as a list` still gives you one long list, and `Show categories as a grid` brings the cards back.
 * A green `Tap to apply changes` button now shows while a change waits for TikTok to restart, in the settings and in the Feature Gate Lab.

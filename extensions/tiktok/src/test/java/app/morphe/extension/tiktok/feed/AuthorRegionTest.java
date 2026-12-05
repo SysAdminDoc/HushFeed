@@ -1233,7 +1233,7 @@ public class AuthorRegionTest {
             storyPager.addView(container);
             root.addView(storyPager, new FrameLayout.LayoutParams(400, 800));
             activity.setContentView(root);
-            FeedVisibility.resolveForTests(packageName, "48.0.4:ose", homeTab.getId());
+            FeedVisibility.resolveForTests(packageName, "48.1.3:osc", homeTab.getId());
             FeedVisibility.resolveForTests(packageName, "vp_story_collection", storyPager.getId());
             Utils.setContext(activity);
             AuthorRegion.install(activity);
@@ -1260,7 +1260,7 @@ public class AuthorRegionTest {
         } finally {
             AuthorRegion.restore();
             if (packageName != null) {
-                FeedVisibility.resolveForTests(packageName, "48.0.4:ose", 0);
+                FeedVisibility.resolveForTests(packageName, "48.1.3:osc", 0);
                 FeedVisibility.resolveForTests(packageName, "vp_story_collection", 0);
             }
             Settings.SHOW_AUTHOR_HANDLE.resetToDefault();

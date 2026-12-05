@@ -57,13 +57,13 @@ public class SearchBottomTabTest {
         Utils.setContext(activity);
         PausedProcess.set(false);
         FrameLayout content = new FrameLayout(activity);
-        // TikTok's bar on 48.0.4: a horizontal LinearLayout, each tab 0 wide with a weight of 1.
+        // TikTok's bar on 48.1.3: a horizontal LinearLayout, each tab 0 wide with a weight of 1.
         bar = new LinearLayout(activity);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         content.addView(bar, new FrameLayout.LayoutParams(-1, 138, Gravity.BOTTOM));
         activity.setContentView(content);
         fillBar();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.0.4:ose", HOME_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.1.3:osc", HOME_ID);
         Settings.SEARCH_BOTTOM_TAB.save(true);
     }
 
@@ -88,7 +88,7 @@ public class SearchBottomTabTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         HomeTabSettingsShortcut.resetForTests();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.0.4:ose", 0);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.1.3:osc", 0);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", false);
         Settings.SEARCH_BOTTOM_TAB.resetToDefault();
         Settings.SEARCH_INSTEAD_OF_HOME.resetToDefault();

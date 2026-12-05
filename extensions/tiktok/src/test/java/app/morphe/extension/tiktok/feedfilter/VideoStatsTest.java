@@ -54,7 +54,7 @@ public class VideoStatsTest {
         @Override public long getShareCount() { return missing("getShareCount"); }
     }
 
-    /** TikTok 48.0.4's, read through its getters. */
+    /** TikTok 48.1.3's, read through its getters. */
     private static final class TikTokStatistics extends AwemeStatistics {
         @Override public long getPlayCount() { return 1; }
         @Override public long getDiggCount() { return 2; }

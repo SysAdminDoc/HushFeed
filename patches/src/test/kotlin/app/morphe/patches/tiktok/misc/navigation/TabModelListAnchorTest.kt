@@ -47,12 +47,12 @@ class TabModelListAnchorTest {
             addInstructionsWithLabels(
                 0,
                 """
-                    invoke-static {}, LX/04n6;->LIZJ()Z
+                    invoke-static {}, LX/07zh;->LIZJ()Z
                     move-result v0
                     if-eqz v0, :fill
-                    iget-object v0, p0, $assem->LLLFFI:LX/1NTp;
+                    iget-object v0, p0, $assem->LLLFFI:LX/1Bx1;
                     if-eqz v0, :fill
-                    iget-object v0, v0, LX/1NTp;->LJIIZILJ:Ljava/lang/ThreadLocal;
+                    iget-object v0, v0, LX/1Bx1;->LJIIZILJ:Ljava/lang/ThreadLocal;
                     invoke-virtual { v0 }, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
                     move-result-object v0
                     check-cast v0, Ljava/util/List;
@@ -100,7 +100,7 @@ class TabModelListAnchorTest {
                     if-eqz v0, :done
                     iget-object v2, p0, $assem->LLJJJJ:$list
                     iget-object v1, p0, $assem->LLJJJJJIL:$list
-                    invoke-static { v2, v1 }, LX/1DqL;->LIZ(Ljava/util/List;Ljava/util/List;)V
+                    invoke-static { v2, v1 }, LX/1AQ2;->LIZ(Ljava/util/List;Ljava/util/List;)V
                     :done
                     iget-object v0, p0, $assem->LLJJJJ:$list
                     return-object v0
@@ -128,12 +128,12 @@ class TabModelListAnchorTest {
                 0,
                 """
                     invoke-virtual { p0 }, $assem->nr()V
-                    invoke-static {}, LX/04n6;->LIZJ()Z
+                    invoke-static {}, LX/07zh;->LIZJ()Z
                     move-result v0
                     if-eqz v0, :seed
-                    iget-object v0, p0, $assem->LLLIL:LX/1NTp;
+                    iget-object v0, p0, $assem->LLLIL:LX/1Bx1;
                     if-eqz v0, :seed
-                    invoke-virtual { v0 }, LX/1NTp;->LJFF()Ljava/util/List;
+                    invoke-virtual { v0 }, LX/1Bx1;->LJFF()Ljava/util/List;
                     move-result-object v0
                     if-eqz v0, :seed
                     return-object v0
@@ -172,8 +172,8 @@ class TabModelListAnchorTest {
                     if-eqz v0, :done
                     iget-object v2, p0, $assem->LLJJIJIL:$list
                     iget-object v1, p0, $assem->LLJJJ:$list
-                    new-instance v0, LX/11bk;
-                    invoke-direct { v0, v2, v1 }, LX/11bk;-><init>(Ljava/util/List;Ljava/util/List;)V
+                    new-instance v0, LX/1W9u;
+                    invoke-direct { v0, v2, v1 }, LX/1W9u;-><init>(Ljava/util/List;Ljava/util/List;)V
                     :done
                     iget-object v0, p0, $assem->LLJJJ:$list
                     return-object v0

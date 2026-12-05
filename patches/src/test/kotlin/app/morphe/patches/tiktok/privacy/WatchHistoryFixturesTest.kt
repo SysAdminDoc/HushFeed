@@ -26,7 +26,7 @@ class WatchHistoryFixturesTest {
     @Test
     fun `each declared host has exactly one view report and one batch send`() {
         val items = mapOf(
-            "48.0.4" to "LX/097M;",
+            "48.1.3" to "LX/07FF;",
         )
         assertEquals(Fixtures.declaredVersions().toSet(), items.keys)
         Fixtures.forEachDeclared { apk ->
@@ -114,19 +114,19 @@ class WatchHistoryFixturesTest {
 
     @Test
     fun `a sender without its own strings, or off the stats class, is not taken`() {
-        val report = method(AWEME_STATS_API, "LX/08lZ;", static = true,
+        val report = method(AWEME_STATS_API, "LX/074J;", static = true,
             "const-string v0, \"basic_vv_batch_size\"\nconst-string v0, \"homepage_hot\"\nreturn-void")
         assertTrue(isViewReport(report))
         assertFalse("the batch list is the flush's", isViewReport(
             method(AWEME_STATS_API, "Ljava/util/List;", static = true,
                 "const-string v0, \"basic_vv_batch_size\"\nconst-string v0, \"homepage_hot\"\nreturn-void")))
         assertFalse("both strings are needed", isViewReport(
-            method(AWEME_STATS_API, "LX/08lZ;", static = true, "const-string v0, \"basic_vv_batch_size\"\nreturn-void")))
+            method(AWEME_STATS_API, "LX/074J;", static = true, "const-string v0, \"basic_vv_batch_size\"\nreturn-void")))
         assertFalse("an instance method is not the sender", isViewReport(
-            method(AWEME_STATS_API, "LX/08lZ;", static = false,
+            method(AWEME_STATS_API, "LX/074J;", static = false,
                 "const-string v0, \"basic_vv_batch_size\"\nconst-string v0, \"homepage_hot\"\nreturn-void")))
         assertFalse("another class reading the same setting", isViewReport(
-            method("LX/0E0f;", "LX/08lZ;", static = true,
+            method("LX/0DTQ;", "LX/074J;", static = true,
                 "const-string v0, \"basic_vv_batch_size\"\nconst-string v0, \"homepage_hot\"\nreturn-void")))
 
         val flush = method(AWEME_STATS_API, "Ljava/util/List;", static = true,
@@ -134,7 +134,7 @@ class WatchHistoryFixturesTest {
         assertTrue(isViewReportFlush(flush))
         assertFalse("a void method is a sender, not a helper", onlyBuildsData(flush))
         assertFalse("the one-item report also loads it", isViewReportFlush(
-            method(AWEME_STATS_API, "LX/08lZ;", static = true, "const-string v0, \"first_install_time\"\nreturn-void")))
+            method(AWEME_STATS_API, "LX/074J;", static = true, "const-string v0, \"first_install_time\"\nreturn-void")))
     }
 
     /** The guard asks first, leaves through return-void, and the native body follows untouched. */

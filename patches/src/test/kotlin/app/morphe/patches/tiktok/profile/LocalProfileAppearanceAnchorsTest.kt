@@ -72,7 +72,7 @@ class LocalProfileAppearanceAnchorsTest {
             assertEquals("Z", bind.single().returnType)
             assertEquals(listOf("Landroid/view/View;"), refresh.single().parameterTypes.map(CharSequence::toString))
             assertEquals("V", refresh.single().returnType)
-            assertEquals("Lkotlin/jvm/internal/Intrinsics;->LJFF(Ljava/lang/Object;Ljava/lang/Object;)Z", found.legacy.second.original.toString())
+            assertEquals("Lkotlin/jvm/internal/Intrinsics;->LJI(Ljava/lang/Object;Ljava/lang/Object;)Z", found.legacy.second.original.toString())
             for ((owner, component) in listOf(NICKNAME_OWNER to "user_info_nickname", NAVBAR_NICKNAME_OWNER to "nav_bar_center_nickname",
                 RESTRICTION_OWNER to "user_account_ags_warning")) {
                 assertEquals(listOf(component), found.classes.getValue(owner).methods.single { it.name == "getName" }
@@ -104,7 +104,7 @@ class LocalProfileAppearanceAnchorsTest {
             assertTrue(before.none { !it.opcode.setsRegister() && it.getReference<FieldReference>()?.definingClass?.endsWith("/UserAccountInfo;") == true })
             val identity = found.classes.getValue(LEGACY_NICKNAME_OWNER).userNameIdentity()!!
             val fields = identity.implementation!!.instructions.mapNotNull { it.getReference<FieldReference>() }
-            assertEquals(listOf("LLJLLIL", "LLJJIJI", "componentName", "LLJL"), fields.map { it.name })
+            assertEquals(listOf("LLJJL", "LLJJIJI", "componentName", "LLJJJIL"), fields.map { it.name })
             assertEquals(listOf("user_account_user_name"), identity.implementation!!.instructions.mapNotNull { it.getReference<StringReference>()?.string })
         }
     }
@@ -142,7 +142,7 @@ class LocalProfileAppearanceAnchorsTest {
     }
 
     /**
-     * #549: with no name set, the bind hands the measured header (48.0.4 `LJJLL`) TikTok's own badge
+     * #549: with no name set, the bind hands the measured header (48.1.3 `LJJLL`) TikTok's own badge
      * straight from v6, so neither the local check nor the picked picture reached it. That one call
      * goes through the bridge, which selects the badge and marks the render the way the named header does.
      */
@@ -350,7 +350,7 @@ class LocalProfileAppearanceAnchorsTest {
             assertEquals(listOf(NICKNAME_OWNER to NICKNAME_RENDER, NICKNAME_OWNER to "LJJLL", NAVBAR_NICKNAME_OWNER to NAVBAR_RENDER,
                 LEGACY_NICKNAME_OWNER to found.legacy.first.name), renderers.map { it.first.definingClass to it.first.name })
             // The header's plain and arrow layouts, the measured header's same two, the top bar's four
-            // arrow and alert layouts, and the older header's one blue badge. On 48.0.4 the measured header's
+            // arrow and alert layouts, and the older header's one blue badge. On 48.1.3 the measured header's
             // and the top bar's sites sit behind an out-of-line fallback that writes the span's register.
             assertEquals(listOf(2, 2, 4, 1), renderers.map { it.first.badgeSpanSites()?.size })
             for ((renderer, hook) in renderers) {
@@ -796,7 +796,7 @@ class LocalProfileAppearanceAnchorsTest {
         }
     }
 
-    /** The measured header the named header hands its badge to (48.0.4 `LJJLL`). */
+    /** The measured header the named header hands its badge to (48.1.3 `LJJLL`). */
     private fun measured(found: Found): Method = badgeSpanRenderers(found.classes.getValue(NICKNAME_OWNER),
         found.classes.getValue(NAVBAR_NICKNAME_OWNER), found.legacy.first).single { it.second == HEADER_LAYOUT_BADGE_SPAN }.first
 

@@ -24,7 +24,7 @@ import app.morphe.extension.shared.Logger;
  * carry it. A version no TikTok build ever had was enough for Shop to show ERROR LOADING (#506).
  *
  * <p>The patch puts {@link #restore} right after every {@code getPackageInfo} call in TikTok's
- * code, which on 48.0.4 are the five in its cached self-package lookup and the one in its Android
+ * code, which on 48.1.3 are the five in its cached self-package lookup and the one in its Android
  * 13 privacy proxy, so every Java read of the package goes through it. TikTok's own package comes
  * back as a copy carrying the code the patch read from the manifest before raising it. The
  * installed package keeps the raised code, which is the one the Play Store reads, and so does the

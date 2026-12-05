@@ -6,7 +6,7 @@ import java.util.List;
 
 /**
  * Test fixture for TikTok's LIVE enter config, the one a room page is opened with, not part of
- * the extension. TikTok keeps these member names, and their types, on 48.0.4.
+ * the extension. TikTok keeps these member names, and their types, on 48.1.3.
  */
 public class EnterRoomConfig {
     public StreamData mStreamData = new StreamData();

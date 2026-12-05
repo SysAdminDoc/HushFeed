@@ -54,9 +54,9 @@ class PhotoSaveJobFixturesTest {
     /** The image job above does not see Download video's separate native conversion entry. */
     @Test
     fun `each declared conversion is intercepted before native state with only the Aweme argument`() {
-        val owners = mapOf("48.0.4" to "LX/0CLt;")
+        val owners = mapOf("48.1.3" to "LX/0B07;")
         // The method-id entry call's name is the build's own (47.0.3 obfuscated it), although its owner/proto hold.
-        val frameEntries = mapOf("48.0.4" to "push")
+        val frameEntries = mapOf("48.1.3" to "push")
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val matches = container.dexEntryNames.asSequence().flatMap { entry ->
@@ -86,9 +86,10 @@ class PhotoSaveJobFixturesTest {
                 } == true
             }
             assertEquals("the native method-id frame starts at entry", 1, push)
+            // The second of the owner's two static flags it sets (48.0.4: LIZJ, after its self instance LIZ).
             assertTrue("native conversion owns its active flag", original.any {
                 it.opcode == Opcode.SPUT_BOOLEAN && it.getReference<FieldReference>()?.let { field ->
-                    field.definingClass == native.definingClass && field.name == "LIZJ" && field.type == "Z"
+                    field.definingClass == native.definingClass && field.name == "LIZIZ" && field.type == "Z"
                 } == true
             })
             assertTrue("native conversion publishes video progress", original.any {
@@ -133,7 +134,7 @@ class PhotoSaveJobFixturesTest {
      */
     @Test
     fun `each declared photo save job hands every argument to the extension first`() {
-        val owners = mapOf("48.0.4" to "LX/0Bub;")
+        val owners = mapOf("48.1.3" to "LX/0FKe;")
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
@@ -194,7 +195,7 @@ class PhotoSaveJobFixturesTest {
     /** #197: what TikTok's photo save copied to the gallery reaches the extension before each return. */
     @Test
     fun `each declared gallery copy is reported before every return`() {
-        val owners = mapOf("48.0.4" to "LX/0WdL;")
+        val owners = mapOf("48.1.3" to "LX/0WgJ;")
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val matches = container.dexEntryNames.asSequence().flatMap { entry ->

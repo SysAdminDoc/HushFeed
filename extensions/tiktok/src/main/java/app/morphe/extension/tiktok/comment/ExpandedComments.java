@@ -95,7 +95,7 @@ public final class ExpandedComments {
     }
 
     /**
-     * Injection point, on the length of the expand click's stretch animation (200 ms on 48.0.4).
+     * Injection point, on the length of the expand click's stretch animation (200 ms on 48.1.3).
      * A tap made for the reader takes none, so the comments open at full height in one step
      * instead of showing at TikTok's height and then growing. The reader's own taps keep
      * TikTok's animation. Never throws.

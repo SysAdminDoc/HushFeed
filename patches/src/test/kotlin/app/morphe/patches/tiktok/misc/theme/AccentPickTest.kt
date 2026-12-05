@@ -38,25 +38,25 @@ class AccentPickTest {
         val styles = parse(
             """
             <resources>
-              <style name="zc"><item name="ahd">#fffe2c55</item><item name="ahe">#99fe2c55</item><item name="agt">#ffff4c3a</item></style>
-              <style name="a_b"><item name="ahe">#ffffffff</item></style>
-              <style name="zh"><item name="ahd">?attr/a6t</item><item name="a0x">?attr/ahd</item></style>
+              <style name="zc"><item name="ahf">#fffe2c55</item><item name="ahg">#99fe2c55</item><item name="agt">#ffff4c3a</item></style>
+              <style name="a_b"><item name="ahg">#ffffffff</item></style>
+              <style name="zh"><item name="ahf">?attr/a6t</item><item name="a0x">?attr/ahf</item></style>
             </resources>
             """.trimIndent(),
         )
 
-        val found = addAccentPickSiblings(styles, listOf("ahd", "ahe"))
+        val found = addAccentPickSiblings(styles, listOf("ahf", "ahg"))
 
-        assertEquals(setOf("ahd", "ahe"), found)
+        assertEquals(setOf("ahf", "ahg"), found)
         val zc = items(styles, "zc")
         val picks = ACCENT_PICKS.keys.toList()
         assertEquals(
             "each token, then its six siblings in the picker's order, then what followed",
-            listOf("ahd") + picks.map { accentPickValue(it, 0) } + "ahe" + picks.map { accentPickValue(it, 1) } + "agt",
+            listOf("ahf") + picks.map { accentPickValue(it, 0) } + "ahg" + picks.map { accentPickValue(it, 1) } + "agt",
             zc.map { it.first },
         )
         val values = zc.toMap()
-        assertEquals("the token itself stays", "#fffe2c55", values["ahd"])
+        assertEquals("the token itself stays", "#fffe2c55", values["ahf"])
         assertEquals("TikTok red keeps the literal", "#fffe2c55", values[accentPickValue("tiktok", 0)])
         for ((key, color) in ACCENT_PICKS) {
             assertEquals(key, accentShade("#fffe2c55", color), values[accentPickValue(key, 0)])
@@ -76,29 +76,29 @@ class AccentPickTest {
     @Test
     fun `each color gets a style per token and one for them all, pointing at its own values`() {
         val attrs = parse("<resources><attr name=\"a6t\" format=\"color\"/></resources>")
-        val styles = parse("<resources><style name=\"zc\"><item name=\"ahd\">#fffe2c55</item></style></resources>")
+        val styles = parse("<resources><style name=\"zc\"><item name=\"ahf\">#fffe2c55</item></style></resources>")
 
         declareAccentPickAttributes(attrs, 2)
-        addAccentPickStyles(styles, listOf("ahd", "ahe"))
+        addAccentPickStyles(styles, listOf("ahf", "ahg"))
 
         val declared = amoledElements(attrs, "attr").drop(1)
         assertEquals(ACCENT_PICKS.keys.flatMap { key -> listOf(accentPickValue(key, 0), accentPickValue(key, 1)) }, declared.map { it.getAttribute("name") })
         assertTrue(declared.all { it.getAttribute("format") == "reference|color" })
 
         for (key in ACCENT_PICKS.keys) {
-            assertEquals(listOf("ahd" to "?attr/${accentPickValue(key, 0)}"), items(styles, accentPickTokenStyle(key, 0)))
-            assertEquals(listOf("ahe" to "?attr/${accentPickValue(key, 1)}"), items(styles, accentPickTokenStyle(key, 1)))
+            assertEquals(listOf("ahf" to "?attr/${accentPickValue(key, 0)}"), items(styles, accentPickTokenStyle(key, 0)))
+            assertEquals(listOf("ahg" to "?attr/${accentPickValue(key, 1)}"), items(styles, accentPickTokenStyle(key, 1)))
             assertEquals(
-                listOf("ahd" to "?attr/${accentPickValue(key, 0)}", "ahe" to "?attr/${accentPickValue(key, 1)}"),
+                listOf("ahf" to "?attr/${accentPickValue(key, 0)}", "ahg" to "?attr/${accentPickValue(key, 1)}"),
                 items(styles, accentPickStyle(key)),
             )
         }
-        assertEquals("TikTok's own style stays", listOf("ahd" to "#fffe2c55"), items(styles, "zc"))
+        assertEquals("TikTok's own style stays", listOf("ahf" to "#fffe2c55"), items(styles, "zc"))
     }
 
     @Test
     fun `an APK already holding a picker name is found, and a stock one isn't`() {
-        val stock = parse("<resources><attr name=\"ahd\" format=\"color\"/><style name=\"zc\"/></resources>")
+        val stock = parse("<resources><attr name=\"ahf\" format=\"color\"/><style name=\"zc\"/></resources>")
         val patched = parse(
             "<resources><attr name=\"hushfeed_accent_pick_blue_value_0\" format=\"reference|color\"/>" +
                 "<style name=\"hushfeed_accent_pick_teal\"/></resources>",

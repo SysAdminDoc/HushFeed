@@ -109,7 +109,7 @@ public class SpotifyWebLoginTest {
         shadowOf(Looper.getMainLooper()).idle();
     }
 
-    /** Shaped like TikTok's WebViewHooker$MyInvocationHandler on 48.0.4: the wrapped provider sits in {@code real}. */
+    /** Shaped like TikTok's WebViewHooker$MyInvocationHandler on 48.1.3: the wrapped provider sits in {@code real}. */
     public static class FakeHookBase implements InvocationHandler {
         public Object real;
         final List<String> calls = new ArrayList<>();

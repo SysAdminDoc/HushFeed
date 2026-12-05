@@ -5,7 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 
 /**
- * Test fixture for the Spotify SDK's LoginActivity as TikTok 48.0.4 carries it: it keeps a sign-in
+ * Test fixture for the Spotify SDK's LoginActivity as TikTok 48.1.3 carries it: it keeps a sign-in
  * client ({@code X/1nfJ}, field {@code LL}) whose {@code LJ} is the LoginActivity a finished route
  * closes, sets that field in onCreate and again in onActivityResult, and keeps every result it's
  * handed.

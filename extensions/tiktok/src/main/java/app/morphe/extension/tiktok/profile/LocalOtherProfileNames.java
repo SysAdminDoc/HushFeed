@@ -97,7 +97,7 @@ public final class LocalOtherProfileNames {
     }
 
     /**
-     * The name at the top of someone else's profile and in its top bar on 48.0.4, which
+     * The name at the top of someone else's profile and in its top bar on 48.1.3, which
      * ProfileInfoOtherNicknameProtocol and its top bar twin bind (the renderers {@link #profileName}
      * hooks draw only your own). Handed over where the server's describe text, the profile's
      * nickname and the empty case meet, before TikTok measures and sets the text ({@code root} is

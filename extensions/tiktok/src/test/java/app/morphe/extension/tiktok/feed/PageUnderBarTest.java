@@ -56,7 +56,7 @@ public class PageUnderBarTest {
         Context context = RuntimeEnvironment.getApplication();
         Utils.setContext(context);
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("48.0.4:osm", BAR_ID);
+        VideoOverlayHider.resolveForTests("48.1.3:osk", BAR_ID);
         SeeThroughBottomBar.reset();
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         Settings.FLOATING_BOTTOM_BAR.save(true);
@@ -69,7 +69,7 @@ public class PageUnderBarTest {
         Settings.FLOATING_BOTTOM_BAR.save(false);
         SeeThroughBottomBar.reset();
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.0.4:osm", 0);
+        VideoOverlayHider.resolveForTests("48.1.3:osk", 0);
     }
 
     /** The main window: host, mask, the frame the pages hang in, and the tab bar over it. */

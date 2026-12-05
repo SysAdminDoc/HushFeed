@@ -60,12 +60,14 @@ class MessageAvatarAnchorsTest {
     @Test fun `the Inbox row loads its avatar through one of those loaders`() {
         Fixtures.forEachDeclared { apk ->
             val row = classes(apk).getValue(INBOX_ROW)
+            // 48.1.3 keeps the loader behind a lazy, so the row's getter (H6) only casts the lazy's value.
             assertTrue("the Inbox row no longer asks IMAvatarLoaderImpl for its loader", row.methods.any { method ->
-                method.implementation?.instructions?.any {
-                    it.getReference<MethodReference>()?.let { call ->
-                        call.definingClass == MESSAGE_AVATAR_LOADER || call.returnType == MESSAGE_AVATAR_LOADER
+                method.returnType == MESSAGE_AVATAR_LOADER && method.implementation != null ||
+                    method.implementation?.instructions?.any {
+                        it.getReference<MethodReference>()?.let { call ->
+                            call.definingClass == MESSAGE_AVATAR_LOADER || call.returnType == MESSAGE_AVATAR_LOADER
+                        } == true
                     } == true
-                } == true
             })
         }
     }
@@ -79,7 +81,7 @@ class MessageAvatarAnchorsTest {
                     val uid = load.request?.let { index ->
                         messageAvatarRequestUid(classes.getValue(load.method.parameterTypes[index].toString()), classes::get)
                     }
-                    // 48.0.4's second loader loads a picture by its address with one free register.
+                    // 48.1.3's second loader loads a picture by its address with one free register.
                     assertEntryIsFree(version, load.method, free = messageAvatarHookRegisters(load.request, uid))
                     val patched = MutableMethod(load.method).apply { addMessageAvatarHook(loader.view, load.request, uid) }
                     val code = patched.implementation!!.instructions.toList()

@@ -21,7 +21,7 @@ import org.robolectric.shadows.ShadowLog;
 
 /**
  * What the diagnostics say about TikTok's puzzle check (#612): which requests and pages are the
- * puzzle's, read off 48.0.4's dex, and the lines a feature leaves when it lets one through or
+ * puzzle's, read off 48.1.3's dex, and the lines a feature leaves when it lets one through or
  * changes something the check sees, in the log and the export's WHAT TIKTOK ANSWERED section.
  */
 @RunWith(RobolectricTestRunner.class)

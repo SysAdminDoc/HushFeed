@@ -176,7 +176,7 @@ class SearchRewardsGettersTest {
 
     private fun getter(feature: String, placeholder: String, asksForService: Boolean = true): Method {
         val mutable = MutableMethod(ImmutableMethod(
-            "LX/0ANZ;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+            "LX/0BlN;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
             null, null, ImmutableMethodImplementation(9, emptyList(), null, null),
         ))
         val real = if (asksForService) {
@@ -196,11 +196,11 @@ class SearchRewardsGettersTest {
         mutable.addInstructionsWithLabels(
             0,
             """
-                sget-object v2, LX/07zK;->LIZIZ:LX/07zK;
+                sget-object v2, LX/0BQa;->LIZIZ:LX/0BQa;
                 const-string v1, "$feature"
                 const/4 v3, 0x0
                 const/4 v0, 0x0
-                invoke-virtual {v2, v0, v1, v3}, LX/07zK;->LJFF(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
+                invoke-virtual {v2, v0, v1, v3}, LX/0BQa;->LJFF(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
                 move-result v0
                 if-nez v0, :real
                 new-instance v0, $placeholder

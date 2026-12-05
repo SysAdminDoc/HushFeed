@@ -176,7 +176,7 @@ class OfflineVideoQualityAnchorsTest {
         const val SET_GEARS = "$OFFLINE_VIDEO->setBitRate(Ljava/util/List;)V"
         const val TAKE_LAST = "Lfixture/Kt;->takeLast(ILjava/util/List;)Ljava/util/List;"
 
-        /** cacheVideos' second loop on 48.0.4, by shape. */
+        /** cacheVideos' second loop on 48.1.3, by shape. */
         const val TRIM = """
                 invoke-virtual {v2}, $GET_VIDEO
                 move-result-object v1

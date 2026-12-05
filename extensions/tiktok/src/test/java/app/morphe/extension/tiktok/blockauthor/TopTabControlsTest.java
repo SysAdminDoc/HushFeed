@@ -62,7 +62,7 @@ public class TopTabControlsTest {
         CurrentVideoAuthor.resetForTests();
         Utils.setActivity(null);
         // The id cache is process-wide: a tab id left resolved answers for whatever runs next.
-        if (packageName != null) FeedVisibility.resolveForTests(packageName, "48.0.4:ose", 0);
+        if (packageName != null) FeedVisibility.resolveForTests(packageName, "48.1.3:osc", 0);
     }
 
     @Test public void theControlsLeaveForCommunitysGridAndComeBackWithTheFeed() {
@@ -91,7 +91,7 @@ public class TopTabControlsTest {
         idle();
         int width = topTabs.getWidth();
         community.setTranslationX(-width);
-        FeedVisibility.resolveForTests(packageName, "48.0.4:ose", HOME_TAB_ID);
+        FeedVisibility.resolveForTests(packageName, "48.1.3:osc", HOME_TAB_ID);
 
         CurrentVideoAuthor.update(new CurrentVideoAuthorTest.Params("clip_one", "creator"));
         CurrentVideoAuthor.onPlaying("clip_one");

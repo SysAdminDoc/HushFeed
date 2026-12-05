@@ -66,11 +66,11 @@ public class ReactionPickTest {
     private static final int YELLOW = 0xFACE15;
     private static final int BLUE = 0x2D7FF9;
 
-    /** What the patch writes for 48.0.4 with every color left as TikTok draws it, shortened. */
+    /** What the patch writes for 48.1.3 with every color left as TikTok draws it, shortened. */
     private static final String FACTS = "like=#FE2C55;save=#FACE15;accent=#FE2C55"
-            + ";likeIcons=drawable/bzu;likeFiles=images/ic_home_like_after.png,icon_home_like_new.json"
+            + ";likeIcons=drawable/c00;likeFiles=images/ic_home_like_after.png,icon_home_like_new.json"
             + ";saveIcons=raw/icon_color_bookmark_yellow_shadow;saveFiles=tt_feed_favorite_old_tux_lottie.json"
-            + ";followIcons=drawable/bta;badges=drawable/buv,drawable/bw1";
+            + ";followIcons=drawable/btg;badges=drawable/bv1,drawable/bw7";
 
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -233,13 +233,13 @@ public class ReactionPickTest {
 
     @Test public void theFactsNamesResolveToThisBuildsIdsAndAMissingOneIsReported() {
         Map<String, Integer> build = new HashMap<>();
-        build.put("drawable/bzu", 11);
+        build.put("drawable/c00", 11);
         build.put("raw/icon_color_bookmark_yellow_shadow", 12);
-        build.put("drawable/bta", 13);
-        build.put("drawable/buv", 14);
+        build.put("drawable/btg", 13);
+        build.put("drawable/bv1", 14);
         ReactionPick.Ids ids = (type, name) -> build.getOrDefault(type + "/" + name, 0);
         Map<String, List<String>> facts = ReactionPick.parseFacts(FACTS);
-        assertEquals(List.of("drawable/buv", "drawable/bw1"), facts.get("badges"));
+        assertEquals(List.of("drawable/bv1", "drawable/bw7"), facts.get("badges"));
 
         ReactionPick.Plan plan = ReactionPick.decide(facts, BLUE, YELLOW, 0x1DA153, ids);
         assertEquals(BLUE, plan.icons.get(11).to);
@@ -249,7 +249,7 @@ public class ReactionPickTest {
         assertArrayEquals(new int[]{14}, plan.badges);
         assertEquals(0x1DA153, plan.badgeColor);
         assertTrue(HookStatus.missing(ReactionPick.HOOK_FAMILY).toString(),
-                HookStatus.missing(ReactionPick.HOOK_FAMILY).toString().contains("drawable/bw1"));
+                HookStatus.missing(ReactionPick.HOOK_FAMILY).toString().contains("drawable/bw7"));
 
         ReactionPick.Plan noAccent = ReactionPick.decide(facts, null, null, null, ids);
         assertTrue("nothing picked, nothing to do", noAccent.isEmpty());

@@ -255,7 +255,7 @@ internal fun MutableMethod.giveFavoritesItsOwnHold() {
 }
 
 /**
- * Favorites' answer to whether a press is on its button (a01 on 48.0.4), the only (FF)Z method of
+ * Favorites' answer to whether a press is on its button (a01 on 48.1.3), the only (FF)Z method of
  * its assem. TikTok's hold check asks it, and so does the video's long-press panel. Signed out it
  * says no before it looks, so a hold on the button the hold save gives its own long press was
  * also held at the hold speed (#499).

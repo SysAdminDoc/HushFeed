@@ -47,7 +47,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  *
  * <p>Someone else's story usually comes with its like count empty. For one of those the story's
  * post is read once from {@link #DETAIL_PATH}, the one-post GET TikTok opens a shared link with
- * (DetailApi$IDetailApi.queryAweme in 48.0.4), and its {@code statistics.digg_count} is shown.
+ * (DetailApi$IDetailApi.queryAweme in 48.1.3), and its {@code statistics.digg_count} is shown.
  * That GET carries only the post id and where the request came from. A story view is a separate
  * request TikTok makes itself: the story view report POST ({@code /tiktok/story/view/report/v1})
  * and the play report on {@code /aweme/v1/aweme/stats/}, the two Ghost mode holds back (#39).
@@ -276,7 +276,7 @@ public final class StoryLikeCount {
     /**
      * The count under the heart. It follows the story it was last shown and the switch.
      *
-     * <p>TikTok's own count under a feed video's heart is white with a soft shadow (48.0.4's count
+     * <p>TikTok's own count under a feed video's heart is white with a soft shadow (48.1.3's count
      * style: shadow #4E000000, radius 2, down 2), and this one matches it. The story's like slot is a
      * fixed 48dp tall around a 44dp heart frame (#586), so the count starts right under the icon,
      * in the frame's own space below it, and is drawn from its top so the numbers stay inside the
@@ -286,7 +286,7 @@ public final class StoryLikeCount {
      */
     @SuppressLint("ViewConstructor")
     static final class Label extends TextView {
-        /** TikTok's feed count shadow (style aby in 48.0.4), in pixels the way the style gives it. */
+        /** TikTok's feed count shadow (style aby in 48.1.3), in pixels the way the style gives it. */
         static final int SHADOW_COLOR = 0x4E000000;
         static final float SHADOW_RADIUS = 2f;
         static final float SHADOW_DY = 2f;
@@ -333,7 +333,7 @@ public final class StoryLikeCount {
         }
 
         /**
-         * The empty part of the heart's frame under its icon, from their sizes (48.0.4: a 28dp icon
+         * The empty part of the heart's frame under its icon, from their sizes (48.1.3: a 28dp icon
          * centered in a 44dp frame, so 8dp), or -1 when they aren't fixed.
          */
         static int gapUnderIcon(View heart) {

@@ -29,7 +29,7 @@ import org.junit.Test
  * fingerprint Look like the store app answers from, so the two patches apply in either order. And
  * the readers that send the version code out (the security SDK's two bridges, Shop's verification
  * request, crash reports and Cronet's build info) each take their package from a covered method.
- * On 48.0.4 that's six reads in two methods, and every one of those readers calls the first.
+ * On 48.1.3 that's six reads in two methods, and every one of those readers calls the first.
  */
 class StockVersionCodeAnchorsTest {
     @Test

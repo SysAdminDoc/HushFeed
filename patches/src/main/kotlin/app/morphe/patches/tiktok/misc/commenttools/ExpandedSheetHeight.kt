@@ -113,7 +113,7 @@ internal fun MutableMethod.resolveExpandedSheetHeight(): CommentToolsWrite {
 internal const val VIDEO_SHRINK_ABILITY = "Lcom/ss/android/ugc/feed/platform/cell/shrink/VideoShrinkAbility;"
 
 /**
- * The ability's report of the sheet (`Ou(FFLX/0Ih7;)V` on 48.0.4): how much of the sheet shows,
+ * The ability's report of the sheet (`Ou(FFLX/0LqJ;)V` on 48.1.3): how much of the sheet shows,
  * how tall it is, and the shrink's options. The one abstract method that takes two floats and one
  * object and returns nothing. Throws on any other count, so a build that reports the sheet some
  * other way fails at patch time.
@@ -129,7 +129,7 @@ internal fun ClassDef.sheetShownReport(): Method {
 
 /**
  * The [report] in each class of [classes] that implements [VIDEO_SHRINK_ABILITY]: the feed cell's
- * own shrink and the shop video's on 48.0.4. Throws when none has a body to hook.
+ * own shrink and the shop video's on 48.1.3. Throws when none has a body to hook.
  */
 internal fun <C : ClassDef> sheetShownReports(classes: Iterable<C>, report: Method): List<Method> {
     val parameters = report.parameterTypes.map { it.toString() }
@@ -206,7 +206,7 @@ internal fun MutableMethod.resolveInstantStretch(): CommentToolsWrite {
 }
 
 /**
- * The expand click's two writes of the container's expanded flag (`LLLLIIL` on 48.0.4), true as
+ * The expand click's two writes of the container's expanded flag (`LLLLIIL` on 48.1.3), true as
  * it stretches the sheet and false as it lets it back down, as the index of each write and the
  * register it writes. Throws on any other count, so a click that keeps its state some other way
  * fails at patch time instead of remembering the wrong thing.
@@ -235,8 +235,8 @@ internal class ExpandButtonBindSite<M : Method>(val method: M, val index: Int, v
 
 /**
  * The one place among the container's [methods] that builds the [click] and passes it straight on
- * to the button (`KY` news `LX/18gC` and calls `LX/00i2;->r9(TuxIconView, OnClickListener)`, which
- * sets it, on 48.0.4). The sheet is the click's ViewGroup argument. Throws unless there is exactly
+ * to the button (`KY` news `LX/18gC` and calls `LX/00ig;->o9(TuxIconView, OnClickListener)`, which
+ * sets it, on 48.1.3). The sheet is the click's ViewGroup argument. Throws unless there is exactly
  * one, so a container that hands the click over some other way fails at patch time.
  */
 internal fun <M : Method> expandButtonBindSite(methods: Iterable<M>, click: String): ExpandButtonBindSite<M> {
@@ -280,7 +280,7 @@ private fun registerOf(call: FiveRegisterInstruction, position: Int): Int? = whe
 /**
  * Remember expanded comments (#558): each write of the expanded flag in the expand click goes on
  * to ExpandedComments.leftExpanded, and the container handing the button a new click goes on to
- * ExpandedComments.bindExpandButton with the button and the sheet. On 48.0.4 the call after the
+ * ExpandedComments.bindExpandButton with the button and the sheet. On 48.1.3 the call after the
  * hand-over lands in front of an instruction other paths branch onto, and those paths keep
  * skipping it, which is right: they never gave the button a click.
  */

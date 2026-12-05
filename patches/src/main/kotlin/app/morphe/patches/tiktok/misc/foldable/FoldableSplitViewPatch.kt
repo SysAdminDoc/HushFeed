@@ -191,7 +191,7 @@ internal fun Method.splitDrawerField(): FieldReference? = ownFieldWritten(SPLIT_
 internal fun Method.splitFeedField(): FieldReference? = viewParameterRegister()?.let { ownFieldWritten(VIEW, it) }
 
 /**
- * TikTok's split controller's constructor (X/1UUP on 48.0.4): it inflates the split, keeps its
+ * TikTok's split controller's constructor (X/1UUP on 48.1.3): it inflates the split, keeps its
  * DrawerLayout and the feed's view, its one View parameter, in fields of its own, and adds the
  * feed's view to the video's frame.
  */
@@ -289,7 +289,7 @@ internal fun MutableMethod.givePanelRoomOnItsSide() {
 }
 
 /**
- * The seek bar's sizing of its layers beside the comments panel (MainPageSeekAssem.kr on 48.0.4,
+ * The seek bar's sizing of its layers beside the comments panel (MainPageSeekAssem.kr on 48.1.3,
  * #589): a static of the seek bar's assem taking the window's width, the panel's and the layers.
  */
 internal fun Method.isSeekLayersBesidePanel(): Boolean =

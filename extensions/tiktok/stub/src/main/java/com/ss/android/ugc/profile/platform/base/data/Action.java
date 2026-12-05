@@ -6,7 +6,7 @@
 package com.ss.android.ugc.profile.platform.base.data;
 
 /**
- * What a server-built profile cell does when tapped (48.0.4). A {@code "router"} action opens
+ * What a server-built profile cell does when tapped (48.1.3). A {@code "router"} action opens
  * {@code router.url}, the way a cell without a component of its own opens its page.
  */
 @SuppressWarnings("unused")

@@ -49,7 +49,7 @@ import app.morphe.extension.shared.Utils;
  * gets this far and opens the Play Store, as it does unpatched.
  *
  * <p>Before the hand-off the SDK checks the installed Spotify app's signing certificate against
- * Spotify's own (the SSO route in {@code X/1nfJ} on 48.0.4), so a patched or re-signed Spotify
+ * Spotify's own (the SSO route in {@code X/1nfJ} on 48.1.3), so a patched or re-signed Spotify
  * counts as no Spotify at all and the SDK's last route opens Spotify's Play Store page (#569).
  * That page goes out through TikTok's startActivity wrapper, where
  * {@link #signInInsteadOfStore} reads the SDK's request back out of LoginActivity and opens the
@@ -332,7 +332,7 @@ public final class SpotifyWebLogin {
 
     /**
      * Gives the page and its client straight to the WebView's own provider. TikTok wraps every
-     * WebView's provider in a proxy ({@code WebViewHooker} on 48.0.4) whose delegates send a page
+     * WebView's provider in a proxy ({@code WebViewHooker} on 48.1.3) whose delegates send a page
      * from another site to a Custom Tab, so Spotify's sign-in left this dialog for the browser,
      * twice, and the dialog stayed black (#569). The proxy keeps the provider it wraps in a field.
      * False when the WebView isn't wrapped that way, and the caller loads the page as usual.

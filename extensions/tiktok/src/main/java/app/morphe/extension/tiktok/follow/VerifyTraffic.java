@@ -26,7 +26,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  * captcha frontend's index.html under an {@code oec-captcha-ttweb} folder on TikTok's CDNs. It
  * talks to TikTok's verify hosts (verification-, verify-, rc-verification-) at /captcha/, and
  * TikTok's security SDK talks to its own (mssdk-) at /ms/get_seed, /ms/dyn/, /ri/report,
- * /sdi/get_token and /vc/setting. Those are the names in 48.0.4. With Hide CAPTCHA popups off
+ * /sdi/get_token and /vc/setting. Those are the names in 48.1.3. With Hide CAPTCHA popups off
  * they should reach TikTok as it sent them, so a feature that would change one lets it through
  * and says so here, once per kind. One that can't (a proxy carries every request or none) says
  * what it changed instead. Each goes in the log and in the export's WHAT TIKTOK ANSWERED section,

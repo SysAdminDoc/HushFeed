@@ -11,7 +11,7 @@ import com.ss.android.ugc.aweme.feed.model.AwemeStatistics;
 /**
  * A video's counts out of its {@link AwemeStatistics}, on TikTok and on TikTok Lite.
  *
- * <p>TikTok 48.0.4 reads them through getters. Lite 47.8.2's AwemeStatistics keeps the same counts
+ * <p>TikTok 48.1.3 reads them through getters. Lite 47.8.2's AwemeStatistics keeps the same counts
  * only as fields ({@code playCount}, {@code diggCount}, {@code commentCount},
  * {@code collectCount}, {@code shareCount}) and has none of the getters, so calling one there
  * throws NoSuchMethodError, an Error the filters' guards let through, and the whole list then went

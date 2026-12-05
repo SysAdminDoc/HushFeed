@@ -48,8 +48,8 @@ import org.robolectric.annotation.Config;
 public class RemoteConfigFreezeTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    /** TikTok 48.0.4's version code. */
-    private static final String VERSION = "2024800040";
+    /** TikTok 48.1.3's version code. */
+    private static final String VERSION = "2024801030";
     /** 47.6.3's, the build before it. */
     private static final String OLDER_VERSION = "2024706030";
 

@@ -228,7 +228,7 @@ public final class SearchRewardsCensus implements LogBufferManager.ReportSection
 
     /**
      * From TikTok's search page's onViewCreated (#522): the search box, what shows under it before
-     * you type and, as its child, the results. Since 48.0.4 that page lives inside TikTok's main
+     * you type and, as its child, the results. Since 48.1.3 that page lives inside TikTok's main
      * window instead of a window of its own, so the window census above never walked it. It is
      * walked each time it settles while attached, with the popups over it and whatever in the
      * rest of its window looks like a reward. A page inside a search window is left to that

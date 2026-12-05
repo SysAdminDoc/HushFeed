@@ -52,7 +52,7 @@ final class FakeTikTok {
                 @Query("count") int count, @Query("scene") int scene, @Query("creator_id") String creator);
 
         /**
-         * The profile's Reposts tab's own list request, in 48.0.4's shape: the same path with the
+         * The profile's Reposts tab's own list request, in 48.1.3's shape: the same path with the
          * tab's scene, carrier types and experiment flags, and two parameters without a name.
          */
         @Get("tiktok/v1/upvote/item/list")
@@ -368,7 +368,7 @@ final class FakeTikTok {
         }
     }
 
-    /** The upvote_scene 48.0.4's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
+    /** The upvote_scene 48.1.3's Reposts tab sends on your own profile (its MY_UPVOTE_TAB). */
     static final int OWN_REPOSTS_TAB = 201;
 
     /** The reposts list body. */

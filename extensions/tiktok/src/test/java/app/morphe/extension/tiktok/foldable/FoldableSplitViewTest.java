@@ -586,7 +586,7 @@ public class FoldableSplitViewTest {
     }
 
     /**
-     * TikTok's split as its constructor leaves it (layout fn8 on 48.0.4): the video's frame,
+     * TikTok's split as its constructor leaves it (layout fn8 on 48.1.3): the video's frame,
      * full size, holding the feed, which TikTok narrows to make room, and the comments panel laid
      * at the end. Laid out at a fixed size once it's on screen.
      */

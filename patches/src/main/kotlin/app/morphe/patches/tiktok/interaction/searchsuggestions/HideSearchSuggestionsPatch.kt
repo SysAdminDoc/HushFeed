@@ -168,7 +168,7 @@ private const val POPULAR_LIVE_EXTENSION = "Lapp/morphe/extension/tiktok/search/
  * address comes from the `search_intermediate_schema` setting, with TikTok's built-in one as the
  * default. Its `ab_params` name the switches the downloaded template asks for, one per section,
  * and Popular LIVE is drawn by that template, so they are the handle the app has on it. The
- * reader is `LX/0DqQ;->LIZ` on 48.0.4: the one static, argument-free method that returns a String
+ * reader is `LX/0GFw;->LIZ` on 48.1.3: the one static, argument-free method that returns a String
  * and reads that key. Its lazy twin reads the same key from an instance `invoke` returning Object.
  */
 internal const val MIDDLE_PAGE_SCHEMA_KEY = "search_intermediate_schema"
@@ -361,7 +361,7 @@ internal fun MutableMethod.installSearchRewardsCensus() {
 
 /**
  * TikTok's own search page (#522): the search box, what shows under it before you type and, as
- * its child, the results. On 48.0.4 it is a fragment inside the main window rather than a window
+ * its child, the results. On 48.1.3 it is a fragment inside the main window rather than a window
  * of its own, so the window census never walked it. A real name on a real class, and the page's
  * view comes in as onViewCreated's first parameter.
  */
@@ -514,7 +514,7 @@ internal fun MutableMethod.hookReentryVisibility() {
     val read = instructions.getOrNull(keyIndex + 1)
     val reference = read?.getReference<MethodReference>()
     val result = instructions.getOrNull(keyIndex + 2)
-    // The settings reader was named here as LX/0CuJ;->LJIIJJI, both of which R8 assigns. Its
+    // The settings reader was named here as LX/0KF9;->LJIIJJI, both of which R8 assigns. Its
     // signature is what identifies it at this call site: two ints, the key this method just
     // loaded, a boolean, and an int back.
     if (read !is FiveRegisterInstruction || read.registerCount != 5 || read.registerF != keyRegister ||

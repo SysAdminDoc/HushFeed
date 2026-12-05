@@ -72,7 +72,7 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * three itself on 48.0.2, so they're shown as sent, and only when above zero. The model has no
  * device or OS field. A tap on any value copies just that value (#549).
  *
- * 48.0.4 builds the profile's model from a new profile response that carries uid, sec_uid and the
+ * 48.1.3 builds the profile's model from a new profile response that carries uid, sec_uid and the
  * register time but no pay_grade or region, so the gifter level falls back to honor_info's level
  * on a video's author model, shown without points, and the numeric user ID gets a line of its
  * own beside the SecUID (#581).
@@ -149,7 +149,7 @@ public final class AccountFacts {
         }
         facts.add(new Fact("Language", language(text(sources, "language"), locale)));
         Object honor = honor(sources);
-        // 48.0.4 builds the profile's model from its new profile response, which has no pay_grade,
+        // 48.1.3 builds the profile's model from its new profile response, which has no pay_grade,
         // so the level read Unknown on every profile (#581). A feed video's author model still
         // carries honor_info, the same LIVE level with no points, so then the level stands alone.
         String level = level(honor == null ? liveHonorLevel(sources)

@@ -64,7 +64,7 @@ internal fun Method.freeLocalsAt(index: Int, taken: Set<Int>): List<Int> {
 
 // ---- the @username under a profile's name ----
 
-/** AccountUserNameProtocol's bind (48.0.4 [PROTOCOL_BIND]): takes nothing, answers whether it drew, and sets the @username. */
+/** AccountUserNameProtocol's bind (48.1.3 [PROTOCOL_BIND]): takes nothing, answers whether it drew, and sets the @username. */
 internal fun ClassDef.profileUsernameBind(): Method? = methods.singleOrNull {
     it.name == PROTOCOL_BIND && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
 }
@@ -156,7 +156,7 @@ internal fun MutableMethod.addProfileNameHook(commonInfo: Method) {
 
 // ---- the name at the top of someone else's profile and in its top bar ----
 
-/** The 48.0.4 header protocol that draws someone else's name; the renderers above draw only your own. */
+/** The 48.1.3 header protocol that draws someone else's name; the renderers above draw only your own. */
 internal const val OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/nickname/ProfileInfoOtherNicknameProtocol;"
 /** Its top bar twin, which draws that name once the header scrolls away. */
 internal const val NAVBAR_OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/ProfileNavbarOtherNicknameProtocol;"
@@ -220,7 +220,7 @@ internal fun MutableMethod.addOtherProfileNameHook(site: OtherProfileNameSite, c
 internal class InboxNameSite(val method: Method, val index: Int, val item: Int, val view: Int, val name: Int)
 
 /**
- * ChatListIMBaseVH's name bind (48.0.4 `J6`): the one method that asks its item for getName,
+ * ChatListIMBaseVH's name bind (48.1.3 `J6`): the one method that asks its item for getName,
  * takes the answer and sets it on the row's name view with one static call.
  */
 internal fun ClassDef.inboxNameSite(): InboxNameSite? = methods.mapNotNull { method ->
@@ -259,7 +259,7 @@ internal fun MutableMethod.addInboxNameHook(site: InboxNameSite) {
 
 // ---- the chat's title ----
 
-/** The chat title bar's bind of the other person (48.0.4 `ms`): its one method handed an IMUser. */
+/** The chat title bar's bind of the other person (48.1.3 `ms`): its one method handed an IMUser. */
 internal fun ClassDef.chatTitleBind(): Method? = methods.singleOrNull {
     !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "V" && it.implementation != null &&
         it.parameterTypes.map(CharSequence::toString) == listOf(IM_USER)

@@ -24,7 +24,7 @@ import org.junit.Test
  * `Hide search rewards` and its export (#522), held to every declared build: Shop search's coin
  * pendant, which no rewards service getter reaches, is found by its real name and handed to the
  * extension before TikTok fills it, the main window installs the search page census, and TikTok's
- * search page, a fragment inside the main window on 48.0.4, hands itself to the census too.
+ * search page, a fragment inside the main window on 48.1.3, hands itself to the census too.
  */
 class SearchRewardsCensusHookTest {
     @Test

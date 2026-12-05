@@ -257,7 +257,7 @@ val accentColorPatch = resourcePatch(
 
 /**
  * The accent tokens per build, by the name TikTok's TUX token table gives each (the method that
- * returns an attr id per token name maps "UIShapePrimary" to attr a13 on 48.0.2): its dark palette
+ * returns an attr id per token name maps "UIShapePrimary" to attr a15 on 48.1.3): its dark palette
  * literal, then its light one. The semantic attrs point at `?attr/<dark>` in the dark themes and
  * `?attr/<light>` in the light ones, and a few themes send UIShapePrimary and UITextPrimaryDisplay
  * to `?attr/ea`, a green of their own that stays. UIShapeDanger is red too and isn't listed:
@@ -265,14 +265,14 @@ val accentColorPatch = resourcePatch(
  * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_TOKENS: Map<String, Map<String, Pair<String, String>>> = linkedMapOf(
-    "48.0.4" to linkedMapOf(
-        "UIShapePrimary" to ("ahd" to "awp"),
-        "UIShapePrimary2" to ("ahe" to "awq"),
-        "UIShapePrimary3" to ("ahf" to "awr"),
-        "UIShapePrimary4" to ("ahg" to "aws"),
-        "UIShapePrimary5" to ("ahh" to "awt"),
-        "UITextPrimary" to ("aj6" to "ayh"),
-        "UITextPrimaryDisplay" to ("aj7" to "ayi"),
+    "48.1.3" to linkedMapOf(
+        "UIShapePrimary" to ("ahf" to "awr"),
+        "UIShapePrimary2" to ("ahg" to "aws"),
+        "UIShapePrimary3" to ("ahh" to "awt"),
+        "UIShapePrimary4" to ("ahi" to "awu"),
+        "UIShapePrimary5" to ("ahj" to "awv"),
+        "UITextPrimary" to ("aj8" to "ayj"),
+        "UITextPrimaryDisplay" to ("aj9" to "ayk"),
     ),
 )
 
@@ -293,13 +293,13 @@ internal fun unreadAccentRefusal(versionName: String?): String {
 
 /**
  * Drawables with TikTok's red drawn into their pixels, per build, which the palette rewrite can't
- * reach. On 48.0.2 `bta` is the follow plus under each feed avatar (FeedAvatarDefaultAssem sets it
+ * reach. On 48.1.3 `btg` is the follow plus under each feed avatar (FeedAvatarDefaultAssem sets it
  * as an icon res, or as a TuxIcon behind a flag) and on a DM's profile card (#84). Each is a
  * palette PNG of TikTok's red, white and the blends between them, so only its palette changes.
  * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_ICONS: Map<String, List<String>> = linkedMapOf(
-    "48.0.4" to listOf("bta"),
+    "48.1.3" to listOf("btg"),
 )
 
 /** The drawables to recolor on this build, or a refusal. */
@@ -313,14 +313,14 @@ internal fun missingAccentIconRefusal(name: String): String =
 /**
  * The unread badges per build: shape drawables filled with TikTok's red through a color that many
  * other views use, warnings among them, so the palette rewrite can't reach them and the color itself
- * can't change. On 48.0.2 `buv` is the count pill the bottom bar puts on the Inbox tab (the tab
- * logic builds it in code and loads it through PreDrawableInflate) and `bw1` is the plain dot on a
+ * can't change. On 48.1.3 `bv1` is the count pill the bottom bar puts on the Inbox tab (the tab
+ * logic builds it in code and loads it through PreDrawableInflate) and `bw7` is the plain dot on a
  * tab or beside a list row. The LIVE bubble over the Inbox tab reads UIShapePrimary, so without
  * these it took the accent while the count under it stayed red (#192). AccentColorPaletteTest holds
  * each declared build's fixture to its entry here.
  */
 internal val ACCENT_BADGES: Map<String, List<String>> = linkedMapOf(
-    "48.0.4" to listOf("buv", "bw1"),
+    "48.1.3" to listOf("bv1", "bw7"),
 )
 
 /** The badge drawables to recolor on this build, or a refusal. */

@@ -38,7 +38,7 @@ import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowPackageManager;
 
 /**
- * The Spotify SDK's last route on TikTok 48.0.4 (#569): when the installed Spotify app isn't
+ * The Spotify SDK's last route on TikTok 48.1.3 (#569): when the installed Spotify app isn't
  * signed with Spotify's certificate, a patched or re-signed one, the SDK's SSO route gives up and
  * its Play Store route ({@code X/1nt6}) opens Spotify's store page from LoginActivity through
  * TikTok's startActivity wrapper, then finishes LoginActivity with an empty answer. With a Spotify

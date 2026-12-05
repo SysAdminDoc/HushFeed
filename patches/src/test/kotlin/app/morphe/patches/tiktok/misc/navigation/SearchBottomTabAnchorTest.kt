@@ -23,7 +23,7 @@ import org.junit.Test
 
 /**
  * Search in the bottom bar (#558) adds no hook. The extension's SearchBottomTab puts a view of its
- * own at the end of TikTok's bottom bar, which only works while the bar is what 48.0.4 builds: a
+ * own at the end of TikTok's bottom bar, which only works while the bar is what 48.1.3 builds: a
  * horizontal LinearLayout that TikTok clears and refills with one cell per tab, each given a
  * weight of 1 so the cells share the width, and never read back by position (a sixth view there
  * would then be cast to TikTok's tab cell). The cell's icon and name getters are what the Search
@@ -176,7 +176,7 @@ class SearchBottomTabAnchorTest {
     }
 
     private companion object {
-        /** The log line in the method that refills the bar, on 48.0.4 X.05z8.LJJLIIIJJI. */
+        /** The log line in the method that refills the bar, on 48.1.3 X.055v.LJJLIIIJJI. */
         const val TAG_LOG = "updateViewExpWithVirtualItem current bottom tab tag:"
         const val LINEAR_LAYOUT = "Landroid/widget/LinearLayout;"
         const val LINEAR_PARAMS = "Landroid/widget/LinearLayout\$LayoutParams;"

@@ -63,10 +63,10 @@ import java.util.WeakHashMap;
 public final class ShareSheetTools {
     /** One family for everything that touches the sheet, so an export reads as one surface. */
     private static final String FAMILY = ShareModelFilter.FAMILY;
-    private static final String[] CONTACTS_SECTION_IDS = {"48.0.4:iwr"};
-    private static final String[] CONTACTS_LIST_IDS = {"48.0.4:va4"};
-    private static final String[] CHANNELS_LIST_IDS = {"48.0.4:e4q"};
-    private static final String[] ACTIONS_LIST_IDS = {"48.0.4:aan"};
+    private static final String[] CONTACTS_SECTION_IDS = {"48.1.3:ixh"};
+    private static final String[] CONTACTS_LIST_IDS = {"48.1.3:v9m"};
+    private static final String[] CHANNELS_LIST_IDS = {"48.1.3:e5i"};
+    private static final String[] ACTIONS_LIST_IDS = {"48.1.3:ae1"};
 
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();
 

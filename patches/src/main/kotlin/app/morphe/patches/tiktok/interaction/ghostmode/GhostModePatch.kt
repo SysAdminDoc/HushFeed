@@ -182,7 +182,7 @@ internal const val LIVE_FEED_EXTRA = "Lcom/bytedance/android/live/base/model/fee
  * source, a time and its log fields, and it builds the first room's enter config. Its caller then
  * reads the first room's host for the follow status it passes along, so the list's rooms carry
  * their hosts, while the room page they open names none until its enter is answered. Static, and
- * the only method of that shape loading its live_square and related_live_tag log keys on 48.0.4.
+ * the only method of that shape loading its live_square and related_live_tag log keys on 48.1.3.
  */
 internal object LiveListEnterFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),

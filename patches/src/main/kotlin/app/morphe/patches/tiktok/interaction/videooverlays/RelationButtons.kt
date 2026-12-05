@@ -20,7 +20,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /**
  * The bottom-button trigger behind the Not interested, Interested and Follow buttons TikTok puts
- * under some videos (#439). They are TikTok's "relation buttons": res/b/b5y.xml on 48.0.4, one
+ * under some videos (#439). They are TikTok's "relation buttons": res/b/b5y.xml on 48.1.3, one
  * frame holding the two pills and a Follow button, mounted in the feed's bottom button container.
  * The Anole interest_feedback component Hide surveys already drops is another renderer of the same
  * question, and the buttons kept showing for people TikTok sent this one.

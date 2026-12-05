@@ -20,10 +20,10 @@ import app.morphe.patcher.Fingerprint
  * is all it does: nothing else in the app reads `last_sim_info`, so the task can be skipped
  * whole.
  *
- * <p>"Differ" means the first field of `LX/0NII;` only, which its own `toString` names
+ * <p>"Differ" means the first field of `LX/0P6Z;` only, which its own `toString` names
  * `subscriptionId` and which comes from `SubscriptionManager.getDefaultDataSubscriptionId` or
  * `getActiveDataSubscriptionId`. The country and carrier are the second and third fields and take
- * no part in the comparison: they come from `LX/18JO;->LLIIZ` and `LLILII`, which wrap
+ * no part in the comparison: they come from `LX/0b7p;->LLIIZ` and `LLILII`, which wrap
  * `TelephonyManager.getSimCountryIso` and `getSimOperatorName`, so the spoof already reaches them
  * and both halves of the event read as the preset. Neither the subscription id nor the
  * subscription count goes through TikTok's telephony wrappers at all, so what the event still

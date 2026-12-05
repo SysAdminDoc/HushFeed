@@ -254,7 +254,7 @@ public class FollowStatusTest {
         Locale.setDefault(Locale.US);
         try {
             Settings.SHOW_PROFILE_VIDEO_COUNT.save(true);
-            // 48.0.4's header: the name block over the stats row, each stat a box holding its
+            // 48.1.3's header: the name block over the stats row, each stat a box holding its
             // number over its word.
             LinearLayout header = column();
             LinearLayout names = child(header, LinearLayout.VERTICAL);

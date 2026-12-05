@@ -14,6 +14,8 @@ import app.morphe.patches.tiktok.feedfilter.countColdStartFeedItemListStores
 import app.morphe.patches.tiktok.feedfilter.isCommentTopBarCanShow
 import app.morphe.patches.tiktok.feedfilter.isTakoSearchEntranceInflater
 import app.morphe.patches.tiktok.feedfilter.takoSearchEntranceVariants
+import app.morphe.patches.tiktok.feedfilter.branchTarget
+import app.morphe.patches.tiktok.feedfilter.codeAddresses
 import app.morphe.patches.tiktok.interaction.copyids.BASE_SHARE_PACKAGE
 import app.morphe.patches.tiktok.interaction.copyids.BioBindFingerprint
 import app.morphe.patches.tiktok.interaction.copyids.SHARE_APPS_MARKER
@@ -97,8 +99,10 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -958,14 +962,9 @@ class TikTokPatchAnchorsMatchFixturesTest {
                     reference?.name == "setText" && reference.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/CharSequence;")
                 }
                 assertEquals("the count's setText", setText, shows[at])
-                // TikTok's play icon goes on the same view right before the text.
-                val icon = (site.insertAt until setText).lastOrNull {
-                    val reference = (instructions[it] as? ReferenceInstruction)?.reference as? MethodReference
-                    instructions[it].opcode == Opcode.INVOKE_STATIC &&
-                        reference?.parameterTypes?.map(CharSequence::toString) ==
-                        listOf("Lcom/bytedance/tux/input/TuxTextView;", "Landroid/graphics/drawable/Drawable;")
-                }
-                assertNotNull("the play icon is set right before the count", icon)
+                // TikTok's play icon goes on the same view before the text, on every way there.
+                assertTrue("the play icon is set before the count",
+                    iconBeforeText(bind, classes, instructions, site.insertAt, setText))
                 val call = instructions[setText] as FiveRegisterInstruction
                 assertEquals("the cell's text is the formatted count", site.textRegister, call.registerD)
                 // The view is the holder's own count field, read right before the call.
@@ -1745,4 +1744,44 @@ class TikTokPatchAnchorsMatchFixturesTest {
         } ?: emptyList()
 
     private fun fixtures(): List<File> = Fixtures.apks()
+
+    /**
+     * Whether every way from the count's hook at [from] to its setText at [setText] puts TikTok's
+     * play icon on the view first, so Hide view counts on profile grids finds it there to take off:
+     * the static icon setter (TuxTextView, Drawable), or a method of the holder's own class that
+     * calls it. 48.0.4 set it in line; 48.1.3 sets it in a block out of line that jumps back to
+     * the setText, or behind a switch through the holder's method that builds a new icon.
+     */
+    private fun iconBeforeText(bind: Method, classes: List<ClassDef>, instructions: List<Instruction>, from: Int, setText: Int): Boolean {
+        val iconSetter = listOf("Lcom/bytedance/tux/input/TuxTextView;", "Landroid/graphics/drawable/Drawable;")
+        fun Instruction.callsIconSetter() = opcode == Opcode.INVOKE_STATIC &&
+            ((this as? ReferenceInstruction)?.reference as? MethodReference)
+                ?.parameterTypes?.map(CharSequence::toString) == iconSetter
+        val owner = classes.single { it.type == bind.definingClass }
+        fun setsIcon(instruction: Instruction): Boolean {
+            if (instruction.callsIconSetter()) return true
+            val call = (instruction as? ReferenceInstruction)?.reference as? MethodReference ?: return false
+            if (call.definingClass != bind.definingClass) return false
+            val callee = owner.methods.singleOrNull {
+                it.name == call.name && it.parameterTypes.map(CharSequence::toString) == call.parameterTypes.map(CharSequence::toString)
+            } ?: return false
+            return callee.implementation?.instructions?.any { it.callsIconSetter() } == true
+        }
+        val ends = setOf(Opcode.RETURN_VOID, Opcode.RETURN, Opcode.RETURN_WIDE, Opcode.RETURN_OBJECT, Opcode.THROW)
+        val gotos = setOf(Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32)
+        val addresses = instructions.codeAddresses()
+        val seen = mutableSetOf<Int>()
+        val pending = ArrayDeque(listOf(from))
+        while (pending.isNotEmpty()) {
+            val at = pending.removeFirst()
+            if (!seen.add(at)) continue
+            if (at == setText) return false
+            val instruction = instructions[at]
+            if (setsIcon(instruction) || instruction.opcode in ends) continue
+            if (instruction.opcode == Opcode.PACKED_SWITCH || instruction.opcode == Opcode.SPARSE_SWITCH) return false
+            if (instruction is OffsetInstruction) pending += instructions.branchTarget(at, addresses) ?: return false
+            if (instruction.opcode !in gotos) pending += at + 1
+        }
+        return true
+    }
 }

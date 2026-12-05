@@ -107,7 +107,7 @@ public class CoinPurchasePagesTest {
     @Test
     public void theWalletIsThePageBalanceOpensAndNotGetCoins() {
         assertTrue(CoinPurchasePages.isWalletPage(BALANCE));
-        // The link 48.0.4 builds for Balance, with the page's flag encoded twice over.
+        // The link 48.0.4 built for Balance, with the page's flag encoded twice over.
         assertTrue(CoinPurchasePages.isWalletPage("aweme://webview/?url=https%3A%2F%2Finapp.tiktokv.com%2Ffalcon%2Fmain"
                 + "%2Fwallet%2Frecharge%3Fhide_status_bar%3D0%26flag%3D%252Fwallet%252Fhome%26entry%3Dsettings"));
         assertTrue(CoinPurchasePages.isWalletPage("https://www.tiktok.com/falcon/webcast_mt/page/wallet_v2/index.html"));

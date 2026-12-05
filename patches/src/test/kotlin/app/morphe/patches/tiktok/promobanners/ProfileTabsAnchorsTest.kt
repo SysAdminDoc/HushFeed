@@ -237,7 +237,7 @@ class ProfileTabsAnchorsTest {
          * Favorites and Liked.
          */
         val EXPECTED_TYPES = mapOf(
-            "48.0.4" to sortedMapOf(
+            "48.1.3" to sortedMapOf(
                 0 to "profile_tab_public_post", 2 to "profile_tab_like", 3 to "profile_tab_music",
                 4 to "profile_tab_effect", 6 to "profile_tab_favorite", 10 to "profile_tab_private",
                 12 to "profile_tab_ecommerce_showcase", 14 to "profile_tab_ecommerce_store",

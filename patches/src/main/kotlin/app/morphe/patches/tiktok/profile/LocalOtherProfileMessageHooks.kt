@@ -126,7 +126,7 @@ internal fun messageAvatarHookRegisters(request: Int?, uid: FieldReference?) = i
 
 /**
  * At the top of a load, where nothing jumps: the loader's view, and the request's account or null.
- * A load with no account hands only the view, so it needs one free register (48.0.4's string
+ * A load with no account hands only the view, so it needs one free register (48.1.3's string
  * load in the second loader has just the one).
  */
 internal fun MutableMethod.addMessageAvatarHook(view: Field, request: Int?, uid: FieldReference?) {

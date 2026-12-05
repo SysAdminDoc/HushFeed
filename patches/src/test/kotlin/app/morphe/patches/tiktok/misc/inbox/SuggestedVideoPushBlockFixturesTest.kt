@@ -29,8 +29,8 @@ private const val PUSH_SERVICE = "Lcom/ss/android/ugc/awemepushlib/interaction/P
 /** Every notification TikTok posts goes through the suggested video filter, on every declared host. */
 class SuggestedVideoPushBlockFixturesTest {
     @Test
-    fun `each declared host posts its 22 notifications through the filter, the push handler among them`() {
-        val expected = mapOf("48.0.4" to 22)
+    fun `each declared host posts its 23 notifications through the filter, the push handler among them`() {
+        val expected = mapOf("48.1.3" to 23)
         assertEquals(Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)

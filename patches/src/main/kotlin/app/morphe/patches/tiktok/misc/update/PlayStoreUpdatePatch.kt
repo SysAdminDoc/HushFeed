@@ -43,7 +43,7 @@ private const val VERSIONED_PACKAGE = "Landroid/content/pm/VersionedPackage;"
 internal const val RESTORE_STOCK_VERSION = "$STOCK_VERSION_EXTENSION->restore($PACKAGE_INFO)$PACKAGE_INFO"
 
 /**
- * Every PackageManager call that answers with one package's PackageInfo. TikTok 48.0.4 makes the
+ * Every PackageManager call that answers with one package's PackageInfo. TikTok 48.1.3 makes the
  * first two only: five in its cached self-package lookup and one in its Android 13 privacy proxy,
  * and every other read of a package in its code goes through one of those two methods.
  */

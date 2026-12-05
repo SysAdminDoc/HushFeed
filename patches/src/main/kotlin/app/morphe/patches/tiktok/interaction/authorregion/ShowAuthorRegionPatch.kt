@@ -41,7 +41,7 @@ internal object DetailActivityOnCreateFingerprint : Fingerprint(
 /**
  * The bind of the creator's row, which TikTok's story viewer shows too (#572): the row component's
  * one method taking an Object that isn't the bridge, which reads it as the bound VideoItemParams
- * first thing. Its name is obfuscated (X1 on 48.0.4).
+ * first thing. Its name is obfuscated (X1 on 48.1.3).
  */
 internal object AuthorRowBindFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/assem/videoauthorinfo/VideoAuthorInfoRelationAssem;",

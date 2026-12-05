@@ -42,6 +42,26 @@ class InboxRenderedModelsFixturesTest {
         }
     }
 
+    @Test fun `the differ generation the extension reads is the counter the differ's submit bumps`() {
+        // InboxQueryNative reads it by hand. 48.1.3 moved it from LJIIJ to LJI and made LJIIJ a lazy, so
+        // the claim lookup found no Integer and quietly gave up; read the name from the source instead.
+        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+        val source = File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/InboxQueryNative.java").readText()
+        val name = Regex("""Reflect\.readField\(diff, "(\w+)"\)""").findAll(source).map { it.groupValues[1] }.toList().single()
+        Fixtures.forEachDeclared { apk ->
+            val schema = Schema.of(Fixtures.dexContainer(apk, Opcodes.getDefault()).let { dex ->
+                dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes } })
+            val differ = schema.classOf(schema.diff)
+            assertEquals("${schema.diff}->$name", "I", differ.fields.single { it.name == name }.type)
+            val submit = differ.methods.single { method -> method.returnType == "V" && method.parameterTypes.size == 4 &&
+                method.parameterTypes.take(3).all { it.toString() == "Ljava/util/List;" } }
+            val touches = submit.implementation!!.instructions.filter { instruction ->
+                instruction.getReference<FieldReference>()?.let { it.definingClass == schema.diff && it.name == name } == true
+            }.map { it.opcode }
+            assertTrue("the differ's submit never bumps $name", Opcode.IGET in touches && Opcode.IPUT in touches)
+        }
+    }
+
     @Test fun `the extension reads exactly the classes and fields this fixture proves`() {
         // InboxRenderedModels names them by hand, and the 47.4.3 retarget left them on 47.1.4, which
         // turned Search loaded activity off. Read them from the source so the next retarget fails here.
@@ -67,18 +87,18 @@ class InboxRenderedModelsFixturesTest {
         Fixtures.forEachDeclared { apk ->
             val schema = Schema.of(Fixtures.dexContainer(apk, Opcodes.getDefault()).let { dex ->
                 dex.dexEntryNames.flatMap { dex.getEntry(it)!!.dexFile.classes } })
-            assertEquals(listOf("LLLIIIIL", "LJ", "LLLII", "LJIIJJI"), schema.count.fields().map { it.name })
+            assertEquals(listOf("LLLF", "LJ", "LLJZIJLIL", "LJII"), schema.count.fields().map { it.name })
             val stubs = schema.adapterMethod(schema.aggregate.calls().first { it.definingClass == ADAPTER })
             assertEquals("Ljava/util/List;", stubs.returnType)
             val primary = schema.adapterMethod(stubs.calls().first())
             assertEquals(STUB, primary.returnType)
-            assertEquals(listOf("LLJJL"), stubs.fields().map { it.name })
+            assertEquals(listOf("LLJJIJIIJIL"), stubs.fields().map { it.name })
             assertTrue(stubs.calls().any { method -> method.parameterTypes.map(CharSequence::toString) ==
                 listOf("Ljava/util/Collection;", "Ljava/lang/Iterable;") && method.returnType == "Ljava/util/List;" })
-            assertEquals(listOf("LLJJJJLIIL"), primary.fields().map { it.name })
+            assertEquals(listOf("LLJJIJI"), primary.fields().map { it.name })
 
             val aggregate = schema.aggregate.implementation!!.instructions.toList()
-            assertEquals(listOf("LLL", "LLLIIL", "LLJLLL", "LLJJIJIIJIL", "LIZIZ", "LIZIZ", "Refresh", "LLJLLL"),
+            assertEquals(listOf("LLJZ", "LLLFFI", "LLJJL", "LLJJIJIIJIL", "LIZIZ", "LIZIZ", "Refresh", "LLJJL"),
                 aggregate.mapNotNull { it.getReference<FieldReference>()?.name })
             val stateRead = aggregate.single { it.getReference<FieldReference>()?.let { field ->
                 field.definingClass == schema.model && field.name == "LIZIZ" } == true } as TwoRegisterInstruction
@@ -112,11 +132,11 @@ class InboxRenderedModelsFixturesTest {
 
         /** Owner, name and type of each instance field the extension reads, in its read order. */
         fun fields() = listOf(
-            Triple(ADAPTER, "LLLII", diff), Triple(diff, "LJIIJJI", "Ljava/util/List;"),
-            Triple(ADAPTER, "LLLIIIIL", config), Triple(config, "LJ", "Z"),
-            Triple(ADAPTER, "LLJJJJLIIL", STUB), Triple(ADAPTER, "LLJJL", "Ljava/util/List;"),
-            Triple(STUB, "LLL", "Ljava/util/List;"), Triple(ADAPTER, "LLLIIL", "Ljava/lang/Class;"),
-            Triple(ADAPTER, "LLJLLL", loading), Triple(loading, "LLJJIJIIJIL", model),
+            Triple(ADAPTER, "LLJZIJLIL", diff), Triple(diff, "LJII", "Ljava/util/List;"),
+            Triple(ADAPTER, "LLLF", config), Triple(config, "LJ", "Z"),
+            Triple(ADAPTER, "LLJJIJI", STUB), Triple(ADAPTER, "LLJJIJIIJIL", "Ljava/util/List;"),
+            Triple(STUB, "LLJZ", "Ljava/util/List;"), Triple(ADAPTER, "LLLFFI", "Ljava/lang/Class;"),
+            Triple(ADAPTER, "LLJJL", loading), Triple(loading, "LLJJIJIIJIL", model),
             Triple(model, "LIZIZ", state), Triple(state, "LIZIZ", phase)
         )
         fun classOf(type: String) = byType.getValue(type)

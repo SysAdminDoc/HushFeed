@@ -13,6 +13,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.ControlFlow
 import app.morphe.util.addInstructions
 import app.morphe.util.cloneMutable
 import app.morphe.util.getReference
@@ -38,9 +39,6 @@ internal const val PAGE_GROUPED_2_LABEL = ", UIPageGrouped2="
  * attr/a0j on 47.5.3, whose dark literal (agt) the resource side already rewrites.
  */
 internal const val DARK_CARD_GRAY = 0xff1e1e1eL
-
-/** How far back a card color's literal may sit from its conversion. The builder sets a handful ahead. */
-private const val LITERAL_REACH = 40
 
 /**
  * One write of the card color in a palette builder: [index] is the field write, [register] the
@@ -110,22 +108,39 @@ internal fun Method.cardWrites(field: FieldReference): List<CardWrite>? {
 }
 
 /**
- * The literal a card write converts, when it is set by a const-wide shortly before and nothing
- * touches its register in between; null otherwise.
+ * The literal a card write converts, when every path into its conversion last sets the argument
+ * register by a const-wide of that one literal; null otherwise. The walk follows branches back to
+ * the register's last write on each path: 48.1.3 hoists the tinted cards' gray into a register it
+ * sets ahead of the variant branch, some 75 instructions before the write that reads it.
  */
 internal fun Method.cardLiteral(write: CardWrite): Long? {
-    val instructions = implementation?.instructions?.toList() ?: return null
-    val stop = maxOf(0, write.index - 2 - LITERAL_REACH)
-    for (at in write.index - 3 downTo stop) {
+    if (implementation == null) return null
+    val flow = ControlFlow.of(this)
+    val instructions = flow.instructions
+    val predecessors = Array(instructions.size) { mutableListOf<Int>() }
+    instructions.indices.forEach { from -> flow.normal[from].forEach { predecessors[it] += from } }
+    val literals = mutableSetOf<Long>()
+    val seen = mutableSetOf<Int>()
+    val pending = ArrayDeque(predecessors[write.index - 2])
+    if (pending.isEmpty()) return null
+    while (pending.isNotEmpty()) {
+        val at = pending.removeFirst()
+        if (!seen.add(at)) continue
         val instruction = instructions[at]
-        if (!instruction.opcode.setsRegister() || instruction !is OneRegisterInstruction) continue
-        val set = instruction.registerA
-        val wide = instruction.opcode.setsWideRegister()
-        val touches = set == write.argument || set == write.argument + 1 || (wide && set + 1 == write.argument)
-        if (!touches) continue
-        return if (set == write.argument && wide && instruction is WideLiteralInstruction) instruction.wideLiteral else null
+        if (instruction.opcode.setsRegister() && instruction is OneRegisterInstruction) {
+            val set = instruction.registerA
+            val wide = instruction.opcode.setsWideRegister()
+            if (set == write.argument || set == write.argument + 1 || (wide && set + 1 == write.argument)) {
+                if (set != write.argument || !wide || instruction !is WideLiteralInstruction) return null
+                literals += instruction.wideLiteral
+                continue
+            }
+        }
+        // The method's entry, or a handler only an exception reaches, with the register still unset.
+        if (predecessors[at].isEmpty()) return null
+        pending.addAll(predecessors[at])
     }
-    return null
+    return literals.singleOrNull()
 }
 
 /**

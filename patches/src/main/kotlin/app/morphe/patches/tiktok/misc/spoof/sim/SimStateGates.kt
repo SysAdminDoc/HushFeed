@@ -50,7 +50,7 @@ private val SMALL_CONSTANTS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONS
 
 /**
  * The region request's builder: the method that makes both the request and its SIM block and
- * reads the automatic time zone setting. `X.0BB4.LIZ` returning the request on TikTok 48.0.4, the
+ * reads the automatic time zone setting. `X.0D0P.LIZ` returning the request on TikTok 48.1.3, the
  * region task's `X.0J4.run` on TikTok Lite 47.8.2.
  */
 internal object RegionRequestFingerprint : Fingerprint(
@@ -148,10 +148,10 @@ internal class SimStateHook(val method: Method, val gates: Int)
  * #607: TikTok's region request carries a SIM block only when the phone says its SIM is ready,
  * so on a phone with no SIM card SIM spoof's preset never reached it and TikTok went by the
  * connection's region. Finds every SIM ready check in the region request's builder and in the
- * methods it calls, up to [SIM_READER_DEPTH] calls down: on TikTok 48.0.4 the builder's own
- * single-modem check, the SIM info reader `X.0BBQ.LIZ` that the two-modem path falls back to
- * when no subscription is set up, the per-subscription reader `X.0BBQ.LIZIZ`, and the two
- * carrier code readers `X.0AiS.LIZ` and `LIZJ`. Nothing else in the app gets the ready answer:
+ * methods it calls, up to [SIM_READER_DEPTH] calls down: on TikTok 48.1.3 the builder's own
+ * single-modem check, the SIM info reader `X.0Czk.LIZ` that the two-modem path falls back to
+ * when no subscription is set up, the per-subscription reader `X.0Czk.LIZIZ`, and the two
+ * carrier code readers `X.0C28.LIZ` and `LIZJ`. Nothing else in the app gets the ready answer:
  * TTNet, the security SDK and the on-device model keep the phone's own.
  *
  * <p>Throws before anything is written when there's no single builder, when the builder no

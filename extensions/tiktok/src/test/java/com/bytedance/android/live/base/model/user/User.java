@@ -11,6 +11,8 @@ public class User {
     /** The @username; the real getDisplayId and getUsername both read this field. */
     public String username;
     public ImageModel avatarThumb;
+    /** follow_info; a host card reads its followerCount. */
+    public FollowInfo followInfo;
 
     public User(long id, String nickName) {
         this.id = id;

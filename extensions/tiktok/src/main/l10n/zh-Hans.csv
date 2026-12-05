@@ -3064,7 +3064,6 @@ Show how long a LIVE has been on,显示 LIVE 已开播多久
 "Adds a small line to LIVE rooms with how long the host has been live, counted from when the room started. With the room ID on too, it goes under that. Tap the line to shrink it to a dot.",在直播间加一行小字，显示主播已经直播了多久，从直播间开始时算起。如果也开着直播间 ID，这一行在它下面。点按这一行可把它缩成一个小点.
 LIVE for %1$s,已直播 %1$s
 %1$s watching,%1$s 人在看
-Open %1$s's profile,打开 %1$s 的主页
 Show exact LIVE battle scores,显示准确的 LIVE PK 分数
 "In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.",在 LIVE PK 中，TikTok 会限制观众看到的高分，而主播能看到完整数字。开启后，PK 进度条和连麦窗口都会显示完整分数.
 Start LIVEs at,LIVE 起始画质
@@ -3408,3 +3407,5 @@ Schedule posts,定时发布
 Open shared links privately,私密打开分享链接
 "A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.",从其他应用打开的 TikTok 链接会去掉说明分享者的部分，因此 TikTok 不会知道你打开的是谁的分享。短链接会先在这部手机上打开，不使用你的账号。需要开启幽灵模式.
 Link opened the usual way,已按常规方式打开链接
+Open profile,打开主页
+Show %1$s's profile card,显示 %1$s 的资料卡

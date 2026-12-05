@@ -3236,7 +3236,6 @@ Show how long a LIVE has been on	Mostrar cuánto lleva un LIVE
 Adds a small line to LIVE rooms with how long the host has been live, counted from when the room started. With the room ID on too, it goes under that. Tap the line to shrink it to a dot.	Añade una línea pequeña a las salas LIVE con cuánto tiempo lleva el anfitrión en directo, contado desde que empezó la sala. Si el ID de la sala también está activado, va debajo. Toca la línea para reducirla a un punto.
 LIVE for %1$s	En LIVE desde hace %1$s
 %1$s watching	%1$s viendo
-Open %1$s's profile	Abrir el perfil de %1$s
 Show exact LIVE battle scores	Mostrar puntuaciones exactas de batallas LIVE
 In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.	En una batalla LIVE, TikTok limita las puntuaciones altas que ven los espectadores, mientras el anfitrión ve el número completo. Esto muestra la puntuación completa en la barra de la batalla y en las ventanas de los coanfitriones.
 Start LIVEs at	Iniciar los LIVE en
@@ -3854,3 +3853,7 @@ Open shared links privately	Abrir enlaces compartidos en privado
 A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.	Un enlace de TikTok que abres desde otra app pierde las partes que dicen quién lo compartió, así que TikTok no sabe qué enlace compartido abriste. Los enlaces cortos se abren primero en este teléfono, sin tu cuenta. Necesita el modo fantasma activado.
 # context: Toast, Open shared links privately: a short TikTok link couldn't be opened on the phone, so TikTok opened it itself, the way it does without the switch (#613)
 Link opened the usual way	Enlace abierto como siempre
+# context: LIVE host card (a LIVE watched unseen, the host's picture tapped): the button that opens the host's profile page in TikTok (#554)
+Open profile	Abrir perfil
+# context: LIVE watched unseen: what a screen reader says for the host's picture and name at the top left, which open Hushfeed's card for the host; %1$s is the host's name (#554)
+Show %1$s's profile card	Mostrar la tarjeta de perfil de %1$s

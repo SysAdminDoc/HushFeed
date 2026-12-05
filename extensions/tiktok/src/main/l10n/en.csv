@@ -1831,7 +1831,6 @@ Only videos posted %1$s to %2$s,Only videos posted %1$s to %2$s
 Only videos posted after %1$s,Only videos posted after %1$s
 Only videos posted before %1$s,Only videos posted before %1$s
 Open,Open
-Open %1$s's profile,Open %1$s's profile
 Open Hushfeed settings,Open Hushfeed settings
 Open TikTok on,Open TikTok on
 "Open a share sheet once, then return here to choose its actions.","Open a share sheet once, then return here to choose its actions."
@@ -1839,6 +1838,7 @@ Open and close TikTok's screens without their slide. Swipes inside a screen stil
 Open comments,Open comments
 Open external links directly,Open external links directly
 Open messages,Open messages
+Open profile,Open profile
 Open profile and story website links in your system browser instead of TikTok's in-app browser.,Open profile and story website links in your system browser instead of TikTok's in-app browser.
 Open setting location,Open setting location
 Open shared links privately,Open shared links privately
@@ -2464,6 +2464,7 @@ Short pulse,Short pulse
 Shorter,Shorter
 Shortest first,Shortest first
 Show,Show
+Show %1$s's profile card,Show %1$s's profile card
 Show @username beside a video instead of the display name the creator chose.,Show @username beside a video instead of the display name the creator chose.
 Show Block sound on sound pages,Show Block sound on sound pages
 Show See translation,Show See translation

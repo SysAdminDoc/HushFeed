@@ -3507,7 +3507,6 @@ Show how long a LIVE has been on	إظهار مدة بث LIVE
 Adds a small line to LIVE rooms with how long the host has been live, counted from when the room started. With the room ID on too, it goes under that. Tap the line to shrink it to a dot.	يضيف سطرًا صغيرًا إلى غرف LIVE يبيّن منذ متى والمضيف في بث مباشر، محسوبًا من بدء الغرفة. وإذا كان معرّف الغرفة مفعّلًا أيضًا، يظهر تحته. اضغط على السطر لتصغيره إلى نقطة.
 LIVE for %1$s	مدة LIVE %1$s
 %1$s watching	%1$s يشاهدون
-Open %1$s's profile	فتح الملف الشخصي لـ %1$s
 Show exact LIVE battle scores	إظهار نتائج معارك LIVE الدقيقة
 In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.	في معركة LIVE، يقيّد TikTok النتائج الكبيرة التي يراها المشاهدون بينما يرى المضيف الرقم كاملًا. يعرض هذا النتيجة كاملة في شريط المعركة ونوافذ المضيفين المشاركين.
 Start LIVEs at	بدء LIVE بجودة
@@ -4141,3 +4140,7 @@ Open shared links privately	فتح الروابط المشتركة بخصوصي�
 A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.	رابط TikTok الذي تفتحه من تطبيق آخر يفقد الأجزاء التي تذكر من شاركه، فلا يعرف TikTok مشاركة من فتحت. تُفتح الروابط القصيرة على هذا الهاتف أولًا، بدون حسابك. يتطلب تفعيل وضع الشبح.
 # context: Toast, Open shared links privately: a short TikTok link couldn't be opened on the phone, so TikTok opened it itself, the way it does without the switch (#613)
 Link opened the usual way	فُتح الرابط بالطريقة المعتادة
+# context: LIVE host card (a LIVE watched unseen, the host's picture tapped): the button that opens the host's profile page in TikTok (#554)
+Open profile	فتح الملف الشخصي
+# context: LIVE watched unseen: what a screen reader says for the host's picture and name at the top left, which open Hushfeed's card for the host; %1$s is the host's name (#554)
+Show %1$s's profile card	عرض بطاقة الملف الشخصي لـ %1$s

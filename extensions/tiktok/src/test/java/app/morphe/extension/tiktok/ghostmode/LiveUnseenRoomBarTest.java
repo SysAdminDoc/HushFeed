@@ -372,7 +372,12 @@ public class LiveUnseenRoomBarTest {
                     ReflectionHelpers.callStaticMethod(LivePipRecord.class, "liveLink",
                             ReflectionHelpers.ClassParameter.from(Object.class, page.room)));
 
+            // A tap shows Hushfeed's card for that host, and its Open profile opens their page.
             assertTrue(pill.performClick());
+            Dialog card = LiveHostCard.shownForTests();
+            assertNotNull("the host's card", card);
+            assertNull("no screen over the room yet", Shadows.shadowOf(activity).getNextStartedActivity());
+            assertTrue(LiveHostCardTest.button(card, "Open profile").performClick());
             Intent started = Shadows.shadowOf(activity).getNextStartedActivity();
             assertEquals("https://www.tiktok.com/@extra.host", started.getDataString());
             assertTrue("nothing was sent", enter.sentWith.isEmpty());
@@ -380,6 +385,7 @@ public class LiveUnseenRoomBarTest {
         } finally {
             SettingsStatus.liveControlsEnabled = controls;
             LiveMenuSheet.dismiss();
+            LiveHostCard.dismiss();
             activity.finish();
         }
     }
@@ -442,20 +448,32 @@ public class LiveUnseenRoomBarTest {
             ViewGroup picture = (ViewGroup) pill.getChildAt(0);
             assertEquals("no TikTok image view here, so the initial", 1, picture.getChildCount());
             assertEquals("S", ((TextView) picture.getChildAt(0)).getText().toString());
-            assertEquals("Open Some Host's profile", pill.getContentDescription().toString());
+            assertEquals("Show Some Host's profile card", pill.getContentDescription().toString());
             String text = line.getText().toString();
             assertTrue(text, text.startsWith("LIVE for 2:0") && text.endsWith(" · 1.2K watching"));
 
-            // A tap opens the host's profile, and the room's held enter stays held.
+            // A tap shows the host's card and opens nothing; the card's Open profile opens their
+            // page, and the room's held enter stays held.
             assertTrue(pill.performClick());
+            Dialog card = LiveHostCard.shownForTests();
+            assertNotNull("the host's card", card);
+            assertTrue(card.isShowing());
+            assertNull("the card isn't the profile page", Shadows.shadowOf(activity).getNextStartedActivity());
+            assertTrue(LiveHostCardTest.button(card, "Open profile").performClick());
+            assertFalse("the card closes", card.isShowing());
             Intent started = Shadows.shadowOf(activity).getNextStartedActivity();
             assertEquals("https://www.tiktok.com/@some.host", started.getDataString());
             assertTrue((started.getFlags() & Intent.FLAG_ACTIVITY_NO_USER_ACTION) != 0);
             assertTrue("nothing was sent", enter.sentWith.isEmpty());
             assertEquals(1, LiveUnseen.heldForTests());
 
-            // Another screen over the room takes the bar away until the room is back.
+            // Another screen over the room takes the bar away, and the card with it, until the
+            // room is back.
+            assertTrue(pill.performClick());
+            card = LiveHostCard.shownForTests();
+            assertTrue(card.isShowing());
             LiveUnseenRoomBar.paused(activity);
+            assertFalse("the card goes with the room", card.isShowing());
             assertNull(bar(content));
             LiveUnseenRoomBar.refresh(activity, page);
             assertNull("the tick doesn't bring it back while paused", bar(content));
@@ -488,7 +506,7 @@ public class LiveUnseenRoomBarTest {
     /**
      * #554: with the LIVE controls patch in the build, the host's pill ends in the small window's
      * menu button, which opens Hushfeed's LIVE menu over the room in its own window and enters
-     * nothing. Without that patch there's no button, and the pill still opens the profile.
+     * nothing. Without that patch there's no button, and the pill still opens the host's card.
      */
     @Test public void theHostsPillOpensHushfeedsLiveMenuOnlyWithTheLiveControls() throws Exception {
         on();

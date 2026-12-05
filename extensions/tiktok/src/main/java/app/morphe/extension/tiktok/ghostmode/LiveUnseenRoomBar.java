@@ -63,8 +63,9 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * the host's picture and name and how many are watching, from the answer to the room's enter, so a
  * room Watch LIVEs unseen holds back has none of it. This draws the same from the room TikTok
  * already loaded with the feed, and sends nothing: the host's picture and name at the top left,
- * which open their profile the way a link to it does, and under them how long the LIVE has been on
- * and how many people are watching. In the small window only that line stays, beside the video.
+ * which open Hushfeed's own card for the host ({@link LiveHostCard}), and under them how long the
+ * LIVE has been on and how many people are watching. In the small window only that line stays,
+ * beside the video.
  *
  * <p>The room's own start time is read first. A room from the feed often has none until its enter
  * is answered, and then the start comes from the room's ID, which carries the time the room was
@@ -145,27 +146,33 @@ public final class LiveUnseenRoomBar {
     /** Rooms the log said where their host came from, or that none was found, once each. */
     private static final Set<String> HOST_NOTED = new HashSet<>();
 
-    /** The room's host as the bar shows them. */
+    /** The room's host as the bar and its card show them; 0 followers when the room doesn't say. */
     static final class Host {
         final String name;
         final String handle;
         final String picture;
+        final long followers;
 
         Host(String name, String handle, String picture) {
+            this(name, handle, picture, 0);
+        }
+
+        Host(String name, String handle, String picture, long followers) {
             this.name = name;
             this.handle = handle;
             this.picture = picture;
+            this.followers = Math.max(0, followers);
         }
 
         @Override public boolean equals(Object other) {
             if (!(other instanceof Host)) return false;
             Host host = (Host) other;
             return name.equals(host.name) && Objects.equals(handle, host.handle)
-                    && Objects.equals(picture, host.picture);
+                    && Objects.equals(picture, host.picture) && followers == host.followers;
         }
 
         @Override public int hashCode() {
-            return Objects.hash(name, handle, picture);
+            return Objects.hash(name, handle, picture, followers);
         }
     }
 
@@ -243,6 +250,7 @@ public final class LiveUnseenRoomBar {
     static void paused(Activity activity) {
         pausedOn = new WeakReference<>(activity);
         LiveMenuSheet.dismiss();
+        LiveHostCard.dismiss();
         if (!inPictureInPicture(activity)) remove();
     }
 
@@ -256,8 +264,11 @@ public final class LiveUnseenRoomBar {
         drawnHost = null;
         drawnRoom = new WeakReference<>(null);
         drawnSmall = null;
-        // Its menu acts on the room the bar showed, which has left the screen.
-        if (bar != null) LiveMenuSheet.dismiss();
+        // Its menu and its host's card act on the room the bar showed, which has left the screen.
+        if (bar != null) {
+            LiveMenuSheet.dismiss();
+            LiveHostCard.dismiss();
+        }
         if (bar != null && bar.getParent() instanceof ViewGroup) ((ViewGroup) bar.getParent()).removeView(bar);
     }
 
@@ -319,7 +330,14 @@ public final class LiveUnseenRoomBar {
         if (owner == null) return null;
         String handle = Reflect.string(owner, "getUsername", "username");
         String name = Reflect.firstNonBlank(Reflect.string(owner, "getNickName", "nickName"), handle);
-        return name == null ? null : new Host(name, handle, picture(owner));
+        return name == null ? null : new Host(name, handle, picture(owner), followers(owner));
+    }
+
+    /** The follower count the LIVE user came with (its follow_info), or 0 when it has none. */
+    private static long followers(Object owner) {
+        Object info = Reflect.property(owner, "getFollowInfo", "followInfo");
+        Object count = Reflect.property(info, "getFollowerCount", "followerCount");
+        return count instanceof Number ? ((Number) count).longValue() : 0;
     }
 
     /**
@@ -445,7 +463,9 @@ public final class LiveUnseenRoomBar {
             JSONArray urls = avatar == null ? null : avatar.optJSONArray("url_list");
             List<Object> list = new ArrayList<>();
             for (int i = 0; urls != null && i < urls.length(); i++) list.add(urls.opt(i));
-            return new Host(name.trim(), handle == null ? null : handle.trim(), secure(list));
+            JSONObject follow = owner.optJSONObject("follow_info");
+            long followers = follow == null ? 0 : follow.optLong("follower_count", 0);
+            return new Host(name.trim(), handle == null ? null : handle.trim(), secure(list), followers);
         } catch (JSONException unreadable) {
             return null;
         }
@@ -659,20 +679,31 @@ public final class LiveUnseenRoomBar {
     }
 
     /**
-     * Opens the host's profile page, not the profile card a room TikTok entered shows (#554). That
-     * card is built on the room's DataChannel, which only the enter fills, and the first thing it
-     * does is ask TikTok's LIVE server for {@code /webcast/room/profile_card/} with the room's ID,
-     * the host's ID and the viewer's own account, then log {@code livesdk_live_profile_card_show}
-     * for the room: a request only someone in the room makes. The page asks for the profile with
-     * no room attached, and Ghost mode's profile visit switch covers it.
+     * Opens Hushfeed's own card for the host over the room, not the profile card a room TikTok
+     * entered shows (#554). That card is built on the room's DataChannel, which only the enter
+     * fills, and the first thing it does is ask TikTok's LIVE server for
+     * {@code /webcast/room/profile_card/} with the room's ID, the host's ID and the viewer's own
+     * account, then log {@code livesdk_live_profile_card_show} for the room: a request only someone
+     * in the room makes. Hushfeed's card shows what the room already holds and sends nothing.
      */
     private static void openHost(View pill) {
         Host host = drawnHost;
-        Intent intent = profileIntent(pill.getContext(), host == null ? null : host.handle);
-        if (intent == null) return;
+        if (host == null || LiveHostCard.username(host) == null) return;
+        Context context = pill.getContext();
+        if (!(context instanceof Activity)) return;
         pill.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+        LiveHostCard.showOver((Activity) context, host);
+    }
+
+    /**
+     * Opens {@code handle}'s profile page in TikTok, the host card's Open profile. The page asks
+     * for the profile with no room attached, and Ghost mode's profile visit switch covers it.
+     */
+    static void openProfile(Context context, String handle) {
+        Intent intent = profileIntent(context, handle);
+        if (intent == null) return;
         try {
-            pill.getContext().startActivity(intent);
+            context.startActivity(intent);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not open the LIVE host's profile", failure);
         }
@@ -803,9 +834,9 @@ public final class LiveUnseenRoomBar {
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
         ((TextView) pill.getChildAt(1)).setText(host.name);
-        boolean opens = BioMentions.profileLink(host.handle) != null;
+        boolean opens = LiveHostCard.username(host) != null;
         pill.setClickable(opens);
-        pill.setContentDescription(opens ? L10n.f(context, "Open %1$s's profile", host.name) : host.name);
+        pill.setContentDescription(opens ? L10n.f(context, "Show %1$s's profile card", host.name) : host.name);
     }
 
     /** The first letter of the host's name, shown until or instead of their picture. */
@@ -818,7 +849,7 @@ public final class LiveUnseenRoomBar {
      * TikTok's own image view loading {@code url}, or null when there's no picture or this TikTok
      * has no such view; the initial shows then.
      */
-    private static View pictureView(Context context, String url) {
+    static View pictureView(Context context, String url) {
         if (url == null || noImageView) return null;
         try {
             Object view = Class.forName(IMAGE_VIEW, true, context.getClassLoader())

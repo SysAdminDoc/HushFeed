@@ -3236,7 +3236,6 @@ Show how long a LIVE has been on	LIVE-ın nə qədər davam etdiyini göstər
 Adds a small line to LIVE rooms with how long the host has been live, counted from when the room started. With the room ID on too, it goes under that. Tap the line to shrink it to a dot.	LIVE otaqlarına aparıcının nə qədər vaxtdır canlı yayımda olduğunu göstərən kiçik bir sətir əlavə edir, otağın başladığı andan hesablanır. Otaq ID-si də açıqdırsa, onun altında görünür. Sətri nöqtəyə kiçiltmək üçün ona toxunun.
 LIVE for %1$s	LIVE müddəti %1$s
 %1$s watching	%1$s izləyir
-Open %1$s's profile	%1$s profilini aç
 Show exact LIVE battle scores	Dəqiq LIVE döyüş xallarını göstər
 In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.	LIVE döyüşündə TikTok izləyicilərin gördüyü böyük xalları məhdudlaşdırır, aparıcı isə tam rəqəmi görür. Bu, döyüş panelində və birgə aparıcı pəncərələrində tam xalı göstərir.
 Start LIVEs at	LIVE-ları bu keyfiyyətdə başlat
@@ -3854,3 +3853,7 @@ Open shared links privately	Paylaşılan linkləri gizli açın
 A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.	Başqa tətbiqdən açdığınız TikTok linki onu kimin paylaşdığını göstərən hissələri itirir, beləliklə TikTok kimin paylaşımını açdığınızı bilmir. Qısa linklər əvvəlcə bu telefonda, hesabınız olmadan açılır. Xəyal rejimi açıq olmalıdır.
 # context: Toast, Open shared links privately: a short TikTok link couldn't be opened on the phone, so TikTok opened it itself, the way it does without the switch (#613)
 Link opened the usual way	Link adi qaydada açıldı
+# context: LIVE host card (a LIVE watched unseen, the host's picture tapped): the button that opens the host's profile page in TikTok (#554)
+Open profile	Profili aç
+# context: LIVE watched unseen: what a screen reader says for the host's picture and name at the top left, which open Hushfeed's card for the host; %1$s is the host's name (#554)
+Show %1$s's profile card	%1$s profil kartını göstər

@@ -3064,7 +3064,6 @@ Show how long a LIVE has been on,Hiện LIVE đã phát được bao lâu
 "Adds a small line to LIVE rooms with how long the host has been live, counted from when the room started. With the room ID on too, it goes under that. Tap the line to shrink it to a dot.","Thêm một dòng nhỏ vào phòng LIVE cho biết chủ phòng đã phát trực tiếp bao lâu, tính từ lúc phòng bắt đầu. Nếu ID phòng cũng đang bật, dòng này nằm bên dưới. Nhấn vào dòng để thu nhỏ thành một chấm."
 LIVE for %1$s,Đã LIVE %1$s
 %1$s watching,%1$s người xem
-Open %1$s's profile,Mở hồ sơ của %1$s
 Show exact LIVE battle scores,Hiện điểm đấu LIVE chính xác
 "In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.","Trong một trận đấu LIVE, TikTok giới hạn điểm số lớn mà người xem thấy, còn chủ phòng thấy con số đầy đủ. Tùy chọn này hiện điểm đầy đủ trên thanh trận đấu và trong cửa sổ đồng chủ phòng."
 Start LIVEs at,Bắt đầu LIVE ở chất lượng
@@ -3408,3 +3407,5 @@ Schedule posts,Lên lịch bài đăng
 Open shared links privately,Mở liên kết được chia sẻ một cách riêng tư
 "A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.","Liên kết TikTok bạn mở từ ứng dụng khác sẽ mất những phần cho biết ai đã chia sẻ, nên TikTok không biết bạn đã mở lượt chia sẻ của ai. Liên kết rút gọn được mở trên điện thoại này trước, không dùng tài khoản của bạn. Yêu cầu bật Chế độ ẩn danh."
 Link opened the usual way,Đã mở liên kết theo cách thường
+Open profile,Mở hồ sơ
+Show %1$s's profile card,Hiện thẻ hồ sơ của %1$s

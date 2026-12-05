@@ -3239,7 +3239,6 @@ Show how long a LIVE has been on	Показване от колко време �
 Adds a small line to LIVE rooms with how long the host has been live, counted from when the room started. With the room ID on too, it goes under that. Tap the line to shrink it to a dot.	Добавя малък ред в LIVE стаите с това от колко време водещият е на живо, броено от началото на стаята. Ако и ID на стаята е включено, редът е под него. Докосни реда, за да го смалиш до точка.
 LIVE for %1$s	На живо от %1$s
 %1$s watching	%1$s гледат
-Open %1$s's profile	Отвори профила на %1$s
 Show exact LIVE battle scores	Показване на точните резултати в LIVE битките
 In a LIVE battle, TikTok caps the big scores viewers see while the host sees the whole number. This shows the whole score in the battle bar and the co-host windows.	В LIVE битка TikTok съкращава големите резултати, които зрителите виждат, а водещият вижда цялото число. Това показва целия резултат в лентата на битката и в прозорците на съводещите.
 Start LIVEs at	Пускане на LIVE в качество
@@ -3857,3 +3856,7 @@ Open shared links privately	Отваряне на споделени линко�
 A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.	TikTok линк, който отваряш от друго приложение, губи частите, които казват кой го е споделил, така че TikTok не научава чие споделяне си отворил. Кратките линкове се отварят първо на този телефон, без профила ти. Изисква включен „Режим призрак“.
 # context: Toast, Open shared links privately: a short TikTok link couldn't be opened on the phone, so TikTok opened it itself, the way it does without the switch (#613)
 Link opened the usual way	Линкът е отворен по обичайния начин
+# context: LIVE host card (a LIVE watched unseen, the host's picture tapped): the button that opens the host's profile page in TikTok (#554)
+Open profile	Отвори профила
+# context: LIVE watched unseen: what a screen reader says for the host's picture and name at the top left, which open Hushfeed's card for the host; %1$s is the host's name (#554)
+Show %1$s's profile card	Покажи профилната карта на %1$s

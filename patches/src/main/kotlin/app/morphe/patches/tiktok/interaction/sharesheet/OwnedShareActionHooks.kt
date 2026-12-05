@@ -56,12 +56,21 @@ private const val TEXT = "Landroid/widget/TextView;"
 private const val TUX_ICON = "Lcom/bytedance/tux/icon/TuxIconView;"
 private const val RESOURCES = "Landroid/content/res/Resources;"
 private val CLICK_PARAMETERS = listOf(CONTEXT, BASE_PACKAGE)
+/** 48.1.3's action interface takes the package first. */
+private val PACKAGE_FIRST_CLICK_PARAMETERS = listOf(BASE_PACKAGE, CONTEXT)
 
+private fun Method.clickParameters(): List<String>? = parameterTypes.map(CharSequence::toString)
+    .takeIf { it == CLICK_PARAMETERS || it == PACKAGE_FIRST_CLICK_PARAMETERS }
+
+/**
+ * The Report carrier's full constructor: (Aweme, panel, String, String, Activity, Fragment), and on
+ * 48.1.3 a trailing boolean the story panel sets (Kotlin's default bridge passes false).
+ */
 internal fun Method.isReportActionConstructor(): Boolean {
     val parameters = parameterTypes.map(CharSequence::toString)
-    return name == "<init>" && returnType == "V" && parameters.size == 6 &&
+    return name == "<init>" && returnType == "V" && (parameters.size == 6 || parameters.size == 7 && parameters[6] == "Z") &&
         parameters[0] == AWEME && parameters[1].startsWith("L") &&
-        parameters.drop(2) == listOf(STRING, STRING, ACTIVITY, "Landroidx/fragment/app/Fragment;")
+        parameters.subList(2, 6) == listOf(STRING, STRING, ACTIVITY, "Landroidx/fragment/app/Fragment;")
 }
 
 private fun Method.constantString(value: String): Boolean {
@@ -103,12 +112,12 @@ internal fun ClassDef.reportLabel(helper: Method): Method {
 /** The real Report click invokes its own report implementation; shared dispatch methods don't. */
 internal fun ClassDef.reportClick(): Method = methods.single { method ->
     AccessFlags.PUBLIC.isSet(method.accessFlags) && !AccessFlags.STATIC.isSet(method.accessFlags) &&
-        method.returnType == "V" && method.parameterTypes.map(CharSequence::toString) == CLICK_PARAMETERS &&
+        method.returnType == "V" && method.clickParameters() != null &&
         method.implementation?.instructions?.any { instruction ->
             if (instruction.opcode != Opcode.INVOKE_VIRTUAL && instruction.opcode != Opcode.INVOKE_VIRTUAL_RANGE) false
             else instruction.getReference<MethodReference>()?.let { called ->
                 called.definingClass == type && called.returnType == "V" &&
-                    called.parameterTypes.map(CharSequence::toString) == CLICK_PARAMETERS &&
+                    called.parameterTypes.map(CharSequence::toString) == method.clickParameters() &&
                     called.name != method.name
             } == true
         } == true
@@ -126,7 +135,6 @@ internal fun ClassDef.isNativeReportAction(): Boolean {
 internal object NativeReportActionFingerprint : Fingerprint(
     name = "<init>",
     returnType = "V",
-    parameters = listOf(AWEME, "L", STRING, STRING, ACTIVITY, "Landroidx/fragment/app/Fragment;"),
     filters = listOf(fieldAccess(opcode = Opcode.IPUT_OBJECT, type = AWEME)),
     custom = { method, classDef -> method.isReportActionConstructor() && classDef.isNativeReportAction() },
 )
@@ -147,7 +155,11 @@ internal fun MutableMethod.answerOwnedShareObject(member: String, resultType: St
 internal fun MutableMethod.takeOwnedShareClick() {
     guardAtEntry(
         BLOCK,
-        "invoke-static/range { p0 .. p2 }, $OWNED_SHARE_ACTIONS->click($OBJECT$CONTEXT$OBJECT)Z",
+        if (clickParameters() == PACKAGE_FIRST_CLICK_PARAMETERS) {
+            "invoke-static/range { p0 .. p2 }, $OWNED_SHARE_ACTIONS->clickPackageFirst($OBJECT$OBJECT$CONTEXT)Z"
+        } else {
+            "invoke-static/range { p0 .. p2 }, $OWNED_SHARE_ACTIONS->click($OBJECT$CONTEXT$OBJECT)Z"
+        },
         "return-void",
     )
 }
@@ -360,7 +372,9 @@ internal fun Method.withOwnedShareBody(action: ClassDef): MutableMethod {
     val constructor = action.methods.single { it.isReportActionConstructor() }
     check(AccessFlags.STATIC.isSet(accessFlags) && returnType == OBJECT &&
         parameterTypes.map(CharSequence::toString) == listOf(ACTIVITY, OBJECT)) { "$BLOCK: invalid native factory" }
-    return cloneMutable(additionalRegisters = 7).apply {
+    // 48.1.3's trailing story panel flag goes in false, as TikTok's own default bridge passes it.
+    val last = constructor.parameterTypes.size
+    return cloneMutable(additionalRegisters = last + 1).apply {
         addInstructions(
             0,
             """
@@ -372,7 +386,8 @@ internal fun Method.withOwnedShareBody(action: ClassDef): MutableMethod {
                 move-object v4, v3
                 move-object/from16 v5, p0
                 const/4 v6, 0x0
-                invoke-direct/range { v0 .. v6 }, ${action.type}-><init>(${constructor.parameterTypes.joinToString("")})V
+                ${if (last == 7) "const/4 v7, 0x0" else ""}
+                invoke-direct/range { v0 .. v$last }, ${action.type}-><init>(${constructor.parameterTypes.joinToString("")})V
                 return-object v0
             """,
         )

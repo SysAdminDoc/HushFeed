@@ -65,6 +65,11 @@ public final class OwnedShareActions {
                 || ShareLiveQuality.click(action, context, sharePackage);
     }
 
+    /** {@link #click} for a click that takes the share package before the context (48.1.3). */
+    public static boolean clickPackageFirst(Object action, Object sharePackage, Context context) {
+        return click(action, context, sharePackage);
+    }
+
     /**
      * The key a native action binder looks up in its framed-icon list, read for that test alone.
      * TikTok draws its themed circle and icon only for a key on the list and a bare drawable for

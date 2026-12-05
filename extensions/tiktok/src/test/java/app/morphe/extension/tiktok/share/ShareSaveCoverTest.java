@@ -192,6 +192,15 @@ public class ShareSaveCoverTest {
         assertEquals(1, saved.size());
     }
 
+    @Test public void aPackageFirstTapIsTheSameTap() {
+        AwemeSharePackage sheet = sheet("8");
+        Object button = ShareSaveCover.actions(sheet, row()).get(2);
+        assertTrue(OwnedShareActions.clickPackageFirst(button, sheet, activity));
+        assertEquals(List.of(sheet.aweme), saved);
+        assertFalse("TikTok's own Report keeps its click",
+                OwnedShareActions.clickPackageFirst(new Action("report"), sheet, activity));
+    }
+
     @Test public void theIconIsDrawnOnlyOnTheButton() {
         Object button = ShareSaveCover.actions(sheet("10"), row()).get(2);
         ImageView image = new ImageView(activity);

@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.interaction.sharesheet
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.util.addInstructions
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -103,8 +104,14 @@ class OwnedShareActionAnchorsTest {
             val call = code[0].getReference<MethodReference>()!!
             val registers = code[0] as RegisterRangeInstruction
             assertEquals(OWNED_SHARE_ACTIONS, call.definingClass)
-            assertEquals(listOf("Ljava/lang/Object;", "Landroid/content/Context;", "Ljava/lang/Object;"),
+            // 48.1.3's click takes the package first, so its hook hands them on in that order.
+            val packageFirst = original.parameterTypes.first().toString() == BASE
+            assertEquals(if (packageFirst) "clickPackageFirst" else "click", call.name)
+            assertEquals(
+                if (packageFirst) listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Landroid/content/Context;")
+                else listOf("Ljava/lang/Object;", "Landroid/content/Context;", "Ljava/lang/Object;"),
                 call.parameterTypes.map(CharSequence::toString))
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(click).filter { it.index < 5 })
             assertEquals(3, registers.registerCount)
             assertEquals(click.implementation!!.registerCount - 3, registers.startRegister)
             assertEquals(Opcode.RETURN_VOID, code[3].opcode)
@@ -288,7 +295,7 @@ class OwnedShareActionAnchorsTest {
             assertEquals(5, (code[6] as TwoRegisterInstruction).registerA)
             assertEquals(total - 2, (code[6] as TwoRegisterInstruction).registerB)
             val constructor = code.single { it.opcode == Opcode.INVOKE_DIRECT_RANGE }
-            assertEquals(7, (constructor as RegisterRangeInstruction).registerCount)
+            assertEquals(found.constructor.parameterTypes.size + 1, (constructor as RegisterRangeInstruction).registerCount)
             assertEquals(found.action.type, constructor.getReference<MethodReference>()!!.definingClass)
             assertEquals("<init>", constructor.getReference<MethodReference>()!!.name)
             assertEquals(found.constructor.parameterTypes.map(CharSequence::toString),

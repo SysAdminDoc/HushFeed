@@ -70,6 +70,33 @@ class GridSortAnchorsTest {
         }
     }
 
+    /**
+     * Sort pinned videos with the rest (#449) finds TikTok's pinned videos by the post's isTop
+     * getter and places them by its post time or play count. Each declared build keeps the getters
+     * the extension calls by name.
+     */
+    @Test
+    fun `each declared build's posts carry the pinned flag and the keys the sort reads`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val aweme = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
+                .first { it.type == "Lcom/ss/android/ugc/aweme/feed/model/Aweme;" }
+            for ((name, returns) in listOf(
+                "getIsTop" to "I",
+                "getCreateTime" to "J",
+                "getStatistics" to "Lcom/ss/android/ugc/aweme/feed/model/AwemeStatistics;",
+            )) {
+                val getters = aweme.methods.filter {
+                    it.name == name && it.parameterTypes.isEmpty() && it.returnType == returns &&
+                        AccessFlags.PUBLIC.isSet(it.accessFlags) && !AccessFlags.STATIC.isSet(it.accessFlags)
+                }
+                assertEquals("$version: Aweme.$name()$returns", 1, getters.size)
+            }
+        }
+    }
+
     @Test
     fun `the hooks assemble on each declared build and hand the sorted list on`() {
         Fixtures.forEachDeclared { apk ->

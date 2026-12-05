@@ -1551,7 +1551,8 @@ public final class GridSort {
 
     static List<?> sorted(List<?> list, String order) {
         try {
-            if (list == null || list.size() < 2 || OFF.equals(order)) return list;
+            if (list == null || list.size() < 2) return list;
+            if (OFF.equals(order)) return Settings.SORT_PINNED_WITH_REST.get() ? pinnedInPlace(list) : list;
             Comparator<Object> by = comparator(order);
             if (by == null) return list;
             return sort(list, by);
@@ -1559,6 +1560,49 @@ public final class GridSort {
             Logger.printException(() -> "Could not sort a grid", ex);
             return list;
         }
+    }
+
+    /**
+     * TikTok's own order with the pinned videos it put at the top moved to where that order puts
+     * them (#449), for Sort pinned videos with the rest under Original order, which used to leave
+     * them at the top. The order is read off the videos after them: newest first (TikTok's
+     * Latest), oldest first, or most viewed first (Popular). A list whose pinned videos don't all
+     * lead it, or whose other videos follow none of those orders, stays as TikTok has it.
+     */
+    static List<?> pinnedInPlace(List<?> list) {
+        int lead = 0;
+        while (lead < list.size() && pinnedVideo(list.get(lead))) lead++;
+        if (lead == 0 || lead == list.size()) return list;
+        List<?> rest = list.subList(lead, list.size());
+        for (Object item : rest) {
+            if (pinnedVideo(item)) return list;
+        }
+        List<Comparator<Object>> orders = new ArrayList<>();
+        orders.add(byLong(GridSort::created, true));
+        orders.add(byLong(GridSort::created, false));
+        orders.add(byLong(GridSort::views, true));
+        for (Comparator<Object> by : orders) {
+            if (!inOrder(rest, by)) continue;
+            List<Object> out = new ArrayList<>(rest);
+            out.addAll(list.subList(0, lead));
+            // Stable, and the rest is already in this order: it keeps its places, and the pinned
+            // videos go in where they fit, after any video that ties with them.
+            Collections.sort(out, by);
+            return out;
+        }
+        return list;
+    }
+
+    /** A video pinned to its profile, not a collection folder's header row. */
+    private static boolean pinnedVideo(Object item) {
+        return !GridPicker.wrapsPost(item) && isPinned(item);
+    }
+
+    private static boolean inOrder(List<?> list, Comparator<Object> by) {
+        for (int i = 1; i < list.size(); i++) {
+            if (by.compare(list.get(i - 1), list.get(i)) > 0) return false;
+        }
+        return true;
     }
 
     /**

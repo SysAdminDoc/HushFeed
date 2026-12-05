@@ -216,6 +216,46 @@ public class GridSortTest {
         assertEquals("apecdfb", order("newest", grid()));
     }
 
+    private static Post video(String id, long created, long views, boolean pinned) {
+        return new Post(id, created, 10_000, views, 1, pinned);
+    }
+
+    /**
+     * Under Original order the switch used to do nothing, so pinned videos stayed at the top
+     * (#449). They now go where TikTok's own order puts them, read off the videos after them.
+     */
+    @Test public void pinnedVideosTakeTheirPlaceInTikToksOwnOrderToo() {
+        Settings.SORT_PINNED_WITH_REST.save(true);
+        List<Aweme> latest = new ArrayList<>(Arrays.asList(video("a", 100, 5, true), video("p", 50, 5, true),
+                video("e", 900, 1, false), video("c", 300, 9, false), video("f", 200, 2, false),
+                video("x", 80, 7, false), video("y", 20, 3, false)));
+        assertEquals("TikTok's Latest", "ecfaxpy", order("off", latest));
+        List<Aweme> oldest = new ArrayList<>(Arrays.asList(video("a", 100, 5, true), video("p", 50, 5, true),
+                video("y", 20, 3, false), video("x", 80, 7, false), video("f", 200, 2, false),
+                video("c", 300, 9, false)));
+        assertEquals("TikTok's Oldest", "ypxafc", order("off", oldest));
+        List<Aweme> popular = new ArrayList<>(Arrays.asList(video("a", 100, 50, true), video("p", 50, 5, true),
+                video("c", 300, 90, false), video("x", 80, 70, false), video("f", 200, 20, false),
+                video("y", 20, 3, false)));
+        assertEquals("TikTok's Popular", "cxafpy", order("off", popular));
+    }
+
+    @Test public void pinnedVideosStayWhereTikTokHasThemWhenItsOrderIsUnclear() {
+        Settings.SORT_PINNED_WITH_REST.save(true);
+        List<Aweme> mixed = new ArrayList<>(Arrays.asList(video("a", 100, 5, true),
+                video("c", 300, 1, false), video("x", 80, 9, false), video("f", 200, 4, false)));
+        assertSame("the rest follows no order TikTok has", mixed, GridSort.data(null, mixed));
+        List<Aweme> notOnTop = new ArrayList<>(Arrays.asList(video("e", 900, 1, false),
+                video("a", 100, 5, true), video("c", 300, 9, false)));
+        assertSame("TikTok didn't put the pinned video on top", notOnTop, GridSort.data(null, notOnTop));
+        List<Aweme> allPinned = new ArrayList<>(Arrays.asList(video("a", 100, 5, true), video("p", 50, 5, true)));
+        assertSame(allPinned, GridSort.data(null, allPinned));
+        Settings.SORT_PINNED_WITH_REST.save(false);
+        List<Aweme> latest = new ArrayList<>(Arrays.asList(video("a", 100, 5, true),
+                video("e", 900, 1, false), video("c", 300, 9, false)));
+        assertSame("the switch off leaves Original order alone", latest, GridSort.data(null, latest));
+    }
+
     /** The video page a cell opens swipes in the grid's order, so where pinned videos sit carries over. */
     @Test public void sortPinnedWithRestCarriesIntoTheVideoPage() {
         String[] played = new String[2];

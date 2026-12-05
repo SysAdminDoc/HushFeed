@@ -19,6 +19,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.junit.Assert.assertEquals
@@ -30,8 +31,8 @@ import org.junit.Test
 private const val FILTER = "Lapp/morphe/extension/tiktok/inbox/InboxFilter;"
 
 /**
- * What the two stories tray switches of #449 hook, held to each declared build: the binds of the
- * tray's two LIVE cells and of its Widget cell. Each cell goes to the extension before TikTok binds
+ * What the stories tray switches of #449 hook, held to each declared build: the binds of the
+ * tray's two LIVE cells, its Widget cell and its Thoughts cell. Each cell goes to the extension before TikTok binds
  * it, the LIVE ones with the item, and TikTok's own bind follows untouched.
  */
 class InboxTrayCellsAnchorsTest {
@@ -39,13 +40,18 @@ class InboxTrayCellsAnchorsTest {
         INBOX_LIVE_CELL to InboxLiveBindFingerprint,
         INBOX_LIVE_DOUBLE_CELL to InboxLiveDoubleBindFingerprint,
     )
+    /** The tray cells that go over without their item. */
+    private val singleCells = listOf(
+        WIDGET_GUIDE_CELL to StoryWidgetGuideBindFingerprint,
+        THOUGHT_INBOX_CELL to ThoughtInboxBindFingerprint,
+    )
 
     @Test
-    fun `each declared build has the three cells and each fingerprint takes exactly its bind`() {
+    fun `each declared build has the tray's cells and each fingerprint takes exactly its bind`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val classes = classesOf(apk)
-            for ((type, fingerprint) in liveCells + (WIDGET_GUIDE_CELL to StoryWidgetGuideBindFingerprint)) {
+            for ((type, fingerprint) in liveCells + singleCells) {
                 val bind = bindOf(version, classes, type, fingerprint)
                 assertFalse("$version: $type's bind is static", AccessFlags.STATIC.isSet(bind.accessFlags))
                 assertEquals("$version: $type", 1, bind.parameterTypes.size)
@@ -104,6 +110,43 @@ class InboxTrayCellsAnchorsTest {
             assertEquals(listOf("Ljava/lang/Object;"), call.parameterTypes.map(CharSequence::toString))
             assertEquals(1, (first as FiveRegisterInstruction).registerCount)
             assertEquals(body.registerCount - 2, first.registerC)
+        }
+    }
+
+    /**
+     * #449: a Thoughts circle in the Inbox tray goes to the extension before TikTok binds it. Its
+     * bind has a frame too big for a plain call to name the cell, so the cell is first copied into
+     * a local, which nothing holds yet at the top of the method.
+     */
+    @Test
+    fun `the Thoughts cell goes to the extension first and its bind keeps its body`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val native = bindOf(version, classesOf(apk), THOUGHT_INBOX_CELL, ThoughtInboxBindFingerprint)
+            val body = native.implementation!!
+            val before = body.instructions.filter { it.opcode != Opcode.NOP }
+            val method = MutableMethod(native)
+            method.reportThoughtBind("Hide inbox items")
+            val after = method.implementation!!.instructions.filter { it.opcode != Opcode.NOP }
+            val call = after.indexOfFirst { it.opcode == Opcode.INVOKE_STATIC }
+            assertTrue("$version: the call comes first, after at most one copy", call in 0..1)
+            assertEquals("$version: TikTok's bind follows untouched", before.map { it.opcode }, after.drop(call + 1).map { it.opcode })
+            val invoke = after[call]
+            val target = invoke.getReference<MethodReference>()!!
+            assertEquals(FILTER, target.definingClass)
+            assertEquals("onThoughtCellBound", target.name)
+            assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+            assertEquals("$version: only the cell goes over", 1, (invoke as FiveRegisterInstruction).registerCount)
+            val self = body.registerCount - 2
+            if (call == 0) {
+                assertEquals(self, invoke.registerC)
+            } else {
+                val copy = after[0]
+                assertEquals(Opcode.MOVE_OBJECT_FROM16, copy.opcode)
+                assertEquals("$version: the copy reads this", self, (copy as TwoRegisterInstruction).registerB)
+                assertEquals(copy.registerA, invoke.registerC)
+                assertTrue("$version: the copy lands in a local", copy.registerA < body.registerCount - 2)
+            }
         }
     }
 
@@ -375,7 +418,7 @@ class InboxTrayCellsAnchorsTest {
     }
 
     private val cellTypes = setOf(
-        INBOX_LIVE_CELL, INBOX_LIVE_DOUBLE_CELL, WIDGET_GUIDE_CELL, STORY_INBOX_CELL, STORY_SKYLIGHT_CELL,
+        INBOX_LIVE_CELL, INBOX_LIVE_DOUBLE_CELL, WIDGET_GUIDE_CELL, THOUGHT_INBOX_CELL, STORY_INBOX_CELL, STORY_SKYLIGHT_CELL,
     ) + FOLLOWING_LIVE_CELLS
 
     /** The cells and the two story viewers' models, then each class a cell casts its item to and that class's superclasses. */

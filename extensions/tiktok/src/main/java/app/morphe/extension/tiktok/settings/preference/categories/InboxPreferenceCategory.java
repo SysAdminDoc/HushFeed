@@ -45,6 +45,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.inboxSuggestedLivesEnabled
                 || SettingsStatus.inboxSuggestedStoriesEnabled
                 || SettingsStatus.inboxWidgetGuideEnabled
+                || SettingsStatus.inboxThoughtsEnabled
                 || SettingsStatus.storyTrayLayoutEnabled
                 || SettingsStatus.storyRingColorEnabled
                 || SettingsStatus.chatDeclutterEnabled
@@ -247,6 +248,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     "Hide the Widget circle",
                     "The Widget circle at the end of the stories tray goes. TikTok's home screen widget still works.",
                     Settings.HIDE_INBOX_WIDGET_GUIDE
+            ));
+        }
+        if (SettingsStatus.inboxThoughtsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide Thoughts in the Inbox",
+                    "The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.",
+                    Settings.HIDE_INBOX_THOUGHTS
             ));
         }
         if (SettingsStatus.storyTrayLayoutEnabled) {

@@ -223,6 +223,7 @@ public class InboxTrayCellsTest {
         Settings.HIDE_INBOX_SUGGESTED_LIVES.resetToDefault();
         Settings.HIDE_INBOX_SUGGESTED_STORIES.resetToDefault();
         Settings.HIDE_INBOX_WIDGET_GUIDE.resetToDefault();
+        Settings.HIDE_INBOX_THOUGHTS.resetToDefault();
         owner.close();
     }
 
@@ -456,23 +457,66 @@ public class InboxTrayCellsTest {
         assertRestored(widget);
     }
 
+    @Test public void aThoughtsCircleStaysUntilTheSwitchIsOn() {
+        assertFalse(Settings.HIDE_INBOX_THOUGHTS.defaultValue);
+        View thought = tray.getChildAt(1);
+        InboxFilter.onThoughtCellBound(new Cell(thought));
+        layOut();
+        assertEquals(View.VISIBLE, thought.getVisibility());
+        assertEquals(CELL_WIDTH, thought.getWidth());
+        assertTrue(String.join(" ", HookStatus.report()).contains("inbox thoughts: 1 found, 0 missing"));
+    }
+
+    @Test public void aThoughtsCircleGivesUpItsPlaceAndComesBack() {
+        Settings.HIDE_INBOX_THOUGHTS.save(true);
+        View thought = tray.getChildAt(1);
+        Cell cell = new Cell(thought);
+        InboxFilter.onThoughtCellBound(cell);
+        layOut();
+        assertCollapsed(thought);
+        assertRestored(tray.getChildAt(0));
+        assertRestored(tray.getChildAt(2));
+
+        Settings.HIDE_INBOX_THOUGHTS.save(false);
+        InboxFilter.onThoughtCellBound(cell);
+        layOut();
+        assertRestored(thought);
+    }
+
+    @Test public void aThoughtsCellWithNoViewIsLeftAndCounted() {
+        Settings.HIDE_INBOX_THOUGHTS.save(true);
+        InboxFilter.onThoughtCellBound(new Object());
+        assertEquals(1, HookStatus.missing("inbox thoughts").size());
+        for (int index = 0; index < tray.getChildCount(); index++) {
+            assertEquals(View.VISIBLE, tray.getChildAt(index).getVisibility());
+        }
+    }
+
     @Test public void theInboxPageCarriesEachRowOnlyWhereItsBindWasHooked() {
         boolean inbox = SettingsStatus.inboxFilterEnabled;
         boolean lives = SettingsStatus.inboxSuggestedLivesEnabled;
         boolean widget = SettingsStatus.inboxWidgetGuideEnabled;
+        boolean thoughts = SettingsStatus.inboxThoughtsEnabled;
         String livesTitle = "Hide LIVEs from accounts you don't follow";
         String widgetTitle = "Hide the Widget circle";
+        String thoughtsTitle = "Hide Thoughts in the Inbox";
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
             var activity = controller.get();
             Utils.setContext(activity);
             SettingsStatus.inboxFilterEnabled = true;
             SettingsStatus.inboxSuggestedLivesEnabled = false;
             SettingsStatus.inboxWidgetGuideEnabled = false;
+            SettingsStatus.inboxThoughtsEnabled = false;
             PreferenceScreen without = activity.getPreferenceManager().createPreferenceScreen(activity);
             new InboxPreferenceCategory(activity, without);
             assertNull(byTitle(without, livesTitle));
             assertNull(byTitle(without, widgetTitle));
+            assertNull(byTitle(without, thoughtsTitle));
 
+            SettingsStatus.inboxFilterEnabled = false;
+            SettingsStatus.inboxThoughtsEnabled = true;
+            assertTrue("the Thoughts row alone brings up the Inbox page", InboxPreferenceCategory.isAvailable());
+            SettingsStatus.inboxFilterEnabled = true;
             SettingsStatus.inboxSuggestedLivesEnabled = true;
             SettingsStatus.inboxWidgetGuideEnabled = true;
             PreferenceScreen with = activity.getPreferenceManager().createPreferenceScreen(activity);
@@ -483,10 +527,14 @@ public class InboxTrayCellsTest {
             Preference widgetRow = byTitle(with, widgetTitle);
             assertNotNull(widgetRow);
             assertEquals(Settings.HIDE_INBOX_WIDGET_GUIDE.key, widgetRow.getKey());
+            Preference thoughtsRow = byTitle(with, thoughtsTitle);
+            assertNotNull(thoughtsRow);
+            assertEquals(Settings.HIDE_INBOX_THOUGHTS.key, thoughtsRow.getKey());
         } finally {
             SettingsStatus.inboxFilterEnabled = inbox;
             SettingsStatus.inboxSuggestedLivesEnabled = lives;
             SettingsStatus.inboxWidgetGuideEnabled = widget;
+            SettingsStatus.inboxThoughtsEnabled = thoughts;
         }
     }
 

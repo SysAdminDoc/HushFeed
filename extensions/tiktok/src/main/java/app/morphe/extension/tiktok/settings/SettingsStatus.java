@@ -1078,6 +1078,13 @@ public class SettingsStatus {
         inboxWidgetGuideEnabled = true;
     }
 
+    /** Hide inbox items found the stories tray's Thoughts cell on this build and hooked its bind. */
+    public static boolean inboxThoughtsEnabled = false;
+
+    public static void enableInboxThoughts() {
+        inboxThoughtsEnabled = true;
+    }
+
     /** Hide inbox items hooked the trays' story and LIVE cells, so Stories tray shows and Story circle size work. */
     public static boolean storyTrayLayoutEnabled = false;
 

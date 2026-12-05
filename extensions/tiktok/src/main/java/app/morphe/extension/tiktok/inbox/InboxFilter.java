@@ -223,6 +223,12 @@ public final class InboxFilter {
                 if (cell != null) setCellHidden(cell, hide);
             }
         }
+        if (!THOUGHT_CELLS.isEmpty()) {
+            boolean hide = Settings.HIDE_INBOX_THOUGHTS.get();
+            for (View cell : THOUGHT_CELLS.keySet()) {
+                if (cell != null) setCellHidden(cell, hide);
+            }
+        }
     }
 
     /**
@@ -239,6 +245,8 @@ public final class InboxFilter {
     private static final WeakHashMap<View, Boolean> TRAY_LIVE_CELLS = new WeakHashMap<>();
     /** The Widget circle at the end of the tray (#449). */
     private static final WeakHashMap<View, Boolean> WIDGET_GUIDE_CELLS = new WeakHashMap<>();
+    /** The Thoughts circles in the tray, each an account's note bubble over its picture (#449). */
+    private static final WeakHashMap<View, Boolean> THOUGHT_CELLS = new WeakHashMap<>();
 
     /**
      * Called at the top of TikTok's bind of a LIVE circle in the stories tray, with the item it's
@@ -429,6 +437,26 @@ public final class InboxFilter {
             StoryTray.size(view);
         } catch (Throwable ex) {
             Logger.printException(() -> "Widget circle bind failed", ex);
+        }
+    }
+
+    /** Called at the top of TikTok's bind of a Thoughts circle in the Inbox's stories tray. */
+    public static void onThoughtCellBound(Object cell) {
+        try {
+            Object found = app.morphe.extension.tiktok.blockauthor.Reflect.readField(cell, "itemView");
+            if (!(found instanceof View)) {
+                HookStatus.missingMember("inbox thoughts", "field", cell == null ? "null" : cell.getClass().getName(), "itemView");
+                return;
+            }
+            View view = (View) found;
+            THOUGHT_CELLS.put(view, Boolean.TRUE);
+            boolean hide = Settings.HIDE_INBOX_THOUGHTS.get();
+            HookStatus.bound("inbox thoughts", hide ? "cell hidden" : "cell left");
+            setCellHidden(view, hide);
+            StoryTray.size(view);
+        } catch (Throwable ex) {
+            HookStatus.threw("inbox thoughts", "thoughts cell", ex);
+            Logger.printException(() -> "Thoughts circle bind failed", ex);
         }
     }
 

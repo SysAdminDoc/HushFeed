@@ -2708,7 +2708,13 @@ public final class VideoOverlayHider {
                         // invisible controls take them to 0 as well: the button stays findable.
                         if (target == FOLLOWING_STORY_TARGET) StoriesPillGlass.apply(view, storiesGlassNow);
                         setFaded(view, wanted ? 100 : ghostNow ? 0 : Math.max(NAVIGATION_FADE_FLOOR, fadeLevel));
-                        setHidden(view, wanted);
+                        // The bottom bar goes INVISIBLE, never GONE (#456). Taken on a cold start
+                        // before its first layout, a gone bar never lays out its tabs, and TikTok
+                        // places its Inbox bubble from the Inbox tab's spot: at x 0 with no width
+                        // it landed at the screen's far left. Invisible, the tabs keep their real
+                        // slots, so the bubble stands over Inbox as it does in normal mode. The bar
+                        // sits in a FrameLayout, so keeping its space moves nothing.
+                        setHidden(view, wanted, target == BOTTOM_TABS_TARGET ? View.INVISIBLE : View.GONE);
                     } else if (target == MUSIC_TARGET) {
                         setHidden(view, wanted);
                         squeezeMusicWrapper(view, wanted);

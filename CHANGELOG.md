@@ -100,6 +100,7 @@ Every Hushfeed release, newest first.
 * With `Watch LIVEs unseen` on, a LIVE opened from the LIVE icon at the top of For You while TikTok's Discover LIVE tray is open shows the host's pill too. Hushfeed now reads the host from the list of LIVEs the room was opened from. After an arrow in a LIVE's small window, a next room's video that TikTok lays out too low moves up into the middle of the window, and the window stays black behind it where your home screen used to show through the top. Tapping Expand after an arrow no longer leaves the first room's frozen picture over the room you moved to, which took a Back to clear (#554).
 * On TikTok Lite, the count ranges (views, likes, comments, favorites, shares), `Maximum views per like` and `Maximum views per comment` work now. Lite keeps a video's counts in a different shape, so setting any of them made the feed filter fail and let the whole list through unfiltered (#588).
 * A profile grid you have open now follows `Show dates on profile grids`, `Show video length on profile grids`, `Hide view counts on profile grids` and the other grid rows as you change them, in TikTok and TikTok Lite. Turning one off used to leave the grid as it was until you restarted the app (#588).
+* With `Automatic clear display` on, the notification bubble TikTok shows as it opens sits over the Inbox tab's spot again, the way it does without Clear display. Clear display put the bottom bar away before TikTok had laid it out, so the bubble had nothing to point at and landed at the far left of the screen (#456).
 
 ### Build
 

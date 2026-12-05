@@ -1254,7 +1254,7 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(true, 0));
             VideoOverlayHider.applyTo(main.get());
-            assertEquals(View.GONE, tabs.getVisibility());
+            assertEquals(View.INVISIBLE, tabs.getVisibility());
             VideoOverlayHider.applyTo(detail.get());
             assertEquals(View.VISIBLE, detailTabs.getVisibility());
 
@@ -1309,18 +1309,18 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(true, 0));
             VideoOverlayHider.applyTo(activity);
-            assertEquals(View.GONE, tabs.getVisibility());
+            assertEquals(View.INVISIBLE, tabs.getVisibility());
 
             // The swipe to the profile, and a layout pass while it's in front.
             pager.scrollTo(pager.getWidth(), 0);
             VideoOverlayHider.applyTo(activity);
-            assertEquals("the profile pass put the tabs back", View.GONE, tabs.getVisibility());
+            assertEquals("the profile pass put the tabs back", View.INVISIBLE, tabs.getVisibility());
 
             // The swipe back only scrolls, so no pass runs; the tabs are still away.
             pager.scrollTo(0, 0);
-            assertEquals(View.GONE, tabs.getVisibility());
+            assertEquals(View.INVISIBLE, tabs.getVisibility());
             VideoOverlayHider.applyTo(activity);
-            assertEquals(View.GONE, tabs.getVisibility());
+            assertEquals(View.INVISIBLE, tabs.getVisibility());
 
             // Another tab selected is another page: the tabs come back there.
             home.setSelected(false);
@@ -1364,7 +1364,7 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(true, 0));
             VideoOverlayHider.applyTo(main.get());
-            assertEquals(View.GONE, tabs.getVisibility());
+            assertEquals(View.INVISIBLE, tabs.getVisibility());
             assertEquals("the hairline stayed over the video", View.GONE, line.getVisibility());
 
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
@@ -1386,6 +1386,94 @@ public class VideoOverlayHiderTest {
             app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
                     .rememberClearDisplayEvent(new ClearEvent(false, 2));
         }
+    }
+
+    /**
+     * mark64773 (#456): with Automatic clear display on, a cold start took the bottom tabs away
+     * before their first layout, so the Inbox tab never got a spot. TikTok places its Inbox
+     * bubble from that tab's spot in the window and its width, and with x 0 and no width the
+     * bubble and its pointer stood at the screen's far left. The bar now goes invisible, so its
+     * tabs lay out where they belong while it's away: taken before its first layout, taken after
+     * it, and back again with the mode over, the anchor keeps the same spot.
+     */
+    @Test
+    public void clearDisplayOnAColdStartLeavesTheInboxTabItsSpotForTikToksBubble() {
+        int tabsId = 0x7f0a0b28;
+        int homeId = 0x7f0a0b29;
+        int cellId = 0x7f0a0b2a;
+        VideoOverlayHider.resolveForTests("48.0.4:osm", tabsId);
+        VideoOverlayHider.resolveForTests("view_rootview", cellId);
+        try (var main = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = main.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            FrameLayout cell = new FrameLayout(activity);
+            cell.setId(cellId);
+            root.addView(cell, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+            FrameLayout tabs = new FrameLayout(activity);
+            tabs.setId(tabsId);
+            View home = new View(activity);
+            home.setId(homeId);
+            home.setSelected(true);
+            tabs.addView(home, new FrameLayout.LayoutParams(60, 40));
+            View inbox = new View(activity);
+            FrameLayout.LayoutParams inboxSlot = new FrameLayout.LayoutParams(60, 40);
+            inboxSlot.leftMargin = 200;
+            tabs.addView(inbox, inboxSlot);
+            root.addView(tabs, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, 40, android.view.Gravity.BOTTOM));
+            app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
+                    activity.getPackageName(), "48.0.4:ose", homeId);
+            activity.setContentView(root);
+
+            // The automatic clear lands before the window's first layout pass.
+            assertFalse("the bar was already laid out", tabs.isLaidOut());
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(true, 0));
+            VideoOverlayHider.applyTo(activity);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertTrue("the window never laid out", root.getWidth() > 0 && root.getHeight() > 40);
+            assertFalse("the tabs stayed over the video", tabs.isShown());
+            int[] rootSpot = new int[2];
+            root.getLocationInWindow(rootSpot);
+            int[] slot = {rootSpot[0] + 200, rootSpot[1] + root.getHeight() - 40};
+            assertAnchorAt("taken before its first layout", inbox, slot);
+
+            // Back with the mode over, then taken again once it has laid out.
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(false, 2));
+            VideoOverlayHider.applyTo(activity);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertTrue("the tabs didn't come back", tabs.isShown());
+            assertAnchorAt("shown", inbox, slot);
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(true, 0));
+            VideoOverlayHider.applyTo(activity);
+            root.requestLayout();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertFalse(tabs.isShown());
+            assertAnchorAt("taken after its first layout", inbox, slot);
+        } finally {
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(false, 2));
+            app.morphe.extension.tiktok.blockauthor.FeedVisibility.resolveForTests(
+                    RuntimeEnvironment.getApplication().getPackageName(), "48.0.4:ose", 0);
+        }
+    }
+
+    /**
+     * Where TikTok's bottom-tab bubble points (#456): it reads the anchor tab's spot in the
+     * window and centers its pointer on the tab's measured width, so an anchor with no layout
+     * sends it to the far left.
+     */
+    private static void assertAnchorAt(String when, View anchor, int[] slot) {
+        int[] spot = new int[2];
+        anchor.getLocationInWindow(spot);
+        assertEquals(when + ": the anchor had no width for the pointer", 60, anchor.getMeasuredWidth());
+        assertEquals(when + ": the bubble's pointer wasn't over the tab", slot[0] + 30,
+                spot[0] + anchor.getMeasuredWidth() / 2);
+        assertEquals(when + ": the bubble's anchor wasn't on the bar", slot[1], spot[1]);
     }
 
     @Test

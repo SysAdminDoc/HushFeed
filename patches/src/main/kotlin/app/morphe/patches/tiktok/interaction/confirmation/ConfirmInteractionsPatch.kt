@@ -65,23 +65,21 @@ internal object CommentLikeClickFingerprint : Fingerprint(
     custom = { _, classDef -> classDef.superclass == "Landroid/widget/FrameLayout;" },
 )
 
+internal const val PHOTO_COMMENT_DIGG_ASSEM = "Lcom/ss/android/ugc/aweme/comment/photocomment/CommentInnerDiggAssem;"
+
 /**
- * A photo post's comment like, which TikTok keeps in two versions with the same handler. Neither
- * keeps the comment where the list's view does: the first reads it off the item it is bound to,
- * the second off a field of its own, and both do so before anything else happens.
+ * A photo post's comment like. It doesn't keep the comment where the list's view does: it reads it
+ * off the item the photo post's like component is bound to, before anything else happens. 48.1.3
+ * folded the component's handler into one of TikTok's generated click listeners, a static method
+ * that casts the listener's captured object to the component (LY/ACListenerS130S0100000_35_I1;
+ * onClick$19), and dropped the second version (CommentInnerDiggAssemV2) 48.0.4 still had.
  */
 internal object PhotoCommentLikeClickFingerprint : Fingerprint(
-    definingClass = "Lcom/ss/android/ugc/aweme/comment/photocomment/CommentInnerDiggAssem;",
     returnType = "V",
-    parameters = listOf("Ljava/lang/String;"),
+    parameters = listOf("L", "Landroid/view/View;"),
     strings = listOf(COMMENT_LIKE_LOG),
-)
-
-internal object PhotoCommentLikeClickV2Fingerprint : Fingerprint(
-    definingClass = "Lcom/ss/android/ugc/aweme/comment/photocomment/CommentInnerDiggAssemV2;",
-    returnType = "V",
-    parameters = listOf("Ljava/lang/String;"),
-    strings = listOf(COMMENT_LIKE_LOG),
+    filters = listOf(checkCast(PHOTO_COMMENT_DIGG_ASSEM)),
+    custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
 )
 
 internal const val STORY_DIGG_ASSEM = "Lcom/ss/android/ugc/aweme/story/feed/immersive/digg/ImmersiveStoryDiggAssem;"
@@ -138,12 +136,21 @@ internal fun Method.firstCommentRead(): Int = implementation?.instructions?.inde
     it.opcode == Opcode.IGET_OBJECT && it.getReference<FieldReference>()?.type == COMMENT_MODEL
 } ?: -1
 
-/** Asks with the comment the method has just read, before it has done anything else. */
+/** The register p0 names: `this` in an instance method, the first parameter in a static one. */
+internal fun Method.firstParameterRegister(): Int = implementation!!.registerCount -
+    parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 } -
+    (if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1)
+
+/**
+ * Asks with the comment the method has just read, before it has done anything else. p0 is what the
+ * second tap has to come from: the like component on a build that keeps the handler there, the
+ * generated listener that holds it on one that folds the handler into a static method (48.1.3).
+ */
 internal fun MutableMethod.hookAfterCommentRead() {
     val read = firstCommentRead()
     if (read < 0) throw PatchException("Confirm interactions: $definingClass no longer reads the comment it likes")
     val comment = getInstruction<TwoRegisterInstruction>(read).registerA
-    val owner = implementation!!.registerCount - parameterTypes.size - 1
+    val owner = firstParameterRegister()
     val at = read + 1
     val answer = findFreeRegister(at, comment, owner)
     addInstructionsWithLabels(at, """
@@ -210,7 +217,6 @@ val confirmInteractionsPatch = bytecodePatch(
             """, ExternalLabel("original", getInstruction(0)))
         }
         PhotoCommentLikeClickFingerprint.method.hookAfterCommentRead()
-        PhotoCommentLikeClickV2Fingerprint.method.hookAfterCommentRead()
         StoryLikeClickFingerprint.method.hookStoryLike()
         // Every repost the bar sends asks, from its repost button and from its guide alike.
         QuickRepostFingerprint.method.apply {

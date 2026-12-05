@@ -8,7 +8,6 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
-import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -73,7 +72,7 @@ class FullScreenNextVideosAnchorsTest {
     fun `the extension can call TikTok's viewer test`() {
         Fixtures.forEachDeclared { apk ->
             val all = classes(apk)
-            val tests = all.flatMap { owner -> owner.methods.filter { it.isViewerTest() }.map { owner to it } }
+            val tests = all.flatMap { owner -> owner.methods.filter { it.isFullScreenPlayableTest(owner.type) }.map { owner to it } }
             assertEquals("viewer tests: ${tests.map { it.second.name }}", 1, tests.size)
             val (owner, test) = tests.single()
             assertTrue("${owner.type} isn't public", AccessFlags.PUBLIC.isSet(owner.accessFlags))
@@ -101,9 +100,4 @@ class FullScreenNextVideosAnchorsTest {
             }
         }
     }
-
-    private fun Method.isViewerTest() =
-        returnType == "Z" && parameterTypes.map { it.toString() } == listOf(FULL_SCREEN_VIDEO) &&
-            AccessFlags.STATIC.isSet(accessFlags) &&
-            implementation?.instructions?.any { it.getReference<StringReference>()?.string == "landscape_override_exp" } == true
 }

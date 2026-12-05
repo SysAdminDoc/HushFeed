@@ -44,13 +44,34 @@ internal object FullScreenOpenFingerprint : Fingerprint(
     parameters = listOf("I", "I", "I", "Ljava/lang/String;"),
 )
 
-/** TikTok's own test of what its viewer can play (0A7q.LJJ on 47.9.3): no ads, photo posts or LIVE. */
+/**
+ * TikTok's own test of what its viewer can play (0A7q.LJJ on 47.9.3, 065r.LJIJ on 48.1.3): no ads,
+ * photo posts or LIVE. It asks two (Aweme)Z checks of one other class and then a (Aweme, Z, Z)Z of
+ * its own. 48.0.4 first let an AB string (landscape_override_exp) name a video that always passes;
+ * 48.1.3 dropped that, so the method is told by its calls alone.
+ */
 internal object FullScreenPlayableFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf(FULL_SCREEN_VIDEO),
-    strings = listOf("landscape_override_exp"),
-    custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
+    custom = { method, classDef -> method.isFullScreenPlayableTest(classDef.type) },
 )
+
+/** The playable test's shape, which takes one method on each declared build (FullScreenNextVideosAnchorsTest). */
+internal fun Method.isFullScreenPlayableTest(owner: String): Boolean {
+    if (!AccessFlags.STATIC.isSet(accessFlags) || returnType != "Z" ||
+        parameterTypes.map(CharSequence::toString) != listOf(FULL_SCREEN_VIDEO)
+    ) return false
+    val calls = implementation?.instructions?.mapNotNull { it.getReference<MethodReference>() } ?: return false
+    val checks = calls.filter {
+        it.definingClass != owner && it.returnType == "Z" && it.parameterTypes.map(CharSequence::toString) == listOf(FULL_SCREEN_VIDEO)
+    }
+    val own = calls.count {
+        it.definingClass == owner && it.returnType == "Z" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf(FULL_SCREEN_VIDEO, "Z", "Z")
+    }
+    return checks.size == 2 && checks.map { it.name }.toSet().size == 2 &&
+        checks.map { it.definingClass }.toSet().size == 1 && own == 1
+}
 
 /** What the viewer takes as its first page off For You (n71 on 47.9.3): the first video of its list, alone. */
 internal object FullScreenFirstPageFingerprint : Fingerprint(

@@ -490,8 +490,8 @@ final class L10nTranslationsDe {
                 "Ein Benutzername nach IG, Snap, YT, X, Twitch, Threads oder FB in einer Bio wird zu einer Pille in der Farbe dieser App. Ein Tippen darauf öffnet die öffentliche Seite des Kontos in der App oder deinem Browser. Vor dem Tippen wird nichts abgefragt.");
         table.put("A video heavier than this plays a lighter version. If none fits, it plays its lightest one.",
                 "Ein schwereres Video läuft in einer leichteren Version. Passt keine, läuft die leichteste.");
-        table.put("A video you paused stays paused when you come back to the app instead of starting again. One you left playing starts as usual. It works on Android 10 and newer.",
-                "Ein Video, das du pausiert hast, bleibt pausiert, wenn du zur App zurückkehrst, statt wieder zu starten. Eines, das lief, startet wie gewohnt. Das funktioniert ab Android 10.");
+        table.put("A video you paused stays paused when you come back to the app or close a picture from the comments instead of starting again. One you left playing starts as usual. It works on Android 10 and newer.",
+                "Ein Video, das du pausiert hast, bleibt pausiert, wenn du zur App zurückkehrst oder ein Bild aus den Kommentaren schließt, statt wieder zu starten. Eines, das lief, startet wie gewohnt. Das funktioniert ab Android 10.");
         table.put("A web address someone left in a comment can be tapped instead of copied out by hand. Tapping anywhere else in the comment still does what it did.",
                 "Eine Webadresse in einem Kommentar lässt sich antippen, statt sie von Hand herauszukopieren. Ein Tippen an anderer Stelle im Kommentar tut weiterhin das, was es vorher tat.");
         table.put("A zone name like Europe/Belgrade, used in place of the country's. Daylight saving follows by itself. Empty means the country's own zone.",

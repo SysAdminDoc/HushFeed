@@ -490,8 +490,8 @@ final class L10nTranslationsZh_Hans {
                 "简介里写在 IG、Snap、YT、X、Twitch、Threads 或 FB 后面的用户名会变成该应用颜色的胶囊按钮。点按后会在该应用或浏览器中打开这个账号的公开页面。点按之前不会查询任何内容.");
         table.put("A video heavier than this plays a lighter version. If none fits, it plays its lightest one.",
                 "超过此值的视频会播放较轻的版本。如果都不符合，就播放最轻的版本.");
-        table.put("A video you paused stays paused when you come back to the app instead of starting again. One you left playing starts as usual. It works on Android 10 and newer.",
-                "当你返回应用程序而不是重新开始时，你暂停的视频将保持暂停状态。你留下的游戏将照常开始。它适用于 Android 10 及更高版本.");
+        table.put("A video you paused stays paused when you come back to the app or close a picture from the comments instead of starting again. One you left playing starts as usual. It works on Android 10 and newer.",
+                "你暂停的视频在你返回应用或关闭评论中的图片时会保持暂停，不会重新开始播放。你离开时正在播放的视频会照常播放。此功能适用于 Android 10 及更高版本.");
         table.put("A web address someone left in a comment can be tapped instead of copied out by hand. Tapping anywhere else in the comment still does what it did.",
                 "可以点击某人在评论中留下的网址，而无需手动复制。点击评论中的其他任何地方仍然会执行它所做的操作.");
         table.put("A zone name like Europe/Belgrade, used in place of the country's. Daylight saving follows by itself. Empty means the country's own zone.",

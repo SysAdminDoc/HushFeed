@@ -116,8 +116,8 @@ public final class ScreenTimePreferenceCategory extends ConditionalPreferenceCat
             }
         }.zeroMeansOff());
         addPreference(new TogglePreference(context, "Keep a paused video paused",
-                "A video you paused stays paused when you come back to the app instead of "
-                        + "starting again. One you left playing starts as usual. "
+                "A video you paused stays paused when you come back to the app or close a picture "
+                        + "from the comments instead of starting again. One you left playing starts as usual. "
                         + "It works on Android 10 and newer.",
                 Settings.KEEP_PAUSED_ON_RETURN));
         addPreference(new TogglePreference(context, "Leave when TikTok says time is up",

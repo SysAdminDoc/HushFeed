@@ -246,8 +246,24 @@ val blockAuthorPatch = bytecodePatch(
                 ExternalLabel("play", getInstruction(0)),
             )
         }
+        // And through the player manager's own resume, which TikTok calls without the play method
+        // as the feed comes back from a picture opened in the comments (#616). The session hold's
+        // switch guard sits on the same method; this one goes in front of it.
+        resolveNativePlayback().let { members ->
+            mutableClassDefBy(members.implementation).methods.implementationResume(members).guardKeepPausedResume()
+        }
     }
 }
+
+/**
+ * Asks Keep a paused video paused before the player manager's resume runs, with the manager in
+ * p0, and leaves the method straight away when it says no.
+ */
+internal fun MutableMethod.guardKeepPausedResume() = guardAtEntry(
+    "Block author",
+    "invoke-static/range { p0 .. p0 }, Lapp/morphe/extension/tiktok/playback/KeepPaused;->refuseResume(Ljava/lang/Object;)Z",
+    "return-void",
+)
 
 /**
  * The p-register of the one Aweme parameter: past `this` in p0 when the method has one, and past

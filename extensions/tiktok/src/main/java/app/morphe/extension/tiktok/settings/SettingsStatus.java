@@ -857,6 +857,13 @@ public class SettingsStatus {
         ghostModeLocalLikesEnabled = true;
     }
 
+    /** Ghost mode opens shared links privately (#613). TikTok Lite takes its links elsewhere. */
+    public static boolean ghostModePrivateLinksEnabled = false;
+
+    public static void enableGhostModePrivateLinks() {
+        ghostModePrivateLinksEnabled = true;
+    }
+
     public static void enableDisableTelemetry() {
         disableTelemetryEnabled = true;
     }

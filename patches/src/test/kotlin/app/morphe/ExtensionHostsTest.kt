@@ -106,6 +106,9 @@ class ExtensionHostsTest {
             // Links to other apps in bios: public pages a tap opens in that app or the browser (#549).
             "www.instagram.com", "www.snapchat.com", "www.youtube.com", "x.com", "www.twitch.tv",
             "www.threads.com", "www.facebook.com",
+            // TikTok's short link hosts. Copy the full link for short links and Open shared links
+            // privately (#613) open them through the media transport for their redirect alone.
+            "vm.tiktok.com", "vt.tiktok.com",
         )
         /**
          * The media transport (the client, and the connection it pins to a checked address), and
@@ -114,7 +117,9 @@ class ExtensionHostsTest {
          * TikTok in to a proxy with a password, and Check for Hushfeed updates, which asks
          * api.github.com for the latest release at most once a day after the user turns it on, and
          * Identify the song, which sends a sound's fingerprint to amp.shazam.com only on the
-         * gesture (the README's Privacy section names all of them).
+         * gesture (the README's Privacy section names all of them). Open shared links privately
+         * (#613) opens nothing itself: its one request for a short link's redirect goes through
+         * the media transport's location(), with no cookie for a host that isn't TikTok's API.
          */
         val OPENERS = setOf(
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/MediaTransport.java",

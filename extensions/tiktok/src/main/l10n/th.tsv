@@ -3851,3 +3851,9 @@ Read the warning from the top of these settings again	อ่านคำเต�
 Schedule posts	ตั้งเวลาโพสต์
 # context: Settings, App page, Posting: the description of Schedule posts. Schedule is the name of TikTok's own row on the post page
 Shows TikTok's own Schedule option on the post page, so you can pick a date and time for a post. TikTok's servers still decide whether a scheduled post goes up.	แสดงตัวเลือกตั้งเวลาของ TikTok เองในหน้าโพสต์ เพื่อให้คุณเลือกวันและเวลาสำหรับโพสต์ได้ เซิร์ฟเวอร์ของ TikTok ยังเป็นผู้ตัดสินว่าโพสต์ที่ตั้งเวลาไว้จะขึ้นหรือไม่
+# context: Settings, Privacy page, Ghost mode: the title of the switch that takes who shared a TikTok link off it before TikTok opens it (#613)
+Open shared links privately	เปิดลิงก์ที่แชร์มาแบบส่วนตัว
+# context: Settings, Privacy page, Ghost mode: the description of Open shared links privately. Short links are vm.tiktok.com, vt.tiktok.com and tiktok.com/t/ links
+A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.	ลิงก์ TikTok ที่คุณเปิดจากแอปอื่นจะไม่มีส่วนที่บอกว่าใครแชร์มา TikTok จึงไม่รู้ว่าคุณเปิดการแชร์ของใคร ลิงก์แบบสั้นจะเปิดบนโทรศัพท์เครื่องนี้ก่อนโดยไม่ใช้บัญชีของคุณ ต้องเปิดใช้งานโหมด Ghost
+# context: Toast, Open shared links privately: a short TikTok link couldn't be opened on the phone, so TikTok opened it itself, the way it does without the switch (#613)
+Link opened the usual way	เปิดลิงก์ตามปกติแล้ว

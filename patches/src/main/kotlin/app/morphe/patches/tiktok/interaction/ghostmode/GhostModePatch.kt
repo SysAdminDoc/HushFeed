@@ -23,6 +23,7 @@ import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerpr
 import app.morphe.patches.tiktok.interaction.publishdate.LikedListRequestFingerprint
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.navigation.MainNewIntentFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
@@ -585,8 +586,8 @@ val ghostModePatch = bytecodePatch(
     name = "Ghost mode",
     description = "Stops TikTok telling people you viewed their story or profile, or that " +
         "you're typing. What TikTok already recorded stays. Each of the three has its own switch " +
-        "under it, and separate ones hide your online status, let you watch LIVEs unseen and " +
-        "keep your likes on the phone. " +
+        "under it, and separate ones hide your online status, let you watch LIVEs unseen, " +
+        "keep your likes on the phone and open shared links without saying who shared them. " +
         "Starts off. Turn it on in Hushfeed settings > Privacy. TikTok can see all of these but " +
         "keeping your likes on the phone.",
 ) {
@@ -636,6 +637,10 @@ val ghostModePatch = bytecodePatch(
         val unseen = mutableClassDefBy(LIVE_UNSEEN_EXTENSION)
         val reEnterStub = unseen.methods.filter { it.name == "enterAgain" }
             .singleOrPatchException("Ghost mode: extension bridge enterAgain")
+        // Open shared links privately (#613): the startup check and TikTok's link screen.
+        val startupLinkCheck = StartupLinkCheckFingerprint.method
+        val linkScreenCreate = LinkScreenCreateFingerprint.method
+        val linkScreenNewIntent = LinkScreenNewIntentFingerprint.method
 
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
@@ -746,5 +751,19 @@ val ghostModePatch = bytecodePatch(
         mutableClassDefBy(roomShown.definingClass).findMutableMethodOf(roomShown).noteLiveRoomPageShown()
         // The hosts of the LIVE list a room opens from, for a room page that names none (#554).
         liveLists.single().noteLiveList()
+
+        // Open shared links privately (#613). A link from outside gets the extension before
+        // TikTok reads it: the startup check, which sends a cold start's short link to TikTok's
+        // link service early, ends at once for one (p1 is the start's Intent); the link screen's
+        // onCreate and onNewIntent, and the main screen's onNewIntent, hand theirs over first
+        // thing. The main screen's onCreate is the shared extension hook's, after the task guard.
+        startupLinkCheck.holdStartupLinks()
+        linkScreenCreate.handLinksOverFirst(ON_LINK_SCREEN_CREATE)
+        linkScreenNewIntent.handLinksOverFirst(ON_NEW_LINK)
+        MainNewIntentFingerprint.method.handLinksOverFirst(ON_NEW_LINK)
+        SettingsStatusLoadFingerprint.method.addInstruction(
+            0,
+            "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableGhostModePrivateLinks()V",
+        )
     }
 }

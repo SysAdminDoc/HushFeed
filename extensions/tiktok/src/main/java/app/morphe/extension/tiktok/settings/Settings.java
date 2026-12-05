@@ -2008,6 +2008,11 @@ public class Settings extends BaseSettings {
     // default, and read at each like, so no restart.
     public static final BooleanSetting GHOST_LOCAL_LIKES =
             new BooleanSetting("ghost_local_likes", FALSE, false, Setting.parent(GHOST_MODE));
+    // Takes who shared it and the share tracking off a TikTok link before TikTok opens it, and
+    // opens a short link's target here instead of asking TikTok's servers (#613). Off by default,
+    // and read at each link, so no restart.
+    public static final BooleanSetting GHOST_PRIVATE_LINKS =
+            new BooleanSetting("ghost_private_links", FALSE, false, Setting.parent(GHOST_MODE));
     public static final BooleanSetting DISABLE_ANALYTICS = new BooleanSetting("disable_analytics", FALSE);
     // Stop on-device AI profiling, in the default selection with this off. TikTok starts the
     // engine during launch, so a restart applies it.

@@ -4061,3 +4061,9 @@ Read the warning from the top of these settings again	Прочитать ещё 
 Schedule posts	Отложенные публикации
 # context: Settings, App page, Posting: the description of Schedule posts. Schedule is the name of TikTok's own row on the post page
 Shows TikTok's own Schedule option on the post page, so you can pick a date and time for a post. TikTok's servers still decide whether a scheduled post goes up.	Показывает собственную функцию TikTok для отложенной публикации на странице публикации, чтобы вы могли выбрать дату и время поста. Выйдет ли запланированный пост, по-прежнему решают серверы TikTok.
+# context: Settings, Privacy page, Ghost mode: the title of the switch that takes who shared a TikTok link off it before TikTok opens it (#613)
+Open shared links privately	Открывать присланные ссылки приватно
+# context: Settings, Privacy page, Ghost mode: the description of Open shared links privately. Short links are vm.tiktok.com, vt.tiktok.com and tiktok.com/t/ links
+A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.	Ссылка TikTok, которую вы открываете из другого приложения, теряет части, указывающие, кто ею поделился, поэтому TikTok не узнаёт, чью ссылку вы открыли. Короткие ссылки сначала открываются на этом телефоне, без вашего аккаунта. Нужен включённый режим призрака.
+# context: Toast, Open shared links privately: a short TikTok link couldn't be opened on the phone, so TikTok opened it itself, the way it does without the switch (#613)
+Link opened the usual way	Ссылка открыта как обычно

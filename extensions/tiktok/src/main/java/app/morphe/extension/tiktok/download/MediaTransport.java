@@ -185,6 +185,29 @@ final class MediaTransport {
             }
         }
 
+        /**
+         * Where one redirect from {@code value} points, without going there: the link is opened
+         * with the same checks as a save (HTTPS, a public address, no sign-in for a host that
+         * isn't TikTok's API), its status and Location are read and the connection closes with
+         * the body unread. Anything but a redirect with a destination is an IOException.
+         */
+        String location(String value, int timeoutMs) throws IOException {
+            MediaBudget.Deadline deadline = MediaBudget.deadline();
+            Target current = target(value);
+            InetAddress[] addresses = publicAddresses(current.host, resolver);
+            try (Response response = connect(current, addresses, deadline,
+                    timeoutMs, timeoutMs, null, true)) {
+                if (!isRedirect(response.statusCode)) {
+                    throw new IOException("Link answered " + response.statusCode + ", not a redirect");
+                }
+                String location = response.header("Location");
+                if (location == null || location.trim().isEmpty()) {
+                    throw new IOException("Link redirect has no destination");
+                }
+                return redirect(current.uri, location).uri.toString();
+            }
+        }
+
         /** Try only the checked snapshot, including IPv4 after an unreachable IPv6 answer. */
         private Response connect(Target target, InetAddress[] addresses,
                 MediaBudget.Deadline deadline, int connectTimeoutMs, int readTimeoutMs,

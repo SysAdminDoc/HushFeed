@@ -167,6 +167,17 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
                 ));
                 addPreference(new LocalLikesPreference(context));
             }
+            if (SettingsStatus.ghostModePrivateLinksEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Open shared links privately",
+                        "A TikTok link you open from another app loses the parts that say who "
+                                + "shared it, so TikTok isn't told whose share you opened. Short links "
+                                + "are opened on this phone first, without your account. Needs Ghost "
+                                + "mode on.",
+                        Settings.GHOST_PRIVATE_LINKS
+                ));
+            }
             HookStatusPreference diagnostics = new HookStatusPreference(context);
             diagnostics.setKey("action_ghost_mode_diagnostics");
             diagnostics.setTitle(L10n.t(context, "Ghost mode diagnostics"));

@@ -62,6 +62,8 @@ final class RowMarks {
             Settings.GHOST_HIDE_PROFILE_VISITS.key,
             Settings.GHOST_HIDE_TYPING.key,
             Settings.GHOST_HIDE_LIVE_VIEWS.key,
+            // A shared link reaches TikTok without who shared it.
+            Settings.GHOST_PRIVATE_LINKS.key,
             Settings.HIDE_READ_RECEIPTS.key,
             Settings.STOP_WATCH_HISTORY.key,
             // TikTok's own usage reports, held back.

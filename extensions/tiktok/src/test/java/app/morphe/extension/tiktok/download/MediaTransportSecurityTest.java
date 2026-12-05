@@ -23,6 +23,7 @@ import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
 import java.nio.file.Files;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.Hashtable;
 import java.util.LinkedHashMap;
@@ -652,6 +653,59 @@ public class MediaTransportSecurityTest {
 
     private interface CheckedRunnable {
         void run() throws Exception;
+    }
+
+    /**
+     * #613: a short link's one hop. Where it points is read off the redirect and never followed,
+     * and the request carries no cookie and no user agent of TikTok's.
+     */
+    @Test public void aShortLinksLocationIsReadOnceAndNeverFollowed() throws Exception {
+        String full = "https://www.tiktok.com/@some.user/video/7301234567890123456?_t=ZT-8abc&u_code=x";
+        List<FakeConnection> opened = new ArrayList<>();
+        MediaTransport.Client client = publicClient(url -> {
+            FakeConnection connection = new FakeConnection(url, HTTP_MOVED_TEMP, full, new byte[0]);
+            opened.add(connection);
+            return connection;
+        });
+
+        assertEquals(full, client.location("https://vm.tiktok.com/ZMh1a2b3c/", 3000));
+        assertEquals("one request, and the redirect isn't followed", 1, opened.size());
+        FakeConnection hop = opened.get(0);
+        assertEquals("vm.tiktok.com", hop.getURL().getHost());
+        assertFalse(hop.getInstanceFollowRedirects());
+        assertNull("no cookie", hop.getRequestProperty("Cookie"));
+        assertNull("no user agent of TikTok's", hop.getRequestProperty("User-Agent"));
+        assertTrue(hop.getConnectTimeout() > 0 && hop.getConnectTimeout() <= 3000);
+        assertTrue(hop.getReadTimeout() > 0 && hop.getReadTimeout() <= 3000);
+        assertTrue("the hop was released", hop.disconnected);
+
+        // A relative destination is read against the short link's own address.
+        MediaTransport.Client relative = publicClient(url ->
+                new FakeConnection(url, HTTP_MOVED_TEMP, "/@some.user", new byte[0]));
+        assertEquals("https://vm.tiktok.com/@some.user",
+                relative.location("https://vm.tiktok.com/ZMh1a2b3c/", 3000));
+    }
+
+    @Test public void aShortLinkThatLeadsNowhereUsableIsAFailureAfterOneRequest() throws Exception {
+        AtomicInteger opened = new AtomicInteger();
+        MediaTransport.Client answered = publicClient(url -> {
+            opened.incrementAndGet();
+            return new FakeConnection(url, HTTP_OK, null, PNG);
+        });
+        assertThrows(IOException.class, () -> answered.location("https://vm.tiktok.com/ZMh1a2b3c/", 3000));
+        MediaTransport.Client nowhere = publicClient(url -> {
+            opened.incrementAndGet();
+            return new FakeConnection(url, HTTP_MOVED_TEMP, " ", new byte[0]);
+        });
+        assertThrows(IOException.class, () -> nowhere.location("https://vm.tiktok.com/ZMh1a2b3c/", 3000));
+        MediaTransport.Client cleartext = publicClient(url -> {
+            opened.incrementAndGet();
+            return new FakeConnection(url, HTTP_MOVED_TEMP, "http://www.tiktok.com/@some.user", new byte[0]);
+        });
+        assertThrows(IOException.class, () -> cleartext.location("https://vm.tiktok.com/ZMh1a2b3c/", 3000));
+        assertEquals("one request each", 3, opened.get());
+        assertThrows(IOException.class, () -> answered.location("http://vm.tiktok.com/ZMh1a2b3c/", 3000));
+        assertEquals("a cleartext short link isn't opened at all", 3, opened.get());
     }
 
     private static MediaTransport.Client publicClient(ConnectionFactory opener) {

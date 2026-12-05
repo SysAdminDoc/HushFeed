@@ -17,6 +17,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.diagnostics.HeapRelief;
 import app.morphe.extension.tiktok.diagnostics.MainScreenRestarts;
+import app.morphe.extension.tiktok.ghostmode.PrivateLinks;
 import app.morphe.extension.tiktok.interaction.Haptics;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsReturn;
@@ -96,6 +97,9 @@ public final class HomeTabSettingsShortcut {
         // Also here, with the extension's context set: a link opened in another app's task is
         // moved to TikTok's own (#227). Always on, so it has no patch or setting of its own.
         if (context instanceof Activity) LinkTaskGuard.onMainActivityCreate((Activity) context);
+        // Then, with the link in TikTok's own task, Open shared links privately takes the sharer
+        // off it before TikTok reads it (#613). It does nothing unless Ghost mode put it in.
+        if (context instanceof Activity) PrivateLinks.onLinkScreenCreate((Activity) context);
         if (context instanceof Activity) SettingsReturn.onMainActivityCreated();
         // And the wait under Screen time that leaves TikTok after no touch, which follows every
         // screen from here.

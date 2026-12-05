@@ -69,11 +69,20 @@ internal object VideoDownloadUriFingerprint : Fingerprint(
  * in the video folder instead, so the look found nothing and TikTok reported a failure.
  */
 internal object PhotoVideoGalleryCopyFingerprint : Fingerprint(
-    name = "call",
     returnType = "Ljava/lang/Object;",
-    parameters = emptyList(),
     strings = listOf("copyToMediaGallery path=", "copyToMediaGallery empty or canceled path="),
+    custom = { method, classDef -> method.isGalleryCopyBody(classDef.type) },
 )
+
+/**
+ * The copy's own body: the callable's call(), or on 48.1.3, where R8 merged callables into one class
+ * whose call() switches on a tag, the static call$N it switches to, which takes the callable.
+ */
+internal fun Method.isGalleryCopyBody(owner: String): Boolean {
+    val parameters = parameterTypes.map(CharSequence::toString)
+    return name == "call" && parameters.isEmpty() ||
+        name.startsWith("call$") && AccessFlags.STATIC.isSet(accessFlags) && parameters == listOf(owner)
+}
 
 internal object AwemeGetVideoFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;",

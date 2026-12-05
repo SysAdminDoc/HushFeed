@@ -42,7 +42,9 @@ class PhotoVideoGalleryCopyHookTest {
             }
             val (owner, method) = found.single()
             val stock = code(method)
-            val hooked = MutableClass(owner).methods.single { it.name == method.name && it.parameterTypes.isEmpty() }
+            val hooked = MutableClass(owner).methods.single {
+                it.name == method.name && it.parameterTypes.map(CharSequence::toString) == method.parameterTypes.map(CharSequence::toString)
+            }
             val kept = planGalleryFolderLook(hooked)
             val asked = method.implementation!!.instructions.toList()[kept - 1].getReference<MethodReference>()!!
             val folderMethod = classes.getValue(asked.definingClass).methods.single {

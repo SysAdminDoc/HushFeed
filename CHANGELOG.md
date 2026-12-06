@@ -4,6 +4,8 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+## 0.87.0 (2026-12-05)
+
 ### Changes
 
 * Hushfeed moves to TikTok 48.1.3, and only that one. 48.0.4 isn't supported anymore. Get the 48.1.3 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.

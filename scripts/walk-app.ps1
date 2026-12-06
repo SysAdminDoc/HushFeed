@@ -7,8 +7,9 @@
     Patches -Package's app from the bundle being released with patch-for-device.ps1 and installs
     it (or, with -AuditBuild, walks the build already installed from that receipt), then opens
     every screen the patches reach: For You and Following with swipes, the comment and share
-    sheets, search, the Friends, Inbox and Profile tabs and Inbox's Activity page. It then expands
-    every Hushfeed settings section, scrolls it to its end and collapses it, plus Search settings.
+    sheets, search, the Friends, Inbox and Profile tabs and Inbox's Activity page. It then opens
+    every Hushfeed settings page from the home page, scrolls it to its end and goes Back home,
+    folds About open and shut, and runs Search settings.
     Hushfeed opens from Profile's menu, or from a long press on Home when that route has no
     Hushfeed row. After each step
     the app has to still be the foreground app on the same process. Logcat's crash lines for it
@@ -314,10 +315,11 @@ function Find-WalkVideoButton([string]$Label, [string]$What, [int]$Width, [int]$
 # A button in the feed's top bar (Search, another feed's tab). Some feed items never stop drawing
 # (a LIVE preview), so uiautomator can't read the screen over them: swipe on to the next video.
 # The 0.80.0 release walk lost search when three dumps in a row failed over For You.
-function Find-WalkTopNode([string]$Label, [string]$What, [int]$Width, [int]$Height) {
+function Find-WalkTopNode([string]$Label, [string]$What, [int]$Width, [int]$Height, [scriptblock]$Unlabeled) {
     for ($i = 0; $i -lt 4; $i++) {
         $nodes = Get-WalkScreen "before $What" -AllowPause
         $node = @(Find-UiNode -Nodes $nodes -Label $Label | Where-Object { $_.Top -lt $Height * 0.15 }) | Select-Object -First 1
+        if (-not $node -and $Unlabeled -and $nodes -and (Find-WalkNav $nodes $WalkLabels.Home $Height)) { $node = & $Unlabeled $nodes }
         if ($node) { return $node }
         if ($nodes -and -not (Find-WalkNav $nodes $WalkLabels.Home $Height)) {
             Write-WalkLog "off the feed before $What"
@@ -500,8 +502,11 @@ function Open-WalkHushfeed([string]$HubLabel, [int]$Width, [int]$Height) {
     return $false
 }
 
-$hushfeedPages = @('Feed filter', 'Feed tabs', 'Feed screen', 'Playback', 'Screen time', 'Comments', 'Downloads',
-    'Share sheet', 'Inbox', 'Privacy', 'Region', 'App', 'Diagnostics', 'Backup and restore', 'About Hushfeed')
+# The home page's rows in its order (TikTokPreferenceFragment's Group enum). Each opens its own
+# page, except About Hushfeed, which folds open under its row.
+$hushfeedPages = @('Privacy', 'Region', 'Feed filter', 'Feed tabs', 'Comments', 'Inbox', 'Share sheet', 'Playback',
+    'Downloads', 'Feed screen', 'Colors and language', 'App', 'Screen time', 'Pause and diagnostics', 'Backup and restore',
+    'About Hushfeed')
 foreach ($screen in Get-WalkPlannedScreens -AppProfile $appProfile -HushfeedPages $hushfeedPages) { $planned.Add($screen) }
 
 $started = [DateTimeOffset]::UtcNow
@@ -606,8 +611,16 @@ try {
         if ($main) { Invoke-WalkTap $main $mainName 2500 }
     }
 
-    # Search with a harmless query.
-    $search = Find-WalkTopNode $WalkLabels.Search 'search' $W $H
+    # Search with a harmless query. TikTok 48.1.3 draws the feed's search icon with no label: it's
+    # the clickable image at the right end of the top bar (id kfv on the S22). The only "Search"
+    # in that dump is the caption's search anchor near the bottom.
+    $searchIcon = {
+        param($Nodes)
+        @($Nodes | Where-Object { $_.Package -eq $Package -and $_.Class -match 'ImageView' -and $_.Clickable -and
+                -not $_.Text -and -not $_.Desc -and $_.Left -gt $W * 0.8 -and $_.Top -gt $H * 0.02 -and
+                $_.Bottom -lt $H * 0.15 }) | Select-Object -First 1
+    }
+    $search = Find-WalkTopNode $WalkLabels.Search 'search' $W $H $searchIcon
     if ($search) {
         Invoke-WalkTap $search 'Search' 2500
         $page = Get-WalkScreen 'search page'
@@ -643,30 +656,51 @@ try {
         }
     }
 
-    # Hushfeed settings: expand and collapse each section on the same main page.
+    # Hushfeed settings: open each category's page from the home page, scroll it to its end, Back
+    # home. About Hushfeed folds open under its own row instead.
     $searchLabel = Get-WalkTitleLabel 'Search settings' $translations
     if (Open-WalkHushfeed $searchLabel $W $H) {
         Complete-WalkScreen 'settings: Hushfeed'
-        $boundaryTitles = @($hushfeedPages) + @('Feature Gate Lab', 'Hushfeed', 'Report a problem', 'Support Hushfeed')
-        $boundaryLabel = (@($boundaryTitles | ForEach-Object { Get-WalkTitleLabel $_ $translations }) -join '|')
+        $pageLabel = (@($hushfeedPages | ForEach-Object { Get-WalkTitleLabel $_ $translations }) -join '|')
+        $resetLabel = Get-WalkTitleLabel 'Reset to defaults' $translations
+        # A page pins its chips (one per page, by content description) under the bar; home has none.
+        $onPage = { param($Nodes) [bool]@($Nodes | Where-Object { $_.Desc -cmatch $pageLabel -and $_.Top -lt $H * 0.3 }) }
         foreach ($title in $hushfeedPages) {
             $label = Get-WalkTitleLabel $title $translations
-            $closed = Get-WalkSectionView $label $W $H "closed $title"
-            if (-not $closed) { Write-WalkLog "no row for $title"; continue }
-            if (-not $closed.Next -or $closed.Next -cnotmatch $boundaryLabel) { $faults.Add("$title was not collapsed before the walk"); break }
-            Invoke-WalkTap $closed.Row "expand $title" 2500 $label
-            $expanded = Get-WalkSectionView $label $W $H "expanded $title"
-            if (-not $expanded -or -not $expanded.Next -or $expanded.Next -ceq $closed.Next -or
-                    $expanded.Next -cmatch $boundaryLabel) { $faults.Add("$title showed no inline controls"); break }
-            # The exact following row is the boundary. About also has a child named Hushfeed.
-            $stopLabel = '(?-i)^' + [regex]::Escape($closed.Next) + '$'
-            if (-not (Invoke-WalkScrollToEnd $title $W $H $stopLabel $label)) { $faults.Add("$title did not reach its final controls"); break }
-            Save-WalkShot "$title expanded"
-            $row = Find-WalkRow $label $W $H "collapse $title" 'title'
-            if (-not $row) { $faults.Add("$title lost its inline header"); break }
-            Invoke-WalkTap $row "collapse $title" 2000 $label
-            $collapsed = Get-WalkSectionView $label $W $H "collapsed $title"
-            if (-not $collapsed -or $collapsed.Next -cne $closed.Next) { $faults.Add("$title did not hide its inline controls"); break }
+            if ($title -eq 'About Hushfeed') {
+                $closed = Get-WalkSectionView $label $W $H "closed $title"
+                if (-not $closed) { $faults.Add("no row for $title on the Hushfeed home"); continue }
+                Invoke-WalkTap $closed.Row "unfold $title" 2500 $label
+                $expanded = Get-WalkSectionView $label $W $H "unfolded $title"
+                if (-not $expanded -or $expanded.Next -ceq $closed.Next) { $faults.Add("$title showed nothing under its row"); continue }
+                # The row that followed About while folded marks the end of what it shows. About
+                # also has a child named Hushfeed, so the match is exact.
+                $stopLabel = if ($closed.Next) { '(?-i)^' + [regex]::Escape($closed.Next) + '$' } else { $null }
+                if (-not (Invoke-WalkScrollToEnd $title $W $H $stopLabel $label)) { $faults.Add("$title did not reach its last row"); continue }
+                Save-WalkShot "$title unfolded"
+                $row = Find-WalkRow $label $W $H "fold $title" 'title'
+                if (-not $row) { $faults.Add("$title lost its row"); continue }
+                Invoke-WalkTap $row "fold $title" 2000 $label
+                $folded = Get-WalkSectionView $label $W $H "folded $title"
+                if (-not $folded -or $folded.Next -cne $closed.Next) { $faults.Add("$title did not fold shut"); continue }
+                Complete-WalkScreen "settings: $title"
+                continue
+            }
+            $row = Find-WalkRow $label $W $H "home row $title" 'title'
+            if (-not $row) { $faults.Add("no row for $title on the Hushfeed home"); continue }
+            Invoke-WalkTap $row "open $title" 2500 $label
+            $page = Get-WalkScreen "page $title"
+            if (-not (& $onPage $page) -or -not @(Find-UiNode -Nodes $page -Label $label -Id 'title' | Where-Object { $_.Top -lt $H * 0.5 })) {
+                $faults.Add("$title opened no page of its own"); Invoke-WalkBack $title; continue
+            }
+            # Every page ends with Reset to defaults but the two with nothing of their own to reset
+            # (addResetRow skips them).
+            $stopLabel = if ($title -in @('Pause and diagnostics', 'Backup and restore')) { $null } else { $resetLabel }
+            if (-not (Invoke-WalkScrollToEnd $title $W $H $stopLabel $null)) { $faults.Add("$title did not reach its final controls"); Invoke-WalkBack $title; continue }
+            Save-WalkShot "$title page"
+            Invoke-WalkBack $title
+            $backHome = Get-WalkScreen "home after $title"
+            if ((& $onPage $backHome) -or -not @(Find-UiNode -Nodes $backHome -Label $pageLabel -Id 'title')) { $faults.Add("Back from $title didn't return to the Hushfeed home"); break }
             Complete-WalkScreen "settings: $title"
         }
         $row = Find-WalkRow $searchLabel $W $H 'home for search' 'title'

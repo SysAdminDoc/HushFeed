@@ -76,7 +76,9 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.advancedDownloadsEnabled
                 || SettingsStatus.hideSoundPageButtonsEnabled
                 || SettingsStatus.automaticClearDisplayEnabled
+                || SettingsStatus.liteClearDisplayEnabled
                 || SettingsStatus.doubleTapEnabled
+                || SettingsStatus.liteDoubleTapEnabled
                 || SettingsStatus.swipeLeftEnabled
                 || SettingsStatus.longPressEnabled
                 || SettingsStatus.longPressSpeedLockEnabled
@@ -970,7 +972,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
     }
 
     private void addClearDisplay(Context context) {
-        if (SettingsStatus.automaticClearDisplayEnabled || SettingsStatus.videoOverlaysEnabled) {
+        if (SettingsStatus.automaticClearDisplayEnabled || SettingsStatus.videoOverlaysEnabled
+                || SettingsStatus.liteClearDisplayEnabled) {
             addPreference(new SectionHeadingPreference(context, "Clear display"));
         }
         if (SettingsStatus.automaticClearDisplayEnabled) {
@@ -1007,7 +1010,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
         }
         // #232: below the controls row, which stays right under the automatic switch for #84.
-        if (SettingsStatus.automaticClearDisplayEnabled) {
+        // TikTok Lite (#630) gets this row alone: its clear mode ends at each swipe otherwise.
+        if (SettingsStatus.automaticClearDisplayEnabled || SettingsStatus.liteClearDisplayEnabled) {
             addPreference(new TogglePreference(context, "Keep Clear display across videos",
                     "Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing.",
                     Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL));
@@ -1168,6 +1172,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
 
     private void addGestures(Context context) {
         boolean any = SettingsStatus.doubleTapEnabled || SettingsStatus.longPressEnabled
+                || SettingsStatus.liteDoubleTapEnabled
                 || SettingsStatus.swipeLeftEnabled
                 || SettingsStatus.longPressSpeedLockEnabled
                 || SettingsStatus.disableLongPressQuickShareEnabled
@@ -1255,6 +1260,11 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.DOUBLE_TAP_BOTTOM_LEFT_ACTION, tapLabelArray, tapValueArray));
             addPreference(new ChoicePreference(context, "Bottom right double tap",
                     Settings.DOUBLE_TAP_BOTTOM_RIGHT_ACTION, tapLabelArray, tapValueArray));
+        } else if (SettingsStatus.liteDoubleTapEnabled) {
+            // TikTok Lite (#631): its own like or nothing. The other actions reach TikTok's
+            // classes, which Lite doesn't have, and the same key keeps an exported choice.
+            addPreference(new ChoicePreference(context, "Double tap", Settings.DOUBLE_TAP_ACTION,
+                    new String[]{"TikTok default", "Do nothing"}, new String[]{"default", "nothing"}));
         }
         if (SettingsStatus.swipeLeftEnabled) {
             addPreference(new ChoicePreference(context, "Swipe left", Settings.SWIPE_LEFT_ACTION,

@@ -3817,7 +3817,7 @@
     },
     {
       "name": "Double-tap controls",
-      "description": "Lets a double tap on a video do nothing, open its comments, copy the link, save the sound or the frame on screen, name the song with Shazam, speed the video up, jump back or forward, or set a sleep timer instead of liking it, so you don't like videos by accident. Each corner of the video can get its own action too. Starts off. Pick an action in Hushfeed settings > Feed screen.",
+      "description": "Lets a double tap on a video do nothing, open its comments, copy the link, save the sound or the frame on screen, name the song with Shazam, speed the video up, jump back or forward, or set a sleep timer instead of liking it, so you don't like videos by accident. Each corner of the video can get its own action too. In TikTok Lite, a double tap can do nothing instead of liking. Starts off. Pick an action in Hushfeed settings > Feed screen.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
@@ -3828,6 +3828,9 @@
       "compatiblePackages": {
         "com.zhiliaoapp.musically": [
           "48.1.3"
+        ],
+        "com.zhiliaoapp.musically.go": [
+          "47.8.2"
         ]
       },
       "compatibility": [
@@ -3848,6 +3851,27 @@
                 "ARMEABI_V7A": 2024801030,
                 "X86": 2024801030,
                 "X86_64": 2024801030
+              }
+            }
+          ]
+        },
+        {
+          "name": "TikTok Lite",
+          "packageName": "com.zhiliaoapp.musically.go",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "targets": [
+            {
+              "version": "47.8.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 470802,
+                "ARMEABI_V7A": 470802,
+                "X86": 470802,
+                "X86_64": 470802
               }
             }
           ]
@@ -10797,7 +10821,7 @@
     },
     {
       "name": "Remember clear display",
-      "description": "Keeps clear display, TikTok's mode that hides the buttons over a video, on as you swipe to the next video (`Keep Clear display across videos` turns that part off). It can also turn on by itself after a delay you pick, which starts off in Hushfeed settings > Feed screen. When clear display ends, the Following stories bubble TikTok hid comes back too.",
+      "description": "Keeps clear display, TikTok's mode that hides the buttons over a video, on as you swipe to the next video (`Keep Clear display across videos` turns that part off). It can also turn on by itself after a delay you pick, which starts off in Hushfeed settings > Feed screen. When clear display ends, the Following stories bubble TikTok hid comes back too. In TikTok Lite, it keeps clear display on as you swipe.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -10807,6 +10831,9 @@
       "compatiblePackages": {
         "com.zhiliaoapp.musically": [
           "48.1.3"
+        ],
+        "com.zhiliaoapp.musically.go": [
+          "47.8.2"
         ]
       },
       "compatibility": [
@@ -10827,6 +10854,27 @@
                 "ARMEABI_V7A": 2024801030,
                 "X86": 2024801030,
                 "X86_64": 2024801030
+              }
+            }
+          ]
+        },
+        {
+          "name": "TikTok Lite",
+          "packageName": "com.zhiliaoapp.musically.go",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "d7811ec4166fea6cc720ba66699dc84b584ac9e6986613a76d4e43d8cbe32b27"
+          ],
+          "targets": [
+            {
+              "version": "47.8.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 470802,
+                "ARMEABI_V7A": 470802,
+                "X86": 470802,
+                "X86_64": 470802
               }
             }
           ]

@@ -306,6 +306,16 @@ public final class GestureActions {
     }
 
     /**
+     * Runs first in each of TikTok Lite's feed double tap listeners (#631), on the main thread.
+     * True swallows the tap, so Lite draws no heart and sends no like. Lite's page offers only
+     * TikTok default and Do nothing, so any other action saved here (from TikTok, or an imported
+     * file) leaves Lite's own like alone, and the corners don't apply.
+     */
+    public static boolean liteDoubleTapTaken() {
+        return "nothing".equals(Settings.DOUBLE_TAP_ACTION.get());
+    }
+
+    /**
      * Opens the comments of the video on screen, for a gesture made on it, or says there are none.
      *
      * <p>Not by the playing video's id. That follows the player's progress, which names the new

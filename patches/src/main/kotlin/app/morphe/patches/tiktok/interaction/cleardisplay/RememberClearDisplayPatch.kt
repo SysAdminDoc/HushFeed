@@ -18,11 +18,13 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.interaction.blockauthor.PlayerProgressAidFingerprint
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.cloneMutable
+import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
 import app.morphe.util.implementationOrPatchException
 import app.morphe.util.returnEarly
@@ -39,13 +41,23 @@ val rememberClearDisplayPatch = bytecodePatch(
         "as you swipe to the next video (`Keep Clear display across videos` turns that part off). " +
         "It can also turn on by itself after a delay you pick, " +
         "which starts off in Hushfeed settings > Feed screen. When clear display ends, the " +
-        "Following stories bubble TikTok hid comes back too.",
+        "Following stories bubble TikTok hid comes back too. In TikTok Lite, it keeps clear display " +
+        "on as you swipe.",
     default = true,
 ) {
     category("Playback")
     dependsOn(settingsPatch, sharedExtensionPatch)
-    compatibleWith(*AppCompatibilities.tiktok())
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
     execute {
+        // TikTok Lite (#630) ends its clear mode at each new video and has no automatic clear
+        // display to build on: only Keep Clear display across videos is ported there.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            val site = planLiteClearSwitch { classDefByOrNull(it) }
+            mutableClassDefBy(LITE_HOME_FEED).findMutableMethodOf(site.switchVideo).hookLiteClearSwitch(site)
+            SettingsStatusLoadFingerprint.method.addInstruction(0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteClearDisplay()V")
+            return@execute
+        }
         // Entering clear display by itself must not look to TikTok like the reader asked for
         // it, so the events its own code sends are stopped. Two of the three were written as bare
         // signatures, both had stopped matching anything on 46.2.3, and both call sites were

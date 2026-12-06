@@ -7,9 +7,11 @@ package app.morphe.patches.tiktok.interaction.gesture
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.shared.callThroughLocals
 import app.morphe.patches.tiktok.shared.objectIn
 import app.morphe.patches.tiktok.shared.valueIn
@@ -147,12 +149,14 @@ internal fun liveLayerCalls(method: Method): List<LiveLayerCall> {
  * never gets a frame, so a read has to go to the layer (2026-10-23). The player calls these helpers
  * directly, past TTPlayerSurface's own nativeReparent, so the hooks sit in the helpers. The LIVE
  * player builds its layer itself, so its hook sits where it hands the stream that layer's Surface
- * (#259). The gesture patches that offer the frame save depend on this.
+ * (#259). The gesture patches that offer the frame save depend on this. TikTok Lite (#631) gets
+ * Double-tap controls without the frame save, so nothing here is looked for there.
  */
 internal val playerLayerPatch = bytecodePatch {
     dependsOn(sharedExtensionPatch)
 
     execute {
+        if (isTikTokLite(packageMetadata.packageName)) return@execute
         // p0 is the TTPlayerSurface, p1 the parent SurfaceControl, then width, height, visible.
         PlayerLayerReparentFingerprint.method.addInstruction(
             0,

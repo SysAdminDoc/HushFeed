@@ -147,6 +147,18 @@ public class SettingsStatus {
     public static void enableLiteBackgroundPlay() {
         liteBackgroundPlayEnabled = true;
     }
+    /** Double-tap controls hooked TikTok Lite's feed double taps (#631): TikTok default or nothing. */
+    public static boolean liteDoubleTapEnabled = false;
+
+    public static void enableLiteDoubleTap() {
+        liteDoubleTapEnabled = true;
+    }
+    /** Remember clear display keeps TikTok Lite's clear mode on across a swipe (#630). */
+    public static boolean liteClearDisplayEnabled = false;
+
+    public static void enableLiteClearDisplay() {
+        liteClearDisplayEnabled = true;
+    }
     public static boolean inboxFilterEnabled = false;
     public static boolean inboxFilterTabsEnabled = false;
     public static boolean messageSearchRebuildEnabled = false;

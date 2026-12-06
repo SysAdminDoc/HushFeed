@@ -2746,6 +2746,32 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /**
+     * #630, #631: TikTok Lite's Feed screen. Its Double tap offers only TikTok default and Do
+     * nothing, and Keep Clear display across videos shows without the automatic clear display
+     * Lite doesn't get.
+     */
+    @Test public void liteFeedScreenOffersItsDoubleTapAndKeepClearDisplay() throws Exception {
+        for (Field field : statuses.keySet()) field.setBoolean(null, false);
+        SettingsStatus.liteDoubleTapEnabled = true;
+        SettingsStatus.liteClearDisplayEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            Preference tap = findPreference(page.getPreferenceScreen(), "Double tap");
+            assertNotNull("Lite's Double tap row is not on the page", tap);
+            assertEquals(Settings.DOUBLE_TAP_ACTION.key, tap.getKey());
+            android.preference.ListPreference choice = (android.preference.ListPreference) tap;
+            assertArrayEquals(new CharSequence[]{"default", "nothing"}, choice.getEntryValues());
+            assertNull("the corners are TikTok's only", findPreference(page.getPreferenceScreen(), "Double tap by corner"));
+            Preference keep = findPreference(page.getPreferenceScreen(), "Keep Clear display across videos");
+            assertNotNull("Keep Clear display across videos is not on Lite's page", keep);
+            assertEquals(Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.key, keep.getKey());
+            assertNull("automatic clear display is TikTok's only", findPreference(page.getPreferenceScreen(), "Automatic Clear display"));
+        }
+    }
+
     /** A greyed number row puts the note on its own line; it ran into "Current: Off" before. */
     @Test public void aGreyedNumberRowPutsTheNoteOnALineOfItsOwn() throws Exception {
         boolean autoAdvance = SettingsStatus.autoAdvanceEnabled;

@@ -1856,6 +1856,100 @@ public class LivePanelThemeTest {
     }
 
     /**
+     * #362 (48.1.3): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
+     * dark theme, but the page in it draws its title, the line under it, the keyword chips and
+     * the footer in fixed #161823 inks, and each chip sits on TikTok's white at 12%.
+     */
+    @Test public void theBlockKeywordsPromptsFixedDarkTextTurnsLightOnItsDarkSheet() {
+        android.widget.LinearLayout root = new android.widget.LinearLayout(dark);
+        root.setOrientation(android.widget.LinearLayout.VERTICAL);
+        root.addView(new View(dark));
+        FrameLayout sheet = new FrameLayout(dark);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setCornerRadius(26f);
+        fill.setColor(Color.BLACK);
+        sheet.setBackground(fill);
+        root.addView(sheet);
+        android.widget.LinearLayout page = new android.widget.LinearLayout(dark);
+        page.setOrientation(android.widget.LinearLayout.VERTICAL);
+        TextView title = text(dark, 0xFF161823);
+        TextView line = text(dark, 0xBF161823);
+        android.widget.LinearLayout chip = new android.widget.LinearLayout(dark);
+        GradientDrawable chipFill = new GradientDrawable();
+        chipFill.setColor(0x1EFFFFFF);
+        chip.setBackground(chipFill);
+        TextView keyword = text(dark, 0xFF161823);
+        chip.addView(keyword);
+        FrameLayout button = new FrameLayout(dark);
+        GradientDrawable pink = new GradientDrawable();
+        pink.setColor(0xFFFE2C55);
+        button.setBackground(pink);
+        TextView block = text(dark, Color.WHITE);
+        button.addView(block);
+        TextView footer = text(dark, 0x80161823);
+        page.addView(title);
+        page.addView(line);
+        page.addView(chip);
+        page.addView(button);
+        page.addView(footer);
+        sheet.addView(page);
+        com.bytedance.android.livesdk.adminsetting.fastaddblockwords.LiveFastAddBlockKeywordsDialog prompt =
+                new com.bytedance.android.livesdk.adminsetting.fastaddblockwords.LiveFastAddBlockKeywordsDialog();
+        prompt.overlay = OVERLAY;
+        prompt.view = root;
+        prompt.dialog = dialogWith(root);
+
+        LivePanelTheme.darkLivePanel(prompt, LayoutInflater.from(dark));
+        assertEquals("the switch starts off", 0xFF161823, title.getCurrentTextColor());
+
+        Settings.DARK_LIVE_PANELS.save(true);
+        LivePanelTheme.darkLivePanel(prompt, LayoutInflater.from(dark));
+        assertEquals("the title turns white", Color.WHITE, title.getCurrentTextColor());
+        assertEquals("the line under it keeps its see-through amount", 0xBFFFFFFF, line.getCurrentTextColor());
+        assertEquals("a keyword on its see-through chip turns white", Color.WHITE, keyword.getCurrentTextColor());
+        assertEquals("so does the footer", 0x80FFFFFF, footer.getCurrentTextColor());
+        assertEquals("the white text on the pink button stays white", Color.WHITE, block.getCurrentTextColor());
+        assertEquals("the dark sheet stays as it is", Color.BLACK, fill.getColor().getDefaultColor());
+        assertEquals("so does the chip", 0x1EFFFFFF, chipFill.getColor().getDefaultColor());
+        assertSame("its root is its sheet", root, LivePanelTheme.sheet(prompt));
+
+        // The page is a themed dialog fragment of its own, shown inside the prompt with no window.
+        TextView pageTitle = text(dark, 0xFF161823);
+        android.widget.LinearLayout alone = new android.widget.LinearLayout(dark);
+        alone.setBackground(new ColorDrawable(Color.BLACK));
+        alone.addView(pageTitle);
+        com.bytedance.android.livesdk.adminsetting.fastaddblockwords.LiveFastAddBlockKeywordsFragment inner =
+                new com.bytedance.android.livesdk.adminsetting.fastaddblockwords.LiveFastAddBlockKeywordsFragment();
+        inner.overlay = OVERLAY;
+        inner.view = alone;
+        LivePanelTheme.darkLivePanel(inner, LayoutInflater.from(dark));
+        assertEquals("the page's own title turns white too", Color.WHITE, pageTitle.getCurrentTextColor());
+    }
+
+    /** A see-through fill keeps its own ink on a panel that has no dark sheet of its own (#362). */
+    @Test public void aSeeThroughFillOnAFanClubCardKeepsItsInk() {
+        FrameLayout root = new FrameLayout(dark);
+        android.widget.LinearLayout card = new android.widget.LinearLayout(dark);
+        GradientDrawable fill = new GradientDrawable();
+        fill.setColor(Color.WHITE);
+        card.setBackground(fill);
+        android.widget.LinearLayout pill = new android.widget.LinearLayout(dark);
+        GradientDrawable pillFill = new GradientDrawable();
+        pillFill.setColor(0x1EFFFFFF);
+        pill.setBackground(pillFill);
+        TextView onPill = text(dark, 0xFF161823);
+        pill.addView(onPill);
+        TextView onCard = text(dark, 0xFF161823);
+        card.addView(onCard);
+        card.addView(pill);
+        root.addView(card);
+        java.util.List<View> ink = new java.util.ArrayList<>();
+        LivePanelTheme.darkFills(root, ink);
+        assertEquals("text on the swapped card turns white", Color.WHITE, onCard.getCurrentTextColor());
+        assertEquals("text on a see-through pill of its own keeps its ink", 0xFF161823, onPill.getCurrentTextColor());
+    }
+
+    /**
      * #362: the guest panel a room's guest button opens sits on a fixed white sheet as wide as its
      * window while its title and the line under it follow the dark theme, so they read light on
      * white. The sheet goes black, an inset light row on it takes the tiles' fill, and the row's

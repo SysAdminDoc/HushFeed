@@ -149,16 +149,29 @@ public final class LivePanelTheme {
      */
     static final String GUEST_PANEL =
             "com.bytedance.android.live.liveinteract.multiguestv3.main.media.guest.previewv1.PreviewDialogFragment";
+    /**
+     * The "Block these keywords from your LIVEs?" prompt a LIVE shows after you flag comments
+     * (#362, 48.1.3): a sheet whose fill reads the dark theme, with a page inside it whose title,
+     * line under it, keyword chips and footer are fixed #161823 inks, so they read dark on black.
+     * The chips sit on TikTok's white at 12%.
+     */
+    static final String BLOCK_KEYWORDS_PROMPT =
+            "com.bytedance.android.livesdk.adminsetting.fastaddblockwords.LiveFastAddBlockKeywordsDialog";
+    /** The page inside {@link #BLOCK_KEYWORDS_PROMPT}, its own themed LIVE dialog fragment. */
+    static final String BLOCK_KEYWORDS_PAGE =
+            "com.bytedance.android.livesdk.adminsetting.fastaddblockwords.LiveFastAddBlockKeywordsFragment";
     /** What the older quality picker's white card becomes: the black sheet the newer one draws (S22, 2026-11-08). */
     static final int SHEET_FILL = 0xFF000000;
     /**
      * Class name pieces of the panels whose own fixed light fills get swapped: the profile card,
-     * the fan club, both quality pickers, the quick gift's card and the guest panels.
+     * the fan club, both quality pickers, the quick gift's card, the guest panels and the block
+     * keywords prompt.
      */
     private static final String[] FILL_PANELS = {".fansclub.", ".superfan.", ".livesdk.profile.",
-            QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT, GUEST_PANEL};
+            QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT, GUEST_PANEL, BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE};
     /** The panels whose own view is their sheet, lit even where its fill was dark already. */
-    private static final String[] SHEET_PANELS = {QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT};
+    private static final String[] SHEET_PANELS = {QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT,
+            BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE};
     /** The guest panels' white sheets, kept so a sheet is known again once its fill went dark. */
     private static final Map<View, Boolean> GUEST_SHEETS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final int LIGHT_NAVIGATION_BAR_FLAG = 0x10;
@@ -478,7 +491,9 @@ public final class LivePanelTheme {
         darkFills(root, sheet, filled, 0);
         ink.clear();
         for (View view : filled) {
-            gatherInk(view, ink);
+            // Under the dark sheet a fill less than half opaque shows the sheet through, so the
+            // block keywords prompt's chips (white at 12%) read dark too (#362).
+            gatherInk(view, ink, view == sheet);
         }
         for (View view : ink) {
             lightInk(view);
@@ -746,14 +761,14 @@ public final class LivePanelTheme {
      * drawn after it that cover it. The fan club's tab labels are one of those, an overlay beside
      * the strip that paints the tabs, so they read black on the dark tab (S22, 2026-10-23).
      */
-    private static void gatherInk(View filled, List<View> ink) {
+    private static void gatherInk(View filled, List<View> ink, boolean seeThroughDark) {
         if (filled instanceof TextView && !ink.contains(filled)) {
             ink.add(filled);
         }
         if (filled instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) filled;
             for (int i = 0; i < group.getChildCount(); i++) {
-                gatherInk(group.getChildAt(i), null, ink, 0);
+                gatherInk(group.getChildAt(i), null, ink, 0, seeThroughDark);
             }
         }
         Rect area = treeRect(filled);
@@ -761,7 +776,7 @@ public final class LivePanelTheme {
         for (int depth = 0; depth <= MAX_TREE_DEPTH && current.getParent() instanceof ViewGroup; depth++) {
             ViewGroup parent = (ViewGroup) current.getParent();
             for (int i = parent.indexOfChild(current) + 1; i < parent.getChildCount(); i++) {
-                gatherInk(parent.getChildAt(i), area, ink, 0);
+                gatherInk(parent.getChildAt(i), area, ink, 0, false);
             }
             current = parent;
         }
@@ -770,13 +785,14 @@ public final class LivePanelTheme {
     /**
      * Gathers the text and icon views under the view, those covering the area when one is given.
      * A view on a backdrop of its own, light or drawn, keeps the ink it was picked for, and so
-     * does anything marked to stay light.
+     * does anything marked to stay light. With {@code seeThroughDark} a fill less than half
+     * opaque isn't a backdrop of its own.
      */
-    private static void gatherInk(View view, Rect area, List<View> ink, int depth) {
+    private static void gatherInk(View view, Rect area, List<View> ink, int depth, boolean seeThroughDark) {
         if (view.getVisibility() != View.VISIBLE || KEEP_LIGHT.containsKey(view) || depth > MAX_TREE_DEPTH) {
             return;
         }
-        if ((area != null && !Rect.intersects(area, treeRect(view))) || ownBackdrop(view.getBackground())) {
+        if ((area != null && !Rect.intersects(area, treeRect(view))) || ownBackdrop(view.getBackground(), seeThroughDark)) {
             return;
         }
         if (view instanceof TextView || view instanceof ImageView) {
@@ -788,7 +804,7 @@ public final class LivePanelTheme {
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
-                gatherInk(group.getChildAt(i), area, ink, depth + 1);
+                gatherInk(group.getChildAt(i), area, ink, depth + 1, seeThroughDark);
             }
         }
     }

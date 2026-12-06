@@ -1187,6 +1187,24 @@ class LiveDarkPanelsAnchorsTest {
     }
 
     @Test
+    fun `each declared build keeps the block keywords prompt the extension lights by name`() {
+        // LivePanelTheme.BLOCK_KEYWORDS_PROMPT and BLOCK_KEYWORDS_PAGE (#362): the prompt and the
+        // page in it are themed LIVE dialogs whose fixed #161823 text gets lit on their dark sheet.
+        // A rename would leave that text dark on black again.
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            for (type in listOf(
+                "Lcom/bytedance/android/livesdk/adminsetting/fastaddblockwords/LiveFastAddBlockKeywordsDialog;",
+                "Lcom/bytedance/android/livesdk/adminsetting/fastaddblockwords/LiveFastAddBlockKeywordsFragment;",
+            )) {
+                assertTrue("${apk.name}: $type is gone", type in classes)
+                val chain = generateSequence(type) { classes[it]?.superclass }.toList()
+                assertTrue("${apk.name}: $type isn't a themed LIVE dialog", LIVE_THEMED_DIALOG in chain)
+            }
+        }
+    }
+
+    @Test
     fun `each declared build keeps the fragment inflater the page hook wraps`() {
         Fixtures.forEachDeclared { apk ->
             val classes = classes(apk)

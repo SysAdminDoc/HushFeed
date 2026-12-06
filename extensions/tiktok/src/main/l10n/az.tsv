@@ -3164,6 +3164,9 @@ Fade the name, date and caption	Ad, tarix və açıqlamanı solğunlaşdır
 Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.	Yaradıcının adını, tarixi, açıqlamanı və musiqi sətrini videonun üzərində bu səviyyədə göstərir, onlara toxunmaq yenə mümkündür. 100 olduqda Video idarəetmələrini solğunlaşdır ayarına uyğun olur. 0 olduqda gizlənir.
 LIVE buttons in the long-press menu	LIVE düymələri uzun basma menyusunda
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.	Yaz və Avto toxunma düymələrini və Xəyal rejiminin gözünü videodan götürür və LIVE-ın ortasına basıb saxlayanda açılan menyuya qoyur.
+# context: Playback > LIVE controls: a switch that adds a row to TikTok's own panel from a full-screen LIVE's share button; the row opens Hushfeed's menu for the LIVE (#554)
+Hushfeed menu in a LIVE's share panel	LIVE paylaşma panelində Hushfeed menyusu
+Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.	LIVE-ın paylaşma düyməsinin açdığı panelə Hushfeed menyusu sətri əlavə edir. Kiçik pəncərənin menyusunu otağın üzərində göstərir, beləliklə tam ekrandan çıxmadan keyfiyyəti dəyişə, yaza və ya paylaşa bilərsiniz.
 Auto tap started	Avto toxunma başladı
 Hide stories from accounts you don't follow	İzləmədiyiniz hesabların hekayələrini gizlədin
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.	İzləmədiyiniz hesabların hekayələri hekayə panelindən çıxır. İzlədiyiniz hesabların hekayələri qalır.

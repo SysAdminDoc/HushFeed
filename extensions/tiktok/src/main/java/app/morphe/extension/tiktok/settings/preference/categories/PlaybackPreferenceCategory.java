@@ -277,6 +277,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts "
                             + "them in the menu you get by holding the middle of a LIVE.",
                     Settings.LIVE_BUTTONS_IN_MENU));
+            addPreference(new TogglePreference(context, "Hushfeed menu in a LIVE's share panel",
+                    "Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the "
+                            + "small window's menu over the room, so you can change quality, record or "
+                            + "share without leaving full screen.",
+                    Settings.LIVE_SHARE_MENU));
             addPreference(new TogglePreference(context, "Share in a LIVE's small window",
                     "Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's "
                             + "share sheet while the LIVE keeps playing in the window. Nothing goes to "

@@ -2998,6 +2998,8 @@ Write the month as a word,Viết tháng bằng chữ
 "Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.","Hiển thị tên nhà sáng tạo, ngày, chú thích và dòng nhạc trên video ở mức này, và vẫn nhấn được. Ở 100 chúng theo Làm mờ điều khiển video. Ở 0 chúng bị ẩn."
 LIVE buttons in the long-press menu,Nút LIVE trong menu nhấn giữ
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.,Bỏ nút Ghi hình và Tự động chạm cùng con mắt của Chế độ ẩn danh khỏi video và đưa chúng vào menu hiện ra khi nhấn giữ giữa LIVE.
+Hushfeed menu in a LIVE's share panel,Menu Hushfeed trong bảng chia sẻ của LIVE
+"Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.","Thêm hàng Menu Hushfeed vào bảng mà nút chia sẻ của LIVE mở ra. Hàng này hiện menu của cửa sổ nhỏ trên phòng, để bạn đổi chất lượng, ghi hoặc chia sẻ mà không cần thoát toàn màn hình."
 Auto tap started,Đã bắt đầu tự động chạm
 Hide stories from accounts you don't follow,Ẩn tin từ tài khoản bạn không theo dõi
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.,Tin từ các tài khoản bạn không theo dõi sẽ rời khỏi khay chứa tin. Tin từ các tài khoản bạn theo dõi vẫn ở lại.

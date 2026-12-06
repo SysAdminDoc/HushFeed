@@ -3167,6 +3167,9 @@ Fade the name, date and caption	Избледняване на името, дат
 Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.	Показва името на създателя, датата, описанието и реда с музиката върху видеото с тази плътност, като те пак приемат докосвания. При 100 следват „Избледняване на контролите на видеото“. При 0 са скрити.
 LIVE buttons in the long-press menu	Бутоните за LIVE в менюто при дълго натискане
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.	Премахва бутоните „Запис“ и „Автоматично докосване“ и окото на режим призрак от видеото и ги слага в менюто, което се отваря, когато задържиш средата на LIVE.
+# context: Playback > LIVE controls: a switch that adds a row to TikTok's own panel from a full-screen LIVE's share button; the row opens Hushfeed's menu for the LIVE (#554)
+Hushfeed menu in a LIVE's share panel	Меню на Hushfeed в панела за споделяне на LIVE
+Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.	Добавя ред „Меню на Hushfeed“ в панела, който бутонът за споделяне на LIVE отваря. Показва менюто на малкия прозорец върху стаята, за да смениш качеството, да записваш или да споделиш, без да излизаш от цял екран.
 Auto tap started	Автоматичното докосване започна
 Hide stories from accounts you don't follow	Скриване на историите от акаунти, които не следваш
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.	Историите от акаунти, които не следваш, изчезват от реда с истории. Историите от акаунтите, които следваш, остават.

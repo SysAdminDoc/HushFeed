@@ -3000,6 +3000,8 @@ Write the month as a word,Tulis bulan sebagai kata
 "Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.","Menampilkan nama kreator, tanggal, keterangan, dan baris musik di atas video pada level ini, dan semuanya tetap bisa diketuk. Di 100 mengikuti Pudarkan kontrol video. Di 0 disembunyikan."
 LIVE buttons in the long-press menu,Tombol LIVE di menu tekan lama
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.,Memindahkan tombol Rekam dan Ketuk otomatis serta mata Mode siluman dari video ke menu yang muncul saat menekan lama bagian tengah LIVE.
+Hushfeed menu in a LIVE's share panel,Menu Hushfeed di panel bagikan LIVE
+"Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.","Menambahkan baris Menu Hushfeed ke panel yang dibuka tombol bagikan LIVE. Baris ini menampilkan menu jendela kecil di atas ruang, jadi kamu bisa mengubah kualitas, merekam, atau membagikan tanpa keluar dari layar penuh."
 Auto tap started,Ketuk otomatis dimulai
 Hide stories from accounts you don't follow,Sembunyikan Story dari akun yang tidak kamu ikuti
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.,Story dari akun yang tidak kamu ikuti hilang dari deret Story. Story dari akun yang kamu ikuti tetap ada.

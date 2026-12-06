@@ -9197,6 +9197,15 @@
           "values": null
         },
         {
+          "key": "live_share_menu",
+          "title": "Default: live share menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "live_window_share",
           "title": "Default: live window share",
           "description": null,

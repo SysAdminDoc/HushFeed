@@ -3365,6 +3365,9 @@ Fade the name, date and caption	Приглушить имя, дату и под�
 Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.	Показывает имя автора, дату, подпись и строку с музыкой поверх видео на этом уровне, и на них по-прежнему можно нажимать. При 100 они следуют настройке Приглушить кнопки поверх видео. При 0 они скрыты.
 LIVE buttons in the long-press menu	Кнопки LIVE в меню долгого нажатия
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.	Убирает кнопки Запись и Автонажатие и глаз Режима призрака с видео и помещает их в меню, которое открывается при долгом нажатии на середину LIVE.
+# context: Playback > LIVE controls: a switch that adds a row to TikTok's own panel from a full-screen LIVE's share button; the row opens Hushfeed's menu for the LIVE (#554)
+Hushfeed menu in a LIVE's share panel	Меню Hushfeed в панели «Поделиться» LIVE
+Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.	Добавляет строку «Меню Hushfeed» в панель, которую открывает кнопка «Поделиться» в LIVE. Она показывает меню маленького окна поверх комнаты, чтобы менять качество, записывать или делиться, не выходя из полноэкранного режима.
 Auto tap started	Автонажатие запущено
 Hide stories from accounts you don't follow	Скрывать истории аккаунтов, на которые вы не подписаны
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.	Истории аккаунтов, на которые вы не подписаны, исчезают из панели историй. Истории аккаунтов, на которые вы подписаны, остаются.

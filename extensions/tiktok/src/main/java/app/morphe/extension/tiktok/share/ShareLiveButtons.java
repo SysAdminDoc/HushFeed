@@ -15,8 +15,10 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.OverlayGlyphDrawable;
 import app.morphe.extension.tiktok.ghostmode.LiveUnseenButton;
 import app.morphe.extension.tiktok.live.LiveAutoTap;
+import app.morphe.extension.tiktok.live.LiveMenuSheet;
 import app.morphe.extension.tiktok.live.LivePanelTheme;
 import app.morphe.extension.tiktok.live.LiveRecordChip;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 import java.lang.ref.WeakReference;
@@ -29,19 +31,21 @@ import java.util.List;
  * have nothing over the stream. With LIVE buttons in the long-press menu on, the buttons stay off
  * the video and these rows do their job, each present only while its own switch is on. They're
  * built on the same native Report carrier as LIVE recording quality, and say what a tap will do
- * when the menu opens.
+ * when the menu opens. With Hushfeed menu in a LIVE's share panel on, a last row opens the menu
+ * the small window's button opens (#554), over the room in full screen.
  */
 public final class ShareLiveButtons {
     static final String RECORD_KEY = "hushfeed_live_record";
     static final String AUTO_TAP_KEY = "hushfeed_live_auto_tap";
     static final String UNSEEN_KEY = "hushfeed_live_unseen";
+    static final String MENU_KEY = "hushfeed_live_menu";
     private static final String FAMILY = "live buttons in menu";
     private static final List<Built> BUILT = new ArrayList<>();
 
     private ShareLiveButtons() {}
 
     /** The rows, in the order they follow TikTok's own. */
-    enum Kind { RECORD, AUTO_TAP, UNSEEN }
+    enum Kind { RECORD, AUTO_TAP, UNSEEN, MENU }
 
     private static final class Built {
         final WeakReference<Object> action;
@@ -61,6 +65,7 @@ public final class ShareLiveButtons {
         switch (kind) {
             case RECORD: return LiveRecordChip.inMenu();
             case AUTO_TAP: return LiveAutoTap.inMenu();
+            case MENU: return LiveMenuSheet.inSharePanel();
             default: return LiveUnseenButton.inMenu();
         }
     }
@@ -151,6 +156,7 @@ public final class ShareLiveButtons {
         switch (built.kind) {
             case RECORD: return RECORD_KEY;
             case AUTO_TAP: return AUTO_TAP_KEY;
+            case MENU: return MENU_KEY;
             default: return UNSEEN_KEY;
         }
     }
@@ -161,6 +167,7 @@ public final class ShareLiveButtons {
         switch (built.kind) {
             case RECORD: return LiveRecordChip.menuLabel();
             case AUTO_TAP: return LiveAutoTap.menuLabel();
+            case MENU: return L10n.t("Hushfeed menu");
             default: return LiveUnseenButton.menuLabel();
         }
     }
@@ -172,6 +179,7 @@ public final class ShareLiveButtons {
         switch (built.kind) {
             case RECORD: glyph = LiveButtonGlyphDrawable::forRecord; break;
             case AUTO_TAP: glyph = LiveButtonGlyphDrawable::forAutoTap; break;
+            case MENU: glyph = LiveButtonGlyphDrawable::forMenu; break;
             default: {
                 // The same eye the button draws: crossed out while the host can't see you.
                 OverlayGlyphDrawable.Shape eye = LiveUnseenButton.menuRevealed()
@@ -191,7 +199,8 @@ public final class ShareLiveButtons {
 
     /**
      * Only owned carriers are consumed, and never fall through to their original Report behavior.
-     * The menu closes first: Auto tap waits for the room to have the screen back.
+     * The menu closes first: Auto tap waits for the room to have the screen back, and Hushfeed's
+     * menu opens once TikTok's is gone.
      */
     public static boolean click(Object action, Context context, Object sharePackage) {
         Built built = find(action);
@@ -202,10 +211,12 @@ public final class ShareLiveButtons {
             if (!inMenu(built.kind)) return true;
             LivePanelTheme.closeLiveMenu();
             Runnable stand = built.kind == Kind.RECORD ? recordTapForTests
-                    : built.kind == Kind.AUTO_TAP ? autoTapForTests : unseenTapForTests;
+                    : built.kind == Kind.AUTO_TAP ? autoTapForTests
+                    : built.kind == Kind.MENU ? menuTapForTests : unseenTapForTests;
             if (stand != null) stand.run();
             else if (built.kind == Kind.RECORD) LiveRecordChip.menuTap();
             else if (built.kind == Kind.AUTO_TAP) LiveAutoTap.menuTap();
+            else if (built.kind == Kind.MENU) Utils.runOnMainThread(LiveMenuSheet::fromSharePanel);
             else LiveUnseenButton.menuTap();
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "share sheet row", failure);
@@ -219,6 +230,7 @@ public final class ShareLiveButtons {
     static volatile Runnable recordTapForTests;
     static volatile Runnable autoTapForTests;
     static volatile Runnable unseenTapForTests;
+    static volatile Runnable menuTapForTests;
 
     /** A native Report carrier from the shared bridge the patch fills in; it takes no post. */
     static Object newAction(Activity activity) {

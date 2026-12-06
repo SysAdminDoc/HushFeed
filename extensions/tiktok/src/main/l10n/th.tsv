@@ -3167,6 +3167,9 @@ Fade the name, date and caption	เฟดชื่อ วันที่ แล�
 Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.	แสดงชื่อครีเอเตอร์ วันที่ คำบรรยาย และบรรทัดเพลงบนวิดีโอที่ระดับนี้ และยังแตะได้ตามเดิม ที่ 100 จะเป็นไปตาม เฟดตัวควบคุมวิดีโอ. ที่ 0 จะถูกซ่อน
 LIVE buttons in the long-press menu	ปุ่ม LIVE ในเมนูกดค้าง
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.	นำปุ่ม บันทึก และ แตะอัตโนมัติ รวมถึงไอคอนตาของโหมดล่องหน ออกจากวิดีโอ แล้วไปไว้ในเมนูที่เปิดขึ้นเมื่อกดค้างตรงกลาง LIVE
+# context: Playback > LIVE controls: a switch that adds a row to TikTok's own panel from a full-screen LIVE's share button; the row opens Hushfeed's menu for the LIVE (#554)
+Hushfeed menu in a LIVE's share panel	เมนู Hushfeed ในแผงแชร์ของ LIVE
+Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.	เพิ่มแถวเมนู Hushfeed ในแผงที่ปุ่มแชร์ของ LIVE เปิดขึ้น แถวนี้แสดงเมนูของหน้าต่างขนาดเล็กทับห้อง คุณจึงเปลี่ยนคุณภาพ บันทึก หรือแชร์ได้โดยไม่ต้องออกจากโหมดเต็มหน้าจอ
 Auto tap started	เริ่มแตะอัตโนมัติแล้ว
 Hide stories from accounts you don't follow	ซ่อนสตอรี่จากบัญชีที่คุณไม่ได้ติดตาม
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.	สตอรี่จากบัญชีที่คุณไม่ได้ติดตามจะหายไปจากถาดสตอรี่ ส่วนสตอรี่จากบัญชีที่คุณติดตามยังคงอยู่

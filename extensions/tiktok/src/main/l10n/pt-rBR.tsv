@@ -3164,6 +3164,9 @@ Fade the name, date and caption	Esmaecer nome, data e legenda
 Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.	Mostra o nome do criador, a data, a legenda e a linha da música sobre o vídeo nesse nível, e eles continuam recebendo toques. Em 100 seguem Esmaecer os controles do vídeo. Em 0 ficam ocultos.
 LIVE buttons in the long-press menu	Botões de LIVE no menu de toque longo
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.	Tira os botões Gravar e Toque automático e o olho do Modo fantasma do vídeo e os coloca no menu que aparece ao tocar e segurar o meio de uma LIVE.
+# context: Playback > LIVE controls: a switch that adds a row to TikTok's own panel from a full-screen LIVE's share button; the row opens Hushfeed's menu for the LIVE (#554)
+Hushfeed menu in a LIVE's share panel	Menu do Hushfeed no painel de compartilhar de uma LIVE
+Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.	Adiciona uma linha Menu do Hushfeed ao painel que o botão de compartilhar de uma LIVE abre. Ela mostra o menu da janela pequena sobre a sala, para você mudar a qualidade, gravar ou compartilhar sem sair da tela cheia.
 Auto tap started	Toque automático iniciado
 Hide stories from accounts you don't follow	Esconder stories de contas que você não segue
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.	Os stories de contas que você não segue saem da bandeja de stories. Os stories de contas que você segue continuam.

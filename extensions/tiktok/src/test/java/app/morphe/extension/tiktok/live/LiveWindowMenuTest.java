@@ -806,6 +806,39 @@ public class LiveWindowMenuTest {
         }
     }
 
+    /**
+     * #554: in a room TikTok entered, the share panel's Hushfeed menu row opens the same menu over
+     * the full-screen room, for the room its pager plays, with no screen of its own.
+     */
+    @Test public void theSharePanelsMenuRowOpensTheMenuOverTheRoomOnScreen() {
+        try {
+            LiveMenuSheet.fromSharePanel();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            Dialog dialog = LiveMenuSheet.shownForTests();
+            assertNotNull("the menu didn't open", dialog);
+            assertTrue(dialog.isShowing());
+            assertNull("no screen over the room", Shadows.shadowOf(activity).getNextStartedActivity());
+            View decor = dialog.getWindow().getDecorView();
+            assertNotNull("the room on screen's rows", tagged(decor, LiveWindowMenu.COPY));
+            assertNull("Previous LIVE is the small window's", tagged(decor, LiveWindowMenu.LIVE_PREVIOUS));
+        } finally {
+            LiveMenuSheet.dismiss();
+        }
+    }
+
+    @Test public void theSharePanelsMenuRowWaitsForItsSwitch() {
+        assertFalse(Settings.LIVE_SHARE_MENU.defaultValue);
+        assertFalse(LiveMenuSheet.inSharePanel());
+        Settings.LIVE_SHARE_MENU.save(true);
+        try {
+            assertTrue(LiveMenuSheet.inSharePanel());
+            SettingsStatus.liveControlsEnabled = false;
+            assertFalse("a build without the LIVE controls patch has no menu", LiveMenuSheet.inSharePanel());
+        } finally {
+            Settings.LIVE_SHARE_MENU.save(Settings.LIVE_SHARE_MENU.defaultValue);
+        }
+    }
+
     @Test public void aFullScreenMenuWithNoRoomSaysToReopenTheLive() {
         assertFalse(LiveMenuSheet.showOver(activity, null));
         assertNull(LiveMenuSheet.shownForTests());

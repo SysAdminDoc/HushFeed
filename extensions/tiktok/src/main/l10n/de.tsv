@@ -3167,6 +3167,9 @@ Fade the name, date and caption	Name, Datum und Beschreibung ausblenden lassen
 Draws the creator's name, the date, the caption and the music line over the video at this level, and they still take taps. At 100 they follow Fade the video controls. At 0 they're hidden.	Zeigt den Namen des Creators, das Datum, die Beschreibung und die Musikzeile über dem Video in dieser Stärke an, und sie reagieren weiter auf Tippen. Bei 100 folgen sie Videosteuerung ausblenden lassen. Bei 0 werden sie ausgeblendet.
 LIVE buttons in the long-press menu	LIVE-Schaltflächen im Langdruck-Menü
 Takes the Record and Auto tap buttons and Ghost mode's eye off the video and puts them in the menu you get by holding the middle of a LIVE.	Entfernt die Schaltflächen Aufnehmen und Auto-Tippen und das Auge des Geistermodus vom Video und legt sie in das Menü, das sich öffnet, wenn du die Mitte eines LIVE gedrückt hältst.
+# context: Playback > LIVE controls: a switch that adds a row to TikTok's own panel from a full-screen LIVE's share button; the row opens Hushfeed's menu for the LIVE (#554)
+Hushfeed menu in a LIVE's share panel	Hushfeed-Menü im Teilen-Feld eines LIVE
+Adds a Hushfeed menu row to the panel a LIVE's share button opens. It shows the small window's menu over the room, so you can change quality, record or share without leaving full screen.	Fügt dem Feld, das die Teilen-Taste eines LIVE öffnet, eine Zeile „Hushfeed-Menü“ hinzu. Sie zeigt das Menü des kleinen Fensters über dem Raum, sodass du die Qualität ändern, aufnehmen oder teilen kannst, ohne den Vollbildmodus zu verlassen.
 Auto tap started	Auto-Tippen gestartet
 Hide stories from accounts you don't follow	Storys von Konten ausblenden, denen du nicht folgst
 Stories from accounts you don't follow leave the stories tray. Stories from accounts you follow stay.	Storys von Konten, denen du nicht folgst, verschwinden aus der Story-Leiste. Storys von Konten, denen du folgst, bleiben.

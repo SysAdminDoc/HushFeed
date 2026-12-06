@@ -26,7 +26,10 @@ import java.util.List;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * The sheet Hushfeed's LIVE menu shows its rows on (#413): a dark sheet at the bottom of a dimmed
@@ -90,12 +93,33 @@ public final class LiveMenuSheet {
     }
 
     /**
+     * Whether TikTok's LIVE share panel has a Hushfeed menu row (#554): the way into this menu in
+     * full screen for a room TikTok entered, where the small window's button isn't there.
+     */
+    public static boolean inSharePanel() {
+        return SettingsStatus.liveControlsEnabled && Settings.LIVE_SHARE_MENU.get() && !Setting.isPaused();
+    }
+
+    /**
+     * The share panel's Hushfeed menu row was tapped (#554): opens the menu over the LIVE room on
+     * screen, for the room its pager plays. Main thread only.
+     */
+    public static void fromSharePanel() {
+        Activity host = LiveRecordChip.hostActivity();
+        Activity activity = host != null && !host.isFinishing() ? host : Utils.getVisibleActivity();
+        if (showOver(activity, LiveRecordChip.pipRoom(activity))) {
+            Logger.printDebug(() -> "LIVE menu: opened from the share panel");
+        }
+    }
+
+    /**
      * Opens the menu for {@code room} over the full-screen LIVE in {@code activity} (#554), for a
-     * room Ghost mode watches unseen, where TikTok draws none of its own room buttons. The rows
-     * are the small window's but Previous LIVE, which moves the window's own room. It opens in a
-     * dialog of the room's own window rather than a screen of its own: a screen over the room
-     * pauses it, and a paused room stops its recording and loses Ghost mode's bar. Nothing goes to
-     * TikTok. Returns whether it opened. Main thread only.
+     * room Ghost mode watches unseen, where TikTok draws none of its own room buttons, and from
+     * the share panel's Hushfeed menu row. The rows are the small window's but Previous LIVE,
+     * which moves the window's own room. It opens in a dialog of the room's own window rather
+     * than a screen of its own: a screen over the room pauses it, and a paused room stops its
+     * recording and loses Ghost mode's bar. Nothing goes to TikTok. Returns whether it opened.
+     * Main thread only.
      */
     public static boolean showOver(Activity activity, Object room) {
         try {

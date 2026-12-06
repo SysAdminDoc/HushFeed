@@ -59,6 +59,7 @@ public class ShareLiveButtonsTest {
     private int recordTaps;
     private int autoTaps;
     private int unseenTaps;
+    private int menuTaps;
 
     @Before public void setUp() {
         activity = Robolectric.buildActivity(Activity.class).setup().get();
@@ -75,6 +76,7 @@ public class ShareLiveButtonsTest {
         ShareLiveButtons.recordTapForTests = () -> recordTaps++;
         ShareLiveButtons.autoTapForTests = () -> autoTaps++;
         ShareLiveButtons.unseenTapForTests = () -> unseenTaps++;
+        ShareLiveButtons.menuTapForTests = () -> menuTaps++;
     }
 
     @After public void tearDown() {
@@ -82,6 +84,7 @@ public class ShareLiveButtonsTest {
         ShareLiveButtons.recordTapForTests = null;
         ShareLiveButtons.autoTapForTests = null;
         ShareLiveButtons.unseenTapForTests = null;
+        ShareLiveButtons.menuTapForTests = null;
         ((List<?>) ReflectionHelpers.getStaticField(ShareLiveButtons.class, "BUILT")).clear();
         LiveRecordChip.holdForTests(null, false);
         Settings.RECORD_LIVE.resetToDefault();
@@ -257,6 +260,45 @@ public class ShareLiveButtonsTest {
             SettingsStatus.ghostModeEnabled = installed;
             Settings.GHOST_MODE.resetToDefault();
             Settings.GHOST_HIDE_LIVE_VIEWS.resetToDefault();
+        }
+    }
+
+    /**
+     * #554: with its own switch on, the share panel ends with a Hushfeed menu row, the way into the
+     * small window's menu in full screen. It needs no LIVE buttons in the long-press menu, and a tap
+     * opens the menu rather than TikTok's Report.
+     */
+    @Test public void theHushfeedMenuRowWaitsForItsSwitchAndOpensTheMenu() {
+        Package live = new Package("live");
+        assertEquals("off, the panel has no menu row", 4, ShareLiveButtons.actions(live, row()).size());
+        Settings.LIVE_SHARE_MENU.save(true);
+        try {
+            List<?> finished = ShareLiveButtons.actions(live, row());
+            assertEquals(5, finished.size());
+            assertEquals(ShareLiveButtons.MENU_KEY, key(finished.get(4)));
+            assertEquals("Hushfeed menu", OwnedShareActions.label(finished.get(4)));
+            assertTrue(OwnedShareActions.click(finished.get(4), activity, live));
+            assertEquals(1, menuTaps);
+            assertEquals(0, recordTaps);
+
+            Object menuRow = new Object();
+            OwnedShareActions.menuRow(finished.get(4), menuRow);
+            ImageView icon = new ImageView(activity);
+            TextView text = new TextView(activity);
+            OwnedShareActions.bindMenuRow(menuRow, icon, text);
+            assertEquals("Hushfeed menu", text.getText().toString());
+            assertTrue(icon.getDrawable() instanceof LiveButtonGlyphDrawable);
+
+            Settings.LIVE_BUTTONS_IN_MENU.save(false);
+            List<?> alone = ShareLiveButtons.actions(live, row());
+            assertEquals(3, alone.size());
+            assertEquals(ShareLiveButtons.MENU_KEY, key(alone.get(2)));
+
+            PausedProcess.set(true);
+            List<Object> nativeRow = row();
+            assertSame("paused, the panel is TikTok's", nativeRow, ShareLiveButtons.actions(live, nativeRow));
+        } finally {
+            Settings.LIVE_SHARE_MENU.resetToDefault();
         }
     }
 

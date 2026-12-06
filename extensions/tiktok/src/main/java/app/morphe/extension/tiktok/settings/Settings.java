@@ -1148,6 +1148,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting LIVE_BUTTONS_IN_MENU = new BooleanSetting("live_buttons_in_menu", FALSE);
     /**
+     * A Hushfeed menu row on the panel a full-screen LIVE's share button (or holding the middle of
+     * the room) opens, which shows the small window's menu over the room (#554). The LIVE controls
+     * patch. Read as the panel opens, so no restart.
+     */
+    public static final BooleanSetting LIVE_SHARE_MENU = new BooleanSetting("live_share_menu", FALSE);
+    /**
      * A button in TikTok's small window for a LIVE (#554, #413): it opens Hushfeed's menu for the
      * LIVE, or Android's share sheet with the room's link, while the LIVE keeps playing there (see
      * {@link #LIVE_WINDOW_SHARE_OPENS}). The LIVE controls patch. Read as the window's buttons are

@@ -126,6 +126,18 @@ public class PageUnderBarTest {
             layOut(root);
         }
 
+        /**
+         * In a screen that keeps the test's size through the activity's own layouts, for a test
+         * that lets the main looper run them.
+         */
+        void showOnScreen(Activity activity) {
+            FixedScreen screen = new FixedScreen(activity);
+            screen.addView(host);
+            drawn = screen;
+            activity.setContentView(screen);
+            layOut(screen);
+        }
+
         /** A few passes with a layout after each, as TikTok's layouts would bring them. */
         void settle(Activity activity) {
             for (int i = 0; i < 4; i++) {
@@ -435,6 +447,72 @@ public class PageUnderBarTest {
         }
     }
 
+    /**
+     * The user's own profile runs on under the bar by TikTok's own layout on 48.1.3, its grid
+     * reaching the frame's bottom with no room kept for the tabs. The strip the pill stands in
+     * drew a band across the grid there (#582), with Pages under the bar off or on.
+     */
+    @Test
+    public void aPageThatAlreadyRunsUnderTheBarGetsNoBandAcrossThePill() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Window window = new Window(activity);
+            FrameLayout page = window.page(activity, 0);
+            ScrollView grid = list(activity, new View[1]);
+            page.addView(grid, new FrameLayout.LayoutParams(MATCH, MATCH));
+            window.show(activity);
+
+            window.settle(activity);
+            assertTrue(window.rise() > 0);
+            assertTrue("the grid doesn't run under the bar", grid.getBottom() > window.bar.getBottom());
+            assertEquals("a band runs across the grid under the pill", 0, window.strip());
+            assertEquals(0, grid.getPaddingBottom());
+
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+            window.settle(activity);
+            assertEquals("a band runs across the grid under the pill", 0, window.strip());
+            assertEquals("TikTok's own page was moved", 0, grid.getPaddingBottom());
+            assertEquals(0, ((ViewGroup.MarginLayoutParams) grid.getLayoutParams()).bottomMargin);
+        }
+    }
+
+    /**
+     * Turning Pages under the bar off in Hushfeed's settings and coming back lays nothing out, so
+     * the page stayed under the bar until something moved (#582). Coming back is a pass of its own.
+     */
+    @Test
+    public void turningTheSwitchOffInSettingsPutsThePageBackAsTheFeedComesBack() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Window window = new Window(activity);
+            FrameLayout page = window.page(activity, BAR);
+            ScrollView grid = list(activity, new View[1]);
+            page.addView(grid, new FrameLayout.LayoutParams(MATCH, MATCH));
+            window.showOnScreen(activity);
+            VideoOverlayHider.install(activity);
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+            window.settle(activity);
+            idle();
+            assertEquals("the grid didn't reach the bottom of the screen", 2181, grid.getBottom());
+            assertTrue(grid.getPaddingBottom() > 0);
+
+            controller.pause();
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(false);
+            controller.resume();
+            idle();
+            assertEquals("the page stayed under the bar", 0, grid.getPaddingBottom());
+            assertEquals(0, ((ViewGroup.MarginLayoutParams) grid.getLayoutParams()).bottomMargin);
+            assertTrue(grid.getClipToPadding());
+            assertTrue(page.getClipToPadding());
+        }
+    }
+
+    private static void idle() {
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(200));
+    }
+
     /** The feed's own pager holds its cells: it keeps its place and the pill stays clear over it. */
     @Test
     public void theFeedsPagerIsNeverTakenForAPage() {
@@ -598,6 +676,24 @@ public class PageUnderBarTest {
             getChildAt(0).layout(0, 0, r - l, HEADER);
             getChildAt(1).layout(0, HEADER, r - l, HEADER + b - t);
             scrollTo(0, HEADER);
+        }
+    }
+
+    /** The phone's screen, 1080 by 2181, whatever size the activity's window hands it. */
+    private static final class FixedScreen extends FrameLayout {
+        FixedScreen(Context context) {
+            super(context);
+        }
+
+        @Override
+        protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
+            super.onMeasure(MeasureSpec.makeMeasureSpec(1080, MeasureSpec.EXACTLY),
+                    MeasureSpec.makeMeasureSpec(2181, MeasureSpec.EXACTLY));
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int l, int t, int r, int b) {
+            super.onLayout(changed, 0, 0, 1080, 2181);
         }
     }
 

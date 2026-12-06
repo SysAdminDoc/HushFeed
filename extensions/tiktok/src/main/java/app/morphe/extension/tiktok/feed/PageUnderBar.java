@@ -172,6 +172,51 @@ final class PageUnderBar {
     }
 
     /**
+     * Whether the page in front already runs on under {@code bar} by TikTok's own layout: a list
+     * shown over most of the frame's width that keeps no room for the bar at the frame's bottom,
+     * its rows reaching below the bar's top. The user's own profile does on 48.1.3, and the strip
+     * the pill stands in drew a band across its grid (#582). A page that stops at the bar keeps
+     * about the bar's height free, Community's grid included once the frame reaches under the
+     * gesture bar. A list holding feed cells never counts, and with no cell id resolved nothing does.
+     */
+    static boolean runsUnder(@Nullable View bar, int cellId) {
+        if (cellId == 0 || bar == null || !bar.isShown() || bar.getHeight() <= 0) return false;
+        ViewGroup mask = VideoUnderGestureBar.maskOf(bar);
+        View first = mask != null ? mask.getChildAt(0) : null;
+        if (!(first instanceof ViewGroup) || !first.isShown()) return false;
+        int[] at = new int[2];
+        bar.getLocationInWindow(at);
+        int barTop = at[1];
+        int frameBottom = bottomInWindow(first);
+        int slack = Math.round(ABOVE_DP * bar.getResources().getDisplayMetrics().density);
+        List<ViewGroup> lists = new ArrayList<>();
+        collectLists((ViewGroup) first, cellId, 0, lists);
+        for (ViewGroup list : lists) {
+            if (!onScreen(list, mask)) continue;
+            int bottom = rowsBottom(list, first);
+            if (bottom > barTop + 1 && bottom >= frameBottom - slack) return true;
+        }
+        return false;
+    }
+
+    /**
+     * Where {@code list}'s rows end in the window: at its padding while it clips to it, and no
+     * lower than a parent up to {@code frame} that clips its children lets them show.
+     */
+    private static int rowsBottom(ViewGroup list, View frame) {
+        int bottom = bottomInWindow(list) - (list.getClipToPadding() ? list.getPaddingBottom() : 0);
+        for (ViewParent parent = list.getParent(); parent instanceof ViewGroup; parent = parent.getParent()) {
+            ViewGroup group = (ViewGroup) parent;
+            if (group.getClipChildren()) {
+                bottom = Math.min(bottom,
+                        bottomInWindow(group) - (group.getClipToPadding() ? group.getPaddingBottom() : 0));
+            }
+            if (group == frame) break;
+        }
+        return bottom;
+    }
+
+    /**
      * Hides TikTok's paint under the gesture bar while {@code hide}, and puts it back otherwise.
      * On 48.0.2 it's a plain view ({@code h0r}) at the bottom of the main window's root, drawn over
      * the pages, clear on the feed and white on a light page like Community's, so a page that ran

@@ -19,6 +19,8 @@ Every Hushfeed release, newest first.
 * Offline videos TikTok slips into For You play again with `Best quality for Offline videos` on. The feed asked for the lighter quality TikTok would have saved, which wasn't on the phone, so it showed only the cover. They worked from the Offline videos page all along (#627).
 * With `Dark LIVE panels in dark mode` on, the prompt that offers to block keywords after you block someone in a LIVE is readable now. Its title, text, keyword chips and the line at the bottom were dark gray on the dark sheet (#362).
 * `Share any comment` brings back the share button under comments on accounts where TikTok leaves it out, along with the send to chat row of a comment's long-press menu. Before, the switch only lifted the block on single comments, so those accounts had nothing to share with (#632).
+* With `Floating bottom bar` on, your own profile no longer gets a band across the bar. The profile already runs on under the bar by itself, and the strip meant for pages that stop at the bar was painted over its grid anyway (#582).
+* Turning `Pages under the bar` off in the settings and going back to TikTok puts the pages back right away. Before, a page stayed under the bar until something on screen moved (#582).
 
 ### Build
 

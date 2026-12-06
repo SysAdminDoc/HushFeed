@@ -561,6 +561,10 @@ public final class VideoOverlayHider {
     private static final FrontWindow FRONT = new FrontWindow(true, new FrontWindow.Listener() {
         @Override public void onFront(Activity activity) {
             installNow(activity);
+            // Back from Hushfeed's settings nothing has to lay out, so a switch turned off there
+            // (Pages under the bar) left its look until the next layout (#582). One pass now.
+            View root = activity.findViewById(android.R.id.content);
+            if (root != null) root.post(VideoOverlayHider::refresh);
         }
 
         @Override public void onGone(Activity activity) {
@@ -944,8 +948,10 @@ public final class VideoOverlayHider {
                             !feedInFront);
                     // Over a page that still stops at the bar's top, the strip the pill stands in
                     // is painted, so the pill stays inside the bottom area (#436). Over the feed's
-                    // video, or a page that runs on under the bar, it stays clear.
-                    SeeThroughBottomBar.paintRiseStrip(tabs, rise > 0 && !feedInFront && !pageUnder);
+                    // video, or a page that runs on under the bar, it stays clear: the user's own
+                    // profile runs under it by TikTok's layout, switch or not (#582).
+                    SeeThroughBottomBar.paintRiseStrip(tabs, rise > 0 && !feedInFront && !pageUnder
+                            && !PageUnderBar.runsUnder(bottomTabs, cellId));
                     // The feed goes on under the gesture bar too, while it's the page in front: the
                     // tab host's other pages keep the room TikTok gives them (#408), but for one
                     // that runs on under the bar.

@@ -18,6 +18,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.PlaybackPreferenceCategory;
 import com.ss.android.ugc.aweme.base.model.UrlModel;
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -266,42 +267,16 @@ public class SdrPlaybackTest {
         };
     }
 
-    private static MediaFormat format(String mime) {
-        MediaFormat format = new MediaFormat();
-        format.setString(MediaFormat.KEY_MIME, mime);
-        return format;
-    }
-
-    @Test public void aVideoDecoderIsAskedForSdrOutputWithTheSwitchOnFromAndroid12() {
-        HookStatus.clear();
-        SdrPlayback.sdkForTests = 31;
-        Settings.PLAY_SDR.save(true);
-
-        MediaFormat hevc = format("video/hevc");
-        SdrPlayback.decodeAsSdr(hevc);
-        assertEquals(SdrPlayback.SDR_VIDEO, hevc.getInteger(SdrPlayback.TRANSFER_REQUEST));
-        MediaFormat dolby = format("video/dolby-vision");
-        SdrPlayback.decodeAsSdr(dolby);
-        assertEquals(SdrPlayback.SDR_VIDEO, dolby.getInteger(SdrPlayback.TRANSFER_REQUEST));
-        assertTrue(HookStatus.missing(SdrPlayback.FAMILY).isEmpty());
-        assertTrue(HookStatus.report().toString().contains(SdrPlayback.FAMILY));
-
-        MediaFormat audio = format("audio/mp4a-latm");
-        SdrPlayback.decodeAsSdr(audio);
-        assertFalse("an audio decoder is left alone", audio.containsKey(SdrPlayback.TRANSFER_REQUEST));
-        SdrPlayback.decodeAsSdr(new MediaFormat());
-        SdrPlayback.decodeAsSdr(null);
-
-        SdrPlayback.sdkForTests = 30;
-        MediaFormat older = format("video/hevc");
-        SdrPlayback.decodeAsSdr(older);
-        assertFalse("Android 11 has no such request", older.containsKey(SdrPlayback.TRANSFER_REQUEST));
-
-        SdrPlayback.sdkForTests = 35;
-        Settings.PLAY_SDR.save(false);
-        MediaFormat off = format("video/hevc");
-        SdrPlayback.decodeAsSdr(off);
-        assertFalse("the switch off leaves TikTok's format alone", off.containsKey(SdrPlayback.TRANSFER_REQUEST));
+    /**
+     * Asking the video decoder for SDR output turned the picture green and pink on a Galaxy S23
+     * Ultra and blocky on a vivo (#624, #633), so no hook hands the extension a decoder's format.
+     */
+    @Test public void theVideoDecoderIsLeftAsTikTokSetsItUp() {
+        for (Method method : SdrPlayback.class.getDeclaredMethods()) {
+            for (Class<?> type : method.getParameterTypes()) {
+                assertFalse(method.getName() + " takes a decoder's format", MediaFormat.class.equals(type));
+            }
+        }
     }
 
     @Test public void thePlayersLayerIsHeldAtSdrBrightnessOnceAndLetGoWhenTheSwitchGoesOff() {

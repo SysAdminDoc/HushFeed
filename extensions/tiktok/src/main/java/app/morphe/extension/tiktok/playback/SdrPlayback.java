@@ -4,7 +4,6 @@
  */
 package app.morphe.extension.tiktok.playback;
 
-import android.media.MediaFormat;
 import android.os.Build;
 
 import app.morphe.extension.shared.Logger;
@@ -48,19 +47,15 @@ import org.json.JSONObject;
  *
  * <p>Some HDR streams carry no mark at all. A Dolby Vision / HDR10+ post on 48.0.4 came with five
  * gears of type 0 and an empty adaptive model, and the S22's panel still went to HDR for it
- * (#575). So two more steps hold the picture SDR whatever the stream says. The player engine's
- * Java decoder setup asks the decoder for SDR output ({@code color-transfer-request}, Android 12
- * and later), which a decoder that can tone map honors and any other ignores. And on Android 15
- * and later the layer the player draws into gets a desired HDR headroom of 1, so the panel isn't
- * asked for any brightness past SDR white even when the frames stay HDR.
+ * (#575). So on Android 15 and later the layer the player draws into gets a desired HDR headroom
+ * of 1, and the panel isn't asked for any brightness past SDR white even when the frames stay HDR.
+ * The decoder itself is left as TikTok sets it up: asking it for SDR output
+ * ({@code color-transfer-request}) turned the picture green and pink on a Galaxy S23 Ultra and
+ * blocky on a vivo (#624, #633).
  */
 public final class SdrPlayback {
     static final String FAMILY = "SDR playback";
 
-    /** {@code MediaFormat.KEY_COLOR_TRANSFER_REQUEST}, the transfer a decoder is asked to put out. */
-    static final String TRANSFER_REQUEST = "color-transfer-request";
-    /** {@code MediaFormat.COLOR_TRANSFER_SDR_VIDEO}. */
-    static final int SDR_VIDEO = 3;
     /** The headroom a held layer asks for: SDR white and nothing past it. 0 is the platform's "no limit". */
     static final float SDR_HEADROOM = 1f;
 
@@ -77,7 +72,6 @@ public final class SdrPlayback {
     private static final Map<Object, Boolean> HELD = new WeakHashMap<>();
     /** The SurfaceControl field of each player class, null when it has none. */
     private static final Map<Class<?>, Field> LAYER_FIELDS = new HashMap<>();
-    private static volatile boolean describedDecoder;
     private static volatile boolean describedLayer;
 
     /** The last few model strings and what they became, so a model set twice is parsed once. */
@@ -228,27 +222,6 @@ public final class SdrPlayback {
     }
 
     /**
-     * Hooked just before the player engine configures a decoder with {@code format}: a video
-     * decoder is asked for SDR output. One that can tone map hands the player SDR frames, so the
-     * layer never holds an HDR picture; one that can't leaves the request unread.
-     */
-    public static void decodeAsSdr(MediaFormat format) {
-        try {
-            if (format == null || sdk() < 31 || !Settings.PLAY_SDR.get()) return;
-            String mime = format.getString(MediaFormat.KEY_MIME);
-            if (mime == null || !mime.startsWith("video/")) return;
-            format.setInteger(TRANSFER_REQUEST, SDR_VIDEO);
-            HookStatus.bound(FAMILY, "decoder SDR output");
-            if (describedDecoder) return;
-            describedDecoder = true;
-            Logger.printInfo(() -> "SDR playback asked the " + mime + " decoder for SDR output");
-        } catch (Throwable failure) {
-            // The player's own thread called in; the decoder starts as TikTok set it up.
-            HookStatus.threw(FAMILY, "decoder SDR output", failure);
-        }
-    }
-
-    /**
      * Called each time TikTok's player hangs its layer ({@code PlayerLayers}): on Android 15 and
      * later the layer's desired HDR headroom goes to 1, so the panel stays at SDR brightness
      * whatever the stream is. With the switch off, a layer this held goes back to no limit.
@@ -350,7 +323,6 @@ public final class SdrPlayback {
     static void resetForTests() {
         described = false;
         describedModel = false;
-        describedDecoder = false;
         describedLayer = false;
         headroomForTests = null;
         sdkForTests = 0;

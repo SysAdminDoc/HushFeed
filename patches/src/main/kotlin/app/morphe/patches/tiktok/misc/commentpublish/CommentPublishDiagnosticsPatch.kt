@@ -57,16 +57,30 @@ internal fun Method.isPublishEntryPart(): Boolean {
 }
 
 /**
- * A call from the entry into the request builder of its own class: the method that takes the
- * comment replied to, the publish parameters and a flag. Everything before it is a check that
- * can return without a word; from it on, the comment is on its way to the server.
+ * A call that hands the comment on from the entry. Everything before it is a check that can
+ * return without a word; from it on, the comment is on its way to the server.
+ *
+ * <p>Up to 48.0.4 that is the request builder of its own class: the method that takes the comment
+ * replied to, the publish parameters and a flag. 48.1.3 has no such call. Its text route builds
+ * the coroutine block that sends (its constructor takes the view model first, then the parameters,
+ * the comment and the callback) and launches it on the view model's scope, and its gift route
+ * calls a method of its own class taking the parameters, the comment, the callback and the gift
+ * state, which sends once its own checks pass.
  */
 internal fun Instruction.isHandOff(owner: String): Boolean {
-    if (opcode != Opcode.INVOKE_VIRTUAL && opcode != Opcode.INVOKE_VIRTUAL_RANGE) return false
     val target = getReference<MethodReference>() ?: return false
     val parameters = target.parameterTypes.map(CharSequence::toString)
-    return target.definingClass == owner && parameters.size == 3 &&
-        parameters[0] == COMMENT && parameters[2] == "Z"
+    return when (opcode) {
+        Opcode.INVOKE_VIRTUAL, Opcode.INVOKE_VIRTUAL_RANGE -> target.definingClass == owner && (
+            parameters.size == 3 && parameters[0] == COMMENT && parameters[2] == "Z" ||
+                parameters.size == 4 && parameters[1] == COMMENT && parameters[2] == FUNCTION1 &&
+                target.returnType == "V"
+            )
+        Opcode.INVOKE_DIRECT, Opcode.INVOKE_DIRECT_RANGE -> target.name == "<init>" &&
+            target.definingClass != owner && parameters.firstOrNull() == owner &&
+            COMMENT in parameters && FUNCTION1 in parameters
+        else -> false
+    }
 }
 
 internal object CommentPublishPartFingerprint : Fingerprint(

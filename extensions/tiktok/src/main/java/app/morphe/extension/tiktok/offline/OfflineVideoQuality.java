@@ -165,16 +165,8 @@ public final class OfflineVideoQuality {
             String id = idOf(aweme);
             String key = id == null ? null : remembered(id);
             if (key == null) return tiktok;
-            // Playback quality may have narrowed the list the page was handed, so the saved gear
-            // is looked for among every gear the row kept as well.
-            Object gear = find(gears, key);
+            Object gear = savedGear(id, key, gears, video, adaptive);
             if (gear == null) {
-                Object raw = QualitySelector.rawGears(video);
-                if (raw instanceof List<?>) gear = find((List<?>) raw, key);
-            }
-            // A gear the post's own list gave isn't in the row, so it's built again from its entry.
-            if (gear == null && !adaptive) gear = keptGear(id, key, rowGears(gears, video));
-            if (gear == null || (adaptive && !pinModel(video, gear))) {
                 HookStatus.bound(FAMILY, "page without the saved gear");
                 return tiktok;
             }
@@ -184,6 +176,60 @@ public final class OfflineVideoQuality {
             Logger.printException(() -> "Could not find the offline video's saved quality", error);
             return tiktok;
         }
+    }
+
+    /**
+     * An offline video TikTok's offline cache hands For You, which slips saved videos into the
+     * feed when its own come back short (#627), just after the video was made again from its
+     * saved row.
+     *
+     * <p>Nothing trims these: the feed's player picks among every gear the row kept, which for a
+     * plain video is the one light gear the offline feed sent and for an adaptive one is the
+     * whole model. TikTok's own download saves exactly that pick. A sharper gear saved here is
+     * one the feed's player never asks for (a gear taken from the post isn't in the row at all),
+     * so it went for a file that was never saved, over an address that had expired, and showed
+     * only the cover. The video gets what the offline page plays: the saved gear alone, with its
+     * adaptive model pinned to it. With nothing remembered, or the saved gear gone, it stays as
+     * TikTok made it.
+     */
+    public static void feedGears(Aweme aweme) {
+        try {
+            String id = idOf(aweme);
+            String key = id == null ? null : remembered(id);
+            if (key == null) return;
+            Object video = Reflect.invoke(aweme, "getVideo");
+            if (video == null) return;
+            Object listed = Reflect.invoke(video, "getBitRate");
+            List<?> gears = listed instanceof List<?> ? (List<?>) listed : Collections.emptyList();
+            boolean adaptive = gears.isEmpty() && adaptiveGears(video) != null;
+            if (gears.isEmpty() && !adaptive) return;
+            Object gear = savedGear(id, key, gears, video, adaptive);
+            if (gear == null) {
+                HookStatus.bound(FAMILY, "feed without the saved gear");
+                return;
+            }
+            if (!set(video, "setBitRate", List.class, Collections.singletonList(gear))) return;
+            HookStatus.bound(FAMILY, adaptive ? "feed plays the saved adaptive gear" : "feed plays the saved gear");
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not play the offline video's saved quality in the feed", error);
+        }
+    }
+
+    /**
+     * The gear saved for video {@code id} under {@code key}, with an adaptive video's model
+     * pinned to it, or null when the video no longer has it. Playback quality may have narrowed
+     * the list a reader was handed, so it's looked for among every gear the row kept as well, and
+     * a gear the post's own list gave isn't in the row at all, so it's built again from its
+     * kept entry.
+     */
+    private static Object savedGear(String id, String key, List<?> gears, Object video, boolean adaptive) {
+        Object gear = find(gears, key);
+        if (gear == null) {
+            Object raw = QualitySelector.rawGears(video);
+            if (raw instanceof List<?>) gear = find((List<?>) raw, key);
+        }
+        if (gear == null && !adaptive) gear = keptGear(id, key, rowGears(gears, video));
+        return gear == null || (adaptive && !pinModel(video, gear)) ? null : gear;
     }
 
     /**

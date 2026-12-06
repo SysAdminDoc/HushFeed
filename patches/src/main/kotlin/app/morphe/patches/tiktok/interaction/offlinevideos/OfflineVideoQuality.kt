@@ -6,7 +6,9 @@ package app.morphe.patches.tiktok.interaction.offlinevideos
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.StringComparisonType
+import app.morphe.patcher.extensions.InstructionExtensions.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -14,6 +16,7 @@ import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -38,9 +41,32 @@ internal const val OFFLINE_DOWNLOAD_GEARS =
 internal const val OFFLINE_PAGE_GEARS =
     "$OFFLINE_QUALITY_EXTENSION->pageGears(ILjava/util/List;${OFFLINE_AWEME}Ljava/lang/Object;)Ljava/util/List;"
 
+/** What each video the For You offline cache made from a saved row goes through (#627). */
+internal const val OFFLINE_FEED_GEARS = "$OFFLINE_QUALITY_EXTENSION->feedGears(${OFFLINE_AWEME})V"
+
 /** The download trims each video twice over, in two loops; the page in four reads and one stash. */
 internal const val OFFLINE_DOWNLOAD_TRIMS = 2
 internal const val OFFLINE_PAGE_TRIMS = 5
+
+/**
+ * The offline cache For You takes saved videos from when its own come back short (#627). It
+ * reads the saved rows, makes each one a video again and wraps it as an item from the
+ * OFFLINE_MODE source, labelled "offline_mode". Nothing trims these videos, so the feed's player
+ * picks among every gear the row kept.
+ */
+internal object OfflineFeedCacheFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("I"),
+    filters = listOf(
+        fieldAccess(opcode = Opcode.SGET_OBJECT, name = "OFFLINE_MODE"),
+        methodCall(definingClass = OFFLINE_AWEME, name = "getAid"),
+        string("offline_mode"),
+    ),
+)
+
+/** Where the feed's video is handed to the extension: right after [aweme] was made from a row. */
+internal class OfflineFeedSite(val method: Method, val index: Int, val aweme: Int)
 
 /**
  * TikTok's offline download of a batch of saved videos, found by the line it logs when one of
@@ -80,11 +106,12 @@ internal class GearTrim(
     val registers get() = listOf(count, list, aweme, video)
 }
 
-/** The offline download's trims and the page's, by method. */
+/** The offline download's trims and the page's, by method, and where the For You cache makes its videos. */
 internal class OfflineGearTrims(
     val download: Method,
     val downloadTrims: List<GearTrim>,
     val pages: List<Pair<Method, List<GearTrim>>>,
+    val feed: OfflineFeedSite,
 )
 
 /**
@@ -159,11 +186,41 @@ private fun gearTrimAt(instructions: List<Instruction>, index: Int): Pair<GearTr
 }
 
 /**
- * The offline download's trims and the page's, held to the counts the declared builds have and
- * to one takeLast between them. All of them are taken or none: a page read left on TikTok's
- * trim asks for a gear the download never saved, and the video can't play offline.
+ * The one place in [method] a saved row becomes a video: a static `(row) -> Aweme` call whose
+ * answer is moved straight into a register, the aweme whose `getAid` the item is then made with.
+ * The extension's call goes right after the move, where nothing branches in.
  */
-internal fun offlineGearTrims(download: Method, pages: List<Method>, patch: String): OfflineGearTrims {
+internal fun offlineFeedSite(method: Method, patch: String): OfflineFeedSite {
+    val instructions = method.implementation?.instructions?.toList() ?: emptyList()
+    val made = instructions.indices.filter { index ->
+        val call = instructions[index]
+        call.opcode == Opcode.INVOKE_STATIC &&
+            call.getReference<MethodReference>()?.let {
+                it.returnType == OFFLINE_AWEME && it.parameterTypes.size == 1
+            } == true &&
+            instructions.getOrNull(index + 1)?.opcode == Opcode.MOVE_RESULT_OBJECT
+    }
+    val call = made.singleOrNull()
+        ?: throw PatchException("$patch: expected one saved row made into a video in ${describeTrimmed(method)}, found ${made.size}.")
+    val aweme = (instructions[call + 1] as OneRegisterInstruction).registerA
+    val index = call + 2
+    val id = instructions.drop(index).firstOrNull { it.calls(OFFLINE_AWEME, "getAid", "Ljava/lang/String;") }
+    if ((id as? FiveRegisterInstruction)?.registerC != aweme) {
+        throw PatchException("$patch: the For You offline cache's item isn't made from the video in v$aweme.")
+    }
+    if (index >= instructions.size || method.isBranchTarget(index)) {
+        throw PatchException("$patch: something branches in right after the For You offline cache makes its video.")
+    }
+    return OfflineFeedSite(method, index, aweme)
+}
+
+/**
+ * The offline download's trims and the page's, held to the counts the declared builds have and
+ * to one takeLast between them, and the For You cache's video. All of them are taken or none: a
+ * page read or a feed video left on TikTok's pick asks for a gear the download never saved, and
+ * the video can't play offline.
+ */
+internal fun offlineGearTrims(download: Method, pages: List<Method>, feed: Method, patch: String): OfflineGearTrims {
     val downloadTrims = gearTrims(download)
     val pageTrims = pages.map { it to gearTrims(it) }.filter { it.second.isNotEmpty() }
     val pageCount = pageTrims.sumOf { it.second.size }
@@ -183,7 +240,7 @@ internal fun offlineGearTrims(download: Method, pages: List<Method>, patch: Stri
     all.firstOrNull { trim -> trim.registers.any { it > 15 } }?.let { trim ->
         throw PatchException("$patch: an offline gear trim at ${trim.index} reads ${trim.registers}, past v15.")
     }
-    return OfflineGearTrims(download, downloadTrims, pageTrims)
+    return OfflineGearTrims(download, downloadTrims, pageTrims, offlineFeedSite(feed, patch))
 }
 
 /** Each trim becomes the extension's call, which answers TikTok's own takeLast when it has nothing to say. */
@@ -196,10 +253,19 @@ internal fun MutableMethod.retargetGearTrims(trims: List<GearTrim>, target: Stri
     }
 }
 
-/** The writes: the download's trims to [OFFLINE_DOWNLOAD_GEARS], the page's to [OFFLINE_PAGE_GEARS]. */
+/** The feed's video goes to the extension, which leaves it as TikTok made it when it has nothing to say. */
+internal fun MutableMethod.handFeedVideo(site: OfflineFeedSite) {
+    addInstructions(site.index, "invoke-static/range {v${site.aweme} .. v${site.aweme}}, $OFFLINE_FEED_GEARS")
+}
+
+/**
+ * The writes: the download's trims to [OFFLINE_DOWNLOAD_GEARS], the page's to [OFFLINE_PAGE_GEARS]
+ * and the For You cache's video to [OFFLINE_FEED_GEARS].
+ */
 internal fun retargetOfflineGearTrims(found: OfflineGearTrims) {
     mutableOf(found.download).retargetGearTrims(found.downloadTrims, OFFLINE_DOWNLOAD_GEARS)
     for ((method, trims) in found.pages) mutableOf(method).retargetGearTrims(trims, OFFLINE_PAGE_GEARS)
+    mutableOf(found.feed.method).handFeedVideo(found.feed)
 }
 
 private fun mutableOf(method: Method): MutableMethod = method as? MutableMethod

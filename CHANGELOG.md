@@ -8,6 +8,7 @@ Every Hushfeed release, newest first.
 
 * With `Watch LIVEs unseen` on, a LIVE you open from the LIVE row at the top of the Inbox could stay blank. The Inbox sometimes hands the room a player it started itself, and a room you're hidden in didn't take it. Now the Inbox opens a hidden LIVE the way a profile does, so it plays and the eye is there to tap. You're still kept off the viewer list (#620).
 * `Play SDR instead of HDR` no longer turns some videos green and pink or blocky. 0.87.0 started asking the phone's video decoder for an SDR picture, and some phones (a Galaxy S23 Ultra, a vivo on Android 17) drew it wrong. The decoder is left alone again. HDR posts still play their normal version, and on Android 15 and later the screen still stays at normal brightness for them (#624, #633).
+* Offline videos TikTok slips into For You play again with `Best quality for Offline videos` on. The feed asked for the lighter quality TikTok would have saved, which wasn't on the phone, so it showed only the cover. They worked from the Offline videos page all along (#627).
 
 ### Build
 

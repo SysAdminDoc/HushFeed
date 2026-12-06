@@ -712,6 +712,94 @@ public class OfflineVideoQualityTest {
         assertEquals(address.getUrlList(), ((Settable) played.get(0)).getPlayAddr().getUrlList());
     }
 
+    /**
+     * A video For You's offline cache made again from its saved row. Nothing trims it, so
+     * {@code getBitRate} lists every gear the row kept, or nothing when it plays adaptively.
+     */
+    public static final class FeedVideo {
+        public List<Object> bitRateList;
+        public String dVideoModel;
+        public Map<?, ?> dVideoModelV2;
+        private final boolean dash;
+
+        FeedVideo(List<?> gears, boolean dash, String model) {
+            bitRateList = new ArrayList<>(gears);
+            this.dash = dash;
+            dVideoModel = model;
+        }
+
+        public boolean hasDashBitrate() { return dash; }
+        public List<Object> getBitRate() { return dash ? Collections.emptyList() : bitRateList; }
+        public void setBitRate(List list) { bitRateList = new ArrayList<Object>(list); }
+        public List<Object> getRawBitRate() { return bitRateList; }
+        public void setVideoModelStr(String model) { dVideoModel = model; }
+        public void setVideoModelMap(Map map) { dVideoModelV2 = map; }
+    }
+
+    private static Aweme feedAweme(String id, Object video) {
+        return new Aweme() {
+            @Override public String getAid() { return id; }
+            public Object getVideo() { return video; }
+        };
+    }
+
+    /**
+     * #627: For You slips saved videos into the feed through its offline cache, which hands the
+     * player the row's own light gear. A sharper gear saved from the post isn't in the row, so the
+     * feed asked for a file that was never saved and showed only the cover. It plays the saved
+     * gear now, the way the offline page does, the switch off included.
+     */
+    @Test public void forYouPlaysTheGearSavedFromThePostNotTheRowsLightOne() throws Exception {
+        switchOn();
+        answer(reply("1", entry("normal_720_0", 1_200_000, 0, 720), entry("normal_1080_0", 2_400_000, 0, 1080),
+                entry("lowest_540_1", 868_895, 1, 540)));
+        List<Settable> row = Collections.singletonList(offlineGear());
+        assertEquals("normal_1080_0", nameOf(download(row, aweme("1"), new Video(row))));
+
+        OfflineVideoQuality.resetForTests();
+        Settings.OFFLINE_BEST_QUALITY.save(false);
+        FeedVideo feed = new FeedVideo(row, false, null);
+        OfflineVideoQuality.feedGears(feedAweme("1", feed));
+        assertEquals("For You asked for the light gear the download never saved", "normal_1080_0", nameOf(feed.bitRateList));
+        Settable played = (Settable) feed.bitRateList.get(0);
+        assertEquals("key-normal_1080_0", played.getUrlKey());
+        assertEquals(Arrays.asList("https://example.com/normal_1080_0", "https://backup.example.com/normal_1080_0"),
+                played.getPlayAddr().getUrlList());
+    }
+
+    /** A row that kept every gear hands For You all of them, and the feed's player picked its own. */
+    @Test public void forYouPlaysTheSavedGearOfARowThatKeptEveryGear() {
+        switchOn();
+        OfflineVideoQuality.downloadGears(1, gears, aweme("1"), video);
+        FeedVideo feed = new FeedVideo(gears, false, null);
+        OfflineVideoQuality.feedGears(feedAweme("1", feed));
+        assertEquals(Collections.singletonList(sharp), feed.bitRateList);
+
+        FeedVideo other = new FeedVideo(gears, false, null);
+        OfflineVideoQuality.feedGears(feedAweme("2", other));
+        assertEquals("a video saved as TikTok's own was changed", gears, other.bitRateList);
+
+        FeedVideo gone = new FeedVideo(Arrays.asList(middle, light), false, null);
+        OfflineVideoQuality.feedGears(feedAweme("1", gone));
+        assertEquals("a video without its saved gear was changed", Arrays.asList(middle, light), gone.bitRateList);
+
+        OfflineVideoQuality.feedGears(feedAweme("1", null));
+        OfflineVideoQuality.feedGears(null);
+    }
+
+    /** An adaptive video in For You has its model narrowed to the saved entry, as the page does. */
+    @Test public void forYouPlaysTheSavedEntryOfAnAdaptiveVideo() throws JSONException {
+        switchOn();
+        List<?> none = Collections.emptyList();
+        OfflineVideoQuality.downloadGears(1, none, aweme("1"), new DashVideo(gears, modelJson(gears), null));
+        assertEquals("key-1080p", OfflineVideoQuality.remembered("1"));
+
+        FeedVideo feed = new FeedVideo(gears, true, modelJson(gears));
+        OfflineVideoQuality.feedGears(feedAweme("1", feed));
+        assertEquals(Collections.singletonList("hash-key-1080p"), hashesIn(feed.dVideoModel));
+        assertEquals(Collections.singletonList(sharp), feed.bitRateList);
+    }
+
     /** Prefer H.264 video picks among the H.264 gears, which an offline row's gears say by their codec code. */
     @Test public void preferH264KeepsTheSharpestH264GearOfThePost() throws Exception {
         boolean h264 = SettingsStatus.h264PlaybackEnabled;

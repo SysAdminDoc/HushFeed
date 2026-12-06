@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Changes
+
+* Searching the Hushfeed settings for "TikTok can see" now lists every switch with the red `TikTok can see this.` line under it, so you can find them all in one place. It works with the translated line too (#635).
+
 ### Bug Fixes
 
 * With `Watch LIVEs unseen` on, a LIVE you open from the LIVE row at the top of the Inbox could stay blank. The Inbox sometimes hands the room a player it started itself, and a room you're hidden in didn't take it. Now the Inbox opens a hidden LIVE the way a profile does, so it plays and the eye is there to tap. You're still kept off the viewer list (#620).

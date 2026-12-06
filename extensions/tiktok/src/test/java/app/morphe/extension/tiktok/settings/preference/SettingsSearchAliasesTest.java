@@ -79,6 +79,29 @@ public class SettingsSearchAliasesTest {
         assertFinds(search, "save photos", "Download original photos");
     }
 
+    /**
+     * The red "TikTok can see this." line sits under a switch on its page, never in its
+     * description, so searching the line found none of those switches (#635).
+     */
+    @Test public void theRedLineFindsTheSwitchesTikTokCanSee() throws Exception {
+        TikTokPreferenceFragment search = attachSearch();
+        for (String query : new String[] {"TikTok can see this", "can see"}) {
+            assertFinds(search, query, "Hide read receipts");
+            assertFinds(search, query, "Stop analytics and tracking");
+            assertFinds(search, query, "Keep videos out of Watch history");
+        }
+        List<String> titles = search(search, "TikTok can see this");
+        assertTrue("a switch TikTok can't see was listed: " + titles, !titles.contains("Download original photos"));
+    }
+
+    @Test @Config(sdk = 28, qualifiers = "de")
+    public void theTranslatedRedLineFindsTheTranslatedSwitches() throws Exception {
+        TikTokPreferenceFragment search = attachSearch();
+        String line = L10n.t(owner.get(), "TikTok can see this.").toString();
+        String title = L10n.t(owner.get(), "Hide read receipts").toString();
+        assertTrue(line + " did not find " + title, search(search, line).contains(title));
+    }
+
     /** The preset row had no key, and search skips keyless rows, so its own title found nothing. */
     @Test public void theSimPresetRowIsFoundByItsTitle() throws Exception {
         TikTokPreferenceFragment search = attachSearch();

@@ -1755,10 +1755,19 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             Settings.DOWNLOAD_BUTTON.key, "download button",
             Settings.STARTUP_MESSAGE.key, "dialog popup greeting");
 
+    /** The red line under a switch TikTok can see, in English, which stays searchable beside its translation. */
+    static final String TIKTOK_SEES_KEYWORDS = "TikTok can see this.";
+
     private static String searchKeywords(Context context, String key) {
+        StringBuilder words = new StringBuilder();
         String aliases = SEARCH_ALIASES.get(key);
-        if (aliases == null) return "";
-        return aliases + " " + L10n.t(context, aliases);
+        if (aliases != null) words.append(aliases).append(' ').append(L10n.t(context, aliases));
+        // A switch TikTok can see wears that red line on its page, never in its description, so
+        // searching the line found none of them (#635).
+        if (key != null && RowMarks.TIKTOK_SEES.contains(key)) {
+            words.append(' ').append(TIKTOK_SEES_KEYWORDS).append(' ').append(RowMarks.line(context));
+        }
+        return words.toString().trim();
     }
 
     private static String normalizeSearchText(String value) {

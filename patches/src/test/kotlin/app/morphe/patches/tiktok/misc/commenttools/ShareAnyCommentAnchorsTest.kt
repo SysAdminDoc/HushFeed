@@ -21,6 +21,8 @@ import org.junit.Test
 
 private const val SHARE_EXT_SERVICE = "Lcom/ss/android/ugc/aweme/share/ShareExtServiceImpl;"
 private const val SHARE_INFO_KT = "Lcom/ss/android/ugc/aweme/comment/model/CommentShareInfoKt;"
+private const val BASE_COMMENT_CELL = "Lcom/ss/android/ugc/aweme/commentv2/commentlist/powercell/BaseCommentCell;"
+private const val SHARE_BUTTON_GATE = "comment_share_expose_revamp"
 
 /**
  * Share any comment (#481) answers 0 from a comment's two share blocks: the reason it can't go
@@ -96,6 +98,38 @@ class ShareAnyCommentAnchorsTest {
                     }
                 },
             )
+        }
+    }
+
+    @Test
+    fun `the share button under a comment shows only behind TikTok's comment_share_expose_revamp gate`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val build = Build(apk)
+            // The static yes/no getters TikTok asks the gate through (D#632: an account left at 0
+            // has no share button, so Share any comment answers 1 for it).
+            val gates = build.methods.filter { (_, method) ->
+                method.returnType == "Z" && method.parameterTypes.isEmpty() &&
+                    method.implementation?.instructions?.any {
+                        it.getReference<StringReference>()?.string == SHARE_BUTTON_GATE
+                    } == true
+            }.map { (classDef, method) -> classDef.type to method.name }.toSet()
+            assertTrue("$version: a getter reads $SHARE_BUTTON_GATE", gates.isNotEmpty())
+
+            val binds = build.byType.getValue(BASE_COMMENT_CELL).methods.filter { method ->
+                method.implementation?.instructions?.any {
+                    it.getReference<MethodReference>()?.name == "setOnExposeShareClick"
+                } == true
+            }
+            assertTrue("$version: the comment cell sets its share button's tap", binds.isNotEmpty())
+            for (bind in binds) {
+                val code = bind.implementation!!.instructions.toList()
+                val setAt = code.indexOfFirst { it.getReference<MethodReference>()?.name == "setOnExposeShareClick" }
+                val gateAt = code.indexOfFirst { instruction ->
+                    instruction.getReference<MethodReference>()?.let { (it.definingClass to it.name) in gates } == true
+                }
+                assertTrue("$version: ${bind.name} asks the gate before the share button's tap", gateAt in 0 until setAt)
+            }
         }
     }
 

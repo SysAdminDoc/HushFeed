@@ -44,6 +44,21 @@ public class ShareAnyCommentTest {
         assertTrue(ShareAnyComment.allow());
     }
 
+    @Test public void anAccountTikTokLeftWithoutCommentShareGetsTheButtonAndTheChatRowBack() {
+        String button = "comment_share_expose_revamp";
+        String chat = "long_press_to_share_comment";
+        assertEquals("switch off: no share button, as TikTok set it", 0, ShareAnyComment.shareGate(button, 0));
+        assertEquals("switch off: no chat row", 0, ShareAnyComment.shareGate(chat, 0));
+
+        Settings.SHARE_ANY_COMMENT.save(true);
+        assertEquals("the share button shows", 1, ShareAnyComment.shareGate(button, 0));
+        assertEquals("the chat row checks the comment, as TikTok's 1 does", 1, ShareAnyComment.shareGate(chat, 0));
+        assertEquals("TikTok's share panel on long press stays", 3, ShareAnyComment.shareGate(button, 3));
+        assertEquals("TikTok's always-on chat row stays", 2, ShareAnyComment.shareGate(chat, 2));
+        assertEquals("any other gate is TikTok's", 0, ShareAnyComment.shareGate("comment_panel_full_page", 0));
+        assertEquals(0, ShareAnyComment.shareGate(null, 0));
+    }
+
     @Test public void theExportCountsTheReadAndTheLift() {
         int[] found = new int[1];
         HookStatus.setLineWriter((family, count, missing, truncated, firstMiss) -> {

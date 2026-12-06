@@ -38,6 +38,7 @@ class AppAbTwinFixturesTest {
         "player_enable_surface_surfaceview",
         "search_player_surface_view",
         "comment_share_expose_revamp",
+        "long_press_to_share_comment",
         "comment_panel_full_page",
         "video_shrink_by_comment",
         "seekbar_show_thumbnail_when_drag",

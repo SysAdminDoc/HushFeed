@@ -19,8 +19,31 @@ import app.morphe.extension.tiktok.settings.Settings;
  */
 public final class ShareAnyComment {
     static final String FAMILY = "share any comment";
+    /**
+     * App AB gate for the share button under each comment and the share rows of the long-press
+     * panel: 1 or more shows them, 3 also turns the long press into the share panel. An account
+     * TikTok leaves at 0 has no comment share at all (D#632).
+     */
+    static final String SHARE_BUTTON_GATE = "comment_share_expose_revamp";
+    /** App AB gate for sending a comment to a chat: 0 never, 1 checks the comment, 2 always. */
+    static final String CHAT_SHARE_GATE = "long_press_to_share_comment";
+    /** The lowest value that offers the share, keeping each gate's own comment checks. */
+    static final int SHARE_OFFERED = 1;
 
     private ShareAnyComment() {
+    }
+
+    /**
+     * Every App AB int read on its way back. With the switch on, the two comment share gates
+     * TikTok left off answer {@link #SHARE_OFFERED}, so the share button and the chat row come
+     * back. A value TikTok already set is kept, and so is every other key.
+     */
+    public static int shareGate(String key, int value) {
+        if (value >= SHARE_OFFERED) return value;
+        if (!SHARE_BUTTON_GATE.equals(key) && !CHAT_SHARE_GATE.equals(key)) return value;
+        if (!Settings.SHARE_ANY_COMMENT.get()) return value;
+        HookStatus.bound(FAMILY, "share gate opened");
+        return SHARE_OFFERED;
     }
 
     /** Whether a comment's share block reads as 0, TikTok's "can share". */

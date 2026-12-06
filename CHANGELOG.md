@@ -18,6 +18,7 @@ Every Hushfeed release, newest first.
 * `Play SDR instead of HDR` no longer turns some videos green and pink or blocky. 0.87.0 started asking the phone's video decoder for an SDR picture, and some phones (a Galaxy S23 Ultra, a vivo on Android 17) drew it wrong. The decoder is left alone again. HDR posts still play their normal version, and on Android 15 and later the screen still stays at normal brightness for them (#624, #633).
 * Offline videos TikTok slips into For You play again with `Best quality for Offline videos` on. The feed asked for the lighter quality TikTok would have saved, which wasn't on the phone, so it showed only the cover. They worked from the Offline videos page all along (#627).
 * With `Dark LIVE panels in dark mode` on, the prompt that offers to block keywords after you block someone in a LIVE is readable now. Its title, text, keyword chips and the line at the bottom were dark gray on the dark sheet (#362).
+* `Share any comment` brings back the share button under comments on accounts where TikTok leaves it out, along with the send to chat row of a comment's long-press menu. Before, the switch only lifted the block on single comments, so those accounts had nothing to share with (#632).
 
 ### Build
 

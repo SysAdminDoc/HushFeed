@@ -562,7 +562,15 @@ try {
         # A fresh install can open on a sign-in sheet or an age question first. Close the sheet
         # and answer the age question; nothing here signs in or touches an account.
         $gate = @(Find-UiNode -Nodes $nodes -Label $WalkLaunchGateLabel) | Select-Object -First 1
-        if ($gate) { Invoke-WalkTap $gate "launch gate '$($gate.Text)$($gate.Desc)'" 2500 } else { Start-Sleep -Seconds 2 }
+        $leaveLocation = $null
+        if (@($nodes | Where-Object { $_.Id -like $WalkLocationPromptId })) {
+            $leaveLocation = @(Find-UiNode -Nodes $nodes -Label $WalkLocationPromptLeaveLabel | Where-Object Clickable) | Select-Object -First 1
+        }
+        if ($leaveLocation) {
+            Invoke-WalkTap $leaveLocation "Open settings on TikTok's precise location prompt" 3000
+            Invoke-WalkBack 'Android settings'
+            Start-Sleep -Seconds 1
+        } elseif ($gate) { Invoke-WalkTap $gate "launch gate '$($gate.Text)$($gate.Desc)'" 2500 } else { Start-Sleep -Seconds 2 }
     }
     if (-not $feed) { throw "$appName's bottom tabs never showed after launch." }
     # Restore-WalkTabs leaves a feed no dump can read through another bottom tab, or a swipe, so

@@ -43,6 +43,13 @@ $WalkLabels = @{
 # (At least 18, then Continue). None of them signs in or acts on an account.
 $WalkLaunchGateLabel = '^(Close|At least 18|Continue)$'
 
+# TikTok's account-level "Allow precise location" prompt (ids tv_location_permission_promote_*)
+# can open over the feed at launch. It ignores Back, and Allow would turn precise location on for
+# the account, so the walk leaves through Open settings (Android's app page) and comes back with
+# Back, which clears it and changes nothing.
+$WalkLocationPromptId = 'tv_location_permission_promote*'
+$WalkLocationPromptLeaveLabel = '^(Open settings|Apri impostazioni)$'
+
 # TikTok's own consent prompts (the Facebook friends list and email one opens over Friends) cover
 # the bottom tabs and ignore Back, so the walk declines them. Two copies can stack, one per tap.
 # The 0.81.0 and 0.82.0 release walks both lost every tab after Friends to it.

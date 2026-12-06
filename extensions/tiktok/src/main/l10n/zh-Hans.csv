@@ -2863,6 +2863,8 @@ Sort loaded videos in collections,对收藏夹中已加载的视频排序
 Same as Favorites grids,与“收藏”网格相同
 Hide the summary on LIVE previews,隐藏 LIVE 预览上的摘要
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.,信息流中的 LIVE 可以显示一张概括直播内容的摘要卡片。这会让它保持隐藏.
+"Show the LIVE itself, not its highlight",显示 LIVE 本身，而非精彩片段
+"A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.",信息流中的 LIVE 可能会播放直播中较早的精彩片段并在上面显示标签，直到你打开它。这会改为播放 LIVE 此刻正在进行的内容.
 Look up a commenter's country,查询评论者的国家/地区
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.",按住评论可在其菜单中找到“显示账号国家/地区”。它会向 TikTok 询问该账号所在的位置，或其最新视频的发布地.
 Show account country,显示账号国家/地区

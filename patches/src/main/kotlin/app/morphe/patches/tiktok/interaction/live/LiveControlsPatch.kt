@@ -232,6 +232,74 @@ internal object LiveAiSummaryNewHideFingerprint : Fingerprint(
     strings = listOf("ttlive_preview_ai_summary"),
 )
 
+/** The experiment that lets a feed LIVE preview play a highlight instead of its stream (#625). */
+internal const val LIVE_PREVIEW_HIGHLIGHT_KEY = "live_preview_highlight_enable"
+
+/**
+ * Whether a feed LIVE preview plays its highlight (#625): a clip TikTok's server picked from
+ * earlier in the stream (LiveRoomStruct.aiLivePreviewHighlight), played with TikTok's highlight
+ * label over it until the preview is opened. X.0IYC.LIZLLL on 48.1.3, a static that takes the
+ * preview's room and answers Pair(play, reasons). Its first check reads the
+ * live_preview_highlight_enable experiment and adds "ab_miss" when that's off. The preview's
+ * holder (bind and view model) copies the answer into its session item, which the highlight
+ * player, its label and the stream player all read, and TikTok's highlight player clears it
+ * when a highlight ends or fails, after which the stream plays.
+ */
+internal object LivePreviewHighlightGateFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "Lkotlin/Pair;",
+    parameters = listOf(LIVE_ROOM_STRUCT),
+    strings = listOf(LIVE_PREVIEW_HIGHLIGHT_KEY, "ab_miss"),
+)
+
+/**
+ * The move-result that takes the highlight experiment's answer in the gate above: the first
+ * invoke after the key's const-string, whose result is the next instruction. -1 when the gate
+ * no longer reads the key that way.
+ */
+internal fun previewHighlightAnswer(instructions: List<Instruction>): Int {
+    val key = instructions.indexOfFirst {
+        ((it as? ReferenceInstruction)?.reference as? StringReference)?.string == LIVE_PREVIEW_HIGHLIGHT_KEY
+    }
+    if (key < 0) return -1
+    val read = (key + 1 until instructions.size).firstOrNull {
+        (instructions[it] as? ReferenceInstruction)?.reference is MethodReference
+    } ?: return -1
+    val result = instructions.getOrNull(read + 1) ?: return -1
+    return if (result.opcode == Opcode.MOVE_RESULT) read + 1 else -1
+}
+
+/**
+ * Hands the highlight experiment's answer in [gate] to the extension right after the gate reads
+ * it (#625), so `Show the LIVE itself, not its highlight` can answer no and the gate takes
+ * TikTok's own "experiment off" path. The hook goes in front of the instruction after the read,
+ * which nothing may branch onto, or a path would skip it.
+ */
+internal fun hookPreviewHighlight(gate: MutableMethod) {
+    val instructions = gate.implementation?.instructions?.toList().orEmpty()
+    val answer = previewHighlightAnswer(instructions)
+    if (answer < 0) {
+        throw PatchException(
+            "LIVE controls: the LIVE preview highlight gate ${gate.definingClass}->${gate.name} no longer " +
+                "reads $LIVE_PREVIEW_HIGHLIGHT_KEY into a move-result. Read it on the new build.",
+        )
+    }
+    if (gate.isBranchTarget(answer + 1)) {
+        throw PatchException(
+            "LIVE controls: something in ${gate.definingClass}->${gate.name} branches onto the check of " +
+                "$LIVE_PREVIEW_HIGHLIGHT_KEY, so a hook in front of it would be skipped.",
+        )
+    }
+    val register = (instructions[answer] as OneRegisterInstruction).registerA
+    gate.addInstructions(
+        answer + 1,
+        """
+            invoke-static/range {v$register .. v$register}, $EXTENSION->playPreviewHighlight(I)Z
+            move-result v$register
+        """,
+    )
+}
+
 /** TikTok's server setting for its newer LIVE quality picker, real-named on 47.1.4. */
 internal const val LIVE_RESOLUTION_SELECTION_SETTING =
     "Lcom/bytedance/android/livesdk/livesetting/watchlive/LiveShowResolutionSelectionSetting;"
@@ -2769,6 +2837,7 @@ val liveControlsPatch = bytecodePatch(
         "Starts off. Turn it on in Hushfeed settings > Playback. " +
         "It also keeps a LIVE in the feed from showing the Service+ row of the LIVE before it " +
         "(or hides that row altogether), can hide the AI summary on LIVE previews, " +
+        "can have a LIVE preview play the stream instead of a highlight from earlier in it, " +
         "and can add a Record button to a LIVE room that saves what you watch from when you tap it.",
 ) {
     category("Playback")
@@ -2800,6 +2869,10 @@ val liveControlsPatch = bytecodePatch(
             "invoke-static {}, $EXTENSION->hideNewAiSummary()Z",
             "const/4 v0, 0x0\ninvoke-virtual {p0, v0}, $LIVE_AI_SUMMARY_NEW_WIDGET->${newHide.name}(Z)V\nreturn-void",
         )
+        // A feed LIVE preview plays the stream, not the highlight TikTok picked from earlier in
+        // it (#625): the highlight experiment's answer goes through the extension, which answers
+        // off while the switch is on, so the gate takes TikTok's own "ab_miss" path.
+        hookPreviewHighlight(LivePreviewHighlightGateFingerprint.method)
         // Both answer true while the switch is on; every other reader of the setting goes
         // through these two.
         listOf(LiveResolutionSelectionFingerprint, LiveResolutionPersistFingerprint).forEach {

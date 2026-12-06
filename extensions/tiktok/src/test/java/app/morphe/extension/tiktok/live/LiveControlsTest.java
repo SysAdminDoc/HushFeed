@@ -42,6 +42,7 @@ public class LiveControlsTest {
         Settings.STOP_LIVE_AUTO_ENTER.save(Settings.STOP_LIVE_AUTO_ENTER.defaultValue);
         Settings.HIDE_LIVE_SERVICE_PLUS.save(Settings.HIDE_LIVE_SERVICE_PLUS.defaultValue);
         Settings.HIDE_LIVE_AI_SUMMARY.save(Settings.HIDE_LIVE_AI_SUMMARY.defaultValue);
+        Settings.LIVE_PREVIEW_NO_HIGHLIGHT.save(Settings.LIVE_PREVIEW_NO_HIGHLIGHT.defaultValue);
         Settings.SHOW_EXACT_LIVE_VIEWERS.save(Settings.SHOW_EXACT_LIVE_VIEWERS.defaultValue);
         Settings.SHOW_EXACT_BATTLE_SCORES.save(Settings.SHOW_EXACT_BATTLE_SCORES.defaultValue);
         Settings.OFFER_LIVE_QUALITY.save(Settings.OFFER_LIVE_QUALITY.defaultValue);
@@ -98,6 +99,29 @@ public class LiveControlsTest {
         setPaused(false);
         SettingsStatus.liveControlsEnabled = false;
         assertFalse("the newer card was hidden without the LIVE controls patch", LiveControls.hideNewAiSummary());
+    }
+
+    /** #625: a feed LIVE preview plays TikTok's highlight until the switch says to play the stream. */
+    @Test public void previewHighlightPlaysUntilItsSwitchIsOn() {
+        assertFalse(Settings.LIVE_PREVIEW_NO_HIGHLIGHT.defaultValue);
+        assertTrue("the highlight was skipped with the switch off", LiveControls.playPreviewHighlight(1));
+        Settings.LIVE_PREVIEW_NO_HIGHLIGHT.save(true);
+        assertFalse("the highlight still played with the switch on", LiveControls.playPreviewHighlight(1));
+        setPaused(true);
+        assertTrue("Pause left the highlight skipped", LiveControls.playPreviewHighlight(1));
+        setPaused(false);
+        SettingsStatus.liveControlsEnabled = false;
+        assertTrue("the highlight was skipped without the LIVE controls patch", LiveControls.playPreviewHighlight(1));
+    }
+
+    /** #625: TikTok's own no stands whatever the switch says, and any non-zero answer is a yes. */
+    @Test public void previewHighlightKeepsTikToksNo() {
+        assertFalse(LiveControls.playPreviewHighlight(0));
+        Settings.LIVE_PREVIEW_NO_HIGHLIGHT.save(true);
+        assertFalse("the switch turned TikTok's no into a yes", LiveControls.playPreviewHighlight(0));
+        Settings.LIVE_PREVIEW_NO_HIGHLIGHT.save(false);
+        assertTrue("a non-zero answer read as no", LiveControls.playPreviewHighlight(-1));
+        assertTrue("a non-zero answer read as no", LiveControls.playPreviewHighlight(2));
     }
 
     /** #57: off, TikTok's server setting decides which rooms offer clear screen. */

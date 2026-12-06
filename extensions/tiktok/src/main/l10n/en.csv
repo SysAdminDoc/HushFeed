@@ -165,6 +165,7 @@ source,target
 6 taps a second,6 taps a second
 8 taps a second,8 taps a second
 A LIVE in the feed can count down and take you into the room on its own. This keeps you in the feed until you tap it.,A LIVE in the feed can count down and take you into the room on its own. This keeps you in the feed until you tap it.
+"A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.","A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead."
 "A LIVE in the feed can show a Service+ line under the creator's name, such as Ask me anything. This keeps it hidden.","A LIVE in the feed can show a Service+ line under the creator's name, such as Ask me anything. This keeps it hidden."
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.,A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.
 "A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too.","A LIVE in the small window shows how long it has been on and how many people are watching beside the video, with Ghost mode off too."
@@ -2539,6 +2540,7 @@ Show only videos with this many views.,Show only videos with this many views.
 Show original,Show original
 Show poll results before voting,Show poll results before voting
 Show search in LIVE,Show search in LIVE
+"Show the LIVE itself, not its highlight","Show the LIVE itself, not its highlight"
 Show the Not interested button,Show the Not interested button
 Show the activity log,Show the activity log
 Show the block button on videos,Show the block button on videos

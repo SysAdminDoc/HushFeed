@@ -680,6 +680,7 @@
       "stop_live_auto_enter",
       "hide_live_service_plus",
       "hide_live_ai_summary",
+      "live_preview_no_highlight",
       "show_exact_live_viewers",
       "show_exact_battle_scores",
       "live_room_info",
@@ -4097,6 +4098,12 @@
     "live_name_alerts_listen": {
       "field": "LIVE_NAME_ALERTS_LISTEN",
       "key": "live_name_alerts_listen",
+      "type": "boolean",
+      "default": false
+    },
+    "live_preview_no_highlight": {
+      "field": "LIVE_PREVIEW_NO_HIGHLIGHT",
+      "key": "live_preview_no_highlight",
       "type": "boolean",
       "default": false
     },

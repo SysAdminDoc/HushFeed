@@ -3019,6 +3019,9 @@ Sort loaded videos in collections	จัดเรียงวิดีโอท�
 Same as Favorites grids	เหมือนกับตารางรายการโปรด
 Hide the summary on LIVE previews	ซ่อนสรุปในตัวอย่าง LIVE
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.	LIVE ในฟีดอาจแสดงการ์ดสรุปที่บอกว่าไลฟ์นั้นเกี่ยวกับอะไร การตั้งค่านี้จะซ่อนการ์ดดังกล่าวไว้
+# context: Playback > LIVE controls: a switch that has a LIVE preview in the feed play the stream as it is now instead of the highlight clip TikTok picked from earlier in it (#625)
+Show the LIVE itself, not its highlight	แสดง LIVE จริง ไม่ใช่ไฮไลต์
+A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.	LIVE ในฟีดอาจเล่นไฮไลต์จากช่วงก่อนหน้าของการถ่ายทอดสด พร้อมป้ายกำกับทับอยู่ จนกว่าคุณจะเปิด ตัวเลือกนี้จะเล่นสิ่งที่เกิดขึ้นใน LIVE ตอนนี้แทน
 Look up a commenter's country	ค้นหาประเทศของผู้แสดงความคิดเห็น
 Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.	กดค้างที่ความคิดเห็นเพื่อค้นหา "แสดงประเทศของบัญชี" ในเมนู ระบบจะถาม TikTok ว่าบัญชีนั้นอยู่ที่ไหน หรือวิดีโอล่าสุดของบัญชีนั้นโพสต์จากที่ไหน
 Show account country	แสดงประเทศของบัญชี

@@ -59,6 +59,20 @@ public final class LiveControls {
     }
 
     /**
+     * Called with TikTok's own answer to whether a feed LIVE preview may play its highlight, the
+     * clip TikTok picked from earlier in the stream (#625). False is the answer TikTok gives when
+     * its highlight experiment is off for the account, so the preview plays the stream itself, the
+     * way it does once a highlight ends or fails. Paused, TikTok's answer stands. An int, not a
+     * boolean, since that's how the host's register reaches a hook (non-zero is yes).
+     */
+    public static boolean playPreviewHighlight(int enabled) {
+        if (enabled == 0) return false;
+        boolean live = SettingsStatus.liveControlsEnabled && Settings.LIVE_PREVIEW_NO_HIGHLIGHT.get();
+        if (live) Logger.printDebug(() -> "LIVE preview: highlight skipped, the stream plays");
+        return !live;
+    }
+
+    /**
      * True while LIVE rooms should offer TikTok's newer quality picker and a pick should
      * carry to the next room. TikTok's own setting for both is off unless its server turns it on,
      * which leaves a quality pick only in rooms whose stream asks for the older one. Paused, the

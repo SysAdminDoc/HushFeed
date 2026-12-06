@@ -2863,6 +2863,8 @@ Sort loaded videos in collections,Sắp xếp video đã tải trong bộ sưu t
 Same as Favorites grids,Giống như lưới Yêu thích
 Hide the summary on LIVE previews,Ẩn bản tóm tắt trên bản xem trước LIVE
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.,LIVE trong bảng tin có thể hiện thẻ Tóm tắt về buổi phát. Tùy chọn này giữ nó ẩn đi.
+"Show the LIVE itself, not its highlight","Hiện chính LIVE, không phải đoạn nổi bật"
+"A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.","LIVE trong bảng tin có thể phát một đoạn nổi bật từ trước đó trong buổi phát, có nhãn phủ lên, cho đến khi bạn mở nó. Tùy chọn này phát những gì đang diễn ra trên LIVE ngay lúc này."
 Look up a commenter's country,Tra quốc gia của người bình luận
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.","Nhấn giữ một bình luận để tìm tùy chọn ""Hiện quốc gia của tài khoản"" trong menu. Tùy chọn này hỏi TikTok tài khoản đó ở đâu, hoặc các video mới nhất của tài khoản đó được đăng từ đâu."
 Show account country,Hiện quốc gia của tài khoản

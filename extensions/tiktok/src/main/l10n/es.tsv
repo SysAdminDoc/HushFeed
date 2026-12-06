@@ -3016,6 +3016,9 @@ Sort loaded videos in collections	Ordenar los vídeos cargados en las coleccione
 Same as Favorites grids	Igual que las cuadrículas de Favoritos
 Hide the summary on LIVE previews	Ocultar el resumen en las vistas previas de LIVE
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.	Un LIVE en el feed puede mostrar una tarjeta de resumen de la transmisión. Esto la mantiene oculta.
+# context: Playback > LIVE controls: a switch that has a LIVE preview in the feed play the stream as it is now instead of the highlight clip TikTok picked from earlier in it (#625)
+Show the LIVE itself, not its highlight	Mostrar el LIVE en sí, no su momento destacado
+A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.	Un LIVE en el feed puede reproducir un momento destacado de antes en la transmisión, con una etiqueta encima, hasta que lo abres. Esto muestra lo que pasa en el LIVE ahora mismo.
 Look up a commenter's country	Consultar el país de quien comenta
 Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.	Mantén pulsado un comentario para encontrar Mostrar país de la cuenta en su menú. Le pregunta a TikTok dónde está esa cuenta, o desde dónde se publicaron sus últimos videos.
 Show account country	Mostrar país de la cuenta

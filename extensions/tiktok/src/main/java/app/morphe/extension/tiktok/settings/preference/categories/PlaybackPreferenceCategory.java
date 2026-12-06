@@ -135,6 +135,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "A LIVE in the feed can show a Summary card that sums up the stream. This keeps "
                             + "it hidden.",
                     Settings.HIDE_LIVE_AI_SUMMARY));
+            addPreference(new TogglePreference(context, "Show the LIVE itself, not its highlight",
+                    "A LIVE in the feed can play a highlight from earlier in the stream, with a label "
+                            + "over it, until you open it. This plays what's on the LIVE right now instead.",
+                    Settings.LIVE_PREVIEW_NO_HIGHLIGHT));
             addPreference(new TogglePreference(context, "Show exact LIVE viewer counts",
                     "A LIVE room shows how many people are watching as a rounded number like 1.2K. "
                             + "This shows the exact count instead.",

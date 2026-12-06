@@ -3019,6 +3019,9 @@ Sort loaded videos in collections	Geladene Videos in Sammlungen sortieren
 Same as Favorites grids	Wie Favoriten-Raster
 Hide the summary on LIVE previews	Zusammenfassung bei LIVE-Vorschauen ausblenden
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.	Ein LIVE im Feed kann eine Zusammenfassungskarte zeigen, die den Stream zusammenfasst. Damit bleibt sie ausgeblendet.
+# context: Playback > LIVE controls: a switch that has a LIVE preview in the feed play the stream as it is now instead of the highlight clip TikTok picked from earlier in it (#625)
+Show the LIVE itself, not its highlight	Das LIVE selbst zeigen, nicht sein Highlight
+A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.	Ein LIVE im Feed kann ein Highlight von früher aus dem Stream mit einem Label darüber abspielen, bis du es öffnest. Damit läuft stattdessen, was gerade im LIVE passiert.
 Look up a commenter's country	Land eines Kommentierenden nachschlagen
 Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.	Halte einen Kommentar gedrückt, um „Kontoland anzeigen“ im Menü zu finden. Es fragt TikTok, wo dieses Konto ansässig ist oder von wo seine neuesten Videos gepostet wurden.
 Show account country	Kontoland anzeigen

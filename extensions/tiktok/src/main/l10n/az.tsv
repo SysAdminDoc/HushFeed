@@ -3016,6 +3016,9 @@ Sort loaded videos in collections	Kolleksiyalarda yüklənmiş videoları sıral
 Same as Favorites grids	Sevimlilər şəbəkələri ilə eyni
 Hide the summary on LIVE previews	LIVE önizləmələrində xülasəni gizlət
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.	Lentdəki LIVE yayımı qısaca izah edən Xülasə kartı göstərə bilər. Bu onu gizli saxlayır.
+# context: Playback > LIVE controls: a switch that has a LIVE preview in the feed play the stream as it is now instead of the highlight clip TikTok picked from earlier in it (#625)
+Show the LIVE itself, not its highlight	LIVE-ın özünü göstər, seçilmiş anını yox
+A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.	Lentdəki LIVE, siz onu açana qədər yayımın əvvəlindən seçilmiş anı üzərində etiketlə oynada bilər. Bu, əvəzində LIVE-da indi baş verənləri göstərir.
 Look up a commenter's country	Şərh yazanın ölkəsini öyrənin
 Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.	Şərhə basıb saxlayın və menyusunda Hesabın ölkəsini göstərin seçimini tapın. O, TikTok-dan bu hesabın harada olduğunu, ya da son videolarının haradan paylaşıldığını soruşur.
 Show account country	Hesabın ölkəsini göstərin

@@ -983,6 +983,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting HIDE_LIVE_AI_SUMMARY = new BooleanSetting("hide_live_ai_summary", FALSE);
     /**
+     * Has a LIVE preview in the feed play the stream as it is now instead of the highlight TikTok
+     * picked from earlier in it (#625); the LIVE controls patch. Read each time a preview is
+     * bound, so no restart.
+     */
+    public static final BooleanSetting LIVE_PREVIEW_NO_HIGHLIGHT = new BooleanSetting("live_preview_no_highlight", FALSE);
+    /**
      * Shows a LIVE's exact viewer count in its room instead of TikTok's rounded one; the LIVE
      * controls patch. Read each time the count is drawn, so no restart.
      */

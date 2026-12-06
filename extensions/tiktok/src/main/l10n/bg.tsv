@@ -3019,6 +3019,9 @@ Sort loaded videos in collections	Сортиране на заредените �
 Same as Favorites grids	Като в мрежите „Любими“
 Hide the summary on LIVE previews	Скриване на обобщението в прегледите на LIVE
 A LIVE in the feed can show a Summary card that sums up the stream. This keeps it hidden.	LIVE в лентата може да показва карта „Обобщение“, която обобщава излъчването. Това я скрива.
+# context: Playback > LIVE controls: a switch that has a LIVE preview in the feed play the stream as it is now instead of the highlight clip TikTok picked from earlier in it (#625)
+Show the LIVE itself, not its highlight	Показване на самото LIVE, а не на акцента
+A LIVE in the feed can play a highlight from earlier in the stream, with a label over it, until you open it. This plays what's on the LIVE right now instead.	LIVE във фийда може да пуска акцент от по-ранна част на излъчването, с етикет отгоре, докато не го отвориш. Това пуска вместо него случващото се в LIVE в момента.
 Look up a commenter's country	Проверка на държавата на коментиращ
 Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.	Натисни и задръж коментар, за да намериш „Показване на държавата на акаунта“ в менюто му. То пита TikTok къде е базиран акаунтът или откъде са публикувани последните му видеа.
 Show account country	Показване на държавата на акаунта

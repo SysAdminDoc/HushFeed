@@ -21,6 +21,7 @@ Every Hushfeed release, newest first.
 * `Share any comment` brings back the share button under comments on accounts where TikTok leaves it out, along with the send to chat row of a comment's long-press menu. Before, the switch only lifted the block on single comments, so those accounts had nothing to share with (#632).
 * With `Floating bottom bar` on, your own profile no longer gets a band across the bar. The profile already runs on under the bar by itself, and the strip meant for pages that stop at the bar was painted over its grid anyway (#582).
 * Turning `Pages under the bar` off in the settings and going back to TikTok puts the pages back right away. Before, a page stayed under the bar until something on screen moved (#582).
+* With `Bottom bar height` on Short or Shorter and `Hide the bottom tab names` on, each tab icon now sits in the middle of the bar. It stayed at the top, so the room the names had left an empty gap along the bar's bottom (#614).
 
 ### Build
 

@@ -232,9 +232,10 @@ public class BottomBarHeightTest {
     }
 
     /**
-     * With the tab names hidden the icon has a shorter tab to itself and keeps TikTok's size, so the
-     * bar loses only the room under it. Showing the names again shrinks the tab's content, and hiding
-     * them puts the icon back, without a restart.
+     * With the tab names hidden the icon has a shorter tab to itself and keeps TikTok's size, in the
+     * tab's middle: at the top, the names' empty room stayed as a gap at the bar's bottom (D#614).
+     * Showing the names again shrinks the tab's content, and hiding them puts the icon back, without
+     * a restart.
      */
     @Test public void aShorterBarKeepsTheIconAtTikToksSizeWhileTheNamesAreHidden() {
         pick(BottomBarHeight.SHORTER);
@@ -255,7 +256,8 @@ public class BottomBarHeightTest {
             icon.addView(name, new FrameLayout.LayoutParams(40, 10, Gravity.BOTTOM));
             BottomBarHeight.onBarCell(tab);
             layOut(tab, 216, 118);
-            assertDrawn(icon, 11, 60, 60);
+            // As much room over the icon as under it: (118 - 60) / 2.
+            assertDrawn(icon, 29, 60, 60);
 
             Settings.HIDE_BOTTOM_TAB_LABELS.save(false);
             BottomBarHeight.refitTab(name);
@@ -263,7 +265,62 @@ public class BottomBarHeightTest {
 
             Settings.HIDE_BOTTOM_TAB_LABELS.save(true);
             BottomBarHeight.refitTab(name);
-            assertDrawn(icon, 11, 60, 60);
+            assertDrawn(icon, 29, 60, 60);
+        } finally {
+            Settings.HIDE_BOTTOM_TAB_LABELS.resetToDefault();
+        }
+    }
+
+    /**
+     * A dot over the icon's corner goes down with the icon, and both follow the icon's size: the
+     * middle is the tallest view's, whatever order TikTok lays them out in (D#614). The tab's
+     * padding stays out of the middle's room.
+     */
+    @Test public void theViewsOverTheIconGoDownWithItWhileTheNamesAreHidden() {
+        pick(BottomBarHeight.SHORTER);
+        BottomBarHeight.barPixels(138);
+        BottomBarHeight.navHeight(49);
+        BottomBarHeight.drawing = (view, matrix) -> {
+            drawings.put(view, matrix);
+            return true;
+        };
+        Settings.HIDE_BOTTOM_TAB_LABELS.save(true);
+        try {
+            FrameLayout tab = new FrameLayout(RuntimeEnvironment.getApplication());
+            tab.setPadding(0, 4, 0, 6);
+            View icon = child(tab, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 11, 0);
+            icon.getLayoutParams().width = 60;
+            icon.getLayoutParams().height = 60;
+            View dot = child(tab, Gravity.TOP | Gravity.END, 8, 0);
+            dot.getLayoutParams().width = 16;
+            dot.getLayoutParams().height = 16;
+            View name = new View(tab.getContext());
+            tab.addView(name, new FrameLayout.LayoutParams(100, 20, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
+            name.setVisibility(View.GONE);
+            BottomBarHeight.onBarCell(tab);
+            layOut(tab, 216, 118);
+
+            // The room inside the padding is 108: the icon's top goes from 4 + 11 to 4 + 24.
+            float shift = 4 + (108 - 60) / 2f - (4 + 11);
+            assertEquals(13f, shift, 0f);
+            assertDrawn(icon, 4 + 24, 60, 60);
+            assertEquals(4 + 8 + shift, drawn(dot).top, 0.01f);
+            assertEquals(16f, drawn(dot).height(), 0.01f);
+
+            // A smaller icon: it and the dot go further down, together.
+            icon.getLayoutParams().height = 40;
+            icon.getLayoutParams().width = 40;
+            icon.requestLayout();
+            layOut(tab, 216, 118);
+            float smaller = 4 + (108 - 40) / 2f - (4 + 11);
+            assertEquals(4 + 11 + smaller, drawn(icon).top, 0.01f);
+            assertEquals(4 + 8 + smaller, drawn(dot).top, 0.01f);
+
+            // Names shown: TikTok's places, shrunk toward the edges, nothing moved down.
+            Settings.HIDE_BOTTOM_TAB_LABELS.save(false);
+            BottomBarHeight.refitTab(name);
+            float scale = 42f / 49;
+            assertEquals((4 + 8) * scale, drawn(dot).top, 0.01f);
         } finally {
             Settings.HIDE_BOTTOM_TAB_LABELS.resetToDefault();
         }

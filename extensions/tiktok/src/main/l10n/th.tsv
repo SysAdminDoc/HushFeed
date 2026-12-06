@@ -3876,7 +3876,7 @@ The circles in the trays at the top of the Inbox and the Following feed. The nam
 # context: Inbox page: title of a pick for the color of the ring TikTok draws around a story the viewer hasn't watched yet (#449)
 Story ring color	สีวงแหวนสตอรี่
 # context: Inbox page, note under Story ring color: only the ring of an unwatched story changes, watched ones keep TikTok's gray ring, and the pick takes effect after a restart (#449)
-The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.	วงแหวนรอบสตอรี่ที่คุณยังไม่ได้ดู วงแหวนรอบสตอรี่ที่ดูแล้วยังเป็นสีเทา รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
+The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.	วงแหวนรอบสตอรี่ที่คุณยังไม่ได้ดู วงแหวนรอบสตอรี่ที่ดูแล้วยังเป็นสีเทา
 # context: Inbox page: switch that hides the Thoughts circles (accounts' note bubbles) in the stories tray at the top of the Inbox (#449). Thoughts is TikTok's feature name; follow the existing 'Hide Thoughts on profiles' entry
 Hide Thoughts in the Inbox	ซ่อน Thoughts ในกล่องขาเข้า
 # context: Inbox page: note under 'Hide Thoughts in the Inbox' (#449). 'Hide Thoughts on profiles' is another Hushfeed switch's title; use its translation

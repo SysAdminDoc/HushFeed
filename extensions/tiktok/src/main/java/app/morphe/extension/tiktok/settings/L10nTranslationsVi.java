@@ -6159,8 +6159,8 @@ final class L10nTranslationsVi {
                 "Không thể lưu báo cáo. Vui lòng thử lại.");
         table.put("The request timed out. The list may be incomplete.",
                 "Yêu cầu đã quá thời hạn. Danh sách có thể chưa đầy đủ.");
-        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.",
-                "Vòng quanh tin bạn chưa xem. Vòng quanh tin bạn đã xem vẫn giữ màu xám. Khởi động lại TikTok để áp dụng.");
+        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.",
+                "Vòng quanh tin bạn chưa xem. Vòng quanh tin bạn đã xem vẫn giữ màu xám.");
         table.put("The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.",
                 "Hàng ảnh đại diện tin ở đầu Hộp thư đến sẽ bị gỡ. Tin (story) vẫn phát bình thường từ bảng tin và trang cá nhân.");
         table.put("The saved-video choice couldn't open. Try again.",

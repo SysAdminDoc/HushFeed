@@ -6159,8 +6159,8 @@ final class L10nTranslationsAz {
                 "Hesabat saxlanıla bilmədi. Yenidən cəhd edin.");
         table.put("The request timed out. The list may be incomplete.",
                 "Sorğunun vaxtı bitdi. Siyahı natamam ola bilər.");
-        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.",
-                "Hələ baxmadığınız hekayənin ətrafındakı halqa. Baxdığınız hekayələrin halqaları boz qalır. Tətbiq etmək üçün TikTok-u yenidən başladın.");
+        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.",
+                "Hələ baxmadığınız hekayənin ətrafındakı halqa. Baxdığınız hekayələrin halqaları boz qalır.");
         table.put("The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.",
                 "Gələnlərin yuxarısındakı hekayə avatarları sətri yox olur. Hekayələr yenə də lentdən və profillərdən oynanır.");
         table.put("The saved-video choice couldn't open. Try again.",

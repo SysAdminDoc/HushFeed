@@ -6159,8 +6159,8 @@ final class L10nTranslationsIn {
                 "Laporan tidak bisa disimpan. Coba lagi.");
         table.put("The request timed out. The list may be incomplete.",
                 "Permintaan melewati batas waktu. Daftar ini mungkin tidak lengkap.");
-        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.",
-                "Cincin di sekitar Story yang belum kamu tonton. Cincin di sekitar Story yang sudah kamu lihat tetap abu-abu. Mulai ulang TikTok agar berlaku.");
+        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.",
+                "Cincin di sekitar Story yang belum kamu tonton. Cincin di sekitar Story yang sudah kamu lihat tetap abu-abu.");
         table.put("The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.",
                 "Baris foto profil Story di bagian atas Kotak Masuk hilang. Story tetap bisa diputar dari feed dan dari profil.");
         table.put("The saved-video choice couldn't open. Try again.",

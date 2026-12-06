@@ -6159,8 +6159,8 @@ final class L10nTranslationsPt_rBR {
                 "Não foi possível salvar o relatório. Tente de novo.");
         table.put("The request timed out. The list may be incomplete.",
                 "A solicitação demorou demais. A lista pode estar incompleta.");
-        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.",
-                "O anel em volta de um story que você ainda não viu. Os anéis dos stories que você já viu continuam cinza. Reinicie o TikTok para aplicar.");
+        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.",
+                "O anel em volta de um story que você ainda não viu. Os anéis dos stories que você já viu continuam cinza.");
         table.put("The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.",
                 "A linha de fotos de stories no topo da caixa de entrada some. Os stories continuam abrindo no feed e nos perfis.");
         table.put("The saved-video choice couldn't open. Try again.",

@@ -6159,8 +6159,8 @@ final class L10nTranslationsZh_Hans {
                 "无法保存报告。再试一次.");
         table.put("The request timed out. The list may be incomplete.",
                 "请求超时。该列表可能不完整.");
-        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray. Restart TikTok to apply this.",
-                "你还没看过的故事周围的圆环。已看过的故事圆环保持灰色。重新启动 TikTok 以应用此操作.");
+        table.put("The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.",
+                "你还没看过的故事周围的圆环。已看过的故事圆环保持灰色.");
         table.put("The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.",
                 "收件箱顶部的一排故事头像出现了。故事仍然通过信息流和个人资料播放.");
         table.put("The saved-video choice couldn't open. Try again.",

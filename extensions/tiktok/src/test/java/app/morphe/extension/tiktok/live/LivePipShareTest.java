@@ -141,14 +141,25 @@ public class LivePipShareTest {
         assertEquals(List.of("Stop", "Stop", "Record"), titles(two));
     }
 
-    @Test public void theLayoutGivesShareRecordsPlaceOnlyWhereTheSheetRecordsAndNeverAStopsPlace() {
+    @Test public void theLayoutGivesShareRecordsPlaceOnlyWhereWhatItOpensHasTheButton() {
         LivePipRecord.Rooms arrows = new LivePipRecord.Rooms(true, true, true);
         assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_SHARE, LivePipRecord.SLOT_NEXT),
                 LivePipRecord.layout(1, LivePipRecord.RECORD, 3, arrows, true, true));
+        // The share sheet has no Stop of its own place: a recording's Stop keeps the middle there.
+        Settings.LIVE_WINDOW_SHARE_OPENS.save(LivePipRecord.OPENS_SHEET);
+        assertFalse(LivePipRecord.sheetRecords(LivePipRecord.STOP));
+        assertFalse(LivePipRecord.sheetRecords(LivePipRecord.SAVING));
         assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_RECORD, LivePipRecord.SLOT_NEXT),
+                LivePipRecord.layout(1, LivePipRecord.STOP, 3, arrows, true, false));
+        assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_RECORD, LivePipRecord.SLOT_NEXT),
+                LivePipRecord.layout(1, LivePipRecord.SAVING, 3, arrows, true, false));
+        // Hushfeed's menu has Stop as its first row, so it keeps the middle (#413).
+        Settings.LIVE_WINDOW_SHARE_OPENS.save("menu");
+        assertTrue(LivePipRecord.sheetRecords(LivePipRecord.STOP));
+        assertTrue(LivePipRecord.sheetRecords(LivePipRecord.SAVING));
+        assertFalse(LivePipRecord.sheetRecords(LivePipRecord.HIDDEN));
+        assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_SHARE, LivePipRecord.SLOT_NEXT),
                 LivePipRecord.layout(1, LivePipRecord.STOP, 3, arrows, true, true));
-        assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_RECORD, LivePipRecord.SLOT_NEXT),
-                LivePipRecord.layout(1, LivePipRecord.SAVING, 3, arrows, true, true));
         assertEquals("a window with room for two keeps next",
                 List.of(LivePipRecord.SLOT_SHARE, LivePipRecord.SLOT_NEXT),
                 LivePipRecord.layout(1, LivePipRecord.HIDDEN, 2, arrows, true, false));
@@ -224,7 +235,7 @@ public class LivePipShareTest {
         assertFalse(LivePipRecord.fromTheButton(new Intent(LivePipRecord.ACTION_SHARE)));
         assertFalse(LivePipRecord.fromTheButton(new Intent(LivePipRecord.ACTION_SHARE)
                 .putExtra(LivePipRecord.EXTRA_TOKEN, "guessed")));
-        assertTrue(LivePipRecord.fromTheButton(Shadows.shadowOf(LivePipRecord.shareButton(room)
+        assertTrue(LivePipRecord.fromTheButton(Shadows.shadowOf(LivePipRecord.shareButton(room, LivePipRecord.RECORD)
                 .getActionIntent()).getSavedIntent()));
     }
 

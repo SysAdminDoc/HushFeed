@@ -25,6 +25,10 @@ Every Hushfeed release, newest first.
 * With `Floating bottom bar` on, your own profile no longer gets a band across the bar. The profile already runs on under the bar by itself, and the strip meant for pages that stop at the bar was painted over its grid anyway (#582).
 * Turning `Pages under the bar` off in the settings and going back to TikTok puts the pages back right away. Before, a page stayed under the bar until something on screen moved (#582).
 * With `Bottom bar height` on Short or Shorter and `Hide the bottom tab names` on, each tab icon now sits in the middle of the bar. It stayed at the top, so the room the names had left an empty gap along the bar's bottom (#614).
+* A LIVE's small window keeps its Previous button at every size. Resizing the window could move Previous into the Hushfeed menu or drop it (#413).
+* While Hushfeed records a LIVE in the small window, the window's menu button stays where it is. Stop is the menu's first row, the button's dots turn red, and a phone that allows four buttons in the window shows Stop beside the menu too. Before, the button turned into Stop and the menu was out of reach until the recording ended (#413).
+* After an arrow in a LIVE's small window, the next room's video is fitted again when its picture shows up, so a video that arrived late no longer sits cut off in a corner. If the next room's picture never shows, the black cover over the last room comes down after 6 seconds instead of staying. The window is backed in black only while an arrow moves it, so its edges stay see-through when you resize it (#413).
+* With an earlier recording still waiting to be saved, its Retry or delete list could open inside a LIVE's small window, too small to use, and Record kept refusing to start. The list now waits until TikTok is full screen again (#413).
 
 ### Build
 

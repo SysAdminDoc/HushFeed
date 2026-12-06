@@ -340,10 +340,30 @@ public class LiveWindowMenuTest {
         assertEquals(List.of("Previous LIVE", "Hushfeed menu", "Next LIVE"), titles(actions));
         assertTrue(((RemoteAction) actions.get(1)).isEnabled());
 
-        // A recording's Stop keeps its place, as it does with the share sheet.
-        assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_RECORD, LivePipRecord.SLOT_NEXT),
-                LivePipRecord.layout(1, LivePipRecord.STOP, 3, new LivePipRecord.Rooms(true, true, true), true,
+        // #413: the menu kept turning into Stop while a recording ran. It keeps the middle, with
+        // Stop as its first row, and the saving after it too.
+        LivePipRecord.Rooms arrows = new LivePipRecord.Rooms(true, true, true);
+        for (int state : new int[] {LivePipRecord.STOP, LivePipRecord.SAVING}) {
+            assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_SHARE, LivePipRecord.SLOT_NEXT),
+                    LivePipRecord.layout(1, state, 3, arrows, true, LivePipRecord.sheetRecords(state)));
+        }
+        // A phone that allows four buttons has Stop beside the menu as well.
+        assertEquals(List.of(LivePipRecord.SLOT_PREVIOUS, LivePipRecord.SLOT_SHARE, LivePipRecord.SLOT_RECORD,
+                        LivePipRecord.SLOT_NEXT),
+                LivePipRecord.layout(1, LivePipRecord.STOP, 4, arrows, true,
                         LivePipRecord.sheetRecords(LivePipRecord.STOP)));
+    }
+
+    /** #413: the menu's dots turn red while a recording runs, and its label says so. */
+    @Test public void theMenuButtonSaysARecordingRuns() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        RemoteAction idle = LivePipRecord.shareButton(activity, LivePipRecord.RECORD);
+        RemoteAction recording = LivePipRecord.shareButton(activity, LivePipRecord.STOP);
+        assertEquals("Hushfeed menu", idle.getContentDescription().toString());
+        assertEquals("Hushfeed menu", recording.getTitle().toString());
+        assertEquals("Hushfeed menu, recording", recording.getContentDescription().toString());
+        assertEquals("Hushfeed menu, recording",
+                LivePipRecord.shareButton(activity, LivePipRecord.SAVING).getContentDescription().toString());
     }
 
     @Test public void pressingTheButtonOpensTheMenuInATaskOfItsOwnAndTheRoomStays() throws Exception {
@@ -424,8 +444,10 @@ public class LiveWindowMenuTest {
         Settings.LIVE_AUDIO_ONLY.save(true);
         Settings.LIVE_RECORD_QUALITY.save("sd");
         List<String> rows = names(LiveWindowMenu.rows(room, LivePipRecord.STOP, true, "ao"));
-        assertEquals(List.of("# Stream quality", "Original", "720p", "360p", "Audio only *", "Stop"),
-                rows.subList(0, 6));
+        // #413: while a recording runs the menu keeps the window's middle, so its Stop leads.
+        assertEquals(List.of("Stop", "# Stream quality", "Original", "720p", "360p", "Audio only *",
+                        "Copy username @some.host"), rows.subList(0, 7));
+        assertEquals("Stop is there once", 1, Collections.frequency(rows, "Stop"));
         assertTrue(rows.contains("540p *"));
     }
 

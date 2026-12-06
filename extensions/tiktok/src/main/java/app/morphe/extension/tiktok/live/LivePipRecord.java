@@ -57,9 +57,10 @@ import java.util.WeakHashMap;
  * <p>With {@code Keep watching in a small window} on, the window also gets previous and next
  * arrows that move to the LIVE above or below, the way a swipe does in the room (#413). They sit
  * either side of TikTok's own button, or of Record when that shows, since a window holds three.
- * A window too narrow for three, the size a portrait LIVE opens at, gets that button and Next,
- * and Hushfeed's menu, when the button opens it, carries Previous LIVE. A LIVE opened on its own,
- * outside TikTok's pager of rooms, gets no arrows.
+ * They stay whatever size the window is made (#413): Previous moving into the menu in a narrow
+ * window read as Previous going missing. Only a phone that allows two buttons gets the middle one
+ * and Next, with Previous LIVE in Hushfeed's menu. A LIVE opened on its own, outside TikTok's
+ * pager of rooms, gets no arrows.
  *
  * <p>With {@code Share in a LIVE's small window} on, the window gets Share too (#554, #413). It
  * opens Android's share sheet with the room's link over the window, which keeps playing, and on
@@ -70,7 +71,9 @@ import java.util.WeakHashMap;
  * <p>By default that button opens Hushfeed's menu for the LIVE instead (#413): the room's stream
  * qualities, Record or Stop, Copy username, Share and the recording quality, in a task of its own
  * so the window keeps playing. The menu always carries Record, so there it takes Record's place
- * the way the Android 14 sheet does.
+ * the way the Android 14 sheet does, and keeps it while a recording runs (#413): Stop is the
+ * menu's first row then, and the menu's dots turn red. A phone that allows four buttons gets
+ * Record or Stop beside the menu as well.
  */
 @SuppressWarnings("unused")
 public final class LivePipRecord {
@@ -105,7 +108,10 @@ public final class LivePipRecord {
     /** Phones allow three buttons; this is the count when the activity can't say. */
     private static final int ROOM = 3;
     private static final int ICON_PX = 72;
-    /** TikTok's red, for the share sheet's Record, which sits on a light or a dark sheet. */
+    /**
+     * TikTok's red, for the share sheet's Record, which sits on a light or a dark sheet, and the
+     * menu's dots while a recording runs.
+     */
     private static final int SHEET_RED = 0xFFFE2C55;
     /** How long a room change takes before the arrows are checked again. */
     private static final long SETTLED_MS = 700;
@@ -166,8 +172,6 @@ public final class LivePipRecord {
     /** Whether the window's buttons left Previous LIVE to the menu, as last laid out, and whether there's a room above. */
     private static boolean previousInMenu;
     private static boolean previousBack;
-    /** The window's root, whose width picks how many buttons fit (#413). */
-    private static WeakReference<View> sizeWatched = new WeakReference<>(null);
     private static BroadcastReceiver receiver;
     private static SharedPreferences choicesWatched;
     /**
@@ -197,7 +201,6 @@ public final class LivePipRecord {
             shownShare = false;
             shownMenu = false;
             previousInMenu = false;
-            watchSize(activity);
             int state = LiveRecordChip.pipButtonState();
             Rooms rooms = rooms(activity);
             boolean share = shareWanted();
@@ -269,20 +272,20 @@ public final class LivePipRecord {
 
     /**
      * The window's spots, left to right. Without arrows, TikTok's buttons, then the one for
-     * {@code state} and Share while there's room; with one spot left for the two, Share when the
-     * sheet has Record, else Record. With arrows, previous and next either side of one button in
-     * the middle: Share when Record isn't there or the sheet has it, else the one for {@code state},
-     * else TikTok's first. In a window with room for two, that middle button and next, since moving
-     * on is what the arrows are for; when the middle one opens Hushfeed's menu, the menu carries
-     * Previous LIVE (#413).
+     * {@code state} and Share while there's room; with one spot left for the two, Share when what
+     * it opens has the button for {@code state} ({@code shareRecords}), else that button. With
+     * arrows, previous and next either side of the middle: Share when Record isn't there or what
+     * Share opens has it, else the one for {@code state}, else TikTok's first. A phone with room for
+     * four has both Share and the one for {@code state} there (#413). With room for two, that
+     * middle button and next, since moving on is what the arrows are for; when the middle one
+     * opens Hushfeed's menu, the menu carries Previous LIVE (#413).
      */
-    static List<Integer> layout(int theirs, int state, int room, Rooms rooms, boolean share, boolean sheetRecords) {
+    static List<Integer> layout(int theirs, int state, int room, Rooms rooms, boolean share, boolean shareRecords) {
         List<Integer> slots = new ArrayList<>(Math.max(room, theirs) + 1);
         boolean record = state != HIDDEN;
-        boolean shareRecords = sheetRecords && state == RECORD;
         if (!rooms.arrows || room < 2) {
             for (int i = 0; i < theirs; i++) slots.add(i);
-            // One spot left for the two: Share when its sheet has Record, else Record.
+            // One spot left for the two: Share when what it opens has Record, else Record.
             if (record && share && room - theirs == 1) {
                 if (shareRecords) record = false;
                 else share = false;
@@ -292,7 +295,10 @@ public final class LivePipRecord {
             return slots;
         }
         if (room >= 3) slots.add(SLOT_PREVIOUS);
-        if (share && (!record || shareRecords)) slots.add(SLOT_SHARE);
+        if (share && record && room >= 4) {
+            slots.add(SLOT_SHARE);
+            slots.add(SLOT_RECORD);
+        } else if (share && (!record || shareRecords)) slots.add(SLOT_SHARE);
         else if (record) slots.add(SLOT_RECORD);
         else if (theirs > 0) slots.add(0);
         slots.add(SLOT_NEXT);
@@ -319,7 +325,7 @@ public final class LivePipRecord {
             if (slot == SLOT_PREVIOUS) actions.add(arrow(context, ACTION_PREVIOUS, rooms.back));
             else if (slot == SLOT_NEXT) actions.add(arrow(context, ACTION_NEXT, rooms.forward));
             else if (slot == SLOT_RECORD) actions.add(button(context, state));
-            else if (slot == SLOT_SHARE) actions.add(shareButton(context));
+            else if (slot == SLOT_SHARE) actions.add(shareButton(context, state));
             else if (slot < own.size()) actions.add(own.get(slot));
         }
         return actions;
@@ -353,27 +359,6 @@ public final class LivePipRecord {
         return previousBack;
     }
 
-    /**
-     * Watches the width of {@code activity}'s window. Android sizes the window after TikTok sets
-     * its buttons, and the reader can resize it, so the buttons are laid out again for the room
-     * the new width has (#413).
-     */
-    private static void watchSize(Activity activity) {
-        View watched = sizeWatched.get();
-        View decor = activity == null || activity.getWindow() == null ? null : activity.getWindow().getDecorView();
-        if (watched == decor) return;
-        if (watched != null) watched.removeOnLayoutChangeListener(RESIZED);
-        if (decor != null) decor.addOnLayoutChangeListener(RESIZED);
-        sizeWatched = new WeakReference<>(decor);
-    }
-
-    private static final View.OnLayoutChangeListener RESIZED =
-            (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                if (right - left == oldRight - oldLeft) return;
-                Activity activity = theirsOn.get();
-                if (activity != null && activity.getWindow().getDecorView() == view) view.post(() -> update(activity));
-            };
-
     /** Whether the window offers Share: the switch is on and Hushfeed isn't paused. */
     static boolean shareWanted() {
         return SettingsStatus.liveControlsEnabled && Settings.LIVE_WINDOW_SHARE.get() && !Setting.isPaused();
@@ -385,11 +370,14 @@ public final class LivePipRecord {
     }
 
     /**
-     * Whether what the button opens carries Record or Stop for {@code state}: the menu always
-     * does, and the share sheet does from Android 14, which lets it hold one.
+     * Whether what the button opens stands in for the window's button for {@code state}: the menu
+     * always does, Record, Stop or the save under way as its first row, so it keeps the middle
+     * while a recording runs (#413). The share sheet does for Record from Android 14, which lets
+     * it hold one; a recording's Stop keeps a button of its own there.
      */
     static boolean sheetRecords(int state) {
-        return (state == RECORD || state == STOP) && (menuWanted() || Build.VERSION.SDK_INT >= 34);
+        if (state == HIDDEN) return false;
+        return menuWanted() || state == RECORD && Build.VERSION.SDK_INT >= 34;
     }
 
     /** The activity TikTok's small window belongs to, while it has one. */
@@ -397,15 +385,20 @@ public final class LivePipRecord {
         return theirsOn.get();
     }
 
-    /** Share, or the menu's button, which open the share sheet or the menu for the LIVE in the window. */
+    /**
+     * Share, or the menu's button, which open the share sheet or the menu for the LIVE in the
+     * window. The menu's dots are red while a recording runs or saves, since its Stop is inside.
+     */
     @RequiresApi(26)
-    static RemoteAction shareButton(Context context) {
+    static RemoteAction shareButton(Context context, int state) {
         Intent intent = new Intent(ACTION_SHARE).setPackage(context.getPackageName()).putExtra(EXTRA_TOKEN, TOKEN);
         PendingIntent pending = PendingIntent.getBroadcast(context, 3, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         if (menuWanted()) {
             String label = L10n.t("Hushfeed menu");
-            return new RemoteAction(menuIcon(), label, label, pending);
+            boolean recording = state == STOP || state == SAVING;
+            String description = recording ? L10n.t("Hushfeed menu, recording") : label;
+            return new RemoteAction(menuIcon(recording ? SHEET_RED : Color.WHITE), label, description, pending);
         }
         return new RemoteAction(Icon.createWithResource("android", android.R.drawable.ic_menu_share),
                 L10n.t("Share"), L10n.t("Share this LIVE"), pending);
@@ -703,30 +696,24 @@ public final class LivePipRecord {
         shownRoom = 0;
         previousInMenu = false;
         previousBack = false;
-        View watched = sizeWatched.get();
-        if (watched != null) watched.removeOnLayoutChangeListener(RESIZED);
-        sizeWatched = new WeakReference<>(null);
     }
 
     /**
-     * How many buttons the window shows: as many as Android allows, and in a window that's up, no
-     * more than its width holds. Three in a portrait LIVE's 108dp window had Android grow it to fit
-     * them on a tap, from a 16:9 size of its own, which turned it sideways (#413). The width is
-     * the one the window has upright, so a window that passes through sideways keeps its buttons.
+     * How many buttons the window shows: as many as Android allows, whatever the window's size
+     * (#413). Two in a narrow window moved Previous LIVE into the menu, which read as Previous
+     * going missing, and making the window bigger didn't always bring it back. A tap on a narrow
+     * window has Android grow it to fit three; it grows upright, since the window was asked for
+     * its own shape as it opened ({@link PictureInPicture}'s settleShape), and one that still
+     * turns sideways is turned upright again.
      */
     @RequiresApi(26)
     private static int room(Activity activity) {
         if (activity == null) return ROOM;
-        int most;
         try {
-            most = activity.getMaxNumPictureInPictureActions();
+            return activity.getMaxNumPictureInPictureActions();
         } catch (RuntimeException unknown) {
             return ROOM;
         }
-        if (!activity.isInPictureInPictureMode()) return most;
-        float density = activity.getResources().getDisplayMetrics().density;
-        int width = PictureInPicture.uprightWidth(activity.getWindow().getDecorView());
-        return PictureInPicture.room(most, density > 0 ? width / density : 0);
     }
 
     /** The button for {@code state}: Record, Stop, or a dimmed one while the last one saves. */
@@ -779,10 +766,15 @@ public final class LivePipRecord {
      * window uses it too.
      */
     public static Icon menuIcon() {
+        return menuIcon(Color.WHITE);
+    }
+
+    /** The menu's three dots in {@code color}: TikTok's red while a recording runs (#413). */
+    static Icon menuIcon(int color) {
         Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(Color.WHITE);
+        paint.setColor(color);
         float middle = ICON_PX / 2f;
         float gap = ICON_PX * 0.25f;
         for (int dot = -1; dot <= 1; dot++) {

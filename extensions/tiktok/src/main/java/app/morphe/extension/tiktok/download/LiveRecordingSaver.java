@@ -265,6 +265,10 @@ public final class LiveRecordingSaver {
                 Utils.runOnMainThread(() -> {
                     android.app.Activity activity = Utils.getVisibleActivity();
                     if (activity == null || activity.isFinishing() || activity.isDestroyed()) return;
+                    if (!holdsList(activity)) {
+                        showOnceFullScreen(context, activity.getApplication());
+                        return;
+                    }
                     showRecoveryDialog(new android.app.AlertDialog.Builder(activity).setTitle(L10n.t("Record LIVEs you watch"))
                             .setItems(names.toArray(new String[0]), (dialog, index) -> chooseRetained(context, activity, idle.get(index), names.get(index)))
                             .setNegativeButton(android.R.string.cancel, null));
@@ -272,6 +276,52 @@ public final class LiveRecordingSaver {
             } catch (IOException failure) { Logger.printException(() -> "Retained recordings could not be read", failure); }
         });
     }
+    /** How long a screen that came to the front settles before the list opens on it. */
+    static final long LIST_SETTLE_MS = 300;
+    /** Whether the list waits for a screen that can hold it (#413). Main thread only. */
+    static boolean listWaiting;
+
+    /**
+     * Whether {@code activity} can hold the recovery list (#413): not a LIVE in TikTok's small
+     * window, where Record refused to start for an earlier recording and the list opened too
+     * small to use, nor the small window's menu screen, which closes as soon as Export's file
+     * picker opens over it.
+     */
+    static boolean holdsList(android.app.Activity activity) {
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
+        if (android.os.Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode()) return false;
+        return !(activity instanceof app.morphe.extension.tiktok.live.LiveWindowMenuActivity);
+    }
+
+    /** The list opens on the next screen that can hold it, TikTok's own in full screen (#413). */
+    private static void showOnceFullScreen(Context context, android.app.Application application) {
+        if (application == null || listWaiting) return;
+        listWaiting = true;
+        Logger.printDebug(() -> "Retained recordings: the list waits for TikTok in full screen, the LIVE is in its small window");
+        application.registerActivityLifecycleCallbacks(new android.app.Application.ActivityLifecycleCallbacks() {
+            @Override public void onActivityResumed(android.app.Activity resumed) {
+                android.app.Application.ActivityLifecycleCallbacks waiting = this;
+                Utils.runOnMainThreadDelayed(() -> {
+                    if (!listWaiting || !holdsList(Utils.getVisibleActivity())) return;
+                    listWaiting = false;
+                    application.unregisterActivityLifecycleCallbacks(waiting);
+                    showRetained(context);
+                }, LIST_SETTLE_MS);
+            }
+            @Override public void onActivityCreated(android.app.Activity created, android.os.Bundle state) { }
+            @Override public void onActivityStarted(android.app.Activity started) { }
+            @Override public void onActivityPaused(android.app.Activity paused) { }
+            @Override public void onActivityStopped(android.app.Activity stopped) { }
+            @Override public void onActivitySaveInstanceState(android.app.Activity saved, android.os.Bundle state) { }
+            @Override public void onActivityDestroyed(android.app.Activity destroyed) { }
+        });
+    }
+
+    /** Lets go of a list waiting for full screen, for the tests. */
+    static void resetForTests() {
+        listWaiting = false;
+    }
+
     private static void chooseRetained(Context context, android.app.Activity activity, String id, String name) {
         Utils.runOnOwnThread("hushfeed-recording-recovery-options", () -> {
             try {

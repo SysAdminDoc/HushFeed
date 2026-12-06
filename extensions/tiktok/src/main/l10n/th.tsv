@@ -3656,6 +3656,8 @@ No LIVE found to share. Reopen the LIVE.	ไม่พบ LIVE ที่จะแ
 The small window's button opens	ปุ่มในหน้าต่างขนาดเล็กเปิด
 # context: A choice of the row above, and the name of the button in a LIVE's small window that opens Hushfeed's own menu. Hushfeed is the app's name
 Hushfeed menu	เมนู Hushfeed
+# context: what a screen reader says for the menu button in a LIVE's small window while Hushfeed records that LIVE (#413)
+Hushfeed menu, recording	เมนู Hushfeed กำลังบันทึก
 # context: The other choice of that row: Android's own share menu
 Your phone's share sheet	เมนูแชร์ของโทรศัพท์
 # context: Summary of the switch Share in a LIVE's small window. Ghost mode is the switch of that name in Hushfeed settings

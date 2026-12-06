@@ -1023,39 +1023,66 @@ public class PictureInPictureTest {
     }
 
     /**
-     * #554: TikTok's LIVE window is translucent, so a part its room's page left bare showed what's
-     * under the window, the home screen after Next LIVE. While it's small it's backed in black, and
-     * gets its own background back after. An opaque background, and one TikTok sets while the
-     * window is up, stay.
+     * #554, #413: TikTok's LIVE window is translucent, so after Next LIVE a part the next room's
+     * page left bare showed the home screen. The window is backed in black from the arrow until the
+     * next room's picture shows. Kept black all the while it was small, a window made smaller had
+     * black edges where it used to show what's under it, so it opens and plays with its own
+     * background. An opaque background, and one TikTok sets meanwhile, stay.
      */
-    @Test public void tiktoksTranslucentLiveWindowIsBackedInBlackWhileItsSmall() {
+    @Test public void tiktoksTranslucentLiveWindowIsBackedInBlackOnlyWhileAnArrowMovesIt() {
         Settings.PICTURE_IN_PICTURE.save(true);
         Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
         ColorDrawable clear = new ColorDrawable(Color.TRANSPARENT);
         decor.setBackground(clear);
         int format = activity.getWindow().getAttributes().format;
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
         PictureInPicture.onModeChanged(activity, true);
-        assertTrue(decor.getBackground() instanceof ColorDrawable);
-        assertEquals(Color.BLACK, ((ColorDrawable) decor.getBackground()).getColor());
-        assertEquals("the window stays translucent, so Android keeps its surface",
-                format, activity.getWindow().getAttributes().format);
-        PictureInPicture.onModeChanged(activity, false);
-        assertSame(clear, decor.getBackground());
-        assertEquals(format, activity.getWindow().getAttributes().format);
+        assertSame("the window opens with its see-through edges", clear, decor.getBackground());
+        boolean[] picture = {false};
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(picture, new ArrayList<>()));
+        try {
+            PictureInPicture.liveRoomMoving(activity, content);
+            assertTrue(decor.getBackground() instanceof ColorDrawable);
+            assertEquals(Color.BLACK, ((ColorDrawable) decor.getBackground()).getColor());
+            assertEquals("the window stays translucent, so Android keeps its surface",
+                    format, activity.getWindow().getAttributes().format);
+            nextRoom(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600));
+            assertNotSame("still waiting for the next room's picture", clear, decor.getBackground());
+            picture[0] = true;
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
+            assertSame("its picture came, so the window's own background is back", clear, decor.getBackground());
 
-        ColorDrawable white = new ColorDrawable(Color.WHITE);
-        decor.setBackground(white);
-        PictureInPicture.onModeChanged(activity, true);
-        assertSame("opaque already", white, decor.getBackground());
-        PictureInPicture.onModeChanged(activity, false);
-        assertSame(white, decor.getBackground());
+            PictureInPicture.liveRoomMoving(activity, content);
+            PictureInPicture.liveRoomStayed(activity);
+            assertSame("an arrow that went nowhere has nothing to wait for", clear, decor.getBackground());
 
-        decor.setBackground(clear);
-        PictureInPicture.onModeChanged(activity, true);
-        ColorDrawable theirs = new ColorDrawable(Color.RED);
-        decor.setBackground(theirs);
-        PictureInPicture.onModeChanged(activity, false);
-        assertSame("TikTok's own, set while the window was up", theirs, decor.getBackground());
+            PictureInPicture.liveRoomMoving(activity, content);
+            PictureInPicture.onModeChanged(activity, false);
+            assertSame("closing gives it back too", clear, decor.getBackground());
+            assertEquals(format, activity.getWindow().getAttributes().format);
+
+            ColorDrawable white = new ColorDrawable(Color.WHITE);
+            decor.setBackground(white);
+            PictureInPicture.onModeChanged(activity, true);
+            PictureInPicture.liveRoomMoving(activity, content);
+            assertSame("opaque already", white, decor.getBackground());
+            PictureInPicture.onModeChanged(activity, false);
+            assertSame(white, decor.getBackground());
+
+            decor.setBackground(clear);
+            PictureInPicture.onModeChanged(activity, true);
+            PictureInPicture.liveRoomMoving(activity, content);
+            ColorDrawable theirs = new ColorDrawable(Color.RED);
+            decor.setBackground(theirs);
+            PictureInPicture.onModeChanged(activity, false);
+            assertSame("TikTok's own, set while the window was up", theirs, decor.getBackground());
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
     }
 
     /** #554: with the switch off, TikTok's LIVE window keeps its own background. */
@@ -1413,6 +1440,117 @@ public class PictureInPictureTest {
             assertTrue(cover.isShown());
             assertEquals("after reading the next room's video once", List.of(nextVideo), read);
             assertEquals(View.INVISIBLE, video.getVisibility());
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
+    }
+
+    /**
+     * #413: a LIVE that played in the window stayed black under the cover for good, since no read
+     * of it ever saw its picture move (a still stream, or a surface the reads can't copy). The
+     * cover comes down once the wait is well past, the last room's frame still hidden behind the
+     * next room's own video, and the looks stop.
+     */
+    @Test public void theNoPictureCoverComesDownWhenThePictureNeverReads() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        List<View> read = new ArrayList<>();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                pictureReader(new boolean[] {false}, read));
+        try {
+            PictureInPicture.liveRoomMoving(activity, content);
+            TextureView nextVideo = nextRoom(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
+            View cover = cover(decor);
+            assertNotNull(cover);
+            assertTrue(cover.isShown());
+
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
+                    PictureInPicture.NO_PICTURE_GIVE_UP_MS - 2000 + PictureInPicture.PICTURE_CHECK_MS));
+            assertNull("the cover came down", cover(decor));
+            assertTrue(nextVideo.isShown());
+            assertEquals("the last room's frame stays hidden", View.INVISIBLE, video.getVisibility());
+            int reads = read.size();
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(10));
+            assertEquals("and the looks stopped", reads, read.size());
+            assertNull(cover(decor));
+
+            PictureInPicture.liveWindowGone(activity);
+            assertEquals(View.VISIBLE, video.getVisibility());
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
+    }
+
+    /**
+     * #413: the next room's video came up cropped to its top left corner when it took its full
+     * screen size late, with no layout of the window to look at it again. The next room's picture
+     * showing has the window look once more, so it's fit then.
+     */
+    @Test public void theNextRoomsPictureShowingFitsAVideoThatGrewLate() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        boolean[] picture = {false};
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(picture, new ArrayList<>()));
+        try {
+            PictureInPicture.liveRoomMoving(activity, content);
+            TextureView nextVideo = nextRoom(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600));
+            // Fit for the size it had as the room settled.
+            float early = nextVideo.getScaleX();
+            // TikTok sizes the next room's player for the whole screen, in a layout of its own.
+            nextVideo.layout(0, 0, 1080, 1920);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(600));
+            assertEquals("nothing has looked at it since", early, nextVideo.getScaleX(), 0f);
+
+            picture[0] = true;
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
+            assertTrue("its picture came, so it's fit into the window for its new size",
+                    nextVideo.getScaleX() < early);
+            assertEquals(nextVideo.getScaleX(), nextVideo.getScaleY(), 0f);
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
+    }
+
+    /**
+     * #413: with no video in the window but the last room's, TikTok has given that view to the next
+     * room, so the cover hid the next room's picture with it. Once the wait is well past, the view
+     * shows again as the cover comes down.
+     */
+    @Test public void aViewTheNextRoomTookOverShowsAgainWhenTheCoverComesDown() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        List<View> read = new ArrayList<>();
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                pictureReader(new boolean[] {false}, read));
+        try {
+            PictureInPicture.liveRoomMoving(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
+            assertNotNull(cover(decor));
+            assertEquals(View.INVISIBLE, video.getVisibility());
+
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(
+                    PictureInPicture.NO_PICTURE_GIVE_UP_MS - 2000 + PictureInPicture.PICTURE_CHECK_MS));
+            assertNull(cover(decor));
+            assertEquals(View.VISIBLE, video.getVisibility());
+            assertTrue(video.isShown());
+            assertTrue("no video was the next room's, so none was read", read.isEmpty());
         } finally {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
                     ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));

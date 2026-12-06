@@ -3309,6 +3309,7 @@ Share this LIVE,Bagikan LIVE ini
 No LIVE found to share. Reopen the LIVE.,Tidak ada LIVE untuk dibagikan. Buka LIVE lagi.
 The small window's button opens,Tombol jendela kecil membuka
 Hushfeed menu,Menu Hushfeed
+"Hushfeed menu, recording","Menu Hushfeed, sedang merekam"
 Your phone's share sheet,Menu berbagi ponsel
 "Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.","Menambahkan tombol ke jendela kecil LIVE yang membuka menu Hushfeed atau menu berbagi ponsel sementara LIVE tetap diputar di jendela. Tidak ada yang dikirim ke TikTok, jadi tetap berfungsi saat Mode siluman aktif."
 "Hushfeed's menu switches the stream quality, records, copies the host's username, shares the LIVE and sets the recording quality. The share sheet has Record too on Android 14 or later.","Menu Hushfeed mengganti kualitas siaran, merekam, menyalin nama pengguna host, membagikan LIVE, dan mengatur kualitas rekaman. Di Android 14 atau yang lebih baru, menu berbagi juga punya Rekam."

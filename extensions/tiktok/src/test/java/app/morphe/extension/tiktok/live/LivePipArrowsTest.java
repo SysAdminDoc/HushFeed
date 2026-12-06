@@ -17,7 +17,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Looper;
-import android.view.TextureView;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import com.bytedance.android.livesdk.pip.PipVideoViewContainDialog;
@@ -100,7 +99,9 @@ public class LivePipArrowsTest {
             sent++;
         }
 
-        @Override public int getMaxNumPictureInPictureActions() { return 3; }
+        int most = 3;
+
+        @Override public int getMaxNumPictureInPictureActions() { return most; }
 
         boolean inWindow;
 
@@ -309,50 +310,24 @@ public class LivePipArrowsTest {
     }
 
     /**
-     * #413: a portrait LIVE's window opens 108dp wide, and three buttons at 48dp each don't fit
-     * it. A tap then had Android grow the window to fit them, sideways (394x222 on the emulator),
-     * until the room was turned upright again. As the window takes its size it gets two, Record
-     * and Next, and three come back once it's wide enough for them.
+     * #413: a narrow window used to get two buttons, with Previous LIVE moved into the menu, and
+     * making the window bigger didn't always bring Previous back. Every window keeps all three,
+     * whatever size it's made or passes through, so there's nothing new to send as it changes.
      */
-    @Test public void aLiveWindowTooNarrowForThreeButtonsGetsTwoUntilItsWideEnough() {
-        try {
-            RemoteAction theirs = LivePipRecord.button(room, LivePipRecord.STOP);
-            List<Object> actions = new ArrayList<>(Collections.singletonList(theirs));
-            LivePipRecord.addTo(actions);
-            assertEquals(List.of("Previous LIVE", "Record", "Next LIVE"), titles(actions));
-
-            room.inWindow = true;
-            room.sized(108, 216);
-            assertEquals(List.of("Record", "Next LIVE"), sentTitles());
-
-            room.sized(300, 600);
-            assertEquals(List.of("Previous LIVE", "Record", "Next LIVE"), sentTitles());
-        } finally {
-            LivePipRecord.forget(room);
-        }
-    }
-
-    /**
-     * #413: in that narrow window Hushfeed's menu sits beside Next in the middle's place, and
-     * Previous LIVE moves into the menu, which goes up a room the way the arrow does.
-     */
-    @Test public void inANarrowWindowTheMenuCarriesPreviousLive() {
+    @Test public void aLiveWindowKeepsPreviousWhateverItsSize() {
         Settings.LIVE_WINDOW_SHARE.save(true);
         try {
-            LivePipRecord.addTo(new ArrayList<>(Collections.singletonList(LivePipRecord.button(room, LivePipRecord.STOP))));
+            List<Object> actions = new ArrayList<>(Collections.singletonList(LivePipRecord.button(room, LivePipRecord.STOP)));
+            LivePipRecord.addTo(actions);
+            assertEquals(List.of("Previous LIVE", "Hushfeed menu", "Next LIVE"), titles(actions));
             room.inWindow = true;
-            room.sized(108, 216);
-            assertEquals(List.of("Hushfeed menu", "Next LIVE"), sentTitles());
-            List<LiveWindowMenu.Row> rows = LiveWindowMenu.rows(new Object(), LivePipRecord.HIDDEN, false, null);
-            assertEquals(1, rows.size());
-            assertEquals("Previous LIVE", rows.get(0).label);
-            assertTrue("there's a room above this one", rows.get(0).enabled);
-            LiveWindowMenu.act(room, null, rows.get(0));
-            assertEquals("the menu's Previous goes up a room", List.of(0), room.pager.asked);
-
-            room.sized(300, 600);
-            assertEquals(List.of("Previous LIVE", "Hushfeed menu", "Next LIVE"), sentTitles());
-            assertTrue("Previous has its own button again",
+            for (int[] size : new int[][] {{108, 216}, {216, 108}, {300, 600}, {108, 216}}) {
+                room.sized(size[0], size[1]);
+                LivePipRecord.update(room);
+                assertEquals("nothing new to send at " + size[0] + "x" + size[1], 0, room.sent);
+            }
+            assertFalse(LivePipRecord.menuHasPrevious());
+            assertTrue("Previous has a button of its own, so the menu has none",
                     LiveWindowMenu.rows(new Object(), LivePipRecord.HIDDEN, false, null).isEmpty());
         } finally {
             LivePipRecord.forget(room);
@@ -361,28 +336,23 @@ public class LivePipArrowsTest {
     }
 
     /**
-     * #413: a tap on the narrow window grew it sideways until it was turned upright again, and its
-     * buttons were laid out again for that passing width: three in a window with room for two, so
-     * it showed Previous LIVE dimmed and the menu, and Next was gone. Around a portrait LIVE the
-     * window counts at the width it has upright, so its buttons stay as they were.
+     * #413: a phone that allows only two buttons gets the menu and Next, since moving on is what
+     * the arrows are for, and the menu carries Previous LIVE, which goes up a room the way the
+     * arrow does.
      */
-    @Test public void aNarrowWindowPassingThroughSidewaysKeepsItsButtons() {
+    @Test public void aPhoneThatAllowsTwoButtonsHasPreviousInTheMenu() {
         Settings.LIVE_WINDOW_SHARE.save(true);
+        room.most = 2;
         try {
-            ((FrameLayout) room.pager.getParent()).addView(new TextureView(room), new FrameLayout.LayoutParams(108, 216));
-            // The layout pass the new view asked for, so it can't put the window back later.
-            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1));
-            LivePipRecord.addTo(new ArrayList<>(Collections.singletonList(LivePipRecord.button(room, LivePipRecord.STOP))));
-            room.inWindow = true;
-            room.sized(108, 216);
-            assertEquals(List.of("Hushfeed menu", "Next LIVE"), sentTitles());
-            int sent = room.sent;
-
-            room.sized(216, 108);
-            assertEquals(List.of("Hushfeed menu", "Next LIVE"), sentTitles());
-            assertEquals("nothing new to send", sent, room.sent);
-            room.sized(108, 216);
-            assertEquals(sent, room.sent);
+            List<Object> actions = new ArrayList<>(Collections.singletonList(LivePipRecord.button(room, LivePipRecord.STOP)));
+            LivePipRecord.addTo(actions);
+            assertEquals(List.of("Hushfeed menu", "Next LIVE"), titles(actions));
+            List<LiveWindowMenu.Row> rows = LiveWindowMenu.rows(new Object(), LivePipRecord.HIDDEN, false, null);
+            assertEquals(1, rows.size());
+            assertEquals("Previous LIVE", rows.get(0).label);
+            assertTrue("there's a room above this one", rows.get(0).enabled);
+            LiveWindowMenu.act(room, null, rows.get(0));
+            assertEquals("the menu's Previous goes up a room", List.of(0), room.pager.asked);
         } finally {
             LivePipRecord.forget(room);
             Settings.LIVE_WINDOW_SHARE.save(Settings.LIVE_WINDOW_SHARE.defaultValue);
@@ -420,12 +390,6 @@ public class LivePipArrowsTest {
         } finally {
             Settings.LIVE_WINDOW_SHARE.save(Settings.LIVE_WINDOW_SHARE.defaultValue);
         }
-    }
-
-    private List<String> sentTitles() {
-        assertTrue("the window's buttons were set", room.last != null);
-        List<RemoteAction> sent = ReflectionHelpers.callInstanceMethod(room.last, "getActions");
-        return titlesOf(sent);
     }
 
     @Test public void onlyTheArrowsThemselvesCanChangeTheRoom() {

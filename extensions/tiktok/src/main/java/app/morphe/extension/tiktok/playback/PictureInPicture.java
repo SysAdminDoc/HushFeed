@@ -241,6 +241,12 @@ public final class PictureInPicture {
      * and a count of them ran to 5 s and more on the emulator (#554).
      */
     static final long NO_PICTURE_MS = 1500;
+    /**
+     * With still no picture read this long after the arrow, the cover comes down and the looks
+     * stop (#413): a LIVE that played in the window stayed black under it for good when no read
+     * ever saw its picture move, a still stream or a surface the reads can't copy.
+     */
+    static final long NO_PICTURE_GIVE_UP_MS = 6000;
     /** Each video's last read, so a picture counts only once it moves: a frozen frame never does. */
     private static final Map<View, int[]> LAST_READ = new WeakHashMap<>();
     private static final int READ_SIZE = 8;
@@ -565,7 +571,6 @@ public final class PictureInPicture {
             phoneLayoutKept = false;
             OUTGOING.clear();
             View decor = activity.getWindow().getDecorView();
-            backLiveWindow(decor);
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
             settleShapeSoon(activity);
@@ -810,11 +815,13 @@ public final class PictureInPicture {
     }
 
     /**
-     * Backs {@code root}, TikTok's LIVE window, in black while it's small (#554). LivePlayActivity's
-     * window is translucent, so any part of it the room's page left bare showed what's under the
-     * window: after Next LIVE, the home screen above the next room's video. A SurfaceView's video
-     * still shows, since it cuts its own hole through the window. A window with an opaque
-     * background keeps it.
+     * Backs {@code root}, TikTok's LIVE window, in black while an arrow moves it to another room
+     * (#554). LivePlayActivity's window is translucent, so any part of it the room's page left
+     * bare showed what's under the window: after Next LIVE, the home screen above the next room's
+     * video. It goes once the next room's picture shows, or the window stops waiting for it: kept
+     * up all the while the window was small, it put black edges around a window made smaller,
+     * which used to show what's under them (#413). A SurfaceView's video still shows, since it
+     * cuts its own hole through the window. A window with an opaque background keeps it.
      */
     private static void backLiveWindow(View root) {
         if (root == null || backedIn.get() == root) return;
@@ -1186,6 +1193,7 @@ public final class PictureInPicture {
         try {
             if (activity == null || pager == null || liveWindow.get() != activity) return;
             endPictureWatch();
+            backLiveWindow(activity.getWindow().getDecorView());
             arrowAt = SystemClock.uptimeMillis();
             OUTGOING.clear();
             for (WeakReference<View> kept : asideKept) {
@@ -1218,8 +1226,8 @@ public final class PictureInPicture {
      * surfaces are watched and fit for the window the way the first room's were (#554). Then the
      * next room's video is read until it shows a moving picture; with none {@link #NO_PICTURE_MS}
      * after the arrow the last room's videos go, view and all, and a black cover on top of the
-     * window says the room has no picture yet, so it never holds the last room's frozen frame.
-     * Never throws.
+     * window says the room has no picture yet, so it never holds the last room's frozen frame,
+     * until {@link #NO_PICTURE_GIVE_UP_MS} after the arrow. Never throws.
      */
     public static void liveRoomSettled(Activity activity) {
         if (Build.VERSION.SDK_INT < 26) return;
@@ -1230,6 +1238,7 @@ public final class PictureInPicture {
             keepAsideWhileUp(decor);
             holdLiveSurfaces(decor);
             if (!OUTGOING.isEmpty()) watchForPicture(activity);
+            else unbackLiveWindow();
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't keep the LIVE alone", failure);
         }
@@ -1319,10 +1328,10 @@ public final class PictureInPicture {
             if (incoming != null) {
                 pictures.read(incoming, picture -> {
                     if (picture) pictureCame(owner.get(), watch);
-                    else noPictureYet(owner.get(), watch);
+                    else noPictureYet(owner.get(), watch, true);
                 });
             } else {
-                noPictureYet(activity, watch);
+                noPictureYet(activity, watch, false);
             }
             if (watch != pictureWatch) return;
             long next = waited < PICTURE_SLOW_AFTER_MS ? PICTURE_CHECK_MS : PICTURE_SLOW_CHECK_MS;
@@ -1333,13 +1342,49 @@ public final class PictureInPicture {
         }
     }
 
-    /** A look found no picture from the next room: the window says so once the arrow is long enough ago. */
-    private static void noPictureYet(Activity activity, int watch) {
-        if (watch != pictureWatch || activity == null || liveWindow.get() != activity || activity.isFinishing()
-                || noPicture.get() != null) {
+    /**
+     * A look found no picture from the next room: the window says so once the arrow is long enough
+     * ago, and stops waiting once it's {@link #NO_PICTURE_GIVE_UP_MS} ago. {@code incoming} is
+     * whether one of the window's videos was the next room's own.
+     */
+    private static void noPictureYet(Activity activity, int watch, boolean incoming) {
+        if (watch != pictureWatch || activity == null || liveWindow.get() != activity || activity.isFinishing()) {
             return;
         }
-        if (SystemClock.uptimeMillis() - pictureWatchFrom >= NO_PICTURE_MS) coverLastRoom(activity);
+        long waited = SystemClock.uptimeMillis() - pictureWatchFrom;
+        if (waited >= NO_PICTURE_GIVE_UP_MS) stopWaitingForPicture(incoming, waited);
+        else if (waited >= NO_PICTURE_MS && noPicture.get() == null) coverLastRoom(activity);
+    }
+
+    /**
+     * The next room has shown no picture the reads could see for {@link #NO_PICTURE_GIVE_UP_MS}
+     * (#413): the cover comes down, so a LIVE that plays isn't left black under it, and the looks
+     * stop. The last room's videos stay hidden while the next room has its own. With none, TikTok
+     * gave the last room's view to the next one, so that view is shown again too.
+     */
+    private static void stopWaitingForPicture(boolean incoming, long waited) {
+        pictureWatch++;
+        boolean covered = noPicture.get() != null;
+        uncover();
+        unbackLiveWindow();
+        int shown = 0;
+        if (!incoming) {
+            for (SetAside entry : HIDDEN_OUTGOING) {
+                View view = entry.view.get();
+                if (view != null && view.getVisibility() == View.INVISIBLE) {
+                    view.setVisibility(entry.visibility);
+                    shown++;
+                }
+            }
+            HIDDEN_OUTGOING.clear();
+        }
+        checkLiveSurfacesSoon(SURFACE_CHECK_MS);
+        int back = shown;
+        Logger.printDebug(() -> "Picture-in-picture stops waiting for the next room's picture " + waited
+                + " ms after the arrow, with no read seeing it move" + (covered ? ", and takes down its no picture cover" : "")
+                + (incoming ? "; the last room's videos stay hidden behind the next room's own"
+                : "; no video was the next room's own, so the " + back + " the cover hid show again"));
+        HookStatus.bound(HOOK_FAMILY, "LIVE window stopped waiting for the next room's picture");
     }
 
     /** The next room's video moves: the window shows it, without the "no picture yet" line. */
@@ -1349,7 +1394,11 @@ public final class PictureInPicture {
         long after = SystemClock.uptimeMillis() - pictureWatchFrom;
         boolean covered = noPicture.get() != null;
         uncover();
+        unbackLiveWindow();
         keepAsideWhileUp(activity.getWindow().getDecorView());
+        // #413: a next room laid out at its full screen size after the fits gave up, with no
+        // layout of the window to look again, showed only its top left corner.
+        checkLiveSurfacesSoon(SURFACE_CHECK_MS);
         Logger.printDebug(() -> "Picture-in-picture shows the next room's picture in the LIVE window after "
                 + after + " ms" + (covered ? ", and takes down its no picture cover" : ""));
         HookStatus.bound(HOOK_FAMILY, "LIVE window showed the next room's picture");

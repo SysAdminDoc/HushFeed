@@ -118,11 +118,12 @@ final class LiveWindowMenu {
     }
 
     /**
-     * The menu for {@code room} with the recording in {@code state}. Stream quality first, while
+     * The menu for {@code room} with the recording in {@code state}. While a recording runs or
+     * saves, Stop (or the dimmed save) comes first (#413). Then stream quality, while
      * the room has a player to switch: the qualities its stream offers, the one {@code playing}
      * marked, after an Auto row marked while the player picks the quality itself (#413). Auto
      * stays there once another quality is picked, in a room that played on Auto or whose quality
-     * list offers it, and a tap goes back to it (#554). Then Record or Stop (only while the room
+     * list offers it, and a tap goes back to it (#554). Then Record (only while the room
      * can be recorded from its stream), Copy username and Share (only when the room's host is
      * known), Previous LIVE while the window's buttons left it to the menu, and last the
      * recording quality, the setting's own choices with the saved one marked.
@@ -130,6 +131,9 @@ final class LiveWindowMenu {
     static List<Row> rows(Object room, int state, boolean canSwitch, String playing) {
         List<Row> rows = new ArrayList<>();
         if (room == null) return rows;
+        // While a recording runs, Stop leads (#413): the menu keeps the window's middle then.
+        boolean recording = state == LivePipRecord.STOP || state == LivePipRecord.SAVING;
+        if (recording) rows.add(recordRow(state));
         List<String[]> qualities = canSwitch ? qualities(room) : new ArrayList<>();
         if (!qualities.isEmpty()) {
             rows.add(new Row(HEADER, L10n.t("Stream quality"), null, null, false, false));
@@ -147,7 +151,7 @@ final class LiveWindowMenu {
             }
         }
         boolean records = state != LivePipRecord.HIDDEN;
-        if (records) rows.add(recordRow(state));
+        if (records && !recording) rows.add(recordRow(state));
         String username = LivePipRecord.hostUsername(room);
         if (username != null && !username.isEmpty()) {
             rows.add(new Row(COPY, L10n.t("Copy username"), "@" + username, username, false, true));

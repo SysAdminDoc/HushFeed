@@ -398,6 +398,45 @@ public class RetainedStopReasonTest {
         screenshot(options, dark ? "dark-retained-options" : "light-retained-options");
     }
 
+    /**
+     * #413: Record in a LIVE's small window refused to start for an earlier recording, and the list
+     * to Retry or delete it opened in that small window, too small to use. It waits for TikTok in
+     * full screen and opens there.
+     */
+    @Test
+    public void theListWaitsForFullScreenWhileTheLiveIsInItsSmallWindow() throws Exception {
+        ready().close();
+        ActivityController<Host> small = Robolectric.buildActivity(Host.class).setup().visible();
+        try {
+            assertTrue(small.get().enterPictureInPictureMode(
+                    new android.app.PictureInPictureParams.Builder().build()));
+            Utils.setActivity(small.get());
+            AlertDialog previous = ShadowAlertDialog.getLatestAlertDialog();
+            LiveRecordingSaver.showRetained(app);
+            await(() -> LiveRecordingSaver.listWaiting);
+            idle(LiveRecordingSaver.LIST_SETTLE_MS * 2);
+            assertSame("nothing opens in the small window", previous, ShadowAlertDialog.getLatestAlertDialog());
+
+            window(true);
+            await(() -> {
+                AlertDialog latest = ShadowAlertDialog.getLatestAlertDialog();
+                return latest != previous && latest != null && latest.isShowing();
+            });
+            AlertDialog list = ShadowAlertDialog.getLatestAlertDialog();
+            dialogs.add(list);
+            Context holder = list.getContext();
+            while (holder instanceof ContextWrapper && !(holder instanceof Activity)) {
+                holder = ((ContextWrapper) holder).getBaseContext();
+            }
+            assertSame("TikTok in full screen holds it", owner.get(), holder);
+            assertEquals(1, list.getListView().getAdapter().getCount());
+            assertFalse(LiveRecordingSaver.listWaiting);
+        } finally {
+            LiveRecordingSaver.resetForTests();
+            small.pause().stop().destroy();
+        }
+    }
+
     private void assertStyled(AlertDialog dialog, String title) {
         View decor = dialog.getWindow().getDecorView();
         decor.measure(

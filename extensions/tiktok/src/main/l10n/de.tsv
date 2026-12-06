@@ -3656,6 +3656,8 @@ No LIVE found to share. Reopen the LIVE.	Kein LIVE zum Teilen gefunden. LIVE neu
 The small window's button opens	Die Taste im kleinen Fenster öffnet
 # context: A choice of the row above, and the name of the button in a LIVE's small window that opens Hushfeed's own menu. Hushfeed is the app's name
 Hushfeed menu	Hushfeed-Menü
+# context: what a screen reader says for the menu button in a LIVE's small window while Hushfeed records that LIVE (#413)
+Hushfeed menu, recording	Hushfeed-Menü, Aufnahme läuft
 # context: The other choice of that row: Android's own share menu
 Your phone's share sheet	Das Teilen-Menü deines Handys
 # context: Summary of the switch Share in a LIVE's small window. Ghost mode is the switch of that name in Hushfeed settings

@@ -3,6 +3,7 @@ package com.bytedance.android.livesdkapi.session;
 import com.bytedance.android.livesdkapi.depend.model.live.Room;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Test fixture for TikTok's LIVE enter config, the one a room page is opened with, not part of
@@ -11,10 +12,17 @@ import java.util.List;
 public class EnterRoomConfig {
     public StreamData mStreamData = new StreamData();
     public RoomsData mRoomsData = new RoomsData();
+    public LogData mLogData = new LogData();
 
     public static class StreamData {
         public String pullStreamData;
+        public String pullStreamUrl;
         public long streamRoomId;
+    }
+
+    /** The enter's log fields; the Inbox puts where it had its LIVE row from in logMap. */
+    public static class LogData {
+        public Map<String, String> logMap;
     }
 
     public static class RoomsData {

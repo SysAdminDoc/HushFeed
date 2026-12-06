@@ -45,6 +45,8 @@ import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
@@ -196,6 +198,91 @@ internal fun MutableMethod.noteLiveList() {
     addInstruction(
         0,
         "invoke-static/range {p0 .. p0}, $LIVE_UNSEEN_BAR_EXTENSION->noteLiveList(Ljava/lang/Object;)V",
+    )
+}
+
+internal const val LIVE_UNSEEN_INBOX_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/LiveUnseenInbox;"
+internal const val INBOX_LIVE_NOTICE = "Lcom/ss/android/ugc/aweme/inbox/response/InboxLiveNotice;"
+internal const val LIVE_HANDOVER_CONFIG = "Lcom/ss/android/ugc/aweme/ab/LiveCrossScenePlayerHandoverExp\$Config;"
+internal const val INBOX_HANDOVER_SWITCH = "enableInbox"
+
+/**
+ * The Inbox's open of a LIVE from the LIVE row at its top (#620): static, with the Context, the
+ * row's notice, its place in the row, an enter config (null, and then built from the notice), the
+ * row's view and when it was shown. Before it opens the room it reads whether TikTok's player
+ * handover experiment covers the Inbox, and with it on it plays the room's stream in a player of
+ * the Inbox's own and hands that player to the room page. Its log key for a player host that
+ * couldn't be set up is only here on 48.1.3.
+ */
+internal object InboxLiveOpenFingerprint : Fingerprint(
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(
+        "Landroid/content/Context;", INBOX_LIVE_NOTICE, "I", ENTER_ROOM_CONFIG, "Landroid/view/View;", "J",
+    ),
+    strings = listOf("inbox_host_prepare_failed"),
+)
+
+/** Whether [this] reads the handover experiment's Inbox switch. */
+internal fun Instruction.readsInboxHandoverSwitch(): Boolean =
+    opcode == Opcode.IGET_BOOLEAN && getReference<FieldReference>()?.let {
+        it.definingClass == LIVE_HANDOVER_CONFIG && it.name == INBOX_HANDOVER_SWITCH && it.type == "Z"
+    } == true
+
+/** Where the Inbox reads its handover switch: the read, the register it reads into, and the config's. */
+internal class InboxHandover(val index: Int, val flag: Int, val config: Int)
+
+/**
+ * Finds the Inbox's first read of its handover switch, which is the one its handover hangs on,
+ * and the register holding the enter config there. The config parameter (p3) is moved to a low
+ * register first thing, and a null one is replaced, in that same register, with the config the
+ * Inbox builds from the notice. Throws by name when the read is gone, when the config is moved
+ * some other way or written with anything else before the read, or when either register is past
+ * v15, so a moved open fails Ghost mode with nothing written.
+ */
+internal fun planInboxHandover(method: Method): InboxHandover {
+    val code = method.implementation?.instructions?.toList()
+        ?: throw PatchException("Ghost mode: the Inbox's LIVE open has no body.")
+    val index = code.indexOfFirst { it.readsInboxHandoverSwitch() }
+    if (index < 0) throw PatchException("Ghost mode: the Inbox's LIVE open no longer reads its handover switch.")
+    val flag = (code[index] as TwoRegisterInstruction).registerA
+
+    val parameter = method.implementation!!.registerCount - method.numberOfParameterRegisters + 3
+    val moves = (0 until index).filter {
+        code[it].opcode in OBJECT_MOVES && (code[it] as TwoRegisterInstruction).registerB == parameter
+    }
+    val move = moves.singleOrNull()
+        ?: throw PatchException("Ghost mode: expected the Inbox's LIVE open to move its config once, found ${moves.size}.")
+    val config = (code[move] as TwoRegisterInstruction).registerA
+    for (i in move + 1 until index) {
+        val instruction = code[i]
+        if (instruction !is OneRegisterInstruction || !instruction.opcode.setsRegister()) continue
+        val written = instruction.registerA == config ||
+            (instruction.opcode.setsWideRegister() && instruction.registerA + 1 == config)
+        if (!written) continue
+        val built = instruction.opcode == Opcode.MOVE_RESULT_OBJECT &&
+            code[i - 1].getReference<MethodReference>()?.returnType == ENTER_ROOM_CONFIG
+        if (!built) throw PatchException("Ghost mode: the Inbox's LIVE open writes something else over its config.")
+    }
+    if (flag > 15 || config > 15) {
+        throw PatchException("Ghost mode: the Inbox's handover switch (v$flag) or config (v$config) is past v15.")
+    }
+    return InboxHandover(index, flag, config)
+}
+
+private val OBJECT_MOVES = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
+
+/**
+ * Right after the read, the switch goes through the extension with the config, which turns it
+ * off for a room Ghost mode hides (#620). The Inbox then opens that room the way a profile does.
+ */
+internal fun MutableMethod.openHiddenInboxLivesWithoutHandover(handover: InboxHandover) {
+    addInstructions(
+        handover.index + 1,
+        """
+            invoke-static {v${handover.config}, v${handover.flag}}, $LIVE_UNSEEN_INBOX_EXTENSION->handover(Ljava/lang/Object;I)I
+            move-result v${handover.flag}
+        """,
     )
 }
 
@@ -633,6 +720,12 @@ val ghostModePatch = bytecodePatch(
         if (liveLists.size != 1) {
             throw PatchException("Ghost mode: expected one enter for a LIVE opened from a list, found ${liveLists.size}.")
         }
+        val inboxOpen = if (packageMetadata.versionName in declaredVersions()) InboxLiveOpenFingerprint.method
+        else InboxLiveOpenFingerprint.methodOrNull
+        val inboxHandover = inboxOpen?.let(::planInboxHandover)
+        if (inboxOpen == null) {
+            println("[Ghost mode] LIVEs opened from the Inbox keep TikTok's player handover on ${packageMetadata.versionName}: no Inbox LIVE open found.")
+        }
         val reEnter = planLiveReEnter(roomEnters.single(), roomResets.single()) { classDefByOrNull(it) }
         val unseen = mutableClassDefBy(LIVE_UNSEEN_EXTENSION)
         val reEnterStub = unseen.methods.filter { it.name == "enterAgain" }
@@ -751,6 +844,9 @@ val ghostModePatch = bytecodePatch(
         mutableClassDefBy(roomShown.definingClass).findMutableMethodOf(roomShown).noteLiveRoomPageShown()
         // The hosts of the LIVE list a room opens from, for a room page that names none (#554).
         liveLists.single().noteLiveList()
+        // A hidden room opened from the Inbox's LIVE row opens the way a profile opens it, with
+        // no handover of the Inbox's own player to the room page (#620).
+        if (inboxOpen != null && inboxHandover != null) inboxOpen.openHiddenInboxLivesWithoutHandover(inboxHandover)
 
         // Open shared links privately (#613). A link from outside gets the extension before
         // TikTok reads it: the startup check, which sends a cold start's short link to TikTok's

@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Bug Fixes
+
+* With `Watch LIVEs unseen` on, a LIVE you open from the LIVE row at the top of the Inbox could stay blank. The Inbox sometimes hands the room a player it started itself, and a room you're hidden in didn't take it. Now the Inbox opens a hidden LIVE the way a profile does, so it plays and the eye is there to tap. You're still kept off the viewer list (#620).
+
 ### Build
 
 * The release walk opens each settings page from the settings home, scrolls it to its end and comes back, the way the new settings look works. It also finds TikTok 48.1.3's search button, which has no label, and gets past TikTok's precise location prompt at launch through Open settings, so nothing on the account gets turned on.

@@ -735,6 +735,11 @@ Keep going	ดำเนินการต่อ
 Keep the Favorites tab	คงแท็บรายการโปรดไว้
 Dark Favorites popup	ป๊อปอัปรายการโปรดแบบมืด
 When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.	เมื่อ TikTok อยู่ในโหมดมืด รายการคอลเลกชันที่คุณเห็นเมื่อกดปุ่มรายการโปรดค้างไว้จะเป็นสีมืดแทนที่จะเป็นสีขาว
+# context: App > Profile: a switch that adds a search field to TikTok's Add to collection sheet, shown when saving a video to a collection (#623)
+Search in Add to collection	ค้นหาใน "เพิ่มลงในคอลเลกชัน"
+Adds a search field at the top of the Add to collection sheet. It shows the collections whose name has any word you type.	เพิ่มช่องค้นหาที่ด้านบนของแผง "เพิ่มลงในคอลเลกชัน" โดยแสดงคอลเลกชันที่ชื่อมีคำใดก็ได้ที่คุณพิมพ์
+# context: the hint inside that search field, over the list of the user's collections (#623)
+Search collections	ค้นหาคอลเลกชัน
 Keep the clock and status icons off the screen while TikTok is open. Swipe down from the top to peek at them.	ซ่อนนาฬิกาและไอคอนสถานะออกจากหน้าจอขณะเปิดใช้งาน TikTok ปัดลงจากด้านบนเพื่อดูชั่วคราว
 Keep the screen's refresh rate	คงอัตรารีเฟรชของหน้าจอไว้
 Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only.	ใช้ความเร็วที่คุณเลือกต่อไปยังวิดีโอถัดไป หากปิด แต่ละวิดีโอใหม่จะเริ่มที่ 1x และการเลือกด้วยตนเองจะมีผลเฉพาะวิดีโอนั้นเท่านั้น

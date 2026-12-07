@@ -752,6 +752,11 @@ Keep going	Devam et
 Keep the Favorites tab	Favoriler sekmesini koru
 Dark Favorites popup	Koyu Favoriler penceresi
 When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.	TikTok karanlık moddayken Favoriler düğmesine basılı tutunca açılan koleksiyon listesi de beyaz yerine koyu olur.
+# context: App > Profile: a switch that adds a search field to TikTok's Add to collection sheet, shown when saving a video to a collection (#623)
+Search in Add to collection	Koleksiyona ekle'de arama
+Adds a search field at the top of the Add to collection sheet. It shows the collections whose name has any word you type.	Koleksiyona ekle panelinin üstüne bir arama alanı ekler. Adında yazdığınız herhangi bir kelime geçen koleksiyonları gösterir.
+# context: the hint inside that search field, over the list of the user's collections (#623)
+Search collections	Koleksiyonlarda ara
 Keep the clock and status icons off the screen while TikTok is open. Swipe down from the top to peek at them.	TikTok açıkken saati ve durum simgelerini ekrandan uzak tut. Onlara göz atmak için üstten aşağı kaydır.
 Keep the screen's refresh rate	Ekranın yenileme hızını koru
 Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only.	Seçtiğin hızı sonraki videoda da koru. Kapalıyken her yeni video 1x hızında başlar ve elle yapılan seçim yalnızca o video için geçerli olur.

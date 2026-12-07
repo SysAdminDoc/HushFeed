@@ -732,6 +732,11 @@ Keep going	Seguir
 Keep the Favorites tab	Mantener la pestaña Favoritos
 Dark Favorites popup	Ventana de Favoritos oscura
 When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.	Cuando TikTok está en modo oscuro, la lista de colecciones que aparece al mantener pulsado el botón de Favoritos también es oscura en lugar de blanca.
+# context: App > Profile: a switch that adds a search field to TikTok's Add to collection sheet, shown when saving a video to a collection (#623)
+Search in Add to collection	Buscar en Añadir a colección
+Adds a search field at the top of the Add to collection sheet. It shows the collections whose name has any word you type.	Añade un campo de búsqueda arriba del panel Añadir a colección. Muestra las colecciones cuyo nombre tiene cualquier palabra que escribas.
+# context: the hint inside that search field, over the list of the user's collections (#623)
+Search collections	Buscar colecciones
 Keep the clock and status icons off the screen while TikTok is open. Swipe down from the top to peek at them.	Mantener el reloj y los iconos de estado fuera de la pantalla mientras TikTok está abierto. Desliza desde arriba para verlos.
 Keep the screen's refresh rate	Mantener la tasa de refresco de la pantalla
 Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only.	Mantiene la velocidad elegida para el siguiente video. Desactivado, cada video nuevo empieza a 1x y una elección manual dura solo ese video.

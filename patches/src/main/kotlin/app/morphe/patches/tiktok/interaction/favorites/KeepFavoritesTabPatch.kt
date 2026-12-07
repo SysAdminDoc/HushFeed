@@ -30,6 +30,19 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/favorites/FavoritesTab;"
 private const val QUICK_FAVORITES_DARK = "Lapp/morphe/extension/tiktok/favorites/QuickFavoritesDark;"
+private const val COLLECTION_SHEET_SEARCH = "Lapp/morphe/extension/tiktok/favorites/CollectionSheetSearch;"
+
+/** The "Add to collection" sheet, where a saved video goes into one of your collections. The class kept its name. */
+internal const val CHOOSE_COLLECTION_SHEET =
+    "Lcom/ss/android/ugc/aweme/favorites/business/collection/ChooseCollectionSheetFragment;"
+
+/** The sheet's own view setup, handed the root it made. The search (#623) goes in from here. */
+internal object ChooseCollectionSheetViewCreatedFingerprint : Fingerprint(
+    definingClass = CHOOSE_COLLECTION_SHEET,
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;", "Landroid/os/Bundle;"),
+)
 
 /**
  * The class name TikTok's call interceptor records when a quick favorites popup calls its
@@ -91,6 +104,9 @@ internal fun Method.quickFavoritePanelField(classOf: (String) -> ClassDef?): Fie
  * run time and shows its one popup from a lambda that keeps it in a static field. The extension
  * is handed the popup at every return of the show (read back from that field when the show
  * isn't the popup's own method) and paints it dark when TikTok is.
+ *
+ * The "Add to collection" sheet gets a search field at its top (#623, off by default). The
+ * extension is handed the sheet's root as its view is set up and narrows the list from there.
  */
 @Suppress("unused")
 val keepFavoritesTabPatch = bytecodePatch(
@@ -98,7 +114,8 @@ val keepFavoritesTabPatch = bytecodePatch(
     description = "Keeps the Favorites tab and your saved videos on your profile when TikTok " +
         "tries out a version of the app that hides them, and makes the collections popup you " +
         "get by holding the Favorites button dark when TikTok is. Both are on by default. Turn " +
-        "them off in Hushfeed settings > App.",
+        "them off in Hushfeed settings > App, where you can also add a search field to the " +
+        "Add to collection sheet.",
     default = true,
 ) {
     category("Settings")
@@ -142,5 +159,11 @@ val keepFavoritesTabPatch = bytecodePatch(
         hooks.forEach { (method, returns, paint) ->
             returns.asReversed().forEach { index -> method.addInstructionsAtControlFlowLabel(index, paint) }
         }
+
+        // The view argument is read at entry, before the setup reuses any register.
+        ChooseCollectionSheetViewCreatedFingerprint.method.addInstruction(
+            0,
+            "invoke-static/range {p1 .. p1}, $COLLECTION_SHEET_SEARCH->sheet(Landroid/view/View;)V",
+        )
     }
 }

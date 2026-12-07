@@ -792,6 +792,11 @@ Keep going	Продолжить
 Keep the Favorites tab	Оставлять вкладку Избранное
 Dark Favorites popup	Тёмное окно Избранного
 When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.	Когда TikTok в тёмной теме, список подборок, который открывается при удержании кнопки «Избранное», тоже тёмный, а не белый.
+# context: App > Profile: a switch that adds a search field to TikTok's Add to collection sheet, shown when saving a video to a collection (#623)
+Search in Add to collection	Поиск в «Добавить в подборку»
+Adds a search field at the top of the Add to collection sheet. It shows the collections whose name has any word you type.	Добавляет поле поиска вверху панели «Добавить в подборку». Показывает подборки, в названии которых есть любое из введённых слов.
+# context: the hint inside that search field, over the list of the user's collections (#623)
+Search collections	Поиск по подборкам
 Keep the clock and status icons off the screen while TikTok is open. Swipe down from the top to peek at them.	Держать часы и значки статуса скрытыми, пока открыт TikTok. Проведите вниз от верхнего края, чтобы увидеть их.
 Keep the screen's refresh rate	Сохранять частоту обновления экрана
 Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only.	Сохранять выбранную скорость для следующего видео. При выключении каждое новое видео начинается на 1x, а ручной выбор действует только для текущего видео.

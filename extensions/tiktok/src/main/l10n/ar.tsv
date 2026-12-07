@@ -811,6 +811,11 @@ Keep going	استمر
 Keep the Favorites tab	الإبقاء على تبويب المفضلات
 Dark Favorites popup	نافذة المفضلات الداكنة
 When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.	عندما يكون TikTok في الوضع الداكن، تكون قائمة المجموعات التي تحصل عليها بالضغط مع الاستمرار على زر المفضلات داكنة أيضا بدلا من البيضاء.
+# context: App > Profile: a switch that adds a search field to TikTok's Add to collection sheet, shown when saving a video to a collection (#623)
+Search in Add to collection	البحث في «إضافة إلى مجموعة»
+Adds a search field at the top of the Add to collection sheet. It shows the collections whose name has any word you type.	يضيف حقل بحث أعلى لوحة «إضافة إلى مجموعة». يعرض المجموعات التي يحتوي اسمها على أي كلمة تكتبها.
+# context: the hint inside that search field, over the list of the user's collections (#623)
+Search collections	ابحث في المجموعات
 Keep the clock and status icons off the screen while TikTok is open. Swipe down from the top to peek at them.	اجعل الساعة وأيقونات الحالة خارج الشاشة أثناء فتح TikTok. اسحب من الأعلى إلى الأسفل لإلقاء نظرة عليها.
 Keep the screen's refresh rate	الحفاظ على معدل تحديث الشاشة
 Keep the speed you chose for the next video. Off, each new video starts at 1x and a manual choice lasts for that video only.	احتفظ بالسرعة التي اخترتها للفيديو التالي. عند إيقاف تشغيل، يبدأ كل فيديو جديد عند 1x ويستمر الاختيار اليدوي لهذا الفيديو فقط.

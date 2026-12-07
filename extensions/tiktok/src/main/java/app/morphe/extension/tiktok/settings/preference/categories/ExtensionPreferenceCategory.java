@@ -425,6 +425,13 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "the Favorites button is dark too instead of white.",
                     Settings.DARK_QUICK_FAVORITES
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Search in Add to collection",
+                    "Adds a search field at the top of the Add to collection sheet. It shows the "
+                            + "collections whose name has any word you type.",
+                    Settings.COLLECTION_SHEET_SEARCH
+            ));
         }
         if (SettingsStatus.followStatusEnabled) {
             addPreference(new TogglePreference(

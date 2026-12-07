@@ -660,7 +660,8 @@
     ],
     "Keep the Favorites tab": [
       "keep_favorites_tab",
-      "dark_quick_favorites"
+      "dark_quick_favorites",
+      "collection_sheet_search"
     ],
     "Keep the app language": [
       "keep_app_language"
@@ -1688,6 +1689,12 @@
       "key": "collection_grid_sort",
       "type": "string",
       "default": "favorites"
+    },
+    "collection_sheet_search": {
+      "field": "COLLECTION_SHEET_SEARCH",
+      "key": "collection_sheet_search",
+      "type": "boolean",
+      "default": false
     },
     "color_commenter_names": {
       "field": "COLOR_COMMENTER_NAMES",

@@ -2291,6 +2291,9 @@ What gets sent each day.,每天发送什么.
 What's new,有什么新消息
 "When Copy link gives a short vt.tiktok.com or vm.tiktok.com link, Hushfeed opens it once in the background to find the full video link and copies that instead. TikTok sees that visit, and it connects directly even when a proxy is on. Links you send to another app go out as they were.",当“复制链接”提供简短的 vt.tiktok.com 或 vm.tiktok.com 链接时，Hushfeed 在后台打开一次以找到完整的视频链接并复制该链接。 TikTok 看到该访问，即使代理打开，它也会直接连接。你发送到另一个应用程序的链接将按原样消失.
 "When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.",当 TikTok 处于深色模式时，你通过按住“收藏夹”按钮获得的收藏列表也是深色的，而不是白色的.
+Search in Add to collection,在“添加到收藏夹”中搜索
+Adds a search field at the top of the Add to collection sheet. It shows the collections whose name has any word you type.,在“添加到收藏夹”面板顶部添加搜索框，显示名称含有你输入的任一词语的收藏夹.
+Search collections,搜索收藏夹
 "When TikTok requests this key, return the selected value below",当TikTok请求该键时，返回下面选择的值
 "When TikTok starts and decides the phone's language changed, it forgets the language you picked in its settings and follows the phone. With this on, your pick stays. Counts from TikTok's next start.",当 TikTok 启动并确定手机的语言已更改时，它会忘记你在设置中选择的语言并跟随手机。启用此功能后，你的选择就会保留。从 TikTok 的下一次开始算起.
 "When a video ends in full screen, stay on it instead of moving to the next one. Swiping still moves on.",当视频以全屏方式结束时，请继续观看该视频，而不是转到下一个视频。滑动仍然继续.

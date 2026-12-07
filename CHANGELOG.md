@@ -42,6 +42,7 @@ Every Hushfeed release, newest first.
 
 * Kveld's patches moved from GitHub to Codeberg, so the README credit and the notes at the top of the files adapted from them link its new home. Coming from Kveld in the README now describes Kveld's TikTok patches as they are today.
 * The release walk opens each settings page from the settings home, scrolls it to its end and comes back, the way the new settings look works. It also finds TikTok 48.1.3's search button, which has no label, and gets past TikTok's precise location prompt at launch through Open settings, so nothing on the account gets turned on.
+* The build runs on Gradle 9.9.3, which fixes the four Gradle security advisories published on November 19. The wrapper jar and the distribution checksum match what services.gradle.org publishes.
 
 ## 0.87.0 (2026-12-05)
 

@@ -851,6 +851,13 @@ public class SettingsStatus {
         hideCommentEggsEnabled = true;
     }
 
+    /** Hide TikTok's sticker sets found the sticker panel's curated sets section and hooked it. */
+    public static boolean hideTikTokStickerSetsEnabled = false;
+
+    public static void enableHideTikTokStickerSets() {
+        hideTikTokStickerSetsEnabled = true;
+    }
+
     public static void enableCommentSortControls() {
         commentSortControlsEnabled = true;
     }

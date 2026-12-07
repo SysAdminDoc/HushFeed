@@ -3953,3 +3953,6 @@ TikTok didn't take the message.	TikTok не прие съобщението.
 # context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
 Hide the email prompt	Скриване на поканата за имейли
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Банерът горе във „Входящи“, който те кани да се абонираш за имейли за профила си, спира да се показва и не се връща след няколко дни.
+# context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
+Hide TikTok's sticker sets	Скриване на стикер пакетите на TikTok
+The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	Стикер пакетите, които TikTok добавя в панела със стикери в коментарите и чатовете, тези, които не можеш да премахнеш, спират да се показват. Пакетите, които си създал или добавил, остават.

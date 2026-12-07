@@ -3953,3 +3953,6 @@ TikTok didn't take the message.	TikTok ไม่รับข้อความ
 # context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
 Hide the email prompt	ซ่อนข้อความชวนรับอีเมล
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	แบนเนอร์ด้านบนของกล่องขาเข้าที่ชวนให้คุณสมัครรับอีเมลเกี่ยวกับบัญชีจะไม่แสดงอีก และไม่กลับมาหลังผ่านไปไม่กี่วัน
+# context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
+Hide TikTok's sticker sets	ซ่อนชุดสติกเกอร์ของ TikTok
+The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	ชุดสติกเกอร์ที่ TikTok เพิ่มไว้ในแผงสติกเกอร์ของความคิดเห็นและแชท ซึ่งคุณลบไม่ได้ จะไม่แสดงอีก ส่วนชุดที่คุณสร้างหรือเพิ่มไว้ยังอยู่เหมือนเดิม

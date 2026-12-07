@@ -3950,3 +3950,6 @@ TikTok didn't take the message.	TikTok mesajı almadı.
 # context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
 Hide the email prompt	E-posta önerisini gizle
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Gelen Kutusu'nun üstünde hesabınla ilgili e-postalara abone olmanı isteyen banner artık görünmez ve birkaç gün sonra geri gelmez.
+# context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
+Hide TikTok's sticker sets	TikTok'un çıkartma setlerini gizle
+The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	TikTok'un yorumlarda ve sohbetlerde çıkartma paneline eklediği, kaldıramadığın çıkartma setleri artık görünmez. Oluşturduğun veya eklediğin setler kalır.

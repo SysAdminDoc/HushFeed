@@ -38,6 +38,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.hideCommentQuickReactionsEnabled
                 || SettingsStatus.copyCommentsWithoutUsernameEnabled
                 || SettingsStatus.hideCommentEggsEnabled
+                || SettingsStatus.hideTikTokStickerSetsEnabled
                 || SettingsStatus.commentSortControlsEnabled
                 || SettingsStatus.commentsFullHeightEnabled
                 || SettingsStatus.lengthLimitsEnabled
@@ -263,6 +264,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
 
         boolean hiding = SettingsStatus.hideCommentQuickReactionsEnabled
                 || SettingsStatus.hideCommentEggsEnabled
+                || SettingsStatus.hideTikTokStickerSetsEnabled
                 || SettingsStatus.commentToolsEnabled;
         if (hiding) {
             addPreference(new SectionHeadingPreference(context, "Hiding"));
@@ -281,6 +283,14 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Hide comment popup ads",
                     "Stop the brand animation that plays over the comments when what someone typed matches an advertiser's trigger.",
                     Settings.HIDE_COMMENT_EGGS
+            ));
+        }
+        if (SettingsStatus.hideTikTokStickerSetsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide TikTok's sticker sets",
+                    "The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
+                    Settings.HIDE_TIKTOK_STICKER_SETS
             ));
         }
         if (SettingsStatus.commentToolsEnabled) {

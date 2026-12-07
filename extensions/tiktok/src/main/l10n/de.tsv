@@ -3953,3 +3953,6 @@ TikTok didn't take the message.	TikTok hat die Nachricht nicht angenommen.
 # context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
 Hide the email prompt	E-Mail-Hinweis ausblenden
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Das Banner oben im Posteingang, das dich bittet, E-Mails zu deinem Konto zu abonnieren, wird nicht mehr angezeigt und kommt auch nach ein paar Tagen nicht zurück.
+# context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
+Hide TikTok's sticker sets	TikToks Sticker-Sets ausblenden
+The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	Die Sticker-Sets, die TikTok dem Sticker-Bereich in Kommentaren und Chats hinzufügt und die du nicht entfernen kannst, werden nicht mehr angezeigt. Sets, die du erstellt oder hinzugefügt hast, bleiben.

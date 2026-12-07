@@ -460,6 +460,9 @@
     "Hide CAPTCHA popups": [
       "hide_browsing_captcha_popups"
     ],
+    "Hide TikTok's sticker sets": [
+      "hide_tiktok_sticker_sets"
+    ],
     "Hide already seen videos": [
       "hide_seen_videos",
       "seen_video_retention_days",
@@ -3696,6 +3699,12 @@
     "hide_tako_ai": {
       "field": "HIDE_TAKO_AI",
       "key": "hide_tako_ai",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_tiktok_sticker_sets": {
+      "field": "HIDE_TIKTOK_STICKER_SETS",
+      "key": "hide_tiktok_sticker_sets",
       "type": "boolean",
       "default": false
     },

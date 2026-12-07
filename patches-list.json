@@ -6155,6 +6155,55 @@
       "options": []
     },
     {
+      "name": "Hide TikTok's sticker sets",
+      "description": "Hides the sticker sets TikTok puts in the sticker panel in comments and chats, the ones you can't remove. Sets you made or added stay. Starts off. Turn it on in Hushfeed settings > Comments.",
+      "category": "Comments",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.1.3"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.1.3",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024801030,
+                "ARMEABI_V7A": 2024801030,
+                "X86": 2024801030,
+                "X86_64": 2024801030
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "hide_tiktok_sticker_sets",
+          "title": "Default: hide tiktok sticker sets",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
       "name": "Hide already seen videos",
       "description": "Remembers the videos you've watched and hides them when the feed sends them again, so you only see new ones. It can also keep a watch history you can search and reopen videos from. Both stay on your phone. Starts off. Turn them on in Hushfeed settings > Feed filter.",
       "category": "Feed",

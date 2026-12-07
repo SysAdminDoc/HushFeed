@@ -3947,3 +3947,6 @@ A different account was signed in.	Başqa hesab daxil olmuşdu.
 TikTok's messages didn't start in time.	TikTok mesajları vaxtında başlamadı.
 TikTok may have taken it. Delivery isn't confirmed.	TikTok onu qəbul etmiş ola bilər. Çatdırılma təsdiqlənməyib.
 TikTok didn't take the message.	TikTok mesajı qəbul etmədi.
+# context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
+Hide the email prompt	E-poçt təklifini gizlədin
+The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Gələnlərin yuxarısındakı hesabınız barədə e-poçtlara abunə olmağı təklif edən banner göstərilməyi dayandırır və bir neçə gündən sonra geri qayıtmır.

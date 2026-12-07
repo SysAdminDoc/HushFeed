@@ -1938,6 +1938,9 @@ public class Settings extends BaseSettings {
     /** The banner at the top of the Inbox that invites you to start a group chat. */
     public static final BooleanSetting HIDE_INBOX_GROUP_CHAT_BANNER =
             new BooleanSetting("hide_inbox_group_chat_banner", FALSE);
+    /** The banner at the top of the Inbox that asks you to subscribe to emails about your account. */
+    public static final BooleanSetting HIDE_INBOX_EMAIL_BANNER =
+            new BooleanSetting("hide_inbox_email_banner", FALSE);
     /**
      * TikTok's Main, Requests, Unread and Starred tabs above the chat list, which it otherwise
      * gives only creator and business accounts. Read when the Inbox is built. See InboxFilterTabs.

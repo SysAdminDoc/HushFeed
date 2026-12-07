@@ -4160,3 +4160,6 @@ A different account was signed in.	Был выполнен вход в друг�
 TikTok's messages didn't start in time.	Сообщения TikTok не запустились вовремя.
 TikTok may have taken it. Delivery isn't confirmed.	Возможно, TikTok его принял. Доставка не подтверждена.
 TikTok didn't take the message.	TikTok не принял сообщение.
+# context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
+Hide the email prompt	Скрывать предложение подписаться на письма
+The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Баннер вверху Входящих с предложением подписаться на письма о вашем аккаунте больше не показывается и не возвращается через несколько дней.

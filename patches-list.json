@@ -6874,6 +6874,15 @@
           "values": null
         },
         {
+          "key": "hide_inbox_email_banner",
+          "title": "Default: hide inbox email banner",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_chat_call_buttons",
           "title": "Default: hide chat call buttons",
           "description": null,

@@ -3950,3 +3950,6 @@ A different account was signed in.	Беше влязъл друг профил.
 TikTok's messages didn't start in time.	Съобщенията на TikTok не стартираха навреме.
 TikTok may have taken it. Delivery isn't confirmed.	TikTok може да го е приел. Доставката не е потвърдена.
 TikTok didn't take the message.	TikTok не прие съобщението.
+# context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
+Hide the email prompt	Скриване на поканата за имейли
+The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Банерът горе във „Входящи“, който те кани да се абонираш за имейли за профила си, спира да се показва и не се връща след няколко дни.

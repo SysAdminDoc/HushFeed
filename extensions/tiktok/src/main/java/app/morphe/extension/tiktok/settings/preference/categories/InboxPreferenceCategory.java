@@ -203,6 +203,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                         Settings.HIDE_INBOX_GROUP_CHAT_BANNER
                 ));
             }
+            if (SettingsStatus.inboxEmailBannerEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the email prompt",
+                        "The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.",
+                        Settings.HIDE_INBOX_EMAIL_BANNER
+                ));
+            }
             addPreference(new InputTextPreference(
                     context,
                     "Hide rows by title",

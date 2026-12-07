@@ -38,6 +38,17 @@ public final class InboxControls {
         return hide;
     }
 
+    /**
+     * Whether the Inbox's "Subscribe to get emails" banner is withheld (#641). Asked right after
+     * the banner's resume has run its base class's, so the part that posts the banner is skipped
+     * and the slot keeps the DISMISS its onCreate posted.
+     */
+    public static boolean shouldHideEmailBanner() {
+        boolean hide = Settings.HIDE_INBOX_EMAIL_BANNER.get();
+        HookStatus.bound("email banner", hide ? "resume skipped" : "resume left");
+        return hide;
+    }
+
     public static boolean shouldCollapseActivityList(boolean original) {
         return original && !Settings.EXPAND_ACTIVITY_LIST.get();
     }

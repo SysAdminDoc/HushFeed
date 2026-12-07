@@ -3950,3 +3950,6 @@ A different account was signed in.	มีบัญชีอื่นลงชื
 TikTok's messages didn't start in time.	ข้อความของ TikTok ไม่เริ่มทันเวลา
 TikTok may have taken it. Delivery isn't confirmed.	TikTok อาจรับไปแล้ว แต่ยังยืนยันการส่งถึงไม่ได้
 TikTok didn't take the message.	TikTok ไม่รับข้อความ
+# context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
+Hide the email prompt	ซ่อนข้อความชวนรับอีเมล
+The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	แบนเนอร์ด้านบนของกล่องขาเข้าที่ชวนให้คุณสมัครรับอีเมลเกี่ยวกับบัญชีจะไม่แสดงอีก และไม่กลับมาหลังผ่านไปไม่กี่วัน

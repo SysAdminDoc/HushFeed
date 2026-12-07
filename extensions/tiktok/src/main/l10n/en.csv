@@ -1206,6 +1206,7 @@ Hide the close button in comments,Hide the close button in comments
 Hide the comment bar,Hide the comment bar
 Hide the comment bar on opened videos,Hide the comment bar on opened videos
 Hide the description under the creator's name on the feed.,Hide the description under the creator's name on the feed.
+Hide the email prompt,Hide the email prompt
 Hide the event badge,Hide the event badge
 Hide the expand button in comments,Hide the expand button in comments
 "Hide the fill-in videos TikTok sends to For You without picking them for you. When a whole batch is fill-in, only its first video stays so the feed doesn't run dry.","Hide the fill-in videos TikTok sends to For You without picking them for you. When a whole batch is fill-in, only its first video stays so the feed doesn't run dry."
@@ -2932,6 +2933,7 @@ The activity status control leaves the Inbox header. Whether others see you as a
 The already-saved check failed. Try again.,The already-saved check failed. Try again.
 The backup didn't start and its partial file couldn't be removed. Delete it from the folder you chose.,The backup didn't start and its partial file couldn't be removed. Delete it from the folder you chose.
 The backup wasn't saved. Back up again when the file app is ready.,The backup wasn't saved. Back up again when the file app is ready.
+"The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.","The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days."
 The banner at the top of the Inbox that invites you to start a group chat stops showing. Groups you're already in are unchanged.,The banner at the top of the Inbox that invites you to start a group chat stops showing. Groups you're already in are unchanged.
 The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.,The bookmark on a video you saved to Favorites and its animation. As patched keeps the color picked while patching.
 "The buttons, caption and tabs fade away instead of vanishing at once, and a touch during the fade brings them back. With Android's animations turned off they still vanish at once.","The buttons, caption and tabs fade away instead of vanishing at once, and a touch during the fade brings them back. With Android's animations turned off they still vanish at once."

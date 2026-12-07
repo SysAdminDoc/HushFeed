@@ -12,6 +12,7 @@ Every Hushfeed release, newest first.
 * `Search in Add to collection` puts a search field at the top of the Add to collection sheet. Type a word and the sheet shows the collections with that word in their name. It starts off and sits under Hushfeed settings > App, next to `Dark Favorites popup` (#623).
 * `Send a spark instead` has `Keep a streak going` send TikTok's own spark, the one the streak button in a chat sends, in place of your message. It starts off and sits under the streak settings in Hushfeed settings > Inbox (#626).
 * `Keep a streak going` has new options for people who keep streaks with several friends. `A different time for each chat` gives every chat its own random time inside the `Random time each day` window, so the messages don't all leave in the same minute. `A different message for each chat` picks one of the lines you put in `Message` for each chat every day, and `Add built-in messages` adds a few short emoji messages to pick from. They all start off, and messages still only go to the chats you picked (#637).
+* `Hide the email prompt` takes the "Subscribe to get emails when people interact with your account" banner off the top of the Inbox for good. Its X only holds it off for a few days. The switch starts off and sits next to `Hide the group chat prompt` in Hushfeed settings > Inbox, with `Hide inbox items` patched (#641).
 
 ### Changes
 

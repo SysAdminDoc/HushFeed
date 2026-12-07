@@ -1074,6 +1074,13 @@ public class SettingsStatus {
         groupChatBannerEnabled = true;
     }
 
+    /** Hide inbox items found the email sign-up banner's resume on this build and hooked it. */
+    public static boolean inboxEmailBannerEnabled = false;
+
+    public static void enableInboxEmailBanner() {
+        inboxEmailBannerEnabled = true;
+    }
+
     /** Hide inbox items found the stories tray's On this day cell on this build and hooked its bind. */
     public static boolean inboxOnThisDayEnabled = false;
 

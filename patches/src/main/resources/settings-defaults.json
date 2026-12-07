@@ -517,6 +517,7 @@
       "inbox_loaded_search",
       "hide_inbox_activity_status",
       "hide_inbox_group_chat_banner",
+      "hide_inbox_email_banner",
       "hide_chat_call_buttons",
       "hide_chat_sticker_banner",
       "turn_off_chat_double_tap",
@@ -3115,6 +3116,12 @@
       "key": "hide_inbox_custom_titles",
       "type": "string",
       "default": ""
+    },
+    "hide_inbox_email_banner": {
+      "field": "HIDE_INBOX_EMAIL_BANNER",
+      "key": "hide_inbox_email_banner",
+      "type": "boolean",
+      "default": false
     },
     "hide_inbox_group_chat_banner": {
       "field": "HIDE_INBOX_GROUP_CHAT_BANNER",

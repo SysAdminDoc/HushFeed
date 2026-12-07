@@ -97,6 +97,14 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the group chat prompt switch on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The email sign-up banner's resume (#641), held the same way by InboxEmailBannerAnchorsTest.
+        val emailBanner = try {
+            InboxEmailBannerResumeFingerprint.method.also { it.requireLocals(PATCH_NAME, 1) }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the email prompt switch on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The On this day cell in the stories tray, held the same way by InboxOnThisDayAnchorsTest.
         val onThisDay = try {
             StoryOnThisDayBindFingerprint.method
@@ -255,6 +263,16 @@ val inboxFilterPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableGroupChatBanner()V",
+            )
+        }
+
+        // The "Subscribe to get emails" banner at the top of the Inbox (#641). Its onCreate
+        // clears the banner slot, and with the switch on its resume never refills it.
+        if (emailBanner != null) {
+            emailBanner.hideEmailBanner(PATCH_NAME)
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxEmailBanner()V",
             )
         }
 

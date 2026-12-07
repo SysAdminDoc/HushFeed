@@ -4234,3 +4234,6 @@ A different account was signed in.	كان حساب آخر مسجلًا الدخ�
 TikTok's messages didn't start in time.	لم تبدأ رسائل TikTok في الوقت المناسب.
 TikTok may have taken it. Delivery isn't confirmed.	ربما استلمها TikTok. التسليم غير مؤكد.
 TikTok didn't take the message.	لم يستلم TikTok الرسالة.
+# context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
+Hide the email prompt	إخفاء دعوة البريد الإلكتروني
+The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	يتوقف عرض الشريط أعلى صندوق الوارد الذي يطلب منك الاشتراك في رسائل بريد إلكتروني عن حسابك، ولا يعود بعد بضعة أيام.

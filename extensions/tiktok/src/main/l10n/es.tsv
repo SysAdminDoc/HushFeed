@@ -3947,3 +3947,6 @@ A different account was signed in.	Había otra cuenta con la sesión iniciada.
 TikTok's messages didn't start in time.	Los mensajes de TikTok no se iniciaron a tiempo.
 TikTok may have taken it. Delivery isn't confirmed.	Puede que TikTok lo aceptara. La entrega no está confirmada.
 TikTok didn't take the message.	TikTok no aceptó el mensaje.
+# context: Inbox: hide the banner at the top of the Inbox that says Subscribe to get emails when people interact with your account (#641)
+Hide the email prompt	Ocultar la sugerencia de correo
+The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	El banner de la parte superior de la bandeja de entrada que te pide suscribirte a correos sobre tu cuenta deja de mostrarse y no vuelve a los pocos días.

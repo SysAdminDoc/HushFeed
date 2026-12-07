@@ -373,7 +373,7 @@ That's TikTok's own dark mode. It paints Profile and Inbox black and leaves the 
 
 ### Coming from Kveld
 
-Hushfeed includes the eight Kveld TikTok optimizers it didn't already have, and its Feed filter and Disable telemetry cover Kveld's Feed Ad Blocker and Npth telemetry. Remove or turn off Kveld's TikTok patches after you switch. Kveld marks those eight shared names on by default, so keeping both sources selects them whether you wanted them or not.
+Kveld's patches now live on Codeberg, and its TikTok set targets an older TikTok (47.9.3 in December 2026) than Hushfeed does. Patch the version Hushfeed supports and leave Kveld's TikTok patches off. Ten of them do the same job as the Hushfeed patch of the same name anyway: Always Show Publish Date, Block P2P Video Relay, Device Privacy Guard, In-App Browser Privacy Guard, Remember Clear Display, Remove Voice Tools, Show Author Region, Show Exact Counts, Stop Video Looping and Use System Font. Hushfeed's `Feed filter` covers what Kveld's Feed Ad Blocker does. The optimizer patches Hushfeed adapted from Kveld are under [Credits](#credits).
 
 ## Going back
 
@@ -461,7 +461,7 @@ The diagnostic report and a feed capture stay on your phone until you copy or sa
 Hushfeed stands on a lot of other people's work, and the licence asks that this stays visible.
 
 - [icysymmetra/tiktok-patches-for-morphe](https://github.com/icysymmetra/tiktok-patches-for-morphe), the Metra patches this project was forked from. Most of the original patch set, the settings framework and the Feature Gate Lab come from there, as does the release history below 0.8.0 in the changelog.
-- [kveld9/kveld-morphe-patches](https://github.com/kveld9/kveld-morphe-patches/tree/fcb1768620b8f98a6dd31e801074589ce9a63356) for the eight optional TikTok optimizer patches and the extra Npth telemetry coverage, adapted from v1.23.1 at commit `fcb1768620b8f98a6dd31e801074589ce9a63356`.
+- [kveld9/kveld-morphe-patches](https://codeberg.org/kveld9/kveld-morphe-patches) for the eight optional TikTok optimizer patches and the extra Npth telemetry coverage, adapted from v1.23.1 at commit `fcb1768620b8f98a6dd31e801074589ce9a63356`. That commit was on GitHub. The project has since moved to Codeberg, so the link goes to its home there.
 - [ReVanced](https://gitlab.com/revanced/revanced-patches), whose TikTok patches the whole lineage continues, and [RookieEnough/De-Vanced](https://github.com/RookieEnough/De-Vanced), which upstream was built from.
 - [hxreborn/hxreborn-tiktok-patches](https://github.com/hxreborn/hxreborn-tiktok-patches) for the inbox injectors, the telemetry patch, the risk control CAPTCHA hook and several feed card filters.
 - [BlueDragon4251/tiktok-patches-for-morphe](https://github.com/BlueDragon4251/tiktok-patches-for-morphe) for the seen video filter, the gate recorder and the download quality ideas.

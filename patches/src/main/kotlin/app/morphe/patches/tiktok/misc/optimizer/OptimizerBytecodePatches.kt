@@ -1,7 +1,8 @@
 /*
  * Adapted from kveld9/kveld-morphe-patches at
  * fcb1768620b8f98a6dd31e801074589ce9a63356 (GPL-3.0).
- * https://github.com/kveld9/kveld-morphe-patches/tree/fcb1768620b8f98a6dd31e801074589ce9a63356
+ * That commit was on GitHub. The project has since moved to
+ * https://codeberg.org/kveld9/kveld-morphe-patches
  */
 package app.morphe.patches.tiktok.misc.optimizer
 

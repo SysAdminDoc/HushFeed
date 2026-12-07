@@ -26,7 +26,7 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/search/SearchSuggestions;"
 private const val PLUGGABLE_SPI = "Lcom/ss/android/ugc/aweme/framework/services/PluggableExtentionKt;"
 /** TikTok's feature check takes (Fragment, String, Z). */
-private val FEATURE_CHECK_PARAMETERS = listOf("Landroidx/fragment/app/Fragment;", "Ljava/lang/String;", "Z")
+internal val FEATURE_CHECK_PARAMETERS = listOf("Landroidx/fragment/app/Fragment;", "Ljava/lang/String;", "Z")
 
 /** The two downloadable features the search rewards services live in. */
 internal val SEARCH_REWARDS_FEATURES = setOf("coin", "incentive")

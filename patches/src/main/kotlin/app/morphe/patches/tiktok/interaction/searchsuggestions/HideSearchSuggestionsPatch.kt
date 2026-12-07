@@ -403,6 +403,8 @@ val hideSearchSuggestionsPatch = bytecodePatch(
         val rewards = SearchRewardsServiceFingerprint.method
         val rewardsGetters = searchRewardsGetters()
         val coinHotWord = coinHotWordServiceMethods()
+        val rewardsStorage = xbridgeStorageReaders()
+        val (coinPluginTask, coinPluginBox) = coinPluginInstalledStoreMethod()
         val nativeGuess = NativeGuessSearchFingerprint.method
         val searchHint = SearchHintObserverFingerprint.method
         val hintApplier = SearchHintApplierFingerprint.method
@@ -436,6 +438,10 @@ val hideSearchSuggestionsPatch = bytecodePatch(
         // services come straight from their getters, so those take the not-downloaded branch.
         rewardsGetters.forEach { (method, getter) -> method.askBeforeLoadingSearchRewards(getter) }
         coinHotWord.forEach { it.answerLikeTheSwitchedOffHotWordService() }
+        // The search page's template reads whether the coin's module is downloaded, and where
+        // its tasks show, from the hybrid pages' storage rather than from a service (#522).
+        rewardsStorage.forEach { it.answerRewardsStorageOff() }
+        coinPluginTask.askBeforeStoringCoinPluginInstalled(coinPluginBox)
         shopSearchCoin.hookShopSearchCoin()
         mainWindow.installSearchRewardsCensus()
         searchPage.watchSearchPage()

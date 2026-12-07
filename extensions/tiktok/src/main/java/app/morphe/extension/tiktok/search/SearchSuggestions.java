@@ -46,6 +46,38 @@ public final class SearchSuggestions {
         return loaded && !shouldHideRewards();
     }
 
+    /** Where TikTok notes for its hybrid pages whether the search coin's module is downloaded. */
+    static final String COIN_PLUGIN_INSTALLED = "search_coin_plugin_installed";
+    /** Where the coin's tasks show, which TikTok empties when that module isn't downloaded. */
+    static final String[] COIN_TOUCH_POINTS = {
+            "search_task_touch_point",
+            "search_task_multi_touch_point",
+            "search_periodic_task_touch_point",
+    };
+
+    /**
+     * TikTok's hybrid pages' storage, read for one key (#522). The search page's template reads
+     * from it whether the coin's module is downloaded and where its tasks show, a route its
+     * points card ("Type 12 searches to get 864 points") can take with every rewards service
+     * withheld. With `Hide search rewards` on, those keys read the way TikTok stores them when
+     * the module isn't downloaded: no module, no touch points. Null leaves the read to TikTok.
+     */
+    public static Object rewardsStorageAnswer(String key) {
+        if (key == null || !shouldHideRewards()) return null;
+        Object answer = null;
+        if (COIN_PLUGIN_INSTALLED.equals(key)) {
+            answer = Boolean.FALSE;
+        } else {
+            for (String touchPoint : COIN_TOUCH_POINTS) {
+                if (touchPoint.equals(key)) answer = "";
+            }
+        }
+        if (answer != null && REWARDS_NOTED.add(key)) {
+            Logger.printDebug(() -> "Search rewards: read " + key + " as the coin's module not downloaded");
+        }
+        return answer;
+    }
+
     public static boolean filterCachedSuggestions(boolean nativeValue) {
         return nativeValue && !shouldHide();
     }

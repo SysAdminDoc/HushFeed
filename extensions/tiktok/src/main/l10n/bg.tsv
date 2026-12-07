@@ -325,6 +325,7 @@ Pick the actions to remove from the share sheet. Names you typed by hand that Ti
 Choose what reaches your feed	Избери какво да стига до лентата ти
 Choose which bottom tabs stay visible.	Избери кои раздели в долната лента да остават видими.
 Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.	Избери кои раздели на лентата да остават видими. Ако остане само „За вас“, името на раздела се скрива.
+Choose which feed tabs stay visible. For You always stays.	Избери кои раздели на лентата да остават видими. „За вас“ винаги остава.
 Choose which rows and controls appear	Избери кои редове и контроли да се показват
 Clear all	Изчисти всичко
 Clear all Lab data (overrides, switch, recordings)	Изчисти всички данни на Lab (замени, превключвател, записи)

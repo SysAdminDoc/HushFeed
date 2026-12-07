@@ -318,6 +318,7 @@ Choose a subfolder under %1$s.	%1$s altında bir alt klasör seç.
 Choose what reaches your feed	Akışına nelerin ulaşacağını seç
 Choose which bottom tabs stay visible.	Hangi alt sekmelerin görünür kalacağını seç.
 Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.	Hangi akış sekmelerinin görünür kalacağını seç. Yalnızca For You kalırsa sekme adı gizlenir.
+Choose which feed tabs stay visible. For You always stays.	Hangi akış sekmelerinin görünür kalacağını seç. For You her zaman kalır.
 Choose which rows and controls appear	Hangi satırların ve kontrollerin görüneceğini seç
 Clear all	Tümünü temizle
 Clear all Lab data (overrides, switch, recordings)	Tüm Lab verilerini temizle (geçersiz kılmalar, anahtar, kayıtlar)

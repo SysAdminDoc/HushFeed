@@ -43,16 +43,18 @@ public final class NavigationTabOptions {
 
     private static Map<String, String> aliases() {
         Map<String, String> aliases = new HashMap<>();
-        TabKeys.alias(aliases, HOT, "for you", "hot", "homepage_hot");
+        // TikTok Lite 47.8.2 tags its top tabs FORYOU, FOLLOWING, FRIENDS, STEM, SHOP_MALL and
+        // MINI_DRAMA (#629).
+        TabKeys.alias(aliases, HOT, "for you", "hot", "homepage_hot", "foryou");
         TabKeys.alias(aliases, EXPLORE, "explore", "homepage_explore");
         TabKeys.alias(aliases, FOLLOWING, "following", "homepage_follow", "homepage_following");
-        TabKeys.alias(aliases, MALL, "shop", "mall", "homepage_shop", "homepage_shop_mall");
+        TabKeys.alias(aliases, MALL, "shop", "mall", "homepage_shop", "homepage_shop_mall", "shop_mall");
         TabKeys.alias(aliases, NEARBY, "nearby", "local", "homepage_nearby");
         TabKeys.alias(aliases, FRIENDS, "friends", "friends_feed", "homepage_friends");
         TabKeys.alias(aliases, LIVE, "live", "homepage_live");
         TabKeys.alias(aliases, POPULAR, "popular", "homepage_popular");
         TabKeys.alias(aliases, STEM, "stem", "homepage_stem", "homepage_topic_stem");
-        TabKeys.alias(aliases, SERIES, "drama", "series", "homepage_series");
+        TabKeys.alias(aliases, SERIES, "drama", "series", "homepage_series", "mini_drama");
         return aliases;
     }
 

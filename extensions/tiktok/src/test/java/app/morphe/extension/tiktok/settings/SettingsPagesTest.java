@@ -2794,6 +2794,74 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /**
+     * #629: TikTok Lite's Feed tabs page has the two tab filters and their pickers, with the
+     * summary that says For You stays, and none of TikTok's other rows.
+     */
+    @Test public void liteFeedTabsPageHasOnlyTheTwoTabFilters() throws Exception {
+        for (Field field : statuses.keySet()) field.setBoolean(null, false);
+        SettingsStatus.liteFeedTabsEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "FEED_NAVIGATION");
+            PreferenceGroup screen = page.getPreferenceScreen();
+            Preference top = findPreference(screen, "Filter feed tabs");
+            assertNotNull("Lite's feed tab filter is not on the page", top);
+            assertEquals(Settings.FEED_NAVIGATION.key, top.getKey());
+            // The filter takes a restart, and the row says so after its own summary.
+            assertEquals("Choose which feed tabs stay visible. For You always stays. Restart TikTok to apply this.",
+                    String.valueOf(top.getSummary()));
+            assertNotNull("the feed tab picker", page.findPreference(Settings.FEED_NAVIGATION_TABS.key));
+            Preference bottom = findPreference(screen, "Filter bottom tabs");
+            assertNotNull("Lite's bottom tab filter is not on the page", bottom);
+            assertEquals(Settings.BOTTOM_NAVIGATION.key, bottom.getKey());
+            assertNotNull("the bottom tab picker", page.findPreference(Settings.BOTTOM_NAVIGATION_TABS.key));
+            assertNotNull(findPreference(screen, "Block new feed tabs"));
+            assertNotNull(findPreference(screen, "Block new bottom tabs"));
+            for (String tikTokOnly : new String[]{"Open TikTok on", "Hide the tab names above the feed",
+                    "Keep For You on a Home tap", "Long-press Home for Hushfeed settings"}) {
+                assertNull(tikTokOnly + " is TikTok's only", findPreference(screen, tikTokOnly));
+            }
+        }
+    }
+
+    /**
+     * #628: TikTok Lite's Feed screen has the right column's hides, the caption and the search
+     * suggestion, each on the switch TikTok's rows use, and none of TikTok's other overlay rows.
+     */
+    @Test public void liteFeedScreenHasTheRightColumnCaptionAndSearchHides() throws Exception {
+        for (Field field : statuses.keySet()) field.setBoolean(null, false);
+        SettingsStatus.liteFeedOverlaysEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            PreferenceGroup screen = page.getPreferenceScreen();
+            Preference hides = findPreference(screen, "Hide buttons in the right column");
+            assertNotNull("the right column's hides are not on Lite's page", hides);
+            assertEquals("feed_right_column_hides", hides.getKey());
+            java.util.List<String> keys = new java.util.ArrayList<>();
+            for (app.morphe.extension.shared.settings.BooleanSetting setting
+                    : ((app.morphe.extension.tiktok.settings.preference.SwitchListPreference) hides).settings()) {
+                keys.add(setting.key);
+            }
+            assertEquals(java.util.Arrays.asList(Settings.HIDE_RAIL_FOLLOW.key, Settings.HIDE_RAIL_LIKE.key,
+                    Settings.HIDE_RAIL_COMMENTS.key, Settings.HIDE_RAIL_FAVOURITE.key, Settings.HIDE_RAIL_SHARE.key,
+                    Settings.HIDE_RAIL_MUSIC.key, Settings.HIDE_RAIL_COUNTS.key), keys);
+            Preference caption = findPreference(screen, "Hide the caption");
+            assertNotNull("Hide the caption is not on Lite's page", caption);
+            assertEquals(Settings.HIDE_FEED_CAPTION.key, caption.getKey());
+            Preference search = findPreference(screen, "Hide the search bar below videos");
+            assertNotNull("Hide the search bar below videos is not on Lite's page", search);
+            assertEquals(Settings.HIDE_BOTTOM_SEARCH_BAR.key, search.getKey());
+            for (String tikTokOnly : new String[]{"Hide the right column", "Feed button size",
+                    "Hide the music line", "Hide the LIVE button", "Hide the playlist bar"}) {
+                assertNull(tikTokOnly + " is TikTok's only", findPreference(screen, tikTokOnly));
+            }
+        }
+    }
+
     /** A greyed number row puts the note on its own line; it ran into "Current: Off" before. */
     @Test public void aGreyedNumberRowPutsTheNoteOnALineOfItsOwn() throws Exception {
         boolean autoAdvance = SettingsStatus.autoAdvanceEnabled;

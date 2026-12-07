@@ -49,6 +49,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
     /** Whether this page has anything on it. The row into it asks the same question. */
     public static boolean isAvailable() {
         return SettingsStatus.videoOverlaysEnabled
+                || SettingsStatus.liteFeedOverlaysEnabled
                 || SettingsStatus.musicDiscSpinEnabled
                 || SettingsStatus.feedTextSizeEnabled
                 || SettingsStatus.hideFeedFollowButtonEnabled
@@ -104,8 +105,29 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
         addGestures(context);
     }
 
+    /**
+     * One row over the six hides and the counts. Six rows that each said "Hide the ... button"
+     * read the same choice seven times over; the row's second line says what is hidden at a
+     * glance.
+     */
+    private void addRightColumnHides(Context context) {
+        List<SwitchListPreference.Item> hides = new ArrayList<>();
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Avatar and follow button"), Settings.HIDE_RAIL_FOLLOW));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Like"), Settings.HIDE_RAIL_LIKE));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Comments"), Settings.HIDE_RAIL_COMMENTS));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Save"), Settings.HIDE_RAIL_FAVOURITE));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Share"), Settings.HIDE_RAIL_SHARE));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Music disc"), Settings.HIDE_RAIL_MUSIC));
+        hides.add(new SwitchListPreference.Item(L10n.t(context, "Counts under the buttons"), Settings.HIDE_RAIL_COUNTS));
+        addPreference(new SwitchListPreference(context, "feed_right_column_hides",
+                "Hide buttons in the right column",
+                "Pick the buttons to take off the column. The rest stay where they are.",
+                hides));
+    }
+
     private void addRightColumn(Context context) {
         boolean any = SettingsStatus.videoOverlaysEnabled
+                || SettingsStatus.liteFeedOverlaysEnabled
                 || SettingsStatus.musicDiscSpinEnabled
                 || SettingsStatus.hideFeedFollowButtonEnabled
                 || SettingsStatus.hideFeedSaveButtonEnabled
@@ -114,22 +136,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.storyOverLiveEnabled;
         if (!any) return;
         addPreference(new SectionHeadingPreference(context, "Right column"));
+        // TikTok Lite (#628) gets the same hides on its own feed cells, and none of the column's
+        // other rows.
+        if (SettingsStatus.liteFeedOverlaysEnabled && !SettingsStatus.videoOverlaysEnabled) {
+            addRightColumnHides(context);
+        }
         if (SettingsStatus.videoOverlaysEnabled) {
-            // One row over the six hides and the counts. Six rows that each said "Hide the ...
-            // button" read the same choice seven times over; the row's second line says what
-            // is hidden at a glance.
-            List<SwitchListPreference.Item> hides = new ArrayList<>();
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Avatar and follow button"), Settings.HIDE_RAIL_FOLLOW));
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Like"), Settings.HIDE_RAIL_LIKE));
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Comments"), Settings.HIDE_RAIL_COMMENTS));
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Save"), Settings.HIDE_RAIL_FAVOURITE));
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Share"), Settings.HIDE_RAIL_SHARE));
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Music disc"), Settings.HIDE_RAIL_MUSIC));
-            hides.add(new SwitchListPreference.Item(L10n.t(context, "Counts under the buttons"), Settings.HIDE_RAIL_COUNTS));
-            addPreference(new SwitchListPreference(context, "feed_right_column_hides",
-                    "Hide buttons in the right column",
-                    "Pick the buttons to take off the column. The rest stay where they are.",
-                    hides));
+            addRightColumnHides(context);
             addPreference(new TogglePreference(
                     context,
                     "Hide the right column",
@@ -318,7 +331,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.authorRegionEnabled
                 || SettingsStatus.engagementRateEnabled
                 || SettingsStatus.feedTextSizeEnabled
-                || SettingsStatus.videoOverlaysEnabled;
+                || SettingsStatus.videoOverlaysEnabled
+                || SettingsStatus.liteFeedOverlaysEnabled;
         if (!any) return;
         addPreference(new SectionHeadingPreference(context, "Video info"));
         if (SettingsStatus.feedTextSizeEnabled) {
@@ -611,13 +625,15 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.SHOW_ENGAGEMENT_RATE
             ));
         }
-        if (SettingsStatus.videoOverlaysEnabled) {
+        if (SettingsStatus.videoOverlaysEnabled || SettingsStatus.liteFeedOverlaysEnabled) {
             addPreference(new TogglePreference(
                     context,
                     "Hide the caption",
                     "Hide the description under the creator's name on the feed.",
                     Settings.HIDE_FEED_CAPTION
             ));
+        }
+        if (SettingsStatus.videoOverlaysEnabled) {
             addPreference(new TogglePreference(
                     context,
                     "Hide the music line",
@@ -633,7 +649,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                 || SettingsStatus.hideFeedSidebarButtonEnabled
                 || SettingsStatus.feedSidebarSwipeEnabled
                 || SettingsStatus.hideFeedSearchButtonEnabled
-                || SettingsStatus.feedFilterEnabled;
+                || SettingsStatus.feedFilterEnabled
+                || SettingsStatus.liteFeedOverlaysEnabled;
         if (!any) return;
         addPreference(new SectionHeadingPreference(context, "Around the video"));
         if (SettingsStatus.videoOverlaysEnabled || SettingsStatus.hideFeedLiveButtonEnabled) {
@@ -797,6 +814,17 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the comment bar on opened videos",
                     "Take the Add comment bar off videos you open from a profile, a hashtag, a sound or search, so the video fills the screen down to the bottom. The comment button on the right still opens comments.",
                     Settings.HIDE_DETAIL_COMMENT_BAR
+            ));
+        }
+        // TikTok Lite hides its search suggestion line on each feed cell (#628), so the row
+        // stands there without the full feed filter that hides TikTok's strip.
+        boolean fullFeedFilter = SettingsStatus.feedFilterEnabled && SettingsStatus.fullFeedFilterEnabled;
+        if (SettingsStatus.liteFeedOverlaysEnabled && !fullFeedFilter) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the search bar below videos",
+                    "Hide the suggested-search strip above the bottom tabs and let video details and side controls use its space. The top search button and comments stay unchanged.",
+                    Settings.HIDE_BOTTOM_SEARCH_BAR
             ));
         }
         // Feed filter rows that hide things drawn around a video rather than videos.

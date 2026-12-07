@@ -36,7 +36,8 @@ public final class BottomNavigationTabOptions {
         Map<String, String> aliases = new HashMap<>();
         TabKeys.alias(aliases, HOME, "home", "homepage_home");
         TabKeys.alias(aliases, FRIENDS, "friends", "friends_tab", "homepage_friends");
-        TabKeys.alias(aliases, PUBLISH, "publish", "create", "plus");
+        // TikTok Lite 47.8.2's Create tab is CREATION; its Me tab is USER (#629).
+        TabKeys.alias(aliases, PUBLISH, "publish", "create", "plus", "creation");
         TabKeys.alias(aliases, INBOX, "notification", "inbox", "message");
         TabKeys.alias(aliases, PROFILE, "user", "profile", "me");
         TabKeys.alias(aliases, MALL, "shop", "mall", "shop_mall");

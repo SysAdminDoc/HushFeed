@@ -22,6 +22,7 @@ import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.guardAtEntry
@@ -62,15 +63,28 @@ val hideVideoOverlaysPatch = bytecodePatch(
     name = "Hide video overlays",
     description = "Lets you hide clutter over videos, like the caption, the music line, " +
         "buttons on the right, surveys and location labels, so you see more of the video. It can " +
-        "also make the music disc spin again or keep it still. Each has its own switch. Starts " +
-        "off. Turn it on in Hushfeed settings > Feed screen.",
+        "also make the music disc spin again or keep it still. Each has its own switch. In TikTok " +
+        "Lite, it can hide the buttons on the right, their counts, the caption and the search " +
+        "suggestion under a video. Starts off. Turn it on in Hushfeed settings > Feed screen.",
 ) {
     category("Feed")
     dependsOn(settingsPatch, sharedExtensionPatch)
 
-    compatibleWith(*AppCompatibilities.tiktok())
+    compatibleWith(*AppCompatibilities.tiktokAndLite())
 
     execute {
+        // TikTok Lite (#628) draws each feed video in a cell of its own and has none of the hooks
+        // below: each cell hands its root to the extension, which hides the views by the same
+        // switches as TikTok's.
+        if (isTikTokLite(packageMetadata.packageName)) {
+            liteFeedCells(LiteFeedCellFingerprint.matchAllOrNull().orEmpty().map { it.method })
+                .forEach { it.hookLiteFeedCell() }
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteFeedOverlays()V",
+            )
+            return@execute
+        }
         val status = SettingsStatusLoadFingerprint.method
         val activity = MainActivityOnCreateFingerprint.method
         val detail = DetailActivityOnCreateFingerprint.method

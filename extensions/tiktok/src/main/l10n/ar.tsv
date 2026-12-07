@@ -385,6 +385,7 @@ Pick the actions to remove from the share sheet. Names you typed by hand that Ti
 Choose what reaches your feed	اختر ما يصل إلى خلاصتك
 Choose which bottom tabs stay visible.	اختر علامات التبويب السفلية التي تظل مرئية.
 Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.	اختر أي تبويبات الخلاصة تبقى مرئية. إذا بقي تبويب لك فقط، فسيتم إخفاء اسم التبويب.
+Choose which feed tabs stay visible. For You always stays.	اختر أي تبويبات الخلاصة تبقى مرئية. يبقى تبويب لك دائمًا.
 Choose which rows and controls appear	اختر الصفوف وعناصر التحكم التي تظهر
 Clear all	حذف الكل
 Clear all Lab data (overrides, switch, recordings)	مسح كل بيانات Lab (التجاوزات، المفتاح، التسجيلات)

@@ -7,8 +7,10 @@ package app.morphe.extension.tiktok.navigation;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import android.view.View;
@@ -35,6 +37,36 @@ public final class NavigationTabsFilter {
         List<?> filtered = filterTopTabs(tabs, false);
         recordFilteredTopTabs(filtered);
         return filtered;
+    }
+
+    /**
+     * TikTok Lite's top tabs (#629), on the same switches and lists as TikTok's. Lite's tab items
+     * have no tag getter: each keeps its tag in a field R8 names, and the patch hands over that
+     * name from the code that reads it. For You always stays.
+     */
+    public static List<?> filterLiteTopTabs(List<?> tabs, String tagField) {
+        rememberTagField(tabs, tagField);
+        return filterTopTabs(tabs);
+    }
+
+    /** TikTok Lite's bottom tabs (#629), the same way. Home and Me always stay. */
+    public static List<?> filterLiteBottomTabs(List<?> tabs, String tagField) {
+        rememberTagField(tabs, tagField);
+        return filterBottomTabs(tabs);
+    }
+
+    /** Tab item classes that keep their tag in a field rather than behind a getter, by field name. */
+    private static final Map<Class<?>, String> TAG_FIELDS = new ConcurrentHashMap<>();
+
+    private static void rememberTagField(List<?> tabs, String tagField) {
+        if (tabs == null || tagField == null) return;
+        try {
+            for (Object tab : tabs) {
+                if (tab != null) TAG_FIELDS.putIfAbsent(tab.getClass(), tagField);
+            }
+        } catch (Throwable throwable) {
+            Logger.printException(() -> "Could not read TikTok Lite's tab list", throwable);
+        }
     }
 
     /** TikTok's own tag for a LIVE tab in the bottom bar, which its tab type table maps to LIVE. */
@@ -410,6 +442,11 @@ public final class NavigationTabsFilter {
             return null;
         }
 
+        String field = TAG_FIELDS.get(tab.getClass());
+        if (field != null) {
+            Object value = Reflect.readField(tab, field);
+            return value instanceof String ? (String) value : null;
+        }
         String tag = invokeStringMethod(tab, "tag");
         return tag != null ? tag : invokeStringMethod(tab, "getTag");
     }

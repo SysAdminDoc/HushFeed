@@ -38,6 +38,14 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWeb
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpMp4Converter.java|LIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpMp4Converter.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/featurecontrols/CaptchaGate.java|LJIIJ
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|egy
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|eir
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|euv
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|ev4
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|ew_
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|fia
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|i69
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/LiteFeedOverlays.java|i79
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/VideoOverlayHider.java|c0r
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/VideoOverlayHider.java|c27
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/feed/VideoOverlayHider.java|cq9

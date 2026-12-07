@@ -325,6 +325,7 @@ Pick the actions to remove from the share sheet. Names you typed by hand that Ti
 Choose what reaches your feed	เลือกสิ่งที่จะปรากฏในฟีดของคุณ
 Choose which bottom tabs stay visible.	เลือกแท็บด้านล่างที่จะให้แสดงอยู่
 Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.	เลือกแท็บฟีดที่จะให้แสดงอยู่ หากเหลือเพียง สำหรับคุณ ชื่อแท็บจะถูกซ่อนไว้
+Choose which feed tabs stay visible. For You always stays.	เลือกแท็บฟีดที่จะให้แสดงอยู่ สำหรับคุณ จะแสดงอยู่เสมอ
 Choose which rows and controls appear	เลือกแถวและการควบคุมที่จะให้แสดง
 Clear all	ล้างทั้งหมด
 Clear all Lab data (overrides, switch, recordings)	ล้างข้อมูล Lab ทั้งหมด (การแทนที่, สวิตช์, การบันทึก)

@@ -159,6 +159,18 @@ public class SettingsStatus {
     public static void enableLiteClearDisplay() {
         liteClearDisplayEnabled = true;
     }
+    /** Feed tab navigation hooked TikTok Lite's top and bottom tab lists (#629). */
+    public static boolean liteFeedTabsEnabled = false;
+
+    public static void enableLiteFeedTabs() {
+        liteFeedTabsEnabled = true;
+    }
+    /** Hide video overlays reaches TikTok Lite's feed cells (#628): the right column, caption and related search. */
+    public static boolean liteFeedOverlaysEnabled = false;
+
+    public static void enableLiteFeedOverlays() {
+        liteFeedOverlaysEnabled = true;
+    }
     public static boolean inboxFilterEnabled = false;
     public static boolean inboxFilterTabsEnabled = false;
     public static boolean messageSearchRebuildEnabled = false;

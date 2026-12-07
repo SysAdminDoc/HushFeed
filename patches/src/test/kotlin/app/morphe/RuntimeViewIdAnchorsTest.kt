@@ -45,6 +45,9 @@ import org.junit.Test
  * Older fixtures only report what they cover, since the bundle doesn't claim them. Each group
  * carries the declared build's name alone: when the bundle moves to a newer TikTok, the owner and
  * tell that held the old name find the new one, and the old build's name goes with the old build.
+ *
+ * <p>TikTok Lite's lookups (the files in [LITE_SOURCES]) carry Lite's own names and owners, and
+ * they're held against the Lite fixture and its declared build in a test of their own.
  */
 class RuntimeViewIdAnchorsTest {
     @Test
@@ -79,7 +82,7 @@ class RuntimeViewIdAnchorsTest {
     @Test
     fun `a group looks up more than one name only for a reason the test records`() {
         val several = anchors().filter { anchor ->
-            Fixtures.declaredVersions().any { anchor.namesOn(it).size > 1 }
+            (Fixtures.declaredVersions() + liteVersion()).any { anchor.namesOn(it).size > 1 }
         }.map { it.lookup }.toSortedSet()
         assertEquals(
             "Groups that try more than one name. On the target a second name is an older build's " +
@@ -93,7 +96,7 @@ class RuntimeViewIdAnchorsTest {
     @Test
     fun `every anchor resolves on each declared target and its owner loads the id`() {
         val compatibility = AppCompatibilities.tiktok().single()
-        val anchors = anchors()
+        val anchors = tikTokAnchors()
         for (version in Fixtures.declaredVersions()) {
             val apk = Fixtures.apkOf(version)
             val coverage = coverage(apk, anchors, checkNotNull(compatibility.packageName), version)
@@ -110,7 +113,7 @@ class RuntimeViewIdAnchorsTest {
 
     @Test
     fun `layout backed view ids keep their element shape across declared targets`() {
-        val anchors = anchors()
+        val anchors = tikTokAnchors()
         val appPackage = checkNotNull(AppCompatibilities.tiktok().single().packageName)
         val versions = Fixtures.declaredVersions()
         val shapesByVersion = versions.associateWith { version ->
@@ -158,7 +161,7 @@ class RuntimeViewIdAnchorsTest {
         val compatibility = AppCompatibilities.tiktok().single()
         val declared = Fixtures.declaredVersions()
         val older = Fixtures.apks().filter { Fixtures.versionOf(it) !in declared }
-        val anchors = anchors()
+        val anchors = tikTokAnchors()
         for (apk in older) {
             val coverage = coverage(apk, anchors, checkNotNull(compatibility.packageName), Fixtures.versionOf(apk))
             val broken = coverage.filter { it.state == State.BROKEN }
@@ -204,7 +207,7 @@ class RuntimeViewIdAnchorsTest {
         )
         assertEquals(Fixtures.declaredVersions().toSet(), wrongNames.keys)
         for ((version, wrong) in wrongNames) {
-            val changed = anchors().map { anchor ->
+            val changed = tikTokAnchors().map { anchor ->
                 wrong[anchor.lookup]?.let { anchor.copy(names = listOf(it)) } ?: anchor
             }
             val rejected = coverage(Fixtures.apkOf(version), changed, checkNotNull(
@@ -233,17 +236,47 @@ class RuntimeViewIdAnchorsTest {
     }
 
     private fun tellsNeeded(apk: File, version: String, appPackage: String) {
-        val anchors = anchors()
+        val anchors = tikTokAnchors()
         val facts = facts(apk, anchors, appPackage)
         val owned = coverage(facts, anchors, appPackage, version).filter { it.state == State.OWNED }
         assertTrue("too few owned groups to check: ${owned.size}", owned.size > 40)
         val told = owned.filter { it.anchor.tell != null }
         assertTrue("too few tells to check: ${told.size}", told.size > 10)
-        val idle = told.filter { it.candidates.size < 2 }
-            .map { "${it.anchor.lookup}: ${it.anchor.tell} on an owner that loads ${it.candidates.size} id" }
-        assertEquals(emptyList<String>(), idle)
+        assertEquals(emptyList<String>(), idleTells(told))
         println("${apk.name}: ${told.size} tells, each on an owner that loads ${told.minOf { it.candidates.size }} ids or more")
     }
+
+    private fun idleTells(told: List<Coverage>) = told.filter { it.candidates.size < 2 }
+        .map { "${it.anchor.lookup}: ${it.anchor.tell} on an owner that loads ${it.candidates.size} id" }
+
+    /**
+     * TikTok Lite's lookups (#628), held against Lite's own declared build the way TikTok's are
+     * against TikTok's: each name resolves under its package there, its owner loads the id, and
+     * a tell sits only on an owner that loads more than one. Lite is built from its own code, so
+     * its names and owners are its own, and they stay out of the TikTok checks above.
+     */
+    @Test
+    fun `TikTok Lite's anchors resolve on its declared target and each owner loads its id`() {
+        val anchors = liteAnchors()
+        assertTrue("view-id-anchors.txt holds no TikTok Lite line", anchors.isNotEmpty())
+        val apk = Fixtures.liteApk()
+        val appPackage = checkNotNull(AppCompatibilities.tiktokLite().packageName)
+        val coverage = coverage(apk, anchors, appPackage, liteVersion())
+        val failures = coverage.filter { it.state != State.OWNED }.map {
+            "${it.anchor.lookup}: " + if (it.state == State.UNOWNED) "no owner holds it (${it.detail})" else it.detail
+        }
+        assertEquals("${apk.name} (the declared ${liteVersion()} target)", emptyList<String>(), failures)
+        assertEquals(emptyList<String>(), idleTells(coverage.filter { it.anchor.tell != null }))
+        println("${apk.name}: ${coverage.size} TikTok Lite owners load their id")
+    }
+
+    /** The lines for TikTok's own lookups, everything but [LITE_SOURCES]. */
+    private fun tikTokAnchors(): List<Anchor> = anchors().filterNot { it.lookup.substringBefore('|') in LITE_SOURCES }
+
+    private fun liteAnchors(): List<Anchor> = anchors().filter { it.lookup.substringBefore('|') in LITE_SOURCES }
+
+    private fun liteVersion(): String =
+        checkNotNull(AppCompatibilities.tiktokLite().targets.single().version) { "TikTok Lite declares no version" }
 
     private data class Anchor(
         val lookup: String,
@@ -1062,6 +1095,8 @@ class RuntimeViewIdAnchorsTest {
 
     private companion object {
         const val EXTENSION = "extensions/tiktok/src/main/java/app/morphe/extension/tiktok"
+        /** The extension files that look ids up in TikTok Lite, whose lines hold against Lite's build. */
+        val LITE_SOURCES = setOf("feed/LiteFeedOverlays.java")
         /**
          * The platform dialog panels SettingsUi makes transparent, and the title it gives the
          * shimmer: Android's, not TikTok's.

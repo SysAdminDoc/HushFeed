@@ -150,3 +150,15 @@ live/LiveAutoTap.java|SEAT_ID|ttlive_link_layout_layer_mic_window|app|class-stri
 live/LiveAutoTap.java|BATTLE_ID|tv_pk_countdown_value|app|com.bytedance.android.live.liveinteract.multimatch.ui.MatchCountDownAssem|at:7
 interaction/GestureActions.java|FAVORITE_POPUP_ANCHOR_IDS|48.1.3:iea|app|com.by.andInflater.common_feed_layout_video_favorite|on:InteractFrameLayout#2
 interaction/GestureActions.java|FAVORITE_BUTTON_IDS|48.1.3:ife|app|com.by.andInflater.common_feed_layout_video_favorite|on:InteractFrameLayout#1
+# TikTok Lite's feed cell (#628). Lite is built from its own code, so these names and owners are
+# Lite's, held against the Lite fixture and its declared build. Most of them live in Lite's edit
+# filter module, whose resource package is the app's own with .df_edit_filter after it.
+feed/LiteFeedOverlays.java|AVATAR_ID|47.8.2:ew_|df_edit_filter|class-string:right_container_avatar|on:View#1
+feed/LiteFeedOverlays.java|LIKE_ID|47.8.2:i79|app|class-string:mini_login_local_like|-
+feed/LiteFeedOverlays.java|COMMENT_ID|47.8.2:i69|app|class-string:right_container_comment|on:View
+feed/LiteFeedOverlays.java|FAVORITE_ID|47.8.2:egy|df_edit_filter|class-string:right_container_favorite|on:View
+feed/LiteFeedOverlays.java|SHARE_ID|47.8.2:euv|df_edit_filter|class-string:right_container_share|on:View
+feed/LiteFeedOverlays.java|MUSIC_DISC_ID|47.8.2:fia|df_edit_filter|class-string:right_container_music_cover|on:View
+feed/LiteFeedOverlays.java|COUNT_ID|47.8.2:eir|df_edit_filter|class-string:right_container_comment|on:TuxTextView
+feed/LiteFeedOverlays.java|CAPTION_ID|47.8.2:desc|df_edit_filter|class-string:VideoDescView|at:3
+feed/LiteFeedOverlays.java|RELATED_SEARCH_ID|47.8.2:ev4|df_edit_filter|class-string:VideoPermanentBottomBar replace music for video|on:View

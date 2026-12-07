@@ -322,6 +322,7 @@ Pick the actions to remove from the share sheet. Names you typed by hand that Ti
 Choose what reaches your feed	Elige qué llega a tu feed
 Choose which bottom tabs stay visible.	Elige qué pestañas inferiores siguen visibles.
 Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.	Elige qué pestañas del feed siguen visibles. Si solo queda For You, se oculta el nombre de su pestaña.
+Choose which feed tabs stay visible. For You always stays.	Elige qué pestañas del feed siguen visibles. For You siempre se queda.
 Choose which rows and controls appear	Elige qué filas y controles aparecen
 Clear all	Borrar todo
 Clear all Lab data (overrides, switch, recordings)	Borrar todos los datos del Lab (sustituciones, interruptor, grabaciones)

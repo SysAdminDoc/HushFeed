@@ -370,6 +370,7 @@ Pick the actions to remove from the share sheet. Names you typed by hand that Ti
 Choose what reaches your feed	Выберите, что попадает в вашу ленту
 Choose which bottom tabs stay visible.	Выберите, какие нижние вкладки остаются видимыми.
 Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.	Выберите, какие вкладки ленты остаются видимыми. Если остаётся только For You, название его вкладки скрывается.
+Choose which feed tabs stay visible. For You always stays.	Выберите, какие вкладки ленты остаются видимыми. For You остаётся всегда.
 Choose which rows and controls appear	Выберите, какие строки и элементы управления отображаются
 Clear all	Очистить всё
 Clear all Lab data (overrides, switch, recordings)	Очистить все данные Lab (переопределения, переключатель, записи)

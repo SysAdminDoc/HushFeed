@@ -89,6 +89,45 @@ public class NavigationTabsFilterTest {
         assertSame(profile, result.get(1));
     }
 
+    /**
+     * #629: TikTok Lite's tab items keep their tag in a field and have no getter. Read through the
+     * field the patch names, its tags land on TikTok's keys, and For You, Home and Me stay.
+     */
+    @Test public void liteTabsAreReadThroughTheirTagFieldAndKeepForYouHomeAndMe() {
+        assertEquals(NavigationTabOptions.HOT, NavigationTabOptions.normalizeRuntimeTag("FORYOU"));
+        assertEquals(NavigationTabOptions.MALL, NavigationTabOptions.normalizeRuntimeTag("SHOP_MALL"));
+        assertEquals(NavigationTabOptions.SERIES, NavigationTabOptions.normalizeRuntimeTag("MINI_DRAMA"));
+        assertEquals(BottomNavigationTabOptions.PUBLISH, BottomNavigationTabOptions.normalizeRuntimeTag("CREATION"));
+        assertEquals(BottomNavigationTabOptions.PROFILE, BottomNavigationTabOptions.normalizeRuntimeTag("USER"));
+
+        LiteTab forYou = new LiteTab("FORYOU");
+        LiteTab following = new LiteTab("FOLLOWING");
+        LiteTab friends = new LiteTab("FRIENDS");
+        List<LiteTab> top = Arrays.asList(forYou, following, friends);
+        List<?> onlyForYou = NavigationTabsFilter.filterLiteTopTabs(top, "L");
+        assertEquals(1, onlyForYou.size());
+        assertSame(forYou, onlyForYou.get(0));
+        Settings.FEED_NAVIGATION_TABS.save("FRIENDS");
+        List<?> withFriends = NavigationTabsFilter.filterLiteTopTabs(top, "L");
+        assertEquals(Arrays.asList(forYou, friends), withFriends);
+
+        LiteTab home = new LiteTab("HOME");
+        LiteTab explore = new LiteTab("EXPLORE");
+        LiteTab create = new LiteTab("CREATION");
+        LiteTab me = new LiteTab("USER");
+        List<LiteTab> bottom = Arrays.asList(home, explore, create, me);
+        Settings.BOTTOM_NAVIGATION_TABS.save("");
+        assertEquals("Home and Me stay with every other tab off", Arrays.asList(home, me),
+                NavigationTabsFilter.filterLiteBottomTabs(bottom, "L"));
+        Settings.BOTTOM_NAVIGATION_TABS.save("PUBLISH");
+        assertEquals(Arrays.asList(home, create, me), NavigationTabsFilter.filterLiteBottomTabs(bottom, "L"));
+
+        Settings.FEED_NAVIGATION.save(false);
+        Settings.BOTTOM_NAVIGATION.save(false);
+        assertSame("the top filter off leaves Lite's list as it was", top, NavigationTabsFilter.filterLiteTopTabs(top, "L"));
+        assertSame("the bottom filter off leaves Lite's list as it was", bottom, NavigationTabsFilter.filterLiteBottomTabs(bottom, "L"));
+    }
+
     @Test public void theCornerLiveButtonComesBackOnlyWhenTheFilterTookTikToksLiveTab() {
         NavigationTabsFilter.resetLiveBottomTabForTests();
         try {
@@ -238,6 +277,15 @@ public class NavigationTabsFilterTest {
 
         public String getTag() {
             return value;
+        }
+    }
+
+    /** Lite's tab item: the tag in a field R8 named, and no getter. */
+    public static class LiteTab {
+        public final String L;
+
+        LiteTab(String tag) {
+            this.L = tag;
         }
     }
 

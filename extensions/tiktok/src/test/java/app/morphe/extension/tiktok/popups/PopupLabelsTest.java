@@ -94,6 +94,48 @@ public class PopupLabelsTest {
         assertFalse(PopupLabels.isSafety("com.ss.android.ugc.aweme.recommend.RecUserPopup"));
     }
 
+    /**
+     * TikTok's ad-free plan in the UK: the "ads or pay" choice and the plan's notices. The first
+     * four are the labels 48.1.3 hands the popup layer. The rest are the same prompts without the
+     * privacy_and_compliance_ prefix, and the names its classes and events go by.
+     */
+    @Test public void theAdFreePlanChoiceAndItsNoticesAreNeverRecordedOrBlockedEvenWhenTyped() {
+        List<String> prompts = Arrays.asList(
+                "privacy_and_compliance_tiktok_adfree_pick_your_plan",
+                "privacy_and_compliance_tiktok_adfree_welcome",
+                "privacy_and_compliance_tiktok_adfree_on_hold",
+                "privacy_and_compliance_tiktok_adfree_standard_scheduled",
+                "tiktok_adfree_pick_your_plan", "tiktok_adfree_welcome", "ad_free_subscription_uk",
+                "AdFreeSubscriptionEndPrompt", "ads free plan", "ttadfree_reminder");
+        Settings.POPUP_LABEL_PICKS.save(String.join(", ", prompts));
+        for (String label : prompts) {
+            assertTrue(label + " is a safety label", PopupLabels.isSafety(label));
+            assertFalse(label + " is not blocked", PopupLabels.filter(new Sub(label), false));
+        }
+        assertEquals("none of them is listed", new ArrayList<String>(), catalog());
+    }
+
+    /**
+     * The plan's classes sit in an adfreeuk package. On 48.1.3 that package is under compliance,
+     * which is exempt already, so the second owner is the same class with compliance taken out.
+     */
+    @Test public void theAdFreePlansOwnClassesAreExemptWhateverTheLabel() {
+        Settings.POPUP_LABEL_PICKS.save("some label");
+        assertTrue("a ticked label drops for an ordinary class",
+                PopupLabels.shouldDrop("Some label", "com.ss.android.ugc.aweme.recommend.Task"));
+        assertFalse(PopupLabels.shouldDrop("Some label", "com.bytedance.ies.ugc.aweme.commercialize.compliance"
+                + ".subscription.adfreeuk.ui.prompttrigger.PickYourPlanPromptTriggerComponent"));
+        assertFalse(PopupLabels.shouldDrop("Some label",
+                "com.bytedance.ies.ugc.aweme.commercialize.subscription.adfreeuk.ui.PickYourPlanPromptTrigger"));
+    }
+
+    @Test public void wordsThatOnlySpellAdFreeWhenJoinedAreStillOrdinary() {
+        for (String label : Arrays.asList("thread_free_check", "download_free_tip", "Upload free trial",
+                "bread free recipes", "ad_break_tip", "free_ad_credit")) {
+            assertFalse(label, PopupLabels.isSafety(label));
+        }
+    }
+
     /** #449: the cold-start "Follow your friends" prompt and its contact and Facebook steps can be ticked off. */
     @Test public void theFollowYourFriendsPromptIsListedAndDroppedOnceTicked() {
         List<String> prompts = Arrays.asList("follow_your_friends_dialog", "424_contact", "424_fb", "424_email", "424_mlbb");

@@ -103,10 +103,32 @@ public final class PopupLabels {
     /** Whether the label, or the class that raised it, belongs to a prompt that is never blocked. */
     public static boolean isSafety(@Nullable String text) {
         if (text == null || text.isEmpty()) return false;
-        for (String word : words(text)) {
+        List<String> words = words(text);
+        for (String word : words) {
             if (SAFETY_WORD.contains(word)) return true;
             for (String part : SAFETY_CONTAINS) if (word.contains(part)) return true;
             for (String prefix : SAFETY_PREFIX) if (word.startsWith(prefix)) return true;
+        }
+        return namesAdFreePlan(words);
+    }
+
+    /**
+     * Whether the words name TikTok's ad-free plan. Its prompts are the UK "ads or pay" choice and
+     * the plan's own notices, and which way that choice goes is the account holder's to say. On
+     * 48.1.3 their labels start with privacy_and_compliance_, which the lists above already catch
+     * (privacy_and_compliance_tiktok_adfree_pick_your_plan, _welcome, _on_hold and
+     * _standard_scheduled), so this holds the line if TikTok drops that prefix.
+     *
+     * <p>Read from the split words only, never the joined run at the end of the list: joined,
+     * "thread_free" and "download_free" hold the same letters.
+     */
+    private static boolean namesAdFreePlan(List<String> words) {
+        int split = words.size() - 1;
+        for (int index = 0; index < split; index++) {
+            String word = words.get(index);
+            if (word.startsWith("adfree") || word.equals("ttadfree")) return true;
+            if ((word.equals("ad") || word.equals("ads")) && index + 1 < split
+                    && words.get(index + 1).equals("free")) return true;
         }
         return false;
     }

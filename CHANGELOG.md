@@ -46,6 +46,7 @@ Every Hushfeed release, newest first.
 * The build runs on Gradle 9.9.3, which fixes the four Gradle security advisories published on November 19. The wrapper jar and the distribution checksum match what services.gradle.org publishes.
 * Bouncy Castle moves to 1.87 and androidx.annotation to 1.11.0, the newest release of each. Both are only used to build, sign and test the bundle, so nothing that goes into TikTok changes.
 * The bundle is built with Morphe's patches plugin 2.2.0, which brings the Android Gradle plugin 9.5.3 and Kotlin 2.4.21. The build no longer has to hold Kotlin back, and Netty drops out of the build entirely, so its pin went too. The plugin also adds a list of the bundle's patch classes to it, and two builds of the same commit still come out byte for byte the same.
+* The shared extension library and the TikTok stubs now compile against the Android 17 SDK (API 37), the same one the plugin uses for the extension itself. They were still on API 35 and 34 from the project template.
 
 ## 0.87.0 (2026-12-05)
 

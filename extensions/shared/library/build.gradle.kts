@@ -4,7 +4,9 @@ plugins {
 
 android {
     namespace = "app.morphe.extension"
-    compileSdk = 35
+    // The SDK the app.morphe.patches plugin compiles the extensions against (37 since 2.2.0).
+    // Move it with the plugin. What the payload may call is minSdk's business, which lint checks.
+    compileSdk = 37
 
     defaultConfig {
         minSdk = 23

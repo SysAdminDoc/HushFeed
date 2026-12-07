@@ -95,6 +95,21 @@ internal fun findLazyAbGate(
                 candidateClasses += callerClass
             }
         }
+        // The merged group route: the key is in one of the group's bodies, and the gate's
+        // <clinit> asks the group's factory for it instead of building it. Only callers with a
+        // method of the gate's shape are read, since nothing else can be the answer below. With
+        // only the routes above, the voice comment gate on 48.1.3 went to the scan of every
+        // class (#608).
+        val factoryCallers = Fingerprint(
+            filters = listOf(methodCall(definingClass = originalClass.type, name = GROUP_FACTORY)),
+        ).matchAllOrNull().orEmpty().map { it.originalClassDef }.distinctBy { it.type }
+        for (callerClass in factoryCallers) {
+            if (callerClass.methods.none { gate(it, callerClass) }) continue
+            val callerClinit = callerClass.methods.firstOrNull { it.name == "<clinit>" && it.implementation != null }
+            if (callerClinit != null && search.readsSettingsKey(callerClinit, key)) {
+                candidateClasses += callerClass
+            }
+        }
     }
 
     if (candidateClasses.isNotEmpty()) {
@@ -127,6 +142,13 @@ internal fun resolveLazyAbGate(
  * patch context so the rules can be run over a handful of classes built by hand.
  */
 internal class LazyAbGateSearch(private val classOf: (String) -> ClassDef?) {
+
+    /**
+     * Each group's entry points, read once per search. A group holds hundreds of bodies and
+     * every gate built from it asks for its entry points, which meant reading every body of the
+     * group again for each gate (#608).
+     */
+    private val entriesByGroup = HashMap<String, List<Method>>()
 
     /** The class that reads [key] and the one method on it of the shape [gate] accepts. */
     fun find(
@@ -214,7 +236,8 @@ internal class LazyAbGateSearch(private val classOf: (String) -> ClassDef?) {
      */
     fun groupBodies(groupType: String, number: Int): List<Method> {
         val group = classOf(groupType) ?: return emptyList()
-        return group.methods.filter { it.dispatchesOnIndex() }.mapNotNull { entry ->
+        val entries = entriesByGroup.getOrPut(groupType) { group.methods.filter { it.dispatchesOnIndex() } }
+        return entries.mapNotNull { entry ->
             var at: Method = entry
             repeat(MAX_DISPATCH_DEPTH) {
                 val next = at.dispatchTarget(group, number) ?: return@mapNotNull null

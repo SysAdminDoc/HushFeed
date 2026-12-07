@@ -5,7 +5,7 @@
 package app.morphe.patches.tiktok.interaction.uiscale
 
 import app.morphe.patcher.patch.PatchException
-import app.morphe.patcher.patch.classDefForEach
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -16,8 +16,8 @@ import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as byte
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.util.addInstruction
+import app.morphe.util.classesCalling
 import app.morphe.util.findMutableMethodOf
-import com.android.tools.smali.dexlib2.iface.ClassDef
 
 /**
  * UI scale (#477, ported from inxomnyaa's pull request).
@@ -45,10 +45,13 @@ val uiScalePatch = bytecodePatch(
     execute {
         // Every rewrite's read is found before any is scaled, so a build missing one is left as
         // it was. On a declared build that's a failed patch; a forced build goes without.
-        val classes = ArrayList<ClassDef>()
-        classDefForEach { classes += it }
+        // A read is a static call on the manager, so only the classes the patcher's index has
+        // calling the manager are read. Reading every class of the app here was the most work
+        // any Hushfeed patch did in a run on a PC (#608).
+        val manager = TextSizeModeLoadFingerprint.classDef
+        val callers = classesCalling(listOf(manager.type)).sorted().mapNotNull { classDefByOrNull(it) }
         val reads = try {
-            densityFactorReads(TextSizeModeLoadFingerprint.classDef, classes.asSequence())
+            densityFactorReads(manager, callers.asSequence())
         } catch (problem: PatchException) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             return@execute

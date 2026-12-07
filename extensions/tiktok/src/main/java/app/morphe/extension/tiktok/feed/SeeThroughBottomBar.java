@@ -35,6 +35,7 @@ import android.view.Window;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import java.lang.ref.WeakReference;
@@ -247,7 +248,8 @@ public final class SeeThroughBottomBar {
      * <p>The pill stands above the bar ({@link #PILL_RISE_DP}), so each tab also moves up to sit
      * in the pill's middle. With Hide the bottom tab names the name under each icon is gone, but
      * TikTok keeps the icon where it sat above the name, so the icons rode high in the pill with
-     * the empty room under them. Then the icon, not the tab, goes in the pill's middle.
+     * the empty room under them. Then the icon, not the tab, goes in the pill's middle, measured
+     * where it's drawn once Bottom bar height has drawn it lower in its tab (#643).
      */
     static void placeTabs(ViewGroup bar, Rect pill, float density) {
         if (pill.isEmpty()) return;
@@ -315,7 +317,10 @@ public final class SeeThroughBottomBar {
         return Float.isNaN(drawn) ? middle : drawn;
     }
 
-    /** Every shown view in {@code view} that isn't text and draws something, with where it sits in the tab. */
+    /**
+     * Every shown view in {@code view} that isn't text and draws something, with where it sits in
+     * the tab, counting what Bottom bar height drew lower.
+     */
     private static void pictures(View view, float left, float top, List<View> out, List<PointF> at, int depth) {
         if (view.getVisibility() != View.VISIBLE || depth > 8) return;
         if (view instanceof ViewGroup && ((ViewGroup) view).getChildCount() > 0) {
@@ -323,7 +328,8 @@ public final class SeeThroughBottomBar {
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
                 pictures(child, left + child.getLeft() + child.getTranslationX(),
-                        top + child.getTop() + child.getTranslationY(), out, at, depth + 1);
+                        top + child.getTop() + child.getTranslationY() + BottomBarHeight.drawnTop(child),
+                        out, at, depth + 1);
             }
             return;
         }

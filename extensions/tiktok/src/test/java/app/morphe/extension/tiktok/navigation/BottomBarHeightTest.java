@@ -326,7 +326,101 @@ public class BottomBarHeightTest {
         }
     }
 
-    /** A view outside any bottom tab, or a bar at TikTok's height, is left alone. */
+    /**
+     * At TikTok's own height the icon goes to the tab's middle too while the names are hidden, with
+     * the dot over its corner: it stayed at the top with the names' empty room under it (#643).
+     * With the names shown nothing in the tab is drawn differently, and TikTok's margins and the
+     * icon's own scale stay as they were.
+     */
+    @Test public void atTikToksHeightTheIconSitsInTheTabsMiddleWhileTheNamesAreHidden() {
+        BottomBarHeight.drawing = (view, matrix) -> {
+            drawings.put(view, matrix);
+            return true;
+        };
+        try {
+            FrameLayout tab = new FrameLayout(RuntimeEnvironment.getApplication());
+            View icon = iconDotAndName(tab);
+            View dot = tab.getChildAt(1);
+            View name = tab.getChildAt(2);
+            BottomBarHeight.onBarCell(tab);
+            layOut(tab, 216, 118);
+            assertTrue("a tab with its name was drawn differently", drawings.isEmpty());
+
+            showNames(name, false);
+            layOut(tab, 216, 118);
+            // As much room over the icon as under it: (118 - 60) / 2, 18 below TikTok's 11.
+            assertDrawn(icon, 29, 60, 60);
+            assertEquals(8 + 18, drawn(dot).top, 0.01f);
+            assertEquals(16f, drawn(dot).height(), 0.01f);
+            assertEquals(11, margins(icon).topMargin);
+            assertEquals(1f, icon.getScaleX(), 0f);
+
+            showNames(name, true);
+            layOut(tab, 216, 118);
+            assertDrawn(icon, 11, 60, 60);
+            assertEquals(8, drawn(dot).top, 0.01f);
+            assertEquals(118 - 4, drawn(name).bottom, 0.01f);
+        } finally {
+            Settings.HIDE_BOTTOM_TAB_LABELS.resetToDefault();
+        }
+    }
+
+    /**
+     * A taller bar moves the icon down by half what it gained, and with the names hidden it still
+     * ends in the tab's middle (#643). With the names back it sits where the taller bar put it.
+     */
+    @Test public void aTallerBarPutsTheIconInTheTabsMiddleWhileTheNamesAreHidden() {
+        pick(BottomBarHeight.TALLER);
+        BottomBarHeight.barPixels(138);
+        BottomBarHeight.drawing = (view, matrix) -> {
+            drawings.put(view, matrix);
+            return true;
+        };
+        try {
+            FrameLayout tab = new FrameLayout(RuntimeEnvironment.getApplication());
+            View icon = iconDotAndName(tab);
+            View name = tab.getChildAt(2);
+            BottomBarHeight.onBarCell(tab);
+            assertEquals(24, margins(icon).topMargin);
+            showNames(name, false);
+            layOut(tab, 216, 118);
+            assertDrawn(icon, 29, 60, 60);
+
+            showNames(name, true);
+            layOut(tab, 216, 118);
+            assertDrawn(icon, 24, 60, 60);
+        } finally {
+            Settings.HIDE_BOTTOM_TAB_LABELS.resetToDefault();
+        }
+    }
+
+    /**
+     * A tab as 48.1.3 fills it: the icon pinned to the top 11 down, a 16px dot over its corner 8
+     * down, and the name across the tab's width pinned to the bottom 4 up. Returns the icon.
+     */
+    private static View iconDotAndName(FrameLayout tab) {
+        View icon = child(tab, Gravity.TOP | Gravity.CENTER_HORIZONTAL, 11, 0);
+        icon.getLayoutParams().width = 60;
+        icon.getLayoutParams().height = 60;
+        View dot = child(tab, Gravity.TOP | Gravity.END, 8, 0);
+        dot.getLayoutParams().width = 16;
+        dot.getLayoutParams().height = 16;
+        View name = new View(tab.getContext());
+        FrameLayout.LayoutParams nameAt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 20,
+                Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
+        nameAt.bottomMargin = 4;
+        tab.addView(name, nameAt);
+        return icon;
+    }
+
+    /** What the tab names switch does: the name comes or goes, and its tab is fitted again. */
+    private static void showNames(View name, boolean shown) {
+        Settings.HIDE_BOTTOM_TAB_LABELS.save(!shown);
+        name.setVisibility(shown ? View.VISIBLE : View.GONE);
+        BottomBarHeight.refitTab(name);
+    }
+
+    /** A view outside any bottom tab is left alone, at TikTok's height and a shorter one. */
     @Test public void refittingLeavesEverythingElseAlone() {
         BottomBarHeight.drawing = (view, matrix) -> {
             drawings.put(view, matrix);
@@ -377,10 +471,13 @@ public class BottomBarHeightTest {
         BottomBarHeight.onBarCell(tab);
         assertEquals(11, margins(icon).topMargin);
 
+        // A pick takes hold on the next launch, which makes its tabs anew.
         pick(BottomBarHeight.TALLER);
         BottomBarHeight.barPixels(138);
-        BottomBarHeight.onBarCell(tab);
-        assertEquals(24, margins(icon).topMargin);
+        FrameLayout taller = new FrameLayout(RuntimeEnvironment.getApplication());
+        View tallerIcon = child(taller, Gravity.TOP, 11, 0);
+        BottomBarHeight.onBarCell(taller);
+        assertEquals(24, margins(tallerIcon).topMargin);
     }
 
     private static View child(FrameLayout tab, int gravity, int top, int bottom) {

@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 
 import java.lang.reflect.Method;
 import java.util.Collections;
+import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
@@ -29,7 +30,8 @@ import java.util.WeakHashMap;
  * half the difference each and keep the gap TikTok's own bar gives them. A shorter bar has no room
  * for both inside the selected tab's outline at TikTok's size, so they shrink with the tab, each
  * toward its own edge. With the tab names hidden the icon has the tab to itself, keeps TikTok's
- * size and sits in the tab's middle. TikTok also keeps a standard room
+ * size and sits in the tab's middle at every height, TikTok's own included (#643). With the names
+ * shown at TikTok's height nothing in the tab moves. TikTok also keeps a standard room
  * for the bar and pads its tabs differently once the room stops matching it, so the standard moves
  * along with the room.
  */
@@ -59,6 +61,12 @@ public final class BottomBarHeight {
 
     /** The bottom tabs whose content is moved or shrunk, kept only as long as TikTok keeps them. */
     private static final Set<ViewGroup> cells = Collections.newSetFromMap(new WeakHashMap<>());
+
+    /**
+     * The views in a tab drawn somewhere other than TikTok put them, with the drawing each got. A
+     * view not in here is drawn as TikTok drew it, and is left alone while it should stay so.
+     */
+    private static final Map<View, Matrix> drawn = new WeakHashMap<>();
 
     private BottomBarHeight() {
     }
@@ -94,6 +102,9 @@ public final class BottomBarHeight {
         moved.clear();
         synchronized (cells) {
             cells.clear();
+        }
+        synchronized (drawn) {
+            drawn.clear();
         }
     }
 
@@ -136,14 +147,16 @@ public final class BottomBarHeight {
         return (float) roomFor(nav) / nav;
     }
 
-    /** A bottom tab, as it's made. Each view put in it from then on is moved as it goes in. */
+    /**
+     * A bottom tab, as it's made. Each view put in it from then on is moved as it goes in. At
+     * TikTok's height that's nothing until the tab names are hidden, which centers the icon (#643).
+     */
     @SuppressWarnings("unused")
     public static void onBarCell(View cell) {
         try {
             if (!(cell instanceof ViewGroup)) return;
             int shift = contentShift(cell.getResources().getDisplayMetrics().density);
             float scale = contentScale();
-            if (shift == 0 && scale == 1f) return;
             ViewGroup tab = (ViewGroup) cell;
             synchronized (cells) {
                 cells.add(tab);
@@ -167,7 +180,8 @@ public final class BottomBarHeight {
     /**
      * Moves a view pinned to the tab's top up by the shift, and one pinned to its bottom down by
      * it, or shrinks it by the scale toward the edge it's pinned to. A centered view, and one as
-     * tall as the tab, already sits right.
+     * tall as the tab, already sits right. Whatever the height, the views pinned to the top go to
+     * the tab's middle whenever the names are hidden ({@link #middleShift}).
      */
     static void moveInTab(View child, int shift, float scale) {
         ViewGroup.LayoutParams params = child.getLayoutParams();
@@ -178,20 +192,19 @@ public final class BottomBarHeight {
         if (frame.gravity != -1 && vertical == Gravity.CENTER_VERTICAL) return;
         if (!moved.add(frame)) return;
         boolean atBottom = pinnedToBottom(frame);
-        if (scale != 1f) {
-            shrinkToEdge(child, atBottom, scale);
-            // The whole tab, since the views over the icon follow its size with the names hidden.
-            child.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                if (view.getParent() instanceof ViewGroup) fitTab((ViewGroup) view.getParent(), scale);
-            });
-            return;
+        if (shift != 0) {
+            if (atBottom) {
+                frame.bottomMargin -= shift;
+            } else {
+                frame.topMargin -= shift;
+            }
+            child.requestLayout();
         }
-        if (atBottom) {
-            frame.bottomMargin -= shift;
-        } else {
-            frame.topMargin -= shift;
-        }
-        child.requestLayout();
+        shrinkToEdge(child, atBottom, scale);
+        // The whole tab, since the views over the icon follow its size with the names hidden.
+        child.addOnLayoutChangeListener((view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+            if (view.getParent() instanceof ViewGroup) fitTab((ViewGroup) view.getParent(), scale);
+        });
     }
 
     /**
@@ -218,27 +231,25 @@ public final class BottomBarHeight {
     }
 
     /**
-     * The shrink a shorter bar's tab content gets right now. With the tab names hidden the icon is
-     * alone in its tab and fits a shorter one at TikTok's size, so it keeps that size, and goes
-     * down to the tab's middle ({@link #middleShift}).
+     * Whether the tab names are hidden. Then the icon is alone in its tab and fits a shorter one at
+     * TikTok's size, so it keeps that size, and goes down to the tab's middle ({@link #middleShift})
+     * at every height.
      */
-    static float shrinkNow(float scale) {
-        if (scale == 1f) return 1f;
+    static boolean namesHidden() {
         try {
-            return Settings.HIDE_BOTTOM_TAB_LABELS.get() ? 1f : scale;
+            return Settings.HIDE_BOTTOM_TAB_LABELS.get();
         } catch (Throwable unreadable) {
-            return scale;
+            return false;
         }
     }
 
     /**
-     * Puts a shorter bar's tab content back in line with the tab names switch, called with a view
-     * in the tab once the switch shows or hides that tab's name.
+     * Puts a tab's content back in line with the tab names switch, called with a view in the tab
+     * once the switch shows or hides that tab's name.
      */
     public static void refitTab(View inTab) {
         try {
             float scale = contentScale();
-            if (scale == 1f) return;
             ViewGroup tab = null;
             Object up = inTab.getParent();
             synchronized (cells) {
@@ -270,7 +281,8 @@ public final class BottomBarHeight {
     /**
      * How far the views pinned to {@code tab}'s top go down together so the tallest of them, the
      * icon, sits in the middle of the tab: with the names hidden, the room they had under the icon
-     * is shared above and below it instead of left as a gap at the bar's bottom (D#614).
+     * is shared above and below it instead of left as a gap at the bar's bottom (D#614, and at
+     * TikTok's own height and the taller ones #643).
      */
     static float middleShift(ViewGroup tab) {
         View tallest = null;
@@ -290,16 +302,49 @@ public final class BottomBarHeight {
 
     private static void shrinkToEdge(View child, boolean atBottom, float tabScale) {
         if (!(child.getParent() instanceof ViewGroup)) return;
-        float scale = shrinkNow(tabScale);
+        boolean alone = namesHidden();
+        float scale = alone ? 1f : tabScale;
         Matrix matrix = edgeMatrix(child, atBottom, scale);
-        if (scale == 1f && !atBottom) matrix.postTranslate(0f, middleShift((ViewGroup) child.getParent()));
-        if (drawing.apply(child, matrix)) return;
-        // Without an animation matrix, the view's own scale does it, until TikTok next sets that.
-        float[] pivot = edgePivot(child, atBottom);
-        child.setPivotX(pivot[0]);
-        child.setPivotY(pivot[1]);
-        child.setScaleX(scale);
-        child.setScaleY(scale);
+        if (alone && !atBottom) matrix.postTranslate(0f, middleShift((ViewGroup) child.getParent()));
+        boolean asTikTok = matrix.isIdentity();
+        synchronized (drawn) {
+            // Drawn as TikTok drew it and meant to stay so: nothing to put on it, nothing to undo.
+            if (asTikTok && !drawn.containsKey(child)) return;
+        }
+        if (!drawing.apply(child, matrix)) {
+            // Without an animation matrix, the view's own scale does it, until TikTok next sets that.
+            float[] pivot = edgePivot(child, atBottom);
+            child.setPivotX(pivot[0]);
+            child.setPivotY(pivot[1]);
+            child.setScaleX(scale);
+            child.setScaleY(scale);
+            matrix = edgeMatrix(child, atBottom, scale);
+            asTikTok = scale == 1f;
+        }
+        synchronized (drawn) {
+            if (asTikTok) drawn.remove(child);
+            else drawn.put(child, matrix);
+        }
+    }
+
+    /**
+     * How far down from where TikTok laid it out {@code view}'s top is drawn, in pixels: what this
+     * class drew it lower by, so a bar that lines up icons by their layout finds them where they
+     * show (#643). 0 for a view drawn as TikTok drew it.
+     */
+    public static float drawnTop(View view) {
+        try {
+            Matrix matrix;
+            synchronized (drawn) {
+                matrix = drawn.get(view);
+            }
+            if (matrix == null) return 0f;
+            float[] corner = {0f, 0f};
+            matrix.mapPoints(corner);
+            return corner[1];
+        } catch (Throwable problem) {
+            return 0f;
+        }
     }
 
     /** Puts a drawing on a view on top of its own scale and the like. Tests swap it for a recorder. */

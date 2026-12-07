@@ -776,6 +776,48 @@ public class SeeThroughBottomBarTest {
     }
 
     /**
+     * With the names hidden the bottom bar's own code draws each icon in its tab's middle (#643),
+     * so the pill goes by where the icon is drawn: going by where TikTok laid it out left the icon
+     * that much below the pill's middle.
+     */
+    @Test
+    public void anIconTheBarLowersStillSitsInThePillsMiddle() {
+        Settings.HIDE_BOTTOM_TAB_LABELS.save(true);
+        try {
+            float density = context.getResources().getDisplayMetrics().density;
+            SeeThroughBottomBar.GlassLensBackground lens = new SeeThroughBottomBar.GlassLensBackground(density);
+            LinearLayout bar = new LinearLayout(context);
+            for (int i = 0; i < 4; i++) {
+                FrameLayout tab = new FrameLayout(context);
+                View icon = new View(context);
+                icon.setBackgroundColor(Color.WHITE);
+                tab.addView(icon, new FrameLayout.LayoutParams(60, 60));
+                ((FrameLayout.LayoutParams) icon.getLayoutParams()).topMargin = 20;
+                android.widget.TextView name = new android.widget.TextView(context);
+                name.setVisibility(View.GONE);
+                tab.addView(name);
+                app.morphe.extension.tiktok.navigation.BottomBarHeight.onBarCell(tab);
+                bar.addView(tab, new LinearLayout.LayoutParams(270, 150));
+            }
+            bar.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY));
+            bar.layout(0, 0, 1080, 150);
+            bar.setBackground(lens);
+            lens.setBounds(0, 0, 1080, 150);
+            lens.draw(new android.graphics.Canvas(
+                    android.graphics.Bitmap.createBitmap(1080, 150, android.graphics.Bitmap.Config.ARGB_8888)));
+
+            View tab = bar.getChildAt(2);
+            // Laid out 20 down, drawn (150 - 60) / 2 = 45 down: its middle is 75 down the tab.
+            assertEquals(75f, SeeThroughBottomBar.iconMiddle(tab), 0f);
+            assertEquals("the drawn icon is off the pill's middle", lens.pillRect.exactCenterY(),
+                    tab.getTop() + tab.getTranslationY() + 75f, 1f);
+        } finally {
+            Settings.HIDE_BOTTOM_TAB_LABELS.save(false);
+        }
+    }
+
+    /**
      * TikTok's Create tab can hold an empty container of its own, bigger than its + and centered
      * in the tab (#474). It draws nothing, so the + is the icon and goes in the pill's middle,
      * not the tab's middle with the + left high above it.

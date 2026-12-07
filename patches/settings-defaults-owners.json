@@ -644,7 +644,8 @@
       "AUTO_STREAK_MINUTE",
       "AUTO_STREAK_RANDOM",
       "AUTO_STREAK_LATEST_MINUTE",
-      "AUTO_STREAK_MESSAGE"
+      "AUTO_STREAK_MESSAGE",
+      "AUTO_STREAK_SPARK"
     ],
     "Keep playing in the background": [
       "BACKGROUND_PLAY",

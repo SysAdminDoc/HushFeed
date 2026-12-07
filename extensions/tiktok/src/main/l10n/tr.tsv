@@ -1665,6 +1665,9 @@ When to send	Ne zaman gönderilsin
 The time of day the message goes out.	Mesajın gönderileceği saat.
 Message	Mesaj
 What gets sent each day.	Her gün gönderilecek olan.
+# context: Inbox > Keep a streak going: a switch that sends TikTok's spark (the streak button in a chat's action bar) instead of the typed message (#626)
+Send a spark instead	Bunun yerine kıvılcım gönder
+Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.	Mesaj yerine TikTok'un kendi kıvılcımını, sohbetteki seri düğmesinin gönderdiğini gönderir.
 Send it now	Şimdi gönder
 Sends today's message right away. The daily one then waits for tomorrow.	Bugünün mesajını hemen gönderir. Günlük mesaj o zaman yarını bekler.
 Turn on Keep a streak going first	Önce Bir seriyi sürdür seçeneğini aç

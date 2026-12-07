@@ -698,9 +698,14 @@ public final class AutoStreak {
                 String conversation = target.conversationId;
                 try {
                     long left = deadline - SystemClock.elapsedRealtime() - StreakMessenger.settleMillis;
-                    StreakMessenger.deliver(context, conversation, message(),
-                            () -> beginDispatch(self, handle, conversation, today, count, manual, deadline),
-                            Math.min(StreakMessenger.handOffMillis, left));
+                    StreakMessenger.BeforeDispatch before =
+                            () -> beginDispatch(self, handle, conversation, today, count, manual, deadline);
+                    long wait = Math.min(StreakMessenger.handOffMillis, left);
+                    if (Settings.AUTO_STREAK_SPARK.get()) {
+                        StreakMessenger.spark(conversation, before, wait);
+                    } else {
+                        StreakMessenger.deliver(context, conversation, message(), before, wait);
+                    }
                     recordResult(self, handle, Result.DISPATCHED, false);
                     handed = true;
                     Logger.printInfo(() -> "Auto streak: handed to TikTok for " + StreakMessenger.labelOf(handle));

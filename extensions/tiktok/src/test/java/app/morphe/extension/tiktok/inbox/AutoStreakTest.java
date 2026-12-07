@@ -63,6 +63,8 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_RANDOM.resetToDefault();
         Settings.AUTO_STREAK_LATEST_MINUTE.resetToDefault();
         Settings.AUTO_STREAK_MESSAGE.resetToDefault();
+        Settings.AUTO_STREAK_SPARK.resetToDefault();
+        StreakMessenger.lightInteractionForTests = null;
         Settings.AUTO_STREAK_STATE.resetToDefault();
         PushQuickActionReceiver.RECEIVED.clear();
         PushQuickActionReceiver.AFTER_RECEIVE = null;
@@ -90,6 +92,8 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_RANDOM.resetToDefault();
         Settings.AUTO_STREAK_LATEST_MINUTE.resetToDefault();
         Settings.AUTO_STREAK_MESSAGE.resetToDefault();
+        Settings.AUTO_STREAK_SPARK.resetToDefault();
+        StreakMessenger.lightInteractionForTests = null;
         Settings.AUTO_STREAK_STATE.resetToDefault();
         ReflectionHelpers.setStaticField(Setting.class, "pausedForProcess", false);
     }
@@ -467,6 +471,39 @@ public class AutoStreakTest {
         assertEquals("200", state.owner);
         assertEquals("friend.one", state.sentTo);
         assertFalse(AutoStreak.isDue(state, at(2026, Calendar.SEPTEMBER, 30, 13, 0), NOON));
+    }
+
+    /** Send a spark instead hands the chat TikTok's spark, the streak button's send, and no text (#626). */
+    @Test public void aSparkGoesToTheChatInPlaceOfTheMessage() throws Exception {
+        contacts("200", "100", "Friend.One", "Friend");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
+        Settings.AUTO_STREAK_SPARK.save(true);
+        List<String> sent = new java.util.ArrayList<>();
+        StreakMessenger.lightInteractionForTests = (conversation, name) -> {
+            assertEquals("the spark goes out on the main thread, like the button's", Looper.getMainLooper(), Looper.myLooper());
+            sent.add(conversation + " " + name);
+            return true;
+        };
+
+        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+
+        assertEquals(List.of("0:1:100:200 spark_v1"), sent);
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+        assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().result);
+    }
+
+    /** Without TikTok's light interaction service the spark fails like any send and nothing else goes out. */
+    @Test public void aSparkWithNoServiceSendsNothingAndCountsAsFailed() throws Exception {
+        contacts("200", "100", "Friend.One", "Friend");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
+        Settings.AUTO_STREAK_SPARK.save(true);
+
+        sendNow();
+
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+        assertEquals(AutoStreak.Result.FAILED, AutoStreak.state().result);
     }
 
     @Test public void aGroupIsMessagedByTheNameTheInboxShowsWithEmojiIntact() throws Exception {

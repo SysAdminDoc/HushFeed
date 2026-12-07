@@ -1803,6 +1803,9 @@ When to send	Когда отправлять
 The time of day the message goes out.	Время суток, в которое отправляется сообщение.
 Message	Сообщение
 What gets sent each day.	Что отправляется каждый день.
+# context: Inbox > Keep a streak going: a switch that sends TikTok's spark (the streak button in a chat's action bar) instead of the typed message (#626)
+Send a spark instead	Отправлять искру вместо этого
+Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.	Отправляет собственную искру TikTok, ту же, что кнопка серии в чате, вместо сообщения.
 Send it now	Отправить сейчас
 Sends today's message right away. The daily one then waits for tomorrow.	Отправляет сегодняшнее сообщение немедленно. Ежедневное сообщение затем ждёт до завтра.
 Turn on Keep a streak going first	Сначала включите «Поддерживать серию»

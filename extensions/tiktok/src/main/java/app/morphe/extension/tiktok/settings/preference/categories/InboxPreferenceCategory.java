@@ -533,6 +533,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 "What gets sent each day.",
                 Settings.AUTO_STREAK_MESSAGE
         ));
+        addPreference(new TogglePreference(
+                context,
+                "Send a spark instead",
+                "Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.",
+                Settings.AUTO_STREAK_SPARK
+        ));
         addPreference(new SendStreakNowPreference(context, refresh));
     }
 

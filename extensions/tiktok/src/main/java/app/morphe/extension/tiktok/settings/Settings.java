@@ -649,6 +649,9 @@ public class Settings extends BaseSettings {
             }).withRange(0, 24 * 60 - 1);
     public static final StringSetting AUTO_STREAK_MESSAGE = new StringSetting(
             "auto_streak_message", "🔥", false, Setting.parent(AUTO_STREAK));
+    /** Sends TikTok's own spark, the streak button's send in a chat, in place of the message (#626). */
+    public static final BooleanSetting AUTO_STREAK_SPARK = new BooleanSetting(
+            "auto_streak_spark", FALSE, false, Setting.parent(AUTO_STREAK));
     /**
      * Per-account recipient dispatch reservations and retries. Kept out
      * of backups: it describes one phone's sends, and a restore that carried it could stop

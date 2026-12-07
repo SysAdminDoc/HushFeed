@@ -441,6 +441,52 @@ final class StreakMessenger {
         BroadcastReceiver receiver = (BroadcastReceiver) type.getDeclaredConstructor().newInstance();
         Intent intent = new Intent().setClassName(context.getPackageName(), QUICK_REPLY_RECEIVER)
                 .putExtra(REPLY_EXTRA, replyLink(conversationId, text));
+        handOff(before, waitMillis, () -> {
+            receiver.onReceive(context, intent);
+            return true;
+        });
+    }
+
+    /** The light interaction the streak button in a chat sends: TikTok's spark. */
+    static final String SPARK = "spark_v1";
+
+    /** So a test can stand in for the send the patch fills in. */
+    interface LightInteraction {
+        boolean send(String conversationId, String name);
+    }
+
+    static volatile LightInteraction lightInteractionForTests;
+
+    /**
+     * Sends TikTok's spark into a chat the way the streak button in its action bar does (#626),
+     * on the main thread like the button, with the same check before it as a message.
+     */
+    static void spark(String conversationId, BeforeDispatch before, long waitMillis) throws Exception {
+        if (waitMillis <= 0) throw new IllegalStateException("No time left for the hand-off");
+        handOff(before, waitMillis, () -> {
+            LightInteraction stand = lightInteractionForTests;
+            return stand != null ? stand.send(conversationId, SPARK)
+                    : sendLightInteraction(null, conversationId, null, null, SPARK, 0L);
+        });
+    }
+
+    /**
+     * The chat action bar's own light interaction send, filled in by the patch: TikTok's light
+     * interaction service, the chat, the two kinds the button names, the name, and the time it
+     * reads, the phone's or the server's as the service says. False when there's no service.
+     * The parameters are laid out the way the send takes them, so the patch's copy reuses them.
+     */
+    static boolean sendLightInteraction(Object service, String conversationId, Object kind, Object action,
+                                        String name, long seconds) {
+        return false;
+    }
+
+    /** What runs on the main thread: true once it handed something over, false if nothing went. */
+    private interface Dispatch {
+        boolean run() throws Exception;
+    }
+
+    private static void handOff(BeforeDispatch before, long waitMillis, Dispatch dispatch) throws Exception {
         CountDownLatch done = new CountDownLatch(1);
         AtomicReference<Throwable> failure = new AtomicReference<>();
         AtomicBoolean claimed = new AtomicBoolean();
@@ -451,7 +497,10 @@ final class StreakMessenger {
                 // The worker may have waited behind account switching on this very thread.
                 before.check();
                 invoked.set(true);
-                receiver.onReceive(context, intent);
+                if (!dispatch.run()) {
+                    invoked.set(false);
+                    failure.set(new IllegalStateException("Nothing in TikTok took it"));
+                }
             } catch (Throwable thrown) {
                 failure.set(thrown);
             } finally {

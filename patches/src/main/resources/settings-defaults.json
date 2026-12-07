@@ -648,7 +648,8 @@
       "auto_streak_minute",
       "auto_streak_random",
       "auto_streak_latest_minute",
-      "auto_streak_message"
+      "auto_streak_message",
+      "auto_streak_spark"
     ],
     "Keep playing in the background": [
       "background_play",
@@ -1335,6 +1336,12 @@
       "key": "auto_streak_recipient",
       "type": "string",
       "default": ""
+    },
+    "auto_streak_spark": {
+      "field": "AUTO_STREAK_SPARK",
+      "key": "auto_streak_spark",
+      "type": "boolean",
+      "default": false
     },
     "automatic_clear_display": {
       "field": "AUTOMATIC_CLEAR_DISPLAY",

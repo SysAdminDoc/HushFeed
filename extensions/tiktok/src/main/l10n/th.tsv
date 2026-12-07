@@ -1668,6 +1668,9 @@ When to send	เวลาที่จะส่ง
 The time of day the message goes out.	ช่วงเวลาของวันที่ข้อความจะถูกส่งออกไป
 Message	ข้อความ
 What gets sent each day.	สิ่งที่จะถูกส่งในแต่ละวัน
+# context: Inbox > Keep a streak going: a switch that sends TikTok's spark (the streak button in a chat's action bar) instead of the typed message (#626)
+Send a spark instead	ส่งประกายไฟแทน
+Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.	ส่งประกายไฟของ TikTok เอง แบบเดียวกับที่ปุ่มสตรีคในแชตส่ง แทนข้อความ
 Send it now	ส่งเลยตอนนี้
 Sends today's message right away. The daily one then waits for tomorrow.	ส่งข้อความของวันนี้ทันที ข้อความประจำวันจะรอส่งอีกครั้งในวันพรุ่งนี้
 Turn on Keep a streak going first	เปิด "รักษาสตรีคไว้อย่างต่อเนื่อง" ก่อน

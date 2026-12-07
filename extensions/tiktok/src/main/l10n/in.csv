@@ -1636,6 +1636,8 @@ When to send,Kapan dikirim
 The time of day the message goes out.,Jam berapa pesan dikirim setiap hari.
 Message,Pesan
 What gets sent each day.,Yang dikirim setiap hari.
+Send a spark instead,Kirim percikan sebagai gantinya
+"Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.","Mengirim percikan milik TikTok, yang dikirim tombol streak di chat, sebagai pengganti pesan."
 Send it now,Kirim sekarang
 Sends today's message right away. The daily one then waits for tomorrow.,Mengirim pesan hari ini sekarang juga. Pesan harian lalu menunggu besok.
 Turn on Keep a streak going first,Nyalakan Pertahankan rentetan dulu

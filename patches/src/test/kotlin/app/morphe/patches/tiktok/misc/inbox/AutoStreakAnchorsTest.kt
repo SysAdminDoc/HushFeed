@@ -4,12 +4,19 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
+import app.morphe.util.addInstructionsWithLabels
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,6 +26,7 @@ private const val IM_SERVICE = "Lcom/ss/android/ugc/aweme/im/service/IIMService;
 private const val IM_START_TASK = "Lcom/ss/android/ugc/aweme/im/service/provider/IMService\$IdleTask;"
 private const val IM_SERVICE_IMPL = "Lcom/ss/android/ugc/aweme/im/service/provider/IMService;"
 private const val IM_PROXY = "Lcom/ss/android/ugc/aweme/im/IMProxyImpl;"
+private const val MESSENGER_STUB = "Lapp/morphe/extension/tiktok/inbox/StreakMessenger;"
 
 /**
  * Keep a streak going sends through TikTok's notification quick reply and starts TikTok's
@@ -115,6 +123,54 @@ class AutoStreakAnchorsTest {
                 }
             }
             assertEquals("$version: chat setters matched: $hits", 1, hits.size)
+        }
+    }
+
+    @Test
+    fun `the chat's spark button and the send it makes resolve on each build`() {
+        // Send a spark instead (#626) copies this button's own send into the extension.
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val names = setOf(ACTION_BAR_LIGHT_INTERACTION, LIGHT_INTERACTION_SERVICE)
+            val classes = HashMap<String, ClassDef>()
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            for (entry in container.dexEntryNames) {
+                for (classDef in container.getEntry(entry)!!.dexFile.classes) {
+                    if (classDef.type in names) classes.putIfAbsent(classDef.type, classDef)
+                }
+            }
+            val bar = classes[ACTION_BAR_LIGHT_INTERACTION] ?: error("$version: no chat action bar light interaction")
+            val clicks = bar.methods.filter { SparkButtonClickFingerprint.takes(it, bar) }
+            assertEquals("$version: spark button clicks matched", 1, clicks.size)
+
+            val spark = lightInteractionSendIn(clicks.single()) { classes[it] }.getOrElse {
+                throw AssertionError("$version: ${it.message}")
+            }
+            assertEquals("CONVERSATION", spark.kind.name)
+            assertEquals("ACTION_BAR_CLICK", spark.action.name)
+            assertEquals(
+                listOf("Ljava/lang/String;", spark.kind.type, spark.action.type, "Ljava/lang/String;", "J"),
+                spark.send.parameterTypes.map { it.toString() },
+            )
+            assertEquals(LIGHT_INTERACTION_SERVICE, spark.service.returnType)
+            assertEquals(spark.serverTime.definingClass, spark.serverClock.returnType)
+            // The service the send is made on is the one the button asks for, so both casts hold.
+            val service = classes[LIGHT_INTERACTION_SERVICE] ?: error("$version: no light interaction service")
+            assertTrue("$version: the service doesn't make the send", spark.send.definingClass in service.interfaces)
+            assertTrue("$version: the service doesn't tell the clock", spark.clock.definingClass in service.interfaces)
+
+            // The copy in the extension's stub, typed the way ART's verifier types it.
+            val stub = MutableMethod(ImmutableMethod(
+                MESSENGER_STUB, "sendLightInteraction",
+                listOf("Ljava/lang/Object;", "Ljava/lang/String;", "Ljava/lang/Object;", "Ljava/lang/Object;",
+                    "Ljava/lang/String;", "J").map { ImmutableMethodParameter(it, null, null) },
+                "Z", AccessFlags.STATIC.value, null, null,
+                ImmutableMethodImplementation(8, emptyList(), null, null),
+            )).apply { addInstructionsWithLabels(0, spark.bridge()) }
+            assertEquals("$version: the copied send", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(stub))
+            val sendCall = stub.implementation!!.instructions.single { it.opcode == Opcode.INVOKE_INTERFACE_RANGE }
+            assertEquals("$version: the send gets the stub's parameters", 1, (sendCall as RegisterRangeInstruction).startRegister)
+            assertEquals(7, sendCall.registerCount)
         }
     }
 

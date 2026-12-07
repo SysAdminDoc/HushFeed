@@ -2435,11 +2435,13 @@ Select every tab,Select every tab
 Selected,Selected
 Semi-bold,Semi-bold
 Send TikTok through a proxy,Send TikTok through a proxy
+Send a spark instead,Send a spark instead
 Send it now,Send it now
 Send links to another app,Send links to another app
 Sending feedback,Sending feedback
 Sending the message,Sending the message
 "Sends TikTok's feed, search, comments and other app traffic through the proxy below. Videos and LIVE streams still connect directly. Saves and short-link lookups from Hushfeed also connect directly, after their own address checks. Other apps aren't affected.","Sends TikTok's feed, search, comments and other app traffic through the proxy below. Videos and LIVE streams still connect directly. Saves and short-link lookups from Hushfeed also connect directly, after their own address checks. Other apps aren't affected."
+"Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.","Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message."
 "Sends at a different time each day, somewhere between When to send and Latest time.","Sends at a different time each day, somewhere between When to send and Latest time."
 "Sends one message a day to each person below at the time below, so your streaks keep going on days you don't open TikTok.","Sends one message a day to each person below at the time below, so your streaks keep going on days you don't open TikTok."
 Sends today's message right away. The daily one then waits for tomorrow.,Sends today's message right away. The daily one then waits for tomorrow.

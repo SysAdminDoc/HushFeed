@@ -1852,6 +1852,9 @@ When to send	وقت الإرسال
 The time of day the message goes out.	وقت اليوم الذي ترسل فيه الرسالة.
 Message	مراسلة
 What gets sent each day.	ما يتم إرساله كل يوم.
+# context: Inbox > Keep a streak going: a switch that sends TikTok's spark (the streak button in a chat's action bar) instead of the typed message (#626)
+Send a spark instead	إرسال شرارة بدلًا من ذلك
+Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.	يرسل شرارة تيك توك نفسها، التي يرسلها زر السلسلة في المحادثة، بدلًا من الرسالة.
 Send it now	أرسله الآن
 Sends today's message right away. The daily one then waits for tomorrow.	يرسل رسالة اليوم فورا. أما الرسالة اليومية فتنتظر حتى الغد.
 Turn on Keep a streak going first	اجعل الحفاظ على السلسلة يعمل أولاً

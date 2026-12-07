@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
@@ -20,6 +21,7 @@ import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
 import app.morphe.util.releaseResourceTable
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -106,6 +108,122 @@ internal fun readyLookupIn(method: Method): Result<ReadyLookup> {
     return Result.success(ReadyLookup(core, business, chat, sender))
 }
 
+internal const val ACTION_BAR_LIGHT_INTERACTION =
+    "Lcom/ss/android/ugc/aweme/im/actionbar/common/viewmodel/SocialActionBarLightInteractionViewModel;"
+internal const val LIGHT_INTERACTION_SERVICE =
+    "Lcom/ss/android/ugc/aweme/im/lightinteract/api/platform/service/ILightInteractionPlatformService;"
+
+/**
+ * A chat's action bar button press. The streak button sends its spark from here (#626), naming it
+ * spark_v1 when the button's config names nothing better. The class kept its name.
+ */
+internal object SparkButtonClickFingerprint : Fingerprint(
+    definingClass = ACTION_BAR_LIGHT_INTERACTION,
+    returnType = "V",
+    strings = listOf("spark_v1"),
+)
+
+/**
+ * The calls the button makes to send a light interaction: the service it sends on, the clock
+ * that says whether to stamp it with the phone's time or the server's, the two kinds it names
+ * (a chat, and a press of its action bar) and the send itself.
+ */
+internal class LightInteractionSend(
+    val service: MethodReference,
+    val spi: MethodReference,
+    val clock: MethodReference,
+    val serverClock: MethodReference,
+    val serverTime: MethodReference,
+    val kind: FieldReference,
+    val action: FieldReference,
+    val send: MethodReference,
+)
+
+/** The send in the button's press, or a message saying which part is missing. */
+internal fun lightInteractionSendIn(click: Method, classOf: (String) -> ClassDef?): Result<LightInteractionSend> {
+    fun missing(what: String) = Result.failure<LightInteractionSend>(IllegalStateException(what))
+    val instructions = click.implementation?.instructions?.toList() ?: return missing("the press has no body")
+    fun calls(vararg opcodes: Opcode) =
+        instructions.filter { it.opcode in opcodes }.mapNotNull { it.getReference<MethodReference>() }
+    val interfaceCalls = calls(Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE)
+    val staticCalls = calls(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE)
+    val sends = interfaceCalls.filter { call ->
+        val parameters = call.parameterTypes.map { it.toString() }
+        call.returnType == "V" && parameters.size == 5 && parameters[0] == "Ljava/lang/String;" &&
+            parameters[3] == "Ljava/lang/String;" && parameters[4] == "J"
+    }.distinctBy { it.toString() }
+    if (sends.size != 1) return missing("${sends.size} light interaction sends")
+    val send = sends.single()
+    val reads = instructions.filter { it.opcode == Opcode.SGET_OBJECT }.mapNotNull { it.getReference<FieldReference>() }
+    val kind = reads.firstOrNull { it.name == "CONVERSATION" && it.type == send.parameterTypes[1].toString() }
+        ?: return missing("no CONVERSATION kind")
+    val action = reads.firstOrNull { it.name == "ACTION_BAR_CLICK" && it.type == send.parameterTypes[2].toString() }
+        ?: return missing("no ACTION_BAR_CLICK kind")
+    val spi = staticCalls.firstOrNull {
+        it.name == "pluggableSpiForReal" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Class;")
+    } ?: return missing("no pluggableSpiForReal")
+    val clock = interfaceCalls.firstOrNull { it.name == "useLocalTime" && it.returnType == "Z" && it.parameterTypes.isEmpty() }
+        ?: return missing("no useLocalTime")
+    val serverTime = interfaceCalls.firstOrNull { it.name == "getServerTime" && it.returnType == "I" && it.parameterTypes.isEmpty() }
+        ?: return missing("no getServerTime")
+    val serverClock = staticCalls.firstOrNull { it.parameterTypes.isEmpty() && it.returnType == serverTime.definingClass }
+        ?: return missing("nothing hands over the server clock")
+    // The press asks its own getter for the service, which asks the service's companion.
+    val getter = calls(Opcode.INVOKE_VIRTUAL).firstOrNull {
+        it.definingClass == click.definingClass && it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE
+    } ?: return missing("no service getter")
+    val service = classOf(getter.definingClass)?.methods
+        ?.firstOrNull { it.name == getter.name && it.parameterTypes.isEmpty() && it.returnType == getter.returnType }
+        ?.implementation?.instructions
+        ?.filter { it.opcode == Opcode.INVOKE_STATIC }
+        ?.mapNotNull { it.getReference<MethodReference>() }
+        ?.firstOrNull { it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE }
+        ?: return missing("the service getter asks nothing for the service")
+    return Result.success(LightInteractionSend(service, spi, clock, serverClock, serverTime, kind, action, send))
+}
+
+/**
+ * The button's send as the body of the extension's `sendLightInteraction` stub, a static
+ * (Object, String, Object, Object, String, long) that answers whether it sent. The stub's
+ * parameters sit in the order the send takes them, so the copy ends in one range call over them,
+ * and before that they hold its working values. The stamp is in seconds, from the phone's clock
+ * when the service says so and from TikTok's server clock otherwise, as the button does.
+ */
+internal fun LightInteractionSend.bridge() = """
+    invoke-static {}, $service
+    move-result-object p0
+    if-eqz p0, :no_service
+    const-class p2, $LIGHT_INTERACTION_SERVICE
+    invoke-static {p2}, $spi
+    move-result-object p2
+    if-eqz p2, :server_time
+    check-cast p2, ${clock.definingClass}
+    invoke-interface {p2}, $clock
+    move-result p2
+    if-eqz p2, :server_time
+    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
+    move-result-wide p5
+    const-wide/16 p2, 0x3e8
+    div-long/2addr p5, p2
+    goto :send
+    :server_time
+    invoke-static {}, $serverClock
+    move-result-object p2
+    invoke-interface {p2}, $serverTime
+    move-result p2
+    int-to-long p5, p2
+    :send
+    check-cast p0, ${send.definingClass}
+    sget-object p2, $kind
+    sget-object p3, $action
+    invoke-interface/range {p0 .. p6}, $send
+    const/4 p0, 0x1
+    return p0
+    :no_service
+    const/4 p0, 0x0
+    return p0
+"""
+
 private fun Element.child(tag: String, attributes: Map<String, String>): Element {
     val element = ownerDocument.createElement(tag)
     attributes.forEach { (name, value) -> element.setAttribute(name, value) }
@@ -160,9 +278,9 @@ private val autoStreakManifestPatch = patch {
 @Suppress("unused")
 val autoStreakPatch = bytecodePatch(
     name = "Keep a streak going",
-    description = "Sends a daily message you choose to people you pick, at a time you set, so " +
-        "your message streaks keep going on days you don't open TikTok. Starts off. Turn it on in " +
-        "Hushfeed settings > Inbox.",
+    description = "Sends a daily message you choose, or TikTok's own spark, to people you pick, at " +
+        "a time you set, so your message streaks keep going on days you don't open TikTok. Starts " +
+        "off. Turn it on in Hushfeed settings > Inbox.",
 ) {
     category("Inbox")
     dependsOn(settingsPatch, sharedExtensionPatch, autoStreakManifestPatch)
@@ -199,6 +317,16 @@ val autoStreakPatch = bytecodePatch(
                 return p0
             """,
         )
+
+        // Send a spark instead (#626): the streak button's own send, copied into the stub. What
+        // the stub did before this is left behind as unreachable code.
+        val spark = lightInteractionSendIn(SparkButtonClickFingerprint.method) { classDefByOrNull(it) }.getOrElse {
+            throw PatchException("Keep a streak going: the chat's spark button changed, ${it.message}.")
+        }
+        val sendStub = mutableClassDefBy(MESSENGER).methods.singleOrNull {
+            it.name == "sendLightInteraction" && it.returnType == "Z"
+        } ?: throw PatchException("Keep a streak going: the extension has no sendLightInteraction to fill in.")
+        sendStub.addInstructionsWithLabels(0, spark.bridge())
 
         // Opening TikTok puts back an alarm a reboot or a force stop cleared, and sends a
         // message the alarm missed.

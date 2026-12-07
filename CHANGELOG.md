@@ -10,6 +10,7 @@ Every Hushfeed release, newest first.
 * New `Hushfeed menu in a LIVE's share panel` switch on the Playback page, under `LIVE buttons in the long-press menu`. It adds a Hushfeed menu row to the panel a full-screen LIVE's share button opens. The row shows the small window's menu (stream quality, Record, Copy username and Share) right over the room, so you don't have to shrink the LIVE first. It starts off and needs `LIVE controls` patched (#554).
 * Three new switches for comments and sharing (#622). `Hide the heart on comments` takes the heart and its number off each comment and reply, and `Hide the comment bar` takes the Add comment bar off the bottom of the comments. `Keep Repost` keeps Repost in the Share via row when `Hide sharing apps` is on, so only the apps go.
 * `Search in Add to collection` puts a search field at the top of the Add to collection sheet. Type a word and the sheet shows the collections with that word in their name. It starts off and sits under Hushfeed settings > App, next to `Dark Favorites popup` (#623).
+* `Send a spark instead` has `Keep a streak going` send TikTok's own spark, the one the streak button in a chat sends, in place of your message. It starts off and sits under the streak settings in Hushfeed settings > Inbox (#626).
 
 ### Changes
 

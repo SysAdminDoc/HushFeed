@@ -1665,6 +1665,9 @@ When to send	Cuándo enviar
 The time of day the message goes out.	La hora del día a la que sale el mensaje.
 Message	Mensaje
 What gets sent each day.	Lo que se envía cada día.
+# context: Inbox > Keep a streak going: a switch that sends TikTok's spark (the streak button in a chat's action bar) instead of the typed message (#626)
+Send a spark instead	Enviar una chispa en su lugar
+Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.	Envía la chispa propia de TikTok, la que envía el botón de racha en un chat, en lugar del mensaje.
 Send it now	Enviar ahora
 Sends today's message right away. The daily one then waits for tomorrow.	Envía el mensaje de hoy ahora mismo. El diario espera entonces a mañana.
 Turn on Keep a streak going first	Activa primero Mantener una racha

@@ -2288,6 +2288,8 @@ Watch history was imported for the account that chose the file. Switch back to s
 "WebP, exactly as TikTok sent it",WebP，与 TikTok 发送的完全相同
 What TikTok gets,TikTok 得到什么
 What gets sent each day.,每天发送什么.
+Send a spark instead,改为发送火花
+"Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.",发送 TikTok 自己的火花，即聊天中连续互动按钮发送的那种，代替消息.
 What's new,有什么新消息
 "When Copy link gives a short vt.tiktok.com or vm.tiktok.com link, Hushfeed opens it once in the background to find the full video link and copies that instead. TikTok sees that visit, and it connects directly even when a proxy is on. Links you send to another app go out as they were.",当“复制链接”提供简短的 vt.tiktok.com 或 vm.tiktok.com 链接时，Hushfeed 在后台打开一次以找到完整的视频链接并复制该链接。 TikTok 看到该访问，即使代理打开，它也会直接连接。你发送到另一个应用程序的链接将按原样消失.
 "When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.",当 TikTok 处于深色模式时，你通过按住“收藏夹”按钮获得的收藏列表也是深色的，而不是白色的.

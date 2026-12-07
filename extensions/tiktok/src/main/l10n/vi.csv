@@ -2476,6 +2476,8 @@ Watch history was imported for the account that chose the file. Switch back to s
 "WebP, exactly as TikTok sent it","WebP, giữ nguyên bản gốc từ TikTok"
 What TikTok gets,Dữ liệu mà TikTok nhận được
 What gets sent each day.,Dữ liệu được gửi đi mỗi ngày.
+Send a spark instead,Gửi tia lửa thay thế
+"Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.","Gửi tia lửa của chính TikTok, giống nút chuỗi trong cuộc trò chuyện, thay cho tin nhắn."
 What's new,Có gì mới
 "When Copy link gives a short vt.tiktok.com or vm.tiktok.com link, Hushfeed opens it once in the background to find the full video link and copies that instead. TikTok sees that visit, and it connects directly even when a proxy is on. Links you send to another app go out as they were.","Khi tính năng Sao chép liên kết trả về liên kết rút gọn dạng vt.tiktok.com hoặc vm.tiktok.com, Hushfeed sẽ tự động mở ngầm một lần để tìm liên kết video đầy đủ và sao chép liên kết đó thay thế. TikTok sẽ ghi nhận lượt truy cập này và kết nối trực tiếp ngay cả khi đang bật proxy. Các liên kết bạn gửi sang ứng dụng khác được giữ nguyên bản gốc."
 "When TikTok is in dark mode, the list of collections you get by holding the Favorites button is dark too instead of white.","Khi TikTok ở chế độ tối, danh sách bộ sưu tập mở ra khi nhấn giữ nút Mục yêu thích cũng hiển thị màu tối thay vì màu trắng."

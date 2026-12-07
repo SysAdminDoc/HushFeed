@@ -375,6 +375,120 @@ public class StoryOverLiveTest {
         assertTrue(opener.taps.isEmpty());
     }
 
+    /** Kotlin's Lazy as R8 leaves it: renamed, with isInitialized and getValue kept. */
+    public static final class Lazy {
+        private final Object value;
+        private boolean made;
+        int reads;
+
+        Lazy(Object value, boolean made) {
+            this.value = value;
+            this.made = made;
+        }
+
+        public boolean isInitialized() {
+            return made;
+        }
+
+        public Object getValue() {
+            reads++;
+            made = true;
+            return value;
+        }
+    }
+
+    /**
+     * 48.1.3's AvatarControllerVM (#636): R8 inlined the state machine's getter, so the machine
+     * is only behind a Lazy field, between Lazies of plain maps and a LiveData.
+     */
+    static final class InlinedVM extends ViewModel {
+        private final String key = "avatar";
+        private final Lazy rings = new Lazy(new HashMap<>(), true);
+        private final Lazy unmade = new Lazy(new Machine(), false);
+        private final Lazy machine;
+
+        InlinedVM(Machine machine) {
+            this.machine = new Lazy(machine, true);
+        }
+
+        Map<Object, Object> rings() {
+            return new HashMap<>();
+        }
+    }
+
+    static final class InlinedDelegate {
+        final InlinedVM model;
+
+        InlinedDelegate(Machine machine) {
+            model = new InlinedVM(machine);
+        }
+
+        String uid() {
+            return "story-creator";
+        }
+
+        InlinedVM model() {
+            return model;
+        }
+    }
+
+    public static final class InlinedPicture extends View {
+        private final Map<Business, Object> active;
+        final Machine machine = new Machine();
+        final InlinedDelegate delegate = new InlinedDelegate(machine);
+
+        InlinedPicture(Map<Business, Object> active) {
+            super(RuntimeEnvironment.getApplication());
+            this.active = active;
+        }
+
+        private InlinedDelegate getAvatarDelegate() {
+            return delegate;
+        }
+
+        public Map<Business, Object> getCurrentActiveBusiness() {
+            return active;
+        }
+
+        public String getUid() {
+            return "story-creator";
+        }
+    }
+
+    @Test public void theStoryIsFoundBehindTheViewModelsLazyWhenItsGetterIsGone() {
+        Settings.OPEN_STORY_OVER_LIVE.save(true);
+        Map<Business, Object> active = new EnumMap<>(Business.class);
+        active.put(Business.LIVE, new Object());
+        InlinedPicture picture = new InlinedPicture(active);
+        picture.machine.add("ring", new Candidate(Business.LIVE, new Object(), 1),
+                new Candidate(Business.STORY, new UnseenStory(opener), 3));
+
+        assertTrue("the first tap opens the Story", StoryOverLive.openStory(picture.getCurrentActiveBusiness(), picture));
+        assertEquals(1, opener.taps.size());
+        assertSame(picture, opener.taps.get(0));
+        assertFalse("the second tap goes to the LIVE", StoryOverLive.openStory(picture.getCurrentActiveBusiness(), picture));
+
+        StoryOverLive.reset();
+        assertTrue("the Inbox picture too", StoryOverLive.openChatStory(picture));
+        assertEquals(2, opener.taps.size());
+        assertEquals("a Lazy that hasn't made its value is never made here", 0, picture.delegate.model.unmade.reads);
+    }
+
+    @Test public void aMachineLazyThatIsNotMadeYetLeavesTheTapToTikTok() throws Exception {
+        Settings.OPEN_STORY_OVER_LIVE.save(true);
+        Map<Business, Object> active = new EnumMap<>(Business.class);
+        active.put(Business.LIVE, new Object());
+        InlinedPicture picture = new InlinedPicture(active);
+        picture.machine.add("ring", new Candidate(Business.LIVE, new Object(), 1),
+                new Candidate(Business.STORY, new UnseenStory(opener), 3));
+        picture.delegate.model.machine.made = false;
+
+        assertNull(StoryOverLive.rankedOutStoryOpener(picture));
+        assertFalse(StoryOverLive.openStory(active, picture));
+        assertEquals(0, picture.delegate.model.machine.reads);
+        assertTrue(opener.taps.isEmpty());
+    }
+
     @Test public void withoutAStoryCandidateOrItsOpenerTheLiveOpens() throws Exception {
         Settings.OPEN_STORY_OVER_LIVE.save(true);
         Map<Business, Object> active = new EnumMap<>(Business.class);

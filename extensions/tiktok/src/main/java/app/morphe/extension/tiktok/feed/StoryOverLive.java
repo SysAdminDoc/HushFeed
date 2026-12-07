@@ -44,7 +44,8 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>The enum and the story state are renamed every build, so both are found by what they hold:
  * the enum constants keep their names, and the state's opener is its one field that is a
  * View.OnClickListener. The state machine is the view model's getter whose type keeps its
- * candidates in ConcurrentHashMaps, and the candidate lists are the map whose values are lists.
+ * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.1.3) the field,
+ * a Kotlin Lazy, it read. The candidate lists are the map whose values are lists.
  */
 public final class StoryOverLive {
     private static final String LIVE = "LIVE";
@@ -179,6 +180,7 @@ public final class StoryOverLive {
         Object model = modelGetter == null ? null : modelGetter.invoke(delegate);
         Method machineGetter = model == null ? null : getterReturning(model.getClass(), StoryOverLive::keepsConcurrentMaps);
         Object machine = machineGetter == null ? null : machineGetter.invoke(model);
+        if (machine == null && model != null) machine = machineInFields(model);
         if (machine == null) return null;
         for (Field field : instanceFields(machine.getClass())) {
             Object value = field.get(machine);
@@ -199,6 +201,42 @@ public final class StoryOverLive {
             }
         }
         return null;
+    }
+
+    /**
+     * The state machine when the view model has no getter for it (#636): 48.1.3's R8 inlined
+     * that getter, so the machine is only in a field, behind a Kotlin Lazy. A field holding it
+     * straight counts too. A Lazy is read only once it has made its value, so nothing is built
+     * here, and only a value that keeps ConcurrentHashMaps is taken.
+     */
+    static Object machineInFields(Object model) throws ReflectiveOperationException {
+        for (Field field : instanceFields(model.getClass())) {
+            Object value = field.get(model);
+            if (value == null) continue;
+            if (keepsConcurrentMaps(value.getClass())) return value;
+            Object made = madeLazyValue(value);
+            if (made != null && keepsConcurrentMaps(made.getClass())) return made;
+        }
+        return null;
+    }
+
+    /**
+     * What a Kotlin Lazy (renamed every build, but its isInitialized and getValue keep their
+     * names) holds once made, or null for anything else or a Lazy that hasn't made it yet.
+     */
+    private static Object madeLazyValue(Object holder) throws ReflectiveOperationException {
+        Method made = null;
+        Method value = null;
+        for (Method method : holder.getClass().getMethods()) {
+            if (Modifier.isStatic(method.getModifiers()) || method.getParameterTypes().length != 0) continue;
+            if ("isInitialized".equals(method.getName()) && method.getReturnType() == boolean.class) made = method;
+            else if ("getValue".equals(method.getName()) && method.getReturnType() == Object.class) value = method;
+        }
+        if (made == null || value == null) return null;
+        made.setAccessible(true);
+        if (!Boolean.TRUE.equals(made.invoke(holder))) return null;
+        value.setAccessible(true);
+        return value.invoke(holder);
     }
 
     /** The first View.OnClickListener among a state's fields, its superclasses' included. */

@@ -147,8 +147,10 @@ public class SettingsSearchMembersTest {
     }
 
     @Test public void aBoxOfAnAbsentPatchIsNotFound() throws Exception {
-        // The Right column row exists only with the video overlays patch.
+        // The Right column row exists only with the video overlays patch, or with TikTok Lite's
+        // feed overlays (#628), which get the same hides on their own feed cells.
         statusField("videoOverlaysEnabled").setBoolean(null, false);
+        statusField("liteFeedOverlaysEnabled").setBoolean(null, false);
         TikTokPreferenceFragment search = attachSearch();
         assertEquals(null, memberResult(search, "Counts under the buttons", ROW));
     }

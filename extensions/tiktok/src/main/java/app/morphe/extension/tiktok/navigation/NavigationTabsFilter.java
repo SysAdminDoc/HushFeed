@@ -7,7 +7,6 @@ package app.morphe.extension.tiktok.navigation;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Collections;
-import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -55,8 +54,12 @@ public final class NavigationTabsFilter {
         return filterBottomTabs(tabs);
     }
 
-    /** Tab item classes that keep their tag in a field rather than behind a getter, by field name. */
-    private static final Map<Class<?>, String> TAG_FIELDS = new ConcurrentHashMap<>();
+    /**
+     * Tab item classes that keep their tag in a field rather than behind a getter, by field name.
+     * Typed as the concurrent map so putIfAbsent is ConcurrentMap's (API 1), not Map's default
+     * method, which Android 6 doesn't have.
+     */
+    private static final ConcurrentHashMap<Class<?>, String> TAG_FIELDS = new ConcurrentHashMap<>();
 
     private static void rememberTagField(List<?> tabs, String tagField) {
         if (tabs == null || tagField == null) return;

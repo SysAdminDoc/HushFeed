@@ -3932,3 +3932,21 @@ Likes today: %1$d, follows: %2$d	ถูกใจวันนี้: %1$d ติ�
 %1$d of %2$d follows today	ติดตามวันนี้ %1$d จาก %2$d
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	รอสักครู่ก่อนถูกใจหรือติดตามครั้งถัดไป
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	เวลาต่างกันสำหรับแต่ละแชท
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	แต่ละแชทจะได้เวลาสุ่มของตัวเองในช่วงเวลา ข้อความจะได้ไม่ส่งออกไปพร้อมกันทั้งหมด
+A different message for each chat	ข้อความต่างกันสำหรับแต่ละแชท
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	เลือกข้อความวันละหนึ่งข้อความให้แต่ละแชทจากบรรทัดในข้อความ ใส่แต่ละข้อความไว้คนละบรรทัด
+Add built-in messages	เพิ่มข้อความในตัว
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	เพิ่มข้อความอีโมจิสั้นๆ ที่มากับ Hushfeed เข้าไปในตัวเลือก
+Missed messages	ข้อความที่พลาด
+Each try that didn't go through, newest first, with the chat and why.	ทุกครั้งที่ส่งไม่สำเร็จ ล่าสุดก่อน พร้อมแชทและสาเหตุ
+Nothing was missed	ไม่มีอะไรพลาด
+Try %1$d of %2$d.	ครั้งที่ %1$d จาก %2$d
+No more tries that day.	วันนั้นไม่มีการลองอีกแล้ว
+The chat didn't turn up on this account.	ไม่พบแชทนี้ในบัญชีนี้
+Nobody was signed in to TikTok.	ไม่มีใครลงชื่อเข้าใช้ TikTok
+A different account was signed in.	มีบัญชีอื่นลงชื่อเข้าใช้อยู่
+TikTok's messages didn't start in time.	ข้อความของ TikTok ไม่เริ่มทันเวลา
+TikTok may have taken it. Delivery isn't confirmed.	TikTok อาจรับไปแล้ว แต่ยังยืนยันการส่งถึงไม่ได้
+TikTok didn't take the message.	TikTok ไม่รับข้อความ

@@ -3932,3 +3932,21 @@ Likes today: %1$d, follows: %2$d	Likes heute: %1$d, Follows: %2$d
 %1$d of %2$d follows today	%1$d von %2$d Follows heute
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	Warte kurz vor dem nächsten Like oder Folgen
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	Eine andere Uhrzeit für jeden Chat
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	Jeder Chat bekommt im Zeitfenster eine eigene zufällige Uhrzeit, damit die Nachrichten nicht alle auf einmal rausgehen.
+A different message for each chat	Eine andere Nachricht für jeden Chat
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	Wählt für jeden Chat einmal am Tag eine Nachricht aus den Zeilen in „Nachricht“. Schreib jede Nachricht in eine eigene Zeile.
+Add built-in messages	Mitgelieferte Nachrichten hinzufügen
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	Fügt ein paar kurze Emoji-Nachrichten, die bei Hushfeed dabei sind, zu denen hinzu, aus denen gewählt wird.
+Missed messages	Verpasste Nachrichten
+Each try that didn't go through, newest first, with the chat and why.	Jeder Versuch, der nicht geklappt hat, der neueste zuerst, mit Chat und Grund.
+Nothing was missed	Nichts wurde verpasst
+Try %1$d of %2$d.	Versuch %1$d von %2$d.
+No more tries that day.	An dem Tag keine weiteren Versuche.
+The chat didn't turn up on this account.	Der Chat war in diesem Konto nicht zu finden.
+Nobody was signed in to TikTok.	Niemand war bei TikTok angemeldet.
+A different account was signed in.	Ein anderes Konto war angemeldet.
+TikTok's messages didn't start in time.	TikToks Nachrichten sind nicht rechtzeitig gestartet.
+TikTok may have taken it. Delivery isn't confirmed.	TikTok hat sie vielleicht angenommen. Die Zustellung ist nicht bestätigt.
+TikTok didn't take the message.	TikTok hat die Nachricht nicht angenommen.

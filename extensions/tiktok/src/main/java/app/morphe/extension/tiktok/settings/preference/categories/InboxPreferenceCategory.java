@@ -22,6 +22,7 @@ import app.morphe.extension.tiktok.settings.preference.ClearActivityLogPreferenc
 import app.morphe.extension.tiktok.settings.preference.ClearKeptMessagesPreference;
 import app.morphe.extension.tiktok.settings.preference.ClockTimePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
+import app.morphe.extension.tiktok.settings.preference.MissedStreakPreference;
 import app.morphe.extension.tiktok.settings.preference.NoticeKindChecklistPreference;
 import app.morphe.extension.tiktok.settings.preference.RebuildMessageSearchPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
@@ -527,6 +528,15 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         latest.setOnPreferenceChangeListener(timeMoved);
         addPreference(latest);
 
+        TogglePreference eachTime = new TogglePreference(
+                context,
+                "A different time for each chat",
+                "Each chat gets a random time of its own in the window, so the messages don't all go out at once.",
+                Settings.AUTO_STREAK_RANDOM_EACH
+        );
+        eachTime.setOnPreferenceChangeListener(timeMoved);
+        addPreference(eachTime);
+
         addPreference(new InputTextPreference(
                 context,
                 "Message",
@@ -535,11 +545,24 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         ));
         addPreference(new TogglePreference(
                 context,
+                "A different message for each chat",
+                "Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.",
+                Settings.AUTO_STREAK_MIX
+        ));
+        addPreference(new TogglePreference(
+                context,
+                "Add built-in messages",
+                "Adds a few short emoji messages that come with Hushfeed to the ones it picks from.",
+                Settings.AUTO_STREAK_BUILT_IN
+        ));
+        addPreference(new TogglePreference(
+                context,
                 "Send a spark instead",
                 "Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.",
                 Settings.AUTO_STREAK_SPARK
         ));
         addPreference(new SendStreakNowPreference(context, refresh));
+        addPreference(new MissedStreakPreference(context));
     }
 
     private void addKeepUnsentRows(Context context) {

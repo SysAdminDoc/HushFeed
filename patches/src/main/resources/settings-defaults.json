@@ -648,7 +648,10 @@
       "auto_streak_minute",
       "auto_streak_random",
       "auto_streak_latest_minute",
+      "auto_streak_random_each",
       "auto_streak_message",
+      "auto_streak_mix",
+      "auto_streak_built_in",
       "auto_streak_spark"
     ],
     "Keep playing in the background": [
@@ -1303,6 +1306,12 @@
       "type": "boolean",
       "default": false
     },
+    "auto_streak_built_in": {
+      "field": "AUTO_STREAK_BUILT_IN",
+      "key": "auto_streak_built_in",
+      "type": "boolean",
+      "default": false
+    },
     "auto_streak_latest_minute": {
       "field": "AUTO_STREAK_LATEST_MINUTE",
       "key": "auto_streak_latest_minute",
@@ -1325,9 +1334,21 @@
       "minimum": 0,
       "maximum": 1439
     },
+    "auto_streak_mix": {
+      "field": "AUTO_STREAK_MIX",
+      "key": "auto_streak_mix",
+      "type": "boolean",
+      "default": false
+    },
     "auto_streak_random": {
       "field": "AUTO_STREAK_RANDOM",
       "key": "auto_streak_random",
+      "type": "boolean",
+      "default": false
+    },
+    "auto_streak_random_each": {
+      "field": "AUTO_STREAK_RANDOM_EACH",
+      "key": "auto_streak_random_each",
       "type": "boolean",
       "default": false
     },

@@ -644,7 +644,10 @@
       "AUTO_STREAK_MINUTE",
       "AUTO_STREAK_RANDOM",
       "AUTO_STREAK_LATEST_MINUTE",
+      "AUTO_STREAK_RANDOM_EACH",
       "AUTO_STREAK_MESSAGE",
+      "AUTO_STREAK_MIX",
+      "AUTO_STREAK_BUILT_IN",
       "AUTO_STREAK_SPARK"
     ],
     "Keep playing in the background": [
@@ -1080,6 +1083,7 @@
     "LAUNCHER_SHORTCUTS_REMOVED": "Runtime state or legacy migration data; not a configurable feature default.",
     "REMOTE_CONFIG_STAMP": "Runtime state or legacy migration data; not a configurable feature default.",
     "AUTO_STREAK_STATE": "Runtime state or legacy migration data; not a configurable feature default.",
+    "AUTO_STREAK_MISSED": "Runtime state or legacy migration data; not a configurable feature default.",
     "AMOLED_SWITCH_BUILT_IN": "Runtime state or legacy migration data; not a configurable feature default.",
     "LIVE_ROOM_INFO_COLLAPSED": "Runtime state or legacy migration data; not a configurable feature default.",
     "FEED_NAVIGATION_OBSERVED_TABS": "Runtime state or legacy migration data; not a configurable feature default.",

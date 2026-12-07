@@ -64,6 +64,7 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_LATEST_MINUTE.resetToDefault();
         Settings.AUTO_STREAK_MESSAGE.resetToDefault();
         Settings.AUTO_STREAK_SPARK.resetToDefault();
+        resetMixAndLog();
         StreakMessenger.lightInteractionForTests = null;
         Settings.AUTO_STREAK_STATE.resetToDefault();
         PushQuickActionReceiver.RECEIVED.clear();
@@ -93,9 +94,17 @@ public class AutoStreakTest {
         Settings.AUTO_STREAK_LATEST_MINUTE.resetToDefault();
         Settings.AUTO_STREAK_MESSAGE.resetToDefault();
         Settings.AUTO_STREAK_SPARK.resetToDefault();
+        resetMixAndLog();
         StreakMessenger.lightInteractionForTests = null;
         Settings.AUTO_STREAK_STATE.resetToDefault();
         ReflectionHelpers.setStaticField(Setting.class, "pausedForProcess", false);
+    }
+
+    private static void resetMixAndLog() {
+        Settings.AUTO_STREAK_RANDOM_EACH.resetToDefault();
+        Settings.AUTO_STREAK_MIX.resetToDefault();
+        Settings.AUTO_STREAK_BUILT_IN.resetToDefault();
+        Settings.AUTO_STREAK_MISSED.resetToDefault();
     }
 
     private static void resetProcessState() {
@@ -165,20 +174,43 @@ public class AutoStreakTest {
         assertEquals(at(2026, Calendar.OCTOBER, 1, 12, 0), AutoStreak.nextAlarm(state, afternoon, NOON));
     }
 
+    /**
+     * #637: four tries a quarter of an hour apart all fell in the hour after the time, so a phone
+     * asleep or offline for that hour missed the day. Each wait now doubles, up to four hours.
+     */
     @Test public void aLateMessageRetriesUntilTheDaysTriesRunOut() {
         long late = at(2026, Calendar.SEPTEMBER, 30, 12, 20);
         AutoStreak.State state = active(at(2026, Calendar.SEPTEMBER, 29, 8, 0));
         assertTrue(AutoStreak.isDue(state, late, NOON));
         state.tryDay = "2026-09-30";
-        for (int tries = 0; tries < AutoStreak.TRIES_PER_DAY; tries++) {
+        int[] waits = {15, 15, 30, 60, 120, 240};
+        assertEquals(waits.length, AutoStreak.TRIES_PER_DAY);
+        long minute = 60_000L;
+        long span = 0;
+        for (int tries = 0; tries < waits.length; tries++) {
             state.tries = tries;
-            assertEquals(late + AutoStreak.RETRY_MILLIS, AutoStreak.nextAlarm(state, late, NOON));
+            assertEquals("the wait after " + tries + " tries",
+                    late + waits[tries] * minute, AutoStreak.nextAlarm(state, late, NOON));
+            if (tries > 0) span += waits[tries];
         }
+        assertTrue("the day's tries cover " + span + " minutes", span > 6 * 60);
         state.tries = AutoStreak.TRIES_PER_DAY;
         assertEquals(at(2026, Calendar.OCTOBER, 1, 12, 0), AutoStreak.nextAlarm(state, late, NOON));
         // Yesterday's tries are not today's.
         state.tryDay = "2026-09-29";
         assertEquals(late + AutoStreak.RETRY_MILLIS, AutoStreak.nextAlarm(state, late, NOON));
+    }
+
+    /** A wait that would run past midnight gives way to tomorrow's own time, which isn't late. */
+    @Test public void aRetryThatWouldFallTomorrowWaitsForTomorrowsTime() {
+        int ten = 22 * 60;
+        long late = at(2026, Calendar.SEPTEMBER, 30, 23, 0);
+        AutoStreak.State state = active(at(2026, Calendar.SEPTEMBER, 29, 8, 0));
+        state.tryDay = "2026-09-30";
+        state.tries = 1;
+        assertEquals(late + 15 * 60_000L, AutoStreak.nextAlarm(state, late, ten));
+        state.tries = 4;
+        assertEquals(at(2026, Calendar.OCTOBER, 1, 22, 0), AutoStreak.nextAlarm(state, late, ten));
     }
 
     @Test public void runsThatNeverReachARecipientStillEndTheDaysRetries() {
@@ -188,7 +220,7 @@ public class AutoStreakTest {
         AutoStreak.State state = active(at(2026, Calendar.SEPTEMBER, 29, 8, 0));
         state.tryDay = "2026-09-30";
         state.tries = 2 * AutoStreak.TRIES_PER_DAY - 1;
-        assertEquals(late + AutoStreak.RETRY_MILLIS, AutoStreak.nextAlarm(state, late, NOON));
+        assertEquals(late + AutoStreak.LONGEST_RETRY_MILLIS, AutoStreak.nextAlarm(state, late, NOON));
         state.tries = 2 * AutoStreak.TRIES_PER_DAY;
         assertEquals(at(2026, Calendar.OCTOBER, 1, 12, 0), AutoStreak.nextAlarm(state, late, NOON));
     }
@@ -893,6 +925,162 @@ public class AutoStreakTest {
         assertEquals("Found First in your chats.\nFound Second in your chats.",
                 AutoStreak.recipientNote(context, "friend.one,@Friend.Two,FRIEND.ONE"));
         assertTrue(AutoStreak.recipientNote(context, "friend.one,missing").contains("@missing"));
+    }
+
+    // #637: Missed messages, a message per chat and a time per chat.
+
+    @Test public void aMissedTryIsKeptWithTheChatAndWhyAndTheReportLeavesTheChatOut() throws Exception {
+        contacts("200", "100", "friend.one", "First");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one,stranger");
+        assertNull(AutoStreak.missedText(context));
+
+        sendNow();
+
+        assertEquals(List.of("0:1:100:200"), receivedChats());
+        String missed = AutoStreak.missedText(context);
+        assertNotNull(missed);
+        assertTrue(missed, missed.contains(", @stranger\nThe chat didn't turn up on this account. Try 1 of 6."));
+        assertFalse("a chat that got its message isn't missed: " + missed, missed.contains("friend.one"));
+        String report = String.join("\n", AutoStreak.Report.INSTANCE.lines());
+        assertTrue(report, report.contains("Missed tries kept: 1"));
+        assertTrue(report, report.contains("Missed: 2026-09-30 09:00 NOT_FOUND, try 1"));
+        assertFalse(report, report.contains("stranger"));
+    }
+
+    @Test public void theDaysLastTrySaysSoAndTheListKeepsOnlyTheNewest() throws Exception {
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one");
+        StreakMessenger.readyForTests = false;
+        AutoStreak.nowForTests = at(2026, Calendar.SEPTEMBER, 30, 13, 0);
+        AutoStreak.State state = active(0);
+        state.owner = "200";
+        AutoStreak.RecipientState record = state.record("friend.one");
+        record.tryDay = "2026-09-30";
+        record.tries = AutoStreak.TRIES_PER_DAY - 1;
+        Settings.AUTO_STREAK_STATE.save(state.format());
+        contacts("200", "100", "friend.one", "First");
+        org.json.JSONArray full = new org.json.JSONArray();
+        for (int i = 0; i < AutoStreak.MISSED_KEPT; i++) {
+            full.put(new org.json.JSONArray().put(at(2026, Calendar.SEPTEMBER, 29, 12, 0) - i * 60_000L)
+                    .put("@old." + i).put("FAILED").put(1));
+        }
+        Settings.AUTO_STREAK_MISSED.save(full.toString());
+
+        assertEquals(AutoStreak.Result.NOT_READY, attemptOnWorker(true, false));
+
+        String missed = AutoStreak.missedText(context);
+        String newest = "@friend.one\nTikTok's messages didn't start in time. Try 6 of 6. No more tries that day.";
+        assertTrue(missed, missed.contains(newest));
+        assertTrue("the newest comes first: " + missed, missed.indexOf(newest) < missed.indexOf("@old.0"));
+        assertEquals(AutoStreak.MISSED_KEPT, AutoStreak.missed().length());
+        assertFalse("the oldest made room", missed.contains("@old." + (AutoStreak.MISSED_KEPT - 1)));
+        assertTrue(missed.contains("@old." + (AutoStreak.MISSED_KEPT - 2) + "\nTikTok didn't take the message. Try 1 of 6."));
+        assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
+    }
+
+    @Test public void eachChatGetsALineOfMessagePickedForItAndTheDay() throws Exception {
+        contacts("200", "100", "friend.one", "First");
+        contacts("200", "300", "friend.two", "Second");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one,friend.two");
+        Settings.AUTO_STREAK_MESSAGE.save(" hi \nhey\n\nyo\nhey");
+        assertEquals("off, the message goes as typed", "hi \nhey\n\nyo\nhey", AutoStreak.message("friend.one", "2026-09-30"));
+
+        Settings.AUTO_STREAK_MIX.save(true);
+        assertEquals(List.of("hi", "hey", "yo"), AutoStreak.messageChoices());
+        java.util.Set<String> days = new java.util.HashSet<>();
+        java.util.Set<String> chats = new java.util.HashSet<>();
+        Calendar day = Calendar.getInstance();
+        day.clear();
+        day.set(2026, Calendar.JANUARY, 1, 12, 0);
+        for (int i = 0; i < 30; i++) {
+            String name = AutoStreak.day(day.getTimeInMillis());
+            String picked = AutoStreak.message("friend.one", name);
+            assertTrue(picked, AutoStreak.messageChoices().contains(picked));
+            assertEquals("a retry sends the same one", picked, AutoStreak.message("friend.one", name));
+            days.add(picked);
+            for (int chat = 0; chat < 10; chat++) chats.add(AutoStreak.message("chat." + chat, name));
+            day.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        assertEquals("every line comes up over a month", 3, days.size());
+        assertEquals(3, chats.size());
+
+        Settings.AUTO_STREAK_BUILT_IN.save(true);
+        assertEquals(3 + AutoStreak.BUILT_IN_MESSAGES.size(), AutoStreak.messageChoices().size());
+        Settings.AUTO_STREAK_MESSAGE.save("");
+        assertEquals(AutoStreak.BUILT_IN_MESSAGES, AutoStreak.messageChoices());
+        Settings.AUTO_STREAK_BUILT_IN.save(false);
+        assertEquals(List.of("🔥"), AutoStreak.messageChoices());
+
+        Settings.AUTO_STREAK_MESSAGE.save("hi\nhey\nyo");
+        sendNow();
+        assertEquals(List.of(AutoStreak.message("friend.one", "2026-09-30"),
+                AutoStreak.message("friend.two", "2026-09-30")), receivedTexts());
+        assertEquals("only the chats picked get a message", List.of("0:1:100:200", "0:1:200:300"), receivedChats());
+    }
+
+    @Test public void eachChatsOwnTimeSendsOnlyThatChatAndTheAlarmMovesToTheNext() throws Exception {
+        contacts("200", "100", "friend.one", "First");
+        contacts("200", "300", "friend.two", "Second");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("friend.one,friend.two");
+        Settings.AUTO_STREAK_MINUTE.save(16 * 60);
+        Settings.AUTO_STREAK_RANDOM.save(true);
+        Settings.AUTO_STREAK_LATEST_MINUTE.save(20 * 60);
+
+        AutoStreak.Times shared = AutoStreak.times();
+        assertEquals("off, every chat has the day's one time", shared.minuteOn("2026-09-30"),
+                shared.forChat("friend.one").minuteOn("2026-09-30"));
+        Settings.AUTO_STREAK_RANDOM_EACH.save(true);
+        AutoStreak.Times times = AutoStreak.times();
+        int differ = 0;
+        Calendar day = Calendar.getInstance();
+        day.clear();
+        day.set(2026, Calendar.JANUARY, 1, 12, 0);
+        for (int i = 0; i < 60; i++) {
+            String name = AutoStreak.day(day.getTimeInMillis());
+            int one = times.forChat("friend.one").minuteOn(name);
+            assertTrue(one >= 16 * 60 && one <= 20 * 60);
+            if (one != times.forChat("friend.two").minuteOn(name)) differ++;
+            day.add(Calendar.DAY_OF_YEAR, 1);
+        }
+        assertTrue(differ + " of 60 days differ", differ >= 55);
+
+        int one = times.forChat("friend.one").minuteOn("2026-09-30");
+        int two = times.forChat("friend.two").minuteOn("2026-09-30");
+        assertTrue("these two share today's minute", one != two);
+        String first = one < two ? "friend.one" : "friend.two";
+        String firstChat = one < two ? "0:1:100:200" : "0:1:200:300";
+        long firstAt = at(2026, Calendar.SEPTEMBER, 30, Math.min(one, two) / 60, Math.min(one, two) % 60);
+        long secondAt = at(2026, Calendar.SEPTEMBER, 30, Math.max(one, two) / 60, Math.max(one, two) % 60);
+        AutoStreak.State state = active(at(2026, Calendar.SEPTEMBER, 30, 8, 0));
+        Settings.AUTO_STREAK_STATE.save(state.format());
+        assertFalse(AutoStreak.isDue(AutoStreak.state(), AutoStreak.now(), times));
+        assertEquals(firstAt, AutoStreak.nextAlarm(AutoStreak.state(), AutoStreak.now(), times));
+
+        AutoStreak.nowForTests = firstAt;
+        assertTrue(AutoStreak.isDue(AutoStreak.state(), firstAt, times));
+        assertEquals(AutoStreak.Result.DISPATCHED, attemptOnWorker(true, false));
+        assertEquals("the other chat's time hasn't come", List.of(firstChat), receivedChats());
+        assertEquals("", AutoStreak.state().recipient(first.equals("friend.one") ? "friend.two" : "friend.one").dispatchDay);
+        assertEquals(secondAt, AutoStreak.nextAlarm(AutoStreak.state(), firstAt, AutoStreak.times()));
+        assertTrue(AutoStreak.statusLine(context), AutoStreak.statusLine(context).contains("Next message: today"));
+
+        AutoStreak.nowForTests = secondAt;
+        assertEquals(AutoStreak.Result.DISPATCHED, attemptOnWorker(true, false));
+        assertEquals(2, receivedChats().size());
+        String report = String.join("\n", AutoStreak.Report.INSTANCE.lines());
+        assertTrue(report, report.contains("Each chat's own time: yes"));
+        assertTrue(report, report.contains(String.format(java.util.Locale.US, ", time today %02d:%02d", one / 60, one % 60)));
+    }
+
+    private List<String> receivedTexts() {
+        List<String> texts = new java.util.ArrayList<>();
+        for (Intent intent : PushQuickActionReceiver.RECEIVED) {
+            texts.add(Uri.parse(intent.getStringExtra(StreakMessenger.REPLY_EXTRA)).getQueryParameter("reply_text"));
+        }
+        return texts;
     }
 
     private List<String> receivedChats() {

@@ -3458,3 +3458,20 @@ Wait between likes and follows,Chờ giữa các lượt thích và theo dõi
 %1$d of %2$d likes today,%1$d/%2$d lượt thích hôm nay
 %1$d of %2$d follows today,%1$d/%2$d lượt theo dõi hôm nay
 Wait a moment before your next like or follow,Chờ một chút rồi hãy thích hoặc theo dõi tiếp
+A different time for each chat,Thời điểm riêng cho từng đoạn chat
+"Each chat gets a random time of its own in the window, so the messages don't all go out at once.","Mỗi đoạn chat có một thời điểm ngẫu nhiên riêng trong khoảng, để tin nhắn không gửi đi cùng lúc."
+A different message for each chat,Tin nhắn riêng cho từng đoạn chat
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.,Mỗi ngày chọn một tin nhắn cho từng đoạn chat từ các dòng trong Tin nhắn. Viết mỗi tin nhắn trên một dòng riêng.
+Add built-in messages,Thêm tin nhắn có sẵn
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.,Thêm vài tin nhắn emoji ngắn đi kèm Hushfeed vào danh sách để chọn.
+Missed messages,Tin nhắn bị lỡ
+"Each try that didn't go through, newest first, with the chat and why.","Mỗi lần thử không thành công, mới nhất trước, kèm đoạn chat và lý do."
+Nothing was missed,Không lỡ tin nào
+Try %1$d of %2$d.,Lần thử %1$d trên %2$d.
+No more tries that day.,Không còn lần thử nào trong ngày đó.
+The chat didn't turn up on this account.,Đoạn chat không xuất hiện trong tài khoản này.
+Nobody was signed in to TikTok.,Không ai đăng nhập TikTok.
+A different account was signed in.,Một tài khoản khác đang đăng nhập.
+TikTok's messages didn't start in time.,Tin nhắn của TikTok không khởi động kịp.
+TikTok may have taken it. Delivery isn't confirmed.,TikTok có thể đã nhận. Chưa xác nhận đã gửi tới.
+TikTok didn't take the message.,TikTok không nhận tin nhắn.

@@ -2631,6 +2631,47 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /** #637: the per-chat time and the built-in messages each wait on two switches, like Latest time. */
+    @Test public void theNewStreakRowsNameTheSwitchThatIsStillOff() throws Exception {
+        boolean streak = SettingsStatus.autoStreakEnabled;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.autoStreakEnabled = true;
+            Settings.AUTO_STREAK.save(true);
+            TikTokPreferenceFragment page = attachSection(activity, "INBOX");
+            Preference eachTime = findPreference(page.getPreferenceScreen(), "A different time for each chat");
+            Preference builtIn = findPreference(page.getPreferenceScreen(), "Add built-in messages");
+            assertNotNull("the per-chat time row is not on the page", eachTime);
+            assertNotNull("the built-in messages row is not on the page", builtIn);
+            assertNotNull(findPreference(page.getPreferenceScreen(), "A different message for each chat"));
+            assertNotNull(findPreference(page.getPreferenceScreen(), "Missed messages"));
+            assertFalse(eachTime.isEnabled());
+            assertTrue(String.valueOf(eachTime.getSummary()),
+                    String.valueOf(eachTime.getSummary()).endsWith("Turn on Random time each day first."));
+            assertFalse(builtIn.isEnabled());
+            assertTrue(String.valueOf(builtIn.getSummary()),
+                    String.valueOf(builtIn.getSummary()).endsWith("Turn on A different message for each chat first."));
+
+            Settings.AUTO_STREAK_RANDOM.save(true);
+            Settings.AUTO_STREAK_MIX.save(true);
+            Settings.AUTO_STREAK.save(false);
+            refreshAvailability(page);
+            assertTrue(String.valueOf(eachTime.getSummary()).endsWith("Turn on Keep a streak going first."));
+            assertTrue(String.valueOf(builtIn.getSummary()).endsWith("Turn on Keep a streak going first."));
+
+            Settings.AUTO_STREAK.save(true);
+            refreshAvailability(page);
+            assertTrue(eachTime.isEnabled());
+            assertTrue(builtIn.isEnabled());
+        } finally {
+            Settings.AUTO_STREAK.resetToDefault();
+            Settings.AUTO_STREAK_RANDOM.resetToDefault();
+            Settings.AUTO_STREAK_MIX.resetToDefault();
+            SettingsStatus.autoStreakEnabled = streak;
+        }
+    }
+
     /** A row waiting on a text field says what to put in it, not which switch to turn on. */
     @Test public void theYtdlnisRowsSayWhatToPutInTheField() throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {

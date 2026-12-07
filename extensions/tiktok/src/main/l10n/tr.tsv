@@ -3929,3 +3929,21 @@ Likes today: %1$d, follows: %2$d	Bugün beğeni: %1$d, takip: %2$d
 %1$d of %2$d follows today	Bugün %1$d / %2$d takip
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	Sonraki beğeni veya takipten önce biraz bekle
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	Her sohbet için farklı saat
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	Her sohbet aralık içinde kendine ait rastgele bir saat alır, böylece mesajların hepsi aynı anda gitmez.
+A different message for each chat	Her sohbet için farklı mesaj
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	Her sohbet için günde bir mesajı Mesaj satırlarından seçer. Her mesajı ayrı bir satıra yaz.
+Add built-in messages	Hazır mesajları ekle
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	Hushfeed ile gelen birkaç kısa emoji mesajını seçilecekler arasına ekler.
+Missed messages	Kaçırılan mesajlar
+Each try that didn't go through, newest first, with the chat and why.	Gitmeyen her deneme, en yenisi önce, sohbet ve nedeniyle.
+Nothing was missed	Kaçırılan bir şey yok
+Try %1$d of %2$d.	Deneme %1$d / %2$d.
+No more tries that day.	O gün başka deneme yok.
+The chat didn't turn up on this account.	Sohbet bu hesapta çıkmadı.
+Nobody was signed in to TikTok.	TikTok'ta kimse oturum açmamıştı.
+A different account was signed in.	Başka bir hesap oturum açmıştı.
+TikTok's messages didn't start in time.	TikTok'un mesajları zamanında başlamadı.
+TikTok may have taken it. Delivery isn't confirmed.	TikTok almış olabilir. Teslim onaylanmadı.
+TikTok didn't take the message.	TikTok mesajı almadı.

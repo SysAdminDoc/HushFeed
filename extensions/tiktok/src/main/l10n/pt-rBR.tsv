@@ -3929,3 +3929,21 @@ Likes today: %1$d, follows: %2$d	Curtidas hoje: %1$d, follows: %2$d
 %1$d of %2$d follows today	%1$d de %2$d follows hoje
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	Espere um pouco antes da próxima curtida ou follow
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	Um horário diferente para cada conversa
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	Cada conversa ganha um horário aleatório próprio dentro da janela, para as mensagens não saírem todas de uma vez.
+A different message for each chat	Uma mensagem diferente para cada conversa
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	Escolhe uma mensagem por dia para cada conversa entre as linhas de Mensagem. Coloque cada mensagem em uma linha própria.
+Add built-in messages	Adicionar mensagens prontas
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	Adiciona algumas mensagens curtas com emoji que vêm com o Hushfeed às que ele escolhe.
+Missed messages	Mensagens perdidas
+Each try that didn't go through, newest first, with the chat and why.	Cada tentativa que não deu certo, da mais recente para a mais antiga, com a conversa e o motivo.
+Nothing was missed	Nada foi perdido
+Try %1$d of %2$d.	Tentativa %1$d de %2$d.
+No more tries that day.	Sem mais tentativas naquele dia.
+The chat didn't turn up on this account.	A conversa não apareceu nesta conta.
+Nobody was signed in to TikTok.	Ninguém estava conectado ao TikTok.
+A different account was signed in.	Outra conta estava conectada.
+TikTok's messages didn't start in time.	As mensagens do TikTok não iniciaram a tempo.
+TikTok may have taken it. Delivery isn't confirmed.	O TikTok pode ter aceitado. A entrega não foi confirmada.
+TikTok didn't take the message.	O TikTok não aceitou a mensagem.

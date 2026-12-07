@@ -4142,3 +4142,21 @@ Likes today: %1$d, follows: %2$d	Лайков сегодня: %1$d, подпис
 %1$d of %2$d follows today	%1$d из %2$d подписок сегодня
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	Подождите перед следующим лайком или подпиской
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	Своё время для каждого чата
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	Каждый чат получает своё случайное время в окне, чтобы сообщения не уходили все сразу.
+A different message for each chat	Своё сообщение для каждого чата
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	Раз в день выбирает для каждого чата сообщение из строк в «Сообщение». Пишите каждое сообщение с новой строки.
+Add built-in messages	Добавить встроенные сообщения
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	Добавляет к вариантам для выбора несколько коротких сообщений с эмодзи, которые идут с Hushfeed.
+Missed messages	Пропущенные сообщения
+Each try that didn't go through, newest first, with the chat and why.	Каждая неудачная попытка, сначала новые, с чатом и причиной.
+Nothing was missed	Ничего не пропущено
+Try %1$d of %2$d.	Попытка %1$d из %2$d.
+No more tries that day.	Больше попыток в тот день не будет.
+The chat didn't turn up on this account.	Чат не нашёлся в этом аккаунте.
+Nobody was signed in to TikTok.	В TikTok никто не вошёл.
+A different account was signed in.	Был выполнен вход в другой аккаунт.
+TikTok's messages didn't start in time.	Сообщения TikTok не запустились вовремя.
+TikTok may have taken it. Delivery isn't confirmed.	Возможно, TikTok его принял. Доставка не подтверждена.
+TikTok didn't take the message.	TikTok не принял сообщение.

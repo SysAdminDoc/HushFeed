@@ -8382,12 +8382,39 @@
           "values": null
         },
         {
+          "key": "auto_streak_random_each",
+          "title": "Default: auto streak random each",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "auto_streak_message",
           "title": "Default: auto streak message",
           "description": null,
           "required": false,
           "type": "kotlin.String",
           "default": "🔥",
+          "values": null
+        },
+        {
+          "key": "auto_streak_mix",
+          "title": "Default: auto streak mix",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "auto_streak_built_in",
+          "title": "Default: auto streak built in",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {

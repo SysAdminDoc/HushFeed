@@ -3458,3 +3458,20 @@ Wait between likes and follows,点赞和关注之间的等待时间
 %1$d of %2$d likes today,今日点赞 %1$d/%2$d
 %1$d of %2$d follows today,今日关注 %1$d/%2$d
 Wait a moment before your next like or follow,请稍等片刻再点赞或关注
+A different time for each chat,每个聊天不同时间
+"Each chat gets a random time of its own in the window, so the messages don't all go out at once.",每个聊天在时间段内有自己的随机时间，消息不会同时发出.
+A different message for each chat,每个聊天不同留言
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.,每天从留言的各行中为每个聊天挑一条消息。每条消息单独写一行.
+Add built-in messages,添加内置消息
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.,把 Hushfeed 自带的几条简短表情消息加入可选消息中.
+Missed messages,错过的消息
+"Each try that didn't go through, newest first, with the chat and why.",每次没有成功的尝试，最新的在前，附聊天和原因.
+Nothing was missed,没有错过任何消息
+Try %1$d of %2$d.,第 %1$d 次，共 %2$d 次.
+No more tries that day.,当天不再尝试.
+The chat didn't turn up on this account.,此账号中没有找到这个聊天.
+Nobody was signed in to TikTok.,没有人登录 TikTok.
+A different account was signed in.,登录的是另一个账号.
+TikTok's messages didn't start in time.,TikTok 的消息没有及时启动.
+TikTok may have taken it. Delivery isn't confirmed.,TikTok 可能已收下。无法确认送达.
+TikTok didn't take the message.,TikTok 没有收下消息.

@@ -4216,3 +4216,21 @@ Likes today: %1$d, follows: %2$d	الإعجابات اليوم: %1$d، المت�
 %1$d of %2$d follows today	%1$d من %2$d متابعة اليوم
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	انتظر قليلًا قبل الإعجاب أو المتابعة التالية
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	وقت مختلف لكل محادثة
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	تحصل كل محادثة على وقت عشوائي خاص بها ضمن النافذة، حتى لا تُرسل الرسائل كلها دفعة واحدة.
+A different message for each chat	رسالة مختلفة لكل محادثة
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	يختار رسالة واحدة يوميًا لكل محادثة من أسطر «مراسلة». ضع كل رسالة في سطر مستقل.
+Add built-in messages	إضافة رسائل مدمجة
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	يضيف بعض رسائل الإيموجي القصيرة المرفقة مع Hushfeed إلى الرسائل التي يختار منها.
+Missed messages	الرسائل الفائتة
+Each try that didn't go through, newest first, with the chat and why.	كل محاولة لم تنجح، الأحدث أولًا، مع المحادثة والسبب.
+Nothing was missed	لم يفت شيء
+Try %1$d of %2$d.	المحاولة %1$d من %2$d.
+No more tries that day.	لا مزيد من المحاولات في ذلك اليوم.
+The chat didn't turn up on this account.	لم تظهر المحادثة في هذا الحساب.
+Nobody was signed in to TikTok.	لم يكن أحد مسجلًا الدخول إلى TikTok.
+A different account was signed in.	كان حساب آخر مسجلًا الدخول.
+TikTok's messages didn't start in time.	لم تبدأ رسائل TikTok في الوقت المناسب.
+TikTok may have taken it. Delivery isn't confirmed.	ربما استلمها TikTok. التسليم غير مؤكد.
+TikTok didn't take the message.	لم يستلم TikTok الرسالة.

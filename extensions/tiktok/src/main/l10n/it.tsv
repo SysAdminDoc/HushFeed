@@ -3929,3 +3929,21 @@ Likes today: %1$d, follows: %2$d	Mi piace oggi: %1$d, follow: %2$d
 %1$d of %2$d follows today	%1$d di %2$d follow oggi
 # context: Wait between likes and follows: toast when a like or follow tap comes too soon and is held (#619)
 Wait a moment before your next like or follow	Aspetta un attimo prima del prossimo Mi piace o follow
+# context: Inbox > Streak: missed messages, a time and a message per chat (#637)
+A different time for each chat	Un orario diverso per ogni chat
+Each chat gets a random time of its own in the window, so the messages don't all go out at once.	Ogni chat riceve un suo orario casuale nella finestra, così i messaggi non partono tutti insieme.
+A different message for each chat	Un messaggio diverso per ogni chat
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.	Sceglie un messaggio al giorno per ogni chat tra le righe di Messaggio. Metti ogni messaggio su una riga a sé.
+Add built-in messages	Aggiungi messaggi inclusi
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.	Aggiunge alcuni brevi messaggi con emoji inclusi in Hushfeed a quelli tra cui sceglie.
+Missed messages	Messaggi persi
+Each try that didn't go through, newest first, with the chat and why.	Ogni tentativo non andato a buon fine, dal più recente, con la chat e il motivo.
+Nothing was missed	Nulla è andato perso
+Try %1$d of %2$d.	Tentativo %1$d di %2$d.
+No more tries that day.	Nessun altro tentativo quel giorno.
+The chat didn't turn up on this account.	La chat non è comparsa in questo account.
+Nobody was signed in to TikTok.	Nessuno aveva effettuato l'accesso a TikTok.
+A different account was signed in.	Era connesso un altro account.
+TikTok's messages didn't start in time.	I messaggi di TikTok non sono partiti in tempo.
+TikTok may have taken it. Delivery isn't confirmed.	TikTok potrebbe averlo preso. La consegna non è confermata.
+TikTok didn't take the message.	TikTok non ha preso il messaggio.

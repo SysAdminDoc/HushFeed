@@ -647,11 +647,32 @@ public class Settings extends BaseSettings {
                             AUTO_STREAK_RANDOM.savedValue() ? AUTO_STREAK : AUTO_STREAK_RANDOM);
                 }
             }).withRange(0, 24 * 60 - 1);
+    /**
+     * With Random time each day on, each chat gets a time of its own in the window, so the
+     * messages don't all go out in the same minute (#637). Off by default.
+     */
+    public static final BooleanSetting AUTO_STREAK_RANDOM_EACH = new BooleanSetting(
+            "auto_streak_random_each", FALSE, false, streakAnd(AUTO_STREAK_RANDOM));
     public static final StringSetting AUTO_STREAK_MESSAGE = new StringSetting(
             "auto_streak_message", "🔥", false, Setting.parent(AUTO_STREAK));
+    /**
+     * Picks one message a day for each chat from the lines of {@link #AUTO_STREAK_MESSAGE}, so
+     * every chat doesn't get the same words every day (#637). Off by default.
+     */
+    public static final BooleanSetting AUTO_STREAK_MIX = new BooleanSetting(
+            "auto_streak_mix", FALSE, false, Setting.parent(AUTO_STREAK));
+    /** Adds the short emoji messages Hushfeed comes with to the ones the mix picks from (#637). */
+    public static final BooleanSetting AUTO_STREAK_BUILT_IN = new BooleanSetting(
+            "auto_streak_built_in", FALSE, false, streakAnd(AUTO_STREAK_MIX));
     /** Sends TikTok's own spark, the streak button's send in a chat, in place of the message (#626). */
     public static final BooleanSetting AUTO_STREAK_SPARK = new BooleanSetting(
             "auto_streak_spark", FALSE, false, Setting.parent(AUTO_STREAK));
+    /**
+     * The streak's tries that didn't go through, newest first, for its Missed messages row (#637).
+     * Kept out of backups like the state below: it is one phone's history.
+     */
+    public static final StringSetting AUTO_STREAK_MISSED =
+            new StringSetting("auto_streak_missed", "", false, false);
     /**
      * Per-account recipient dispatch reservations and retries. Kept out
      * of backups: it describes one phone's sends, and a restore that carried it could stop
@@ -659,6 +680,22 @@ public class Settings extends BaseSettings {
      */
     public static final StringSetting AUTO_STREAK_STATE =
             new StringSetting("auto_streak_state", "", false, false);
+
+    /**
+     * A streak row that waits on Keep a streak going and on {@code second}, and names whichever
+     * of the two is still off, the way Latest time does.
+     */
+    private static Setting.Availability streakAnd(BooleanSetting second) {
+        return new Setting.Availability() {
+            @Override public boolean isAvailable() {
+                return AUTO_STREAK.savedValue() && second.savedValue();
+            }
+
+            @Override public java.util.List<Setting<?>> getParentSettings() {
+                return java.util.Collections.singletonList(second.savedValue() ? AUTO_STREAK : second);
+            }
+        };
+    }
         // Zero is meaningful, and the dialog takes it: it turns edge seeking off on its own.
     public static final IntegerSetting EDGE_SEEK_SECONDS =
             new IntegerSetting("edge_seek_seconds", 5, false, Setting.parent(EDGE_SEEK)).withRange(0, 60);
@@ -2500,7 +2537,8 @@ public class Settings extends BaseSettings {
                 LOCAL_HIDE_BUTTON_POSITION, BLOCK_SOUND_BUTTON_POSITION, NOT_INTERESTED_BUTTON_POSITION,
                 FEED_MUTE_BUTTON_POSITION, DOWNLOAD_BUTTON_POSITION, COMMENT_TRANSLATE_BUTTON_TURNED_ON,
                 SHARE_ACTION_CATALOG, PROFILE_SHORTCUT_CATALOG, POPUP_LABEL_CATALOG, SEARCH_TAB_CATALOG,
-                SETTINGS_ROW_CATALOG, DIAGNOSTIC_REPORT_SALT, AUTO_STREAK_STATE, AMOLED_SWITCH_BUILT_IN,
+                SETTINGS_ROW_CATALOG, DIAGNOSTIC_REPORT_SALT, AUTO_STREAK_STATE, AUTO_STREAK_MISSED,
+                AMOLED_SWITCH_BUILT_IN,
                 // The settings screen still searches while paused. Answering the empty default
                 // hid the recent searches, and the next search saved itself over all of them.
                 RECENT_SETTINGS_SEARCHES,

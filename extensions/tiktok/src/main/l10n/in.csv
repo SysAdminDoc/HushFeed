@@ -3460,3 +3460,20 @@ Wait between likes and follows,Jeda antara suka dan ikuti
 %1$d of %2$d likes today,%1$d dari %2$d suka hari ini
 %1$d of %2$d follows today,%1$d dari %2$d ikuti hari ini
 Wait a moment before your next like or follow,Tunggu sebentar sebelum suka atau ikuti berikutnya
+A different time for each chat,Waktu berbeda untuk tiap chat
+"Each chat gets a random time of its own in the window, so the messages don't all go out at once.","Tiap chat mendapat waktu acaknya sendiri di dalam rentang, jadi pesannya tidak terkirim bersamaan."
+A different message for each chat,Pesan berbeda untuk tiap chat
+Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.,Memilih satu pesan sehari untuk tiap chat dari baris di Pesan. Tulis tiap pesan di barisnya sendiri.
+Add built-in messages,Tambahkan pesan bawaan
+Adds a few short emoji messages that come with Hushfeed to the ones it picks from.,Menambahkan beberapa pesan emoji pendek bawaan Hushfeed ke pesan yang dipilihnya.
+Missed messages,Pesan yang terlewat
+"Each try that didn't go through, newest first, with the chat and why.","Tiap percobaan yang gagal, terbaru dulu, dengan chat dan alasannya."
+Nothing was missed,Tidak ada yang terlewat
+Try %1$d of %2$d.,Percobaan %1$d dari %2$d.
+No more tries that day.,Tidak ada percobaan lagi hari itu.
+The chat didn't turn up on this account.,Chat tidak muncul di akun ini.
+Nobody was signed in to TikTok.,Tidak ada yang masuk ke TikTok.
+A different account was signed in.,Akun lain sedang masuk.
+TikTok's messages didn't start in time.,Pesan TikTok tidak siap tepat waktu.
+TikTok may have taken it. Delivery isn't confirmed.,TikTok mungkin sudah menerimanya. Pengiriman belum pasti.
+TikTok didn't take the message.,TikTok tidak menerima pesannya.

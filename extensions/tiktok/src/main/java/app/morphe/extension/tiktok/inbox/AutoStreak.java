@@ -56,10 +56,20 @@ import app.morphe.extension.tiktok.settings.Settings;
  */
 public final class AutoStreak {
     static final String ACTION_SEND = "app.morphe.extension.tiktok.inbox.AUTO_STREAK";
-    /** Between one failed try and the next. */
+    /** Between the first failed try and the next. Each wait after that is twice as long. */
     static final long RETRY_MILLIS = 15 * 60_000L;
+    /** The longest wait between two tries. */
+    static final long LONGEST_RETRY_MILLIS = 4 * 60 * 60_000L;
     /** Tries an alarm makes in one day. Opening TikTok tries again past it. */
-    static final int TRIES_PER_DAY = 4;
+    static final int TRIES_PER_DAY = 6;
+    /** How many missed tries the Missed messages row keeps. */
+    static final int MISSED_KEPT = 30;
+    /**
+     * Short messages that come with Hushfeed, for Add built-in messages (#637). Emoji, so they
+     * read the same whatever language the friend uses.
+     */
+    static final List<String> BUILT_IN_MESSAGES = java.util.Collections.unmodifiableList(Arrays.asList(
+            "🔥", "🔥🔥", "🔥🔥🔥", "👋", "😄", "🙌", "💯", "✨", "😎", "👊"));
     /** An alarm's whole send, inside the minute Android gives a receiver that holds its broadcast. */
     static final long ALARM_BUDGET_MILLIS = 45_000L;
     /** A send from an open app or the settings row, which nothing is timing. */
@@ -301,6 +311,11 @@ public final class AutoStreak {
     /** The minute after midnight each day's message is set for, by the day it goes on. */
     interface Times {
         int minuteOn(String day);
+
+        /** The times the chat {@code handle} gets: the same as everyone's unless each has its own. */
+        default Times forChat(String handle) {
+            return this;
+        }
     }
 
     static Times fixed(int minute) {
@@ -310,14 +325,43 @@ public final class AutoStreak {
     /**
      * The times the settings ask for: When to send every day or, with Random time each day on,
      * a minute from it to Latest time worked out from the day itself, so it stays put all day
-     * and moves the next (#507).
+     * and moves the next (#507). With A different time for each chat on as well, each chat works
+     * its minute out from its own name too, so the messages don't all go in the same minute (#637).
      */
     static Times times() {
         int earliest = Settings.AUTO_STREAK_MINUTE.get();
         if (!Settings.AUTO_STREAK_RANDOM.get()) return fixed(earliest);
         int latest = Settings.AUTO_STREAK_LATEST_MINUTE.get();
         long seed = installSeed();
-        return day -> randomMinute(day, earliest, latest, seed);
+        if (!Settings.AUTO_STREAK_RANDOM_EACH.get()) return day -> randomMinute(day, earliest, latest, seed);
+        return new Times() {
+            @Override public int minuteOn(String day) {
+                return randomMinute(day, earliest, latest, seed);
+            }
+
+            @Override public Times forChat(String handle) {
+                long own = seed ^ chatSalt(handle);
+                return day -> randomMinute(day, earliest, latest, own);
+            }
+        };
+    }
+
+    /** Whether each chat has a time of its own, which can still be ahead when another's has come. */
+    static boolean eachChatOwnTime() {
+        return Settings.AUTO_STREAK_RANDOM.get() && Settings.AUTO_STREAK_RANDOM_EACH.get();
+    }
+
+    /** Spreads one chat's name over a seed, so two chats on one phone get different picks. */
+    static long chatSalt(String handle) {
+        return 0xD1B54A32D192ED03L * handle.toLowerCase(Locale.ROOT).hashCode();
+    }
+
+    /** SplitMix64's finalizer over a seed and a day, so neighboring days don't step evenly. */
+    private static long mix(long seed, String day) {
+        long z = seed + 0x9E3779B97F4A7C15L * day.hashCode();
+        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
+        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
+        return z ^ (z >>> 31);
     }
 
     /**
@@ -329,12 +373,7 @@ public final class AutoStreak {
     static int randomMinute(String day, int earliest, int latest, long seed) {
         if (latest == earliest) return earliest;
         int length = Math.floorMod(latest - earliest, MINUTES_A_DAY) + 1;
-        // SplitMix64's finalizer, so neighboring days don't step through the window evenly.
-        long z = seed + 0x9E3779B97F4A7C15L * day.hashCode();
-        z = (z ^ (z >>> 30)) * 0xBF58476D1CE4E5B9L;
-        z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
-        z ^= z >>> 31;
-        return (earliest + (int) Math.floorMod(z, (long) length)) % MINUTES_A_DAY;
+        return (earliest + (int) Math.floorMod(mix(seed, day), (long) length)) % MINUTES_A_DAY;
     }
 
     /**
@@ -362,26 +401,27 @@ public final class AutoStreak {
     }
 
     static boolean isDue(State state, long now, Times times) {
-        long today = at(now, times, 0);
-        return now >= today - EARLY_MILLIS && counts(state, now, today);
+        String day = day(now);
+        List<String> handles = recipients();
+        if (handles.isEmpty()) {
+            long today = at(now, times, 0);
+            return now >= today - EARLY_MILLIS && today >= state.activeSince && !state.sentOn(day, "");
+        }
+        for (String handle : handles) {
+            long today = at(now, times.forChat(handle), 0);
+            if (now >= today - EARLY_MILLIS && pending(state, day, today, handle)) return true;
+        }
+        return false;
     }
 
     /**
-     * Whether today's time is one this setup covers and the person entered now hasn't had
-     * today's message.
+     * Whether the chat {@code handle} still needs the message of {@code day}, whose time for it
+     * is {@code today}: that time is one this setup covers and no dispatch was reserved for it.
      */
-    private static boolean counts(State state, long now, long today) {
-        if (today < state.activeSince) return false;
-        List<String> handles = recipients();
-        if (handles.isEmpty()) return !state.sentOn(day(now), "");
-        for (String handle : handles) {
-            RecipientState record = state.recipient(handle);
-            if (!wasDispatched(state, day(now), handle)
-                    && (record == null || (today >= record.activeSince && !day(now).equals(record.dispatchDay)))) {
-                return true;
-            }
-        }
-        return false;
+    private static boolean pending(State state, String day, long today, String handle) {
+        if (today < state.activeSince || wasDispatched(state, day, handle)) return false;
+        RecipientState record = state.recipient(handle);
+        return record == null || (today >= record.activeSince && !day.equals(record.dispatchDay));
     }
 
     private static boolean wasDispatched(State state, String day, String handle) {
@@ -397,31 +437,63 @@ public final class AutoStreak {
     }
 
     /**
-     * When the alarm should next go off: today's time while it is ahead, a retry while today's
-     * message is late and tries are left, and otherwise tomorrow's time.
+     * When the alarm should next go off: the soonest of each chat's time today while it is
+     * ahead, a retry while a chat's message is late and tries are left, and tomorrow's times.
      */
     static long nextAlarm(State state, long now, int minute) {
         return nextAlarm(state, now, fixed(minute));
     }
 
     static long nextAlarm(State state, long now, Times times) {
-        long today = at(now, times, 0);
-        if (counts(state, now, today)) {
-            if (now < today - EARLY_MILLIS) return today;
-            List<String> handles = recipients();
-            int runs = state.triesOn(day(now));
-            if (handles.isEmpty() && runs < TRIES_PER_DAY) return now + RETRY_MILLIS;
-            // A run that runs out of time before its first recipient counts no recipient's try,
-            // so the day's runs are capped too. That cap still leaves each recipient its own tries.
-            if (runs >= TRIES_PER_DAY * handles.size()) return at(now, times, 1);
-            for (String handle : handles) {
-                RecipientState record = state.recipient(handle);
-                if (!wasDispatched(state, day(now), handle) && (record == null
-                        || (!day(now).equals(record.dispatchDay) && today >= record.activeSince
-                        && record.triesOn(day(now)) < TRIES_PER_DAY))) return now + RETRY_MILLIS;
+        List<String> handles = recipients();
+        if (handles.isEmpty()) {
+            long today = at(now, times, 0);
+            if (today >= state.activeSince && !state.sentOn(day(now), "")) {
+                if (now < today - EARLY_MILLIS) return today;
+                long retry = retryAfter(now, state.triesOn(day(now)), TRIES_PER_DAY);
+                if (retry != 0) return retry;
             }
+            return at(now, times, 1);
         }
-        return at(now, times, 1);
+        long next = Long.MAX_VALUE;
+        for (String handle : handles) {
+            next = Math.min(next, at(now, times.forChat(handle), 1));
+            long sooner = nextTry(state, now, times, handle);
+            if (sooner != 0) next = Math.min(next, sooner);
+        }
+        return next;
+    }
+
+    /** When the chat {@code handle} is next tried today, or 0 when it isn't today. */
+    static long nextTry(State state, long now, Times times, String handle) {
+        String day = day(now);
+        long today = at(now, times.forChat(handle), 0);
+        if (!pending(state, day, today, handle)) return 0;
+        if (now < today - EARLY_MILLIS) return today;
+        RecipientState record = state.recipient(handle);
+        if (record != null && record.triesOn(day) >= TRIES_PER_DAY) return 0;
+        // A run that runs out of time before its first recipient counts no recipient's try,
+        // so the day's runs are capped too. That cap still leaves each recipient its own tries.
+        return retryAfter(now, state.triesOn(day), TRIES_PER_DAY * recipients().size());
+    }
+
+    /**
+     * The retry after the day's {@code runs} alarm tries, or 0 once they reach {@code cap} or the
+     * retry would fall on the next day, which has a time of its own.
+     */
+    private static long retryAfter(long now, int runs, int cap) {
+        if (runs >= cap) return 0;
+        long retry = now + retryDelay(runs);
+        return day(retry).equals(day(now)) ? retry : 0;
+    }
+
+    /**
+     * How long the next try waits after the day's {@code runs} tries: a quarter of an hour after
+     * the first, then twice as long each time up to four hours. Four tries a quarter of an hour
+     * apart all fell inside one hour, and a phone asleep or offline that long missed the day (#637).
+     */
+    static long retryDelay(int runs) {
+        return Math.min(RETRY_MILLIS << Math.min(Math.max(runs - 1, 0), 4), LONGEST_RETRY_MILLIS);
     }
 
     // ---------------------------------------------------------------------------------------
@@ -640,7 +712,7 @@ public final class AutoStreak {
                 StreakMessenger.kickMessaging(context);
             }
             String self = StreakMessenger.awaitSignedIn(deadline);
-            if (self == null) return failPending(handles, Result.SIGNED_OUT, count);
+            if (self == null) return failPending(handles, Result.SIGNED_OUT, count, manual);
             synchronized (AutoStreak.class) {
                 State state = state();
                 migrateLegacyRecipient(state, Settings.AUTO_STREAK_RECIPIENT.get());
@@ -651,7 +723,7 @@ public final class AutoStreak {
                     }
                     state.owner = self;
                 } else if (!state.owner.equals(self)) {
-                    return failPending(handles, Result.OTHER_ACCOUNT, count);
+                    return failPending(handles, Result.OTHER_ACCOUNT, count, manual);
                 }
                 for (String handle : handles) state.record(handle);
                 if (!save(state)) return Result.FAILED;
@@ -665,8 +737,9 @@ public final class AutoStreak {
                 State latest = state();
                 RecipientState record = latest.record(self, handle);
                 if (wasDispatched(latest, today, handle) || today.equals(record.dispatchDay)
-                        || (!manual && at(now(), times(), 0)
+                        || (!manual && at(now(), times().forChat(handle), 0)
                         < Math.max(latest.activeSince, record.activeSince))
+                        || notTimeYet(handle, manual)
                         || (fromAlarm && record.triesOn(today) >= TRIES_PER_DAY)) continue;
                 if (SystemClock.elapsedRealtime() + StreakMessenger.settleMillis >= deadline) {
                     failure = Result.NOT_READY;
@@ -704,7 +777,7 @@ public final class AutoStreak {
                     if (Settings.AUTO_STREAK_SPARK.get()) {
                         StreakMessenger.spark(conversation, before, wait);
                     } else {
-                        StreakMessenger.deliver(context, conversation, message(), before, wait);
+                        StreakMessenger.deliver(context, conversation, message(handle, today), before, wait);
                     }
                     recordResult(self, handle, Result.DISPATCHED, false);
                     handed = true;
@@ -731,8 +804,18 @@ public final class AutoStreak {
             return handed ? Result.DISPATCHED : failure;
         } catch (Exception ex) {
             Logger.printException(() -> "Auto streak: send failed", ex);
-            return failPending(handles, Result.FAILED, count);
+            return failPending(handles, Result.FAILED, count, manual);
         }
+    }
+
+    /**
+     * Whether the chat {@code handle} has a time of its own today that hasn't come yet. Only Send
+     * it now goes ahead of it.
+     */
+    private static boolean notTimeYet(String handle, boolean manual) {
+        if (manual || !eachChatOwnTime()) return false;
+        long now = now();
+        return now < at(now, times().forChat(handle), 0) - EARLY_MILLIS;
     }
 
     private static final class Cancelled extends Exception {
@@ -759,7 +842,7 @@ public final class AutoStreak {
         if (!self.equals(current) || !self.equals(state.owner)) throw new Cancelled(Result.OTHER_ACCOUNT);
         if (SystemClock.elapsedRealtime() >= deadline) throw new Cancelled(Result.NOT_READY);
         RecipientState record = state.record(handle);
-        if (!today.equals(day(now())) || (!manual && at(now(), times(), 0)
+        if (!today.equals(day(now())) || (!manual && at(now(), times().forChat(handle), 0)
                 < Math.max(state.activeSince, record.activeSince))) throw new Cancelled(Result.NONE);
         RecipientState previous = state.dispatched(today, conversation);
         if (previous != null) {
@@ -792,27 +875,145 @@ public final class AutoStreak {
 
     private static synchronized void recordResult(String account, String handle, Result result, boolean count) {
         State state = state();
-        state.record(account, handle).note(day(now()), result, count);
+        RecipientState record = state.record(account, handle);
+        String today = day(now());
+        record.note(today, result, count);
         save(state);
+        logMiss(handle, result, count ? record.triesOn(today) : 0);
     }
 
-    private static synchronized Result failPending(List<String> handles, Result result, boolean count) {
+    private static synchronized Result failPending(List<String> handles, Result result, boolean count,
+                                                   boolean manual) {
         State state = state();
         String today = day(now());
+        List<String> missed = new ArrayList<>();
         for (String handle : handles) {
             RecipientState record = state.record(handle);
-            if (!wasDispatched(state, today, handle) && !today.equals(record.dispatchDay)) {
+            if (!wasDispatched(state, today, handle) && !today.equals(record.dispatchDay)
+                    && !notTimeYet(handle, manual)) {
                 record.note(today, result, count);
+                missed.add(handle);
             }
         }
         save(state);
+        for (String handle : missed) logMiss(handle, result, count ? state.record(handle).triesOn(today) : 0);
         return result;
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // Missed messages (#637): each try that didn't go through, with the chat and why.
+
+    private static boolean isMiss(Result result) {
+        switch (result) {
+            case NOT_FOUND: case SIGNED_OUT: case OTHER_ACCOUNT: case NOT_READY: case UNCONFIRMED: case FAILED:
+                return true;
+            default:
+                return false;
+        }
+    }
+
+    /** What Missed messages holds, newest first: {@code [when, chat, result, try]} each. */
+    static JSONArray missed() {
+        try {
+            String text = Settings.AUTO_STREAK_MISSED.get();
+            return text == null || text.isEmpty() ? new JSONArray() : new JSONArray(text);
+        } catch (JSONException unreadable) {
+            return new JSONArray();
+        }
+    }
+
+    /**
+     * Puts a try at {@code handle}'s message that didn't go through at the top of Missed messages.
+     * {@code attempt} is which of the day's alarm tries it was, or 0 for one that isn't counted.
+     */
+    private static synchronized void logMiss(String handle, Result result, int attempt) {
+        if (!isMiss(result)) return;
+        JSONArray kept = missed();
+        JSONArray updated = new JSONArray().put(new JSONArray().put(now())
+                .put(StreakMessenger.labelOf(handle)).put(result.name()).put(attempt));
+        for (int index = 0; index < kept.length() && updated.length() < MISSED_KEPT; index++) {
+            updated.put(kept.opt(index));
+        }
+        Settings.AUTO_STREAK_MISSED.save(updated.toString());
+        Logger.printInfo(() -> "Auto streak: missed " + result + (attempt > 0 ? ", try " + attempt : ""));
+    }
+
+    /** The Missed messages list for its dialog, newest first, or null while it's empty. */
+    public static String missedText(Context context) {
+        JSONArray kept = missed();
+        java.text.DateFormat date = RegionSpoof.phoneClock(DateFormat.getMediumDateFormat(context));
+        StringBuilder text = new StringBuilder();
+        for (int index = 0; index < kept.length(); index++) {
+            JSONArray entry = kept.optJSONArray(index);
+            if (entry == null) continue;
+            Result result;
+            try {
+                result = Result.valueOf(entry.optString(2));
+            } catch (IllegalArgumentException unknown) {
+                continue;
+            }
+            long at = entry.optLong(0);
+            int attempt = entry.optInt(3);
+            if (text.length() > 0) text.append("\n\n");
+            text.append(date.format(new Date(at))).append(", ").append(time(context, at))
+                    .append(", ").append(entry.optString(1)).append('\n').append(missReason(context, result));
+            if (attempt > 0) text.append(' ').append(L10n.f(context, "Try %1$d of %2$d.", attempt, TRIES_PER_DAY));
+            if (attempt >= TRIES_PER_DAY) text.append(' ').append(L10n.t(context, "No more tries that day."));
+        }
+        return text.length() == 0 ? null : text.toString();
+    }
+
+    private static String missReason(Context context, Result result) {
+        switch (result) {
+            case NOT_FOUND:
+                return L10n.t(context, "The chat didn't turn up on this account.");
+            case SIGNED_OUT:
+                return L10n.t(context, "Nobody was signed in to TikTok.");
+            case OTHER_ACCOUNT:
+                return L10n.t(context, "A different account was signed in.");
+            case NOT_READY:
+                return L10n.t(context, "TikTok's messages didn't start in time.");
+            case UNCONFIRMED:
+                return L10n.t(context, "TikTok may have taken it. Delivery isn't confirmed.");
+            default:
+                return L10n.t(context, "TikTok didn't take the message.");
+        }
     }
 
     static String message() {
         String text = Settings.AUTO_STREAK_MESSAGE.get();
         return text == null || text.trim().isEmpty()
                 ? Settings.AUTO_STREAK_MESSAGE.defaultValue : text.trim();
+    }
+
+    /**
+     * What the chat {@code handle} gets on {@code day}: Message, or with A different message for
+     * each chat on, one of its lines picked for that chat and day. A retry picks the same one.
+     */
+    static String message(String handle, String day) {
+        if (!Settings.AUTO_STREAK_MIX.get()) return message();
+        List<String> choices = messageChoices();
+        long seed = installSeed() ^ chatSalt(handle) ^ 0x632BE59BD9B4E019L;
+        return choices.get((int) Math.floorMod(mix(seed, day), (long) choices.size()));
+    }
+
+    /** The messages the mix picks from: each line of Message, then the built-in ones when they're on. */
+    static List<String> messageChoices() {
+        List<String> choices = new ArrayList<>();
+        String typed = Settings.AUTO_STREAK_MESSAGE.get();
+        if (typed != null) {
+            for (String line : typed.split("\\r?\\n")) {
+                String trimmed = line.trim();
+                if (!trimmed.isEmpty() && !choices.contains(trimmed)) choices.add(trimmed);
+            }
+        }
+        if (Settings.AUTO_STREAK_BUILT_IN.get()) {
+            for (String builtIn : BUILT_IN_MESSAGES) {
+                if (!choices.contains(builtIn)) choices.add(builtIn);
+            }
+        }
+        if (choices.isEmpty()) choices.add(Settings.AUTO_STREAK_MESSAGE.defaultValue);
+        return choices;
     }
 
     private static PendingIntent alarmIntent(Context context) {
@@ -892,14 +1093,33 @@ public final class AutoStreak {
             lines.add("Last try: " + state.result.name()
                     + (state.resultAt == 0 ? "" : " at " + stamp(state.resultAt)));
             lines.add("Alarm tries today: " + state.triesOn(day(now)));
+            if (eachChatOwnTime()) lines.add("Each chat's own time: yes");
+            if (Settings.AUTO_STREAK_MIX.get()) {
+                lines.add("Message mix: " + messageChoices().size() + " to pick from"
+                        + (Settings.AUTO_STREAK_BUILT_IN.get() ? ", built-in ones included" : ""));
+            }
             List<String> handles = recipients();
             for (int index = 0; index < handles.size(); index++) {
                 RecipientState record = state.recipient(handles.get(index));
+                String own = "";
+                if (eachChatOwnTime()) {
+                    int chatMinute = times.forChat(handles.get(index)).minuteOn(day(now));
+                    own = String.format(Locale.US, ", time today %02d:%02d", chatMinute / 60, chatMinute % 60);
+                }
                 lines.add("Recipient " + (index + 1) + ": " + (record == null ? "not attempted"
                         : record.result + ", attempts today=" + record.triesOn(day(now))
-                        + ", dispatch reserved today=" + day(now).equals(record.dispatchDay)));
+                        + ", dispatch reserved today=" + day(now).equals(record.dispatchDay)) + own);
             }
             lines.add("Delivery: not confirmed by the quick-reply dispatch");
+            // The chats stay out: a missed try is its time, why and which of the day's tries.
+            JSONArray kept = missed();
+            lines.add("Missed tries kept: " + kept.length());
+            for (int index = 0; index < Math.min(kept.length(), 5); index++) {
+                JSONArray entry = kept.optJSONArray(index);
+                if (entry == null) continue;
+                lines.add("Missed: " + stamp(entry.optLong(0)) + " " + entry.optString(2)
+                        + (entry.optInt(3) > 0 ? ", try " + entry.optInt(3) : ""));
+            }
             if (on) lines.add("Next alarm: " + stamp(nextAlarm(state, now, times)));
             AlarmManager alarms = (AlarmManager) Utils.getContext().getSystemService(Context.ALARM_SERVICE);
             if (alarms != null) {

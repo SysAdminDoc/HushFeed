@@ -2348,7 +2348,7 @@ Bold	Fett
 Extra bold	Extrafett
 Caption height in Clear display	Untertitelhöhe in der freien Ansicht
 Lifts the kept caption above its usual spot in Clear display. Use 0 for the usual spot, or up to %1$d.	Hebt den behaltenen Untertitel in der freien Ansicht über seine übliche Stelle. 0 für die übliche Stelle, oder bis zu %1$d.
-Also on opened videos	Auch bei geöffneten Videos
+Hide the search bar on opened videos	Suchleiste in geöffneten Videos ausblenden
 Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.	Blende die Suchleiste oben in Videos aus, die du aus der Suche, einem Profil oder deinem Wiedergabeverlauf öffnest. Die Zurück-Schaltfläche bleibt.
 Hide profile views	Profilaufrufe ausblenden
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	Blende die Schaltfläche für Profilaufrufe oben in deinem Profil aus. Deine Einstellung für den Verlauf der Profilaufrufe bleibt unverändert.

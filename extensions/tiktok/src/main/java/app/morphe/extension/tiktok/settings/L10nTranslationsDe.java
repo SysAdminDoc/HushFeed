@@ -771,8 +771,6 @@ final class L10nTranslationsDe {
                 "Hört auch den Ton des LIVE mit, damit dein Name auch in Räumen ohne Untertitel zählt, wenn er laut gesagt wird. Das Zuhören übernimmt die Spracherkennung deines Handys, mit der Mikrofonberechtigung von TikTok. Sie hört nur das LIVE, auch wenn Android seinen Mikrofonpunkt zeigt, und braucht etwas mehr Daten.");
         table.put("Also on a block list, so still hidden: %1$s",
                 "Steht auch auf einer Sperrliste und bleibt daher ausgeblendet: %1$s");
-        table.put("Also on opened videos",
-                "Auch bei geöffneten Videos");
         table.put("Also replaces the saved region and country code TikTok sends with every request. Signing in still sends your real region. Your IP address and your account's own rules still apply.",
                 "Ersetzt auch die gespeicherte Region und den Ländercode, die TikTok mit jeder Anfrage sendet. Beim Anmelden wird weiterhin deine echte Region gesendet. Deine IP-Adresse und die eigenen Regeln deines Kontos gelten weiterhin.");
         table.put("Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.",
@@ -813,11 +811,11 @@ final class L10nTranslationsDe {
                 "Und eine weitere Speicherung");
         table.put("Android stops telling TikTok a VPN is on, and the VPN's tunnel is left out of the network list. TikTok can still see the VPN's IP address. Leave this off if you need a feature that checks for a VPN.",
                 "Android sagt TikTok nicht mehr, dass ein VPN an ist, und der VPN-Tunnel fehlt in der Netzwerkliste. Die IP-Adresse des VPN sieht TikTok weiterhin. Lass das aus, wenn du eine Funktion brauchst, die nach einem VPN sucht.");
+        table.put("Animated comments",
+                "Animierte Kommentare");
     }
 
     private static void fill6(Map<String, String> table) {
-        table.put("Animated comments",
-                "Animierte Kommentare");
         table.put("Animated counts",
                 "Animierte Zahlen");
         table.put("Animated sticker format",
@@ -936,11 +934,11 @@ final class L10nTranslationsDe {
                 "Sichern und wiederherstellen");
         table.put("Badge picture",
                 "Abzeichenbild");
+        table.put("Badge picture removed. Your profile shows the blue check again.",
+                "Abzeichenbild entfernt. Dein Profil zeigt wieder den blauen Haken.");
     }
 
     private static void fill7(Map<String, String> table) {
-        table.put("Badge picture removed. Your profile shows the blue check again.",
-                "Abzeichenbild entfernt. Dein Profil zeigt wieder den blauen Haken.");
         table.put("Badge picture saved. Open your profile to see it.",
                 "Abzeichenbild gespeichert. Öffne dein Profil, um es zu sehen.");
         table.put("Badge picture saved. Turn on Local verified badge to see it.",
@@ -1059,11 +1057,11 @@ final class L10nTranslationsDe {
                 "Holt die Übersetzungszeilen auf TikToks Seite Sprache unter Einstellungen und Datenschutz zurück, für Konten, die dort nur App-Sprache sehen.");
         table.put("Browse",
                 "Durchsuchen");
+        table.put("Budgets and reminders",
+                "Budgets und Erinnerungen");
     }
 
     private static void fill8(Map<String, String> table) {
-        table.put("Budgets and reminders",
-                "Budgets und Erinnerungen");
         table.put("Build details",
                 "Build-Informationen");
         table.put("Build details copied to the clipboard",
@@ -1182,11 +1180,11 @@ final class L10nTranslationsDe {
                 "Freie Ansicht");
         table.put("Clear display delay",
                 "Verzögerung der freien Ansicht");
+        table.put("Clear display isn't available for this video",
+                "Für dieses Video gibt es keine freie Ansicht");
     }
 
     private static void fill9(Map<String, String> table) {
-        table.put("Clear display isn't available for this video",
-                "Für dieses Video gibt es keine freie Ansicht");
         table.put("Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing.",
                 "Schaltest du Freie Ansicht ein, bleibt sie an, wenn du zum nächsten Video wischst. Aus startet jedes neue Video mit sichtbaren Steuerelementen.");
         table.put("Clear kept messages",
@@ -1305,11 +1303,11 @@ final class L10nTranslationsDe {
                 "Inhalte");
         table.put("Content preferences",
                 "Inhaltspräferenzen");
+        table.put("Continue",
+                "Weiter");
     }
 
     private static void fill10(Map<String, String> table) {
-        table.put("Continue",
-                "Weiter");
         table.put("Continue supported videos from where you stopped when you scroll back to them.",
                 "Unterstützte Videos dort fortsetzen, wo du aufgehört hast, wenn du zu ihnen zurückscrollst.");
         table.put("Controls",
@@ -1428,11 +1426,11 @@ final class L10nTranslationsDe {
                 "Datei nicht gelesen. Versuch es erneut.");
         table.put("Couldn't read that photo. Try another one.",
                 "Das Foto ließ sich nicht lesen. Nimm ein anderes.");
+        table.put("Couldn't read the list. Try again in a moment.",
+                "Die Liste konnte nicht gelesen werden. Versuch es gleich noch mal.");
     }
 
     private static void fill11(Map<String, String> table) {
-        table.put("Couldn't read the list. Try again in a moment.",
-                "Die Liste konnte nicht gelesen werden. Versuch es gleich noch mal.");
         table.put("Couldn't read this list. Close it and try again.",
                 "Diese Liste konnte nicht gelesen werden. Schließe sie und versuche es erneut.");
         table.put("Couldn't read your saved stickers. Try again.",
@@ -1551,11 +1549,11 @@ final class L10nTranslationsDe {
                 "Creator-Ausnahmen");
         table.put("Creators and sounds",
                 "Creator und Sounds");
+        table.put("Creators hidden on this phone",
+                "Auf diesem Gerät ausgeblendete Creator");
     }
 
     private static void fill12(Map<String, String> table) {
-        table.put("Creators hidden on this phone",
-                "Auf diesem Gerät ausgeblendete Creator");
         table.put("Creators you hid from a video. Search the list and remove one at a time.",
                 "Creator, die du bei einem Video ausgeblendet hast. Durchsuche die Liste und entferne einzelne Einträge.");
         table.put("Crop and stretch to fill the screen",
@@ -1674,11 +1672,11 @@ final class L10nTranslationsDe {
                 "Direktnachrichten");
         table.put("Disable",
                 "Ausschalten");
+        table.put("Disabled",
+                "Ausgeschaltet");
     }
 
     private static void fill13(Map<String, String> table) {
-        table.put("Disabled",
-                "Ausgeschaltet");
         table.put("Discard edits",
                 "Änderungen verwerfen");
         table.put("Discover",
@@ -1797,11 +1795,11 @@ final class L10nTranslationsDe {
                 "Ende");
         table.put("English",
                 "English");
+        table.put("Enter a JSON object or array",
+                "Gib ein JSON-Objekt oder -Array ein");
     }
 
     private static void fill14(Map<String, String> table) {
-        table.put("Enter a JSON object or array",
-                "Gib ein JSON-Objekt oder -Array ein");
         table.put("Enter a creator handle or id",
                 "Gib einen Creator-Handle oder eine ID ein");
         table.put("Enter a finite number",
@@ -1920,11 +1918,11 @@ final class L10nTranslationsDe {
                 "Nicht gespeichert. Zeile antippen und wiederholen.");
         table.put("Feed capture saved to %1$s. Read it before you share it.",
                 "Aufzeichnung gespeichert: %1$s. Vor dem Teilen lesen.");
+        table.put("Feed filter",
+                "Feed-Filter");
     }
 
     private static void fill15(Map<String, String> table) {
-        table.put("Feed filter",
-                "Feed-Filter");
         table.put("Feed screen",
                 "Feed-Ansicht");
         table.put("Feed tabs",
@@ -2043,11 +2041,11 @@ final class L10nTranslationsDe {
                 "Das Video vergessen, das @%2$s gesehen hat.");
         table.put("Forget what has been counted today and end any hold. The budgets themselves are left alone.",
                 "Vergessen, was heute gezählt wurde, und jede Sperre beenden. Die Budgets selbst bleiben unverändert.");
+        table.put("Forget which videos Hushfeed saved here, so the already-saved check starts over. The saved files and your settings stay. Turning the check off doesn't erase this record.",
+                "Vergisst, welche Videos Hushfeed hier gespeichert hat, damit die Prüfung auf bereits gespeicherte Videos neu beginnt. Die gespeicherten Dateien und deine Einstellungen bleiben. Die Prüfung auszuschalten löscht diese Liste nicht.");
     }
 
     private static void fill16(Map<String, String> table) {
-        table.put("Forget which videos Hushfeed saved here, so the already-saved check starts over. The saved files and your settings stay. Turning the check off doesn't erase this record.",
-                "Vergisst, welche Videos Hushfeed hier gespeichert hat, damit die Prüfung auf bereits gespeicherte Videos neu beginnt. Die gespeicherten Dateien und deine Einstellungen bleiben. Die Prüfung auszuschalten löscht diese Liste nicht.");
         table.put("Forgetting saved videos",
                 "Gespeicherte Videos werden vergessen");
         table.put("Forgotten. Tap to put them back.",
@@ -2166,11 +2164,11 @@ final class L10nTranslationsDe {
                 "HTTP");
         table.put("Hand-off",
                 "Weitergabe");
+        table.put("Handle or id",
+                "Handle oder ID");
     }
 
     private static void fill17(Map<String, String> table) {
-        table.put("Handle or id",
-                "Handle oder ID");
         table.put("Haptic style",
                 "Haptikstil");
         table.put("Haptics on the tabs",
@@ -2289,11 +2287,11 @@ final class L10nTranslationsDe {
                 "Werbe-Popups in Kommentaren ausblenden");
         table.put("Hide comment surveys",
                 "Kommentarbefragungen ausblenden");
+        table.put("Hide comment typing suggestions",
+                "Kommentarvorschläge beim Tippen ausblenden");
     }
 
     private static void fill18(Map<String, String> table) {
-        table.put("Hide comment typing suggestions",
-                "Kommentarvorschläge beim Tippen ausblenden");
         table.put("Hide comments",
                 "Kommentare ausblenden");
         table.put("Hide comments made of a voice recording instead of words.",
@@ -2412,11 +2410,11 @@ final class L10nTranslationsDe {
                 "Spam-Kommentare ausblenden");
         table.put("Hide speed messages",
                 "Geschwindigkeitsmeldungen ausblenden");
+        table.put("Hide sponsored LIVEs",
+                "Gesponserte LIVEs ausblenden");
     }
 
     private static void fill19(Map<String, String> table) {
-        table.put("Hide sponsored LIVEs",
-                "Gesponserte LIVEs ausblenden");
         table.put("Hide sticker suggestions",
                 "Sticker-Vorschläge ausblenden");
         table.put("Hide stories",
@@ -2535,11 +2533,11 @@ final class L10nTranslationsDe {
                 "Lückenfüller-Videos ausblenden, die TikTok in „Für dich“ schickt, ohne sie für dich auszuwählen. Besteht ein ganzer Schwung nur aus Lückenfüllern, bleibt nur sein erstes Video, damit der Feed nicht leerläuft.");
         table.put("Hide the flag button TikTok puts above the creator's picture in some regions. You can still report a video from the share menu.",
                 "Blendet die Flaggen-Schaltfläche aus, die TikTok in manchen Regionen über dem Bild des Creators zeigt. Melden kannst du ein Video weiterhin über das Teilen-Menü.");
+        table.put("Hide the floating promotional badge over the feed.",
+                "Das schwebende Werbe-Abzeichen über dem Feed ausblenden.");
     }
 
     private static void fill20(Map<String, String> table) {
-        table.put("Hide the floating promotional badge over the feed.",
-                "Das schwebende Werbe-Abzeichen über dem Feed ausblenden.");
         table.put("Hide the follow button on the feed",
                 "Folgen-Knopf im Feed ausblenden");
         table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
@@ -2610,6 +2608,8 @@ final class L10nTranslationsDe {
                 "Blende die Suchleiste oben in Videos aus, die du aus der Suche, einem Profil oder deinem Wiedergabeverlauf öffnest. Die Zurück-Schaltfläche bleibt.");
         table.put("Hide the search bar below videos",
                 "Suchleiste unter Videos ausblenden");
+        table.put("Hide the search bar on opened videos",
+                "Suchleiste in geöffneten Videos ausblenden");
         table.put("Hide the search button on the feed",
                 "Suchschaltfläche im Feed ausblenden");
         table.put("Hide the share prompt after a like",

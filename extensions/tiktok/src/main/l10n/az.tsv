@@ -2345,7 +2345,7 @@ Bold	Qalın
 Extra bold	Çox qalın
 Caption height in Clear display	Təmiz ekranda başlıq hündürlüyü
 Lifts the kept caption above its usual spot in Clear display. Use 0 for the usual spot, or up to %1$d.	Təmiz ekranda saxlanan başlığı adi yerindən yuxarı qaldırır. Adi yer üçün 0, ən çox %1$d yazın.
-Also on opened videos	Açılmış videolarda da
+Hide the search bar on opened videos	Açılmış videolarda axtarış çubuğunu gizlədin
 Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.	Axtarışdan, profildən və ya baxış tarixçənizdən açdığınız videoların yuxarısındakı axtarış çubuğunu gizlədin. Geri düyməsi qalır.
 Hide profile views	Profil baxışlarını gizlədin
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	Profilinizin yuxarısındakı profil baxışları düyməsini gizlədin. Profil baxış tarixçəsi ayarınız dəyişmir.

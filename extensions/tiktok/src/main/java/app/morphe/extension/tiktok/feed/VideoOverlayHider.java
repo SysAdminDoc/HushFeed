@@ -788,10 +788,8 @@ public final class VideoOverlayHider {
             boolean counts = Settings.HIDE_RAIL_COUNTS.get();
             // Animated counts (#606) finds the counts through the same walk, in every cell.
             boolean animatedCounts = AnimatedText.offered(Settings.ANIMATED_TEXT_COUNTS);
-            // The search box at the top of an opened video goes with the feed's search button,
-            // when its own row says so too (#158).
-            boolean detailSearchBox = Settings.HIDE_FEED_SEARCH_BUTTON.get()
-                    && Settings.HIDE_OPENED_VIDEO_SEARCH.get();
+            // The search box at the top of an opened video (#158), on its own switch (#456).
+            boolean detailSearchBox = Settings.HIDE_OPENED_VIDEO_SEARCH.get();
             // Back beside it goes along when its row under that one says so (#251).
             boolean detailBackButton = detailSearchBox && Settings.HIDE_OPENED_VIDEO_BACK.get();
             boolean[] rail = TRAVERSAL.rail;

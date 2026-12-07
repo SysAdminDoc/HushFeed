@@ -2348,7 +2348,7 @@ Bold	หนา
 Extra bold	หนาพิเศษ
 Caption height in Clear display	ความสูงของคำบรรยายในการแสดงผลที่ชัดเจน
 Lifts the kept caption above its usual spot in Clear display. Use 0 for the usual spot, or up to %1$d.	ยกคำบรรยายที่คงไว้ให้สูงกว่าตำแหน่งปกติในการแสดงผลที่ชัดเจน ใช้ 0 สำหรับตำแหน่งปกติ หรือสูงสุดไม่เกิน %1$d
-Also on opened videos	บนวิดีโอที่เปิดอยู่ด้วย
+Hide the search bar on opened videos	ซ่อนแถบค้นหาบนวิดีโอที่เปิดอยู่
 Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.	ซ่อนแถบค้นหาที่ด้านบนของวิดีโอที่คุณเปิดจากการค้นหา โปรไฟล์ หรือประวัติการดูของคุณ โดยปุ่มย้อนกลับจะยังคงอยู่
 Hide profile views	ซ่อนการดูโปรไฟล์
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	ซ่อนปุ่มการดูโปรไฟล์ที่ด้านบนของโปรไฟล์คุณ การตั้งค่าประวัติการดูโปรไฟล์ของคุณจะไม่เปลี่ยนแปลง

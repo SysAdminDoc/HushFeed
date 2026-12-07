@@ -2345,7 +2345,7 @@ Bold	Kalın
 Extra bold	Ekstra kalın
 Caption height in Clear display	Temiz ekranda altyazı yüksekliği
 Lifts the kept caption above its usual spot in Clear display. Use 0 for the usual spot, or up to %1$d.	Temiz ekranda tutulan altyazıyı olağan konumunun üstüne kaldırır. Olağan konum için 0, en fazla %1$d kullan.
-Also on opened videos	Açılan videolarda da
+Hide the search bar on opened videos	Açılan videolarda arama çubuğunu gizle
 Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.	Aramadan, bir profilden veya izleme geçmişinden açtığın videoların üstündeki arama çubuğunu gizle. Geri düğmesi kalır.
 Hide profile views	Profil görüntülemelerini gizle
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.	Profilinin üstündeki profil görüntülemeleri düğmesini gizle. Profil görüntüleme geçmişi ayarın değişmez.

@@ -771,8 +771,6 @@ final class L10nTranslationsBg {
                 "Слуша и звука на LIVE, така че името ти се засича и когато се каже на глас в стаи без субтитри. Слушането се прави от разпознаването на реч на самия телефон, с разрешението на TikTok за микрофона. Чува се само LIVE, въпреки че Android показва точката за микрофон, и се използват малко повече данни.");
         table.put("Also on a block list, so still hidden: %1$s",
                 "Също е в списък за блокиране, затова остава скрит: %1$s");
-        table.put("Also on opened videos",
-                "И при отворените видеа");
         table.put("Also replaces the saved region and country code TikTok sends with every request. Signing in still sends your real region. Your IP address and your account's own rules still apply.",
                 "Заменя и запазения регион и кода на държавата, които TikTok изпраща с всяка заявка. При вход пак се изпраща истинският ти регион. IP адресът ти и собствените правила на акаунта ти продължават да важат.");
         table.put("Also shows Edit on this phone under the @username on someone else's profile. It's in their profile's share sheet either way.",
@@ -813,11 +811,11 @@ final class L10nTranslationsBg {
                 "И още едно запазване");
         table.put("Android stops telling TikTok a VPN is on, and the VPN's tunnel is left out of the network list. TikTok can still see the VPN's IP address. Leave this off if you need a feature that checks for a VPN.",
                 "Android спира да казва на TikTok, че има включен VPN, а тунелът на VPN не се показва в списъка с мрежи. TikTok пак може да вижда IP адреса на VPN. Остави това изключено, ако ти трябва функция, която проверява за VPN.");
+        table.put("Animated comments",
+                "Анимирани коментари");
     }
 
     private static void fill6(Map<String, String> table) {
-        table.put("Animated comments",
-                "Анимирани коментари");
         table.put("Animated counts",
                 "Анимирани бройки");
         table.put("Animated sticker format",
@@ -936,11 +934,11 @@ final class L10nTranslationsBg {
                 "Резервно копие и възстановяване");
         table.put("Badge picture",
                 "Снимка за значката");
+        table.put("Badge picture removed. Your profile shows the blue check again.",
+                "Снимката за значката е премахната. Профилът ти отново показва синята отметка.");
     }
 
     private static void fill7(Map<String, String> table) {
-        table.put("Badge picture removed. Your profile shows the blue check again.",
-                "Снимката за значката е премахната. Профилът ти отново показва синята отметка.");
         table.put("Badge picture saved. Open your profile to see it.",
                 "Снимката за значката е запазена. Отвори профила си, за да я видиш.");
         table.put("Badge picture saved. Turn on Local verified badge to see it.",
@@ -1059,11 +1057,11 @@ final class L10nTranslationsBg {
                 "Връща редовете за превод на страницата „Език“ на TikTok в „Настройки и поверителност“ при акаунти, които виждат там само „Език на приложението“.");
         table.put("Browse",
                 "Преглед");
+        table.put("Budgets and reminders",
+                "Лимити и напомняния");
     }
 
     private static void fill8(Map<String, String> table) {
-        table.put("Budgets and reminders",
-                "Лимити и напомняния");
         table.put("Build details",
                 "Данни за компилацията");
         table.put("Build details copied to the clipboard",
@@ -1182,11 +1180,11 @@ final class L10nTranslationsBg {
                 "Изчистен изглед");
         table.put("Clear display delay",
                 "Забавяне на „Изчистен изглед“");
+        table.put("Clear display isn't available for this video",
+                "„Изчистен изглед“ не е наличен за това видео");
     }
 
     private static void fill9(Map<String, String> table) {
-        table.put("Clear display isn't available for this video",
-                "„Изчистен изглед“ не е наличен за това видео");
         table.put("Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing.",
                 "„Изчистен изглед“, който си включил, остава включен, докато плъзгаш към следващото видео. Когато е изключено, всяко ново видео започва с показани контроли.");
         table.put("Clear kept messages",
@@ -1305,11 +1303,11 @@ final class L10nTranslationsBg {
                 "Съдържание");
         table.put("Content preferences",
                 "Предпочитания за съдържание");
+        table.put("Continue",
+                "Продължи");
     }
 
     private static void fill10(Map<String, String> table) {
-        table.put("Continue",
-                "Продължи");
         table.put("Continue supported videos from where you stopped when you scroll back to them.",
                 "Продължава поддържаните видеа оттам, докъдето си стигнал, когато се върнеш към тях.");
         table.put("Controls",
@@ -1428,11 +1426,11 @@ final class L10nTranslationsBg {
                 "Файлът не можа да се прочете. Опитай пак.");
         table.put("Couldn't read that photo. Try another one.",
                 "Тази снимка не можа да се прочете. Опитай с друга.");
+        table.put("Couldn't read the list. Try again in a moment.",
+                "Списъкът не можа да се прочете. Опитай пак след малко.");
     }
 
     private static void fill11(Map<String, String> table) {
-        table.put("Couldn't read the list. Try again in a moment.",
-                "Списъкът не можа да се прочете. Опитай пак след малко.");
         table.put("Couldn't read this list. Close it and try again.",
                 "Списъкът не можа да се прочете. Затвори го и опитай пак.");
         table.put("Couldn't read your saved stickers. Try again.",
@@ -1551,11 +1549,11 @@ final class L10nTranslationsBg {
                 "Изключения за създатели");
         table.put("Creators and sounds",
                 "Създатели и звуци");
+        table.put("Creators hidden on this phone",
+                "Създатели, скрити на този телефон");
     }
 
     private static void fill12(Map<String, String> table) {
-        table.put("Creators hidden on this phone",
-                "Създатели, скрити на този телефон");
         table.put("Creators you hid from a video. Search the list and remove one at a time.",
                 "Създатели, които си скрил от видео. Търси в списъка и премахвай по един.");
         table.put("Crop and stretch to fill the screen",
@@ -1674,11 +1672,11 @@ final class L10nTranslationsBg {
                 "Директни съобщения");
         table.put("Disable",
                 "Изключи");
+        table.put("Disabled",
+                "Изключено");
     }
 
     private static void fill13(Map<String, String> table) {
-        table.put("Disabled",
-                "Изключено");
         table.put("Discard edits",
                 "Отхвърли промените");
         table.put("Discover",
@@ -1797,11 +1795,11 @@ final class L10nTranslationsBg {
                 "Край");
         table.put("English",
                 "English");
+        table.put("Enter a JSON object or array",
+                "Въведи JSON обект или масив");
     }
 
     private static void fill14(Map<String, String> table) {
-        table.put("Enter a JSON object or array",
-                "Въведи JSON обект или масив");
         table.put("Enter a creator handle or id",
                 "Въведи потребителско име или ID на създател");
         table.put("Enter a finite number",
@@ -1920,11 +1918,11 @@ final class L10nTranslationsBg {
                 "Записът на лентата не е запазен. Докосни реда пак.");
         table.put("Feed capture saved to %1$s. Read it before you share it.",
                 "Записът е в %1$s. Прочети го, преди да го споделиш.");
+        table.put("Feed filter",
+                "Филтър на лентата");
     }
 
     private static void fill15(Map<String, String> table) {
-        table.put("Feed filter",
-                "Филтър на лентата");
         table.put("Feed screen",
                 "Екран на лентата");
         table.put("Feed tabs",
@@ -2043,11 +2041,11 @@ final class L10nTranslationsBg {
                 "Забрави видеото, гледано от @%2$s.");
         table.put("Forget what has been counted today and end any hold. The budgets themselves are left alone.",
                 "Забравя отброеното днес и прекратява всяка пауза. Самите лимити остават непроменени.");
+        table.put("Forget which videos Hushfeed saved here, so the already-saved check starts over. The saved files and your settings stay. Turning the check off doesn't erase this record.",
+                "Забравя кои видеа е запазил Hushfeed тук, така че проверката за вече запазени започва отначало. Запазените файлове и настройките ти остават. Изключването на проверката не изтрива този запис.");
     }
 
     private static void fill16(Map<String, String> table) {
-        table.put("Forget which videos Hushfeed saved here, so the already-saved check starts over. The saved files and your settings stay. Turning the check off doesn't erase this record.",
-                "Забравя кои видеа е запазил Hushfeed тук, така че проверката за вече запазени започва отначало. Запазените файлове и настройките ти остават. Изключването на проверката не изтрива този запис.");
         table.put("Forgetting saved videos",
                 "Забравяне на запазените видеа");
         table.put("Forgotten. Tap to put them back.",
@@ -2166,11 +2164,11 @@ final class L10nTranslationsBg {
                 "HTTP");
         table.put("Hand-off",
                 "Предаване");
+        table.put("Handle or id",
+                "Потребителско име или ID");
     }
 
     private static void fill17(Map<String, String> table) {
-        table.put("Handle or id",
-                "Потребителско име или ID");
         table.put("Haptic style",
                 "Вид на вибрацията");
         table.put("Haptics on the tabs",
@@ -2289,11 +2287,11 @@ final class L10nTranslationsBg {
                 "Скриване на изскачащите реклами в коментарите");
         table.put("Hide comment surveys",
                 "Скриване на анкетите в коментарите");
+        table.put("Hide comment typing suggestions",
+                "Скриване на предложенията при писане на коментар");
     }
 
     private static void fill18(Map<String, String> table) {
-        table.put("Hide comment typing suggestions",
-                "Скриване на предложенията при писане на коментар");
         table.put("Hide comments",
                 "Скриване на коментарите");
         table.put("Hide comments made of a voice recording instead of words.",
@@ -2412,11 +2410,11 @@ final class L10nTranslationsBg {
                 "Скриване на спам коментарите");
         table.put("Hide speed messages",
                 "Скриване на съобщенията за скоростта");
+        table.put("Hide sponsored LIVEs",
+                "Скриване на спонсорираните LIVE");
     }
 
     private static void fill19(Map<String, String> table) {
-        table.put("Hide sponsored LIVEs",
-                "Скриване на спонсорираните LIVE");
         table.put("Hide sticker suggestions",
                 "Скриване на предложенията за стикери");
         table.put("Hide stories",
@@ -2535,11 +2533,11 @@ final class L10nTranslationsBg {
                 "Скрива видеата за запълване, които TikTok пуска в „За вас“, без да са подбрани за теб. Ако цяла партида е само за запълване, остава първото ѝ видео, за да не свърши лентата.");
         table.put("Hide the flag button TikTok puts above the creator's picture in some regions. You can still report a video from the share menu.",
                 "Скрива бутона с флагче, който TikTok слага над снимката на създателя в някои региони. Пак можеш да подадеш сигнал за видео от менюто за споделяне.");
+        table.put("Hide the floating promotional badge over the feed.",
+                "Скрива плаващата рекламна значка над лентата.");
     }
 
     private static void fill20(Map<String, String> table) {
-        table.put("Hide the floating promotional badge over the feed.",
-                "Скрива плаващата рекламна значка над лентата.");
         table.put("Hide the follow button on the feed",
                 "Скриване на бутона за следване в лентата");
         table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
@@ -2610,6 +2608,8 @@ final class L10nTranslationsBg {
                 "Скрива лентата за търсене горе във видеата, които отваряш от търсенето, от профил или от историята на гледане. Бутонът „Назад“ остава.");
         table.put("Hide the search bar below videos",
                 "Скриване на лентата за търсене под видеата");
+        table.put("Hide the search bar on opened videos",
+                "Скриване на лентата за търсене в отворените видеа");
         table.put("Hide the search button on the feed",
                 "Скриване на бутона за търсене в лентата");
         table.put("Hide the share prompt after a like",

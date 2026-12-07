@@ -670,21 +670,22 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.",
                     Settings.HIDE_FEED_SEARCH_BUTTON
             ));
-            // The overlay hider's layout pass takes the box away, so the row needs that patch too.
-            if (SettingsStatus.videoOverlaysEnabled) {
-                addPreference(new TogglePreference(
-                        context,
-                        "Also on opened videos",
-                        "Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.",
-                        Settings.HIDE_OPENED_VIDEO_SEARCH
-                ));
-                addPreference(new TogglePreference(
-                        context,
-                        "Hide the Back button there too",
-                        "Hide the Back button beside that search bar as well. Your phone's back gesture or button still takes you back.",
-                        Settings.HIDE_OPENED_VIDEO_BACK
-                ));
-            }
+        }
+        // The overlay hider's layout pass takes the box away. Its own switch since #456, so the
+        // feed's search button, a restart switch, can stay.
+        if (SettingsStatus.videoOverlaysEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the search bar on opened videos",
+                    "Hide the search bar at the top of videos you open from search, a profile or your watch history. The Back button stays.",
+                    Settings.HIDE_OPENED_VIDEO_SEARCH
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the Back button there too",
+                    "Hide the Back button beside that search bar as well. Your phone's back gesture or button still takes you back.",
+                    Settings.HIDE_OPENED_VIDEO_BACK
+            ));
         }
         if (SettingsStatus.videoOverlaysEnabled) {
             addPreference(new TogglePreference(

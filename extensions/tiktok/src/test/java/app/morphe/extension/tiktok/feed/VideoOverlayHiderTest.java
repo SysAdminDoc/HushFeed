@@ -4008,10 +4008,11 @@ public class VideoOverlayHiderTest {
     }
 
     /**
-     * Also on opened videos (#158): with the feed's search button switch and its own row on, the
-     * search box in an opened video's top bar goes invisible and Back stays. A box of the same name
-     * outside the bar is another page's and is left alone. TikTok showing it again is answered on
-     * the next pass, and either switch off puts it back.
+     * Hide the search bar on opened videos (#158): with its switch on, the search box in an opened
+     * video's top bar goes invisible and Back stays. A box of the same name outside the bar is
+     * another page's and is left alone. TikTok showing it again is answered on the next pass, and
+     * the switch off puts it back. Since #456 it needs nothing from the feed's search button
+     * switch, which used to hold it.
      */
     @Test
     public void theSearchBoxAtTheTopOfAnOpenedVideoHidesAndComesBack() {
@@ -4042,9 +4043,10 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.applyTo(activity);
             assertEquals("the feed's switch alone leaves it", View.VISIBLE, box.getVisibility());
 
+            Settings.HIDE_FEED_SEARCH_BUTTON.save(false);
             Settings.HIDE_OPENED_VIDEO_SEARCH.save(true);
             VideoOverlayHider.applyTo(activity);
-            assertEquals(View.INVISIBLE, box.getVisibility());
+            assertEquals("its own switch alone hides it (#456)", View.INVISIBLE, box.getVisibility());
             assertEquals("Back stays", View.VISIBLE, back.getVisibility());
             assertEquals("another page's box is left alone", View.VISIBLE, elsewhere.getVisibility());
 
@@ -4052,13 +4054,9 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.applyTo(activity);
             assertEquals("shown again by TikTok, taken again", View.INVISIBLE, box.getVisibility());
 
-            Settings.HIDE_FEED_SEARCH_BUTTON.save(false);
-            VideoOverlayHider.applyTo(activity);
-            assertEquals("the row rides on the feed's switch", View.VISIBLE, box.getVisibility());
-
             Settings.HIDE_FEED_SEARCH_BUTTON.save(true);
             VideoOverlayHider.applyTo(activity);
-            assertEquals(View.INVISIBLE, box.getVisibility());
+            assertEquals("the feed's switch on changes nothing", View.INVISIBLE, box.getVisibility());
             Settings.HIDE_OPENED_VIDEO_SEARCH.save(false);
             VideoOverlayHider.applyTo(activity);
             assertEquals("off puts it back", View.VISIBLE, box.getVisibility());
@@ -4072,9 +4070,9 @@ public class VideoOverlayHiderTest {
     }
 
     /**
-     * Its row under Also on opened videos (#251): Back in the bar goes invisible with the search
-     * box, only while both of those switches are on too. A Back of the same name outside the bar
-     * belongs to another page and stays, and the row off puts the bar's Back back.
+     * Its row under Hide the search bar on opened videos (#251): Back in the bar goes invisible
+     * with the search box, only while that switch is on too. A Back of the same name outside the
+     * bar belongs to another page and stays, and the row off puts the bar's Back back.
      */
     @Test
     public void theBackButtonBesideTheHiddenSearchBoxGoesWithItsRow() {
@@ -4103,7 +4101,7 @@ public class VideoOverlayHiderTest {
             root.addView(otherBack);
             activity.setContentView(root);
 
-            Settings.HIDE_FEED_SEARCH_BUTTON.save(true);
+            Settings.HIDE_FEED_SEARCH_BUTTON.save(false);
             Settings.HIDE_OPENED_VIDEO_SEARCH.save(true);
             Settings.HIDE_OPENED_VIDEO_BACK.save(false);
             VideoOverlayHider.applyTo(activity);

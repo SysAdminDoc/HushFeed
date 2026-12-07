@@ -2143,9 +2143,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_FEED_TAB_STRIP = new BooleanSetting("hide_feed_tab_strip", FALSE);
     public static final BooleanSetting HIDE_FEED_SEARCH_BUTTON =
             new BooleanSetting("hide_feed_search_button", FALSE, true);
-    /** The search box at the top of an opened video, with the feed's search button (#158). Read on each layout. */
+    /**
+     * The search box at the top of an opened video (#158), its own switch since #456: it sat
+     * under the feed's search button, a restart switch that hides that button too. Read on each layout.
+     */
     public static final BooleanSetting HIDE_OPENED_VIDEO_SEARCH = new BooleanSetting(
-            "hide_opened_video_search", FALSE, false, Setting.parent(HIDE_FEED_SEARCH_BUTTON));
+            "hide_opened_video_search", FALSE, false);
     /** The Back button beside that box, with it (#251). Read on each layout. */
     public static final BooleanSetting HIDE_OPENED_VIDEO_BACK = new BooleanSetting(
             "hide_opened_video_back", FALSE, false, Setting.parent(HIDE_OPENED_VIDEO_SEARCH));

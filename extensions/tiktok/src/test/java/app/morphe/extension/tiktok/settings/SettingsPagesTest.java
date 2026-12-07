@@ -2772,6 +2772,28 @@ assertEquals(View.LAYOUT_DIRECTION_RTL, configuration.getLayoutDirection());
         }
     }
 
+    /**
+     * #456: the opened video's search bar has its own row with only the overlay patch, no longer
+     * under the feed's search button, which is a restart switch that hides that button too.
+     */
+    @Test public void theOpenedVideoSearchBarRowStandsWithoutTheFeedSearchButton() throws Exception {
+        for (Field field : statuses.keySet()) field.setBoolean(null, false);
+        SettingsStatus.videoOverlaysEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            Preference row = findPreference(page.getPreferenceScreen(), "Hide the search bar on opened videos");
+            assertNotNull("the opened video's search bar row is not on the page", row);
+            assertEquals(Settings.HIDE_OPENED_VIDEO_SEARCH.key, row.getKey());
+            Preference back = findPreference(page.getPreferenceScreen(), "Hide the Back button there too");
+            assertNotNull("its Back row is not on the page", back);
+            assertEquals(Settings.HIDE_OPENED_VIDEO_BACK.key, back.getKey());
+            assertNull("the feed's search button is its own patch's row",
+                    findPreference(page.getPreferenceScreen(), "Hide the search button on the feed"));
+        }
+    }
+
     /** A greyed number row puts the note on its own line; it ran into "Current: Off" before. */
     @Test public void aGreyedNumberRowPutsTheNoteOnALineOfItsOwn() throws Exception {
         boolean autoAdvance = SettingsStatus.autoAdvanceEnabled;

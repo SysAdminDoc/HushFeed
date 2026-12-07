@@ -13,6 +13,7 @@ Every Hushfeed release, newest first.
 * Searching the Hushfeed settings for "TikTok can see" now lists every switch with the red `TikTok can see this.` line under it, so you can find them all in one place. It works with the translated line too (#635).
 * TikTok Lite gets `Double tap` in Hushfeed settings > Feed screen. Set it to Do nothing and a stray double tap won't like the video anymore (#631).
 * TikTok Lite keeps Clear display on as you swipe to the next video, like TikTok does with `Keep Clear display across videos`. Turn that switch off in Hushfeed settings > Feed screen if you'd rather each video start with its buttons showing (#630).
+* `Hide the search bar on opened videos` is its own switch in Hushfeed settings > Feed screen now. It takes the search bar off the top of videos you open from a profile, search or your watch history. Before, it only showed up under `Hide the search button on the feed` and needed that one on as well (#456).
 
 ### Bug Fixes
 

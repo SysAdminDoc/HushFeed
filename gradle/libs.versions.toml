@@ -48,7 +48,7 @@ manager-floor = "2.10.2"
 smali = "a68ae1212f"
 # The Android Gradle plugin and Kotlin come from the app.morphe.patches settings plugin
 # (2.0.0 to 2.1.2 bring AGP 9.1.0 and Kotlin 2.4.21); nothing here pins them.
-annotation = "1.10.0"
+annotation = "1.11.0"
 gson = "2.15.0"
 # LAME as pure Java, LGPL 2.1 or later. Shipped inside the extension for the MP3 sound format; the
 # 1.0.5 jar and pom were checked against the SHA-1 Maven Central serves before their SHA-256 went
@@ -81,16 +81,18 @@ netty = "4.1.139.Final"
 # Every org.bouncycastle request in this build is rewritten to this, in :extensions:tiktok's
 # test graph and in :patches' build graph. It has to be a version that publishes all three
 # modules: 1.85.2 is a bcprov-only patch release, so forcing bcpkix and bcutil to it resolved
-# nothing and the dependency report said FAILED while the build still succeeded. 1.86
-# (2026-09-11) publishes bcprov, bcpkix and bcutil, and sits outside seven advisories:
-# CVE-2025-8916 (1.44 to 1.78), CVE-2026-5588 (1.67 to 1.83, apart from the 1.80.2 and
-# 1.81.1 maintenance releases), CVE-2025-14813 and CVE-2026-0636 (both fixed in 1.84),
-# CVE-2026-8763 and CVE-2026-13506 (both fixed in 1.85), and CVE-2026-97873 (the provider's
-# PBE and PKCS#12 key derivation, everything before 1.86). 1.86 is the first release outside
-# that last one, which is why 1.85.x would not do even with all three modules. The patcher's
-# own 1.77 is inside all seven; the Android build tools' 1.79 is outside CVE-2025-8916 but
-# inside the other six.
-bouncycastle = "1.86"
+# nothing and the dependency report said FAILED while the build still succeeded. 1.87
+# (2026-11-11) is the newest release and publishes bcprov, bcpkix and bcutil. Its release notes
+# list twelve CVEs it fixes, CVE-2026-103605 to CVE-2026-103617 apart from 103609, without
+# saying which earlier releases they affect; GitHub's advisory database listed none for 1.86 or
+# 1.87 on 2026-12-07. Like 1.86 it sits outside seven earlier advisories: CVE-2025-8916 (1.44
+# to 1.78), CVE-2026-5588 (1.67 to 1.83, apart from the 1.80.2 and 1.81.1 maintenance
+# releases), CVE-2025-14813 and CVE-2026-0636 (both fixed in 1.84), CVE-2026-8763 and
+# CVE-2026-13506 (both fixed in 1.85), and CVE-2026-97873 (the provider's PBE and PKCS#12 key
+# derivation, everything before 1.86), which is why 1.85.x would not do even with all three
+# modules. The patcher's own 1.77 is inside all seven; the Android build tools' 1.79 is outside
+# CVE-2025-8916 but inside the other six.
+bouncycastle = "1.87"
 
 [libraries]
 morphe-patcher = { module = "app.morphe:morphe-patcher", version.ref = "morphe-patcher" }

@@ -52,7 +52,7 @@ pluginManagement {
 // :patches and :extensions:tiktok each force their own graphs to
 // the reviewed release, but neither reaches this one: a force on a project configuration cannot
 // touch the classpath the plugins themselves resolve on, and that classpath is where the
-// signing code actually runs. 1.86 is spelled out here rather than read from
+// signing code actually runs. 1.87 is spelled out here rather than read from
 // gradle/libs.versions.toml because the version catalog does not exist yet at this point in the
 // build; the catalog pins the same value and says why it is that one. Move both together.
 //
@@ -67,7 +67,7 @@ buildscript {
                 useVersion("2.4.21")
             }
             if (requested.group == "org.bouncycastle") {
-                useVersion("1.86")
+                useVersion("1.87")
             }
             if (requested.group == "com.google.guava" && requested.name == "guava") {
                 useVersion("33.8.0-jre")

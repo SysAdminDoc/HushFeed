@@ -8,6 +8,7 @@ package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
@@ -100,6 +101,22 @@ internal object BatchReadSendFingerprint : Fingerprint(
     },
 )
 
+/** TikTok's greeting card API, which keeps its readable name. */
+internal const val GREETING_CARD_API = "Lcom/ss/android/ugc/aweme/api/GreetingCardApi;"
+
+/**
+ * Opening a greeting card someone sent in a chat marks it opened on the phone, then starts a
+ * coroutine whose only job is to tell the server, which shows the sender "Opened" (#644). It
+ * isn't a chat request, so neither sender above sees it. Its body is the one place that calls the
+ * card API's update, which finds it.
+ */
+internal object GreetingCardOpenedSendFingerprint : Fingerprint(
+    name = "invokeSuspend",
+    returnType = "Ljava/lang/Object;",
+    parameters = listOf("Ljava/lang/Object;"),
+    filters = listOf(methodCall(definingClass = GREETING_CARD_API, name = "updateGreetingCard")),
+)
+
 /** The result the read use case builds for a request that went out: its type, constructor and code. */
 internal class ReadSentResult(val type: String, val constructor: String, val code: Int)
 
@@ -136,11 +153,17 @@ internal fun Method.readSentResult(): ReadSentResult {
 private val CODE_CONSTANTS = setOf(Opcode.CONST_4, Opcode.CONST_16, Opcode.CONST, Opcode.CONST_HIGH16)
 
 /** The Unit the batch handler hands back once it's done, read from its own last return. */
-internal fun Method.batchUnitField(): String {
+internal fun Method.batchUnitField(): String = returnedUnitField("batch read handler")
+
+/** The Unit the greeting card's opened report hands back once it's done, read the same way. */
+internal fun Method.cardOpenedUnitField(): String = returnedUnitField("greeting card's opened report")
+
+/** Kotlin's Unit is renamed in TikTok's build, so [what]'s own last read of it names the field. */
+private fun Method.returnedUnitField(what: String): String {
     val unit = implementation?.instructions?.lastOrNull {
         it.opcode == Opcode.SGET_OBJECT && it.getReference<FieldReference>()?.type == KOTLIN_UNIT
     }?.getReference<FieldReference>()
-        ?: throw PatchException("$HIDE_READ_RECEIPTS_PATCH: the batch read handler no longer returns Unit")
+        ?: throw PatchException("$HIDE_READ_RECEIPTS_PATCH: the $what no longer returns Unit")
     return "${unit.definingClass}->${unit.name}:${unit.type}"
 }
 
@@ -181,6 +204,22 @@ internal fun MutableMethod.hookBatchRead(unit: String) {
             "$HIDE_READ_RECEIPTS->shouldSkipBatch(Ljava/lang/Object;)Z",
             objectIn("p1"),
         ),
+        """
+            sget-object v0, $unit
+            return-object v0
+        """,
+    )
+}
+
+/**
+ * Asks before the greeting card's opened report runs; held back, it returns Unit without telling
+ * the server, the same way it ends when the card API isn't there. The card has already opened and
+ * marked itself opened on the phone, so it doesn't ask again next time (#644).
+ */
+internal fun MutableMethod.hookCardOpened(unit: String) {
+    guardAtEntry(
+        HIDE_READ_RECEIPTS_PATCH,
+        "invoke-static {}, $HIDE_READ_RECEIPTS->shouldSkipCardOpened()Z",
         """
             sget-object v0, $unit
             return-object v0
@@ -237,6 +276,8 @@ val hideReadReceiptsPatch = bytecodePatch(
         ReadUseCaseSendFingerprint.method.apply { hookReadUseCase(readSentResult()) }
         // The batch handler sends nothing but read marks, so it is done before it starts.
         BatchReadSendFingerprint.method.apply { hookBatchRead(batchUnitField()) }
+        // A greeting card tells its sender it was opened through the card API, not a chat request (#644).
+        GreetingCardOpenedSendFingerprint.method.apply { hookCardOpened(cardOpenedUnitField()) }
 
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,

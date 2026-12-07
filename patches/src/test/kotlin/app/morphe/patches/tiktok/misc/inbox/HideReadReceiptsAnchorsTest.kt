@@ -193,6 +193,52 @@ class HideReadReceiptsAnchorsTest {
         }
     }
 
+    /**
+     * Opening a greeting card tells its sender through the card API, never a chat request, so the
+     * senders above never saw it (#644). One coroutine body calls the API's update; the fingerprint
+     * finds that one and nothing else, and held back it ends with Unit before it asks the API.
+     */
+    @Test
+    fun `the greeting card's opened report is found once and the patch answers for it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val callers = classes.flatMap { classDef ->
+                classDef.methods.filter { method ->
+                    method.implementation?.instructions?.any { instruction ->
+                        instruction.getReference<MethodReference>()
+                            ?.let { it.definingClass == GREETING_CARD_API && it.name == "updateGreetingCard" } == true
+                    } == true
+                }.map { classDef.type to it.name }
+            }
+            assertEquals("$version: methods that tell the server a card was opened", 1, callers.size)
+            val matches = classes.flatMap { classDef ->
+                classDef.methods.filter { it.parameterTypes.size == 1 && GreetingCardOpenedSendFingerprint.takes(it, classDef) }
+                    .map { classDef to it }
+            }
+            assertEquals("$version: the fingerprint's methods", callers, matches.map { it.first.type to it.second.name })
+            val method = matches.single().second
+            val stock = method.implementation!!.instructions.toList()
+
+            // The reproduction: the report goes out past every chat sender Hide read receipts guarded before.
+            val guarded = guardedSenders(classes)
+            assertTrue("$version: the card's report calls a guarded sender after all",
+                stock.mapNotNull { it.getReference<MethodReference>()?.toString() }.none { it in guarded })
+            assertEntryIsFree(version, method)
+
+            val unit = method.cardOpenedUnitField()
+            assertTrue("$version: $unit isn't Kotlin's Unit", unit.endsWith(":Lkotlin/Unit;"))
+            val patched = MutableMethod(method).apply { hookCardOpened(unit) }
+            val body = patched.implementation!!.instructions.toList()
+            assertEquals("$READ_RECEIPTS_EXTENSION->shouldSkipCardOpened()Z", body[0].getReference<MethodReference>().toString())
+            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.SGET_OBJECT, Opcode.RETURN_OBJECT),
+                body.subList(1, 5).map { it.opcode })
+            assertEquals(unit, body[3].getReference<FieldReference>().toString())
+            assertEquals("$version: the answer stays a report when it says no", 5, branchTarget(body, 2))
+            assertStockKept(stock, body.drop(5))
+        }
+    }
+
     /** The two methods the patch already guarded, as "Lowner;->name(params)ret". */
     private fun guardedSenders(classes: List<ClassDef>): Set<String> = classes.flatMap { classDef ->
         classDef.methods.filter { method ->

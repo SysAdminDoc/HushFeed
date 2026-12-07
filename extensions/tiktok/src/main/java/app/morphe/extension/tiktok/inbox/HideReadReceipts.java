@@ -23,8 +23,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  *
  * <p>TikTok sends those requests three ways: through the IM SDK's two request senders, through
  * the newer chat layer's "mark conversation read" use case, which builds its own request and
- * sends it past both senders (#595), and as one batch request for several chats. Each asks here,
- * and each one held back is counted under "read receipts" in the diagnostic report.
+ * sends it past both senders (#595), and as one batch request for several chats. Opening a
+ * greeting card someone sent tells them too, through the card API rather than a chat request
+ * (#644). Each asks here, and each one held back is counted under "read receipts" in the
+ * diagnostic report.
  *
  * <p>Anything unexpected, such as a request body shaped differently from the one this was written
  * for, is sent as TikTok always did. Missing a receipt to hide is better than a message that
@@ -35,6 +37,7 @@ public final class HideReadReceipts {
     static final String SENDER = "request sender";
     static final String USE_CASE = "read use case";
     static final String BATCH = "batch read";
+    static final String GREETING_CARD = "greeting card opened";
 
     private static volatile Class<?> knownType;
     private static volatile Field markRead;
@@ -88,6 +91,21 @@ public final class HideReadReceipts {
         try {
             if (chats == null || !Settings.HIDE_READ_RECEIPTS.get()) return false;
             held(BATCH);
+            return true;
+        } catch (Throwable error) {
+            return false;
+        }
+    }
+
+    /**
+     * True when TikTok is about to tell someone you opened the greeting card they sent (#644). By
+     * then the card has opened and marked itself opened on your phone, so holding back only keeps
+     * the sender from seeing "Opened".
+     */
+    public static boolean shouldSkipCardOpened() {
+        try {
+            if (!Settings.HIDE_READ_RECEIPTS.get()) return false;
+            held(GREETING_CARD);
             return true;
         } catch (Throwable error) {
             return false;

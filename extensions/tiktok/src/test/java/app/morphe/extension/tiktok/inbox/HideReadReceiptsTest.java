@@ -123,7 +123,19 @@ public class HideReadReceiptsTest {
         assertTrue(HideReadReceipts.shouldSkip(read));
         assertTrue(HideReadReceipts.shouldSkipRequest(new FakeRequest(read)));
         assertTrue(HideReadReceipts.shouldSkipBatch(List.of(new Object())));
-        assertEquals(List.of("read receipts: 3 found, 0 missing"), HookStatus.report());
+        assertTrue(HideReadReceipts.shouldSkipCardOpened());
+        assertEquals(List.of("read receipts: 4 found, 0 missing"), HookStatus.report());
+    }
+
+    /** Opening a greeting card tells its sender through the card API, which asks here on its own (#644). */
+    @Test public void aGreetingCardsOpenedReportIsHeldBackOnlyWhileTheSwitchIsOn() {
+        assertFalse(HideReadReceipts.shouldSkipCardOpened());
+        assertEquals(List.of(), HookStatus.report());
+        Settings.HIDE_READ_RECEIPTS.save(true);
+        assertTrue(HideReadReceipts.shouldSkipCardOpened());
+        assertEquals(List.of("read receipts: 1 found, 0 missing"), HookStatus.report());
+        Settings.HIDE_READ_RECEIPTS.save(false);
+        assertFalse(HideReadReceipts.shouldSkipCardOpened());
     }
 
     @Test public void aReadMarkIsHeldBackOnlyWhileTheSwitchIsOn() {

@@ -977,6 +977,9 @@ Remove all overrides	Bütün əvəzləmələri silin
 Remove feed ads	Lent reklamlarını silin
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	Lent reklamlarını, yaradıcı komissiyalı paylaşımları, ödənişli tərəfdaşlıqları və brendli məzmunu silin.
 Hide the Share via row.	Share via sətrini gizlədin.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	Repost qalsın
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Paylaşma tətbiqlərini gizlədin açıq olanda Repost Share via sətrində qalır, yalnız tətbiqlər gedir.
 Hide the actions row of the share sheet.	Paylaşma vərəqinin əməliyyatlar sətrini gizlədin.
 Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.	Gələnlərin yuxarısındakı böyüdücü şüşəni gizlədin. Lentdəki və şərhlərdəki axtarış dəyişmir.
 Hide the suggested-search strip above the bottom tabs and let video details and side controls use its space. The top search button and comments stay unchanged.	Alt nişanların üstündəki təklif olunan axtarış zolağını gizlədin və video təfərrüatları ilə yan idarəetmələrin onun yerindən istifadə etməsinə icazə verin. Yuxarıdakı axtarış düyməsi və şərhlər dəyişmir.
@@ -2646,6 +2649,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	Hər şərhdəki bəyənməmə düyməsi bəyənməmək əvəzinə şərh yazanı bloklayır. Onun şərhləri dərhal siyahıdan çıxır, ardınca geri qaytarma bannerı görünür.
 Hide like counts on comments	Şərhlərdə bəyənmə sayını gizlədin
 Hide the number beside the heart on each comment. The heart still works.	Hər şərhdə ürəyin yanındakı rəqəmi gizlədir. Ürək işləməyə davam edir.
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	Şərh panelini gizlədin
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	Şərhlərin altındakı Add comment panelini gizlədin ki, siyahı bütün pəncərəni doldursun.
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	Şərhlərdə ürəyi gizlədin
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	Hər şərhdə və cavabda ürəyi və yanındakı rəqəmi gizlədir. Bəyənməmə düyməsi qalır.
 Hide the thumbs down on comments	Şərhlərdə bəyənməmə düyməsini gizlədin
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	Hər şərhdə ürəyin yanındakı bəyənməmə düyməsini gizlədir. Bəyənməmə şərh yazanı bloklayır açıq olduqda qalır.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	Paylaşım panelinin yuxarısındakı və şərhə uzun basanda açılan menyudakı dost sırasını gizlədir.

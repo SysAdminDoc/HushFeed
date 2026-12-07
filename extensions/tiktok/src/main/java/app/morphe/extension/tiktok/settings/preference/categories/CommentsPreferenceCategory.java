@@ -402,9 +402,21 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide the comment bar",
+                    "Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
+                    Settings.HIDE_COMMENT_BAR
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide like counts on comments",
                     "Hide the number beside the heart on each comment. The heart still works.",
                     Settings.HIDE_COMMENT_LIKE_COUNT
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the heart on comments",
+                    "Hide the heart and the number beside it on each comment and reply. The thumbs down stays.",
+                    Settings.HIDE_COMMENT_LIKE_BUTTON
             ));
             addPreference(new TogglePreference(
                     context,

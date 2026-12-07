@@ -820,6 +820,8 @@ Hide the Products block and product cards in search results.,隐藏搜索结果�
 Hide the Report button on videos,隐藏视频上的举报按钮
 Hide the Send to row,隐藏发送至行
 Hide the Share via row.,隐藏共享通过行.
+Keep Repost,保留转发
+"With Hide sharing apps on, Repost stays in the Share via row and only the apps go.",开启隐藏共享应用程序时，转发仍留在共享通过行中，只隐藏应用.
 "Hide the Tako AI bubble above the profile button or in the bottom corner of videos, the Ask bar under videos, the Ask Tako button on the search page, the Ask Tako tab on search results and the Tako bar above comments.",隐藏个人资料按钮上方或视频下角的 Tako AI 气泡、视频下的询问栏、搜索页面上的询问 Tako 按钮、搜索结果上的询问 Tako 选项卡以及评论上方的 Tako 栏.
 Hide the Tako bubble,隐藏 Tako 气泡
 Hide the Tako chat,隐藏 Tako 聊天记录
@@ -2582,6 +2584,10 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.,每条评论上的大拇指朝下会屏蔽评论者，而不是点踩。他们的评论立即离开列表，随后出现撤消横幅.
 Hide like counts on comments,隐藏评论的点赞数
 Hide the number beside the heart on each comment. The heart still works.,隐藏每条评论爱心旁的数字。爱心仍可使用.
+Hide the comment bar,隐藏评论栏
+"Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",隐藏评论列表下方的添加评论栏，让列表占满面板.
+Hide the heart on comments,隐藏评论的爱心
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.,隐藏每条评论和回复的爱心及旁边的数字。大拇指朝下保留.
 Hide the thumbs down on comments,隐藏评论的大拇指朝下
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.,隐藏每条评论爱心旁的大拇指朝下。开启“大拇指朝下屏蔽评论者”时它会保留.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.,隐藏分享面板顶部以及长按评论打开的菜单中的好友行.

@@ -33,7 +33,8 @@ import app.morphe.extension.tiktok.wellbeing.FeedLock;
  * asked for either tab answers both for a short while after it.
  *
  * <p>Only a plain start from the launcher changes. A notification, a link or a shortcut keeps the
- * tab it asked for, and an activity Android restores keeps the tab it was on. Inbox also needs a
+ * tab it asked for, and an activity Android restores keeps the tab it was on, unless it's the first
+ * one of the run: the icon starting the app again after Android closed it for memory. Inbox also needs a
  * signed-in account, since TikTok sends a start there without one to its login screen.
  *
  * <p>Back follows the same tab (#360). TikTok's own Back from any tab but Home goes to For You,
@@ -81,6 +82,13 @@ public final class StartPage {
 
     private static String startTopTab;
     private static long startedAt;
+    /**
+     * Whether this run of the app has made its main activity already. Android hands the activity
+     * its saved state back both when it makes it again in a running app (a rotation, a theme
+     * change) and when the icon brings back a task whose app it closed for memory, which on a
+     * phone short of memory is most starts (#622). Only the first is the same run going on.
+     */
+    private static boolean startedThisRun;
 
     private StartPage() {
     }
@@ -93,8 +101,13 @@ public final class StartPage {
         try {
             HookStatus.bound(FAMILY, "cold start");
             startTopTab = null;
-            if (savedState != null) return tag;
+            boolean firstThisRun = !startedThisRun;
+            startedThisRun = true;
             Intent intent = activity == null ? null : activity.getIntent();
+            // A restore in a running app keeps the tab it was on. The first one in a run is the
+            // icon starting the app again after Android closed it for memory, unless Recents did.
+            if (savedState != null && (!firstThisRun || fromRecents(intent))) return tag;
+            if (savedState != null) HookStatus.bound(FAMILY, "restored start");
             // A link to one video: the feed lock lets that video through, and Open shared videos
             // alone plays it by itself. It never reaches the start tab below, since a link keeps
             // the tab it asked for.
@@ -242,10 +255,16 @@ public final class StartPage {
         return HOME_TAG.equals(landing) || FRIENDS_FEED_TAG.equals(landing) ? null : landing;
     }
 
+    /** A reopen from Recents, which Android marks on the intent it starts the task again with. */
+    private static boolean fromRecents(Intent intent) {
+        return intent != null && (intent.getFlags() & Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0;
+    }
+
     /** Forgets the last start's top tab, for tests. */
     static void resetForTests() {
         startTopTab = null;
         startedAt = 0;
+        startedThisRun = false;
         backFrom = null;
         signedInForTests = null;
         classes = Class::forName;

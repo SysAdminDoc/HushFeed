@@ -959,6 +959,9 @@ Remove feed ads	Werbung im Feed entfernen
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	Feed-Werbung, Posts mit Creator-Provision, bezahlte Partnerschaften und Markeninhalte entfernen.
 Hide voting cards and poll results above the comments, including polls that have ended.	Blende Abstimmungen und ihre Ergebnisse über den Kommentaren aus, auch wenn die Abstimmung bereits beendet ist.
 Hide the Share via row.	Die Zeile „Teilen über“ ausblenden.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	Repost behalten
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Wenn Apps zum Teilen ausblenden an ist, bleibt Repost in der Zeile „Teilen über“ und nur die Apps verschwinden.
 Hide the actions row of the share sheet.	Die Aktionszeile des Teilen-Menüs ausblenden.
 Cuts the tracking bits out of links you share.	Entfernt die Tracking-Teile aus Links, die du teilst.
 Remove watermark	Wasserzeichen entfernen
@@ -2649,6 +2652,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	Der Daumen runter bei jedem Kommentar blockiert den Kommentierenden statt zu disliken. Seine Kommentare verschwinden sofort aus der Liste und ein Rückgängig-Banner folgt.
 Hide like counts on comments	Like-Zahlen bei Kommentaren ausblenden
 Hide the number beside the heart on each comment. The heart still works.	Blendet die Zahl neben dem Herz bei jedem Kommentar aus. Das Herz funktioniert weiterhin.
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	Kommentarleiste ausblenden
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	Blendet die Kommentarleiste unter den Kommentaren aus, damit die Liste das ganze Fenster füllt.
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	Herz bei Kommentaren ausblenden
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	Blendet das Herz und die Zahl daneben bei jedem Kommentar und jeder Antwort aus. Der Daumen runter bleibt.
 Hide the thumbs down on comments	Daumen runter bei Kommentaren ausblenden
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	Blendet den Daumen runter neben dem Herz bei jedem Kommentar aus. Er bleibt, solange „Daumen runter blockiert den Kommentierenden“ an ist.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	Die Freundesreihe oben im Teilen-Menü und im Menü, das ein langes Drücken auf einen Kommentar öffnet, ausblenden.

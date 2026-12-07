@@ -341,6 +341,11 @@ val commentToolsPatch = bytecodePatch(
                 CommentInputViewCreatedFingerprint.method.resolveCommentBoxButtons(fields)
             },
             {
+                // The "Add comment..." bar under the comment list goes to Hide the comment bar as
+                // its view is made (#622).
+                CommentPanelFakeInputViewCreatedFingerprint.method.resolveCommentBar()
+            },
+            {
                 // The row over the keyboard is its own assem, which wires and stores its own icons.
                 val setup = KeyboardIconGroupViewCreatedFingerprint.method
                 setup.resolveCommentBoxButtons(

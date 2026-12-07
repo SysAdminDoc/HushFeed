@@ -183,6 +183,34 @@ class CommentBoxButtonsAnchorsTest {
         assertTrue("the hook does not go after the store", hook.contains("addInstruction(\n                index + 1,"))
     }
 
+    @Test
+    fun `the comment sheet's own bar is set up once, and every bar built on it runs that setup`() {
+        // Hide the comment bar hooks the first line of this setup (#622). A subclass that overrode it
+        // without calling it would show a bar the switch never sees.
+        Fixtures.forEachDeclared { apk ->
+            val build = Build(apk)
+            val setup = build.single(CommentPanelFakeInputViewCreatedFingerprint)
+            assertTrue("the sheet's bar is no longer a BaseFakeInput", superCalls(setup).any {
+                it.definingClass == BASE_FAKE_INPUT && it.name == "onViewCreated"
+            })
+            val overrides = build.byType.values.filter { it.superclass == COMMENT_PANEL_FAKE_INPUT }.flatMap { classDef ->
+                classDef.methods.filter { it.name == "onViewCreated" && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;") }
+            }
+            overrides.forEach { method ->
+                assertTrue("${method.definingClass} sets its bar up without the sheet's setup", superCalls(method).any {
+                    it.definingClass == COMMENT_PANEL_FAKE_INPUT && it.name == "onViewCreated"
+                })
+            }
+        }
+        val root = File("src/main/kotlin").takeIf { it.isDirectory } ?: File("patches/src/main/kotlin")
+        val patch = File(root, "app/morphe/patches/tiktok/misc/commenttools/CommentToolsPatch.kt").readText()
+        assertTrue("the comment bar is not hooked", patch.contains("CommentPanelFakeInputViewCreatedFingerprint.method.resolveCommentBar()"))
+    }
+
+    private fun superCalls(method: Method): List<MethodReference> =
+        method.implementation!!.instructions.filter { it.opcode == Opcode.INVOKE_SUPER || it.opcode == Opcode.INVOKE_SUPER_RANGE }
+            .map { (it as ReferenceInstruction).reference as MethodReference }
+
     /** One fixture's classes by type; methods are walked on each ask, never held (the dex has millions). */
     private class Build(apk: File) {
         val byType = HashMap<String, ClassDef>()

@@ -959,6 +959,9 @@ Remove feed ads	ลบโฆษณาในฟีด
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	ลบโฆษณาในฟีด โพสต์ที่มีค่าคอมมิชชันของครีเอเตอร์ ความร่วมมือแบบชำระเงิน และเนื้อหาที่มีแบรนด์
 Hide voting cards and poll results above the comments, including polls that have ended.	ซ่อนการ์ดโหวตและผลโพลที่อยู่เหนือความคิดเห็น รวมถึงโพลที่สิ้นสุดแล้ว
 Hide the Share via row.	ซ่อนแถว "แชร์ผ่าน"
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	เก็บปุ่มรีโพสต์ไว้
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	เมื่อเปิดซ่อนแอปสำหรับแชร์ ปุ่มรีโพสต์จะยังอยู่ในแถว "แชร์ผ่าน" และซ่อนเฉพาะแอป
 Hide the actions row of the share sheet.	ซ่อนแถวการดำเนินการของเมนูแชร์
 Cuts the tracking bits out of links you share.	ตัดพารามิเตอร์ติดตามออกจากลิงก์ที่คุณแชร์
 Remove watermark	ลบลายน้ำ
@@ -2649,6 +2652,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	การกดไม่ชอบในแต่ละความคิดเห็นจะบล็อกผู้แสดงความคิดเห็นแทนการกดไม่ชอบ ความคิดเห็นของพวกเขาจะถูกลบออกจากรายการทันทีและจะมีแถบเลิกทำปรากฏตามมา
 Hide like counts on comments	ซ่อนจำนวนการถูกใจในความคิดเห็น
 Hide the number beside the heart on each comment. The heart still works.	ซ่อนตัวเลขข้างรูปหัวใจในแต่ละความคิดเห็น รูปหัวใจยังคงใช้งานได้ตามปกติ
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	ซ่อนแถบความคิดเห็น
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	ซ่อนแถบเพิ่มความคิดเห็นใต้รายการความคิดเห็น เพื่อให้รายการเต็มแผง
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	ซ่อนรูปหัวใจในความคิดเห็น
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	ซ่อนรูปหัวใจและตัวเลขข้าง ๆ ในแต่ละความคิดเห็นและการตอบกลับ ปุ่มไม่ชอบยังอยู่
 Hide the thumbs down on comments	ซ่อนปุ่มไม่ชอบในความคิดเห็น
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	ซ่อนปุ่มไม่ชอบข้างรูปหัวใจในแต่ละความคิดเห็น ปุ่มจะยังคงอยู่เมื่อเปิดใช้งาน "การกดไม่ชอบจะบล็อกผู้แสดงความคิดเห็น"
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	ซ่อนแถวเพื่อนที่ด้านบนของแผ่นเมนูแชร์และในเมนูที่เปิดขึ้นเมื่อแตะค้างที่ความคิดเห็น

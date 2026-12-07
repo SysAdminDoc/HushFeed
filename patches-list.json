@@ -2463,6 +2463,15 @@
           "values": null
         },
         {
+          "key": "hide_comment_like_button",
+          "title": "Default: hide comment like button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "comment_search",
           "title": "Default: comment search",
           "description": null,
@@ -2573,6 +2582,15 @@
         {
           "key": "hide_comment_box_buttons",
           "title": "Default: hide comment box buttons",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_comment_bar",
+          "title": "Default: hide comment bar",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -12132,6 +12150,15 @@
         {
           "key": "hide_share_channels",
           "title": "Default: hide share channels",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "keep_share_repost",
+          "title": "Default: keep share repost",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

@@ -1039,6 +1039,9 @@ Remove feed ads	إزالة إعلانات الخلاصة
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	إزالة إعلانات الخلاصة، ومنشورات عمولات منشئي المحتوى، والشراكات المدفوعة، والمحتوى ذي العلامة التجارية.
 Hide voting cards and poll results above the comments, including polls that have ended.	إخفاء بطاقات التصويت ونتائج الاستطلاعات فوق التعليقات، بما في ذلك الاستطلاعات المنتهية.
 Hide the Share via row.	إخفاء صف «مشاركة عبر».
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	إبقاء إعادة النشر
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	مع تشغيل إخفاء تطبيقات المشاركة، تبقى إعادة النشر في صف «مشاركة عبر» وتختفي التطبيقات وحدها.
 Hide the actions row of the share sheet.	إخفاء صف الإجراءات في قائمة المشاركة.
 Cuts the tracking bits out of links you share.	يزيل أجزاء التتبع من الروابط التي تشاركها.
 Remove watermark	إزالة العلامة المائية
@@ -2897,6 +2900,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	زر عدم الإعجاب على كل تعليق يحظر صاحب التعليق بدلاً من التعبير عن عدم الإعجاب. تختفي تعليقاتهم من القائمة فورا ويتبعها شريط للتراجع.
 Hide like counts on comments	إخفاء عدد الإعجابات على التعليقات
 Hide the number beside the heart on each comment. The heart still works.	أخف الرقم بجانب القلب في كل تعليق. ما زال القلب يعمل.
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	إخفاء شريط التعليق
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	أخف شريط إضافة التعليق أسفل التعليقات، لتملأ القائمة اللوحة.
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	إخفاء القلب في التعليقات
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	أخف القلب والرقم بجانبه في كل تعليق ورد. يبقى زر «لا يعجبني».
 Hide the thumbs down on comments	إخفاء زر «لا يعجبني» في التعليقات
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	أخف زر لا يعجبني بجانب القلب في كل تعليق. يبقى عندما يكون «لا يعجبني» يحظر كاتب التعليق قيد التشغيل.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	أخف صف الأصدقاء أعلى قائمة المشاركة وفي القائمة التي يفتحها الضغط المطول على التعليق.

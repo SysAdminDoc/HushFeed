@@ -956,6 +956,9 @@ Remove feed ads	Quitar los anuncios del feed
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	Quita los anuncios del feed, las publicaciones con comisión para creadores, las colaboraciones pagadas y el contenido de marca.
 Hide voting cards and poll results above the comments, including polls that have ended.	Oculta las tarjetas de votación y sus resultados sobre los comentarios, incluidas las encuestas finalizadas.
 Hide the Share via row.	Ocultar la fila Compartir con.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	Mantener Republicar
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Con Ocultar las apps para compartir activado, Republicar se queda en la fila Compartir con y solo se van las apps.
 Hide the actions row of the share sheet.	Ocultar la fila de acciones del panel de compartir.
 Cuts the tracking bits out of links you share.	Quita las partes de seguimiento de los enlaces que compartes.
 Remove watermark	Quitar la marca de agua
@@ -2646,6 +2649,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	El pulgar hacia abajo en cada comentario bloquea a quien comenta en vez de dar No me gusta. Sus comentarios salen de la lista al instante y aparece un banner para deshacer.
 Hide like counts on comments	Ocultar los me gusta de los comentarios
 Hide the number beside the heart on each comment. The heart still works.	Oculta el número junto al corazón en cada comentario. El corazón sigue funcionando.
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	Ocultar la barra de comentario
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	Oculta la barra para escribir un comentario debajo de los comentarios, para que la lista ocupe todo el panel.
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	Ocultar el corazón de los comentarios
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	Oculta el corazón y el número a su lado en cada comentario y respuesta. El pulgar hacia abajo se queda.
 Hide the thumbs down on comments	Ocultar el pulgar hacia abajo de los comentarios
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	Oculta el pulgar hacia abajo junto al corazón en cada comentario. Se queda mientras El pulgar hacia abajo bloquea a quien comenta esté activado.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	Oculta la fila de amigos de arriba del menú de compartir y del menú que abre una pulsación larga en un comentario.

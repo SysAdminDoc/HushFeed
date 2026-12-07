@@ -959,6 +959,9 @@ Remove feed ads	Премахване на рекламите от лентата
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	Премахва рекламите от лентата, публикациите с комисиона за създатели, платените партньорства и брандираното съдържание.
 Hide voting cards and poll results above the comments, including polls that have ended.	Скрива картите за гласуване и резултатите от анкети над коментарите, включително приключилите анкети.
 Hide the Share via row.	Скрива реда „Споделяне чрез“.
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	Запазване на „Повторно публикуване“
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Когато „Скриване на приложенията за споделяне“ е включено, „Повторно публикуване“ остава в реда „Споделяне чрез“ и изчезват само приложенията.
 Hide the actions row of the share sheet.	Скрива реда с действия в менюто за споделяне.
 Cuts the tracking bits out of links you share.	Изрязва частите за проследяване от линковете, които споделяш.
 Remove watermark	Премахване на водния знак
@@ -2649,6 +2652,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	Палецът надолу на всеки коментар блокира коментиращия, вместо да отбелязва нехаресване. Коментарите му изчезват от списъка веднага, след което се появява банер за отмяна.
 Hide like counts on comments	Скриване на броя харесвания на коментарите
 Hide the number beside the heart on each comment. The heart still works.	Скрива числото до сърцето на всеки коментар. Сърцето продължава да работи.
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	Скриване на лентата за коментар
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	Скрива лентата „Добави коментар“ под коментарите, така че списъкът да запълва панела.
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	Скриване на сърцето на коментарите
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	Скрива сърцето и числото до него на всеки коментар и отговор. Палецът надолу остава.
 Hide the thumbs down on comments	Скриване на палеца надолу на коментарите
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	Скрива палеца надолу до сърцето на всеки коментар. Той остава, докато „Палец надолу блокира коментиращия“ е включено.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	Скрива реда с приятели в горната част на менюто за споделяне и в менюто, което се отваря при дълго натискане на коментар.

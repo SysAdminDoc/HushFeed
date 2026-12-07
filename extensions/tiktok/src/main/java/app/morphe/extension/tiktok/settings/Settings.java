@@ -713,6 +713,9 @@ public class Settings extends BaseSettings {
     /** Each batch the Following feed loads plays newest first (#226). Read once per run of the app. */
     public static final BooleanSetting FOLLOWING_LATEST_FIRST = new BooleanSetting("following_latest_first", FALSE, true);
     public static final BooleanSetting HIDE_SHARE_CHANNELS = new BooleanSetting("hide_share_channels", FALSE);
+    /** With the Share via row hidden, its Repost stays in it (#622). */
+    public static final BooleanSetting KEEP_SHARE_REPOST =
+            new BooleanSetting("keep_share_repost", FALSE, false, Setting.parent(HIDE_SHARE_CHANNELS));
     public static final BooleanSetting HIDE_SHARE_ACTIONS = new BooleanSetting("hide_share_actions", FALSE);
     /** TikTok's Not interested action (key dislike) leaves the share sheet's actions row (#580). */
     public static final BooleanSetting HIDE_SHARE_NOT_INTERESTED = new BooleanSetting("hide_share_not_interested", FALSE);
@@ -2227,6 +2230,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COMMENT_DISLIKE = new BooleanSetting("hide_comment_dislike", FALSE, true);
     /** Takes the commenter's picture off each comment and reply, the name and text moving into its place (#352). */
     public static final BooleanSetting HIDE_COMMENT_AVATARS = new BooleanSetting("hide_comment_avatars", FALSE, true);
+    /** Takes the heart, and the count beside it, off each comment and reply (#622). The thumbs down stays. */
+    public static final BooleanSetting HIDE_COMMENT_LIKE_BUTTON = new BooleanSetting("hide_comment_like_button", FALSE, true);
     public static final BooleanSetting COMMENT_SEARCH = new BooleanSetting("comment_search", FALSE);
     /** Adds Export CSV and Export JSON under the comment search box. */
     public static final BooleanSetting COMMENT_EXPORT = new BooleanSetting("comment_export", FALSE);
@@ -2252,6 +2257,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COMMENT_SURVEYS = new BooleanSetting("hide_comment_surveys", FALSE);
     /** Keeps the photo, @ and gift buttons in the comment box gone. Emoji and sending stay. */
     public static final BooleanSetting HIDE_COMMENT_BOX_BUTTONS = new BooleanSetting("hide_comment_box_buttons", FALSE);
+    /** Keeps the "Add comment..." bar at the foot of the comment sheet gone, so the list takes its place (#622). */
+    public static final BooleanSetting HIDE_COMMENT_BAR = new BooleanSetting("hide_comment_bar", FALSE);
     /** Draws a comment poll's results before the reader votes, from the counts TikTok already sends. */
     public static final BooleanSetting SHOW_POLL_RESULTS = new BooleanSetting("show_poll_results", FALSE);
     /** Shares or sends a comment TikTok marks as not shareable, by answering its share block with 0 (#481). */

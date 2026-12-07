@@ -132,6 +132,7 @@ blockauthor/FeedVisibility.java|STORY_PAGER_RESOURCE_NAME|vp_story_collection|ap
 comment/CommentTools.java|DISLIKE_BUTTON_IDS|48.1.3:k79|app|class-method:setHateVisibility|to:RelativeLayout$LayoutParams
 comment/CommentTools.java|DISLIKE_ICON_IDS|48.1.3:mp1|app|class-method:setHateVisibility|on:TuxIconView#4
 comment/CommentTools.java|LIKE_COUNT_IDS|tv_like_count|app|com.ss.android.ugc.aweme.comment.photocomment.CommentInnerDiggAssem|on:TuxTextView
+comment/CommentTools.java|LIKE_BUTTON_IDS|48.1.3:nf5|app|class-method:setHateVisibility|on:RelativeLayout#1
 comment/CommentTools.java|AVATAR_IDS|48.1.3:irh|app|com.ss.android.ugc.aweme.commentv2.commentlist.powercell.BaseCommentCell|on:FrameLayout#2
 comment/CompactCommentHeader.java|BUTTON_ROW_ANCHOR|translate_intro_anchor|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:FrameLayout
 comment/CommentHeaderButtons.java|CLOSE_BUTTON_ID|48.1.3:c27|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#4

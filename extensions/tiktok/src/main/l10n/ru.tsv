@@ -1019,6 +1019,9 @@ Remove feed ads	Убирать рекламу из ленты
 Remove feed ads, creator commission posts, paid partnerships, and branded content.	Убирать рекламу из ленты, публикации с комиссией автора, платные партнёрства и брендированный контент.
 Hide voting cards and poll results above the comments, including polls that have ended.	Скрывать карточки голосования и результаты опросов над комментариями, включая уже завершённые опросы.
 Hide the Share via row.	Скрывать строку «Поделиться через».
+# context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)
+Keep Repost	Оставлять «Репост»
+With Hide sharing apps on, Repost stays in the Share via row and only the apps go.	Когда включено «Скрывать приложения для «Поделиться»», «Репост» остаётся в строке «Поделиться через», а уходят только приложения.
 Hide the actions row of the share sheet.	Скрывать строку действий в меню «Поделиться».
 Cuts the tracking bits out of links you share.	Убирает из отправляемых ссылок части, которые нужны для слежки.
 Remove watermark	Убирать водяной знак
@@ -2832,6 +2835,12 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.	Палец вниз на любом комментарии блокирует автора комментария вместо того, чтобы выразить «не нравится». Его комментарии сразу исчезают из списка, затем появляется баннер отмены.
 Hide like counts on comments	Скрывать число лайков в комментариях
 Hide the number beside the heart on each comment. The heart still works.	Скрывает число рядом с сердечком у каждого комментария. Сердечко по-прежнему работает.
+# context: Comments > Hiding: a switch that hides the Add comment bar under the comment list in the comments sheet (#622)
+Hide the comment bar	Скрывать строку комментария
+Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.	Скрывает строку «Добавить комментарий» под комментариями, чтобы список занимал всю панель.
+# context: Comments > Hiding: a switch that hides the like heart, and its count, on each comment (#622)
+Hide the heart on comments	Скрывать сердечко в комментариях
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.	Скрывает сердечко и число рядом с ним у каждого комментария и ответа. Палец вниз остаётся.
 Hide the thumbs down on comments	Скрывать палец вниз в комментариях
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.	Скрывает палец вниз рядом с сердечком у каждого комментария. Он остаётся, пока включено «Палец вниз блокирует автора комментария».
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.	Скрывает ряд друзей вверху меню «Поделиться» и в меню, которое открывается долгим нажатием на комментарий.

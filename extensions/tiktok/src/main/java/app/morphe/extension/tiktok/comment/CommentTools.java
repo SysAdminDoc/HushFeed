@@ -251,6 +251,11 @@ public final class CommentTools {
     private static final String[] DISLIKE_ICON_IDS = {"48.1.3:mp1"};
     private static final String[] LIKE_COUNT_IDS = {"tv_like_count"};
     /**
+     * The box holding the heart and the count beside it (#622). The thumbs down sits in a box of its
+     * own beside it, so it stays.
+     */
+    private static final String[] LIKE_BUTTON_IDS = {"48.1.3:nf5"};
+    /**
      * The frame holding the commenter's picture, in comments and replies alike (#352). The name
      * is placed after it, and the text and the row under it line up with the name, so with the
      * frame gone they all move over to the row's own padding.
@@ -326,12 +331,12 @@ public final class CommentTools {
     }
 
     /**
-     * Takes the like count and the thumbs down off a row (#314, #317). Posted because TikTok writes
+     * Takes the like count, the heart and the thumbs down off a row (#314, #317, #622). Posted because TikTok writes
      * both during the same bind. Thumbs down blocks the commenter keeps its button whatever the
      * other switch says, since that's the button it blocks with.
      */
     private static void hideRowControls(View itemView) {
-        if (!hidesLikeCount() && !hidesThumbsDown() && !hidesAvatars()) return;
+        if (!hidesLikeCount() && !hidesLikeButton() && !hidesThumbsDown() && !hidesAvatars()) return;
         itemView.post(() -> {
             hideControlsNow(itemView);
             if (HELD_ROWS.add(itemView)) {
@@ -351,6 +356,7 @@ public final class CommentTools {
      */
     private static boolean hideControlsNow(View itemView) {
         boolean hid = hidesLikeCount() && hideControl(commentControl(itemView, LIKE_COUNT_IDS));
+        hid = (hidesLikeButton() && hideControl(commentControl(itemView, LIKE_BUTTON_IDS))) || hid;
         hid = (hidesAvatars() && hideControl(commentControl(itemView, AVATAR_IDS))) || hid;
         return (hidesThumbsDown() && hideControl(commentControl(itemView, DISLIKE_BUTTON_IDS))) || hid;
     }
@@ -369,6 +375,10 @@ public final class CommentTools {
 
     private static boolean hidesLikeCount() {
         return Settings.HIDE_COMMENT_LIKE_COUNT.get();
+    }
+
+    private static boolean hidesLikeButton() {
+        return Settings.HIDE_COMMENT_LIKE_BUTTON.get();
     }
 
     private static boolean hidesThumbsDown() {

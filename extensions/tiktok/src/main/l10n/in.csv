@@ -942,6 +942,8 @@ Remove feed ads,Hapus iklan di feed
 "Remove feed ads, creator commission posts, paid partnerships, and branded content.","Hapus iklan di feed, postingan komisi kreator, kemitraan berbayar, dan konten bermerek."
 "Hide voting cards and poll results above the comments, including polls that have ended.","Sembunyikan kartu jajak pendapat dan hasilnya di atas komentar, termasuk jajak pendapat yang sudah berakhir."
 Hide the Share via row.,Sembunyikan baris Bagikan lewat.
+Keep Repost,Pertahankan Posting ulang
+"With Hide sharing apps on, Repost stays in the Share via row and only the apps go.","Saat Sembunyikan aplikasi berbagi aktif, Posting ulang tetap ada di baris Bagikan lewat dan hanya aplikasinya yang hilang."
 Hide the actions row of the share sheet.,Sembunyikan baris aksi di menu bagikan.
 Cuts the tracking bits out of links you share.,Menghapus bagian pelacak dari tautan yang kamu bagikan.
 Remove watermark,Hapus tanda air
@@ -2584,6 +2586,10 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.,Tombol tidak suka di setiap komentar memblokir pengomentar alih-alih tidak menyukai. Komentar mereka langsung hilang dari daftar dan banner batalkan muncul setelahnya.
 Hide like counts on comments,Sembunyikan jumlah suka pada komentar
 Hide the number beside the heart on each comment. The heart still works.,Sembunyikan angka di samping ikon hati pada setiap komentar. Ikon hati tetap berfungsi.
+Hide the comment bar,Sembunyikan bilah komentar
+"Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.","Sembunyikan bilah Tambahkan komentar di bawah komentar, supaya daftarnya memenuhi panel."
+Hide the heart on comments,Sembunyikan ikon hati pada komentar
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.,Sembunyikan ikon hati dan angka di sampingnya pada setiap komentar dan balasan. Tombol tidak suka tetap ada.
 Hide the thumbs down on comments,Sembunyikan tombol tidak suka pada komentar
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.,Sembunyikan tombol tidak suka di samping ikon hati pada setiap komentar. Tombol tetap ada selama Jempol ke bawah memblokir pengomentar aktif.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.,Sembunyikan deretan teman di bagian atas lembar berbagi dan di menu yang terbuka saat komentar ditekan lama.

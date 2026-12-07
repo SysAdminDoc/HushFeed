@@ -8,6 +8,7 @@ Every Hushfeed release, newest first.
 
 * `Show the LIVE itself, not its highlight` has a LIVE in the feed play what's on the stream right now. Some LIVEs play a highlight TikTok picked from earlier in the stream instead, with a label over it, until you open them. The switch starts off and sits under `Hide the summary on LIVE previews` in Hushfeed settings > Playback, with `LIVE controls` patched. Pausing Hushfeed brings the highlights back (#625).
 * New `Hushfeed menu in a LIVE's share panel` switch on the Playback page, under `LIVE buttons in the long-press menu`. It adds a Hushfeed menu row to the panel a full-screen LIVE's share button opens. The row shows the small window's menu (stream quality, Record, Copy username and Share) right over the room, so you don't have to shrink the LIVE first. It starts off and needs `LIVE controls` patched (#554).
+* Three new switches for comments and sharing (#622). `Hide the heart on comments` takes the heart and its number off each comment and reply, and `Hide the comment bar` takes the Add comment bar off the bottom of the comments. `Keep Repost` keeps Repost in the Share via row when `Hide sharing apps` is on, so only the apps go.
 
 ### Changes
 
@@ -30,6 +31,7 @@ Every Hushfeed release, newest first.
 * While Hushfeed records a LIVE in the small window, the window's menu button stays where it is. Stop is the menu's first row, the button's dots turn red, and a phone that allows four buttons in the window shows Stop beside the menu too. Before, the button turned into Stop and the menu was out of reach until the recording ended (#413).
 * After an arrow in a LIVE's small window, the next room's video is fitted again when its picture shows up, so a video that arrived late no longer sits cut off in a corner. If the next room's picture never shows, the black cover over the last room comes down after 6 seconds instead of staying. The window is backed in black only while an arrow moves it, so its edges stay see-through when you resize it (#413).
 * With an earlier recording still waiting to be saved, its Retry or delete list could open inside a LIVE's small window, too small to use, and Record kept refusing to start. The list now waits until TikTok is full screen again (#413).
+* `Open TikTok on` Following works again when TikTok had been closed in the background. Android hands a restarted TikTok the tab it was on before, and Hushfeed went along with that, so a phone that's short on memory mostly opened on For You (#622).
 
 ### Build
 

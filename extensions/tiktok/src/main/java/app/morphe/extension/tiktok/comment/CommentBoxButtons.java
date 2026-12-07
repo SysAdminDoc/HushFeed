@@ -10,6 +10,7 @@ import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.lang.ref.WeakReference;
 import java.util.WeakHashMap;
@@ -22,6 +23,9 @@ import java.util.WeakHashMap;
  * text typed, the account, the keyboard opening), so a hidden button is held at gone on every
  * layout pass instead of once. The emoji button and sending stay as they are. The comment "+"
  * panel builds its tiles from a config of the same buttons, which {@link #plusTile} filters.
+ *
+ * <p>Hide the comment bar holds the "Add comment..." bar under the comment list gone the same way
+ * ({@link #commentBar}).
  */
 public final class CommentBoxButtons {
     static final String FAMILY = "comment box buttons";
@@ -35,11 +39,17 @@ public final class CommentBoxButtons {
      * keyboard the slot's padding and tap area stayed once the icon went (Login2, 2026-10-20), so
      * that slot goes with it.
      */
-    public static void photo(View button) { hide(button, "photo", true); }
+    public static void photo(View button) { hide(button, "photo", true, Settings.HIDE_COMMENT_BOX_BUTTONS); }
 
-    public static void mention(View button) { hide(button, "mention", false); }
+    public static void mention(View button) { hide(button, "mention", false, Settings.HIDE_COMMENT_BOX_BUTTONS); }
 
-    public static void gift(View button) { hide(button, "gift", false); }
+    public static void gift(View button) { hide(button, "gift", false, Settings.HIDE_COMMENT_BOX_BUTTONS); }
+
+    /**
+     * The "Add comment..." bar at the foot of the comment sheet, as its view is made (#622). It sits
+     * alone in a slot that wraps it, under the list, so with it gone the list takes its height.
+     */
+    public static void commentBar(View bar) { hide(bar, "comment bar", false, Settings.HIDE_COMMENT_BAR); }
 
     /**
      * A button TikTok's comment "+" panel config names, on its way into the panel's tiles or the row's
@@ -59,17 +69,17 @@ public final class CommentBoxButtons {
         }
     }
 
-    private static void hide(View button, String which, boolean withSlot) {
+    private static void hide(View button, String which, boolean withSlot, BooleanSetting setting) {
         if (button == null) return;
         HookStatus.bound(FAMILY, which);
-        if (!Settings.HIDE_COMMENT_BOX_BUTTONS.get()) return;
+        if (!setting.get()) return;
         try {
             Keeper keeper = KEEPERS.get(button);
             if (keeper != null) {
                 keeper.hold(button);
                 return;
             }
-            keeper = new Keeper(button, withSlot);
+            keeper = new Keeper(button, withSlot, setting);
             keeper.hold(button);
             KEEPERS.put(button, keeper);
             button.addOnAttachStateChangeListener(keeper);
@@ -105,6 +115,8 @@ public final class CommentBoxButtons {
             ViewTreeObserver.OnGlobalLayoutListener {
         private final WeakReference<View> button;
         private final boolean withSlot;
+        /** The switch that hides this view; with it off, the next layout pass gives the view back. */
+        private final BooleanSetting setting;
         private ViewTreeObserver observer;
         /** What TikTok last showed the button and its slot as before they were hidden here. */
         private int shown = View.VISIBLE;
@@ -113,9 +125,10 @@ public final class CommentBoxButtons {
         /** The slot hidden here, so the one given back is that slot even if the button moved since. */
         private WeakReference<View> slot;
 
-        Keeper(View button, boolean withSlot) {
+        Keeper(View button, boolean withSlot, BooleanSetting setting) {
             this.button = new WeakReference<>(button);
             this.withSlot = withSlot;
+            this.setting = setting;
         }
 
         @Override public void onViewAttachedToWindow(View view) {
@@ -141,7 +154,7 @@ public final class CommentBoxButtons {
         @Override public void onGlobalLayout() {
             View view = button.get();
             if (view == null) return;
-            if (!Settings.HIDE_COMMENT_BOX_BUTTONS.get()) {
+            if (!setting.get()) {
                 release(view);
                 return;
             }

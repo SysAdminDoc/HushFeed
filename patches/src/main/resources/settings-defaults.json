@@ -182,6 +182,7 @@
       "hide_comment_like_count",
       "hide_comment_dislike",
       "hide_comment_avatars",
+      "hide_comment_like_button",
       "comment_search",
       "comment_export",
       "comment_search_folded",
@@ -195,6 +196,7 @@
       "hide_comment_reply_previews",
       "hide_comment_surveys",
       "hide_comment_box_buttons",
+      "hide_comment_bar",
       "show_poll_results",
       "caption_opens_comments",
       "caption_above_comments",
@@ -906,6 +908,7 @@
     ],
     "Share sheet tools": [
       "hide_share_channels",
+      "keep_share_repost",
       "hide_share_actions",
       "hide_share_not_interested",
       "share_block_author",
@@ -2820,6 +2823,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_comment_bar": {
+      "field": "HIDE_COMMENT_BAR",
+      "key": "hide_comment_bar",
+      "type": "boolean",
+      "default": false
+    },
     "hide_comment_box_buttons": {
       "field": "HIDE_COMMENT_BOX_BUTTONS",
       "key": "hide_comment_box_buttons",
@@ -2847,6 +2856,12 @@
     "hide_comment_expand_button": {
       "field": "HIDE_COMMENT_EXPAND_BUTTON",
       "key": "hide_comment_expand_button",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_comment_like_button": {
+      "field": "HIDE_COMMENT_LIKE_BUTTON",
+      "key": "hide_comment_like_button",
       "type": "boolean",
       "default": false
     },
@@ -3895,6 +3910,12 @@
     "keep_pulled_sounds": {
       "field": "KEEP_PULLED_SOUNDS",
       "key": "keep_pulled_sounds",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_share_repost": {
+      "field": "KEEP_SHARE_REPOST",
+      "key": "keep_share_repost",
       "type": "boolean",
       "default": false
     },

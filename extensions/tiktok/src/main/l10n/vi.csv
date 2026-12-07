@@ -919,6 +919,8 @@ Hide the Report button on videos,Ẩn nút Báo cáo trên video
 Hide the Send to row,"Ẩn hàng ""Gửi tới"""
 Hide the Service+ row under LIVE previews,Ẩn hàng Service+ dưới bản xem trước LIVE
 Hide the Share via row.,"Ẩn hàng ""Chia sẻ qua""."
+Keep Repost,Giữ Đăng lại
+"With Hide sharing apps on, Repost stays in the Share via row and only the apps go.","Khi bật Ẩn các ứng dụng chia sẻ, Đăng lại vẫn ở hàng ""Chia sẻ qua"" và chỉ các ứng dụng bị ẩn."
 "Hide the Tako AI bubble above the profile button or in the bottom corner of videos, the Ask bar under videos, the Ask Tako button on the search page, the Ask Tako tab on search results and the Tako bar above comments.","Ẩn bong bóng Tako AI phía trên nút trang cá nhân hoặc ở góc dưới video, thanh hỏi đáp dưới video, nút Hỏi Tako trên trang tìm kiếm, thẻ Hỏi Tako trên kết quả tìm kiếm và thanh Tako phía trên bình luận."
 Hide the Tako bubble,Ẩn bong bóng Tako
 Hide the Tako chat,Ẩn đoạn chat Tako
@@ -2582,6 +2584,10 @@ Hide the Create circle at the start of the story row on the Following feed and i
 The thumbs down on each comment blocks the commenter instead of disliking. Their comments leave the list right away and an undo banner follows.,Nút không thích ở mỗi bình luận sẽ chặn người bình luận thay vì không thích. Bình luận của họ sẽ biến mất khỏi danh sách ngay lập tức và một biểu ngữ hoàn tác sẽ xuất hiện sau đó.
 Hide like counts on comments,Ẩn số lượt thích trên bình luận
 Hide the number beside the heart on each comment. The heart still works.,Ẩn con số bên cạnh biểu tượng trái tim ở mỗi bình luận. Trái tim vẫn hoạt động.
+Hide the comment bar,Ẩn thanh bình luận
+"Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.","Ẩn thanh Thêm bình luận ở cuối phần bình luận, để danh sách chiếm hết bảng."
+Hide the heart on comments,Ẩn trái tim trên bình luận
+Hide the heart and the number beside it on each comment and reply. The thumbs down stays.,Ẩn trái tim và con số bên cạnh ở mỗi bình luận và trả lời. Nút không thích vẫn giữ nguyên.
 Hide the thumbs down on comments,Ẩn nút không thích trên bình luận
 Hide the thumbs down beside the heart on each comment. It stays while Thumbs down blocks the commenter is on.,Ẩn nút không thích bên cạnh trái tim ở mỗi bình luận. Nút vẫn giữ nguyên khi Nút không thích giúp chặn người bình luận đang bật.
 Hide the row of friends at the top of the share sheet and in the menu a long press on a comment opens.,Ẩn hàng bạn bè ở đầu bảng chia sẻ và trong menu mở ra khi nhấn giữ một bình luận.

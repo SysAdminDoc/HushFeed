@@ -131,7 +131,8 @@ public class StartPageTest {
 
     @Test public void onlyAPlainLauncherStartChanges() {
         Settings.START_PAGE.save(StartPage.INBOX);
-        assertEquals("a restored activity", "HOME",
+        start(launcher(), "HOME");
+        assertEquals("an activity restored in the same run", "HOME",
                 StartPage.coldStartTag(new Host(launcher()), "HOME", new Bundle()));
         assertEquals("a link", "HOME",
                 start(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.tiktok.com/@someone")), "HOME"));
@@ -206,6 +207,38 @@ public class StartPageTest {
         assertTrue("and takes it as its default page", StartPage.followingFirst(false));
         assertEquals("every pick right after the start agrees", "Following", StartPage.firstTopTab("For You"));
         assertTrue(StartPage.followingFirst(false));
+    }
+
+    /**
+     * #622: on a phone short of memory Android closes TikTok in the background, and the icon then
+     * brings back its task with the activity's saved state, so most starts arrived as restores and
+     * opened on For You. The first activity of a run is a start; a restore after it isn't.
+     */
+    @Test public void theFirstRestoreOfARunIsAStartFromTheIcon() {
+        Settings.START_PAGE.save(StartPage.FOLLOWING);
+        assertEquals("HOME", StartPage.coldStartTag(new Host(launcher()), "HOME", new Bundle()));
+        assertEquals("Home's pager switches to Following", "Following", StartPage.firstTopTab("For You"));
+        assertTrue("and takes it as its default page", StartPage.followingFirst(false));
+
+        StartPage.coldStartTag(new Host(launcher()), "HOME", new Bundle());
+        assertEquals("a rotation later in the run keeps the feed it was on", "For You", StartPage.firstTopTab("For You"));
+        assertFalse(StartPage.followingFirst(false));
+
+        StartPage.resetForTests();
+        Settings.START_PAGE.save(StartPage.INBOX);
+        assertEquals("a bottom tab too", "NOTIFICATION",
+                StartPage.coldStartTag(new Host(launcher()), "HOME", new Bundle()));
+
+        StartPage.resetForTests();
+        Settings.START_PAGE.save(StartPage.FOLLOWING);
+        Intent recents = launcher().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY);
+        assertEquals("USER", StartPage.coldStartTag(new Host(recents), "USER", new Bundle()));
+        assertEquals("a reopen from Recents keeps where it was", "For You", StartPage.firstTopTab("For You"));
+
+        StartPage.resetForTests();
+        assertEquals("a notification's restore keeps its tab", "USER",
+                StartPage.coldStartTag(new Host(launcher().putExtra(StartPage.PUSH_TAB, "USER")), "USER", new Bundle()));
+        assertEquals("For You", StartPage.firstTopTab("For You"));
     }
 
     @Test public void forYouHoldsHomeToForYouWhateverTikTokPicks() {

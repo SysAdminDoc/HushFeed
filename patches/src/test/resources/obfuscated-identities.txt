@@ -32,6 +32,7 @@ extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentHeade
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentTools.java|irh
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentTools.java|k79
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentTools.java|mp1
+extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/CommentTools.java|nf5
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpGifConverter.java|LIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpGifConverter.java|LIZIZ
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/AnimatedWebpMp4Converter.java|LIZ

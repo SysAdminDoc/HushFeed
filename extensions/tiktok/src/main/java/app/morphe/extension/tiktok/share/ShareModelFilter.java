@@ -12,8 +12,11 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Runs before the share panel builds its rows. Never mutates the builder's lists.
@@ -90,7 +93,15 @@ public final class ShareModelFilter {
 
     public static List<?> channels(List<?> items) {
         try {
-            return filter("channels", items, Settings.HIDE_SHARE_CHANNELS.get());
+            boolean hideRow = Settings.HIDE_SHARE_CHANNELS.get();
+            if (hideRow && Settings.KEEP_SHARE_REPOST.get() && items != null) {
+                List<?> reposts = reposts(items);
+                List<?> kept = filter(reposts, false);
+                Logger.printDebug(() -> "Share sheet model " + current + " channels: " + items.size() + " in "
+                        + keys(items) + ", " + kept.size() + " kept for Repost");
+                return kept;
+            }
+            return filter("channels", items, hideRow);
         } catch (Throwable ex) {
             HookStatus.threw(FAMILY, "channels", ex);
             Logger.printException(() -> "Could not filter the share channels row", ex);
@@ -188,6 +199,21 @@ public final class ShareModelFilter {
         }
         return keys.toString();
     }
+
+    /**
+     * The Share via row's Repost, in a new list, for a hidden row that keeps it (#622). TikTok names
+     * it repost on a video, live_repost on a LIVE and comment_repost on a comment.
+     */
+    private static List<?> reposts(List<?> items) {
+        List<Object> kept = new ArrayList<>();
+        for (Object item : items) {
+            String key = Reflect.string(item, "key", "key");
+            if (key != null && REPOST_KEYS.contains(ShareActionCatalog.canonical(key))) kept.add(item);
+        }
+        return kept;
+    }
+
+    private static final Set<String> REPOST_KEYS = new HashSet<>(Arrays.asList("repost", "live repost", "comment repost"));
 
     private static List<?> filter(List<?> items, boolean hideRow) {
         if (hideRow) return new ArrayList<>();

@@ -26,6 +26,7 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal const val BASE_INPUT_ASSEM = "Lcom/ss/android/ugc/aweme/comment/keyboard/keyboardv2/refactor/BaseInputAssem;"
 internal const val BASE_FAKE_INPUT = "Lcom/ss/android/ugc/aweme/comment/keyboard/keyboardv2/refactor/BaseFakeInput;"
+internal const val COMMENT_PANEL_FAKE_INPUT = "Lcom/ss/android/ugc/aweme/comment/keyboard/keyboardv2/refactor/CommentPanelFakeInput;"
 internal const val KEYBOARD_ICON_GROUP_ASSEM = "Lcom/ss/android/ugc/aweme/comment/keyboard/keyboardv2/refactor/KeyboardIconGroupAssem;"
 internal const val TUX_ICON_VIEW = "Lcom/bytedance/tux/icon/TuxIconView;"
 internal const val GIFT_VIEW_MODEL = "Lcom/ss/android/ugc/aweme/comment/gift/model/GiftViewModel;"
@@ -51,6 +52,25 @@ internal object FakeInputViewCreatedFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Landroid/view/View;"),
 )
+
+/**
+ * The "Add comment..." bar at the foot of the comment sheet (#622), a BaseFakeInput of its own. The
+ * view its setup is handed is the bar, which the sheet puts alone in a slot under the list.
+ */
+internal object CommentPanelFakeInputViewCreatedFingerprint : Fingerprint(
+    definingClass = COMMENT_PANEL_FAKE_INPUT,
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;"),
+)
+
+/** Hands the bar to Hide the comment bar first thing in its setup, while p1 still holds it. */
+internal fun MutableMethod.resolveCommentBar(): CommentToolsWrite = {
+    addInstruction(
+        0,
+        "invoke-static/range {p1 .. p1}, $COMMENT_BOX_BUTTONS_CLASS_DESCRIPTOR->commentBar(Landroid/view/View;)V",
+    )
+}
 
 /**
  * The icon row over the keyboard. On 47.4.3 it's its own assem rather than a BaseInputAssem, with

@@ -38,6 +38,7 @@ public class ShareModelFilterTest {
     @After public void reset() {
         Settings.SHARE_HIDDEN_ITEMS.save("");
         Settings.HIDE_SHARE_CHANNELS.save(false);
+        Settings.KEEP_SHARE_REPOST.save(false);
         Settings.HIDE_SHARE_ACTIONS.save(false);
         Settings.HIDE_SHARE_NOT_INTERESTED.save(false);
         Settings.HIDE_SHARE_CONTACTS.save(false);
@@ -91,6 +92,27 @@ public class ShareModelFilterTest {
         Settings.HIDE_SHARE_CONTACTS.save(true);
         assertFalse(ShareModelFilter.contacts(true));
         assertFalse(ShareModelFilter.contacts(false));
+    }
+
+    /** Keep Repost leaves only TikTok's Repost in a hidden Share via row, on a video, a LIVE or a comment (#622). */
+    @Test public void keepRepostLeavesOnlyRepostInTheHiddenRow() {
+        Object repost = new Item("repost"), liveRepost = new Item("live_repost"), commentRepost = new Item("comment_repost");
+        Object whatsapp = new Item("whatsapp"), copy = new Item("copy"), unknown = new Object();
+        List<?> input = Arrays.asList(whatsapp, repost, copy, liveRepost, unknown, commentRepost);
+
+        Settings.KEEP_SHARE_REPOST.save(true);
+        assertSame("Keep Repost alone changes nothing", input, ShareModelFilter.channels(input));
+
+        Settings.HIDE_SHARE_CHANNELS.save(true);
+        assertEquals(List.of(repost, liveRepost, commentRepost), ShareModelFilter.channels(input));
+        assertEquals(6, input.size());
+
+        Settings.SHARE_HIDDEN_ITEMS.save("repost");
+        assertEquals("a Repost hidden by name still goes", List.of(liveRepost, commentRepost), ShareModelFilter.channels(input));
+
+        Settings.SHARE_HIDDEN_ITEMS.save("");
+        Settings.KEEP_SHARE_REPOST.save(false);
+        assertTrue(ShareModelFilter.channels(input).isEmpty());
     }
 
     /** Hide Not interested takes TikTok's dislike action out of the row and leaves the rest (#580). */

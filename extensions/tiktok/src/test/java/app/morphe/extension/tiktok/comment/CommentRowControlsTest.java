@@ -41,6 +41,7 @@ import org.robolectric.util.ReflectionHelpers;
 public class CommentRowControlsTest {
     private static final int AVATAR_ID = 0x7f000104;
     private static final int AVATAR_SIZE = 43;
+    private static final int HEART_ID = 0x7f000105;
     private Activity activity;
     private FrameLayout row;
     private View count;
@@ -56,6 +57,7 @@ public class CommentRowControlsTest {
         ids.put(activity.getPackageName() + ":48.1.3:k79", 0x7f000101);
         ids.put(activity.getPackageName() + ":48.1.3:mp1", 0x7f000102);
         ids.put(activity.getPackageName() + ":48.1.3:irh", AVATAR_ID);
+        ids.put(activity.getPackageName() + ":48.1.3:nf5", HEART_ID);
         ReflectionHelpers.<Map<View, ?>>getStaticField(CommentTools.class, "CELL_COMMENTS").clear();
         ReflectionHelpers.<Set<String>>getStaticField(CommentTools.class, "IN_FLIGHT").clear();
         ReflectionHelpers.<Set<String>>getStaticField(CommentTools.class, "BLOCKED_UIDS").clear();
@@ -78,6 +80,7 @@ public class CommentRowControlsTest {
         Settings.HIDE_COMMENT_LIKE_COUNT.resetToDefault();
         Settings.HIDE_COMMENT_DISLIKE.resetToDefault();
         Settings.HIDE_COMMENT_AVATARS.resetToDefault();
+        Settings.HIDE_COMMENT_LIKE_BUTTON.resetToDefault();
         Settings.BLOCK_FROM_COMMENT.resetToDefault();
         CommentDeleteVM.POSTED.clear();
     }
@@ -105,6 +108,29 @@ public class CommentRowControlsTest {
         bind();
         assertEquals(View.VISIBLE, count.getVisibility());
         assertEquals(View.GONE, thumbsDown.getVisibility());
+    }
+
+    /**
+     * #622: the heart's box, which holds the count too, goes with its own switch. The thumbs down
+     * sits in a box of its own and stays, and a heart TikTok shows again goes before the next frame.
+     */
+    @Test public void theHeartGoesWithItsOwnSwitchAndTheThumbsDownStays() {
+        LinearLayout heart = new LinearLayout(activity);
+        heart.setId(HEART_ID);
+        row.addView(heart);
+        bind();
+        assertEquals("off by default", View.VISIBLE, heart.getVisibility());
+
+        Settings.HIDE_COMMENT_LIKE_BUTTON.save(true);
+        bind();
+        assertEquals(View.GONE, heart.getVisibility());
+        assertEquals(View.VISIBLE, thumbsDown.getVisibility());
+
+        heart.setVisibility(View.VISIBLE);
+        int size = View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY);
+        row.measure(size, size);
+        row.layout(0, 0, 400, 400);
+        assertEquals(View.GONE, heart.getVisibility());
     }
 
     /** TikTok writes the count during the bind, so a row TikTok showed again goes on the next one. */

@@ -7,6 +7,7 @@ import android.app.Activity;
 import android.os.Looper;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
@@ -30,6 +31,7 @@ public class CommentBoxButtonsTest {
 
     @Before public void setUp() {
         Settings.HIDE_COMMENT_BOX_BUTTONS.resetToDefault();
+        Settings.HIDE_COMMENT_BAR.resetToDefault();
         HookStatus.clear();
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         box = new FrameLayout(activity);
@@ -39,6 +41,7 @@ public class CommentBoxButtonsTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         Settings.HIDE_COMMENT_BOX_BUTTONS.resetToDefault();
+        Settings.HIDE_COMMENT_BAR.resetToDefault();
         HookStatus.clear();
     }
 
@@ -272,5 +275,44 @@ public class CommentBoxButtonsTest {
         } finally {
             HookStatus.setLineWriter(null);
         }
+    }
+
+    /**
+     * #622: the "Add comment..." bar sits alone in a slot that wraps it, under a list that takes
+     * whatever height is left, so with the bar gone the list reaches the bottom of the sheet.
+     */
+    @Test public void theCommentBarGoesWithItsOwnSwitchAndTheListTakesItsPlace() {
+        LinearLayout sheet = new LinearLayout(box.getContext());
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        View list = new View(box.getContext());
+        sheet.addView(list, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        FrameLayout slot = new FrameLayout(box.getContext());
+        sheet.addView(slot, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        View bar = new View(box.getContext());
+        slot.addView(bar, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, 120));
+        box.addView(sheet, new FrameLayout.LayoutParams(400, 1000));
+
+        Settings.HIDE_COMMENT_BOX_BUTTONS.save(true);
+        CommentBoxButtons.commentBar(bar);
+        layOut();
+        assertEquals("the box buttons' switch leaves the bar alone", View.VISIBLE, bar.getVisibility());
+        assertEquals(880, list.getHeight());
+
+        Settings.HIDE_COMMENT_BAR.save(true);
+        CommentBoxButtons.commentBar(bar);
+        layOut();
+        assertEquals(View.GONE, bar.getVisibility());
+        assertEquals("the list reaches the bottom", 1000, list.getHeight());
+
+        bar.setVisibility(View.VISIBLE);
+        layOut();
+        assertEquals("shown again by TikTok, gone by the next layout", View.GONE, bar.getVisibility());
+
+        Settings.HIDE_COMMENT_BAR.save(false);
+        layOut();
+        assertEquals("the switch off gives it back", View.VISIBLE, bar.getVisibility());
+        layOut();
+        assertEquals(880, list.getHeight());
     }
 }

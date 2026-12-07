@@ -32,23 +32,14 @@ pluginManagement {
     }
 }
 
-// app.morphe:morphe-patches-gradle-plugin 2.1.2 (like 2.0.0 to 2.1.1) brings kotlin-gradle-plugin 2.4.21, outside
-// CVE-2026-53914 (GHSA-r937-wjx7-w2jp); 1.3.4 brought 2.4.10, inside it. Without a force this
-// classpath still resolved kotlin-stdlib and kotlin-reflect 2.4.10, the Kotlin Gradle 9.8.2
-// embedded (9.9.3 embeds 2.4.21), and stdlib-jdk7/jdk8 2.2.10 for AGP 9.1.0's tools, under that 2.4.21 plugin. Every
-// org.jetbrains.kotlin request here is held to the plugin's 2.4.21 (which also fixes KT-88453, a
-// scripting stream the compiler left open), the runtime patcher 2.8.0 keeps in
-// :patches:patcherProvidedClasspath. Nothing in this tree requests a Kotlin plugin by id, so
-// pluginManagement's eachPlugin has nothing to rewrite: the version has to be forced on the
-// settings classpath itself. Move it with the plugin's kotlin-gradle-plugin;
-// gradle/verification-metadata.xml says which version actually resolved.
-//
-// The same classpath brings Bouncy Castle 1.79, by way of the patcher's 1.77 pin, the plugin's
-// own 1.77 (its bundle signer, which this build never hands a key: see buildAndroid in
-// patches/build.gradle.kts) and the Android build tools' 1.79 request: 1.77 is inside all seven advisories (CVE-2025-8916
-// 1.44 to 1.78, CVE-2026-5588 1.67 to 1.83 apart from 1.80.2 and 1.81.1, CVE-2025-14813,
-// CVE-2026-0636 fixed in 1.84, CVE-2026-8763, CVE-2026-13506 fixed in 1.85, CVE-2026-97873
-// fixed in 1.86) and 1.79 is inside all but CVE-2025-8916.
+// The settings classpath brings Bouncy Castle 1.80.2, by way of the patcher's 1.77 pin, the
+// plugin's own 1.77 (its bundle signer, which this build never hands a key: see buildAndroid in
+// patches/build.gradle.kts) and the 1.80.2 that AGP 9.5.3's build tools (sdk-common 32.5.3,
+// apkzlib and builder 9.5.3) ask for: 1.77 is inside all seven advisories (CVE-2025-8916 1.44 to
+// 1.78, CVE-2026-5588 1.67 to 1.83 apart from 1.80.2 and 1.81.1, CVE-2025-14813, CVE-2026-0636
+// fixed in 1.84, CVE-2026-8763, CVE-2026-13506 fixed in 1.85, CVE-2026-97873 fixed in 1.86), and
+// 1.80.2 is inside CVE-2026-8763, CVE-2026-13506 and CVE-2026-97873 (GitHub's advisory database
+// also lists its bcpkix inside CVE-2026-5588, which NVD's ranges leave out).
 // :patches and :extensions:tiktok each force their own graphs to
 // the reviewed release, but neither reaches this one: a force on a project configuration cannot
 // touch the classpath the plugins themselves resolve on, and that classpath is where the
@@ -63,9 +54,6 @@ pluginManagement {
 buildscript {
     configurations.all {
         resolutionStrategy.eachDependency {
-            if (requested.group == "org.jetbrains.kotlin") {
-                useVersion("2.4.21")
-            }
             if (requested.group == "org.bouncycastle") {
                 useVersion("1.87")
             }
@@ -81,7 +69,7 @@ val allowMavenLocal = providers.gradleProperty("allowMavenLocal")
     .getOrElse(false)
 
 plugins {
-    id("app.morphe.patches") version "2.1.2"
+    id("app.morphe.patches") version "2.2.0"
 }
 
 settings {

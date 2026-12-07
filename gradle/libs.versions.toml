@@ -38,7 +38,8 @@ morphe-patcher = "2.8.2"
 # fact check went (9f6217088), so the README's install step and the bug form have to match by hand.
 manager-floor = "2.10.2"
 # Read by the app.morphe.patches settings plugin, not by anything in this repo: remove it and
-# configuration fails with "Version with alias smali not found in version catalog". The commit
+# configuration fails with "Library or version with alias smali not found in version catalog"
+# (plugin 2.2.0 takes a library entry first and falls back to a bare version like this one). The commit
 # resolves as com.github.MorpheApp.smali through JitPack. It is not waiting on an official
 # release, which google/smali 3.0.10 delivered on 2026-08-20: the pin has to match whatever the
 # patcher above was built against (2.8.2 asks for a68ae1212f, 2.8.0 and 2.7.0 for aee934e659, 2.6.0 for 5a5249e22f, 2.5.0 and 2.4.0 asked for 5eaff5a2c9, 2.0.1 to 2.3.0 asked for ac700e1942,
@@ -47,7 +48,7 @@ manager-floor = "2.10.2"
 #noinspection GradleDependency
 smali = "a68ae1212f"
 # The Android Gradle plugin and Kotlin come from the app.morphe.patches settings plugin
-# (2.0.0 to 2.1.2 bring AGP 9.1.0 and Kotlin 2.4.21); nothing here pins them.
+# (2.2.0 brings AGP 9.5.3 and Kotlin 2.4.21; 2.0.0 to 2.1.2 brought AGP 9.1.0); nothing here pins them.
 annotation = "1.11.0"
 gson = "2.15.0"
 # LAME as pure Java, LGPL 2.1 or later. Shipped inside the extension for the MP3 sound format; the
@@ -68,16 +69,6 @@ jump3r = "1.0.5"
 # it is taken early because it is the only release outside CVE-2026-118042. The pin also goes
 # into lint's own classpath through build.gradle.kts's component rule.
 guava = "33.8.0-jre"
-# Every io.netty request on Netty's 4.1 train is rewritten to this in every project graph, lint's
-# included (build.gradle.kts); netty-tcnative versions on its own train and is left alone, and a
-# request for another train would keep its own version. Only the
-# Android plugin's unified test platform asks for Netty here: its core asked for 4.1.93 and its
-# emulator control for 4.1.110, and both sit inside GHSA-c4c3-7fpv-j4q5 (netty-handler SNI
-# routing, critical, fixed in 4.1.137) plus dozens of netty-codec-http and netty-codec-http2
-# advisories. GitHub's advisory database listed none for 4.1.137 to 4.1.139 on 2026-11-08.
-# 4.1.139 (2026-10-06) is the newest 4.1 release more than two weeks old then. Nothing here
-# reaches TikTok.
-netty = "4.1.139.Final"
 # Every org.bouncycastle request in this build is rewritten to this, in :extensions:tiktok's
 # test graph and in :patches' build graph. It has to be a version that publishes all three
 # modules: 1.85.2 is a bcprov-only patch release, so forcing bcpkix and bcutil to it resolved
@@ -90,8 +81,8 @@ netty = "4.1.139.Final"
 # releases), CVE-2025-14813 and CVE-2026-0636 (both fixed in 1.84), CVE-2026-8763 and
 # CVE-2026-13506 (both fixed in 1.85), and CVE-2026-97873 (the provider's PBE and PKCS#12 key
 # derivation, everything before 1.86), which is why 1.85.x would not do even with all three
-# modules. The patcher's own 1.77 is inside all seven; the Android build tools' 1.79 is outside
-# CVE-2025-8916 but inside the other six.
+# modules. The patcher's own 1.77 is inside all seven; the 1.80.2 that AGP 9.5.3's build tools
+# ask for is inside CVE-2026-8763, CVE-2026-13506 and CVE-2026-97873.
 bouncycastle = "1.87"
 
 [libraries]

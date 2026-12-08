@@ -7909,6 +7909,15 @@
           "values": null
         },
         {
+          "key": "glass_bar_motion",
+          "title": "Default: glass bar motion",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "glass_blur_strength",
           "title": "Default: glass blur strength",
           "description": null,

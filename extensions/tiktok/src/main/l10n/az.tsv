@@ -3579,6 +3579,9 @@ Removes Not interested from the share sheet, so a stray press can't change your 
 # context: Settings > Interface, a switch under Liquid glass look that lights the glass pill's rim from the top left
 Light the glass rim	Şüşə haşiyəsini işıqlandır
 Light the main feed's glass pill from the top left, so its rim shines on the curve facing the light and stays faint where it turns away, in place of the plain bright line along the top. Needs Liquid glass look and Android 13 and up.	Əsas lentdəki şüşə kapsulu yuxarı soldan işıqlandırır: haşiyəsi işığa baxan döngədə parıldayır, işıqdan döndüyü yerdə isə zəif qalır. Üst kənar boyunca sadə parlaq xəttin əvəzinədir. Maye şüşə görünüşü və Android 13 və yuxarı tələb olunur.
+# context: Settings > Interface, a switch under Liquid glass look that makes the glass pill swell and light up under a held finger and squish while the feed scrolls
+Glass bar motion	Şüşə panelin hərəkəti
+The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.	Əsas lentdəki şüşə kapsul üzərində istənilən yerə basıb saxlayanda bir az şişir və barmağınızın altında işıqlanır, lent sürüşəndə isə sıxılır, sonra əvvəlki formasına qayıdır. Maye şüşə görünüşü və Android 13 və yuxarı tələb olunur.
 # context: Settings > Playback, a switch under the hold speed rows that draws TikTok's pull-down lock prompt as a dark see-through pill like the Floating bottom bar
 See-through lock prompt	Şəffaf kilid ipucu
 Draws the prompt to pull down and lock the hold speed like the floating bottom bar, a dark see-through pill, so the video shows behind it. It still turns white once letting go locks.	Basıb saxlama sürətini aşağı çəkib kilidləmək ipucusunu üzən alt panel kimi tünd, şəffaf kapsul şəklində çəkir, belə ki, video arxasında görünür. Buraxmaq kilidləyəndə yenə də ağ olur.

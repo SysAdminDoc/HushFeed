@@ -277,6 +277,72 @@ public class GlassPillDrawingTest {
         assertTrue("the glass's edge vanished on white", light(edge) < light(Color.WHITE) - 60);
     }
 
+    /**
+     * #573: the glass lets the video through. Over a black frame the pill showed as a gray slab,
+     * lightest toward its top, and over a white one as a gray one from the other side.
+     */
+    @Test
+    public void theGlassLetsTheVideoThroughOverDarkAndBrightFrames() {
+        Bitmap overBlack = drawnOver(Color.BLACK, new SeeThroughBottomBar.GlassPill(1f));
+        int middle = overBlack.getPixel(W / 2, H / 2), upper = overBlack.getPixel(W / 2, H / 4);
+        assertTrue("the middle over black is " + Integer.toHexString(middle), Color.green(middle) < 16);
+        assertTrue("the upper part over black is " + Integer.toHexString(upper), Color.green(upper) < 40);
+        int overWhite = drawnOver(Color.WHITE, new SeeThroughBottomBar.GlassPill(1f)).getPixel(W / 2, H / 2);
+        assertTrue("the middle over white is " + Integer.toHexString(overWhite), Color.green(overWhite) > 205);
+    }
+
+    /** #573: the white glass over TikTok's light bar lets the page through too, and still reads as glass. */
+    @Test
+    public void theWhiteGlassLetsThePageThrough() {
+        SeeThroughBottomBar.GlassPill pill = new SeeThroughBottomBar.GlassPill(1f);
+        pill.setOnLight(true);
+        int middle = drawnOver(GRAY, pill).getPixel(W / 2, H / 2);
+        assertTrue("the white glass over gray is " + Integer.toHexString(middle), Color.green(middle) < 195);
+        assertTrue("the white glass vanished: " + Integer.toHexString(middle), Color.green(middle) > Color.green(GRAY) + 30);
+    }
+
+    /** #573: the rim is a faint edge that still catches the light along the top, not a bright frame. */
+    @Test
+    public void theRimIsAFaintEdge() {
+        Bitmap glass = drawn(new SeeThroughBottomBar.GlassPill(1f));
+        int top = glass.getPixel(W / 2, 0), middle = glass.getPixel(W / 2, H / 2);
+        assertTrue("the top rim is " + Integer.toHexString(top), Color.green(top) < 185);
+        assertTrue("the top rim " + Integer.toHexString(top) + " no longer catches the light over "
+                + Integer.toHexString(middle), Color.green(top) > Color.green(middle) + 20);
+    }
+
+    /**
+     * Glass bar motion (#573): a finger held on the glass bar lights it from under the finger,
+     * through the bar's own drawing, and only with the switch on.
+     */
+    @Test
+    @Config(sdk = 33)
+    public void aFingerHeldOnTheGlassBarLightsItUnderTheFinger() {
+        SeeThroughBottomBar.GlassBackground glass = new SeeThroughBottomBar.GlassBackground(1f);
+        barWearing(glass);
+        android.view.View bar = BARS.get(BARS.size() - 1);
+        Bitmap still = drawnOver(Color.BLACK, glass);
+        GlassBarMotion.press(bar, true, W / 4f);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                .idleFor(java.time.Duration.ofMillis(SeeThroughBottomBar.LIQUID_PRESS_MS + 10));
+        assertTrue("the switch is off, and the glass moved", drawnOver(Color.BLACK, glass).sameAs(still));
+        GlassBarMotion.press(bar, false, Float.NaN);
+        try {
+            Settings.GLASS_BAR_MOTION.save(true);
+            GlassBarMotion.press(bar, true, W / 4f);
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofMillis(SeeThroughBottomBar.LIQUID_PRESS_MS + 10));
+            Bitmap held = drawnOver(Color.BLACK, glass);
+            int under = Color.green(held.getPixel(W / 4, H / 2)) - Color.green(still.getPixel(W / 4, H / 2));
+            int across = Color.green(held.getPixel(W * 3 / 4, H / 2)) - Color.green(still.getPixel(W * 3 / 4, H / 2));
+            assertTrue("no light under the finger: " + under, under > 20);
+            assertTrue("the light under the finger " + under + " no brighter than across the bar " + across,
+                    under > across + 10);
+        } finally {
+            Settings.GLASS_BAR_MOTION.save(false);
+        }
+    }
+
     @Test
     public void aFadedGlassDrawsNothing() {
         SeeThroughBottomBar.GlassPill pill = new SeeThroughBottomBar.GlassPill(1f);

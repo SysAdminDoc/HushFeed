@@ -603,6 +603,7 @@
       "glass_video_blur",
       "glass_refraction",
       "glass_edge_light",
+      "glass_bar_motion",
       "glass_blur_strength",
       "glass_opacity",
       "glass_bar_height",
@@ -2671,6 +2672,12 @@
       "key": "glass_bar_height",
       "type": "string",
       "default": "standard"
+    },
+    "glass_bar_motion": {
+      "field": "GLASS_BAR_MOTION",
+      "key": "glass_bar_motion",
+      "type": "boolean",
+      "default": false
     },
     "glass_blur_strength": {
       "field": "GLASS_BLUR_STRENGTH",

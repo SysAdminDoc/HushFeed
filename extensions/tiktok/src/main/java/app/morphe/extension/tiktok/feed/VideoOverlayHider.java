@@ -950,6 +950,7 @@ public final class VideoOverlayHider {
                     // profile runs under it by TikTok's layout, switch or not (#582).
                     SeeThroughBottomBar.paintRiseStrip(tabs, rise > 0 && !feedInFront && !pageUnder
                             && !PageUnderBar.runsUnder(bottomTabs, cellId));
+                    GlassBarMotion.followFeed(tabs, feedPagerUnder(tabs, activity, root, cellId));
                     // The feed goes on under the gesture bar too, while it's the page in front: the
                     // tab host's other pages keep the room TikTok gives them (#408), but for one
                     // that runs on under the bar.
@@ -2044,17 +2045,32 @@ public final class VideoOverlayHider {
      * sit off screen beside it (#436). With no cell id resolved, the answer is yes, as before.
      */
     static boolean feedCellOnScreen(View root, int cellId) {
-        if (cellId == 0) return true;
+        return cellId == 0 || shownFeedCell(root, cellId) != null;
+    }
+
+    /** The first feed cell under {@code root} on screen at least half the window wide, or null. */
+    static View shownFeedCell(View root, int cellId) {
+        if (cellId == 0) return null;
         List<View> cells = new ArrayList<>();
         collectCells(root, cellId, 0, cells);
         Rect shown = new Rect();
         for (View cell : cells) {
             if (cell.isShown() && cell.getGlobalVisibleRect(shown) && shown.height() > 0
                     && shown.width() * 2 >= root.getWidth()) {
-                return true;
+                return cell;
             }
         }
-        return false;
+        return null;
+    }
+
+    /**
+     * Glass bar motion (#573): the main feed's pager under {@code tabs}, the glass pill, so the
+     * glass squishes while it scrolls; null when the feed isn't in front or the switch is off.
+     */
+    private static View feedPagerUnder(View tabs, Activity activity, View root, int cellId) {
+        if (tabs == null || !glassBarNow || !GlassBarMotion.wanted() || !FeedVisibility.isOnFeed(activity)) return null;
+        View cell = shownFeedCell(root, cellId);
+        return cell != null && cell.getParent() instanceof View ? (View) cell.getParent() : null;
     }
 
     /** The feed's cells under [view], looked for a few levels down as the widget layers are. */

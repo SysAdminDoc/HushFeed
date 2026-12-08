@@ -563,8 +563,31 @@ public final class SeeThroughBottomBar {
                 stripPaint.setColor(strip);
                 canvas.drawRect(bounds.left, pillRect.top, bounds.right, bounds.top, stripPaint);
             }
+            int moved = moveGlass(canvas, bar);
             drawBehindPill(canvas);
             super.draw(canvas);
+            drawOverPill(canvas, bar);
+            if (moved >= 0) canvas.restoreToCount(moved);
+        }
+
+        /**
+         * Moves {@code canvas} for the pill and what's drawn over it, and answers what to restore
+         * it to, or -1 when the pill sits as it is: the plain pill never moves.
+         */
+        int moveGlass(Canvas canvas, ViewGroup bar) {
+            return -1;
+        }
+
+        /** What goes over the pill, moved with it: nothing for the plain one. */
+        void drawOverPill(Canvas canvas, ViewGroup bar) {
+        }
+
+        /**
+         * Before a frame of {@code bar}'s: whether the pill moves on its own and has to draw
+         * again. The plain pill never does.
+         */
+        boolean pillMoving(ViewGroup bar) {
+            return false;
         }
 
         void setStrip(int color) {
@@ -614,8 +637,9 @@ public final class SeeThroughBottomBar {
             boolean stale = laidOutStale(bar);
             if (stale) layOut(getBounds());
             placeTabs(bar, pillRect, density);
+            boolean moving = pillMoving(bar);
             // A tab's new ink redraws the tab alone, never the bar's background under it.
-            if (followTabs(bar) || stale) invalidateSelf();
+            if (followTabs(bar) || stale || moving) invalidateSelf();
             return true;
         }
 
@@ -633,21 +657,30 @@ public final class SeeThroughBottomBar {
         }
     }
 
-    /** The glass pill's dark tint, light enough that the video shows through, dark enough for white icons. */
-    static final int GLASS_TINT = 0x4D000000;
-    /** The white frost over the tint, brighter at the top. */
-    static final int GLASS_FROST_TOP = 0x33FFFFFF, GLASS_FROST_BOTTOM = 0x0DFFFFFF;
+    /**
+     * The glass pill's dark tint, light enough that the video shows through, dark enough for white
+     * icons. Half what it was, with the frost and sheen below cut back with it: over a dark video
+     * the pill read as a gray slab behind the tabs and over a bright one as a white one (#573).
+     * Glass opacity still makes it denser.
+     */
+    static final int GLASS_TINT = 0x26000000;
+    /** The white frost over the tint, a breath at the top and gone by the bottom. */
+    static final int GLASS_FROST_TOP = 0x14FFFFFF, GLASS_FROST_BOTTOM = 0x00FFFFFF;
     /** The sheen over the upper half, fading out by the middle. */
-    static final int GLASS_SHEEN = 0x40FFFFFF;
-    /** The rim: bright along the top edge where the light catches it, faint on the sides, a little back at the bottom. */
-    static final int GLASS_RIM_TOP = 0x99FFFFFF, GLASS_RIM_SIDE = 0x26FFFFFF, GLASS_RIM_BOTTOM = 0x4DFFFFFF;
+    static final int GLASS_SHEEN = 0x1AFFFFFF;
+    /**
+     * The rim: brightest along the top edge where the light catches it, faint on the sides, a
+     * little back at the bottom. Fainter than it was, so it reads as an edge, not a frame (#573).
+     */
+    static final int GLASS_RIM_TOP = 0x59FFFFFF, GLASS_RIM_SIDE = 0x1AFFFFFF, GLASS_RIM_BOTTOM = 0x2EFFFFFF;
     /**
      * The glass over TikTok's light bar (#436): a white tint for its dark tabs, and a dark rim,
      * faint along the top and a little deeper at the bottom, since a white one vanishes on white.
+     * Both lighter than they were, so the page shows through it too (#573).
      */
-    static final int GLASS_TINT_ON_LIGHT = 0x99FFFFFF;
-    static final int GLASS_RIM_TOP_ON_LIGHT = 0x14000000, GLASS_RIM_SIDE_ON_LIGHT = 0x1F000000,
-            GLASS_RIM_BOTTOM_ON_LIGHT = 0x33000000;
+    static final int GLASS_TINT_ON_LIGHT = 0x66FFFFFF;
+    static final int GLASS_RIM_TOP_ON_LIGHT = 0x0F000000, GLASS_RIM_SIDE_ON_LIGHT = 0x14000000,
+            GLASS_RIM_BOTTOM_ON_LIGHT = 0x24000000;
 
     /**
      * Liquid glass look (#218): the floating pill drawn as glass, in the same place. A view can
@@ -679,6 +712,31 @@ public final class SeeThroughBottomBar {
                 blur.drawBehind(canvas, (View) callback, pillRect,
                         cornerPx(Settings.GLASS_CORNERS.get(), false, pillRect.height(), density));
             }
+        }
+
+        /** Glass bar motion (#573): the glass squishes with the feed and swells under a held finger. */
+        @Override
+        int moveGlass(Canvas canvas, ViewGroup bar) {
+            return bar == null ? -1 : GlassBarMotion.transform(canvas, bar, pillRect, SystemClock.uptimeMillis());
+        }
+
+        /** And lights up under that finger. */
+        @Override
+        void drawOverPill(Canvas canvas, ViewGroup bar) {
+            if (bar == null) return;
+            GlassBarMotion.glow(canvas, bar, pillRect,
+                    cornerPx(Settings.GLASS_CORNERS.get(), false, pillRect.height(), density), onLight,
+                    getDrawable().getAlpha(), SystemClock.uptimeMillis());
+        }
+
+        /**
+         * With Glass bar motion the bar's window hands a finger on the pill to the glass even
+         * without a lens, and the glass reads the feed's scroll before each frame.
+         */
+        @Override
+        boolean pillMoving(ViewGroup bar) {
+            if (GlassBarMotion.wanted()) TabLens.keepSlide(bar);
+            return GlassBarMotion.frame(bar, SystemClock.uptimeMillis(), density);
         }
     }
 
@@ -797,8 +855,13 @@ public final class SeeThroughBottomBar {
     static final int LENS_FILL = 0x40FFFFFF;
     /** The bubble's sheen, from its top edge fading down inside it. */
     static final int LENS_SHEEN = 0x40FFFFFF;
-    /** The bubble's rim: bright along its top where the light catches it, faint along its bottom. */
-    static final int LENS_RIM_TOP = 0xB0FFFFFF, LENS_RIM_BOTTOM = 0x28FFFFFF;
+    /**
+     * The bubble's rim: bright along its top where the light catches it, faint along its bottom.
+     * Fainter and thinner than it was, like the pill's (#573).
+     */
+    static final int LENS_RIM_TOP = 0x73FFFFFF, LENS_RIM_BOTTOM = 0x1AFFFFFF;
+    /** How wide the bubble's rim is, in dp. */
+    static final float LENS_RIM_DP = 1f;
     /**
      * The lens on TikTok's own bar (#483): a thin line and nothing inside, white at 80% on a dark
      * bar and dark on a light one, since the frosted bubble looked like a heavy frame on a flat bar.
@@ -904,7 +967,7 @@ public final class SeeThroughBottomBar {
     /** The lens's fill on a light bar, where the white one wouldn't show. */
     static final int LENS_FILL_ON_LIGHT = 0x1A000000;
     /** The bubble's rim on a light bar: darker along its top, faint along its bottom. */
-    static final int LENS_RIM_TOP_ON_LIGHT = 0x40000000, LENS_RIM_BOTTOM_ON_LIGHT = 0x14000000;
+    static final int LENS_RIM_TOP_ON_LIGHT = 0x2E000000, LENS_RIM_BOTTOM_ON_LIGHT = 0x0F000000;
 
     /** A bar background that carries the lens behind the selected tab (#231, #416). */
     interface LensCarrier {
@@ -1007,7 +1070,7 @@ public final class SeeThroughBottomBar {
                     Shader.TileMode.CLAMP));
             for (Paint rim : new Paint[]{bubbleRim, bubbleRimOnLight}) {
                 rim.setStyle(Paint.Style.STROKE);
-                rim.setStrokeWidth(Math.max(1f, density * 1.25f));
+                rim.setStrokeWidth(Math.max(1f, density * LENS_RIM_DP));
             }
             bubbleRim.setShader(new LinearGradient(0, 0, 0, 1, LENS_RIM_TOP, LENS_RIM_BOTTOM,
                     Shader.TileMode.CLAMP));
@@ -1279,11 +1342,12 @@ public final class SeeThroughBottomBar {
         }
 
         /**
-         * With Slide across the tabs, makes sure the bar's window hands its touches to a slide for
-         * this bar. One slide serves every lens the bar wears ({@link LensHost}).
+         * With Slide across the tabs, Liquid glass when held or Glass bar motion, makes sure the
+         * bar's window hands its touches to a slide for this bar. One slide serves every lens the
+         * bar wears ({@link LensHost}), and the glass pill under Glass bar motion (#573).
          */
         private static void keepSlide(ViewGroup bar) {
-            if (!Settings.GLASS_TAB_SLIDE.get() && !Settings.GLASS_LIQUID_HOLD.get()) return;
+            if (!Settings.GLASS_TAB_SLIDE.get() && !Settings.GLASS_LIQUID_HOLD.get() && !GlassBarMotion.wanted()) return;
             Activity activity = activityOf(bar.getContext());
             Window window = activity == null ? null : activity.getWindow();
             if (window == null) return;
@@ -1291,7 +1355,8 @@ public final class SeeThroughBottomBar {
             if (installed != null && installed.bar() == bar) return;
             GlassTabSlide.install(window, new GlassTabSlide(bar, new LensHost(bar),
                     () -> Settings.GLASS_TAB_SLIDE.get() && bar.getBackground() instanceof LensCarrier,
-                    () -> Settings.GLASS_LIQUID_HOLD.get() && bar.getBackground() instanceof LensCarrier));
+                    () -> Settings.GLASS_LIQUID_HOLD.get() && bar.getBackground() instanceof LensCarrier
+                            || GlassBarMotion.wanted() && bar.getBackground() instanceof GlassBackground));
         }
 
         /** Where the last draw put the lens; empty when that draw found no tab to put it behind. */
@@ -1378,10 +1443,10 @@ public final class SeeThroughBottomBar {
             lens = new TabLens(density, this, blur);
         }
 
+        /** The lens goes over the glass, and moves with it under Glass bar motion (#573). */
         @Override
-        public void draw(Canvas canvas) {
-            super.draw(canvas);
-            ViewGroup bar = bar();
+        void drawOverPill(Canvas canvas, ViewGroup bar) {
+            super.drawOverPill(canvas, bar);
             if (bar != null) lens.draw(canvas, bar, pillRect, getDrawable().getAlpha(), onLight);
         }
 
@@ -1598,7 +1663,10 @@ public final class SeeThroughBottomBar {
         }
     }
 
-    /** What Slide across the tabs moves: whichever lens the bar wears now, since a new look hands it a new one. */
+    /**
+     * What Slide across the tabs moves: whichever lens the bar wears now, since a new look hands
+     * it a new one. A finger held on the glass pill also moves the glass under Glass bar motion.
+     */
     private static final class LensHost implements GlassTabSlide.Host {
         private final ViewGroup bar;
 
@@ -1609,8 +1677,11 @@ public final class SeeThroughBottomBar {
         @Override
         public boolean onPill(float x, float y) {
             Drawable background = bar.getBackground();
-            return background instanceof LensCarrier
-                    && ((LensCarrier) background).lensArea().contains(Math.round(x), Math.round(y));
+            int px = Math.round(x), py = Math.round(y);
+            if (background instanceof LensCarrier && ((LensCarrier) background).lensArea().contains(px, py)) return true;
+            // Glass bar motion (#573): anywhere on the glass pill, lens or not.
+            return background instanceof GlassBackground && GlassBarMotion.wanted()
+                    && ((GlassBackground) background).pillRect.contains(px, py);
         }
 
         @Override
@@ -1624,6 +1695,11 @@ public final class SeeThroughBottomBar {
         @Override
         public void hold(boolean held, float x) {
             Drawable background = bar.getBackground();
+            // Let go is always passed on, so a glass held as the switch went off still springs back.
+            if (background instanceof GlassBackground && (!held || GlassBarMotion.wanted())) {
+                GlassBarMotion.press(bar, held, x);
+                background.invalidateSelf();
+            }
             if (!(background instanceof LensCarrier)) return;
             ((LensCarrier) background).lens().hold(held, x);
             background.invalidateSelf();

@@ -1743,6 +1743,14 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting GLASS_EDGE_LIGHT = new BooleanSetting(
             "glass_edge_light", FALSE, false, Setting.parent(LIQUID_GLASS_BOTTOM_BAR));
     /**
+     * With Liquid glass look on Android 13 and newer, the glass pill moves (#573): a finger held
+     * anywhere on it swells it a little and lights the glass out from under the finger, and it
+     * squishes flatter while the main feed scrolls under it, springing back as the feed settles.
+     * Read on each frame.
+     */
+    public static final BooleanSetting GLASS_BAR_MOTION = new BooleanSetting(
+            "glass_bar_motion", FALSE, false, Setting.parent(LIQUID_GLASS_BOTTOM_BAR));
+    /**
      * With Liquid glass look, how solid the glass's tint is: "clear", "light", "standard" or
      * "frosted", which scale the tint by a half, three quarters, one and 1.35. Glass sheets and
      * menus follow it too. Read on each draw.

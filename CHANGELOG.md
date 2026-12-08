@@ -47,6 +47,7 @@ Every Hushfeed release, newest first.
 * With an earlier recording still waiting to be saved, its Retry or delete list could open inside a LIVE's small window, too small to use, and Record kept refusing to start. The list now waits until TikTok is full screen again (#413).
 * `Open TikTok on` Following works again when TikTok had been closed in the background. Android hands a restarted TikTok the tab it was on before, and Hushfeed went along with that, so a phone that's short on memory mostly opened on For You (#622).
 * Holding the Like button opens TikTok's like panel again with `Hold TikTok's save button to download` on, so you can repost from it. Since 0.87.0 the switch shut the panel along with the plain like a hold gives when there's no panel. Only that plain like stays off now (#642).
+* `Hide TikTok Shop` now hides For You videos that sell a Shop product, the ones with a product card showing the price, how many sold and a coupon to claim. The switch only knew Shop ads and selling LIVEs, and the card isn't one of the shop buttons under a caption, so those videos stayed (#642).
 
 ### Build
 

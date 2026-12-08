@@ -28,7 +28,20 @@ public class ShopFilter implements IFilter {
         String shareUrl = item.getShareUrl();
         // Null-safety: only filter when we actually have a URL.
         if (shareUrl != null && shareUrl.contains(SHOP_INFO)) return true;
+        if (sellsInVideo(item)) return true;
         return LiveFilter.isLive(item) && sellsInLive(item);
+    }
+
+    /**
+     * A video selling a TikTok Shop product (#642). TikTok draws its product card, with the
+     * price, the sold count and a coupon to claim, from the e-commerce anchor's view object the
+     * server sends with the video, in the player or under it, and draws none when that object is
+     * empty: on 48.1.3 the method that places the card reads it the same way. The card isn't a
+     * caption strip, so the shop keys LocationBadgeFilter hides under captions never saw it.
+     */
+    static boolean sellsInVideo(Aweme item) {
+        Object anchor = Reflect.readField(item, "ecomAnchorViewObject");
+        return anchor instanceof String && !((String) anchor).isEmpty();
     }
 
     /**

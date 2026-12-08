@@ -1500,12 +1500,21 @@ public final class SeeThroughBottomBar {
     }
 
     /**
-     * Where a lens over the bar's whole width stays: the bar's {@code bounds} less its top and
-     * bottom padding, put in {@code out}.
+     * Where a lens with no pill under it stays: the bar's {@code bounds} less its padding, put in
+     * {@code out}. On a phone that's the bar's whole width. TikTok's tablet bar pads its sides on
+     * Inbox, Profile and its other pages so the tabs sit in a centered group ({@link #tabRoom}),
+     * and a lens over the whole width followed a finger out into the empty sides, over no tab
+     * (#567). A padding that leaves no room is left out.
      */
     static Rect tabArea(ViewGroup bar, Rect bounds, Rect out) {
-        out.set(bounds.left, bounds.top + bar.getPaddingTop(), bounds.right, bounds.bottom - bar.getPaddingBottom());
-        if (out.height() <= 0) out.set(bounds);
+        tabRoom(bounds, bar.getPaddingLeft(), bar.getPaddingRight(), out);
+        if (out.width() <= 0) out.set(bounds.left, out.top, bounds.right, out.bottom);
+        out.top = bounds.top + bar.getPaddingTop();
+        out.bottom = bounds.bottom - bar.getPaddingBottom();
+        if (out.height() <= 0) {
+            out.top = bounds.top;
+            out.bottom = bounds.bottom;
+        }
         return out;
     }
 

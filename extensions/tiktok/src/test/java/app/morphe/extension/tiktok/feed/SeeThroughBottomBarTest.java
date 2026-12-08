@@ -729,6 +729,78 @@ public class SeeThroughBottomBarTest {
     }
 
     /**
+     * The reporter's recordings (#567): a Tab S9 Ultra in landscape, 2960 px (at 2.0 here), with
+     * TikTok's tabs in a group about a third of the width in the middle, a 1040 px box on Home and
+     * the window's width with 960 px padded off each side on Profile. The recordings, from before
+     * the pill went inside the padding, show it spread over the whole width with Home and Profile
+     * cut off and the lens wandering out into the empty sides. The pill sits on the same 956 px of
+     * screen on both pages, a phone's 21dp in from the group's ends.
+     */
+    @Test
+    public void onTheRecordedTabletThePillSitsOnTikToksTabGroupOnEveryPage() {
+        float density = 2f;
+        Rect room = new Rect(), home = new Rect(), profile = new Rect();
+        SeeThroughBottomBar.pillBounds(SeeThroughBottomBar.tabRoom(new Rect(0, 0, 1040, 120), 0, 0, room),
+                density, false, home);
+        home.offset(960, 0);
+        SeeThroughBottomBar.pillBounds(SeeThroughBottomBar.tabRoom(new Rect(0, 0, 2960, 120), 960, 960, room),
+                density, false, profile);
+        assertEquals(new Rect(1002, -8, 1958, 118), profile);
+        assertEquals("the pill moved between Home and Profile", home, profile);
+    }
+
+    /**
+     * The lens on TikTok's own bar, no pill under it (#567), on the recorded tablet's Profile
+     * page: TikTok pads the bar's sides so its tabs sit in a group in the middle. The lens kept to
+     * the bar's whole width, so a finger sliding across the tabs took it out into the empty sides,
+     * over no tab, and a touch there started a slide. It stays over the group, and on a phone's
+     * bar, with no side padding, it still has the bar's whole width.
+     */
+    @Test
+    public void onATabletsPaddedBarTheLensWithoutAPillStaysOverTheTabs() {
+        animatorScale(0f);
+        try {
+            float density = 2f;
+            float inset = SeeThroughBottomBar.LENS_INSET_DP * density;
+            SeeThroughBottomBar.ColorLensBackground lens =
+                    new SeeThroughBottomBar.ColorLensBackground(Color.BLACK, false, density);
+            LinearLayout bar = tabletBar(context, 2960, 960, Color.WHITE);
+            select(bar, 4);
+            bar.setBackground(lens);
+            lens.setBounds(0, 0, 2960, 150);
+            android.graphics.Canvas canvas = new android.graphics.Canvas(
+                    android.graphics.Bitmap.createBitmap(2960, 150, android.graphics.Bitmap.Config.ARGB_8888));
+
+            lens.draw(canvas);
+            Rect group = new Rect(960, 0, 2000, 150);
+            assertEquals("the lens's room isn't TikTok's group of tabs", group, lens.lensArea());
+            assertFalse("a touch in the empty side counted as on the tabs", lens.lensArea().contains(100, 75));
+            View profile = bar.getChildAt(4);
+            android.graphics.RectF onProfile = new android.graphics.RectF();
+            assertTrue(SeeThroughBottomBar.lensSpan(new android.graphics.RectF(profile.getLeft(), profile.getTop(),
+                    profile.getRight(), profile.getBottom()), group, 5, density, onProfile));
+            assertLensAt("the lens isn't on Profile", onProfile, lens.lens().bounds());
+
+            lens.lens().dragX = 100;
+            lens.draw(canvas);
+            assertEquals("a finger out on the empty left took the lens off the tabs",
+                    group.left + inset, lens.lens().bounds().left, 0.5f);
+            lens.lens().dragX = 2900;
+            lens.draw(canvas);
+            assertEquals("a finger out on the empty right took the lens off the tabs",
+                    group.right - inset, lens.lens().bounds().right, 0.5f);
+            lens.lens().dragX = Float.NaN;
+
+            SeeThroughBottomBar.ColorLensBackground phone =
+                    new SeeThroughBottomBar.ColorLensBackground(Color.BLACK, false, density);
+            tabBar(context, phone);
+            assertEquals("a phone's bar lost its width", new Rect(0, 0, 1080, 150), phone.lensArea());
+        } finally {
+            animatorScale(1f);
+        }
+    }
+
+    /**
      * With Hide the bottom tab names, TikTok keeps each icon where it sat above its name. The tab
      * moves so the icon sits in the pill's middle, a count badge doesn't count as the icon, and
      * the tab goes back with the switch off.

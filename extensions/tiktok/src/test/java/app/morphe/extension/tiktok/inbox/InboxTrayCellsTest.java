@@ -224,6 +224,7 @@ public class InboxTrayCellsTest {
         Settings.HIDE_INBOX_SUGGESTED_STORIES.resetToDefault();
         Settings.HIDE_INBOX_WIDGET_GUIDE.resetToDefault();
         Settings.HIDE_INBOX_THOUGHTS.resetToDefault();
+        Settings.HIDE_STORY_UPLOAD_CARD.resetToDefault();
         owner.close();
     }
 
@@ -492,14 +493,30 @@ public class InboxTrayCellsTest {
         }
     }
 
+    @Test public void theCreateAStoryCardIsKeptUntilTheSwitchIsOn() {
+        assertFalse(Settings.HIDE_STORY_UPLOAD_CARD.defaultValue);
+        assertFalse(InboxFilter.dropStoryUploadCard(new Object()));
+        assertTrue(String.join(" ", HookStatus.report()).contains("create a story page: 1 found, 0 missing"));
+    }
+
+    @Test public void theCreateAStoryCardIsLeftUnkeptWithTheSwitchOnAndKeptAgainAfter() {
+        Settings.HIDE_STORY_UPLOAD_CARD.save(true);
+        assertTrue(InboxFilter.dropStoryUploadCard(new Object()));
+        assertTrue("a card that comes with nothing in it is dropped too", InboxFilter.dropStoryUploadCard(null));
+        Settings.HIDE_STORY_UPLOAD_CARD.save(false);
+        assertFalse(InboxFilter.dropStoryUploadCard(new Object()));
+    }
+
     @Test public void theInboxPageCarriesEachRowOnlyWhereItsBindWasHooked() {
         boolean inbox = SettingsStatus.inboxFilterEnabled;
         boolean lives = SettingsStatus.inboxSuggestedLivesEnabled;
         boolean widget = SettingsStatus.inboxWidgetGuideEnabled;
         boolean thoughts = SettingsStatus.inboxThoughtsEnabled;
+        boolean uploadCard = SettingsStatus.storyUploadCardEnabled;
         String livesTitle = "Hide LIVEs from accounts you don't follow";
         String widgetTitle = "Hide the Widget circle";
         String thoughtsTitle = "Hide Thoughts in the Inbox";
+        String uploadCardTitle = "Hide the Create a story page";
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
             var activity = controller.get();
             Utils.setContext(activity);
@@ -507,15 +524,21 @@ public class InboxTrayCellsTest {
             SettingsStatus.inboxSuggestedLivesEnabled = false;
             SettingsStatus.inboxWidgetGuideEnabled = false;
             SettingsStatus.inboxThoughtsEnabled = false;
+            SettingsStatus.storyUploadCardEnabled = false;
             PreferenceScreen without = activity.getPreferenceManager().createPreferenceScreen(activity);
             new InboxPreferenceCategory(activity, without);
             assertNull(byTitle(without, livesTitle));
             assertNull(byTitle(without, widgetTitle));
             assertNull(byTitle(without, thoughtsTitle));
+            assertNull(byTitle(without, uploadCardTitle));
 
             SettingsStatus.inboxFilterEnabled = false;
             SettingsStatus.inboxThoughtsEnabled = true;
             assertTrue("the Thoughts row alone brings up the Inbox page", InboxPreferenceCategory.isAvailable());
+            SettingsStatus.inboxThoughtsEnabled = false;
+            SettingsStatus.storyUploadCardEnabled = true;
+            assertTrue("the Create a story row alone brings up the Inbox page", InboxPreferenceCategory.isAvailable());
+            SettingsStatus.inboxThoughtsEnabled = true;
             SettingsStatus.inboxFilterEnabled = true;
             SettingsStatus.inboxSuggestedLivesEnabled = true;
             SettingsStatus.inboxWidgetGuideEnabled = true;
@@ -530,11 +553,15 @@ public class InboxTrayCellsTest {
             Preference thoughtsRow = byTitle(with, thoughtsTitle);
             assertNotNull(thoughtsRow);
             assertEquals(Settings.HIDE_INBOX_THOUGHTS.key, thoughtsRow.getKey());
+            Preference uploadCardRow = byTitle(with, uploadCardTitle);
+            assertNotNull(uploadCardRow);
+            assertEquals(Settings.HIDE_STORY_UPLOAD_CARD.key, uploadCardRow.getKey());
         } finally {
             SettingsStatus.inboxFilterEnabled = inbox;
             SettingsStatus.inboxSuggestedLivesEnabled = lives;
             SettingsStatus.inboxWidgetGuideEnabled = widget;
             SettingsStatus.inboxThoughtsEnabled = thoughts;
+            SettingsStatus.storyUploadCardEnabled = uploadCard;
         }
     }
 

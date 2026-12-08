@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* New `Hide the Create a story page` switch on the Inbox page. When you swipe through stories full screen, TikTok can add a page after the last one asking you to post your own. With this on that page doesn't come. It takes effect after TikTok restarts (#449).
 * `Show the LIVE itself, not its highlight` has a LIVE in the feed play what's on the stream right now. Some LIVEs play a highlight TikTok picked from earlier in the stream instead, with a label over it, until you open them. The switch starts off and sits under `Hide the summary on LIVE previews` in Hushfeed settings > Playback, with `LIVE controls` patched. Pausing Hushfeed brings the highlights back (#625).
 * New `Hushfeed menu in a LIVE's share panel` switch on the Playback page, under `LIVE buttons in the long-press menu`. It adds a Hushfeed menu row to the panel a full-screen LIVE's share button opens. The row shows the small window's menu (stream quality, Record, Copy username and Share) right over the room, so you don't have to shrink the LIVE first. It starts off and needs `LIVE controls` patched (#554).
 * Three new switches for comments and sharing (#622). `Hide the heart on comments` takes the heart and its number off each comment and reply, and `Hide the comment bar` takes the Add comment bar off the bottom of the comments. `Keep Repost` keeps Repost in the Share via row when `Hide sharing apps` is on, so only the apps go.

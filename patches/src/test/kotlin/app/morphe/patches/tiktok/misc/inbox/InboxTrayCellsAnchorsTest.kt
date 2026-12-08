@@ -286,6 +286,53 @@ class InboxTrayCellsAnchorsTest {
     }
 
     /**
+     * #449: the "Create a story" page after the last story comes from a card the server sends with
+     * the story feed, which TikTok keeps per signed-in account before the viewer reads it. The
+     * guard asks the extension about the card first and leaves without keeping it when told; a
+     * kept card runs TikTok's own body untouched.
+     */
+    @Test
+    fun `the Create a story card asks the extension first and is left unkept when it says so`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classDef = classesOf(apk)[STORY_UPLOAD_CARD_MANAGER]
+            assertNotNull("$version: no $STORY_UPLOAD_CARD_MANAGER", classDef)
+            val taken = classDef!!.methods.filter { StoryUploadCardFingerprint.takes(it, classDef) }
+            assertEquals("$version: card keepers matched ${taken.map { it.name }}", 1, taken.size)
+            val native = taken.single()
+            val stock = native.implementation!!.instructions.toList()
+            assertTrue(
+                "$version: the keeper puts the card in a map by account",
+                stock.any { instruction ->
+                    instruction.opcode == Opcode.INVOKE_INTERFACE &&
+                        instruction.getReference<MethodReference>()?.let {
+                            it.definingClass == "Ljava/util/Map;" && it.name == "put" &&
+                                (instruction as FiveRegisterInstruction).registerE == native.implementation!!.registerCount - 1
+                        } == true
+                },
+            )
+
+            val patched = MutableMethod(native).apply { dropStoryUploadCard("Hide inbox items") }
+            val after = patched.implementation!!.instructions.toList()
+            val call = after[0] as RegisterRangeInstruction
+            val target = after[0].getReference<MethodReference>()!!
+            assertEquals(FILTER, target.definingClass)
+            assertEquals("dropStoryUploadCard", target.name)
+            assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+            assertEquals("Z", target.returnType)
+            assertEquals("$version: the card goes over", native.implementation!!.registerCount - 1, call.startRegister)
+            assertEquals(1, call.registerCount)
+            assertEquals(Opcode.MOVE_RESULT, after[1].opcode)
+            assertEquals(Opcode.IF_EQZ, after[2].opcode)
+            assertEquals("$version: a kept card runs TikTok's own body", 4, (after[2] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(Opcode.RETURN_VOID, after[3].opcode)
+            assertEquals(Opcode.NOP, after[4].opcode)
+            assertEquals(stock.map { it.opcode }, after.drop(5).map { it.opcode })
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+        }
+    }
+
+    /**
      * #449: behind one of TikTok's experiments the Inbox viewer reads its stories straight from the
      * tray's data, past the mapping. Its model goes to the extension as the list is read, and each
      * list it returns goes through the extension's filter in a block after the body, the way the
@@ -424,7 +471,7 @@ class InboxTrayCellsAnchorsTest {
     /** The cells and the two story viewers' models, then each class a cell casts its item to and that class's superclasses. */
     private fun classesOf(apk: java.io.File): Map<String, ClassDef> {
         val found = HashMap<String, ClassDef>()
-        var wanted: Set<String> = cellTypes + setOf(INBOX_STORY_LIST_MODEL, FEED_STORY_LIST_MODEL)
+        var wanted: Set<String> = cellTypes + setOf(INBOX_STORY_LIST_MODEL, FEED_STORY_LIST_MODEL, STORY_UPLOAD_CARD_MANAGER)
         repeat(4) {
             if (wanted.isEmpty()) return found
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())

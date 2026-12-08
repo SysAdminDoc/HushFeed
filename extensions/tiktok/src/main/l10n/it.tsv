@@ -3956,3 +3956,7 @@ The banner at the top of the Inbox that asks you to subscribe to emails about yo
 # context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
 Hide TikTok's sticker sets	Nascondi i set di sticker di TikTok
 The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	I set di sticker che TikTok aggiunge al pannello degli sticker nei commenti e nelle chat, quelli che non puoi rimuovere, non vengono più mostrati. I set che hai creato o aggiunto restano.
+# context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
+Hide the Create a story page	Nascondi la pagina Crea una storia
+# context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
+The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	La pagina che ti chiede di pubblicare una storia e che TikTok può aggiungere dopo l'ultima quando scorri le storie a schermo intero. Riavvia TikTok per applicare la modifica.

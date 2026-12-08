@@ -1123,6 +1123,13 @@ public class SettingsStatus {
         inboxThoughtsEnabled = true;
     }
 
+    /** Hide inbox items found where TikTok keeps the story viewer's "Create a story" card and hooked it. */
+    public static boolean storyUploadCardEnabled = false;
+
+    public static void enableStoryUploadCard() {
+        storyUploadCardEnabled = true;
+    }
+
     /** Hide inbox items hooked the trays' story and LIVE cells, so Stories tray shows and Story circle size work. */
     public static boolean storyTrayLayoutEnabled = false;
 

@@ -373,6 +373,24 @@ public final class InboxFilter {
     }
 
     /**
+     * Called as TikTok is about to keep the "Create a story" card the server sends with the story
+     * feed, the page the full-screen viewer adds after the last story (#449). True leaves it
+     * unkept, the state TikTok is in when the server sends none, so the viewer never adds the
+     * page. A card already kept this session stays until TikTok restarts.
+     */
+    public static boolean dropStoryUploadCard(Object card) {
+        try {
+            boolean drop = Settings.HIDE_STORY_UPLOAD_CARD.get();
+            HookStatus.bound("create a story page", drop ? "card dropped" : "card kept");
+            return drop;
+        } catch (Throwable ex) {
+            HookStatus.threw("create a story page", "upload card", ex);
+            Logger.printException(() -> "Create a story card check failed", ex);
+            return false;
+        }
+    }
+
+    /**
      * Called at the top of the Inbox story viewer's list read, with its view model. Some builds
      * read the stories straight from the tray's data rather than through {@link #dropStoryPage},
      * so every item the tray holds is asked here first, the ones off screen too.

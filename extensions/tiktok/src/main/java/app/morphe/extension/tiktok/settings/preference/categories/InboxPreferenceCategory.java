@@ -47,6 +47,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.inboxSuggestedStoriesEnabled
                 || SettingsStatus.inboxWidgetGuideEnabled
                 || SettingsStatus.inboxThoughtsEnabled
+                || SettingsStatus.storyUploadCardEnabled
                 || SettingsStatus.storyTrayLayoutEnabled
                 || SettingsStatus.storyRingColorEnabled
                 || SettingsStatus.chatDeclutterEnabled
@@ -265,6 +266,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     "Hide Thoughts in the Inbox",
                     "The Thoughts circles in the stories tray go, note bubbles and all. Hide Thoughts on profiles covers the bubble above a profile picture.",
                     Settings.HIDE_INBOX_THOUGHTS
+            ));
+        }
+        if (SettingsStatus.storyUploadCardEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the Create a story page",
+                    "The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.",
+                    Settings.HIDE_STORY_UPLOAD_CARD
             ));
         }
         if (SettingsStatus.storyTrayLayoutEnabled) {

@@ -79,6 +79,33 @@ internal object ThoughtInboxBindFingerprint : Fingerprint(
     returnType = "V",
 )
 
+internal const val STORY_UPLOAD_CARD_MANAGER =
+    "Lcom/ss/android/ugc/aweme/story/feed/guideuploadcard/StoryGuideUploadCardManager;"
+internal const val STORY_INSERT_CARD = "Lcom/ss/android/ugc/aweme/story/inbox/StoryInsertCard;"
+
+/**
+ * Where the "Create a story" page the server sends with the story feed is kept (#449). The full-screen
+ * viewer puts it after the last story (or where its insert index says) only once this has stored
+ * it for the signed-in account and started loading its covers.
+ */
+internal object StoryUploadCardFingerprint : Fingerprint(
+    definingClass = STORY_UPLOAD_CARD_MANAGER,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
+    returnType = "V",
+    parameters = listOf(STORY_INSERT_CARD),
+    strings = listOf("guide_upload_card step=metadata_received insert_index="),
+)
+
+/**
+ * Leaves the server's "Create a story" card unstored when the extension says so, the state TikTok
+ * is in for an account the server sent no card, so the viewer never adds the page.
+ */
+internal fun MutableMethod.dropStoryUploadCard(patch: String) = guardAtEntry(
+    patch,
+    "invoke-static/range {p0 .. p0}, $INBOX_FILTER->dropStoryUploadCard(Ljava/lang/Object;)Z",
+    "return-void",
+)
+
 /**
  * Hands the LIVE cell and the item it's about to show to the Inbox filter before TikTok binds it.
  * Both cell classes take the same call; a recycled cell gets asked again on every bind, so a

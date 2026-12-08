@@ -502,6 +502,7 @@
       "hide_inbox_suggested_stories",
       "hide_inbox_widget_guide",
       "hide_inbox_thoughts",
+      "hide_story_upload_card",
       "story_tray_shows",
       "story_circle_size",
       "story_ring_color",
@@ -3682,6 +3683,12 @@
     "hide_story_rings": {
       "field": "HIDE_STORY_RINGS",
       "key": "hide_story_rings",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_story_upload_card": {
+      "field": "HIDE_STORY_UPLOAD_CARD",
+      "key": "hide_story_upload_card",
       "type": "boolean",
       "default": false
     },

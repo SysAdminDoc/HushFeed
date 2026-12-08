@@ -3483,3 +3483,8 @@ Hide TikTok's sticker sets,隐藏 TikTok 的贴纸集
 "The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",TikTok 在评论和聊天的贴纸面板中添加的、你无法移除的贴纸集不再显示。你创建或添加的贴纸集会保留.
 Hide the Create a story page,隐藏“创建故事”页面
 The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.,全屏浏览故事时，TikTok 可能会在最后一个故事之后添加一个邀请你发布故事的页面。重新启动 TikTok 以应用此操作.
+"Ask before Not interested, Unfollow and Block",在“不感兴趣”、取消关注和阻止前先询问
+"A short sheet asks if you're sure before Not interested, unfollowing or blocking goes through. Cancel sends nothing. It covers Hushfeed's Not interested and Block buttons, Not interested in TikTok's share and long press menu, and the Following button TikTok shows for accounts you follow.",在“不感兴趣”、取消关注或阻止生效前，会弹出一个简短的窗口询问你是否确定。点“取消”则不会发送任何内容。适用于 Hushfeed 的“不感兴趣”和“阻止”按钮、TikTok 分享和长按菜单中的“不感兴趣”，以及 TikTok 为你关注的账号显示的“已关注”按钮.
+Not interested in this video?,对这个视频不感兴趣?
+Block this creator?,阻止该创作者?
+Unfollow this account?,取消关注该账号?

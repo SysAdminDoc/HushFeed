@@ -211,6 +211,7 @@ A profile is already being saved,A profile is already being saved
 "A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.","A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on."
 A removal is already running,A removal is already running
 "A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another.","A screen's layout is recorded. Export the diagnostic report to send it, or tap to record another."
+"A short sheet asks if you're sure before Not interested, unfollowing or blocking goes through. Cancel sends nothing. It covers Hushfeed's Not interested and Block buttons, Not interested in TikTok's share and long press menu, and the Following button TikTok shows for accounts you follow.","A short sheet asks if you're sure before Not interested, unfollowing or blocking goes through. Cancel sends nothing. It covers Hushfeed's Not interested and Block buttons, Not interested in TikTok's share and long press menu, and the Following button TikTok shows for accounts you follow."
 "A small eye button at the top left of the main feed. Tap it and the buttons, caption and tabs go invisible but still take taps, which helps against burn-in on OLED screens. Tap it again to bring them back. They stay the way you left them across videos and restarts. Videos you open from a profile or search keep their controls.","A small eye button at the top left of the main feed. Tap it and the buttons, caption and tabs go invisible but still take taps, which helps against burn-in on OLED screens. Tap it again to bring them back. They stay the way you left them across videos and restarts. Videos you open from a profile or search keep their controls."
 "A small label on the feed shows the minutes or videos left of today's budget, whichever is closer to running out.","A small label on the feed shows the minutes or videos left of today's budget, whichever is closer to running out."
 "A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar.","A soft dark fade behind the clock and status icons, so they stay easy to read over a bright video. Needs See-through status bar."
@@ -387,6 +388,7 @@ Arrange your feed and bottom tabs,Arrange your feed and bottom tabs
 As TikTok sent it (M4A or MP3),As TikTok sent it (M4A or MP3)
 As patched,As patched
 "Ask TikTok for search results that aren't personalized to your account. This changes results, not search buttons or suggestions.","Ask TikTok for search results that aren't personalized to your account. This changes results, not search buttons or suggestions."
+"Ask before Not interested, Unfollow and Block","Ask before Not interested, Unfollow and Block"
 Ask for the quality on each save,Ask for the quality on each save
 "Ask for the unlock your phone uses, like a fingerprint or a PIN, when TikTok starts and when you come back to it. A link you open from another app still goes to its video once you unlock. While this is on, TikTok's preview in recent apps stays blank. Needs a screen lock on the phone.","Ask for the unlock your phone uses, like a fingerprint or a PIN, when TikTok starts and when you come back to it. A link you open from another app still goes to its video once you unlock. While this is on, TikTok's preview in recent apps stays blank. Needs a screen lock on the phone."
 Asks TikTok to clear its caches when its memory nears the point where Android closes the main screen and the feed starts over.,Asks TikTok to clear its caches when its memory nears the point where Android closes the main screen and the feed starts over.
@@ -454,6 +456,7 @@ Block the advertising ID,Block the advertising ID
 "Block the creator in one tap. Once TikTok confirms, skip to the next video. A small Unblock button appears at the top left for two seconds. You can also unblock later in TikTok's Privacy > Blocked accounts.","Block the creator in one tap. Once TikTok confirms, skip to the next video. A small Unblock button appears at the top left for two seconds. You can also unblock later in TikTok's Privacy > Blocked accounts."
 Block this commenter,Block this commenter
 Block this creator,Block this creator
+Block this creator?,Block this creator?
 Block this sound,Block this sound
 Blocked,Blocked
 Blocked %1$s,Blocked %1$s
@@ -1791,6 +1794,7 @@ Normal,Normal
 Not available on this TikTok version,Not available on this TikTok version
 Not blocked,Not blocked
 Not interested in this video,Not interested in this video
+Not interested in this video?,Not interested in this video?
 Not read yet,Not read yet
 Not requested in this process yet,Not requested in this process yet
 Not saved yet,Not saved yet
@@ -3254,6 +3258,7 @@ Undo last Lab change,Undo last Lab change
 Undo last restore or reset,Undo last restore or reset
 Undoing the last change,Undoing the last change
 Unfollow accounts that don't follow you back,Unfollow accounts that don't follow you back
+Unfollow this account?,Unfollow this account?
 Unfollowed: %1$d,Unfollowed: %1$d
 Unknown (TikTok didn't send it),Unknown (TikTok didn't send it)
 Unknown resolution,Unknown resolution

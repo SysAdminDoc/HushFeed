@@ -2709,7 +2709,7 @@
     },
     {
       "name": "Confirm feed interactions",
-      "description": "Asks for a second tap before Follow, a like, or a quick repost goes through, so a stray tap doesn't count. It can also count the likes and follows you send each day and hold one that comes too soon after the last. Starts off. Turn it on in Hushfeed settings > Feed screen.",
+      "description": "Asks for a second tap before Follow, a like, or a quick repost goes through, so a stray tap doesn't count, and can ask if you're sure before Not interested, an unfollow or a block. It can also count the likes and follows you send each day and hold one that comes too soon after the last. Starts off. Turn it on in Hushfeed settings > Feed screen.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
@@ -2786,6 +2786,15 @@
         {
           "key": "confirm_quick_repost",
           "title": "Default: confirm quick repost",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "ask_before_actions",
+          "title": "Default: ask before actions",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

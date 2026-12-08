@@ -216,6 +216,7 @@
       "confirm_comment_like",
       "confirm_story_like",
       "confirm_quick_repost",
+      "ask_before_actions",
       "count_likes_follows",
       "daily_like_limit",
       "daily_follow_limit",
@@ -1273,6 +1274,12 @@
       "key": "app_lock_timeout",
       "type": "string",
       "default": "0"
+    },
+    "ask_before_actions": {
+      "field": "ASK_BEFORE_ACTIONS",
+      "key": "ask_before_actions",
+      "type": "boolean",
+      "default": false
     },
     "auto_advance": {
       "field": "AUTO_ADVANCE",

@@ -12,6 +12,7 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
@@ -21,6 +22,7 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.follow.followDiagnosticsPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.findFreeRegister
 import app.morphe.util.getReference
@@ -189,7 +191,8 @@ internal fun MutableMethod.hookStoryLike() {
 val confirmInteractionsPatch = bytecodePatch(
     name = "Confirm feed interactions",
     description = "Asks for a second tap before Follow, a like, or a quick repost goes " +
-        "through, so a stray tap doesn't count. It can also count the likes and follows you " +
+        "through, so a stray tap doesn't count, and can ask if you're sure before Not interested, " +
+        "an unfollow or a block. It can also count the likes and follows you " +
         "send each day and hold one that comes too soon after the last. Starts off. Turn it on " +
         "in Hushfeed settings > Feed screen.",
 ) {
@@ -230,6 +233,8 @@ val confirmInteractionsPatch = bytecodePatch(
                 return-void
             """, ExternalLabel("original", getInstruction(0)))
         }
+        // Ask before (#639): TikTok's own Not interested in its share and long press menu, and its unfollow.
+        hookAskBefore("Confirm feed interactions", packageMetadata.versionName in declaredVersions())
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableConfirmInteractions()V")
     }

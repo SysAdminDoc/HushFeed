@@ -3963,3 +3963,13 @@ The sticker sets TikTok adds to the sticker panel in comments and chats, the one
 Hide the Create a story page	ซ่อนหน้าสร้างสตอรี่
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
 The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	หน้าที่ชวนให้คุณโพสต์สตอรี่ ซึ่ง TikTok อาจเพิ่มไว้หลังสตอรี่สุดท้ายเมื่อคุณปัดดูสตอรี่แบบเต็มหน้าจอ รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
+# context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
+Ask before Not interested, Unfollow and Block	ถามก่อนไม่สนใจ เลิกติดตาม และบล็อก
+# context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
+A short sheet asks if you're sure before Not interested, unfollowing or blocking goes through. Cancel sends nothing. It covers Hushfeed's Not interested and Block buttons, Not interested in TikTok's share and long press menu, and the Following button TikTok shows for accounts you follow.	หน้าต่างสั้นๆ จะถามว่าคุณแน่ใจไหมก่อนที่ไม่สนใจ การเลิกติดตาม หรือการบล็อกจะทำงาน ยกเลิกจะไม่ส่งอะไรเลย ใช้กับปุ่มไม่สนใจและปุ่มบล็อกของ Hushfeed ไม่สนใจในเมนูแชร์และเมนูกดค้างของ TikTok และปุ่มกำลังติดตามที่ TikTok แสดงสำหรับบัญชีที่คุณติดตาม
+# context: Ask before sheet title, asked before Not interested is sent for the video on screen (#639). Same wording as 'Not interested in this video', as a question
+Not interested in this video?	ไม่สนใจวิดีโอนี้ใช่ไหม?
+# context: Ask before sheet title, asked before Hushfeed blocks a creator (#639). Same wording as 'Block this creator', as a question
+Block this creator?	บล็อกครีเอเตอร์นี้ใช่ไหม?
+# context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
+Unfollow this account?	เลิกติดตามบัญชีนี้ใช่ไหม?

@@ -22,6 +22,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.tiktok.interaction.AskBefore;
 import app.morphe.extension.tiktok.live.LiveRecordChip;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -246,6 +247,12 @@ public final class LiveRoomBlock {
             Utils.showToastShort(L10n.t("No creator to block on this video"));
             return;
         }
+        AskBefore.askFirst("Block this creator?", () -> blockNow(activity, author));
+    }
+
+    /** The block itself, right after the tap or after a Yes when Ask before is on (#639). */
+    private static void blockNow(Activity activity, VideoAuthor author) {
+        if (requestInFlight) return;
         requestInFlight = true;
         setBusy(true);
         BlockAuthorService.block(author, result -> {

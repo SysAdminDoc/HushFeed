@@ -22,6 +22,7 @@ import app.morphe.extension.tiktok.blockauthor.TikTokBlockEvent;
 import app.morphe.extension.tiktok.blockauthor.BlockGlyphDrawable;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.blockauthor.VideoAuthor;
+import app.morphe.extension.tiktok.interaction.AskBefore;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -275,7 +276,7 @@ public final class ShareBlockAuthor {
             // A sheet opened over the feed: the feed moves past the video once the block is
             // confirmed and the sheet has closed, the way TikTok's own block leaves it (#449).
             BlockFeedAdvance advance = BlockFeedAdvance.captureUnderSheet(built.author);
-            request(built, false, result -> {
+            BlockAuthorService.Callback blocked = result -> {
                 if (!built.account.equals(SignedInUser.id())) return;
                 if (result != BlockAuthorService.Result.CONFIRMED) {
                     notice(BlockAuthorMessages.blockFailure(Utils.getContext(), result, built.author.label()));
@@ -306,7 +307,9 @@ public final class ShareBlockAuthor {
                             ? null : owner.findViewById(android.R.id.content);
                     BlockAuthorOverlay.showUndoBanner(root, message, undo);
                 }
-            });
+            };
+            // Ask before (#639) asks first; a Cancel sends nothing.
+            AskBefore.askFirst("Block this creator?", () -> request(built, false, blocked));
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not block the share package's author", failure);
             notice(BlockAuthorMessages.blockFailure(Utils.getContext(), BlockAuthorService.Result.UNCONFIRMED,

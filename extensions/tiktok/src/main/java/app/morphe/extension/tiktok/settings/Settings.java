@@ -713,6 +713,8 @@ public class Settings extends BaseSettings {
     /** Seconds a like or follow tap waits after the last one, "0" for no wait. */
     public static final StringSetting LIKE_FOLLOW_WAIT = new StringSetting("like_follow_wait", "0");
     public static final BooleanSetting CONFIRM_QUICK_REPOST = new BooleanSetting("confirm_quick_repost", FALSE);
+    /** A short "are you sure" sheet before Not interested, an unfollow or a block goes through (#639). */
+    public static final BooleanSetting ASK_BEFORE_ACTIONS = new BooleanSetting("ask_before_actions", FALSE);
     public static final StringSetting BLOCKED_CAPTION_WORDS =
             new FeedRuleStringSetting("blocked_caption_words", false);
     public static final BooleanSetting BLOCKED_WORDS_IN_STICKERS = new BooleanSetting("blocked_words_in_stickers", FALSE);

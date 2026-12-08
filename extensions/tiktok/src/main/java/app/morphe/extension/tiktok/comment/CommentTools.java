@@ -27,6 +27,7 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.blockauthor.VideoAuthor;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.interaction.AskBefore;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
@@ -1052,15 +1053,23 @@ public final class CommentTools {
         // One request per commenter at a time: a second tap on the same row sent a second block
         // or unblock. Another commenter's request doesn't wait on this one.
         String flight = flightKey(author);
-        if (!IN_FLIGHT.add(flight)) {
+        if (author.uid != null && BLOCKED_UIDS.contains(blockKey(author.uid))) {
+            if (!IN_FLIGHT.add(flight)) {
+                return;
+            }
+            cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            unblock(cell, author, flight);
+            return;
+        }
+        if (IN_FLIGHT.contains(flight)) {
             return;
         }
         cell.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
-        if (author.uid != null && BLOCKED_UIDS.contains(blockKey(author.uid))) {
-            unblock(cell, author, flight);
-        } else {
-            block(cell, user, author, flight);
-        }
+        // Ask before (#639) asks first; a Cancel sends nothing. A request for this commenter
+        // that started while the sheet was up is the one that goes.
+        AskBefore.askFirst("Block this creator?", () -> {
+            if (IN_FLIGHT.add(flight)) block(cell, user, author, flight);
+        });
     }
 
     /** The commenter as the account signed in now sees them, for the in-flight set. */

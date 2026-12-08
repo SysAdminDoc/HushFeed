@@ -18,6 +18,7 @@ import app.morphe.extension.tiktok.blockauthor.BlockAuthorOverlay;
 import app.morphe.extension.tiktok.blockauthor.BlockAuthorService;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.blockauthor.VideoAuthor;
+import app.morphe.extension.tiktok.interaction.AskBefore;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -512,7 +513,7 @@ public final class CommentMenuBlock {
             Activity activity = Utils.getVisibleActivity();
             WeakReference<Activity> from = new WeakReference<>(activity);
             dismiss(panel);
-            request(built, false, result -> {
+            BlockAuthorService.Callback blocked = result -> {
                 if (!built.account.equals(SignedInUser.id())) return;
                 if (result != BlockAuthorService.Result.CONFIRMED) {
                     notice(BlockAuthorMessages.blockFailure(Utils.getContext(), result, built.author.label()));
@@ -541,7 +542,9 @@ public final class CommentMenuBlock {
                             ? null : owner.findViewById(android.R.id.content);
                     BlockAuthorOverlay.showUndoBanner(root, message, undo);
                 }
-            });
+            };
+            // Ask before (#639) asks first; a Cancel sends nothing.
+            AskBefore.askFirst("Block this creator?", () -> request(built, false, blocked));
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not block the commenter from the comment menu", failure);
             notice(BlockAuthorMessages.blockFailure(Utils.getContext(), BlockAuthorService.Result.UNCONFIRMED,

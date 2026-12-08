@@ -556,8 +556,15 @@ public final class GestureActions {
             // made on, which right after a swipe isn't the one still playing (#452).
             if (!SettingsStatus.notInterestedEnabled) return false;
             Object video = onScreenAweme();
-            NotInterested.submit(video);
-            Utils.runOnMainThread(() -> AlsoFilter.offer(Utils.getVisibleActivity(), video));
+            if (video == null) {
+                NotInterested.submit(null);
+                return true;
+            }
+            // Ask before (#639) asks first; a Cancel sends nothing.
+            AskBefore.askFirst("Not interested in this video?", () -> {
+                NotInterested.submit(video);
+                Utils.runOnMainThread(() -> AlsoFilter.offer(Utils.getVisibleActivity(), video));
+            });
             return true;
         }
         if ("speed_toggle".equals(action)) {

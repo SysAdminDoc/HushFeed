@@ -1430,6 +1430,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     L10n.f(context, "Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.",
                             TapConfirmation.CONFIRM_WINDOW_SECONDS),
                     Settings.CONFIRM_QUICK_REPOST));
+            // #639: one switch for a short "are you sure" sheet before the actions that are hard to undo.
+            addPreference(new TogglePreference(context, "Ask before Not interested, Unfollow and Block",
+                    "A short sheet asks if you're sure before Not interested, unfollowing or blocking goes "
+                            + "through. Cancel sends nothing. It covers Hushfeed's Not interested and Block "
+                            + "buttons, Not interested in TikTok's share and long press menu, and the Following "
+                            + "button TikTok shows for accounts you follow.",
+                    Settings.ASK_BEFORE_ACTIONS));
             // #619: a count of what went out today, the reader's own limits, and a wait between taps.
             addPreference(new TogglePreference(context, "Count my likes and follows",
                     "After each like or follow you send, a short note says how many you've sent in the last "

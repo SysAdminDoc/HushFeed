@@ -406,6 +406,9 @@ public class FeedScreenCoverageTest {
         // The story viewer only.
         put("confirm_story_like", NONE, NONE, NONE);
         put("confirm_quick_repost", YES, UNCHECKED, NONE);
+        // The share and long press menu is the same sheet over either window, and the LIVE room's
+        // Block button asks too (#639).
+        put("ask_before_actions", YES, YES, YES);
         // Counted where TikTok sends the like or follow, whichever window it came from, a LIVE
         // room's Follow included (#619).
         put("count_likes_follows", YES, YES, YES);

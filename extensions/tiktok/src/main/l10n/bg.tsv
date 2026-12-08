@@ -3963,3 +3963,13 @@ The sticker sets TikTok adds to the sticker panel in comments and chats, the one
 Hide the Create a story page	Скриване на страницата „Създай история“
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
 The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	Страницата, която те подканва да публикуваш история и която TikTok може да добави след последната история, когато ги разглеждаш на цял екран. Рестартирай TikTok, за да се приложи това.
+# context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
+Ask before Not interested, Unfollow and Block	Питане преди „Не се интересувам“, спиране на следването и блокиране
+# context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
+A short sheet asks if you're sure before Not interested, unfollowing or blocking goes through. Cancel sends nothing. It covers Hushfeed's Not interested and Block buttons, Not interested in TikTok's share and long press menu, and the Following button TikTok shows for accounts you follow.	Кратък прозорец пита дали си сигурен, преди „Не се интересувам“, спирането на следването или блокирането да бъдат изпратени. „Отказ“ не изпраща нищо. Важи за бутоните „Не се интересувам“ и „Блокирай“ на Hushfeed, за „Не се интересувам“ в менюто за споделяне и продължително натискане на TikTok и за бутона „Следвани“, който TikTok показва за акаунтите, които следваш.
+# context: Ask before sheet title, asked before Not interested is sent for the video on screen (#639). Same wording as 'Not interested in this video', as a question
+Not interested in this video?	Не се интересуваш от това видео?
+# context: Ask before sheet title, asked before Hushfeed blocks a creator (#639). Same wording as 'Block this creator', as a question
+Block this creator?	Да блокираш този създател?
+# context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
+Unfollow this account?	Да спреш да следваш този акаунт?

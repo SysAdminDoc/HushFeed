@@ -256,16 +256,17 @@ public final class RailHold {
     }
 
     /**
-     * TikTok's long press on Like, its like panel or a plain like, which liked the video as a
-     * hold there beside the save button ended (#499). While a hold saves the video, the press is
-     * taken: nothing opens and letting go doesn't like it. A tap still likes, and with the switch
-     * off TikTok's long press stands.
+     * TikTok's long press on Like falling back to a plain like, where its like panel is off,
+     * which liked the video with nothing on screen as a hold there beside the save button went
+     * on (#499). While a hold saves the video, that plain like is taken and does nothing. The
+     * like panel, with its Repost, is never asked and always opens (#642). A tap still likes,
+     * and with the switch off TikTok's long press stands.
      */
     public static boolean likeHoldTaken() {
         HookStatus.bound(FAMILY, "like long press");
         if (!holdDownloads()) return false;
         HookStatus.bound(FAMILY, "like long press taken");
-        Logger.printDebug(() -> "Rail hold: a long press on Like is taken while a hold saves the video");
+        Logger.printDebug(() -> "Rail hold: a plain like on a long press is taken while a hold saves the video");
         return true;
     }
 

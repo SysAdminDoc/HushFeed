@@ -16,6 +16,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -307,6 +308,66 @@ class RailHoldAnchorsTest {
             }.toList()
             assertTrue("${apk.name}: no timer marks the press long before ${press.name}", timers.isNotEmpty())
         }
+    }
+
+    /**
+     * #642: holding Like opens TikTok's like panel, which carries Repost, and a take at the top of
+     * the press shut it while holds saved. The take sits on the plain like TikTok falls back to
+     * where the panel is off, so on every fixture the panel is reached from the press's first
+     * instruction without running the take, and the plain like's log line only through it.
+     */
+    @Test
+    fun `the Like take guards only the plain like, never the way to the like panel, on every fixture`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val press = build.methods.single { (classDef, method) -> LikeLongPressFingerprint.takes(method, classDef) }.second
+            val mutable = MutableMethod(press)
+            mutable.takeLikeHoldWhenSaving()
+            val code = mutable.implementation!!.instructions.toList()
+            val takes = code.indices.filter { index ->
+                code[index].getReference<MethodReference>()?.let {
+                    it.definingClass == RAIL_HOLD_EXTENSION && it.name == "likeHoldTaken"
+                } == true
+            }
+            assertEquals("${apk.name}: the take is asked ${takes.size} times", 1, takes.size)
+            fun loads(text: String) = code.indices.filter { code[it].getReference<StringReference>()?.string == text }
+            val panel = loads("long_press_like_panel")
+            val plain = loads(LIKE_LONG_PRESS_ROLLBACK)
+            assertEquals("${apk.name}: the like panel's source", 1, panel.size)
+            assertEquals("${apk.name}: the plain like's log line", 1, plain.size)
+            val everywhere = code.reachedFrom(0, skipping = -1)
+            val withoutTheTake = code.reachedFrom(0, skipping = takes.single())
+            assertTrue("${apk.name}: the plain like is never reached", plain.single() in everywhere)
+            assertTrue("${apk.name}: the like panel can't open without the take", panel.single() in withoutTheTake)
+            assertTrue("${apk.name}: the plain like runs past the take", plain.single() !in withoutTheTake)
+        }
+    }
+
+    /** The instructions control flow reaches from [start] without running [skipping], handlers aside. */
+    private fun List<Instruction>.reachedFrom(start: Int, skipping: Int): Set<Int> {
+        val addresses = runningFold(0) { address, instruction -> address + instruction.codeUnits }
+        val indexAt = addresses.withIndex().associate { it.value to it.index }
+        val ends = setOf(
+            Opcode.RETURN, Opcode.RETURN_VOID, Opcode.RETURN_OBJECT, Opcode.RETURN_WIDE, Opcode.THROW,
+            Opcode.GOTO, Opcode.GOTO_16, Opcode.GOTO_32,
+        )
+        val reached = HashSet<Int>()
+        val queue = ArrayDeque(listOf(start))
+        while (queue.isNotEmpty()) {
+            val index = queue.removeFirst()
+            if (index == skipping || index !in indices || !reached.add(index)) continue
+            val instruction = this[index]
+            if (instruction is OffsetInstruction) {
+                val target = indexAt.getValue(addresses[index] + instruction.codeOffset)
+                if (instruction.opcode == Opcode.PACKED_SWITCH || instruction.opcode == Opcode.SPARSE_SWITCH) {
+                    (this[target] as SwitchPayload).switchElements.forEach { queue.add(indexAt.getValue(addresses[index] + it.offset)) }
+                } else {
+                    queue.add(target)
+                }
+            }
+            if (instruction.opcode !in ends) queue.add(index + 1)
+        }
+        return reached
     }
 
     @Test

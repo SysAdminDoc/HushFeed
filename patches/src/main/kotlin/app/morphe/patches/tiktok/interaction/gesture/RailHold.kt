@@ -28,6 +28,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal const val RAIL_HOLD_EXTENSION = "Lapp/morphe/extension/tiktok/interaction/RailHold;"
@@ -451,15 +452,39 @@ internal object LikeLongPressFingerprint : Fingerprint(
 )
 
 /**
- * Answers TikTok's long press on Like as handled, before it likes or opens anything, while a
- * hold saves the video (#499): a hold there beside the save button liked the video as it ended.
+ * Answers TikTok's plain like on a long press as handled, before it logs or likes anything, while
+ * a hold saves the video (#499): with no like panel, a hold on Like beside the save button liked
+ * the video with nothing on screen. The like panel stays TikTok's, so its Repost works (#642).
+ *
+ * The question goes right in front of the plain like's log line, and its answer lands in the
+ * register that line loads the text into, which nothing reads before the load writes it.
  */
-internal fun MutableMethod.takeLikeHoldWhenSaving() =
-    guardAtEntry(
-        "Long-press controls",
-        "invoke-static {}, $RAIL_HOLD_EXTENSION->likeHoldTaken()Z",
-        "const/4 v0, 0x1\nreturn v0",
+internal fun MutableMethod.takeLikeHoldWhenSaving() {
+    val instructions = implementation?.instructions?.toList()
+        ?: throw PatchException("Long-press controls: $definingClass->$name has no code.")
+    val logs = instructions.indices.filter { index ->
+        (instructions[index].opcode == Opcode.CONST_STRING || instructions[index].opcode == Opcode.CONST_STRING_JUMBO) &&
+            instructions[index].getReference<StringReference>()?.string == LIKE_LONG_PRESS_ROLLBACK
+    }
+    val log = logs.singleOrNull()
+        ?: throw PatchException("Long-press controls: $definingClass->$name logs its plain like ${logs.size} times, not once.")
+    if (log in branchTargets()) {
+        throw PatchException("Long-press controls: a jump in $definingClass->$name lands on its plain like's log line.")
+    }
+    val register = (instructions[log] as OneRegisterInstruction).registerA
+    val handled = if (register < 16) "const/4 v$register, 0x1" else "const/16 v$register, 0x1"
+    addInstructionsWithLabels(
+        log,
+        """
+            invoke-static {}, $RAIL_HOLD_EXTENSION->likeHoldTaken()Z
+            move-result v$register
+            if-eqz v$register, :rail_hold_plain_like
+            $handled
+            return v$register
+        """,
+        ExternalLabel("rail_hold_plain_like", getInstruction(log)),
     )
+}
 
 /** Returns from the Comment button's long press before the emoji row when the press is held. */
 internal fun MutableMethod.skipCommentMenuWhenHeld() =

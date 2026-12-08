@@ -46,6 +46,7 @@ Every Hushfeed release, newest first.
 * After an arrow in a LIVE's small window, the next room's video is fitted again when its picture shows up, so a video that arrived late no longer sits cut off in a corner. If the next room's picture never shows, the black cover over the last room comes down after 6 seconds instead of staying. The window is backed in black only while an arrow moves it, so its edges stay see-through when you resize it (#413).
 * With an earlier recording still waiting to be saved, its Retry or delete list could open inside a LIVE's small window, too small to use, and Record kept refusing to start. The list now waits until TikTok is full screen again (#413).
 * `Open TikTok on` Following works again when TikTok had been closed in the background. Android hands a restarted TikTok the tab it was on before, and Hushfeed went along with that, so a phone that's short on memory mostly opened on For You (#622).
+* Holding the Like button opens TikTok's like panel again with `Hold TikTok's save button to download` on, so you can repost from it. Since 0.87.0 the switch shut the panel along with the plain like a hold gives when there's no panel. Only that plain like stays off now (#642).
 
 ### Build
 

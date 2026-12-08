@@ -13,6 +13,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -137,35 +138,80 @@ class RailHoldHookTest {
     }
 
     @Test
-    fun `Like's long press answers handled before anything of TikTok's runs when the extension says so`() {
-        val method = method(DIGG_CLASS, "is", listOf("Landroid/view/View;"), "Z", 11, """
+    fun `Like's plain like answers handled before its log line, and the like panel is never asked about`() {
+        // 48.1.3's gt: the panel when Zs() says so, else the plain like's log line built in v0.
+        val method = method(DIGG_CLASS, "gt", listOf("Landroid/view/View;"), "Z", 11, """
             const/4 v3, 0x0
-            const-string v0, "$LIKE_LONG_PRESS_LOG"
-            if-eqz p1, :done
+            const-string v4, "$LIKE_LONG_PRESS_LOG"
+            invoke-virtual {p0}, $DIGG_CLASS->Zs()Z
+            move-result v0
+            if-eqz v0, :plain
+            const-string v4, "long_press_like_panel"
+            const/4 v3, 0x1
+            goto :done
+            :plain
+            invoke-static {}, LX/02yi;->LIZ()Ljava/lang/StringBuilder;
+            move-result-object v1
             const-string v0, "$LIKE_LONG_PRESS_ROLLBACK"
+            invoke-virtual {v1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
             const/4 v3, 0x1
             :done
             return v3
         """)
         val before = method.implementation!!.instructions.toList()
         val kept = branches(before)
+        val log = before.indexOfFirst { it.getReference<StringReference>()?.string == LIKE_LONG_PRESS_ROLLBACK }
 
         method.takeLikeHoldWhenSaving()
 
         val after = method.implementation!!.instructions.toList()
-        assertExtensionCall(after[0], "likeHoldTaken", listOf(), "Z")
-        assertEquals(0, (after[1] as OneRegisterInstruction).registerA)
-        assertEquals(Opcode.IF_EQZ, after[2].opcode)
-        assertEquals(0, (after[2] as OneRegisterInstruction).registerA)
-        assertEquals(Opcode.CONST_4, after[3].opcode)
-        assertEquals("taken, the press counts as handled", 1, (after[3] as NarrowLiteralInstruction).narrowLiteral)
-        assertEquals(0, (after[3] as OneRegisterInstruction).registerA)
-        assertEquals(Opcode.RETURN, after[4].opcode)
-        assertEquals(0, (after[4] as OneRegisterInstruction).registerA)
-        assertEquals("no take goes on to TikTok's first instruction", Opcode.NOP, after[after.targetOf(2)].opcode)
-        assertEquals(after.targetOf(2) + 1, after.indexOfFirst { it === before[0] })
-        before.forEachIndexed { index, instruction -> assertSame(instruction, after[after.size - before.size + index]) }
+        assertEquals("#642: the panel and everything before the plain like runs as TikTok wrote it",
+            before.take(log), after.take(log))
+        assertTrue("#642: the panel's Repost is never taken",
+            after.take(log).none { it.getReference<MethodReference>()?.definingClass == RAIL_HOLD_EXTENSION })
+        assertExtensionCall(after[log], "likeHoldTaken", listOf(), "Z")
+        assertEquals(Opcode.MOVE_RESULT, after[log + 1].opcode)
+        assertEquals("the answer lands in the register the log line loads", 0, (after[log + 1] as OneRegisterInstruction).registerA)
+        assertEquals(Opcode.IF_EQZ, after[log + 2].opcode)
+        assertEquals(0, (after[log + 2] as OneRegisterInstruction).registerA)
+        assertEquals(Opcode.CONST_4, after[log + 3].opcode)
+        assertEquals("taken, the press counts as handled", 1, (after[log + 3] as NarrowLiteralInstruction).narrowLiteral)
+        assertEquals(0, (after[log + 3] as OneRegisterInstruction).registerA)
+        assertEquals(Opcode.RETURN, after[log + 4].opcode)
+        assertEquals(0, (after[log + 4] as OneRegisterInstruction).registerA)
+        assertSame("no take goes on to TikTok's log line", before[log], after[after.targetOf(log + 2)])
+        before.drop(log).forEachIndexed { index, instruction -> assertSame(instruction, after[log + 5 + index]) }
         assertBranchesKept(kept, after)
+    }
+
+    @Test
+    fun `a Like long press without exactly one plain like log line, or with a jump onto it, is refused`() {
+        fun press(body: String) = method(DIGG_CLASS, "gt", listOf("Landroid/view/View;"), "Z", 11, body)
+        assertThrows(PatchException::class.java) {
+            press("""
+                const-string v0, "$LIKE_LONG_PRESS_LOG"
+                const/4 v3, 0x1
+                return v3
+            """).takeLikeHoldWhenSaving()
+        }
+        assertThrows(PatchException::class.java) {
+            press("""
+                const-string v0, "$LIKE_LONG_PRESS_ROLLBACK"
+                const-string v0, "$LIKE_LONG_PRESS_ROLLBACK"
+                const/4 v3, 0x1
+                return v3
+            """).takeLikeHoldWhenSaving()
+        }
+        assertThrows(PatchException::class.java) {
+            press("""
+                const/4 v3, 0x0
+                if-eqz p1, :plain
+                const/4 v3, 0x1
+                :plain
+                const-string v0, "$LIKE_LONG_PRESS_ROLLBACK"
+                return v3
+            """).takeLikeHoldWhenSaving()
+        }
     }
 
     @Test

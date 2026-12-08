@@ -240,9 +240,10 @@ public class RailHoldTest {
     }
 
     /**
-     * #499: a hold on Like, beside the save button, ran TikTok's own long press like, so letting
-     * go liked the video. With the save-on-hold switch on that press is taken and does nothing;
-     * a tap still likes, and with the switch off TikTok's long press stands.
+     * #499: a hold on Like, beside the save button, ran TikTok's plain long press like where its
+     * like panel is off, so the hold liked the video. With the save-on-hold switch on that plain
+     * like is taken and does nothing; a tap still likes, and with the switch off TikTok's long
+     * press stands. The like panel and its Repost are never asked (#642, RailHoldHookTest).
      */
     @Test public void aHoldOnLikeNeverLikesWhileHoldsSave() {
         boolean wasEnabled = SettingsStatus.advancedDownloadsEnabled;

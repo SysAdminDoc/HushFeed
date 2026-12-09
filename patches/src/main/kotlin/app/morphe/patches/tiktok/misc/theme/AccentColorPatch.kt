@@ -19,11 +19,11 @@ import app.morphe.patches.tiktok.misc.diagnostics.BUILD_DETAILS_ASSET
 import app.morphe.patches.tiktok.misc.diagnostics.BuildDetails
 import app.morphe.patches.tiktok.misc.diagnostics.buildDetailsPatch
 import app.morphe.patches.tiktok.misc.settings.configurableResourcePatch as resourcePatch
+import app.morphe.patches.tiktok.shared.PatcherMath
 import app.morphe.util.releaseResourceTable
 import java.io.File
 import java.util.Locale
 import java.util.zip.CRC32
-import kotlin.math.abs
 import kotlin.math.roundToInt
 import org.w3c.dom.Document
 import org.w3c.dom.Element
@@ -507,7 +507,7 @@ internal fun redBlend(rgb: Int): Double? {
     if ((rgb shr 16 and 0xff) < 240) return null
     val green = (255 - (rgb shr 8 and 0xff)).toDouble() / (255 - (red shr 8 and 0xff))
     val blue = (255 - (rgb and 0xff)).toDouble() / (255 - (red and 0xff))
-    if (abs(green - blue) > 0.12) return null
+    if (PatcherMath.abs(green - blue) > 0.12) return null
     return ((green + blue) / 2).coerceIn(0.0, 1.0)
 }
 
@@ -583,7 +583,7 @@ internal val WALLPAPER_STEPS: List<Pair<Int, Int>> = listOf(
 internal fun wallpaperStep(literal: String): Int {
     val base = hsl(TIKTOK_ACCENT.substring(1).toInt(16)).l
     val tone = 50 + (hsl(literalRgb(literal) ?: throw IllegalArgumentException("not a color literal: $literal")).l - base) * 100
-    return WALLPAPER_STEPS.minByOrNull { abs(it.first - tone) }!!.second
+    return WALLPAPER_STEPS.minByOrNull { PatcherMath.abs(it.first - tone) }!!.second
 }
 
 /** Whether the literal has no transparency: six digits, or eight starting with ff. */
@@ -739,7 +739,7 @@ internal fun hsl(rgb: Int): Hsl {
     val l = (max + min) / 2
     val d = max - min
     if (d == 0.0) return Hsl(0.0, 0.0, l)
-    val s = d / (1 - abs(2 * l - 1))
+    val s = d / (1 - PatcherMath.abs(2 * l - 1))
     val h = when (max) {
         r -> 60 * ((g - b) / d)
         g -> 60 * ((b - r) / d + 2)
@@ -749,9 +749,9 @@ internal fun hsl(rgb: Int): Hsl {
 }
 
 internal fun rgb(color: Hsl): Int {
-    val chroma = (1 - abs(2 * color.l - 1)) * color.s
+    val chroma = (1 - PatcherMath.abs(2 * color.l - 1)) * color.s
     val sector = color.h / 60
-    val x = chroma * (1 - abs(sector % 2 - 1))
+    val x = chroma * (1 - PatcherMath.abs(sector % 2 - 1))
     val (r, g, b) = when {
         sector < 1 -> Triple(chroma, x, 0.0)
         sector < 2 -> Triple(x, chroma, 0.0)

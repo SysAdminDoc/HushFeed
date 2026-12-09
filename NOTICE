@@ -14,7 +14,8 @@ tiktok-patches-for-morphe from De-Vanced, which is licensed under the GNU
 General Public License v3.0 too. Some patches were adapted from
 hxreborn-tiktok-patches and kveld-morphe-patches, both under the GNU General
 Public License v3.0 as well, and the files that carry their code name them in
-their headers. The notices below are reproduced from those projects. Morphe
+their headers. The patch-time math helper (PatcherMath) comes from Hushfacebook,
+also GPLv3, and names it in its header. The notices below are reproduced from those projects. Morphe
 requires its text to be carried in derivative works and shown
 to the person using the software, so it is also reachable in the app itself,
 under Settings, About, Licenses.
@@ -27,6 +28,7 @@ under Settings, About, Licenses.
   morphe-patches          https://github.com/MorpheApp/morphe-patches
   morphe-patches-library  https://github.com/MorpheApp/morphe-patches-library
   ReVanced                https://gitlab.com/ReVanced/revanced-patches
+  Hushfacebook            https://github.com/SysAdminDoc/Hushfacebook
 
 
 Hushfeed: Project Name Restriction

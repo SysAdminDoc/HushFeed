@@ -17,6 +17,7 @@ import app.morphe.patcher.patch.longOption
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.patch.resourceFile
 import app.morphe.patcher.patch.stringOption
+import app.morphe.patches.tiktok.shared.PatcherMath
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.google.gson.JsonPrimitive
@@ -67,7 +68,7 @@ private fun PatchDefinition.addDefaultSettings(patchName: String) {
                 validator = { it == null || validDefault(setting, it) })
             "long" -> longOption(key, stock.asLong, title = title)
             "float" -> floatOption(key, stock.asFloat, title = title,
-                validator = { it == null || it.isFinite() && validDefault(setting, it) })
+                validator = { it == null || PatcherMath.isFinite(it.toDouble()) && validDefault(setting, it) })
             "enum", "string" -> stringOption(key, stock.asString, title = title,
                 values = setting.getAsJsonArray("values")?.associate { it.asString to it.asString },
                 validator = { it == null || validDefault(setting, it) })
@@ -101,7 +102,7 @@ private fun PatchDefinition.addDefaultSettings(patchName: String) {
 internal fun validDefault(setting: JsonObject, value: Any): Boolean {
     if (value is Number) {
         val number = value.toDouble()
-        if (!number.isFinite()) return false
+        if (!PatcherMath.isFinite(number)) return false
         if (setting.has("minimum") && number < setting["minimum"].asDouble) return false
         if (setting.has("maximum") && number > setting["maximum"].asDouble) return false
     }

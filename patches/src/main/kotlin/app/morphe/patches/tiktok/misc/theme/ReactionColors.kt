@@ -5,8 +5,8 @@
 package app.morphe.patches.tiktok.misc.theme
 
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patches.tiktok.shared.PatcherMath
 import java.io.ByteArrayOutputStream
-import java.util.Locale
 import java.util.zip.CRC32
 import java.util.zip.Deflater
 import java.util.zip.Inflater
@@ -123,7 +123,7 @@ internal fun missingReactionRefusal(label: String, name: String): String =
 internal fun familyShade(rgb: Int, source: Int, target: Int): Int? {
     val from = hsl(rgb and 0xffffff)
     val base = hsl(source and 0xffffff)
-    val turn = abs(from.h - base.h).let { minOf(it, 360.0 - it) }
+    val turn = PatcherMath.abs(from.h - base.h).let { minOf(it, 360.0 - it) }
     if (turn > 25.0 || from.s < 0.35 || from.l !in 0.15..0.9) return null
     val to = hsl(target and 0xffffff)
     val hue = ((to.h + from.h - base.h) % 360.0 + 360.0) % 360.0
@@ -322,4 +322,4 @@ internal fun recolorLottie(json: String, recolor: (Int) -> Int?): String? {
 }
 
 private fun lottieNumber(value: Double): String =
-    String.format(Locale.ROOT, "%.4f", value).trimEnd('0').trimEnd('.').ifEmpty { "0" }
+    PatcherMath.fixed(value, 4).trimEnd('0').trimEnd('.').ifEmpty { "0" }

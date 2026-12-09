@@ -14,6 +14,7 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.shared.PatcherMath
 import app.morphe.util.addInstruction
 import java.io.File
 import java.util.Locale
@@ -42,7 +43,7 @@ private const val ACCENT_CUSTOM_SATURATION = 0.85
 internal fun relativeLuminance(rgb: Int): Double {
     fun linear(channel: Int): Double {
         val value = channel / 255.0
-        return if (value <= 0.04045) value / 12.92 else Math.pow((value + 0.055) / 1.055, 2.4)
+        return if (value <= 0.04045) value / 12.92 else PatcherMath.pow((value + 0.055) / 1.055, 2.4)
     }
     return 0.2126 * linear(rgb shr 16 and 0xff) + 0.7152 * linear(rgb shr 8 and 0xff) + 0.0722 * linear(rgb and 0xff)
 }

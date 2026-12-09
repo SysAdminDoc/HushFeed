@@ -18,7 +18,7 @@ import app.morphe.patches.tiktok.misc.diagnostics.BuildChoice
 import app.morphe.patches.tiktok.misc.diagnostics.BuildDetails
 import app.morphe.patches.tiktok.misc.diagnostics.buildChoicePatch
 import app.morphe.patches.tiktok.misc.diagnostics.buildDetailsPatch
-import java.util.Locale
+import app.morphe.patches.tiktok.shared.PatcherMath
 
 @Suppress("unused")
 val p2pRelayBlockerPatch = patch(
@@ -278,7 +278,7 @@ private fun StripSummary.report(patchName: String) {
     } else if (alreadyStripped) {
         println("[$patchName] The reviewed target set was already empty.")
     } else {
-        val mebibytes = String.format(Locale.US, "%.2f", bytes.toDouble() / (1024.0 * 1024.0))
+        val mebibytes = PatcherMath.fixed(bytes.toDouble() / (1024.0 * 1024.0), 2)
         println("[$patchName] Emptied $files reviewed files ($mebibytes MiB unpacked).")
     }
 }

@@ -5531,7 +5531,7 @@
       "field": "SKIP_PASSKEY_SIGN_IN",
       "key": "skip_passkey_sign_in",
       "type": "boolean",
-      "default": false
+      "default": true
     },
     "skip_post_download_share_sheet": {
       "field": "SKIP_POST_DOWNLOAD_SHARE_SHEET",

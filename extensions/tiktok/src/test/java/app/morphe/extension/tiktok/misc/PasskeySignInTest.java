@@ -54,8 +54,10 @@ public class PasskeySignInTest {
         PausedProcess.set(false);
         EarlyApplication.reset();
         Utils.setContext(RuntimeEnvironment.getApplication());
-        Settings.SKIP_PASSKEY_SIGN_IN.save(false);
-        saveInTheFile(Settings.SKIP_PASSKEY_SIGN_IN.key, false);
+        Settings.SKIP_PASSKEY_SIGN_IN.resetToDefault();
+        RuntimeEnvironment.getApplication()
+                .getSharedPreferences(Setting.PREFERENCES_NAME, Context.MODE_PRIVATE)
+                .edit().remove(Settings.SKIP_PASSKEY_SIGN_IN.key).commit();
         SettingsStatus.passkeySignInEnabled = false;
     }
 
@@ -70,12 +72,17 @@ public class PasskeySignInTest {
                 .edit().putBoolean(key, value).commit();
     }
 
-    @Test public void theSwitchStartsOffAndOnlyItHidesPasskeys() {
-        assertEquals(Boolean.FALSE, Settings.SKIP_PASSKEY_SIGN_IN.defaultValue);
+    /** A passkey can't finish in a patched app, so a fresh install hides them (#648). */
+    @Test public void theSwitchStartsOnAndOnlyItHidesPasskeys() {
+        assertEquals(Boolean.TRUE, Settings.SKIP_PASSKEY_SIGN_IN.defaultValue);
+        assertEquals(Boolean.valueOf(PasskeySignIn.SWITCH_DEFAULT), Settings.SKIP_PASSKEY_SIGN_IN.defaultValue);
         assertEquals(PasskeySignIn.SWITCH_KEY, Settings.SKIP_PASSKEY_SIGN_IN.key);
         assertFalse("each sign-in screen asks again, so no restart", Settings.SKIP_PASSKEY_SIGN_IN.rebootApp);
 
         SettingsStatus.passkeySignInEnabled = true;
+        assertTrue("never touched, passkeys are hidden", PasskeySignIn.hidePasskeys());
+
+        Settings.SKIP_PASSKEY_SIGN_IN.save(false);
         assertFalse("off, TikTok's check runs as it ships", PasskeySignIn.hidePasskeys());
 
         Settings.SKIP_PASSKEY_SIGN_IN.save(true);
@@ -95,6 +102,20 @@ public class PasskeySignInTest {
         Utils.setContext(null);
         try {
             assertFalse("not even from the saved file", PasskeySignIn.hidePasskeys());
+        } finally {
+            Utils.setContext(application);
+        }
+    }
+
+    @Test public void beforeTheSettingsContextANeverSavedSwitchReadsOn() {
+        Context application = RuntimeEnvironment.getApplication();
+        SettingsStatus.passkeySignInEnabled = true;
+        EarlyApplication.set(application);
+        Utils.setContext(null);
+        try {
+            assertTrue("the setting's own default, as the setting reads it later", PasskeySignIn.hidePasskeys());
+            saveInTheFile(Settings.SKIP_PASSKEY_SIGN_IN.key, false);
+            assertFalse("turned off and saved", PasskeySignIn.hidePasskeys());
         } finally {
             Utils.setContext(application);
         }

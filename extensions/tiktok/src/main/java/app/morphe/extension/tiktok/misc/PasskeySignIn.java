@@ -26,6 +26,11 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 public final class PasskeySignIn {
     /** {@link Settings#SKIP_PASSKEY_SIGN_IN}'s key, for a read before the settings context. */
     static final String SWITCH_KEY = "skip_passkey_sign_in";
+    /**
+     * {@link Settings#SKIP_PASSKEY_SIGN_IN}'s default. On, since a passkey can't finish in a
+     * patched app: password managers won't hand one to an app with another signature (#648).
+     */
+    static final boolean SWITCH_DEFAULT = true;
 
     private PasskeySignIn() {
     }
@@ -33,6 +38,6 @@ public final class PasskeySignIn {
     /** True while TikTok's passkey support check should answer no. */
     public static boolean hidePasskeys() {
         if (!SettingsStatus.passkeySignInEnabled) return false;
-        return Utils.getContext() != null ? Settings.SKIP_PASSKEY_SIGN_IN.get() : EarlySwitch.isOn(SWITCH_KEY);
+        return Utils.getContext() != null ? Settings.SKIP_PASSKEY_SIGN_IN.get() : EarlySwitch.isOn(SWITCH_KEY, SWITCH_DEFAULT);
     }
 }

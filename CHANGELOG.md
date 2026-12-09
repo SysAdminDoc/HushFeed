@@ -20,6 +20,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* `Sign in without a passkey` now starts on. A passkey can't finish signing in to a patched TikTok, because password managers won't hand one to an app with another signature, so TikTok offers your password or a code from the start. You can turn it off in Hushfeed settings > App (#648).
 * The `Liquid glass look` pill is much clearer now, so the video shows through it instead of a gray slab over dark videos and a whitish one over bright ones. The white glass over TikTok's light pages lets the page through too, and the borders on the pill and the tab lens are thinner and fainter. If you liked it denser, set `Glass opacity` to Frosted (#573).
 * Searching the Hushfeed settings for "TikTok can see" now lists every switch with the red `TikTok can see this.` line under it, so you can find them all in one place. It works with the translated line too (#635).
 * TikTok Lite gets `Double tap` in Hushfeed settings > Feed screen. Set it to Do nothing and a stray double tap won't like the video anymore (#631).

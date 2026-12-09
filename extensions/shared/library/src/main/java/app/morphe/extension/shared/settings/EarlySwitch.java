@@ -59,6 +59,18 @@ public final class EarlySwitch {
      * out until that returns.
      */
     public static boolean isOn(@Nullable Context context, String key) {
+        return isOn(context, key, false);
+    }
+
+    /**
+     * {@link #isOn(String)} for a switch that starts on: never saved and with no patch-option
+     * default, it reads [stock], the setting's own default, as the setting will.
+     */
+    public static boolean isOn(String key, boolean stock) {
+        return isOn(null, key, stock);
+    }
+
+    private static boolean isOn(@Nullable Context context, String key, boolean stock) {
         Context application = context != null ? context : source.application();
         if (application == null) {
             Logger.printInfo(() -> "Early switch: no application yet, " + key + " answers off");
@@ -70,7 +82,7 @@ public final class EarlySwitch {
             // A switch never saved reads its patch-option default, as the setting will.
             boolean on = preferences.contains(key)
                     ? preferences.getBoolean(key, false)
-                    : PatchDefaults.resolve(application, key, Boolean.FALSE);
+                    : PatchDefaults.resolve(application, key, stock);
             if (!on) return false;
             if (preferences.getBoolean(PAUSED_KEY, false) || preferences.getBoolean(SAFE_MODE_KEY, false)) {
                 return false;

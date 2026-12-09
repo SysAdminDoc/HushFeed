@@ -69,7 +69,7 @@ val allowMavenLocal = providers.gradleProperty("allowMavenLocal")
     .getOrElse(false)
 
 plugins {
-    id("app.morphe.patches") version "2.2.0"
+    id("software.morphe.patches") version "2.3.0"
 }
 
 settings {

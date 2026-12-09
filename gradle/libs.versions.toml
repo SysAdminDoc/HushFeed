@@ -37,9 +37,9 @@ morphe-patcher = "2.8.2"
 # First stable Manager release that bundled the patcher above. Nothing reads it since the release
 # fact check went (9f6217088), so the README's install step and the bug form have to match by hand.
 manager-floor = "2.10.2"
-# Read by the app.morphe.patches settings plugin, not by anything in this repo: remove it and
+# Read by the software.morphe.patches settings plugin, not by anything in this repo: remove it and
 # configuration fails with "Library or version with alias smali not found in version catalog"
-# (plugin 2.2.0 takes a library entry first and falls back to a bare version like this one). The commit
+# (plugin 2.2.0 and later take a library entry first and fall back to a bare version like this one). The commit
 # resolves as com.github.MorpheApp.smali through JitPack. It is not waiting on an official
 # release, which google/smali 3.0.10 delivered on 2026-08-20: the pin has to match whatever the
 # patcher above was built against (2.8.2 asks for a68ae1212f, 2.8.0 and 2.7.0 for aee934e659, 2.6.0 for 5a5249e22f, 2.5.0 and 2.4.0 asked for 5eaff5a2c9, 2.0.1 to 2.3.0 asked for ac700e1942,
@@ -47,8 +47,8 @@ manager-floor = "2.10.2"
 # buildAndroid fails with "Classpath type already present".
 #noinspection GradleDependency
 smali = "a68ae1212f"
-# The Android Gradle plugin and Kotlin come from the app.morphe.patches settings plugin
-# (2.2.0 brings AGP 9.5.3 and Kotlin 2.4.21; 2.0.0 to 2.1.2 brought AGP 9.1.0); nothing here pins them.
+# The Android Gradle plugin and Kotlin come from the software.morphe.patches settings plugin
+# (2.3.0 and 2.2.0 bring AGP 9.5.3 and Kotlin 2.4.21; 2.0.0 to 2.1.2 brought AGP 9.1.0); nothing here pins them.
 annotation = "1.11.0"
 gson = "2.15.0"
 # LAME as pure Java, LGPL 2.1 or later. Shipped inside the extension for the MP3 sound format; the

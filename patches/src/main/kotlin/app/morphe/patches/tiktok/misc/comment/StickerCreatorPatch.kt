@@ -62,15 +62,20 @@ private fun Method.stickerMethodCalls(): List<MethodReference> =
 
 /**
  * StickerApiV2's im/sticker/save: type, uri, width, height, tags, source, create source, the
- * canvas text (null when there is none, new on 47.9.3) and the continuation. R8 renames it
- * (LJII on TikTok 47.9.3, LIZIZ on 48.0.2).
+ * canvas text (null when there is none, new on 47.9.3), on 48.2.1 one more String (TikTok's own
+ * caller passes its argument through, null included) and the continuation. R8 renames it (LJII on
+ * TikTok 47.9.3, LIZIZ on 48.0.2, LJFF on 48.2.1).
  */
 internal fun MethodReference.isStickerSaveCall(): Boolean {
     val parameters = parameterTypes.map { it.toString() }
-    return definingClass == STICKER_API && returnType == STICKER_OBJECT && parameters.size == 9 &&
+    return definingClass == STICKER_API && returnType == STICKER_OBJECT && parameters.size in 9..10 &&
         parameters.subList(0, 8) ==
-        listOf("I", STICKER_STRING, "I", "I", "Ljava/util/List;", STICKER_STRING, "Ljava/lang/Integer;", STICKER_STRING)
+        listOf("I", STICKER_STRING, "I", "I", "Ljava/util/List;", STICKER_STRING, "Ljava/lang/Integer;", STICKER_STRING) &&
+        parameters.subList(8, parameters.size - 1).all { it == STICKER_STRING }
 }
+
+/** The Strings the save takes after the canvas text, which the bridge passes as null: none before 48.2.1, one on it. */
+internal val StickerCall.trailingStrings: Int get() = reference.parameterTypes.size - 9
 
 /** The Saved page of the comment sticker panel, which the patch gives a Create button. */
 internal object FavouriteStickerPageFingerprint : Fingerprint(
@@ -258,13 +263,13 @@ internal fun stickerCreatorBridges(
                 return-object v0
             """,
         ),
-        // The save takes the canvas text between the create source and the continuation, so the
-        // API object, the seven arguments, a null text and the continuation are copied into one
-        // range of ten locals ahead of the stub's eight arguments.
+        // The save takes the canvas text (and on 48.2.1 one more String) between the create source
+        // and the continuation, so the API object, the seven arguments, a null for each String and
+        // the continuation are copied into one range of locals ahead of the stub's eight arguments.
         stickerBridge(
             "saveSticker",
             listOf("I", STICKER_STRING, "I", "I", "Ljava/util/List;", STICKER_STRING, "Ljava/lang/Integer;", STICKER_OBJECT),
-            STICKER_OBJECT, 10, flagsFor("saveSticker"),
+            STICKER_OBJECT, 10 + calls.save.trailingStrings, flagsFor("saveSticker"),
             """
                 invoke-static { }, ${calls.stickerApi.reference.stickerDescriptor()}
                 move-result-object v0
@@ -275,10 +280,10 @@ internal fun stickerCreatorBridges(
                 move-object/from16 v5, p4
                 move-object/from16 v6, p5
                 move-object/from16 v7, p6
-                const/4 v8, 0x0
-                move-object/from16 v9, p7
-                check-cast v9, $continuation
-                ${calls.save.invoke}/range { v0 .. v9 }, ${calls.save.reference.stickerDescriptor()}
+                ${(8..8 + calls.save.trailingStrings).joinToString("\n") { "const/4 v$it, 0x0" }}
+                move-object/from16 v${9 + calls.save.trailingStrings}, p7
+                check-cast v${9 + calls.save.trailingStrings}, $continuation
+                ${calls.save.invoke}/range { v0 .. v${9 + calls.save.trailingStrings} }, ${calls.save.reference.stickerDescriptor()}
                 move-result-object v0
                 return-object v0
             """,
@@ -384,7 +389,8 @@ internal fun MutableMethod.keepProfileStickerTab() {
 /**
  * The Stickers tab's page on a profile, the no-argument method onViewCreated hands the work to, which
  * picks TikTok's curated set page or the sticker sets pager. It's the one that asks for the curated
- * page, by the (uid, view model key, is self) call that returns a Fragment.
+ * page, by the (uid, view model key, is self) call that returns a Fragment. Gone on 48.2.1, along
+ * with every call to a curated set page of that shape.
  */
 internal object ProfileStickerPageFingerprint : Fingerprint(
     definingClass = PROFILE_STICKER_PAGE,
@@ -483,7 +489,8 @@ val createStickersPatch = bytecodePatch(
         mutableClassDefBy(STICKER_CREATOR).swapStickerStubs(calls)
         FavouriteStickerPageFingerprint.method.addStickerCreatorButton()
         ProfileStickerTabFingerprint.method.keepProfileStickerTab()
-        ProfileStickerPageFingerprint.method.keepProfileStickerPage()
+        // 48.2.1 has no curated set page (nor this page) left to choose between.
+        ProfileStickerPageFingerprint.methodOrNull?.keepProfileStickerPage()
         addOwnedShareAction(SHARE_MAKE_STICKER)
         registerForBuildDetails("enableStickerCreator")
     }

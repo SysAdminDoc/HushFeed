@@ -75,13 +75,14 @@ public class CommentSheetHeightTest {
         assertEquals("paused, TikTok's answer stands", 1, shown.invoke(null, 1));
     }
 
-    @Test public void switchedOnAModeWithNoShareIsLiftedAndTheOthersStay() {
+    @Test public void switchedOnEveryModeBecomesTheTallOne() {
         Settings.COMMENTS_FULL_HEIGHT.save(true);
         assertEquals("a mode of 0 never asks for the height, so it becomes one that does",
                 1, CommentSheetHeight.heightMode(0));
         assertEquals(1, CommentSheetHeight.heightMode(-3));
+        // 48.2.1 opens the tall sheet only at exactly 1.
         for (int mode = 1; mode <= 5; mode++) {
-            assertEquals(mode, CommentSheetHeight.heightMode(mode));
+            assertEquals(1, CommentSheetHeight.heightMode(mode));
         }
     }
 

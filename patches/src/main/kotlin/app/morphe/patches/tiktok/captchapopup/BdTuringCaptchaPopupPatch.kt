@@ -60,6 +60,7 @@ val bdTuringCaptchaPopupPatch = bytecodePatch(
             val requestType = parameterTypes[0].toString()
             val callbackType = parameterTypes[1].toString()
             val callback = requireRiskControlMembers(requestType, callbackType) { classDefByOrNull(it) }
+            val failName = riskControlFailName(callback) { classDefByOrNull(it) }!!
             val onFailInvoke = callback.instanceInvokeKind()
 
             // v0 to v2 are used as scratch. If the frame has fewer than three locals they
@@ -86,7 +87,7 @@ val bdTuringCaptchaPopupPatch = bytecodePatch(
                     if-eqz v0, :morphe_show_bdturing_captcha_popup
                     const/4 v0, 0x3
                     move-object/from16 v1, p2
-                    $onFailInvoke {v1, v0}, $callbackType->onFail(I)V
+                    $onFailInvoke {v1, v0}, $callbackType->$failName(I)V
                     const/4 v0, 0x1
                     return v0
                     :morphe_show_bdturing_captcha_popup

@@ -78,10 +78,25 @@ internal fun requireRiskControlMembers(
 
     val callback = resolve(callbackType)
         ?: throw PatchException("$feature: $callbackType is not a class in this build.")
-    check(callback.hasInstanceMethodInHierarchy(resolve, "onFail", "V", listOf("I"))) {
+    check(riskControlFailName(callback, resolve) != null) {
         "$feature: $callbackType has no onFail(I)V to refuse the request with."
     }
     return callback
+}
+
+/**
+ * The name of the callback's refusal, `onFail(I)V`. 48.2.1 renamed it (`LIZ`) and kept the name of
+ * its sibling `onSuccess(ILorg/json/JSONObject;)V`, so a callback that declares that sibling and
+ * exactly one other public `(I)V` refuses with that one. Null when neither is there.
+ */
+internal fun riskControlFailName(callback: ClassDef, resolve: (String) -> ClassDef?): String? {
+    if (callback.hasInstanceMethodInHierarchy(resolve, "onFail", "V", listOf("I"))) return "onFail"
+    val members = callback.methods.filter {
+        !AccessFlags.STATIC.isSet(it.accessFlags) && AccessFlags.PUBLIC.isSet(it.accessFlags) && it.returnType == "V"
+    }
+    val success = members.any { it.name == "onSuccess" && it.parameterTypes.map(CharSequence::toString) == listOf("I", "Lorg/json/JSONObject;") }
+    if (!success) return null
+    return members.filter { it.parameterTypes.map(CharSequence::toString) == listOf("I") }.singleOrNull()?.name
 }
 
 /**

@@ -63,9 +63,13 @@ internal const val COMMENT_MODEL = "Lcom/ss/android/ugc/aweme/comment/model/Comm
  */
 internal object CommentLikeClickFingerprint : Fingerprint(
     returnType = "V",
-    parameters = listOf("Ljava/lang/String;"),
     strings = listOf(COMMENT_LIKE_LOG),
-    custom = { _, classDef -> classDef.superclass == "Landroid/widget/FrameLayout;" },
+    // Up to 48.1.3 the handler took the comment id (LJ(String)V); 48.2.1's reads it itself (LJFF()V).
+    // The hook only hands over the view, so either shape takes it.
+    custom = { method, classDef ->
+        classDef.superclass == "Landroid/widget/FrameLayout;" &&
+            method.parameterTypes.map(CharSequence::toString) in listOf(listOf("Ljava/lang/String;"), emptyList())
+    },
 )
 
 internal const val PHOTO_COMMENT_DIGG_ASSEM = "Lcom/ss/android/ugc/aweme/comment/photocomment/CommentInnerDiggAssem;"

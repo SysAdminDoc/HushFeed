@@ -8,6 +8,7 @@ import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -44,41 +45,49 @@ class CommentSheetHeightAnchorsTest {
             assertTrue("${apk.name}: the mode call takes arguments", mode.parameterTypes.isEmpty())
 
             val panels = methods.filter { (classDef, method) -> CommentPanelSizeFingerprint.takes(method, classDef) }
-            assertEquals("${apk.name}: panel took ${panels.map { it.second.name }}", 1, panels.size)
-            val instructions = panels.single().second.implementation!!.instructions.toList()
-            val modeIndex = instructions.indexOfFirst { instruction ->
-                instruction.opcode == Opcode.INVOKE_STATIC &&
-                    ((instruction as ReferenceInstruction).reference as? MethodReference)?.let {
-                        it.definingClass == mode.definingClass && it.name == mode.name &&
-                            it.parameterTypes.isEmpty() && it.returnType == "I"
-                    } == true
+            assertTrue("${apk.name}: no panel", panels.isNotEmpty())
+            val panelClass = panels.map { it.first }.distinct().single()
+            assertEquals("${apk.name}: the patch reads other panels", panels.map { it.second }, commentPanels(panelClass.methods))
+            // Up to 48.1.3 there is one; 48.2.1 sizes in nw0(IZ)V and nZ(Configuration)V, both reading the mode.
+            val reading = panels.mapNotNull { (_, panel) -> panelModeRead(panel, mode)?.let { panel to it } }
+            assertTrue("${apk.name}: no panel reads the sheet mode", reading.isNotEmpty())
+            for ((panel, modeRead) in reading) {
+                val instructions = panel.implementation!!.instructions.toList()
+                val result = instructions[modeRead]
+                assertEquals("${apk.name}: the mode's answer is not moved", Opcode.MOVE_RESULT, result.opcode)
+                val register = (result as OneRegisterInstruction).registerA
+                // Only constants for other registers may sit between the move and the test (48.0.2
+                // sets two there, 48.2.1 the 1 it compares with), so the lifted mode is what the test reads.
+                val testIndex = (modeRead + 1 until instructions.size).first { instructions[it].opcode != Opcode.CONST_4 }
+                val constants = instructions.subList(modeRead + 1, testIndex)
+                assertTrue(
+                    "${apk.name}: a constant between the mode and its test writes the mode's register",
+                    constants.all { (it as OneRegisterInstruction).registerA != register },
+                )
+                val test = instructions[testIndex]
+                assertEquals("${apk.name}: the test reads another register", register, (test as OneRegisterInstruction).registerA)
+                // Up to 48.1.3 a mode above 0 opens the tall sheet; 48.2.1 asks for exactly 1, the
+                // value heightMode(I)I answers with when the switch is on.
+                if (test.opcode != Opcode.IF_LEZ) {
+                    assertEquals("${apk.name}: the mode is not tested next", Opcode.IF_NE, test.opcode)
+                    val one = constants.lastOrNull { (it as OneRegisterInstruction).registerA == (test as TwoRegisterInstruction).registerB }
+                    assertEquals("${apk.name}: the mode is compared with something else than 1", 1, (one as NarrowLiteralInstruction?)?.narrowLiteral)
             }
-            assertTrue("${apk.name}: the panel reads no sheet mode", modeIndex >= 0)
-            val result = instructions[modeIndex + 1]
-            assertEquals("${apk.name}: the mode's answer is not moved next", Opcode.MOVE_RESULT, result.opcode)
-            val register = (result as OneRegisterInstruction).registerA
-            // Only constants for other registers may sit between the move and the test (48.0.2
-            // sets two there), so the lifted mode is what the test reads.
-            val testIndex = (modeIndex + 2 until instructions.size).first { instructions[it].opcode != Opcode.CONST_4 }
-            assertTrue(
-                "${apk.name}: a constant between the mode and its test writes the mode's register",
-                instructions.subList(modeIndex + 2, testIndex).all { (it as OneRegisterInstruction).registerA != register },
-            )
-            assertEquals("${apk.name}: the mode is not tested next", Opcode.IF_LEZ, instructions[testIndex].opcode)
-            assertEquals(
-                "${apk.name}: the test reads another register",
-                register,
-                (instructions[testIndex] as OneRegisterInstruction).registerA,
-            )
 
-            // The panel asks the height method by name once the mode passes.
+            }
+
+            // A panel asks the height method by name (up to 48.1.3), or on 48.2.1 its own
+            // (Configuration)I sizing, which measures the screen less the status bar.
             assertTrue(
-                "${apk.name}: the panel never asks the height method",
-                instructions.any { instruction ->
-                    instruction.opcode == Opcode.INVOKE_STATIC &&
-                        ((instruction as ReferenceInstruction).reference as? MethodReference)?.let {
-                            it.definingClass == height.definingClass && it.name == height.name
+                "${apk.name}: the panel never asks for a height",
+                reading.any { (panel, _) ->
+                    panel.implementation!!.instructions.any { instruction ->
+                        ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.let {
+                            (instruction.opcode == Opcode.INVOKE_STATIC && it.definingClass == height.definingClass && it.name == height.name) ||
+                                (it.definingClass == panelClass.type && it.returnType == "I" &&
+                                    it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/res/Configuration;"))
                         } == true
+                    }
                 },
             )
 

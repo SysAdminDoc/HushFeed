@@ -91,7 +91,13 @@ class LiveBattleScoresAnchorsTest {
                 setters.map { "${it.definingClass}->${it.name}" })
 
             val rule = only(classes, BattleHighScoreRuleFingerprint, version)
-            val capType = battleScoreCapType(rule)
+            // 48.2.1 builds the cap in a static helper the rule calls.
+            val capType = battleScoreCapType(rule) { call ->
+                byType[call.definingClass]?.methods?.firstOrNull {
+                    it.name == call.name && it.returnType == call.returnType &&
+                        it.parameterTypes.map(CharSequence::toString) == call.parameterTypes.map(CharSequence::toString)
+                }
+            }
             val cap = byType.getValue(capType)
             // The cap is a plain value class: one boolean and one long, nothing else stored.
             assertEquals("$version: cap fields", listOf("J", "Z"), cap.fields.map { it.type }.sorted())

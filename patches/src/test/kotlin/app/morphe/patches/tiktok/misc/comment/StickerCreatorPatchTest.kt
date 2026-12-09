@@ -62,7 +62,9 @@ class StickerCreatorPatchTest {
             val bridges = stickerCreatorBridges(calls)
             assertEquals(apk, lines.keys, bridges.map { it.name }.toSet())
             for (bridge in bridges) {
-                assertEquals("$apk: ${bridge.name} keeps every line", lines.getValue(bridge.name), bridge.implementation!!.instructions.count())
+                // One more null on 48.2.1, whose save takes another String.
+                val extra = if (bridge.name == "saveSticker") calls.save.trailingStrings else 0
+                assertEquals("$apk: ${bridge.name} keeps every line", lines.getValue(bridge.name) + extra, bridge.implementation!!.instructions.count())
                 assertEquals("$apk: ${bridge.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(bridge))
                 for (reference in bridge.implementation!!.instructions.mapNotNull { (it as? ReferenceInstruction)?.reference }) {
                     when (reference) {
@@ -200,6 +202,20 @@ class StickerCreatorPatchTest {
     fun `the Stickers tab page's curated set answer goes through ProfileStickerTab with the uid the curated page gets`() {
         fixtures { apk, classes ->
             val pages = taken(ProfileStickerPageFingerprint, classes)
+            if (pages.isEmpty()) {
+                // 48.2.1 dropped the page, and with it every call to a curated set page, so the
+                // patch has nothing to keep there (not a page R8 renamed out of reach).
+                val curatedCalls = classes.flatMap { it.methods }.filter { method ->
+                    method.implementation?.instructions?.any { instruction ->
+                        ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.let {
+                            it.returnType == "Landroidx/fragment/app/Fragment;" &&
+                                it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;", "Ljava/lang/String;", "Z")
+                        } == true
+                    } == true
+                }
+                assertEquals("$apk: curated set page calls with no Stickers tab page", emptyList<String>(), curatedCalls.map { "${it.definingClass}->${it.name}" })
+                return@fixtures
+            }
             assertEquals("$apk: Stickers tab pages", 1, pages.size)
             val method = MutableMethod(pages.single())
             method.keepProfileStickerPage()

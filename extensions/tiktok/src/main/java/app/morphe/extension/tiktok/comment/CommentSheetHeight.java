@@ -128,11 +128,10 @@ public final class CommentSheetHeight {
 
     /**
      * Injection point, on the sheet's mode as its sizing reads it. A mode of 0 or below sends the
-     * sheet to a fixed height that never asks the pixels method, so with the switch on it becomes
-     * 1, one of the modes that does. Any other mode is left as it is. Never throws.
+     * sheet to a fixed height that never asks for the tall one, and TikTok 48.2.1 opens the tall
+     * sheet only at exactly 1, so with the switch on every mode becomes 1. Never throws.
      */
     public static int heightMode(int mode) {
-        if (mode > 0) return mode;
         return openAtFullHeight() ? 1 : mode;
     }
 }

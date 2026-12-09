@@ -68,6 +68,29 @@ class CaptchaMemberContractsTest {
 
         assertSame(callback, requireRiskControlMembers(request.type, callback.type, all))
         assertEquals("invoke-virtual", callback.instanceInvokeKind())
+        assertEquals("onFail", riskControlFailName(callback, all))
+    }
+
+    @Test
+    fun `a renamed refusal is the one other (I)V next to onSuccess`() {
+        // 48.2.1 renamed onFail(I)V to LIZ(I)V and kept onSuccess(ILorg/json/JSONObject;)V.
+        val success = method("Ltest/Renamed;", "onSuccess", listOf("I", "Lorg/json/JSONObject;"), "V")
+        val renamed = classDef("Ltest/Renamed;", methods = listOf(success, method("Ltest/Renamed;", "LIZ", listOf("I"), "V")))
+        val request = classDef(
+            "Ltest/Request;",
+            methods = listOf(
+                method("Ltest/Request;", "getActivity", emptyList(), ACTIVITY),
+                method("Ltest/Request;", "getServiceType", emptyList(), STRING),
+            ),
+        )
+        assertEquals("LIZ", riskControlFailName(renamed, resolver(renamed, request)))
+        assertSame(renamed, requireRiskControlMembers(request.type, renamed.type, resolver(renamed, request)))
+
+        // Two candidates, or none next to onSuccess, name nothing to refuse with.
+        val two = classDef("Ltest/Two;", methods = listOf(success, method("Ltest/Two;", "LIZ", listOf("I"), "V"), method("Ltest/Two;", "LIZIZ", listOf("I"), "V")))
+        assertEquals(null, riskControlFailName(two, resolver(two)))
+        val lone = classDef("Ltest/Lone;", methods = listOf(method("Ltest/Lone;", "LIZ", listOf("I"), "V")))
+        assertEquals(null, riskControlFailName(lone, resolver(lone)))
     }
 
     @Test

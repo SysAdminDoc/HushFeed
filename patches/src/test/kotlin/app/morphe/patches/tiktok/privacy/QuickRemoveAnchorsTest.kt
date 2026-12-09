@@ -8,6 +8,7 @@ import app.morphe.Fixtures
 import app.morphe.patches.tiktok.interaction.publishdate.GridCellOpenFingerprint
 import app.morphe.patches.tiktok.interaction.publishdate.ProfileTabCellOpenFingerprint
 import app.morphe.takes
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.Method
 import org.junit.Assert.assertEquals
@@ -58,7 +59,8 @@ class QuickRemoveAnchorsTest {
             assertEquals(parts.rowType, parts.video.definingClass)
             // The injection's four locals and the view all fit a five-register invoke.
             val registers = tap.implementation!!.registerCount
-            val parameters = tap.parameterTypes.size
+            // 48.2.1's tap is an instance method, whose lambda takes a register of its own.
+            val parameters = tap.parameterTypes.size + if (AccessFlags.STATIC.isSet(tap.accessFlags)) 0 else 1
             assertTrue("$version: locals ${registers - parameters}", registers - parameters >= 4)
             assertTrue("$version: registers $registers", registers <= 16)
 

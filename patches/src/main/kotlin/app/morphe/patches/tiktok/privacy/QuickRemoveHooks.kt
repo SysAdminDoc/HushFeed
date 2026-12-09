@@ -27,16 +27,24 @@ private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val VIEW = "Landroid/view/View;"
 
 /**
- * The Reposts tab's cell tap (#401): a static click lambda holding the cell and its row, which
- * reads the row's video straight from the row it holds and opens it, logging "click". The other
- * clicks on a Reposts cell (its note and the note's guide bubble) get the row from the cell.
+ * The Reposts tab's cell tap (#401): a click lambda holding the cell and its row, which reads the
+ * row's video straight from the row it holds and opens it, logging "click". The other clicks on a
+ * Reposts cell (its note and the note's guide bubble) get the row from the cell. Up to 48.1.3 R8
+ * merged the lambda into a static `onClick$N(lambda, View)` with untyped fields; 48.2.1 keeps it
+ * a listener class of its own, whose `onClick(View)` reads typed fields. Either way p0 is the
+ * lambda and p1 the view.
  */
 internal object RepostCellOpenFingerprint : Fingerprint(
     returnType = "V",
     strings = listOf("click"),
     custom = { method, _ ->
-        AccessFlags.STATIC.isSet(method.accessFlags) && method.parameterTypes.size == 2 &&
-            method.parameterTypes[1].toString() == VIEW && repostTapParts(method) != null
+        val static = AccessFlags.STATIC.isSet(method.accessFlags)
+        val shape = if (static) {
+            method.parameterTypes.size == 2 && method.parameterTypes[1].toString() == VIEW
+        } else {
+            method.name == "onClick" && method.parameterTypes.map { it.toString() } == listOf(VIEW)
+        }
+        shape && repostTapParts(method) != null
     },
 )
 
@@ -65,9 +73,9 @@ private fun Method.callsNamed(name: String) =
     implementation?.instructions?.any { it.getReference<MethodReference>()?.name == name } == true
 
 /**
- * The cell, read from a field of the lambda and cast to [REPOST_LIST_CELL], whose view model
- * getter follows; and the row, read from another field of the lambda, cast, and its video read.
- * Null when the method has another shape.
+ * The cell, read from a field of the lambda and cast to [REPOST_LIST_CELL] (or read from a field
+ * of that type, 48.2.1), whose view model getter follows; and the row, read from another field of
+ * the lambda, cast or typed, and its video read. Null when the method has another shape.
  */
 internal fun repostTapParts(method: Method): RepostTapParts? {
     val code = method.implementation?.instructions?.toList() ?: return null
@@ -78,11 +86,15 @@ internal fun repostTapParts(method: Method): RepostTapParts? {
     var row: FieldReference? = null
     var rowType: String? = null
     var video: FieldReference? = null
-    for (index in 1 until code.size - 1) {
+    for (index in 0 until code.size - 1) {
         val instruction = code[index]
-        if (instruction.opcode != Opcode.CHECK_CAST) continue
-        val type = instruction.getReference<TypeReference>()?.type ?: continue
-        val field = ownField(index - 1) ?: continue
+        // A field of the lambda's own, cast to the type it holds, or (48.2.1) declared as that type.
+        val (field, type) = when (instruction.opcode) {
+            Opcode.CHECK_CAST -> (ownField(index - 1) ?: continue) to (instruction.getReference<TypeReference>()?.type ?: continue)
+            Opcode.IGET_OBJECT -> (ownField(index) ?: continue).let { it to it.type }
+            else -> continue
+        }
+        if (type == "Ljava/lang/Object;") continue
         if (type == REPOST_LIST_CELL && cell == null) {
             val getter = code[index + 1].takeIf { it.opcode == Opcode.INVOKE_VIRTUAL }
                 ?.getReference<MethodReference>() ?: continue

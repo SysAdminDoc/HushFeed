@@ -73,7 +73,8 @@ internal object CommentSheetHeightFingerprint : Fingerprint(
  * height from the method above and lets the list fill it by weight. A mode of 0 takes a fixed
  * height instead and never asks. On 48.0.2 the (IZ)V (`rw0`) only stores its two arguments and
  * hands the sizing to `MX(Configuration)V`, which `onConfigurationChanged` calls too, so the
- * sizing is looked for in either shape.
+ * sizing is looked for in either shape. 48.2.1 has both again (`nw0(IZ)V` and `nZ(Configuration)V`)
+ * plus a large-screen `rZ(Configuration)V`, so the patch reads all of them ([commentPanels]).
  */
 internal object CommentPanelSizeFingerprint : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/commentv2/commentpage/commonvideo/DefaultCommentPageContainerFragment;",
@@ -83,6 +84,16 @@ internal object CommentPanelSizeFingerprint : Fingerprint(
 )
 
 private val PANEL_SIZE_PARAMETERS = setOf(listOf("I", "Z"), listOf("Landroid/content/res/Configuration;"))
+
+/** Every method of the panel's class with [CommentPanelSizeFingerprint]'s shape: 48.2.1 has three. */
+internal fun <M : Method> commentPanels(methods: Iterable<M>): List<M> = methods.filter { method ->
+    method.returnType == "V" && method.parameterTypes.map(CharSequence::toString) in PANEL_SIZE_PARAMETERS &&
+        method.implementation?.instructions?.any {
+            it.getReference<FieldReference>()?.let { field ->
+                field.definingClass == "Landroid/widget/LinearLayout\$LayoutParams;" && field.name == "weight"
+            } == true
+        } == true
+}
 
 /**
  * The sheet's second sizing pass (`DefaultCommentPageContainerFragment.YX()V` on 47.5.3). It runs
@@ -145,6 +156,32 @@ internal fun fullHeightSibling(classDef: ClassDef, height: Method): Method {
 }
 
 /** The no-argument `()I` the height method calls first: the sheet's mode from TikTok's config. */
+/**
+ * Where [panel] gets the sheet mode's answer: the move after its call to [mode] (up to 48.1.3), or
+ * on 48.2.1, which inlined that call, the move after the lazy value's `Number.intValue()` (a static
+ * lazy read, its value, the cast to Number, the unboxing), the first one ahead of the panel's
+ * weight. Null when neither is there.
+ */
+internal fun panelModeRead(panel: Method, mode: MethodReference): Int? {
+    val code = panel.implementation?.instructions?.toList() ?: return null
+    fun calls(index: Int, wanted: (MethodReference) -> Boolean) = code.getOrNull(index)?.getReference<MethodReference>()?.let(wanted) == true
+    val call = code.indices.firstOrNull { at ->
+        code[at].opcode == Opcode.INVOKE_STATIC && calls(at) {
+            it.definingClass == mode.definingClass && it.name == mode.name && it.parameterTypes.isEmpty() && it.returnType == "I"
+        }
+    }
+    if (call != null) return (call + 1).takeIf { code.getOrNull(it)?.opcode == Opcode.MOVE_RESULT }
+    val weight = code.indexOfFirst { it.getReference<FieldReference>()?.name == "weight" }.takeIf { it >= 0 } ?: code.size
+    return (4 until weight - 1).firstOrNull { at ->
+        code[at].opcode == Opcode.INVOKE_VIRTUAL && calls(at) { it.definingClass == "Ljava/lang/Number;" && it.name == "intValue" && it.returnType == "I" } &&
+            code[at + 1].opcode == Opcode.MOVE_RESULT &&
+            code[at - 1].opcode == Opcode.CHECK_CAST &&
+            code[at - 2].opcode == Opcode.MOVE_RESULT_OBJECT &&
+            code[at - 3].opcode == Opcode.INVOKE_INTERFACE && calls(at - 3) { it.name == "getValue" && it.parameterTypes.isEmpty() } &&
+            code[at - 4].opcode == Opcode.SGET_OBJECT
+    }?.let { it + 1 }
+}
+
 internal fun sheetModeCall(height: Method): MethodReference =
     height.implementation?.instructions?.firstNotNullOfOrNull { instruction ->
         if (instruction.opcode != Opcode.INVOKE_STATIC) return@firstNotNullOfOrNull null
@@ -183,30 +220,26 @@ val commentSheetHeightPatch = bytecodePatch(
             """,
         )
 
-        // The panel only asks for that height when the mode is above 0, so the mode it reads is
-        // lifted from 0 while the switch is on. The register is the panel method's own scratch,
-        // written again before anything else reads it.
-        val panel = CommentPanelSizeFingerprint.method
-        val instructions = panel.implementation!!.instructions.toList()
-        val modeIndex = instructions.indexOfFirst { instruction ->
-            instruction.opcode == Opcode.INVOKE_STATIC &&
-                instruction.getReference<MethodReference>()?.let {
-                    it.definingClass == mode.definingClass && it.name == mode.name &&
-                        it.parameterTypes.isEmpty() && it.returnType == "I"
-                } == true
+        // The panel only asks for that height when the mode is above 0 (exactly 1 on 48.2.1), so
+        // the mode it reads is lifted while the switch is on. The register is the panel method's
+        // own scratch, written again before anything else reads it. 48.2.1 sizes the panel in both
+        // shapes, nw0(IZ)V and nZ(Configuration)V, each reading the mode, so every one that reads
+        // it is lifted (its large-screen rZ(Configuration)V reads none and stays as it is).
+        val panels = commentPanels(CommentPanelSizeFingerprint.classDef.methods)
+            .mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
+        if (panels.isEmpty()) {
+            throw PatchException("$PATCH: ${CommentPanelSizeFingerprint.method.name} reads no sheet mode")
         }
-        val result = instructions.getOrNull(modeIndex + 1)
-        if (modeIndex < 0 || result?.opcode != Opcode.MOVE_RESULT) {
-            throw PatchException("$PATCH: ${panel.definingClass}->${panel.name} reads no sheet mode")
+        for ((panel, modeRead) in panels) {
+            val register = (panel.implementation!!.instructions.elementAt(modeRead) as OneRegisterInstruction).registerA
+            panel.addInstructions(
+                modeRead + 1,
+                """
+                    invoke-static {v$register}, $EXTENSION->heightMode(I)I
+                    move-result v$register
+                """,
+            )
         }
-        val register = (result as OneRegisterInstruction).registerA
-        panel.addInstructions(
-            modeIndex + 2,
-            """
-                invoke-static {v$register}, $EXTENSION->heightMode(I)I
-                move-result v$register
-            """,
-        )
 
         // The second sizing pass writes its share over that height, so the height it writes is
         // swapped for the room between the system bars while the switch is on (#261). The panel

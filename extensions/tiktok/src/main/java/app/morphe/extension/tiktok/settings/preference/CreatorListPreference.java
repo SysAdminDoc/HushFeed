@@ -20,6 +20,7 @@ import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.CheckBox;
 import android.widget.EditText;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -29,18 +30,41 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.feedfilter.AdvancedFeedRules;
 import app.morphe.extension.tiktok.feedfilter.FeedRuleLimits;
+import app.morphe.extension.tiktok.ghostmode.GhostModeExclusions;
 import app.morphe.extension.tiktok.settings.L10n;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
 
-/** A searchable, one-row-per-entry editor for locally hidden creators. */
+/** A searchable, one-row-per-entry editor for creator or account lists. */
 @SuppressWarnings("deprecation")
 public class CreatorListPreference extends DialogPreference {
+    /** Validates a single typed entry; returns a localized error message or null if valid. */
+    public interface EntryValidator {
+        String check(String entry);
+    }
+
+    /** Supplies TikTok friends that can be checked/unchecked directly in the dialog. */
+    public interface FriendsSource {
+        List<GhostModeExclusions.Friend> load(Context context);
+    }
+
+    /** Streams additional TikTok friends asynchronously while the dialog is open. */
+    public interface LiveFriendsSource {
+        boolean loadAsync(Context context, AtomicBoolean stopped, GhostModeExclusions.FriendsUpdateListener listener);
+    }
+
     private String value;
     private boolean valueSet;
     private List<String> pendingEntries = new ArrayList<>();
+    private List<GhostModeExclusions.Friend> availableFriends = new ArrayList<>();
+    private FriendsSource friendsSource;
+    private LiveFriendsSource liveFriendsSource;
+    private AtomicBoolean liveLoadStopped;
+    private TextView loadingNotice;
     private LinearLayout entriesContainer;
     private EditText searchEditText;
     private EditText addEditText;
@@ -51,12 +75,59 @@ public class CreatorListPreference extends DialogPreference {
     private Bundle restoring;
     private static final String TYPED = "typed";
 
+    private EntryValidator entryValidator = AdvancedFeedRules::creatorEntryProblem;
+    private String searchLabelText = "Search hidden creators";
+    private String addLabelText = "Add a creator";
+    private String addButtonDescriptionText = "Add hidden creator";
+    private String emptyInputPromptText = "Enter a creator handle or id";
+    private String duplicateErrorText = "That creator is already in the list";
+    private String emptyListText = "No creators are hidden yet. Hide one from a video, or add a handle above.";
+    private String emptySearchText = "No hidden creators match this search. Clear the search to see them all.";
+
     public CreatorListPreference(Context context, String title, String summary, StringSetting setting) {
         super(context);
         setTitle(title);
         setSummary(summary);
         setKey(setting.key);
         setValue(setting.savedValue());
+    }
+
+    /** Uses a custom single-entry validator in place of the default feed creator validator. */
+    public CreatorListPreference withCheck(EntryValidator validator) {
+        if (validator != null) entryValidator = validator;
+        return this;
+    }
+
+    /** Populates a pickable friends checklist from TikTok's local friends database. */
+    public CreatorListPreference withFriends(FriendsSource source) {
+        friendsSource = source;
+        return this;
+    }
+
+    /** Streams the full TikTok friends list in the background while the dialog stays open. */
+    public CreatorListPreference withLiveFriends(LiveFriendsSource source) {
+        liveFriendsSource = source;
+        return this;
+    }
+
+    /** Customizes dialog labels and empty states for non-hidden-creator lists (e.g. Ghost mode exclusions). */
+    public CreatorListPreference withCopy(
+            String searchLabel,
+            String addLabel,
+            String addButtonDescription,
+            String emptyInputPrompt,
+            String duplicateError,
+            String emptyList,
+            String emptySearch
+    ) {
+        searchLabelText = searchLabel;
+        addLabelText = addLabel;
+        addButtonDescriptionText = addButtonDescription;
+        emptyInputPromptText = emptyInputPrompt;
+        duplicateErrorText = duplicateError;
+        emptyListText = emptyList;
+        emptySearchText = emptySearch;
+        return this;
     }
 
     public void setValue(String nextValue) {
@@ -81,6 +152,7 @@ public class CreatorListPreference extends DialogPreference {
     protected View onCreateDialogView() {
         Context context = getContext();
         pendingEntries = new ArrayList<>(AdvancedFeedRules.creatorEntries(getValue()));
+        loadAvailableFriends(context);
 
         LinearLayout dialogView = new LinearLayout(context);
         dialogView.setOrientation(LinearLayout.VERTICAL);
@@ -118,7 +190,7 @@ public class CreatorListPreference extends DialogPreference {
 
         TextView searchLabel = SettingsUi.text(
                 context,
-                L10n.t(context, "Search hidden creators"),
+                L10n.t(context, searchLabelText),
                 SettingsUi.TEXT_BODY_SMALL,
                 SettingsUi.textSecondary(),
                 Typeface.BOLD
@@ -144,7 +216,7 @@ public class CreatorListPreference extends DialogPreference {
 
         TextView addLabel = SettingsUi.text(
                 context,
-                L10n.t(context, "Add a creator"),
+                L10n.t(context, addLabelText),
                 SettingsUi.TEXT_BODY_SMALL,
                 SettingsUi.textSecondary(),
                 Typeface.BOLD
@@ -169,7 +241,7 @@ public class CreatorListPreference extends DialogPreference {
         TextView addButton = new TextView(context);
         addButton.setTag("creator_list_add_button");
         addButton.setText(L10n.t(context, "Add"));
-        addButton.setContentDescription(L10n.t(context, "Add hidden creator"));
+        addButton.setContentDescription(L10n.t(context, addButtonDescriptionText));
         addButton.setTextSize(SettingsUi.TEXT_TITLE);
         SettingsUi.styleTextAction(addButton, true);
         addButton.setOnClickListener(view -> addEntry());
@@ -188,6 +260,21 @@ public class CreatorListPreference extends DialogPreference {
         );
         resultParams.setMargins(0, SettingsUi.dp(context, 10), 0, 0);
         dialogView.addView(resultCount, resultParams);
+
+        loadingNotice = SettingsUi.text(
+                context,
+                L10n.t(context, "Loading more of the list"),
+                SettingsUi.TEXT_BODY_SMALL,
+                SettingsUi.textSecondary(),
+                Typeface.NORMAL
+        );
+        loadingNotice.setVisibility(View.GONE);
+        LinearLayout.LayoutParams loadingParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        loadingParams.setMargins(0, SettingsUi.dp(context, 4), 0, 0);
+        dialogView.addView(loadingNotice, loadingParams);
 
         int maxHeight = SettingsUi.dialogListHeight(context, 230);
         ScrollView scroll = new ScrollView(context) {
@@ -221,7 +308,32 @@ public class CreatorListPreference extends DialogPreference {
 
 
         refreshEntryRows();
+        startLiveFriendsLoad(context);
         return dialogView;
+    }
+
+    private void startLiveFriendsLoad(Context context) {
+        stopLiveFriendsLoad();
+        if (liveFriendsSource == null) return;
+        AtomicBoolean stopped = new AtomicBoolean(false);
+        liveLoadStopped = stopped;
+        boolean started = liveFriendsSource.loadAsync(context, stopped, (friends, stillLoading) -> {
+            if (stopped.get() || entriesContainer == null) return;
+            applyFriends(friends);
+            if (loadingNotice != null) {
+                loadingNotice.setVisibility(stillLoading ? View.VISIBLE : View.GONE);
+            }
+            refreshEntryRows();
+        });
+        if (loadingNotice != null) {
+            loadingNotice.setVisibility(started ? View.VISIBLE : View.GONE);
+        }
+    }
+
+    private void stopLiveFriendsLoad() {
+        AtomicBoolean active = liveLoadStopped;
+        liveLoadStopped = null;
+        if (active != null) active.set(true);
     }
 
     private static EditText editor(Context context, String hint) {
@@ -249,11 +361,11 @@ public class CreatorListPreference extends DialogPreference {
         String candidate = addEditText == null ? "" : addEditText.getText().toString().trim();
         if (candidate.isEmpty()) return null;
 
-        String problem = AdvancedFeedRules.creatorEntryProblem(candidate);
+        String problem = entryValidator.check(candidate);
         if (problem != null) return problem;
         if (AdvancedFeedRules.hasCreatorEntry(
                 AdvancedFeedRules.joinCreatorEntries(pendingEntries), candidate)) {
-            return L10n.t("That creator is already in the list");
+            return L10n.t(duplicateErrorText);
         }
         return FeedRuleLimits.creatorProblem(AdvancedFeedRules.addCreatorEntry(
                 AdvancedFeedRules.joinCreatorEntries(pendingEntries), candidate));
@@ -267,7 +379,7 @@ public class CreatorListPreference extends DialogPreference {
     private void addEntry() {
         String candidate = addEditText == null ? "" : addEditText.getText().toString().trim();
         if (candidate.isEmpty()) {
-            reportProblem(L10n.t("Enter a creator handle or id"));
+            reportProblem(L10n.t(emptyInputPromptText));
             return;
         }
         String problem = typedEntryProblem();
@@ -282,6 +394,52 @@ public class CreatorListPreference extends DialogPreference {
         Utils.showToastShort(L10n.f(getContext(), "Added %1$s", L10n.isolate(candidate)));
     }
 
+    private void loadAvailableFriends(Context context) {
+        if (friendsSource == null) {
+            availableFriends = new ArrayList<>();
+            return;
+        }
+        applyFriends(friendsSource.load(context));
+    }
+
+    private void applyFriends(List<GhostModeExclusions.Friend> loaded) {
+        availableFriends = new ArrayList<>();
+        if (loaded == null || loaded.isEmpty()) return;
+        // Put already-selected friends first so they are immediately visible, then the rest.
+        List<GhostModeExclusions.Friend> rest = new ArrayList<>();
+        for (GhostModeExclusions.Friend friend : loaded) {
+            if (isFriendSelected(friend)) availableFriends.add(friend);
+            else rest.add(friend);
+        }
+        availableFriends.addAll(rest);
+    }
+
+    private boolean isFriendSelected(GhostModeExclusions.Friend friend) {
+        for (String entry : pendingEntries) {
+            if (friend.matchesEntry(entry)) return true;
+        }
+        return false;
+    }
+
+    private boolean matchesAnyFriend(String entry) {
+        for (GhostModeExclusions.Friend friend : availableFriends) {
+            if (friend.matchesEntry(entry)) return true;
+        }
+        return false;
+    }
+
+    private void toggleFriend(GhostModeExclusions.Friend friend, boolean checked) {
+        if (checked) {
+            if (!isFriendSelected(friend)) {
+                pendingEntries.add(friend.entryValue());
+            }
+        } else {
+            for (Iterator<String> it = pendingEntries.iterator(); it.hasNext(); ) {
+                if (friend.matchesEntry(it.next())) it.remove();
+            }
+        }
+    }
+
     private void refreshEntryRows() {
         if (entriesContainer == null) return;
         entriesContainer.removeAllViews();
@@ -290,15 +448,21 @@ public class CreatorListPreference extends DialogPreference {
                 .trim().toLowerCase(Locale.ROOT);
         int visible = 0;
         for (String entry : pendingEntries) {
+            if (!availableFriends.isEmpty() && matchesAnyFriend(entry)) continue;
             if (!query.isEmpty() && !entry.toLowerCase(Locale.ROOT).contains(query)) continue;
             addEntryRow(entry);
             visible++;
         }
+        for (GhostModeExclusions.Friend friend : availableFriends) {
+            if (!friend.matchesQuery(query)) continue;
+            addFriendRow(friend);
+            visible++;
+        }
         SettingsUi.setResultCount(resultCount, visible);
         if (visible == 0) {
-            emptyState.setText(pendingEntries.isEmpty()
-                    ? L10n.t(getContext(), "No creators are hidden yet. Hide one from a video, or add a handle above.")
-                    : L10n.t(getContext(), "No hidden creators match this search. Clear the search to see them all."));
+            emptyState.setText(pendingEntries.isEmpty() && availableFriends.isEmpty()
+                    ? L10n.t(getContext(), emptyListText)
+                    : L10n.t(getContext(), emptySearchText));
             emptyState.setVisibility(View.VISIBLE);
             entriesContainer.addView(emptyState, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT,
@@ -307,6 +471,33 @@ public class CreatorListPreference extends DialogPreference {
         } else {
             emptyState.setVisibility(View.GONE);
         }
+    }
+
+    private void addFriendRow(GhostModeExclusions.Friend friend) {
+        Context context = getContext();
+        LinearLayout row = new LinearLayout(context);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPaddingRelative(SettingsUi.dp(context, 8), SettingsUi.dp(context, 2),
+                SettingsUi.dp(context, 8), SettingsUi.dp(context, 2));
+        row.setBackground(SettingsUi.borderedSurface(context, SettingsUi.RADIUS_SETTINGS_FIELD, true));
+
+        CheckBox check = new CheckBox(context);
+        check.setText(friend.displayLabel());
+        SettingsUi.styleCheckBoxRow(check);
+        check.setTag("friend_pick_" + friend.entryValue());
+        check.setChecked(isFriendSelected(friend));
+        check.setOnCheckedChangeListener((button, checked) -> toggleFriend(friend, checked));
+        row.addView(check, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        ));
+
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.WRAP_CONTENT
+        );
+        rowParams.setMargins(0, SettingsUi.dp(context, 4), 0, 0);
+        entriesContainer.addView(row, rowParams);
     }
 
     private void addEntryRow(String entry) {
@@ -384,6 +575,7 @@ public class CreatorListPreference extends DialogPreference {
 
     @Override
     protected void onDialogClosed(boolean positiveResult) {
+        stopLiveFriendsLoad();
         if (!positiveResult) return;
         // The Save button is intercepted above and never lets a refused list get this far, but
         // the platform can still close a dialog on its own, and a refusal that reaches here

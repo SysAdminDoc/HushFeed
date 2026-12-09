@@ -81,6 +81,7 @@ public final class StoryReads {
     public static void markWatched(Object user, Object filter) {
         try {
             if (user == null || HushfeedPause.isPaused()) return;
+            GhostModeExclusions.rememberStoryUser(user);
             String account = SignedInUser.id();
             if (account == null) return;
             load();

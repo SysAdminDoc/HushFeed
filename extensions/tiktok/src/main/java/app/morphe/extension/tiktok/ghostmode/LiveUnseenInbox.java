@@ -46,7 +46,7 @@ public final class LiveUnseenInbox {
         String source;
         try {
             String room = idText(Reflect.readField(Reflect.readField(config, "mRoomsData"), "roomId"));
-            if (LiveUnseen.revealed(room)) return asked;
+            if (LiveUnseen.revealed(room) || LiveUnseenRoomBar.isEnterConfigExcluded(config, room)) return asked;
             stream = streamOf(config, room);
             source = sourceOf(config);
         } catch (Throwable unreadable) {

@@ -4045,3 +4045,14 @@ Hide chat tips	Nascondi i suggerimenti della chat
 TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.	Le note di TikTok in una chat non vengono più mostrate, come un nuovo gioco di emoji, come sbloccare uno Streak o attivare le notifiche dei messaggi. I messaggi che le persone inviano restano come sono.
 Hide the shortcuts above the message box	Nascondi le scorciatoie sopra la casella del messaggio
 The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before.	La fila di pulsanti sopra la casella del messaggio, come condividi post e risposte salvate, non viene più mostrata. La casella del messaggio, il pulsante + e i tuoi sticker funzionano come prima.
+Excluded accounts	Account esclusi
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	La Modalità fantasma lascia che questi account vedano le tue visualizzazioni delle storie, le visite al profilo, la digitazione, gli ingressi nelle LIVE, i Mi piace e i link condivisi. Lo stato online viene inviato per l'intero account, quindi resta valido per tutti. Richiede Modalità fantasma attiva.
+An exclusion names one account, so a pattern can't be one: %1$s	Un'esclusione indica un solo account, quindi non può essere un pattern: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Un'esclusione richiede uno username o un ID, non un nome visualizzato: %1$s
+Search excluded accounts	Cerca negli account esclusi
+Add an account	Aggiungi un account
+Add excluded account	Aggiungi account escluso
+Enter an account handle or id	Inserisci uno username o un ID account
+That account is already in the list	Questo account è già nella lista
+No accounts are excluded yet. Add a handle or user ID above.	Nessun account escluso al momento. Aggiungi uno username o un ID utente qui sopra.
+No excluded accounts match this search. Clear the search to see them all.	Nessun account escluso corrisponde a questa ricerca. Cancella la ricerca per vederli tutti.

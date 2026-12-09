@@ -4045,3 +4045,14 @@ Hide chat tips	Söhbət ipuclarını gizlədin
 TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.	Söhbətdə TikTok-un öz qeydləri görünməyi dayandırır, məsələn yeni emoji oyunu, Streak-i necə açmaq və ya mesaj bildirişlərini yandırmaq. İnsanların göndərdiyi mesajlara toxunulmur.
 Hide the shortcuts above the message box	Mesaj qutusunun üstündəki qısayolları gizlədin
 The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before.	Mesaj qutusunun üstündəki düymələr sırası, məsələn postu paylaşmaq və yadda saxlanmış cavablar, görünməyi dayandırır. Mesaj qutusu, + düyməsi və stikerləriniz əvvəlki kimi işləyir.
+Excluded accounts	İstisna edilmiş hesablar
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Xəyal rejimi bu hesabların hekayə baxışlarınızı, profil ziyarətlərinizi, yazmağınızı, CANLI qoşulmalarınızı, bəyənmələrinizi və paylaşılan keçidləri görməsinə icazə verir. Onlayn status bütün hesabınız üçün göndərilir, ona görə də hamıya şamil olunur. Xəyal rejimi aktiv olmalıdır.
+An exclusion names one account, so a pattern can't be one: %1$s	İstisna yalnız bir hesabı göstərir, ona görə də nümunə ola bilməz: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	İstisna göstərilən ad deyil, istifadəçi adı və ya ID qəbul edir: %1$s
+Search excluded accounts	İstisna edilmiş hesabları axtar
+Add an account	Hesab əlavə et
+Add excluded account	İstisna edilmiş hesab əlavə et
+Enter an account handle or id	Hesabın istifadəçi adını və ya ID-sini daxil edin
+That account is already in the list	Bu hesab artıq siyahıdadır
+No accounts are excluded yet. Add a handle or user ID above.	Hələ heç bir hesab istisna edilməyib. Yuxarıda istifadəçi adı və ya ID əlavə edin.
+No excluded accounts match this search. Clear the search to see them all.	Bu axtarışa uyğun istisna edilmiş hesab yoxdur. Hamısını görmək üçün axtarışı təmizləyin.

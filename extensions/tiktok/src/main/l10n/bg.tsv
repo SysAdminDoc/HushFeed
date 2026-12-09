@@ -4048,3 +4048,14 @@ Hide chat tips	Скриване на съветите в чата
 TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.	Собствените бележки на TikTok в чата спират да се показват, например нова емоджи игра, как да отключиш Streak или включване на известията за съобщения. Съобщенията, които хората изпращат, не се засягат.
 Hide the shortcuts above the message box	Скриване на преките пътища над полето за съобщение
 The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before.	Редът бутони над полето за съобщение, например споделяне на публикация и запазени отговори, спира да се показва. Полето за съобщение, бутонът + и стикерите ти работят както преди.
+Excluded accounts	Изключени акаунти
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Режим призрак позволява на тези акаунти да виждат прегледите на истории, посещенията на профили, писането, влизането в LIVE, харесванията и споделените връзки. Онлайн статусът се изпраща за целия акаунт, така че остава валиден за всички. Изисква включен Режим призрак.
+An exclusion names one account, so a pattern can't be one: %1$s	Изключението посочва един акаунт, затова шаблон не може да се използва: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Изключението приема потребителско име или ID, а не показвано име: %1$s
+Search excluded accounts	Търсене в изключените акаунти
+Add an account	Добави акаунт
+Add excluded account	Добави изключен акаунт
+Enter an account handle or id	Въведете потребителско име или ID на акаунт
+That account is already in the list	Този акаунт вече е в списъка
+No accounts are excluded yet. Add a handle or user ID above.	Все още няма изключени акаунти. Добавете потребителско име или ID по-горе.
+No excluded accounts match this search. Clear the search to see them all.	Няма изключени акаунти, съвпадащи с това търсене. Изчистете търсенето, за да видите всички.

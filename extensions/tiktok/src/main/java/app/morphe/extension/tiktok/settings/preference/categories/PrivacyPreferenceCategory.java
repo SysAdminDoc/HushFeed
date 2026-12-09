@@ -8,6 +8,7 @@ import android.content.Context;
 import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.tiktok.ghostmode.GhostModeExclusions;
 import app.morphe.extension.tiktok.privacy.AccountCleanupSources.Kind;
 import app.morphe.extension.tiktok.privacy.BenchmarkRuns;
 import app.morphe.extension.tiktok.privacy.DeviceIdentity;
@@ -18,6 +19,7 @@ import app.morphe.extension.tiktok.settings.preference.AccountCleanupPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.CleanupRangePreference;
 import app.morphe.extension.tiktok.settings.preference.CommentPickerPreference;
+import app.morphe.extension.tiktok.settings.preference.CreatorListPreference;
 import app.morphe.extension.tiktok.settings.preference.DeviceIdentityPreference;
 import app.morphe.extension.tiktok.settings.preference.GhostModePreference;
 import app.morphe.extension.tiktok.settings.preference.HookStatusPreference;
@@ -112,6 +114,25 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
         }
         if (SettingsStatus.ghostModeEnabled) {
             addPreference(new GhostModePreference(context));
+            addPreference(new CreatorListPreference(
+                    context,
+                    "Excluded accounts",
+                    "Ghost mode lets these accounts see your story views, profile visits, typing, "
+                            + "LIVE joins, likes and shared links. Online status is sent for your "
+                            + "whole account, so it still applies to everyone. Needs Ghost mode on.",
+                    Settings.GHOST_MODE_EXCLUSIONS
+            ).withCheck(GhostModeExclusions::entryProblem)
+                    .withFriends(GhostModeExclusions::loadFriends)
+                    .withLiveFriends(GhostModeExclusions::loadFriendsAsync)
+                    .withCopy(
+                            "Search excluded accounts",
+                            "Add an account",
+                            "Add excluded account",
+                            "Enter an account handle or id",
+                            "That account is already in the list",
+                            "No accounts are excluded yet. Add a handle or user ID above.",
+                            "No excluded accounts match this search. Clear the search to see them all."
+                    ));
             addPreference(new TogglePreference(
                     context,
                     "Hide story views",

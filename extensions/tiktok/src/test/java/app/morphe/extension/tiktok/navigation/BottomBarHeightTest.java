@@ -395,7 +395,7 @@ public class BottomBarHeightTest {
     }
 
     /**
-     * A tab as 48.1.3 fills it: the icon pinned to the top 11 down, a 16px dot over its corner 8
+     * A tab as 48.2.1 fills it: the icon pinned to the top 11 down, a 16px dot over its corner 8
      * down, and the name across the tab's width pinned to the bottom 4 up. Returns the icon.
      */
     private static View iconDotAndName(FrameLayout tab) {

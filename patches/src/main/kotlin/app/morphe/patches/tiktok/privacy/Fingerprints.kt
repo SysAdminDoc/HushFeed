@@ -26,7 +26,7 @@ internal val LOCATION_API_HOSTS = setOf(LOCATION_API_HOST, LOCATION_V6_HOST, LOC
 internal object LocationApiHostFingerprint : Fingerprint(strings = listOf(LOCATION_API_HOST))
 
 /**
- * 48.1.3's IPv6 network detect report, which posts to location-v6 directly: its transport builds the
+ * 48.2.1's IPv6 network detect report, which posts to location-v6 directly: its transport builds the
  * Retrofit service on the host (Ipv6CollectionTransport), and the report's headers name the v6
  * location host as TTNet's isolation info (a static map's <clinit>).
  */

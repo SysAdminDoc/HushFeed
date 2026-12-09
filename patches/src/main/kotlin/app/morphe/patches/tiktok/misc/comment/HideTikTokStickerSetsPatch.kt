@@ -26,7 +26,7 @@ internal const val STICKER_SET_INFO = "Lcom/ss/android/ugc/aweme/im/sticker/api/
 /**
  * The sticker panel's curated sets section (#640): StickerPanelAssemViewModel's method taking the
  * curated sets and a flag and returning the section's cells, one per StickerSetInfo it casts
- * (hb3 on TikTok 48.1.3). The panel's collector splits the account's sets into curated and other
+ * (hb3 on TikTok 48.2.1). The panel's collector splits the account's sets into curated and other
  * sets and hands it only the curated ones, which hold the sets you made, the ones you added and
  * TikTok's own. TikTok Lite 47.8.2's panel has no curated sets section.
  */

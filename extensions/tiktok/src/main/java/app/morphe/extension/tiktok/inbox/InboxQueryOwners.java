@@ -20,11 +20,11 @@ import java.util.concurrent.CopyOnWriteArrayList;
 /** Captures the notification cell's actual list, state and independently observed VM owners. */
 final class InboxQueryOwners {
     static final String FAMILY = "loaded Inbox query";
-    // TikTok 48.1.3 names. InboxQueryOwnerFixturesTest reads these lines and checks each on the fixture.
-    static final String FRAGMENT_LIST = "yY";
-    static final String FRAGMENT_SPRING = "uY";
+    // TikTok 48.2.1 names. InboxQueryOwnerFixturesTest reads these lines and checks each on the fixture.
+    static final String FRAGMENT_LIST = "ZY";
+    static final String FRAGMENT_SPRING = "WY";
     static final String FRAGMENT_CONTAINER = "LLJJIJIL";
-    static final String ADAPTER_PRIMARY_STUB = "LLLLLJIL";
+    static final String ADAPTER_PRIMARY_STUB = "LLLJL";
     static final String ADAPTER_DIFF = "LLJZIJLIL";
     static final String ADAPTER_PAGER = "LLJJJJJIL";
     static final String STUB_STATE = "LJIIZILJ";

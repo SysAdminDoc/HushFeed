@@ -73,20 +73,20 @@ import java.util.WeakHashMap;
  * </pre>
  */
 public final class InboxFilter {
-    private static final String[] LIST_IDS = {"48.1.3:l9s"};
-    private static final String[] SYSTEM_ROW_IDS = {"48.1.3:v4y"};
-    private static final String[] CHAT_ROW_IDS = {"48.1.3:w__"};
+    private static final String[] LIST_IDS = {"48.2.1:mmp"};
+    private static final String[] SYSTEM_ROW_IDS = {"48.2.1:wfy"};
+    private static final String[] CHAT_ROW_IDS = {"48.2.1:xkm"};
     private static final String[] MESSAGE_REQUESTS_IDS = {"tv_request_unread_count"};
-    private static final String[] SAY_HI_ROW_IDS = {"48.1.3:orh"};
-    private static final String[] SYSTEM_ROW_TITLE_IDS = {"48.1.3:c1d"};
+    private static final String[] SAY_HI_ROW_IDS = {"48.2.1:q36"};
+    private static final String[] SYSTEM_ROW_TITLE_IDS = {"48.2.1:dcz"};
     private static final String[] USER_ROW_TITLE_IDS = {"user_name"};
-    private static final String[] STORIES_TITLE_IDS = {"48.1.3:x0b"};
-    private static final String[] SUGGESTED_HEADER_IDS = {"48.1.3:q8r"};
-    private static final String[] SUGGESTED_TITLE_IDS = {"48.1.3:u96"};
-    private static final String[] SUGGESTED_REMOVE_IDS = {"48.1.3:g6u"};
-    private static final String[] HEADER_ADD_PEOPLE_IDS = {"48.1.3:foz"};
-    private static final String[] HEADER_SEARCH_IDS = {"48.1.3:kve"};
-    private static final String[] HEADER_ACTIVITY_STATUS_IDS = {"48.1.3:l9u"};
+    private static final String[] STORIES_TITLE_IDS = {"48.2.1:yaf"};
+    private static final String[] SUGGESTED_HEADER_IDS = {"48.2.1:rjq"};
+    private static final String[] SUGGESTED_TITLE_IDS = {"48.2.1:vk4"};
+    private static final String[] SUGGESTED_REMOVE_IDS = {"48.2.1:hiz"};
+    private static final String[] HEADER_ADD_PEOPLE_IDS = {"48.2.1:h0v"};
+    private static final String[] HEADER_SEARCH_IDS = {"48.2.1:m7l"};
+    private static final String[] HEADER_ACTIVITY_STATUS_IDS = {"48.2.1:mky"};
 
     /** One dismissal at a time, so bulk clearing does not hammer TikTok's API. */
     private static final long DISMISS_INTERVAL_MS = 300L;

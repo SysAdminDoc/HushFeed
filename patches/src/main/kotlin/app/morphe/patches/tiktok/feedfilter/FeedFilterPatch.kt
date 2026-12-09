@@ -539,11 +539,13 @@ val feedFilterPatch = bytecodePatch(
         // both. The golden hit-cache step is a method of its own with one store, and the two parse
         // stores sit in an orchestrator that calls the golden and the offline method in turn, five
         // stores in all. (Up to 47.0.3 the golden method ran the cold start itself. 47.9.2 moved
-        // one of the orchestrator's stores into a static helper it calls.)
+        // one of the orchestrator's stores into a static helper it calls. 48.2.1 inlined the golden
+        // step, the offline step and the orchestrator into one method holding all five.)
         val golden = ColdStartGoldenCacheFingerprint.method
         val offline = ColdStartOfflineCacheFingerprint.method
-        val orchestrators = findColdStartOrchestrators(golden, offline)
-        if (orchestrators.size != 1) {
+        val inlined = coldStartInlined(golden, offline)
+        val orchestrators = if (inlined) emptyList() else findColdStartOrchestrators(golden, offline)
+        if (!inlined && orchestrators.size != 1) {
             throw PatchException(
                 "${orchestrators.size} methods call the golden and the offline cold-start method " +
                     "where one orchestrator was expected",
@@ -551,7 +553,7 @@ val feedFilterPatch = bytecodePatch(
         }
         // A store R8 outlined out of the orchestrator is filtered where it now sits. Each helper is
         // read before it is made mutable, since the orchestrator calls dozens of static flags.
-        val outlinedStores = coldStartHelperCalls(orchestrators.single(), golden, offline).mapNotNull { call ->
+        val outlinedStores = orchestrators.flatMap { coldStartHelperCalls(it, golden, offline) }.mapNotNull { call ->
             val owner = classDefByOrNull(call.definingClass) ?: return@mapNotNull null
             val helper = owner.methods.firstOrNull { it.coldStartCall() == call.coldStartCall() }
             if (helper == null || helper.countColdStartFeedItemListStores() == 0) return@mapNotNull null
@@ -1602,7 +1604,7 @@ private fun MutableMethod.filterChainedCacheDelivery(
     // The block used to do its work in the payload's own register, so both labels it re-enters
     // at were reached with a boolean sitting in a register the native path holds a reference in.
     // On 46.2.3 the instruction at each label writes that register before anything reads it
-    // (index 6 and index 8 of LX/0jAg;->LIZ), so nothing was actually wrong; the block no longer
+    // (index 6 and index 8 of LX/0qNL;->LIZ), so nothing was actually wrong; the block no longer
     // depends on the host doing that. A register of its own also leaves the payload read the
     // patcher branched on exactly as the host wrote it.
     val scratchRegister = getFreeRegisterProvider(

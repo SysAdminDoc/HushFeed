@@ -125,7 +125,7 @@ class StoryShareSaveAnchorsTest {
             val taken = clickCode.first() as RegisterRangeInstruction
             val call = clickCode.first().getReference<MethodReference>()!!
             assertEquals(STORY_SHARE_SAVE, call.definingClass)
-            // 48.1.3's click takes the package before the context, so its hook hands on all three.
+            // 48.2.1's click takes the package before the context, so its hook hands on all three.
             val packageFirst = click.parameterTypes.first().toString() != "Landroid/content/Context;"
             assertEquals(if (packageFirst) "clickPackageFirst" else "click", call.name)
             assertEquals(

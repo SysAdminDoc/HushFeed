@@ -41,7 +41,7 @@ internal object InAppAlertTouchFingerprint : Fingerprint(
 
 /**
  * TikTok's own dismiss in the banner's onTouchEvent: the pull-up listener [field] read off `this`
- * and its no-argument [call] (`LX/19tV;->LLJJIJIL:LX/03Jc;` and `LX/03Jc;->LIZJ()V` on 48.1.3),
+ * and its no-argument [call] (`LX/1GAu;->LLJJIJIL:LX/0Noo;` and `LX/0Noo;->LIZJ()V` on 48.2.1),
  * which the swipe up runs once it's pushed far enough. Both names are obfuscated, so they're read
  * from the swipe up itself.
  */

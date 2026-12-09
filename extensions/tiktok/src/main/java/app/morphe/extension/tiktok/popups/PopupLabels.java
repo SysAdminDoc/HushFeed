@@ -115,7 +115,7 @@ public final class PopupLabels {
     /**
      * Whether the words name TikTok's ad-free plan. Its prompts are the UK "ads or pay" choice and
      * the plan's own notices, and which way that choice goes is the account holder's to say. On
-     * 48.1.3 their labels start with privacy_and_compliance_, which the lists above already catch
+     * 48.2.1 their labels start with privacy_and_compliance_, which the lists above already catch
      * (privacy_and_compliance_tiktok_adfree_pick_your_plan, _welcome, _on_hold and
      * _standard_scheduled), so this holds the line if TikTok drops that prefix.
      *

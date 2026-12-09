@@ -44,7 +44,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>The enum and the story state are renamed every build, so both are found by what they hold:
  * the enum constants keep their names, and the state's opener is its one field that is a
  * View.OnClickListener. The state machine is the view model's getter whose type keeps its
- * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.1.3) the field,
+ * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.2.1) the field,
  * a Kotlin Lazy, it read. The candidate lists are the map whose values are lists.
  */
 public final class StoryOverLive {
@@ -185,7 +185,7 @@ public final class StoryOverLive {
         for (Field field : instanceFields(machine.getClass())) {
             Object value = field.get(machine);
             if (!(value instanceof ConcurrentHashMap)) continue;
-            // TikTok edits the lists under this map's lock (X.0Jid), so they're read under it too.
+            // TikTok edits the lists under this map's lock (X.0C4i), so they're read under it too.
             List<Object> candidates = new ArrayList<>();
             synchronized (value) {
                 for (Object list : ((ConcurrentHashMap<?, ?>) value).values()) {
@@ -204,7 +204,7 @@ public final class StoryOverLive {
     }
 
     /**
-     * The state machine when the view model has no getter for it (#636): 48.1.3's R8 inlined
+     * The state machine when the view model has no getter for it (#636): 48.2.1's R8 inlined
      * that getter, so the machine is only in a field, behind a Kotlin Lazy. A field holding it
      * straight counts too. A Lazy is read only once it has made its value, so nothing is built
      * here, and only a value that keeps ConcurrentHashMaps is taken.

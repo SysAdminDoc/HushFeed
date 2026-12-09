@@ -313,7 +313,7 @@ group = "app.morphe"
 patches {
     about {
         name = "Hushfeed"
-        description = "Hushfeed patches for TikTok 48.1.3 and a first few for TikTok Lite 47.8.2, built for Morphe. Fewer accidental taps, less noise, more control over the feed, inbox, comments and downloads."
+        description = "Hushfeed patches for TikTok 48.2.1 and a first few for TikTok Lite 47.8.2, built for Morphe. Fewer accidental taps, less noise, more control over the feed, inbox, comments and downloads."
         source = "https://github.com/SysAdminDoc/hushfeed"
         author = "SysAdminDoc"
         contact = "https://github.com/SysAdminDoc/hushfeed/issues"
@@ -459,7 +459,7 @@ tasks.withType<Test>().configureEach {
 // The patch list generator writes each option's KType, which reads "boolean (Kotlin reflection is
 // not available)" without kotlin-reflect. Patcher 2.7.0 stopped bringing it, so the generator
 // gets it on a classpath of its own and the bundle stays without it. 2.4.21 is the Kotlin the
-// app.morphe.patches settings plugin brings; move it with the plugin's kotlin-gradle-plugin.
+// software.morphe.patches settings plugin brings; move it with the plugin's kotlin-gradle-plugin.
 val patchListGeneratorRuntime: Configuration by configurations.creating {
     isCanBeConsumed = false
     isCanBeResolved = true

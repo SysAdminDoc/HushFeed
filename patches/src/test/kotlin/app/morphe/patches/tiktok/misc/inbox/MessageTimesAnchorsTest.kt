@@ -162,12 +162,12 @@ class MessageTimesAnchorsTest {
         assertNull("a jump back", bind(writesItem = false, paddings = 1, flags = true, loops = true).messageRowBind { it == MESSAGE_TYPE })
     }
 
-    private val ITEM = "LX/03dg;"
-    private val HOLDER = "LX/0PxJ;"
-    private val INNER = "LX/0PxO;"
-    private val MESSAGE_TYPE = "LX/0DaS;"
-    private val SPACING = "LX/0PrL;"
-    private val FLAGS = "LX/0v1Y;"
+    private val ITEM = "LX/0FWB;"
+    private val HOLDER = "LX/0FLt;"
+    private val INNER = "LX/0FLy;"
+    private val MESSAGE_TYPE = "LX/0EmU;"
+    private val SPACING = "LX/0GQ5;"
+    private val FLAGS = "LX/0fmf;"
 
     /**
      * A bind cut down to the part the reader looks at, as 47.9.3 has it, in four registers: the

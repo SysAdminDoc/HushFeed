@@ -104,7 +104,7 @@ class OwnedShareActionAnchorsTest {
             val call = code[0].getReference<MethodReference>()!!
             val registers = code[0] as RegisterRangeInstruction
             assertEquals(OWNED_SHARE_ACTIONS, call.definingClass)
-            // 48.1.3's click takes the package first, so its hook hands them on in that order.
+            // 48.2.1's click takes the package first, so its hook hands them on in that order.
             val packageFirst = original.parameterTypes.first().toString() == BASE
             assertEquals(if (packageFirst) "clickPackageFirst" else "click", call.name)
             assertEquals(

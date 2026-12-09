@@ -36,8 +36,8 @@ import app.morphe.extension.tiktok.settings.Settings;
 @Config(manifest = Config.NONE, sdk = 28)
 @SuppressWarnings("deprecation")
 public class StockVersionCodeTest {
-    /** TikTok 48.1.3's code, as the patch reads it from the manifest. */
-    private static final int STOCK = 2024801030;
+    /** TikTok 48.2.1's code, as the patch reads it from the manifest. */
+    private static final int STOCK = 2024802010;
 
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -69,7 +69,7 @@ public class StockVersionCodeTest {
         assertEquals(STOCK, read.versionCode);
         assertEquals(STOCK, read.getLongVersionCode());
         assertEquals(context.getPackageName(), read.packageName);
-        assertEquals("48.1.3", read.versionName);
+        assertEquals("48.2.1", read.versionName);
         // What the PackageManager handed over, which Android can share with later callers, is left
         // with the raised code.
         assertNotSame(installed, read);
@@ -139,7 +139,7 @@ public class StockVersionCodeTest {
     private static PackageInfo packageInfo(String packageName, int uid, int versionCode) {
         PackageInfo info = new PackageInfo();
         info.packageName = packageName;
-        info.versionName = "48.1.3";
+        info.versionName = "48.2.1";
         info.setLongVersionCode(versionCode);
         info.applicationInfo = new ApplicationInfo();
         info.applicationInfo.packageName = packageName;

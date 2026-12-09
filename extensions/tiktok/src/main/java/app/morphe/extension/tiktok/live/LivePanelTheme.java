@@ -151,7 +151,7 @@ public final class LivePanelTheme {
             "com.bytedance.android.live.liveinteract.multiguestv3.main.media.guest.previewv1.PreviewDialogFragment";
     /**
      * The "Block these keywords from your LIVEs?" prompt a LIVE shows after you flag comments
-     * (#362, 48.1.3): a sheet whose fill reads the dark theme, with a page inside it whose title,
+     * (#362, 48.2.1): a sheet whose fill reads the dark theme, with a page inside it whose title,
      * line under it, keyword chips and footer are fixed #161823 inks, so they read dark on black.
      * The chips sit on TikTok's white at 12%.
      */

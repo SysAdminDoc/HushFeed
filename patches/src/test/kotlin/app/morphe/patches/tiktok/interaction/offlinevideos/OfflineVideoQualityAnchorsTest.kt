@@ -246,7 +246,7 @@ class OfflineVideoQualityAnchorsTest {
         const val MAKE_VIDEO = "Lfixture/Cache;->video(${ROW})$OFFLINE_AWEME"
         const val GET_ID = "$OFFLINE_AWEME->getAid()Ljava/lang/String;"
 
-        /** The For You offline cache's loop on 48.1.3, by shape: a row becomes a video, then an item. */
+        /** The For You offline cache's loop on 48.2.1, by shape: a row becomes a video, then an item. */
         const val FEED = """
                 :loop
                 invoke-interface {v1}, Ljava/util/Iterator;->next()Ljava/lang/Object;
@@ -265,7 +265,7 @@ class OfflineVideoQualityAnchorsTest {
                 goto :loop
             """
 
-        /** cacheVideos' second loop on 48.1.3, by shape. */
+        /** cacheVideos' second loop on 48.2.1, by shape. */
         const val TRIM = """
                 invoke-virtual {v2}, $GET_VIDEO
                 move-result-object v1

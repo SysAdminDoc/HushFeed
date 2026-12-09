@@ -619,7 +619,7 @@ try {
         if ($main) { Invoke-WalkTap $main $mainName 2500 }
     }
 
-    # Search with a harmless query. TikTok 48.1.3 draws the feed's search icon with no label: it's
+    # Search with a harmless query. TikTok 48.2.1 draws the feed's search icon with no label: it's
     # the clickable image at the right end of the top bar (id kfv on the S22). The only "Search"
     # in that dump is the caption's search anchor near the bottom.
     $searchIcon = {

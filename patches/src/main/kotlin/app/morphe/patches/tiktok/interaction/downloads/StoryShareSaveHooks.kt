@@ -49,7 +49,7 @@ private const val SAVE_SHARE_PACKAGE = "Lcom/ss/android/ugc/aweme/sharer/model/S
 /** TikTok's key for its video save action. */
 internal const val NATIVE_SAVE_KEY = "save"
 
-/** The click's parameters: (Context, BaseSharePackage), which 48.1.3's action interface turns around. */
+/** The click's parameters: (Context, BaseSharePackage), which 48.2.1's action interface turns around. */
 private val SAVE_CLICK_ORDERS = setOf(listOf(SAVE_CONTEXT, SAVE_BASE_PACKAGE), listOf(SAVE_BASE_PACKAGE, SAVE_CONTEXT))
 
 /** The save action's constructor: the activity, the post, three log strings and their default mask. */
@@ -94,7 +94,7 @@ internal fun Method.isEnableCheck(): Boolean =
 
 /**
  * The action's click: an instance `(Context, BaseSharePackage)V` (`(BaseSharePackage, Context)V` on
- * 48.1.3) that casts the package to a SharePackage. The class has two more methods of that
+ * 48.2.1) that casts the package to a SharePackage. The class has two more methods of that
  * signature, an empty one and one that hands the tap to the panel's shared click helper, and
  * neither casts.
  */

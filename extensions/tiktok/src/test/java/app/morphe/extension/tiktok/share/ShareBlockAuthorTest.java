@@ -245,7 +245,7 @@ public class ShareBlockAuthorTest {
         BlockUserEvent.POSTED.clear();
     }
 
-    /** A photo post's sheet comes as "aweme_photo" (48.1.3), and its creator can be blocked too. */
+    /** A photo post's sheet comes as "aweme_photo" (48.2.1), and its creator can be blocked too. */
     @Test public void aPhotoPostSheetGetsTheActionAndAStoryHighlightDoesNot() {
         AwemeSharePackage photos = sheet("200");
         photos.itemType = "aweme_photo";

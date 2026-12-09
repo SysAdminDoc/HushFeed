@@ -56,7 +56,7 @@ public class PageUnderBarTest {
         Context context = RuntimeEnvironment.getApplication();
         Utils.setContext(context);
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("48.1.3:osk", BAR_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:q49", BAR_ID);
         SeeThroughBottomBar.reset();
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         Settings.FLOATING_BOTTOM_BAR.save(true);
@@ -69,7 +69,7 @@ public class PageUnderBarTest {
         Settings.FLOATING_BOTTOM_BAR.save(false);
         SeeThroughBottomBar.reset();
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.1.3:osk", 0);
+        VideoOverlayHider.resolveForTests("48.2.1:q49", 0);
     }
 
     /** The main window: host, mask, the frame the pages hang in, and the tab bar over it. */
@@ -448,7 +448,7 @@ public class PageUnderBarTest {
     }
 
     /**
-     * The user's own profile runs on under the bar by TikTok's own layout on 48.1.3, its grid
+     * The user's own profile runs on under the bar by TikTok's own layout on 48.2.1, its grid
      * reaching the frame's bottom with no room kept for the tabs. The strip the pill stands in
      * drew a band across the grid there (#582), with Pages under the bar off or on.
      */

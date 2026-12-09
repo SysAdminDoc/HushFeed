@@ -110,7 +110,7 @@ internal fun Method.cardWrites(field: FieldReference): List<CardWrite>? {
 /**
  * The literal a card write converts, when every path into its conversion last sets the argument
  * register by a const-wide of that one literal; null otherwise. The walk follows branches back to
- * the register's last write on each path: 48.1.3 hoists the tinted cards' gray into a register it
+ * the register's last write on each path: 48.2.1 hoists the tinted cards' gray into a register it
  * sets ahead of the variant branch, some 75 instructions before the write that reads it.
  */
 internal fun Method.cardLiteral(write: CardWrite): Long? {

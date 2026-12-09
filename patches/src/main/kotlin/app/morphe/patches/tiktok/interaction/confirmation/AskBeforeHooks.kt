@@ -26,7 +26,7 @@ private const val FUNCTION2 = "Lkotlin/jvm/functions/Function2;"
 /**
  * TikTok's Not interested in a video's share and long press menu (#639): the click of the menu
  * action whose key is "dislike" and which holds the video. TikTok's other two dislike actions, a
- * comment's and one for another kind of item, hold no video. On 48.1.3 the click takes the package
+ * comment's and one for another kind of item, hold no video. On 48.2.1 the click takes the package
  * first, reads the menu's secondary actions flag and logs the share panel as where it came from;
  * the action's other two package-first methods are a default dispatch and an empty one.
  */

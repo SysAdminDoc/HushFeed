@@ -40,15 +40,15 @@ private const val RECEIVED = "Translate comments (received message preview)"
 private const val OBJECT = "Ljava/lang/Object;"
 private const val STRING = "Ljava/lang/String;"
 private const val LIST = "Ljava/util/List;"
-private const val MESSAGE = "LX/0DaS;"
-private const val MODEL = "LX/0Q4B;"
+private const val MESSAGE = "LX/0EmU;"
+private const val MODEL = "LX/0GTq;"
 private const val SESSION = "Lcom/ss/android/ugc/aweme/im/chatroom/api/model/SessionInfo;"
 private const val FUNCTION = "Lkotlin/jvm/functions/Function1;"
 /** The native menu builder, LX/0b9J;->LIZ on 48.0.2 (47.9.3's LX/0YoV;), which takes a thread flag and the conversation id after the view model. */
-private const val MENU_BUILDER = "LX/0vAf;"
-private val menuParameters = listOf(MESSAGE, "LX/0vEm;", "Landroid/content/Context;", "Landroidx/fragment/app/FragmentManager;",
+private const val MENU_BUILDER = "LX/0fo4;"
+private val menuParameters = listOf(MESSAGE, "LX/1PsT;", "Landroid/content/Context;", "Landroidx/fragment/app/FragmentManager;",
     "Lcom/ss/android/ugc/aweme/im/sdk/chat/feature/IMMessageListTranslationViewModel;", "Z", STRING,
-    "Lcom/ss/android/ugc/aweme/im/messagelist/api/select/IMSelectTextAbility;", "LX/0vAl;", "Ljava/lang/CharSequence;")
+    "Lcom/ss/android/ugc/aweme/im/messagelist/api/select/IMSelectTextAbility;", "LX/0fo7;", "Ljava/lang/CharSequence;")
 
 internal data class ReceivedMenuResult(val call: Int, val result: Int, val returned: Int, val register: Int)
 internal data class ReceivedPreviewTargets(val bind: Method, val unbind: Method, val menu: Method,
@@ -128,52 +128,52 @@ internal fun findReceivedPreviewTargets(classOf: (String) -> ClassDef?): Receive
         if (owner(type).fields.count { it.name == name && it.type == fieldType && AccessFlags.STATIC.isSet(it.accessFlags) == static } != 1)
             throw PatchException("$RECEIVED: changed $type->$name field")
     }
-    if (owner(RECEIVED_ROW).superclass != RECEIVED_ASSEM || MODEL !in owner("LX/0RfY;").interfaces)
+    if (owner(RECEIVED_ROW).superclass != RECEIVED_ASSEM || MODEL !in owner("LX/0foQ;").interfaces)
         throw PatchException("$RECEIVED: changed received-row subtype")
     field(RECEIVED_MENU, RECEIVED_MENU_CELL, RECEIVED_CELL)
     val menu = abi(RECEIVED_MENU, RECEIVED_MENU_BUILD, LIST, listOf(MESSAGE))
     val result = menu.receivedMenuResult()
-    if (!menu.calls("LX/03hV;", "getChildren", LIST) ||
-        !menu.calls("Lcom/bytedance/ies/powerlist/PowerCell;", "getItem", "LX/03df;") ||
-        menu.implementation!!.instructions.none { it.opcode == Opcode.CHECK_CAST && it.getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == "LX/0RfY;" })
+    if (!menu.calls("LX/03C0;", "getChildren", LIST) ||
+        !menu.calls("Lcom/bytedance/ies/powerlist/PowerCell;", "getItem", "LX/06EH;") ||
+        menu.implementation!!.instructions.none { it.opcode == Opcode.CHECK_CAST && it.getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == "LX/0foQ;" })
         throw PatchException("$RECEIVED: changed current received-cell ownership")
     val bind = abi(RECEIVED_ASSEM, RECEIVED_BIND, "V", listOf(MODEL, "Z"))
     bind.receivedBindReturns()
     val unbind = abi(RECEIVED_ASSEM, RECEIVED_CANCEL, "V")
     if (!abi(RECEIVED_ASSEM, "unBind", "V").calls(RECEIVED_ASSEM, RECEIVED_CANCEL, "V"))
         throw PatchException("$RECEIVED: changed native row retirement")
-    abi("LX/03hV;", "getChildren", LIST)
-    abi("Lcom/bytedance/ies/powerlist/PowerCell;", "getItem", "LX/03df;")
-    abi("LX/06Sz;", "LIZ", OBJECT, listOf("Lcom/bytedance/assem/arch/reused/ReusedAssem;"), true)
-    abi("LX/0PxS;", "LIZ", MESSAGE, listOf("LX/03dg;"), true)
+    abi("LX/03C0;", "getChildren", LIST)
+    abi("Lcom/bytedance/ies/powerlist/PowerCell;", "getItem", "LX/06EH;")
+    abi("LX/05bs;", "LIZ", OBJECT, listOf("Lcom/bytedance/assem/arch/reused/ReusedAssem;"), true)
+    abi("LX/0FM2;", "LIZ", MESSAGE, listOf("LX/0FWB;"), true)
     abi(MODEL, RECEIVED_TRANSLATED_TEXT, STRING)
-    abi(RECEIVED_ASSEM, RECEIVED_BODY, "LX/0PxP;")
-    field("LX/0PxP;", "LL", "Landroid/view/View;")
-    field(RECEIVED_ASSEM, RECEIVED_SESSION_LAZY, "LX/09GX;")
-    abi("LX/09GX;", "getValue", OBJECT)
-    field("LX/0PfQ;", "LL", SESSION)
+    abi(RECEIVED_ASSEM, RECEIVED_BODY, "LX/0FLz;")
+    field("LX/0FLz;", "LL", "Landroid/view/View;")
+    field(RECEIVED_ASSEM, RECEIVED_SESSION_LAZY, "LX/08cH;")
+    abi("LX/08cH;", "getValue", OBJECT)
+    field("LX/0FdK;", "LL", SESSION)
     listOf("isSingleChat", "isPreviewMode", "isReportPage").forEach { abi(SESSION, it, "Z") }
     abi(SESSION, "getConversationId", STRING)
-    if (owner("LX/0PfV;").superclass != SESSION) throw PatchException("$RECEIVED: changed single-peer session")
-    abi("LX/0PfV;", "getSingleChatFromUserId", STRING)
+    if (owner("LX/0FdQ;").superclass != SESSION) throw PatchException("$RECEIVED: changed single-peer session")
+    abi("LX/0FdQ;", "getSingleChatFromUserId", STRING)
     listOf("getUuid", "getConversationId", "getContent").forEach { abi(MESSAGE, it, STRING) }
     abi(MESSAGE, "getSender", "J")
     abi(MESSAGE, "getMsgType", "I")
-    abi("LX/03vG;", "LJI", "Z", listOf(MESSAGE), true)
-    abi("LX/0Hrz;", "LJIIIZ", "Z", listOf(MESSAGE, "LX/0Pka;"), true)
-    field("LX/0Pka;", "TRANSLATE", "LX/0Pka;", true)
-    field("LX/0FdC;", "LIZIZ", "LX/0FdC;", true)
-    abi("LX/0FdC;", "LJIIZILJ", "Z")
-    abi("LX/0vTL;", "<init>", "V", listOf(STRING, "Ljava/lang/Enum;", "LX/0vTb;", "LX/0vTc;", "LX/0vTN;", "LX/0vTa;", "Z", FUNCTION))
-    field("LX/0vTL;", "LIZ", STRING)
-    field("LX/0vTL;", "LJII", FUNCTION)
-    abi("LX/0vTV;", "<init>", "V", listOf("I"))
-    abi("LX/0vTR;", "<init>", "V", listOf(STRING))
-    abi("LX/0vTa;", "<init>", "V")
-    if ("LX/0vTb;" !in owner("LX/0vTV;").interfaces || "LX/0vTc;" !in owner("LX/0vTR;").interfaces)
+    abi("LX/0KGn;", "LJI", "Z", listOf(MESSAGE), true)
+    abi("LX/0Dph;", "LJIIIZ", "Z", listOf(MESSAGE, "LX/0Fze;"), true)
+    field("LX/0Fze;", "TRANSLATE", "LX/0Fze;", true)
+    field("LX/0HH2;", "LIZIZ", "LX/0HH2;", true)
+    abi("LX/0HH2;", "LJIIZILJ", "Z")
+    abi("LX/1PZt;", "<init>", "V", listOf(STRING, "Ljava/lang/Enum;", "LX/1PQZ;", "LX/1PQY;", "LX/1PRY;", "LX/1PgF;", "Z", FUNCTION))
+    field("LX/1PZt;", "LIZ", STRING)
+    field("LX/1PZt;", "LJII", FUNCTION)
+    abi("LX/1POh;", "<init>", "V", listOf("I"))
+    abi("LX/1POf;", "<init>", "V", listOf(STRING))
+    abi("LX/1PgF;", "<init>", "V")
+    if ("LX/1PQZ;" !in owner("LX/1POh;").interfaces || "LX/1PQY;" !in owner("LX/1POf;").interfaces)
         throw PatchException("$RECEIVED: changed menu icon/text wrappers")
-    field("LX/0vTN;", "PRIMARY", "LX/0vTN;", true)
-    field("LX/0Pqq;", "TRANSLATE", "LX/0Pqq;", true)
+    field("LX/1PRY;", "PRIMARY", "LX/1PRY;", true)
+    field("LX/0GPa;", "TRANSLATE", "LX/0GPa;", true)
     field("Lkotlin/Unit;", "LIZ", "Lkotlin/Unit;", true)
     abi(FUNCTION, "invoke", OBJECT, listOf(OBJECT))
     return ReceivedPreviewTargets(bind, unbind, menu, result)

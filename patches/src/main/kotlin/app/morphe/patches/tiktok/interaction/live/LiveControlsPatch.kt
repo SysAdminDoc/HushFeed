@@ -238,7 +238,7 @@ internal const val LIVE_PREVIEW_HIGHLIGHT_KEY = "live_preview_highlight_enable"
 /**
  * Whether a feed LIVE preview plays its highlight (#625): a clip TikTok's server picked from
  * earlier in the stream (LiveRoomStruct.aiLivePreviewHighlight), played with TikTok's highlight
- * label over it until the preview is opened. X.0IYC.LIZLLL on 48.1.3, a static that takes the
+ * label over it until the preview is opened. X.0Df6.LIZLLL on 48.2.1, a static that takes the
  * preview's room and answers Pair(play, reasons). Its first check reads the
  * live_preview_highlight_enable experiment and adds "ab_miss" when that's off. The preview's
  * holder (bind and view model) copies the answer into its session item, which the highlight
@@ -1521,7 +1521,7 @@ private const val COLOR_SPAN = "Landroid/text/style/ForegroundColorSpan;"
 /**
  * The profile card's bio being shown (HeaderCell.LJIJJLI on 47.4.3, #159). A translated bio ends
  * in a "See original" link. Its ForegroundColorSpan gets the right color from the card's theme,
- * but the link also carries a replacement span (X.0XSL), which Android draws without color spans,
+ * but the link also carries a replacement span (X.0bSk), which Android draws without color spans,
  * in the view's own text color: the light theme's dark one, on the dark card.
  */
 internal object LiveProfileBioFingerprint : Fingerprint(
@@ -2764,7 +2764,7 @@ internal data class ViewerCountSite(
 
 /**
  * Every call in [widget] to a static (J)Ljava/lang/String; helper that isn't the JDK's, or only
- * those to [formatter] when given. That helper is the "K+", "M+" and "B+" abbreviator (X.0NEK.LIZJ
+ * those to [formatter] when given. That helper is the "K+", "M+" and "B+" abbreviator (X.0RSY.LIZJ
  * on 47.0.3, X.0LDD on 47.1.3, X.0LDH on 47.1.4), renamed per build, so the shape is matched, not
  * the name. Throws if any such call has a shape the hook can't take: a site the patch skipped would
  * keep showing the rounded count with nothing to say so.

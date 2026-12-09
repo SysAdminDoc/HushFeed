@@ -1856,7 +1856,7 @@ public class LivePanelThemeTest {
     }
 
     /**
-     * #362 (48.1.3): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
+     * #362 (48.2.1): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
      * dark theme, but the page in it draws its title, the line under it, the keyword chips and
      * the footer in fixed #161823 inks, and each chip sits on TikTok's white at 12%.
      */

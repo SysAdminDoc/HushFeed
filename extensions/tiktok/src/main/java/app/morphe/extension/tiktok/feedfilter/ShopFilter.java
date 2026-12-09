@@ -36,7 +36,7 @@ public class ShopFilter implements IFilter {
      * A video selling a TikTok Shop product (#642). TikTok draws its product card, with the
      * price, the sold count and a coupon to claim, from the e-commerce anchor's view object the
      * server sends with the video, in the player or under it, and draws none when that object is
-     * empty: on 48.1.3 the method that places the card reads it the same way. The card isn't a
+     * empty: on 48.2.1 the method that places the card reads it the same way. The card isn't a
      * caption strip, so the shop keys LocationBadgeFilter hides under captions never saw it.
      */
     static boolean sellsInVideo(Aweme item) {

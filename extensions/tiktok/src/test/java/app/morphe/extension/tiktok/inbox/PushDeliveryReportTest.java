@@ -121,7 +121,7 @@ public class PushDeliveryReportTest {
     @Test public void unsupportedNativeProfileCannotReadAsGlobalQualification() {
         PushDeliveryReport.nativeProfileUnsupported();
         assertTrue(text().contains("unsupported package/version"));
-        assertFalse(text().contains("global 48.1.3 installed"));
+        assertFalse(text().contains("global 48.2.1 installed"));
         assertFalse(text().contains("NATIVE_UPLOAD_ACCEPTED UNKNOWN"));
     }
 

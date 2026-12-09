@@ -91,8 +91,8 @@ public class PauseSwitchPlaybackTest {
         ReflectionHelpers.callStaticMethod(CurrentVideoAuthor.class, "resetForTests");
         SessionPlaybackHold.nativeForTests = null;
         String pkg = RuntimeEnvironment.getApplication().getPackageName();
-        FeedVisibility.resolveForTests(pkg, "48.1.3:q0y", 0);
-        FeedVisibility.resolveForTests(pkg, "48.1.3:wtx", 0);
+        FeedVisibility.resolveForTests(pkg, "48.2.1:rby", 0);
+        FeedVisibility.resolveForTests(pkg, "48.2.1:y4z", 0);
     }
 
     private static void resetSettings() {
@@ -1256,8 +1256,8 @@ public class PauseSwitchPlaybackTest {
         sheet.addView(title, new FrameLayout.LayoutParams(200, 80));
         sheet.addView(new View(activity), new FrameLayout.LayoutParams(200, 80));
         content.addView(sheet, new FrameLayout.LayoutParams(500, 700));
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.1.3:q0y", sheet.getId());
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.1.3:wtx", title.getId());
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.2.1:rby", sheet.getId());
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.2.1:y4z", title.getId());
         idle();
         if (!up) park(sheet);
         return sheet;

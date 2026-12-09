@@ -149,7 +149,7 @@ class SearchRewardsStorageTest {
 
     /**
      * A body's opcodes for comparing stock code before and after an insert: the insert can move a
-     * payload's alignment nop (48.1.3's reader gains one) and widen a goto past its reach.
+     * payload's alignment nop (48.2.1's reader gains one) and widen a goto past its reach.
      */
     private fun stockKinds(code: List<Instruction>): List<Opcode> = code.filter { it.opcode != Opcode.NOP }.map {
         if (it.opcode == Opcode.GOTO_16 || it.opcode == Opcode.GOTO_32) Opcode.GOTO else it.opcode
@@ -193,23 +193,23 @@ class SearchRewardsStorageTest {
 
     private fun task(feature: String = "coin", boxed: Int = 3, key: String = COIN_PLUGIN_INSTALLED_KEY): Method {
         val method = MutableMethod(ImmutableMethod(
-            "LX/05Cd;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
+            "LX/04Gi;", "invoke", emptyList(), "Ljava/lang/Object;", AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
             null, null, ImmutableMethodImplementation(6, emptyList(), null, null),
         ))
         method.addInstructionsWithLabels(
             0,
             """
-                sget-object v4, LX/08ii;->LIZIZ:LX/08ii;
+                sget-object v4, LX/07GJ;->LIZIZ:LX/07GJ;
                 const/4 v2, 0x0
                 const-string v1, "$feature"
                 const/4 v0, 0x0
-                invoke-virtual {v4, v2, v1, v0}, LX/08ii;->LJI(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
+                invoke-virtual {v4, v2, v1, v0}, LX/07GJ;->LJI(Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Z
                 move-result v3
                 const/4 v2, 0x0
                 const-string v1, "$key"
                 invoke-static {v$boxed}, Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;
                 move-result-object v0
-                invoke-interface {v2, v0, v1}, LX/0Dya;->LIZJ(Ljava/lang/Object;Ljava/lang/String;)Z
+                invoke-interface {v2, v0, v1}, LX/0Dlb;->LIZJ(Ljava/lang/Object;Ljava/lang/String;)Z
                 sget-object v0, Lkotlin/Unit;->LIZ:Lkotlin/Unit;
                 return-object v0
             """,

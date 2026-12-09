@@ -67,11 +67,11 @@ public class TapThroughControlsTest {
     public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("48.1.3:llj", COLUMN_ID);
-        VideoOverlayHider.resolveForTests("48.1.3:c0r", FRAME_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:mxr", COLUMN_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:dcc", FRAME_ID);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", COVER_ID);
-        VideoOverlayHider.resolveForTests("48.1.3:ll8", SEARCH_ID);
-        VideoOverlayHider.resolveForTests("48.1.3:v4p", PHOTO_EXIT_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:mxf", SEARCH_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:v4p", PHOTO_EXIT_ID);
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(false);
         overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
@@ -87,11 +87,11 @@ public class TapThroughControlsTest {
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(false);
         SettingsStatus.videoOverlaysEnabled = overlays;
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.1.3:llj", 0);
-        VideoOverlayHider.resolveForTests("48.1.3:c0r", 0);
+        VideoOverlayHider.resolveForTests("48.2.1:mxr", 0);
+        VideoOverlayHider.resolveForTests("48.2.1:dcc", 0);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
-        VideoOverlayHider.resolveForTests("48.1.3:ll8", 0);
-        VideoOverlayHider.resolveForTests("48.1.3:v4p", 0);
+        VideoOverlayHider.resolveForTests("48.2.1:mxf", 0);
+        VideoOverlayHider.resolveForTests("48.2.1:v4p", 0);
         ClearDisplayShownControls.resetForTests();
     }
 
@@ -539,7 +539,7 @@ public class TapThroughControlsTest {
     @Test
     public void theFadeAndTheFadedClearDisplayReachThe474RailColumn() {
         int stripId = 0x7f0a0f07;
-        VideoOverlayHider.resolveForTests("48.1.3:llj", COLUMN_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:mxr", COLUMN_ID);
         VideoOverlayHider.resolveForTests("47.4.3:mud", stripId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             activity = controller.get();
@@ -589,7 +589,7 @@ public class TapThroughControlsTest {
             assertEquals(View.VISIBLE, strip.getVisibility());
         } finally {
             VideoOverlayHider.resolveForTests("47.4.3:mud", 0);
-            VideoOverlayHider.resolveForTests("48.1.3:llj", 0);
+            VideoOverlayHider.resolveForTests("48.2.1:mxr", 0);
         }
     }
 

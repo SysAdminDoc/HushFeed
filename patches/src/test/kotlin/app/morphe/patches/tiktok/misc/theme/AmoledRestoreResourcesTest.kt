@@ -179,7 +179,7 @@ class AmoledRestoreResourcesTest {
 
             val palette = darkBackgroundColors(version)
             assertTrue("$version: every surface is restorable", restorable.containsAll(surfaceStyleItems(version)))
-            assertTrue("$version: the dark app themes' palette items, $restorable", "g7w" in restorable && "g8k" in restorable)
+            assertTrue("$version: the dark app themes' palette items, $restorable", "g98" in restorable && "g9w" in restorable)
 
             assertTrue("$version: attrs moved", before.attrNames.filter { (id, name) -> after.attrNames[id] != name }.isEmpty())
             assertTrue("$version: colors moved", before.colorNames.filter { (id, name) -> after.colorNames[id] != name }.isEmpty())

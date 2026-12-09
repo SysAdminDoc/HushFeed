@@ -134,7 +134,7 @@ class InterestButtonsAnchorsTest {
     fun `a factory whose check moved stops the patch untouched`() {
         val moved = MutableMethod(
             ImmutableMethod(
-                "LX/15BL;", "<init>",
+                "LX/1H6x;", "<init>",
                 listOf(ImmutableMethodParameter(ANOLE_MODEL, null, null)), "V",
                 AccessFlags.PUBLIC.value or AccessFlags.CONSTRUCTOR.value, null, null,
                 ImmutableMethodImplementation(

@@ -26,7 +26,7 @@ import java.util.LinkedHashSet;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class SearchRewardsStorageTest {
-    /** What 48.1.3's startup task stores for the search pages when the coin's module isn't downloaded. */
+    /** What 48.2.1's startup task stores for the search pages when the coin's module isn't downloaded. */
     private static final String[] TOUCH_POINTS = {
             "search_task_touch_point",
             "search_task_multi_touch_point",

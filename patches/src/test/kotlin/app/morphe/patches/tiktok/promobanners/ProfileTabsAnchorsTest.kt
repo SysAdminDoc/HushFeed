@@ -165,7 +165,7 @@ class ProfileTabsAnchorsTest {
         // Music's branch loads 14 into another register for a service lookup before its own 3,
         // and the showcase adds its 12 on the spot with no jump after it.
         val reader = ImmutableMethod(
-            "LX/0PF4;", "LIZIZ", emptyList(), "Ljava/util/List;",
+            "LX/0CkF;", "LIZIZ", emptyList(), "Ljava/util/List;",
             AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null,
             ImmutableMethodImplementation(
                 3,
@@ -237,7 +237,7 @@ class ProfileTabsAnchorsTest {
          * Favorites and Liked.
          */
         val EXPECTED_TYPES = mapOf(
-            "48.1.3" to sortedMapOf(
+            "48.2.1" to sortedMapOf(
                 0 to "profile_tab_public_post", 2 to "profile_tab_like", 3 to "profile_tab_music",
                 4 to "profile_tab_effect", 6 to "profile_tab_favorite", 10 to "profile_tab_private",
                 12 to "profile_tab_ecommerce_showcase", 14 to "profile_tab_ecommerce_store",

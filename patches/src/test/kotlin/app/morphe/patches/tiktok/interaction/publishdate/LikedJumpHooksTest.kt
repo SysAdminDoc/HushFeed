@@ -79,10 +79,12 @@ class LikedJumpHooksTest {
                 it.opcode == Opcode.CONST_STRING && it.getReference<StringReference>()!!.string == "cursor"
             }
             assertTrue("$version: the address names a cursor", cursorName >= 0)
-            val cursorRead = addressOps[cursorName + 1] as TwoRegisterInstruction
-            assertTrue("$version: the cursor is read as a wide", addressOps[cursorName + 1].opcode in WIDE_MOVES)
+            // 48.2.1 moves another argument into a local between the name and the cursor's read.
+            val cursorAt = (cursorName + 1 until addressOps.size).first { addressOps[it].opcode !in OBJECT_MOVES }
+            val cursorRead = addressOps[cursorAt] as TwoRegisterInstruction
+            assertTrue("$version: the cursor is read as a wide", addressOps[cursorAt].opcode in WIDE_MOVES)
             assertEquals("$version: the Favorites cursor is p5", addressP0 + 5, cursorRead.registerB)
-            val typeCheck = addressOps[cursorName + 2]
+            val typeCheck = addressOps[cursorAt + 1]
             assertEquals("$version: the cursor's name hangs on the type", Opcode.IF_NE, typeCheck.opcode)
             assertEquals("$version: the type is p2", addressP0 + 2, (typeCheck as TwoRegisterInstruction).registerA)
             val four = addressOps.take(cursorName).filterIsInstance<NarrowLiteralInstruction>().lastOrNull {
@@ -199,5 +201,6 @@ class LikedJumpHooksTest {
             "Lcom/ss/android/ugc/profile/platform/framework/aweme/profile/tab/profiletab/ProfileBaseAwemeListFragment;"
         val OWNER = LikedJumpHooksTest::class.java
         val WIDE_MOVES = setOf(Opcode.MOVE_WIDE, Opcode.MOVE_WIDE_FROM16, Opcode.MOVE_WIDE_16)
+        val OBJECT_MOVES = setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16)
     }
 }

@@ -86,14 +86,18 @@ class ReviewedProfilesMatchFixturesTest {
         // effect creator library closed TikTok on All effects (#285). The universal APK carries the
         // effect plugins, and the 47.9.2 split bundle has none left to empty.
         val apks = fixtures()
-        assertTrue("no 48.1.3 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
+        assertTrue("no 48.2.1 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
             val root = temporary.newFolder("creation-${apk.extension}")
             val kept = { path: String -> path.startsWith(FACE_MODEL) || path.endsWith(EFFECT_EDITOR) }
             extract(apk, root) { it in studioNativeFiles || kept(it) }
             val whole = digestsUnder(root, "").filterKeys(kept)
             assertTrue("${apk.name} ships no face model", whole.keys.any { it.startsWith(FACE_MODEL) })
-            assertTrue("${apk.name} ships no arm64 effect editor", "lib/arm64-v8a/$EFFECT_EDITOR" in whole)
+            // 48.2.1's split bundle leaves the effect editor out with the effect plugins, so only the
+            // universal APK has one to keep whole.
+            if (apk.extension == "apk") {
+                assertTrue("${apk.name} ships no arm64 effect editor", "lib/arm64-v8a/$EFFECT_EDITOR" in whole)
+            }
 
             val result = stripVerifiedResources(
                 root, "creation tools", emptyList(), studioNativeFiles, studioAssetProfiles,
@@ -114,7 +118,7 @@ class ReviewedProfilesMatchFixturesTest {
         // so friends' invitations, co-hosting and joining as a guest stopped working (#382, #132).
         // The match templates draw the battle score bar and the guest names (#107).
         val apks = fixtures()
-        assertTrue("no 48.1.3 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
+        assertTrue("no 48.2.1 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
             val root = temporary.newFolder("live-${apk.extension}")
             val guestCalls = { path: String -> path.endsWith(GUEST_CALL_LIBRARY) || path.startsWith(MATCH_SCREENS) }

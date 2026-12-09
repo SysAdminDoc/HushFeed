@@ -333,18 +333,18 @@ public class SwipeLeftTest {
         feed.getLocationInWindow(origin);
         int x = origin[0];
         int y = origin[1];
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.1.3:iea", 0x7f0a2c7c);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.1:jqr", 0x7f0a2c7c);
         assertArrayEquals(new int[]{x + 950, y + 1460, x + 1080, y + 1590},
                 GestureActions.anchorOf(comments, 1080, 2340));
         GestureActions.ANCHOR_IDS.clear();
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.1.3:iea", 0);
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.1.3:ife", 0x7f0a2c7c);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.1:jqr", 0);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.1:jrv", 0x7f0a2c7c);
         assertArrayEquals("the Favorites button when its popup anchor is missing",
                 new int[]{x + 950, y + 1460, x + 1080, y + 1590},
                 GestureActions.anchorOf(comments, 1080, 2340));
         GestureActions.ANCHOR_IDS.clear();
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.1.3:iea", 0);
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.1.3:ife", 0);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.1:jqr", 0);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.1:jrv", 0);
         assertArrayEquals("the comment button", new int[]{x + 950, y + 1300, x + 1080, y + 1430},
                 GestureActions.anchorOf(comments, 1080, 2340));
         assertArrayEquals("the right edge halfway down", new int[]{945, 1103, 1080, 1237},
@@ -394,7 +394,7 @@ public class SwipeLeftTest {
         feed.getLocationInWindow(origin);
         int x = origin[0];
         int y = origin[1];
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.1.3:iea", 0x7f0a2c7c);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.1:jqr", 0x7f0a2c7c);
         int[] shown = {x + 950, y + 1460, x + 1080, y + 1590};
         assertArrayEquals("with the rail showing", shown, GestureActions.anchorOf(comments, 1080, 2340));
 

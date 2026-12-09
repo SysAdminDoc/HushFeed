@@ -398,7 +398,7 @@ public class StoryOverLiveTest {
     }
 
     /**
-     * 48.1.3's AvatarControllerVM (#636): R8 inlined the state machine's getter, so the machine
+     * 48.2.1's AvatarControllerVM (#636): R8 inlined the state machine's getter, so the machine
      * is only behind a Lazy field, between Lazies of plain maps and a LiveData.
      */
     static final class InlinedVM extends ViewModel {

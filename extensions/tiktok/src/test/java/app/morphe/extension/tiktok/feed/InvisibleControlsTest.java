@@ -53,12 +53,12 @@ import org.robolectric.annotation.Config;
 public class InvisibleControlsTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    private static final String[] NAMES = {"view_rootview", "48.1.3:llj", "48.1.3:c0r",
-            "videomusiccoverblock", "48.1.3:ll8", "48.1.3:v2v", "48.1.3:osk"};
+    private static final String[] NAMES = {"view_rootview", "48.2.1:mxr", "48.2.1:dcc",
+            "videomusiccoverblock", "48.2.1:mxf", "48.2.1:wdw", "48.2.1:q49"};
     private static final int[] IDS = {0x7f0a1101, 0x7f0a1102, 0x7f0a1103,
             0x7f0a1104, 0x7f0a1105, 0x7f0a1106, 0x7f0a1107};
     private static final int HOME_ID = 0x7f0a1108;
-    private static final String HOME_NAME = "48.1.3:osc";
+    private static final String HOME_NAME = "48.2.1:q41";
 
     private boolean overlays;
     private ActivityController<Activity> controller;

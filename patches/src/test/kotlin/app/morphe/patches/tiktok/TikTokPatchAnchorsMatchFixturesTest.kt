@@ -10,6 +10,7 @@ import app.morphe.patches.tiktok.feedfilter.COLD_START_STORES
 import app.morphe.patches.tiktok.feedfilter.coldStartCall
 import app.morphe.patches.tiktok.feedfilter.coldStartHelperCalls
 import app.morphe.patches.tiktok.feedfilter.coldStartOrchestrators
+import app.morphe.patches.tiktok.feedfilter.coldStartInlined
 import app.morphe.patches.tiktok.feedfilter.countColdStartFeedItemListStores
 import app.morphe.patches.tiktok.feedfilter.isCommentTopBarCanShow
 import app.morphe.patches.tiktok.feedfilter.isTakoSearchEntranceInflater
@@ -906,7 +907,7 @@ class TikTokPatchAnchorsMatchFixturesTest {
      * is formatted, and hands the extension the text and the cell's Aweme. One bind per declared
      * build, the item in the register its statistics were asked of, and the text the one the
      * cell's next setText writes (v7 and v12 on 47.9.2, v9 and v13 on 47.8.3, v8 and v13 on
-     * 48.0.2, v9 and v13 on 48.0.4). The register pin is per build; the move-result and setText checks below hold the
+     * 48.0.2, v9 and v13 on 48.0.4 and 48.1.3, v8 and v11 on 48.2.1). The register pin is per build; the move-result and setText checks below hold the
      * site to the dex itself.
      */
     @Test
@@ -919,7 +920,7 @@ class TikTokPatchAnchorsMatchFixturesTest {
             assertEquals("profile grid binds", 1, binds.size)
             val bind = binds.single()
             val site = runCatching { bind.gridCountSite() }.getOrElse { throw AssertionError(it.message, it) }
-            assertEquals("text and item registers", 9 to 13, site.textRegister to site.itemRegister)
+            assertEquals("text and item registers", 8 to 11, site.textRegister to site.itemRegister)
             val instructions = bind.implementation!!.instructions.toList()
             val result = instructions[site.insertAt - 1]
             assertEquals(Opcode.MOVE_RESULT_OBJECT, result.opcode)
@@ -1648,14 +1649,14 @@ class TikTokPatchAnchorsMatchFixturesTest {
                         if (
                             method.parameterTypes.isEmpty() && method.returnType == "Z" &&
                             "processGoldenVideoHitCache hitCache , time cost " in strings &&
-                            storeCount in 1..4
+                            storeCount.let { it in 1..4 || it == COLD_START_STORES }
                         ) {
                             goldenCache += method
                         }
                         if (
                             method.parameterTypes.isEmpty() && method.returnType == "Z" &&
                             "processOfflineVideoHitCache error" in strings &&
-                            storeCount in 1..4
+                            storeCount.let { it in 1..4 || it == COLD_START_STORES }
                         ) {
                             offlineCache += method
                         }
@@ -1691,10 +1692,17 @@ class TikTokPatchAnchorsMatchFixturesTest {
                         ?.filter { it in targets }?.toSet().orEmpty()
                     if (called.isEmpty()) null else method to called
                 }.toMap()
-            val orchestrators = coldStartOrchestrators(goldenCache.single(), offlineCache.single(), calls)
-            assertEquals("${apk.name}: cold-start orchestrators", 1, orchestrators.size)
+            // 48.2.1 inlined both steps and the orchestrator into one method, so its callers are
+            // only callers and the patch doesn't look for an orchestrator there.
+            val inlined = coldStartInlined(goldenCache.single(), offlineCache.single())
+            if (inlined) {
+                assertEquals("${apk.name}: the inlined method's stores", COLD_START_STORES,
+                    goldenCache.single().countColdStartFeedItemListStores())
+            }
+            val orchestrators = if (inlined) emptyList() else coldStartOrchestrators(goldenCache.single(), offlineCache.single(), calls)
+            if (!inlined) assertEquals("${apk.name}: cold-start orchestrators", 1, orchestrators.size)
             // And the static helpers holding a store R8 outlined out of the orchestrator.
-            val helperCalls = coldStartHelperCalls(orchestrators.single(), goldenCache.single(), offlineCache.single())
+            val helperCalls = orchestrators.flatMap { coldStartHelperCalls(it, goldenCache.single(), offlineCache.single()) }
             val helperTypes = helperCalls.map { it.definingClass }.toSet()
             val helperCallNames = helperCalls.map { it.coldStartCall() }.toSet()
             val helpers = container.dexEntryNames.asSequence()

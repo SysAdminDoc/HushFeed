@@ -1174,7 +1174,7 @@ public final class GestureActions {
 
     /**
      * TikTok's answer to whether something under the finger scrolls the swipe's way (static
-     * LJJJJ on the pager's base on 48.1.3), which the intercept asks before it takes a held swipe,
+     * LJJJJ on the pager's base on 48.2.1), which the intercept asks before it takes a held swipe,
      * and the answer it gets. On Following, Home's top tabs can still slide toward For You, so
      * TikTok's yes handed the swipe to the tabs and a swipe set to comments or a collection
      * switched to For You instead (#445). The tabs only hold the feed: a view holding the feed
@@ -1259,7 +1259,7 @@ public final class GestureActions {
     /**
      * How far a horizontal movement goes toward the profile page: to the left in a left-to-right
      * layout, to the right in a right-to-left one, where TikTok's pager runs the other way. Decided
-     * the way TikTok decides it (X.09jC.LIZJ): the layout direction of the configuration.
+     * the way TikTok decides it (X.07gn.LIZJ): the layout direction of the configuration.
      */
     static float towardProfile(Object pager, float dx) {
         boolean rtl = pager instanceof View
@@ -1321,9 +1321,9 @@ public final class GestureActions {
     static final String FAVORITE_SERVICE = "com.ss.android.ugc.aweme.favorites.service.IFavoriteService";
     static final String ACCOUNT_SERVICE = "com.ss.android.ugc.aweme.IAccountUserService";
     /** The view TikTok's own long press on Favorites places its popup beside (i_0 on 47.9.3). */
-    static final String[] FAVORITE_POPUP_ANCHOR_IDS = {"48.1.3:iea"};
+    static final String[] FAVORITE_POPUP_ANCHOR_IDS = {"48.2.1:jqr"};
     /** The Favorites button itself, for a cell where that view isn't laid out. */
-    static final String[] FAVORITE_BUTTON_IDS = {"48.1.3:ife"};
+    static final String[] FAVORITE_BUTTON_IDS = {"48.2.1:jrv"};
     static final ResourceIdCache ANCHOR_IDS = new ResourceIdCache();
     /** What TikTok's feed calls itself when it opens the popup with no cell to ask. */
     static final String FEED_ENTER_FROM = "homepage_hot";

@@ -15,7 +15,7 @@ import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
-/** The banner's id in the Inbox's banner slot, which it posts twice when it shows (48.1.3). */
+/** The banner's id in the Inbox's banner slot, which it posts twice when it shows (48.2.1). */
 internal const val EMAIL_BANNER_ID = "ug_channel_auth_guide"
 
 /**
@@ -37,7 +37,7 @@ internal object InboxEmailBannerResumeFingerprint : Fingerprint(
  * Puts the email prompt switch right after the Assem's own onResume, which has to run for the
  * Inbox's other parts to keep their lifecycle. With the switch on the rest of the resume, the
  * part that builds and posts the banner, never runs. The answer lands in v0, a local the
- * resume writes next anyway (it has 22 registers on 48.1.3).
+ * resume writes next anyway (it has 22 registers on 48.2.1).
  */
 internal fun MutableMethod.hideEmailBanner(patch: String) {
     requireLocals(patch, 1)

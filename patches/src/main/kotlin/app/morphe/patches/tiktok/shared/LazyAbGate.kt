@@ -98,7 +98,7 @@ internal fun findLazyAbGate(
         // The merged group route: the key is in one of the group's bodies, and the gate's
         // <clinit> asks the group's factory for it instead of building it. Only callers with a
         // method of the gate's shape are read, since nothing else can be the answer below. With
-        // only the routes above, the voice comment gate on 48.1.3 went to the scan of every
+        // only the routes above, the voice comment gate on 48.2.1 went to the scan of every
         // class (#608).
         val factoryCallers = Fingerprint(
             filters = listOf(methodCall(definingClass = originalClass.type, name = GROUP_FACTORY)),

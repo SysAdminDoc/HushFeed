@@ -35,8 +35,8 @@ class SeekbarGatesTest {
         )).apply { addInstructionsWithLabels(0, smali) }
 
     /** The reasons method, two checks of the shape TikTok writes: call, move-result, branch, log line. */
-    private fun reasons(dragOwner: String = "LX/04Q6;", inverseCall: String = "invoke-static {p1}, LX/0Qv5;->LIZ($AWEME)Z") =
-        method("LX/0Ao4;", "LJII", listOf(AWEME), "Z", 4, """
+    private fun reasons(dragOwner: String = "LX/03Vb;", inverseCall: String = "invoke-static {p1}, LX/0Qv5;->LIZ($AWEME)Z") =
+        method("LX/0AG7;", "LJII", listOf(AWEME), "Z", 4, """
             invoke-static {p1}, $dragOwner->LIZIZ($AWEME)Z
             move-result v0
             if-nez v0, :draggable
@@ -56,8 +56,8 @@ class SeekbarGatesTest {
         """)
 
     /** The mask reason as 47.4.3 writes it: the shared check, its result, and an if-eqz past the line. */
-    private fun maskedReasons(branch: String = "if-eqz") = method("LX/0B0j;", "LJI", listOf(AWEME), "Z", 7, """
-        invoke-static {p0}, LX/06Nh;->LJIIJJI($AWEME)Z
+    private fun maskedReasons(branch: String = "if-eqz") = method("LX/0A9X;", "LJI", listOf(AWEME), "Z", 7, """
+        invoke-static {p0}, LX/05Uv;->LJIIJJI($AWEME)Z
         move-result v0
         $branch v0, :unmasked
         const-string v0, "$VIDEO_MASK_LOG"
@@ -77,7 +77,7 @@ class SeekbarGatesTest {
 
         val after = reasons.implementation!!.instructions.toList()
         assertEquals(before.size + 2, after.size)
-        assertEquals("LX/06Nh;", after[0].getReference<MethodReference>()!!.definingClass)
+        assertEquals("LX/05Uv;", after[0].getReference<MethodReference>()!!.definingClass)
         assertEquals(Opcode.MOVE_RESULT, after[1].opcode)
         val call = after[2]
         assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
@@ -104,7 +104,7 @@ class SeekbarGatesTest {
         assertEquals("LX/0Qv5;", inverse.definingClass)
         assertEquals("LIZ", inverse.name)
         val drag = reasons.gateBefore(CANNOT_DRAG_LOG)
-        assertEquals("LX/04Q6;", drag.definingClass)
+        assertEquals("LX/03Vb;", drag.definingClass)
         assertEquals("LIZIZ", drag.name)
     }
 
@@ -142,7 +142,7 @@ class SeekbarGatesTest {
 
     @Test
     fun `the draggable flag is wrapped right after its read and nothing else in the gate moves`() {
-        val gate = method("LX/04Q6;", "LIZIZ", listOf(AWEME), "Z", 4, """
+        val gate = method("LX/03Vb;", "LIZIZ", listOf(AWEME), "Z", 4, """
             invoke-virtual {p0}, $AWEME->getAwemeRawAd()Ljava/lang/Object;
             move-result-object v0
             if-eqz v0, :organic
@@ -183,14 +183,14 @@ class SeekbarGatesTest {
 
     @Test
     fun `a gate without the flag is left alone and reported, two reads are refused`() {
-        val flagless = method("LX/04Q6;", "LIZIZ", listOf(AWEME), "Z", 2, """
+        val flagless = method("LX/03Vb;", "LIZIZ", listOf(AWEME), "Z", 2, """
             const/4 v0, 0x1
             return v0
         """)
         assertFalse(flagless.answerDraggable())
         assertEquals(2, flagless.implementation!!.instructions.count())
 
-        val twice = method("LX/04Q6;", "LIZIZ", listOf(AWEME), "Z", 3, """
+        val twice = method("LX/03Vb;", "LIZIZ", listOf(AWEME), "Z", 3, """
             invoke-virtual {p0}, $AWEME->getVideoControl()$VIDEO_CONTROL
             move-result-object v1
             iget v0, v1, $VIDEO_CONTROL->draftProgressBar:I

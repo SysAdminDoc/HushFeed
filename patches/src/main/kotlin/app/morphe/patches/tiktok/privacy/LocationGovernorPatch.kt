@@ -61,7 +61,7 @@ val locationGovernorPatch = bytecodePatch(
 
         // TikTok's own location API (#379), which places the phone by its address and never
         // goes through LocationManager. Every load of its host goes through the extension, and so
-        // do the IPv6 hosts 48.1.3's network detect report posts to.
+        // do the IPv6 hosts 48.2.1's network detect report posts to.
         val hosts = LOCATION_HOST_FINGERPRINTS.flatMap { it.matchAllOrNull().orEmpty() }
             .distinctBy { "${it.method.definingClass}->${it.method.name}${it.method.parameterTypes}${it.method.returnType}" }
         hosts.forEach { it.method.redirectLocationApiHost() }

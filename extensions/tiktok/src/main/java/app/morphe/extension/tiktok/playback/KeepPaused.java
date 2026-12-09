@@ -35,7 +35,7 @@ import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
  * return, and none once it is playing again. A video left playing starts as usual.
  *
  * <p>A picture opened from the comments is TikTok's own screen over the feed (PhotoDetailActivityV2,
- * read in 48.1.3), so the feed's activity goes and comes back around it like any other leaving.
+ * read in 48.2.1), so the feed's activity goes and comes back around it like any other leaving.
  * On that way back TikTok also starts the video through its player manager's own resume, which
  * its feed events and closing sheets call without the play method, and the paused video played
  * again under the comments (#616). So that resume is asked too, through {@link #refuseResume}.

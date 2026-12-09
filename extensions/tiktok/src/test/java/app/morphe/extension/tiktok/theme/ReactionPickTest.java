@@ -66,7 +66,7 @@ public class ReactionPickTest {
     private static final int YELLOW = 0xFACE15;
     private static final int BLUE = 0x2D7FF9;
 
-    /** What the patch writes for 48.1.3 with every color left as TikTok draws it, shortened. */
+    /** What the patch writes for 48.2.1 with every color left as TikTok draws it, shortened. */
     private static final String FACTS = "like=#FE2C55;save=#FACE15;accent=#FE2C55"
             + ";likeIcons=drawable/c00;likeFiles=images/ic_home_like_after.png,icon_home_like_new.json"
             + ";saveIcons=raw/icon_color_bookmark_yellow_shadow;saveFiles=tt_feed_favorite_old_tux_lottie.json"

@@ -246,7 +246,7 @@ public class StoryShareSaveTest {
                 .grantPermissions(android.Manifest.permission.WRITE_EXTERNAL_STORAGE);
         Object ours = StoryShareSave.actions(new SharePackage(story()), row("report")).get(0);
 
-        assertTrue("the 48.1.3 tap went on to TikTok's download",
+        assertTrue("the 48.2.1 tap went on to TikTok's download",
                 StoryShareSave.clickPackageFirst(ours, new SharePackage(story()), RuntimeEnvironment.getApplication()));
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertEquals("This story isn't available to save", ShadowToast.getTextOfLatestToast());

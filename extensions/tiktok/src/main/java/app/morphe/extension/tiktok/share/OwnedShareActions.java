@@ -65,7 +65,7 @@ public final class OwnedShareActions {
                 || ShareLiveQuality.click(action, context, sharePackage);
     }
 
-    /** {@link #click} for a click that takes the share package before the context (48.1.3). */
+    /** {@link #click} for a click that takes the share package before the context (48.2.1). */
     public static boolean clickPackageFirst(Object action, Object sharePackage, Context context) {
         return click(action, context, sharePackage);
     }

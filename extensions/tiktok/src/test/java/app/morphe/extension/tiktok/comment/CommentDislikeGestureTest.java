@@ -248,8 +248,8 @@ public class CommentDislikeGestureTest {
         // the cache is seeded with ids the test's own views carry.
         Object cache = ReflectionHelpers.getStaticField(CommentTools.class, "RESOURCE_IDS");
         java.util.Map<String, Integer> ids = ReflectionHelpers.getField(cache, "ids");
-        ids.put(activity.getPackageName() + ":48.1.3:k79", 0x7f000101);
-        ids.put(activity.getPackageName() + ":48.1.3:mp1", 0x7f000102);
+        ids.put(activity.getPackageName() + ":48.2.1:lij", 0x7f000101);
+        ids.put(activity.getPackageName() + ":48.2.1:o14", 0x7f000102);
 
         android.widget.FrameLayout itemView = new android.widget.FrameLayout(activity);
         View button = new View(activity);

@@ -61,7 +61,7 @@ internal fun Method.isPublishEntryPart(): Boolean {
  * return without a word; from it on, the comment is on its way to the server.
  *
  * <p>Up to 48.0.4 that is the request builder of its own class: the method that takes the comment
- * replied to, the publish parameters and a flag. 48.1.3 has no such call. Its text route builds
+ * replied to, the publish parameters and a flag. 48.2.1 has no such call. Its text route builds
  * the coroutine block that sends (its constructor takes the view model first, then the parameters,
  * the comment and the callback) and launches it on the view model's scope, and its gift route
  * calls a method of its own class taking the parameters, the comment, the callback and the gift

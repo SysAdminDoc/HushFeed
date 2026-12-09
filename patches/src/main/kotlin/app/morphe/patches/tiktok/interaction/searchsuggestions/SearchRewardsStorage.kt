@@ -51,7 +51,7 @@ private fun Method.loadsString(value: String) = implementation?.instructions?.an
 
 /**
  * One of TikTok's copies of the hybrid pages' storage (#522): its constructor takes a Context and
- * opens exactly [XBRIDGE_STORAGE]. 48.1.3 carries three, and all three read the same file. The
+ * opens exactly [XBRIDGE_STORAGE]. 48.2.1 carries three, and all three read the same file. The
  * per-page copies open "<page>-xbridge-storage" from a reader instead and are left alone.
  */
 internal fun isXBridgeStorage(classDef: ClassDef): Boolean = classDef.methods.any {

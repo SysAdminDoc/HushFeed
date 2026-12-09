@@ -127,7 +127,7 @@ public final class SeeThroughBottomBar {
 
     /**
      * The room {@code bounds} leaves a bar's tabs with {@code left} and {@code right} side padding,
-     * put in {@code out}. TikTok's tablet bar (48.1.3) has two styles. On the video tabs it
+     * put in {@code out}. TikTok's tablet bar (48.2.1) has two styles. On the video tabs it
      * narrows the bar itself into a centered floating box; on Inbox, Profile and its other pages
      * it keeps the bar the window's width and pads its sides, so the tabs sit in a centered group
      * 464 to 608dp wide. A pill over the whole padded bar spread the tabs into the padding, where

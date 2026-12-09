@@ -362,14 +362,14 @@ public class FeatureGateLabActionsTest {
         app.morphe.extension.shared.BuildNames.setRunningBuildForTests("47.4.3");
         try {
             FeatureGateLabStore.resetAllLabData();
-            // A gate 48.1.3 carries, one under a type it doesn't, and one it dropped.
+            // A gate 48.2.1 carries, one under a type it doesn't, and one it dropped.
             FeatureGateLabStore.saveRule("abmock", "1005_max_limit_count_daily", "INT", "9", true);
             FeatureGateLabStore.saveRule("abmock", "1005_max_limit_count_daily", "LONG", "9", true);
             FeatureGateLabStore.saveRule("abmock", "comment_cell_badge_dedup", "BOOLEAN", "true", true);
-            app.morphe.extension.shared.BuildNames.setRunningBuildForTests("48.1.3");
+            app.morphe.extension.shared.BuildNames.setRunningBuildForTests("48.2.1");
             try (var owner = Robolectric.buildActivity(TestActivity.class).setup().visible()) {
                 attach(owner.get());
-                waitFor("Turned off 2 overrides. Check them for TikTok 48.1.3.");
+                waitFor("Turned off 2 overrides. Check them for TikTok 48.2.1.");
                 assertTrue(FeatureGateLabStore.rule("abmock", "1005_max_limit_count_daily", "INT").enabled);
             }
         } finally {

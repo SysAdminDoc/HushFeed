@@ -20,14 +20,14 @@ import org.robolectric.annotation.Config;
 /**
  * #642: a For You video selling a TikTok Shop product, its product card drawn from the
  * e-commerce anchor TikTok sends with it, stayed in the feed with Hide TikTok Shop on. The fake
- * carries the field by the name 48.1.3's Aweme gives it (ShopAnchorFieldsTest holds the APK to it).
+ * carries the field by the name 48.2.1's Aweme gives it (ShopAnchorFieldsTest holds the APK to it).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class ShopFilterTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    /** TikTok's view object for a product card, the shape of what 48.1.3 parses from it. */
+    /** TikTok's view object for a product card, the shape of what 48.2.1 parses from it. */
     private static final String PRODUCT_CARD =
             "{\"view_object\":{\"product_id\":\"1729384756\",\"sold_count\":\"10.2K sold\"}}";
 
@@ -44,7 +44,7 @@ public class ShopFilterTest {
         assertFalse("a build without the field", shop.getFiltered(new PlainAweme()));
     }
 
-    /** A feed video the way 48.1.3's Aweme holds its e-commerce anchor. */
+    /** A feed video the way 48.2.1's Aweme holds its e-commerce anchor. */
     public static class AnchorAweme extends PlainAweme {
         public String ecomAnchorViewObject;
 

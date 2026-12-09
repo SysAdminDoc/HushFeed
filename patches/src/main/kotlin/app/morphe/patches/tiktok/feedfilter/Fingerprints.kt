@@ -129,7 +129,7 @@ internal fun com.android.tools.smali.dexlib2.iface.instruction.Instruction.isMod
 /**
  * Where a list the reader opened from a grid becomes the list TikTok's profile model plays: a
  * collection, or another grid handing its loaded videos to the video page (X.0OfL.LJIIL on 47.1.4,
- * called through X.0PhI from the collection click and one other grid). It copies the grid's list
+ * called through X.0FQL from the collection click and one other grid). It copies the grid's list
  * into the model's FeedItemList with setItems, then writes the paging on it. That FeedItemList
  * carries no profile uid and no profile parse saw it, so its getItems read ran the main feed's
  * rules (#135). R8 names the class and method; the shape and the maxCursor write name it.
@@ -162,7 +162,7 @@ internal object OpenedListFillFingerprint : Fingerprint(
  * The Following feed's loader: the static method that builds a `FollowFeedList` from the request
  * and reads its items back. It took the request and a cache on 47.5.3 (`LX/0NMJ;->LIZ`) and
  * five on 47.6.3 (`LX/0NHh;->LIZ`, a tag, a cursor and a count joining), and four on 47.7.2
- * (`LX/1QBz;->LIZ`, the cache gone), so only
+ * (`LX/1Q8g;->LIZ`, the cache gone), so only
  * "more than one" is asked of the parameter list. The one-argument cache lookup beside it also
  * reads the items, but never logs the "feed" it was asked for.
  */
@@ -324,15 +324,28 @@ internal fun Method.countColdStartFeedItemListStores(): Int =
     } ?: 0
 
 /**
+ * Whether a cache method holds as many cold-start stores as the filter takes: one to four for the
+ * golden or the offline step on its own, or all five where R8 inlined both steps and the
+ * orchestrator into one method (48.2.1's `X/08JZ.LJI`).
+ */
+internal fun Method.holdsColdStartStores(): Boolean =
+    countColdStartFeedItemListStores().let { it in 1..4 || it == COLD_START_STORES }
+
+/** Whether the golden and the offline step are one method, the orchestrator inlined with them. */
+internal fun coldStartInlined(golden: Method, offline: Method): Boolean =
+    golden.coldStartCall() == offline.coldStartCall()
+
+/**
  * The golden hit-cache method: one of the cold start's five stores, the cold start itself being a
- * method of its own (47.0.3's golden method ran it, with three of four stores).
+ * method of its own (47.0.3's golden method ran it, with three of four stores). On 48.2.1 it is
+ * also the offline method and the orchestrator, with all five.
  */
 internal object ColdStartGoldenCacheFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
     returnType = "Z",
     parameters = emptyList(),
     strings = listOf("processGoldenVideoHitCache hitCache , time cost "),
-    custom = { method, _ -> method.countColdStartFeedItemListStores() in 1..4 },
+    custom = { method, _ -> method.holdsColdStartStores() },
 )
 
 /** The call descriptor of a cold-start cache method, as an invoke site names it. */
@@ -377,7 +390,7 @@ internal object ColdStartOfflineCacheFingerprint : Fingerprint(
     returnType = "Z",
     parameters = emptyList(),
     strings = listOf("processOfflineVideoHitCache error"),
-    custom = { method, _ -> method.countColdStartFeedItemListStores() in 1..4 },
+    custom = { method, _ -> method.holdsColdStartStores() },
 )
 
 /** Names TikTok's cache-result data class without depending on its R8 descriptor. */
@@ -662,7 +675,7 @@ internal const val DYNAMIC_PATCH_DESCRIPTOR = "Lcom/ss/android/ugc/aweme/discove
 internal const val LYNX_SSR_INFO_DESCRIPTOR = "Lcom/ss/android/ugc/aweme/search/pages/result/topsearch/core/model/LynxSSRInfo;"
 
 /**
- * The Top results list's own Lynx card holder binding a card's data into its row (LX/0Kaw;->P5
+ * The Top results list's own Lynx card holder binding a card's data into its row (LX/0PS0;->P5
  * on 47.0.3, called by the results adapter's bind). The Short Drama block is bound here: TikTok
  * builds it from a streamed chunk's patches and slots it into the adapter, past the result list
  * [SearchResultRequestIdFingerprint] filters. Named by the real types among its eleven parameters:
@@ -1458,8 +1471,9 @@ internal object ShareGuideFingerprint : Fingerprint(
  * [liveRequestTypeCheck]). The same six callers reach it on both builds. Without the strings the
  * search is narrowed by the page's log_pb read, which about fifteen methods make on each build.
  *
- * <p>48.1.3 ({@code LX/0NO4;->LJLIIL}) added an object ({@code LX/1Pwp;}) between that int and the
- * mask, so whatever follows the booleans may be an int or an object.
+ * <p>48.1.3 ({@code LX/0NO4;->LJLIIL}) added an object between that int and the mask, so whatever
+ * follows the booleans may be an int or an object. 48.2.1 ({@code LX/0RZv;->LJLIL}) also puts a
+ * long and two more booleans after the first four, so past the first boolean any of those follow.
  */
 internal object LiveDrawRoomPageFingerprint : Fingerprint(
     filters = listOf(methodCall(definingClass = "Lcom/bytedance/android/live/base/model/feed/FeedExtra;", name = "getLogPb")),
@@ -1470,7 +1484,7 @@ internal object LiveDrawRoomPageFingerprint : Fingerprint(
                 "Lcom/bytedance/android/live/base/model/feed/FeedExtra;", "Ljava/lang/String;", "I") &&
             parameters.last() == "I" &&
             parameters.subList(5, parameters.size - 1).let { flags ->
-                flags.firstOrNull() == "Z" && flags.dropWhile { it == "Z" }.all { it == "I" || it.startsWith("L") }
+                flags.firstOrNull() == "Z" && flags.all { it == "Z" || it == "I" || it == "J" || it.startsWith("L") }
             } &&
             (method.returnType == "V" || method.returnType == "I") &&
             method.liveRequestTypeCheck(classDef) != null

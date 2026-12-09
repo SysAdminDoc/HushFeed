@@ -37,11 +37,11 @@ class AccentColorPaletteTest {
                 val attr = table.attrNames[named[token] ?: error("$version: the token table has no $token")]
                     ?: error("$version: $token's attr isn't in the resource table")
                 accentAttrs += attr
-                // A few themes send UIShapePrimary and UITextPrimaryDisplay to ea (47.9.3's e7), their own green.
+                // Through 48.1.3 a few themes sent UIShapePrimary and UITextPrimaryDisplay to their own green (ea, el on 48.2.1).
                 assertEquals(
                     "$version: what the themes point $token ($attr) at",
                     setOf("?attr/${palette.first}", "?attr/${palette.second}"),
-                    table.styleValues(attr).toSet() - "?attr/ea",
+                    table.styleValues(attr).toSet() - "?attr/el",
                 )
             }
 
@@ -62,12 +62,12 @@ class AccentColorPaletteTest {
             }.toSet()
             assertEquals("$version: attrs that point at an accent token", accentAttrs, pointing)
 
-            // Warnings keep their red, and ea keeps its green.
+            // Warnings keep their red, and el keeps its green.
             val danger = table.attrNames.getValue(named.getValue("UIShapeDanger"))
             val dangerTokens = table.styleValues(danger).map { it.removePrefix("?attr/") }.toSet()
             assertTrue("$version: UIShapeDanger points at $dangerTokens", dangerTokens.isNotEmpty())
             assertTrue("$version: a danger token is recolored", dangerTokens.none { it in recolored })
-            assertTrue("$version: ea is recolored", "ea" !in recolored)
+            assertTrue("$version: el is recolored", "el" !in recolored)
         }
     }
 

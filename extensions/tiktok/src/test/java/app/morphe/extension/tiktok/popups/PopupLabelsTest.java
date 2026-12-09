@@ -96,7 +96,7 @@ public class PopupLabelsTest {
 
     /**
      * TikTok's ad-free plan in the UK: the "ads or pay" choice and the plan's notices. The first
-     * four are the labels 48.1.3 hands the popup layer. The rest are the same prompts without the
+     * four are the labels 48.2.1 hands the popup layer. The rest are the same prompts without the
      * privacy_and_compliance_ prefix, and the names its classes and events go by.
      */
     @Test public void theAdFreePlanChoiceAndItsNoticesAreNeverRecordedOrBlockedEvenWhenTyped() {
@@ -116,7 +116,7 @@ public class PopupLabelsTest {
     }
 
     /**
-     * The plan's classes sit in an adfreeuk package. On 48.1.3 that package is under compliance,
+     * The plan's classes sit in an adfreeuk package. On 48.2.1 that package is under compliance,
      * which is exempt already, so the second owner is the same class with compliance taken out.
      */
     @Test public void theAdFreePlansOwnClassesAreExemptWhateverTheLabel() {

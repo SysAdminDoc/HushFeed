@@ -75,7 +75,7 @@ internal object PhotoVideoGalleryCopyFingerprint : Fingerprint(
 )
 
 /**
- * The copy's own body: the callable's call(), or on 48.1.3, where R8 merged callables into one class
+ * The copy's own body: the callable's call(), or on 48.2.1, where R8 merged callables into one class
  * whose call() switches on a tag, the static call$N it switches to, which takes the callable.
  */
 internal fun Method.isGalleryCopyBody(owner: String): Boolean {
@@ -176,7 +176,7 @@ internal object PhotoMediaStoreInsertFingerprint : Fingerprint(
 /**
  * The copy that puts a saved image or video into the gallery.
  *
- * <p>It was `LX/0NvD;` and it delegated to `LX/1Qje;`, both written here. They are `LX/0NEU;` and
+ * <p>It was `LX/0NvD;` and it delegated to `LX/1LPw;`, both written here. They are `LX/0NEU;` and
  * `LX/0LEM;` on 46.8.3. The six-parameter signature and the three media types together name one
  * method on all three builds without either, and what is left of the delegation check is that the
  * two MediaStore inserts it calls are on one class, whatever that class is called.
@@ -257,7 +257,7 @@ internal object StickerPreviewSourceFingerprint : Fingerprint(
     parameters = listOf("Ljava/lang/Object;"),
     // TikTok 47.8.3 inlined the sticker preview (`LX/0MG8;->LJI(String, StickerItem, View, ...)`
     // on 47.7.3) into the comment sticker tap's coroutine, CommentImageComponent's
-    // bindListStickerOnClick (`LX/0s2Z;` there). The StickerItem is no longer a parameter: the
+    // bindListStickerOnClick (`LX/0Juf;` there). The StickerItem is no longer a parameter: the
     // coroutine builds it from its CommentStickerStruct (see [stickerPreviewSource]). What holds
     // is that it calls the preview bind, by that bind's shape rather than by its name.
     //

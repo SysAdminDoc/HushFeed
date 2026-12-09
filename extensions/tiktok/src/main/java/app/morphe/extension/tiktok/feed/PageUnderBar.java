@@ -174,7 +174,7 @@ final class PageUnderBar {
     /**
      * Whether the page in front already runs on under {@code bar} by TikTok's own layout: a list
      * shown over most of the frame's width that keeps no room for the bar at the frame's bottom,
-     * its rows reaching below the bar's top. The user's own profile does on 48.1.3, and the strip
+     * its rows reaching below the bar's top. The user's own profile does on 48.2.1, and the strip
      * the pill stands in drew a band across its grid (#582). A page that stops at the bar keeps
      * about the bar's height free, Community's grid included once the frame reaches under the
      * gesture bar. A list holding feed cells never counts, and with no cell id resolved nothing does.

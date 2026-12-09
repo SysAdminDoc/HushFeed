@@ -47,12 +47,12 @@ class TabModelListAnchorTest {
             addInstructionsWithLabels(
                 0,
                 """
-                    invoke-static {}, LX/07zh;->LIZJ()Z
+                    invoke-static {}, LX/07rh;->LIZJ()Z
                     move-result v0
                     if-eqz v0, :fill
-                    iget-object v0, p0, $assem->LLLFFI:LX/1Bx1;
+                    iget-object v0, p0, $assem->LLLFFI:LX/1RO9;
                     if-eqz v0, :fill
-                    iget-object v0, v0, LX/1Bx1;->LJIIZILJ:Ljava/lang/ThreadLocal;
+                    iget-object v0, v0, LX/1RO9;->LJIIZILJ:Ljava/lang/ThreadLocal;
                     invoke-virtual { v0 }, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
                     move-result-object v0
                     check-cast v0, Ljava/util/List;
@@ -100,7 +100,7 @@ class TabModelListAnchorTest {
                     if-eqz v0, :done
                     iget-object v2, p0, $assem->LLJJJJ:$list
                     iget-object v1, p0, $assem->LLJJJJJIL:$list
-                    invoke-static { v2, v1 }, LX/1AQ2;->LIZ(Ljava/util/List;Ljava/util/List;)V
+                    invoke-static { v2, v1 }, LX/0Cxx;->LIZ(Ljava/util/List;Ljava/util/List;)V
                     :done
                     iget-object v0, p0, $assem->LLJJJJ:$list
                     return-object v0
@@ -128,12 +128,12 @@ class TabModelListAnchorTest {
                 0,
                 """
                     invoke-virtual { p0 }, $assem->nr()V
-                    invoke-static {}, LX/07zh;->LIZJ()Z
+                    invoke-static {}, LX/07rh;->LIZJ()Z
                     move-result v0
                     if-eqz v0, :seed
-                    iget-object v0, p0, $assem->LLLIL:LX/1Bx1;
+                    iget-object v0, p0, $assem->LLLIL:LX/1RO9;
                     if-eqz v0, :seed
-                    invoke-virtual { v0 }, LX/1Bx1;->LJFF()Ljava/util/List;
+                    invoke-virtual { v0 }, LX/1RO9;->LJFF()Ljava/util/List;
                     move-result-object v0
                     if-eqz v0, :seed
                     return-object v0

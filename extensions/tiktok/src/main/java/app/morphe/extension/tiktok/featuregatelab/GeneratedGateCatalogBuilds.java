@@ -11,7 +11,7 @@ package app.morphe.extension.tiktok.featuregatelab;
  * Do not edit: ./gradlew :patches:generateGateCatalog writes it again.
  */
 final class GeneratedGateCatalogBuilds {
-    static final String[] BUILDS = {"48.1.3"};
+    static final String[] BUILDS = {"48.2.1"};
 
     private GeneratedGateCatalogBuilds() {
     }

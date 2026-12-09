@@ -410,7 +410,7 @@ class InboxTrayCellsAnchorsTest {
                 method.reportTrayLiveBind("Hide inbox items")
                 val after = method.implementation!!.instructions.filter { it.opcode != Opcode.NOP }
                 // A bind whose frame is too big for a plain call to name the cell (one of them on
-                // 48.1.3) copies it into a local first, which nothing holds yet at the top.
+                // 48.2.1) copies it into a local first, which nothing holds yet at the top.
                 val call = after.indexOfFirst { it.opcode == Opcode.INVOKE_STATIC }
                 assertTrue("$version: $type's call comes first, after at most one copy", call in 0..1)
                 assertEquals("$version: $type's bind follows untouched",

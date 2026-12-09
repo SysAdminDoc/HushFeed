@@ -127,6 +127,7 @@ public final class PrivateLinks {
             if (link == null) return false;
             HookStatus.bound(LiveUnseen.HOOK_FAMILY, "shared link at start");
             if (isShort(link)) return true;
+            if (GhostModeExclusions.isSharedLinkExcluded(link)) return false;
             clean(intent, link, "at start");
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not check a shared link at start", failure);
@@ -164,6 +165,7 @@ public final class PrivateLinks {
             open(link, original);
             return;
         }
+        if (GhostModeExclusions.isSharedLinkExcluded(link)) return;
         HookStatus.bound(LiveUnseen.HOOK_FAMILY, "shared link opened privately");
         clean(intent, link, "");
     }
@@ -330,10 +332,14 @@ public final class PrivateLinks {
                 if (context != null) next.setPackage(context.getPackageName());
             }
             if (target != null) {
-                Cleaned cleaned = cleaned(target);
-                next.setData(Uri.parse(cleaned.link));
-                Logger.printInfo(() -> "Open shared links privately: opened a short link on this phone"
-                        + (cleaned.dropped.isEmpty() ? "" : ", dropped " + cleaned.summary()));
+                if (GhostModeExclusions.isSharedLinkExcluded(target)) {
+                    next.setData(Uri.parse(target));
+                } else {
+                    Cleaned cleaned = cleaned(target);
+                    next.setData(Uri.parse(cleaned.link));
+                    Logger.printInfo(() -> "Open shared links privately: opened a short link on this phone"
+                            + (cleaned.dropped.isEmpty() ? "" : ", dropped " + cleaned.summary()));
+                }
             } else {
                 Logger.printInfo(() -> "Open shared links privately: a short link couldn't be opened on "
                         + "this phone (" + failure + "), so TikTok opens it");

@@ -236,7 +236,7 @@ public final class AdvancedFeedRules {
      * dropped, lower case. The editor's duplicate check and the feed's match share it, so an
      * entry the editor refuses as already present is one the feed would have matched.
      */
-    static String normalizedCreator(String value) {
+    public static String normalizedCreator(String value) {
         if (value == null) return "";
         String normalized = value.trim();
         if (normalized.startsWith("@")) normalized = normalized.substring(1);
@@ -378,7 +378,7 @@ public final class AdvancedFeedRules {
     }
 
     /** An entry between slashes is a pattern rather than a name to match exactly. */
-    static boolean isPattern(String entry) {
+    public static boolean isPattern(String entry) {
         return entry.length() > 2 && entry.startsWith("/") && entry.endsWith("/");
     }
 
@@ -754,7 +754,7 @@ public final class AdvancedFeedRules {
      * nothing closes gives its fragments back as they were: a stray slash must not swallow
      * the names after it.
      */
-    static String[] rawTerms(String value) {
+    public static String[] rawTerms(String value) {
         List<String> entries = new ArrayList<>();
         if (value == null || value.trim().isEmpty()) return new String[0];
         for (String line : value.trim().split("\\s*\\n\\s*")) {

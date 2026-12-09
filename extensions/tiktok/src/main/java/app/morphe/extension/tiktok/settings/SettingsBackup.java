@@ -558,6 +558,7 @@ public final class SettingsBackup {
         if (setting == Settings.BLOCKED_CREATORS) return "Blocked creators";
         if (setting == Settings.LOCAL_HIDDEN_CREATORS) return "Creators hidden on this phone";
         if (setting == Settings.LIVE_KEPT_CREATORS) return "Keep LIVEs from these creators";
+        if (setting == Settings.GHOST_MODE_EXCLUSIONS) return "Excluded accounts";
         return "Creator exceptions";
     }
 
@@ -791,7 +792,8 @@ public final class SettingsBackup {
         }
         if (setting == Settings.BLOCKED_CREATORS || setting == Settings.LOCAL_HIDDEN_CREATORS
                 || setting == Settings.CREATOR_FILTER_EXCEPTIONS
-                || setting == Settings.LIVE_KEPT_CREATORS) {
+                || setting == Settings.LIVE_KEPT_CREATORS
+                || setting == Settings.GHOST_MODE_EXCLUSIONS) {
             return FeedRuleLimits.creatorProblem(text);
         }
         return null;

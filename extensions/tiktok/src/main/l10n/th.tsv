@@ -3973,3 +3973,14 @@ Not interested in this video?	ไม่สนใจวิดีโอนี้�
 Block this creator?	บล็อกครีเอเตอร์นี้ใช่ไหม?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	เลิกติดตามบัญชีนี้ใช่ไหม?
+Excluded accounts	บัญชีที่ยกเว้น
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	โหมดล่องหนจะให้บัญชีเหล่านี้เห็นการดูสตอรี่ การเข้าชมโปรไฟล์ การกำลังพิมพ์ การเข้าร่วม LIVE การกดถูกใจ และลิงก์ที่แชร์ สถานะออนไลน์จะส่งสำหรับทั้งบัญชี จึงยังมีผลกับทุกคน ต้องเปิดโหมดล่องหน
+An exclusion names one account, so a pattern can't be one: %1$s	ข้อยกเว้นระบุได้ทีละหนึ่งบัญชี จึงใช้รูปแบบไม่ได้: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	ข้อยกเว้นต้องใช้ชื่อผู้ใช้หรือ ID ไม่ใช่ชื่อที่แสดง: %1$s
+Search excluded accounts	ค้นหาบัญชีที่ยกเว้น
+Add an account	เพิ่มบัญชี
+Add excluded account	เพิ่มบัญชีที่ยกเว้น
+Enter an account handle or id	กรอกชื่อผู้ใช้หรือ ID บัญชี
+That account is already in the list	บัญชีนี้อยู่ในรายการแล้ว
+No accounts are excluded yet. Add a handle or user ID above.	ยังไม่มีบัญชีที่ยกเว้น เพิ่มชื่อผู้ใช้หรือ ID ผู้ใช้ด้านบน
+No excluded accounts match this search. Clear the search to see them all.	ไม่มีบัญชีที่ยกเว้นที่ตรงกับการค้นหานี้ ล้างการค้นหาเพื่อดูทั้งหมด

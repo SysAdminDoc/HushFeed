@@ -3973,3 +3973,14 @@ Not interested in this video?	Не се интересуваш от това в�
 Block this creator?	Да блокираш този създател?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	Да спреш да следваш този акаунт?
+Excluded accounts	Изключени акаунти
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Режим призрак позволява на тези акаунти да виждат прегледите на истории, посещенията на профили, писането, влизането в LIVE, харесванията и споделените връзки. Онлайн статусът се изпраща за целия акаунт, така че остава валиден за всички. Изисква включен Режим призрак.
+An exclusion names one account, so a pattern can't be one: %1$s	Изключението посочва един акаунт, затова шаблон не може да се използва: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Изключението приема потребителско име или ID, а не показвано име: %1$s
+Search excluded accounts	Търсене в изключените акаунти
+Add an account	Добави акаунт
+Add excluded account	Добави изключен акаунт
+Enter an account handle or id	Въведете потребителско име или ID на акаунт
+That account is already in the list	Този акаунт вече е в списъка
+No accounts are excluded yet. Add a handle or user ID above.	Все още няма изключени акаунти. Добавете потребителско име или ID по-горе.
+No excluded accounts match this search. Clear the search to see them all.	Няма изключени акаунти, съвпадащи с това търсене. Изчистете търсенето, за да видите всички.

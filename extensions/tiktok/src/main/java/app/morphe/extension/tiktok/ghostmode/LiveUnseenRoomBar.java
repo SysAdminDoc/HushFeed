@@ -493,6 +493,26 @@ public final class LiveUnseenRoomBar {
             if (key != null) KNOWN_HOSTS.put("room:" + key, host);
             if (ownerId != null) KNOWN_HOSTS.put("user:" + ownerId, host);
         }
+        GhostModeExclusions.rememberLiveRoom(key, ownerId, null, host == null ? null : host.handle);
+    }
+
+    /**
+     * Notes the host carried by an Inbox LIVE's enter config and checks whether that host is on
+     * the Ghost mode exclusion list, so the Inbox opens excluded LIVEs normally.
+     */
+    static boolean isEnterConfigExcluded(Object config, String roomKey) {
+        if (!GhostModeExclusions.hasAny()) return false;
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        if (rooms == null) return false;
+        Object cached = Reflect.readField(rooms, "enterRoomCache");
+        String ownerId = cached != null ? ownerIdOf(cached) : null;
+        if (ownerId == null) ownerId = idText(Reflect.readField(rooms, "userId"));
+        if (ownerId == null) ownerId = idText(Reflect.readField(rooms, "enterUserId"));
+        Host host = cached != null ? host(cached) : null;
+        if (host == null) host = fromEnterConfig(config, null, roomKey, ownerId, new String[1]);
+        String handle = host == null ? null : host.handle;
+        GhostModeExclusions.rememberLiveRoom(roomKey, ownerId, null, handle);
+        return GhostModeExclusions.isLiveRoomExcluded(roomKey, ownerId, null, handle);
     }
 
     private static Host known(String key, String ownerId) {
@@ -547,6 +567,7 @@ public final class LiveUnseenRoomBar {
                     if (key != null) LISTED_HOSTS.put("room:" + key, host);
                     if (ownerId != null) LISTED_HOSTS.put("user:" + ownerId, host);
                 }
+                GhostModeExclusions.rememberLiveRoom(key, ownerId, null, host.handle);
             }
             int rooms = read;
             int hosts = named;

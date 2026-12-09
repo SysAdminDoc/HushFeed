@@ -3970,3 +3970,14 @@ Not interested in this video?	¿No te interesa este vídeo?
 Block this creator?	¿Bloquear a este creador?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	¿Dejar de seguir a esta cuenta?
+Excluded accounts	Cuentas excluidas
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	El modo fantasma permite que estas cuentas vean tus vistas de historias, visitas al perfil, estado de escritura, entradas a LIVE, me gusta y enlaces compartidos. El estado en línea se envía para toda tu cuenta, así que sigue aplicándose a todos. Requiere Modo fantasma activado.
+An exclusion names one account, so a pattern can't be one: %1$s	Una exclusión nombra una sola cuenta, así que no puede ser un patrón: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Una exclusión requiere un nombre de usuario o ID, no un nombre visible: %1$s
+Search excluded accounts	Buscar cuentas excluidas
+Add an account	Añadir una cuenta
+Add excluded account	Añadir cuenta excluida
+Enter an account handle or id	Introduce un nombre de usuario o ID de cuenta
+That account is already in the list	Esa cuenta ya está en la lista
+No accounts are excluded yet. Add a handle or user ID above.	Aún no hay cuentas excluidas. Añade un nombre de usuario o ID arriba.
+No excluded accounts match this search. Clear the search to see them all.	Ninguna cuenta excluida coincide con esta búsqueda. Borra la búsqueda para verlas todas.

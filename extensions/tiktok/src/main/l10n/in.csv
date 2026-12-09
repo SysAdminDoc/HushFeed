@@ -3490,3 +3490,14 @@ The page asking you to post a story that TikTok can add after the last story whe
 Not interested in this video?,Tidak tertarik dengan video ini?
 Block this creator?,Blokir kreator ini?
 Unfollow this account?,Berhenti mengikuti akun ini?
+Excluded accounts,Akun yang dikecualikan
+"Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.","Mode siluman membiarkan akun-akun ini melihat tayangan story, kunjungan profil, status mengetik, bergabung ke LIVE, suka, dan tautan yang dibagikan. Status online dikirim untuk seluruh akunmu, jadi tetap berlaku untuk semua orang. Perlu Mode siluman aktif."
+"An exclusion names one account, so a pattern can't be one: %1$s","Pengecualian menyebut satu akun, jadi pola tidak bisa digunakan: %1$s"
+"An exclusion takes a handle or id, not a display name: %1$s","Pengecualian memerlukan nama pengguna atau ID, bukan nama tampilan: %1$s"
+Search excluded accounts,Cari akun yang dikecualikan
+Add an account,Tambah akun
+Add excluded account,Tambah akun yang dikecualikan
+Enter an account handle or id,Masukkan nama pengguna atau ID akun
+That account is already in the list,Akun itu sudah ada di daftar
+No accounts are excluded yet. Add a handle or user ID above.,Belum ada akun yang dikecualikan. Tambahkan nama pengguna atau ID pengguna di atas.
+No excluded accounts match this search. Clear the search to see them all.,Tidak ada akun yang dikecualikan yang cocok dengan pencarian ini. Hapus pencarian untuk melihat semuanya.

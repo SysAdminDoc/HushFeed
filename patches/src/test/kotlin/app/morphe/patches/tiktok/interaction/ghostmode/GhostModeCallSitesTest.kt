@@ -165,6 +165,7 @@ class GhostModeCallSitesTest {
         // The caller still builds the report's arguments; the guard sits right before the call.
         val on = method.run(mapOf(4 to "this", 5 to "flag", 6 to "story", 7 to "item"), block = true)
         assertEquals(listOf("booleanValue", "valueOf", guard, "enabled"), on.calls.map { it.name })
+        assertEquals(listOf("story"), on.call(guard).arguments)
 
         val off = method.run(mapOf(4 to "this", 5 to "flag", 6 to "story", 7 to "item"), block = false)
         assertEquals(
@@ -203,6 +204,7 @@ class GhostModeCallSitesTest {
 
         val on = method.run(mapOf(5 to "adapter", 6 to "animator"), block = true)
         assertEquals(listOf(guard, "finish"), on.calls.map { it.name })
+        assertEquals(listOf("aid"), on.call(guard).arguments)
         assertEquals(listOf("adapter"), on.call("finish").arguments)
 
         val off = method.run(mapOf(5 to "adapter", 6 to "animator"), block = false)
@@ -221,6 +223,7 @@ class GhostModeCallSitesTest {
 
         val on = method.run(mapOf(15 to "user"), block = true)
         assertEquals(listOf("shouldBlockProfileView", "publishUserInfo"), on.calls.map { it.name })
+        assertEquals(listOf("from", "uid", "viewer"), on.call("shouldBlockProfileView").arguments)
 
         val off = method.run(mapOf(15 to "user"), block = false)
         assertEquals(
@@ -240,6 +243,7 @@ class GhostModeCallSitesTest {
 
         val on = method.run(mapOf(4 to "this", 5 to "result"), block = true)
         assertEquals(listOf(guard, "done"), on.calls.map { it.name })
+        assertEquals(emptyList<Any?>(), on.call(guard).arguments)
         assertNull(on.returned)
 
         val off = method.run(mapOf(4 to "this", 5 to "result"), block = false)
@@ -498,7 +502,11 @@ class GhostModeCallSitesTest {
     /** The guard's branch lands on the instruction right after the named send. */
     private fun MutableMethod.assertGuardLandsAfter(send: String) {
         val guardIndex = instructions().indexOfFirst { it.opcode == Opcode.IF_NEZ }
-        assertEquals(Opcode.INVOKE_STATIC, instructions()[guardIndex - 2].opcode)
+        val guardOp = instructions()[guardIndex - 2].opcode
+        assertTrue(
+            "expected invoke-static or invoke-static/range, got $guardOp",
+            guardOp == Opcode.INVOKE_STATIC || guardOp == Opcode.INVOKE_STATIC_RANGE,
+        )
         assertEquals(Opcode.MOVE_RESULT, instructions()[guardIndex - 1].opcode)
         assertEquals(indexOfCall(send) + 1, branchTarget(guardIndex))
     }
@@ -525,6 +533,24 @@ class GhostModeCallSitesTest {
             }
         }
         assertFalse("flag v$flag is an input of the chain $inputs", flag in inputs)
+    }
+
+    @Test
+    fun `typing reporter entry guard passes its conversation id argument`() {
+        val typing = method(
+            registers = 3, params = listOf("Ljava/lang/String;"), returns = "V", static = false,
+            smali = """
+                invoke-static {v2}, Lcom/example/Log;->note(Ljava/lang/String;)V
+                return-void
+            """,
+        )
+        assertTrue(typing.returnBeforeReporting("shouldBlockTypingStatus"))
+        val guardInvoke = typing.instructions().first {
+            it.opcode == Opcode.INVOKE_STATIC || it.opcode == Opcode.INVOKE_STATIC_RANGE
+        }
+        val ref = (guardInvoke as ReferenceInstruction).reference as MethodReference
+        assertEquals("shouldBlockTypingStatus", ref.name)
+        assertEquals(listOf("Ljava/lang/String;"), ref.parameterTypes.map(CharSequence::toString))
     }
 
     // A small interpreter over the opcodes the fixtures use.

@@ -210,7 +210,7 @@ private fun nullInto(register: Int) =
 internal fun MutableMethod.skipReportAtCallSite(callIndex: Int, guard: String): ReportChain {
     val chain = reportChainAt(callIndex)
     val liveness = RegisterLiveness.of(this)
-    val guardCall = "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+    val guardCall = guardCallFor(getInstruction(callIndex), guard)
     when (chain) {
         is ReportChain.Sent -> {
             val landing = chain.terminalIndex + 1
@@ -267,6 +267,67 @@ internal fun MutableMethod.skipReportAtCallSite(callIndex: Int, guard: String): 
         }
     }
     return chain
+}
+
+/**
+ * Builds the guard invoke for [call], passing the target id argument(s) already sitting in the
+ * call's registers so Ghost mode exclusions can let excluded accounts' reports through. Falls
+ * back to the zero-argument guard when the reporter signature carries no String target id.
+ */
+internal fun guardCallFor(call: Instruction, guard: String): String {
+    val reference = call.getReference<MethodReference>()
+        ?: return "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+    val isStatic = call.opcode == Opcode.INVOKE_STATIC || call.opcode == Opcode.INVOKE_STATIC_RANGE
+    val allRegs = call.namedRegisters()
+    val paramTypes = reference.parameterTypes.map(CharSequence::toString)
+    val paramRegs = mutableListOf<Int>()
+    var slot = if (isStatic) 0 else 1
+    for (type in paramTypes) {
+        if (slot >= allRegs.size) return "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+        paramRegs += allRegs[slot]
+        slot += if (type == "J" || type == "D") 2 else 1
+    }
+    return when (guard) {
+        "shouldBlockStoryView" -> {
+            if (paramTypes.firstOrNull() == "Ljava/lang/String;" && paramRegs.isNotEmpty()) {
+                val r = paramRegs[0]
+                if (r <= 15) {
+                    "invoke-static {v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
+                } else {
+                    "invoke-static/range {v$r .. v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
+                }
+            } else {
+                "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+            }
+        }
+        "shouldBlockProfileView" -> {
+            val stringArgs = paramTypes.indices
+                .filter { paramTypes[it] == "Ljava/lang/String;" }
+                .map { paramRegs[it] }
+                .take(3)
+            if (stringArgs.isEmpty()) {
+                "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+            } else {
+                val descriptor = "Ljava/lang/String;".repeat(stringArgs.size)
+                when {
+                    stringArgs.all { it <= 15 } -> {
+                        val regs = stringArgs.joinToString(", ") { "v$it" }
+                        "invoke-static {$regs}, $GHOST_MODE_EXTENSION->$guard($descriptor)Z"
+                    }
+                    stringArgs.size == 1 ||
+                        (1 until stringArgs.size).all { stringArgs[it] == stringArgs[it - 1] + 1 } -> {
+                        "invoke-static/range {v${stringArgs.first()} .. v${stringArgs.last()}}, " +
+                            "$GHOST_MODE_EXTENSION->$guard($descriptor)Z"
+                    }
+                    else -> {
+                        val r = stringArgs.first()
+                        "invoke-static/range {v$r .. v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
+                    }
+                }
+            }
+        }
+        else -> "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+    }
 }
 
 /** The lowest register nothing reads on either path, and one `move-result` can name. */

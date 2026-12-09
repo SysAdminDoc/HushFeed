@@ -3488,3 +3488,14 @@ The page asking you to post a story that TikTok can add after the last story whe
 Not interested in this video?,Không quan tâm đến video này?
 Block this creator?,Chặn nhà sáng tạo này?
 Unfollow this account?,Bỏ theo dõi tài khoản này?
+Excluded accounts,Tài khoản loại trừ
+"Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.","Chế độ ẩn danh cho phép các tài khoản này thấy lượt xem story, lượt xem hồ sơ, trạng thái đang nhập, tham gia LIVE, lượt thích và liên kết đã chia sẻ của bạn. Trạng thái trực tuyến được gửi cho toàn bộ tài khoản nên vẫn áp dụng cho tất cả mọi người. Cần bật Chế độ ẩn danh."
+"An exclusion names one account, so a pattern can't be one: %1$s",Mục loại trừ chỉ định một tài khoản nên không thể dùng mẫu: %1$s
+"An exclusion takes a handle or id, not a display name: %1$s","Mục loại trừ cần tên người dùng hoặc ID, không phải tên hiển thị: %1$s"
+Search excluded accounts,Tìm tài khoản loại trừ
+Add an account,Thêm tài khoản
+Add excluded account,Thêm tài khoản loại trừ
+Enter an account handle or id,Nhập tên người dùng hoặc ID tài khoản
+That account is already in the list,Tài khoản đó đã có trong danh sách
+No accounts are excluded yet. Add a handle or user ID above.,Chưa có tài khoản nào được loại trừ. Hãy thêm tên người dùng hoặc ID ở trên.
+No excluded accounts match this search. Clear the search to see them all.,Không có tài khoản loại trừ nào khớp với tìm kiếm này. Xóa tìm kiếm để xem tất cả.

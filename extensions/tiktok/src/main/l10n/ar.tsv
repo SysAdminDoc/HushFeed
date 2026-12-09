@@ -4257,3 +4257,14 @@ Not interested in this video?	غير مهتم بهذا الفيديو؟
 Block this creator?	حظر هذا الصانع؟
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	إلغاء متابعة هذا الحساب؟
+Excluded accounts	الحسابات المستثناة
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	يسمح وضع الشبح لهذه الحسابات برؤية مشاهدات القصص وزيارات الملف الشخصي وحالة الكتابة ودخول البث المباشر والإعجابات والروابط المشتركة. تُرسَل حالة الاتصال لحسابك بالكامل، لذا تظل تنطبق على الجميع. يتطلب تفعيل وضع الشبح.
+An exclusion names one account, so a pattern can't be one: %1$s	يحدد الاستثناء حساباً واحداً فقط، لذا لا يمكن استخدام نمط: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	يقبل الاستثناء اسم المستخدم أو المعرّف، وليس اسم العرض: %1$s
+Search excluded accounts	البحث في الحسابات المستثناة
+Add an account	إضافة حساب
+Add excluded account	إضافة حساب مستثنى
+Enter an account handle or id	أدخل اسم مستخدم أو معرّف حساب
+That account is already in the list	هذا الحساب موجود بالفعل في القائمة
+No accounts are excluded yet. Add a handle or user ID above.	لا توجد حسابات مستثناة بعد. أضف اسم مستخدم أو معرّف مستخدم أعلاه.
+No excluded accounts match this search. Clear the search to see them all.	لا توجد حسابات مستثناة تطابق هذا البحث. امسح البحث لعرضها جميعاً.

@@ -147,7 +147,16 @@ public final class LiveUnseen {
                 return;
             }
             boolean revealed = room != null && REVEALED.contains(room);
-            if (!GhostMode.holdLiveEnter(revealed)) {
+            boolean excluded = false;
+            if (!revealed && GhostModeExclusions.hasAny()) {
+                String ownerId = FollowDiagnostics.requestValue(request, "anchor_id");
+                if (ownerId == null) ownerId = FollowDiagnostics.requestValue(request, "owner_id");
+                if (ownerId == null) ownerId = FollowDiagnostics.requestValue(request, "user_id");
+                String secOwnerId = FollowDiagnostics.requestValue(request, "sec_anchor_id");
+                if (secOwnerId == null) secOwnerId = FollowDiagnostics.requestValue(request, "sec_user_id");
+                excluded = GhostModeExclusions.isLiveRoomExcluded(room, ownerId, secOwnerId, null);
+            }
+            if (!GhostMode.holdLiveEnter(revealed || excluded)) {
                 if (room != null) BUILT.add(room);
                 if (revealed) ENTERED.add(room);
                 return;

@@ -4183,3 +4183,14 @@ Not interested in this video?	Не интересно это видео?
 Block this creator?	Заблокировать этого автора?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	Отписаться от этого аккаунта?
+Excluded accounts	Исключённые аккаунты
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Режим призрака позволяет этим аккаунтам видеть просмотры историй, визиты профиля, набор текста, входы на LIVE, лайки и открытые ссылки. Статус «в сети» отправляется для всего аккаунта, поэтому действует для всех. Требуется включённый Режим призрака.
+An exclusion names one account, so a pattern can't be one: %1$s	Исключение указывает один аккаунт, поэтому шаблон не подходит: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Для исключения нужен логин или ID, а не отображаемое имя: %1$s
+Search excluded accounts	Поиск среди исключённых аккаунтов
+Add an account	Добавить аккаунт
+Add excluded account	Добавить исключённый аккаунт
+Enter an account handle or id	Введите логин или ID аккаунта
+That account is already in the list	Этот аккаунт уже в списке
+No accounts are excluded yet. Add a handle or user ID above.	Исключённых аккаунтов пока нет. Добавьте логин или ID выше.
+No excluded accounts match this search. Clear the search to see them all.	Нет исключённых аккаунтов по этому запросу. Очистите поиск, чтобы увидеть все.

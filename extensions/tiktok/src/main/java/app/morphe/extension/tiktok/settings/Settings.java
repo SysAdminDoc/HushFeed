@@ -36,6 +36,11 @@ public class Settings extends BaseSettings {
             this.creatorList = creatorList;
         }
 
+        FeedRuleStringSetting(String key, boolean creatorList, Availability availability) {
+            super(key, "", availability);
+            this.creatorList = creatorList;
+        }
+
         @Override
         protected String coerce(String newValue) {
             return creatorList ? FeedRuleLimits.requireCreators(newValue)
@@ -2102,6 +2107,11 @@ public class Settings extends BaseSettings {
     // and read at each link, so no restart.
     public static final BooleanSetting GHOST_PRIVATE_LINKS =
             new BooleanSetting("ghost_private_links", FALSE, false, Setting.parent(GHOST_MODE));
+    // Accounts whose story views, profile visits, typing, LIVE joins, likes and shared links
+    // Ghost mode leaves alone. Online status is a single global signal, so it still applies to
+    // everyone. Read at each call, so no restart.
+    public static final StringSetting GHOST_MODE_EXCLUSIONS =
+            new FeedRuleStringSetting("ghost_mode_exclusions", true, Setting.parent(GHOST_MODE));
     public static final BooleanSetting DISABLE_ANALYTICS = new BooleanSetting("disable_analytics", FALSE);
     // Stop on-device AI profiling, in the default selection with this off. TikTok starts the
     // engine during launch, so a restart applies it.

@@ -3973,3 +3973,14 @@ Not interested in this video?	Kein Interesse an diesem Video?
 Block this creator?	Diesen Ersteller blockieren?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	Diesem Konto entfolgen?
+Excluded accounts	Ausgeschlossene Konten
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Im Geistermodus sehen diese Konten deine Story-Aufrufe, Profilbesuche, Tippstatus, LIVE-Beitritte, Likes und geteilten Links. Der Online-Status wird für dein gesamtes Konto gesendet und gilt daher weiterhin für alle. Erfordert aktivierten Geistermodus.
+An exclusion names one account, so a pattern can't be one: %1$s	Ein Ausschluss nennt ein einzelnes Konto, daher ist kein Muster erlaubt: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Ein Ausschluss erwartet einen Benutzernamen oder eine ID, keinen Anzeigenamen: %1$s
+Search excluded accounts	Ausgeschlossene Konten durchsuchen
+Add an account	Konto hinzufügen
+Add excluded account	Ausgeschlossenes Konto hinzufügen
+Enter an account handle or id	Benutzernamen oder ID eines Kontos eingeben
+That account is already in the list	Dieses Konto steht bereits in der Liste
+No accounts are excluded yet. Add a handle or user ID above.	Noch keine Konten ausgeschlossen. Füge oben einen Benutzernamen oder eine Benutzer-ID hinzu.
+No excluded accounts match this search. Clear the search to see them all.	Keine ausgeschlossenen Konten passen zu dieser Suche. Lösche die Suche, um alle zu sehen.

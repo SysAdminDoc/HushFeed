@@ -3970,3 +3970,14 @@ Not interested in this video?	Bu video maraqlı deyil?
 Block this creator?	Bu yaradıcı bloklansın?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	Bu hesabı izləmədən çıxılsın?
+Excluded accounts	İstisna edilmiş hesablar
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Xəyal rejimi bu hesabların hekayə baxışlarınızı, profil ziyarətlərinizi, yazmağınızı, CANLI qoşulmalarınızı, bəyənmələrinizi və paylaşılan keçidləri görməsinə icazə verir. Onlayn status bütün hesabınız üçün göndərilir, ona görə də hamıya şamil olunur. Xəyal rejimi aktiv olmalıdır.
+An exclusion names one account, so a pattern can't be one: %1$s	İstisna yalnız bir hesabı göstərir, ona görə də nümunə ola bilməz: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	İstisna göstərilən ad deyil, istifadəçi adı və ya ID qəbul edir: %1$s
+Search excluded accounts	İstisna edilmiş hesabları axtar
+Add an account	Hesab əlavə et
+Add excluded account	İstisna edilmiş hesab əlavə et
+Enter an account handle or id	Hesabın istifadəçi adını və ya ID-sini daxil edin
+That account is already in the list	Bu hesab artıq siyahıdadır
+No accounts are excluded yet. Add a handle or user ID above.	Hələ heç bir hesab istisna edilməyib. Yuxarıda istifadəçi adı və ya ID əlavə edin.
+No excluded accounts match this search. Clear the search to see them all.	Bu axtarışa uyğun istisna edilmiş hesab yoxdur. Hamısını görmək üçün axtarışı təmizləyin.

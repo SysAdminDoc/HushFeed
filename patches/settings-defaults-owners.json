@@ -449,7 +449,8 @@
       "GHOST_HIDE_LIVE_VIEWS",
       "GHOST_LIVE_DOUBLE_TAP",
       "GHOST_LOCAL_LIKES",
-      "GHOST_PRIVATE_LINKS"
+      "GHOST_PRIVATE_LINKS",
+      "GHOST_MODE_EXCLUSIONS"
     ],
     "Group likes per comment": [
       "BUNDLE_ACTIVITY_LIKES"

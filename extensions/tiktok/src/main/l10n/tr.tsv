@@ -3970,3 +3970,14 @@ Not interested in this video?	Bu videoyla ilgilenmiyor musun?
 Block this creator?	Bu içerik üreticisi engellensin mi?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	Bu hesabı takipten çıkmak istiyor musun?
+Excluded accounts	Hariç tutulan hesaplar
+Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.	Hayalet modu bu hesapların hikaye görüntülemelerini, profil ziyaretlerini, yazıyor durumunu, CANLI katılımlarını, beğenilerini ve paylaşılan bağlantıları görmesine izin verir. Çevrimiçi durumu tüm hesabın için gönderilir, bu yüzden herkes için geçerli kalır. Hayalet modu açık olmalıdır.
+An exclusion names one account, so a pattern can't be one: %1$s	Hariç tutma tek bir hesabı belirtir, bu yüzden desen kullanılamaz: %1$s
+An exclusion takes a handle or id, not a display name: %1$s	Hariç tutma görünen ad değil, kullanıcı adı veya kimlik gerektirir: %1$s
+Search excluded accounts	Hariç tutulan hesaplarda ara
+Add an account	Hesap ekle
+Add excluded account	Hariç tutulan hesap ekle
+Enter an account handle or id	Bir hesap kullanıcı adı veya kimliği girin
+That account is already in the list	Bu hesap zaten listede
+No accounts are excluded yet. Add a handle or user ID above.	Henüz hariç tutulan hesap yok. Yukarıdan bir kullanıcı adı veya kimlik ekleyin.
+No excluded accounts match this search. Clear the search to see them all.	Bu aramayla eşleşen hariç tutulan hesap yok. Tümünü görmek için aramayı temizleyin.

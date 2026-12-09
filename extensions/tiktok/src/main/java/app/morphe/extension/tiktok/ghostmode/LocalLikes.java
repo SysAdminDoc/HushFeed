@@ -136,7 +136,8 @@ public final class LocalLikes {
             load();
             String key = key(account, aid);
             if ("1".equals(type)) {
-                Object response = GhostMode.keepLike(on) ? response(interceptor, request) : null;
+                boolean keepLocally = on && !GhostModeExclusions.isPostExcluded(aid);
+                Object response = GhostMode.keepLike(keepLocally) ? response(interceptor, request) : null;
                 // The like goes out when there's no answer to give it.
                 if (response == null) {
                     // TikTok gets this like, so it isn't one to keep here any more.
@@ -196,6 +197,8 @@ public final class LocalLikes {
             String aid = ((Aweme) aweme).getAid();
             if (aid == null || aid.isEmpty()) return;
             if (value != 0) {
+                GhostModeExclusions.rememberAweme(aweme);
+                if (GhostModeExclusions.isExcluded(aweme)) return;
                 noteDetails(aid, aweme);
                 KeptLikesTab.remember(aid, aweme);
                 return;

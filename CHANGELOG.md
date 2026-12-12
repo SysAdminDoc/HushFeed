@@ -6,6 +6,9 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* Built against Morphe patcher 2.9.0, the one Morphe Manager 2.11.0 and morphe-desktop 2.7.0 ship. Bundles from here on need Manager 2.11.0 or newer.
+* **Tooling:** the Gradle wrapper moves to 9.9.4, with its distribution checksum pinned.
+
 * New `Ask before Not interested, Unfollow and Block` switch on the Feed screen page. With it on, a short sheet asks if you're sure before Not interested, an unfollow or a block goes through, and Cancel sends nothing. It covers Hushfeed's own Not interested and Block buttons, Not interested in TikTok's share and long press menu, and TikTok's Following button when it would unfollow. It starts off and needs `Confirm feed interactions` patched (#639).
 * New `Hide the Create a story page` switch on the Inbox page. When you swipe through stories full screen, TikTok can add a page after the last one asking you to post your own. With this on that page doesn't come. It takes effect after TikTok restarts (#449).
 * `Show the LIVE itself, not its highlight` has a LIVE in the feed play what's on the stream right now. Some LIVEs play a highlight TikTok picked from earlier in the stream instead, with a label over it, until you open them. The switch starts off and sits under `Hide the summary on LIVE previews` in Hushfeed settings > Playback, with `LIVE controls` patched. Pausing Hushfeed brings the highlights back (#625).

@@ -2245,6 +2245,79 @@ public final class VideoOverlayHider {
         return true;
     }
 
+    /** How far up from the caption its frame may be: 47.9.3 and 48.1.3 put it five groups up. */
+    private static final int CAPTION_FRAME_DEPTH = 6;
+
+    /**
+     * The caption sits deep in a frame of its own in the cell's info column, and the frame keeps
+     * its size with the caption gone: the height TikTok gave it for the caption's text, and the
+     * margin that keeps the caption off the progress bar. With the caption hidden that was all
+     * left standing as a gap between the creator's row and the progress bar (#652). A post with
+     * no caption has TikTok hide that frame itself, so while this class hides the caption and
+     * nothing else in its frame shows, the frame goes too, and comes back with the caption. The
+     * frame is the highest group above the caption holding nothing else that shows; it never
+     * reaches the cell or a group with anything else in sight. A frame taken earlier that now
+     * holds something else, a translate button TikTok added, comes back.
+     */
+    static void hideCaptionFrame(View caption, boolean hidden) {
+        View frame = hidden && HIDDEN_HERE.containsKey(caption) ? captionFrame(caption) : null;
+        if (!CAPTION_FRAMES.isEmpty()) {
+            for (android.view.ViewParent parent = caption.getParent(); parent instanceof View; parent = parent.getParent()) {
+                if (parent != frame && CAPTION_FRAMES.remove(parent) != null) setHidden((View) parent, false);
+            }
+        }
+        if (frame == null) return;
+        setHidden(frame, true);
+        if (HIDDEN_HERE.containsKey(frame)) CAPTION_FRAMES.put(frame, Boolean.TRUE);
+    }
+
+    private static View captionFrame(View caption) {
+        int cellId = RESOURCE_IDS.resolve(caption.getResources(), caption.getContext().getPackageName(),
+                CELL_ROOT_ID, false);
+        View frame = null;
+        View child = caption;
+        android.view.ViewParent parent = caption.getParent();
+        for (int depth = 0; depth < CAPTION_FRAME_DEPTH && parent instanceof ViewGroup; depth++) {
+            ViewGroup group = (ViewGroup) parent;
+            if (cellId != 0 && group.getId() == cellId) break;
+            if (!onlyShows(group, child)) break;
+            frame = group;
+            child = group;
+            parent = group.getParent();
+        }
+        return frame != null && frame.getParent() instanceof ViewGroup ? frame : null;
+    }
+
+    /** Caption frames hideCaptionFrame took away, so only those come back with the caption. */
+    private static final Map<View, Boolean> CAPTION_FRAMES = new WeakHashMap<>();
+
+    /** Whether nothing in {@code group} besides {@code kept} shows. */
+    private static boolean onlyShows(ViewGroup group, View kept) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child != kept && !showsNothing(child)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * A view that isn't showing, a plain spacer with nothing to draw, or a group of only those.
+     * TikTok's caption layout ends in such a spacer, there to keep room for "less" under an
+     * opened caption.
+     */
+    private static boolean showsNothing(View view) {
+        if (view.getVisibility() != View.VISIBLE) return true;
+        if (view.getBackground() != null) return false;
+        if (view instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (!showsNothing(group.getChildAt(i))) return false;
+            }
+            return true;
+        }
+        return view.getClass() == View.class || view instanceof android.widget.Space;
+    }
+
     /**
      * The views whose parents all show. A video opened from search plays in the main activity
      * with the For You pager still in the tree behind it, gone, and that pager's caption ran to
@@ -2738,6 +2811,9 @@ public final class VideoOverlayHider {
                     } else if (target == MUSIC_TARGET) {
                         setHidden(view, wanted);
                         squeezeMusicWrapper(view, wanted);
+                    } else if (target == CAPTION_TARGET) {
+                        setHidden(view, wanted);
+                        hideCaptionFrame(view, wanted);
                     } else setHidden(view, wanted);
                 }
             // A survey is content TikTok inserts only on selected posts. Its absence from an

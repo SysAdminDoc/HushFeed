@@ -87,6 +87,7 @@ Every Hushfeed release, newest first.
 * `Open TikTok on` Following works again when TikTok had been closed in the background. Android hands a restarted TikTok the tab it was on before, and Hushfeed went along with that, so a phone that's short on memory mostly opened on For You (#622).
 * `Hide TikTok Shop` now hides For You videos that sell a Shop product, the ones with a product card showing the price, how many sold and a coupon to claim. The switch only knew Shop ads and selling LIVEs, and the card isn't one of the shop buttons under a caption, so those videos stayed (#642).
 * On a tablet, `Glass lens on the current tab` without `Floating bottom bar` stays over the tabs on Inbox, Profile and TikTok's other pages. TikTok keeps the tabs in a group in the middle of the bar there, and with `Slide across the tabs` a finger could drag the lens out into the empty sides, over no tab (#567).
+* With `Hide the caption` on, the creator's name no longer sits above an empty gap over the progress bar. The caption's frame kept its height and the space under it after the caption went. The frame goes with the caption now, the way it does on a video with no caption, and stays when TikTok shows something else in it, like See translation (#652).
 
 ### Build
 

@@ -18,20 +18,20 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * TikTok's own sticker sets in the sticker panel of comments and chats (#640).
  *
- * <p>The panel's curated sets section lists the sets you made, the ones you added from other
- * people, and the ones TikTok puts there itself. A set's page greys out Add and Remove for a
- * curated set that you didn't add and nobody made, which is how TikTok's own sets stay on the
- * panel. The patch hands the section's list here before the panel's view model builds its
- * cells, and with the switch on those sets are left out. Nothing goes to TikTok, so the sets
- * are back the next time the panel opens with the switch off.
+ * <p>The panel gets the account's sets as one list and splits it: curated sets (setKind 1) go to
+ * the curated sets section, the rest to the sticker sets section. Between them they hold the sets
+ * you made, the ones you added from other people, and the ones TikTok puts there itself. A set's
+ * page greys out Add and Remove for a set that you didn't add and nobody made, which is how
+ * TikTok's own sets stay on the panel. On TikTok 48.2.1 those come in the sticker sets half, so
+ * the patch hands the whole list here before the split, and with the switch on those sets are
+ * left out of both sections. Nothing goes to TikTok, so the sets are back the next time the panel
+ * opens with the switch off.
  *
  * <p>StickerSetInfo is read with Gson, so its fields keep their names. A set this can't read is
  * kept.
  */
 @SuppressWarnings("unused")
 public final class StickerSets {
-    /** StickerSetInfo's setKind for a curated set. */
-    static final int CURATED = 1;
     private static final String FAMILY = "sticker sets";
     private static final Field ABSENT;
     private static final Map<String, Field> FIELDS = new ConcurrentHashMap<>();
@@ -49,14 +49,14 @@ public final class StickerSets {
     private StickerSets() {}
 
     /**
-     * The curated sets the sticker panel should show: all of {@code sets}, or with the switch on,
-     * all but TikTok's own. The list TikTok passed is returned when nothing is left out.
+     * The sets the sticker panel should show: all of {@code sets}, or with the switch on, all but
+     * TikTok's own. The list TikTok passed is returned when nothing is left out.
      */
     public static List<?> panelSets(List<?> sets) {
-        if (sets == null || sets.isEmpty()) return sets;
+        if (sets == null) return null;
         boolean hide = Settings.HIDE_TIKTOK_STICKER_SETS.get();
-        HookStatus.bound(FAMILY, hide ? "curated sets filtered" : "curated sets left");
-        if (!hide) return sets;
+        HookStatus.bound(FAMILY, hide ? "panel sets filtered" : "panel sets left");
+        if (!hide || sets.isEmpty()) return sets;
         ArrayList<Object> kept = new ArrayList<>(sets.size());
         for (Object set : sets) {
             boolean tikToks = isTikToksOwn(set);
@@ -67,19 +67,24 @@ public final class StickerSets {
     }
 
     /**
-     * Whether {@code set} is one of TikTok's own: a curated set you didn't add, with no author
-     * and no creator. A set someone made, or one tied to a creator's subscription, is never one.
+     * Whether {@code set} is one of TikTok's own: a set you didn't add, with no author and no
+     * creator, curated or not. A set someone made, or one tied to a creator's subscription, is
+     * never one. A set whose class has no setKind isn't a StickerSetInfo this knows, so it stays.
      */
     static boolean isTikToksOwn(Object set) {
-        if (set == null) return false;
-        Object kind = read(set, "setKind");
-        if (!(kind instanceof Integer) || (Integer) kind != CURATED) return false;
+        if (set == null || !has(set, "setKind")) return false;
         if (Boolean.TRUE.equals(read(set, "viewerHasAdded"))) return false;
         Object tier = read(set, "tierId");
         if (tier instanceof String && !((String) tier).isEmpty()) return false;
         if (isPerson(read(set, "authorUid"))) return false;
         Object creator = read(set, "creatorUserInfo");
         return creator == null || !isPerson(read(creator, "uid"));
+    }
+
+    /** Whether the set's class has the field at all, whatever it holds. */
+    private static boolean has(Object owner, String name) {
+        read(owner, name);
+        return FIELDS.get(owner.getClass().getName() + '#' + name) != ABSENT;
     }
 
     private static boolean isPerson(Object uid) {
@@ -127,7 +132,8 @@ public final class StickerSets {
         if (!NOTED.add(id + (tikToks ? ":hid" : ":kept"))) return;
         Logger.printDebug(() -> "Sticker sets: " + (tikToks ? "hid " : "kept ") + id + " \"" + read(set, "name")
                 + "\" kind=" + read(set, "setKind") + " added=" + read(set, "viewerHasAdded")
-                + " author=" + read(set, "authorUid") + " creator=" + creatorUid(set));
+                + " author=" + read(set, "authorUid") + " creator=" + creatorUid(set)
+                + " type=" + read(set, "stickerType") + " status=" + read(set, "setStatus"));
     }
 
     private static Object creatorUid(Object set) {

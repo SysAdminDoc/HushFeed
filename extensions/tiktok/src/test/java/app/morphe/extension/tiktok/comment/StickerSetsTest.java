@@ -34,14 +34,17 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * TikTok's own sticker sets in the sticker panel (#640): with the switch on the curated sets
- * section loses the sets nobody made and you didn't add, and keeps every set a person made,
- * added or subscribed to. The fake sets carry StickerSetInfo's field names, which Gson keeps.
+ * TikTok's own sticker sets in the sticker panel (#640): with the switch on the panel's sets lose
+ * the ones nobody made and you didn't add, in the curated sets section and the sticker sets
+ * section alike, and keep every set a person made, added or subscribed to. The fake sets carry
+ * StickerSetInfo's field names, which Gson keeps.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class StickerSetsTest {
     private static final String TITLE = "Hide TikTok's sticker sets";
+    /** StickerSetInfo's setKind for a curated set; every other kind goes to the sticker sets section. */
+    private static final int CURATED = 1;
 
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -54,6 +57,8 @@ public class StickerSetsTest {
         Long authorUid;
         FakeCreator creatorUserInfo;
         String tierId;
+        Integer stickerType;
+        Integer setStatus;
 
         FakeSet(long id, Integer kind) {
             setId = id;
@@ -91,11 +96,11 @@ public class StickerSetsTest {
     }
 
     private static FakeSet tikToks(long id) {
-        return new FakeSet(id, StickerSets.CURATED);
+        return new FakeSet(id, CURATED);
     }
 
     private static FakeSet madeBy(long id, long author) {
-        FakeSet set = new FakeSet(id, StickerSets.CURATED);
+        FakeSet set = new FakeSet(id, CURATED);
         set.authorUid = author;
         return set;
     }
@@ -125,10 +130,29 @@ public class StickerSetsTest {
         assertEquals("TikTok's list is left as it was", 6, sets.size());
     }
 
-    @Test public void onlyCuratedSetsCanBeTikToks() {
+    /**
+     * TikTok 48.2.1 puts its own sets in the sticker sets section, not the curated one (the S22's
+     * "Frog" and "The unbearable gang" on an account with no sets of its own), so a set nobody
+     * made goes whatever its kind, and one a person made stays whatever its kind.
+     */
+    @Test public void setsOutsideTheCuratedSectionNobodyMadeAreTikToksToo() {
         Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
-        List<FakeSet> sets = Arrays.asList(new FakeSet(1, null), new FakeSet(2, 0), new FakeSet(3, 2));
-        assertSame(sets, StickerSets.panelSets(sets));
+        FakeSet noKind = new FakeSet(1, null);
+        FakeSet unknownKind = new FakeSet(2, 0);
+        FakeSet otherKind = new FakeSet(3, 2);
+        FakeSet madeUnknown = new FakeSet(4, 0);
+        madeUnknown.authorUid = 42L;
+        FakeSet addedUnknown = new FakeSet(5, null);
+        addedUnknown.viewerHasAdded = true;
+        List<FakeSet> sets = Arrays.asList(noKind, unknownKind, otherKind, madeUnknown, addedUnknown);
+
+        assertEquals(Arrays.asList(madeUnknown, addedUnknown), StickerSets.panelSets(sets));
+    }
+
+    @Test public void theHookReportsEvenAnEmptyList() {
+        StickerSets.panelSets(Collections.emptyList());
+        String report = String.join(" ", HookStatus.report());
+        assertTrue("the panel was reached, so HOOK STATUS says so: " + report, report.contains("sticker sets"));
     }
 
     @Test public void aCreatorOrAuthorWithNoRealIdIsNobody() {

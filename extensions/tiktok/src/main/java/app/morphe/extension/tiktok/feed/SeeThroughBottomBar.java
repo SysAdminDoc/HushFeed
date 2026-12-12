@@ -61,8 +61,25 @@ public final class SeeThroughBottomBar {
 
     /** The clear stand-in, told apart from anything TikTok sets by its class. */
     private static final class ClearBackground extends ColorDrawable {
+        /** The color {@link #fillUnder} filled it, 0 for none, and the alpha the bar's fade gave it. */
+        private int filled, fade = 255;
+
         ClearBackground() {
             super(Color.TRANSPARENT);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            fade = alpha;
+            super.setAlpha(alpha);
+        }
+
+        /** Fills it {@code color}, or with 0 makes it clear again, keeping the fade (#582). */
+        void fill(int color) {
+            if (filled == color) return;
+            filled = color;
+            setColor(color);
+            super.setAlpha(fade);
         }
     }
 
@@ -176,6 +193,26 @@ public final class SeeThroughBottomBar {
     static void paintRiseStrip(View bar, boolean paint) {
         if (bar == null || !(bar.getBackground() instanceof FloatingBackground)) return;
         ((FloatingBackground) bar.getBackground()).setStrip(paint ? stripColor(bar) : 0);
+    }
+
+    /**
+     * TikTok lays the user's own profile out to run on under the bar, so with the bar see-through
+     * its grid showed under the tabs and around the pill as though Pages under the bar were on,
+     * with that switch off (#582). With {@code fill} the bar is filled the color around it
+     * ({@link #stripColor}), under the pill or as the clear bar, so the page stops at the bar the
+     * way other pages do. Without it, the bar is clear again.
+     */
+    static void fillUnder(View bar, boolean fill) {
+        if (bar == null) return;
+        Drawable background = bar.getBackground();
+        int color = fill ? stripColor(bar) : 0;
+        if (background instanceof FloatingBackground) {
+            ((FloatingBackground) background).setFill(color);
+        } else if (background instanceof ClearBackground) {
+            ((ClearBackground) background).fill(color);
+        } else if (background instanceof ColorLensBackground && ((ColorLensBackground) background).clear) {
+            ((ColorLensBackground) background).fill(color);
+        }
     }
 
     /**
@@ -494,6 +531,11 @@ public final class SeeThroughBottomBar {
          * clear over the video ({@link #paintRiseStrip}, #436).
          */
         private int strip;
+        /**
+         * The color the whole bar is filled under the pill, the strip it stands in included, or 0
+         * for none ({@link #fillUnder}, #582).
+         */
+        private int fill;
         private final Paint stripPaint = new Paint();
         private final FrameWatch watch = new FrameWatch(this::beforeFrame);
 
@@ -560,7 +602,10 @@ public final class SeeThroughBottomBar {
                 followTabs(bar);
             }
             Rect bounds = getBounds();
-            if (strip != 0 && pillRect.top < bounds.top) {
+            if (fill != 0) {
+                stripPaint.setColor(fill);
+                canvas.drawRect(bounds.left, Math.min(pillRect.top, bounds.top), bounds.right, bounds.bottom, stripPaint);
+            } else if (strip != 0 && pillRect.top < bounds.top) {
                 stripPaint.setColor(strip);
                 canvas.drawRect(bounds.left, pillRect.top, bounds.right, bounds.top, stripPaint);
             }
@@ -599,6 +644,16 @@ public final class SeeThroughBottomBar {
 
         int strip() {
             return strip;
+        }
+
+        void setFill(int color) {
+            if (fill == color) return;
+            fill = color;
+            invalidateSelf();
+        }
+
+        int fill() {
+            return fill;
         }
 
         /**
@@ -1604,6 +1659,17 @@ public final class SeeThroughBottomBar {
         public void setAlpha(int alpha) {
             fade = alpha;
             super.setAlpha(alpha);
+        }
+
+        /** The color {@link #fillUnder} filled the clear one, 0 for none. */
+        private int filled;
+
+        /** Fills the clear one {@code color}, or with 0 makes it clear again, keeping the fade (#582). */
+        void fill(int color) {
+            if (filled == color) return;
+            filled = color;
+            setColor(color);
+            super.setAlpha(fade);
         }
 
         /** Never transparent: the lens still draws over a clear color. */

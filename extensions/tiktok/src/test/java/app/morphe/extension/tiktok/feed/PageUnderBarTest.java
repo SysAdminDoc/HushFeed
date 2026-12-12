@@ -478,6 +478,53 @@ public class PageUnderBarTest {
     }
 
     /**
+     * The same profile with the bar see-through: its grid showed under the tabs and around the
+     * pill as though Pages under the bar were on, with the switch off (#582). Off, the bar is
+     * filled the color around it, pill or clear bar, so the grid stops at the bar the way other
+     * pages do. On, the grid runs on under the tabs.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aPageThatRunsUnderTheBarByItselfStaysBehindTheBarWithTheSwitchOff() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Window window = new Window(activity);
+            FrameLayout page = window.page(activity, 0);
+            ScrollView grid = list(activity, new View[1]);
+            grid.getChildAt(0).setBackgroundColor(Color.RED);
+            page.addView(grid, new FrameLayout.LayoutParams(MATCH, MATCH));
+            window.show(activity);
+
+            window.settle(activity);
+            int rise = window.rise();
+            assertTrue(rise > 0);
+            int barTop = window.bar.getTop();
+            int middle = barTop + BAR / 2;
+            assertEquals("the grid shows beside the pill with Pages under the bar off", Color.BLACK,
+                    pixel(window, 4, middle));
+            assertEquals("the grid shows in the strip the pill stands in", Color.BLACK,
+                    pixel(window, 4, barTop - rise / 2));
+            assertEquals("the grid above the pill is covered", Color.RED, pixel(window, 4, barTop - rise - 4));
+
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+            window.settle(activity);
+            assertEquals("the grid doesn't run on under the tabs with the switch on", Color.RED,
+                    pixel(window, 4, middle));
+            assertEquals(Color.RED, pixel(window, 4, barTop - rise / 2));
+
+            // The clear bar with no pill does the same.
+            Settings.FLOATING_BOTTOM_BAR.save(false);
+            window.settle(activity);
+            assertEquals(Color.RED, pixel(window, 4, middle));
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(false);
+            window.settle(activity);
+            assertEquals("the grid shows through the clear bar with Pages under the bar off", Color.BLACK,
+                    pixel(window, 4, middle));
+        }
+    }
+
+    /**
      * Turning Pages under the bar off in Hushfeed's settings and coming back lays nothing out, so
      * the page stayed under the bar until something moved (#582). Coming back is a pass of its own.
      */

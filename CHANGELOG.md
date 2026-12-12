@@ -92,6 +92,7 @@ Every Hushfeed release, newest first.
 * `Backdrop behind video text` now puts its band behind the country and date line under the caption too (#652).
 * A long country name no longer pushes the date off the line under the caption. The country gets cut short with an ellipsis instead, so the date always shows (#652).
 * The `Floating bottom bar` pill keeps its rounded top on phones and tablets where TikTok puts the bar in a box of its own height, or under a padded edge. The part of the pill that stands above the bar was cut off there, so its top looked shaved flat (#646).
+* With `Pages under the bar` off, your own profile's grid no longer shows through the see-through bar or around the floating pill. TikTok lays that page out under the bar by itself, so it looked like the switch was on. The bar is now filled with the color around it there, the way other pages end at the bar (#582).
 
 ### Build
 

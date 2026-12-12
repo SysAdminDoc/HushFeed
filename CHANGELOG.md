@@ -102,6 +102,7 @@ Every Hushfeed release, newest first.
 * `Swipe alerts away sideways` works on the banners TikTok slides in over the app. TikTok's own swipe up grabbed the finger as soon as it moved a hair up or down, and a sideways swipe always wobbles a little first, so the banner never moved. Now the first real move decides, and a sideways one is Hushfeed's (#577).
 * The picture you set for someone in `Edit on this phone` now shows at the top of a chat with someone who blocked you, where TikTok put its "Account not found" picture. The bar over a video they sent you shows your picture and name for them too, and its "Message" box uses that name (#599).
 * Comments you stretch with the expand button now reach right up to the status bar, with no strip of video left above them. `Open the comments at full height` goes all the way up as well. It used to stop short of the status bar by the height of the navigation bar (#556).
+* After you pick a comment sort like Most recent or With media, the longer title and its sort arrow no longer slide under the expand button in the comments. The arrow stays where you can tap it, so you can open the sort menu again and switch back (#449).
 
 ### Build
 

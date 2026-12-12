@@ -4,12 +4,18 @@
  */
 package app.morphe.extension.tiktok.comment;
 
+import android.os.Build;
+import android.text.Layout;
+import android.text.TextUtils;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
@@ -50,6 +56,9 @@ import java.util.WeakHashMap;
  * where the expand button starts, so it covers translate from outside the expand button's row.
  * Its end margin grows the way a banner holder's does (HolderFit), which puts it to the start of
  * the translate icon.
+ *
+ * <p>And they keep the bar's title, with the arrow that opens the sort menu from it, out from
+ * under the expand button (#449, TitleFit).
  */
 public final class CommentHeaderButtons {
     /**
@@ -280,6 +289,204 @@ public final class CommentHeaderButtons {
     }
 
     /**
+     * The bar's title row (48.2.1's aid layout): a row as wide as the bar that centers the
+     * "N comments" title and, where the sort menu opens from the title, the small arrow beside
+     * it. TikTok lays its buttons over the row and sizes nothing in it around the expand button,
+     * so a longer title (a sort picked: Most recent comments, With media) ran under the expand
+     * chevron, and the arrow under the chevron took no taps (#449). While the expand button shows
+     * and the row's content would cross the start of the first button, the row's end padding
+     * grows to that button and the content centers in the room that is left. A title too long
+     * even for that room gives up the width it is over by, on one line with an ellipsis, so the
+     * arrow stays in reach. TikTok's padding, weights and lines come back once the content fits,
+     * the expand button goes, Hushfeed is paused or the panel detaches. A row whose title TikTok
+     * already sizes by weight (the title panel's) is left as it is.
+     */
+    private static final class TitleFit {
+        /** A view given a weight so it shrinks, and the weight TikTok had on it. */
+        private static final class Squeezed {
+            final WeakReference<View> view;
+            final float tiktoks;
+
+            Squeezed(View view, float tiktoks) {
+                this.view = new WeakReference<>(view);
+                this.tiktoks = tiktoks;
+            }
+        }
+
+        WeakReference<LinearLayout> row;
+        boolean searched;
+        int tiktoks, written = -1;
+        final List<Squeezed> squeezed = new ArrayList<>();
+        /** The title put on one line, with the lines, height and ellipsis TikTok had on it. */
+        WeakReference<TextView> shortened;
+        int maxLines, maxHeight;
+        TextUtils.TruncateAt ellipsize;
+
+        void apply(View bar, View expand, View icon) {
+            LinearLayout titleRow = row == null ? null : row.get();
+            if (titleRow == null && !searched && bar.isAttachedToWindow()) {
+                searched = true;
+                titleRow = titleRowOf(bar);
+                row = titleRow == null ? null : new WeakReference<>(titleRow);
+            }
+            if (titleRow == null) return;
+            TextView title = titleOf(titleRow);
+            int current = titleRow.getPaddingEnd();
+            // A padding other than the last one written here is TikTok's (or the first look).
+            if (current != written) tiktoks = current;
+            int target = tiktoks;
+            boolean squeeze = false;
+            View stop = icon != null ? icon : expand;
+            if (!Setting.isPaused() && title != null && (!squeezed.isEmpty() || !sizedByWeight(title))
+                    && expand != null && expand.isShown() && stop.isShown()
+                    && titleRow.isShown() && titleRow.getWidth() > 0) {
+                int[] at = new int[2], stopAt = new int[2];
+                titleRow.getLocationInWindow(at);
+                stop.getLocationInWindow(stopAt);
+                boolean sameBand = at[1] < stopAt[1] + stop.getHeight() && stopAt[1] < at[1] + titleRow.getHeight();
+                int width = titleRow.getWidth();
+                // The room from the row's start edge to the start of the button.
+                int room = titleRow.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL
+                        ? at[0] + width - (stopAt[0] + stop.getWidth())
+                        : stopAt[0] - at[0];
+                if (sameBand && room > 0 && room < width) {
+                    int start = titleRow.getPaddingStart();
+                    int content = contentWidth(titleRow, title);
+                    // Where the content ends as TikTok lays it out, from the row's start edge.
+                    int end = centers(titleRow)
+                            ? start + (width - start - tiktoks + content + 1) / 2
+                            : start + content;
+                    if (end > room) {
+                        target = Math.max(tiktoks, width - room);
+                        squeeze = content > room - start;
+                    }
+                }
+            }
+            if (target != current) {
+                titleRow.setPaddingRelative(titleRow.getPaddingStart(), titleRow.getPaddingTop(),
+                        target, titleRow.getPaddingBottom());
+                written = target;
+            }
+            if (squeeze) squeeze(titleRow, title);
+            else release();
+        }
+
+        /** The title, and the holder TikTok may wrap it and the arrow in, shrink by weight. */
+        private void squeeze(LinearLayout titleRow, TextView title) {
+            if (!squeezed.isEmpty()) return;
+            View view = title;
+            while (view != null && view != titleRow) {
+                if (view.getLayoutParams() instanceof LinearLayout.LayoutParams) {
+                    LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) view.getLayoutParams();
+                    squeezed.add(new Squeezed(view, params.weight));
+                    params.weight = 1f;
+                    view.setLayoutParams(params);
+                }
+                view = view.getParent() instanceof View ? (View) view.getParent() : null;
+            }
+            shortened = new WeakReference<>(title);
+            maxLines = title.getMaxLines();
+            maxHeight = title.getMaxHeight();
+            ellipsize = title.getEllipsize();
+            title.setMaxLines(1);
+            title.setEllipsize(TextUtils.TruncateAt.END);
+        }
+
+        private void release() {
+            for (Squeezed one : squeezed) {
+                View view = one.view.get();
+                if (view == null || !(view.getLayoutParams() instanceof LinearLayout.LayoutParams)) continue;
+                LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) view.getLayoutParams();
+                if (params.weight != 1f) continue;
+                params.weight = one.tiktoks;
+                view.setLayoutParams(params);
+            }
+            squeezed.clear();
+            TextView title = shortened == null ? null : shortened.get();
+            if (title != null) {
+                if (maxLines > 0) title.setMaxLines(maxLines);
+                else title.setMaxHeight(maxHeight);
+                title.setEllipsize(ellipsize);
+            }
+            shortened = null;
+        }
+
+        void restore() {
+            LinearLayout titleRow = row == null ? null : row.get();
+            if (written >= 0 && titleRow != null && titleRow.getPaddingEnd() == written) {
+                titleRow.setPaddingRelative(titleRow.getPaddingStart(), titleRow.getPaddingTop(),
+                        tiktoks, titleRow.getPaddingBottom());
+            }
+            written = -1;
+            release();
+        }
+
+        void forget() {
+            searched = false;
+        }
+    }
+
+    /** The bar's title row: its first child that lies flat and starts with the title. */
+    static LinearLayout titleRowOf(View bar) {
+        if (!(bar instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) bar;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child instanceof LinearLayout && ((LinearLayout) child).getOrientation() == LinearLayout.HORIZONTAL
+                    && titleOf((LinearLayout) child) != null) return (LinearLayout) child;
+        }
+        return null;
+    }
+
+    /** The title a row starts with: straight in the row, or first in the holder TikTok wraps it in. */
+    static TextView titleOf(LinearLayout row) {
+        if (row.getChildCount() == 0) return null;
+        View first = row.getChildAt(0);
+        if (first instanceof TextView) return (TextView) first;
+        if (first instanceof LinearLayout && ((LinearLayout) first).getChildCount() > 0
+                && ((LinearLayout) first).getChildAt(0) instanceof TextView) {
+            return (TextView) ((LinearLayout) first).getChildAt(0);
+        }
+        return null;
+    }
+
+    private static boolean sizedByWeight(TextView title) {
+        return title.getLayoutParams() instanceof LinearLayout.LayoutParams
+                && ((LinearLayout.LayoutParams) title.getLayoutParams()).weight > 0;
+    }
+
+    /** Whether a row centers its content. Below API 24 a row can't be asked, and TikTok's centers. */
+    private static boolean centers(LinearLayout row) {
+        if (Build.VERSION.SDK_INT < 24) return true;
+        return (row.getGravity() & Gravity.HORIZONTAL_GRAVITY_MASK) == Gravity.CENTER_HORIZONTAL;
+    }
+
+    /**
+     * How wide a title row's content is with nothing holding the title in: the title's whole text
+     * with its padding, plus every other view that shows, at the width it has, and their margins.
+     */
+    static int contentWidth(ViewGroup group, TextView title) {
+        int width = 0;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() == View.GONE) continue;
+            if (child.getLayoutParams() instanceof ViewGroup.MarginLayoutParams) {
+                ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) child.getLayoutParams();
+                width += params.leftMargin + params.rightMargin;
+            }
+            if (child == title) {
+                width += (int) Math.ceil(Layout.getDesiredWidth(title.getText(), title.getPaint()))
+                        + title.getCompoundPaddingLeft() + title.getCompoundPaddingRight();
+            } else if (child instanceof ViewGroup && title.getParent() == child) {
+                width += child.getPaddingLeft() + child.getPaddingRight() + contentWidth((ViewGroup) child, title);
+            } else {
+                width += child.getWidth();
+            }
+        }
+        return width;
+    }
+
+    /**
      * The icons the expand button's row lays out to the start of that button: the translate icons
      * and, on 48.2.1, the comment filter icon, all with TikTok's same rule and margin, so two that
      * show at once sit on one spot. Each icon that shows is laid out to the start of the one that
@@ -414,6 +621,7 @@ public final class CommentHeaderButtons {
                 new HolderFit(HolderFit.SUGGESTION),
                 new HolderFit(HolderFit.FILTER),
         };
+        final TitleFit titleFit = new TitleFit();
         ViewTreeObserver observer;
 
         Binding(View view) {
@@ -442,12 +650,14 @@ public final class CommentHeaderButtons {
                 View icon = rowIcon(expand);
                 bannerFit.apply(expand, icon);
                 for (HolderFit fit : holderFits) fit.apply(view, icon);
+                titleFit.apply(view, expand, icon);
             } catch (Exception error) {
                 unwatch();
                 for (Button button : buttons) button.restore();
                 iconLine.restore();
                 bannerFit.restore();
                 for (HolderFit fit : holderFits) fit.restore();
+                titleFit.restore();
                 Logger.printException(() -> "Could not hide a comment header button", error);
             }
         }
@@ -457,6 +667,7 @@ public final class CommentHeaderButtons {
         @Override public void onViewAttachedToWindow(View view) {
             for (Button button : buttons) button.forget();
             for (HolderFit fit : holderFits) fit.forget();
+            titleFit.forget();
             watch();
             view.post(this);
         }
@@ -468,6 +679,7 @@ public final class CommentHeaderButtons {
             iconLine.restore();
             bannerFit.restore();
             for (HolderFit fit : holderFits) fit.restore();
+            titleFit.restore();
         }
     }
 }

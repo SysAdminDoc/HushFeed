@@ -5,12 +5,15 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Activity;
 import android.os.Looper;
+import android.text.Layout;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
+import android.widget.TextView;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -566,6 +569,264 @@ public class CommentHeaderButtonsTest {
 
             ((ViewGroup) header.bar.getParent()).removeView(header.bar);
             assertEquals("detached, the filter has TikTok's margin", 0, header.titleFilterMargin());
+        }
+    }
+
+    /**
+     * TikTok's regular bar (48.2.1's aid layout): a frame holding the title row, as wide as the
+     * bar and centering the "N comments" title and the small arrow that opens the sort menu, with
+     * the button row laid over it. The close X sits at the end, the expand chevron to its start,
+     * and to the chevron's start the translate icon, hidden until a test shows it.
+     */
+    private static final class TitleBar {
+        static final int WIDTH = 480;
+        static final int ARROW = 20;
+        /** Where the chevron starts (480 less the 40 px X, a 20 px gap and its own 40 px). */
+        static final int EXPAND_START = 380;
+        /** Where the translate icon starts: a 14 px gap and its own 44 px before the chevron. */
+        static final int TRANSLATE_START = 322;
+        final FrameLayout container, bar;
+        final LinearLayout titleRow;
+        final TextView title;
+        final ImageView arrow, closeButton, expandButton, translate;
+
+        TitleBar(Activity activity) {
+            this(activity, false);
+        }
+
+        /** [wrapped] puts the title and the arrow in a holder of their own, as TikTok's newer bind does. */
+        TitleBar(Activity activity, boolean wrapped) {
+            container = new FrameLayout(activity);
+            bar = new FrameLayout(activity);
+            titleRow = new LinearLayout(activity);
+            titleRow.setGravity(Gravity.CENTER);
+            title = new TextView(activity);
+            title.setText("9 comments");
+            arrow = new ImageView(activity);
+            LinearLayout holder = titleRow;
+            if (wrapped) {
+                holder = new LinearLayout(activity);
+                holder.setGravity(Gravity.CENTER);
+                titleRow.addView(holder, new LinearLayout.LayoutParams(-2, -2));
+            }
+            holder.addView(title, new LinearLayout.LayoutParams(-2, 44));
+            holder.addView(arrow, new LinearLayout.LayoutParams(ARROW, 44));
+            bar.addView(titleRow, new FrameLayout.LayoutParams(-1, 44));
+            RelativeLayout row = new RelativeLayout(activity);
+            closeButton = new ImageView(activity);
+            closeButton.setId(View.generateViewId());
+            RelativeLayout.LayoutParams close = new RelativeLayout.LayoutParams(40, 40);
+            close.addRule(RelativeLayout.ALIGN_PARENT_END);
+            row.addView(closeButton, close);
+            expandButton = new ImageView(activity);
+            expandButton.setId(View.generateViewId());
+            RelativeLayout.LayoutParams expand = new RelativeLayout.LayoutParams(40, 40);
+            expand.addRule(RelativeLayout.START_OF, closeButton.getId());
+            expand.setMarginEnd(20);
+            row.addView(expandButton, expand);
+            translate = new ImageView(activity);
+            translate.setId(View.generateViewId());
+            translate.setVisibility(View.GONE);
+            RelativeLayout.LayoutParams beside = new RelativeLayout.LayoutParams(44, 44);
+            beside.addRule(RelativeLayout.START_OF, expandButton.getId());
+            beside.setMarginEnd(14);
+            row.addView(translate, beside);
+            bar.addView(row, new FrameLayout.LayoutParams(-1, 44));
+            container.addView(bar, new FrameLayout.LayoutParams(-1, 44));
+            activity.setContentView(container);
+            CommentHeaderButtons.resolveForTests(CommentHeaderButtons.CLOSE_BUTTON_ID, closeButton.getId());
+            CommentHeaderButtons.resolveForTests(CommentHeaderButtons.EXPAND_BUTTON_ID, expandButton.getId());
+            CommentHeaderButtons.resolveForTests(CommentHeaderButtons.SUGGESTION_HOLDER_ID, View.generateViewId());
+            CommentHeaderButtons.resolveForTests(CommentHeaderButtons.TOP_BAR_HOLDER_ID, View.generateViewId());
+            CommentHeaderButtons.resolveForTests(CommentHeaderButtons.FILTER_ICON_ID, View.generateViewId());
+        }
+
+        /** Makes the title [width] px wide when nothing holds it in: its text, and padding for the rest. */
+        void titleIs(int width) {
+            int text = (int) Math.ceil(Layout.getDesiredWidth(title.getText(), title.getPaint()));
+            assertTrue("the text alone is wider than the title asked for", text < width);
+            title.setPadding(width - text, 0, 0, 0);
+        }
+
+        float titleWeight() {
+            return ((LinearLayout.LayoutParams) title.getLayoutParams()).weight;
+        }
+
+        /** The arrow's end edge, measured from the row's start edge whatever holds the arrow. */
+        int arrowEnd() {
+            int[] at = new int[2], rowAt = new int[2];
+            arrow.getLocationInWindow(at);
+            titleRow.getLocationInWindow(rowAt);
+            return at[0] + arrow.getWidth() - rowAt[0];
+        }
+
+        void layout() {
+            container.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(900, View.MeasureSpec.EXACTLY));
+            container.layout(0, 0, WIDTH, 900);
+        }
+
+        /** Lays out again and lets the binding see that layout, as the panel's next pass would. */
+        void relayout() {
+            layout();
+            bar.getViewTreeObserver().dispatchOnGlobalLayout();
+            layout();
+        }
+    }
+
+    /**
+     * #449: with a sort picked the title is the sort's name, and centered in the bar it ran under
+     * the expand chevron, the arrow that opens the sort menu with it, where the chevron took the
+     * taps. The row now ends where the first button starts whenever its content would cross it.
+     */
+    @Test public void aTitleThatWouldRunUnderTheExpandButtonCentersInTheRoomBeforeIt() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            TitleBar header = new TitleBar(owner.get());
+            // 320 px of title and the 20 px arrow, centered in 480, end at 410: under the chevron.
+            header.titleIs(320);
+            header.layout();
+            assertTrue("TikTok's layout puts the arrow under the chevron (what the reporter saw)",
+                    header.arrowEnd() > TitleBar.EXPAND_START);
+            CompactCommentHeader.bindCountBar(header.bar);
+            idle();
+            header.relayout();
+            assertEquals("the row ends where the chevron starts",
+                    TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+            assertTrue("the arrow is clear of the chevron", header.arrowEnd() <= TitleBar.EXPAND_START);
+            assertEquals("the content fits the room, so the title keeps its width", 0f, header.titleWeight(), 0f);
+            assertEquals(TitleBar.ARROW, header.arrow.getWidth());
+            header.relayout();
+            assertEquals("further layouts leave it there",
+                    TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+
+            // The count again: 150 px and the arrow end at 325, clear of every button.
+            header.titleIs(150);
+            header.relayout();
+            assertEquals("a title that fits keeps TikTok's row", 0, header.titleRow.getPaddingEnd());
+
+            // The translate icon shows to the chevron's start: 220 px and the arrow end at 360,
+            // clear of the chevron but under translate.
+            header.titleIs(220);
+            header.relayout();
+            assertEquals(0, header.titleRow.getPaddingEnd());
+            header.translate.setVisibility(View.VISIBLE);
+            header.relayout();
+            assertEquals("the row ends where the translate icon starts",
+                    TitleBar.WIDTH - TitleBar.TRANSLATE_START, header.titleRow.getPaddingEnd());
+            assertTrue(header.arrowEnd() <= TitleBar.TRANSLATE_START);
+            header.translate.setVisibility(View.GONE);
+
+            // No expand button: TikTok's own layout, as it was.
+            header.titleIs(320);
+            header.relayout();
+            assertEquals(TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+            Settings.HIDE_COMMENT_EXPAND_BUTTON.save(true);
+            header.relayout();
+            assertEquals(View.GONE, header.expandButton.getVisibility());
+            assertEquals("no chevron to keep clear of", 0, header.titleRow.getPaddingEnd());
+            Settings.HIDE_COMMENT_EXPAND_BUTTON.save(false);
+            header.relayout();
+            assertEquals(TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+
+            // Paused, Hushfeed leaves TikTok's row alone.
+            PausedProcess.set(true);
+            try {
+                header.relayout();
+                assertEquals(0, header.titleRow.getPaddingEnd());
+            } finally {
+                PausedProcess.set(false);
+            }
+            header.relayout();
+            assertEquals(TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+
+            ((ViewGroup) header.bar.getParent()).removeView(header.bar);
+            assertEquals("detached, the row has TikTok's padding", 0, header.titleRow.getPaddingEnd());
+        }
+    }
+
+    /**
+     * #449: a title longer than the room before the chevron can't be centered clear of it, so it
+     * gives up the width it is over by and the arrow stays where a finger reaches it.
+     */
+    @Test public void aTitleTooLongForTheRoomGivesUpWidthSoTheArrowStaysInReach() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            for (boolean wrapped : new boolean[]{false, true}) {
+                TitleBar header = new TitleBar(owner.get(), wrapped);
+                String shape = wrapped ? "title and arrow in a holder" : "title and arrow in the row";
+                int lines = header.title.getMaxLines();
+                // 500 px of title: more than the whole 380 px before the chevron.
+                header.titleIs(500);
+                header.layout();
+                assertTrue(shape, header.arrowEnd() > TitleBar.EXPAND_START);
+                CompactCommentHeader.bindCountBar(header.bar);
+                idle();
+                header.relayout();
+                assertEquals(shape, TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+                assertEquals(shape + ": the title shrinks by weight", 1f, header.titleWeight(), 0f);
+                assertEquals(shape + ": on one line", 1, header.title.getMaxLines());
+                assertEquals(shape, android.text.TextUtils.TruncateAt.END, header.title.getEllipsize());
+                assertEquals(shape + ": the arrow keeps its width", TitleBar.ARROW, header.arrow.getWidth());
+                assertTrue(shape + ": the arrow ends at " + header.arrowEnd(),
+                        header.arrowEnd() <= TitleBar.EXPAND_START);
+                assertTrue(shape + ": the arrow is in the row", header.arrowEnd() - TitleBar.ARROW >= 0);
+
+                // The count again: everything TikTok had on the title comes back.
+                header.titleIs(150);
+                header.relayout();
+                assertEquals(shape, 0, header.titleRow.getPaddingEnd());
+                assertEquals(shape, 0f, header.titleWeight(), 0f);
+                assertEquals(shape, lines, header.title.getMaxLines());
+                assertNull(shape, header.title.getEllipsize());
+
+                // Squeezed again, then detached: TikTok's row is as it was.
+                header.titleIs(500);
+                header.relayout();
+                assertEquals(shape, 1f, header.titleWeight(), 0f);
+                ((ViewGroup) header.bar.getParent()).removeView(header.bar);
+                assertEquals(shape, 0, header.titleRow.getPaddingEnd());
+                assertEquals(shape, 0f, header.titleWeight(), 0f);
+                assertEquals(shape, lines, header.title.getMaxLines());
+            }
+        }
+    }
+
+    /**
+     * #449: only what would cross a button is moved. A row that starts its title at the edge has
+     * room a centered one doesn't, and the title panel's title, which TikTok already sizes by
+     * weight, is not this code's.
+     */
+    @Test public void aTitleThatStaysClearOfTheButtonsIsLeftWhereTikTokPutIt() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            // LinearLayout answers for its gravity from API 24; below it the row counts as centered.
+            if (android.os.Build.VERSION.SDK_INT >= 24) {
+                TitleBar header = new TitleBar(owner.get());
+                header.titleRow.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+                // 320 px and the arrow from the start edge end at 340: centered they'd cross, here they don't.
+                header.titleIs(320);
+                header.layout();
+                CompactCommentHeader.bindCountBar(header.bar);
+                idle();
+                header.relayout();
+                assertEquals(0, header.titleRow.getPaddingEnd());
+                assertEquals(0f, header.titleWeight(), 0f);
+                // 400 px and the arrow run past the chevron from the start edge too.
+                header.titleIs(400);
+                header.relayout();
+                assertEquals(TitleBar.WIDTH - TitleBar.EXPAND_START, header.titleRow.getPaddingEnd());
+                assertEquals(1f, header.titleWeight(), 0f);
+                assertTrue(header.arrowEnd() <= TitleBar.EXPAND_START);
+            }
+
+            TitleBar panel = new TitleBar(owner.get());
+            LinearLayout.LayoutParams weighted = new LinearLayout.LayoutParams(0, 44, 1f);
+            panel.title.setLayoutParams(weighted);
+            panel.titleIs(500);
+            panel.layout();
+            CompactCommentHeader.bindCountBar(panel.bar);
+            idle();
+            panel.relayout();
+            assertEquals("a title TikTok sizes by weight keeps TikTok's row", 0, panel.titleRow.getPaddingEnd());
+            assertEquals(Integer.MAX_VALUE, panel.title.getMaxLines());
         }
     }
 

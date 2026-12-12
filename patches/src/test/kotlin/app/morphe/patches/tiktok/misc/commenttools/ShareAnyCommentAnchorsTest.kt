@@ -23,6 +23,7 @@ private const val SHARE_EXT_SERVICE = "Lcom/ss/android/ugc/aweme/share/ShareExtS
 private const val SHARE_INFO_KT = "Lcom/ss/android/ugc/aweme/comment/model/CommentShareInfoKt;"
 private const val BASE_COMMENT_CELL = "Lcom/ss/android/ugc/aweme/commentv2/commentlist/powercell/BaseCommentCell;"
 private const val SHARE_BUTTON_GATE = "comment_share_expose_revamp"
+private const val SHARE_CHECK_VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 
 /**
  * Share any comment (#481) answers 0 from a comment's two share blocks: the reason it can't go
@@ -98,6 +99,33 @@ class ShareAnyCommentAnchorsTest {
                     }
                 },
             )
+        }
+    }
+
+    @Test
+    fun `past its gate the chat check refuses only an under-16 account, a story and the comment's own state`() {
+        // #667: with the gate answered 1 and the block answered 0, these are all that stand
+        // between a comment and its send to chat row (48.2.1 `LX/1Ef3;->LIZ`: Under16Feature,
+        // the story check `LX/052w;->LJJIFFI`, the gate twice, getStatus and the block). A build
+        // that adds another yes/no or number ask to the check shows up here by name.
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val build = Build(apk)
+            val dmCheck = build.callers(SHARE_BLOCK_COMMENT, "getDisableShareToDmReason").single().second
+            val asks = dmCheck.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+                .filter { it.returnType == "Z" || it.returnType == "I" }
+            val named = asks.map { "${it.definingClass}->${it.name}" }
+            val under16 = asks.count { it.returnType == "Z" && it.definingClass.endsWith("/Under16Feature;") }
+            val video = asks.count {
+                it.returnType == "Z" && it.parameterTypes.map(CharSequence::toString) == listOf(SHARE_CHECK_VIDEO)
+            }
+            val gate = asks.count { it.returnType == "I" && "Ljava/lang/String;" in it.parameterTypes.map(CharSequence::toString) }
+            val comment = asks.filter { it.definingClass == SHARE_BLOCK_COMMENT }.map { it.name }
+            assertEquals("$version: under-16 asks in $named", 1, under16)
+            assertEquals("$version: asks about the video in $named", 1, video)
+            assertTrue("$version: the gate is read by its key in $named", gate >= 1)
+            assertEquals("$version: asks of the comment", listOf("getStatus", "getDisableShareToDmReason"), comment)
+            assertEquals("$version: every ask is one of those: $named", asks.size, under16 + video + gate + comment.size)
         }
     }
 

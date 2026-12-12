@@ -94,7 +94,26 @@ public final class SignedInUser {
         return curUserString("getSecUid");
     }
 
+    /** The following count a test stands in with, read while {@link #idForTests} is set. */
+    public static volatile int followingCountForTests;
+
+    /**
+     * How many accounts the signed-in account follows, by the number its own profile shows, or
+     * -1 when it can't be read (#663). TikTok keeps it on the account it's signed in to and
+     * refreshes it when the profile loads, so it can run behind a list read just now.
+     */
+    public static int followingCount() {
+        if (idForTests != null) return followingCountForTests > 0 ? followingCountForTests : -1;
+        Object value = curUserValue("getFollowingCount");
+        return value instanceof Number && ((Number) value).intValue() > 0 ? ((Number) value).intValue() : -1;
+    }
+
     private static String curUserString(String getter) {
+        Object value = curUserValue(getter);
+        return value instanceof String && !((String) value).isEmpty() ? (String) value : null;
+    }
+
+    private static Object curUserValue(String getter) {
         Lookups found = lookups();
         if (found == null) return null;
         try {
@@ -102,8 +121,7 @@ public final class SignedInUser {
             if (service == null || !Boolean.TRUE.equals(found.isLogin.invoke(service))) return null;
             Object user = found.accountClass.getMethod("getCurUser").invoke(service);
             if (user == null) return null;
-            Object value = user.getClass().getMethod(getter).invoke(user);
-            return value instanceof String && !((String) value).isEmpty() ? (String) value : null;
+            return user.getClass().getMethod(getter).invoke(user);
         } catch (Throwable ignored) {
             return null;
         }

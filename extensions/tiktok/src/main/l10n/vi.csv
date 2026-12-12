@@ -3512,3 +3512,10 @@ TikTok refused it (code %1$d),TikTok từ chối (mã %1$d)
 TikTok refused it,TikTok từ chối
 Left %1$s: no date,Đã giữ lại %1$s: không có ngày
 TikTok's answer: %1$s,Phản hồi của TikTok: %1$s
+Checking who you follow: %1$d of %2$d,Đang kiểm tra người bạn theo dõi: %1$d/%2$d
+TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.,TikTok đếm %1$d nhưng chỉ liệt kê %2$d. Không thể kiểm tra %3$d.
+"TikTok leaves banned, deactivated and hidden accounts out of its list.","TikTok không đưa các tài khoản bị cấm, đã vô hiệu hóa và bị ẩn vào danh sách."
+Only the first %1$d accounts you follow were checked.,Chỉ kiểm tra %1$d tài khoản đầu tiên bạn theo dõi.
+Not unfollowed: %1$d,Chưa bỏ theo dõi: %1$d
+Try the rest again,Thử lại phần còn lại
+Going slower this time,Lần này chậm hơn

@@ -315,6 +315,86 @@ public class FollowListsTest {
         }
     }
 
+    /**
+     * #663: TikTok counts accounts its list never gives (banned, deactivated or hidden ones), so
+     * the profile said 489 where the check read 479 and nothing explained the ten. The list's own
+     * total comes out with what the list gave, the number on the profile stands in when the list
+     * names none, and a list cut at the cap reports no gap.
+     */
+    @Test public void theCheckSaysHowManyAccountsTikTokCountsAgainstWhatItListed() throws JSONException {
+        List<String> heard = new ArrayList<>();
+        FollowLists.CheckProgress progress = new FollowLists.CheckProgress() {
+            @Override public void following(int count) {
+                heard.add("following " + count);
+            }
+
+            @Override public void followers(int count) {
+            }
+
+            @Override public void followingOf(int count, int total) {
+                heard.add(count + " of " + total);
+            }
+        };
+        String following = new JSONObject().put("status_code", 0).put("has_more", false).put("total", 5)
+                .put("followings", new JSONArray().put(user("1", 1, 0)).put(user("2", 2, 1)).put(user("3", 1, 0)))
+                .toString();
+        String followers = new JSONObject().put("status_code", 0).put("has_more", false).put("total", 40)
+                .put("followers", new JSONArray().put(user("3", 0, 1))).toString();
+        FollowLists.sourceForTests = byPath(following, followers);
+        FollowLists.gapForTests = 0;
+        try {
+            FollowLists.NotFollowingBack check = FollowLists.notFollowingBack(new AtomicBoolean(), progress);
+            assertEquals(End.DONE, check.end);
+            assertEquals(Arrays.asList("1"), new ArrayList<>(check.accounts.keySet()));
+            assertEquals("TikTok's count", 5, check.counted);
+            assertEquals("what its list gave", 3, check.listed);
+            assertEquals(2, check.unlisted());
+            assertFalse(check.capped);
+            assertEquals(Arrays.asList("3 of 5"), heard);
+
+            // Nobody to unfollow, and the gap still comes out.
+            FollowLists.sourceForTests = byPath(new JSONObject().put("status_code", 0).put("has_more", false)
+                    .put("total", 4).put("followings", new JSONArray().put(user("2", 2, 1))).toString(), null);
+            check = FollowLists.notFollowingBack(new AtomicBoolean(), quiet());
+            assertTrue(check.accounts.isEmpty());
+            assertEquals(3, check.unlisted());
+
+            // A list that names no total: the number on the profile stands in.
+            String plain = new JSONObject().put("status_code", 0).put("has_more", false)
+                    .put("followings", new JSONArray().put(user("2", 2, 1)).put(user("4", 2, 1))).toString();
+            FollowLists.sourceForTests = byPath(plain, null);
+            SignedInUser.followingCountForTests = 9;
+            check = FollowLists.notFollowingBack(new AtomicBoolean(), quiet());
+            assertEquals(9, check.counted);
+            assertEquals(7, check.unlisted());
+
+            // Neither known, or a list as long as the count: nothing to report.
+            SignedInUser.followingCountForTests = 0;
+            check = FollowLists.notFollowingBack(new AtomicBoolean(), quiet());
+            assertEquals(-1, check.counted);
+            assertEquals(0, check.unlisted());
+            SignedInUser.followingCountForTests = 2;
+            assertEquals(0, FollowLists.notFollowingBack(new AtomicBoolean(), quiet()).unlisted());
+        } finally {
+            SignedInUser.followingCountForTests = 0;
+            FollowLists.sourceForTests = null;
+            FollowLists.gapForTests = -1;
+        }
+        // Cut at the cap, the rest were never read, so they don't count as hidden.
+        FollowLists.NotFollowingBack capped = new FollowLists.NotFollowingBack(new LinkedHashMap<>(), End.DONE,
+                new LinkedHashMap<>(), 12_000, FollowLists.MAX_ROWS, true);
+        assertEquals(0, capped.unlisted());
+        // The read itself carries the total, and a reply without one keeps the last.
+        Result result = read(Kind.FOLLOWING, pages(
+                new JSONObject(page("followings", true, 50L, null, "1")).put("total", 7).toString(),
+                page("followings", false, 40L, null, "2")));
+        assertEquals(7, result.total);
+        assertEquals(Arrays.asList("1", "2"), uids(result));
+        assertEquals(-1, read(Kind.FOLLOWING, pages(page("followings", false, 40L, null, "2"))).total);
+        assertEquals("a total of 0 is no count", -1, FollowLists.parse(
+                new JSONObject(page("followings", false, 1L, null)).put("total", 0).toString(), Kind.FOLLOWING).total);
+    }
+
     private static FollowLists.CheckProgress quiet() {
         return new FollowLists.CheckProgress() {
             @Override public void following(int count) {

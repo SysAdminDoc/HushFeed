@@ -231,6 +231,8 @@ public final class CleanupRunner {
     /** Null when the run never waits for TikTok to be on screen. */
     private final Presence presence;
     private final Set<String> tried = new HashSet<>();
+    /** What every pause is multiplied by; 1 for the usual pace. */
+    private volatile int pace = 1;
     private volatile boolean stopRequested;
     private volatile int removed;
     private volatile int skipped;
@@ -254,6 +256,15 @@ public final class CleanupRunner {
         this.listener = listener;
         this.range = range;
         this.presence = presence;
+    }
+
+    /**
+     * Makes every pause {@code factor} times as long, for a run that tries again what TikTok
+     * refused at the usual pace (#663). Set before {@link #run()}.
+     */
+    public CleanupRunner slowedBy(int factor) {
+        pace = Math.max(1, factor);
+        return this;
     }
 
     /** Asks the run to end before its next request. Safe from any thread. */
@@ -394,7 +405,7 @@ public final class CleanupRunner {
      */
     private boolean pause() {
         if (stopRequested) return false;
-        long ms = PAUSE_MS + (long) (random.nextDouble() * JITTER_MS);
+        long ms = (PAUSE_MS + (long) (random.nextDouble() * JITTER_MS)) * pace;
         try {
             pacer.pause(ms);
             if (presence != null && !stopRequested && !presence.onScreen()) {

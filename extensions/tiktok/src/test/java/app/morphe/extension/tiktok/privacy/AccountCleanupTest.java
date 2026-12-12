@@ -606,6 +606,125 @@ public class AccountCleanupTest {
         assertEquals(List.of("MS4wb"), account.following);
     }
 
+    /**
+     * #663: the check read fewer accounts than the profile's counter and never said so, and a run
+     * TikTok refused part way left the rest with no way back to them. The check's banner counts
+     * out of TikTok's own number, the run's box says what the check couldn't see and how many are
+     * still followed, and Try the rest again goes back to only those, three times slower.
+     */
+    @Test public void theUnfollowRunSaysWhatItCouldntCheckAndTriesTheRestAgainSlower() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa", "MS4wb", "MS4wc");
+        account.refuse = "MS4wb";
+        AccountCleanup.servicesForTests = account;
+        Map<String, String> found = notFollowingBack("1", "MS4wa", "2", "MS4wb", "3", "MS4wc");
+        Map<String, String> handles = new LinkedHashMap<>();
+        handles.put("2", "bee");
+        int[] checks = {0};
+        AccountCleanup.checkerForTests = (stopped, progress) -> {
+            checks[0]++;
+            progress.followingOf(479, 489);
+            looper.idle();
+            assertEquals("Checking who you follow: 479 of 489", shownText());
+            return new FollowLists.NotFollowingBack(found, FollowLists.End.DONE, handles, 489, 479, false);
+        };
+
+        AccountCleanup.startUnfollow(activity);
+        looper.idle();
+        assertEquals("Accounts to unfollow: 3. Starting in 5", shownText());
+        countDown();
+        assertEquals("TikTok refused. 1 unfollowed.", shownText());
+        AlertDialog box = box();
+        assertEquals("Checked: 1\nTikTok counts 489 but listed 479. 10 couldn't be checked.\n"
+                + "TikTok leaves banned, deactivated and hidden accounts out of its list.\nNot unfollowed: 2",
+                inBox(box, CleanupBox.DETAIL_TAG).getText().toString());
+        Button again = box.getButton(DialogInterface.BUTTON_NEUTRAL);
+        assertEquals("Try the rest again", again.getText().toString());
+        assertEquals(View.VISIBLE, again.getVisibility());
+        int requests = account.requests.size();
+        pauses.clear();
+
+        // The second try: no new check, a countdown with the two that are left. The account
+        // TikTok refused goes last, so the other gets its turn before TikTok refuses again.
+        assertTrue(again.performClick());
+        looper.idle();
+        assertEquals("Accounts to unfollow: 2. Starting in 5", shownText());
+        assertEquals("nothing goes out during the countdown", requests, account.requests.size());
+        countDown();
+        assertEquals("TikTok refused. 1 unfollowed.", shownText());
+        assertEquals("the lists weren't read again", 1, checks[0]);
+        assertEquals(List.of("MS4wb"), account.following);
+        assertEquals(List.of(
+                "doPost /aweme/v1/commit/follow/user/ {sec_user_id=MS4wc, type=0, channel_id=-1, city=}",
+                "doPost /aweme/v1/commit/follow/user/ {sec_user_id=MS4wb, type=0, channel_id=-1, city=}"),
+                account.requests.subList(requests, account.requests.size()));
+        assertFalse(pauses.isEmpty());
+        for (long pause : pauses) {
+            assertTrue("a pause of " + pause + " ms", pause >= 3 * CleanupRunner.PAUSE_MS
+                    && pause < 3 * (CleanupRunner.PAUSE_MS + CleanupRunner.JITTER_MS));
+        }
+        assertEquals("Checked: 1\nTikTok counts 489 but listed 479. 10 couldn't be checked.\n"
+                + "TikTok leaves banned, deactivated and hidden accounts out of its list.\nNot unfollowed: 1",
+                inBox(box(), CleanupBox.DETAIL_TAG).getText().toString());
+        List<String> log = boxLog();
+        assertEquals("Going slower this time", log.get(log.size() - 1));
+
+        // A third try, once TikTok lets the last one through.
+        account.refuse = null;
+        assertTrue(box().getButton(DialogInterface.BUTTON_NEUTRAL).performClick());
+        looper.idle();
+        assertEquals("Accounts to unfollow: 1. Starting in 5", shownText());
+        countDown();
+        assertEquals("Done. 1 unfollowed.", shownText());
+        assertEquals(List.of(), account.following);
+        assertEquals("nothing left, so nothing to try again", View.GONE,
+                box().getButton(DialogInterface.BUTTON_NEUTRAL).getVisibility());
+        assertTrue(boxLog().toString(), boxLog().contains("Unfollowed: @bee"));
+        assertEquals("the lists were read once for all three runs", 1, checks[0]);
+    }
+
+    @Test public void theCheckSaysWhatTikTokDidntListEvenWithNobodyToUnfollow() {
+        AccountCleanup.servicesForTests = new FakeTikTok.Account();
+        AccountCleanup.checkerForTests = (stopped, progress) -> new FollowLists.NotFollowingBack(
+                new LinkedHashMap<>(), FollowLists.End.DONE, new LinkedHashMap<>(), 489, 479, false);
+        AccountCleanup.startUnfollow(activity);
+        looper.idle();
+        assertEquals("Everyone you follow follows you back\n"
+                + "TikTok counts 489 but listed 479. 10 couldn't be checked.", shownText());
+        assertFalse(AccountCleanup.running());
+
+        // A list cut at the cap says that instead, and a list as long as the count says nothing.
+        FollowLists.NotFollowingBack capped = new FollowLists.NotFollowingBack(new LinkedHashMap<>(),
+                FollowLists.End.DONE, new LinkedHashMap<>(), 12_000, 10_000, true);
+        assertEquals(List.of("Only the first 10000 accounts you follow were checked."),
+                AccountCleanup.checkSummary(activity, capped, true));
+        FollowLists.NotFollowingBack whole = new FollowLists.NotFollowingBack(new LinkedHashMap<>(),
+                FollowLists.End.DONE, new LinkedHashMap<>(), 479, 479, false);
+        assertEquals(List.of(), AccountCleanup.checkSummary(activity, whole, true));
+        assertEquals("no count from TikTok", List.of(), AccountCleanup.checkSummary(activity,
+                new FollowLists.NotFollowingBack(new LinkedHashMap<>(), FollowLists.End.DONE), true));
+        assertEquals("Checking who you follow: 479", AccountCleanup.checkingText(activity, false, 479, -1));
+        assertEquals("Checking who you follow: 479 of 489", AccountCleanup.checkingText(activity, false, 479, 489));
+        assertEquals("a list that ran past TikTok's count", "Checking who you follow: 490",
+                AccountCleanup.checkingText(activity, false, 490, 489));
+        assertEquals("Checking your followers: 7", AccountCleanup.checkingText(activity, true, 7, 489));
+    }
+
+    @Test public void aRunThatWasStoppedSaysWhatIsLeftAndOffersNoSecondTry() {
+        FakeTikTok.Account account = new FakeTikTok.Account().following("MS4wa", "MS4wb");
+        AccountCleanup.servicesForTests = account;
+        AccountCleanup.checkerForTests = finds(notFollowingBack("1", "MS4wa", "2", "MS4wb"), new ArrayList<>());
+        duringPause = pause -> {
+            if (pause == 2) SignedInUser.idForTests = "9999";
+        };
+        AccountCleanup.startUnfollow(activity);
+        looper.idle();
+        countDown();
+        assertEquals("Stopped. 1 unfollowed.", shownText());
+        assertEquals("Checked: 1\nNot unfollowed: 1", inBox(box(), CleanupBox.DETAIL_TAG).getText().toString());
+        assertEquals(View.GONE, box().getButton(DialogInterface.BUTTON_NEUTRAL).getVisibility());
+        assertEquals(List.of("MS4wb"), account.following);
+    }
+
     @Test public void signedOutNothingStarts() {
         SignedInUser.idForTests = "";
         AccountCleanup.servicesForTests = new FakeTikTok.Account().withReposts(3);

@@ -528,6 +528,7 @@ Check for updates,Check for updates
 Check the brackets and quotes in this JSON,Check the brackets and quotes in this JSON
 Checked: %1$d,Checked: %1$d
 Checking who you follow: %1$d,Checking who you follow: %1$d
+Checking who you follow: %1$d of %2$d,Checking who you follow: %1$d of %2$d
 Checking your followers: %1$d,Checking your followers: %1$d
 "Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.","Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay."
 Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.,Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.
@@ -1026,6 +1027,7 @@ Glass lens on the current tab,Glass lens on the current tab
 Glass opacity,Glass opacity
 Glass sheets and menus,Glass sheets and menus
 Go to the screen. Recording in %1$d seconds.,Go to the screen. Recording in %1$d seconds.
+Going slower this time,Going slower this time
 Got it,Got it
 Gradient,Gradient
 Gray,Gray
@@ -1812,6 +1814,7 @@ Not saved yet,Not saved yet
 Not saved. The file wasn't a playable video.,Not saved. The file wasn't a playable video.
 Not seen,Not seen
 Not seen yet,Not seen yet
+Not unfollowed: %1$d,Not unfollowed: %1$d
 "Nothing has been checked yet, so there's nothing to report.","Nothing has been checked yet, so there's nothing to report."
 Nothing has been kept,Nothing has been kept
 "Nothing has been looked up yet. Use the app for a moment, then come back.","Nothing has been looked up yet. Use the app for a moment, then come back."
@@ -1886,6 +1889,7 @@ Only ones newer than %1$s,Only ones newer than %1$s
 Only ones older than %1$s,Only ones older than %1$s
 Only show videos with these words,Only show videos with these words
 Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.,Only tabs TikTok has loaded on this device are shown here. This doesn't force unavailable tabs to appear.
+Only the first %1$d accounts you follow were checked.,Only the first %1$d accounts you follow were checked.
 Only the first %1$s are in the file.,Only the first %1$s are in the file.
 Only the first %1$s characters of the sample were checked.,Only the first %1$s characters of the sample were checked.
 Only these caption languages,Only these caption languages
@@ -3109,6 +3113,7 @@ TikTok closed during these saves,TikTok closed during these saves
 TikTok closed. What was recorded is saved to %1$s,TikTok closed. What was recorded is saved to %1$s
 TikTok closes at %1$s,TikTok closes at %1$s
 TikTok colors,TikTok colors
+TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.,TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.
 TikTok default,TikTok default
 "TikTok default (hold to speed up, quick share)","TikTok default (hold to speed up, quick share)"
 TikTok default (open the creator's profile),TikTok default (open the creator's profile)
@@ -3124,6 +3129,7 @@ TikTok goes back to this phone's IDs after the restart. Tap again to cancel.,Tik
 "TikTok hasn't loaded this setting yet. Open the part of the app that uses it, then come back.","TikTok hasn't loaded this setting yet. Open the part of the app that uses it, then come back."
 TikTok is locked,TikTok is locked
 "TikTok isn't ready yet. Open your Inbox, then try again.","TikTok isn't ready yet. Open your Inbox, then try again."
+"TikTok leaves banned, deactivated and hidden accounts out of its list.","TikTok leaves banned, deactivated and hidden accounts out of its list."
 "TikTok lets you pick a LIVE's quality only in some rooms. This adds Video quality to the menu in most of the others, and the next room opens at the quality you picked last.","TikTok lets you pick a LIVE's quality only in some rooms. This adds Video quality to the menu in most of the others, and the next room opens at the quality you picked last."
 TikTok may have taken it. Delivery isn't confirmed.,TikTok may have taken it. Delivery isn't confirmed.
 "TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today.","TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today."
@@ -3217,6 +3223,7 @@ Try %1$d of %2$d.,Try %1$d of %2$d.
 Try a different word or clear the search.,Try a different word or clear the search.
 Try a different word or clear the search. Switches from patches you didn't tick in Morphe Manager aren't listed.,Try a different word or clear the search. Switches from patches you didn't tick in Morphe Manager aren't listed.
 "Try again, or go back to TikTok.","Try again, or go back to TikTok."
+Try the rest again,Try the rest again
 Turn Clear display on or off,Turn Clear display on or off
 Turn Hushfeed back on,Turn Hushfeed back on
 Turn off %1$s first.,Turn off %1$s first.

@@ -14,10 +14,12 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
+import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -45,6 +47,8 @@ import app.morphe.extension.tiktok.settings.preference.SettingsActionBanner;
  */
 public final class AccountCleanup {
     static final int COUNTDOWN_SECONDS = 5;
+    /** What a second try at the accounts an unfollow run left multiplies every pause by (#663). */
+    static final int RETRY_PACE = 3;
 
     private static final Object LOCK = new Object();
     /** The run in progress or counting down, or null. */
@@ -71,6 +75,31 @@ public final class AccountCleanup {
      */
     public static void startUnfollow(Context context) {
         Utils.runOnMainThreadNowOrLater(() -> begin(context, Kind.NOT_FOLLOWING_BACK, null, null));
+    }
+
+    /** The accounts an unfollow run left, for a second try: id to secure id, handles, what the check said. */
+    private static final class Again {
+        final Map<String, String> accounts;
+        final Map<String, String> handles;
+        final List<String> summary;
+
+        Again(Map<String, String> accounts, Map<String, String> handles, List<String> summary) {
+            this.accounts = accounts;
+            this.handles = handles;
+            this.summary = summary;
+        }
+    }
+
+    /**
+     * Counts down to unfollowing the accounts an earlier run left, with every pause
+     * {@link #RETRY_PACE} times as long (#663). The follow lists aren't read again: only accounts
+     * the check already found are ever unfollowed.
+     */
+    static void retryUnfollow(Context context, Map<String, String> accounts, Map<String, String> handles,
+            List<String> summary) {
+        if (accounts == null || accounts.isEmpty()) return;
+        Again again = new Again(new LinkedHashMap<>(accounts), handles, summary);
+        Utils.runOnMainThreadNowOrLater(() -> begin(context, Kind.NOT_FOLLOWING_BACK, null, null, again));
     }
 
     /** Stands in for the follow list check in a test. */
@@ -163,6 +192,11 @@ public final class AccountCleanup {
     }
 
     private static void begin(Context context, Kind kind, List<String> picked, List<Comment> pickedComments) {
+        begin(context, kind, picked, pickedComments, null);
+    }
+
+    private static void begin(Context context, Kind kind, List<String> picked, List<Comment> pickedComments,
+            Again again) {
         if (SignedInUser.id() == null) {
             SettingsActionBanner.showNotice(context, L10n.t(context, "Sign in to TikTok first"));
             return;
@@ -193,7 +227,10 @@ public final class AccountCleanup {
         CleanupBox last = lastBox;
         lastBox = null;
         if (last != null) last.close();
-        if (kind == Kind.NOT_FOLLOWING_BACK) {
+        if (again != null) {
+            run.again(again);
+            run.tick(COUNTDOWN_SECONDS);
+        } else if (kind == Kind.NOT_FOLLOWING_BACK) {
             run.check();
         } else {
             run.tick(COUNTDOWN_SECONDS);
@@ -268,6 +305,34 @@ public final class AccountCleanup {
             default:
                 return L10n.t(context, "Couldn't check who follows you back. Try again.");
         }
+    }
+
+    /**
+     * What the follow back check couldn't see, for its banner and the run's box (#663): how many
+     * accounts TikTok counts against how many its list gave, with why when {@code why} is set, or
+     * that the list was cut at the cap. Empty when the check saw every account TikTok counts or
+     * the numbers aren't known.
+     */
+    static List<String> checkSummary(Context context, FollowLists.NotFollowingBack found, boolean why) {
+        List<String> lines = new ArrayList<>();
+        if (found.capped && found.listed > 0) {
+            lines.add(L10n.f(context, "Only the first %1$d accounts you follow were checked.", found.listed));
+        } else if (found.unlisted() > 0) {
+            lines.add(L10n.f(context, "TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.",
+                    found.counted, found.listed, found.unlisted()));
+            if (why) {
+                lines.add(L10n.t(context, "TikTok leaves banned, deactivated and hidden accounts out of its list."));
+            }
+        }
+        return lines;
+    }
+
+    /** The check's running count, out of TikTok's own count once a reply has given it (#663). */
+    static String checkingText(Context context, boolean followers, int count, int counted) {
+        if (followers) return L10n.f(context, "Checking your followers: %1$d", count);
+        return counted > 0 && counted >= count
+                ? L10n.f(context, "Checking who you follow: %1$d of %2$d", count, counted)
+                : L10n.f(context, "Checking who you follow: %1$d", count);
     }
 
     static String progressText(Context context, Kind kind, int count) {
@@ -405,6 +470,14 @@ public final class AccountCleanup {
         private Map<String, String> unfollow;
         /** Their handles by id, for the log. */
         private Map<String, String> unfollowHandles = Collections.emptyMap();
+        /** The ones this run unfollowed, by id, added on the run's own thread (#663). */
+        private final Set<String> unfollowed = Collections.synchronizedSet(new HashSet<>());
+        /** What the check couldn't see, for the box (#663). */
+        private List<String> summary = Collections.emptyList();
+        /** TikTok's own count of the accounts you follow, once the check has heard it. */
+        private volatile int counted = -1;
+        /** What every pause of the run is multiplied by: more than 1 for a second try. */
+        private int pace = 1;
 
         Run(Context context, Kind kind, List<String> picked, List<Comment> pickedComments) {
             this.context = new WeakReference<>(context);
@@ -425,6 +498,14 @@ public final class AccountCleanup {
         private Context ui() {
             Context shown = context.get();
             return shown != null ? shown : application;
+        }
+
+        /** Makes this a second, slower try at the accounts an earlier run left (#663). */
+        void again(Again again) {
+            unfollow = again.accounts;
+            unfollowHandles = again.handles == null ? Collections.emptyMap() : again.handles;
+            summary = again.summary == null ? Collections.emptyList() : again.summary;
+            pace = RETRY_PACE;
         }
 
         void tick(int seconds) {
@@ -493,7 +574,7 @@ public final class AccountCleanup {
             }
             AtomicBoolean stopped = new AtomicBoolean();
             checking = stopped;
-            if (!SettingsActionBanner.showProgress(ui, checkingText(ui, false, 0), L10n.t(ui, "Stop"), stop, true)) {
+            if (!SettingsActionBanner.showProgress(ui, checkingText(ui, false, 0, -1), L10n.t(ui, "Stop"), stop, true)) {
                 checking = null;
                 finished(this);
                 return;
@@ -501,6 +582,12 @@ public final class AccountCleanup {
             FollowLists.CheckProgress progress = new FollowLists.CheckProgress() {
                 @Override
                 public void following(int count) {
+                    checked(stopped, false, count);
+                }
+
+                @Override
+                public void followingOf(int count, int total) {
+                    counted = total;
                     checked(stopped, false, count);
                 }
 
@@ -520,21 +607,17 @@ public final class AccountCleanup {
                     found = new FollowLists.NotFollowingBack(new LinkedHashMap<>(), FollowLists.End.FAILED);
                 }
                 FollowLists.NotFollowingBack result = found;
-                Logger.printInfo(() -> "Follow back check ended " + result.end + " with " + result.accounts.size());
+                Logger.printInfo(() -> "Follow back check ended " + result.end + " with " + result.accounts.size()
+                        + ", " + result.unlisted() + " not listed");
                 Utils.runOnMainThread(() -> checkEnded(result));
             });
-        }
-
-        private String checkingText(Context ui, boolean followers, int count) {
-            return followers ? L10n.f(ui, "Checking your followers: %1$d", count)
-                    : L10n.f(ui, "Checking who you follow: %1$d", count);
         }
 
         private void checked(AtomicBoolean stopped, boolean followers, int count) {
             Utils.runOnMainThread(() -> {
                 if (stopped.get()) return;
                 Context ui = ui();
-                if (!SettingsActionBanner.showProgress(ui, checkingText(ui, followers, count),
+                if (!SettingsActionBanner.showProgress(ui, checkingText(ui, followers, count, counted),
                         L10n.t(ui, "Stop"), stop, false)) {
                     checkHidden = true;
                     stopped.set(true);
@@ -549,6 +632,7 @@ public final class AccountCleanup {
             if (inSight && found.end == FollowLists.End.DONE && !found.accounts.isEmpty()) {
                 unfollow = found.accounts;
                 unfollowHandles = found.handles;
+                summary = checkSummary(ui(), found, true);
                 tick(COUNTDOWN_SECONDS);
                 return;
             }
@@ -557,7 +641,13 @@ public final class AccountCleanup {
             // ends the check quietly, as a countdown out of sight does.
             if (inSight || checkStopped) {
                 Context ui = ui();
-                SettingsActionBanner.showNotice(ui, checkEndText(ui, checkStopped ? FollowLists.End.STOPPED : found.end));
+                String text = checkEndText(ui, checkStopped ? FollowLists.End.STOPPED : found.end);
+                if (!checkStopped && found.end == FollowLists.End.DONE) {
+                    // Nobody to unfollow, and still fewer accounts than the profile says (#663).
+                    List<String> unseen = checkSummary(ui, found, false);
+                    if (!unseen.isEmpty()) text += "\n" + unseen.get(0);
+                }
+                SettingsActionBanner.showNotice(ui, text);
             }
         }
 
@@ -575,6 +665,8 @@ public final class AccountCleanup {
             int total = kind == Kind.NOT_FOLLOWING_BACK ? unfollow.size() : picked != null ? picked.size() : -1;
             CleanupBox shown = new CleanupBox(kind, picked != null, total, stop);
             box = shown;
+            shown.summary(summary);
+            if (pace > 1) shown.note(L10n.t(ui(), "Going slower this time"));
             CleanupRunner.Listener heard = new CleanupRunner.Listener() {
                 @Override
                 public void removed(int count) {
@@ -589,6 +681,7 @@ public final class AccountCleanup {
 
                 @Override
                 public void item(String id, String label, Outcome outcome, long seconds, int code) {
+                    if (outcome == Outcome.REMOVED && kind == Kind.NOT_FOLLOWING_BACK) unfollowed.add(id);
                     Utils.runOnMainThread(() -> shown.checked(logLine(ui(), kind, outcome, id, label, seconds, code)));
                 }
 
@@ -601,7 +694,7 @@ public final class AccountCleanup {
             CleanupRunner.Pacer pacer = pacerForTests;
             CleanupRunner started = new CleanupRunner(source,
                     pacer != null ? pacer : new CleanupRunner.LockPacer(), new Random(), heard,
-                    range.everything() ? null : range, AccountCleanup::onScreen);
+                    range.everything() ? null : range, AccountCleanup::onScreen).slowedBy(pace);
             runner = started;
             Context ui = ui();
             // The countdown's banner gives way to the box, or to a banner with Stop when the box
@@ -649,11 +742,39 @@ public final class AccountCleanup {
                     ? L10n.t(ui, "Sign in to TikTok first") : endText(ui, kind, end, count, skipped, undated);
             // The box says it where the run was watched, and stays until it's closed.
             CleanupBox shown = box;
+            if (shown != null && kind == Kind.NOT_FOLLOWING_BACK && unfollow != null) leftOver(shown, ui, end);
             if (shown != null && shown.end(text)) {
                 lastBox = shown;
                 return;
             }
             notice(ui, text);
+        }
+
+        /**
+         * Says in the box how many of the accounts the check found are still followed, and when
+         * TikTok's refusal or the network ended the run, offers a second, slower try at them
+         * (#663). A run the reader stopped offers none: the row starts a fresh check.
+         */
+        private void leftOver(CleanupBox shown, Context ui, End end) {
+            Map<String, String> left = new LinkedHashMap<>(unfollow);
+            synchronized (unfollowed) {
+                left.keySet().removeAll(unfollowed);
+            }
+            if (left.isEmpty()) return;
+            List<String> lines = new ArrayList<>(summary);
+            lines.add(L10n.f(ui, "Not unfollowed: %1$d", left.size()));
+            shown.summary(lines);
+            Logger.printInfo(() -> "Unfollow run left " + left.size() + " of " + unfollow.size());
+            if (end != End.REFUSED && end != End.NETWORK) return;
+            if (end == End.REFUSED && left.size() > 1) {
+                // The run goes in order and stopped at the account TikTok refused, the first one
+                // left. It goes last in the second try, so the others get their turn before it.
+                String refused = left.keySet().iterator().next();
+                left.put(refused, left.remove(refused));
+            }
+            Map<String, String> handles = unfollowHandles;
+            List<String> carried = summary;
+            shown.retry(() -> retryUnfollow(ui(), left, handles, carried));
         }
     }
 

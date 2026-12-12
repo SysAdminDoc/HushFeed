@@ -157,6 +157,24 @@ public class CleanupRunnerTest {
         assertTrue(longest.pauses.get(0) < 3_000 && longest.pauses.get(0) >= 2_999);
     }
 
+    /** #663: a second try at what TikTok refused waits three times as long before every request. */
+    @Test public void aSlowedRunWaitsThatManyTimesAsLong() {
+        Random shortest = new Random() {
+            @Override public double nextDouble() {
+                return 0d;
+            }
+        };
+        Clock clock = new Clock();
+        Listing listing = new Listing(2);
+        assertEquals(End.DONE, new CleanupRunner(listing, clock, shortest, null).slowedBy(3).run());
+        assertTrue(listing.items.isEmpty());
+        assertEquals(List.of(4_500L, 4_500L, 4_500L), clock.pauses);
+
+        Clock usual = new Clock();
+        new CleanupRunner(new Listing(1), usual, shortest, null).slowedBy(0).run();
+        assertEquals("a factor under 1 is the usual pace", Long.valueOf(1_500), usual.pauses.get(0));
+    }
+
     @Test public void itemsThatStayListedAreRemovedOnceAndTheRunMovesOn() {
         Listing listing = new Listing(45);
         listing.sticky = true;

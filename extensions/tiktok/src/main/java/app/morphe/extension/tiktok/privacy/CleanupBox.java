@@ -23,6 +23,9 @@ import android.widget.TextView;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
@@ -65,6 +68,10 @@ final class CleanupBox {
     /** The run's last word, or null while it goes on. */
     private String ended;
     private boolean cancelled;
+    /** Lines under the count that sum the run up, such as what a check couldn't see (#663). */
+    private List<String> summary = Collections.emptyList();
+    /** What Try the rest again runs once the run has ended, or null for no such button (#663). */
+    private Runnable retry;
     private WeakReference<AlertDialog> shown = new WeakReference<>(null);
 
     CleanupBox(Kind kind, boolean picked, int total, Runnable cancel) {
@@ -170,6 +177,8 @@ final class CleanupBox {
                 .setView(page)
                 .setPositiveButton(L10n.t(context, "Close"), (box, which) -> box.dismiss())
                 .setNegativeButton(L10n.t(context, "Cancel"), null)
+                // Shown only once a run has ended with accounts it can try again (#663).
+                .setNeutralButton(L10n.t(context, "Try the rest again"), (box, which) -> retryRun())
                 .create();
         // Only Close or Back puts it away, never a tap that lands beside it.
         dialog.setCanceledOnTouchOutside(false);
@@ -200,6 +209,27 @@ final class CleanupBox {
         Context context = dialog != null ? dialog.getContext() : Utils.getContext();
         Utils.showToastShort(L10n.t(context, "Cancelled"));
         cancel.run();
+    }
+
+    /** The lines that sum the run up, shown under the count from now on (#663). */
+    void summary(List<String> lines) {
+        summary = lines == null ? Collections.<String>emptyList() : new ArrayList<>(lines);
+        refresh();
+    }
+
+    /**
+     * Offers Try the rest again once the run has ended, for a run that left items it can go back
+     * to (#663). The button closes the box and runs {@code action} once.
+     */
+    void retry(Runnable action) {
+        retry = action;
+        refresh();
+    }
+
+    private void retryRun() {
+        Runnable action = retry;
+        retry = null;
+        if (action != null && ended != null) action.run();
     }
 
     void removed(int count) {
@@ -265,6 +295,8 @@ final class CleanupBox {
         detail.setText(detailText(context));
         stop.setVisibility(ended != null ? View.GONE : View.VISIBLE);
         stop.setEnabled(!cancelled);
+        Button again = dialog.getButton(DialogInterface.BUTTON_NEUTRAL);
+        if (again != null) again.setVisibility(ended != null && retry != null ? View.VISIBLE : View.GONE);
 
         StringBuilder text = new StringBuilder();
         for (String line : log) {
@@ -286,9 +318,12 @@ final class CleanupBox {
     }
 
     private String detailText(Context context) {
-        String seen = L10n.f(context, "Checked: %1$d", checked);
-        if (ended != null || total <= 0 || checked == 0) return seen;
-        return seen + "\n" + timeLeftText(context, SystemClock.elapsedRealtime() - startedAt, checked, total);
+        StringBuilder text = new StringBuilder(L10n.f(context, "Checked: %1$d", checked));
+        if (ended == null && total > 0 && checked > 0) {
+            text.append('\n').append(timeLeftText(context, SystemClock.elapsedRealtime() - startedAt, checked, total));
+        }
+        for (String line : summary) text.append('\n').append(line);
+        return text.toString();
     }
 
     /**

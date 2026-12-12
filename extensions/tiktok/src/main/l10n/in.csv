@@ -3514,3 +3514,10 @@ TikTok refused it (code %1$d),TikTok menolaknya (kode %1$d)
 TikTok refused it,TikTok menolaknya
 Left %1$s: no date,Dibiarkan %1$s: tanpa tanggal
 TikTok's answer: %1$s,Jawaban TikTok: %1$s
+Checking who you follow: %1$d of %2$d,Memeriksa siapa yang kamu ikuti: %1$d dari %2$d
+TikTok counts %1$d but listed %2$d. %3$d couldn't be checked.,TikTok menghitung %1$d tetapi hanya mendaftar %2$d. %3$d tidak bisa diperiksa.
+"TikTok leaves banned, deactivated and hidden accounts out of its list.","TikTok tidak memasukkan akun yang diblokir, dinonaktifkan, dan disembunyikan ke daftarnya."
+Only the first %1$d accounts you follow were checked.,Hanya %1$d akun pertama yang kamu ikuti yang diperiksa.
+Not unfollowed: %1$d,Belum berhenti diikuti: %1$d
+Try the rest again,Coba lagi sisanya
+Going slower this time,Kali ini lebih lambat

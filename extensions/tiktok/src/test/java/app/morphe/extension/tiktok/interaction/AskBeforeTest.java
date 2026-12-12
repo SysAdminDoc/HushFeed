@@ -50,6 +50,26 @@ public class AskBeforeTest {
         public Object button;
     }
 
+    /**
+     * The Follow button on an account's profile, which holds no User and asks the profile page
+     * for it through one getter, the way TikTok 48.2.1's HeaderCTAFollowComponent does.
+     */
+    public static final class ProfileFollowButton {
+        private int followStatus = -1;
+        public Object page;
+
+        void showing(int status) {
+            followStatus = status;
+        }
+
+        public User Mu() {
+            if (followStatus < 0) return null;
+            User account = new User();
+            account.followStatus = followStatus;
+            return account;
+        }
+    }
+
     private final List<String> asked = new ArrayList<>();
     private final List<Runnable> yes = new ArrayList<>();
 
@@ -77,7 +97,37 @@ public class AskBeforeTest {
         RelationButtonLogic logic = new RelationButtonLogic();
         logic.showing(1);
         assertFalse(AskBefore.holdUnfollow(logic, null, 0));
+        ProfileFollowButton button = new ProfileFollowButton();
+        button.showing(1);
+        assertFalse(AskBefore.holdProfileUnfollow(button, -1));
         assertEquals("nothing asked", List.of(), asked);
+    }
+
+    /**
+     * #639: on a profile, the Following button opens TikTok's sheet (Customize name and Unfollow)
+     * and its Unfollow row sent the request at once, past the switch, because that request isn't
+     * the follow button logic {@link AskBefore#holdUnfollow} stops.
+     */
+    @Test public void theProfileSheetsUnfollowIsStoppedAndAYesSendsTheSameRequestOnce() {
+        Settings.ASK_BEFORE_ACTIONS.save(true);
+        ProfileFollowButton button = new ProfileFollowButton();
+        for (int status : new int[]{0, 4}) {
+            button.showing(status);
+            assertFalse("status " + status + " follows", AskBefore.holdProfileUnfollow(button, -1));
+        }
+        assertEquals(List.of(), asked);
+        for (int status : new int[]{1, 2}) {
+            button.showing(status);
+            assertTrue("status " + status + " unfollows", AskBefore.holdProfileUnfollow(button, -1));
+        }
+        assertEquals(List.of("Unfollow this account?", "Unfollow this account?"), asked);
+
+        List<Boolean> again = new ArrayList<>();
+        AskBefore.againForTests = () -> again.add(AskBefore.holdProfileUnfollow(button, -1));
+        yes.get(0).run();
+        assertEquals("the request a Yes sends goes through", List.of(false), again);
+        assertTrue("the next tap asks again", AskBefore.holdProfileUnfollow(button, -1));
+        assertEquals(List.of(), HookStatus.missing("ask before"));
     }
 
     @Test public void withTheSwitchOnHushfeedsOwnActionsWaitForYes() {
@@ -135,6 +185,8 @@ public class AskBeforeTest {
         Settings.ASK_BEFORE_ACTIONS.save(true);
         assertFalse(AskBefore.holdUnfollow(new RelationButtonLogic(), null, 0));
         assertFalse(AskBefore.holdUnfollow(null, null, 0));
+        assertFalse(AskBefore.holdProfileUnfollow(new ProfileFollowButton(), -1));
+        assertFalse(AskBefore.holdProfileUnfollow(null, -1));
         assertEquals(List.of(), asked);
     }
 }

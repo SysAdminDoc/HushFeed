@@ -10,6 +10,10 @@ Every Hushfeed release, newest first.
 * `Stop search results playing on their own` covers the Videos tab of a search. It only reached the Top tab before, so the grid of videos still started playing by itself (#669).
 * `Hide suggestions on the search page` says it needs a restart now. The hint word in the search box goes right away, but "You may like" and the trending searches card stay on the page TikTok already loaded until it restarts (#610).
 
+### Bug Fixes
+
+* `Ask before Not interested, Unfollow and Block` asks before the Unfollow row too. That's the row in the sheet the Following button opens on an account's profile, next to Customize name, and it used to unfollow without asking (#639).
+
 ## 0.88.0 (2026-12-12)
 
 ### Features

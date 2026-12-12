@@ -19,6 +19,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 internal const val ASK_BEFORE = "Lapp/morphe/extension/tiktok/interaction/AskBefore;"
 internal const val BASE_SHARE_PACKAGE = "Lcom/ss/android/ugc/aweme/share/base/model/BaseSharePackage;"
 internal const val RELATION_VIEW_DELEGATE = "Lcom/ss/android/ugc/aweme/relation/follow/logic/RelationViewDelegate;"
+internal const val PROFILE_FOLLOW_COMPONENT = "Lcom/ss/android/ugc/profile/business/ur/platform/follow/HeaderCTAFollowComponent;"
 private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val CONTEXT = "Landroid/content/Context;"
 private const val FUNCTION2 = "Lkotlin/jvm/functions/Function2;"
@@ -63,6 +64,23 @@ internal object RelationRequestFingerprint : Fingerprint(
     strings = listOf("click_rec_label", "config in RelationViewDelegate is null"),
 )
 
+/**
+ * The request behind the Follow button on an account's profile, which follows and unfollows alike
+ * (#639). On 48.2.1 the profile's Following button opens TikTok's sheet (Customize name and
+ * Unfollow), and that sheet's Unfollow row sends this request at once, through the profile's
+ * social interaction ability. TikTok's own Unfollow confirm sheets, the button's plain tap and the
+ * follow after a sign-in come here too. It reads the account's follow status, works out the next
+ * one, logs where the tap came from and hands both to the profile's follow view model.
+ * [RelationRequestFingerprint]'s button logic isn't on this path.
+ */
+internal object ProfileFollowRequestFingerprint : Fingerprint(
+    definingClass = PROFILE_FOLLOW_COMPONENT,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("I"),
+    strings = listOf("enter_position", "profile_navbar", "connect_now_friend_banner"),
+)
+
 /** Asks before TikTok's Not interested click runs, handing over the action, the package and the context. */
 internal fun MutableMethod.askBeforeNotInterested(patch: String) = guardAtEntry(
     patch,
@@ -74,6 +92,13 @@ internal fun MutableMethod.askBeforeNotInterested(patch: String) = guardAtEntry(
 internal fun MutableMethod.askBeforeUnfollow(patch: String) = guardAtEntry(
     patch,
     "invoke-static/range { p0 .. p2 }, $ASK_BEFORE->holdUnfollow(Ljava/lang/Object;Ljava/lang/Object;I)Z",
+    "return-void",
+)
+
+/** Asks before the profile's Follow button request unfollows, handing over the button and TikTok's int. */
+internal fun MutableMethod.askBeforeProfileUnfollow(patch: String) = guardAtEntry(
+    patch,
+    "invoke-static/range { p0 .. p1 }, $ASK_BEFORE->holdProfileUnfollow(Ljava/lang/Object;I)Z",
     "return-void",
 )
 
@@ -99,8 +124,18 @@ internal fun MutableMethod.fillUnfollowBridge(request: Method) = addInstructions
     """,
 )
 
+/** The extension's stand-in, filled in to send the same profile Follow button request again after a Yes. */
+internal fun MutableMethod.fillProfileUnfollowBridge(request: Method) = addInstructions(
+    0,
+    """
+        check-cast p0, ${request.definingClass}
+        invoke-virtual { p0, p1 }, ${request.definingClass}->${request.name}(I)V
+        return-void
+    """,
+)
+
 /**
- * Ask before's two hooks on TikTok's own clicks, each with its bridge back. A build without one
+ * Ask before's three hooks on TikTok's own clicks, each with its bridge back. A build without one
  * leaves it out and says so, unless it's a build the patches declare.
  */
 internal fun hookAskBefore(patch: String, declared: Boolean) {
@@ -121,5 +156,13 @@ internal fun hookAskBefore(patch: String, declared: Boolean) {
     } catch (problem: Exception) {
         if (declared) throw problem
         println("[$patch] Left out Ask before on TikTok's unfollow: ${problem.message}")
+    }
+    try {
+        val request = ProfileFollowRequestFingerprint.method
+        bridges.methods.single { it.name == "runProfileUnfollow" }.fillProfileUnfollowBridge(request)
+        request.askBeforeProfileUnfollow(patch)
+    } catch (problem: Exception) {
+        if (declared) throw problem
+        println("[$patch] Left out Ask before on a profile's unfollow: ${problem.message}")
     }
 }

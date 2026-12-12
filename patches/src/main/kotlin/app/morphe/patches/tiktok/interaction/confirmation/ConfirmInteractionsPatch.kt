@@ -237,7 +237,8 @@ val confirmInteractionsPatch = bytecodePatch(
                 return-void
             """, ExternalLabel("original", getInstruction(0)))
         }
-        // Ask before (#639): TikTok's own Not interested in its share and long press menu, and its unfollow.
+        // Ask before (#639): TikTok's own Not interested in its share and long press menu, its follow
+        // button's unfollow, and the unfollow a profile's Follow button sends (its sheet's Unfollow row).
         hookAskBefore("Confirm feed interactions", packageMetadata.versionName in declaredVersions())
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableConfirmInteractions()V")

@@ -47,7 +47,7 @@ class AskBeforeAnchorsTest {
     private fun takenOn(classes: List<ClassDef>, fingerprint: Fingerprint): List<Pair<ClassDef, Method>> =
         classes.flatMap { classDef -> classDef.methods.filter { fingerprint.takes(it, classDef) }.map { classDef to it } }
 
-    /** The guard at the top: the three registers the click came with go over, and a no runs TikTok's body untouched. */
+    /** The guard at the top: the registers the click came with go over, and a no runs TikTok's body untouched. */
     private fun assertAsksFirst(version: String, native: Method, patched: MutableMethod, hook: String, parameters: List<String>) {
         val stock = native.implementation!!.instructions.toList()
         val after = patched.implementation!!.instructions.toList()
@@ -57,8 +57,9 @@ class AskBeforeAnchorsTest {
         assertEquals(hook, target.name)
         assertEquals(parameters, target.parameterTypes.map(CharSequence::toString))
         assertEquals("Z", target.returnType)
-        assertEquals("$version: the click's own registers go over", native.implementation!!.registerCount - 3, call.startRegister)
-        assertEquals(3, call.registerCount)
+        val count = parameters.size
+        assertEquals("$version: the click's own registers go over", native.implementation!!.registerCount - count, call.startRegister)
+        assertEquals(count, call.registerCount)
         assertEquals(Opcode.MOVE_RESULT, after[1].opcode)
         assertEquals(Opcode.IF_EQZ, after[2].opcode)
         assertEquals("$version: a no runs TikTok's own body", 4, (after[2] as BuilderOffsetInstruction).target.location.index)
@@ -141,6 +142,55 @@ class AskBeforeAnchorsTest {
                 "holdUnfollow", listOf(obj, obj, "I"))
             val bridge = stub("runUnfollow", listOf(obj, obj, "Z")).apply { fillUnfollowBridge(native) }
             assertRunsAgain(version, bridge, native, RELATION_VIEW_DELEGATE, "Lkotlin/jvm/functions/Function2;")
+        }
+    }
+
+    /**
+     * #639: a profile's Following button opens TikTok's sheet, and its Unfollow row unfollowed at
+     * once. The row, TikTok's own confirm sheets and the button's tap all send the profile Follow
+     * button's request, which isn't the follow button logic above.
+     */
+    @Test
+    fun `a profile's Follow button request asks first and a Yes sends the same request`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val classes = classesOf(apk)
+            val taken = takenOn(classes, ProfileFollowRequestFingerprint)
+            assertEquals("$version: profile follow requests taken ${taken.map { "${it.first.type}->${it.second.name}" }}", 1, taken.size)
+            val (button, native) = taken.single()
+            val calls = native.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+            // The request reads the account's status itself, and sends both statuses to the view model.
+            assertTrue("$version: the request reads the account's follow status",
+                calls.any { it.definingClass == user && it.name == "getFollowStatus" })
+            assertTrue("$version: the request goes to the profile's follow view model",
+                calls.any { it.definingClass == "Lcom/ss/android/ugc/profile/business/ur/follow/UserProfileFollowVM;" })
+            // One whole method, never a merged dispatch a return at its top would stop more of.
+            assertTrue("$version: the request dispatches on a switch", native.implementation!!.instructions.none {
+                it.opcode == Opcode.PACKED_SWITCH || it.opcode == Opcode.SPARSE_SWITCH
+            })
+            // The sheet's Unfollow row reaches the request through the profile's ability.
+            assertTrue("$version: the button is the profile's social interaction ability",
+                button.interfaces.any { it.endsWith("/ICTASocialInteractionAbility;") })
+            // The extension reads the account through the button's one getter of TikTok's User.
+            assertEquals("$version: the button has one account getter", 1, button.methods.count {
+                it.returnType == user && it.parameterTypes.isEmpty() && !AccessFlags.STATIC.isSet(it.accessFlags)
+            })
+            assertTrue("$version: the button holds no account of its own",
+                button.fields.none { it.type == user && !AccessFlags.STATIC.isSet(it.accessFlags) })
+
+            assertAsksFirst(version, native, MutableMethod(native).apply { askBeforeProfileUnfollow("Confirm feed interactions") },
+                "holdProfileUnfollow", listOf(obj, "I"))
+            val bridge = stub("runProfileUnfollow", listOf(obj, "I")).apply { fillProfileUnfollowBridge(native) }
+            val code = bridge.implementation!!.instructions.toList()
+            assertEquals(listOf(Opcode.CHECK_CAST, Opcode.INVOKE_VIRTUAL, Opcode.RETURN_VOID, Opcode.RETURN_VOID),
+                code.map { it.opcode })
+            assertEquals(button.type, code[0].getReference<TypeReference>()!!.type)
+            val called = code[1].getReference<MethodReference>()!!
+            assertEquals("$version: the bridge calls the stopped request", native.definingClass, called.definingClass)
+            assertEquals(native.name, called.name)
+            assertEquals(listOf("I"), called.parameterTypes.map(CharSequence::toString))
+            assertEquals("V", called.returnType)
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(bridge))
         }
     }
 }

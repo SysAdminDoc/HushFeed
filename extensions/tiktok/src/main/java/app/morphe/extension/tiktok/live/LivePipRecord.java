@@ -625,9 +625,11 @@ public final class LivePipRecord {
      * down only for the room the window grows back into, so after Next LIVE and Expand the first
      * room's dialog stayed up over the new room: a transparent window with that room's last frame,
      * until Back took it down. A little after the window grows back, each room page the arrows
-     * moved off loses its dialog the way that Back took it. Main thread only. Never throws.
+     * moved off loses its dialog the way that Back took it. A LIVE the window's menu muted gets
+     * its sound back first (#413). Main thread only. Never throws.
      */
     public static void liveWindowLeft(Activity activity) {
+        LiveWindowMenu.windowLeft();
         try {
             if (activity == null || leftOn.get() != activity || LEFT_PAGES.isEmpty()) return;
             WeakReference<Activity> owner = new WeakReference<>(activity);
@@ -639,6 +641,21 @@ public final class LivePipRecord {
             }
         } catch (RuntimeException failure) {
             Logger.printException(() -> "LIVE window couldn't look for the rooms it moved off", failure);
+        }
+    }
+
+    /**
+     * The room's activity came back to the front (#413). Out of the small window, a LIVE the
+     * window's menu muted gets its sound back here as well: the window leaving is reported by the
+     * Picture-in-picture patch's hook, which a build with LIVE controls alone doesn't have.
+     * Never throws.
+     */
+    static void roomResumed(Activity activity) {
+        try {
+            if (activity == null || Build.VERSION.SDK_INT < 24 || activity.isInPictureInPictureMode()) return;
+            LiveWindowMenu.windowLeft();
+        } catch (RuntimeException failure) {
+            Logger.printException(() -> "LIVE window couldn't tell whether its room came back", failure);
         }
     }
 

@@ -809,6 +809,7 @@ LIVE	LIVE
 LIVE replays	Повторы LIVE
 LIVE settings	Настройки LIVE
 LIVE share actions	Действия «Поделиться» в LIVE
+LIVE unmuted	Звук LIVE включён
 LIVE videos	Видео LIVE
 Lab data reset	Данные Lab сброшены
 Lab data reset with no undo	Lab сброшен без отмены
@@ -1182,6 +1183,7 @@ Show gates	Показывать переключатели
 Show last report	Показать последний отчёт
 Show the hide button on videos	Показывать кнопку скрытия на видео
 Show the Not interested button	Показывать кнопку «Не интересно»
+Mute	Выключить звук
 Mute feed videos	Отключать звук видео в ленте
 Muted	Звук выключен
 Sound on	Звук включён
@@ -2781,6 +2783,7 @@ Under the @username on someone else's profile, show the month and year the accou
 Joined %s	Создан: %s
 Keep unsent messages	Сохранять отозванные сообщения
 When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.	Когда кто-то отзывает сообщение, оно остаётся в вашем чате и не исчезает. Сообщения, которые вы отзываете сами, по-прежнему удаляются.
+Unmute	Включить звук
 Unsent messages	Отозванные сообщения
 Mark kept messages	Помечать сохранённые сообщения
 Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.	Добавляет (отозвано) после текста сохранённого сообщения, чтобы вы отличали его от остальных.
@@ -2950,6 +2953,7 @@ Checks your followers first and says how many it found, then unfollows them one 
 Checking who you follow: %1$d	Проверка ваших подписок: %1$d
 Checking your followers: %1$d	Проверка ваших подписчиков: %1$d
 Everyone you follow follows you back	Все, на кого вы подписаны, подписаны на вас
+Couldn't change the sound. Reopen the LIVE.	Звук не изменился. Откройте LIVE заново.
 Couldn't check who follows you back. Try again.	Не удалось проверить, кто подписан на вас. Попробуйте ещё раз.
 Accounts to unfollow: %1$d. Starting in %2$d	Аккаунтов для отписки: %1$d. Начало через %2$d
 Unfollowed: %1$d	Отписано: %1$d
@@ -3321,6 +3325,7 @@ Letting the host see you	Показываем вас ведущему
 The host can see you now	Теперь ведущий вас видит
 The host sees you next time you open it	Ведущий увидит вас, когда вы откроете его снова
 Couldn't reach TikTok. Open this LIVE again.	Нет связи с TikTok. Откройте этот LIVE снова.
+LIVE muted	Звук LIVE выключен
 LIVE name alerts	Оповещения об имени в LIVE
 Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.	Сообщает, когда ваше имя звучит в LIVE, в чате или вслух в комнате с включёнными субтитрами. Если уведомления TikTok включены, придёт уведомление, а если выключены, в комнате появится баннер.
 Names to listen for	Имена для отслеживания

@@ -732,6 +732,7 @@ LIVE,LIVE
 LIVE replays,Putar ulang LIVE
 LIVE settings,Pengaturan Live
 LIVE share actions,Tindakan berbagi LIVE
+LIVE unmuted,Suara LIVE dinyalakan
 LIVE videos,Video LIVE
 Lab data reset,Data Lab disetel ulang
 Lab data reset with no undo,Data Lab disetel ulang tanpa batal
@@ -1087,6 +1088,7 @@ Show gates,Tampilkan gate
 Show last report,Tampilkan laporan terakhir
 Show the hide button on videos,Tampilkan tombol sembunyikan di video
 Show the Not interested button,Tampilkan tombol Tidak tertarik
+Mute,Senyapkan
 Mute feed videos,Senyapkan video feed
 Muted,Senyap
 Sound on,Suara aktif
@@ -2531,6 +2533,7 @@ No changes since %1$s,Tidak ada perubahan sejak %1$s
 Joined %s,Bergabung %s
 Keep unsent messages,Simpan pesan yang ditarik
 "When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.","Saat seseorang menarik pesan, pesan itu tetap ada di obrolanmu dan tidak hilang. Pesan yang kamu tarik sendiri tetap dihapus."
+Unmute,Bunyikan
 Unsent messages,Pesan yang ditarik
 Mark kept messages,Tandai pesan yang disimpan
 "Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.","Menambahkan (ditarik) setelah teks pesan yang disimpan, agar kamu bisa membedakannya dari yang lain."
@@ -2694,6 +2697,7 @@ Unfollow accounts that don't follow you back,Berhenti mengikuti akun yang tidak 
 Checking who you follow: %1$d,Memeriksa siapa yang kamu ikuti: %1$d
 Checking your followers: %1$d,Memeriksa pengikutmu: %1$d
 Everyone you follow follows you back,Semua yang kamu ikuti mengikutimu balik
+Couldn't change the sound. Reopen the LIVE.,Suara tidak berubah. Buka LIVE lagi.
 Couldn't check who follows you back. Try again.,Tidak bisa memeriksa siapa yang mengikutimu balik. Coba lagi.
 Accounts to unfollow: %1$d. Starting in %2$d,Akun yang akan berhenti diikuti: %1$d. Mulai dalam %2$d
 Unfollowed: %1$d,Berhenti diikuti: %1$d
@@ -2953,6 +2957,7 @@ Letting the host see you,Membiarkan host melihatmu
 The host can see you now,Sekarang host bisa melihatmu
 The host sees you next time you open it,Host akan melihatmu saat kamu membukanya lagi
 Couldn't reach TikTok. Open this LIVE again.,Tidak bisa terhubung ke TikTok. Buka LIVE ini lagi.
+LIVE muted,LIVE disenyapkan
 LIVE name alerts,Peringatan nama di LIVE
 "Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.","Memberi tahu saat namamu disebut di LIVE, di chat atau diucapkan di ruang dengan subtitel aktif. Kamu mendapat notifikasi saat notifikasi TikTok aktif, dan banner di ruang saat notifikasinya mati."
 Names to listen for,Nama yang didengarkan

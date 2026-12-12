@@ -127,10 +127,49 @@ public class LiveWindowMenuTest {
         }
     }
 
+    /** TikTok's LIVE player with the read the Mute row goes by: it says whether its sound is off. */
+    public static final class SoundPlayer {
+        boolean mute;
+
+        public boolean isMute() { return mute; }
+    }
+
+    /** What TikTok's LIVE service hands out for the playing LIVE's sound. */
+    public interface Sound {
+        void setCurrentPlayerMute(boolean mute);
+    }
+
+    /** TikTok's LIVE service: getters under names that say nothing, one of which leads to the sound. */
+    public interface LiveService {
+        String a();
+
+        Object b();
+
+        Sound c();
+
+        boolean d();
+    }
+
+    /** The LIVE service of a build with no such call. */
+    public interface SilentService {
+        String a();
+    }
+
+    /** TikTok's service registry, by the two calls the menu makes on it. */
+    public static final class Registry {
+        static Object live;
+
+        public static Registry get() { return new Registry(); }
+
+        public Object getService(Class<?> type) { return type.isInstance(live) ? live : null; }
+    }
+
     private LivePipShareTest.ShareRoom activity;
     private QualityRoom room;
     private Player player;
     private boolean advancedDownloads;
+    /** Each mute TikTok's call was asked for, in order. */
+    private final List<Boolean> asked = new ArrayList<>();
 
     @Before public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
@@ -166,6 +205,8 @@ public class LiveWindowMenuTest {
 
     @After public void tearDown() {
         LiveWindowMenu.playerForTests = null;
+        LiveWindowMenu.muteRouteForTests = null;
+        Registry.live = null;
         LiveWindowMenu.resetForTests();
         LiveRecordChip.holdForTests(null, false);
         ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(null));
@@ -894,6 +935,165 @@ public class LiveWindowMenuTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
         assertTrue(menu.isFinishing());
         assertEquals("No LIVE found. Reopen the LIVE.", ShadowToast.getTextOfLatestToast());
+    }
+
+    /** A player that says whether it's muted, with TikTok's route to its sound, which takes the call or not. */
+    private SoundPlayer sounding(boolean takes) {
+        SoundPlayer sounding = new SoundPlayer();
+        LiveWindowMenu.playerForTests = sounding;
+        Registry.live = new LiveService() {
+            @Override public String a() { return "a"; }
+
+            @Override public Object b() { return new Object(); }
+
+            @Override public Sound c() {
+                return mute -> {
+                    asked.add(mute);
+                    if (takes) sounding.mute = mute;
+                };
+            }
+
+            @Override public boolean d() { return true; }
+        };
+        LiveWindowMenu.muteRouteForTests = new String[] {Registry.class.getName(), LiveService.class.getName()};
+        return sounding;
+    }
+
+    private void tapMute() {
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, feedRow(LiveWindowMenu.MUTE));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    /**
+     * #413: the menu turns the LIVE's sound off. A player that says whether it's muted gets Mute
+     * after Record, and Unmute once it is, in the full-screen menu as well and in a room that
+     * can't be recorded. A player that doesn't say gets no row.
+     */
+    @Test public void aPlayerThatSaysWhetherItsMutedGetsMuteAfterRecord() {
+        SoundPlayer sounding = sounding(true);
+        assertEquals(List.of("Record", "Mute", "Copy username @some.host", "Share"),
+                names(LiveWindowMenu.rows(room, LivePipRecord.RECORD, true, "hd")).subList(4, 8));
+        sounding.mute = true;
+        assertEquals(List.of("Record", "Unmute", "Copy username @some.host", "Share"),
+                names(LiveWindowMenu.screenRows(room, LivePipRecord.RECORD, true, "hd")).subList(4, 8));
+        assertEquals(List.of("360p", "Unmute", "Copy username @some.host"),
+                names(LiveWindowMenu.rows(room, LivePipRecord.HIDDEN, true, "hd")).subList(3, 6));
+
+        LiveWindowMenu.playerForTests = player;
+        List<String> silent = names(LiveWindowMenu.rows(room, LivePipRecord.RECORD, true, "hd"));
+        assertFalse(silent.contains("Mute"));
+        assertFalse(silent.contains("Unmute"));
+    }
+
+    /** #413: a tap on the row in the window's menu asks TikTok's own call and says what happened. */
+    @Test public void aMuteTapAsksTikToksCallAndTheNextTapUnmutes() {
+        SoundPlayer sounding = sounding(true);
+        LivePipRecord.addTo(tiktoks());
+        LiveWindowMenuActivity menu = Robolectric.buildActivity(LiveWindowMenuActivity.class).setup().get();
+        View mute = tagged(menu.getWindow().getDecorView(), LiveWindowMenu.MUTE);
+        assertNotNull("no Mute row", mute);
+        mute.performClick();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertEquals(List.of(true), asked);
+        assertTrue(sounding.mute);
+        assertEquals("LIVE muted", ShadowToast.getTextOfLatestToast());
+
+        // A row is as old as its menu, so a tap goes by what the player says as it lands.
+        tapMute();
+        assertEquals(List.of(true, false), asked);
+        assertFalse(sounding.mute);
+        assertEquals("LIVE unmuted", ShadowToast.getTextOfLatestToast());
+    }
+
+    /**
+     * #413: a mute the player doesn't take says so, and so does a build where TikTok's call can't
+     * be reached: no LIVE service, a service with no such call, or no registry.
+     */
+    @Test public void aMuteThatDoesntTakeOrCantBeAskedSaysToReopenTheLive() {
+        SoundPlayer sounding = sounding(false);
+        String couldnt = "Couldn't change the sound. Reopen the LIVE.";
+        tapMute();
+        assertEquals(List.of(true), asked);
+        assertEquals(couldnt, ShadowToast.getTextOfLatestToast());
+
+        ShadowToast.reset();
+        Registry.live = null;
+        tapMute();
+        assertEquals("no LIVE service", couldnt, ShadowToast.getTextOfLatestToast());
+
+        ShadowToast.reset();
+        Registry.live = (SilentService) () -> "a";
+        LiveWindowMenu.muteRouteForTests = new String[] {Registry.class.getName(), SilentService.class.getName()};
+        tapMute();
+        assertEquals("a service with no such call", couldnt, ShadowToast.getTextOfLatestToast());
+
+        ShadowToast.reset();
+        LiveWindowMenu.muteRouteForTests = new String[] {"gone.Registry", LiveService.class.getName()};
+        tapMute();
+        assertEquals("no registry", couldnt, ShadowToast.getTextOfLatestToast());
+
+        assertEquals("only the first tap reached a call", List.of(true), asked);
+        assertFalse(sounding.mute);
+    }
+
+    /**
+     * #413: full screen has no Unmute unless the share panel's menu is on, so a LIVE the small
+     * window's menu muted gets its sound back when the window grows back into its room or closes.
+     * Only that mute: one made some other way afterwards is left as it is.
+     */
+    @Test public void leavingTheWindowGivesBackTheSoundItsMenuTookOff() {
+        SoundPlayer sounding = sounding(true);
+        LivePipRecord.addTo(tiktoks());
+        activity.inWindow = true;
+        tapMute();
+        assertTrue(sounding.mute);
+
+        // Still in the window, the room coming to the front changes nothing.
+        LivePipRecord.roomResumed(activity);
+        assertTrue(sounding.mute);
+        activity.inWindow = false;
+        LivePipRecord.liveWindowLeft(activity);
+        assertFalse("the room got its sound back", sounding.mute);
+        assertEquals(List.of(true, false), asked);
+
+        sounding.mute = true;
+        LivePipRecord.liveWindowLeft(activity);
+        LivePipRecord.roomResumed(activity);
+        assertTrue("a mute that isn't the window's stays", sounding.mute);
+        assertEquals(List.of(true, false), asked);
+    }
+
+    /**
+     * #413: the window leaving is reported by the Picture-in-picture patch's hook. A build with
+     * LIVE controls alone hears it from the room coming back to the front out of the window.
+     */
+    @Test public void theRoomComingBackOutOfTheWindowGivesBackTheSoundToo() {
+        SoundPlayer sounding = sounding(true);
+        LivePipRecord.addTo(tiktoks());
+        activity.inWindow = true;
+        tapMute();
+        activity.inWindow = false;
+        LivePipRecord.roomResumed(activity);
+        assertFalse(sounding.mute);
+        assertEquals(List.of(true, false), asked);
+    }
+
+    /** #413: a mute made in the full-screen room's menu has its Unmute there, so it stays. */
+    @Test public void aMuteMadeInFullScreenStays() {
+        SoundPlayer sounding = sounding(true);
+        LivePipRecord.addTo(tiktoks());
+        tapMute();
+        LivePipRecord.liveWindowLeft(activity);
+        LivePipRecord.roomResumed(activity);
+        assertTrue(sounding.mute);
+        assertEquals(List.of(true), asked);
+
+        // An unmute from the window leaves nothing to give back either.
+        activity.inWindow = true;
+        tapMute();
+        activity.inWindow = false;
+        LivePipRecord.liveWindowLeft(activity);
+        assertEquals(List.of(true, false), asked);
     }
 
     private static LiveWindowMenu.Row row(int kind, String value) {

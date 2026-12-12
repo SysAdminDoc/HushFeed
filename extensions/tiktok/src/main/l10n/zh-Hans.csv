@@ -994,6 +994,7 @@ LIVE recording saved to %1$s,LIVE 录音已保存到 %1$s
 LIVE replays,LIVE 重播
 LIVE settings,LIVE 设置
 LIVE share actions,LIVE 分享操作
+LIVE unmuted,LIVE 已取消静音
 LIVE videos,LIVE 视频
 LIVE viewers range,LIVE 观众范围
 Lab data reset,实验室数据已重置
@@ -1115,6 +1116,7 @@ Move right,向右移动
 "Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this.",当前视频结束后移至下一个视频。暂停、打开对话框和屏幕时间保持都会阻止它。重新启动 TikTok 以应用此操作.
 Move up,向上移动
 Music disc,音乐唱片
+Mute,静音
 Mute feed videos,将信息流视频静音
 Muted,静音
 Nearby,附近
@@ -2529,6 +2531,7 @@ No changes since %1$s,自 %1$s 以来没有变化
 Joined %s,%s加入
 Keep unsent messages,保留已撤回的消息
 "When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.",有人撤回消息时，该消息会保留在你的聊天中，而不是消失。你自己撤回的消息仍会被删除.
+Unmute,取消静音
 Unsent messages,已撤回的消息
 Mark kept messages,标记保留的消息
 "Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.",在保留的消息文字后面加上（已撤回），方便你把它和其他消息区分开.
@@ -2692,6 +2695,7 @@ Unfollow accounts that don't follow you back,取消关注没有回关你的账�
 Checking who you follow: %1$d,正在检查你关注的人：%1$d
 Checking your followers: %1$d,正在检查你的粉丝：%1$d
 Everyone you follow follows you back,你关注的人都回关了你
+Couldn't change the sound. Reopen the LIVE.,无法切换声音，请重新打开 LIVE.
 Couldn't check who follows you back. Try again.,无法检查谁回关了你。请重试.
 Accounts to unfollow: %1$d. Starting in %2$d,要取消关注的账号：%1$d。%2$d 秒后开始
 Unfollowed: %1$d,已取消关注：%1$d
@@ -2951,6 +2955,7 @@ Letting the host see you,正在让主播看到你
 The host can see you now,主播现在能看到你
 The host sees you next time you open it,下次你打开时主播就会看到你
 Couldn't reach TikTok. Open this LIVE again.,无法连接 TikTok。请重新打开这个 LIVE.
+LIVE muted,LIVE 已静音
 LIVE name alerts,LIVE 点名提醒
 "Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.",当有人在 LIVE 中提到你的名字时提醒你，包括聊天消息，以及在开启字幕的直播间里被大声说出。TikTok 通知开启时会收到通知，关闭时会在直播间显示横幅.
 Names to listen for,要留意的名字

@@ -106,6 +106,79 @@ class LiveRoomInfoAnchorsTest {
     }
 
     /**
+     * #413: the menu's Mute takes the route TikTok's own pages take to the playing LIVE's sound.
+     * Its service registry hands out the LIVE service, and that service's one getter whose answer
+     * has the mute call leads to it. Held to each declared build by the names the extension looks
+     * up, along with where the call ends: on the player the route above reads, muted by its tag,
+     * and that player says whether its sound is off.
+     */
+    @Test
+    fun `the LIVE service's mute call ends on the player the menu reads on every declared build`() {
+        val repo = if (File("src/main/kotlin").isDirectory) File("..") else File(".")
+        val menu = File(repo, "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/live/LiveWindowMenu.java")
+            .readText()
+        fun named(constant: String) = Regex("""$constant = "([^"]+)"""").find(menu)?.groupValues?.get(1)
+            ?: error("LiveWindowMenu no longer keeps $constant")
+        val registry = "L" + named("SERVICE_MANAGER").replace('.', '/') + ";"
+        val liveService = "L" + named("LIVE_SERVICE").replace('.', '/') + ";"
+        val muteCall = named("MUTE_CALL")
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
+                .associateBy { it.type }
+            val manager = classes[registry]
+            assertNotNull("$version: no $registry", manager)
+            assertTrue("$version: $registry has no public static get()", manager!!.methods.any {
+                it.name == "get" && it.parameterTypes.isEmpty() && it.returnType == registry &&
+                    AccessFlags.STATIC.isSet(it.accessFlags) && AccessFlags.PUBLIC.isSet(it.accessFlags)
+            })
+            assertTrue("$version: $registry has no public getService(Class)", manager.methods.any {
+                it.name == "getService" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Class;") &&
+                    it.returnType == "Ljava/lang/Object;" && !AccessFlags.STATIC.isSet(it.accessFlags) &&
+                    AccessFlags.PUBLIC.isSet(it.accessFlags)
+            })
+            val service = classes[liveService]
+            assertNotNull("$version: no $liveService", service)
+            assertTrue("$version: $liveService isn't an interface", AccessFlags.INTERFACE.isSet(service!!.accessFlags))
+            fun mutes(type: String) = (classes[type]?.methods ?: emptyList()).filter {
+                it.name == muteCall && it.parameterTypes.map(CharSequence::toString) == listOf("Z") && it.returnType == "V"
+            }
+            val holders = service.methods.filter { it.parameterTypes.isEmpty() && mutes(it.returnType).isNotEmpty() }
+            assertEquals("$version: LIVE service getters whose answer has $muteCall(boolean)", 1, holders.size)
+            val holder = holders.single().returnType
+
+            val panel = classes.getValue(LIVE_DEBUG_INFO_WIDGET)
+            val reads = livePlayerStatsReads(panel.methods.single { LiveDebugInfoTextFingerprint.takes(it, panel) })
+            val playerType = reads.player.substringAfter(":")
+            // The dummy LIVE service TikTok hands out while its LIVE module isn't loaded answers a
+            // holder whose call is a bare return; the menu's read-back reports that as no change.
+            val bodies = classes.values.filter { holder in it.interfaces }.flatMap { mutes(it.type) }
+                .filter { body -> body.implementation?.instructions?.any { it.opcode != Opcode.RETURN_VOID } == true }
+            assertTrue("$version: nothing implements $holder's $muteCall", bodies.isNotEmpty())
+            for (body in bodies) {
+                val calls = body.implementation!!.instructions
+                    .mapNotNull { (it as? ReferenceInstruction)?.reference?.toString() }
+                assertTrue("$version: ${body.definingClass}'s $muteCall doesn't read ${reads.player}", reads.player in calls)
+                assertTrue("$version: ${body.definingClass}'s $muteCall doesn't ask the player's tag",
+                    "$playerType->getPlayerTag()Ljava/lang/String;" in calls)
+                assertTrue("$version: ${body.definingClass}'s $muteCall doesn't mute the player by its tag",
+                    calls.any { it.startsWith("$playerType->") && it.endsWith("(Ljava/lang/String;Ljava/lang/String;Z)V") })
+            }
+            fun declares(type: String, name: String, returns: String): Boolean {
+                val definition = classes[type] ?: return false
+                if (definition.methods.any { it.name == name && it.parameterTypes.isEmpty() && it.returnType == returns }) {
+                    return true
+                }
+                return definition.interfaces.any { declares(it, name, returns) } ||
+                    definition.superclass?.let { declares(it, name, returns) } == true
+            }
+            assertTrue("$version: $playerType doesn't say whether it's muted", declares(playerType, "isMute", "Z"))
+        }
+    }
+
+    /**
      * #413: the player bridge is the stats bridge cut short. On every declared build both bodies
      * pass the verifier's typing, the player bridge answers the pool's player itself, and only the
      * stats bridge goes on to the stats call.

@@ -828,6 +828,7 @@ LIVE	LIVE
 LIVE replays	إعادة تشغيل LIVE
 LIVE settings	إعدادات LIVE
 LIVE share actions	إجراءات المشاركة في LIVE
+LIVE unmuted	تم تشغيل صوت LIVE
 LIVE videos	فيديوهات LIVE
 Lab data reset	إعادة تعيين بيانات Lab
 Lab data reset with no undo	إعادة تعيين بيانات Lab دون تراجع
@@ -1207,6 +1208,7 @@ Show gates	إظهار البوابات
 Show last report	عرض آخر تقرير
 Show the hide button on videos	إظهار زر الإخفاء على الفيديوهات
 Show the Not interested button	إظهار زر غير مهتم
+Mute	كتم الصوت
 Mute feed videos	كتم صوت فيديوهات الخلاصة
 Muted	مكتوم
 Sound on	الصوت مفعل
@@ -2846,6 +2848,7 @@ Under the @username on someone else's profile, show the month and year the accou
 Joined %s	انضم في %s
 Keep unsent messages	الاحتفاظ بالرسائل غير المرسلة
 When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.	عندما يتراجع شخص ما عن إرسال رسالة، تبقى في محادثتك بدلا من أن تختفي. الرسائل التي تتراجع أنت عن إرسالها تظل محذوفة.
+Unmute	إلغاء كتم الصوت
 Unsent messages	رسائل ملغاة
 Mark kept messages	تعليم الرسائل المحفوظة
 Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.	يضيف (غير مرسل) بعد نص الرسالة التي تم الاحتفاظ بها، لتمييزها عن الباقي.
@@ -3015,6 +3018,7 @@ Checks your followers first and says how many it found, then unfollows them one 
 Checking who you follow: %1$d	جارٍ التحقق ممن تتابعهم: %1$d
 Checking your followers: %1$d	جارٍ التحقق من متابعيك: %1$d
 Everyone you follow follows you back	كل من تتابعهم يتابعونك
+Couldn't change the sound. Reopen the LIVE.	تعذر تغيير الصوت. أعد فتح LIVE.
 Couldn't check who follows you back. Try again.	تعذر التحقق ممن يتابعك. حاول مرة أخرى.
 Accounts to unfollow: %1$d. Starting in %2$d	حسابات لإلغاء متابعتها: %1$d. البدء خلال %2$d
 Unfollowed: %1$d	أُلغيت المتابعة: %1$d
@@ -3391,6 +3395,7 @@ Letting the host see you	جارٍ السماح للمضيف برؤيتك
 The host can see you now	يمكن للمضيف رؤيتك الآن
 The host sees you next time you open it	سيراك المضيف في المرة القادمة التي تفتحه فيها
 Couldn't reach TikTok. Open this LIVE again.	تعذّر الوصول إلى TikTok. افتح هذا LIVE مرة أخرى.
+LIVE muted	تم كتم صوت LIVE
 LIVE name alerts	تنبيهات الاسم في LIVE
 Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.	يخبرك عندما يُذكر اسمك في LIVE، في الدردشة أو بصوت عالٍ في غرفة فيها الترجمة النصية مفعّلة. يصلك إشعار عندما تكون إشعارات TikTok مفعّلة، ولافتة في الغرفة عندما تكون متوقفة.
 Names to listen for	أسماء للاستماع إليها

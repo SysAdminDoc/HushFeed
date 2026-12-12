@@ -1107,6 +1107,7 @@ LIVE recording source,Nguồn ghi hình LIVE
 LIVE replays,Bản phát lại LIVE
 LIVE settings,Cài đặt LIVE
 LIVE share actions,Thao tác chia sẻ LIVE
+LIVE unmuted,Đã bật tiếng LIVE
 LIVE videos,Video LIVE
 LIVE viewers range,Phạm vi người xem LIVE
 Lab data reset,Đã đặt lại dữ liệu Lab
@@ -1251,6 +1252,7 @@ Move right,Di chuyển sang phải
 "Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this.","Tự động chuyển sang video tiếp theo khi video hiện tại kết thúc. Việc tạm dừng, mở hộp thoại và giới hạn thời gian màn hình sẽ dừng tính năng này. Khởi động lại TikTok để áp dụng."
 Move up,Di chuyển lên
 Music disc,Đĩa nhạc
+Mute,Tắt tiếng
 Mute feed videos,Tắt tiếng video trên bảng tin
 Muted,Đã tắt tiếng
 Name copied,Đã sao chép tên
@@ -2410,6 +2412,7 @@ Unknown resolution,Độ phân giải không xác định
 Unlock,Mở khóa
 Unlock TikTok,Mở khóa TikTok
 Unpersonalized For You videos,Video cá nhân hóa cho bạn (Không đề xuất theo thuật toán)
+Unmute,Bật tiếng
 Unsent messages,Tin nhắn đã thu hồi
 "Until you choose here, this sheet follows your choices under Hide share actions.","Cho đến khi bạn chọn ở đây, bảng này sẽ tuân theo các cài đặt trong mục Ẩn thao tác chia sẻ."
 "Up to %1$d speeds from %2$s to %3$s, separated by commas. Example: 0.5, 1, 1.5, 2, 2.5, 3. Leave empty for TikTok's list. Restart TikTok to apply this.","Tối đa %1$d mức tốc độ từ %2$s đến %3$s, phân tách bằng dấu phẩy. Ví dụ: 0.5, 1, 1.5, 2, 2.5, 3. Để trống để dùng danh sách mặc định của TikTok. Khởi động lại TikTok để áp dụng."
@@ -2692,6 +2695,7 @@ Unfollow accounts that don't follow you back,Bỏ theo dõi tài khoản không 
 Checking who you follow: %1$d,Đang kiểm tra người bạn theo dõi: %1$d
 Checking your followers: %1$d,Đang kiểm tra người theo dõi bạn: %1$d
 Everyone you follow follows you back,Mọi người bạn theo dõi đều theo dõi lại bạn
+Couldn't change the sound. Reopen the LIVE.,Không đổi được âm thanh. Hãy mở lại LIVE.
 Couldn't check who follows you back. Try again.,Không thể kiểm tra ai theo dõi lại bạn. Hãy thử lại.
 Accounts to unfollow: %1$d. Starting in %2$d,Tài khoản sẽ bỏ theo dõi: %1$d. Bắt đầu sau %2$d
 Unfollowed: %1$d,Đã bỏ theo dõi: %1$d
@@ -2951,6 +2955,7 @@ Letting the host see you,Đang cho chủ phòng thấy bạn
 The host can see you now,Giờ chủ phòng đã thấy bạn
 The host sees you next time you open it,Chủ phòng sẽ thấy bạn khi bạn mở lại
 Couldn't reach TikTok. Open this LIVE again.,Không kết nối được TikTok. Mở lại LIVE này.
+LIVE muted,Đã tắt tiếng LIVE
 LIVE name alerts,Cảnh báo tên trong LIVE
 "Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.","Báo cho bạn khi tên bạn được nhắc trong LIVE, trong phần chat hoặc được nói to trong phòng có bật phụ đề. Bạn nhận thông báo khi thông báo của TikTok đang bật, và một biểu ngữ trong phòng khi chúng tắt."
 Names to listen for,Tên cần lắng nghe

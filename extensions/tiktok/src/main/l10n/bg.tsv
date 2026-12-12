@@ -752,6 +752,7 @@ LIVE	LIVE
 LIVE replays	LIVE записи
 LIVE settings	Настройки за LIVE
 LIVE share actions	Действия за споделяне в LIVE
+LIVE unmuted	Звукът на LIVE е включен
 LIVE videos	LIVE видеа
 Lab data reset	Данните на Lab са нулирани
 Lab data reset with no undo	Данните на Lab са нулирани без възможност за отмяна
@@ -1107,6 +1108,7 @@ Show gates	Покажи гейтовете
 Show last report	Покажи последния отчет
 Show the hide button on videos	Показване на бутона за скриване върху видеата
 Show the Not interested button	Показване на бутона „Не се интересувам“
+Mute	Заглушаване
 Mute feed videos	Заглушаване на видеата в лентата
 Muted	Заглушено
 Sound on	Със звук
@@ -2598,6 +2600,7 @@ Under the @username on someone else's profile, show the month and year the accou
 Joined %s	В TikTok от %s
 Keep unsent messages	Запазване на оттеглените съобщения
 When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.	Когато някой оттегли съобщение, то остава в чата ти, вместо да изчезне. Съобщенията, които ти оттеглиш, пак се премахват.
+Unmute	Включване на звука
 Unsent messages	Оттеглени съобщения
 Mark kept messages	Отбелязване на запазените съобщения
 Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.	Добавя (оттеглено) след текста на запазено съобщение, за да го различаваш от останалите.
@@ -2767,6 +2770,7 @@ Checks your followers first and says how many it found, then unfollows them one 
 Checking who you follow: %1$d	Проверка на следваните: %1$d
 Checking your followers: %1$d	Проверка на последователите ти: %1$d
 Everyone you follow follows you back	Всички, които следваш, те следват
+Couldn't change the sound. Reopen the LIVE.	Звукът не се смени. Отвори LIVE отново.
 Couldn't check who follows you back. Try again.	Не можа да се провери кой те следва. Опитай пак.
 Accounts to unfollow: %1$d. Starting in %2$d	Акаунти за спиране на следването: %1$d. Започва след %2$d
 Unfollowed: %1$d	Спряно следване: %1$d
@@ -3123,6 +3127,7 @@ Letting the host see you	Разрешава се на водещия да те �
 The host can see you now	Водещият вече може да те вижда
 The host sees you next time you open it	Водещият ще те види при следващото отваряне
 Couldn't reach TikTok. Open this LIVE again.	Няма връзка с TikTok. Отвори този LIVE отново.
+LIVE muted	LIVE е заглушен
 LIVE name alerts	Известия за името ти в LIVE
 Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.	Казва ти, когато името ти се спомене в LIVE, в чата или на глас в стая с включени субтитри. Получаваш известие, когато известията на TikTok са включени, и банер в стаята, когато са изключени.
 Names to listen for	Имена за следене

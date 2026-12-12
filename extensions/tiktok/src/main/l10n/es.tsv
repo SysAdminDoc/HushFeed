@@ -749,6 +749,7 @@ LIVE	LIVE
 LIVE replays	Repeticiones de LIVE
 LIVE settings	Ajustes de Live
 LIVE share actions	Acciones de compartir de LIVE
+LIVE unmuted	Sonido del LIVE activado
 LIVE videos	Vídeos LIVE
 Lab data reset	Datos del Lab restablecidos
 Lab data reset with no undo	Lab restablecido sin deshacer
@@ -1104,6 +1105,7 @@ Show gates	Mostrar interruptores
 Show last report	Ver el último informe
 Show the hide button on videos	Mostrar el botón de ocultar en los vídeos
 Show the Not interested button	Mostrar el botón de No me interesa
+Mute	Silenciar
 Mute feed videos	Silenciar los videos del feed
 Muted	Silenciado
 Sound on	Sonido activado
@@ -2595,6 +2597,7 @@ Under the @username on someone else's profile, show the month and year the accou
 Joined %s	Se unió en %s
 Keep unsent messages	Conservar mensajes retirados
 When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.	Cuando alguien retira un mensaje, se queda en tu chat en lugar de desaparecer. Los mensajes que retiras tú mismo se siguen eliminando.
+Unmute	Activar sonido
 Unsent messages	Mensajes retirados
 Mark kept messages	Marcar los mensajes conservados
 Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.	Añade (retirado) después del texto de un mensaje conservado, para que lo distingas de los demás.
@@ -2764,6 +2767,7 @@ Checks your followers first and says how many it found, then unfollows them one 
 Checking who you follow: %1$d	Revisando a quién sigues: %1$d
 Checking your followers: %1$d	Revisando tus seguidores: %1$d
 Everyone you follow follows you back	Todas las cuentas que sigues te siguen
+Couldn't change the sound. Reopen the LIVE.	No se pudo cambiar el sonido. Reabre el LIVE.
 Couldn't check who follows you back. Try again.	No se pudo comprobar quién te sigue. Vuelve a intentarlo.
 Accounts to unfollow: %1$d. Starting in %2$d	Cuentas por dejar de seguir: %1$d. Empieza en %2$d
 Unfollowed: %1$d	Dejadas de seguir: %1$d
@@ -3120,6 +3124,7 @@ Letting the host see you	Dejando que el anfitrión te vea
 The host can see you now	Ahora el anfitrión puede verte
 The host sees you next time you open it	El anfitrión te verá la próxima vez que lo abras
 Couldn't reach TikTok. Open this LIVE again.	Sin conexión con TikTok. Abre este LIVE de nuevo.
+LIVE muted	LIVE silenciado
 LIVE name alerts	Avisos de tu nombre en LIVE
 Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.	Te avisa cuando tu nombre sale en un LIVE, en el chat o dicho en voz alta en una sala con subtítulos activados. Recibes una notificación si las notificaciones de TikTok están activadas, y un banner en la sala si no lo están.
 Names to listen for	Nombres que escuchar

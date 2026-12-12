@@ -752,6 +752,7 @@ LIVE	LIVE
 LIVE replays	Repliche LIVE
 LIVE settings	Impostazioni LIVE
 LIVE share actions	Azioni di condivisione nei LIVE
+LIVE unmuted	Audio del LIVE riattivato
 LIVE videos	Video LIVE
 Lab data reset	Dati del Lab reimpostati
 Lab data reset with no undo	Lab azzerato per sempre
@@ -1107,6 +1108,7 @@ Show gates	Mostra i gate
 Show last report	Mostra l'ultimo rapporto
 Show the hide button on videos	Mostra il pulsante per nascondere sui video
 Show the Not interested button	Mostra il pulsante Non mi interessa
+Mute	Disattiva audio
 Mute feed videos	Disattiva l'audio dei video nel feed
 Muted	Audio disattivato
 Sound on	Audio attivo
@@ -2595,6 +2597,7 @@ Under the @username on someone else's profile, show the month and year the accou
 Joined %s	Iscritto da %s
 Keep unsent messages	Conserva i messaggi ritirati
 When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.	Quando qualcuno ritira un messaggio, resta nella tua chat invece di sparire. I messaggi che ritiri tu vengono comunque rimossi.
+Unmute	Riattiva audio
 Unsent messages	Messaggi ritirati
 Mark kept messages	Contrassegna i messaggi conservati
 Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.	Aggiunge (ritirato) dopo il testo di un messaggio conservato, così lo distingui dagli altri.
@@ -2764,6 +2767,7 @@ Checks your followers first and says how many it found, then unfollows them one 
 Checking who you follow: %1$d	Controllo di chi segui: %1$d
 Checking your followers: %1$d	Controllo dei tuoi follower: %1$d
 Everyone you follow follows you back	Tutti quelli che segui ti seguono
+Couldn't change the sound. Reopen the LIVE.	Audio non cambiato. Riapri il LIVE.
 Couldn't check who follows you back. Try again.	Impossibile controllare chi ti segue. Riprova.
 Accounts to unfollow: %1$d. Starting in %2$d	Account da non seguire più: %1$d. Inizio tra %2$d
 Unfollowed: %1$d	Non più seguiti: %1$d
@@ -3120,6 +3124,7 @@ Letting the host see you	Ti stai facendo vedere da chi conduce
 The host can see you now	Ora chi conduce può vederti
 The host sees you next time you open it	Chi conduce ti vedrà la prossima volta che la apri
 Couldn't reach TikTok. Open this LIVE again.	Impossibile raggiungere TikTok. Riapri questa LIVE.
+LIVE muted	Audio del LIVE disattivato
 LIVE name alerts	Avvisi del tuo nome nelle LIVE
 Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.	Ti avvisa quando il tuo nome viene fuori in una LIVE, in chat o detto ad alta voce in una stanza con i sottotitoli attivi. Ricevi una notifica se le notifiche di TikTok sono attive, altrimenti un banner nella stanza.
 Names to listen for	Nomi da ascoltare

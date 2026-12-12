@@ -10,6 +10,7 @@ Every Hushfeed release, newest first.
 * `Stop search results playing on their own` covers the Videos tab of a search. It only reached the Top tab before, so the grid of videos still started playing by itself (#669).
 * `Hide suggestions on the search page` says it needs a restart now. The hint word in the search box goes right away, but "You may like" and the trending searches card stay on the page TikTok already loaded until it restarts (#610).
 * When TikTok turns down a comment, Hushfeed tells you what TikTok said. A comment that won't post only shows Tap to retry, and tapping it sends the same thing again. Now the reason shows once on screen, and the diagnostic report keeps TikTok's last answer to a comment, or the kind of error when the request never got one. It needs the `Follow diagnostics` patch, which is in by default (#654, #662).
+* The Hushfeed menu on a LIVE has a `Mute` row now, right under Record. Tap it and the LIVE goes quiet while the picture keeps playing, and the row turns into `Unmute`. A LIVE you muted from the small window gets its sound back by itself when the window grows back into the room or closes. The row is in the small window's menu and in the one the share panel opens, with `LIVE controls` patched (#413).
 
 ### Bug Fixes
 

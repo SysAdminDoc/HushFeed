@@ -769,6 +769,7 @@ LIVE	LIVE
 LIVE replays	LIVE təkrarları
 LIVE settings	LIVE ayarları
 LIVE share actions	LIVE paylaşma əməliyyatları
+LIVE unmuted	LIVE-ın səsi açıldı
 LIVE videos	LIVE videolar
 Lab data reset	Lab məlumatları sıfırlandı
 Lab data reset with no undo	Lab birdəfəlik sıfırlandı
@@ -1117,6 +1118,7 @@ Show last report	Son hesabatı göstərin
 Show search in LIVE	LIVE-da axtarışı göstərin
 Show TikTok's feed buttons	TikTok-un lent düymələrini göstərin
 Show the Not interested button	Maraqlı deyil düyməsini göstərin
+Mute	Səsi söndür
 Mute feed videos	Lent videolarını səssiz edin
 Muted	Səssiz
 Sound on	Səs açıq
@@ -2595,6 +2597,7 @@ Under the @username on someone else's profile, show the month and year the accou
 Joined %s	Qoşulub: %s
 Keep unsent messages	Geri götürülən mesajları saxlayın
 When someone unsends a message, it stays in your chat instead of disappearing. Messages you unsend yourself are still removed.	Kimsə mesajı geri götürəndə, o yox olmaq əvəzinə söhbətinizdə qalır. Özünüzün geri götürdüyünüz mesajlar yenə də silinir.
+Unmute	Səsi aç
 Unsent messages	Geri götürülən mesajlar
 Mark kept messages	Saxlanan mesajları işarələ
 Adds (unsent) after the text of a message that was kept, so you can tell it apart from the rest.	Saxlanan mesajın mətninin sonuna (geri götürülüb) əlavə edir ki, onu digərlərindən ayıra biləsiniz.
@@ -2764,6 +2767,7 @@ Checks your followers first and says how many it found, then unfollows them one 
 Checking who you follow: %1$d	İzlədikləriniz yoxlanılır: %1$d
 Checking your followers: %1$d	İzləyiciləriniz yoxlanılır: %1$d
 Everyone you follow follows you back	İzlədiyiniz hər kəs sizi izləyir
+Couldn't change the sound. Reopen the LIVE.	Səs dəyişmədi. LIVE-ı yenidən açın.
 Couldn't check who follows you back. Try again.	Sizi kimin izlədiyini yoxlamaq mümkün olmadı. Yenidən cəhd edin.
 Accounts to unfollow: %1$d. Starting in %2$d	İzləmədən çıxarılacaq hesablar: %1$d. Başlanğıc: %2$d
 Unfollowed: %1$d	İzləmədən çıxarıldı: %1$d
@@ -3120,6 +3124,7 @@ Letting the host see you	Aparıcıya görünürsünüz
 The host can see you now	Aparıcı indi sizi görür
 The host sees you next time you open it	Növbəti dəfə açanda aparıcı sizi görəcək
 Couldn't reach TikTok. Open this LIVE again.	TikTok-a qoşulmaq olmadı. Bu LIVE-ı yenidən açın.
+LIVE muted	LIVE səssiz edildi
 LIVE name alerts	LIVE-da ad xəbərdarlıqları
 Tells you when your name comes up in a LIVE, in the chat or said out loud in a room with captions on. You get a notification when TikTok's notifications are on, and a banner in the room when they're off.	Adınız LIVE-da çəkiləndə xəbər verir, çatda və ya altyazıları açıq otaqda ucadan deyiləndə. TikTok bildirişləri açıq olanda bildiriş, bağlı olanda isə otaqda banner görəcəksiniz.
 Names to listen for	Dinlənəcək adlar

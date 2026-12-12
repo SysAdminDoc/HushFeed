@@ -323,6 +323,7 @@ public final class LiveRecordChip {
                             pipReturnUntil, SystemClock.uptimeMillis());
                     recordingWasPinned = false;
                     scheduleTick();
+                    LivePipRecord.roomResumed(resumed);
                 }
             }
             @Override public void onActivityStopped(Activity stopped) {

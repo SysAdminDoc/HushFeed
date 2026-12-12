@@ -639,6 +639,7 @@ Couldn't add the older seen videos. Try again.,Couldn't add the older seen video
 Couldn't change the Lab settings. Try again.,Couldn't change the Lab settings. Try again.
 Couldn't change the icon. Try again.,Couldn't change the icon. Try again.
 Couldn't change the quality. Reopen the LIVE.,Couldn't change the quality. Reopen the LIVE.
+Couldn't change the sound. Reopen the LIVE.,Couldn't change the sound. Reopen the LIVE.
 Couldn't check who follows you back. Try again.,Couldn't check who follows you back. Try again.
 Couldn't clear seen videos. Try again.,Couldn't clear seen videos. Try again.
 Couldn't clear suggestions. Reopen Inbox to retry.,Couldn't clear suggestions. Reopen Inbox to retry.
@@ -1468,6 +1469,7 @@ LIVE feed,LIVE feed
 LIVE feed countries,LIVE feed countries
 LIVE followers range,LIVE followers range
 LIVE for %1$s,LIVE for %1$s
+LIVE muted,LIVE muted
 LIVE name alerts,LIVE name alerts
 LIVE profile card background,LIVE profile card background
 LIVE profile card text,LIVE profile card text
@@ -1479,6 +1481,7 @@ LIVE room ID,LIVE room ID
 LIVE settings,LIVE settings
 LIVE share actions,LIVE share actions
 LIVE time and viewers in the small window,LIVE time and viewers in the small window
+LIVE unmuted,LIVE unmuted
 LIVE videos,LIVE videos
 LIVE viewers range,LIVE viewers range
 LIVEs from accounts you don't follow leave the stories tray. LIVEs from accounts you follow stay.,LIVEs from accounts you don't follow leave the stories tray. LIVEs from accounts you follow stay.
@@ -1690,6 +1693,7 @@ Moves Animated text's colors along the view counts on profile grids.,Moves Anima
 Moves the country and the post date off the creator's row onto a line of their own below the caption.,Moves the country and the post date off the creator's row onto a line of their own below the caption.
 Music,Music
 Music disc,Music disc
+Mute,Mute
 Mute feed videos,Mute feed videos
 Muted,Muted
 My likes on this phone,My likes on this phone
@@ -3269,6 +3273,7 @@ Unknown resolution,Unknown resolution
 Unlikes every video one after another. A date range goes by the video's post date.,Unlikes every video one after another. A date range goes by the video's post date.
 Unlock,Unlock
 Unlock TikTok,Unlock TikTok
+Unmute,Unmute
 Unpersonalized For You videos,Unpersonalized For You videos
 Unsent messages,Unsent messages
 "Until you choose here, this sheet follows your choices under Hide share actions.","Until you choose here, this sheet follows your choices under Hide share actions."

@@ -6,11 +6,13 @@ package app.morphe.extension.tiktok.profile;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.Typeface;
 import android.text.SpannableString;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.format.DateFormat;
 import android.text.style.AbsoluteSizeSpan;
+import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.View;
@@ -83,6 +85,11 @@ public final class FollowStatus {
      * TikTok picks that style by experiment, so it is read rather than fixed (#519).
      */
     static volatile float statWordPx;
+    /**
+     * How much bigger than the stat words the video count is drawn. At the words' own size it
+     * still read as small print under the handle, so it gets a little more and bold (#519).
+     */
+    static final float COUNT_SCALE = 1.15f;
     /** The header label last placed, so a stat bound after it can resize its video count. */
     private static volatile WeakReference<TextView> lastHeaderLabel;
 
@@ -147,10 +154,10 @@ public final class FollowStatus {
     }
 
     /**
-     * The header label {@link #headerText} words, with its video count, always last, drawn at the
-     * size of the header's stat words, so it reads like Followers and Likes rather than the small
-     * print the rest of the label is (#519). Before any stat has bound, the count takes the size
-     * of the handle it sits under.
+     * The header label {@link #headerText} words, with its video count, always last, drawn bold
+     * and a little bigger than the header's stat words, so it stands out from the small print the
+     * rest of the label is (#519). Before any stat has bound, the count takes the size of the
+     * handle it sits under.
      */
     @Nullable
     static CharSequence headerLine(TextView anchor, @Nullable String label, @Nullable String month,
@@ -158,10 +165,20 @@ public final class FollowStatus {
         Context context = anchor.getContext();
         String text = headerText(context, label, month, videos);
         if (text == null || videos == null || videos < 0) return text;
+        int px = statWordPx > 0f ? countPx(statWordPx) : Math.round(anchor.getTextSize());
+        return countLine(text, text.length() - videoText(context, videos).length(), text.length(), px);
+    }
+
+    /** The size the video count is drawn at beside stat words of {@code statPx}. */
+    static int countPx(float statPx) {
+        return Math.round(statPx * COUNT_SCALE);
+    }
+
+    /** {@code text} with its video count, from {@code start} to {@code end}, bold at {@code px}. */
+    private static SpannableString countLine(String text, int start, int end, int px) {
         SpannableString line = new SpannableString(text);
-        float px = statWordPx > 0f ? statWordPx : anchor.getTextSize();
-        line.setSpan(new AbsoluteSizeSpan(Math.round(px)), text.length() - videoText(context, videos).length(),
-                text.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        line.setSpan(new AbsoluteSizeSpan(px), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        line.setSpan(new StyleSpan(Typeface.BOLD), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         return line;
     }
 
@@ -223,11 +240,9 @@ public final class FollowStatus {
         if (!(text instanceof Spanned)) return;
         Spanned shown = (Spanned) text;
         AbsoluteSizeSpan[] sizes = shown.getSpans(0, shown.length(), AbsoluteSizeSpan.class);
-        if (sizes.length != 1 || sizes[0].getSize() == Math.round(px)) return;
-        SpannableString line = new SpannableString(shown.toString());
-        line.setSpan(new AbsoluteSizeSpan(Math.round(px)), shown.getSpanStart(sizes[0]), shown.getSpanEnd(sizes[0]),
-                Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-        label.setText(line);
+        if (sizes.length != 1 || sizes[0].getSize() == countPx(px)) return;
+        label.setText(countLine(shown.toString(), shown.getSpanStart(sizes[0]), shown.getSpanEnd(sizes[0]),
+                countPx(px)));
     }
 
     private static void append(StringBuilder text, String part) {

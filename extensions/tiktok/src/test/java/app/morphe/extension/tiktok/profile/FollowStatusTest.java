@@ -7,11 +7,13 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.graphics.Typeface;
 import android.os.Looper;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.method.SingleLineTransformationMethod;
 import android.text.style.AbsoluteSizeSpan;
+import android.text.style.StyleSpan;
 import android.util.TypedValue;
 import android.view.View;
 import android.widget.FrameLayout;
@@ -285,10 +287,10 @@ public class FollowStatusTest {
             idle();
             assertCount(label, "146 videos", 36);
 
-            // The stats bind: the count copies the word's size, and the line its words.
+            // The stats bind: the count goes a little bigger than the word, and the line keeps its words.
             LocalProfileCounts.boundCount(new Object(), 0, 97_400_000, "", number);
             idle();
-            assertCount(label, "146 videos", 40);
+            assertCount(label, "146 videos", 46);
             assertEquals("Follows you\n146 videos", label.getText().toString());
             assertEquals(36f * 0.85f, label.getTextSize(), 0.01f);
 
@@ -298,7 +300,7 @@ public class FollowStatusTest {
             FollowStatus.onHeaderText(handle, info);
             idle();
             assertEquals("Doesn't follow you back\n1 video", label.getText().toString());
-            assertCount(label, "1 video", 40);
+            assertCount(label, "1 video", 46);
 
             // A label with no count has nothing to size.
             Settings.SHOW_PROFILE_VIDEO_COUNT.save(false);
@@ -414,6 +416,10 @@ public class FollowStatusTest {
         assertEquals(1, sizes.length);
         assertEquals(count, text.subSequence(text.getSpanStart(sizes[0]), text.getSpanEnd(sizes[0])).toString());
         assertEquals(px, sizes[0].getSize());
+        StyleSpan[] styles = text.getSpans(0, text.length(), StyleSpan.class);
+        assertEquals("the count is the only bold part", 1, styles.length);
+        assertEquals(Typeface.BOLD, styles[0].getStyle());
+        assertEquals(count, text.subSequence(text.getSpanStart(styles[0]), text.getSpanEnd(styles[0])).toString());
     }
 
     private LinearLayout child(LinearLayout parent, int orientation) {

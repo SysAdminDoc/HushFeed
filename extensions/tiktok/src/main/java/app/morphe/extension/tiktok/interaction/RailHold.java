@@ -110,6 +110,33 @@ public final class RailHold {
     }
 
     /**
+     * TikTok's App AB switch that puts its hold ahead of the side buttons. Accounts in that test
+     * get a hold check that never asks Share, Comment or Like whether a press is on them, and a
+     * Like that says "not on me" without looking, so a hold on any of the three opened the
+     * button's own menu and played the video at the hold speed under it (#661).
+     */
+    static final String HOLD_FIRST_GATE = "feed_speed_up_increase_priority";
+
+    private static volatile boolean describedGate;
+
+    /**
+     * Every App AB boolean TikTok reads passes here. Only the switch above is answered, and only
+     * when it came back on: it reads as off, so the hold check asks the buttons on every account
+     * and a press on one is no hold. The switches above still give Comment, Share or Favorites
+     * the hold back.
+     */
+    public static boolean buttonsBeforeHold(String key, boolean value) {
+        if (!value || !HOLD_FIRST_GATE.equals(key) || HushfeedPause.isPaused()) return value;
+        HookStatus.bound(FAMILY, "buttons before the hold");
+        if (!describedGate) {
+            describedGate = true;
+            Logger.printInfo(() -> "Rail hold: " + key + " came back true and is read as false, so a hold "
+                    + "on Like, Comment or Share isn't played at the hold speed");
+        }
+        return false;
+    }
+
+    /**
      * Comment's long press, about to open the emoji row. TikTok marks the press as a long one
      * before it gets here, so a true answer skips the row and letting go still isn't a tap.
      */
@@ -294,6 +321,7 @@ public final class RailHold {
     static void resetForTests() {
         forgetPasses();
         CLICK_ONLY.clear();
+        describedGate = false;
     }
 
     /**

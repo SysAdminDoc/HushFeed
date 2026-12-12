@@ -19,6 +19,7 @@ import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.blockAuthorPatch
+import app.morphe.patches.tiktok.misc.absettings.hookAppAbBooleanBoundary
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.requireLocals
@@ -212,6 +213,10 @@ val longPressPatch = bytecodePatch(
         // press the check let through, until TikTok drops the hold it meant to start.
         EdgeSpeedupEligibilityFingerprint.method.answerRailHitTests()
         HoldTouchFingerprint.method.routeHoldDrops()
+        // Accounts in TikTok's feed_speed_up_increase_priority test get a hold check that skips
+        // its Share, Comment and Like asks, so a hold on one of them opened its menu and sped
+        // the video up under it (#661). The test reads as off, and every account is asked.
+        hookAppAbBooleanBoundary(RAIL_HOLD_EXTENSION, "buttonsBeforeHold")
         CommentMenuFingerprint.method.skipCommentMenuWhenHeld()
         FavoritesMenuFingerprint.method.skipFavoritesMenuWhenHeld()
         // Hold TikTok's save button to download counts a hold anywhere on the button, past

@@ -43,6 +43,7 @@ class AppAbTwinFixturesTest {
         "video_shrink_by_comment",
         "seekbar_show_thumbnail_when_drag",
         "enable_non_personalized_search",
+        "feed_speed_up_increase_priority",
     )
 
     @Test

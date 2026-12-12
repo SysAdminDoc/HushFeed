@@ -52,6 +52,49 @@ class RailHoldAnchorsTest {
         }
     }
 
+    /**
+     * #661: one switch stands in front of the hold check's Share, Comment and Like asks, and a
+     * yes from it skips all three, so a hold on one of those buttons is sped up. It is the App
+     * AB boolean feed_speed_up_increase_priority, which the patch reads as off.
+     */
+    @Test
+    fun `one switch skips the hold check's Share, Comment and Like asks, and it reads the hold-first test, on every fixture`() {
+        for (apk in Fixtures.apks()) {
+            val build = Build(apk)
+            val edge = build.byType.getValue("Lcom/ss/android/ugc/aweme/feed/longvideo/edgespeedup/EdgeSpeedupAssem;")
+            val check = edge.methods.single { method ->
+                method.returnType == "Z" && method.parameterTypes.map(CharSequence::toString) == listOf("F", "F") &&
+                    method.accessFlags == (AccessFlags.PUBLIC.value or AccessFlags.FINAL.value)
+            }
+            val code = check.implementation!!.instructions.toList()
+            val like = "Lcom/ss/android/ugc/feed/platform/cell/ability/VideoDiggAssemAbility;"
+            // The switch in front of an ask: the last call taking nothing and answering yes or no
+            // before it whose answer, when yes, jumps to where the ask's own "not on it" goes.
+            fun switchBefore(ability: String): String {
+                val moveAt = check.railHitTests(ability).single()
+                val past = code.targetOf((moveAt + 1 until code.size).first { code[it] is OffsetInstruction })
+                val gates = (2 until moveAt).filter { index ->
+                    code[index].opcode == Opcode.IF_NEZ && code.targetOf(index) == past &&
+                        code[index - 1].opcode == Opcode.MOVE_RESULT && code[index - 2].opcode == Opcode.INVOKE_STATIC &&
+                        code[index - 2].getReference<MethodReference>()!!.let { it.returnType == "Z" && it.parameterTypes.isEmpty() }
+                }
+                assertEquals("${apk.name}: switches that skip the $ability ask", 1, gates.size)
+                return code[gates.single() - 2].getReference<MethodReference>()!!.definingClass
+            }
+            val holder = switchBefore(SHARE_ABILITY)
+            assertEquals("${apk.name}: Comment's ask is skipped by another switch", holder, switchBefore(COMMENT_ABILITY))
+            assertEquals("${apk.name}: Like's ask is skipped by another switch", holder, switchBefore(like))
+            // The holder keeps its answer in a lazy, whose function is made in its class init.
+            val reader = build.byType.getValue(holder).methods.single { it.name == "<clinit>" }
+                .implementation!!.instructions.first { it.opcode == Opcode.NEW_INSTANCE }
+                .let { (it as ReferenceInstruction).reference.toString() }
+            val keys = build.byType.getValue(reader).methods.flatMap { method ->
+                method.implementation?.instructions?.mapNotNull { it.getReference<StringReference>()?.string } ?: emptyList()
+            }
+            assertEquals("${apk.name}: what the switch in front of the asks reads", listOf("feed_speed_up_increase_priority"), keys)
+        }
+    }
+
     @Test
     fun `Comment's emoji row opens in one method a long click reaches, on every fixture`() {
         for (apk in Fixtures.apks()) {
@@ -380,6 +423,8 @@ class RailHoldAnchorsTest {
         assertTrue("Favorites' icon check is not answered", source.contains(".letFavoritesPressAnywhere()"))
         assertTrue("Favorites' plain click gets no hold", source.contains("FavoritesBindFingerprint.method.giveFavoritesItsOwnHold()"))
         assertTrue("a dropped hold doesn't forget its passes", source.contains("HoldTouchFingerprint.method.routeHoldDrops()"))
+        assertTrue("TikTok's hold-first test still reads as it came",
+            source.contains("hookAppAbBooleanBoundary(RAIL_HOLD_EXTENSION, \"buttonsBeforeHold\")"))
         assertTrue("Share's long presses are not wrapped", source.contains("ShareViewCreatedFingerprint.method.routeLongClicks(\"setShareLongClick\")"))
     }
 

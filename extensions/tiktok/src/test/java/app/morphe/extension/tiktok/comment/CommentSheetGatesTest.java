@@ -111,6 +111,34 @@ public class CommentSheetGatesTest {
         assertEquals("a gap below zero counts as none", 2842, CommentSheetGates.belowTopBar(2968, -5, 2992, 150));
     }
 
+    /**
+     * #556 again: the stretch kept TikTok's 8dp gap, so a strip of video showed between the
+     * status bar and the sheet's top. The top now sits on the bar's bottom edge, with Open the
+     * comments at full height on or off: a Pixel 9 Pro XL's 150 px bar and an S25 Ultra's 110 px
+     * one. Paused, TikTok's gap is back.
+     */
+    @Test public void theStretchKeepsNoGapUnderTheStatusBar() {
+        boolean patched = SettingsStatus.commentsFullHeightEnabled;
+        try {
+            SettingsStatus.commentsFullHeightEnabled = false;
+            assertEquals("that patch left out", 0, CommentSheetGates.stretchGap(24));
+            SettingsStatus.commentsFullHeightEnabled = true;
+            assertEquals("full height off", 0, CommentSheetGates.stretchGap(24));
+            Settings.COMMENTS_FULL_HEIGHT.save(true);
+            assertEquals("full height on", 0, CommentSheetGates.stretchGap(24));
+            assertEquals("Pixel 9 Pro XL", 2992 - 150,
+                    CommentSheetGates.belowTopBar(2992 - 24, CommentSheetGates.stretchGap(24), 2992, 150));
+            assertEquals("S25 Ultra", 2340 - 110,
+                    CommentSheetGates.belowTopBar(2340 - 21, CommentSheetGates.stretchGap(21), 2340, 110));
+            app.morphe.extension.shared.settings.PausedProcess.set(true);
+            assertEquals("paused, TikTok's gap stands", 24, CommentSheetGates.stretchGap(24));
+        } finally {
+            app.morphe.extension.shared.settings.PausedProcess.set(false);
+            Settings.COMMENTS_FULL_HEIGHT.resetToDefault();
+            SettingsStatus.commentsFullHeightEnabled = patched;
+        }
+    }
+
     @Test public void numbersThatCantBeRightLeaveTikToksHeight() {
         assertEquals("not laid out", 2968, CommentSheetGates.belowTopBar(2968, 24, 0, 150));
         assertEquals("bottom above the bar", 2968, CommentSheetGates.belowTopBar(2968, 24, 100, 150));

@@ -32,7 +32,7 @@ import app.morphe.extension.tiktok.settings.SystemBarInsets;
  *   answer for an account outside the experiment.</li>
  * </ul>
  *
- * <p>{@link #expandedHeight} keeps the sheet the chevron stretches below the status bar (#556),
+ * <p>{@link #expandedHeight} takes the sheet the chevron stretches up to the status bar (#556),
  * and {@link #shrinkShown} keeps the video full size behind a stretched sheet.
  */
 public final class CommentSheetGates {
@@ -74,18 +74,20 @@ public final class CommentSheetGates {
      * TikTok takes the window's height from its bounds, which run under the status bar, less a
      * gap of 8dp, and grows the sheet up from its bottom edge to it. On an edge-to-edge window
      * that put the sheet's top, and its close and collapse buttons, under the clock wherever the
-     * status bar is taller than the room under the sheet. The height is cut so the top stays the
-     * same gap below the status bar and any cutout. The stretch by hand and the one Remember
-     * expanded comments taps as the sheet opens both come through here (#558), so a sheet still
-     * sliding up from below the screen is measured where it comes to rest. A sheet that isn't
-     * laid out, no insets, or a failure, and TikTok's height stands. Never throws.
+     * status bar is taller than the room under the sheet. The height is cut so the top sits right
+     * at the bottom edge of the status bar and any cutout, with none of the video showing between
+     * them, so a stretched sheet is as tall as one that opened at full height (#556). The stretch
+     * by hand and the one Remember expanded comments taps as the sheet opens both come through
+     * here (#558), so a sheet still sliding up from below the screen is measured where it comes
+     * to rest. A sheet that isn't laid out, no insets, or a failure, and TikTok's height stands.
+     * Never throws.
      */
     public static int expandedHeight(View sheet, int height, int gap) {
         try {
             if (sheet == null || !sheet.isAttachedToWindow() || sheet.getHeight() <= 0) return height;
             int bottom = restingBottom(sheet);
             int topBar = SystemBarInsets.current(sheet).top;
-            int fitted = belowTopBar(height, gap, bottom, topBar);
+            int fitted = belowTopBar(height, stretchGap(gap), bottom, topBar);
             if (fitted != height) {
                 HookStatus.bound(FAMILY, "expanded sheet kept below the status bar");
                 Logger.printDebug(() -> "Expanded comment sheet " + height + " cut to " + fitted
@@ -120,6 +122,15 @@ public final class CommentSheetGates {
             Logger.printException(() -> "shrinkShown failure", failure);
             return shown;
         }
+    }
+
+    /**
+     * The gap kept between a stretched sheet's top and the status bar: none, so the sheet reaches
+     * the bar's bottom edge with no strip of video above it (#556), the way a sheet opened at full
+     * height does. TikTok kept 8dp there. Paused, and TikTok's gap stands.
+     */
+    static int stretchGap(int gap) {
+        return Setting.isPaused() ? gap : 0;
     }
 
     /**

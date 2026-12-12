@@ -9,6 +9,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.graphics.Rect;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.Window;
 
 import app.morphe.extension.shared.Logger;
@@ -23,7 +24,7 @@ import app.morphe.extension.tiktok.settings.SystemBarInsets;
  * <p>TikTok sizes the comment sheet from a server mode: 68 or 73 percent of the screen, a ratio
  * it picks, or a fixed height from its resources when the mode is 0. The method that turns the
  * mode into pixels asks here first, and while the switch is on it hands back its sibling's
- * answer instead, trimmed to the room the window has between its system bars. The sheet's own sizing
+ * answer instead, trimmed to the room the window has under its status bar. The sheet's own sizing
  * asks for the mode too, and skips the pixels method when it is 0, so that answer is lifted to
  * a mode that goes through it. Dragging the sheet down to close is TikTok's own and still works.
  *
@@ -48,7 +49,7 @@ public final class CommentSheetHeight {
      * Injection point, on the sibling's full height before the sheet gets it (#261). The sibling
      * answers the larger of the content view less the status bar and the display's height, and
      * the display's height takes in the status bar, so the sheet ran up under the clock and the
-     * battery. The window's height less its system bars is the room the sheet has; the smaller of
+     * battery. The window's content less the status bar is the room the sheet has; the smaller of
      * the two wins. No window to measure, or a failure, and the sibling's answer stands. Never
      * throws.
      */
@@ -66,8 +67,8 @@ public final class CommentSheetHeight {
      * Injection point, on the panel height the sheet's second sizing pass writes (#261). That pass
      * runs when the sheet opens with no comment source or with the video's description on top, the
      * first video after a cold start among them, and sets the panel to a share of the screen after
-     * the first pass gave it the full height. With the switch on the panel gets the room between the
-     * window's system bars instead. TikTok can build the panel on a context that leads to no
+     * the first pass gave it the full height. With the switch on the panel gets the room up to the
+     * status bar instead. TikTok can build the panel on a context that leads to no
      * activity, so the window is also looked for through the panel's root view and the activity in
      * front. Off, no window to measure, or a failure, and TikTok's height stands. Never throws.
      */
@@ -77,7 +78,7 @@ public final class CommentSheetHeight {
             int room = room(panel.getContext());
             String from = "panel context";
             if (room <= 0 && panel.isAttachedToWindow()) {
-                room = room(panel.getRootView());
+                room = roomIn(panel.getRootView());
                 from = "panel root";
             }
             if (room <= 0) {
@@ -95,16 +96,37 @@ public final class CommentSheetHeight {
         }
     }
 
-    /** The window's height less its system bars, or 0 with no laid-out window. */
+    /** The room the sheet has in the window, or 0 with no laid-out window. */
     private static int room(Context context) {
-        return room(decorView(context));
+        return roomIn(decorView(context));
     }
 
-    /** The view's height less the system bars it is drawn under, or 0 when it isn't laid out. */
-    private static int room(View root) {
+    /**
+     * The room a sheet has in the window {@code root} draws: from the bottom of the window's
+     * content view, where the sheet's bottom edge sits, up to the status bar, or 0 when it isn't
+     * laid out (#556). The navigation bar is not taken off. On an edge-to-edge window the content
+     * view runs down behind it and so does the sheet, so taking it off left the sheet's top that
+     * far short of the status bar. A window that keeps its content off the bars has a content view
+     * that already ends above the navigation bar and starts below the status bar.
+     */
+    static int roomIn(View root) {
         if (root == null || root.getHeight() <= 0) return 0;
-        Rect bars = SystemBarInsets.current(root);
-        return root.getHeight() - bars.top - bars.bottom;
+        Rect content = new Rect(0, 0, root.getWidth(), root.getHeight());
+        View view = root.findViewById(android.R.id.content);
+        if (view != null && view != root && view.getHeight() > 0 && root instanceof ViewGroup) {
+            content.set(0, 0, view.getWidth(), view.getHeight());
+            ((ViewGroup) root).offsetDescendantRectToMyCoords(view, content);
+        }
+        return fullHeight(content.top, content.bottom, SystemBarInsets.current(root).top);
+    }
+
+    /**
+     * The full height of a sheet whose bottom edge sits at {@code contentBottom}: its top at the
+     * status bar's bottom edge, {@code topBar} pixels down, or at the content's own top where that
+     * is lower. 0 or below when the numbers leave no room.
+     */
+    static int fullHeight(int contentTop, int contentBottom, int topBar) {
+        return contentBottom - Math.max(contentTop, Math.max(0, topBar));
     }
 
     private static View decorView(Context context) {

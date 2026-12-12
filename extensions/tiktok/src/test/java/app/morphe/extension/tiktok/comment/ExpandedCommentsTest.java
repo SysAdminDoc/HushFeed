@@ -13,6 +13,7 @@ import android.widget.FrameLayout;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.time.Duration;
 import org.junit.After;
 import org.junit.Before;
@@ -349,7 +350,7 @@ public class ExpandedCommentsTest {
         layOutWindow();
         int height = byHand.view.getHeight();
         assertTrue("the bar is in the stretch's way", height < byHand.full);
-        assertEquals("by hand the top stops the gap below the bar", bar + GAP, restingTop(byHand.view));
+        assertEquals("by hand the top sits on the bar (#556)", bar, restingTop(byHand.view));
         assertTrue(Settings.COMMENTS_LEFT_EXPANDED.get());
 
         // The next video: the container binds its click, and the panel slides its sheet up from
@@ -368,7 +369,59 @@ public class ExpandedCommentsTest {
         layOutWindow();
         panel.setTranslationY(0f);
         assertEquals("the remembered open is cut like the stretch by hand", height, next.view.getHeight());
-        assertEquals("and its top stops the gap below the bar", bar + GAP, restingTop(next.view));
+        assertEquals("and its top sits on the bar too", bar, restingTop(next.view));
+    }
+
+    /**
+     * #556: a stretched sheet stopped TikTok's gap short of the status bar, so a strip of video
+     * showed above it, and with Open the comments at full height on it ended below where the
+     * sheet had opened. The top now sits on the bar's bottom edge, stretched or remembered, with
+     * that switch on as well as off (the test above). Paused, TikTok's gap is back.
+     */
+    @Test @Config(sdk = 35) public void a_stretch_stops_right_at_the_status_bar_and_paused_keeps_the_gap() {
+        int bar = 60;
+        WindowInsets insets = new WindowInsets.Builder()
+                .setInsets(WindowInsets.Type.systemBars(), Insets.of(0, bar, 0, 0)).build();
+        boolean patched = SettingsStatus.commentsFullHeightEnabled;
+        try {
+            SettingsStatus.commentsFullHeightEnabled = true;
+            Settings.COMMENTS_FULL_HEIGHT.save(true);
+            Sheet byHand = new Sheet(activity, screen / 2);
+            byHand.view.insets = insets;
+            root.addView(byHand.view);
+            layOutWindow();
+            byHand.button.performClick();
+            layOutWindow();
+            assertEquals("by hand the top sits on the bar", bar, restingTop(byHand.view));
+
+            // The remembered open on the next video stops in the same place.
+            root.removeView(byHand.view);
+            Sheet next = new Sheet(activity, screen / 2);
+            next.view.insets = insets;
+            next.bind();
+            root.addView(next.view);
+            layOutWindow();
+            preDrawCancelled();
+            layOutWindow();
+            assertEquals("tapped in the sheet's first frame", 1, next.clicks);
+            assertEquals("remembered, the top sits on the bar too", bar, restingTop(next.view));
+
+            // Paused, TikTok's gap is back.
+            root.removeView(next.view);
+            Settings.COMMENTS_LEFT_EXPANDED.save(false);
+            PausedProcess.set(true);
+            Sheet paused = new Sheet(activity, screen / 2);
+            paused.view.insets = insets;
+            root.addView(paused.view);
+            layOutWindow();
+            paused.button.performClick();
+            layOutWindow();
+            assertEquals("paused, the gap below the bar stays", bar + GAP, restingTop(paused.view));
+        } finally {
+            PausedProcess.set(false);
+            Settings.COMMENTS_FULL_HEIGHT.resetToDefault();
+            SettingsStatus.commentsFullHeightEnabled = patched;
+        }
     }
 
     /** Where a sheet's top sits in its window once nothing slides it. */

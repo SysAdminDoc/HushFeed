@@ -99,6 +99,7 @@ Every Hushfeed release, newest first.
 * A removal on the Privacy page now waits while TikTok isn't on screen and carries on when you come back. TikTok drops what it's asked to send once it's been in the background for a minute, so a run that kept going with the phone locked or another app open ended with a network error. Deleting picked posts from your profile waits the same way (#650).
 * `Swipe alerts away sideways` works on the banners TikTok slides in over the app. TikTok's own swipe up grabbed the finger as soon as it moved a hair up or down, and a sideways swipe always wobbles a little first, so the banner never moved. Now the first real move decides, and a sideways one is Hushfeed's (#577).
 * The picture you set for someone in `Edit on this phone` now shows at the top of a chat with someone who blocked you, where TikTok put its "Account not found" picture. The bar over a video they sent you shows your picture and name for them too, and its "Message" box uses that name (#599).
+* Comments you stretch with the expand button now reach right up to the status bar, with no strip of video left above them. `Open the comments at full height` goes all the way up as well. It used to stop short of the status bar by the height of the navigation bar (#556).
 
 ### Build
 

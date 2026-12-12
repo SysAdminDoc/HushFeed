@@ -184,6 +184,52 @@ public class InboxTrayCellsTest {
         }
     }
 
+    /** The parent of TikTok's story viewer: getters under names that say nothing, none leading to the items. */
+    public static class StoryViewerBase {
+        int asked;
+
+        public String a() {
+            asked++;
+            return "a";
+        }
+
+        public List<Object> b() {
+            asked++;
+            return java.util.Collections.emptyList();
+        }
+
+        public Author c() {
+            asked++;
+            return new Author("900");
+        }
+    }
+
+    /** TikTok's full-screen story viewer, whose model sits behind one more such getter. */
+    public static final class StoryViewer extends StoryViewerBase {
+        private final StoryListModel model;
+        int read;
+
+        StoryViewer(StoryListModel model) {
+            this.model = model;
+        }
+
+        public final StoryListModel d() {
+            read++;
+            return model;
+        }
+
+        public StoryListModel e(int which) {
+            throw new AssertionError("a getter that takes something isn't the model's");
+        }
+    }
+
+    /** A story in a viewer opened from a profile or a video: TikTok's plain item, with no isUnfollow(). */
+    public static final class PlainStoryItem {
+        public String getUid() {
+            return "200";
+        }
+    }
+
     private static StoryItem story(boolean unfollow) {
         return new StoryItem(false, unfollow, new Object());
     }
@@ -408,6 +454,66 @@ public class InboxTrayCellsTest {
         Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
         InboxFilter.onStoryListRead(new StoryListModel(story("200", false)));
         assertTrue(pages == InboxFilter.storyPages(pages));
+    }
+
+    /**
+     * #449: on 48.2.1 the viewer builds its own pages from the tray's items, past the mapping and
+     * the model's list, so with the circles hidden the stories of accounts you don't follow were
+     * still pages to swipe to. Its page list goes through the extension: every item its model
+     * holds is asked, the ones never bound on screen too, and those stories leave the list.
+     */
+    @Test public void theViewersOwnPageListLosesTheStoriesOfAccountsYouDontFollow() {
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        SignedInUser.idForTests = "100";
+        StoryViewer viewer = new StoryViewer(new StoryListModel(story("200", true), story("300", false),
+                new FollowingStoryItem("400", true), new FollowingStoryItem("100", true), new Object()));
+        List<Page> pages = java.util.Arrays.asList(new Page("300"), new Page("200"), new Page("100"), new Page("400"),
+                new Page("500"));
+        InboxFilter.onStoryViewerRead(viewer);
+        assertEquals("[300, 100, 500]", String.valueOf(InboxFilter.storyViewerPages(pages)));
+        assertEquals("the model's getter is the only one asked", 0, viewer.asked);
+        assertEquals(1, viewer.read);
+        assertTrue(String.join(" ", HookStatus.report()).contains("suggested stories"));
+
+        List<Page> kept = java.util.Arrays.asList(new Page("300"), new Page("500"));
+        InboxFilter.onStoryViewerRead(viewer);
+        assertTrue("nothing to drop hands the same list back", kept == InboxFilter.storyViewerPages(kept));
+        InboxFilter.onStoryViewerRead(viewer);
+        assertNull(InboxFilter.storyViewerPages(null));
+    }
+
+    /**
+     * #449: the same viewer opens from a profile or a video, where its model holds TikTok's plain
+     * story items. Nothing there says a tray suggested the account, so that viewer keeps every
+     * page, an account the tray hid included: that story was asked for. A list handed back with
+     * no read before it is left alone too, and so is a tray's viewer while the switch is off.
+     */
+    @Test public void aViewerThatDidntOpenFromATrayKeepsItsPages() {
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(true);
+        InboxFilter.onStoryCellBound(new Cell(tray.getChildAt(0)), story("200", true));
+        List<Page> pages = java.util.Arrays.asList(new Page("200"), new Page("300"));
+        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(new PlainStoryItem(), new Object())));
+        assertTrue(pages == InboxFilter.storyViewerPages(pages));
+        InboxFilter.onStoryViewerRead(new StoryViewer(null));
+        assertTrue("a viewer with no model yet", pages == InboxFilter.storyViewerPages(pages));
+        InboxFilter.onStoryViewerRead(new Object());
+        assertTrue(pages == InboxFilter.storyViewerPages(pages));
+        InboxFilter.onStoryViewerRead(null);
+        assertTrue(pages == InboxFilter.storyViewerPages(pages));
+
+        StoryViewer fromTray = new StoryViewer(new StoryListModel(story("200", true)));
+        InboxFilter.onStoryViewerRead(fromTray);
+        assertEquals("[300]", String.valueOf(InboxFilter.storyViewerPages(pages)));
+        assertTrue("each read stands for itself", pages == InboxFilter.storyViewerPages(pages));
+        InboxFilter.onStoryViewerRead(fromTray);
+        InboxFilter.onStoryViewerRead(new StoryViewer(new StoryListModel(new PlainStoryItem())));
+        assertTrue("a profile's viewer read after a tray's", pages == InboxFilter.storyViewerPages(pages));
+
+        Settings.HIDE_INBOX_SUGGESTED_STORIES.save(false);
+        int read = fromTray.read;
+        InboxFilter.onStoryViewerRead(fromTray);
+        assertTrue("off leaves the list alone", pages == InboxFilter.storyViewerPages(pages));
+        assertEquals("and asks the viewer nothing", read, fromTray.read);
     }
 
     /** A circle bound in the tray counts for the viewer too, as soon as it's bound. */

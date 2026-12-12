@@ -19,6 +19,7 @@ import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction11x
 import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction3rc
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
@@ -32,6 +33,8 @@ internal const val INBOX_STORY_LIST_MODEL = "Lcom/ss/android/ugc/aweme/inbox/sky
 internal const val FEED_STORY_LIST_MODEL = "Lcom/ss/android/ugc/aweme/base/vm/FeedSkylightListViewModel;"
 internal const val STORY_INBOX_ITEM = "Lcom/ss/android/ugc/aweme/story/inbox/StoryInboxItem;"
 internal const val SKYLIGHT_FOLLOWING_USER_ITEM = "Lcom/ss/android/ugc/aweme/model/SkylightFollowingUserItem;"
+internal const val STORY_VIEWER_FEED =
+    "Lcom/ss/android/ugc/aweme/story/feed/immersive/panel/component/StoryImmersiveUserFeedComponent;"
 private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val INBOX_FILTER = "Lapp/morphe/extension/tiktok/inbox/InboxFilter;"
 
@@ -183,6 +186,21 @@ internal object InboxStoryListFingerprint : Fingerprint(
 )
 
 /**
+ * The full-screen story viewer's own page list (#449). On 48.2.1 it builds its pages from the
+ * items its model holds by itself for most of the ways it opens, past both hooks above, so a
+ * story whose circle the tray hid was still a page to swipe to. It's the viewer's one method that
+ * answers a list from nothing and reads the model's items, whatever TikTok names it.
+ */
+internal object StoryViewerPagesFingerprint : Fingerprint(
+    definingClass = STORY_VIEWER_FEED,
+    returnType = "Ljava/util/List;",
+    parameters = listOf(),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any { it.getReference<MethodReference>()?.name == "listGetAll" } == true
+    },
+)
+
+/**
  * Answers null from a story page mapping before it runs when the extension drops the item, the
  * answer TikTok's own mapping gives an item with no story, so the viewer's list skips it.
  */
@@ -197,16 +215,21 @@ internal fun MutableMethod.dropSuggestedStoryPages(patch: String) = guardAtEntry
  * is asked, then hands each list it returns to the extension's filter. Each `return-object vN`
  * becomes a goto to one trailing block per register that filters vN and returns it, the way
  * `filterFollowFeedReturns` does, so the call never sits in a try range and every label stays
- * where it was.
+ * where it was. The viewer's own page list goes the same way under its own two extension calls,
+ * [read] with the viewer and [filter] with each list.
  */
-internal fun MutableMethod.filterStoryViewerList(patch: String) {
+internal fun MutableMethod.filterStoryViewerList(
+    patch: String,
+    read: String = "onStoryListRead",
+    filter: String = "storyPages",
+) {
     val code = implementation ?: throw PatchException("$patch: $definingClass->$name has no implementation")
     val returns = code.instructions.withIndex()
         .filter { it.value.opcode == Opcode.RETURN_OBJECT }
         .map { it.index to (it.value as OneRegisterInstruction).registerA }
     if (returns.isEmpty()) throw PatchException("$patch: $definingClass->$name never returns its list")
 
-    val pages = ImmutableMethodReference(INBOX_FILTER, "storyPages", listOf("Ljava/util/List;"), "Ljava/util/List;")
+    val pages = ImmutableMethodReference(INBOX_FILTER, filter, listOf("Ljava/util/List;"), "Ljava/util/List;")
     val blocks = returns.map { it.second }.distinct().associateWith { register ->
         val blockIndex = code.instructions.size
         code.addInstruction(BuilderInstruction3rc(Opcode.INVOKE_STATIC_RANGE, register, 1, pages))
@@ -222,7 +245,7 @@ internal fun MutableMethod.filterStoryViewerList(patch: String) {
         callThroughLocals(
             patch,
             "invoke-static",
-            "$INBOX_FILTER->onStoryListRead(Ljava/lang/Object;)V",
+            "$INBOX_FILTER->$read(Ljava/lang/Object;)V",
             objectIn("p0"),
         ),
     )

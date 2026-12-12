@@ -19,6 +19,7 @@ Every Hushfeed release, newest first.
 * With `Dark LIVE panels in dark mode` on, a LIVE's daily ranking opens dark too. It sits on a white sheet of its own, so it stayed white while the other LIVE panels went dark. Now the sheet turns black, and its rows and their text follow (#159).
 * While Hushfeed records a LIVE in the small window, the window's menu button turns into a white circle with its three dots cut out, and it goes back to plain dots after Stop. The dots were meant to turn red, but Android draws every button in the small window white, so a recording window looked like any other (#413).
 * `Hide stories from accounts you don't follow` covers the full-screen story viewer on TikTok 48.2.1 now. The circles were gone from the tray, but swiping through stories still landed on the ones from people you don't follow, because this TikTok puts the viewer's pages together a different way. A story you open from someone's profile still plays (#449).
+* With `LIVE time and viewers in the small window` on, the viewer count in a LIVE's small window keeps up with the room now. It stayed at the number the room had when it loaded. The count comes from TikTok's own counter in the room, so it needs `LIVE controls` patched, and a LIVE you watch with `Watch LIVEs unseen` keeps the number it loaded with, because Hushfeed doesn't ask TikTok about a room you're watching unseen (#413).
 
 ## 0.88.0 (2026-12-12)
 

@@ -373,14 +373,44 @@ public final class LiveControls {
 
     private static final long NONE = -1;
     private static long pendingViewers = NONE;
+    /** The room TikTok's own widget counted last, by its key, and that count (#413). */
+    private static volatile String countedRoom;
+    private static volatile long countedViewers = NONE;
 
     /**
      * Called just before the room widget turns its viewer count into text, with the count. The
      * formatter overwrites the register the count sits in, so the patch hands it over here and
      * {@link #viewerCountText} picks it up from the same straight line of code on the main thread.
+     * The count is also kept for the room TikTok plays, so the small window's line can follow it
+     * ({@link #countedViewers}). Never throws.
      */
     public static void noteViewerCount(long count) {
         pendingViewers = count;
+        try {
+            String room = LiveRecordChip.roomKey(LiveRecordChip.pipRoom(LiveRecordChip.hostActivity()));
+            if (room == null || count < 0) return;
+            countedViewers = count;
+            countedRoom = room;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not keep the LIVE's viewer count", failure);
+        }
+    }
+
+    /**
+     * How many are watching {@code room} as TikTok's own room widget counted it last, or -1 when
+     * it hasn't counted that room (#413). The widget counts only in a room TikTok entered, as the
+     * room's own updates come in, so a room watched unseen never has one and keeps the count it
+     * was loaded with: nothing is asked of TikTok for it.
+     */
+    public static long countedViewers(Object room) {
+        String key = LiveRecordChip.roomKey(room);
+        return key != null && key.equals(countedRoom) ? countedViewers : NONE;
+    }
+
+    /** Forgets the room the widget counted last, between tests. */
+    static void resetCountedViewersForTests() {
+        countedRoom = null;
+        countedViewers = NONE;
     }
 
     /**

@@ -46,6 +46,7 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.interaction.BioMentions;
+import app.morphe.extension.tiktok.live.LiveControls;
 import app.morphe.extension.tiktok.live.LiveMenuSheet;
 import app.morphe.extension.tiktok.live.LivePipRecord;
 import app.morphe.extension.tiktok.live.LiveRecordChip;
@@ -70,7 +71,9 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * <p>The room's own start time is read first. A room from the feed often has none until its enter
  * is answered, and then the start comes from the room's ID, which carries the time the room was
  * made in its top 32 bits, the way a post ID does. The viewer count is the one TikTok loaded with
- * the room, written whole when Show exact counts or Show exact LIVE viewer counts is on.
+ * the room, or in a room TikTok entered the one its own room widget counted last, so it moves
+ * there (#413); a room watched unseen asks TikTok for nothing new and keeps its loaded count. It's
+ * written whole when Show exact counts or Show exact LIVE viewer counts is on.
  *
  * <p>With the LIVE controls patch in the build, the pill ends in the small window's three dots,
  * which open Hushfeed's LIVE menu over the room (#554): stream quality, Record, Copy username and
@@ -640,8 +643,13 @@ public final class LiveUnseenRoomBar {
         return fromId > 0 && nowMs - fromId <= LONGEST_FROM_ID_MS ? fromId : 0;
     }
 
-    /** How many are watching as the room TikTok loaded says, or 0 when it doesn't. */
+    /**
+     * How many are watching: in a room TikTok entered, the count its own room widget made last
+     * (#413), else the one the room was loaded with, or 0 when neither says.
+     */
     static long viewers(Object room) {
+        long counted = LiveControls.countedViewers(room);
+        if (counted >= 0) return counted;
         Object count = Reflect.readField(room, "userCount");
         return count instanceof Number ? ((Number) count).longValue() : 0;
     }

@@ -22,8 +22,10 @@ import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.live.LiveControls;
 import app.morphe.extension.tiktok.live.LiveMenuSheet;
 import app.morphe.extension.tiktok.live.LivePipRecord;
+import app.morphe.extension.tiktok.live.LiveRecordChip;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -36,6 +38,7 @@ import com.bytedance.android.livesdkapi.depend.model.live.Room;
 import com.bytedance.android.livesdkapi.session.EnterRoomConfig;
 
 import java.io.IOException;
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.Locale;
 
@@ -81,6 +84,7 @@ public class LiveUnseenRoomBarTest {
         Locale.setDefault(locale);
         LiveUnseen.resetForTests();
         LiveUnseenButton.resetForTests();
+        ReflectionHelpers.callStaticMethod(LiveControls.class, "resetCountedViewersForTests");
     }
 
     private static void on() {
@@ -144,6 +148,68 @@ public class LiveUnseenRoomBarTest {
         room.userCount = 0;
         assertEquals("", LiveUnseenRoomBar.line(room, NOW, " · "));
         assertEquals("", LiveUnseenRoomBar.line(null, NOW, " · "));
+    }
+
+    /** A LIVE room's activity whose pager has {@link #current} selected, as LivePlayActivity's does. */
+    public static final class PlayingRoom extends Activity {
+        Object current;
+
+        public Object getCurrentFragment() { return current; }
+    }
+
+    /** A room page TikTok entered, as its pager holds it: its activity and its Room. */
+    public static final class EnteredPage {
+        public Room room = new Room();
+        private final Activity activity;
+
+        EnteredPage(Activity activity, String id, int loaded) {
+            this.activity = activity;
+            room.idStr = id;
+            room.userCount = loaded;
+        }
+
+        public Activity getActivity() { return activity; }
+    }
+
+    /** TikTok's room widget making its text for {@code count}, the way the LIVE controls patch hands it over. */
+    private static void widgetCounts(long count) {
+        LiveControls.noteViewerCount(count);
+        LiveControls.viewerCountText(LiveUnseenRoomBar.viewerCount(count, false, Locale.US));
+    }
+
+    /**
+     * #413: the line's count stayed at the one the room was loaded with. In a room TikTok entered
+     * its own room widget counts on as the room's updates come in, so the line follows the
+     * widget's newest count for the room TikTok plays. Another room keeps its loaded count, and
+     * so does a room watched unseen, where no widget counts and nothing is asked of TikTok.
+     */
+    @Test public void theLineFollowsTheCountTikToksOwnWidgetMakesInARoomItEntered() {
+        PlayingRoom activity = Robolectric.buildActivity(PlayingRoom.class).setup().get();
+        EnteredPage entered = new EnteredPage(activity, "7571234567890120001", 1_234);
+        EnteredPage next = new EnteredPage(activity, "7571234567890120002", 87);
+        activity.current = entered;
+        ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(activity));
+        try {
+            assertEquals("1.2K watching", LiveUnseenRoomBar.line(entered.room, NOW, " · "));
+            widgetCounts(5_678);
+            assertEquals("5.6K watching", LiveUnseenRoomBar.line(entered.room, NOW, " · "));
+            assertEquals("another room keeps its own", "87 watching", LiveUnseenRoomBar.line(next.room, NOW, " · "));
+            widgetCounts(5_701);
+            assertEquals("5.7K watching", LiveUnseenRoomBar.line(entered.room, NOW, "\n"));
+
+            // Next LIVE: the widget counts the room TikTok plays now.
+            activity.current = next;
+            widgetCounts(90);
+            assertEquals("90 watching", LiveUnseenRoomBar.line(next.room, NOW, " · "));
+            assertEquals("1.2K watching", LiveUnseenRoomBar.line(entered.room, NOW, " · "));
+
+            // With no LIVE room open, a count has no room to go to.
+            ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(null));
+            widgetCounts(12);
+            assertEquals("90 watching", LiveUnseenRoomBar.line(next.room, NOW, " · "));
+        } finally {
+            ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(null));
+        }
     }
 
     @Test public void theHostComesFromTheRoomTikTokLoaded() {

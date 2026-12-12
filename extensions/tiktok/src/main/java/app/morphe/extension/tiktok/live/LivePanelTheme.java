@@ -67,11 +67,16 @@ public final class LivePanelTheme {
     static final String SHEET = "com.bytedance.android.live.design.view.sheet.LiveSheetFragment";
     /** The base of every themed LIVE fragment: sheet pages, the room's own and the ranking's pages. */
     static final String THEMED_FRAGMENT = "com.bytedance.android.live.design.resource.theme.LiveThemeAwareFragment";
-    /** The daily ranking, whose sheet backgrounds are fixed light drawables it sets itself. */
+    /**
+     * The daily ranking. Its sheet is a fixed white rounded shape it sets on its root itself (dtp,
+     * dto, dtn and dtq on 48.2.1, solid #FFFFFF or a theme color), so it was left stock light until
+     * #159 came back for it (2026-12-12). It's a dark panel now: the white sheet goes black like
+     * the guest panel's, found by its width, and its pages and lists take its dark context.
+     */
     static final String RANK_LIST = "com.bytedance.android.live.rank.impl.list.RankListDialog";
     /** The trending ranking's first-time guide over the daily ranking, drawn on a fixed light image. */
     static final String RANK_GUIDE = "com.bytedance.android.live.rank.impl.list.view.PopularityRankingEducationDialog";
-    private static final Set<String> STOCK_PANELS = new HashSet<>(Arrays.asList(RANK_LIST, RANK_GUIDE));
+    private static final Set<String> STOCK_PANELS = new HashSet<>(Arrays.asList(RANK_GUIDE));
 
     private static final int OTHER = 0;
     private static final int PANEL = 1;
@@ -164,16 +169,22 @@ public final class LivePanelTheme {
     static final int SHEET_FILL = 0xFF000000;
     /**
      * Class name pieces of the panels whose own fixed light fills get swapped: the profile card,
-     * the fan club, both quality pickers, the quick gift's card, the guest panels and the block
-     * keywords prompt.
+     * the fan club, both quality pickers, the quick gift's card, the guest panels, the block
+     * keywords prompt and the daily ranking.
      */
     private static final String[] FILL_PANELS = {".fansclub.", ".superfan.", ".livesdk.profile.",
-            QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT, GUEST_PANEL, BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE};
+            QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT, GUEST_PANEL, BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE,
+            RANK_LIST};
     /** The panels whose own view is their sheet, lit even where its fill was dark already. */
     private static final String[] SHEET_PANELS = {QUALITY_PICKER, TALENT_QUALITY_PICKER, QUICK_GIFT,
             BLOCK_KEYWORDS_PROMPT, BLOCK_KEYWORDS_PAGE};
-    /** The guest panels' white sheets, kept so a sheet is known again once its fill went dark. */
-    private static final Map<View, Boolean> GUEST_SHEETS = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * The panels whose white sheet sits inside the page they show, known by its width: the guest
+     * panels and the daily ranking (its sheet is a ConstraintLayout under its root, #159).
+     */
+    private static final String[] WIDE_SHEET_PANELS = {GUEST_PANEL, RANK_LIST};
+    /** The wide panels' white sheets, kept so a sheet is known again once its fill went dark. */
+    private static final Map<View, Boolean> WIDE_SHEETS = Collections.synchronizedMap(new WeakHashMap<>());
     private static final int LIGHT_NAVIGATION_BAR_FLAG = 0x10;
     private static final int SETTLE_TRIES = 5;
     private static final long SETTLE_DELAY_MS = 100;
@@ -536,27 +547,33 @@ public final class LivePanelTheme {
 
     /**
      * The panel's sheet in its window: its own view for the panels above, and for a guest panel
-     * its white sheet, which sits inside the page the panel shows rather than at its root.
+     * or the daily ranking its white sheet, which sits inside the page the panel shows rather
+     * than at its root.
      */
     static View sheet(Object panel, View root) {
         View own = sheet(panel);
-        if (own != null || root == null || root.getWidth() <= 0 || !guestPanel(panel)) {
+        if (own != null || root == null || root.getWidth() <= 0 || !wideSheetPanel(panel)) {
             return own;
         }
-        return guestSheet(root, root.getWidth(), 0);
+        return wideSheet(root, root.getWidth(), 0);
     }
 
-    private static boolean guestPanel(Object panel) {
-        return hasClassName(panel.getClass(), GUEST_PANEL);
+    private static boolean wideSheetPanel(Object panel) {
+        for (String name : WIDE_SHEET_PANELS) {
+            if (hasClassName(panel.getClass(), name)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /**
-     * Swaps the panel's light fills once it can tell them apart: a guest panel's sheet is known
-     * from its rows by its width, so its fills wait for the window's first layout, which comes
-     * before its first frame.
+     * Swaps the panel's light fills once it can tell them apart: a guest panel's or the daily
+     * ranking's sheet is known from its rows by its width, so its fills wait for the window's
+     * first layout, which comes before its first frame.
      */
     private static void darkPanelFills(Object panel, View root, List<View> ink) {
-        if (root.getWidth() <= 0 && guestPanel(panel)) {
+        if (root.getWidth() <= 0 && wideSheetPanel(panel)) {
             return;
         }
         darkFills(root, sheet(panel, root), ink);
@@ -567,21 +584,21 @@ public final class LivePanelTheme {
      * before, whose fill has gone dark since (Login2, 2026-11-13: the sheet under the Request
      * button is a #FFFFFF shape the page's own views sit on).
      */
-    private static View guestSheet(View view, int width, int depth) {
+    private static View wideSheet(View view, int width, int depth) {
         if (view.getVisibility() != View.VISIBLE || depth > MAX_TREE_DEPTH) {
             return null;
         }
-        if (GUEST_SHEETS.containsKey(view)) {
+        if (WIDE_SHEETS.containsKey(view)) {
             return view;
         }
         if (view.getWidth() >= width && lightSolid(view.getBackground())) {
-            GUEST_SHEETS.put(view, Boolean.TRUE);
+            WIDE_SHEETS.put(view, Boolean.TRUE);
             return view;
         }
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
             for (int i = 0; i < group.getChildCount(); i++) {
-                View found = guestSheet(group.getChildAt(i), width, depth + 1);
+                View found = wideSheet(group.getChildAt(i), width, depth + 1);
                 if (found != null) {
                     return found;
                 }
@@ -1974,8 +1991,9 @@ public final class LivePanelTheme {
 
     /**
      * True for a themed LIVE dialog or a LIVE sheet page, by TikTok's own class names. A panel
-     * that paints its own fixed light backgrounds isn't one, subclasses included, or the dark
-     * overlay's light text lands on white: the daily ranking's title and its guide's text (#159).
+     * drawn on a fixed light image isn't one, subclasses included, or the dark overlay's light
+     * text lands on white: the ranking guide's text (#159). The daily ranking is one since its
+     * white sheet goes black with it.
      */
     static boolean isPanel(Class<?> type) {
         return panelType(type) == PANEL;
@@ -1983,9 +2001,10 @@ public final class LivePanelTheme {
 
     /**
      * The panel itself when it paints its own fixed light backgrounds, else the one it sits under
-     * by its parent fragments, or null. The daily ranking's pages and lists are fragments of their
-     * own, which take their inflater from the room, not from the ranking's. The walk stops at an
-     * ordinary panel, so a dialog opened from the ranking's pages keeps its dark overlay.
+     * by its parent fragments, or null. A stock panel's pages and lists are fragments of their
+     * own, which take their inflater from the room, not from the panel's. The walk stops at an
+     * ordinary panel, so a dialog opened from a stock panel's pages keeps its dark overlay, and
+     * the daily ranking's pages find the dark ranking first.
      */
     static Object stockPanel(Object panel) {
         Object current = panel;

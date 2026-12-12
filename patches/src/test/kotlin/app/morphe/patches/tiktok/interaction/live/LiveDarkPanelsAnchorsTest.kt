@@ -1176,10 +1176,11 @@ class LiveDarkPanelsAnchorsTest {
     }
 
     @Test
-    fun `each declared build keeps the ranking dialogs the extension leaves stock`() {
-        // LivePanelTheme.STOCK_PANELS names these: they paint fixed light backgrounds themselves,
-        // so they take TikTok's light overlay with force instead of the dark one. A rename would
-        // put them back under the dark one unnoticed.
+    fun `each declared build keeps the ranking dialogs the extension names`() {
+        // LivePanelTheme names these: the guide (STOCK_PANELS) is drawn on a fixed light image, so
+        // it takes TikTok's light overlay with force instead of the dark one, and the daily ranking
+        // (FILL_PANELS, WIDE_SHEET_PANELS, #159) has its white sheet swapped for black. A rename
+        // would put the guide under the dark one and leave the ranking's sheet white, unnoticed.
         Fixtures.forEachDeclared { apk ->
             val classes = classes(apk)
             for (type in listOf(

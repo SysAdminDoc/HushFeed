@@ -13,8 +13,15 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstruction
 import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/search/SearchAutoplay;"
+
+/** The provider behind the Videos tab's grid of results. */
+internal const val SEARCH_VIDEO_GRID_PROVIDER =
+    "Lcom/ss/android/ugc/aweme/search/pages/result/autoplay/core/model/dataproviders/VerticalScrollDoubleColumnProvider;"
 
 /**
  * The search results list's autoplay check, which picks the visible result to play and starts
@@ -28,6 +35,29 @@ internal object SearchAutoplayCheckFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Z", "L"),
     strings = listOf("checkLogic() is not called on main thread"),
+)
+
+/**
+ * The Videos tab's grid doesn't go through that check. Its own provider works out the tiles on
+ * screen as the grid scrolls and hands them to the player here (#669). The class keeps its name
+ * on every build, and this is its one method that passes its argument on to the superclass's
+ * method of the same name; the lifecycle callbacks beside it take one object too and pass
+ * nothing on. It already returns without handing anything over while the provider's own hold
+ * flag is set, so returning at entry is a state TikTok handles: the tiles stay on their covers.
+ */
+internal object SearchVideoGridAutoplayFingerprint : Fingerprint(
+    definingClass = SEARCH_VIDEO_GRID_PROVIDER,
+    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+    returnType = "V",
+    parameters = listOf("L"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any { instruction ->
+            instruction.opcode == Opcode.INVOKE_SUPER &&
+                ((instruction as ReferenceInstruction).reference as MethodReference).let {
+                    it.name == method.name && it.returnType == "V" && it.parameterTypes.size == 1
+                }
+        } == true
+    },
 )
 
 @Suppress("unused")
@@ -48,6 +78,11 @@ val stopSearchAutoplayPatch = bytecodePatch(
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSearchAutoplay()V",
         )
         check.guardAtEntry(
+            "Stop search autoplay",
+            "invoke-static {}, $EXTENSION->shouldSkip()Z",
+            "return-void",
+        )
+        SearchVideoGridAutoplayFingerprint.method.guardAtEntry(
             "Stop search autoplay",
             "invoke-static {}, $EXTENSION->shouldSkip()Z",
             "return-void",

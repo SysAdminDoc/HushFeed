@@ -259,7 +259,7 @@ internal fun MutableMethod.addInboxNameHook(site: InboxNameSite) {
 
 // ---- the chat's title ----
 
-/** The chat title bar's bind of the other person (48.2.1 `ms`): its one method handed an IMUser. */
+/** The chat title bar's bind of the other person (48.2.1 `pu`): its one method handed an IMUser. */
 internal fun ClassDef.chatTitleBind(): Method? = methods.singleOrNull {
     !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "V" && it.implementation != null &&
         it.parameterTypes.map(CharSequence::toString) == listOf(IM_USER)
@@ -328,5 +328,17 @@ internal fun hookLocalOtherProfileNames() {
         ?: throw PatchException("$NAMES_FEATURE: the chat title bar has no single IMUser bind.")
     val titleSite = titleBind.chatTitleSite()
         ?: throw PatchException("$NAMES_FEATURE: the chat title bar no longer sets one title.")
-    mutableClassDefBy(CHAT_TITLE_BAR).findMutableMethodOf(titleBind).addChatTitleHook(titleSite)
+    // The same bind puts TikTok's "Account not found" picture up for an account that blocked you,
+    // with no avatar loader to hook, so the kept picture goes over it there too.
+    val blockedAvatar = titleBind.blockedChatAvatarSite()
+        ?: throw PatchException("$NAMES_FEATURE: the chat title bar no longer reads its avatar view for a blocked account.")
+    val title = mutableClassDefBy(CHAT_TITLE_BAR).findMutableMethodOf(titleBind)
+    // Both sites come from the stock bind, so the later one goes in first.
+    if (blockedAvatar.index < titleSite.index) {
+        title.addChatTitleHook(titleSite)
+        title.addBlockedChatAvatarHook(blockedAvatar)
+    } else {
+        title.addBlockedChatAvatarHook(blockedAvatar)
+        title.addChatTitleHook(titleSite)
+    }
 }

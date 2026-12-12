@@ -24,10 +24,10 @@ import java.util.WeakHashMap;
 
 /**
  * A display name and @username kept on this phone for someone else's profile (#599), drawn where
- * TikTok shows that account's name: the profile's header and top bar, its Inbox row and the
- * chat's title. Only the text on screen changes. TikTok's own models keep the real name and
- * @username, so a mention, a share, a copied name or link and a search still carry those, and
- * other people see them.
+ * TikTok shows that account's name: the profile's header and top bar, its Inbox row, the chat's
+ * title and the bar over a video they sent you. Only the text on screen changes. TikTok's own
+ * models keep the real name and @username, so a mention, a share, a copied name or link and a
+ * search still carry those, and other people see them.
  *
  * <p>Each hook hands back the text TikTok should show and remembers the view it went to, so a
  * name saved or cleared in the editor shows at once where it's already on screen.
@@ -150,6 +150,25 @@ public final class LocalOtherProfileNames {
             return contactName(text, Reflect.string(user, "getUid", "uid"), name);
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not show a chat title", error);
+            return name;
+        }
+    }
+
+    /**
+     * The name on the bar over a video someone sent you in a chat, as TikTok builds the bar's state
+     * (VideoExposeSharerInformationVM): the video's sharer and their nickname. The bar shows it and
+     * its reply box reads "Message" and this name. Left as is when the nickname isn't the sharer's.
+     * Never throws.
+     */
+    public static String sharerName(Object sharer, String name) {
+        try {
+            HookStatus.bound(LocalOtherProfiles.FAMILY, "sharer name");
+            if (sharer == null || name == null || !name.equals(Reflect.string(sharer, "getNickname", "nickname"))) return name;
+            String uid = Reflect.string(sharer, "getUid", "uid");
+            if (!LocalOtherProfiles.otherAccount(uid)) return name;
+            return display(uid, Name.NAME, name);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not show a sharer's name", error);
             return name;
         }
     }

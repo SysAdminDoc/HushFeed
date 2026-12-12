@@ -489,7 +489,7 @@ public class LocalOtherProfilesTest {
         assertEquals("a picture background", LocalOtherProfiles.PICTURE_BACKGROUND, picture.getInt("media_type"));
         File kept = LocalOtherProfiles.file(context, NASA, Picture.COVER);
         assertEquals(1, picture.getJSONArray("image_url_list").length());
-        assertEquals("the cover's own file, with its time", LocalOtherProfiles.coverAddress(kept),
+        assertEquals("the cover's own file, with its time", LocalOtherProfiles.pictureAddress(kept),
                 picture.getJSONArray("image_url_list").getString(0));
         assertFalse(data.getBoolean("auto_play"));
         assertSame("each bind of the profile gets the same background", made,

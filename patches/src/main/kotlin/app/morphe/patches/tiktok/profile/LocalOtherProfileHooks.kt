@@ -133,6 +133,7 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
     hookEnlargedAvatars()
     hookMessageAvatars()
     hookLocalOtherProfileNames()
+    hookSharerBar()
 }
 
 internal const val PROFILE_ROOT_COMPONENT = "Lcom/ss/android/ugc/profile/platform/base/assemble/ProfileRootBaseComponent;"

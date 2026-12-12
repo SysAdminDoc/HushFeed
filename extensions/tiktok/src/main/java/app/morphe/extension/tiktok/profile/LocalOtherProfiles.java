@@ -568,15 +568,15 @@ public final class LocalOtherProfiles {
             File kept = keptCover(user);
             if (kept == null) return original;
             List<String> local = new ArrayList<>(1);
-            local.add(coverAddress(kept));
+            local.add(pictureAddress(kept));
             return local;
         } catch (Throwable error) {
             return original;
         }
     }
 
-    /** The kept cover's file with its time in the address, so a newly picked one isn't taken from TikTok's image cache. */
-    static String coverAddress(File kept) {
+    /** A kept picture's file with its time in the address, so a newly picked one isn't taken from TikTok's image cache. */
+    static String pictureAddress(File kept) {
         return android.net.Uri.fromFile(kept).buildUpon()
                 .appendQueryParameter("t", String.valueOf(kept.lastModified())).build().toString();
     }
@@ -636,7 +636,7 @@ public final class LocalOtherProfiles {
                 Logger.printDebug(() -> "Local edits on other profiles: TikTok's JSON reader has no (String, Class) read, so a kept cover can't make a banner");
                 return null;
             }
-            Object made = read.invoke(null, bannerJson(coverAddress(kept)), type);
+            Object made = read.invoke(null, bannerJson(pictureAddress(kept)), type);
             if (!type.isInstance(made)) {
                 Logger.printDebug(() -> "Local edits on other profiles: TikTok's JSON reader made no background of a kept cover");
                 return null;
@@ -816,6 +816,61 @@ public final class LocalOtherProfiles {
      */
     public static void onAccountlessAvatar(Object view) {
         onMessageAvatar(view, null);
+    }
+
+    /**
+     * From the chat's top bar when the other account blocked you (#599): its AvatarComponentView
+     * and the chat's IMUser, just before TikTok puts its "Account not found" picture there. No
+     * avatar loader runs for that chat, so {@link #onMessageAvatar} never sees it. Never throws.
+     */
+    public static void onBlockedChatAvatar(Object view, Object user) {
+        try {
+            if (!(view instanceof View)) return;
+            HookStatus.bound(FAMILY, "blocked chat avatar");
+            show((View) view, Reflect.string(user, "getUid", "uid"), Picture.AVATAR);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not reach a blocked chat's avatar", error);
+        }
+    }
+
+    /**
+     * From the bar over a video someone sent you in a chat (VideoExposeSharerInformationVM, #599),
+     * as TikTok builds its state: the video's sharer, TikTok's nickname for them and their avatar
+     * thumb. With a picture kept for that account, hands back a copy of the avatar's model whose
+     * only address is the kept file, so the bar loads that. The sharer's own model isn't changed.
+     * TikTok's avatar otherwise, and when the nickname shows the sharer isn't the one the bar was
+     * handed. Never throws.
+     */
+    @Nullable
+    public static Object sharerAvatar(@Nullable Object sharer, @Nullable String nickname, @Nullable Object avatar) {
+        try {
+            HookStatus.bound(FAMILY, "sharer avatar");
+            Context context = Utils.getContext();
+            if (sharer == null || avatar == null || context == null || !enabled()) return avatar;
+            if (!java.util.Objects.equals(Reflect.string(sharer, "getNickname", "nickname"), nickname)) return avatar;
+            String uid = Reflect.string(sharer, "getUid", "uid");
+            if (!otherAccount(uid)) return avatar;
+            File kept = file(context, uid, Picture.AVATAR);
+            if (!kept.isFile()) return avatar;
+            return pointedAt(avatar, pictureAddress(kept));
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not show a sharer's picture", error);
+            return avatar;
+        }
+    }
+
+    /** A new picture model of {@code model}'s own class whose one address is {@code address}. */
+    static Object pointedAt(Object model, String address) throws ReflectiveOperationException {
+        Class<?> type = model.getClass();
+        java.lang.reflect.Constructor<?> maker = type.getDeclaredConstructor();
+        maker.setAccessible(true);
+        Object made = maker.newInstance();
+        List<String> addresses = new ArrayList<>(1);
+        addresses.add(address);
+        type.getMethod("setUrlList", List.class).invoke(made, addresses);
+        type.getMethod("setUri", String.class).invoke(made, address);
+        type.getMethod("setUrlKey", String.class).invoke(made, address);
+        return made;
     }
 
     private static final class Shown {

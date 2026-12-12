@@ -12,6 +12,7 @@ import org.json.JSONObject;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
@@ -292,10 +293,17 @@ public final class FollowLists {
         public final Map<String, String> accounts;
         /** DONE when both lists were read far enough to trust, otherwise why the check stopped. */
         public final End end;
+        /** Each account's handle by id, for the unfollow run's log; empty when the list gave none. */
+        public final Map<String, String> handles;
 
         public NotFollowingBack(Map<String, String> accounts, End end) {
+            this(accounts, end, Collections.emptyMap());
+        }
+
+        public NotFollowingBack(Map<String, String> accounts, End end, Map<String, String> handles) {
             this.accounts = Collections.unmodifiableMap(accounts);
             this.end = end;
+            this.handles = Collections.unmodifiableMap(handles);
         }
     }
 
@@ -318,7 +326,14 @@ public final class FollowLists {
         progress.followers(0);
         Result followers = read(Kind.FOLLOWERS, stopped, progress::followers);
         if (!complete(followers.end)) return new NotFollowingBack(new LinkedHashMap<>(), followers.end);
-        return new NotFollowingBack(notFollowingBack(following.accounts, followers.accounts), End.DONE);
+        Map<String, String> found = notFollowingBack(following.accounts, followers.accounts);
+        Map<String, String> handles = new HashMap<>();
+        for (Account account : following.accounts) {
+            if (found.containsKey(account.uid) && account.handle != null && !account.handle.isEmpty()) {
+                handles.put(account.uid, account.handle);
+            }
+        }
+        return new NotFollowingBack(found, End.DONE, handles);
     }
 
     /** A list read to its end, or to the cap: what was read can be trusted either way. */

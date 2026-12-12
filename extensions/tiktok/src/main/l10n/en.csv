@@ -229,6 +229,7 @@ AI theater,AI theater
 AI-generated posts,AI-generated posts
 AMOLED dark mode,AMOLED dark mode
 About,About
+About %1$d min left,About %1$d min left
 About %1$s of storage at this limit,About %1$s of storage at this limit
 About Hushfeed,About Hushfeed
 About overrides,About overrides
@@ -525,6 +526,7 @@ Check for Hushfeed updates,Check for Hushfeed updates
 Check for already-saved videos,Check for already-saved videos
 Check for updates,Check for updates
 Check the brackets and quotes in this JSON,Check the brackets and quotes in this JSON
+Checked: %1$d,Checked: %1$d
 Checking who you follow: %1$d,Checking who you follow: %1$d
 Checking your followers: %1$d,Checking your followers: %1$d
 "Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.","Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay."
@@ -592,6 +594,7 @@ Comments aren't available for this video,Comments aren't available for this vide
 Comments beside the video,Comments beside the video
 Comments range,Comments range
 Comments removed: %1$d,Comments removed: %1$d
+Comments removed: %1$d of %2$d,Comments removed: %1$d of %2$d
 Commercial content library,Commercial content library
 Community in the bottom bar,Community in the bottom bar
 "Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.","Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there."
@@ -1395,6 +1398,7 @@ Inserted cards,Inserted cards
 Instead of these settings. The list has a button that brings you back here.,Instead of these settings. The list has a button that brings you back here.
 Invisible controls button,Invisible controls button
 Invite friends,Invite friends
+"It keeps going if you close this box, and pauses while TikTok isn't on screen.","It keeps going if you close this box, and pauses while TikTok isn't on screen."
 "It stopped before the end of the list, so the file is partial.","It stopped before the end of the list, so the file is partial."
 "It's in %1$s, under %2$s. Tap to go there.","It's in %1$s, under %2$s. Tap to go there."
 Italiano,Italiano
@@ -1519,6 +1523,7 @@ Leave out of the Inbox badge,Leave out of the Inbox badge
 Leave the sound out of the saved video. Save the sound as well still writes the sound file beside it if you want both.,Leave the sound out of the saved video. Save the sound as well still writes the sound file beside it if you want both.
 Leave when TikTok says time is up,Leave when TikTok says time is up
 Left,Left
+Left %1$s: no date,Left %1$s: no date
 Left TikTok after no touch,Left TikTok after no touch
 Left edge strip,Left edge strip
 Length and views per like,Length and views per like
@@ -1958,6 +1963,7 @@ Pause and diagnostics,Pause and diagnostics
 Pause before the feed,Pause before the feed
 Pause the video while comments are open,Pause the video while comments are open
 Paused,Paused
+Paused while TikTok wasn't on screen,Paused while TikTok wasn't on screen
 Pauses the video behind the comment sheet while you read. It plays on from the same spot when the sheet closes.,Pauses the video behind the comment sheet while you read. It plays on from the same spot when the sheet closes.
 People you chat with won't see that you're typing. Needs Ghost mode on.,People you chat with won't see that you're typing. Needs Ghost mode on.
 "People, shortcuts and sending controls","People, shortcuts and sending controls"
@@ -2204,6 +2210,7 @@ Removed from Liked videos,Removed from Liked videos
 Removed from Reposts,Removed from Reposts
 Removed: %1$d,Removed: %1$d
 "Removed: %1$d. The other %2$d are still there. Open your Inbox, then try again.","Removed: %1$d. The other %2$d are still there. Open your Inbox, then try again."
+Removed: %1$s,Removed: %1$s
 "Removes Not interested from the share sheet, so a stray press can't change your For You feed.","Removes Not interested from the share sheet, so a stray press can't change your For You feed."
 Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.,Removes every message that was kept. Each chat shows TikTok's usual notice that a message was unsent.
 Removes every repost from your account one after another.,Removes every repost from your account one after another.
@@ -2657,6 +2664,7 @@ Skip the Share to sheet after a save,Skip the Share to sheet after a save
 Skip the splash ad,Skip the splash ad
 Skip update checks,Skip update checks
 Skipped %1$s with no date,Skipped %1$s with no date
+Skipped %1$s: %2$s,Skipped %1$s: %2$s
 Skipped a creator pattern that could stall: %1$s,Skipped a creator pattern that could stall: %1$s
 Skipped a creator pattern that's too long: %1$s,Skipped a creator pattern that's too long: %1$s
 Skipped a promo line,Skipped a promo line
@@ -3124,6 +3132,8 @@ TikTok opens a Share to sheet a few seconds after it saves a video. This stops i
 TikTok read it,TikTok read it
 "TikTok read it, but the override couldn't be applied. Reset it and save it again.","TikTok read it, but the override couldn't be applied. Reset it and save it again."
 TikTok red,TikTok red
+TikTok refused it,TikTok refused it
+TikTok refused it (code %1$d),TikTok refused it (code %1$d)
 TikTok refused the comment with code %1$s,TikTok refused the comment with code %1$s
 TikTok refused the comment: %1$s,TikTok refused the comment: %1$s
 TikTok refused the follow with code %1$s,TikTok refused the follow with code %1$s
@@ -3152,6 +3162,7 @@ TikTok stopped loading more posts,TikTok stopped loading more posts
 "TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok.","TikTok tests more than one set of icons for the bottom bar. Pick one here, or leave it to TikTok."
 "TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first.","TikTok treats your phone as one without passkeys, so signing in asks for your password or a code by email or text instead. Password managers won't hand a passkey to a patched app. If TikTok's 2-step check still wants only a passkey, add email or text as a way to verify on tiktok.com or another phone first."
 TikTok yellow,TikTok yellow
+TikTok's answer: %1$s,TikTok's answer: %1$s
 TikTok's background play and Auto scroll,TikTok's background play and Auto scroll
 TikTok's color,TikTok's color
 TikTok's downloader: %1$s,TikTok's downloader: %1$s
@@ -3270,6 +3281,8 @@ Undoing the last change,Undoing the last change
 Unfollow accounts that don't follow you back,Unfollow accounts that don't follow you back
 Unfollow this account?,Unfollow this account?
 Unfollowed: %1$d,Unfollowed: %1$d
+Unfollowed: %1$d of %2$d,Unfollowed: %1$d of %2$d
+Unfollowed: %1$s,Unfollowed: %1$s
 Unknown (TikTok didn't send it),Unknown (TikTok didn't send it)
 Unknown resolution,Unknown resolution
 Unlikes every video one after another. A date range goes by the video's post date.,Unlikes every video one after another. A date range goes by the video's post date.

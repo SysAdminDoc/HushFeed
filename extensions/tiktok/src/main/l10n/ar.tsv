@@ -4272,3 +4272,17 @@ Unfollow this account?	إلغاء متابعة هذا الحساب؟
 Fold the country into a dot	طيّ البلد في نقطة
 # context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
 The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	يعرض السطر أسفل الوصف نقطة بدل البلد، فيبقى مكان للتاريخ. اضغط على السطر لإظهار البلد أو طيّه من جديد، ويبقى كذلك في الفيديوهات التالية.
+# context: Privacy page, the box a running account cleanup shows: its count, time left, hint and log lines (#650)
+Comments removed: %1$d of %2$d	التعليقات المحذوفة: %1$d من %2$d
+Unfollowed: %1$d of %2$d	أُلغيت المتابعة: %1$d من %2$d
+Checked: %1$d	تم فحص: %1$d
+About %1$d min left	يتبقى نحو %1$d د
+It keeps going if you close this box, and pauses while TikTok isn't on screen.	يستمر إذا أغلقت هذا المربع، ويتوقف مؤقتًا ما دام TikTok غير ظاهر على الشاشة.
+Paused while TikTok wasn't on screen	توقف مؤقتًا بينما لم يكن TikTok على الشاشة
+Removed: %1$s	تمت الإزالة: %1$s
+Unfollowed: %1$s	أُلغيت المتابعة: %1$s
+Skipped %1$s: %2$s	تم تخطي %1$s: %2$s
+TikTok refused it (code %1$d)	رفضه TikTok (الرمز %1$d)
+TikTok refused it	رفضه TikTok
+Left %1$s: no date	تُرك %1$s: بلا تاريخ
+TikTok's answer: %1$s	رد TikTok: %1$s

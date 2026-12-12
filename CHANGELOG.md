@@ -44,6 +44,7 @@ Every Hushfeed release, newest first.
 * `Hide the email prompt` takes the "Subscribe to get emails when people interact with your account" banner off the top of the Inbox for good. Its X only holds it off for a few days. The switch starts off and sits next to `Hide the group chat prompt` in Hushfeed settings > Inbox, with `Hide inbox items` patched (#641).
 * New `Glass bar motion` switch on the Feed screen page, under `Light the glass rim`. With `Liquid glass look` on, the glass pill swells a little and lights up under your finger when you press and hold anywhere on it, and it squishes flatter while the feed scrolls, then springs back. It needs Android 13 or newer and starts off (#573).
 * New `Fold the country into a dot` switch under `Show the country and date under the caption` on the Feed screen page. The line shows a dot where the country goes so the date has room, and a tap on it shows the country or folds it back. The next videos stay the way you left it. It starts off (#652).
+* A removal on the Privacy page shows a box while it runs. It counts what's gone, out of how many when that's known (picked comments and unfollows), with the time left, and keeps a log of each comment, video or account it removed or skipped and why. Cancel stops it. A tap beside the box doesn't close it, Close puts it away while the removal carries on, and a tap on any removal row brings it back (#650).
 
 ### Changes
 
@@ -94,6 +95,8 @@ Every Hushfeed release, newest first.
 * The `Floating bottom bar` pill keeps its rounded top on phones and tablets where TikTok puts the bar in a box of its own height, or under a padded edge. The part of the pill that stands above the bar was cut off there, so its top looked shaved flat (#646).
 * With `Pages under the bar` off, your own profile's grid no longer shows through the see-through bar or around the floating pill. TikTok lays that page out under the bar by itself, so it looked like the switch was on. The bar is now filled with the color around it there, the way other pages end at the bar (#582).
 * `Glass sheets and menus` no longer leaves the comments fully see-through, with no tint and no blur. When TikTok repainted the comment sheet clear or gave it another background, the glass went away but the list inside stayed open. The list gets its own background back until the glass can draw again (#645).
+* `Remove all comments` with a `Date range` removes the comments in that range again. TikTok 48.1.3's comment history stopped saying when each comment was posted, so every comment counted as having no date and the run removed none. The date now comes from the comment's own id, and likes and Favorites fall back to the video's id the same way (#650).
+* A removal on the Privacy page now waits while TikTok isn't on screen and carries on when you come back. TikTok drops what it's asked to send once it's been in the background for a minute, so a run that kept going with the phone locked or another app open ended with a network error. Deleting picked posts from your profile waits the same way (#650).
 
 ### Build
 

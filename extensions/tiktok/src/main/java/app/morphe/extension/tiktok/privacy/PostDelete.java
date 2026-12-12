@@ -269,9 +269,12 @@ public final class PostDelete {
                 }
             };
             CleanupRunner.Pacer pacer = pacerForTests;
+            // Waits while TikTok isn't on screen, as the Privacy page's removals do: TikTok drops
+            // what it's asked to send a minute into the background (#650).
             CleanupRunner started = new CleanupRunner(dropping,
                     pacer != null ? pacer : new CleanupRunner.LockPacer(), new Random(),
-                    count -> Utils.runOnMainThread(() -> say(progressText(activity, count, ids.size()))));
+                    count -> Utils.runOnMainThread(() -> say(progressText(activity, count, ids.size()))),
+                    null, AccountCleanup::onScreen);
             runner = started;
             say(progressText(activity, 0, ids.size()));
             background(() -> {

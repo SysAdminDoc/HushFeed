@@ -66,16 +66,26 @@ public final class CleanupRunner {
         final List<String> ids;
         /** Seconds since 1970 by id, for the ids the list gave a time. */
         final Map<String, Long> times;
+        /**
+         * What a person would know each item by, for the run's log (#650): a comment's text, a
+         * video's caption or an account's handle. Only for the ids the list gave one.
+         */
+        final Map<String, String> labels;
         final long next;
         final boolean more;
 
         public Page(List<String> ids, long next, boolean more) {
-            this(ids, null, next, more);
+            this(ids, null, null, next, more);
         }
 
         public Page(List<String> ids, Map<String, Long> times, long next, boolean more) {
+            this(ids, times, null, next, more);
+        }
+
+        public Page(List<String> ids, Map<String, Long> times, Map<String, String> labels, long next, boolean more) {
             this.ids = ids == null ? Collections.<String>emptyList() : ids;
             this.times = times == null ? Collections.<String, Long>emptyMap() : times;
+            this.labels = labels == null ? Collections.<String, String>emptyMap() : labels;
             this.next = next;
             this.more = more;
         }
@@ -84,6 +94,12 @@ public final class CleanupRunner {
         long timeOf(String id) {
             Long time = times.get(id);
             return time == null ? 0L : time;
+        }
+
+        /** What the log calls the item, or null when the list gave nothing better than its id. */
+        String labelOf(String id) {
+            String label = labels.get(id);
+            return label == null || label.trim().isEmpty() ? null : label;
         }
     }
 
@@ -170,10 +186,41 @@ public final class CleanupRunner {
         void wake();
     }
 
+    /** What became of one item a run looked at. */
+    public enum Outcome {
+        REMOVED,
+        /** TikTok refused it on its own, and the run went past it. */
+        SKIPPED,
+        /** A date range left it: its time is outside the range. */
+        OUTSIDE_RANGE,
+        /** A date range left it: its list gave no time. */
+        NO_DATE
+    }
+
     /** Hears each removal and the end, on the run's own thread. */
     public interface Listener {
         void removed(int count);
+
+        /**
+         * What became of one item, with what the list calls it (null when only its id is known),
+         * when it was made (0 when the list didn't say) and, for one skipped, the code TikTok
+         * refused it with (0 when it named none).
+         */
+        default void item(String id, String label, Outcome outcome, long seconds, int code) {
+        }
+
+        /** The run has started waiting for TikTok to be on screen again. */
+        default void away() {
+        }
     }
+
+    /** Whether TikTok is on screen, where its network layer still sends what it's asked to. */
+    public interface Presence {
+        boolean onScreen();
+    }
+
+    /** How often a run waiting for TikTok to be on screen looks again. */
+    static final long AWAY_CHECK_MS = 1_000L;
 
     private final Source source;
     private final Pacer pacer;
@@ -181,6 +228,8 @@ public final class CleanupRunner {
     private final Listener listener;
     /** The items to remove, or null for every one. */
     private final Range range;
+    /** Null when the run never waits for TikTok to be on screen. */
+    private final Presence presence;
     private final Set<String> tried = new HashSet<>();
     private volatile boolean stopRequested;
     private volatile int removed;
@@ -194,11 +243,17 @@ public final class CleanupRunner {
     }
 
     public CleanupRunner(Source source, Pacer pacer, Random random, Listener listener, Range range) {
+        this(source, pacer, random, listener, range, null);
+    }
+
+    public CleanupRunner(Source source, Pacer pacer, Random random, Listener listener, Range range,
+            Presence presence) {
         this.source = source;
         this.pacer = pacer;
         this.random = random;
         this.listener = listener;
         this.range = range;
+        this.presence = presence;
     }
 
     /** Asks the run to end before its next request. Safe from any thread. */
@@ -251,11 +306,12 @@ public final class CleanupRunner {
                 boolean leftAny = false;
                 for (String id : page.ids) {
                     if (id == null || id.isEmpty() || !tried.add(id)) continue;
+                    long time = page.timeOf(id);
                     if (range != null) {
-                        long time = page.timeOf(id);
                         if (time <= 0) undated++;
                         if (time <= 0 || !range.covers(time)) {
                             leftAny = true;
+                            heard(page, id, time <= 0 ? Outcome.NO_DATE : Outcome.OUTSIDE_RANGE, time, 0);
                             continue;
                         }
                     }
@@ -271,12 +327,14 @@ public final class CleanupRunner {
                         // nothing new from it and the run moves past it like a sticky one.
                         lastRefusal = refusedAlone.getMessage();
                         skipped++;
+                        heard(page, id, Outcome.SKIPPED, time, refusedAlone.code());
                         if (++skipsInARow >= SKIPS_IN_A_ROW) return End.REFUSED;
                         continue;
                     }
                     skipsInARow = 0;
                     removedAny = true;
                     removed++;
+                    heard(page, id, Outcome.REMOVED, time, 0);
                     if (listener != null) listener.removed(removed);
                 }
                 if (removedAny) {
@@ -324,12 +382,25 @@ public final class CleanupRunner {
         return End.DONE;
     }
 
-    /** Waits before a request. False when Stop came during the wait. */
+    private void heard(Page page, String id, Outcome outcome, long seconds, int code) {
+        if (listener != null) listener.item(id, page.labelOf(id), outcome, seconds, code);
+    }
+
+    /**
+     * Waits before a request, and then for as long as TikTok isn't on screen. TikTok's network
+     * layer drops what it's asked to send once the app has been in the background a minute, so a
+     * run that went on there ended with a network error (#650); a person can't tap through a list
+     * with the app closed either. False when Stop came during the wait.
+     */
     private boolean pause() {
         if (stopRequested) return false;
         long ms = PAUSE_MS + (long) (random.nextDouble() * JITTER_MS);
         try {
             pacer.pause(ms);
+            if (presence != null && !stopRequested && !presence.onScreen()) {
+                if (listener != null) listener.away();
+                while (!stopRequested && !presence.onScreen()) pacer.pause(AWAY_CHECK_MS);
+            }
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
             stopRequested = true;

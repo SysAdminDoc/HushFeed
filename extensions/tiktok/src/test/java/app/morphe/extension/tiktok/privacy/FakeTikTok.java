@@ -256,12 +256,14 @@ final class FakeTikTok {
         public Call doGet(boolean addCommonParam, int maxLength, String url, Map<String, String> query,
                 List<Object> headers, Object extraInfo) {
             account.log("doGet " + url + " " + query + (addCommonParam ? "" : " without the app's query"));
+            if (account.dropping.getAsBoolean()) return new Call(null, Account.dropped());
             return new Call(new RenamedResponse(account.commentHistory(url, query)));
         }
 
         public Call doPost(int maxLength, String url, Map<String, String> query, Map<String, String> fields,
                 List<Object> headers, Object extraInfo) {
             account.log("doPost " + url + " " + fields);
+            if (account.dropping.getAsBoolean()) return new Call(null, Account.dropped());
             if ("/aweme/v1/commit/follow/user/".equals(url)) return new Call(new RenamedResponse(account.unfollow(fields)));
             Object answer = account.commentDeleteAnswers.get(fields.get("cid"));
             if (answer instanceof RuntimeException) return new Call(null, (RuntimeException) answer);
@@ -473,6 +475,16 @@ final class FakeTikTok {
         final Map<String, Long> made = new java.util.concurrent.ConcurrentHashMap<>();
         /** When another account reposted each listed video, which is never yours to go by. */
         volatile long othersRepostTime = 1_749_200_000L;
+        /**
+         * Whether TikTok drops the requests sent through its general request service now, as its
+         * network layer does once the app has been in the background a minute (48.1.3 X.0K8u).
+         */
+        volatile java.util.function.BooleanSupplier dropping = () -> false;
+
+        /** What TikTok's network layer fails a dropped request with. */
+        static RuntimeException dropped() {
+            return new IllegalStateException("X.0K8u: Drop background requests when went background for 1 minutes");
+        }
 
         /**
          * What the Reposts tab adds to its list request on your own profile. Only a list asked

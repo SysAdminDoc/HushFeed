@@ -3988,3 +3988,17 @@ Unfollow this account?	เลิกติดตามบัญชีนี้ใ
 Fold the country into a dot	ย่อประเทศเป็นจุด
 # context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
 The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	บรรทัดใต้คำบรรยายจะแสดงจุดแทนประเทศ เพื่อให้วันที่มีที่พอ แตะบรรทัดเพื่อแสดงประเทศหรือย่อกลับ และจะคงไว้แบบนั้นในวิดีโอถัดไป
+# context: Privacy page, the box a running account cleanup shows: its count, time left, hint and log lines (#650)
+Comments removed: %1$d of %2$d	ลบความคิดเห็นแล้ว: %1$d จาก %2$d
+Unfollowed: %1$d of %2$d	เลิกติดตามแล้ว: %1$d จาก %2$d
+Checked: %1$d	ตรวจแล้ว: %1$d
+About %1$d min left	เหลืออีกประมาณ %1$d นาที
+It keeps going if you close this box, and pauses while TikTok isn't on screen.	ยังทำงานต่อแม้คุณปิดกล่องนี้ และจะหยุดชั่วคราวขณะที่ TikTok ไม่ได้อยู่บนหน้าจอ
+Paused while TikTok wasn't on screen	หยุดชั่วคราวขณะที่ TikTok ไม่ได้อยู่บนหน้าจอ
+Removed: %1$s	ลบแล้ว: %1$s
+Unfollowed: %1$s	เลิกติดตามแล้ว: %1$s
+Skipped %1$s: %2$s	ข้าม %1$s: %2$s
+TikTok refused it (code %1$d)	TikTok ปฏิเสธ (รหัส %1$d)
+TikTok refused it	TikTok ปฏิเสธ
+Left %1$s: no date	คงไว้ %1$s: ไม่มีวันที่
+TikTok's answer: %1$s	คำตอบของ TikTok: %1$s

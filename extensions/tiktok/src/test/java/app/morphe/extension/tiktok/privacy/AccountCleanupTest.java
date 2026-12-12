@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.ActivityManager;
 import android.app.AlertDialog;
 import android.app.DatePickerDialog;
 import android.content.DialogInterface;
@@ -52,6 +53,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowActivityManager;
 import org.robolectric.shadows.ShadowAlertDialog;
 import org.robolectric.shadows.ShadowDialog;
 import org.robolectric.shadows.ShadowLooper;
@@ -130,13 +132,43 @@ public class AccountCleanupTest {
         TimeZone.setDefault(TimeZone.getTimeZone("America/New_York"));
     }
 
-    private String bannerText() {
+    /** The running removal's box (#650), when it's on screen. */
+    private static AlertDialog box() {
+        android.app.Dialog latest = ShadowDialog.getLatestDialog();
+        if (!(latest instanceof AlertDialog) || !latest.isShowing() || latest.getWindow() == null) return null;
+        return latest.getWindow().getDecorView().findViewWithTag(CleanupBox.COUNT_TAG) != null
+                ? (AlertDialog) latest : null;
+    }
+
+    private static TextView inBox(AlertDialog box, String tag) {
+        return box.getWindow().getDecorView().findViewWithTag(tag);
+    }
+
+    /** The removal box's count or last word while the box shows, otherwise the settings banner's text. */
+    private String shownText() {
+        AlertDialog box = box();
+        if (box != null) return inBox(box, CleanupBox.COUNT_TAG).getText().toString();
         View label = content.findViewWithTag("hushfeed_settings_action_message");
         return label instanceof TextView ? ((TextView) label).getText().toString() : null;
     }
 
-    private TextView bannerAction() {
+    /** The removal box's Cancel while it can be pressed, or the settings banner's button. */
+    private TextView shownAction() {
+        AlertDialog box = box();
+        if (box != null) {
+            Button cancel = box.getButton(DialogInterface.BUTTON_NEGATIVE);
+            return cancel.getVisibility() == View.VISIBLE ? cancel : null;
+        }
         return content.findViewWithTag("hushfeed_settings_action_button");
+    }
+
+    /** The removal box's log, newest line first. */
+    private static List<String> boxLog() {
+        AlertDialog box = box();
+        assertNotNull("no removal box on screen", box);
+        TextView lines = inBox(box, CleanupBox.LOG_TAG);
+        String text = lines.getText().toString();
+        return text.isEmpty() ? List.of() : List.of(text.split("\n"));
     }
 
     private void countDown() {
@@ -149,17 +181,17 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = account;
 
         AccountCleanup.start(activity, Kind.REPOSTS);
-        assertEquals("Removing all reposts in 5", bannerText());
-        assertEquals("Cancel", bannerAction().getText().toString());
+        assertEquals("Removing all reposts in 5", shownText());
+        assertEquals("Cancel", shownAction().getText().toString());
         assertTrue(AccountCleanup.running());
         looper.idleFor(Duration.ofSeconds(1));
-        assertEquals("Removing all reposts in 4", bannerText());
+        assertEquals("Removing all reposts in 4", shownText());
         assertEquals("nothing goes out during the countdown", List.of(), account.requests);
 
         looper.idleFor(Duration.ofSeconds(AccountCleanup.COUNTDOWN_SECONDS - 1));
         looper.idle();
-        assertEquals("Done. 3 removed.", bannerText());
-        assertNull("the result has nothing to press", bannerAction());
+        assertEquals("Done. 3 removed.", shownText());
+        assertNull("the result has nothing to press", shownAction());
         assertFalse(AccountCleanup.running());
         assertEquals(List.of(), account.reposts);
         assertEquals(List.of(
@@ -177,10 +209,10 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = account;
 
         AccountCleanup.start(activity, Kind.LIKES);
-        assertEquals("Removing all likes in 5", bannerText());
+        assertEquals("Removing all likes in 5", shownText());
         countDown();
 
-        assertEquals("Done. 25 removed.", bannerText());
+        assertEquals("Done. 25 removed.", shownText());
         assertEquals(List.of(), account.likes);
         assertEquals("likedVideos {max_cursor=0, sec_user_id=MS4wLjABAAAAtest, count=20, "
                 + "invalid_item_count=0, is_hiding_invalid_item=1}", account.requests.get(0));
@@ -194,10 +226,10 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = account;
 
         AccountCleanup.start(activity, Kind.FAVORITES);
-        assertEquals("Clearing Favorites in 5", bannerText());
+        assertEquals("Clearing Favorites in 5", shownText());
         countDown();
 
-        assertEquals("TikTok refused. 1 removed.", bannerText());
+        assertEquals("TikTok refused. 1 removed.", shownText());
         assertEquals(List.of(
                 "list {cursor=0, count=20}",
                 "collect {aweme_id=f0, action=0}",
@@ -214,7 +246,7 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.FAVORITES);
         countDown();
 
-        assertEquals("Done. 3 removed.", bannerText());
+        assertEquals("Done. 3 removed.", shownText());
         assertEquals(List.of(), account.favorites);
         assertEquals("the saved videos deleted since are gone too", List.of(), account.unavailable);
         assertEquals(List.of(
@@ -235,7 +267,7 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.FAVORITES);
         countDown();
 
-        assertEquals("TikTok refused. 2 removed.", bannerText());
+        assertEquals("TikTok refused. 2 removed.", shownText());
         assertEquals(List.of("u0"), account.unavailable);
     }
 
@@ -243,21 +275,88 @@ public class AccountCleanupTest {
         FakeTikTok.Account account = new FakeTikTok.Account().withLikes(10);
         AccountCleanup.servicesForTests = account;
         List<String> seen = new ArrayList<>();
-        // The third wait is before the third unlike: read the banner there and press its Stop.
+        // The third wait is before the third unlike: read the box there and press its Cancel.
         duringPause = pause -> {
             if (pause != 3) return;
-            seen.add(bannerText());
-            seen.add(bannerAction().getText().toString());
-            assertTrue(bannerAction().performClick());
+            seen.add(shownText());
+            seen.add(shownAction().getText().toString());
+            assertTrue(shownAction().performClick());
         };
+        ShadowToast.reset();
 
         AccountCleanup.start(activity, Kind.LIKES);
         countDown();
 
-        assertEquals(List.of("Likes removed: 0", "Stop"), seen);
-        assertEquals("Stopped. 2 removed.", bannerText());
+        assertEquals(List.of("Likes removed: 0", "Cancel"), seen);
+        assertEquals("Cancel says so at once, with no dialog", "Cancelled", ShadowToast.getTextOfLatestToast());
+        assertEquals("Stopped. 2 removed.", shownText());
+        assertNull("the box stays with the result, with nothing left to cancel", shownAction());
         assertEquals(8, account.likes.size());
         assertFalse(AccountCleanup.running());
+    }
+
+    @Test public void theRunsBoxCountsOfHowManyWithTheTimeLeftAndKeepsALog() {
+        // #650: "35/216 comments removed", the time left, and which went and which didn't.
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(4);
+        account.commentDeleteAnswers.put("c2", "{\"status_code\":2065,\"status_msg\":\"This video is unavailable\"}");
+        AccountCleanup.servicesForTests = account;
+        List<Runnable> later = new ArrayList<>();
+        AccountCleanup.executorForTests = later::add;
+        List<String> seen = new ArrayList<>();
+        duringPause = pause -> {
+            // Waits 1 and 2 come before c1 and c2, 3 before c2's second try, 4 before c3: by then
+            // one is gone and two of three were looked at.
+            if (pause == 4) {
+                looper.idle();
+                seen.add(shownText());
+                seen.add(inBox(box(), CleanupBox.DETAIL_TAG).getText().toString());
+            }
+        };
+
+        AccountCleanup.startPickedComments(activity, List.of(
+                new AccountCleanupSources.Comment("c1", "first one", JUN_5),
+                new AccountCleanupSources.Comment("c2", "on a video that's gone", 0L),
+                new AccountCleanupSources.Comment("c3", "line one\nline two", JUN_7)));
+        countDown();
+        assertEquals("Comments removed: 0 of 3", shownText());
+        later.get(0).run();
+        looper.idle();
+
+        assertEquals("Comments removed: 1 of 3", seen.get(0));
+        assertTrue(seen.get(1), seen.get(1).startsWith("Checked: 2\n"));
+        assertTrue(seen.get(1), seen.get(1).endsWith(" left"));
+        assertEquals("Done. 2 removed, 1 skipped.", shownText());
+        assertEquals("the log reads newest first, with each comment's text and date", List.of(
+                "Removed: \"line one line two\" (Jun 7, 2025)",
+                "Skipped \"on a video that's gone\": TikTok refused it (code 2065)",
+                "Removed: \"first one\" (Jun 5, 2025)"), boxLog());
+        assertEquals("the one TikTok refused is still there", List.of("c0", "c2"), account.comments);
+    }
+
+    @Test public void aTapOutsideTheBoxLeavesItAndCloseKeepsTheRunGoing() {
+        FakeTikTok.Account account = new FakeTikTok.Account().withReposts(3);
+        AccountCleanup.servicesForTests = account;
+        List<Runnable> later = new ArrayList<>();
+        AccountCleanup.executorForTests = later::add;
+
+        AccountCleanup.start(activity, Kind.REPOSTS);
+        countDown();
+        AlertDialog shown = box();
+        assertNotNull("the run shows its box", shown);
+        assertFalse("a tap beside the box doesn't close it", Shadows.shadowOf(shown).isCancelableOnTouchOutside());
+        assertEquals("Reposts removed: 0", shownText());
+
+        assertTrue(shown.getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+        looper.idle();
+        assertNull(box());
+        assertTrue("closing the box doesn't stop the run", AccountCleanup.running());
+
+        later.get(0).run();
+        looper.idle();
+        assertEquals(List.of(), account.reposts);
+        assertEquals("with its box closed, the end is a notice as before", "Done. 3 removed.", shownText());
+        assertNull(box());
     }
 
     @Test public void theCountUpdatesInPlaceWhileTheRunGoes() {
@@ -268,21 +367,26 @@ public class AccountCleanupTest {
 
         AccountCleanup.start(activity, Kind.REPOSTS);
         countDown();
-        assertEquals("Reposts removed: 0", bannerText());
-        View banner = content.findViewWithTag("hushfeed_settings_action_banner");
+        assertEquals("Reposts removed: 0", shownText());
+        assertNull("the countdown's banner gave way to the box",
+                content.findViewWithTag("hushfeed_settings_action_banner"));
+        AlertDialog shown = box();
+        TextView count = inBox(shown, CleanupBox.COUNT_TAG);
 
         // Run the removal by hand and let only its count updates through.
         duringPause = pause -> {
             if (pause == 3) {
                 looper.idle();
-                assertEquals("Reposts removed: 2", bannerText());
-                assertEquals("the count changed the banner's text rather than replacing it", banner,
-                        content.findViewWithTag("hushfeed_settings_action_banner"));
+                assertEquals("Reposts removed: 2", shownText());
+                assertEquals("the count changed in place rather than a new box opening", shown, box());
+                assertEquals(count, inBox(shown, CleanupBox.COUNT_TAG));
+                assertEquals("a whole list has no count to go by", "Checked: 2",
+                        inBox(shown, CleanupBox.DETAIL_TAG).getText().toString());
             }
         };
         later.get(0).run();
         looper.idle();
-        assertEquals("Done. 3 removed.", bannerText());
+        assertEquals("Done. 3 removed.", shownText());
     }
 
     @Test public void cancelDuringTheCountdownSendsNothing() {
@@ -291,9 +395,9 @@ public class AccountCleanupTest {
 
         AccountCleanup.start(activity, Kind.FAVORITES);
         looper.idleFor(Duration.ofSeconds(2));
-        assertEquals("Clearing Favorites in 3", bannerText());
-        assertTrue(bannerAction().performClick());
-        assertEquals("Cancelled", bannerText());
+        assertEquals("Clearing Favorites in 3", shownText());
+        assertTrue(shownAction().performClick());
+        assertEquals("Cancelled", shownText());
         assertFalse(AccountCleanup.running());
 
         looper.idleFor(Duration.ofSeconds(10));
@@ -301,7 +405,7 @@ public class AccountCleanupTest {
         assertEquals(3, account.favorites.size());
 
         AccountCleanup.start(activity, Kind.FAVORITES);
-        assertEquals("a cancelled countdown leaves the way clear", "Clearing Favorites in 5", bannerText());
+        assertEquals("a cancelled countdown leaves the way clear", "Clearing Favorites in 5", shownText());
     }
 
     @Test public void aCountdownOutOfSightNeverStarts() {
@@ -339,18 +443,22 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.REPOSTS);
         AccountCleanup.start(activity, Kind.LIKES);
         assertEquals("a second tap during the countdown changes nothing",
-                "Removing all reposts in 5", bannerText());
+                "Removing all reposts in 5", shownText());
         countDown();
         assertEquals(1, later.size());
 
+        // A tap on another removal while one runs brings back the running one's box.
+        assertTrue(box().getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+        looper.idle();
+        assertNull(box());
         AccountCleanup.start(activity, Kind.LIKES);
-        assertEquals("A removal is already running", bannerText());
-        assertEquals("Stop", bannerAction().getText().toString());
-        assertTrue(bannerAction().performClick());
+        assertEquals("Reposts removed: 0", shownText());
+        assertEquals("Cancel", shownAction().getText().toString());
+        assertTrue(shownAction().performClick());
         later.get(0).run();
         looper.idle();
-        assertEquals("Stopped. 0 removed.", bannerText());
-        assertEquals("nothing went out after Stop", List.of(), account.requests);
+        assertEquals("Stopped. 0 removed.", shownText());
+        assertEquals("nothing went out after Cancel", List.of(), account.requests);
         assertEquals(1, later.size());
     }
 
@@ -381,23 +489,23 @@ public class AccountCleanupTest {
         AccountCleanup.executorForTests = later::add;
 
         AccountCleanup.startUnfollow(activity);
-        assertEquals("Checking who you follow: 0", bannerText());
-        assertEquals("Stop", bannerAction().getText().toString());
+        assertEquals("Checking who you follow: 0", shownText());
+        assertEquals("Stop", shownAction().getText().toString());
         assertTrue(AccountCleanup.running());
         later.remove(0).run();
         assertEquals(List.of("checked"), heard);
         assertEquals("nothing is unfollowed during the check", List.of(), account.requests);
         looper.idle();
-        assertEquals("Accounts to unfollow: 2. Starting in 5", bannerText());
-        assertEquals("Cancel", bannerAction().getText().toString());
+        assertEquals("Accounts to unfollow: 2. Starting in 5", shownText());
+        assertEquals("Cancel", shownAction().getText().toString());
         looper.idleFor(Duration.ofSeconds(1));
-        assertEquals("Accounts to unfollow: 2. Starting in 4", bannerText());
+        assertEquals("Accounts to unfollow: 2. Starting in 4", shownText());
         assertEquals(List.of(), account.requests);
 
         AccountCleanup.executorForTests = Runnable::run;
         looper.idleFor(Duration.ofSeconds(AccountCleanup.COUNTDOWN_SECONDS - 1));
         looper.idle();
-        assertEquals("Done. 2 unfollowed.", bannerText());
+        assertEquals("Done. 2 unfollowed.", shownText());
         assertFalse(AccountCleanup.running());
         assertEquals("the account that follows you back is still followed", List.of("MS4wfriend"), account.following);
         assertEquals(List.of(
@@ -417,8 +525,8 @@ public class AccountCleanupTest {
         AccountCleanup.checkerForTests = (stopped, progress) -> {
             progress.following(40);
             looper.idle();
-            assertEquals("Checking who you follow: 40", bannerText());
-            assertTrue(bannerAction().performClick());
+            assertEquals("Checking who you follow: 40", shownText());
+            assertTrue(shownAction().performClick());
             assertTrue(stopped.get());
             return found.check(stopped, progress);
         };
@@ -426,7 +534,7 @@ public class AccountCleanupTest {
         AccountCleanup.startUnfollow(activity);
         later.remove(0).run();
         looper.idle();
-        assertEquals("Cancelled", bannerText());
+        assertEquals("Cancelled", shownText());
         assertFalse(AccountCleanup.running());
         countDown();
         assertEquals(List.of(), account.requests);
@@ -438,7 +546,7 @@ public class AccountCleanupTest {
         AccountCleanup.checkerForTests = finds(new LinkedHashMap<>(), new ArrayList<>());
         AccountCleanup.startUnfollow(activity);
         looper.idle();
-        assertEquals("Everyone you follow follows you back", bannerText());
+        assertEquals("Everyone you follow follows you back", shownText());
         assertFalse(AccountCleanup.running());
 
         for (FollowLists.End end : new FollowLists.End[] {FollowLists.End.FAILED, FollowLists.End.SIGNED_OUT}) {
@@ -447,7 +555,7 @@ public class AccountCleanupTest {
             AccountCleanup.startUnfollow(activity);
             looper.idle();
             assertEquals(end.name(), end == FollowLists.End.FAILED ? "Couldn't check who follows you back. Try again."
-                    : "Sign in to TikTok first", bannerText());
+                    : "Sign in to TikTok first", shownText());
             countDown();
             assertFalse(AccountCleanup.running());
         }
@@ -464,14 +572,14 @@ public class AccountCleanupTest {
         assertTrue(content.findViewWithTag("hushfeed_settings_action_banner").performClick());
         later.remove(0).run();
         countDown();
-        assertNull("put away, the check ends without a word", bannerText());
+        assertNull("put away, the check ends without a word", shownText());
         assertFalse(AccountCleanup.running());
 
         AccountCleanup.startUnfollow(activity);
         SettingsActionBanner.showNotice(activity, "Something else");
         later.remove(0).run();
         looper.idle();
-        assertEquals("a banner that replaced the check stopped it", "Something else", bannerText());
+        assertEquals("a banner that replaced the check stopped it", "Something else", shownText());
         countDown();
         assertFalse(AccountCleanup.running());
         assertEquals(List.of(), account.requests);
@@ -486,7 +594,7 @@ public class AccountCleanupTest {
         AccountCleanup.startUnfollow(activity);
         looper.idle();
         countDown();
-        assertEquals("TikTok refused. 0 unfollowed.", bannerText());
+        assertEquals("TikTok refused. 0 unfollowed.", shownText());
         assertEquals("the run stopped at the first one", 1, account.requests.size());
 
         account.followStatusAfterUnfollow = 0;
@@ -494,7 +602,7 @@ public class AccountCleanupTest {
         AccountCleanup.startUnfollow(activity);
         looper.idle();
         countDown();
-        assertEquals("TikTok refused. 1 unfollowed.", bannerText());
+        assertEquals("TikTok refused. 1 unfollowed.", shownText());
         assertEquals(List.of("MS4wb"), account.following);
     }
 
@@ -502,7 +610,7 @@ public class AccountCleanupTest {
         SignedInUser.idForTests = "";
         AccountCleanup.servicesForTests = new FakeTikTok.Account().withReposts(3);
         AccountCleanup.start(activity, Kind.REPOSTS);
-        assertEquals("Sign in to TikTok first", bannerText());
+        assertEquals("Sign in to TikTok first", shownText());
         assertFalse(AccountCleanup.running());
     }
 
@@ -514,7 +622,7 @@ public class AccountCleanupTest {
         };
         AccountCleanup.start(activity, Kind.LIKES);
         countDown();
-        assertEquals("Stopped. 1 removed.", bannerText());
+        assertEquals("Stopped. 1 removed.", shownText());
         assertEquals(4, account.likes.size());
     }
 
@@ -524,7 +632,7 @@ public class AccountCleanupTest {
         duringPause = pause -> SignedInUser.idForTests = "";
         AccountCleanup.start(activity, Kind.LIKES);
         countDown();
-        assertEquals("Sign in to TikTok first", bannerText());
+        assertEquals("Sign in to TikTok first", shownText());
         assertEquals(5, account.likes.size());
     }
 
@@ -532,14 +640,14 @@ public class AccountCleanupTest {
         for (Kind kind : Kind.values()) {
             AccountCleanup.start(activity, kind);
             countDown();
-            assertEquals(kind.name(), "Not available on this TikTok version", bannerText());
+            assertEquals(kind.name(), "Not available on this TikTok version", shownText());
             assertFalse(AccountCleanup.running());
         }
         SignedInUser.secIdForTests = "";
         AccountCleanup.servicesForTests = new FakeTikTok.Account().withLikes(2);
         AccountCleanup.start(activity, Kind.LIKES);
         countDown();
-        assertEquals("no secure uid to list likes with", "Not available on this TikTok version", bannerText());
+        assertEquals("no secure uid to list likes with", "Not available on this TikTok version", shownText());
     }
 
     @Test public void everyEndHasItsOwnWords() {
@@ -622,8 +730,8 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = new FakeTikTok.Account();
         Preference likes = rows.get(1);
         assertTrue(likes.getOnPreferenceClickListener().onPreferenceClick(likes));
-        assertEquals("Removing all likes in 5", bannerText());
-        assertNotNull(bannerAction());
+        assertEquals("Removing all likes in 5", shownText());
+        assertNotNull(shownAction());
 
         // The unfollow row starts with the check, not the countdown.
         AccountCleanup.resetForTests();
@@ -632,7 +740,7 @@ public class AccountCleanupTest {
         AccountCleanup.executorForTests = later::add;
         Preference unfollow = rows.get(5);
         assertTrue(unfollow.getOnPreferenceClickListener().onPreferenceClick(unfollow));
-        assertEquals("Checking who you follow: 0", bannerText());
+        assertEquals("Checking who you follow: 0", shownText());
         assertEquals(1, later.size());
     }
 
@@ -641,11 +749,11 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = account;
 
         AccountCleanup.start(activity, Kind.COMMENTS);
-        assertEquals("Removing all comments in 5", bannerText());
-        assertEquals("Cancel", bannerAction().getText().toString());
+        assertEquals("Removing all comments in 5", shownText());
+        assertEquals("Cancel", shownAction().getText().toString());
         countDown();
 
-        assertEquals("Done. 17 removed.", bannerText());
+        assertEquals("Done. 17 removed.", shownText());
         assertEquals(List.of(), account.comments);
         assertEquals("doGet /tiktok/comment/history/list/v2/ {offset=0, count=15, sort_type=0}",
                 account.requests.get(0));
@@ -667,7 +775,7 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.COMMENTS);
         countDown();
 
-        assertEquals("Done. 3 removed, 2 skipped.", bannerText());
+        assertEquals("Done. 3 removed, 2 skipped.", shownText());
         assertEquals(List.of("c0", "c3"), account.comments);
         assertEquals("each refused comment was asked again the comment history's way", 7,
                 account.requests.stream().filter(request -> request.startsWith("doPost ")).count());
@@ -686,7 +794,7 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.COMMENTS);
         countDown();
 
-        assertEquals("Done. 4 removed.", bannerText());
+        assertEquals("Done. 4 removed.", shownText());
         assertTrue("left on the account: " + account.comments, account.comments.isEmpty());
         List<String> posts = account.requests.stream().filter(request -> request.startsWith("doPost ")).toList();
         assertEquals(List.of(
@@ -707,7 +815,7 @@ public class AccountCleanupTest {
         AccountCleanup.startPicked(activity, List.of("c1"));
         countDown();
 
-        assertEquals("Done. 1 removed.", bannerText());
+        assertEquals("Done. 1 removed.", shownText());
         assertEquals(List.of("c0", "c2"), account.comments);
     }
 
@@ -719,7 +827,7 @@ public class AccountCleanupTest {
         AccountCleanup.startPicked(activity, List.of("c1", "c2"));
         countDown();
 
-        assertEquals("Done. 1 removed, 1 skipped.", bannerText());
+        assertEquals("Done. 1 removed, 1 skipped.", shownText());
         assertEquals(List.of("c0", "c1", "c3"), account.comments);
     }
 
@@ -740,7 +848,7 @@ public class AccountCleanupTest {
             AccountCleanup.start(activity, Kind.COMMENTS);
             countDown();
 
-            assertEquals("after " + refusal, "TikTok refused. 1 removed.", bannerText());
+            assertEquals("after " + refusal, "TikTok refused. 1 removed.", shownText());
             assertEquals("after " + refusal, List.of("c1", "c2"), account.comments);
             assertFalse(AccountCleanup.running());
         }
@@ -756,7 +864,7 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.COMMENTS);
         countDown();
 
-        assertEquals("TikTok refused. 0 removed, 10 skipped.", bannerText());
+        assertEquals("TikTok refused. 0 removed, 10 skipped.", shownText());
         assertEquals("ten comments, each asked twice", 20,
                 account.requests.stream().filter(request -> request.startsWith("doPost ")).count());
         assertEquals(14, account.comments.size());
@@ -770,7 +878,7 @@ public class AccountCleanupTest {
         AccountCleanup.start(activity, Kind.COMMENTS);
         countDown();
 
-        assertEquals("TikTok refused. 0 removed.", bannerText());
+        assertEquals("TikTok refused. 0 removed.", shownText());
         assertEquals(3, account.comments.size());
         assertFalse(AccountCleanup.running());
     }
@@ -783,10 +891,10 @@ public class AccountCleanupTest {
         assertFalse("nothing picked starts nothing", AccountCleanup.running());
 
         AccountCleanup.startPicked(activity, List.of("c3", "c1"));
-        assertEquals("Removing the picked comments in 5", bannerText());
+        assertEquals("Removing the picked comments in 5", shownText());
         countDown();
 
-        assertEquals("Done. 2 removed.", bannerText());
+        assertEquals("Done. 2 removed.", shownText());
         assertEquals(List.of("c0", "c2", "c4"), account.comments);
         assertEquals("the history isn't read again, only the picked ones go", List.of(
                 "doPost /aweme/v1/comment/delete/ {cid=c3}",
@@ -833,10 +941,10 @@ public class AccountCleanupTest {
         assertTrue(remove.performClick());
         looper.idle();
         assertFalse(dialog.isShowing());
-        assertEquals("Removing the picked comments in 5", bannerText());
+        assertEquals("Removing the picked comments in 5", shownText());
         countDown();
 
-        assertEquals("Done. 2 removed.", bannerText());
+        assertEquals("Done. 2 removed.", shownText());
         assertEquals(18, account.comments.size());
         assertFalse(account.comments.contains("c3"));
         assertFalse(account.comments.contains("c16"));
@@ -869,7 +977,7 @@ public class AccountCleanupTest {
         SignedInUser.idForTests = "";
         assertTrue(picker.getOnPreferenceClickListener().onPreferenceClick(picker));
         looper.idle();
-        assertEquals("Sign in to TikTok first", bannerText());
+        assertEquals("Sign in to TikTok first", shownText());
     }
 
     @Test public void aDateRangeTakesTheRepostsYouMadeInItByWhenYouReposted() {
@@ -887,10 +995,10 @@ public class AccountCleanupTest {
         Settings.ACCOUNT_CLEANUP_RANGE.save("between 2025-06-05 2025-06-07");
 
         AccountCleanup.start(activity, Kind.REPOSTS);
-        assertEquals("Removing reposts in 5\nOnly ones from Jun 5, 2025 to Jun 7, 2025", bannerText());
+        assertEquals("Removing reposts in 5\nOnly ones from Jun 5, 2025 to Jun 7, 2025", shownText());
         countDown();
 
-        assertEquals("Done. 2 removed.\nSkipped one with no date", bannerText());
+        assertEquals("Done. 2 removed.\nSkipped one with no date", shownText());
         assertEquals(List.of("r0", "r2", "r4"), account.reposts);
         assertEquals(List.of(
                 REPOSTS_FIRST_PAGE,
@@ -914,10 +1022,12 @@ public class AccountCleanupTest {
         Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-05");
 
         AccountCleanup.start(activity, Kind.LIKES);
-        assertEquals("Removing likes in 5\nOnly videos posted before Jun 5, 2025", bannerText());
+        assertEquals("Removing likes in 5\nOnly videos posted before Jun 5, 2025", shownText());
         countDown();
-        // Settings closed while it ran, so the end can't be a banner: one toast per line, since a
-        // toast cuts off what doesn't fit two lines.
+        // Settings closed while it ran, its box with it, so the end can't be a banner: one toast
+        // per line, since a toast cuts off what doesn't fit two lines.
+        assertTrue(box().getButton(DialogInterface.BUTTON_POSITIVE).performClick());
+        looper.idle();
         content.setTag(null);
         ShadowToast.reset();
         later.get(0).run();
@@ -940,10 +1050,10 @@ public class AccountCleanupTest {
         Settings.ACCOUNT_CLEANUP_RANGE.save("newer 2025-06-05");
 
         AccountCleanup.start(activity, Kind.FAVORITES);
-        assertEquals("Removing Favorites in 5\nOnly videos posted after Jun 5, 2025", bannerText());
+        assertEquals("Removing Favorites in 5\nOnly videos posted after Jun 5, 2025", shownText());
         countDown();
 
-        assertEquals("Done. 2 removed.", bannerText());
+        assertEquals("Done. 2 removed.", shownText());
         assertEquals(List.of("f0"), account.favorites);
         assertEquals(List.of("u0", "u1"), account.unavailable);
         assertEquals(List.of(
@@ -966,17 +1076,162 @@ public class AccountCleanupTest {
         Settings.ACCOUNT_CLEANUP_RANGE.save("between 2025-06-07 2025-06-05");
 
         AccountCleanup.start(activity, Kind.COMMENTS);
-        assertEquals("Removing comments in 5\nOnly ones from Jun 5, 2025 to Jun 7, 2025", bannerText());
+        assertEquals("Removing comments in 5\nOnly ones from Jun 5, 2025 to Jun 7, 2025", shownText());
         countDown();
 
-        assertEquals("Done. 1 removed.\nSkipped one with no date", bannerText());
+        assertEquals("Done. 1 removed.\nSkipped one with no date", shownText());
         assertEquals(List.of("c0", "c2", "c3"), account.comments);
+        assertEquals("the ones outside the range get no line of their own", List.of(
+                "Left \"said c2\": no date",
+                "Removed: \"said c1\" (Jun 7, 2025)"), boxLog());
+        assertEquals("Checked: 4", inBox(box(), CleanupBox.DETAIL_TAG).getText().toString());
 
         AccountCleanup.startPicked(activity, List.of("c0"));
-        assertEquals("Removing the picked comments in 5", bannerText());
+        assertEquals("Removing the picked comments in 5", shownText());
         countDown();
-        assertEquals("Done. 1 removed.", bannerText());
+        assertEquals("Done. 1 removed.", shownText());
         assertEquals(List.of("c2", "c3"), account.comments);
+    }
+
+    /** A TikTok id made at {@code seconds}: the time sits in the id's top 32 bits. */
+    private static String idMadeAt(long seconds, int serial) {
+        return Long.toString((seconds << 32) | serial);
+    }
+
+    @Test public void commentsGoByTheTimeInTheirIdWhenTheHistoryGivesNone() {
+        // TikTok 48.1.3's comment history lists no create_time, so every comment was left as
+        // having no date and an Older than range removed none of hundreds (#650).
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account();
+        String newer = idMadeAt(JUN_8, 1);
+        String older = idMadeAt(JUN_5 - 1, 2);
+        String oldest = idMadeAt(1_600_000_000L, 3);
+        for (String cid : List.of(newer, older, oldest)) {
+            account.comments.add(cid);
+            account.made.put(cid, 0L);
+        }
+        AccountCleanup.servicesForTests = account;
+        Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-05");
+
+        AccountCleanup.start(activity, Kind.COMMENTS);
+        countDown();
+
+        assertEquals("Done. 2 removed.", shownText());
+        assertEquals(List.of(newer), account.comments);
+    }
+
+    @Test public void likesGoByTheTimeInTheVideosIdWhenTheVideoGivesNone() {
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account();
+        String newer = idMadeAt(JUN_8, 7);
+        String older = idMadeAt(JUN_5 - 1, 8);
+        account.likes.add(newer);
+        account.likes.add(older);
+        AccountCleanup.servicesForTests = account;
+        Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-05");
+
+        AccountCleanup.start(activity, Kind.LIKES);
+        countDown();
+
+        assertEquals("Done. 1 removed.", shownText());
+        assertEquals(List.of(newer), account.likes);
+    }
+
+    @Test public void anIdsTimeIsReadOnlyWhenItsBelievable() {
+        assertEquals(JUN_5, AccountCleanupSources.idSeconds(idMadeAt(JUN_5, 42)));
+        assertEquals(0L, AccountCleanupSources.idSeconds("c1"));
+        assertEquals(0L, AccountCleanupSources.idSeconds(""));
+        assertEquals(0L, AccountCleanupSources.idSeconds(null));
+        assertEquals("a small number holds no time", 0L, AccountCleanupSources.idSeconds("12345"));
+        assertEquals("a time to come is no time", 0L,
+                AccountCleanupSources.idSeconds(idMadeAt(System.currentTimeMillis() / 1000L + 3 * 86_400L, 1)));
+        assertEquals("too long for a number", 0L, AccountCleanupSources.idSeconds("99999999999999999999"));
+    }
+
+    @Test public void aCommentsTimeComesFromItsEntryBeforeItsId() throws Exception {
+        String cid = idMadeAt(JUN_5, 1);
+        assertEquals(JUN_7, AccountCleanupSources.postedSeconds(
+                new org.json.JSONObject("{\"create_time\":" + JUN_7 + "}"), cid));
+        assertEquals("a nested comment's", JUN_6, AccountCleanupSources.postedSeconds(
+                new org.json.JSONObject("{\"comment\":{\"create_time\":" + JUN_6 + "}}"), cid));
+        assertEquals("written as text", JUN_7, AccountCleanupSources.postedSeconds(
+                new org.json.JSONObject("{\"create_time\":\"" + JUN_7 + "\"}"), cid));
+        assertEquals("the id's when the entry has none", JUN_5, AccountCleanupSources.postedSeconds(
+                new org.json.JSONObject("{\"text\":\"hi\"}"), cid));
+        assertEquals("neither", 0L, AccountCleanupSources.postedSeconds(
+                new org.json.JSONObject("{\"text\":\"hi\"}"), "c1"));
+    }
+
+    @Test public void theBoxsCountTimeLeftAndLabels() {
+        assertEquals("Comments removed: 35 of 216", CleanupBox.countText(activity, Kind.COMMENTS, 35, 216));
+        assertEquals("Unfollowed: 2 of 5", CleanupBox.countText(activity, Kind.NOT_FOLLOWING_BACK, 2, 5));
+        assertEquals("with no total, the running count", "Likes removed: 3",
+                CleanupBox.countText(activity, Kind.LIKES, 3, -1));
+
+        assertEquals("Less than a minute left", CleanupBox.timeLeftText(activity, 0L, 0, 10));
+        assertEquals("Less than a minute left", CleanupBox.timeLeftText(activity, 30_000L, 1, 2));
+        assertEquals("About 1 min left", CleanupBox.timeLeftText(activity, 60_000L, 1, 2));
+        // 35 done in 78.75 s is 2.25 s each, and 181 to go take 407 s: 7 minutes, rounded up.
+        assertEquals("About 7 min left", CleanupBox.timeLeftText(activity, 78_750L, 35, 216));
+
+        assertEquals("\"two lines\"", CleanupBox.quoted("two\nlines"));
+        String longer = new String(new char[70]).replace('\0', 'x');
+        assertEquals("\"" + longer.substring(0, CleanupBox.LABEL_CHARACTERS) + "...\"", CleanupBox.quoted(longer));
+
+        assertEquals("Unfollowed: @someone", AccountCleanup.logLine(activity, Kind.NOT_FOLLOWING_BACK,
+                CleanupRunner.Outcome.REMOVED, "1", "@someone", 0L, 0));
+        assertEquals("Removed: 7001", AccountCleanup.logLine(activity, Kind.LIKES,
+                CleanupRunner.Outcome.REMOVED, "7001", null, 0L, 0));
+        assertEquals("Skipped \"hi\": TikTok refused it", AccountCleanup.logLine(activity, Kind.COMMENTS,
+                CleanupRunner.Outcome.SKIPPED, "c1", "hi", 0L, 0));
+        assertNull("one a range left for its date gets no line", AccountCleanup.logLine(activity, Kind.COMMENTS,
+                CleanupRunner.Outcome.OUTSIDE_RANGE, "c1", "hi", JUN_5, 0));
+    }
+
+    private static ActivityManager.RunningAppProcessInfo tiktokAt(int importance) {
+        ActivityManager.RunningAppProcessInfo process = new ActivityManager.RunningAppProcessInfo();
+        process.pid = android.os.Process.myPid();
+        process.uid = android.os.Process.myUid();
+        process.processName = "com.zhiliaoapp.musically";
+        process.importance = importance;
+        return process;
+    }
+
+    @Test public void theRunWaitsWhileTikTokIsInTheBackground() {
+        // TikTok drops what it's asked to send once it has been in the background a minute, which
+        // ended a run with a network error after the phone went to the home screen (#650).
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(3);
+        AccountCleanup.servicesForTests = account;
+        ShadowActivityManager manager = Shadows.shadowOf(activity.getSystemService(ActivityManager.class));
+        boolean[] away = {false};
+        account.dropping = () -> away[0];
+        List<Integer> sentAway = new ArrayList<>();
+        duringPause = pause -> {
+            // Home before the second delete, back to TikTok a few waits later.
+            if (pause == 2) {
+                away[0] = true;
+                manager.setProcesses(List.of(tiktokAt(ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED)));
+            } else if (pause == 6) {
+                sentAway.add(account.requests.size());
+                away[0] = false;
+                manager.setProcesses(List.of(tiktokAt(ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)));
+            }
+        };
+        try {
+            AccountCleanup.start(activity, Kind.COMMENTS);
+            countDown();
+
+            assertEquals("Done. 3 removed.", shownText());
+            assertEquals(List.of(), account.comments);
+            assertEquals("nothing went out while TikTok was away: the history read and one delete",
+                    List.of(2), sentAway);
+            assertEquals("waits 3 to 5 looked again a second apart", List.of(
+                    CleanupRunner.AWAY_CHECK_MS, CleanupRunner.AWAY_CHECK_MS, CleanupRunner.AWAY_CHECK_MS),
+                    pauses.subList(2, 5));
+            assertTrue(boxLog().toString(), boxLog().contains("Paused while TikTok wasn't on screen"));
+        } finally {
+            manager.setProcesses(List.of(tiktokAt(ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND)));
+        }
     }
 
     @Test public void theDateRangeRowSetsTheRangeOnThePhonesCalendar() {

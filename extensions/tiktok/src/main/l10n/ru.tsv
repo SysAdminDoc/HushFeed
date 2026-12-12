@@ -4198,3 +4198,17 @@ Unfollow this account?	Отписаться от этого аккаунта?
 Fold the country into a dot	Сворачивать страну в точку
 # context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
 The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	Строка под описанием показывает точку вместо страны, чтобы хватило места для даты. Нажмите на строку, чтобы показать страну или снова свернуть её, и так останется в следующих видео.
+# context: Privacy page, the box a running account cleanup shows: its count, time left, hint and log lines (#650)
+Comments removed: %1$d of %2$d	Удалено комментариев: %1$d из %2$d
+Unfollowed: %1$d of %2$d	Отписано: %1$d из %2$d
+Checked: %1$d	Проверено: %1$d
+About %1$d min left	Осталось около %1$d мин
+It keeps going if you close this box, and pauses while TikTok isn't on screen.	Продолжается, если закрыть это окно, и приостанавливается, пока TikTok не на экране.
+Paused while TikTok wasn't on screen	Приостановлено, пока TikTok не был на экране
+Removed: %1$s	Удалено: %1$s
+Unfollowed: %1$s	Отписано: %1$s
+Skipped %1$s: %2$s	Пропущено %1$s: %2$s
+TikTok refused it (code %1$d)	TikTok отказал (код %1$d)
+TikTok refused it	TikTok отказал
+Left %1$s: no date	Оставлено %1$s: без даты
+TikTok's answer: %1$s	Ответ TikTok: %1$s

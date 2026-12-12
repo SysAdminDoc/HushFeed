@@ -3499,3 +3499,16 @@ Block this creator?,阻止该创作者?
 Unfollow this account?,取消关注该账号?
 Fold the country into a dot,将国家折叠为圆点
 "The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.",说明文字下方的那一行会用圆点代替国家，给日期留出位置。点按这一行可显示国家或重新折叠，之后的视频也会保持这样.
+Comments removed: %1$d of %2$d,已删除评论：%1$d/%2$d
+Unfollowed: %1$d of %2$d,已取消关注：%1$d/%2$d
+Checked: %1$d,已检查：%1$d
+About %1$d min left,大约还剩 %1$d 分钟
+"It keeps going if you close this box, and pauses while TikTok isn't on screen.",关闭此框后仍会继续，TikTok 不在屏幕上时会暂停.
+Paused while TikTok wasn't on screen,TikTok 不在屏幕上时已暂停
+Removed: %1$s,已删除：%1$s
+Unfollowed: %1$s,已取消关注：%1$s
+Skipped %1$s: %2$s,已跳过 %1$s：%2$s
+TikTok refused it (code %1$d),TikTok 拒绝了（代码 %1$d）
+TikTok refused it,TikTok 拒绝了
+Left %1$s: no date,已保留 %1$s：无日期
+TikTok's answer: %1$s,TikTok 的回复：%1$s

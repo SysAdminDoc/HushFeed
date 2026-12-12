@@ -149,10 +149,11 @@ public final class CommentPickerPreference extends Preference {
         };
         more.setOnClickListener(view -> load[0].run());
         remove.setOnClickListener(view -> {
-            List<String> picked = new ArrayList<>(rows.picked);
+            List<Comment> picked = rows.pickedComments();
             if (picked.isEmpty()) return;
             dialog.dismiss();
-            AccountCleanup.startPicked(context, picked);
+            // With each comment's text and date, so the run's log can say which went (#650).
+            AccountCleanup.startPickedComments(context, picked);
         });
         list.setOnItemClickListener((parent, view, position, id) -> rows.toggle(position));
         load[0].run();
@@ -181,6 +182,18 @@ public final class CommentPickerPreference extends Preference {
             if (!picked.remove(cid)) picked.add(cid);
             notifyDataSetChanged();
             changed.run();
+        }
+
+        /** The picked comments, in the order they were ticked. */
+        List<Comment> pickedComments() {
+            java.util.Map<String, Comment> byCid = new java.util.HashMap<>();
+            for (Comment comment : comments) byCid.put(comment.cid, comment);
+            List<Comment> out = new ArrayList<>();
+            for (String cid : picked) {
+                Comment comment = byCid.get(cid);
+                if (comment != null) out.add(comment);
+            }
+            return out;
         }
 
         @Override

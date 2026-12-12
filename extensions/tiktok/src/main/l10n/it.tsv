@@ -3985,3 +3985,17 @@ Unfollow this account?	Smettere di seguire questo account?
 Fold the country into a dot	Riduci il paese a un punto
 # context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
 The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	La riga sotto la didascalia mostra un punto al posto del paese, così la data ha spazio. Tocca la riga per mostrare il paese o ridurlo di nuovo, e resta così anche nei video successivi.
+# context: Privacy page, the box a running account cleanup shows: its count, time left, hint and log lines (#650)
+Comments removed: %1$d of %2$d	Commenti rimossi: %1$d di %2$d
+Unfollowed: %1$d of %2$d	Non più seguiti: %1$d di %2$d
+Checked: %1$d	Controllati: %1$d
+About %1$d min left	Mancano circa %1$d min
+It keeps going if you close this box, and pauses while TikTok isn't on screen.	Continua anche se chiudi questo riquadro e si mette in pausa finché TikTok non è sullo schermo.
+Paused while TikTok wasn't on screen	In pausa finché TikTok non era sullo schermo
+Removed: %1$s	Rimosso: %1$s
+Unfollowed: %1$s	Non più seguito: %1$s
+Skipped %1$s: %2$s	Saltato %1$s: %2$s
+TikTok refused it (code %1$d)	TikTok l'ha rifiutato (codice %1$d)
+TikTok refused it	TikTok l'ha rifiutato
+Left %1$s: no date	Lasciato %1$s: senza data
+TikTok's answer: %1$s	Risposta di TikTok: %1$s

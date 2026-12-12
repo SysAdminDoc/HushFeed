@@ -3988,3 +3988,17 @@ Unfollow this account?	Да спреш да следваш този акаунт
 Fold the country into a dot	Свиване на държавата до точка
 # context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
 The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	Редът под описанието показва точка на мястото на държавата, така че датата да се побере. Докосни реда, за да покажеш държавата или да я свиеш отново, и така остава и за следващите видеа.
+# context: Privacy page, the box a running account cleanup shows: its count, time left, hint and log lines (#650)
+Comments removed: %1$d of %2$d	Премахнати коментари: %1$d от %2$d
+Unfollowed: %1$d of %2$d	Спряно следване: %1$d от %2$d
+Checked: %1$d	Проверени: %1$d
+About %1$d min left	Остават около %1$d мин
+It keeps going if you close this box, and pauses while TikTok isn't on screen.	Продължава, ако затвориш това поле, и спира на пауза, докато TikTok не е на екрана.
+Paused while TikTok wasn't on screen	На пауза, докато TikTok не беше на екрана
+Removed: %1$s	Премахнато: %1$s
+Unfollowed: %1$s	Спряно следване: %1$s
+Skipped %1$s: %2$s	Пропуснато %1$s: %2$s
+TikTok refused it (code %1$d)	TikTok отказа (код %1$d)
+TikTok refused it	TikTok отказа
+Left %1$s: no date	Оставено %1$s: без дата
+TikTok's answer: %1$s	Отговор на TikTok: %1$s

@@ -14,10 +14,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
+import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.End;
@@ -258,9 +260,15 @@ public final class AccountCleanupSources {
 
     /** The comments picked from the history, for the account signed in now. */
     static Source pickedCommentsFor(Collection<String> cids, Services services) throws Failure {
+        return pickedCommentsFor(cids, null, null, services);
+    }
+
+    /** As above, with each comment's time and text when the picker had them. */
+    static Source pickedCommentsFor(Collection<String> cids, Map<String, Long> times, Map<String, String> texts,
+            Services services) throws Failure {
         String uid = SignedInUser.id();
         if (uid == null) throw new Failure(End.STOPPED, "signed out");
-        return sameAccount(uid, pickedComments(services, cids));
+        return sameAccount(uid, pickedComments(services, cids, times, texts));
     }
 
     /** Posts of yours picked on a grid, for the account signed in now. */
@@ -291,9 +299,15 @@ public final class AccountCleanupSources {
 
     /** The accounts a check found not following back (id to secure id), for the account signed in now. */
     static Source unfollowFor(Map<String, String> accounts, Services services) throws Failure {
+        return unfollowFor(accounts, null, services);
+    }
+
+    /** As above, with each account's handle by id for the run's log, when the check had them. */
+    static Source unfollowFor(Map<String, String> accounts, Map<String, String> handles, Services services)
+            throws Failure {
         String uid = SignedInUser.id();
         if (uid == null) throw new Failure(End.STOPPED, "signed out");
-        return sameAccount(uid, unfollow(services, accounts));
+        return sameAccount(uid, unfollow(services, accounts, handles));
     }
 
     static Source sameAccount(String uid, Source source) {
@@ -353,7 +367,8 @@ public final class AccountCleanupSources {
                 Object body = TikTokCalls.await(TikTokCalls.call(
                         services.reposts(), REPOST_LIST, "getRepostVideoListMerged", query));
                 TikTokCalls.checkStatus(body);
-                return new Page(ids(TikTokCalls.listIn(body, "repostList")), repostTimes(body, uid),
+                List<?> videos = TikTokCalls.listIn(body, "repostList");
+                return new Page(ids(videos), repostTimes(body, uid), captions(videos),
                         offset + PAGE, TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -389,7 +404,7 @@ public final class AccountCleanupSources {
                         services.likedList(), LIKED_LIST, null, query));
                 TikTokCalls.checkStatus(body);
                 List<?> items = TikTokCalls.listIn(body, "items");
-                return new Page(ids(items), videoTimes(items),
+                return new Page(ids(items), videoTimes(items), captions(items),
                         TikTokCalls.longIn(body, "maxCursor", cursor), TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -421,7 +436,7 @@ public final class AccountCleanupSources {
                         services.favorites(), FAVORITES_LIST, null, query));
                 TikTokCalls.checkStatus(body);
                 List<?> items = TikTokCalls.listIn(body, "items");
-                return new Page(ids(items), videoTimes(items),
+                return new Page(ids(items), videoTimes(items), captions(items),
                         TikTokCalls.longIn(body, "maxCursor", cursor), TikTokCalls.flagIn(body, "hasMore"));
             }
 
@@ -461,11 +476,13 @@ public final class AccountCleanupSources {
                 Comments page = commentPage(services, offset);
                 List<String> cids = new ArrayList<>();
                 Map<String, Long> times = new HashMap<>();
+                Map<String, String> texts = new HashMap<>();
                 for (Comment comment : page.comments) {
                     cids.add(comment.cid);
                     if (comment.postedSeconds > 0) times.put(comment.cid, comment.postedSeconds);
+                    texts.put(comment.cid, comment.text);
                 }
-                return new Page(cids, times, page.next, page.more);
+                return new Page(cids, times, texts, page.next, page.more);
             }
 
             @Override
@@ -482,11 +499,17 @@ public final class AccountCleanupSources {
 
     /** The comments picked from the history, as one page that's gone once each is deleted. */
     static Source pickedComments(Services services, Collection<String> cids) {
+        return pickedComments(services, cids, null, null);
+    }
+
+    /** As above, with each comment's text and time from the history, for the run's log (#650). */
+    static Source pickedComments(Services services, Collection<String> cids, Map<String, Long> times,
+            Map<String, String> texts) {
         List<String> picked = Collections.unmodifiableList(new ArrayList<>(cids));
         return new Source() {
             @Override
             public Page fetch(long cursor) {
-                return new Page(picked, cursor, false);
+                return new Page(picked, times, texts, cursor, false);
             }
 
             @Override
@@ -503,12 +526,24 @@ public final class AccountCleanupSources {
 
     /** The accounts to unfollow as one page that's gone once each is unfollowed. */
     static Source unfollow(Services services, Map<String, String> accounts) {
+        return unfollow(services, accounts, null);
+    }
+
+    /** As above, with each account's handle by id, shown in the run's log as @handle. */
+    static Source unfollow(Services services, Map<String, String> accounts, Map<String, String> handles) {
         Map<String, String> secUids = new LinkedHashMap<>(accounts);
         List<String> uids = Collections.unmodifiableList(new ArrayList<>(secUids.keySet()));
+        Map<String, String> labels = new HashMap<>();
+        if (handles != null) {
+            for (Map.Entry<String, String> handle : handles.entrySet()) {
+                String name = handle.getValue();
+                if (name != null && !name.isEmpty()) labels.put(handle.getKey(), "@" + name);
+            }
+        }
         return new Source() {
             @Override
             public Page fetch(long cursor) {
-                return new Page(uids, cursor, false);
+                return new Page(uids, null, labels, cursor, false);
             }
 
             @Override
@@ -555,11 +590,56 @@ public final class AccountCleanupSources {
                 if (entry == null) continue;
                 String cid = entry.optString("cid", "");
                 if (cid.isEmpty()) continue;
-                comments.add(new Comment(cid, entry.optString("text", ""), entry.optLong("create_time", 0L)));
+                comments.add(new Comment(cid, entry.optString("text", ""), postedSeconds(entry, cid)));
             }
         }
         long next = body.has("offset") ? body.optLong("offset", offset) : offset + COMMENT_PAGE;
         return new Comments(comments, next, flag(body.opt("has_more")));
+    }
+
+    /** Whether the history's entry keys went to the log yet, once a run, for a report. */
+    private static volatile boolean entryKeysLogged;
+
+    /**
+     * When a comment was posted, in seconds: the history entry's {@code create_time} when it has
+     * one, at the top or in a nested {@code comment}, and otherwise the time in the comment's own
+     * id. The 48.1.3 history leaves {@code create_time} out of its entries, so a date range left
+     * every comment as having no date and removed none (#650).
+     */
+    static long postedSeconds(JSONObject entry, String cid) {
+        long time = entry.optLong("create_time", 0L);
+        JSONObject inner = entry.optJSONObject("comment");
+        if (time <= 0 && inner != null) time = inner.optLong("create_time", 0L);
+        if (time > 0) return time;
+        if (!entryKeysLogged) {
+            entryKeysLogged = true;
+            // Key names only, never what's in them.
+            List<String> keys = new ArrayList<>();
+            for (Iterator<String> names = entry.keys(); names.hasNext(); ) keys.add(names.next());
+            Logger.printInfo(() -> "Comment history entry has no create_time; keys " + keys);
+        }
+        return idSeconds(cid);
+    }
+
+    /** The earliest time an id is read as: 2014, before TikTok and musical.ly's ids carried one. */
+    static final long EARLIEST_ID_SECONDS = 1_388_534_400L;
+
+    /**
+     * The time TikTok's ids carry in their top 32 bits, in seconds: the moment the comment, video
+     * or account was made. 0 for an id that isn't a number or holds no believable time.
+     */
+    static long idSeconds(String id) {
+        if (id == null || id.isEmpty() || id.length() > 19) return 0L;
+        long value;
+        try {
+            value = Long.parseLong(id);
+        } catch (NumberFormatException notNumber) {
+            return 0L;
+        }
+        if (value <= 0) return 0L;
+        long seconds = value >>> 32;
+        long latest = System.currentTimeMillis() / 1000L + 86_400L;
+        return seconds >= EARLIEST_ID_SECONDS && seconds <= latest ? seconds : 0L;
     }
 
     /**
@@ -672,7 +752,8 @@ public final class AccountCleanupSources {
 
     /**
      * When each video was posted, by id. The liked and Favorites lists say nothing of when you
-     * liked or saved a video, so a date range goes by this for them (#598).
+     * liked or saved a video, so a date range goes by this for them (#598). A video whose object
+     * gives no time goes by the time in its id, as comments do (#650).
      */
     static Map<String, Long> videoTimes(List<?> items) {
         Map<String, Long> times = new HashMap<>();
@@ -682,9 +763,24 @@ public final class AccountCleanupSources {
             if (id == null) continue;
             Object video = Reflect.property(item, "getAweme", "aweme");
             long time = seconds(Reflect.property(video != null ? video : item, "getCreateTime", "createTime"));
+            if (time <= 0) time = idSeconds(id);
             if (time > 0) times.put(id, time);
         }
         return times;
+    }
+
+    /** Each video's caption by id, for the run's log (#650). Videos with none are left out. */
+    static Map<String, String> captions(List<?> items) {
+        Map<String, String> captions = new HashMap<>();
+        if (items == null) return captions;
+        for (Object item : items) {
+            String id = TikTokCalls.idOf(item);
+            if (id == null) continue;
+            Object video = Reflect.property(item, "getAweme", "aweme");
+            String caption = Reflect.string(video != null ? video : item, "getDesc", "desc");
+            if (caption != null) captions.put(id, caption);
+        }
+        return captions;
     }
 
     /**

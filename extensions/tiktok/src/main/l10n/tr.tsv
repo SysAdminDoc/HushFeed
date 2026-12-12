@@ -3985,3 +3985,17 @@ Unfollow this account?	Bu hesabı takipten çıkmak istiyor musun?
 Fold the country into a dot	Ülkeyi bir noktaya daralt
 # context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
 The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	Açıklamanın altındaki satır ülke yerine bir nokta gösterir, böylece tarihe yer kalır. Ülkeyi göstermek ya da yeniden daraltmak için satıra dokun, sonraki videolarda da öyle kalır.
+# context: Privacy page, the box a running account cleanup shows: its count, time left, hint and log lines (#650)
+Comments removed: %1$d of %2$d	Kaldırılan yorumlar: %1$d / %2$d
+Unfollowed: %1$d of %2$d	Takipten çıkıldı: %1$d / %2$d
+Checked: %1$d	Kontrol edildi: %1$d
+About %1$d min left	Yaklaşık %1$d dk kaldı
+It keeps going if you close this box, and pauses while TikTok isn't on screen.	Bu kutuyu kapatsan da devam eder ve TikTok ekranda değilken duraklar.
+Paused while TikTok wasn't on screen	TikTok ekranda değilken duraklatıldı
+Removed: %1$s	Kaldırıldı: %1$s
+Unfollowed: %1$s	Takipten çıkıldı: %1$s
+Skipped %1$s: %2$s	Atlandı %1$s: %2$s
+TikTok refused it (code %1$d)	TikTok reddetti (kod %1$d)
+TikTok refused it	TikTok reddetti
+Left %1$s: no date	Bırakıldı %1$s: tarih yok
+TikTok's answer: %1$s	TikTok'un yanıtı: %1$s

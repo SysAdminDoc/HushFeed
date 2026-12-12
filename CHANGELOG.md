@@ -6,9 +6,6 @@ Every Hushfeed release, newest first.
 
 ### Features
 
-* Built against Morphe patcher 2.9.0, the one Morphe Manager 2.11.0 and morphe-desktop 2.7.0 ship. Bundles from here on need Manager 2.11.0 or newer.
-* **Tooling:** the Gradle wrapper moves to 9.9.4, with its distribution checksum pinned.
-
 * New `Ask before Not interested, Unfollow and Block` switch on the Feed screen page. With it on, a short sheet asks if you're sure before Not interested, an unfollow or a block goes through, and Cancel sends nothing. It covers Hushfeed's own Not interested and Block buttons, Not interested in TikTok's share and long press menu, and TikTok's Following button when it would unfollow. It starts off and needs `Confirm feed interactions` patched (#639).
 * New `Hide the Create a story page` switch on the Inbox page. When you swipe through stories full screen, TikTok can add a page after the last one asking you to post your own. With this on that page doesn't come. It takes effect after TikTok restarts (#449).
 * `Show the LIVE itself, not its highlight` has a LIVE in the feed play what's on the stream right now. Some LIVEs play a highlight TikTok picked from earlier in the stream instead, with a label over it, until you open them. The switch starts off and sits under `Hide the summary on LIVE previews` in Hushfeed settings > Playback, with `LIVE controls` patched. Pausing Hushfeed brings the highlights back (#625).
@@ -23,6 +20,8 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Bundles from here on need Morphe Manager 2.11.0 or newer, or morphe-desktop 2.7.0 on a computer. Hushfeed is now built against Morphe patcher 2.9.0, the one those two ship, and older Managers won't load it.
+* The video count that `Show how many videos a profile has` puts under the @username is bold now and a little bigger than the Following and Followers words. At their size it still read as small print (#519).
 * Hushfeed moves to TikTok 48.2.1, and only that one. 48.1.3 isn't supported anymore. Get the 48.2.1 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * `Sign in without a passkey` now starts on. A passkey can't finish signing in to a patched TikTok, because password managers won't hand one to an app with another signature, so TikTok offers your password or a code from the start. You can turn it off in Hushfeed settings > App (#648).
 * The `Liquid glass look` pill is much clearer now, so the video shows through it instead of a gray slab over dark videos and a whitish one over bright ones. The white glass over TikTok's light pages lets the page through too, and the borders on the pill and the tab lens are thinner and fainter. If you liked it denser, set `Glass opacity` to Frosted (#573).
@@ -62,9 +61,11 @@ Every Hushfeed release, newest first.
 
 ### Build
 
+* **Tooling:** `scripts/patch-for-device.ps1` and `scripts/verify-all-patches.ps1` start the desktop patcher with a 2.5 GB heap of its own. Without one Java sized its heap from the PC's memory and could die at startup when the page file was full. A `-Xmx` in `JDK_JAVA_OPTIONS` still wins.
+* **Tooling:** the patch list generator's classpath is made with `configurations.create`, since Gradle 10 drops the `by configurations.creating` form.
 * Kveld's patches moved from GitHub to Codeberg, so the README credit and the notes at the top of the files adapted from them link its new home. Coming from Kveld in the README now describes Kveld's TikTok patches as they are today.
 * The release walk opens each settings page from the settings home, scrolls it to its end and comes back, the way the new settings look works. It also finds TikTok 48.1.3's search button, which has no label, and gets past TikTok's precise location prompt at launch through Open settings, so nothing on the account gets turned on.
-* The build runs on Gradle 9.9.3, which fixes the four Gradle security advisories published on November 19. The wrapper jar and the distribution checksum match what services.gradle.org publishes.
+* The build runs on Gradle 9.9.4, the newest release. Everything from 9.9.2 on fixes the four Gradle security advisories published on November 19. The wrapper jar and the distribution checksum match what services.gradle.org publishes.
 * Bouncy Castle moves to 1.87 and androidx.annotation to 1.11.0, the newest release of each. Both are only used to build, sign and test the bundle, so nothing that goes into TikTok changes.
 * The bundle is built with Morphe's patches plugin 2.3.0, which brings the Android Gradle plugin 9.5.3 and Kotlin 2.4.21. It now comes from the Gradle Plugin Portal under its new `software.morphe` name, and its checksums match the ones the Portal publishes. The build no longer has to hold Kotlin back, and Netty drops out of the build entirely, so its pin went too. The plugin also adds a list of the bundle's patch classes to it, and two builds of the same commit still come out byte for byte the same.
 * The shared extension library and the TikTok stubs now compile against the Android 17 SDK (API 37), the same one the plugin uses for the extension itself. They were still on API 35 and 34 from the project template.

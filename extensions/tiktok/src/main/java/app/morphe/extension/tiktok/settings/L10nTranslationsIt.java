@@ -15,7 +15,7 @@ final class L10nTranslationsIt {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6978);
+        Map<String, String> table = new HashMap<>(6980);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4166,8 +4166,8 @@ final class L10nTranslationsIt {
                 "Scegli le scorciatoie da togliere dalla riga sotto la bio di un profilo, come TikTok Studio o I tuoi ordini. Riavvia TikTok per applicare la modifica.");
         table.put("Pick the tabs to hide from the strip above a profile's videos, such as Reposts or Liked videos, and use the arrows to put the rest in your order. One tab always stays. Restart TikTok to apply this.",
                 "Scegli le schede da nascondere nella fascia sopra i video di un profilo, come Repost o Video con Mi piace, e usa le frecce per mettere le altre nel tuo ordine. Una scheda resta sempre. Riavvia TikTok per applicare la modifica.");
-        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.",
-                "Scegli le schede da togliere dalla parte alta dei risultati di ricerca, come Shop, LIVE o Luoghi. L'elenco contiene le schede che TikTok ti ha mostrato, e Top resta sempre.");
+        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.",
+                "Scegli le schede da togliere dalla parte alta dei risultati di ricerca, come Shop, LIVE o Luoghi. L'elenco contiene le schede che TikTok ti ha mostrato. Con Top nascosta, la ricerca si apre su Video.");
         table.put("Pick videos to save from profile grids",
                 "Scegli i video da salvare dalle griglie dei profili");
         table.put("Pick what to leave off the Account facts sheet. The rest stays on it.",
@@ -6600,6 +6600,8 @@ final class L10nTranslationsIt {
     private static void fill53(Map<String, String> table) {
         table.put("Top",
                 "Inizio");
+        table.put("Top (the first tab)",
+                "Top (la prima scheda)");
         table.put("Top left double tap",
                 "Doppio tocco in alto a sinistra");
         table.put("Top right double tap",
@@ -6716,11 +6718,11 @@ final class L10nTranslationsIt {
                 "Video salvati non disponibili");
         table.put("Unavailable saved videos cleared",
                 "Video non disponibili cancellati");
-        table.put("Unavailable since %1$s",
-                "Non disponibile dal %1$s");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Unavailable since %1$s",
+                "Non disponibile dal %1$s");
         table.put("Unblock",
                 "Sblocca");
         table.put("Unblock sound",
@@ -6839,11 +6841,11 @@ final class L10nTranslationsIt {
                 "Usa fino a 40 lettere e numeri. Vanno bene anche spazi, punti, trattini e parentesi.");
         table.put("Use value",
                 "Usa il valore");
-        table.put("Use your own offline videos limit",
-                "Usa un limite personalizzato per i video offline");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Use your own offline videos limit",
+                "Usa un limite personalizzato per i video offline");
         table.put("Use {creator}, {date} and {video_id} to build the name. Start with {creator}/ to put each creator in a folder. The file ending is added for you.",
                 "Usa {creator}, {date} e {video_id} per comporre il nome. Inizia con {creator}/ per mettere ogni creator in una cartella. L'estensione del file viene aggiunta in automatico.");
         table.put("Use {creator}, {date}, {video_id} and {index} to build the name. {index} numbers the photos of a slideshow saved with Download original photos. TikTok's own save button numbers files by folder instead. The file ending is added for you.",
@@ -6962,11 +6964,11 @@ final class L10nTranslationsIt {
                 "Attendi il completamento del caricamento");
         table.put("Waiting for Wi-Fi",
                 "In attesa del Wi-Fi");
-        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
-                "In attesa che l'app dei file rilasci l'ultimo file. Riavvia TikTok se non lo fa.");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
+                "In attesa che l'app dei file rilasci l'ultimo file. Riavvia TikTok se non lo fa.");
         table.put("Waiting to record. Go to the screen you want recorded.",
                 "In attesa di registrare. Vai alla schermata che vuoi registrare.");
         table.put("Waiting to save %1$s files",
@@ -7085,11 +7087,11 @@ final class L10nTranslationsIt {
                 "Funziona solo con YTDLnis (com.deniscerri.ytdl). Sceglie audio o video quando il pulsante di salvataggio gli invia un link.");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Funziona solo con YTDLnis (com.deniscerri.ytdl). Avvia il download in background senza mostrare la sua scheda di download.");
-        table.put("Write grid dates the way TikTok does",
-                "Scrivi le date della griglia come TikTok");
     }
 
     private static void fill57(Map<String, String> table) {
+        table.put("Write grid dates the way TikTok does",
+                "Scrivi le date della griglia come TikTok");
         table.put("Write the month as a word",
                 "Scrivi il mese in lettere");
         table.put("Write the username and caption on the video",
@@ -7208,11 +7210,11 @@ final class L10nTranslationsIt {
                 "finestra popup saluto");
         table.put("download button",
                 "pulsante di download scarica");
-        table.put("expanded",
-                "espanso");
     }
 
     private static void fill58(Map<String, String> table) {
+        table.put("expanded",
+                "espanso");
         table.put("picture in picture PiP",
                 "picture in picture PiP");
         table.put("save photos",

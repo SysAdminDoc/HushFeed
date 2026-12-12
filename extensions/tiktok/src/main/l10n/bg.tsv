@@ -2995,7 +2995,9 @@ Leave TikTok	Излез от TikTok
 You can continue now.	Вече можеш да продължиш.
 # context: A checklist in Feed filter of the tabs along the top of TikTok's search results (Top, Shop, LIVE, Places...)
 Hide search result tabs	Скриване на разделите в резултатите от търсенето
-Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.	Избери разделите, които да махнеш от горната част на резултатите от търсенето, например Shop, LIVE или „Места“. Списъкът съдържа разделите, които TikTok ти е показвал, а „Топ“ винаги остава.
+Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.	Избери разделите, които да махнеш от горната част на резултатите от търсенето, например Shop, LIVE или „Места“. Списъкът съдържа разделите, които TikTok ти е показвал. Когато „Топ“ е скрит, търсенето се отваря на „Видеа“.
+# context: Row label in the Hide search result tabs checklist for TikTok's Top tab, used when TikTok serves the tab without a name; Top is TikTok's own label of the first search results tab
+Top (the first tab)	Топ (първият раздел)
 # context: Shown in that checklist before TikTok has served any search tabs on this phone
 No search tabs have been seen yet	Още не са видени раздели в търсенето
 Search for something once, then return here to choose its tabs.	Потърси нещо веднъж, после се върни тук, за да избереш разделите.

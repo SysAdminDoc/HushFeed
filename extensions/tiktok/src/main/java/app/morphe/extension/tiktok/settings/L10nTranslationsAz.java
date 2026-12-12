@@ -15,7 +15,7 @@ final class L10nTranslationsAz {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6978);
+        Map<String, String> table = new HashMap<>(6980);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4166,8 +4166,8 @@ final class L10nTranslationsAz {
                 "Profilin bio hissəsinin altındakı sətirdən silinəcək qısayolları seçin, məsələn TikTok Studio və ya Your orders. Tətbiq etmək üçün TikTok-u yenidən başladın.");
         table.put("Pick the tabs to hide from the strip above a profile's videos, such as Reposts or Liked videos, and use the arrows to put the rest in your order. One tab always stays. Restart TikTok to apply this.",
                 "Profilin videolarının üstündəki zolaqda gizlədiləcək tabları seçin, məsələn Repostlar və ya Bəyənilən videolar, qalanlarını isə oxlarla istədiyiniz sıraya qoyun. Bir tab həmişə qalır. Tətbiq etmək üçün TikTok-u yenidən başladın.");
-        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.",
-                "Axtarış nəticələrinin yuxarısından götürüləcək tabları seçin, məsələn Mağaza, LIVE və ya Məkanlar. Siyahıda TikTok-un sizə göstərdiyi tablar var və Top həmişə qalır.");
+        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.",
+                "Axtarış nəticələrinin yuxarısından götürüləcək tabları seçin, məsələn Mağaza, LIVE və ya Məkanlar. Siyahıda TikTok-un sizə göstərdiyi tablar var. Top gizlədiləndə axtarış Videolar tabında açılır.");
         table.put("Pick videos to save from profile grids",
                 "Profil şəbəkələrindən saxlamaq üçün videolar seçin");
         table.put("Pick what to leave off the Account facts sheet. The rest stays on it.",
@@ -6600,6 +6600,8 @@ final class L10nTranslationsAz {
     private static void fill53(Map<String, String> table) {
         table.put("Top",
                 "Başa");
+        table.put("Top (the first tab)",
+                "Top (ilk tab)");
         table.put("Top left double tap",
                 "Yuxarı sol iki dəfə toxunma");
         table.put("Top right double tap",
@@ -6716,11 +6718,11 @@ final class L10nTranslationsAz {
                 "Əlçatan olmayan saxlanılmış videolar");
         table.put("Unavailable saved videos cleared",
                 "Əlçatan olmayan videolar təmizləndi");
-        table.put("Unavailable since %1$s",
-                "%1$s tarixindən əlçatan deyil");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Unavailable since %1$s",
+                "%1$s tarixindən əlçatan deyil");
         table.put("Unblock",
                 "Blokdan çıxarın");
         table.put("Unblock sound",
@@ -6839,11 +6841,11 @@ final class L10nTranslationsAz {
                 "40-a qədər hərf və rəqəm istifadə edin. Boşluq, nöqtə, tire və mötərizə də olar.");
         table.put("Use value",
                 "Dəyərdən istifadə edin");
-        table.put("Use your own offline videos limit",
-                "Öz oflayn videolar limitinizdən istifadə edin");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Use your own offline videos limit",
+                "Öz oflayn videolar limitinizdən istifadə edin");
         table.put("Use {creator}, {date} and {video_id} to build the name. Start with {creator}/ to put each creator in a folder. The file ending is added for you.",
                 "Adı qurmaq üçün {creator}, {date} və {video_id} istifadə edin. Hər yaradıcını ayrıca qovluğa qoymaq üçün {creator}/ ilə başlayın. Fayl uzantısı sizin üçün əlavə olunur.");
         table.put("Use {creator}, {date}, {video_id} and {index} to build the name. {index} numbers the photos of a slideshow saved with Download original photos. TikTok's own save button numbers files by folder instead. The file ending is added for you.",
@@ -6962,11 +6964,11 @@ final class L10nTranslationsAz {
                 "Yükləmənin bitməsini gözləyin");
         table.put("Waiting for Wi-Fi",
                 "Wi-Fi gözlənilir");
-        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
-                "Fayl tətbiqinin son faylı buraxması gözlənilir. Buraxmasa, TikTok-u yenidən başladın.");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
+                "Fayl tətbiqinin son faylı buraxması gözlənilir. Buraxmasa, TikTok-u yenidən başladın.");
         table.put("Waiting to record. Go to the screen you want recorded.",
                 "Qeyd üçün gözlənilir. Qeyd etmək istədiyiniz ekrana keçin.");
         table.put("Waiting to save %1$s files",
@@ -7085,11 +7087,11 @@ final class L10nTranslationsAz {
                 "Yalnız YTDLnis (com.deniscerri.ytdl) ilə işləyir. Saxla düyməsi ona link göndərəndə səs və ya video seçir.");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Yalnız YTDLnis (com.deniscerri.ytdl) ilə işləyir. Yükləməni yükləmə kartını göstərmədən arxa planda başladır.");
-        table.put("Write grid dates the way TikTok does",
-                "Şəbəkə tarixlərini TikTok kimi yaz");
     }
 
     private static void fill57(Map<String, String> table) {
+        table.put("Write grid dates the way TikTok does",
+                "Şəbəkə tarixlərini TikTok kimi yaz");
         table.put("Write the month as a word",
                 "Ayı sözlə yaz");
         table.put("Write the username and caption on the video",
@@ -7208,11 +7210,11 @@ final class L10nTranslationsAz {
                 "dialoq pəncərə salamlama");
         table.put("download button",
                 "yükləmə düyməsi yüklə");
-        table.put("expanded",
-                "açılıb");
     }
 
     private static void fill58(Map<String, String> table) {
+        table.put("expanded",
+                "açılıb");
         table.put("picture in picture PiP",
                 "şəkil içində şəkil PiP");
         table.put("save photos",

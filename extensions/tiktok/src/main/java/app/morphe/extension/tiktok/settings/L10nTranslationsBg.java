@@ -15,7 +15,7 @@ final class L10nTranslationsBg {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6978);
+        Map<String, String> table = new HashMap<>(6980);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4166,8 +4166,8 @@ final class L10nTranslationsBg {
                 "Избери преките пътища, които да се премахнат от реда под биографията на профила, например TikTok Studio или „Твоите поръчки“. Рестартирай TikTok, за да се приложи това.");
         table.put("Pick the tabs to hide from the strip above a profile's videos, such as Reposts or Liked videos, and use the arrows to put the rest in your order. One tab always stays. Restart TikTok to apply this.",
                 "Избери разделите, които да скриеш от лентата над видеата на профила, например „Повторни публикации“ или „Харесани видеа“, и със стрелките подреди останалите както искаш. Един раздел винаги остава. Рестартирай TikTok, за да се приложи това.");
-        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.",
-                "Избери разделите, които да махнеш от горната част на резултатите от търсенето, например Shop, LIVE или „Места“. Списъкът съдържа разделите, които TikTok ти е показвал, а „Топ“ винаги остава.");
+        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.",
+                "Избери разделите, които да махнеш от горната част на резултатите от търсенето, например Shop, LIVE или „Места“. Списъкът съдържа разделите, които TikTok ти е показвал. Когато „Топ“ е скрит, търсенето се отваря на „Видеа“.");
         table.put("Pick videos to save from profile grids",
                 "Избиране на видеа за запазване от мрежите на профилите");
         table.put("Pick what to leave off the Account facts sheet. The rest stays on it.",
@@ -6600,6 +6600,8 @@ final class L10nTranslationsBg {
     private static void fill53(Map<String, String> table) {
         table.put("Top",
                 "Най-горе");
+        table.put("Top (the first tab)",
+                "Топ (първият раздел)");
         table.put("Top left double tap",
                 "Двойно докосване горе вляво");
         table.put("Top right double tap",
@@ -6716,11 +6718,11 @@ final class L10nTranslationsBg {
                 "Неналични запазени видеа");
         table.put("Unavailable saved videos cleared",
                 "Неналичните видеа са изчистени");
-        table.put("Unavailable since %1$s",
-                "Не е налично от %1$s");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Unavailable since %1$s",
+                "Не е налично от %1$s");
         table.put("Unblock",
                 "Отблокирай");
         table.put("Unblock sound",
@@ -6839,11 +6841,11 @@ final class L10nTranslationsBg {
                 "Използвай до 40 букви и цифри. Интервали, точки, тирета и скоби също са наред.");
         table.put("Use value",
                 "Използвай стойността");
-        table.put("Use your own offline videos limit",
-                "Използване на собствен лимит за офлайн видеа");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Use your own offline videos limit",
+                "Използване на собствен лимит за офлайн видеа");
         table.put("Use {creator}, {date} and {video_id} to build the name. Start with {creator}/ to put each creator in a folder. The file ending is added for you.",
                 "Използвай {creator}, {date} и {video_id}, за да съставиш името. Започни с {creator}/, за да сложиш всеки създател в отделна папка. Разширението на файла се добавя автоматично.");
         table.put("Use {creator}, {date}, {video_id} and {index} to build the name. {index} numbers the photos of a slideshow saved with Download original photos. TikTok's own save button numbers files by folder instead. The file ending is added for you.",
@@ -6962,11 +6964,11 @@ final class L10nTranslationsBg {
                 "Изчакай зареждането да приключи");
         table.put("Waiting for Wi-Fi",
                 "Изчаква се Wi-Fi");
-        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
-                "Чака се приложението за файлове да освободи последния файл. Ако не го направи, рестартирай TikTok.");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
+                "Чака се приложението за файлове да освободи последния файл. Ако не го направи, рестартирай TikTok.");
         table.put("Waiting to record. Go to the screen you want recorded.",
                 "Изчакване за запис. Отиди на екрана, който искаш да запишеш.");
         table.put("Waiting to save %1$s files",
@@ -7085,11 +7087,11 @@ final class L10nTranslationsBg {
                 "Работи само с YTDLnis (com.deniscerri.ytdl). Избира аудио или видео, когато бутонът за запазване му изпрати връзка.");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Работи само с YTDLnis (com.deniscerri.ytdl). Стартира изтеглянето на заден план, без да показва картата му за изтегляне.");
-        table.put("Write grid dates the way TikTok does",
-                "Изписване на датите в мрежата като TikTok");
     }
 
     private static void fill57(Map<String, String> table) {
+        table.put("Write grid dates the way TikTok does",
+                "Изписване на датите в мрежата като TikTok");
         table.put("Write the month as a word",
                 "Изписване на месеца с дума");
         table.put("Write the username and caption on the video",
@@ -7208,11 +7210,11 @@ final class L10nTranslationsBg {
                 "диалог изскачащ прозорец поздрав");
         table.put("download button",
                 "бутон за изтегляне");
-        table.put("expanded",
-                "разгънато");
     }
 
     private static void fill58(Map<String, String> table) {
+        table.put("expanded",
+                "разгънато");
         table.put("picture in picture PiP",
                 "картина в картината PiP");
         table.put("save photos",

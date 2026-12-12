@@ -15,7 +15,7 @@ final class L10nTranslationsVi {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6978);
+        Map<String, String> table = new HashMap<>(6980);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -4166,8 +4166,8 @@ final class L10nTranslationsVi {
                 "Chọn các lối tắt cần loại bỏ khỏi hàng dưới tiểu sử trang cá nhân, chẳng hạn như TikTok Studio hoặc Đơn hàng của bạn. Khởi động lại TikTok để áp dụng.");
         table.put("Pick the tabs to hide from the strip above a profile's videos, such as Reposts or Liked videos, and use the arrows to put the rest in your order. One tab always stays. Restart TikTok to apply this.",
                 "Chọn các thẻ cần ẩn khỏi dải phía trên video của trang cá nhân, chẳng hạn Đăng lại hoặc Video đã thích, và dùng các mũi tên để xếp các thẻ còn lại theo thứ tự của bạn. Luôn giữ lại một thẻ. Khởi động lại TikTok để áp dụng.");
-        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.",
-                "Chọn các tab cần bỏ khỏi phía trên kết quả tìm kiếm, như Cửa hàng, LIVE hoặc Địa điểm. Danh sách gồm các tab TikTok đã hiển thị cho bạn, và Top luôn được giữ lại.");
+        table.put("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.",
+                "Chọn các tab cần bỏ khỏi phía trên kết quả tìm kiếm, như Cửa hàng, LIVE hoặc Địa điểm. Danh sách gồm các tab TikTok đã hiển thị cho bạn. Khi ẩn Top, tìm kiếm sẽ mở ở tab Video.");
         table.put("Pick videos to save from profile grids",
                 "Chọn video cần lưu từ lưới trang cá nhân");
         table.put("Pick what to leave off the Account facts sheet. The rest stays on it.",
@@ -6600,6 +6600,8 @@ final class L10nTranslationsVi {
     private static void fill53(Map<String, String> table) {
         table.put("Top",
                 "Đầu");
+        table.put("Top (the first tab)",
+                "Top (tab đầu tiên)");
         table.put("Top left double tap",
                 "Chạm đúp góc trên bên trái");
         table.put("Top right double tap",
@@ -6716,11 +6718,11 @@ final class L10nTranslationsVi {
                 "Video đã lưu không còn khả dụng");
         table.put("Unavailable saved videos cleared",
                 "Đã xóa video không khả dụng");
-        table.put("Unavailable since %1$s",
-                "Không khả dụng từ %1$s");
     }
 
     private static void fill54(Map<String, String> table) {
+        table.put("Unavailable since %1$s",
+                "Không khả dụng từ %1$s");
         table.put("Unblock",
                 "Bỏ chặn");
         table.put("Unblock sound",
@@ -6839,11 +6841,11 @@ final class L10nTranslationsVi {
                 "Dùng tối đa 40 chữ cái và chữ số. Dấu cách, dấu chấm, dấu gạch ngang và dấu ngoặc cũng được.");
         table.put("Use value",
                 "Sử dụng giá trị");
-        table.put("Use your own offline videos limit",
-                "Sử dụng giới hạn video ngoại tuyến của riêng bạn");
     }
 
     private static void fill55(Map<String, String> table) {
+        table.put("Use your own offline videos limit",
+                "Sử dụng giới hạn video ngoại tuyến của riêng bạn");
         table.put("Use {creator}, {date} and {video_id} to build the name. Start with {creator}/ to put each creator in a folder. The file ending is added for you.",
                 "Sử dụng {creator}, {date} và {video_id} để tạo tên tệp. Bắt đầu bằng {creator}/ để sắp xếp video của mỗi nhà sáng tạo vào một thư mục riêng. Phần mở rộng tệp sẽ được tự động thêm vào.");
         table.put("Use {creator}, {date}, {video_id} and {index} to build the name. {index} numbers the photos of a slideshow saved with Download original photos. TikTok's own save button numbers files by folder instead. The file ending is added for you.",
@@ -6962,11 +6964,11 @@ final class L10nTranslationsVi {
                 "Đợi quá trình tải hoàn tất");
         table.put("Waiting for Wi-Fi",
                 "Đang chờ kết nối Wi-Fi");
-        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
-                "Đang đợi ứng dụng quản lý tệp giải phóng tệp gần nhất. Hãy khởi động lại TikTok nếu ứng dụng không phản hồi.");
     }
 
     private static void fill56(Map<String, String> table) {
+        table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
+                "Đang đợi ứng dụng quản lý tệp giải phóng tệp gần nhất. Hãy khởi động lại TikTok nếu ứng dụng không phản hồi.");
         table.put("Waiting to record. Go to the screen you want recorded.",
                 "Đang đợi ghi hình. Hãy chuyển đến màn hình bạn muốn ghi lại.");
         table.put("Waiting to save %1$s files",
@@ -7085,11 +7087,11 @@ final class L10nTranslationsVi {
                 "Chỉ hoạt động với YTDLnis (com.deniscerri.ytdl). Tự động chọn âm thanh hoặc video khi nút lưu gửi liên kết đến ứng dụng đó.");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Chỉ hoạt động với YTDLnis (com.deniscerri.ytdl). Bắt đầu tải xuống ở chế độ nền mà không hiển thị thẻ tải xuống.");
-        table.put("Write grid dates the way TikTok does",
-                "Viết ngày trên lưới như TikTok");
     }
 
     private static void fill57(Map<String, String> table) {
+        table.put("Write grid dates the way TikTok does",
+                "Viết ngày trên lưới như TikTok");
         table.put("Write the month as a word",
                 "Viết tháng bằng chữ");
         table.put("Write the username and caption on the video",
@@ -7208,11 +7210,11 @@ final class L10nTranslationsVi {
                 "hộp thoại cửa sổ bật lên lời chào");
         table.put("download button",
                 "nút tải xuống tải về");
-        table.put("expanded",
-                "Đã mở rộng");
     }
 
     private static void fill58(Map<String, String> table) {
+        table.put("expanded",
+                "Đã mở rộng");
         table.put("picture in picture PiP",
                 "hình trong hình PiP");
         table.put("save photos",

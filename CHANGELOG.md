@@ -4,6 +4,10 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Changes
+
+* `Hide search result tabs` lists Top now. Tick it and the Top tab is gone from your search results, with Videos moved into its place, so a search opens on Videos. If Videos is ticked too, the search opens on the next tab left. Ticking every tab leaves the strip as it is, because a search has to open somewhere. The checklist is in Hushfeed settings > Feed filter (#669).
+
 ## 0.88.0 (2026-12-12)
 
 ### Features

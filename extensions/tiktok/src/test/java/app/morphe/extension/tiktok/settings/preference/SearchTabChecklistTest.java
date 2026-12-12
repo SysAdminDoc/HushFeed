@@ -37,7 +37,7 @@ public class SearchTabChecklistTest {
     public static class Host extends Activity {}
 
     @Before public void seenTabs() {
-        Settings.SEARCH_TAB_CATALOG.save("user\tUsers\nshop\tTienda\nlive\tLIVE\nplace\tPlaces");
+        Settings.SEARCH_TAB_CATALOG.save("general\tTop\nuser\tUsers\nshop\tTienda\nlive\tLIVE\nplace\tPlaces");
     }
 
     @After public void reset() {
@@ -59,11 +59,28 @@ public class SearchTabChecklistTest {
             assertEquals("the name TikTok gave it", "Tienda", row(root, "shop").getText().toString());
             assertTrue("a saved pick shows ticked", row(root, "shop").isChecked());
             assertFalse(row(root, "live").isChecked());
-            assertNull("Top is never offered", row(root, "general"));
+            assertEquals("Top is offered by the name TikTok gave it", "Top",
+                    row(root, "general").getText().toString());
+            assertFalse(row(root, "general").isChecked());
+            assertNull("a tab never seen has no row", row(root, "music"));
 
+            row(root, "general").setChecked(true);
             row(root, "live").setChecked(true);
             row(root, "place").setChecked(true);
-            assertEquals("music, shop, live, place", checklist.buildPicks());
+            assertEquals("music, general, shop, live, place", checklist.buildPicks());
+        }
+    }
+
+    /** 47.9.3 serves every tab nameless, and the settings' own "Top" is a button on long grids. */
+    @Test public void aTopServedWithoutANameSaysWhichTabItIs() {
+        Settings.SEARCH_TAB_CATALOG.save("general\tgeneral\nuser\tuser");
+        try (var owner = Robolectric.buildActivity(Host.class).setup()) {
+            Utils.setContext(owner.get());
+            SearchTabChecklistPreference checklist = new SearchTabChecklistPreference(owner.get());
+            View root = checklist.onCreateDialogView();
+
+            assertEquals("Top (the first tab)", row(root, "general").getText().toString());
+            assertEquals("Users", row(root, "user").getText().toString());
         }
     }
 

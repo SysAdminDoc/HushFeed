@@ -3247,7 +3247,9 @@ Leave TikTok	مغادرة TikTok
 You can continue now.	يمكنك المتابعة الآن.
 # context: A checklist in Feed filter of the tabs along the top of TikTok's search results (Top, Shop, LIVE, Places...)
 Hide search result tabs	إخفاء تبويبات نتائج البحث
-Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.	اختر التبويبات التي تريد إزالتها من أعلى نتائج البحث، مثل المتجر أو LIVE أو الأماكن. تحتوي القائمة على التبويبات التي عرضها لك TikTok، ويبقى «الأعلى» دائما.
+Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.	اختر التبويبات التي تريد إزالتها من أعلى نتائج البحث، مثل المتجر أو LIVE أو الأماكن. تحتوي القائمة على التبويبات التي عرضها لك TikTok. عند إخفاء «الأعلى» يفتح البحث على «فيديوهات».
+# context: Row label in the Hide search result tabs checklist for TikTok's Top tab, used when TikTok serves the tab without a name; Top is TikTok's own label of the first search results tab
+Top (the first tab)	الأعلى (التبويب الأول)
 # context: Shown in that checklist before TikTok has served any search tabs on this phone
 No search tabs have been seen yet	لم تظهر أي تبويبات بحث حتى الآن
 Search for something once, then return here to choose its tabs.	ابحث عن شيء مرة واحدة، ثم عد إلى هنا لاختيار تبويباته.

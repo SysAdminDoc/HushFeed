@@ -28,8 +28,9 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
 /**
- * Hide search result tabs: the picked tabs leave the served strip, Top never does, and the tabs
- * served on this phone are kept by key with the name TikTok gives them, for the checklist.
+ * Hide search result tabs: the picked tabs leave the served strip, Videos takes Top's place when
+ * Top is one of them, and the tabs served on this phone are kept by key with the name TikTok gives
+ * them, for the checklist.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -93,10 +94,60 @@ public class SearchTabsTest {
         assertTrue(report(), report().contains("search tabs: 1 found, 0 missing"));
     }
 
-    @Test public void topStaysEvenWhenPicked() {
+    @Test public void topLeavesWhenPickedAndVideosTakesItsPlace() {
         Settings.SEARCH_TAB_PICKS.save("general, shop");
-        assertEquals(Arrays.asList("general", "user", "video", "live", "place"),
+        List strip = served();
+        assertEquals(Arrays.asList("video", "user", "live", "place"),
+                keys(TakoAiFilter.filterSearchTabs(strip)));
+        assertEquals("the served strip itself is untouched", "general", ((Tab) strip.get(0)).getTabKey());
+        assertTrue(report(), report().contains("search tabs: 2 found, 0 missing"));
+    }
+
+    @Test public void withTopAndVideosBothPickedTheNextTabLeads() {
+        Settings.SEARCH_TAB_PICKS.save("general, video");
+        assertEquals(Arrays.asList("user", "shop", "live", "place"),
                 keys(TakoAiFilter.filterSearchTabs(served())));
+    }
+
+    @Test public void topHiddenBehindAnAskTakoTabStillHandsItsPlaceToVideos() {
+        Settings.SEARCH_TAB_PICKS.save("general");
+        List strip = served();
+        strip.add(0, new Tab("tako", "Ask Tako"));
+        assertEquals(Arrays.asList("tako", "video", "user", "shop", "live", "place"),
+                keys(TakoAiFilter.filterSearchTabs(strip)));
+        Settings.HIDE_TAKO_AI.save(true);
+        assertEquals(Arrays.asList("video", "user", "shop", "live", "place"),
+                keys(TakoAiFilter.filterSearchTabs(strip)));
+    }
+
+    /** A Shop search's strip, where TikTok puts Top fifth: the search opens on Shop either way. */
+    @Test public void topHiddenFromTheMiddleOfAStripMovesNoTab() {
+        Settings.SEARCH_TAB_PICKS.save("general");
+        List strip = new ArrayList(Arrays.asList(
+                new Tab("shop", "Shop"), new Tab("live", "LIVE"), new Tab("video", "Videos"),
+                new Tab("store", "Stores"), new Tab("general", "Top"), new Tab("user", "Users")));
+        assertEquals(Arrays.asList("shop", "live", "video", "store", "user"),
+                keys(TakoAiFilter.filterSearchTabs(strip)));
+    }
+
+    @Test public void aStripWithEveryTabPickedStaysWhole() {
+        Settings.SEARCH_TAB_PICKS.save("general, user, video, shop, live, place");
+        List strip = served();
+        assertSame(strip, TakoAiFilter.filterSearchTabs(strip));
+        List defaults = defaults();
+        assertSame(defaults, TakoAiFilter.filterDefaultSearchTabs(defaults));
+    }
+
+    /** Ask Tako has its own switch, so it isn't what keeps a strip from being empty. */
+    @Test public void aStripWithEveryTabPickedStillLosesAskTakoToItsOwnSwitch() {
+        Settings.SEARCH_TAB_PICKS.save("general, user, video, shop, live, place");
+        List strip = served();
+        strip.add(0, new Tab("tako", "Ask Tako"));
+        assertSame("Ask Tako alone is no strip to open a search on", strip, TakoAiFilter.filterSearchTabs(strip));
+        Settings.HIDE_TAKO_AI.save(true);
+        assertEquals(Arrays.asList("general", "user", "video", "shop", "live", "place"),
+                keys(TakoAiFilter.filterSearchTabs(strip)));
+        assertEquals(7, strip.size());
     }
 
     @Test public void withNoPicksTheStripGoesThroughAsServedAndNothingIsMarked() {
@@ -134,12 +185,20 @@ public class SearchTabsTest {
                 keys(TakoAiFilter.filterSearchTabs(strip)));
     }
 
-    @Test public void theCatalogKeepsTheServedTabsByKeyWithoutTopOrTako() {
+    @Test public void theCatalogKeepsTheServedTabsByKeyWithoutTako() {
         List strip = served();
         strip.add(new Tab("tako", "Ask Tako"));
         strip.add(new Tab("hashtag", null));
         TakoAiFilter.filterSearchTabs(strip);
-        assertEquals("user=Users, video=Videos, shop=Shop, live=LIVE, place=Places, hashtag=hashtag", catalog());
+        assertEquals("general=Top, user=Users, video=Videos, shop=Shop, live=LIVE, place=Places, hashtag=hashtag",
+                catalog());
+    }
+
+    /** A list kept by a build that never offered Top: Top joins it at the head, where the strip has it. */
+    @Test public void topJoinsAnOlderListAtItsHead() {
+        Settings.SEARCH_TAB_CATALOG.save("user\tUsers\nshop\tShop");
+        TakoAiFilter.filterSearchTabs(served());
+        assertEquals("general=Top, user=Users, shop=Shop, video=Videos, live=LIVE, place=Places", catalog());
     }
 
     @Test public void aNameInAnotherLanguageReplacesTheOldOneAndAMissingNameKeepsIt() {
@@ -150,7 +209,7 @@ public class SearchTabsTest {
 
         TakoAiFilter.filterSearchTabs(new ArrayList(Arrays.asList(
                 new Tab("shop", "Tienda"), new Tab("place", ""), new Tab("live", "LIVE"))));
-        assertEquals("user=Users, video=Videos, shop=Tienda, live=LIVE, place=Places", catalog());
+        assertEquals("general=Top, user=Users, video=Videos, shop=Tienda, live=LIVE, place=Places", catalog());
     }
 
     /** A tab of TikTok's own default strip: its key sits in the name field, with no getter. */
@@ -187,12 +246,21 @@ public class SearchTabsTest {
         assertTrue(report(), report().contains("search tabs: 2 found, 0 missing"));
     }
 
-    @Test public void theDefaultStripKeepsTopAndGoesThroughWithNothingPicked() {
+    @Test public void theDefaultStripGoesThroughWithNothingPicked() {
         List strip = defaults();
         assertSame(strip, TakoAiFilter.filterDefaultSearchTabs(strip));
         assertFalse(report(), report().contains("search tabs:"));
+    }
+
+    @Test public void theDefaultStripLosesTopTooAndPutsVideosInItsPlace() {
         Settings.SEARCH_TAB_PICKS.save("general");
-        assertSame(strip, TakoAiFilter.filterDefaultSearchTabs(strip));
+        List strip = defaults();
+        assertEquals(Arrays.asList("video", "user", "shop", "live", "place"),
+                defaultKeys(TakoAiFilter.filterDefaultSearchTabs(strip)));
+        assertEquals("the default strip itself is untouched", "general", ((DefaultTab) strip.get(0)).tabName);
+        // The two lists in one order, so the strip TikTok falls back on opens on Videos as well.
+        assertEquals(keys(TakoAiFilter.filterSearchTabs(served())),
+                defaultKeys(TakoAiFilter.filterDefaultSearchTabs(defaults())));
     }
 
     @Test public void pausedTheDefaultStripIsLeftAlone() {
@@ -219,6 +287,7 @@ public class SearchTabsTest {
         assertEquals("Sounds", SearchTabs.knownName("music"));
         assertEquals("LIVE", SearchTabs.knownName(" Live "));
         assertEquals("Hashtags", SearchTabs.knownName("hashtag"));
+        assertEquals("Top (the first tab)", SearchTabs.knownName("general"));
         assertEquals(null, SearchTabs.knownName("store"));
         assertEquals(null, SearchTabs.knownName(null));
     }
@@ -227,7 +296,7 @@ public class SearchTabsTest {
         TakoAiFilter.filterSearchTabs(served());
         PausedProcess.set(true);
         try {
-            assertEquals("user=Users, video=Videos, shop=Shop, live=LIVE, place=Places", catalog());
+            assertEquals("general=Top, user=Users, video=Videos, shop=Shop, live=LIVE, place=Places", catalog());
         } finally {
             PausedProcess.set(false);
         }

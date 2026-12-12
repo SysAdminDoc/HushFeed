@@ -137,8 +137,11 @@ public final class TakoAiFilter {
      * dynamic tab infos whose only consumer, the strip's view model, reads it through two getters
      * the patch filters here. With Hide the Tako bubble on the Ask Tako tab is dropped, and so is
      * every tab picked in Hide search result tabs, so the strip is built without them and the
-     * other tabs keep their order; when nothing is to go the list goes back as it came. The tabs
-     * served are recorded for that checklist. Fails open, the way the banners do.
+     * other tabs keep their order; when nothing is to go the list goes back as it came. Top is the
+     * one tab whose going moves another: it heads the strip and a search opens on the strip's
+     * first tab, so Videos takes its place. A strip with every tab picked keeps them all, since a
+     * search with no tabs has nowhere to open, and loses only an Ask Tako tab to that switch. The
+     * tabs served are recorded for that checklist. Fails open, the way the banners do.
      */
     public static List filterSearchTabs(List tabs) {
         HookStatus.bound(HOOK_FAMILY, SEARCH_TABS_READ);
@@ -151,24 +154,37 @@ public final class TakoAiFilter {
             List kept = null;
             boolean seen = false;
             int pickedHidden = 0;
+            int others = 0;
+            int topSlot = -1;
             for (int i = 0; i < tabs.size(); i++) {
                 Object tab = tabs.get(i);
                 boolean tako = isTakoTab(tab);
                 if (tako) seen = true;
-                boolean drop = tako ? hide : picked.contains(SearchTabs.key(tab));
+                String key = tako ? "" : SearchTabs.key(tab);
+                boolean drop = tako ? hide : picked.contains(key);
                 if (drop) {
                     if (kept == null) kept = new ArrayList(tabs.subList(0, i));
                     if (!tako) pickedHidden++;
+                    // Top at the head of the strip, with at most an Ask Tako tab before it.
+                    if (others == 0 && SearchTabs.TOP.equals(key)) topSlot = kept.size();
                 } else if (kept != null) {
                     kept.add(tab);
                 }
+                if (!tako) others++;
             }
             if (seen) HookStatus.bound(HOOK_FAMILY, hide ? SEARCH_TAB_HIDDEN : SEARCH_TAB_LEFT);
+            boolean everyPicked = pickedHidden > 0 && pickedHidden == others;
             if (!picked.isEmpty()) {
-                HookStatus.bound(PICKED_TABS_FAMILY,
-                        pickedHidden > 0 ? "picked tabs hidden" : "picked tabs not served");
+                HookStatus.bound(PICKED_TABS_FAMILY, everyPicked ? "every tab picked, strip left whole"
+                        : pickedHidden > 0 ? "picked tabs hidden" : "picked tabs not served");
             }
-            return kept == null ? tabs : kept;
+            if (kept == null) return tabs;
+            if (everyPicked) return hide && seen ? withoutTako(tabs) : tabs;
+            if (topSlot >= 0) {
+                SearchTabs.videosInto(kept, topSlot, false);
+                HookStatus.bound(PICKED_TABS_FAMILY, "Top hidden");
+            }
+            return kept;
         } catch (Throwable failure) {
             // A build whose tab model moved: leave the strip as TikTok sent it and say so.
             HookStatus.threw(HOOK_FAMILY, "search tabs", failure);
@@ -180,7 +196,8 @@ public final class TakoAiFilter {
      * TikTok's own default strip, filled each time a search page opens and kept whenever the
      * served list doesn't hold as many tabs as it does (47.9.3). The tabs the served list loses
      * go from this one too, so the two still line up and the strip TikTok falls back on is
-     * filtered as well. Its tabs keep their key in the name field. Fails open.
+     * filtered as well, with Videos in Top's place when Top goes. Its tabs keep their key in the
+     * name field. Fails open.
      */
     public static List filterDefaultSearchTabs(List tabs) {
         if (tabs == null || tabs.isEmpty()) return tabs;
@@ -190,20 +207,43 @@ public final class TakoAiFilter {
             if (!picked.isEmpty()) HookStatus.bound(PICKED_TABS_FAMILY, "default tabs read");
             if (picked.isEmpty() && !hide) return tabs;
             List kept = null;
+            boolean seen = false;
+            int pickedHidden = 0;
+            int others = 0;
+            int topSlot = -1;
             for (int i = 0; i < tabs.size(); i++) {
                 Object tab = tabs.get(i);
-                boolean drop = isTakoTab(tab) ? hide : picked.contains(SearchTabs.defaultKey(tab));
+                boolean tako = isTakoTab(tab);
+                if (tako) seen = true;
+                String key = tako ? "" : SearchTabs.defaultKey(tab);
+                boolean drop = tako ? hide : picked.contains(key);
                 if (drop) {
                     if (kept == null) kept = new ArrayList(tabs.subList(0, i));
+                    if (!tako) pickedHidden++;
+                    if (others == 0 && SearchTabs.TOP.equals(key)) topSlot = kept.size();
                 } else if (kept != null) {
                     kept.add(tab);
                 }
+                if (!tako) others++;
             }
-            return kept == null ? tabs : kept;
+            if (kept == null) return tabs;
+            if (pickedHidden > 0 && pickedHidden == others) return hide && seen ? withoutTako(tabs) : tabs;
+            if (topSlot >= 0) SearchTabs.videosInto(kept, topSlot, true);
+            return kept;
         } catch (Throwable failure) {
             HookStatus.threw(PICKED_TABS_FAMILY, "default search tabs", failure);
             return tabs;
         }
+    }
+
+    /** The strip with only its Ask Tako tab gone, for a strip whose every other tab was picked. */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static List withoutTako(List tabs) {
+        List kept = new ArrayList(tabs.size());
+        for (Object tab : tabs) {
+            if (!isTakoTab(tab)) kept.add(tab);
+        }
+        return kept;
     }
 
     static boolean isTakoTab(Object tab) {

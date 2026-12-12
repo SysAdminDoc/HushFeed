@@ -20,12 +20,15 @@ import app.morphe.extension.tiktok.settings.Settings;
  * rest), which a reader can hide one by one. TikTok serves the strip as a list of tabs, each with
  * a key that stays the same in every language and a name that follows TikTok's language. The tabs
  * served on this phone are kept as {@code key TAB name} lines, so the checklist offers them by the
- * name on screen and saves their keys. Top is the tab a search opens on, so it is never offered
- * and never hidden; an Ask Tako tab belongs to Hide the Tako bubble and is never offered either.
+ * name on screen and saves their keys. Top is the tab a search opens on, so with Top hidden
+ * Videos takes its place at the head of the strip and a search opens there. An Ask Tako tab
+ * belongs to Hide the Tako bubble and is never offered.
  */
 public final class SearchTabs {
     /** TikTok's key for Top. */
     static final String TOP = "general";
+    /** TikTok's key for Videos. */
+    static final String VIDEOS = "video";
     private static final int MAX_ENTRIES = 24;
     private static final int MAX_LABEL_LENGTH = 40;
 
@@ -44,9 +47,12 @@ public final class SearchTabs {
 
     /**
      * TikTok's English names for the keys its strip uses, for a tab served without a name
-     * (47.9.3 serves every tab nameless). The checklist shows them through L10n.
+     * (47.9.3 serves every tab nameless). The checklist shows them through L10n. Top's says which
+     * tab it is, since the settings' own "Top" is a button on long grids and reads otherwise in
+     * other languages.
      */
     private static final Map<String, String> KNOWN_NAMES = Map.of(
+            TOP, "Top (the first tab)",
             "user", "Users",
             "video", "Videos",
             "photos", "Photos",
@@ -76,11 +82,26 @@ public final class SearchTabs {
         return value.trim().toLowerCase(Locale.ROOT);
     }
 
-    /** The keys to hide. Paused, the default, so nothing is. Top never is. */
+    /** The keys to hide. Paused, the default, so nothing is. */
     static Set<String> hiddenKeys() {
-        Set<String> keys = picks(Settings.SEARCH_TAB_PICKS.get());
-        keys.remove(TOP);
-        return keys;
+        return picks(Settings.SEARCH_TAB_PICKS.get());
+    }
+
+    /**
+     * A strip opens on its first tab. Once Top has gone from the head of one, Videos is moved into
+     * the place Top had, so a search opens on Videos wherever TikTok put that tab. {@code kept} is
+     * the list the filter built, {@code slot} where Top stood in it, and {@code defaults} says the
+     * tabs are TikTok's default ones, which keep their key in the name field.
+     */
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void videosInto(List kept, int slot, boolean defaults) {
+        for (int i = slot + 1; i < kept.size(); i++) {
+            Object tab = kept.get(i);
+            if (VIDEOS.equals(defaults ? defaultKey(tab) : key(tab))) {
+                kept.add(slot, kept.remove(i));
+                return;
+            }
+        }
     }
 
     /** The keys in a stored list of picks. */
@@ -96,7 +117,8 @@ public final class SearchTabs {
 
     /**
      * Records the tabs a strip was served with. A name TikTok now gives in another language
-     * replaces the old one, and nothing is written when nothing changed.
+     * replaces the old one, and nothing is written when nothing changed. Top heads the list, as
+     * it heads the strip, also when it joins a list kept by a build that never offered it.
      */
     static synchronized void observe(List<?> tabs) {
         if (tabs == null || tabs.isEmpty()) return;
@@ -104,13 +126,20 @@ public final class SearchTabs {
         boolean changed = false;
         for (Object tab : tabs) {
             String key = key(tab);
-            if (key.isEmpty() || TOP.equals(key) || TakoAiFilter.isTakoTab(tab)) continue;
+            if (key.isEmpty() || TakoAiFilter.isTakoTab(tab)) continue;
             String label = cleanLabel(Reflect.string(tab, "getTabName", "tabName"));
             if (label.isEmpty()) label = key;
             String known = catalog.get(key);
             if (known == null) {
                 if (catalog.size() >= MAX_ENTRIES) continue;
-                catalog.put(key, label);
+                if (TOP.equals(key) && !catalog.isEmpty()) {
+                    LinkedHashMap<String, String> led = new LinkedHashMap<>();
+                    led.put(key, label);
+                    led.putAll(catalog);
+                    catalog = led;
+                } else {
+                    catalog.put(key, label);
+                }
                 changed = true;
             } else if (!known.equals(label) && !label.equals(key)) {
                 catalog.put(key, label);
@@ -137,7 +166,7 @@ public final class SearchTabs {
             if (separator <= 0) continue;
             String key = canonical(line.substring(0, separator));
             String label = cleanLabel(line.substring(separator + 1));
-            if (!key.isEmpty() && !TOP.equals(key) && !label.isEmpty() && result.size() < MAX_ENTRIES) {
+            if (!key.isEmpty() && !label.isEmpty() && result.size() < MAX_ENTRIES) {
                 result.put(key, label);
             }
         }

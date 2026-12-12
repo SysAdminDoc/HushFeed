@@ -48,7 +48,7 @@ public final class SearchTabChecklistPreference extends DialogPreference {
         super(context);
         setKey("search_tab_checklist");
         setTitle("Hide search result tabs");
-        setSummary("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you, and Top always stays.");
+        setSummary("Pick the tabs to remove from the top of the search results, such as Shop, LIVE or Places. The list holds the tabs TikTok has shown you. With Top hidden, a search opens on Videos.");
     }
 
     @Override

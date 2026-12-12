@@ -16,6 +16,7 @@ Every Hushfeed release, newest first.
 * `Ask before Not interested, Unfollow and Block` asks before the Unfollow row too. That's the row in the sheet the Following button opens on an account's profile, next to Customize name, and it used to unfollow without asking (#639).
 * `Confirm before a quick repost` covers holding Like now. On TikTok 48.2.1 a hold on the heart likes the video and reposts it about half a second in, with no menu, and the switch only knew the Repost button under the video, so the hold reposted without asking. With the switch on, the first hold does nothing and says "Hold again to repost", and a second hold on the same video within 4 seconds goes through. `Keep long press from reposting` still stops the hold altogether (#642).
 * With `Dark LIVE panels in dark mode` on, a LIVE's daily ranking opens dark too. It sits on a white sheet of its own, so it stayed white while the other LIVE panels went dark. Now the sheet turns black, and its rows and their text follow (#159).
+* While Hushfeed records a LIVE in the small window, the window's menu button turns into a white circle with its three dots cut out, and it goes back to plain dots after Stop. The dots were meant to turn red, but Android draws every button in the small window white, so a recording window looked like any other (#413).
 
 ## 0.88.0 (2026-12-12)
 

@@ -18,7 +18,9 @@ import android.app.RemoteAction;
 import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.graphics.Bitmap;
 import android.graphics.Rect;
+import android.graphics.drawable.BitmapDrawable;
 import android.os.Looper;
 import android.view.View;
 import android.view.ViewGroup;
@@ -43,6 +45,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.annotation.LooperMode;
 import org.robolectric.shadows.ShadowToast;
 import org.robolectric.util.ReflectionHelpers;
@@ -51,6 +54,7 @@ import java.lang.ref.WeakReference;
 import java.lang.reflect.Proxy;
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
@@ -354,7 +358,7 @@ public class LiveWindowMenuTest {
                         LivePipRecord.sheetRecords(LivePipRecord.STOP)));
     }
 
-    /** #413: the menu's dots turn red while a recording runs, and its label says so. */
+    /** #413: while a recording runs the menu's button says so in its label, for a screen reader. */
     @Test public void theMenuButtonSaysARecordingRuns() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         RemoteAction idle = LivePipRecord.shareButton(activity, LivePipRecord.RECORD);
@@ -364,6 +368,44 @@ public class LiveWindowMenuTest {
         assertEquals("Hushfeed menu, recording", recording.getContentDescription().toString());
         assertEquals("Hushfeed menu, recording",
                 LivePipRecord.shareButton(activity, LivePipRecord.SAVING).getContentDescription().toString());
+    }
+
+    /**
+     * #413: Android paints every button in the small window white, so the red dots a recording
+     * was meant to show looked just like the idle ones on a phone. While a recording runs or
+     * saves the dots are cut out of a disc instead, a shape that's still there once it's white.
+     */
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theRecordingMenuButtonIsAShapeOfItsOwnOnceAndroidPaintsItWhite() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        boolean[] idle = painted(activity, LivePipRecord.shareButton(activity, LivePipRecord.RECORD));
+        boolean[] recording = painted(activity, LivePipRecord.shareButton(activity, LivePipRecord.STOP));
+        int dots = 0;
+        int disc = 0;
+        int both = 0;
+        for (int i = 0; i < idle.length; i++) {
+            if (idle[i]) dots++;
+            if (recording[i]) disc++;
+            if (idle[i] && recording[i]) both++;
+        }
+        assertTrue("the idle button drew no dots", dots > 0);
+        assertTrue("painted white, the recording button (" + disc + " px) reads like the idle one (" + dots + " px)",
+                disc > dots * 4);
+        assertEquals("the dots stay readable as holes in the disc", 0, both);
+        assertTrue("saving shows the same shape", Arrays.equals(recording,
+                painted(activity, LivePipRecord.shareButton(activity, LivePipRecord.SAVING))));
+    }
+
+    /** The pixels of a window button's icon that are left once Android paints it white: its opaque ones. */
+    private static boolean[] painted(Context context, RemoteAction action) {
+        Bitmap bitmap = ((BitmapDrawable) action.getIcon().loadDrawable(context)).getBitmap();
+        boolean[] painted = new boolean[bitmap.getWidth() * bitmap.getHeight()];
+        for (int y = 0; y < bitmap.getHeight(); y++) {
+            for (int x = 0; x < bitmap.getWidth(); x++) {
+                painted[y * bitmap.getWidth() + x] = (bitmap.getPixel(x, y) >>> 24) > 200;
+            }
+        }
+        return painted;
     }
 
     @Test public void pressingTheButtonOpensTheMenuInATaskOfItsOwnAndTheRoomStays() throws Exception {

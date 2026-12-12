@@ -18,6 +18,8 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffXfermode;
 import android.graphics.RectF;
 import android.graphics.drawable.Icon;
 import android.os.Build;
@@ -387,7 +389,8 @@ public final class LivePipRecord {
 
     /**
      * Share, or the menu's button, which open the share sheet or the menu for the LIVE in the
-     * window. The menu's dots are red while a recording runs or saves, since its Stop is inside.
+     * window. The menu's button is a shape of its own while a recording runs or saves, since
+     * its Stop is inside.
      */
     @RequiresApi(26)
     static RemoteAction shareButton(Context context, int state) {
@@ -398,7 +401,7 @@ public final class LivePipRecord {
             String label = L10n.t("Hushfeed menu");
             boolean recording = state == STOP || state == SAVING;
             String description = recording ? L10n.t("Hushfeed menu, recording") : label;
-            return new RemoteAction(menuIcon(recording ? SHEET_RED : Color.WHITE), label, description, pending);
+            return new RemoteAction(menuIcon(recording), label, description, pending);
         }
         return new RemoteAction(Icon.createWithResource("android", android.R.drawable.ic_menu_share),
                 L10n.t("Share"), L10n.t("Share this LIVE"), pending);
@@ -766,16 +769,27 @@ public final class LivePipRecord {
      * window uses it too.
      */
     public static Icon menuIcon() {
-        return menuIcon(Color.WHITE);
+        return menuIcon(false);
     }
 
-    /** The menu's three dots in {@code color}: TikTok's red while a recording runs (#413). */
-    static Icon menuIcon(int color) {
+    /**
+     * The menu's three dots. While a recording runs or saves they're cut out of a disc, Record's
+     * dot grown to fill the button (#413): Android paints every button in the window white, so
+     * red dots looked just like the idle ones there and only a shape is left to say so. The disc
+     * is TikTok's red wherever its color is kept.
+     */
+    static Icon menuIcon(boolean recording) {
         Bitmap bitmap = Bitmap.createBitmap(ICON_PX, ICON_PX, Bitmap.Config.ARGB_8888);
         Canvas canvas = new Canvas(bitmap);
         Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
-        paint.setColor(color);
         float middle = ICON_PX / 2f;
+        if (recording) {
+            paint.setColor(SHEET_RED);
+            canvas.drawCircle(middle, middle, ICON_PX * 0.44f, paint);
+            paint.setXfermode(new PorterDuffXfermode(PorterDuff.Mode.CLEAR));
+        } else {
+            paint.setColor(Color.WHITE);
+        }
         float gap = ICON_PX * 0.25f;
         for (int dot = -1; dot <= 1; dot++) {
             canvas.drawCircle(middle + dot * gap, middle, ICON_PX * 0.08f, paint);

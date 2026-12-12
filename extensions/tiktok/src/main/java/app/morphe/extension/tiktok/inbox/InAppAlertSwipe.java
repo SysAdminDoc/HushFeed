@@ -19,14 +19,29 @@ import java.util.WeakHashMap;
  * {@link #intercept} first in its onInterceptTouchEvent and {@link #touch} first in its onTouchEvent:
  * a drag that's mostly sideways is taken from the banner, the banner follows the finger and fades,
  * and a release far enough out (or a fling) slides it off and hands TikTok's own swipe-up dismiss
- * its turn. A short drag springs back. Upward drags and taps never reach this code's answer, so
- * TikTok's swipe up and tap to open stay as they were.
+ * its turn. A short drag springs back.
+ *
+ * <p>TikTok's own intercept takes any move of more than 3 px up or down, since it measures the
+ * rise against the touch slop less the status bar's height, which is below zero. A finger
+ * swiping sideways always wobbles that much before it has gone the slop across, so the swipe
+ * up took every sideways swipe before this code could. While the switch is on, moves inside the
+ * slop are held back from TikTok's intercept: the first move past it decides, sideways for this
+ * code, up or down for TikTok's own, as it always was. A tap never leaves the slop, so it still
+ * opens the alert.
  */
 public final class InAppAlertSwipe {
     /** {@link #touch}'s answers: TikTok runs its own code, the event is used up, or dismiss now. */
     public static final int PASS = 0;
     public static final int CONSUMED = 1;
     public static final int DISMISS = 2;
+
+    /**
+     * {@link #intercept}'s answers past {@link #PASS}, which runs TikTok's own intercept: the drag
+     * hasn't left the slop and the banner's content keeps it, or the drag is taken. The hook
+     * answers the frame with the answer less one, false for {@code HOLD} and true for {@code TAKE}.
+     */
+    public static final int HOLD = 1;
+    public static final int TAKE = 2;
 
     /** How far out, as a share of the banner's width, a release dismisses it. */
     static final float DISMISS_SHARE = 0.35f;
@@ -37,6 +52,11 @@ public final class InAppAlertSwipe {
     static final long SLIDE_MS = 160L;
     /** When the banner is still up this long after a dismiss, nothing took it down, so it comes back. */
     static final long RESTORE_AFTER_MS = 1000L;
+
+    /** Where a drag is going: still inside the slop, sideways (this code's), or up or down (TikTok's). */
+    private static final int UNDECIDED = 0;
+    private static final int SIDEWAYS = 1;
+    private static final int UP_OR_DOWN = 2;
 
     private static final Map<View, Drag> DRAGS = new WeakHashMap<>();
 
@@ -56,48 +76,63 @@ public final class InAppAlertSwipe {
     }
 
     /**
-     * Asked first by the banner's onInterceptTouchEvent. True takes the gesture from the banner's
-     * content: only a drag past the touch slop that's more sideways than up or down.
+     * Asked first by the banner's onInterceptTouchEvent. {@link #TAKE} takes the gesture from the
+     * banner's content: a drag past the touch slop that's more sideways than up or down. While the
+     * drag is still inside the slop the answer is {@link #HOLD}, so TikTok's own intercept doesn't
+     * take a sideways swipe for a swipe up at its first wobble. Anything else is {@link #PASS}.
      */
-    public static boolean intercept(View layout, MotionEvent event) {
-        if (layout == null || event == null) return false;
+    public static int intercept(View layout, MotionEvent event) {
+        if (layout == null || event == null) return PASS;
         int action = event.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
             end(layout);
             boolean on = Settings.SWIPE_IN_APP_ALERTS_AWAY.get();
             HookStatus.bound("in-app alert swipe", on ? "sideways swipe on" : "sideways swipe off");
             if (on) DRAGS.put(layout, new Drag(event));
-            return false;
+            return PASS;
         }
         Drag drag = DRAGS.get(layout);
-        if (drag == null) return false;
+        if (drag == null) return PASS;
         if (action == MotionEvent.ACTION_MOVE) {
             drag.velocity.addMovement(event);
-            float dx = event.getRawX() - drag.downX;
-            float dy = event.getRawY() - drag.downY;
-            int slop = ViewConfiguration.get(layout.getContext()).getScaledTouchSlop();
-            if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
-                drag.sideways = true;
-                return true;
+            switch (decide(layout, drag, event)) {
+                case SIDEWAYS:
+                    return TAKE;
+                case UNDECIDED:
+                    return HOLD;
+                default:
+                    return PASS;
             }
-            return false;
         }
         if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) end(layout);
-        return false;
+        return PASS;
     }
 
     /**
-     * Asked first by the banner's onTouchEvent. Anything but a sideways drag {@link #intercept}
-     * took passes to TikTok. {@link #DISMISS} means the banner is on its way out sideways and
-     * TikTok's own dismiss should run now.
+     * Asked first by the banner's onTouchEvent. Anything but a sideways drag passes to TikTok.
+     * {@link #DISMISS} means the banner is on its way out sideways and TikTok's own dismiss should
+     * run now. A drag that started where nothing in the banner took the touch down never reaches
+     * the intercept, so it's decided here the same way, its moves inside the slop used up.
      */
     public static int touch(View layout, MotionEvent event) {
         if (layout == null || event == null) return PASS;
         Drag drag = DRAGS.get(layout);
-        if (drag == null || !drag.sideways) return PASS;
-        drag.velocity.addMovement(event);
+        if (drag == null) return PASS;
+        int action = event.getActionMasked();
+        if (!drag.sideways) {
+            if (action != MotionEvent.ACTION_MOVE) {
+                if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) end(layout);
+                return PASS;
+            }
+            drag.velocity.addMovement(event);
+            int where = decide(layout, drag, event);
+            if (where == UNDECIDED) return CONSUMED;
+            if (where == UP_OR_DOWN) return PASS;
+        } else {
+            drag.velocity.addMovement(event);
+        }
         float dx = event.getRawX() - drag.downX;
-        switch (event.getActionMasked()) {
+        switch (action) {
             case MotionEvent.ACTION_MOVE:
                 follow(layout, dx);
                 return CONSUMED;
@@ -118,6 +153,27 @@ public final class InAppAlertSwipe {
             default:
                 return CONSUMED;
         }
+    }
+
+    /**
+     * Where [drag] is going at [event]. Past the slop and more sideways than up or down, it's
+     * this code's for the rest of the gesture. Past the slop any other way, it's TikTok's, and
+     * the drag is forgotten so every later event goes to TikTok's own code.
+     */
+    private static int decide(View layout, Drag drag, MotionEvent event) {
+        if (drag.sideways) return SIDEWAYS;
+        float dx = event.getRawX() - drag.downX;
+        float dy = event.getRawY() - drag.downY;
+        int slop = ViewConfiguration.get(layout.getContext()).getScaledTouchSlop();
+        if (Math.abs(dx) > slop && Math.abs(dx) > Math.abs(dy)) {
+            drag.sideways = true;
+            return SIDEWAYS;
+        }
+        if (Math.abs(dy) > slop) {
+            end(layout);
+            return UP_OR_DOWN;
+        }
+        return UNDECIDED;
     }
 
     /** True when a release at [dx] moving at [speed] px/s should take the banner away. */

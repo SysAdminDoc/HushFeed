@@ -97,6 +97,7 @@ Every Hushfeed release, newest first.
 * `Glass sheets and menus` no longer leaves the comments fully see-through, with no tint and no blur. When TikTok repainted the comment sheet clear or gave it another background, the glass went away but the list inside stayed open. The list gets its own background back until the glass can draw again (#645).
 * `Remove all comments` with a `Date range` removes the comments in that range again. TikTok 48.1.3's comment history stopped saying when each comment was posted, so every comment counted as having no date and the run removed none. The date now comes from the comment's own id, and likes and Favorites fall back to the video's id the same way (#650).
 * A removal on the Privacy page now waits while TikTok isn't on screen and carries on when you come back. TikTok drops what it's asked to send once it's been in the background for a minute, so a run that kept going with the phone locked or another app open ended with a network error. Deleting picked posts from your profile waits the same way (#650).
+* `Swipe alerts away sideways` works on the banners TikTok slides in over the app. TikTok's own swipe up grabbed the finger as soon as it moved a hair up or down, and a sideways swipe always wobbles a little first, so the banner never moved. Now the first real move decides, and a sideways one is Hushfeed's (#577).
 
 ### Build
 

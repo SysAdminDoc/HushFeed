@@ -67,19 +67,23 @@ internal fun alertDismissOf(touch: Method): AlertDismiss? {
 
 /**
  * Puts [IN_APP_ALERT_SWIPE] in front of both touch methods (#577). The intercept takes a sideways
- * drag; the touch method follows it, and when the extension answers 2 runs TikTok's own [dismiss],
- * so the alert goes the way a swipe up sends it. With the switch off both answer "not mine" and
+ * drag and keeps TikTok's own from taking it as a swipe up first; the touch method follows it,
+ * and when the extension answers 2 runs TikTok's own [dismiss], so the alert goes the way a swipe
+ * up sends it. With the switch off both answer "not mine" and
  * TikTok's code runs as it always did.
  */
 internal fun swipeAlertsSideways(patch: String, intercept: MutableMethod, touch: MutableMethod, dismiss: AlertDismiss) {
     // Both frames are checked before either changes, so a refusal leaves neither half hooked.
     intercept.requireLocals(patch, 1)
     touch.requireLocals(patch, 2)
+    // The intercept answers 0 to run TikTok's own, 1 to hold a drag still inside the slop back
+    // from it (TikTok's takes any 3 px up or down, so a sideways swipe never got past it), and
+    // 2 to take the drag. The frame answers false for 1 and true for 2.
     intercept.guardAtEntry(
         patch,
-        "invoke-static/range { p0 .. p1 }, $IN_APP_ALERT_SWIPE->intercept(Landroid/view/View;${MOTION_EVENT})Z",
+        "invoke-static/range { p0 .. p1 }, $IN_APP_ALERT_SWIPE->intercept(Landroid/view/View;${MOTION_EVENT})I",
         """
-            const/4 v0, 0x1
+            add-int/lit8 v0, v0, -0x1
             return v0
         """,
     )

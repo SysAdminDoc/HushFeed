@@ -53,8 +53,10 @@ public class InAppAlertSwipeTest {
     @Test public void aSidewaysDragFollowsTheFingerAndAFarReleaseDismissesThroughTikTok() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             View banner = banner(owner.get());
-            assertFalse("a touch down stays with the banner", InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 100, 0)));
-            assertTrue("a sideways drag is taken", InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 560, 104, 30)));
+            assertEquals("a touch down stays with the banner", InAppAlertSwipe.PASS,
+                    InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 100, 0)));
+            assertEquals("a sideways drag is taken", InAppAlertSwipe.TAKE,
+                    InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 560, 104, 30)));
             assertEquals(InAppAlertSwipe.CONSUMED, InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_MOVE, 700, 106, 300)));
             assertEquals(200f, banner.getTranslationX(), 0.01f);
             assertTrue("the banner fades as it goes", banner.getAlpha() < 1f && banner.getAlpha() > InAppAlertSwipe.FAINTEST);
@@ -74,7 +76,7 @@ public class InAppAlertSwipeTest {
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             View banner = banner(owner.get());
             InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 100, 0));
-            assertTrue(InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 440, 102, 400)));
+            assertEquals(InAppAlertSwipe.TAKE, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 440, 102, 400)));
             InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_MOVE, 400, 102, 800));
             assertEquals(-100f, banner.getTranslationX(), 0.01f);
             assertEquals("a short slow release is used up, not a dismiss", InAppAlertSwipe.CONSUMED,
@@ -85,7 +87,7 @@ public class InAppAlertSwipeTest {
 
             // Far out to the left, and TikTok had no listener to take it down: it returns.
             InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 100, 2000));
-            assertTrue(InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 450, 100, 2030)));
+            assertEquals(InAppAlertSwipe.TAKE, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 450, 100, 2030)));
             InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_MOVE, 100, 100, 2300));
             assertEquals(InAppAlertSwipe.DISMISS, InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_UP, 100, 100, 2600)));
             shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(InAppAlertSwipe.SLIDE_MS * 3));
@@ -100,7 +102,7 @@ public class InAppAlertSwipeTest {
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             View banner = banner(owner.get());
             InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 100, 0));
-            assertTrue(InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 540, 100, 10)));
+            assertEquals(InAppAlertSwipe.TAKE, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 540, 100, 10)));
             InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_MOVE, 600, 100, 20));
             assertEquals("100 px in 30 ms is a fling", InAppAlertSwipe.DISMISS,
                     InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_UP, 640, 100, 30)));
@@ -113,12 +115,13 @@ public class InAppAlertSwipeTest {
             int slop = ViewConfiguration.get(banner.getContext()).getScaledTouchSlop();
             // Pushed up: TikTok's own swipe up.
             InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 300, 0));
-            assertFalse(InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 520, 300 - slop * 4, 40)));
+            assertEquals(InAppAlertSwipe.PASS, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 520, 300 - slop * 4, 40)));
             assertEquals(InAppAlertSwipe.PASS, InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_MOVE, 520, 100, 80)));
-            // A tap never moves past the slop.
+            // A tap never moves past the slop: its wobble is held back from TikTok's intercept,
+            // and its release goes to the banner's content as a tap.
             InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 300, 200));
-            assertFalse(InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 500 + slop - 1, 300, 210)));
-            assertFalse(InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_UP, 500 + slop - 1, 300, 220)));
+            assertEquals(InAppAlertSwipe.HOLD, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 500 + slop - 1, 300, 210)));
+            assertEquals(InAppAlertSwipe.PASS, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_UP, 500 + slop - 1, 300, 220)));
             assertEquals(InAppAlertSwipe.PASS, InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_UP, 500, 300, 220)));
             // Switch off, or Hushfeed paused: sideways drags are TikTok's too.
             Settings.SWIPE_IN_APP_ALERTS_AWAY.save(false);
@@ -135,7 +138,8 @@ public class InAppAlertSwipeTest {
 
     private void sideways(View banner, long at, boolean taken) {
         InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_DOWN, 500, 100, at));
-        assertEquals(taken, InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 700, 100, at + 30)));
+        assertEquals(taken ? InAppAlertSwipe.TAKE : InAppAlertSwipe.PASS,
+                InAppAlertSwipe.intercept(banner, event(MotionEvent.ACTION_MOVE, 700, 100, at + 30)));
         assertEquals(taken ? InAppAlertSwipe.CONSUMED : InAppAlertSwipe.PASS,
                 InAppAlertSwipe.touch(banner, event(MotionEvent.ACTION_CANCEL, 700, 100, at + 60)));
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(InAppAlertSwipe.SLIDE_MS * 3));

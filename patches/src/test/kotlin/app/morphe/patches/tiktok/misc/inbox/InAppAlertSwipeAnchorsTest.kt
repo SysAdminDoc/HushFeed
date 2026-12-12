@@ -89,13 +89,17 @@ class InAppAlertSwipeAnchorsTest {
 
             val i = intercept.implementation!!.instructions.toList()
             assertEquals(Opcode.INVOKE_STATIC_RANGE, i[0].opcode)
-            assertEquals("$IN_APP_ALERT_SWIPE->intercept(Landroid/view/View;Landroid/view/MotionEvent;)Z", i[0].reference())
+            assertEquals("$IN_APP_ALERT_SWIPE->intercept(Landroid/view/View;Landroid/view/MotionEvent;)I", i[0].reference())
             assertEquals("$version: the intercept passes this and the event", this0(interceptStock), (i[0] as RegisterRangeInstruction).startRegister)
             assertEquals(2, (i[0] as RegisterRangeInstruction).registerCount)
-            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.RETURN, Opcode.NOP),
+            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.ADD_INT_LIT8, Opcode.RETURN, Opcode.NOP),
                 i.subList(1, ALERT_INTERCEPT_GUARD).map { it.opcode })
             assertEquals(ALERT_INTERCEPT_GUARD - 1, (i[2] as BuilderOffsetInstruction).target.location.index)
-            assertEquals("$version: a taken drag answers true", 1, (i[3] as NarrowLiteralInstruction).narrowLiteral)
+            // 0 runs TikTok's intercept; 1 (a drag held inside the slop) answers false, 2 (taken) true.
+            assertEquals("$version: the answer less one", -1, (i[3] as NarrowLiteralInstruction).narrowLiteral)
+            assertEquals(0, (i[3] as TwoRegisterInstruction).registerA)
+            assertEquals(0, (i[3] as TwoRegisterInstruction).registerB)
+            assertEquals(0, (i[4] as OneRegisterInstruction).registerA)
             assertStockKept(interceptStock, i.drop(ALERT_INTERCEPT_GUARD))
 
             val t = touch.implementation!!.instructions.toList()

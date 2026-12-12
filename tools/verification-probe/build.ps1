@@ -155,8 +155,12 @@ if ($Uninstall) {
 $buildTools = Get-ChildItem (Join-Path $Sdk 'build-tools') -Directory |
     Sort-Object { [version]($_.Name -replace '[^0-9.].*$', '') } -Descending | Select-Object -First 1
 if (-not $buildTools) { throw "No build-tools under $Sdk." }
+# Only released platforms (android-37, android-37.2): a preview such as android-canary-20261104
+# has a date in its name, which read as the biggest number and won.
 $platform = Get-ChildItem (Join-Path $Sdk 'platforms') -Directory |
-    Sort-Object { [int]($_.Name -replace '\D', '') } -Descending | Select-Object -First 1
+    Where-Object { $_.Name -match '^android-\d+(\.\d+)?$' } |
+    Sort-Object { $n = $_.Name -replace '^android-', ''; [version]$(if ($n -match '\.') { $n } else { "$n.0" }) } -Descending |
+    Select-Object -First 1
 if (-not $platform) { throw "No platforms under $Sdk." }
 $androidJar = Join-Path $platform.FullName 'android.jar'
 Write-Host "[probe] build-tools $($buildTools.Name), $($platform.Name)"

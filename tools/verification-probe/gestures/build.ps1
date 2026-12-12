@@ -3,7 +3,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$OutDir,
     [string]$Sdk = "$env:LOCALAPPDATA\Android\Sdk",
-    [string]$BuildTools = '36.1.0',
+    [string]$BuildTools = '37.0.0',
     [string]$Java,
     [string]$Keystore = "$HOME\.android\sideload-release.jks",
     [string]$KeyAlias = 'sideload',
@@ -33,7 +33,7 @@ $OutDir = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPat
 if (Test-Path -LiteralPath $OutDir) { throw 'Use a fresh gesture output directory.' }
 $Java = Resolve-Java -Explicit $Java
 $javac = Join-Path (Split-Path -Parent (Get-Command $Java -ErrorAction Stop).Source) 'javac.exe'
-$androidJar = Join-Path $Sdk 'platforms/android-36/android.jar'
+$androidJar = Join-Path $Sdk 'platforms/android-37.0/android.jar'
 $tools = Join-Path $Sdk "build-tools/$BuildTools"
 $session = New-ApkSigningSession -BoundParameters $PSBoundParameters -Root $root -Sdk $Sdk -Java $Java `
     -Keystore $Keystore -KeyAlias $KeyAlias -KeystoreType $KeystoreType -OutputDirectory $OutDir

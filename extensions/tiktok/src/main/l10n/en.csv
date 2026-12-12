@@ -588,6 +588,7 @@ Comment export failed,Comment export failed
 Comment media filename,Comment media filename
 Comment panel side,Comment panel side
 Comment panel width,Comment panel width
+Comment sheet height,Comment sheet height
 Comment sort and dislike styles,Comment sort and dislike styles
 "Comment with live photos, the camera or audio","Comment with live photos, the camera or audio"
 Comments,Comments
@@ -1339,6 +1340,7 @@ How many lines of a long comment show before more.,How many lines of a long comm
 "How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file.","How many posts to save, counted from the top of the profile grid, up to %1$s. With 0 it saves only the picture, the cover and the details file."
 How many saves run at the same time. The others wait in line and start as each one ends.,How many saves run at the same time. The others wait in line and start as each one ends.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.
+How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.,How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.
 How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.,How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.
 "How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this.","How much of the window's width the comments take while they're beside the video. Use 0 for TikTok's width, or %1$d to %2$d percent. Restart TikTok to apply this."
 How much the video behind the glass pill on the main feed is blurred.,How much the video behind the glass pill on the main feed is blurred.
@@ -3172,6 +3174,7 @@ TikTok's answer: %1$s,TikTok's answer: %1$s
 TikTok's background play and Auto scroll,TikTok's background play and Auto scroll
 TikTok's color,TikTok's color
 TikTok's downloader: %1$s,TikTok's downloader: %1$s
+TikTok's height,TikTok's height
 TikTok's help page for banned accounts,TikTok's help page for banned accounts
 TikTok's hold to speed up,TikTok's hold to speed up
 TikTok's messages didn't start in time.,TikTok's messages didn't start in time.

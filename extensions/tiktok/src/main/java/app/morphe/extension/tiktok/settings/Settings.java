@@ -2381,6 +2381,11 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hide_tiktok_sticker_sets", FALSE);
     public static final BooleanSetting COMMENT_SORT_CONTROLS = new BooleanSetting("comment_sort_controls", FALSE);
     public static final BooleanSetting COMMENTS_FULL_HEIGHT = new BooleanSetting("comments_full_height", FALSE);
+    /**
+     * How tall the comment sheet opens while Open the comments at full height is off: "off" for
+     * TikTok's own height, or the share of the screen in percent, "40" to "90" (#666).
+     */
+    public static final StringSetting COMMENT_SHEET_HEIGHT = new StringSetting("comment_sheet_height", "off");
     // Share sheet tools.
     public static final BooleanSetting HIDE_SHARE_CONTACTS = new BooleanSetting("hide_share_contacts", FALSE);
     public static final BooleanSetting SHARE_TAP_COPIES_LINK = new BooleanSetting("share_tap_copies_link", FALSE);

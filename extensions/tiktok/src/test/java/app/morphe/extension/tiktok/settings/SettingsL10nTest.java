@@ -3515,6 +3515,9 @@ public class SettingsL10nTest {
                 // 1.5 Mb/s (#533) takes the shown language's decimal mark and digits.
                 || text.matches("\\p{Nd}+(\\p{P}\\p{Nd}+)? Mb/s")
                 || text.matches("[A-Za-z]+(/[A-Za-z0-9_-]+)+")
+                // A percentage as NumberFormat writes it in the shown language: the Comment
+                // sheet height's choices, 40% here, %40 in Turkish (#666).
+                || text.matches("\\p{Nd}+\\s?[%\\x{066A}]|%\\s?\\p{Nd}+")
                 || text.matches(".*\\(\\d{5,6}\\)");
     }
 

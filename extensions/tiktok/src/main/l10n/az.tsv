@@ -4013,3 +4013,9 @@ Not unfollowed: %1$d	İzləmədən çıxarılmadı: %1$d
 Try the rest again	Qalanları yenidən sına
 # context: Privacy page, first log line in the box when 'Try the rest again' started the run: it waits longer between unfollows (#663)
 Going slower this time	Bu dəfə daha yavaş gedir
+# context: Comments page, title of the choice right under 'Open the comments at full height': how tall the comment sheet opens, as a share of the screen (#666)
+Comment sheet height	Şərh panelinin hündürlüyü
+# context: Comments page, first choice of 'Comment sheet height': leave the comment sheet at the height TikTok picks. The other choices are numbers, 40% to 90% (#666)
+TikTok's height	TikTok-un hündürlüyü
+# context: Comments page, note under the chosen value of 'Comment sheet height'. 'Open the comments at full height' is the switch right above it and keeps that switch's translated name (#666)
+How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.	Şərh panelinin ekranın nə qədərində açıldığı. Şərhləri tam hündürlükdə açın aktiv olanda o üstün gəlir.

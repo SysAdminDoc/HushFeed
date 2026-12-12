@@ -45,6 +45,7 @@ public class CommentSheetHeightTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         Settings.COMMENTS_FULL_HEIGHT.resetToDefault();
+        Settings.COMMENT_SHEET_HEIGHT.resetToDefault();
     }
 
     @Test public void theSwitchStartsOffAndTikTokPicksTheHeight() {
@@ -248,6 +249,134 @@ public class CommentSheetHeightTest {
         assertEquals(2000, CommentSheetHeight.belowStatusBar(null, 2000));
         assertEquals(2000, CommentSheetHeight.belowStatusBar(
                 org.robolectric.RuntimeEnvironment.getApplication(), 2000));
+    }
+
+    /** #666: the height choice starts on TikTok's own height and changes nothing until one is picked. */
+    @Test public void theHeightChoiceStartsOnTikToksHeight() {
+        assertEquals("off", Settings.COMMENT_SHEET_HEIGHT.defaultValue);
+        assertEquals(0, CommentSheetHeight.share());
+        assertFalse(CommentSheetHeight.openAtFullHeight());
+        assertEquals(0, CommentSheetHeight.heightMode(0));
+        assertEquals(1, CommentSheetHeight.searchIconShown(1));
+    }
+
+    /**
+     * #666: a height picked in Comment sheet height opens the sheet at that share of the room
+     * under the status bar, through every place the full height goes through: the pixels method,
+     * the mode that reaches it, the second sizing pass and the input check's write.
+     */
+    @Test public void aPickedHeightOpensTheSheetAtThatShareOfTheRoom() {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup().visible()) {
+            var activity = controller.get();
+            var decor = activity.getWindow().getDecorView();
+            decor.measure(
+                    android.view.View.MeasureSpec.makeMeasureSpec(720, android.view.View.MeasureSpec.EXACTLY),
+                    android.view.View.MeasureSpec.makeMeasureSpec(1600, android.view.View.MeasureSpec.EXACTLY));
+            decor.layout(0, 0, 720, 1600);
+            int room = roomUnderStatusBar(activity);
+            var panel = new android.widget.LinearLayout(activity);
+            int tikTok = (int) (1600 * 0.68f);
+
+            Settings.COMMENT_SHEET_HEIGHT.save("50");
+            assertEquals(50, CommentSheetHeight.share());
+            assertTrue("the pixels method hands the sizing over", CommentSheetHeight.openAtFullHeight());
+            assertEquals("a mode of 0 never reaches the pixels method", 1, CommentSheetHeight.heightMode(0));
+            assertEquals("half the room, not half the display", room / 2,
+                    CommentSheetHeight.belowStatusBar(activity, 1600 + 80));
+            assertEquals("the second pass and the input check write the same height", room / 2,
+                    CommentSheetHeight.panelHeight(panel, tikTok));
+            assertEquals("video still shows above half a screen of comments, so its search icon stays",
+                    1, CommentSheetHeight.searchIconShown(1));
+
+            Settings.COMMENT_SHEET_HEIGHT.save("40");
+            assertEquals("shorter than TikTok's own two thirds", room * 40 / 100,
+                    CommentSheetHeight.panelHeight(panel, tikTok));
+            assertTrue(room * 40 / 100 < tikTok);
+
+            Settings.COMMENT_SHEET_HEIGHT.save("90");
+            assertEquals(room * 90 / 100, CommentSheetHeight.belowStatusBar(activity, 5000));
+            assertEquals("only a strip of video is left for the icon to sit on",
+                    0, CommentSheetHeight.searchIconShown(1));
+
+            Settings.COMMENTS_FULL_HEIGHT.save(true);
+            assertEquals("the full height switch wins while it is on", room,
+                    CommentSheetHeight.belowStatusBar(activity, 5000));
+            assertEquals(room, CommentSheetHeight.panelHeight(panel, tikTok));
+            Settings.COMMENTS_FULL_HEIGHT.save(false);
+
+            PausedProcess.set(true);
+            assertFalse("paused, TikTok picks the height", CommentSheetHeight.openAtFullHeight());
+            assertEquals(0, CommentSheetHeight.heightMode(0));
+            assertEquals(tikTok, CommentSheetHeight.panelHeight(panel, tikTok));
+            assertEquals(1, CommentSheetHeight.searchIconShown(1));
+        }
+    }
+
+    /** #666: a saved value that is no height on the list leaves the sheet to TikTok. */
+    @Test public void aSavedHeightThatCantBeRightLeavesTikToksHeight() {
+        assertEquals(0, CommentSheetHeight.shareOf(null));
+        assertEquals(0, CommentSheetHeight.shareOf(""));
+        assertEquals(0, CommentSheetHeight.shareOf("off"));
+        assertEquals(0, CommentSheetHeight.shareOf("tall"));
+        assertEquals("too short to hold the comment box", 0, CommentSheetHeight.shareOf("5"));
+        assertEquals(0, CommentSheetHeight.shareOf("-50"));
+        assertEquals(0, CommentSheetHeight.shareOf("150"));
+        assertEquals(40, CommentSheetHeight.shareOf("40"));
+        assertEquals(90, CommentSheetHeight.shareOf(" 90 "));
+
+        assertEquals(1000, CommentSheetHeight.sized(2000, 50));
+        assertEquals("all of it at 100", 2000, CommentSheetHeight.sized(2000, 100));
+        assertEquals("no share, no change", 2000, CommentSheetHeight.sized(2000, 0));
+        assertEquals("no room to share out", 0, CommentSheetHeight.sized(0, 50));
+        assertEquals("a tall tablet doesn't overflow an int", Integer.MAX_VALUE / 100 * 90,
+                CommentSheetHeight.sized(Integer.MAX_VALUE / 100 * 100, 90));
+
+        Settings.COMMENT_SHEET_HEIGHT.save("sideways");
+        assertFalse(CommentSheetHeight.openAtFullHeight());
+        assertEquals(2, CommentSheetHeight.heightMode(2));
+    }
+
+    /** #666: the choice sits right under the switch, lists its heights, and says which one wins. */
+    @Test public void theHeightChoiceSitsRightUnderTheSwitch() {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            SettingsStatus.commentsFullHeightEnabled = true;
+            PreferenceScreen screen = activity.getPreferenceManager().createPreferenceScreen(activity);
+            CommentsPreferenceCategory category = new CommentsPreferenceCategory(activity, screen);
+            int toggle = -1;
+            int choice = -1;
+            for (int index = 0; index < category.getPreferenceCount(); index++) {
+                String key = category.getPreference(index).getKey();
+                if ("comments_full_height".equals(key)) toggle = index;
+                if ("comment_sheet_height".equals(key)) choice = index;
+            }
+            assertTrue("no Comment sheet height row on the Comments page", choice >= 0);
+            assertEquals("the choice is not the row under the switch", toggle + 1, choice);
+
+            var row = (android.preference.ListPreference) category.getPreference(choice);
+            assertEquals("Comment sheet height", String.valueOf(row.getTitle()));
+            assertEquals(java.util.Arrays.asList("off", "40", "50", "60", "70", "80", "90"),
+                    java.util.Arrays.asList(row.getEntryValues()));
+            assertEquals("TikTok's height", String.valueOf(row.getEntries()[0]));
+            assertEquals("it starts on TikTok's height", "off", row.getValue());
+            String summary = String.valueOf(row.getSummary());
+            assertTrue(summary, summary.startsWith("TikTok's height"));
+            assertTrue(summary, summary.contains("Open the comments at full height wins while it's on."));
+
+            // A label with a percent sign goes into the summary as it is, with the note under it.
+            row.setValue("70");
+            assertTrue(String.valueOf(row.getSummary()), String.valueOf(row.getSummary()).startsWith("70%"));
+            // Every share on the list is one the sizing takes.
+            for (CharSequence value : row.getEntryValues()) {
+                if ("off".contentEquals(value)) continue;
+                assertEquals(value.toString(), Integer.parseInt(value.toString()),
+                        CommentSheetHeight.shareOf(value.toString()));
+            }
+        } finally {
+            SettingsStatus.commentsFullHeightEnabled = false;
+            Settings.COMMENT_SHEET_HEIGHT.resetToDefault();
+        }
     }
 
     @Test public void theSwitchIsReachable() {

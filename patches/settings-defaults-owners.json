@@ -793,7 +793,8 @@
       "OPEN_EXTERNAL_LINKS"
     ],
     "Open the comments at full height": [
-      "COMMENTS_FULL_HEIGHT"
+      "COMMENTS_FULL_HEIGHT",
+      "COMMENT_SHEET_HEIGHT"
     ],
     "Picture-in-picture": [
       "PICTURE_IN_PICTURE",

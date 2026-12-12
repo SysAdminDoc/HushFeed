@@ -4226,3 +4226,9 @@ Not unfollowed: %1$d	Не отписано: %1$d
 Try the rest again	Повторить для остальных
 # context: Privacy page, first log line in the box when 'Try the rest again' started the run: it waits longer between unfollows (#663)
 Going slower this time	На этот раз медленнее
+# context: Comments page, title of the choice right under 'Open the comments at full height': how tall the comment sheet opens, as a share of the screen (#666)
+Comment sheet height	Высота панели комментариев
+# context: Comments page, first choice of 'Comment sheet height': leave the comment sheet at the height TikTok picks. The other choices are numbers, 40% to 90% (#666)
+TikTok's height	Высота TikTok
+# context: Comments page, note under the chosen value of 'Comment sheet height'. 'Open the comments at full height' is the switch right above it and keeps that switch's translated name (#666)
+How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.	Какую часть экрана занимают комментарии при открытии. Пока включено Открывать комментарии на всю высоту, действует оно.

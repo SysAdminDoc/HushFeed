@@ -28,17 +28,34 @@ import app.morphe.extension.tiktok.settings.SystemBarInsets;
  * asks for the mode too, and skips the pixels method when it is 0, so that answer is lifted to
  * a mode that goes through it. Dragging the sheet down to close is TikTok's own and still works.
  *
- * <p>Off, paused, or a failure in here, and the sheet opens at the height TikTok gave it.
+ * <p>Comment sheet height (#666) goes through the same three places: with a height picked there
+ * and the full height switch off, the sheet gets that share of the same room instead of all of
+ * it. The full height switch wins while it is on.
+ *
+ * <p>Both off, paused, or a failure in here, and the sheet opens at the height TikTok gave it.
  */
 public final class CommentSheetHeight {
+    /** The least and the most of the room Comment sheet height can ask for, in percent. */
+    static final int SMALLEST_SHARE = 30;
+    static final int FULL_SHARE = 100;
+    /**
+     * From this share up the sheet leaves no video worth a search icon above it: the same share
+     * of the screen {@link ExpandedComments} takes as already stretched.
+     */
+    static final int COVERS_VIDEO_SHARE = 90;
+
     private CommentSheetHeight() {
     }
 
-    /** Injection point, first thing in the method that turns the sheet's mode into pixels. Never throws. */
+    /**
+     * Injection point, first thing in the method that turns the sheet's mode into pixels: whether
+     * the sheet is sized here, to the full height or to the height picked. Never throws.
+     */
     public static boolean openAtFullHeight() {
         try {
-            if (!Settings.COMMENTS_FULL_HEIGHT.get()) return false;
-            Logger.printDebug(() -> "Open the comments at full height: sheet sized to the screen");
+            int share = share();
+            if (share <= 0) return false;
+            Logger.printDebug(() -> "Comment sheet sized to " + share + " percent of the screen");
             return true;
         } catch (Throwable failure) {
             return false;
@@ -46,17 +63,45 @@ public final class CommentSheetHeight {
     }
 
     /**
+     * How much of the room under the status bar the sheet opens at, in percent: all of it with
+     * Open the comments at full height on, the height picked in Comment sheet height otherwise
+     * (#666), and 0 when TikTok's own height stands.
+     */
+    static int share() {
+        if (Settings.COMMENTS_FULL_HEIGHT.get()) return FULL_SHARE;
+        return shareOf(Settings.COMMENT_SHEET_HEIGHT.get());
+    }
+
+    /** A saved Comment sheet height as a share in percent, or 0 for "off" and anything unreadable. */
+    static int shareOf(String saved) {
+        if (saved == null) return 0;
+        try {
+            int share = Integer.parseInt(saved.trim());
+            return share >= SMALLEST_SHARE && share <= FULL_SHARE ? share : 0;
+        } catch (NumberFormatException notANumber) {
+            return 0;
+        }
+    }
+
+    /** {@code share} percent of {@code room}; all of it at 100 or when the share can't be right. */
+    static int sized(int room, int share) {
+        if (room <= 0 || share <= 0 || share >= FULL_SHARE) return room;
+        return (int) ((long) room * share / FULL_SHARE);
+    }
+
+    /**
      * Injection point, on the sibling's full height before the sheet gets it (#261). The sibling
      * answers the larger of the content view less the status bar and the display's height, and
      * the display's height takes in the status bar, so the sheet ran up under the clock and the
      * battery. The window's content less the status bar is the room the sheet has; the smaller of
-     * the two wins. No window to measure, or a failure, and the sibling's answer stands. Never
+     * the two wins, and with a height picked in Comment sheet height the sheet gets that share of
+     * it (#666). No window to measure, or a failure, and the sibling's answer stands. Never
      * throws.
      */
     public static int belowStatusBar(Context context, int height) {
         try {
             int room = room(context);
-            return room > 0 && room < height ? room : height;
+            return sized(room > 0 && room < height ? room : height, share());
         } catch (Throwable failure) {
             Logger.printException(() -> "belowStatusBar failure", failure);
             return height;
@@ -74,7 +119,8 @@ public final class CommentSheetHeight {
      */
     public static int panelHeight(View panel, int height) {
         try {
-            if (panel == null || !openAtFullHeight()) return height;
+            int share = share();
+            if (panel == null || share <= 0) return height;
             int room = room(panel.getContext());
             String from = "panel context";
             if (room <= 0 && panel.isAttachedToWindow()) {
@@ -88,8 +134,9 @@ public final class CommentSheetHeight {
             }
             final int measured = room;
             final String source = from;
-            Logger.printDebug(() -> "Comment panel height " + height + ", room " + measured + " from " + source);
-            return room > 0 ? room : height;
+            Logger.printDebug(() -> "Comment panel height " + height + ", room " + measured + " from " + source
+                    + ", share " + share);
+            return room > 0 ? sized(room, share) : height;
         } catch (Throwable failure) {
             Logger.printException(() -> "panelHeight failure", failure);
             return height;
@@ -141,17 +188,22 @@ public final class CommentSheetHeight {
     /**
      * Injection point, first thing in the method that shows or hides the search icon TikTok lays
      * over the shrunken video while comments are open (#435). At full height there is no video
-     * left above the sheet, so the icon landed on the sheet's close button. Non-zero shows it, 0
-     * hides it. Never throws.
+     * left above the sheet, so the icon landed on the sheet's close button. A picked height that
+     * leaves only a strip of video counts the same. Non-zero shows it, 0 hides it. Never throws.
      */
     public static int searchIconShown(int shown) {
-        return openAtFullHeight() ? 0 : shown;
+        try {
+            return share() >= COVERS_VIDEO_SHARE ? 0 : shown;
+        } catch (Throwable failure) {
+            return shown;
+        }
     }
 
     /**
      * Injection point, on the sheet's mode as its sizing reads it. A mode of 0 or below sends the
      * sheet to a fixed height that never asks for the tall one, and TikTok 48.2.1 opens the tall
-     * sheet only at exactly 1, so with the switch on every mode becomes 1. Never throws.
+     * sheet only at exactly 1, so with the switch on, or a height picked, every mode becomes 1.
+     * Never throws.
      */
     public static int heightMode(int mode) {
         return openAtFullHeight() ? 1 : mode;

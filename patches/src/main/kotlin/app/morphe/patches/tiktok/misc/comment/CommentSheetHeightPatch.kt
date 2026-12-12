@@ -192,7 +192,8 @@ internal fun sheetModeCall(height: Method): MethodReference =
 val commentSheetHeightPatch = bytecodePatch(
     name = "Open the comments at full height",
     description = "Opens the comment sheet at the full height of the screen instead of part " +
-        "way up. Starts off. Turn it on in Hushfeed settings > Comments.",
+        "way up, or at a height you pick from 40 to 90 percent of it. Starts off. Turn it on in " +
+        "Hushfeed settings > Comments.",
 ) {
     category("Comments")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -207,7 +208,9 @@ val commentSheetHeightPatch = bytecodePatch(
         // Switched on, the height is the sibling's, worked out fresh each time, so the cached
         // share is neither read nor written and switching off again gives TikTok's height back.
         // The sibling's answer can take in the status bar, so it is trimmed to the room between
-        // the window's system bars before the sheet gets it (#261).
+        // the window's system bars before the sheet gets it (#261). With a height picked in
+        // Comment sheet height instead, the same hooks hand back that share of the room (#666):
+        // the extension decides, so nothing in the injected code changes.
         height.guardAtEntry(
             PATCH,
             "invoke-static {}, $EXTENSION->openAtFullHeight()Z",

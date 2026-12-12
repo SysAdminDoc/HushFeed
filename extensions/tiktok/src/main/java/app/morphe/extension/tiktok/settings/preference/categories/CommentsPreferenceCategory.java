@@ -9,6 +9,7 @@ import android.preference.PreferenceScreen;
 
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
@@ -143,6 +144,21 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "way up. Drag it down to close it, as before.",
                     Settings.COMMENTS_FULL_HEIGHT
             ));
+            // The labels are numbers with a percent sign, written the way the shown language
+            // writes a percentage (%40 in Turkish), so they need no table entry. The note can't
+            // carry one (ListPreference formats the summary), so it names no number.
+            String[] shares = {"off", "40", "50", "60", "70", "80", "90"};
+            String[] labels = new String[shares.length];
+            labels[0] = "TikTok's height";
+            java.text.NumberFormat percent = java.text.NumberFormat.getPercentInstance(
+                    app.morphe.extension.tiktok.settings.L10n.shownLocale(context));
+            for (int i = 1; i < shares.length; i++) {
+                labels[i] = percent.format(Integer.parseInt(shares[i]) / 100.0);
+            }
+            addPreference(new ChoicePreference(context, "Comment sheet height", Settings.COMMENT_SHEET_HEIGHT,
+                    labels, shares)
+                    .withNote("How much of the screen the comment sheet opens at. Open the comments "
+                            + "at full height wins while it's on."));
         }
         if (SettingsStatus.commentToolsEnabled) {
             addPreference(new TogglePreference(

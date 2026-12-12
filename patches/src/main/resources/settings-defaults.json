@@ -800,7 +800,8 @@
       "open_external_links"
     ],
     "Open the comments at full height": [
-      "comments_full_height"
+      "comments_full_height",
+      "comment_sheet_height"
     ],
     "Picture-in-picture": [
       "picture_in_picture",
@@ -1791,6 +1792,12 @@
       "key": "comment_search_folded",
       "type": "boolean",
       "default": false
+    },
+    "comment_sheet_height": {
+      "field": "COMMENT_SHEET_HEIGHT",
+      "key": "comment_sheet_height",
+      "type": "string",
+      "default": "off"
     },
     "comment_sort_controls": {
       "field": "COMMENT_SORT_CONTROLS",

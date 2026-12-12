@@ -10350,7 +10350,7 @@
     },
     {
       "name": "Open the comments at full height",
-      "description": "Opens the comment sheet at the full height of the screen instead of part way up. Starts off. Turn it on in Hushfeed settings > Comments.",
+      "description": "Opens the comment sheet at the full height of the screen instead of part way up, or at a height you pick from 40 to 90 percent of it. Starts off. Turn it on in Hushfeed settings > Comments.",
       "category": "Comments",
       "use": true,
       "dependencies": [
@@ -10393,6 +10393,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "comment_sheet_height",
+          "title": "Default: comment sheet height",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         }
       ]

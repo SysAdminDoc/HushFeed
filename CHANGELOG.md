@@ -45,6 +45,7 @@ Every Hushfeed release, newest first.
 * New `Glass bar motion` switch on the Feed screen page, under `Light the glass rim`. With `Liquid glass look` on, the glass pill swells a little and lights up under your finger when you press and hold anywhere on it, and it squishes flatter while the feed scrolls, then springs back. It needs Android 13 or newer and starts off (#573).
 * New `Fold the country into a dot` switch under `Show the country and date under the caption` on the Feed screen page. The line shows a dot where the country goes so the date has room, and a tap on it shows the country or folds it back. The next videos stay the way you left it. It starts off (#652).
 * A removal on the Privacy page shows a box while it runs. It counts what's gone, out of how many when that's known (picked comments and unfollows), with the time left, and keeps a log of each comment, video or account it removed or skipped and why. Cancel stops it. A tap beside the box doesn't close it, Close puts it away while the removal carries on, and a tap on any removal row brings it back (#650).
+* New `Comment sheet height` choice under Hushfeed settings > Comments, right below `Open the comments at full height`. Pick 40 to 90 percent of the screen and the comment sheet opens that tall instead of at TikTok's height. It starts on TikTok's height, and the full height switch still wins while it's on (#666).
 
 ### Changes
 

@@ -13069,7 +13069,8 @@
     "key": "play_sdr",
     "default": false,
     "type": "bool",
-    "row": "Play SDR instead of HDR"
+    "row": "Play SDR instead of HDR",
+    "restart": true
    }
   ],
   "surface": "feed",

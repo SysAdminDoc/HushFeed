@@ -208,4 +208,41 @@ public final class CommentSheetHeight {
     public static int heightMode(int mode) {
         return openAtFullHeight() ? 1 : mode;
     }
+
+    /**
+     * Injection point, on the header anchor flag the panel's sizing reads right after the mode
+     * (TikTok 48.2.1). Unless that flag is set, or TikTok's expand button experiment is on for the
+     * account, the panel keeps the list at a fixed 430 dp and only wraps around it. The sheet then
+     * moved up to the height asked for while the list and the comment box kept their size, with
+     * blank space under the box. With the sheet sized here the flag reads set, so the list fills
+     * the panel by weight. Non-zero is set. Never throws.
+     */
+    public static int fillsPanel(int anchored) {
+        try {
+            return share() > 0 ? 1 : anchored;
+        } catch (Throwable failure) {
+            return anchored;
+        }
+    }
+
+    /**
+     * Injection point, first thing after the sheet binds a video: whether to run the panel's
+     * sizing again. TikTok sizes the panel when the sheet's video changes, so switching the full
+     * height or a picked height on only showed after a restart. While the sheet is sized here it is
+     * sized again on every bind, and once more on the first bind after both are off, so TikTok's
+     * height comes back on the next open too. Never throws.
+     */
+    public static boolean resizeOnBind() {
+        try {
+            boolean ours = share() > 0;
+            boolean again = ours || lastBindSized;
+            lastBindSized = ours;
+            return again;
+        } catch (Throwable failure) {
+            return false;
+        }
+    }
+
+    /** Whether the last bind sized the sheet here. */
+    private static volatile boolean lastBindSized;
 }

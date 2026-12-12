@@ -5,11 +5,13 @@
 package app.morphe.patches.tiktok.misc.comment
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.string
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.feedtoolbar.ShrinkVideoSearchIconVisibilityFingerprint
@@ -19,12 +21,15 @@ import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
@@ -182,6 +187,156 @@ internal fun panelModeRead(panel: Method, mode: MethodReference): Int? {
     }?.let { it + 1 }
 }
 
+private const val CONTEXT_SOURCE_KT = "Lcom/ss/android/ugc/aweme/comment/model/CommentContextSourceKt;"
+private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+
+private fun MethodReference.isStaticFlagCall() = parameterTypes.isEmpty() && returnType == "Z"
+
+/**
+ * The header anchor flag [panel] tests after the mode (TikTok 48.2.1): the panel takes its fill
+ * branch, where the list fills the panel by weight and the panel gets the height asked for, only
+ * when this flag is set, or when TikTok's expand button experiment (a static `()Z`) answers yes for
+ * a sheet that isn't the title panel. Otherwise the list keeps a fixed 430 dp and the panel wraps
+ * it, so a taller sheet left blank space under the comment box. The flag is the register of the
+ * `if-nez` right before that experiment's call, ahead of the first `isFromTitlePanel`. Null when
+ * the panel has no such test after [modeRead], or something writes the register in between.
+ */
+internal fun panelAnchorFlag(panel: Method, modeRead: Int): Int? {
+    val code = panel.implementation?.instructions?.toList() ?: return null
+    val titlePanel = code.indexOfFirst {
+        it.getReference<MethodReference>()?.let { call -> call.definingClass == CONTEXT_SOURCE_KT && call.name == "isFromTitlePanel" } == true
+    }
+    if (titlePanel <= modeRead + 1) return null
+    val test = (titlePanel - 2 downTo modeRead + 1).firstOrNull { at ->
+        code[at].opcode == Opcode.IF_NEZ && code[at + 1].opcode == Opcode.INVOKE_STATIC &&
+            code[at + 1].getReference<MethodReference>()?.isStaticFlagCall() == true
+    } ?: return null
+    val flag = (code[test] as OneRegisterInstruction).registerA
+    val written = code.subList(modeRead + 1, test).any {
+        it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == flag
+    }
+    return if (written) null else flag
+}
+
+/**
+ * The two fields the `(IZ)V` panel sizing stores its arguments in first thing (`LLLLIL` and
+ * `LLLLIILLL` on 48.2.1): the int, then the header anchor flag. Null when it stores neither.
+ */
+internal fun panelSizingFields(sizing: Method): Pair<FieldReference, FieldReference>? {
+    val body = sizing.implementation ?: return null
+    val code = body.instructions.take(4)
+    val int = body.registerCount - 2
+    val flag = body.registerCount - 1
+    fun stored(opcode: Opcode, register: Int) = code.firstOrNull {
+        it.opcode == opcode && (it as TwoRegisterInstruction).registerA == register &&
+            it.getReference<FieldReference>()?.definingClass == sizing.definingClass
+    }?.getReference<FieldReference>()
+    return stored(Opcode.IPUT, int)?.let { value -> stored(Opcode.IPUT_BOOLEAN, flag)?.let { value to it } }
+}
+
+/**
+ * The sheet's bind of a video (`fZ(LX/0B8n;Aweme)V` on 48.2.1): it calls its super first, and under
+ * TikTok's expand button experiment it runs the `(IZ)V` panel sizing again. TikTok sizes the panel
+ * when the sheet's video changes, so without that experiment a height switched on in settings only
+ * showed after a restart. Null when the class has no single such method.
+ */
+internal fun <M : Method> panelBind(methods: Iterable<M>, sizing: Method): M? = methods.singleOrNull { method ->
+    val code = method.implementation?.instructions?.toList().orEmpty()
+    method.returnType == "V" && method.parameterTypes.lastOrNull()?.toString() == AWEME &&
+        code.firstOrNull()?.let { it.opcode == Opcode.INVOKE_SUPER && it.getReference<MethodReference>()?.name == method.name } == true &&
+        code.any { it.panelSizingCall(sizing) != null }
+}
+
+/** This instruction's call of [sizing], or null. */
+internal fun Instruction.panelSizingCall(sizing: Method): MethodReference? =
+    getReference<MethodReference>()?.takeIf {
+        it.name == sizing.name && it.returnType == "V" && it.parameterTypes.map(CharSequence::toString) == listOf("I", "Z")
+    }
+
+/**
+ * Swaps each panel height [writes] puts on a view's layout params for the extension's answer,
+ * last first so the earlier indexes still hold. The second sizing pass writes its share over the
+ * full height and the input check shrinks it again later on (#261), so their writes get it, and so
+ * do the panel sizing's own (48.2.1).
+ */
+internal fun MutableMethod.keepPanelHeight(writes: List<Triple<Int, Int, Int>>) {
+    if (writes.isEmpty()) throw PatchException("$PATCH: $definingClass->$name writes no panel height")
+    for ((index, heightRegister, panelRegister) in writes.sortedByDescending { it.first }) {
+        if (heightRegister > 15 || panelRegister > 15) {
+            throw PatchException("$PATCH: $definingClass->$name panel registers out of reach")
+        }
+        addInstructions(
+            index,
+            """
+                invoke-static {v$panelRegister, v$heightRegister}, $EXTENSION->panelHeight(Landroid/view/View;I)I
+                move-result v$heightRegister
+            """,
+        )
+    }
+}
+
+/**
+ * Hooks one panel sizing method that reads the sheet mode at [modeRead]. The panel only asks for
+ * the tall height when the mode is above 0 (exactly 1 on 48.2.1), so the mode is lifted while the
+ * sheet is sized here; the register is the method's own scratch, written again before anything
+ * else reads it. 48.2.1 also fills the panel with the list only when the header anchor flag is set
+ * or the account has TikTok's expand button. Without either the list kept a fixed 430 dp and the
+ * comment box sat over a blank strip once the sheet was taller, so the flag reads set too, and the
+ * panel heights the method writes after the mode get the room in the same pass.
+ */
+internal fun MutableMethod.sizePanelHere(modeRead: Int) {
+    val register = (implementation!!.instructions.elementAt(modeRead) as OneRegisterInstruction).registerA
+    val flag = panelAnchorFlag(this, modeRead)
+    if (flag != null) {
+        val writes = panelHeightWrites(this, "Landroid/widget/FrameLayout\$LayoutParams;").filter { it.first > modeRead }
+        val landings = implementation!!.instructions.mapNotNull { (it as? BuilderOffsetInstruction)?.target?.location?.index }
+        if (writes.isEmpty() || writes.any { it.first in landings } || modeRead + 1 in landings) {
+            throw PatchException("$PATCH: $definingClass->$name sizes its panel some other way")
+        }
+        keepPanelHeight(writes)
+    } else {
+        println("[$PATCH] $name has no header anchor flag on this build.")
+    }
+    val lift = if (flag == null) "" else """
+        invoke-static/range {v$flag .. v$flag}, $EXTENSION->fillsPanel(I)I
+        move-result v$flag
+    """
+    addInstructions(
+        modeRead + 1,
+        """
+            invoke-static {v$register}, $EXTENSION->heightMode(I)I
+            move-result v$register
+        """ + lift,
+    )
+}
+
+/**
+ * Has the sheet's bind run the `(IZ)V` panel [sizing] again, with the arguments the sizing stored,
+ * while the sheet is sized here and once after, right after the bind's call to its super. The two
+ * locals it borrows are written again before the bind reads them.
+ */
+internal fun MutableMethod.resizePanelOnBind(sizing: Method) {
+    val (value, anchor) = panelSizingFields(sizing)
+        ?: throw PatchException("$PATCH: ${sizing.name} keeps no arguments to size the panel with again")
+    val call = implementation!!.instructions.firstNotNullOf { it.panelSizingCall(sizing) }
+    val parameterWords = parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
+    if (implementation!!.registerCount - parameterWords - 1 < 2) {
+        throw PatchException("$PATCH: $name has no two locals for the sizing's arguments")
+    }
+    addInstructionsWithLabels(
+        1,
+        """
+            invoke-static {}, $EXTENSION->resizeOnBind()Z
+            move-result v0
+            if-eqz v0, :tiktok
+            iget v0, p0, ${value.definingClass}->${value.name}:I
+            iget-boolean v1, p0, ${anchor.definingClass}->${anchor.name}:Z
+            invoke-virtual {p0, v0, v1}, ${call.definingClass}->${call.name}(IZ)V
+        """,
+        ExternalLabel("tiktok", getInstruction(1)),
+    )
+}
+
 internal fun sheetModeCall(height: Method): MethodReference =
     height.implementation?.instructions?.firstNotNullOfOrNull { instruction ->
         if (instruction.opcode != Opcode.INVOKE_STATIC) return@firstNotNullOfOrNull null
@@ -228,46 +383,28 @@ val commentSheetHeightPatch = bytecodePatch(
         // own scratch, written again before anything else reads it. 48.2.1 sizes the panel in both
         // shapes, nw0(IZ)V and nZ(Configuration)V, each reading the mode, so every one that reads
         // it is lifted (its large-screen rZ(Configuration)V reads none and stays as it is).
-        val panels = commentPanels(CommentPanelSizeFingerprint.classDef.methods)
+        val panelClass = CommentPanelSizeFingerprint.classDef
+        val panels = commentPanels(panelClass.methods)
             .mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
         if (panels.isEmpty()) {
             throw PatchException("$PATCH: ${CommentPanelSizeFingerprint.method.name} reads no sheet mode")
         }
-        for ((panel, modeRead) in panels) {
-            val register = (panel.implementation!!.instructions.elementAt(modeRead) as OneRegisterInstruction).registerA
-            panel.addInstructions(
-                modeRead + 1,
-                """
-                    invoke-static {v$register}, $EXTENSION->heightMode(I)I
-                    move-result v$register
-                """,
-            )
+        for ((panel, modeRead) in panels) panel.sizePanelHere(modeRead)
+
+        // TikTok runs the (IZ)V sizing again from the sheet's bind of a video only under its expand
+        // button experiment, so a height switched on in settings showed after a restart.
+        val sizing = panels.map { it.first }.singleOrNull { it.parameterTypes.map(CharSequence::toString) == listOf("I", "Z") }
+        val bind = sizing?.let { panelBind(panelClass.methods, it) }
+        if (sizing == null || bind == null) {
+            println("[$PATCH] No sheet bind that sizes the panel on this build.")
+        } else {
+            bind.resizePanelOnBind(sizing)
         }
 
-        // The second sizing pass writes its share over that height, so the height it writes is
-        // swapped for the room between the system bars while the switch is on (#261). The panel
-        // is the view whose layout params get the height.
-        // The input check shrinks it again later on, so both of its writes get the same swap.
-        // Writes are hooked last first so the earlier indexes still hold.
-        fun keepPanelHeight(method: MutableMethod, writes: List<Triple<Int, Int, Int>>) {
-            if (writes.isEmpty()) throw PatchException("$PATCH: ${method.definingClass}->${method.name} writes no panel height")
-            for ((index, heightRegister, panelRegister) in writes.sortedByDescending { it.first }) {
-                if (heightRegister > 15 || panelRegister > 15) {
-                    throw PatchException("$PATCH: ${method.definingClass}->${method.name} panel registers out of reach")
-                }
-                method.addInstructions(
-                    index,
-                    """
-                        invoke-static {v$panelRegister, v$heightRegister}, $EXTENSION->panelHeight(Landroid/view/View;I)I
-                        move-result v$heightRegister
-                    """,
-                )
-            }
-        }
         val resize = CommentPanelResizeFingerprint.method
-        keepPanelHeight(resize, panelHeightWrites(resize, "Landroid/widget/FrameLayout\$LayoutParams;").take(1))
+        resize.keepPanelHeight(panelHeightWrites(resize, "Landroid/widget/FrameLayout\$LayoutParams;").take(1))
         val inputCheck = CommentInputCheckFingerprint.method
-        keepPanelHeight(inputCheck, panelHeightWrites(inputCheck, "Landroid/view/ViewGroup\$LayoutParams;"))
+        inputCheck.keepPanelHeight(panelHeightWrites(inputCheck, "Landroid/view/ViewGroup\$LayoutParams;"))
 
         // TikTok lays a search icon over the shrunken video while comments are open. At full
         // height there is no video above the sheet, so the icon sat on its close button (#435).

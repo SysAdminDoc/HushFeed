@@ -95,6 +95,56 @@ public class CommentSheetHeightTest {
     }
 
     /**
+     * The S22 on 48.2.1: with the switch on, the sheet's top went up to the status bar while the
+     * list kept a fixed 430 dp and the comment box sat over a blank strip, since the panel fills
+     * with the list only under its header anchor flag. Sized here, the flag reads set.
+     */
+    @Test public void aSheetSizedHereFillsItsPanelWithTheList() throws Exception {
+        java.lang.reflect.Method fills = CommentSheetHeight.class.getMethod("fillsPanel", int.class);
+        assertEquals("off, TikTok's flag stands", 0, fills.invoke(null, 0));
+        assertEquals(1, fills.invoke(null, 1));
+        Settings.COMMENTS_FULL_HEIGHT.save(true);
+        assertEquals(1, fills.invoke(null, 0));
+        assertEquals(1, fills.invoke(null, 1));
+        Settings.COMMENTS_FULL_HEIGHT.save(false);
+        Settings.COMMENT_SHEET_HEIGHT.save("50");
+        assertEquals("a picked height fills the panel too", 1, fills.invoke(null, 0));
+        PausedProcess.set(true);
+        assertEquals("paused, TikTok's flag stands", 0, fills.invoke(null, 0));
+    }
+
+    /**
+     * The S22 on 48.2.1: a height switched on in settings only showed after a restart, since
+     * TikTok sizes the panel again on a new video only under its expand button experiment. The
+     * bind sizes it again while the sheet is sized here, and once more after, so TikTok's own
+     * height comes back on the next open too.
+     */
+    @Test public void aHeightSwitchedInSettingsShowsOnTheNextOpen() throws Exception {
+        java.lang.reflect.Method again = CommentSheetHeight.class.getMethod("resizeOnBind");
+        try {
+            again.invoke(null);
+            assertEquals("off, the bind leaves TikTok's sizing alone", false, again.invoke(null));
+            Settings.COMMENTS_FULL_HEIGHT.save(true);
+            assertEquals(true, again.invoke(null));
+            assertEquals("every bind while it's on", true, again.invoke(null));
+            Settings.COMMENTS_FULL_HEIGHT.save(false);
+            assertEquals("the first bind after it goes off gives TikTok's height back", true, again.invoke(null));
+            assertEquals(false, again.invoke(null));
+            Settings.COMMENT_SHEET_HEIGHT.save("70");
+            assertEquals("a picked height", true, again.invoke(null));
+            PausedProcess.set(true);
+            assertEquals("paused, one more for TikTok's height", true, again.invoke(null));
+            assertEquals(false, again.invoke(null));
+        } finally {
+            PausedProcess.set(false);
+            Settings.COMMENTS_FULL_HEIGHT.resetToDefault();
+            Settings.COMMENT_SHEET_HEIGHT.resetToDefault();
+            again.invoke(null);
+            again.invoke(null);
+        }
+    }
+
+    /**
      * The room from the bottom of the activity's content view up to the status bar, measured
      * here from where the content sits in the window.
      */

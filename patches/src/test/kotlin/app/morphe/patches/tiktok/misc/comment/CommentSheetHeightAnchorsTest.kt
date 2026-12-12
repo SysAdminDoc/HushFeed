@@ -1,23 +1,33 @@
 package app.morphe.patches.tiktok.misc.comment
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
+import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import java.io.File
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+
+private const val SHEET_EXTENSION = "Lapp/morphe/extension/tiktok/comment/CommentSheetHeight;"
+private const val PANEL_PARAMS = "Landroid/widget/FrameLayout\$LayoutParams;"
 
 /**
  * Open the comments at full height (#191), held to every declared build: the sheet's height
@@ -164,10 +174,135 @@ class CommentSheetHeightAnchorsTest {
         )
         assertTrue(
             "the input check keeps its share (#261)",
-            source.contains("keepPanelHeight(inputCheck, "),
+            source.contains("inputCheck.keepPanelHeight("),
         )
         assertTrue("the row's flag is not set", source.contains("SettingsStatus;->enableCommentsFullHeight()V"))
     }
+
+    /**
+     * The S22 on 48.2.1 (pass g): with the switch on, the sheet's top went up to the status bar
+     * while the list still ended about 1470 and the comment box sat at 1496 to 1620 over a blank
+     * strip, and a switch set in settings only showed after a restart. Each panel sizing that reads
+     * the mode now has its header anchor flag read set while the sheet is sized here, so the list
+     * fills the panel by weight, its panel heights after the mode take the room in the same pass,
+     * and the sheet's bind of a video runs the (IZ)V sizing again.
+     */
+    @Test
+    fun `the list fills the taller panel in the same pass, and the bind sizes it again`() {
+        Fixtures.forEachDeclared { apk ->
+            val methods = methodsOf(apk).toList()
+            val height = methods.single { (classDef, method) -> CommentSheetHeightFingerprint.takes(method, classDef) }.second
+            val mode = sheetModeCall(height)
+            val panelClass = methods.first { (classDef, method) -> CommentPanelSizeFingerprint.takes(method, classDef) }.first
+            val reading = commentPanels(panelClass.methods).mapNotNull { panel -> panelModeRead(panel, mode)?.let { panel to it } }
+            assertEquals("${apk.name}: panels reading the mode ${reading.map { it.first.name }}", 2, reading.size)
+
+            for ((native, modeRead) in reading) {
+                val name = "${apk.name}: ${native.name}"
+                val flag = panelAnchorFlag(native, modeRead)
+                assertNotNull("$name has no header anchor flag", flag)
+                val before = native.implementation!!.instructions.toList()
+                val writes = panelHeightWrites(native, PANEL_PARAMS).filter { it.first > modeRead }
+                assertEquals("$name writes ${writes.size} panel heights after the mode", 2, writes.size)
+
+                val hooked = MutableMethod(native)
+                val landings = hooked.implementation!!.instructions.mapNotNull { (it as? BuilderOffsetInstruction)?.target?.location?.index }
+                hooked.sizePanelHere(modeRead)
+                val after = hooked.implementation!!.instructions.toList()
+
+                assertEquals("$name: the mode lift", "heightMode", after[modeRead + 1].getReference<MethodReference>()?.name)
+                assertEquals(Opcode.MOVE_RESULT, after[modeRead + 2].opcode)
+                val lift = after[modeRead + 3]
+                assertEquals("$name: the flag lift", Opcode.INVOKE_STATIC_RANGE, lift.opcode)
+                assertEquals(SHEET_EXTENSION, lift.getReference<MethodReference>()?.definingClass)
+                assertEquals("fillsPanel", lift.getReference<MethodReference>()?.name)
+                assertEquals(listOf("I"), lift.getReference<MethodReference>()!!.parameterTypes.map { it.toString() })
+                assertEquals(flag, (lift as RegisterRangeInstruction).startRegister)
+                assertEquals(Opcode.MOVE_RESULT, after[modeRead + 4].opcode)
+                assertEquals(flag, (after[modeRead + 4] as OneRegisterInstruction).registerA)
+
+                // Every panel height written after the mode is the extension's answer for that panel.
+                val hookedWrites = after.withIndex().filter { (index, instruction) ->
+                    index > modeRead && instruction.opcode == Opcode.IPUT && instruction.getReference<FieldReference>()?.let { field ->
+                        field.definingClass == PANEL_PARAMS && field.name == "height"
+                    } == true
+                }
+                assertEquals(2, hookedWrites.size)
+                for ((index, write) in hookedWrites) {
+                    val call = after[index - 2]
+                    assertEquals("$name: a panel height skips the room", "panelHeight", call.getReference<MethodReference>()?.name)
+                    val heightRegister = (write as TwoRegisterInstruction).registerA
+                    assertEquals(heightRegister, (call as FiveRegisterInstruction).registerD)
+                    assertEquals(heightRegister, (after[index - 1] as OneRegisterInstruction).registerA)
+                    assertTrue("$name: the panel isn't the view whose params get the height", writes.any { it.third == call.registerC })
+                }
+
+                assertEquals(
+                    "$name: everything else is TikTok's, in its own order",
+                    before.filter { it.opcode != Opcode.NOP }.map { it.opcode.kind() },
+                    after.filterIndexed { index, _ -> index !in modeRead + 1..modeRead + 4 && hookedWrites.none { index == it.index - 1 || index == it.index - 2 } }
+                        .filter { it.opcode != Opcode.NOP }.map { it.opcode.kind() },
+                )
+                val inserted = listOf(modeRead + 1, modeRead + 1) + writes.flatMap { listOf(it.first, it.first) } +
+                    listOf(modeRead + 1, modeRead + 1)
+                assertEquals(
+                    "$name: every jump still lands on the instruction it did",
+                    landings.map { landing -> landing + inserted.count { it <= landing } },
+                    hooked.implementation!!.instructions.mapNotNull { (it as? BuilderOffsetInstruction)?.target?.location?.index },
+                )
+            }
+
+            // The bind: super first, then TikTok's own code, which writes v0 and v1 before reading them.
+            val sizing = reading.map { it.first }.single { it.parameterTypes.map(CharSequence::toString) == listOf("I", "Z") }
+            val bind = panelBind(panelClass.methods, sizing)
+            assertNotNull("${apk.name}: no sheet bind runs ${sizing.name}", bind)
+            val stock = bind!!.implementation!!.instructions.toList()
+            for (local in 0..1) {
+                val firstUse = (1 until stock.size).first { local in registersNamed(stock[it]) }
+                val use = stock[firstUse]
+                assertTrue(
+                    "${apk.name}: ${bind.name} reads v$local at $firstUse before writing it",
+                    use.opcode.setsRegister() && (use as OneRegisterInstruction).registerA == local &&
+                        local !in registersNamed(use).drop(1),
+                )
+            }
+            val stored = panelSizingFields(sizing)
+            assertNotNull("${apk.name}: ${sizing.name} stores no arguments", stored)
+
+            val hookedBind = MutableMethod(bind)
+            hookedBind.resizePanelOnBind(sizing)
+            val code = hookedBind.implementation!!.instructions.toList()
+            assertEquals(Opcode.INVOKE_SUPER, code[0].opcode)
+            assertEquals("resizeOnBind", code[1].getReference<MethodReference>()?.name)
+            assertEquals(SHEET_EXTENSION, code[1].getReference<MethodReference>()?.definingClass)
+            assertEquals(Opcode.MOVE_RESULT, code[2].opcode)
+            assertEquals(Opcode.IF_EQZ, code[3].opcode)
+            assertEquals("${apk.name}: the skip lands on TikTok's own next instruction", 7, (code[3] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(stock[1].opcode, code[7].opcode)
+            assertEquals(stored!!.first, code[4].getReference<FieldReference>())
+            assertEquals(Opcode.IGET, code[4].opcode)
+            assertEquals(stored.second, code[5].getReference<FieldReference>())
+            assertEquals(Opcode.IGET_BOOLEAN, code[5].opcode)
+            val again = code[6].getReference<MethodReference>()!!
+            assertEquals(sizing.name, again.name)
+            assertEquals(listOf(hookedBind.implementation!!.registerCount - hookedBind.parameterTypes.size - 1, 0, 1), registersNamed(code[6]))
+        }
+    }
+
+    /** The registers an instruction names, the one it writes first where it writes one. */
+    private fun registersNamed(instruction: Instruction): List<Int> = when (instruction) {
+        is RegisterRangeInstruction -> (instruction.startRegister until instruction.startRegister + instruction.registerCount).toList()
+        is FiveRegisterInstruction -> listOf(
+            instruction.registerC, instruction.registerD, instruction.registerE, instruction.registerF, instruction.registerG,
+        ).take(instruction.registerCount)
+        is ThreeRegisterInstruction -> listOf(instruction.registerA, instruction.registerB, instruction.registerC)
+        is TwoRegisterInstruction -> listOf(instruction.registerA, instruction.registerB)
+        is OneRegisterInstruction -> listOf(instruction.registerA)
+        else -> emptyList()
+    }
+
+    /** GOTO_16 and GOTO_32 read as GOTO: an insert can push a plain goto past its reach. */
+    private fun Opcode.kind(): Opcode = if (this == Opcode.GOTO_16 || this == Opcode.GOTO_32) Opcode.GOTO else this
 
     private fun methodsOf(apk: File): Sequence<Pair<ClassDef, Method>> {
         val byType = HashMap<String, ClassDef>()

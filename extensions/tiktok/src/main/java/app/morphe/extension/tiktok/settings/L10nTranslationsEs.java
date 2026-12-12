@@ -15,7 +15,7 @@ final class L10nTranslationsEs {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6982);
+        Map<String, String> table = new HashMap<>(6986);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6470,11 +6470,15 @@ final class L10nTranslationsEs {
                 "TikTok la leyó, pero la sustitución no se pudo aplicar. Restablécela y guárdala de nuevo.");
         table.put("TikTok red",
                 "Rojo de TikTok");
-        table.put("TikTok refused the follow with code %1$s",
-                "TikTok rechazó el seguimiento, código %1$s");
+        table.put("TikTok refused the comment with code %1$s",
+                "TikTok rechazó el comentario con el código %1$s");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("TikTok refused the comment: %1$s",
+                "TikTok rechazó el comentario: %1$s");
+        table.put("TikTok refused the follow with code %1$s",
+                "TikTok rechazó el seguimiento, código %1$s");
         table.put("TikTok refused the follow: %1$s",
                 "TikTok rechazó el seguimiento: %1$s");
         table.put("TikTok refused the like with code %1$s",
@@ -6591,13 +6595,13 @@ final class L10nTranslationsEs {
                 "Hoy: %1$d minutos");
         table.put("Today: %1$d video",
                 "Hoy: %1$d vídeo");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Today: %1$d videos",
                 "Hoy: %1$d vídeos");
         table.put("Too late to put the saved videos back",
                 "Ya es tarde para recuperar los vídeos guardados");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Too many saves running. Try again soon.",
                 "Demasiados guardados en curso. Reintenta pronto.");
         table.put("Top",
@@ -6714,13 +6718,13 @@ final class L10nTranslationsEs {
                 "Tamaño de la interfaz");
         table.put("Unavailable",
                 "No disponible");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved video",
                 "Vídeo guardado no disponible");
         table.put("Unavailable saved videos",
                 "Vídeos guardados no disponibles");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved videos cleared",
                 "Vídeos no disponibles borrados");
         table.put("Unavailable since %1$s",
@@ -6837,13 +6841,13 @@ final class L10nTranslationsEs {
                 "Usar este formato de fecha en todas partes");
         table.put("Use this phone's own IDs",
                 "Usar los ID propios de este teléfono");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("Use translation",
                 "Usar traducción");
         table.put("Use up to 40 letters and numbers. Spaces, dots, dashes and brackets are fine too.",
                 "Usa hasta 40 letras y números. Los espacios, puntos, guiones y paréntesis también valen.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("Use value",
                 "Usar el valor");
         table.put("Use your own offline videos limit",
@@ -6960,13 +6964,13 @@ final class L10nTranslationsEs {
                 "Espera un poco antes de otro me gusta o seguimiento");
         table.put("Wait before hiding the controls.",
                 "Esperar antes de ocultar los controles.");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("Wait between likes and follows",
                 "Espera entre me gusta y seguimientos");
         table.put("Wait for loading to finish",
                 "Espera a que termine la carga");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("Waiting for Wi-Fi",
                 "Esperando Wi-Fi");
         table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
@@ -7083,13 +7087,13 @@ final class L10nTranslationsEs {
                 "Con el interruptor de arriba activado, el video se recorta hasta llenar una pantalla alta como la exterior de un teléfono plegable. Una más cuadrada, como la grande al abrirlo, sigue mostrando el video completo.");
         table.put("Word rules only, not every feed filter:",
                 "Solo reglas de palabras, no todos los filtros del feed:");
+    }
+
+    private static void fill57(Map<String, String> table) {
         table.put("Words, countries and languages",
                 "Palabras, países e idiomas");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Picks audio or video when the save button sends it a link.",
                 "Solo funciona con YTDLnis (com.deniscerri.ytdl). Elige audio o video cuando el botón de guardar le envía un enlace.");
-    }
-
-    private static void fill57(Map<String, String> table) {
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Solo funciona con YTDLnis (com.deniscerri.ytdl). Inicia la descarga en segundo plano sin mostrar su tarjeta de descarga.");
         table.put("Write grid dates the way TikTok does",
@@ -7206,13 +7210,13 @@ final class L10nTranslationsEs {
                 "reproducción automática autoplay");
         table.put("collapsed",
                 "Contraído");
+    }
+
+    private static void fill58(Map<String, String> table) {
         table.put("debug debugging logs logging",
                 "depurar depuración registros logs");
         table.put("dialog popup greeting",
                 "diálogo ventana emergente saludo");
-    }
-
-    private static void fill58(Map<String, String> table) {
         table.put("download button",
                 "botón de descarga descargar");
         table.put("expanded",

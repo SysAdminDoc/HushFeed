@@ -3118,6 +3118,8 @@ TikTok opens a Share to sheet a few seconds after it saves a video. This stops i
 TikTok read it,TikTok read it
 "TikTok read it, but the override couldn't be applied. Reset it and save it again.","TikTok read it, but the override couldn't be applied. Reset it and save it again."
 TikTok red,TikTok red
+TikTok refused the comment with code %1$s,TikTok refused the comment with code %1$s
+TikTok refused the comment: %1$s,TikTok refused the comment: %1$s
 TikTok refused the follow with code %1$s,TikTok refused the follow with code %1$s
 TikTok refused the follow: %1$s,TikTok refused the follow: %1$s
 TikTok refused the like with code %1$s,TikTok refused the like with code %1$s

@@ -19,8 +19,8 @@ import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
 
 /**
- * What TikTok answered the last follow, like and sign-in step, in plain words, in the exported
- * report.
+ * What TikTok answered the last follow, like, comment and sign-in step, in plain words, in the
+ * exported report.
  *
  * <p>A follow TikTok takes and then undoes looks on screen like one that worked, and so does a
  * like it drops later (#579, Discussion 553). The answers are read for the refusal notices
@@ -29,8 +29,10 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  * known from a later profile read of the same account, which the follow probe makes while
  * logging is on. A sign-in step TikTok turns down says why only in its answer (error 7, "maximum
  * number of attempts", on a code it won't send, #455), so the last refusal is kept apart from
- * the last answer. No account id, video id, phone number, email or typed text is kept, and
- * nothing from a sign-in answer TikTok accepted.
+ * the last answer. A comment that won't post shows only "Tap to retry" (#654, #662), so the last
+ * answer to a comment is kept too, or the kind of failure when the call never got one. No account
+ * id, video id, phone number, email or typed text is kept, and nothing from a sign-in answer
+ * TikTok accepted.
  */
 final class TikTokAnswers implements LogBufferManager.ReportSection {
     static final String TITLE = "WHAT TIKTOK ANSWERED";
@@ -49,6 +51,10 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     private String lastSignInRefusal;
     private int signInsAccepted;
     private int signInsRefused;
+    private String lastComment;
+    private int commentsAccepted;
+    private int commentsRefused;
+    private int commentsFailed;
 
     private static final class Follow {
         final FollowDiagnostics.FollowRequestContext context;
@@ -83,6 +89,8 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
             likesAccepted = likesRefused = 0;
             lastSignIn = lastSignInRefusal = null;
             signInsAccepted = signInsRefused = 0;
+            lastComment = null;
+            commentsAccepted = commentsRefused = commentsFailed = 0;
         }
     }
 
@@ -181,6 +189,52 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
             lastLike = line.toString();
             if (refused) likesRefused++;
             else if (!failed) likesAccepted++;
+        }
+    }
+
+    /**
+     * The answer to a comment's publish call: whether TikTok took it, the code and message it
+     * gave, and whether a risk check was hidden just before. An answer with no status code isn't
+     * counted either way.
+     */
+    void comment(FollowVerdict verdict, String httpCode, boolean refused, boolean riskCheckHidden) {
+        long now = System.currentTimeMillis();
+        boolean failed = !refused && httpCode != null && httpCode.matches("[0-9]{3}") && httpCode.charAt(0) != '2';
+        boolean unread = !refused && !failed && FollowVerdict.UNKNOWN.equals(verdict.statusCode);
+        StringBuilder line = new StringBuilder("comment: ");
+        if (refused) {
+            line.append("TikTok refused it at ").append(clock(now))
+                    .append(" (status_code ").append(verdict.statusCode);
+            if (!FollowVerdict.UNKNOWN.equals(verdict.statusMsg)) line.append(": ").append(verdict.statusMsg);
+            line.append(')');
+        } else if (failed) {
+            line.append("the request failed at ").append(clock(now)).append(" (HTTP ").append(httpCode).append(')');
+        } else if (unread) {
+            line.append("TikTok answered at ").append(clock(now)).append(" in a form this report doesn't read");
+        } else {
+            line.append("TikTok accepted it at ").append(clock(now))
+                    .append(" (status_code ").append(verdict.statusCode).append(')');
+        }
+        if (riskCheckHidden) line.append(", a risk check was hidden just before");
+        line.append(", ").append(hushfeedState());
+        synchronized (lock) {
+            lastComment = line.toString();
+            if (refused) commentsRefused++;
+            else if (failed) commentsFailed++;
+            else if (!unread) commentsAccepted++;
+        }
+    }
+
+    /** A comment's publish call that ended in an error before TikTok's answer could be read. */
+    void commentFailed(String failure, boolean riskCheckHidden) {
+        long now = System.currentTimeMillis();
+        StringBuilder line = new StringBuilder("comment: the request got no answer at ").append(clock(now))
+                .append(" (").append(failure).append(')');
+        if (riskCheckHidden) line.append(", a risk check was hidden just before");
+        line.append(", ").append(hushfeedState());
+        synchronized (lock) {
+            lastComment = line.toString();
+            commentsFailed++;
         }
     }
 
@@ -287,8 +341,8 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         // The two counts Count my likes and follows keeps, numbers only (#619).
         String counted = app.morphe.extension.tiktok.interaction.LikeFollowCount.reportLine();
         synchronized (lock) {
-            if (lastFollow == null && lastLike == null && lastSignIn == null && puzzle.isEmpty()
-                    && counted == null) return lines;
+            if (lastFollow == null && lastLike == null && lastComment == null && lastSignIn == null
+                    && puzzle.isEmpty() && counted == null) return lines;
             if (counted != null) lines.add(counted);
             if (lastFollow != null) {
                 lines.add(lastFollow.line);
@@ -304,6 +358,11 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
                 lines.add(lastLike);
                 lines.add("likes since TikTok started: " + likesAccepted + " accepted, "
                         + likesRefused + " refused");
+            }
+            if (lastComment != null) {
+                lines.add(lastComment);
+                lines.add("comments since TikTok started: " + commentsAccepted + " accepted, "
+                        + commentsRefused + " refused, " + commentsFailed + " failed");
             }
             if (lastSignIn != null) {
                 lines.add(lastSignIn);

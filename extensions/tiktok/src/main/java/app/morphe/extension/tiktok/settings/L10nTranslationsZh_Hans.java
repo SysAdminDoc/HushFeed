@@ -15,7 +15,7 @@ final class L10nTranslationsZh_Hans {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6982);
+        Map<String, String> table = new HashMap<>(6986);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6470,11 +6470,15 @@ final class L10nTranslationsZh_Hans {
                 "TikTok 读取它，但无法应用覆盖。重置并再次保存.");
         table.put("TikTok red",
                 "TikTok 红");
-        table.put("TikTok refused the follow with code %1$s",
-                "TikTok 拒绝了关注，代码 %1$s");
+        table.put("TikTok refused the comment with code %1$s",
+                "TikTok 拒绝了评论，代码 %1$s");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("TikTok refused the comment: %1$s",
+                "TikTok 拒绝了评论：%1$s");
+        table.put("TikTok refused the follow with code %1$s",
+                "TikTok 拒绝了关注，代码 %1$s");
         table.put("TikTok refused the follow: %1$s",
                 "TikTok 拒绝了关注：%1$s");
         table.put("TikTok refused the like with code %1$s",
@@ -6591,13 +6595,13 @@ final class L10nTranslationsZh_Hans {
                 "今天：%1$d 分钟");
         table.put("Today: %1$d video",
                 "今天：%1$d 视频");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Today: %1$d videos",
                 "今天：%1$d 视频");
         table.put("Too late to put the saved videos back",
                 "为时已晚，无法恢复已保存的视频");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Too many saves running. Try again soon.",
                 "同时保存过多，请稍后再试.");
         table.put("Top",
@@ -6714,13 +6718,13 @@ final class L10nTranslationsZh_Hans {
                 "界面大小");
         table.put("Unavailable",
                 "不可用");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved video",
                 "不可用的收藏视频");
         table.put("Unavailable saved videos",
                 "不可用的收藏视频");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved videos cleared",
                 "不可用的收藏视频已清除");
         table.put("Unavailable since %1$s",
@@ -6837,13 +6841,13 @@ final class L10nTranslationsZh_Hans {
                 "在所有地方使用此日期格式");
         table.put("Use this phone's own IDs",
                 "使用这部手机自己的 ID");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("Use translation",
                 "使用翻译");
         table.put("Use up to 40 letters and numbers. Spaces, dots, dashes and brackets are fine too.",
                 "最多使用 40 个字母和数字。空格、点、短横线和括号也可以.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("Use value",
                 "使用价值");
         table.put("Use your own offline videos limit",
@@ -6960,13 +6964,13 @@ final class L10nTranslationsZh_Hans {
                 "请稍等片刻再点赞或关注");
         table.put("Wait before hiding the controls.",
                 "隐藏控件之前请等待.");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("Wait between likes and follows",
                 "点赞和关注之间的等待时间");
         table.put("Wait for loading to finish",
                 "等待加载完成");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("Waiting for Wi-Fi",
                 "正在等待 Wi-Fi");
         table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
@@ -7083,13 +7087,13 @@ final class L10nTranslationsZh_Hans {
                 "开启上面的开关后，视频会被裁剪以铺满折叠手机外屏这类较高的屏幕。接近方形的屏幕，比如展开后的大屏幕，仍会显示完整视频.");
         table.put("Word rules only, not every feed filter:",
                 "仅单词规则，并非每个信息流过滤器:");
+    }
+
+    private static void fill57(Map<String, String> table) {
         table.put("Words, countries and languages",
                 "单词、国家和语言");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Picks audio or video when the save button sends it a link.",
                 "仅适用于 YTDLnis (com.deniscerri.ytdl)。当保存按钮向其发送链接时选择音频或视频.");
-    }
-
-    private static void fill57(Map<String, String> table) {
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "仅适用于 YTDLnis (com.deniscerri.ytdl)。在后台开始下载，而不显示其下载卡.");
         table.put("Write grid dates the way TikTok does",
@@ -7206,13 +7210,13 @@ final class L10nTranslationsZh_Hans {
                 "自动播放");
         table.put("collapsed",
                 "崩溃了");
+    }
+
+    private static void fill58(Map<String, String> table) {
         table.put("debug debugging logs logging",
                 "调试调试日志记录");
         table.put("dialog popup greeting",
                 "对话框 弹窗 问候");
-    }
-
-    private static void fill58(Map<String, String> table) {
         table.put("download button",
                 "下载按钮 下载");
         table.put("expanded",

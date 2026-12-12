@@ -15,7 +15,7 @@ final class L10nTranslationsBg {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6982);
+        Map<String, String> table = new HashMap<>(6986);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6470,11 +6470,15 @@ final class L10nTranslationsBg {
                 "TikTok го прочете, но замяната не можа да се приложи. Нулирай я и я запази отново.");
         table.put("TikTok red",
                 "Червеното на TikTok");
-        table.put("TikTok refused the follow with code %1$s",
-                "TikTok отказа следването с код %1$s");
+        table.put("TikTok refused the comment with code %1$s",
+                "TikTok отказа коментара с код %1$s");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("TikTok refused the comment: %1$s",
+                "TikTok отказа коментара: %1$s");
+        table.put("TikTok refused the follow with code %1$s",
+                "TikTok отказа следването с код %1$s");
         table.put("TikTok refused the follow: %1$s",
                 "TikTok отказа следването: %1$s");
         table.put("TikTok refused the like with code %1$s",
@@ -6591,13 +6595,13 @@ final class L10nTranslationsBg {
                 "Днес: %1$d минути");
         table.put("Today: %1$d video",
                 "Днес: %1$d видео");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Today: %1$d videos",
                 "Днес: %1$d видеа");
         table.put("Too late to put the saved videos back",
                 "Твърде късно е за връщане на запазените видеа");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Too many saves running. Try again soon.",
                 "Твърде много запазвания. Опитай пак скоро.");
         table.put("Top",
@@ -6714,13 +6718,13 @@ final class L10nTranslationsBg {
                 "Размер на интерфейса");
         table.put("Unavailable",
                 "Не е налично");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved video",
                 "Неналично запазено видео");
         table.put("Unavailable saved videos",
                 "Неналични запазени видеа");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved videos cleared",
                 "Неналичните видеа са изчистени");
         table.put("Unavailable since %1$s",
@@ -6837,13 +6841,13 @@ final class L10nTranslationsBg {
                 "Използване на този формат на датата навсякъде");
         table.put("Use this phone's own IDs",
                 "Използване на собствените ID на телефона");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("Use translation",
                 "Използвай превода");
         table.put("Use up to 40 letters and numbers. Spaces, dots, dashes and brackets are fine too.",
                 "Използвай до 40 букви и цифри. Интервали, точки, тирета и скоби също са наред.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("Use value",
                 "Използвай стойността");
         table.put("Use your own offline videos limit",
@@ -6960,13 +6964,13 @@ final class L10nTranslationsBg {
                 "Изчакай малко преди следващото");
         table.put("Wait before hiding the controls.",
                 "Колко да се изчака, преди контролите да се скрият.");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("Wait between likes and follows",
                 "Изчакване между харесвания и следвания");
         table.put("Wait for loading to finish",
                 "Изчакай зареждането да приключи");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("Waiting for Wi-Fi",
                 "Изчаква се Wi-Fi");
         table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
@@ -7083,13 +7087,13 @@ final class L10nTranslationsBg {
                 "Когато превключвателят по-горе е включен, видеото се изрязва, за да запълни висок екран, като външния екран на сгъваем телефон. На по-квадратен екран, като големия екран в отворено положение, пак се показва цялото видео.");
         table.put("Word rules only, not every feed filter:",
                 "Само правилата за думи, не всички филтри на лентата:");
+    }
+
+    private static void fill57(Map<String, String> table) {
         table.put("Words, countries and languages",
                 "Думи, държави и езици");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Picks audio or video when the save button sends it a link.",
                 "Работи само с YTDLnis (com.deniscerri.ytdl). Избира аудио или видео, когато бутонът за запазване му изпрати връзка.");
-    }
-
-    private static void fill57(Map<String, String> table) {
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Работи само с YTDLnis (com.deniscerri.ytdl). Стартира изтеглянето на заден план, без да показва картата му за изтегляне.");
         table.put("Write grid dates the way TikTok does",
@@ -7206,13 +7210,13 @@ final class L10nTranslationsBg {
                 "автоматично възпроизвеждане автопускане autoplay");
         table.put("collapsed",
                 "свито");
+    }
+
+    private static void fill58(Map<String, String> table) {
         table.put("debug debugging logs logging",
                 "дебъг дебъгване отстраняване грешки логове лог журнал регистриране диагностика debug logs logging");
         table.put("dialog popup greeting",
                 "диалог изскачащ прозорец поздрав");
-    }
-
-    private static void fill58(Map<String, String> table) {
         table.put("download button",
                 "бутон за изтегляне");
         table.put("expanded",

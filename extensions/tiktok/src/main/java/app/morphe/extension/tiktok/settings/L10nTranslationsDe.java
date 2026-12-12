@@ -15,7 +15,7 @@ final class L10nTranslationsDe {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(6982);
+        Map<String, String> table = new HashMap<>(6986);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -6470,11 +6470,15 @@ final class L10nTranslationsDe {
                 "TikTok hat sie gelesen, aber die Überschreibung ließ sich nicht anwenden. Setze sie zurück und speichere sie noch einmal.");
         table.put("TikTok red",
                 "TikTok-Rot");
-        table.put("TikTok refused the follow with code %1$s",
-                "TikTok hat das Folgen mit Code %1$s abgelehnt");
+        table.put("TikTok refused the comment with code %1$s",
+                "TikTok hat den Kommentar mit Code %1$s abgelehnt");
     }
 
     private static void fill52(Map<String, String> table) {
+        table.put("TikTok refused the comment: %1$s",
+                "TikTok hat den Kommentar abgelehnt: %1$s");
+        table.put("TikTok refused the follow with code %1$s",
+                "TikTok hat das Folgen mit Code %1$s abgelehnt");
         table.put("TikTok refused the follow: %1$s",
                 "TikTok hat das Folgen abgelehnt: %1$s");
         table.put("TikTok refused the like with code %1$s",
@@ -6591,13 +6595,13 @@ final class L10nTranslationsDe {
                 "Heute: %1$d Minuten");
         table.put("Today: %1$d video",
                 "Heute: %1$d Video");
+    }
+
+    private static void fill53(Map<String, String> table) {
         table.put("Today: %1$d videos",
                 "Heute: %1$d Videos");
         table.put("Too late to put the saved videos back",
                 "Zu spät, um die gespeicherten Videos zurückzuholen");
-    }
-
-    private static void fill53(Map<String, String> table) {
         table.put("Too many saves running. Try again soon.",
                 "Zu viele Speichervorgänge. Versuch es gleich nochmal.");
         table.put("Top",
@@ -6714,13 +6718,13 @@ final class L10nTranslationsDe {
                 "Oberflächengröße");
         table.put("Unavailable",
                 "Nicht verfügbar");
+    }
+
+    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved video",
                 "Nicht verfügbares gespeichertes Video");
         table.put("Unavailable saved videos",
                 "Nicht verfügbare gespeicherte Videos");
-    }
-
-    private static void fill54(Map<String, String> table) {
         table.put("Unavailable saved videos cleared",
                 "Nicht verfügbare Videos geleert");
         table.put("Unavailable since %1$s",
@@ -6837,13 +6841,13 @@ final class L10nTranslationsDe {
                 "Dieses Datumsformat überall verwenden");
         table.put("Use this phone's own IDs",
                 "Eigene IDs dieses Telefons verwenden");
+    }
+
+    private static void fill55(Map<String, String> table) {
         table.put("Use translation",
                 "Übersetzung verwenden");
         table.put("Use up to 40 letters and numbers. Spaces, dots, dashes and brackets are fine too.",
                 "Bis zu 40 Buchstaben und Ziffern. Leerzeichen, Punkte, Bindestriche und Klammern gehen auch.");
-    }
-
-    private static void fill55(Map<String, String> table) {
         table.put("Use value",
                 "Wert verwenden");
         table.put("Use your own offline videos limit",
@@ -6960,13 +6964,13 @@ final class L10nTranslationsDe {
                 "Warte kurz vor dem nächsten Like oder Folgen");
         table.put("Wait before hiding the controls.",
                 "Wartezeit, bevor die Bedienelemente ausgeblendet werden.");
+    }
+
+    private static void fill56(Map<String, String> table) {
         table.put("Wait between likes and follows",
                 "Wartezeit zwischen Likes und Follows");
         table.put("Wait for loading to finish",
                 "Warte, bis das Laden abgeschlossen ist");
-    }
-
-    private static void fill56(Map<String, String> table) {
         table.put("Waiting for Wi-Fi",
                 "Wartet auf WLAN");
         table.put("Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.",
@@ -7083,13 +7087,13 @@ final class L10nTranslationsDe {
                 "Ist der Schalter darüber an, wird das Video auf einem hohen Bildschirm wie dem Außenbildschirm eines faltbaren Handys zugeschnitten, bis es ihn füllt. Ein quadratischerer, wie der große Bildschirm aufgeklappt, zeigt weiter das ganze Video.");
         table.put("Word rules only, not every feed filter:",
                 "Nur Wortregeln, nicht jeder Feed-Filter:");
+    }
+
+    private static void fill57(Map<String, String> table) {
         table.put("Words, countries and languages",
                 "Wörter, Länder und Sprachen");
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Picks audio or video when the save button sends it a link.",
                 "Funktioniert nur mit YTDLnis (com.deniscerri.ytdl). Wählt Audio oder Video, wenn die Speichern-Schaltfläche ihm einen Link schickt.");
-    }
-
-    private static void fill57(Map<String, String> table) {
         table.put("Works only with YTDLnis (com.deniscerri.ytdl). Starts the download in the background without showing its download card.",
                 "Funktioniert nur mit YTDLnis (com.deniscerri.ytdl). Startet den Download im Hintergrund, ohne seine Download-Karte zu zeigen.");
         table.put("Write grid dates the way TikTok does",
@@ -7206,13 +7210,13 @@ final class L10nTranslationsDe {
                 "automatische Wiedergabe Autoplay");
         table.put("collapsed",
                 "Eingeklappt");
+    }
+
+    private static void fill58(Map<String, String> table) {
         table.put("debug debugging logs logging",
                 "Fehlersuche Debugging Protokolle Logs");
         table.put("dialog popup greeting",
                 "Dialog Popup Begrüßung");
-    }
-
-    private static void fill58(Map<String, String> table) {
         table.put("download button",
                 "Download-Button herunterladen");
         table.put("expanded",

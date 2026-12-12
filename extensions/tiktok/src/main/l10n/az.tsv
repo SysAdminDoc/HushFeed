@@ -2621,7 +2621,9 @@ Sticker added to Saved	Stiker saxlanılanlara əlavə edildi
 Recently used	Son istifadə olunanlar
 # context: A video's share sheet. Make sticker is a button Hushfeed adds after Save cover, and it turns the video's cover into one of your saved comment stickers. Keep it about as short as Save cover, since share sheet labels get two short lines under the icon
 Make sticker	Stiker yarat
+TikTok refused the comment: %1$s	TikTok şərhi rədd etdi: %1$s
 TikTok refused the like: %1$s	TikTok bəyənməni rədd etdi: %1$s
+TikTok refused the comment with code %1$s	TikTok şərhi %1$s kodu ilə rədd etdi
 TikTok refused the like with code %1$s	TikTok bəyənməni %1$s kodu ilə rədd etdi
 Hide read receipts	Oxundu bildirişlərini gizlət
 Stops TikTok telling people you've read their messages. Your own unread badges still clear as usual.	TikTok-un insanlara mesajlarını oxuduğunu bildirməsinin qarşısını alır. Öz oxunmamış nişanların əvvəlki kimi silinir.

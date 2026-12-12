@@ -9,6 +9,7 @@ Every Hushfeed release, newest first.
 * `Hide search result tabs` lists Top now. Tick it and the Top tab is gone from your search results, with Videos moved into its place, so a search opens on Videos. If Videos is ticked too, the search opens on the next tab left. Ticking every tab leaves the strip as it is, because a search has to open somewhere. The checklist is in Hushfeed settings > Feed filter (#669).
 * `Stop search results playing on their own` covers the Videos tab of a search. It only reached the Top tab before, so the grid of videos still started playing by itself (#669).
 * `Hide suggestions on the search page` says it needs a restart now. The hint word in the search box goes right away, but "You may like" and the trending searches card stay on the page TikTok already loaded until it restarts (#610).
+* When TikTok turns down a comment, Hushfeed tells you what TikTok said. A comment that won't post only shows Tap to retry, and tapping it sends the same thing again. Now the reason shows once on screen, and the diagnostic report keeps TikTok's last answer to a comment, or the kind of error when the request never got one. It needs the `Follow diagnostics` patch, which is in by default (#654, #662).
 
 ### Bug Fixes
 

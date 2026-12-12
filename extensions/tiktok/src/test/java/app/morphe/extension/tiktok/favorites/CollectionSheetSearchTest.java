@@ -67,10 +67,46 @@ public class CollectionSheetSearchTest {
 
     public static final class CollectionAdapter extends BaseAdapter {}
 
+    /**
+     * Lays its rows out the way a LinearLayoutManager does: the first layout starts them at the top
+     * padding, and every later layout keeps the first row where it was, padding change or not.
+     * Scrolling toward the start moves them down, no further than the top padding.
+     */
     public static final class RecyclerView extends FrameLayout {
+        private static final int NONE = Integer.MIN_VALUE;
         final CollectionAdapter adapter = new CollectionAdapter();
+        private int anchor = NONE;
         RecyclerView(Context context) { super(context); }
         public Object getAdapter() { return adapter; }
+
+        @Override protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+            if (getChildCount() == 0) return;
+            if (anchor == NONE) anchor = getPaddingTop();
+            int y = anchor;
+            for (int index = 0; index < getChildCount(); index++) {
+                View row = getChildAt(index);
+                row.layout(getPaddingLeft(), y, getPaddingLeft() + row.getMeasuredWidth(), y + row.getMeasuredHeight());
+                y += row.getMeasuredHeight();
+            }
+        }
+
+        @Override public void scrollBy(int x, int y) {
+            if (anchor == NONE || y >= 0) return;
+            int next = Math.min(anchor - y, getPaddingTop());
+            if (next <= anchor) return;
+            for (int index = 0; index < getChildCount(); index++) getChildAt(index).offsetTopAndBottom(next - anchor);
+            anchor = next;
+        }
+
+        @Override public boolean canScrollVertically(int direction) {
+            return direction < 0 && anchor != NONE && anchor < getPaddingTop();
+        }
+
+        /** As if the user had scrolled the rows up until the first one's top sits at {@code y}. */
+        void scrolledTo(int y) {
+            anchor = y;
+            requestLayout();
+        }
     }
 
     private ActivityController<Activity> owner;
@@ -150,6 +186,47 @@ public class CollectionSheetSearchTest {
         assertTrue(field.getHeight() > 0);
         assertEquals("the rows start under the field", 10 + field.getHeight(), list.getPaddingTop());
         assertEquals("Search collections", field.getHint().toString());
+    }
+
+    /**
+     * On the S22 the sheet's first frame had the field over the first collection, and the rows
+     * only moved under it once the keyboard opened and closed (#623). The rows TikTok laid out
+     * before the field came now make room for it before the field is ever drawn.
+     */
+    @Test public void theRowsStartUnderTheFieldFromTheFirstFrame() {
+        List<View> rows = new ArrayList<>();
+        for (int index = 0; index < 3; index++) {
+            View row = new View(activity);
+            list.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 50));
+            rows.add(row);
+        }
+        idle();
+        assertEquals("TikTok's rows start at the list's own padding", 10, rows.get(0).getTop());
+
+        CollectionSheetSearch.sheet(root);
+        EditText field = field();
+        assertNotNull(field);
+        assertTrue("the list makes room before the first draw: " + list.getPaddingTop(), list.getPaddingTop() > 10);
+        assertEquals("the rows move down at once", list.getPaddingTop(), rows.get(0).getTop());
+
+        idle();
+        assertTrue(field.getHeight() > 0);
+        assertEquals(10 + field.getHeight(), list.getPaddingTop());
+        int fieldBottom = field.getTop() + Math.round(field.getTranslationY()) + field.getHeight();
+        assertEquals("the first row starts under the field, past the list's own top padding",
+                fieldBottom + 10, list.getTop() + rows.get(0).getTop());
+        assertEquals(50, rows.get(1).getTop() - rows.get(0).getTop());
+    }
+
+    @Test public void aListAlreadyScrolledKeepsItsPlace() {
+        View row = new View(activity);
+        list.addView(row, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 50));
+        list.scrolledTo(-20);
+        idle();
+        assertEquals(-20, row.getTop());
+        CollectionSheetSearch.sheet(root);
+        idle();
+        assertEquals("a scrolled list isn't pulled back to its top", -20, row.getTop());
     }
 
     @Test public void typingNarrowsTheRowsAndClearingGivesThemAllBack() {

@@ -284,10 +284,28 @@ public final class CollectionSheetSearch {
                 params.width = list.getWidth();
                 field.setLayoutParams(params);
             }
-            int top = listPaddingTop + field.getHeight();
-            if (list.getPaddingTop() != top) {
-                list.setPadding(list.getPaddingLeft(), top, list.getPaddingRight(), list.getPaddingBottom());
-            }
+            int was = list.getPaddingTop();
+            int top = listPaddingTop + fieldHeight();
+            if (was == top) return;
+            // A RecyclerView keeps the rows it laid out where they are when only its padding
+            // changes: its layout manager anchors on the first row's old top. The rows of the
+            // sheet's first frame stayed under the field until the keyboard made the list lay
+            // out from scratch. While the list sits at its top, move them down with the padding.
+            boolean atTop = !list.canScrollVertically(-1);
+            list.setPadding(list.getPaddingLeft(), top, list.getPaddingRight(), list.getPaddingBottom());
+            if (atTop && top > was) list.scrollBy(0, was - top);
+        }
+
+        /**
+         * The field's height, measured at the list's width before its first layout, so the rows
+         * make room for it in the frame the field first shows in.
+         */
+        private int fieldHeight() {
+            if (field.getHeight() > 0) return field.getHeight();
+            int width = Math.max(1, list.getWidth());
+            field.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            return field.getMeasuredHeight();
         }
 
         void search(String typed) {

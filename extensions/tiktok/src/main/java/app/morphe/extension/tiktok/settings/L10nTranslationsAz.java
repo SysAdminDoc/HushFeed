@@ -2188,8 +2188,8 @@ final class L10nTranslationsAz {
                 "Bəyənmələri şərhə görə qruplaşdır");
         table.put("H.264 only",
                 "Yalnız H.264");
-        table.put("HDR videos light the screen extra bright. This plays the standard (SDR) version instead, so the screen doesn't jump to full brightness. Videos with no standard version still play in HDR.",
-                "HDR videolar ekranı əlavə parlaq edir. Bu, ekranın tam parlaqlığa sıçramaması üçün əvəzinə standart (SDR) versiyanı oynadır. Standart versiyası olmayan videolar yenə HDR ilə oynayır.");
+        table.put("HDR videos light the screen extra bright. This plays the standard (SDR) version instead, so the screen doesn't jump to full brightness. On Android 13 and later it also draws videos inside TikTok instead of on a layer of their own, so one with no standard version (Dolby Vision, HDR10+) stays at normal brightness. It can use a little more battery.",
+                "HDR videolar ekranı əlavə parlaq edir. Bu, ekranın tam parlaqlığa sıçramaması üçün əvəzinə standart (SDR) versiyanı oynadır. Android 13 və sonrakı versiyalarda videoları ayrıca təbəqədə deyil, TikTok-un içində də çəkir, beləliklə standart versiyası olmayan video (Dolby Vision, HDR10+) da adi parlaqlıqda qalır. Bir az çox batareya işlədə bilər.");
         table.put("HEVC first",
                 "Əvvəlcə HEVC");
         table.put("HTTP",

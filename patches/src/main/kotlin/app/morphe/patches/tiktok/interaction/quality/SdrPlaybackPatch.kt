@@ -9,6 +9,7 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
+import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
@@ -110,9 +111,12 @@ val sdrPlaybackPatch = bytecodePatch(
                 move-result-object p1
             """)
         }
-        // A stream with no HDR mark is held at SDR brightness by the player layer hook. The decoder
-        // stays as TikTok sets it up: asking it for SDR output broke the picture on some phones
-        // (#624, #633).
+        // A stream with no HDR mark (Dolby Vision, HDR10+) can't be told from an SDR one, and the
+        // player layer hook's headroom doesn't reach the child layer its frames are queued on. So
+        // the App AB ints that pick the player's view are answered for a TextureView, which the
+        // window draws and Android 13 and later tone map to SDR (#575). The decoder stays as
+        // TikTok sets it up: asking it for SDR output broke the picture on some phones (#624, #633).
+        hookAppAbIntBoundary(SDR, "videoSurfaceGate")
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSdrPlayback()V")
     }

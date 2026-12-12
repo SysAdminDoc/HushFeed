@@ -210,7 +210,11 @@ public class Settings extends BaseSettings {
     public static final StringSetting PLAYBACK_QUALITY_METERED = new StringSetting("playback_quality_metered", "off");
     /** The heaviest video to play, in Mb/s, or "off" (#454). */
     public static final StringSetting PLAYBACK_BITRATE_LIMIT = new StringSetting("playback_bitrate_limit", "off");
-    public static final BooleanSetting PLAY_SDR = new BooleanSetting("play_sdr", FALSE);
+    /**
+     * Restart: on Android 13 and later it also has TikTok draw videos in its window (#575), and
+     * TikTok picks the player's view as it starts.
+     */
+    public static final BooleanSetting PLAY_SDR = new BooleanSetting("play_sdr", FALSE, true);
     public static final BooleanSetting PREFER_H264 = new BooleanSetting("prefer_h264", FALSE);
     public static final StringSetting DOWNLOAD_VIDEO_QUALITY = new StringSetting("download_video_quality", "auto");
     /** At the same height a save takes H.264 first ("auto"), HEVC first ("hevc") or H.264 alone ("h264"). */

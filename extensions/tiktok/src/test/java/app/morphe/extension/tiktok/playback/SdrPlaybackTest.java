@@ -26,6 +26,7 @@ import java.util.Map;
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -67,6 +68,11 @@ public class SdrPlaybackTest {
         }
         public int getHdrType() { return hdrType; }
         @Override public String toString() { return gearName + "/" + hdrType; }
+    }
+
+    /** The window answer is settled once for a process, and other classes' tests share this one. */
+    @Before public void setUp() {
+        SdrPlayback.resetForTests();
     }
 
     @After public void tearDown() {
@@ -326,6 +332,91 @@ public class SdrPlaybackTest {
 
         assertEquals(1, tries[0]);
         assertEquals(1, HookStatus.missing(SdrPlayback.FAMILY).size());
+    }
+
+    /**
+     * #575: a Dolby Vision or HDR10+ post comes with every gear marked SDR, and the headroom set
+     * on the player's layer never reaches the child layer its frames are queued on. With the
+     * switch on, TikTok is told to play into a TextureView, which the window draws and Android
+     * tone maps, so no HDR layer reaches the screen.
+     */
+    @Test public void onAndroid13TheSwitchHasTikTokDrawVideosInItsWindow() {
+        HookStatus.clear();
+        SettingsStatus.sdrPlaybackEnabled = true;
+        Settings.PLAY_SDR.save(true);
+        SdrPlayback.sdkForTests = 33;
+
+        assertTrue(SdrPlayback.inWindow());
+        assertEquals("the feed still plays on a layer of its own",
+                0, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        assertEquals(0, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 2));
+        assertEquals(0, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 0));
+        // Search reads its own key, and only the low bit picks the view.
+        assertEquals("search still plays on a layer of its own",
+                0, SdrPlayback.videoSurfaceGate("search_player_surface_view", 1));
+        assertEquals(2, SdrPlayback.videoSurfaceGate("search_player_surface_view", 3));
+        assertEquals(2, SdrPlayback.videoSurfaceGate("search_player_surface_view", 2));
+        assertTrue(HookStatus.report().toString().contains(SdrPlayback.FAMILY));
+    }
+
+    @Test public void everyOtherKeyGoesThroughAsTikTokReadIt() {
+        SettingsStatus.sdrPlaybackEnabled = true;
+        Settings.PLAY_SDR.save(true);
+        SdrPlayback.sdkForTests = 35;
+
+        assertEquals(1, SdrPlayback.videoSurfaceGate("player_enable_surface_view", 1));
+        assertEquals(7, SdrPlayback.videoSurfaceGate("enable_non_personalized_search", 7));
+        assertEquals(1, SdrPlayback.videoSurfaceGate(null, 1));
+    }
+
+    @Test public void theViewIsLeftAloneWithTheSwitchOffOrThePatchOut() {
+        HookStatus.clear();
+        SdrPlayback.sdkForTests = 35;
+        SettingsStatus.sdrPlaybackEnabled = true;
+        assertFalse(SdrPlayback.inWindow());
+        assertEquals(1, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        assertEquals(3, SdrPlayback.videoSurfaceGate("search_player_surface_view", 3));
+
+        SdrPlayback.resetForTests();
+        SdrPlayback.sdkForTests = 35;
+        SettingsStatus.sdrPlaybackEnabled = false;
+        Settings.PLAY_SDR.save(true);
+        assertFalse("a switch left on from a build with the patch moved the video", SdrPlayback.inWindow());
+        assertEquals(1, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        assertFalse(HookStatus.report().toString().contains(SdrPlayback.FAMILY));
+    }
+
+    /** Before Android 13 the window draws an HDR texture as it comes, dark and washed out. */
+    @Test public void belowAndroid13TheVideoStaysOnItsOwnLayer() {
+        SettingsStatus.sdrPlaybackEnabled = true;
+        Settings.PLAY_SDR.save(true);
+        SdrPlayback.sdkForTests = 32;
+
+        assertFalse(SdrPlayback.inWindow());
+        assertEquals(1, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        assertEquals(1, SdrPlayback.videoSurfaceGate("search_player_surface_view", 1));
+    }
+
+    /**
+     * TikTok asks again for every later player. The first answer stands until a restart, so a
+     * switch flipped in between never leaves half the feed on layers of its own.
+     */
+    @Test public void theAnswerIsSettledOnceForTheProcess() {
+        SettingsStatus.sdrPlaybackEnabled = true;
+        SdrPlayback.sdkForTests = 35;
+        assertEquals(1, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        Settings.PLAY_SDR.save(true);
+        assertEquals("turned on mid-session, the next player moved into the window",
+                1, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+
+        SdrPlayback.resetForTests();
+        SdrPlayback.sdkForTests = 35;
+        assertEquals(0, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        Settings.PLAY_SDR.save(false);
+        assertEquals("turned off mid-session, the next player left the window",
+                0, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        assertTrue("the switch moves the player's view, which TikTok picks as it starts",
+                Settings.PLAY_SDR.rebootApp);
     }
 
     @Test public void theLayerIsReadFromThePlayersSurfaceControlFieldOnly() {

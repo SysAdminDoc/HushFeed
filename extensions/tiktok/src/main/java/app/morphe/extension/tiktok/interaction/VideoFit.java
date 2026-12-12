@@ -29,6 +29,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.playback.SdrPlayback;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -126,7 +127,8 @@ public final class VideoFit {
      * is on, so TikTok plays into a TextureView the window draws and the shader reaches. One
      * SurfaceView anywhere leaves every video cropped and stretched until a restart (#468), so
      * search gets its low bit taken off too. Whatever answer the feed's key ends up with is noted,
-     * the see-through bottom bar's own 0 included, since that hook may run after this one.
+     * the see-through bottom bar's own 0 and Play SDR instead of HDR's (#575) included, since
+     * those hooks may run after this one.
      */
     public static int videoSurfaceGate(String key, int value) {
         if (KeepMiddle.SEARCH_SURFACE_VIEW_GATE.equals(key)) {
@@ -142,7 +144,8 @@ public final class VideoFit {
             Logger.printInfo(() -> "Feed video drawn in the app's window to keep its middle unstretched: "
                     + key + " came back " + value);
         }
-        if (answer == 0 || (Settings.SEE_THROUGH_BOTTOM_BAR.get() && Settings.SEE_THROUGH_VIDEO_IN_WINDOW.get())) {
+        if (answer == 0 || (Settings.SEE_THROUGH_BOTTOM_BAR.get() && Settings.SEE_THROUGH_VIDEO_IN_WINDOW.get())
+                || SdrPlayback.inWindow()) {
             KeepMiddle.videoInWindow = true;
         }
         return answer;

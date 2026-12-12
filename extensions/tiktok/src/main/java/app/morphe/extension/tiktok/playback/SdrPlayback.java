@@ -48,8 +48,21 @@ import org.json.JSONObject;
  * <p>Some HDR streams carry no mark at all. A Dolby Vision / HDR10+ post on 48.0.4 came with five
  * gears of type 0 and an empty adaptive model, and the S22's panel still went to HDR for it
  * (#575). So on Android 15 and later the layer the player draws into gets a desired HDR headroom
- * of 1, and the panel isn't asked for any brightness past SDR white even when the frames stay HDR.
- * The decoder itself is left as TikTok sets it up: asking it for SDR output
+ * of 1. That turned out not to be enough: TTPlayerSurface makes its Surface from its own
+ * SurfaceControl, and from Android 12 such a Surface queues its frames on a child layer the
+ * system makes for it (bbq-wrapper), which the app has no handle on and which doesn't take its
+ * parent's headroom. SurfaceFlinger on the S22 kept reporting the HDR layer at the full ratio
+ * (49.26 for PQ) with the hold logged.
+ *
+ * <p>What does reach every stream is where the video is drawn. TikTok picks the player's view by
+ * an App AB int: a SurfaceView, a layer of its own the compositor shows as HDR, or a TextureView,
+ * drawn into the app's window. From Android 13 the window's renderer tone maps an HDR texture
+ * down to the window's own SDR, so no HDR layer reaches the screen at all, whatever the stream
+ * and whoever made the phone. So with the switch on, {@link #videoSurfaceGate} answers both of
+ * TikTok's keys for a TextureView. TikTok reads them as its players start, so the answer is
+ * settled once for the process and the switch asks for a restart.
+ *
+ * <p>The decoder itself is left as TikTok sets it up: asking it for SDR output
  * ({@code color-transfer-request}) turned the picture green and pink on a Galaxy S23 Ultra and
  * blocky on a vivo (#624, #633).
  */
@@ -58,6 +71,13 @@ public final class SdrPlayback {
 
     /** The headroom a held layer asks for: SDR white and nothing past it. 0 is the platform's "no limit". */
     static final float SDR_HEADROOM = 1f;
+
+    /** TikTok's App AB key for the feed player's view: 1 a SurfaceView, 0 a TextureView. */
+    static final String SURFACE_VIEW_GATE = "player_enable_surface_surfaceview";
+    /** Search's own key for its player's view: an odd answer is a SurfaceView, an even one a TextureView. */
+    static final String SEARCH_SURFACE_VIEW_GATE = "search_player_surface_view";
+    /** Android 13, the first whose window renderer tone maps an HDR texture to SDR by itself. */
+    static final int WINDOW_TONE_MAPS_FROM = 33;
 
     /** Sets a layer's desired HDR headroom; {@code SurfaceControl.Transaction} on a phone. */
     interface Headroom {
@@ -83,6 +103,9 @@ public final class SdrPlayback {
 
     private static volatile boolean described;
     private static volatile boolean describedModel;
+    private static volatile boolean describedWindow;
+    /** Whether this process draws its videos in the window, settled at the first ask and null before it. */
+    private static volatile Boolean windowed;
 
     private SdrPlayback() {}
 
@@ -222,6 +245,42 @@ public final class SdrPlayback {
     }
 
     /**
+     * Every App AB int TikTok reads passes here. Only the two that pick the player's view are
+     * answered, and only while {@link #inWindow} holds: the feed's with 0 and search's without
+     * its low bit, so both play into a TextureView the window draws and tone maps (#575).
+     */
+    public static int videoSurfaceGate(String key, int value) {
+        boolean feed = SURFACE_VIEW_GATE.equals(key);
+        if (!feed && !SEARCH_SURFACE_VIEW_GATE.equals(key)) return value;
+        int answer = feed ? 0 : value & ~1;
+        if (answer == value || !inWindow()) return value;
+        HookStatus.bound(FAMILY, "video drawn in the window");
+        if (!describedWindow) {
+            describedWindow = true;
+            Logger.printInfo(() -> "SDR playback has TikTok draw videos in its window, where Android "
+                    + "tone maps HDR to SDR: " + key + " came back " + value);
+        }
+        return answer;
+    }
+
+    /**
+     * Whether TikTok is told to draw its videos in the window in this process: the patch is in,
+     * the switch was on at the first ask and this is Android 13 or later. Kept for the life of
+     * the process, because TikTok asks again for every later player and a feed with half its
+     * videos on layers of their own is the mix Keep the middle unstretched had to work around
+     * (#468). Fit the video to the screen asks too, so its own drawing knows where the video is.
+     */
+    public static boolean inWindow() {
+        Boolean settled = windowed;
+        if (settled == null) {
+            settled = sdk() >= WINDOW_TONE_MAPS_FROM && SettingsStatus.sdrPlaybackEnabled
+                    && Settings.PLAY_SDR.get();
+            windowed = settled;
+        }
+        return settled;
+    }
+
+    /**
      * Called each time TikTok's player hangs its layer ({@code PlayerLayers}): on Android 15 and
      * later the layer's desired HDR headroom goes to 1, so the panel stays at SDR brightness
      * whatever the stream is. With the switch off, a layer this held goes back to no limit.
@@ -324,6 +383,8 @@ public final class SdrPlayback {
         described = false;
         describedModel = false;
         describedLayer = false;
+        describedWindow = false;
+        windowed = null;
         headroomForTests = null;
         sdkForTests = 0;
         synchronized (HELD) {

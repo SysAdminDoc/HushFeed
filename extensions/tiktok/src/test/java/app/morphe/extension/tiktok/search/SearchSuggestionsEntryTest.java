@@ -41,6 +41,20 @@ public class SearchSuggestionsEntryTest {
     }
 
     /**
+     * The search page keeps the lists it loaded before the switch changed: on 48.2.1 "You may
+     * like" and the trending card stayed until TikTok was restarted, and only the hint word in the
+     * box went at once. So the switch asks for the restart, while the hooks still answer from the
+     * saved value the moment it changes.
+     */
+    @Test
+    public void hidingSuggestionsAsksForARestartAndStillAnswersAtOnce() {
+        assertTrue("the page keeps the lists it already loaded", Settings.HIDE_SEARCH_SUGGESTIONS.rebootApp);
+        assertTrue(SearchSuggestions.shouldHide());
+        Settings.HIDE_SEARCH_SUGGESTIONS.save(false);
+        assertFalse("the hint word follows the switch without a restart", SearchSuggestions.shouldHide());
+    }
+
+    /**
      * Issue #21: the search rewards service is withheld only by its own switch, only while the
      * patch that hooks it is applied, and never as a side effect of hiding suggestions.
      */

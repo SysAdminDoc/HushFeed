@@ -9015,7 +9015,8 @@
     "key": "hide_search_suggestions",
     "default": false,
     "type": "bool",
-    "row": "Hide suggestions on the search page"
+    "row": "Hide suggestions on the search page",
+    "restart": true
    },
    {
     "key": "hide_search_rewards",

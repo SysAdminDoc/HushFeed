@@ -61,6 +61,9 @@ public class SearchSettingsClarityTest {
     @Test public void otherSearchControlsNameTheirOwnSurface() {
         assertRow("BEHAVIOR", "hide_search_suggestions",
                 "Hide suggestions on the search page", "search history");
+        // The page keeps the lists it loaded, so the row has to say when the switch takes hold.
+        assertRow("BEHAVIOR", "hide_search_suggestions",
+                "Hide suggestions on the search page", "Restart TikTok");
         assertRow("INBOX", "hide_inbox_search", "Hide the Inbox search button", "Inbox");
         assertRow("INTERFACE", "hide_feed_search_button",
                 "Hide the search button on the feed", "comments");

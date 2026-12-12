@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 * `Keep a streak going` has new options for people who keep streaks with several friends. `A different time for each chat` gives every chat its own random time inside the `Random time each day` window, so the messages don't all leave in the same minute. `A different message for each chat` picks one of the lines you put in `Message` for each chat every day, and `Add built-in messages` adds a few short emoji messages to pick from. They all start off, and messages still only go to the chats you picked (#637).
 * `Hide the email prompt` takes the "Subscribe to get emails when people interact with your account" banner off the top of the Inbox for good. Its X only holds it off for a few days. The switch starts off and sits next to `Hide the group chat prompt` in Hushfeed settings > Inbox, with `Hide inbox items` patched (#641).
 * New `Glass bar motion` switch on the Feed screen page, under `Light the glass rim`. With `Liquid glass look` on, the glass pill swells a little and lights up under your finger when you press and hold anywhere on it, and it squishes flatter while the feed scrolls, then springs back. It needs Android 13 or newer and starts off (#573).
+* New `Fold the country into a dot` switch under `Show the country and date under the caption` on the Feed screen page. The line shows a dot where the country goes so the date has room, and a tap on it shows the country or folds it back. The next videos stay the way you left it. It starts off (#652).
 
 ### Changes
 

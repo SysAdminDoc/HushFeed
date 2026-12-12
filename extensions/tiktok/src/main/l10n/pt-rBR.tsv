@@ -3981,3 +3981,7 @@ Not interested in this video?	Não tem interesse neste vídeo?
 Block this creator?	Bloquear este criador?
 # context: Ask before sheet title, asked before TikTok's Following button unfollows an account (#639)
 Unfollow this account?	Deixar de seguir esta conta?
+# context: Feed screen page, under 'Show the country and date under the caption': the line under the caption shows a dot where the country goes, and a tap on the line shows the country or folds it back (#652)
+Fold the country into a dot	Recolher o país em um ponto
+# context: Feed screen page: note under 'Fold the country into a dot' (#652). The line is the one 'Show the country and date under the caption' adds
+The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.	A linha abaixo da legenda mostra um ponto no lugar do país, para a data ter espaço. Toque na linha para mostrar o país ou recolhê-lo de novo, e ela fica assim nos próximos vídeos.

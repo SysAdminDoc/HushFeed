@@ -12627,6 +12627,15 @@
           "values": null
         },
         {
+          "key": "country_date_fold_country",
+          "title": "Default: country date fold country",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "show_author_handle",
           "title": "Default: show author handle",
           "description": null,

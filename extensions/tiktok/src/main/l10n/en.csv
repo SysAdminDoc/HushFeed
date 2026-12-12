@@ -945,6 +945,7 @@ Floating bottom bar,Floating bottom bar
 Focus,Focus
 Fold after,Fold after
 Fold long comments,Fold long comments
+Fold the country into a dot,Fold the country into a dot
 Fold the search into a button,Fold the search into a button
 Follow probe,Follow probe
 Follow refused (%1$s). Maybe a hidden CAPTCHA.,Follow refused (%1$s). Maybe a hidden CAPTCHA.
@@ -2985,6 +2986,7 @@ The last feed capture wasn't saved. Tap to try again.,The last feed capture wasn
 The last one is still waiting for Wi-Fi,The last one is still waiting for Wi-Fi
 The last one is still waiting to start,The last one is still waiting to start
 The last report is still being saved,The last report is still being saved
+"The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.","The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos."
 The list changed while loading. Results are incomplete.,The list changed while loading. Results are incomplete.
 The list reached its limit. More items may remain.,The list reached its limit. More items may remain.
 The list stopped making progress. Results are incomplete.,The list stopped making progress. Results are incomplete.

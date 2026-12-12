@@ -945,6 +945,7 @@
       "country_date_text_size",
       "country_date_opacity",
       "country_date_shadow",
+      "country_date_fold_country",
       "show_author_handle"
     ],
     "Show commenter handle and region": [
@@ -1872,6 +1873,12 @@
     "count_likes_follows": {
       "field": "COUNT_LIKES_FOLLOWS",
       "key": "count_likes_follows",
+      "type": "boolean",
+      "default": false
+    },
+    "country_date_fold_country": {
+      "field": "COUNTRY_DATE_FOLD_COUNTRY",
+      "key": "country_date_fold_country",
       "type": "boolean",
       "default": false
     },

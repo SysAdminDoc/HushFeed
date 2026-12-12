@@ -233,6 +233,7 @@ public class FeedScreenCoverageTest {
         put("country_date_text_size", YES, YES, NONE);
         put("country_date_opacity", YES, YES, NONE);
         put("country_date_shadow", YES, YES, NONE);
+        put("country_date_fold_country", YES, YES, NONE);
         put("show_author_handle", YES, YES, NONE);
         put("show_engagement_rate", YES, YES, NONE);
         put("hide_feed_caption", YES, YES, NONE);

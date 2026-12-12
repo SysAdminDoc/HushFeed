@@ -57,6 +57,9 @@ public final class CaptionLine {
     static final class Line extends TextView {
         /** Backdrop behind video text, the band the name and post date get (#652). */
         final FeedTextStyle.Band band = new FeedTextStyle.Band();
+        /** What the line says, kept so a tap can fold or open the country right away. */
+        String country;
+        String date;
 
         Line(Context context) {
             super(context);
@@ -127,10 +130,10 @@ public final class CaptionLine {
         Line line = lineAfter(host, holder);
         keepGapOf(line, holder);
         style(line, postTime != null ? postTime : caption instanceof TextView ? (TextView) caption : null, name);
-        text = fit(line, roomIn(host, line), country, date);
-        if (!text.contentEquals(line.getText())) {
-            line.setText(text);
-        }
+        line.country = country;
+        line.date = date;
+        tapToFold(line, country != null && date != null);
+        write(line, roomIn(host, line));
         if (line.getVisibility() != View.VISIBLE) {
             line.setVisibility(View.VISIBLE);
         }
@@ -240,6 +243,43 @@ public final class CaptionLine {
     }
 
     private static final String ELLIPSIS = String.valueOf((char) 0x2026);
+
+    /** The dot a folded country shows as (#652). */
+    static final String FOLDED = String.valueOf((char) 0x2022);
+
+    /** Puts the line's text in: the country as a dot while it's folded, otherwise both in {@code width}. */
+    private static void write(Line line, int width) {
+        String text = folded(line) ? FOLDED + " " + line.date : fit(line, width, line.country, line.date);
+        if (text != null && !text.contentEquals(line.getText())) {
+            line.setText(text);
+        }
+    }
+
+    private static boolean folded(Line line) {
+        return line.country != null && line.date != null && Settings.COUNTRY_DATE_FOLD_COUNTRY.get()
+                && !Settings.COUNTRY_DATE_COUNTRY_OPENED.get();
+    }
+
+    /**
+     * With Fold the country into a dot on, a tap on the line opens the country or folds it back,
+     * and the next videos keep that choice (#652). Off, or with only the country or only the date
+     * to show, the line takes no taps, so they reach the video under it.
+     */
+    private static void tapToFold(Line line, boolean both) {
+        boolean tappable = both && Settings.COUNTRY_DATE_FOLD_COUNTRY.get();
+        if (tappable == line.hasOnClickListeners()) return;
+        if (tappable) {
+            line.setOnClickListener(view -> {
+                Settings.COUNTRY_DATE_COUNTRY_OPENED.save(!Settings.COUNTRY_DATE_COUNTRY_OPENED.get());
+                Line tapped = (Line) view;
+                ViewParent parent = tapped.getParent();
+                write(tapped, parent instanceof LinearLayout ? roomIn((LinearLayout) parent, tapped) : 0);
+            });
+        } else {
+            line.setOnClickListener(null);
+            line.setClickable(false);
+        }
+    }
 
     /**
      * The line's text in {@code width} pixels. Too long for it, the country is cut short and the

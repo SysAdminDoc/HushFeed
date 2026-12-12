@@ -203,6 +203,8 @@ public class CaptionLineTest {
         Settings.REGION_FLAG_WITH_CODE.resetToDefault();
         Settings.SHOW_AUTHOR_HANDLE.resetToDefault();
         Settings.FEED_TEXT_BACKDROP.resetToDefault();
+        Settings.COUNTRY_DATE_FOLD_COUNTRY.resetToDefault();
+        Settings.COUNTRY_DATE_COUNTRY_OPENED.resetToDefault();
         SettingsStatus.authorRegionEnabled = regionPatched;
         Locale.setDefault(locale);
     }
@@ -315,6 +317,49 @@ public class CaptionLineTest {
         layOutAt(cell.overlay, width(line, flagOnly) - 1);
         CaptionLine.show(cell.name, cell.root, flagged);
         assertEquals("4h ago", line.getText().toString());
+    }
+
+    /**
+     * #652: Fold the country into a dot shows a dot for the country, a tap on the line opens it or
+     * folds it back, and the next video keeps what the last tap chose.
+     */
+    @Test
+    public void aFoldedCountryIsADotATapOpensItAndTheNextVideoKeepsTheChoice() {
+        Settings.COUNTRY_DATE_FOLD_COUNTRY.save(true);
+        String dot = String.valueOf((char) 0x2022);
+        Cell cell = new Cell(context, "aittaac", true);
+        CaptionLine.show(cell.name, cell.root, "Azerbaijan");
+        TextView line = cell.line();
+        assertEquals(dot + " 4h ago", line.getText().toString());
+        assertTrue(line.isClickable());
+
+        assertTrue(line.performClick());
+        assertEquals("Azerbaijan · 4h ago", line.getText().toString());
+        assertTrue(Settings.COUNTRY_DATE_COUNTRY_OPENED.get());
+        CaptionLine.show(cell.name, cell.root, "Azerbaijan");
+        assertEquals("a layout pass keeps it open", "Azerbaijan · 4h ago", line.getText().toString());
+
+        CaptionLine.clear();
+        Cell next = new Cell(context, "jasonthegreat", true);
+        CaptionLine.show(next.name, next.root, "United States");
+        assertEquals("the next video opens the same way", "United States · 4h ago", next.line().getText().toString());
+        assertTrue(next.line().performClick());
+        assertEquals(dot + " 4h ago", next.line().getText().toString());
+        assertFalse(Settings.COUNTRY_DATE_COUNTRY_OPENED.get());
+
+        // With only the country to show, or the switch off, taps go through to the video.
+        next.postTime.setVisibility(View.GONE);
+        CaptionLine.show(next.name, next.root, "United States");
+        assertEquals("United States", next.line().getText().toString());
+        assertFalse(next.line().isClickable());
+        next.postTime.setVisibility(View.VISIBLE);
+        CaptionLine.show(next.name, next.root, "United States");
+        assertEquals(dot + " 4h ago", next.line().getText().toString());
+        assertTrue(next.line().isClickable());
+        Settings.COUNTRY_DATE_FOLD_COUNTRY.save(false);
+        CaptionLine.show(next.name, next.root, "United States");
+        assertEquals("United States · 4h ago", next.line().getText().toString());
+        assertFalse(next.line().isClickable());
     }
 
     private static int width(TextView line, String text) {

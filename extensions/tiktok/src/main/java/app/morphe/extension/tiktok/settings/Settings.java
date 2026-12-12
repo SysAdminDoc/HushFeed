@@ -1876,6 +1876,16 @@ public class Settings extends BaseSettings {
     /** A dark shadow under that line's letters, so it reads on a bright video (#500). */
     public static final BooleanSetting COUNTRY_DATE_SHADOW = new BooleanSetting("country_date_shadow", FALSE,
             Setting.parent(COUNTRY_DATE_UNDER_CAPTION));
+    /** That line shows a dot for the country, and a tap opens it or folds it back (#652). */
+    public static final BooleanSetting COUNTRY_DATE_FOLD_COUNTRY = new BooleanSetting("country_date_fold_country", FALSE,
+            Setting.parent(COUNTRY_DATE_UNDER_CAPTION));
+    /**
+     * Whether a tap opened the folded country on that line, kept for the next videos (#652). No
+     * row of its own. How one phone's screen was left, so it stays out of backups like
+     * {@link #LIVE_ROOM_INFO_COLLAPSED}.
+     */
+    public static final BooleanSetting COUNTRY_DATE_COUNTRY_OPENED =
+            new BooleanSetting("country_date_country_opened", FALSE, false, false);
     public static final BooleanSetting SHOW_AUTHOR_HANDLE = new BooleanSetting("show_author_handle", FALSE);
     public static final BooleanSetting SHOW_ENGAGEMENT_RATE = new BooleanSetting("show_engagement_rate", FALSE);
     public static final BooleanSetting BLOCK_AUTHOR_BUTTON =

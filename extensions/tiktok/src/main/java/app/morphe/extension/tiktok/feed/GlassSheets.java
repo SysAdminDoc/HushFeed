@@ -495,7 +495,9 @@ public final class GlassSheets {
         noteMissing();
         View surface = sheet.surface.get();
         if (surface != null && surface.getBackground() != sheet.glass) {
-            // TikTok gave the surface another background: start over from what's there now.
+            // TikTok gave the surface another background: start over from what's there now,
+            // with the fills it opened up given back (#645).
+            Logger.printDebug(() -> "Glass sheets: TikTok gave the " + sheet.kind + " another background, its fills go back");
             forget(sheet);
             surface = null;
         }
@@ -513,7 +515,11 @@ public final class GlassSheets {
             if (sheet.face == null) return;
         }
         shape(sheet, surface);
-        clearFills(sheet, root, surface);
+        // While TikTok keeps its surface see-through the glass draws nothing, and the fills it
+        // opened up showed the video sharp, with no tint and no blur (#645): they go back until
+        // TikTok paints the surface solid again.
+        if (sheet.face.showing()) clearFills(sheet, root, surface);
+        else giveFillsBack(sheet);
         if (sheet.window != null) blurWindow(sheet);
     }
 
@@ -530,19 +536,37 @@ public final class GlassSheets {
         sheet.original = original;
         sheet.glass = glass;
         sheet.face = face;
+        face.turned = () -> {
+            if (sheet.face != face) return;
+            Logger.printDebug(() -> "Glass sheets: TikTok painted the " + sheet.kind
+                    + (face.showing() ? " solid again, glass back on" : " see-through, its fills go back"));
+            refreshSafely(sheet);
+        };
         sheet.surface = new WeakReference<>(surface);
         sheet.dressings++;
         surface.setBackground(glass);
         HookStatus.bound(FAMILY, sheet.kind + " glass");
     }
 
-    /** Lets go of a surface TikTok took back, keeping its new background. */
+    /** Lets go of a surface TikTok took back, keeping its new background, and gives the fills back (#645). */
     private static void forget(Sheet sheet) {
-        if (sheet.face != null && sheet.face.blur != null) sheet.face.blur.release();
+        if (sheet.face != null) {
+            if (sheet.face.blur != null) sheet.face.blur.release();
+            sheet.face.turned = null;
+        }
         sheet.surface = new WeakReference<>(null);
         sheet.original = null;
         sheet.glass = null;
         sheet.face = null;
+        giveFillsBack(sheet);
+    }
+
+    /** Puts back the alpha of every fill {@link #clearFills} opened up. */
+    private static void giveFillsBack(Sheet sheet) {
+        for (Map.Entry<Drawable, Integer> fill : new ArrayList<>(sheet.cleared.entrySet())) {
+            fill.getKey().setAlpha(fill.getValue());
+        }
+        sheet.cleared.clear();
     }
 
     /** Puts TikTok's surface, fills and window back as they were. */
@@ -552,10 +576,6 @@ public final class GlassSheets {
             surface.setBackground(sheet.original);
         }
         forget(sheet);
-        for (Map.Entry<Drawable, Integer> fill : new ArrayList<>(sheet.cleared.entrySet())) {
-            fill.getKey().setAlpha(fill.getValue());
-        }
-        sheet.cleared.clear();
         if (sheet.windowBlurred) {
             Window window = sheet.window == null ? null : sheet.window.get();
             if (window != null) backdrop.blurBehind(window, 0);
@@ -1110,11 +1130,36 @@ public final class GlassSheets {
             rebuild();
         }
 
+        /**
+         * Runs when the glass starts or stops drawing: TikTok painting its surface see-through,
+         * fading it out, or painting it solid again (#645).
+         */
+        @Nullable Runnable turned;
+
+        /** True while the glass draws: TikTok's surface solid enough and not faded out. */
+        boolean showing() {
+            return !hidden && alpha != 0;
+        }
+
         void recolor(int color) {
+            boolean was = showing();
             hidden = Color.alpha(color) < 0x80;
-            if (hidden) return;
-            base = color | 0xFF000000;
-            rebuild();
+            if (!hidden) {
+                base = color | 0xFF000000;
+                rebuild();
+            }
+            turnedFrom(was);
+        }
+
+        /** Fades the glass with the alpha TikTok gave its surface. */
+        void fade(int to) {
+            boolean was = showing();
+            alpha = to;
+            turnedFrom(was);
+        }
+
+        private void turnedFrom(boolean was) {
+            if (was != showing() && turned != null) turned.run();
         }
 
         void rebuild() {
@@ -1250,7 +1295,7 @@ public final class GlassSheets {
         @Override
         public void setAlpha(int alpha) {
             super.setAlpha(alpha);
-            if (face != null) face.alpha = alpha;
+            if (face != null) face.fade(alpha);
         }
     }
 
@@ -1293,7 +1338,7 @@ public final class GlassSheets {
         @Override
         public void setAlpha(int alpha) {
             super.setAlpha(alpha);
-            if (face != null) face.alpha = alpha;
+            if (face != null) face.fade(alpha);
         }
     }
 

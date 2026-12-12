@@ -232,6 +232,85 @@ public class GlassSheetsTest {
         assertEquals(255, list.getBackground().getAlpha());
     }
 
+    /** A comment sheet in TikTok's white over a list in the same white, dressed as glass in {@code root}. */
+    private static LinearLayout dressedCommentSheet(Activity activity, FrameLayout root) {
+        LinearLayout sheet = new LinearLayout(activity);
+        sheet.setOrientation(LinearLayout.VERTICAL);
+        sheet.setBackground(new ColorDrawable(Color.WHITE));
+        FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 300);
+        bottom.gravity = Gravity.BOTTOM;
+        root.addView(sheet, bottom);
+        sheet.addView(block(activity, "list", ViewGroup.LayoutParams.MATCH_PARENT, 250, Color.WHITE));
+        GlassSheets.commentSheetCreated(root);
+        activity.setContentView(root);
+        settle(root);
+        return sheet;
+    }
+
+    /** The color drawn in the middle of {@code view}, with red behind the sheet where the video would be. */
+    private static int drawnOverRed(View root, View view) {
+        Bitmap bitmap = Bitmap.createBitmap(root.getWidth(), root.getHeight(), Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(bitmap);
+        canvas.drawColor(Color.RED);
+        root.draw(canvas);
+        int[] rootAt = new int[2];
+        int[] viewAt = new int[2];
+        root.getLocationInWindow(rootAt);
+        view.getLocationInWindow(viewAt);
+        int color = bitmap.getPixel(viewAt[0] - rootAt[0] + view.getWidth() / 2,
+                viewAt[1] - rootAt[1] + view.getHeight() / 2);
+        bitmap.recycle();
+        return color;
+    }
+
+    /**
+     * TikTok painting the comment sheet's surface see-through hides the glass, and the list it had
+     * opened up stayed clear, so the sheet showed the video sharp, with no tint and no blur (#645).
+     * The list gets TikTok's fill back the moment the glass goes, and opens up again once TikTok
+     * paints its surface solid.
+     */
+    @Test public void aSurfaceTikTokPaintsSeeThroughGivesItsFillsBack() {
+        Settings.GLASS_SHEETS.save(true);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        View list = sheet.getChildAt(0);
+        assertTrue(sheet.getBackground() instanceof GlassSheets.GlassColor);
+        assertEquals(0, list.getBackground().getAlpha());
+        int glass = drawnOverRed(root, list);
+        assertTrue("the glass is mostly the sheet's white: " + Integer.toHexString(glass), Color.green(glass) > 180);
+
+        ((ColorDrawable) sheet.getBackground()).setColor(Color.TRANSPARENT);
+        assertEquals("the list stayed open with no glass over it", 255, list.getBackground().getAlpha());
+        int theirs = drawnOverRed(root, list);
+        assertEquals("the sheet went clear over the video: " + Integer.toHexString(theirs), Color.WHITE, theirs);
+
+        ((ColorDrawable) sheet.getBackground()).setColor(Color.WHITE);
+        settle(root);
+        assertEquals("the glass is back, so the list opens up again", 0, list.getBackground().getAlpha());
+        assertTrue(Color.green(drawnOverRed(root, list)) > 180);
+    }
+
+    /**
+     * TikTok giving the comment sheet's surface another background lets the glass go, and the list
+     * it had opened up stayed clear: over a see-through background the sheet showed the video with
+     * no tint and no blur (#645). The list gets its fill back.
+     */
+    @Test public void aSurfaceTikTokTakesBackGivesItsFillsBack() {
+        Settings.GLASS_SHEETS.save(true);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        View list = sheet.getChildAt(0);
+        assertEquals(0, list.getBackground().getAlpha());
+
+        sheet.setBackground(new ColorDrawable(0x40FFFFFF));
+        root.requestLayout();
+        settle(root);
+        int shown = drawnOverRed(root, list);
+        assertTrue("the sheet went clear over the video: " + Integer.toHexString(shown), Color.green(shown) > 180);
+    }
+
     @Test public void withTheSwitchOffTheCommentSheetIsLeftAlone() {
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         FrameLayout root = new FrameLayout(activity);

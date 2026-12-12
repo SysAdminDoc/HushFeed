@@ -8,6 +8,7 @@ package app.morphe.extension.tiktok.feed;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.util.DisplayMetrics;
 import android.util.TypedValue;
@@ -54,6 +55,9 @@ public final class CaptionLine {
 
     /** Marks a line as one of these, wherever TikTok's tree keeps it. */
     static final class Line extends TextView {
+        /** Backdrop behind video text, the band the name and post date get (#652). */
+        final FeedTextStyle.Band band = new FeedTextStyle.Band();
+
         Line(Context context) {
             super(context);
         }
@@ -123,6 +127,7 @@ public final class CaptionLine {
         Line line = lineAfter(host, holder);
         keepGapOf(line, holder);
         style(line, postTime != null ? postTime : caption instanceof TextView ? (TextView) caption : null, name);
+        text = fit(line, roomIn(host, line), country, date);
         if (!text.contentEquals(line.getText())) {
             line.setText(text);
         }
@@ -232,6 +237,58 @@ public final class CaptionLine {
     private static String join(String country, String date) {
         if (country == null) return date;
         return date == null ? country : country + AuthorRegion.SEPARATOR + date;
+    }
+
+    private static final String ELLIPSIS = String.valueOf((char) 0x2026);
+
+    /**
+     * The line's text in {@code width} pixels. Too long for it, the country is cut short and the
+     * date stays whole: the line used to end in an ellipsis, so a long country name took the date
+     * off it (#652). With no room for even a letter of the country, the date shows alone. A width
+     * of 0 or less, the column not laid out yet, keeps the whole text.
+     */
+    static String fit(TextView line, int width, String country, String date) {
+        String whole = join(country, date);
+        if (country == null || date == null || width <= 0) return whole;
+        TextPaint paint = line.getPaint();
+        if (fits(paint, whole, width)) return whole;
+        String tail = AuthorRegion.SEPARATOR + date;
+        for (int end = country.length(); end > 0; ) {
+            end = country.offsetByCodePoints(end, -1);
+            String cut = country.substring(0, end).trim();
+            if (cut.isEmpty()) break;
+            if (halfFlag(cut)) continue;
+            if (fits(paint, cut + ELLIPSIS + tail, width)) return cut + ELLIPSIS + tail;
+        }
+        return date;
+    }
+
+    /** Whether {@code text} ends in half a flag: a flag is two regional letters, and one alone draws a box. */
+    private static boolean halfFlag(String text) {
+        int letters = 0;
+        for (int i = text.length(); i > 0; ) {
+            int point = text.codePointBefore(i);
+            if (point < 0x1F1E6 || point > 0x1F1FF) break;
+            letters++;
+            i -= Character.charCount(point);
+        }
+        return letters % 2 == 1;
+    }
+
+    private static boolean fits(TextPaint paint, String text, int width) {
+        return Math.ceil(paint.measureText(text)) <= width;
+    }
+
+    /** The width the line can have in {@code host}, from the host's last layout; 0 before it has one. */
+    private static int roomIn(LinearLayout host, TextView line) {
+        if (host.getWidth() <= 0) return 0;
+        int width = host.getWidth() - host.getPaddingLeft() - host.getPaddingRight()
+                - line.getCompoundPaddingLeft() - line.getCompoundPaddingRight();
+        ViewGroup.LayoutParams params = line.getLayoutParams();
+        if (params instanceof ViewGroup.MarginLayoutParams) {
+            width -= ((ViewGroup.MarginLayoutParams) params).leftMargin + ((ViewGroup.MarginLayoutParams) params).rightMargin;
+        }
+        return Math.max(width, 1);
     }
 
     /**
@@ -362,6 +419,7 @@ public final class CaptionLine {
             shadow(line, source.getShadowRadius(), source.getShadowDx(), source.getShadowDy(),
                     faded(source.getShadowColor(), opacity));
         }
+        line.band.apply(line);
     }
 
     /**

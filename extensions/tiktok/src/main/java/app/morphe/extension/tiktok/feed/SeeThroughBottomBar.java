@@ -30,6 +30,7 @@ import android.os.Build;
 import android.os.SystemClock;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.widget.TextView;
@@ -1939,23 +1940,82 @@ public final class SeeThroughBottomBar {
         if (bar instanceof ViewGroup) putTabsBack((ViewGroup) bar);
     }
 
-    /** Bar parents this class stopped clipping, so a pill could stand above its bar. */
-    private static final Map<ViewGroup, Boolean> UNCLIPPED = new WeakHashMap<>();
+    /** The groups this class stopped clipping so a bar's pill could stand above it, by bar. */
+    private static final Map<View, Opened> OPENED = new WeakHashMap<>();
+    /** How many groups up from a bar the pill may open: its parent and two around that. */
+    static final int RISE_DEPTH = 3;
+
+    /** What one bar's pill opened, each group to get its clipping back once the pill goes. */
+    private static final class Opened {
+        final List<WeakReference<ViewGroup>> children = new ArrayList<>();
+        final List<WeakReference<ViewGroup>> padding = new ArrayList<>();
+
+        static boolean holds(List<WeakReference<ViewGroup>> groups, ViewGroup group) {
+            for (WeakReference<ViewGroup> held : groups) {
+                if (held.get() == group) return true;
+            }
+            return false;
+        }
+    }
 
     /**
-     * Lets the pill draw above {@code bar} ({@link #PILL_RISE_DP}) by having the bar's parent stop
-     * clipping its children, or with {@code rise} false clips them again where this class stopped
-     * it. TikTok's bar parent spans the whole feed (S22, 47.5.3), so nothing past it shows.
+     * Lets the pill draw above {@code bar} ({@link #PILL_RISE_DP}), or with {@code rise} false
+     * clips again wherever this class stopped it. A group cuts each child off at the child's own
+     * bounds while it clips its children, and its own children at its top padding while it clips
+     * to that, so every group the raised pill reaches out of has to let it through: the bar's
+     * parent always, then, once the bar is placed, a parent no taller than the bar (whose own
+     * parent cut the pill at the bar's top, #646) and a padded parent the pill reaches into the
+     * top padding of. It stops at the first group with room for the pill: TikTok's bar parent
+     * spans the whole feed on the S22 (47.5.3 to 48.1.3), so there that's the only one.
      */
     static void letPillRise(View bar, boolean rise) {
-        if (!(bar.getParent() instanceof ViewGroup)) return;
-        ViewGroup parent = (ViewGroup) bar.getParent();
-        if (rise) {
-            if (!parent.getClipChildren()) return;
-            parent.setClipChildren(false);
-            UNCLIPPED.put(parent, true);
-        } else if (UNCLIPPED.remove(parent) != null && !parent.getClipChildren()) {
-            parent.setClipChildren(true);
+        if (!rise) {
+            Opened opened = OPENED.remove(bar);
+            if (opened == null) return;
+            for (WeakReference<ViewGroup> held : opened.children) {
+                ViewGroup group = held.get();
+                if (group != null && !group.getClipChildren()) group.setClipChildren(true);
+            }
+            for (WeakReference<ViewGroup> held : opened.padding) {
+                ViewGroup group = held.get();
+                if (group != null && !group.getClipToPadding()) group.setClipToPadding(true);
+            }
+            return;
+        }
+        // The pill's top in the view it's drawn in: above the bar by the rise.
+        float top = -Math.round(PILL_RISE_DP * bar.getResources().getDisplayMetrics().density);
+        boolean placed = bar.getHeight() > 0;
+        View child = bar;
+        ViewParent parent = bar.getParent();
+        for (int depth = 0; depth < RISE_DEPTH && top < 0 && parent instanceof ViewGroup; depth++) {
+            ViewGroup group = (ViewGroup) parent;
+            if (group.getClipChildren()) open(bar, group, false);
+            // An unplaced bar says nothing about where the pill lands; only its parent opens, as before.
+            if (!placed) return;
+            top += child.getTop() + child.getTranslationY() - group.getScrollY();
+            if (top < group.getPaddingTop() && group.getPaddingTop() > 0 && group.getClipToPadding()) {
+                open(bar, group, true);
+            }
+            child = group;
+            parent = group.getParent();
+        }
+    }
+
+    /** Stops {@code group} clipping its children, or with {@code padding} clipping to its padding, for {@code bar}'s pill. */
+    private static void open(View bar, ViewGroup group, boolean padding) {
+        Opened opened = OPENED.get(bar);
+        if (opened == null) {
+            opened = new Opened();
+            OPENED.put(bar, opened);
+        }
+        List<WeakReference<ViewGroup>> groups = padding ? opened.padding : opened.children;
+        if (padding) group.setClipToPadding(false);
+        else group.setClipChildren(false);
+        if (!Opened.holds(groups, group)) groups.add(new WeakReference<>(group));
+        if (padding || group != bar.getParent()) {
+            String what = padding ? "its top padding" : "its children";
+            Logger.printDebug(() -> "Floating bottom bar: " + group.getClass().getSimpleName()
+                    + " stopped clipping " + what + " so the pill's top shows");
         }
     }
 

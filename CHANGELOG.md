@@ -91,6 +91,7 @@ Every Hushfeed release, newest first.
 * With `Hide the caption` on, the creator's name no longer sits above an empty gap over the progress bar. The caption's frame kept its height and the space under it after the caption went. The frame goes with the caption now, the way it does on a video with no caption, and stays when TikTok shows something else in it, like See translation (#652).
 * `Backdrop behind video text` now puts its band behind the country and date line under the caption too (#652).
 * A long country name no longer pushes the date off the line under the caption. The country gets cut short with an ellipsis instead, so the date always shows (#652).
+* The `Floating bottom bar` pill keeps its rounded top on phones and tablets where TikTok puts the bar in a box of its own height, or under a padded edge. The part of the pill that stands above the bar was cut off there, so its top looked shaved flat (#646).
 
 ### Build
 

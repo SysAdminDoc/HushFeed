@@ -21,6 +21,10 @@ Every Hushfeed release, newest first.
 * `Hide stories from accounts you don't follow` covers the full-screen story viewer on TikTok 48.2.1 now. The circles were gone from the tray, but swiping through stories still landed on the ones from people you don't follow, because this TikTok puts the viewer's pages together a different way. A story you open from someone's profile still plays (#449).
 * With `LIVE time and viewers in the small window` on, the viewer count in a LIVE's small window keeps up with the room now. It stayed at the number the room had when it loaded. The count comes from TikTok's own counter in the room, so it needs `LIVE controls` patched, and a LIVE you watch with `Watch LIVEs unseen` keeps the number it loaded with, because Hushfeed doesn't ask TikTok about a room you're watching unseen (#413).
 
+### Build
+
+* **Tooling:** with `Log diagnostics` on and `LIVE controls` patched, a LIVE battle logs the hidden Enigma scores TikTok sends with each side's scores, and each co-host window's own line on whether its hidden score may be revealed. It's numbers only, never who a supporter is, and nothing on screen changes. It's there to find out whether a hidden score arrives before the battle reveals it (#509).
+
 ## 0.88.0 (2026-12-12)
 
 ### Features

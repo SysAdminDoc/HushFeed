@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
@@ -27,6 +28,7 @@ import app.morphe.patches.tiktok.misc.optimizer.isBranchTarget
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.misc.theme.AMOLED_THEME_EXTENSION
+import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.ControlFlow
@@ -3197,6 +3199,14 @@ val liveControlsPatch = bytecodePatch(
 
         // A battle's scores past the server's high score cap, shown whole on request (#495).
         installBattleScoreHooks()
+        // What a battle says about its hidden Enigma scores, for Log diagnostics only (#509). A
+        // build it doesn't fit keeps the rest of the patch.
+        try {
+            installBattleEnigmaLog()
+        } catch (problem: PatchException) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[LIVE controls] Left out the battle Enigma score log on ${packageMetadata.versionName}: ${problem.message}")
+        }
 
         // A LIVE opened from the Following row is followed by the row's other LIVEs, in the
         // row's order, on request (#511).

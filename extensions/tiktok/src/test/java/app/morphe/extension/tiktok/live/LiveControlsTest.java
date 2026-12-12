@@ -7,6 +7,7 @@ import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -17,6 +18,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.shadows.ShadowLog;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -702,6 +704,144 @@ public class LiveControlsTest {
 
         Room(Preview preview) {
             this.smbLivePreview = preview;
+        }
+    }
+
+    /** Stands in for TikTok's BattleUserArmy: one supporter, who they are and their scores. */
+    @SuppressWarnings("unused")
+    private static final class Supporter {
+        private final long userId;
+        private final String userIdStr;
+        private final String nickname;
+        private final long score;
+        private final long enigmaScore;
+        private final boolean isEnigma;
+
+        Supporter(long userId, String nickname, long score, long enigmaScore, boolean isEnigma) {
+            this.userId = userId;
+            this.userIdStr = String.valueOf(userId);
+            this.nickname = nickname;
+            this.score = score;
+            this.enigmaScore = enigmaScore;
+            this.isEnigma = isEnigma;
+        }
+    }
+
+    /** Stands in for TikTok's BattleUserArmies: one host's side of a battle. */
+    @SuppressWarnings("unused")
+    private static final class Side {
+        private final String anchorIdStr = "7000000001";
+        private long hostScore;
+        private long hostEnigmaScore;
+        private long hostEnigmaUv;
+        private final List<Object> userArmies = new ArrayList<>();
+    }
+
+    /** Stands in for TikTok's BattleTeamUser, whose score is boxed. */
+    @SuppressWarnings("unused")
+    private static final class Member {
+        private final Long userId;
+        private final Long score;
+        private final long enigmaScore;
+
+        Member(long userId, Long score, long enigmaScore) {
+            this.userId = userId;
+            this.score = score;
+            this.enigmaScore = enigmaScore;
+        }
+    }
+
+    /** Stands in for TikTok's BattleTeamUserArmies: one team's side of a team battle. */
+    @SuppressWarnings("unused")
+    private static final class Team {
+        private final Long teamId = 2L;
+        private long teamTotalScore;
+        private long teamTotalEnigmaScore;
+        private long teamTotalEnigmaUv;
+        private final List<Object> teamUsers = new ArrayList<>();
+    }
+
+    private static List<String> battleLines() {
+        List<String> lines = new ArrayList<>();
+        for (ShadowLog.LogItem item : ShadowLog.getLogs()) {
+            if (item.msg != null && item.msg.contains("Battle Enigma")) lines.add(item.msg);
+        }
+        return lines;
+    }
+
+    /**
+     * #509: each battle side and team side as it's decoded, and each co-host window update, says
+     * what it holds of the hidden Enigma scores, in numbers only. No supporter's ID or name is
+     * written, an Enigma's least of all.
+     */
+    @Test public void aBattleSideIsDescribedByItsScoresAndHiddenScoresOnly() {
+        Side side = new Side();
+        side.hostScore = 1_200;
+        side.hostEnigmaScore = 300;
+        side.hostEnigmaUv = 2;
+        side.userArmies.add(new Supporter(7_100_000_001L, "Visible Fan", 900, 0, false));
+        side.userArmies.add(new Supporter(7_100_000_002L, "Hidden Fan", 0, 300, true));
+        assertEquals("host score=1200 hidden=300 hiddenGivers=2 | 2 supporters: [score=900 hidden=0 enigma=false]"
+                + " [score=0 hidden=300 enigma=true]", LiveControls.battleSide(side));
+
+        Team team = new Team();
+        team.teamTotalScore = 5_000;
+        team.teamTotalEnigmaScore = 700;
+        team.teamTotalEnigmaUv = 3;
+        team.teamUsers.add(new Member(7_200_000_001L, 4_300L, 0));
+        team.teamUsers.add(new Member(7_200_000_002L, null, 700));
+        assertEquals("total=5000 hidden=700 hiddenGivers=3 | 2 members: [score=4300 hidden=0] [score=? hidden=700]",
+                LiveControls.battleTeam(team));
+
+        assertEquals("none", LiveControls.battleSide(null));
+        assertEquals("none", LiveControls.battleTeam(null));
+        assertEquals("a build without the fields", "host score=? hidden=? hiddenGivers=?", LiveControls.battleSide(new Object()));
+
+        // A long list is cut, and says how long it was.
+        Side crowded = new Side();
+        for (int i = 0; i < 12; i++) crowded.userArmies.add(new Supporter(i, "Fan " + i, i, 0, false));
+        String described = LiveControls.battleSide(crowded);
+        assertTrue(described, described.contains("| 12 supporters:"));
+        assertEquals(LiveControls.BATTLE_LOG_ENTRIES, described.split("\\[score=", -1).length - 1);
+    }
+
+    /** #509: the battle's Enigma lines are written only while Log diagnostics is on. */
+    @Test public void battleEnigmaLinesAreWrittenOnlyWithLogDiagnosticsOn() {
+        Side side = new Side();
+        side.hostEnigmaScore = 300;
+        side.userArmies.add(new Supporter(7_100_000_002L, "Hidden Fan", 0, 300, true));
+        Team team = new Team();
+        team.teamTotalEnigmaScore = 700;
+        String tiktoks = "updateScoreTextViewValue overall: isValidToRevealEnigmaScore=false isPeriodicRevealing=false"
+                + " enigmaScore:true isMatch:true isUserEnigma:false isMateOrSelf:false";
+        boolean debug = BaseSettings.DEBUG.get();
+        try {
+            BaseSettings.DEBUG.save(false);
+            ShadowLog.clear();
+            LiveControls.battleSideDecoded(side);
+            LiveControls.battleTeamDecoded(team);
+            LiveControls.battleWindowScore(1_200, 300);
+            LiveControls.battleRevealLine(tiktoks);
+            assertEquals(List.of(), battleLines());
+
+            BaseSettings.DEBUG.save(true);
+            LiveControls.battleSideDecoded(side);
+            LiveControls.battleTeamDecoded(team);
+            LiveControls.battleWindowScore(1_200, 300);
+            LiveControls.battleRevealLine(tiktoks);
+            List<String> lines = battleLines();
+            assertEquals(lines.toString(), 4, lines.size());
+            assertTrue(lines.get(0), lines.get(0).contains("Battle Enigma: side host score=0 hidden=300"));
+            assertTrue(lines.get(1), lines.get(1).contains("Battle Enigma: team total=0 hidden=700"));
+            assertTrue(lines.get(2), lines.get(2).contains("Battle Enigma: window update score=1200 hidden=300"));
+            assertTrue(lines.get(3), lines.get(3).contains("Battle Enigma: TikTok says " + tiktoks));
+            for (String line : lines) {
+                assertFalse(line, line.contains("Hidden Fan"));
+                assertFalse(line, line.contains("7100000002"));
+                assertFalse(line, line.contains("7000000001"));
+            }
+        } finally {
+            BaseSettings.DEBUG.save(debug);
         }
     }
 

@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.interaction.live
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
@@ -16,6 +17,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -142,6 +144,84 @@ class LiveBattleScoresAnchorsTest {
                 setOf(bar, coHost).map { "${it.definingClass}->${it.name}" }.toSet(),
                 writers.map { "${it.definingClass}->${it.name}" }.toSet())
         }
+    }
+
+    /**
+     * #509: the battle Enigma log's sites on every declared build. Each side's decoder ends in one
+     * return of what it built, outside any try block, and the co-host window's score update is an
+     * instance method that hands its reveal line, a StringBuilder's text, to a (String, String) log
+     * call. The hooked bodies hand those registers over and keep TikTok's own instructions and
+     * typing.
+     */
+    @Test
+    fun `the battle Enigma log's sites resolve on every declared build`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+
+            for ((fingerprint, call) in listOf(
+                BattleUserArmiesDecodeFingerprint to "battleSideDecoded",
+                BattleTeamUserArmiesDecodeFingerprint to "battleTeamDecoded",
+            )) {
+                val decoder = only(classes, fingerprint, version)
+                val site = decodedBattleSide(decoder)
+                val stock = decoder.implementation!!.instructions.toList()
+                assertEquals("$version: ${decoder.definingClass}", Opcode.RETURN_OBJECT, stock[site.index].opcode)
+                val mutable = MutableMethod(decoder).apply { hookBattleLog(site, call, "Ljava/lang/Object;") }
+                val hooked = mutable.implementation!!.instructions.toList()
+                assertLogs(hooked[site.index], call, listOf("Ljava/lang/Object;"), site.register, 1)
+                assertEquals(Opcode.RETURN_OBJECT, hooked[site.index + 1].opcode)
+                assertEquals(site.register, (hooked[site.index + 1] as OneRegisterInstruction).registerA)
+                assertKept(stock, hooked.filterIndexed { index, _ -> index != site.index })
+                assertEquals("$version: ${decoder.definingClass}'s typing after the hook",
+                    BridgeTypeFlow.check(decoder).map { it.message }, BridgeTypeFlow.check(mutable).map { it.message })
+            }
+
+            val update = only(classes, CoHostEnigmaScoreFingerprint, version)
+            val entry = coHostEnigmaScoreEntry(update)
+            assertEquals(0, entry.index)
+            // this, then the score and the hidden score, two registers each, end the frame.
+            assertEquals(update.implementation!!.registerCount - 4, entry.register)
+            val reveal = enigmaRevealLog(update)
+            val stock = update.implementation!!.instructions.toList()
+            val log = stock[reveal.index] as FiveRegisterInstruction
+            assertEquals(2, log.registerCount)
+            assertEquals(reveal.register, log.registerD)
+            assertEquals("$version: the reveal line is the text just built", Opcode.MOVE_RESULT_OBJECT, stock[reveal.index - 1].opcode)
+            assertEquals(reveal.register, (stock[reveal.index - 1] as OneRegisterInstruction).registerA)
+
+            val mutable = MutableMethod(update).apply { hookCoHostEnigmaScore(entry, reveal) }
+            val hooked = mutable.implementation!!.instructions.toList()
+            assertLogs(hooked[0], "battleWindowScore", listOf("J", "J"), entry.register, 4)
+            assertLogs(hooked[reveal.index + 1], "battleRevealLine", listOf("Ljava/lang/String;"), reveal.register, 1)
+            assertEquals(log.opcode, hooked[reveal.index + 2].opcode)
+            assertKept(stock, hooked.filterIndexed { index, _ -> index != 0 && index != reveal.index + 1 })
+            assertEquals("$version: the co-host window's typing after the hooks",
+                BridgeTypeFlow.check(update).map { it.message }, BridgeTypeFlow.check(mutable).map { it.message })
+        }
+    }
+
+    /** [instruction] is a range call to the extension's [call] taking [parameters] from [count] registers at [start]. */
+    private fun assertLogs(instruction: Instruction, call: String, parameters: List<String>, start: Int, count: Int) {
+        assertEquals(Opcode.INVOKE_STATIC_RANGE, instruction.opcode)
+        val reference = instruction.getReference<MethodReference>()!!
+        assertEquals("Lapp/morphe/extension/tiktok/live/LiveControls;", reference.definingClass)
+        assertEquals(call, reference.name)
+        assertEquals(parameters, reference.parameterTypes.map(CharSequence::toString))
+        assertEquals("V", reference.returnType)
+        val range = instruction as RegisterRangeInstruction
+        assertEquals(start, range.startRegister)
+        assertEquals(count, range.registerCount)
+    }
+
+    /** TikTok's own instructions, in order, with alignment nops left out and a widened goto read as a goto. */
+    private fun assertKept(stock: List<Instruction>, hooked: List<Instruction>) {
+        fun kind(opcode: Opcode) = if (opcode == Opcode.GOTO_16 || opcode == Opcode.GOTO_32) Opcode.GOTO else opcode
+        assertEquals(
+            stock.filter { it.opcode != Opcode.NOP }.map { kind(it.opcode) },
+            hooked.filter { it.opcode != Opcode.NOP }.map { kind(it.opcode) },
+        )
     }
 
     /** The hooked body: the call on the flag's register, the result back in it, then TikTok's code. */

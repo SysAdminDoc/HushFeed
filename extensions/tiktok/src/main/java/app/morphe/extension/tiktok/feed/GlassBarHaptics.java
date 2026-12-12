@@ -7,6 +7,7 @@
 package app.morphe.extension.tiktok.feed;
 
 import android.content.Context;
+import android.graphics.drawable.Drawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.HandlerThread;
@@ -30,8 +31,11 @@ import app.morphe.extension.shared.Logger;
  *
  * <p>They play on a thread of their own, with the touch usage on Android 13 and newer, so they
  * follow the phone's touch feedback setting and never hold up a frame. Older Android uses the
- * view's own haptics for the system, soft and full ticks. Ticks closer together than
- * {@link #MIN_TICK_GAP_MS} are dropped.
+ * view's own haptics for the system, soft and full ticks. Under a finger that slides the lens,
+ * ticks closer together than {@link #MIN_TICK_GAP_MS} are dropped. A lens that slides on its own
+ * after a tap passes every tab between the old one and the new, so it ticks once for the whole
+ * slide ({@link #OWN_SLIDE_GAP_MS}); each tab it passed used to tick, and a tap on the far tab
+ * buzzed two or three times (#660).
  */
 final class GlassBarHaptics {
     static final String SHORT = "short", SYSTEM = "system", SOFT = "soft", FULL = "full";
@@ -41,42 +45,68 @@ final class GlassBarHaptics {
     static final int SHORT_MS = 4;
     static final int SHORT_AMPLITUDE = 170;
     static final long MIN_TICK_GAP_MS = 35;
+    /** How long a lens sliding on its own stays quiet after a tick: its slide and a little over. */
+    static final long OWN_SLIDE_GAP_MS = SeeThroughBottomBar.LENS_SLIDE_MS + 40;
+    /** Before the first tick. */
+    private static final long NEVER = Long.MIN_VALUE;
 
     private static Handler handler;
-    private static long lastTick;
+    private static long lastTick = NEVER;
     private static int primitives = -1;
 
     private GlassBarHaptics() {
     }
 
-    /** Whether a tick at {@code now} is far enough after the one at {@code last} to play. */
-    static boolean farEnough(long now, long last) {
-        return now - last >= MIN_TICK_GAP_MS;
+    /**
+     * Whether a tick at {@code now} plays after the one at {@code last}: {@link #MIN_TICK_GAP_MS}
+     * on while a finger carries the lens, and {@link #OWN_SLIDE_GAP_MS} on while it slides on its
+     * own.
+     */
+    static boolean plays(long now, long last, boolean carried) {
+        return last == NEVER || now - last >= (carried ? MIN_TICK_GAP_MS : OWN_SLIDE_GAP_MS);
     }
 
-    /** Plays one tick in {@code style} for {@code view}, unless one played moments ago. */
-    static void tick(View view, String style) {
+    /** Whether a finger sliding across the tabs carries the lens of {@code bar} right now. */
+    static boolean carried(View bar) {
+        Drawable background = bar.getBackground();
+        return background instanceof SeeThroughBottomBar.LensCarrier
+                && !Float.isNaN(((SeeThroughBottomBar.LensCarrier) background).lens().dragX);
+    }
+
+    /**
+     * Plays one tick in {@code style} for the bar {@code view}, unless one played moments ago.
+     *
+     * @return whether a tick was played or handed to the phone to play.
+     */
+    static boolean tick(View view, String style) {
         try {
             long now = SystemClock.uptimeMillis();
-            if (!farEnough(now, lastTick)) return;
+            if (!plays(now, lastTick, carried(view))) return false;
             lastTick = now;
             // Android 7 has no VibrationEffect, so every style is the view's tick there.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O
                     || (SYSTEM.equals(style) && Build.VERSION.SDK_INT < Build.VERSION_CODES.Q)) {
                 view.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK);
-                return;
+                return true;
             }
             Context context = view.getContext().getApplicationContext();
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU && !SHORT.equals(style)
                     && !SYSTEM.equals(style)) {
                 view.performHapticFeedback(FULL.equals(style) ? HapticFeedbackConstants.CLOCK_TICK
                         : HapticFeedbackConstants.TEXT_HANDLE_MOVE);
-                return;
+                return true;
             }
             handler().post(() -> play(context, style));
+            return true;
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not play the glass bar's tick", failure);
+            return false;
         }
+    }
+
+    /** Forgets the last tick, so a test starts from a bar that never ticked. */
+    static void resetForTests() {
+        lastTick = NEVER;
     }
 
     @android.annotation.TargetApi(26)

@@ -164,7 +164,8 @@ $argumentFileLines = @($arguments | ForEach-Object {
 $preference = $ErrorActionPreference
 try {
     $ErrorActionPreference = 'Continue'
-    & $Java -jar $DesktopJar "@$argumentFile" 2>&1 | ForEach-Object {
+    $heap = @(Get-PatcherHeapArguments)
+    & $Java @heap -jar $DesktopJar "@$argumentFile" 2>&1 | ForEach-Object {
         $line = [string]$_
         if ($ShowPatchLog -or $line -match 'SEVERE|ERROR|Exception|Saved to') { Write-Host "[device] $line" }
     }

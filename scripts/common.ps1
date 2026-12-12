@@ -248,3 +248,11 @@ function Get-BundleSignature {
     }
     throw "$Path is not a zip archive."
 }
+
+# The heap for a desktop CLI run. With no -Xmx the JVM sizes its heap from the PC's memory (8 GB
+# on a 32 GB machine) and dies committing it when the page file is full ("paging file is too
+# small"). Every patch at once peaks near 2 GB. A caller's own -Xmx in JDK_JAVA_OPTIONS wins.
+function Get-PatcherHeapArguments {
+    if ($env:JDK_JAVA_OPTIONS -match '-Xmx') { return @() }
+    return @('-Xmx2560m')
+}

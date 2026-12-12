@@ -460,7 +460,7 @@ tasks.withType<Test>().configureEach {
 // not available)" without kotlin-reflect. Patcher 2.7.0 stopped bringing it, so the generator
 // gets it on a classpath of its own and the bundle stays without it. 2.4.21 is the Kotlin the
 // software.morphe.patches settings plugin brings; move it with the plugin's kotlin-gradle-plugin.
-val patchListGeneratorRuntime: Configuration by configurations.creating {
+val patchListGeneratorRuntime: Configuration = configurations.create("patchListGeneratorRuntime") {
     isCanBeConsumed = false
     isCanBeResolved = true
 }

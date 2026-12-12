@@ -118,7 +118,8 @@ try {
     $preference = $ErrorActionPreference
     $ErrorActionPreference = 'Continue'
     try {
-        $cliOutput = @(& $Java '-jar' $DesktopJar @arguments 2>&1)
+        $heap = @(Get-PatcherHeapArguments)
+        $cliOutput = @(& $Java @heap '-jar' $DesktopJar @arguments 2>&1)
         $cliExitCode = $LASTEXITCODE
     } finally {
         $ErrorActionPreference = $preference

@@ -613,6 +613,86 @@ public class VideoFitTest {
         return ((FrameLayout.LayoutParams) view.getLayoutParams()).gravity;
     }
 
+    /** Stands in for TikTok's Aweme, by the three getters that say what kind of post it is. */
+    public static final class Post {
+        final int type;
+        final Object images;
+        final Object text;
+        Post(int type, Object images, Object text) {
+            this.type = type;
+            this.images = images;
+            this.text = text;
+        }
+        public int getAwemeType() { return type; }
+        public Object getPhotoModeImageInfo() { return images; }
+        public Object getPhotoModeTextInfo() { return text; }
+    }
+
+    /**
+     * #624: a photo post's picture sits in the views a video plays in, and Fill a tall screen grew
+     * it past the screen, so it looked zoomed until opened from the profile. A photo or text post
+     * keeps TikTok's size, and a cell recycled from a filled video gets its own gravity back.
+     */
+    @Test public void aPhotoPostKeepsTikToksSizeAndARecycledCellGetsItsGravityBack() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout container = new FrameLayout(activity);
+            View view = new View(activity);
+            container.addView(view);
+            container.layout(0, 0, 1080, 2061);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(1080, 1920);
+            params.gravity = android.view.Gravity.TOP | android.view.Gravity.START;
+            view.setLayoutParams(params);
+            int own = params.gravity;
+            Post video = new Post(0, null, null);
+            Post photo = new Post(VideoFit.PHOTO_POST, new Object(), null);
+            try {
+                VideoFit.resetReportForTests();
+                Settings.FILL_VIDEO_TO_SCREEN.save(true);
+                VideoFit.cellPost(video);
+                Result filled = (Result) VideoFit.fitted(view, new Result(1080, 1920, 0f, 0f, null));
+                assertEquals("a video is still filled", 2061, filled.height);
+                assertEquals(android.view.Gravity.CENTER, gravityOf(view));
+
+                // The same cell, recycled for a photo post: TikTok's result, TikTok's gravity.
+                VideoFit.cellPost(photo);
+                Result picture = new Result(1080, 1920, 0f, 70f, null);
+                assertSame("the photo post was resized", picture, VideoFit.fitted(view, picture));
+                assertSame("the photo post was resized", picture, VideoFit.fitted(view, picture));
+                assertEquals("the centring a filled video left stayed on the photo", own, gravityOf(view));
+                assertTrue(VideoFit.Report.INSTANCE.lines().contains("Photo posts left at TikTok's size: 2 checks"));
+
+                // Known by its pictures alone, or as a text post, whatever its type reads.
+                VideoFit.cellPost(new Post(0, new Object(), null));
+                assertSame(picture, VideoFit.fitted(view, picture));
+                VideoFit.cellPost(new Post(0, null, new Object()));
+                assertSame(picture, VideoFit.fitted(view, picture));
+
+                // The next video, and a post that can't be read, are filled again.
+                VideoFit.cellPost(video);
+                assertNotSame(picture, VideoFit.fitted(view, new Result(1080, 1920, 0f, 0f, null)));
+                VideoFit.cellPost(null);
+                assertNotSame(picture, VideoFit.fitted(view, new Result(1080, 1920, 0f, 0f, null)));
+                VideoFit.cellPost(new Object());
+                assertNotSame(picture, VideoFit.fitted(view, new Result(1080, 1920, 0f, 0f, null)));
+
+                // Fit's own shrink leaves a photo alone too.
+                Settings.FILL_VIDEO_TO_SCREEN.save(false);
+                Settings.FIT_VIDEO_TO_SCREEN.save(true);
+                Result overflows = new Result(1188, 2112, -54f, 0f, null);
+                VideoFit.cellPost(photo);
+                assertSame(overflows, VideoFit.fitted(view, overflows));
+                VideoFit.cellPost(video);
+                assertNotSame(overflows, VideoFit.fitted(view, overflows));
+            } finally {
+                Settings.FILL_VIDEO_TO_SCREEN.save(false);
+                Settings.FIT_VIDEO_TO_SCREEN.save(false);
+                VideoFit.resetReportForTests();
+            }
+        }
+    }
+
     @Test public void thePageKeepsFitAndFillApart() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup().visible()) {
             var activity = controller.get();

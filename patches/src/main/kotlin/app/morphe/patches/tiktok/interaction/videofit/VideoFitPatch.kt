@@ -6,8 +6,10 @@
  */
 package app.morphe.patches.tiktok.interaction.videofit
 
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.methodCall
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
@@ -51,19 +53,77 @@ private object SaveAdaptionResultFingerprint : Fingerprint(
  * Both live in a file facade R8 names per build, so each is found by its parameter list, which
  * names the result class and is carried by one method in the app on every build seen.
  */
-private object ApplyAdaptionResultFingerprint : Fingerprint(
+internal object ApplyAdaptionResultFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("Landroid/view/View;", RESULT, "Lkotlin/jvm/functions/Function0;"),
     filters = listOf(methodCall(definingClass = RESULT, name = "getWidth")),
     custom = { method, _ -> method.isAdaptionHelper(3) },
 )
 
-private object AdaptionAppliedFingerprint : Fingerprint(
+internal object AdaptionAppliedFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf("Landroid/view/View;", RESULT),
     filters = listOf(methodCall(definingClass = RESULT, name = "getWidth")),
     custom = { method, _ -> method.isAdaptionHelper(2) },
 )
+
+/**
+ * The feed cell's adaption component, which kept its name. Its methods are the ones that hand
+ * the two helpers a result, and it knows the post the cell shows.
+ */
+internal const val CELL_ADAPTION = "Lcom/ss/android/ugc/feed/platform/cell/component/adaption/CellAdaptionComponentV2;"
+private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+
+/** What the cell's methods are told about the post: [methods] call the helpers, [post] answers the post. */
+internal class CellPostHooks(val methods: List<MutableMethod>, val post: Method)
+
+private fun MethodReference.signature() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+private fun Method.signature() = "$definingClass->$name(${parameterTypes.joinToString("")})$returnType"
+
+/**
+ * The component's methods that call either helper, each with a local to spare, and its one getter
+ * for the post (#624). A photo post's picture sits in the views a video plays in, so the extension
+ * is told before each of those methods runs whether the post is a video at all.
+ */
+internal fun cellPostHooks(applier: Method, checker: Method): CellPostHooks {
+    val cell = mutableClassDefBy(CELL_ADAPTION)
+    val helpers = setOf(applier.signature(), checker.signature())
+    val methods = cell.methods.filter { method ->
+        method.implementation?.instructions?.any { instruction ->
+            instruction.getReference<MethodReference>()?.signature() in helpers
+        } == true
+    }
+    check(methods.isNotEmpty()) {
+        "Fit video to the screen: $CELL_ADAPTION no longer hands either helper a result."
+    }
+    // p0 is the component in each, which the post getter is called on.
+    methods.firstOrNull { AccessFlags.STATIC.isSet(it.accessFlags) }?.let {
+        error("Fit video to the screen: ${it.name} on $CELL_ADAPTION calls a helper from a static method.")
+    }
+    methods.forEach { it.requireLocals("Fit video to the screen", 1) }
+    val posts = cell.methods.filter {
+        it.parameterTypes.isEmpty() && it.returnType == AWEME && !AccessFlags.STATIC.isSet(it.accessFlags)
+    }
+    check(posts.size == 1) {
+        "Fit video to the screen: expected one getter for the post on $CELL_ADAPTION, found ${posts.size}."
+    }
+    return CellPostHooks(methods, posts.single())
+}
+
+/** Tells the extension, at the top of each method, which post the cell is sizing. */
+internal fun CellPostHooks.hook() {
+    for (method in methods) {
+        method.addInstructions(
+            0,
+            """
+                invoke-virtual/range { p0 .. p0 }, ${post.signature()}
+                move-result-object v0
+                invoke-static { v0 }, $EXTENSION->cellPost(Ljava/lang/Object;)V
+            """,
+        )
+    }
+}
 
 /**
  * Static, exactly these parameters, and a body that reads the result's size. A fingerprint
@@ -141,6 +201,8 @@ val videoFitPatch = bytecodePatch(
             "Fit video to the screen: expected one static (View, VideoAdaptionResult)Z that " +
                 "compares the result, found $checkers."
         }
+        // Photo posts keep TikTok's size (#624): the cell says which post it sizes.
+        val cellPosts = cellPostHooks(applier, checker)
 
         // The story cell writes the result's own fields, from inside the result's own class.
         val registers = story.implementation!!.registerCount
@@ -175,6 +237,7 @@ val videoFitPatch = bytecodePatch(
                 """,
             )
         }
+        cellPosts.hook()
 
         // The story cell, which sizes the view from inside the result. The result's own class,
         // so an iput on its final fields is something the runtime verifier allows. Nothing

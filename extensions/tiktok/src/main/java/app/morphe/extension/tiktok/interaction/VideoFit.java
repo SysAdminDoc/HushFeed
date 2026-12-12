@@ -184,6 +184,44 @@ public final class VideoFit {
     private static final ThreadLocal<Fitted> LAST = new ThreadLocal<>();
 
     /**
+     * TRUE while the post the feed cell is sizing isn't a video. A photo post's picture sits in
+     * the same views a video plays in and TikTok hands the helpers its result the same way, so a
+     * fill grew the picture past the screen and a cell recycled from a filled video kept that
+     * size; the picture looked zoomed until the post was opened from the profile (#624). Set at
+     * the top of each of the cell's methods that call the helpers, so it always speaks for the
+     * cell being sized, and only while a switch is on.
+     */
+    private static final ThreadLocal<Boolean> NOT_A_VIDEO = new ThreadLocal<>();
+    /** Results handed back unchanged because the post wasn't a video. */
+    private static final AtomicLong PHOTOS = new AtomicLong();
+
+    /** TikTok's {@code awemeType} for a photo post, what its own {@code isPhotoMode} checks. */
+    static final int PHOTO_POST = 150;
+
+    /**
+     * Called by the feed cell's adaption component with the post it shows, before it hands the
+     * helpers a result. Anything that can't be read counts as a video, which is what every post
+     * was taken for before.
+     */
+    public static void cellPost(Object post) {
+        try {
+            NOT_A_VIDEO.set(mode() != Mode.LEAVE_ALONE && notAVideo(post) ? Boolean.TRUE : null);
+        } catch (Throwable failure) {
+            NOT_A_VIDEO.remove();
+            Logger.printException(() -> "Could not tell whether the post is a video", failure);
+        }
+    }
+
+    /** A photo post by its type, or a post carrying photo or text-post content instead of a video. */
+    static boolean notAVideo(Object post) {
+        if (post == null) return false;
+        Object type = Reflect.invoke(post, "getAwemeType");
+        if (type instanceof Integer && (Integer) type == PHOTO_POST) return true;
+        return Reflect.invoke(post, "getPhotoModeImageInfo") != null
+                || Reflect.invoke(post, "getPhotoModeTextInfo") != null;
+    }
+
+    /**
      * The result the feed cell should apply: a copy sized to sit inside the window when the
      * switch is on and the video overflows it, and otherwise the result TikTok chose.
      *
@@ -203,6 +241,10 @@ public final class VideoFit {
             // is the default, and the reflection below is only worth paying for with one on.
             Mode mode = modeFor(view);
             if (mode == Mode.LEAVE_ALONE) return untouched(view, result);
+            if (Boolean.TRUE.equals(NOT_A_VIDEO.get())) {
+                PHOTOS.incrementAndGet();
+                return untouched(view, result);
+            }
             int videoWidth = size(result, "getWidth");
             int videoHeight = size(result, "getHeight");
             if (videoWidth <= 0 || videoHeight <= 0) return untouched(view, result);
@@ -966,6 +1008,8 @@ public final class VideoFit {
             // Counted per check, and the feed checks twice for each video it shows.
             lines.add("Fit checks since TikTok started: " + RESIZED.get() + " resized the video, "
                     + LEFT.get() + " left it at TikTok's size");
+            long photos = PHOTOS.get();
+            if (photos > 0) lines.add("Photo posts left at TikTok's size: " + photos + " checks");
             synchronized (DECISIONS) {
                 if (!DECISIONS.isEmpty()) lines.add("The last " + DECISIONS.size() + ", oldest first:");
                 for (Decision decision : DECISIONS) {
@@ -983,5 +1027,7 @@ public final class VideoFit {
         }
         RESIZED.set(0);
         LEFT.set(0);
+        PHOTOS.set(0);
+        NOT_A_VIDEO.remove();
     }
 }

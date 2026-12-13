@@ -208,6 +208,19 @@ public class ActivityLogTest {
         assertEquals("only the newest stretches show: " + text, 7 + ActivityLog.SHOWN_STRETCHES, lines.size());
     }
 
+    /** The contacts file is TikTok's: when a name can't be read out of it, the log shows the ID and leaves the file as it was. */
+    @Test public void aDamagedContactsFileShowsTheIdAndIsLeftAlone() throws Exception {
+        contacts("100", "friend.one", "Friend");
+        File file = context.getDatabasePath("db_im_contact-" + SELF);
+        byte[] damaged = DamagedContacts.damagePagesAfterTheFirst(file);
+        ActivityLog.record(context, "100", t);
+
+        String text = ActivityLog.text(context);
+        assertEquals(text, "100", text.split("\n", -1)[0]);
+        assertTrue("the log deleted the contacts file", file.isFile());
+        assertTrue(Arrays.equals(damaged, java.nio.file.Files.readAllBytes(file.toPath())));
+    }
+
     @Test public void aStretchShowsItsEndDateOnlyOnAnotherDay() {
         long now = at(2026, Calendar.DECEMBER, 1, 9, 0) * 1000;
         String moment = ActivityLog.stretch(context, new long[]{t, t}, now);

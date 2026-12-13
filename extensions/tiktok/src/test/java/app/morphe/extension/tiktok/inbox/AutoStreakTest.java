@@ -462,6 +462,25 @@ public class AutoStreakTest {
         assertFalse(report, report.toLowerCase(java.util.Locale.ROOT).contains("matt"));
     }
 
+    /**
+     * The contacts file is TikTok's. Android's default handler deletes a database SQLite calls
+     * corrupt, so a lookup in one it can't read has to leave it as it was.
+     */
+    @Test public void aContactsFileSqliteCannotReadIsLeftAlone() throws Exception {
+        contacts("100", "200", "alice", "Alice");
+        File file = context.getDatabasePath("db_im_contact-100");
+        byte[] damaged = DamagedContacts.damagePagesAfterTheFirst(file);
+
+        assertNull(StreakMessenger.findContact(context, "100", "alice"));
+        assertTrue("the handle lookup deleted the contacts file", file.isFile());
+        assertNull(StreakMessenger.findContactByName(context, "100", "Alice"));
+        assertTrue("the name lookup deleted the contacts file", file.isFile());
+        assertNull(StreakMessenger.findContactByUid(context, "100", "200"));
+        assertTrue("the uid lookup deleted the contacts file", file.isFile());
+
+        assertTrue(java.util.Arrays.equals(damaged, java.nio.file.Files.readAllBytes(file.toPath())));
+    }
+
     private void contacts(String self, String uid, String handle, String name) {
         File file = context.getDatabasePath("db_im_contact-" + self);
         file.getParentFile().mkdirs();

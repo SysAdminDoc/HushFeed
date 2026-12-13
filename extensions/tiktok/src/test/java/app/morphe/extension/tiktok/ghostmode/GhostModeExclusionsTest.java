@@ -42,6 +42,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.inbox.DamagedContacts;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsPagesTest.PageActivity;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -419,6 +420,25 @@ public class GhostModeExclusionsTest {
             assertNotNull(fragment.findPreference(Settings.GHOST_MODE.key));
             assertNull(fragment.findPreference(Settings.GHOST_MODE_EXCLUSIONS.key));
         }
+    }
+
+    /**
+     * Android's default handler deletes a database SQLite calls corrupt, and the contacts file is
+     * TikTok's own. A read that can't make sense of it leaves it exactly as it was.
+     */
+    @Test
+    public void anUnreadableContactsFileIsLeftAlone() throws Exception {
+        Settings.GHOST_MODE_EXCLUSIONS.save("@alice");
+        writeContactDb(Utils.getContext(), "100001", "200001", "Alice", "alice");
+        File file = Utils.getContext().getDatabasePath("db_im_contact-100001");
+        byte[] damaged = DamagedContacts.damagePagesAfterTheFirst(file);
+
+        assertTrue(GhostModeExclusions.loadFriends(Utils.getContext()).isEmpty());
+        assertTrue("the friends list deleted the contacts file", file.isFile());
+        assertTrue(GhostMode.shouldBlockTypingStatus("0:1:100001:200001"));
+        assertTrue("the typing check deleted the contacts file", file.isFile());
+
+        assertTrue(java.util.Arrays.equals(damaged, java.nio.file.Files.readAllBytes(file.toPath())));
     }
 
     // -------------------------------------------------------------------------

@@ -211,8 +211,7 @@ final class StreakMessenger {
         if (!file.isFile()) return null;
         SQLiteDatabase database = null;
         try {
-            database = SQLiteDatabase.openDatabase(file.getPath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            database = ImContacts.openReadOnly(file);
             try (Cursor row = database.rawQuery("SELECT UID, NICK_NAME FROM IM_USER_BASE_INFO "
                     + "WHERE UNIQUE_ID = ? COLLATE NOCASE LIMIT 1", new String[]{handle})) {
                 if (!row.moveToFirst()) return null;
@@ -239,8 +238,7 @@ final class StreakMessenger {
         if (!file.isFile()) return null;
         SQLiteDatabase database = null;
         try {
-            database = SQLiteDatabase.openDatabase(file.getPath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            database = ImContacts.openReadOnly(file);
             Contact match = null;
             try (Cursor row = database.rawQuery("SELECT UID, NICK_NAME FROM IM_USER_BASE_INFO "
                     + "WHERE NICK_NAME IS NOT NULL AND NICK_NAME != ''", null)) {
@@ -283,8 +281,7 @@ final class StreakMessenger {
         if (!file.isFile()) return null;
         SQLiteDatabase database = null;
         try {
-            database = SQLiteDatabase.openDatabase(file.getPath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            database = ImContacts.openReadOnly(file);
             try (Cursor row = database.rawQuery("SELECT UID, NICK_NAME FROM IM_USER_BASE_INFO "
                     + "WHERE UID = ? LIMIT 1", new String[]{uid})) {
                 if (!row.moveToFirst()) return null;

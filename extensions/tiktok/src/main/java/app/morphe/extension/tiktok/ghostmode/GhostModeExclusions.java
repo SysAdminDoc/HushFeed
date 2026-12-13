@@ -34,6 +34,7 @@ import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.feedfilter.AdvancedFeedRules;
 import app.morphe.extension.tiktok.feedfilter.FeedRuleLimits;
+import app.morphe.extension.tiktok.inbox.ImContacts;
 import app.morphe.extension.tiktok.profile.FollowLists;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -651,8 +652,7 @@ public final class GhostModeExclusions {
         if (!file.isFile()) return null;
         SQLiteDatabase database = null;
         try {
-            database = SQLiteDatabase.openDatabase(file.getPath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            database = ImContacts.openReadOnly(file);
             try (Cursor row = database.rawQuery(
                     "SELECT UID, UNIQUE_ID FROM IM_USER_BASE_INFO WHERE UID = ? LIMIT 1",
                     new String[]{peerUid})) {
@@ -883,8 +883,7 @@ public final class GhostModeExclusions {
         if (!file.isFile()) return Collections.emptyList();
         SQLiteDatabase database = null;
         try {
-            database = SQLiteDatabase.openDatabase(file.getPath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            database = ImContacts.openReadOnly(file);
             boolean hasFollowStatus = hasColumn(database, "IM_USER_BASE_INFO", "FOLLOW_STATUS");
             String sql = hasFollowStatus
                     ? "SELECT UID, NICK_NAME, UNIQUE_ID, FOLLOW_STATUS FROM IM_USER_BASE_INFO"

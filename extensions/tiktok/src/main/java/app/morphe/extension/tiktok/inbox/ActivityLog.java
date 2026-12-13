@@ -202,8 +202,7 @@ public final class ActivityLog {
         for (int i = 0; i < uids.size(); i++) marks.append(i == 0 ? "?" : ",?");
         SQLiteDatabase database = null;
         try {
-            database = SQLiteDatabase.openDatabase(file.getPath(), null,
-                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            database = ImContacts.openReadOnly(file);
             try (Cursor row = database.rawQuery("SELECT UID, NICK_NAME, UNIQUE_ID FROM IM_USER_BASE_INFO "
                     + "WHERE UID IN (" + marks + ")", uids.toArray(new String[0]))) {
                 while (row.moveToNext()) {

@@ -125,12 +125,45 @@ public final class GhostMode {
         return answer(STORY_VIEW, Settings.GHOST_HIDE_STORY_VIEWS);
     }
 
+    /** Story view reporter with a story item id; lets excluded accounts' stories report normally. */
+    public static boolean shouldBlockStoryView(String storyAid) {
+        boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_STORY_VIEWS.get()
+                && !GhostModeExclusions.isStoryExcluded(storyAid);
+        return answer(STORY_VIEW, blocked);
+    }
+
     public static boolean shouldBlockProfileView() {
         return answer(PROFILE_VIEW, Settings.GHOST_HIDE_PROFILE_VISITS);
     }
 
+    /** Profile visit reporter with target id(s); lets excluded accounts see your visit. */
+    public static boolean shouldBlockProfileView(String arg0) {
+        return shouldBlockProfileViewTargets(arg0);
+    }
+
+    public static boolean shouldBlockProfileView(String arg0, String arg1) {
+        return shouldBlockProfileViewTargets(arg0, arg1);
+    }
+
+    public static boolean shouldBlockProfileView(String arg0, String arg1, String arg2) {
+        return shouldBlockProfileViewTargets(arg0, arg1, arg2);
+    }
+
+    private static boolean shouldBlockProfileViewTargets(String... args) {
+        boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_PROFILE_VISITS.get()
+                && !GhostModeExclusions.isProfileTargetExcluded(args);
+        return answer(PROFILE_VIEW, blocked);
+    }
+
     public static boolean shouldBlockTypingStatus() {
         return answer(TYPING_STATUS, Settings.GHOST_HIDE_TYPING);
+    }
+
+    /** Typing status sender with its conversation id; lets excluded 1:1 chats see typing. */
+    public static boolean shouldBlockTypingStatus(String conversationId) {
+        boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_TYPING.get()
+                && !GhostModeExclusions.isTypingConversationExcluded(conversationId);
+        return answer(TYPING_STATUS, blocked);
     }
 
     /**
@@ -143,8 +176,11 @@ public final class GhostMode {
      */
     public static boolean shouldBlockStoryStats(Aweme aweme) {
         if (!isStory(aweme)) return false;
+        GhostModeExclusions.rememberAweme(aweme);
         // Either call alone puts you on the viewer list, so both follow the story views switch.
-        boolean block = answer(STORY_PLAY_STATS, Settings.GHOST_HIDE_STORY_VIEWS);
+        boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_STORY_VIEWS.get()
+                && !GhostModeExclusions.isExcluded(aweme);
+        boolean block = answer(STORY_PLAY_STATS, blocked);
         if (block) StoryReads.remember(aweme);
         return block;
     }

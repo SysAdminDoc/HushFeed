@@ -27,6 +27,7 @@ import app.morphe.patches.tiktok.misc.navigation.MainNewIntentFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.promobanners.ProfileConversionFingerprint
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
@@ -110,6 +111,21 @@ internal const val STORY_USER = "Lcom/ss/android/ugc/aweme/profile/model/User;"
 internal const val STORY_FILTER_INFO = "Lcom/ss/android/ugc/aweme/profile/model/UserFilterStoryInfo;"
 internal const val STORY_ALL_METADATA = "Lcom/ss/android/ugc/aweme/profile/model/UserAllStoryMetadata;"
 internal const val STORY_READS_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/StoryReads;"
+internal const val GHOST_EXCLUSIONS_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/GhostModeExclusions;"
+
+/**
+ * Hands TikTok's legacy User and server-driven ProfileUser from profile conversion to
+ * [GHOST_EXCLUSIONS_EXTENSION] before [ProfileViewerApiService.reportView] runs, so excluded
+ * accounts entered by handle are matched even on their first visit.
+ */
+internal fun MutableMethod.rememberProfileForGhostMode() {
+    val first = if (AccessFlags.STATIC.isSet(accessFlags)) 0 else 1
+    addInstruction(
+        0,
+        "invoke-static/range {p$first .. p${first + 1}}, " +
+            "$GHOST_EXCLUSIONS_EXTENSION->rememberProfile(Ljava/lang/Object;Ljava/lang/Object;)V",
+    )
+}
 
 /**
  * TikTok working out a person's story ring (#427). It takes the person's story status, or on
@@ -655,9 +671,17 @@ internal fun MutableMethod.returnBeforeReporting(guard: String): Boolean {
     val implementation = implementation ?: return false
     if (implementation.registerCount - numberOfParameterRegisters < 1) return false
 
+    val call = if (guard == "shouldBlockTypingStatus" &&
+        parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/String;")
+    ) {
+        val param = if (AccessFlags.STATIC.isSet(accessFlags)) "p0" else "p1"
+        "invoke-static/range {$param .. $param}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
+    } else {
+        "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+    }
     guardAtEntry(
         "Ghost mode",
-        "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z",
+        call,
         "return-void",
     )
     return true
@@ -734,6 +758,11 @@ val ghostModePatch = bytecodePatch(
         val startupLinkCheck = StartupLinkCheckFingerprint.method
         val linkScreenCreate = LinkScreenCreateFingerprint.method
         val linkScreenNewIntent = LinkScreenNewIntentFingerprint.method
+        val profileConversion = if (packageMetadata.versionName in declaredVersions()) ProfileConversionFingerprint.method
+        else ProfileConversionFingerprint.methodOrNull
+        if (profileConversion == null) {
+            println("[Ghost mode] Excluded accounts by handle won't learn profiles on ${packageMetadata.versionName}: no profile conversion found.")
+        }
 
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
@@ -808,6 +837,8 @@ val ghostModePatch = bytecodePatch(
         // A story whose report is held back above comes back unwatched from the server once
         // TikTok's own record of the play is gone. Its ring is worked out as watched (#427).
         StoryStatusComputeFingerprint.method.keepWatchedStoriesWatched()
+        // Record each opened profile's uid, secUid and handle before reportView runs.
+        profileConversion?.rememberProfileForGhostMode()
 
         // Watch LIVEs unseen (#420): a room enter, the request that puts you on the host's
         // viewer list, fails on the phone while it's held. Other patches hook this lancet too

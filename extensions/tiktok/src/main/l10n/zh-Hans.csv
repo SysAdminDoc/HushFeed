@@ -3488,3 +3488,14 @@ The page asking you to post a story that TikTok can add after the last story whe
 Not interested in this video?,对这个视频不感兴趣?
 Block this creator?,阻止该创作者?
 Unfollow this account?,取消关注该账号?
+Excluded accounts,排除的账号
+"Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.",幽灵模式会允许这些账号看到你的快拍浏览、主页访问、正在输入、进入直播间、点赞和分享链接。在线状态按整个账号发送，因此仍对所有人生效。需要开启幽灵模式.
+"An exclusion names one account, so a pattern can't be one: %1$s",排除项只能指定单个账号，不能使用匹配模式：%1$s
+"An exclusion takes a handle or id, not a display name: %1$s",排除项需要填写用户名或 ID，而不是昵称：%1$s
+Search excluded accounts,搜索已排除的账号
+Add an account,添加账号
+Add excluded account,添加排除账号
+Enter an account handle or id,请输入账号用户名或 ID
+That account is already in the list,该账号已在列表中
+No accounts are excluded yet. Add a handle or user ID above.,还没有排除任何账号。请在上方添加用户名或用户 ID.
+No excluded accounts match this search. Clear the search to see them all.,没有已排除的账号符合此搜索。清除搜索以查看全部.

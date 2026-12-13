@@ -268,8 +268,10 @@ Add a seen-history file saved by Hushfeed to the videos @%1$s has seen. A video 
 Add a seen-history file saved by Hushfeed to this account's seen videos. A video in both keeps the newer date.,Add a seen-history file saved by Hushfeed to this account's seen videos. A video in both keeps the newer date.
 Add a separate button that skips videos using the current sound.,Add a separate button that skips videos using the current sound.
 "Add a thin line along the bottom of a video story that you can drag to go back or skip ahead. The time shows while you drag, and a tap on it still moves between stories.","Add a thin line along the bottom of a video story that you can drag to go back or skip ahead. The time shows while you drag, and a tap on it still moves between stories."
+Add an account,Add an account
 Add apps to Share via,Add apps to Share via
 Add built-in messages,Add built-in messages
+Add excluded account,Add excluded account
 Add hidden creator,Add hidden creator
 Add older seen videos to this account,Add older seen videos to this account
 Added %1$s,Added %1$s
@@ -360,6 +362,8 @@ An @username in a profile's bio opens that profile when you tap it. A full name 
 An earlier recording is waiting. Retry or delete it.,An earlier recording is waiting. Retry or delete it.
 "An exception names one creator, so a pattern can't be one: %1$s","An exception names one creator, so a pattern can't be one: %1$s"
 "An exception takes a handle or id, not a display name: %1$s","An exception takes a handle or id, not a display name: %1$s"
+"An exclusion names one account, so a pattern can't be one: %1$s","An exclusion names one account, so a pattern can't be one: %1$s"
+"An exclusion takes a handle or id, not a display name: %1$s","An exclusion takes a handle or id, not a display name: %1$s"
 "An operator code is five or six digits, like 310260","An operator code is five or six digits, like 310260"
 An override changes the value TikTok reads from this gate. It doesn't change TikTok's saved copy or prove the named feature changed.,An override changes the value TikTok reads from this gate. It doesn't change TikTok's saved copy or prove the named feature changed.
 Analytics,Analytics
@@ -861,6 +865,7 @@ Enter a valid two-letter country code,Enter a valid two-letter country code
 Enter a whole number,Enter a whole number
 "Enter a whole number, or one like 20K, 1.5M or 2B","Enter a whole number, or one like 20K, 1.5M or 2B"
 Enter a zone like Asia/Tokyo,Enter a zone like Asia/Tokyo
+Enter an account handle or id,Enter an account handle or id
 "Enter an hour, like 6 or 06:00","Enter an hour, like 6 or 06:00"
 Enter one speed from %1$s to %2$s,Enter one speed from %1$s to %2$s
 Enter true or false,Enter true or false
@@ -874,6 +879,7 @@ Español,Español
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.
 Everyone you follow follows you back,Everyone you follow follows you back
 Everything,Everything
+Excluded accounts,Excluded accounts
 Exit with one Back,Exit with one Back
 Expand activity list,Expand activity list
 Expanded,Expanded
@@ -1007,6 +1013,7 @@ Generated defaults,Generated defaults
 Gestures,Gestures
 Ghost mode,Ghost mode
 Ghost mode diagnostics,Ghost mode diagnostics
+"Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on.","Ghost mode lets these accounts see your story views, profile visits, typing, LIVE joins, likes and shared links. Online status is sent for your whole account, so it still applies to everyone. Needs Ghost mode on."
 Gift gallery,Gift gallery
 Gifter level,Gifter level
 Gifter points,Gifter points
@@ -1721,6 +1728,7 @@ No,No
 No LIVE found to share. Reopen the LIVE.,No LIVE found to share. Reopen the LIVE.
 No LIVE found. Reopen the LIVE.,No LIVE found. Reopen the LIVE.
 No Wi-Fi for 30 minutes. Save again on Wi-Fi.,No Wi-Fi for 30 minutes. Save again on Wi-Fi.
+No accounts are excluded yet. Add a handle or user ID above.,No accounts are excluded yet. Add a handle or user ID above.
 No accounts are showing in this list,No accounts are showing in this list
 No app on this phone opens that file,No app on this phone opens that file
 No app on this phone opens web links,No app on this phone opens web links
@@ -1739,6 +1747,7 @@ No current value,No current value
 No current value and no active override,No current value and no active override
 No delay,No delay
 No emoji font is imported,No emoji font is imported
+No excluded accounts match this search. Clear the search to see them all.,No excluded accounts match this search. Clear the search to see them all.
 "No eye on the video. Double tap a LIVE to let that host see you, and the next LIVE you open hides you again. Needs Watch LIVEs unseen on.","No eye on the video. Double tap a LIVE to let that host see you, and the next LIVE you open hides you again. Needs Watch LIVEs unseen on."
 No folder picker here. Type the folder in the row.,No folder picker here. Type the folder in the row.
 No font is imported,No font is imported
@@ -2419,6 +2428,7 @@ Search by name or gate key,Search by name or gate key
 Search collections,Search collections
 Search countries or operators,Search countries or operators
 Search didn't open. Restart TikTok and try again.,Search didn't open. Restart TikTok and try again.
+Search excluded accounts,Search excluded accounts
 "Search for something once, then return here to choose its tabs.","Search for something once, then return here to choose its tabs."
 Search hidden creators,Search hidden creators
 Search in Add to collection,Search in Add to collection
@@ -2871,6 +2881,7 @@ Technical details,Technical details
 Terms and Policies,Terms and Policies
 Text sticker words,Text sticker words
 That JSON file doesn't contain the supported TikTok watch history.,That JSON file doesn't contain the supported TikTok watch history.
+That account is already in the list,That account is already in the list
 That backup was written by a newer Hushfeed than this one. Nothing was altered.,That backup was written by a newer Hushfeed than this one. Nothing was altered.
 That creator is already in the list,That creator is already in the list
 "That creator pattern could stall the feed, so it wasn't added: %1$s","That creator pattern could stall the feed, so it wasn't added: %1$s"

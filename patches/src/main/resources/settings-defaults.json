@@ -453,7 +453,8 @@
       "ghost_hide_live_views",
       "ghost_live_double_tap",
       "ghost_local_likes",
-      "ghost_private_links"
+      "ghost_private_links",
+      "ghost_mode_exclusions"
     ],
     "Group likes per comment": [
       "bundle_activity_likes"
@@ -2668,6 +2669,12 @@
       "key": "ghost_mode",
       "type": "boolean",
       "default": false
+    },
+    "ghost_mode_exclusions": {
+      "field": "GHOST_MODE_EXCLUSIONS",
+      "key": "ghost_mode_exclusions",
+      "type": "string",
+      "default": ""
     },
     "ghost_private_links": {
       "field": "GHOST_PRIVATE_LINKS",

@@ -107,6 +107,11 @@ public final class FollowLists {
         void read(int count);
     }
 
+    /** Hears the newly seen accounts from each page as it arrives. */
+    public interface PageListener {
+        void onPage(List<Account> pageAccounts);
+    }
+
     static volatile Source sourceForTests;
     static volatile long gapForTests = -1;
 
@@ -128,6 +133,26 @@ public final class FollowLists {
             this.secUid = secUid;
             this.followStatus = followStatus;
             this.followerStatus = followerStatus;
+        }
+
+        public String uid() {
+            return uid;
+        }
+
+        public String handle() {
+            return handle;
+        }
+
+        public String nickname() {
+            return nickname;
+        }
+
+        public String secUid() {
+            return secUid;
+        }
+
+        public boolean isMutual() {
+            return followStatus == FollowStatus.MUTUAL || (youFollow() && followsYou());
         }
 
         boolean youFollow() {
@@ -219,16 +244,28 @@ public final class FollowLists {
 
     /** The signed-in account's list, read through TikTok's client. */
     public static Result read(Kind kind, AtomicBoolean stopped, Progress progress) {
+        return read(kind, stopped, progress, null);
+    }
+
+    /** The signed-in account's list, also delivering each page's new accounts as they arrive. */
+    public static Result read(Kind kind, AtomicBoolean stopped, @Nullable Progress progress,
+            @Nullable PageListener onPage) {
         String uid = SignedInUser.id();
         String secUid = SignedInUser.secId();
         if (uid == null) return new Result(Collections.emptyList(), End.SIGNED_OUT);
         Source forTests = sourceForTests;
         long gap = gapForTests >= 0 ? gapForTests : PAGE_GAP_MS;
-        return read(kind, uid, secUid, forTests != null ? forTests : AccountCountry::fetch, gap, stopped, progress);
+        return read(kind, uid, secUid, forTests != null ? forTests : AccountCountry::fetch, gap, stopped,
+                progress, onPage);
     }
 
     static Result read(Kind kind, String uid, @Nullable String secUid, Source source, long gap,
             AtomicBoolean stopped, @Nullable Progress progress) {
+        return read(kind, uid, secUid, source, gap, stopped, progress, null);
+    }
+
+    static Result read(Kind kind, String uid, @Nullable String secUid, Source source, long gap,
+            AtomicBoolean stopped, @Nullable Progress progress, @Nullable PageListener onPage) {
         List<Account> accounts = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         long maxTime = System.currentTimeMillis() / 1000L;
@@ -268,11 +305,17 @@ public final class FollowLists {
             }
             first = false;
             int before = accounts.size();
+            List<Account> fresh = onPage != null ? new ArrayList<>(page.accounts.size()) : null;
             for (Account account : page.accounts) {
                 if (!seen.add(account.uid)) continue;
-                if (accounts.size() >= MAX_ROWS) return new Result(accounts, End.CAPPED);
+                if (accounts.size() >= MAX_ROWS) {
+                    if (fresh != null && !fresh.isEmpty()) onPage.onPage(fresh);
+                    return new Result(accounts, End.CAPPED);
+                }
                 accounts.add(account);
+                if (fresh != null) fresh.add(account);
             }
+            if (fresh != null && !fresh.isEmpty()) onPage.onPage(fresh);
             if (progress != null) progress.read(accounts.size());
             if (!page.more) return new Result(accounts, End.DONE);
             long nextTime = page.minTime > 0 ? page.minTime : maxTime;

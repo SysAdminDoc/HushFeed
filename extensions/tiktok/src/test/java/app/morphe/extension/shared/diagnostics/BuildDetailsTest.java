@@ -155,10 +155,11 @@ public class BuildDetailsTest {
             assertTrue(report.contains("target_version: " + target[1] + "\n"));
         }
         // A build the bundle no longer declares is no target of this one, for either app.
-        assertUnknown(record.replace("48.1.3", "47.4.3").replace("2024801030", "2024704030"));
-        assertUnknown(record.replace("48.1.3", "47.1.4").replace("2024801030", "2024701040"));
-        assertUnknown(record.replace("48.1.3", "48.0.2").replace("2024801030", "2024800020"));
-        assertUnknown(record.replace("48.1.3", "48.0.4").replace("2024801030", "2024800040"));
+        assertUnknown(record.replace("48.2.1", "47.4.3").replace("2024802010", "2024704030"));
+        assertUnknown(record.replace("48.2.1", "47.1.4").replace("2024802010", "2024701040"));
+        assertUnknown(record.replace("48.2.1", "48.0.2").replace("2024802010", "2024800020"));
+        assertUnknown(record.replace("48.2.1", "48.0.4").replace("2024802010", "2024800040"));
+        assertUnknown(record.replace("48.2.1", "48.1.3").replace("2024802010", "2024801030"));
         // Another package with TikTok's version and code is not declared, TikTok Lite's included.
         assertUnknown(record.replace("com.zhiliaoapp.musically", "com.example.other"));
         assertUnknown(record.replace("com.zhiliaoapp.musically", "com.zhiliaoapp.musically.go"));

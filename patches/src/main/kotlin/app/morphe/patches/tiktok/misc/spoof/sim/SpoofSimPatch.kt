@@ -175,6 +175,10 @@ val simSpoofPatch = bytecodePatch(
         val simStates = planSimStateHooks(
             RegionRequestFingerprint.matchAllOrNull()?.map { it.originalMethod } ?: emptyList(),
         ) { classDefByOrNull(it) }
+        // #612: the security SDK's device report reads the phone's network code too, and with
+        // the preset there it disagreed with the puzzle request, which carries the phone's own.
+        // TikTok Lite has no such collector, so it's left out where it isn't found.
+        val securityOperator = planSecurityOperatorHook(allClasses.asSequence()) { classDefByOrNull(it) }
 
         val replacements = mapOf(
             "getSimCountryIso" to "getCountryIso",
@@ -267,6 +271,11 @@ val simSpoofPatch = bytecodePatch(
         mutableClassDefBy(FEED_COMPOSER).findMutableMethodOf(feedAddresses.method).writeFeedAddressHook()
         imageRoutes.forEach { hook ->
             mutableClassDefBy(hook.method.definingClass).findMutableMethodOf(hook.method).writeImageRouteHook(hook.spec)
+        }
+        // After the string hooks, so it goes behind the preset one on a read TikTok makes itself.
+        securityOperator?.let { collector ->
+            mutableClassDefBy(collector.definingClass).findMutableMethodOf(collector)
+                .writeSecurityOperatorHook { classDefByOrNull(it) }
         }
         // Last, so each method is counted again after the string hooks above moved its code.
         simStates.forEach { hook ->

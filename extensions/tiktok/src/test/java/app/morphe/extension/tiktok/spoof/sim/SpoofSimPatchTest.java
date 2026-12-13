@@ -10,7 +10,11 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.content.Context;
+import android.telephony.TelephonyManager;
+
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.follow.VerifyTraffic;
 import app.morphe.extension.tiktok.settings.Settings;
 
 import org.junit.After;
@@ -19,7 +23,9 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowTelephonyManager;
 
 /**
  * The SIM fields are free text. The dialog checks the country code but nothing checked the
@@ -118,6 +124,42 @@ public class SpoofSimPatchTest {
         assertEquals(SIM_STATE_ABSENT, SpoofSimPatch.getSimState(SIM_STATE_ABSENT));
         assertEquals(SIM_STATE_UNKNOWN, SpoofSimPatch.getSimState(SIM_STATE_UNKNOWN));
         assertEquals(SIM_STATE_READY, SpoofSimPatch.getSimState(SIM_STATE_READY));
+    }
+
+    /**
+     * #612: a solved puzzle came straight back with SIM spoof on. The puzzle request carries the
+     * phone's own network code, but TikTok's security SDK read it through the getter above, which
+     * answers the preset, for the device report it signs requests with. Its read gets the phone's
+     * own code (none when the phone has none), the puzzle lines in the export say so, and off it's
+     * whatever TikTok read.
+     */
+    @Test public void theSecurityCheckReadsThePhonesOwnNetworkCode() {
+        TelephonyManager phone = (TelephonyManager)
+            RuntimeEnvironment.getApplication().getSystemService(Context.TELEPHONY_SERVICE);
+        ShadowTelephonyManager shadow = Shadows.shadowOf(phone);
+        shadow.setNetworkOperator(REAL_MCC_MNC);
+        Settings.SIMSPOOF_MCCMNC.save("310260");
+        VerifyTraffic.resetForTests();
+        try {
+            String read = SpoofSimPatch.getOperator(REAL_MCC_MNC);
+            assertEquals("the getter TikTok's wrapper calls answers the preset", "310260", read);
+            assertEquals("the security check still got the preset",
+                    REAL_MCC_MNC, SpoofSimPatch.securityCheckOperator(read));
+            assertTrue("the puzzle lines don't say the security check read the phone's network: "
+                    + VerifyTraffic.reportLines(), String.join("\n", VerifyTraffic.reportLines())
+                    .contains("let TikTok's security check read the phone's own network"));
+
+            shadow.setNetworkOperator("");
+            assertEquals("a phone with no network code got the preset", "", SpoofSimPatch.securityCheckOperator(read));
+
+            shadow.setNetworkOperator(REAL_MCC_MNC);
+            Settings.SIM_SPOOF.save(false);
+            assertEquals("off changed what TikTok read", REAL_MCC_MNC, SpoofSimPatch.securityCheckOperator(REAL_MCC_MNC));
+            assertEquals("off changed what TikTok read", "310260", SpoofSimPatch.securityCheckOperator("310260"));
+        } finally {
+            VerifyTraffic.resetForTests();
+            shadow.setNetworkOperator("");
+        }
     }
 
     @Test public void nothingIsSpoofedWhileTheSwitchIsOff() {

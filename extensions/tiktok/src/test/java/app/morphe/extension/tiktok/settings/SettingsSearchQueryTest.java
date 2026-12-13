@@ -149,6 +149,13 @@ public class SettingsSearchQueryTest {
                 search(search, "comment").size(), search(search, "cómment").size());
     }
 
+    /** The card's own name found nothing: the row called it a friend recommendation card (#678). */
+    @Test public void thePeopleYouMayKnowCardFindsTheSwitchThatHidesIt() throws Exception {
+        TikTokPreferenceFragment search = attachSearch();
+        java.util.List<String> titles = search(search, "people you may know");
+        assertTrue("\"people you may know\" found " + titles, titles.contains("Hide inserted cards"));
+    }
+
     @Test public void theInstalledFeatureGateLabCanBeFoundAndOpened() throws Exception {
         TikTokPreferenceFragment search = attachSearch();
         Method build = TikTokPreferenceFragment.class

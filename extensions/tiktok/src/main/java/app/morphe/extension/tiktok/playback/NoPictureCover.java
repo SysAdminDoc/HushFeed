@@ -9,16 +9,20 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.os.Build;
 import android.os.SystemClock;
 import android.text.Layout;
 import android.text.StaticLayout;
 import android.text.TextPaint;
 import android.util.TypedValue;
 import android.view.Gravity;
+import android.view.SurfaceControl;
 import android.view.SurfaceHolder;
 import android.view.SurfaceView;
 import android.widget.FrameLayout;
 import android.widget.TextView;
+
+import androidx.annotation.RequiresApi;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -66,6 +70,34 @@ final class NoPictureCover extends FrameLayout implements SurfaceHolder.Callback
         surface.getHolder().setFormat(PixelFormat.OPAQUE);
         surface.getHolder().addCallback(this);
         addView(surface, new LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.MATCH_PARENT));
+    }
+
+    /**
+     * Takes the cover's surface off the screen before the cover leaves the window (#413). A
+     * surface set on top lives in a layer of its own, and Android takes that layer away only with
+     * a later frame of the window: in the small window it could stay after the cover was gone,
+     * black with the line over the window and, once the room grew back to full screen, over its
+     * top left corner at the small window's size, until the LIVE closed. The layer is hidden at
+     * once, where Android lets an app do that, and the surface and the cover go out of sight, so
+     * Android drops the layer before the cover is taken out. Main thread only. Never throws.
+     */
+    void takeDown() {
+        try {
+            if (Build.VERSION.SDK_INT >= 29) hideLayerNow(surface);
+            surface.setVisibility(GONE);
+            setVisibility(GONE);
+        } catch (RuntimeException failure) {
+            Logger.printDebug(() -> "Picture-in-picture couldn't take its no picture cover's surface down: " + failure);
+        }
+    }
+
+    @RequiresApi(29)
+    private static void hideLayerNow(SurfaceView surface) {
+        SurfaceControl layer = surface.getSurfaceControl();
+        if (layer == null || !layer.isValid()) return;
+        try (SurfaceControl.Transaction hide = new SurfaceControl.Transaction()) {
+            hide.setVisibility(layer, false).apply();
+        }
     }
 
     @Override

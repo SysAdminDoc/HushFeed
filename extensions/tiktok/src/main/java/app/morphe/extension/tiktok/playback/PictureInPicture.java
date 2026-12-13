@@ -1442,12 +1442,16 @@ public final class PictureInPicture {
         HookStatus.bound(HOOK_FAMILY, "LIVE window said the next room has no picture yet");
     }
 
-    /** Takes down the "no picture yet" cover. */
+    /**
+     * Takes down the "no picture yet" cover, its surface's layer first, so none of it stays over
+     * the window or the room grown back to full screen (#413).
+     */
     private static void uncover() {
         View cover = noPicture.get();
         noPicture = new WeakReference<>(null);
         if (cover == null) return;
         OWN_LIVE_VIEWS.remove(cover);
+        if (cover instanceof NoPictureCover) ((NoPictureCover) cover).takeDown();
         if (cover.getParent() instanceof ViewGroup) ((ViewGroup) cover.getParent()).removeView(cover);
     }
 

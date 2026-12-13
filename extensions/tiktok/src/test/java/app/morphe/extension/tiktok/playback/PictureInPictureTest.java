@@ -1489,6 +1489,79 @@ public class PictureInPictureTest {
     }
 
     /**
+     * #413: the black cover with its line stayed over the small window, and over the top left
+     * corner of the room grown back to full screen, until the LIVE closed. Its surface is set on
+     * top, in a layer of its own that Android takes away only with a later frame of the window,
+     * so taking the cover out of the window wasn't enough. The surface and the cover are out of
+     * sight before the cover leaves the window, whichever way it comes down.
+     */
+    @Test public void theNoPictureCoversSurfaceIsOutOfSightBeforeTheCoverLeavesTheWindow() {
+        Settings.PICTURE_IN_PICTURE.save(true);
+        Activity activity = owner.get();
+        FrameLayout content = (FrameLayout) cell.getParent();
+        activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+        PictureInPicture.onModeChanged(activity, true);
+        boolean[] picture = {false};
+        ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures", pictureReader(picture, new ArrayList<>()));
+        try {
+            // Grown back to full screen with the cover up.
+            PictureInPicture.liveRoomMoving(activity, content);
+            nextRoom(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
+            List<String> left = watchCoverLeave(cover(decor));
+            PictureInPicture.onModeChanged(activity, false);
+            assertNull(cover(decor));
+            assertEquals(List.of("surface gone", "cover gone"), left);
+
+            // The next room's picture showing takes it down too.
+            activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
+            PictureInPicture.onModeChanged(activity, true);
+            PictureInPicture.liveRoomMoving(activity, content);
+            nextRoom(activity, content);
+            PictureInPicture.liveRoomSettled(activity);
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(2000));
+            left = watchCoverLeave(cover(decor));
+            picture[0] = true;
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1000));
+            assertNull(cover(decor));
+            assertEquals(List.of("surface gone", "cover gone"), left);
+        } finally {
+            ReflectionHelpers.setStaticField(PictureInPicture.class, "pictures",
+                    ReflectionHelpers.getStaticField(PictureInPicture.class, "PIXEL_COPY"));
+        }
+    }
+
+    /**
+     * Notes, as the cover holding {@code line} and its own surface leave the window, whether each
+     * was out of sight then.
+     */
+    private static List<String> watchCoverLeave(View line) {
+        assertNotNull("the cover is up", line);
+        ViewGroup cover = (ViewGroup) line.getParent();
+        SurfaceView own = null;
+        for (int i = 0; i < cover.getChildCount(); i++) {
+            if (cover.getChildAt(i) instanceof SurfaceView) own = (SurfaceView) cover.getChildAt(i);
+        }
+        assertNotNull(own);
+        List<String> left = new ArrayList<>();
+        own.addOnAttachStateChangeListener(leaving("surface", left));
+        cover.addOnAttachStateChangeListener(leaving("cover", left));
+        return left;
+    }
+
+    private static View.OnAttachStateChangeListener leaving(String what, List<String> left) {
+        return new View.OnAttachStateChangeListener() {
+            @Override public void onViewAttachedToWindow(View view) {
+            }
+
+            @Override public void onViewDetachedFromWindow(View view) {
+                left.add(what + (view.getVisibility() == View.GONE ? " gone" : " still in sight"));
+            }
+        };
+    }
+
+    /**
      * #413: the next room's video came up cropped to its top left corner when it took its full
      * screen size late, with no layout of the window to look at it again. The next room's picture
      * showing has the window look once more, so it's fit then.

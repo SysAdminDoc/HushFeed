@@ -449,8 +449,30 @@ public final class ImageLoads implements LogBufferManager.ServerNamingSection {
         long fetched = hostLines(lines);
         // What TikTok's image loader itself saw (#415). With Log diagnostics on this prints even when
         // nothing went through the media loader, and says so, instead of leaving the report silent.
-        if (logDiagnosticsOn()) lines.addAll(ImageRoutes.lines(fetched));
+        // With SIM spoof on it prints once a picture failed or was canceled too: every report on
+        // #415 came without Log diagnostics, and these lines are what tell a route the preset moved
+        // apart from a server that never answered.
+        boolean diagnostics = logDiagnosticsOn();
+        if (diagnostics || simSpoofOn() && anyLeftOut()) lines.addAll(ImageRoutes.lines(fetched, diagnostics));
         return lines;
+    }
+
+    /** Whether any picture fetch failed or was canceled since the app started. */
+    private static boolean anyLeftOut() {
+        synchronized (HOSTS) {
+            for (Host host : HOSTS.values()) {
+                if (host.failed > 0 || host.canceled > 0) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean simSpoofOn() {
+        try {
+            return Settings.SIM_SPOOF.get();
+        } catch (RuntimeException unreadable) {
+            return false;
+        }
     }
 
     /** Adds where the phone is placed and the per-host counts to lines. Returns the image fetches started. */

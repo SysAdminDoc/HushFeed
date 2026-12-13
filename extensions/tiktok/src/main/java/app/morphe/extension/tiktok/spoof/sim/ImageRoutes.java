@@ -40,7 +40,8 @@ import org.json.JSONObject;
  * Each one gets a letter, so the report can say a failing fetch went to address C and that C
  * came from TikTok's own resolver. URLs are cut down to their hosts, as in the rest of the
  * section. Only picture hosts show, since the loader's DNS cache and route dispatch serve videos
- * too, and the lines go in only with Log diagnostics on.
+ * too. The lines go in with Log diagnostics on, and with SIM spoof on once a picture failed or
+ * was canceled, since none of the reports on #415 had Log diagnostics on.
  */
 public final class ImageRoutes {
     static final int HOST_LIMIT = 64;
@@ -520,11 +521,14 @@ public final class ImageRoutes {
      * "none" lines, so a phone whose pictures never touched the media loader says so.
      *
      * @param fetches the picture fetches Fresco started since the app started, through either loader
+     * @param diagnostics whether Log diagnostics asked for them, rather than SIM spoof and a picture
+     *     that didn't load, which the heading says
      */
-    static List<String> lines(long fetches) {
+    static List<String> lines(long fetches, boolean diagnostics) {
         List<String> lines = new ArrayList<>();
         synchronized (LOCK) {
-            lines.add("Image loader, with Log diagnostics on:");
+            lines.add(diagnostics ? "Image loader, with Log diagnostics on:"
+                : "Image loader, with SIM spoof on and pictures that didn't load:");
             lines.add(carrier(fetches));
             // The lookups first, so their addresses have letters before the address lines are written.
             List<String> lookups = new ArrayList<>();

@@ -130,6 +130,8 @@ public class ImageRoutesTest {
     @After public void tearDown() {
         ImageLoads.resetForTests();
         BaseSettings.DEBUG.resetToDefault();
+        Settings.SIM_SPOOF.resetToDefault();
+        Settings.SIM_SPOOF_ISO.resetToDefault();
     }
 
     /** What the loader saw for one picture host on a phone like the reporter's. */
@@ -205,6 +207,47 @@ public class ImageRoutesTest {
         assertTrue(report, report.contains("\nLoader " + COMMON + " from address A: loaded, 2 times, HTTP 200, 180 to 420 ms\n"));
         assertTrue(report, report.contains("\nAddress B: IPv4, from the feed's address list\n"));
         assertFalse(report, report.contains("SECRETSIG") || report.contains("203.0.113"));
+    }
+
+    /**
+     * #415: neither report in the thread had Log diagnostics on, so what the image loader saw
+     * never reached them. With SIM spoof on, a picture that failed or was canceled brings the
+     * loader's lines in anyway, under a heading that says why. Every picture loaded, or the spoof
+     * off, still leaves them out.
+     */
+    @Test public void withSimSpoofOnAPictureThatDidntLoadBringsTheLoaderLines() throws JSONException {
+        Settings.SIM_SPOOF.save(true);
+        Settings.SIM_SPOOF_ISO.save("us");
+        loadSomePictures();
+        String heading = "Image loader, with SIM spoof on and pictures that didn't load:";
+        List<String> lines = ImageLoads.sectionForTests().lines();
+        assertFalse("every picture loaded, yet the loader's lines came in: " + lines, lines.contains(heading));
+
+        ImageLoads.failed(new ImageLoadsTest.FetchState(url(COMMON)),
+            new ImageLoadsTest.LoaderFailure("native error", -10010));
+        lines = ImageLoads.sectionForTests().lines();
+        int from = lines.indexOf(heading);
+        assertTrue("a picture failed with the spoof on and the loader's lines stayed out: " + lines, from > 0);
+        List<String> loader = lines.subList(from, lines.size());
+        assertTrue(loader.toString(), loader.contains("Address B: IPv4, from the feed's address list"));
+        assertTrue(loader.toString(), loader.contains("Loader " + COMMON + " from address A: loaded, 2 times, HTTP 200,"
+            + " 180 to 420 ms"));
+        assertFalse(lines.toString(), lines.contains("Image loader, with Log diagnostics on:"));
+        String all = lines.toString();
+        for (String secret : new String[]{"203.0.113", "198.51.100", "2001:db8", "192.0.2", "SECRETSIG"}) {
+            assertFalse(secret + " in " + all, all.contains(secret));
+        }
+
+        Settings.SIM_SPOOF.save(false);
+        lines = ImageLoads.sectionForTests().lines();
+        for (String line : lines) assertFalse("the spoof is off: " + line, line.startsWith("Image loader"));
+
+        // Log diagnostics keeps its own heading, spoof or not.
+        Settings.SIM_SPOOF.save(true);
+        BaseSettings.DEBUG.save(true);
+        lines = ImageLoads.sectionForTests().lines();
+        assertTrue(lines.toString(), lines.contains("Image loader, with Log diagnostics on:"));
+        assertFalse(lines.toString(), lines.contains(heading));
     }
 
     @Test public void withLogDiagnosticsOffNoLoaderLineShows() throws JSONException {

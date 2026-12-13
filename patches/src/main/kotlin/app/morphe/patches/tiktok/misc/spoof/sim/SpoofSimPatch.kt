@@ -166,7 +166,8 @@ val simSpoofPatch = bytecodePatch(
         val networkStack = planNetworkStackHooks(allClasses.asSequence()) { classDefByOrNull(it) }
         // The image server addresses a feed response picks follow the same SIM (#415).
         val feedAddresses = planFeedAddressHook(classDefByOrNull(FEED_COMPOSER))
-        // What the image loader below Fresco saw, for the report with Log diagnostics on (#415).
+        // What the image loader below Fresco saw, for the report with Log diagnostics on, or with
+        // this spoof on once a picture didn't load (#415).
         // Each one that's missing is left out, since it only adds report lines.
         val imageRoutes = planImageRouteHooks { classDefByOrNull(it) }
         // #607: the region request reads the SIM country and carrier only once the phone says a

@@ -21,6 +21,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* With `Override SIM details` on, the `IMAGE LOADS` part of the diagnostic report shows what TikTok's image loader saw once a picture fails or gets canceled, even with `Log diagnostics` off. That's where each picture server's address came from and what the server answered, and the heading says why it's there (#415).
 * `Hide search result tabs` lists Top now. Tick it and the Top tab is gone from your search results, with Videos moved into its place, so a search opens on Videos. If Videos is ticked too, the search opens on the next tab left. Ticking every tab leaves the strip as it is, because a search has to open somewhere. The checklist is in Hushfeed settings > Feed filter (#669).
 * `Stop search results playing on their own` covers the Videos tab of a search. It only reached the Top tab before, so the grid of videos still started playing by itself (#669).
 * `Hide suggestions on the search page` says it needs a restart now. The hint word in the search box goes right away, but "You may like" and the trending searches card stay on the page TikTok already loaded until it restarts (#610).

@@ -77,6 +77,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "also lose the Auto scroll switch beside videos. Works with "
                             + "Auto-advance off too.",
                     Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION));
+            addPreference(new TogglePreference(context, "Show Auto scroll in the hold menu",
+                    "Puts TikTok's own Auto scroll in the menu you get when you press and hold a "
+                            + "video, without Auto-advance. Nothing scrolls until you turn Auto "
+                            + "scroll on there. Restart TikTok to apply this.",
+                    Settings.AUTO_SCROLL_IN_MENU));
             addPreference(new TogglePreference(context, "Auto-advance in search results",
                     "Also turns on TikTok's own Auto scroll for videos opened from search. "
                             + "Restart TikTok to apply this.",

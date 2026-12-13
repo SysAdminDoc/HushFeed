@@ -116,6 +116,7 @@
       "auto_advance",
       "auto_advance_limit",
       "auto_advance_hide_panel_action",
+      "auto_scroll_in_menu",
       "auto_advance_search"
     ],
     "Block author button": [
@@ -1315,6 +1316,12 @@
     "auto_record_live": {
       "field": "AUTO_RECORD_LIVE",
       "key": "auto_record_live",
+      "type": "boolean",
+      "default": false
+    },
+    "auto_scroll_in_menu": {
+      "field": "AUTO_SCROLL_IN_MENU",
+      "key": "auto_scroll_in_menu",
       "type": "boolean",
       "default": false
     },

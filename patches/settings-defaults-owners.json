@@ -112,6 +112,7 @@
       "AUTO_ADVANCE",
       "AUTO_ADVANCE_LIMIT",
       "AUTO_ADVANCE_HIDE_PANEL_ACTION",
+      "AUTO_SCROLL_IN_MENU",
       "AUTO_ADVANCE_SEARCH"
     ],
     "Block author button": [

@@ -365,6 +365,36 @@ public class AutoAdvanceTest {
         assertTrue(AutoAdvance.available(true));
     }
 
+    /**
+     * #674, #638: TikTok's own Auto scroll row shows in the hold menu with Auto-advance off. The
+     * feed gate and the row's flag open, nothing starts the scroll, and the hide switch wins.
+     */
+    @Test public void theMenuRowShowsWithoutAutoAdvanceAndStartsNothing() {
+        Settings.AUTO_ADVANCE.save(false);
+        assertFalse("the row showed with its switch off", AutoAdvance.panelAvailable(false));
+        Settings.AUTO_SCROLL_IN_MENU.save(true);
+        try {
+            assertTrue("the hold menu has no Auto scroll row", AutoAdvance.panelAvailable(false));
+            assertTrue("TikTok's auto scroll can't run from the row", AutoAdvance.available(false));
+            assertTrue("a tablet's Auto scroll switch didn't follow the gate", AutoAdvance.railAvailable(true));
+            FeedView feed = new FeedView();
+            var control = new AutoAdvance.Control(feed.indicator);
+            var state = new AtomicReference<>(State.AUTO_SCROLL_STATE_STOP);
+            control.update(state::get, () -> fail("the row's switch started the scroll"), () -> fail("Not running"));
+            assertTrue("the gate is read as the cell is built, so this needs a restart",
+                    Settings.AUTO_SCROLL_IN_MENU.rebootApp);
+
+            Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.save(true);
+            assertFalse("the hide switch lost to the row", AutoAdvance.panelAvailable(false));
+            assertFalse("the gate stayed open for a hidden row", AutoAdvance.available(false));
+            assertFalse("the switch is offered while the row is hidden", Settings.AUTO_SCROLL_IN_MENU.isAvailable());
+        } finally {
+            Settings.AUTO_SCROLL_IN_MENU.resetToDefault();
+            Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.resetToDefault();
+        }
+        assertFalse(AutoAdvance.available(false));
+    }
+
     /** The panel's Auto scroll action can be hidden on its own; the feed gate is not touched. */
     @Test public void theHideSwitchTakesOnlyThePanelAction() {
         Settings.AUTO_ADVANCE.save(true);

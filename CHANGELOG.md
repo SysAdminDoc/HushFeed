@@ -12,6 +12,7 @@ Every Hushfeed release, newest first.
 * New `Let the music line use the free width` switch on the Feed screen page, right under `Hide the music line`. A long track name runs on across the room beside the caption before it's cut off, instead of stopping at TikTok's shorter width (#682).
 * New `Raise the caption and buttons` setting on the Feed screen page. Pick how many dp the caption, the music line and the buttons on the right move up on the main feed, away from the progress bar and the tabs. It adds to the room the time over the progress bar already makes, and it starts at 0, which keeps TikTok's spot (#680).
 * New `Minutes a LIVE has been on` range in the LIVE feed filters, under `LIVE followers range`. It hides LIVEs that started too recently or too long ago. TikTok's LIVE feed doesn't send when a LIVE started, so the minutes come from the room's ID, which carries the time it was made. A LIVE whose ID doesn't say is kept (#57).
+* New `Show Auto scroll in the hold menu` switch on the Playback page, under Auto-advance. It puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without turning on `Auto-advance videos`, so nothing scrolls until you pick Auto scroll there. It starts off, takes effect after TikTok restarts and needs `Automatic video advance` patched (#674, #638).
 
 ### Changes
 

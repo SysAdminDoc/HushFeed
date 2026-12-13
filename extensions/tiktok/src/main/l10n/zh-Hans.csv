@@ -3531,3 +3531,5 @@ Let the music line use the free width,让音乐线使用空余宽度
 "The track name runs on across the room beside the caption before it's cut off, rather than stopping at TikTok's shorter width.",曲目名称会延伸到文案旁边的空余位置后才被截断，而不是停在 TikTok 较短的宽度.
 Raise the caption and buttons,上移文案和按钮
 "Lifts the caption, the music line and the buttons on the right this many dp on the main feed, away from the progress bar and the tabs. Videos you open from a profile or search keep their spot.",在主信息流中将文案、音乐线和右侧按钮上移这么多 dp，远离进度条和标签栏。你从个人主页或搜索打开的视频保持原位.
+Show Auto scroll in the hold menu,在长按菜单中显示自动滚动
+"Puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without Auto-advance. Nothing scrolls until you turn Auto scroll on there. Restart TikTok to apply this.",把 TikTok 自己的自动滚动放进长按视频时出现的菜单，无需开启自动前进。在那里打开自动滚动之前不会滚动。重新启动 TikTok 以应用此操作.

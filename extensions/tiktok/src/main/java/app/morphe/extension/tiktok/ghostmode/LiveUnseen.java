@@ -392,11 +392,21 @@ public final class LiveUnseen {
         return false;
     }
 
-    /** The eye tapped again: the room's next enter is held again. The host already saw this one. */
-    public static void hideAgain(String room) {
-        if (room == null) return;
+    /**
+     * The eye tapped again: the room's next enter is held again. The host already saw this one.
+     * Returns false, changing nothing, for a host on Excluded accounts, who sees every visit
+     * (#655).
+     */
+    public static boolean hideAgain(String room) {
+        if (room == null || hostExcluded(room)) return false;
         REVEALED.remove(room);
         ENTERED.remove(room);
+        return true;
+    }
+
+    /** Whether the host of {@code room} is on Excluded accounts, as far as the room's enter said. */
+    static boolean hostExcluded(String room) {
+        return room != null && GhostModeExclusions.isLiveRoomExcluded(room, null, null, null);
     }
 
     static int heldForTests() {

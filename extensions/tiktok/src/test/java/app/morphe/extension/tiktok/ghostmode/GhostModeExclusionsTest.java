@@ -401,6 +401,22 @@ public class GhostModeExclusionsTest {
         assertFalse(LiveUnseen.revealed("9002"));
     }
 
+    /**
+     * An excluded host sees every visit, so the eye in their LIVE has no next time to hide from:
+     * its menu row says the host can see you and a tap leaves it open.
+     */
+    @Test
+    public void theEyeInAnExcludedHostsLiveStaysOpen() throws Exception {
+        Settings.GHOST_MODE_EXCLUSIONS.save("@host_friend");
+        GhostModeExclusions.rememberLiveRoom("9001", "500001", null, "host_friend");
+        LiveUnseen.holdEnter(new FakeInterceptor("/webcast/room/enter/",
+                "https://webcast.tiktokv.com/webcast/room/enter/?room_id=9001"), new Object());
+
+        assertEquals("The host can see you now", LiveUnseenButton.menuLabel("9001"));
+        LiveUnseen.hideAgain("9001");
+        assertTrue("the next visit to an excluded host goes out anyway", LiveUnseen.revealed("9001"));
+    }
+
     /** TikTok Lite's reports don't say whose story or profile they're about, so no list there. */
     @Test
     public void thePrivacyPageLeavesTheListOutWhereItIsNotHooked() {

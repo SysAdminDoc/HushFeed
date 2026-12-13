@@ -213,7 +213,9 @@ public final class LiveUnseenButton {
 
     static String menuLabel(String room) {
         if (revealing) return L10n.t("Letting the host see you");
-        return LiveUnseen.revealed(room) ? L10n.t("Hide from the host next time") : L10n.t("Let the host see you");
+        if (!LiveUnseen.revealed(room)) return L10n.t("Let the host see you");
+        // A host on Excluded accounts sees every visit (#655), so there's no next time to hide from.
+        return LiveUnseen.hostExcluded(room) ? L10n.t("The host can see you now") : L10n.t("Hide from the host next time");
     }
 
     /** The eye's row was tapped: the same as a tap on the eye, which isn't on the video now. */
@@ -401,8 +403,12 @@ public final class LiveUnseenButton {
             return;
         }
         if (LiveUnseen.revealed(room)) {
-            // Tapped again (#491): the host saw this visit, so the next one is hidden.
-            LiveUnseen.hideAgain(room);
+            // Tapped again (#491): the host saw this visit, so the next one is hidden. A host on
+            // Excluded accounts sees every visit (#655), so the eye stays open and says so.
+            if (!LiveUnseen.hideAgain(room)) {
+                Utils.showToastShort(L10n.t("The host can see you now"));
+                return;
+            }
             TextView button = buttonReference.get();
             if (button != null) draw(button, false);
             Utils.showToastShort(L10n.t("The host won't see you next time you open it"));

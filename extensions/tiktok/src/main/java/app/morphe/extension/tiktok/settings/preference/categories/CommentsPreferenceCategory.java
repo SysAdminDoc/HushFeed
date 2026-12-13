@@ -421,6 +421,14 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide the Post to feed prompt",
+                    "Hide the box TikTok sometimes puts under a comment you just posted, with an AI "
+                            + "rewrite of it and a Post to feed button, and the Post to get answers "
+                            + "line it leaves once closed. Your comment posts as usual.",
+                    Settings.HIDE_COMMENT_TO_POST_PROMPT
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide comment box buttons",
                     "Hide the photo, @ and gift buttons in the box where you write a comment. "
                             + "Emoji and sending work as before.",

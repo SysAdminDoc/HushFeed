@@ -3533,3 +3533,5 @@ Raise the caption and buttons,上移文案和按钮
 "Lifts the caption, the music line and the buttons on the right this many dp on the main feed, away from the progress bar and the tabs. Videos you open from a profile or search keep their spot.",在主信息流中将文案、音乐线和右侧按钮上移这么多 dp，远离进度条和标签栏。你从个人主页或搜索打开的视频保持原位.
 Show Auto scroll in the hold menu,在长按菜单中显示自动滚动
 "Puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without Auto-advance. Nothing scrolls until you turn Auto scroll on there. Restart TikTok to apply this.",把 TikTok 自己的自动滚动放进长按视频时出现的菜单，无需开启自动前进。在那里打开自动滚动之前不会滚动。重新启动 TikTok 以应用此操作.
+Hide the Post to feed prompt,隐藏“发布到动态”提示
+"Hide the box TikTok sometimes puts under a comment you just posted, with an AI rewrite of it and a Post to feed button, and the Post to get answers line it leaves once closed. Your comment posts as usual.",隐藏 TikTok 有时在你刚发布的评论下方显示的框，其中有 AI 改写的版本和发布到动态的按钮，以及关闭后留下的“发布以获取回答”行。你的评论照常发布.

@@ -4039,3 +4039,7 @@ Lifts the caption, the music line and the buttons on the right this many dp on t
 Show Auto scroll in the hold menu	แสดงเลื่อนอัตโนมัติในเมนูกดค้าง
 # context: note under 'Show Auto scroll in the hold menu' (#674). Auto-advance is the 'Auto-advance videos' switch; the last sentence matches the existing 'Restart TikTok to apply this.' entry
 Puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without Auto-advance. Nothing scrolls until you turn Auto scroll on there. Restart TikTok to apply this.	เพิ่มเลื่อนอัตโนมัติของ TikTok ลงในเมนูที่ขึ้นเมื่อกดค้างที่วิดีโอ โดยไม่ต้องเปิดเลื่อนวิดีโออัตโนมัติ จะไม่มีอะไรเลื่อนจนกว่าคุณจะเปิดเลื่อนอัตโนมัติในเมนูนั้น รีสตาร์ท TikTok เพื่อนำสิ่งนี้ไปใช้
+# context: Comments page: switch that hides TikTok's 'Comment refined by AI for faster answers' box under your own new comment, which offers a Post to feed button (#673)
+Hide the Post to feed prompt	ซ่อนคำชวนโพสต์ลงฟีด
+# context: note under 'Hide the Post to feed prompt' (#673). 'Post to feed' and 'Post to get answers' are TikTok's own button and line labels
+Hide the box TikTok sometimes puts under a comment you just posted, with an AI rewrite of it and a Post to feed button, and the Post to get answers line it leaves once closed. Your comment posts as usual.	ซ่อนกล่องที่ TikTok บางครั้งแสดงใต้ความคิดเห็นที่คุณเพิ่งโพสต์ ซึ่งมีข้อความที่ AI เขียนใหม่และปุ่มโพสต์ลงฟีด รวมถึงบรรทัดชวนโพสต์เพื่อรับคำตอบที่เหลืออยู่หลังปิดกล่อง ความคิดเห็นของคุณยังโพสต์ตามปกติ

@@ -196,6 +196,7 @@
       "hide_comment_polls",
       "hide_comment_reply_previews",
       "hide_comment_surveys",
+      "hide_comment_to_post_prompt",
       "hide_comment_box_buttons",
       "hide_comment_bar",
       "show_poll_results",
@@ -2990,6 +2991,12 @@
     "hide_comment_surveys": {
       "field": "HIDE_COMMENT_SURVEYS",
       "key": "hide_comment_surveys",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_comment_to_post_prompt": {
+      "field": "HIDE_COMMENT_TO_POST_PROMPT",
+      "key": "hide_comment_to_post_prompt",
       "type": "boolean",
       "default": false
     },

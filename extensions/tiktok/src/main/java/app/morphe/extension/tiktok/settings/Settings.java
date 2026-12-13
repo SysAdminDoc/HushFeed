@@ -2346,6 +2346,9 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COMMENT_REPLY_PREVIEWS = new BooleanSetting("hide_comment_reply_previews", FALSE);
     /** Answers no survey from TikTok's comment survey config, so a comment list carries none. */
     public static final BooleanSetting HIDE_COMMENT_SURVEYS = new BooleanSetting("hide_comment_surveys", FALSE);
+    /** Keeps the "Comment refined by AI" box with Post to feed from showing under your comments (#673). */
+    public static final BooleanSetting HIDE_COMMENT_TO_POST_PROMPT =
+            new BooleanSetting("hide_comment_to_post_prompt", FALSE);
     /** Keeps the photo, @ and gift buttons in the comment box gone. Emoji and sending stay. */
     public static final BooleanSetting HIDE_COMMENT_BOX_BUTTONS = new BooleanSetting("hide_comment_box_buttons", FALSE);
     /** Keeps the "Add comment..." bar at the foot of the comment sheet gone, so the list takes its place (#622). */

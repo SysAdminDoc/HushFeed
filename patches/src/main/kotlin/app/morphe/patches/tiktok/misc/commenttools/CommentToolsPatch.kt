@@ -335,6 +335,21 @@ val commentToolsPatch = bytecodePatch(
                 write
             },
             {
+                // The "Comment refined by AI" box with Post to feed under a comment you just posted
+                // (#673) shows once the comment's row has signed up for it. Hide the Post to feed
+                // prompt turns the sign-up down, so the row is never told the box is ready.
+                val method = CommentToPostBannerListenFingerprint.method
+                method.requireLocals("Comment tools", 1)
+                val write: CommentToolsWrite = {
+                    method.guardAtEntry(
+                        "Comment tools",
+                        "invoke-static {}, $COMMENT_TO_POST_PROMPT_CLASS_DESCRIPTOR->hide()Z",
+                        "return-void",
+                    )
+                }
+                write
+            },
+            {
                 // The comment box's photo, @ and gift buttons go to Hide comment box buttons as the
                 // input's setup stores them. The bar's click listeners say which field is which.
                 val fields = commentBoxButtonFields(FakeInputViewCreatedFingerprint.method) { classDefByOrNull(it) }

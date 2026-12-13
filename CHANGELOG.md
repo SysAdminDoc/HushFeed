@@ -54,6 +54,7 @@ Every Hushfeed release, newest first.
 * With `Open the comments at full height` on TikTok 48.2.1, comments fill the whole sheet and the comment box sits at the bottom of the screen. The sheet's top went up while the list kept TikTok's shorter size, which left the box floating over an empty strip. A picked `Comment sheet height` fills its sheet the same way. Turning either one on or off now shows on the next comments you open, without restarting TikTok (#556, #666).
 * After you pick a comment sort like Most recent or With media, the longer title and its sort arrow no longer slide under the expand button in the comments. The arrow stays where you can tap it, so you can open the sort menu again and switch back (#449).
 * With `Search in Add to collection` on, the first collection no longer sits under the search field when the sheet opens. The rows stayed under it until the keyboard came up and went away again (#623).
+* `Haptics on the tabs` ticks on a tap with the phone's animations turned off. A tap from a video tab to Profile or Inbox moved the lens there without a tick, since nothing slid across the tabs (#660).
 
 ## 0.88.0 (2026-12-12)
 

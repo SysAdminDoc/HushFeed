@@ -8,9 +8,19 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import android.animation.ValueAnimator;
+import android.content.Context;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
+import android.view.HapticFeedbackConstants;
+import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+
+import app.morphe.extension.tiktok.settings.Settings;
 
 import org.junit.After;
 import org.junit.Before;
@@ -18,8 +28,10 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowSystemClock;
+import org.robolectric.util.ReflectionHelpers;
 
 import java.util.concurrent.TimeUnit;
 
@@ -48,6 +60,7 @@ public class GlassBarHapticsTest {
     private Lensed background;
 
     @Before public void setUp() {
+        app.morphe.extension.shared.Utils.setContext(RuntimeEnvironment.getApplication());
         GlassBarHaptics.resetForTests();
         bar = new FrameLayout(RuntimeEnvironment.getApplication());
         background = new Lensed();
@@ -110,6 +123,114 @@ public class GlassBarHapticsTest {
         bar.setBackground(null);
         assertFalse(GlassBarHaptics.carried(bar));
         assertEquals(1, ticks(3, 60));
+    }
+
+    /** Five 216 px tabs on a 1080 x 150 bar, Home picked, wearing {@code lens}. */
+    private static LinearLayout tabBar(Drawable lens) {
+        Context context = RuntimeEnvironment.getApplication();
+        LinearLayout tabs = new LinearLayout(context);
+        for (int i = 0; i < 5; i++) tabs.addView(new View(context), new LinearLayout.LayoutParams(216, 150));
+        tabs.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(150, View.MeasureSpec.EXACTLY));
+        tabs.layout(0, 0, 1080, 150);
+        tabs.getChildAt(0).setSelected(true);
+        wear(tabs, lens);
+        return tabs;
+    }
+
+    private static void wear(LinearLayout tabs, Drawable lens) {
+        tabs.setBackground(lens);
+        lens.setBounds(0, 0, 1080, 150);
+    }
+
+    private static void select(LinearLayout tabs, int tab) {
+        for (int i = 0; i < tabs.getChildCount(); i++) tabs.getChildAt(i).setSelected(i == tab);
+    }
+
+    private static void animatorScale(float scale) {
+        ReflectionHelpers.callStaticMethod(ValueAnimator.class, "setDurationScale",
+                ReflectionHelpers.ClassParameter.from(float.class, scale));
+    }
+
+    private static int lastTick(View tabs) {
+        return Shadows.shadowOf(tabs).lastHapticFeedbackPerformed();
+    }
+
+    /**
+     * Home to Profile with the phone's animations off (S22, 2026-12-12). TikTok's bar takes
+     * another look on Profile, so the bar gets a new lens, and with no slide it lands on Profile
+     * at its first draw. It never passed Home, so the tap gave no tick at all; at scale 1 the
+     * same tap ticked once. It ticks once now, and a lens that comes back after a while (the bar
+     * was off screen) still lands quietly.
+     */
+    @Test public void withAnimationsOffANewLensThatLandsOnAnotherTabTicksOnce() {
+        Settings.GLASS_TAB_LENS.save(true);
+        Settings.GLASS_HAPTICS.save(true);
+        Settings.GLASS_HAPTIC_STYLE.save(GlassBarHaptics.SYSTEM);
+        animatorScale(0f);
+        try {
+            assertFalse(ValueAnimator.areAnimatorsEnabled());
+            Canvas canvas = new Canvas(Bitmap.createBitmap(1080, 150, Bitmap.Config.ARGB_8888));
+            SeeThroughBottomBar.GlassLensBackground home = new SeeThroughBottomBar.GlassLensBackground(1f);
+            LinearLayout tabs = tabBar(home);
+            home.draw(canvas);
+            assertEquals("the first lens ticked on its own tab", -1, lastTick(tabs));
+
+            pass(500);
+            select(tabs, 4);
+            SeeThroughBottomBar.GlassLensBackground profile = new SeeThroughBottomBar.GlassLensBackground(1f);
+            wear(tabs, profile);
+            profile.draw(canvas);
+            assertEquals("the lens moved to Profile without its tick",
+                    HapticFeedbackConstants.CLOCK_TICK, lastTick(tabs));
+            assertTrue("the lens isn't on Profile", profile.lensBounds().centerX() > 4 * 216);
+
+            // Gone for a while, then the glass again on another tab: no tick for a tap nobody made.
+            GlassBarHaptics.resetForTests();
+            SeeThroughBottomBar.GlassLensBackground before = new SeeThroughBottomBar.GlassLensBackground(1f);
+            LinearLayout later = tabBar(before);
+            before.draw(canvas);
+            pass(SeeThroughBottomBar.LENS_MEMORY_MS + 500);
+            select(later, 2);
+            SeeThroughBottomBar.GlassLensBackground back = new SeeThroughBottomBar.GlassLensBackground(1f);
+            wear(later, back);
+            back.draw(canvas);
+            assertEquals("a lens back after a while ticked", -1, lastTick(later));
+        } finally {
+            animatorScale(1f);
+            Settings.GLASS_HAPTIC_STYLE.resetToDefault();
+            Settings.GLASS_HAPTICS.resetToDefault();
+            Settings.GLASS_TAB_LENS.resetToDefault();
+        }
+    }
+
+    /** With animations on, the new lens slides on from Home and ticks once on the way, not at its first draw. */
+    @Test public void withAnimationsOnANewLensTicksOnItsSlideAsBefore() {
+        Settings.GLASS_TAB_LENS.save(true);
+        Settings.GLASS_HAPTICS.save(true);
+        Settings.GLASS_HAPTIC_STYLE.save(GlassBarHaptics.SYSTEM);
+        animatorScale(1f);
+        try {
+            Canvas canvas = new Canvas(Bitmap.createBitmap(1080, 150, Bitmap.Config.ARGB_8888));
+            SeeThroughBottomBar.GlassLensBackground home = new SeeThroughBottomBar.GlassLensBackground(1f);
+            LinearLayout tabs = tabBar(home);
+            home.draw(canvas);
+            pass(100);
+            select(tabs, 4);
+            SeeThroughBottomBar.GlassLensBackground profile = new SeeThroughBottomBar.GlassLensBackground(1f);
+            wear(tabs, profile);
+            profile.draw(canvas);
+            assertEquals("the new lens ticked before it left Home", -1, lastTick(tabs));
+            for (long done = 0; done <= SeeThroughBottomBar.LENS_SLIDE_MS; done += 10) {
+                pass(10);
+                profile.draw(canvas);
+            }
+            assertEquals(HapticFeedbackConstants.CLOCK_TICK, lastTick(tabs));
+        } finally {
+            Settings.GLASS_HAPTIC_STYLE.resetToDefault();
+            Settings.GLASS_HAPTICS.resetToDefault();
+            Settings.GLASS_TAB_LENS.resetToDefault();
+        }
     }
 
     @Test public void theGapsAreTheSlideAndTheSmallOne() {

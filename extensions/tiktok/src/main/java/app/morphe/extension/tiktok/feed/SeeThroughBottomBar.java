@@ -1186,6 +1186,13 @@ public final class SeeThroughBottomBar {
                 toLeft = left;
                 toRight = right;
                 bubbleFrom = 1f;
+                if (tickedTab == null && last != null && now - last.at < LENS_MEMORY_MS && last.ticked != null) {
+                    // The tab the bar's last lens ticked on, so a new lens that lands on another
+                    // tab at once ticks too. With Android's animations off there is no slide to
+                    // pass the old tab on, and a tap that handed the bar a new lens (Home to
+                    // Profile) gave no tick at all (S22, 2026-12-12).
+                    tickedTab = last.ticked.get();
+                }
                 float moved = last == null ? 0f : last.barX - barX;
                 if (last != null && now - last.at < LENS_MEMORY_MS
                         && (last.left + moved != left || last.right + moved != right)) {
@@ -1395,6 +1402,10 @@ public final class SeeThroughBottomBar {
                 GlassBarHaptics.tick(bar, Settings.GLASS_HAPTIC_STYLE.get());
             }
             tickedTab = over;
+            // Kept with the bar's spot, so the lens that replaces this one knows where it was.
+            if (written != null && (written.ticked == null || written.ticked.get() != over)) {
+                written.ticked = over == null ? null : new WeakReference<>(over);
+            }
         }
 
         /**
@@ -1483,6 +1494,8 @@ public final class SeeThroughBottomBar {
             float left, right;
             int barX;
             long at;
+            /** The tab the lens's middle was last over, held weakly: it holds the bar. */
+            WeakReference<View> ticked;
         }
     }
 

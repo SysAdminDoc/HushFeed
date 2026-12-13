@@ -1204,10 +1204,12 @@ Feed tabs to keep	Schede del feed da mantenere
 Hide the streak button in a chat and the reminder message that goes with it.	Nasconde il pulsante della serie in una chat e il messaggio di promemoria che lo accompagna.
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.	Tocca due volte il cuore di un commento entro %1$d secondi. Anche un doppio tocco sul commento ne richiede un secondo. La rimozione di un Mi piace resta immediata.
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.	Tocca due volte il cuore di una storia entro %1$d secondi. La rimozione di un Mi piace resta immediata.
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.	Tocca due volte Ripubblica nella barra sotto un video entro %1$d secondi. Un repost con una nota resta invariato.
+Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.	Tocca due volte Ripubblica nella barra sotto un video entro %1$d secondi. Dove tenere premuto Mi piace ripubblica, tienilo premuto due volte. Un repost con una nota resta invariato.
 Tap again to follow	Tocca di nuovo per seguire
 Tap again to like	Tocca di nuovo per mettere Mi piace
 Tap again to repost	Tocca di nuovo per ripubblicare
+# context: Toast after a first hold on the feed's Like button when holding Like would repost the video; a second hold on it within a few seconds reposts
+Hold again to repost	Tieni premuto di nuovo per ripubblicare
 Tap the feed Follow button twice within %1$d seconds.	Tocca due volte il pulsante Segui nel feed entro %1$d secondi.
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.	Tocca due volte il cuore del Mi piace entro %1$d secondi. La rimozione di un Mi piace resta immediata.
 Tap to start the feed	Tocca per avviare il feed

@@ -122,6 +122,21 @@ public final class TapConfirmation {
         return allow(owner, null, "repost", id, Settings.CONFIRM_QUICK_REPOST.get() && id != null);
     }
 
+    /** The armed key of a held Like's repost, apart from the bar's so neither confirms the other. */
+    static final String HELD_REPOST = "held repost";
+
+    /**
+     * A hold on the feed's Like that TikTok answers with a repost (#642). On 48.2.1 TikTok likes
+     * the video and reposts it about half a second into the hold, with no panel and nothing to
+     * release, so the hold asks the way the bar's Repost does: the first hold is stopped whole
+     * and a second hold on the same heart within the window goes through. {@code video} is the
+     * video the Like button's long-click read; true lets TikTok repost.
+     */
+    public static boolean likeHoldRepost(View button, Object video) {
+        String id = Reflect.string(video, "getAid", "aid");
+        return allow(button, button, HELD_REPOST, id, Settings.CONFIRM_QUICK_REPOST.get() && id != null);
+    }
+
     static boolean allow(View view, String action, String id, boolean enabled) {
         return allow(view, view, action, id, enabled);
     }
@@ -163,6 +178,8 @@ public final class TapConfirmation {
                 ? L10n.t("Tap again to follow")
                 : "repost".equals(action)
                 ? L10n.t("Tap again to repost")
+                : HELD_REPOST.equals(action)
+                ? L10n.t("Hold again to repost")
                 : L10n.t("Tap again to like");
         Utils.showToastShort(message);
         return false;

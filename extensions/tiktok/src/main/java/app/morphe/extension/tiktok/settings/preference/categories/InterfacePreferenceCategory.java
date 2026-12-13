@@ -1427,7 +1427,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                             TapConfirmation.CONFIRM_WINDOW_SECONDS),
                     Settings.CONFIRM_STORY_LIKE));
             addPreference(new TogglePreference(context, "Confirm before a quick repost",
-                    L10n.f(context, "Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.",
+                    L10n.f(context, "Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.",
                             TapConfirmation.CONFIRM_WINDOW_SECONDS),
                     Settings.CONFIRM_QUICK_REPOST));
             // #639: one switch for a short "are you sure" sheet before the actions that are hard to undo.

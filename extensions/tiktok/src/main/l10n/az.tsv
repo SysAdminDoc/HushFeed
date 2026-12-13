@@ -1225,10 +1225,12 @@ System	Sistem
 Hide the streak button in a chat and the reminder message that goes with it.	Söhbətdəki seriya düyməsini və onunla gələn xatırlatma mesajını gizlədin.
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.	Şərhin ürəyinə %1$d saniyə ərzində iki dəfə toxunun. Şərhə iki dəfə toxunmaq üçün də ikinci toxunuş lazımdır. Bəyənməni geri götürmək dərhal olur.
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.	Hekayənin ürəyinə %1$d saniyə ərzində iki dəfə toxunun. Bəyənməni geri götürmək dərhal olur.
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.	Videonun altındakı paneldə Repost düyməsinə %1$d saniyə ərzində iki dəfə toxunun. Qeydli yenidən paylaşmaya toxunulmur.
+Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.	Videonun altındakı paneldə Repost düyməsinə %1$d saniyə ərzində iki dəfə toxunun. Bəyənməyə uzun basmaq yenidən paylaşırsa, onu iki dəfə basıb saxlayın. Qeydli yenidən paylaşmaya toxunulmur.
 Tap again to follow	İzləmək üçün yenidən toxunun
 Tap again to like	Bəyənmək üçün yenidən toxunun
 Tap again to repost	Yenidən paylaşmaq üçün yenidən toxunun
+# context: Toast after a first hold on the feed's Like button when holding Like would repost the video; a second hold on it within a few seconds reposts
+Hold again to repost	Yenidən paylaşmaq üçün yenidən basıb saxlayın
 Tap the feed Follow button twice within %1$d seconds.	Lentdəki İzlə düyməsinə %1$d saniyə ərzində iki dəfə toxunun.
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.	Bəyənmə ürəyinə %1$d saniyə ərzində iki dəfə toxunun. Bəyənməni geri götürmək dərhal olur.
 Tap to start the feed	Lenti başlatmaq üçün toxunun

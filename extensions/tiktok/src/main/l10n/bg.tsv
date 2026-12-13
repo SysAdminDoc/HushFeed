@@ -1204,10 +1204,12 @@ Feed tabs to keep	Раздели на лентата, които да остан
 Hide the streak button in a chat and the reminder message that goes with it.	Скрива бутона за поредица в чата и съобщението за напомняне към него.
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.	Докосни сърцето на коментара два пъти в рамките на %1$d секунди. Двойното докосване върху коментара също трябва да се повтори. Премахването на харесване остава мигновено.
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.	Докосни сърцето на историята два пъти в рамките на %1$d секунди. Премахването на харесване остава мигновено.
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.	Докосни „Повторно публикуване“ в лентата под видеото два пъти в рамките на %1$d секунди. Повторното публикуване с бележка не се променя.
+Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.	Докосни „Повторно публикуване“ в лентата под видеото два пъти в рамките на %1$d секунди. Където задържането на „Харесвам“ публикува повторно, задръж го два пъти. Повторното публикуване с бележка не се променя.
 Tap again to follow	Докосни пак, за да последваш
 Tap again to like	Докосни пак, за да харесаш
 Tap again to repost	Докосни пак, за да публикуваш повторно
+# context: Toast after a first hold on the feed's Like button when holding Like would repost the video; a second hold on it within a few seconds reposts
+Hold again to repost	Задръж пак, за да публикуваш повторно
 Tap the feed Follow button twice within %1$d seconds.	Докосни бутона „Последвай“ в лентата два пъти в рамките на %1$d секунди.
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.	Докосни сърцето за харесване два пъти в рамките на %1$d секунди. Премахването на харесване остава мигновено.
 Tap to start the feed	Докосни, за да пуснеш лентата

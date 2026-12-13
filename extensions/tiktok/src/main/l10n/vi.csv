@@ -2098,13 +2098,14 @@ Take the rings off the big picture at the top of a profile. Needs Remove story r
 Takes TikTok's AI Cast button off the camera's side toolbar. Open the camera again to see the change.,Gỡ nút AI Cast của TikTok khỏi thanh công cụ bên hông máy ảnh. Mở lại máy ảnh để xem thay đổi.
 Takes TikTok's own Auto scroll action out of the video panel and the Auto scroll label off the top of videos. Tablets and unfolded foldables also lose the Auto scroll switch beside videos. Works with Auto-advance off too.,Gỡ thao tác Tự động cuộn của TikTok khỏi bảng video và nhãn Tự động cuộn ở đầu video. Công tắc Tự động cuộn bên cạnh video trên máy tính bảng và màn hình gập cũng bị gỡ. Hoạt động ngay cả khi Tự động chuyển tiếp đang tắt.
 Tap @names in bios,Chạm vào tên @username trong tiểu sử
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.,Chạm vào nút Đăng lại trên thanh dưới video 2 lần trong %1$d giây. Việc đăng lại kèm ghi chú vẫn được giữ nguyên.
+"Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.","Chạm vào nút Đăng lại trên thanh dưới video 2 lần trong %1$d giây. Nếu nhấn giữ nút Thích sẽ đăng lại, hãy nhấn giữ 2 lần. Việc đăng lại kèm ghi chú vẫn được giữ nguyên."
 Tap Stop or leave the room to save it.,Chạm vào Dừng hoặc rời khỏi phòng để lưu.
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.,Chạm 2 lần vào biểu tượng thả tim của bình luận trong %1$d giây. Thao tác chạm đúp vào bình luận cũng yêu cầu thêm lần thứ hai. Việc bỏ thích vẫn có hiệu lực ngay lập tức.
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.,Chạm 2 lần vào biểu tượng thả tim của tin (story) trong %1$d giây. Việc bỏ thích vẫn có hiệu lực ngay lập tức.
 Tap again to follow,Chạm lần nữa để theo dõi
 Tap again to like,Chạm lần nữa để thích
 Tap again to repost,Chạm lần nữa để đăng lại
+Hold again to repost,Nhấn giữ lần nữa để đăng lại
 Tap the feed Follow button twice within %1$d seconds.,Chạm vào nút Theo dõi trên bảng tin 2 lần trong %1$d giây.
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.,Chạm 2 lần vào biểu tượng thả tim trong %1$d giây. Việc bỏ thích vẫn có hiệu lực ngay lập tức.
 Tap to start the feed,Chạm để bắt đầu phát bảng tin

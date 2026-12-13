@@ -1204,10 +1204,12 @@ Feed tabs to keep	แท็บฟีดที่ต้องการเก็�
 Hide the streak button in a chat and the reminder message that goes with it.	ซ่อนปุ่มสตรีคในแชทและข้อความเตือนความจำที่มาพร้อมกับปุ่ม
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.	แตะที่หัวใจของความคิดเห็นสองครั้งภายใน %1$d วินาที การแตะสองครั้งบนความคิดเห็นก็จำเป็นต้องแตะครั้งที่สองเช่นกัน การยกเลิกถูกใจจะยังคงมีผลทันที
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.	แตะที่หัวใจของสตอรี่สองครั้งภายใน %1$d วินาที การยกเลิกถูกใจจะยังคงมีผลทันที
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.	แตะรีโพสต์บนแถบใต้วิดีโอสองครั้งภายใน %1$d วินาที การรีโพสต์พร้อมโน้ตจะไม่ได้รับผลกระทบ
+Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.	แตะรีโพสต์บนแถบใต้วิดีโอสองครั้งภายใน %1$d วินาที หากการกดค้างที่ถูกใจเป็นการรีโพสต์ ให้กดค้างสองครั้ง การรีโพสต์พร้อมโน้ตจะไม่ได้รับผลกระทบ
 Tap again to follow	แตะอีกครั้งเพื่อติดตาม
 Tap again to like	แตะอีกครั้งเพื่อถูกใจ
 Tap again to repost	แตะอีกครั้งเพื่อรีโพสต์
+# context: Toast after a first hold on the feed's Like button when holding Like would repost the video; a second hold on it within a few seconds reposts
+Hold again to repost	กดค้างอีกครั้งเพื่อรีโพสต์
 Tap the feed Follow button twice within %1$d seconds.	แตะปุ่มติดตามบนฟีดสองครั้งภายใน %1$d วินาที
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.	แตะหัวใจถูกใจสองครั้งภายใน %1$d วินาที การยกเลิกถูกใจจะยังคงมีผลทันที
 Tap to start the feed	แตะเพื่อเริ่มฟีด

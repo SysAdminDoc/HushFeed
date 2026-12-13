@@ -1279,10 +1279,12 @@ Feed tabs to keep	Вкладки ленты, которые нужно оста�
 Hide the streak button in a chat and the reminder message that goes with it.	Скрывать кнопку серии в чате и напоминание, которое к ней прилагается.
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.	Дважды нажмите на сердечко комментария в течение %1$d секунд. Двойное нажатие на сам комментарий тоже потребует повтора. Снятие лайка остаётся мгновенным.
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.	Дважды нажмите на сердечко истории в течение %1$d секунд. Снятие лайка остаётся мгновенным.
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.	Дважды нажмите «Репост» на панели под видео в течение %1$d секунд. Репоста с подписью это не касается.
+Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.	Дважды нажмите «Репост» на панели под видео в течение %1$d секунд. Если долгое нажатие на «Нравится» делает репост, удерживайте его дважды. Репоста с подписью это не касается.
 Tap again to follow	Нажмите ещё раз, чтобы подписаться
 Tap again to like	Нажмите ещё раз, чтобы лайкнуть
 Tap again to repost	Нажмите ещё раз, чтобы сделать репост
+# context: Toast after a first hold on the feed's Like button when holding Like would repost the video; a second hold on it within a few seconds reposts
+Hold again to repost	Удерживайте ещё раз, чтобы сделать репост
 Tap the feed Follow button twice within %1$d seconds.	Дважды нажмите кнопку «Подписаться» в ленте в течение %1$d секунд.
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.	Дважды нажмите на сердечко лайка в течение %1$d секунд. Снятие лайка остаётся мгновенным.
 Tap to start the feed	Нажмите, чтобы запустить ленту

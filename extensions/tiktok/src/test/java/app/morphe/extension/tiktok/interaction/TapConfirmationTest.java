@@ -260,6 +260,36 @@ public class TapConfirmationTest {
     }
 
     /**
+     * #642: on 48.2.1 a hold on Like has TikTok like the video and repost it at once. With the
+     * switch on, the first hold is stopped and arms the heart, a second hold on the same heart and
+     * video reposts, and a tap on the bar's Repost doesn't stand in for that second hold.
+     */
+    @Test public void aHeldLikesRepostAsksAboutTheVideoTheHoldRead() {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            Utils.setContext(controller.get());
+            View heart = new View(controller.get());
+            Story video = new Story("h1", false);
+            assertTrue("switched off, the hold reposts as TikTok has it", TapConfirmation.likeHoldRepost(heart, video));
+            Settings.CONFIRM_QUICK_REPOST.save(true);
+            assertTrue("with no video to name, the hold goes through", TapConfirmation.likeHoldRepost(heart, null));
+            org.robolectric.shadows.ShadowToast.reset();
+            assertFalse("the first hold is stopped", TapConfirmation.likeHoldRepost(heart, video));
+            assertEquals("Hold again to repost", String.valueOf(org.robolectric.shadows.ShadowToast.getTextOfLatestToast()));
+            assertNotNull("the heart shows it's armed", heart.getForeground());
+            assertTrue("a second hold on the same heart reposts", TapConfirmation.likeHoldRepost(heart, video));
+            assertNull("the ring goes once the repost is through", heart.getForeground());
+
+            assertFalse(TapConfirmation.likeHoldRepost(heart, video));
+            assertFalse("another video's hold is a first hold", TapConfirmation.likeHoldRepost(heart, new Story("h2", false)));
+            assertFalse(TapConfirmation.allow(heart, "repost", "h2", true));
+            assertFalse("a tap on the bar's Repost isn't the second hold",
+                    TapConfirmation.likeHoldRepost(heart, new Story("h2", false)));
+            assertFalse("another heart's hold is a first hold",
+                    TapConfirmation.likeHoldRepost(new View(controller.get()), new Story("h2", false)));
+        }
+    }
+
+    /**
      * With no playing video to name, a second tap had nothing to match and the like or follow
      * could never go through. It goes through at once, as a repost does.
      */
@@ -320,6 +350,11 @@ public class TapConfirmationTest {
                 assertTrue("the toast is not the German sentence: " + shown,
                         shown.startsWith("Noch einmal tippen"));
             }
+            // A held Like's repost asks for a hold, not a tap (#642).
+            org.robolectric.shadows.ShadowToast.reset();
+            assertFalse(TapConfirmation.allow(new View(controller.get()), TapConfirmation.HELD_REPOST, "video-held", true));
+            assertEquals("Noch einmal halten zum Reposten",
+                    String.valueOf(org.robolectric.shadows.ShadowToast.getTextOfLatestToast()));
         }
     }
 }

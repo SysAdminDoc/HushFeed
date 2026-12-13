@@ -1,10 +1,16 @@
 package app.morphe.patches.tiktok.interaction.confirmation
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.interaction.quickactions.LongPressRepostGateFingerprint
 import app.morphe.takes
+import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -173,6 +179,54 @@ class ConfirmInteractionAnchorsTest {
         }
         return null
     }
+
+    /**
+     * #642: a hold on Like that TikTok answers with a repost asks in front of the log the repost
+     * branch writes, with the long-click's button and the video it read at its start. A no answers
+     * true, so letting go isn't a tap that likes, and a yes runs TikTok's own body from that log.
+     */
+    @Test
+    fun `a held Like's repost asks before TikTok sends it`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val (_, native) = Build(apk).single(LongPressRepostGateFingerprint)
+            val stock = native.implementation!!.instructions.toList()
+            val log = stock.indexOfFirst {
+                it.opcode == Opcode.CONST_STRING && it.getReference<StringReference>()?.string == HELD_LIKE_REPOST_LOG
+            }
+            assertTrue("$version: the long-click has no repost branch", log >= 0)
+            assertTrue("$version: the repost isn't posted after its log", stock.drop(log).any {
+                it.call()?.parameterTypes?.map(CharSequence::toString) == listOf("Lcom/ss/android/ugc/governance/eventbus/IEvent;")
+            })
+            val read = stock.indexOfFirst { it.call()?.let { call -> call.name == "getAweme" } == true }
+            assertTrue("$version: the video is read after the repost's log", read in 0 until log)
+            val video = (stock[read + 1] as OneRegisterInstruction).registerA
+
+            val patched = MutableMethod(native).apply { hookHeldLikeRepost() }
+            val after = patched.implementation!!.instructions.toList()
+            val ask = after[log] as FiveRegisterInstruction
+            val target = ask.call()!!
+            assertEquals("Lapp/morphe/extension/tiktok/interaction/TapConfirmation;", target.definingClass)
+            assertEquals("likeHoldRepost", target.name)
+            assertEquals(listOf("Landroid/view/View;", "Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+            assertEquals("Z", target.returnType)
+            assertEquals("$version: the ask gets the long-click's button", native.implementation!!.registerCount - 1, ask.registerC)
+            assertEquals("$version: the ask gets the video the long-click read", video, ask.registerD)
+            assertEquals(Opcode.MOVE_RESULT, after[log + 1].opcode)
+            assertEquals(Opcode.IF_NEZ, after[log + 2].opcode)
+            assertEquals("$version: a yes runs TikTok's own repost", log + 5, (after[log + 2] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(Opcode.CONST_4, after[log + 3].opcode)
+            assertEquals("$version: a no says the press was handled", 1, (after[log + 3] as NarrowLiteralInstruction).narrowLiteral)
+            assertEquals(Opcode.RETURN, after[log + 4].opcode)
+            assertEquals((after[log + 3] as OneRegisterInstruction).registerA, (after[log + 4] as OneRegisterInstruction).registerA)
+            assertEquals(stock.map { it.opcode.kind() }.filter { it != Opcode.NOP },
+                (after.take(log) + after.drop(log + 5)).map { it.opcode.kind() }.filter { it != Opcode.NOP })
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+        }
+    }
+
+    /** A goto an insert pushed out of reach comes back wider; it's still the same jump. */
+    private fun Opcode.kind() = if (this == Opcode.GOTO_16 || this == Opcode.GOTO_32) Opcode.GOTO else this
 
     private fun com.android.tools.smali.dexlib2.iface.instruction.Instruction.call(): MethodReference? =
         (this as? ReferenceInstruction)?.reference as? MethodReference

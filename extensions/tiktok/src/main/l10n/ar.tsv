@@ -1304,10 +1304,12 @@ Feed tabs to keep	علامات تبويب الخلاصة للإبقاء
 Hide the streak button in a chat and the reminder message that goes with it.	أخفِ زر السلسلة في الدردشة ورسالة التذكير المرفقة به.
 Tap a comment's heart twice within %1$d seconds. A double tap on the comment needs a second one too. Removing a like stays immediate.	انقر على قلب التعليق مرتين خلال %1$d ثانية. النقر المزدوج على التعليق نفسه يحتاج أيضًا إلى نقرة ثانية. يبقى إزالة الإعجاب فوريًا.
 Tap a story's heart twice within %1$d seconds. Removing a like stays immediate.	اضغط مرتين على قلب القصة خلال %1$d ثانية. إزالة الإعجاب تبقى فورية.
-Tap Repost on the bar under a video twice within %1$d seconds. A repost with a note is left alone.	اضغط على إعادة النشر في الشريط أسفل الفيديو مرتين خلال %1$d ثوان. لا تتأثر إعادة النشر المصحوبة بملاحظة.
+Tap Repost on the bar under a video twice within %1$d seconds. Where holding Like reposts, hold it twice. A repost with a note is left alone.	اضغط على إعادة النشر في الشريط أسفل الفيديو مرتين خلال %1$d ثوان. حيث يعيد الضغط المطول على «تسجيل إعجاب» النشر، اضغط عليه مطولاً مرتين. لا تتأثر إعادة النشر المصحوبة بملاحظة.
 Tap again to follow	اضغط مرة أخرى للمتابعة
 Tap again to like	اضغط مرة أخرى للإعجاب
 Tap again to repost	اضغط مرة أخرى لإعادة النشر
+# context: Toast after a first hold on the feed's Like button when holding Like would repost the video; a second hold on it within a few seconds reposts
+Hold again to repost	اضغط مطولاً مرة أخرى لإعادة النشر
 Tap the feed Follow button twice within %1$d seconds.	اضغط زر «متابعة» في الخلاصة مرتين خلال %1$d ثانية.
 Tap the like heart twice within %1$d seconds. Removing a like stays immediate.	اضغط مرتين على قلب الإعجاب خلال %1$d ثانية. إزالة الإعجاب تبقى فورية.
 Tap to start the feed	اضغط لبدء الموجز

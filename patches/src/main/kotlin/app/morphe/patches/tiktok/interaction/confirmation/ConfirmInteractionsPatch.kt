@@ -18,6 +18,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.blockAuthorPatch
+import app.morphe.patches.tiktok.interaction.quickactions.LongPressRepostGateFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.follow.followDiagnosticsPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
@@ -29,11 +30,13 @@ import app.morphe.util.getReference
 import app.morphe.util.indexOfFirstInstructionOrThrow
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val TAP_CONFIRMATION = "Lapp/morphe/extension/tiktok/interaction/TapConfirmation;"
@@ -191,6 +194,60 @@ internal fun MutableMethod.hookStoryLike() {
     """, ExternalLabel("allow_story_like", getInstruction(at)))
 }
 
+/** What the Like button's long-click logs on the branch where TikTok reposts the held video (#642). */
+internal const val HELD_LIKE_REPOST_LOG = "repost_button_show"
+
+/** Whether [instruction] writes [register], the high half of a wide write included. */
+private fun writes(instruction: com.android.tools.smali.dexlib2.iface.instruction.Instruction, register: Int): Boolean {
+    if (!instruction.opcode.setsRegister()) return false
+    val target = (instruction as? OneRegisterInstruction)?.registerA ?: return false
+    return target == register || (instruction.opcode.setsWideRegister() && target + 1 == register)
+}
+
+/**
+ * #642: on 48.2.1 a hold on the feed's Like has TikTok like the video and repost it about half a
+ * second in, with no panel and nothing to release. It happens in the Like button's long-click, the
+ * method Disable the long press repost stops at its top. On the branch where TikTok reposts, the
+ * long-click logs [HELD_LIKE_REPOST_LOG] and posts the repost right after; the other branch turns
+ * the hold into a plain like and is left alone. The ask goes in front of that log, with the
+ * button and the video the long-click read at its start, and a stopped hold answers true, which
+ * says the press was handled, so letting go isn't turned into a tap that likes.
+ */
+internal fun MutableMethod.hookHeldLikeRepost() {
+    val patch = "Confirm interactions"
+    val code = implementation!!.instructions.toList()
+    val at = code.indexOfFirst {
+        it.opcode == Opcode.CONST_STRING && it.getReference<StringReference>()?.string == HELD_LIKE_REPOST_LOG
+    }
+    if (at < 0) throw PatchException("$patch: $definingClass->$name no longer logs the repost a held Like sends")
+    val read = code.indexOfFirst {
+        it.getReference<MethodReference>()?.let { call -> call.definingClass == VIDEO_ITEM_PARAMS && call.name == "getAweme" } == true
+    }
+    val kept = code.getOrNull(read + 1)
+    if (read !in 0 until at || kept?.opcode != Opcode.MOVE_RESULT_OBJECT || kept !is OneRegisterInstruction) {
+        throw PatchException("$patch: $definingClass->$name no longer reads its video before it reposts")
+    }
+    if (AccessFlags.STATIC.isSet(accessFlags)) throw PatchException("$patch: $definingClass->$name is static now, so p1 isn't its button")
+    val video = kept.registerA
+    val button = firstParameterRegister() + 1
+    // Both are read late, so nothing on the way there may have put something else in them.
+    if (code.subList(read + 2, at).any { writes(it, video) } || code.subList(0, at).any { writes(it, button) }) {
+        throw PatchException("$patch: $definingClass->$name reuses its button's or its video's register before it reposts")
+    }
+    if (video > 15 || button > 15) throw PatchException("$patch: $definingClass->$name keeps its button or its video past v15")
+    if (code.any { (it as? BuilderOffsetInstruction)?.target?.location?.index == at }) {
+        throw PatchException("$patch: something in $definingClass->$name branches onto the repost's log")
+    }
+    val answer = findFreeRegister(at, video, button)
+    addInstructionsWithLabels(at, """
+        invoke-static { p1, v$video }, $TAP_CONFIRMATION->likeHoldRepost(Landroid/view/View;Ljava/lang/Object;)Z
+        move-result v$answer
+        if-nez v$answer, :allow_held_like_repost
+        const/4 v$answer, 0x1
+        return v$answer
+    """, ExternalLabel("allow_held_like_repost", getInstruction(at)))
+}
+
 @Suppress("unused")
 val confirmInteractionsPatch = bytecodePatch(
     name = "Confirm feed interactions",
@@ -236,6 +293,14 @@ val confirmInteractionsPatch = bytecodePatch(
                 if-nez v0, :original
                 return-void
             """, ExternalLabel("original", getInstruction(0)))
+        }
+        // A hold on Like that TikTok answers with a repost asks too (#642). A build without that
+        // branch leaves it out and says so, unless it's a build the patches declare.
+        try {
+            LongPressRepostGateFingerprint.method.hookHeldLikeRepost()
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[Confirm feed interactions] Left out the ask on a held Like's repost: ${problem.message}")
         }
         // Ask before (#639): TikTok's own Not interested in its share and long press menu, its follow
         // button's unfollow, and the unfollow a profile's Follow button sends (its sheet's Unfollow row).

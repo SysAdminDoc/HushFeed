@@ -3550,3 +3550,7 @@ Enter an account handle or id,请输入账号用户名或 ID
 That account is already in the list,该账号已在列表中
 No accounts are excluded yet. Add a handle or user ID above.,还没有排除任何账号。请在上方添加用户名或用户 ID.
 No excluded accounts match this search. Clear the search to see them all.,没有已排除的账号符合此搜索。清除搜索以查看全部.
+On,开启
+"Picture: %1$s, %2$s, then %3$s",图片：%1$s，%2$s，然后 %3$s
+Show settings by category,按类别显示设置
+Show categories as rows,按行显示类别

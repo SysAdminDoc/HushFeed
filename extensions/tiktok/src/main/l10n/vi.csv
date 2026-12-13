@@ -3550,3 +3550,7 @@ Enter an account handle or id,Nhập tên người dùng hoặc ID tài khoản
 That account is already in the list,Tài khoản đó đã có trong danh sách
 No accounts are excluded yet. Add a handle or user ID above.,Chưa có tài khoản nào được loại trừ. Hãy thêm tên người dùng hoặc ID ở trên.
 No excluded accounts match this search. Clear the search to see them all.,Không có tài khoản loại trừ nào khớp với tìm kiếm này. Xóa tìm kiếm để xem tất cả.
+On,Bật
+"Picture: %1$s, %2$s, then %3$s","Hình: %1$s, %2$s, rồi %3$s"
+Show settings by category,Hiện cài đặt theo danh mục
+Show categories as rows,Hiện danh mục dạng hàng

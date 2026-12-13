@@ -24,16 +24,21 @@ import android.text.SpannableStringBuilder;
 import android.text.Spanned;
 import android.text.TextUtils;
 import android.text.style.ForegroundColorSpan;
+import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
+import android.view.ViewGroup;
 import android.view.accessibility.AccessibilityManager;
 import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.TextView;
 
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.Set;
+import java.util.WeakHashMap;
 
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -46,7 +51,10 @@ import app.morphe.extension.tiktok.settings.Settings;
  *
  * <p>The "?" badge goes after a switch's title on a page, and the description waits behind it in a
  * help sheet, so a page reads as a list of switches. A screen reader keeps the description in the
- * row, where it's read with the title.
+ * row, where it's read with the title. A choice keeps its value in sight and its note behind the
+ * badge, and a greyed row keeps only what to turn on first. A row with a picture of what it
+ * changes (HushGram's HelpSheet, by way of HushPine) shows it in the sheet over the description,
+ * and keeps its badge greyed too.
  */
 @SuppressWarnings("deprecation")
 final class RowMarks {
@@ -116,24 +124,86 @@ final class RowMarks {
         TextView title = row.findViewById(android.R.id.title);
         TextView summary = row.findViewById(android.R.id.summary);
         CharSequence own = summary == null || summary.getVisibility() != View.VISIBLE ? null : summary.getText();
-        // A switch on a page, which takes taps, with a description to tell: behind its badge. A
-        // greyed one keeps its line in sight, since that's where it says what to turn on first,
-        // and so does one whose line is its state right now, like a Ghost mode problem.
-        boolean behind = onPage && preference instanceof TwoStatePreference && preference.isEnabled()
-                && !TextUtils.isEmpty(preference.getSummary()) && !saysItsState(preference)
-                && wanted(context);
-        badge(title, behind ? preference.getTitle() : null, behind ? preference.getSummary() : null, colors);
+        boolean helps = onPage && wanted(context);
+        // What stays in sight under the title, and what goes behind the badge. A switch on a page
+        // with a description to tell keeps none of it in sight. A greyed one keeps the line that
+        // says what to turn on first, and so does one whose line is its state right now, like a
+        // Ghost mode problem. A choice keeps its value. Null in [sheet] is no badge.
+        CharSequence sight = own;
+        CharSequence sheet = null;
+        String waiting = preference.isEnabled() ? null : waiting(preference);
+        // A row greyed for some other reason keeps its whole line in sight: that's where it says why.
+        boolean greyedForAReason = !preference.isEnabled() && waiting == null;
+        if (helps && preference instanceof TwoStatePreference && !saysItsState(preference)
+                && !greyedForAReason && !TextUtils.isEmpty(preference.getSummary())) {
+            String text = preference.getSummary().toString();
+            String described = waiting == null ? text : without(text, waiting);
+            if (!described.isEmpty()) {
+                sheet = described;
+                sight = waiting == null ? null : waiting;
+            }
+        } else if (helps && preference instanceof ChoicePreference && !greyedForAReason && own != null) {
+            String text = own.toString();
+            if (waiting != null) text = without(text, waiting);
+            int end = text.indexOf('\n');
+            if (end >= 0 && end + 1 < text.length()) {
+                sheet = text.substring(end + 1);
+                sight = waiting == null ? text.substring(0, end) : text.substring(0, end) + "\n" + waiting;
+            }
+        }
+        // A row with a picture keeps the badge whatever it says, greyed too: the sheet holds the
+        // picture over its description, or alone.
+        boolean pictured = helps && SettingPictures.has(preference.getKey());
+        if (pictured && sheet == null) sheet = "";
+        badge(title, sheet != null ? preference.getTitle() : null, sheet, preference.getKey(), colors);
+        if (sheet != null && title != null && !title.isEnabled()) keepTappable(title);
         if (summary == null) return;
         if (marked) {
-            summary.setText(behind ? withLine(null, red, context) : withLine(own, red, context));
+            summary.setText(withLine(sight, red, context));
             summary.setVisibility(View.VISIBLE);
-        } else if (behind) {
+        } else if (sight == null) {
             summary.setVisibility(View.GONE);
+        } else if (sight != own) {
+            summary.setText(sight);
         }
+    }
+
+    /**
+     * The line a greyed row's page adds to its summary, saying what to turn on first, by row. The
+     * page notes it as it adds the line and forgets it as it takes it back off.
+     */
+    private static final Map<Preference, String> WAITING = new WeakHashMap<>();
+
+    /** Notes [line] as what [row] says it waits on, or forgets it with null. */
+    static void noteWaiting(Preference row, String line) {
+        if (line == null) WAITING.remove(row);
+        else WAITING.put(row, line.trim());
+    }
+
+    /** The line [row] says it waits on, or null. */
+    static String waiting(Preference row) {
+        return WAITING.get(row);
+    }
+
+    /** [text] without [line] at its end, and the space or line break before it. */
+    private static String without(String text, String line) {
+        if (!text.endsWith(line)) return text;
+        return text.substring(0, text.length() - line.length()).trim();
     }
 
     private static boolean saysItsState(Preference preference) {
         return preference instanceof TogglePreference && ((TogglePreference) preference).summaryIsStatus();
+    }
+
+    /**
+     * A disabled view never hears its touch listener, and a greyed row's bind disables its title,
+     * so its "?" would open nothing. The title alone takes touches again in the greyed color it
+     * has; a touch off the "?" still does nothing, as on the rest of the row. The next bind sets
+     * it back.
+     */
+    private static void keepTappable(TextView title) {
+        title.setTextColor(title.getTextColors().getColorForState(new int[0], title.getCurrentTextColor()));
+        title.setEnabled(true);
     }
 
     /** [own] with the red line after it, on a line of its own. */
@@ -154,10 +224,12 @@ final class RowMarks {
 
     /**
      * Puts the "?" badge at the end of [title], beside a new row's dot when it has one, and opens
-     * [description] in a help sheet when it's tapped. A null description takes the badge off.
+     * [description] in a help sheet when it's tapped, with [key]'s picture when it has one. A null
+     * description takes the badge off.
      */
     @SuppressLint("ClickableViewAccessibility") // A screen reader gets the description in the row instead.
-    private static void badge(TextView title, CharSequence name, CharSequence description, ScreenColors colors) {
+    private static void badge(TextView title, CharSequence name, CharSequence description, String key,
+            ScreenColors colors) {
         if (title == null) return;
         Drawable[] drawables = title.getCompoundDrawablesRelative();
         Drawable end = drawables[2];
@@ -178,7 +250,7 @@ final class RowMarks {
         if (dot == null) title.setCompoundDrawablePadding(gap);
         title.setOnTouchListener((view, event) -> {
             if (!onMark((TextView) view, event.getX())) return false;
-            if (event.getActionMasked() == MotionEvent.ACTION_UP) show(view.getContext(), name, description);
+            if (event.getActionMasked() == MotionEvent.ACTION_UP) show(view.getContext(), name, description, key);
             return true;
         });
     }
@@ -196,13 +268,53 @@ final class RowMarks {
 
     /** The help sheet: the row's name over its description, and Close. */
     static AlertDialog show(Context context, CharSequence name, CharSequence description) {
+        return show(context, name, description, null);
+    }
+
+    /**
+     * The help sheet: the row's name, then the picture of what [key]'s row changes when it has one,
+     * then its description, and Close. With a picture and no description the sheet holds the
+     * picture alone.
+     */
+    static AlertDialog show(Context context, CharSequence name, CharSequence description, String key) {
+        View picture = SettingPictures.view(context, key, name);
+        boolean empty = TextUtils.isEmpty(description);
         AlertDialog dialog = new AlertDialog.Builder(context)
                 .setTitle(name)
-                .setMessage(description)
+                // The message's own view carries the picture, so a picture with no text still
+                // needs one to sit in; it's hidden below.
+                .setMessage(empty && picture != null ? " " : description)
                 .setPositiveButton(L10n.t(context, "Close"), null)
                 .show();
         SettingsUi.styleStandardAlertDialog(dialog);
+        if (picture != null) placePicture(dialog, picture, empty);
         return dialog;
+    }
+
+    /**
+     * Puts [picture] over the sheet's message, inside the message's scrolling column so a long
+     * description still scrolls with it, and hides the message when there's no text. A dialog laid
+     * out some other way shows its text without the picture.
+     */
+    private static void placePicture(AlertDialog dialog, View picture, boolean empty) {
+        TextView message = dialog.findViewById(android.R.id.message);
+        if (message == null) return;
+        if (empty) message.setVisibility(View.GONE);
+        if (!(message.getParent() instanceof LinearLayout)) return;
+        LinearLayout column = (LinearLayout) message.getParent();
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        Context context = dialog.getContext();
+        params.topMargin = SettingsUi.dp(context, 16);
+        params.bottomMargin = SettingsUi.dp(context, 6);
+        params.gravity = Gravity.CENTER_HORIZONTAL;
+        column.addView(picture, column.indexOfChild(message), params);
+    }
+
+    /** The picture a help sheet holds, or null. For tests. */
+    static View picture(AlertDialog dialog) {
+        android.view.Window window = dialog.getWindow();
+        return window == null ? null : window.getDecorView().findViewWithTag(SettingPictures.TAG);
     }
 
     /** Two end marks side by side: a new row's dot, then the badge. */

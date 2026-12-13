@@ -12304,6 +12304,15 @@
           "values": null
         },
         {
+          "key": "settings_category_grid",
+          "title": "Default: settings category grid",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "startup_message",
           "title": "Default: startup message",
           "description": null,

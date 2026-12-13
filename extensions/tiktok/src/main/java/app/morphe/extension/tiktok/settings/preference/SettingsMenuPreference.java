@@ -126,6 +126,11 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         return tileColor;
     }
 
+    /** The row's glyph, which the grid's tile for it wears too. */
+    Icon menuIcon() {
+        return menuIcon;
+    }
+
     public void setOpensPage(boolean opensPage) {
         this.opensPage = opensPage;
     }

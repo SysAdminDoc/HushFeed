@@ -1869,6 +1869,7 @@ Offline videos limit,Offline videos limit
 Older than %1$s,Older than %1$s
 Older than a date,Older than a date
 Oldest first,Oldest first
+On,On
 "On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.","On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too."
 "On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too.","On a profile that keeps its followers or following list private, that count shows in yellow, so you can tell it's private before you tap it. Yours too."
 "On long profile, Liked and sound grids, scrolling brings up a handle you can drag through what's loaded, plus Top, Back and End buttons. Back returns to where you were.","On long profile, Liked and sound grids, scrolling brings up a handle you can drag through what's loaded, plus Top, Back and End buttons. Back returns to where you were."
@@ -2042,6 +2043,7 @@ Picked videos,Picked videos
 Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.,Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.
 Picks the older H.264 video format when TikTok also offers a newer one (HEVC or ByteVC2). It helps phones that stutter or run hot. Videos without an H.264 version still play.,Picks the older H.264 video format when TikTok also offers a newer one (HEVC or ByteVC2). It helps phones that stutter or run hot. Videos without an H.264 version still play.
 Picture saved on this phone,Picture saved on this phone
+"Picture: %1$s, %2$s, then %3$s","Picture: %1$s, %2$s, then %3$s"
 Pill,Pill
 Pill corners,Pill corners
 Pill height,Pill height
@@ -2578,6 +2580,7 @@ Show a video preview thumbnail while dragging the progress bar.,Show a video pre
 Show account country,Show account country
 Show all settings as a list,Show all settings as a list
 Show categories as a grid,Show categories as a grid
+Show categories as rows,Show categories as rows
 Show chosen counts on your own profile on this phone. Other people see the real counts.,Show chosen counts on your own profile on this phone. Other people see the real counts.
 Show commenters' handles,Show commenters' handles
 Show comments,Show comments
@@ -2617,6 +2620,7 @@ Show only videos with this many views.,Show only videos with this many views.
 Show original,Show original
 Show poll results before voting,Show poll results before voting
 Show search in LIVE,Show search in LIVE
+Show settings by category,Show settings by category
 "Show the LIVE itself, not its highlight","Show the LIVE itself, not its highlight"
 Show the Not interested button,Show the Not interested button
 Show the activity log,Show the activity log

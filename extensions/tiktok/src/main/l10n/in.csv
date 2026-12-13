@@ -3552,3 +3552,7 @@ Enter an account handle or id,Masukkan nama pengguna atau ID akun
 That account is already in the list,Akun itu sudah ada di daftar
 No accounts are excluded yet. Add a handle or user ID above.,Belum ada akun yang dikecualikan. Tambahkan nama pengguna atau ID pengguna di atas.
 No excluded accounts match this search. Clear the search to see them all.,Tidak ada akun yang dikecualikan yang cocok dengan pencarian ini. Hapus pencarian untuk melihat semuanya.
+On,Hidup
+"Picture: %1$s, %2$s, then %3$s","Gambar: %1$s, %2$s, lalu %3$s"
+Show settings by category,Tampilkan pengaturan per kategori
+Show categories as rows,Tampilkan kategori sebagai baris

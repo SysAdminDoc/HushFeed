@@ -206,7 +206,10 @@ public final class SettingsStatusPreference extends Preference {
 
         FrameLayout holder = new FrameLayout(context);
         holder.setBackgroundColor(SettingsUi.background());
-        holder.setPadding(0, SettingsUi.dp(context, 4), 0, SettingsUi.dp(context, 8));
+        // On the cards' 18 dp side line: with none it ran almost edge to edge, wider than every
+        // card around it.
+        int side = SettingsUi.dp(context, ScreenColors.CARD_SIDE_DP);
+        holder.setPaddingRelative(side, SettingsUi.dp(context, 4), side, SettingsUi.dp(context, 8));
         holder.addView(card, new FrameLayout.LayoutParams(-1, -2));
         return holder;
     }

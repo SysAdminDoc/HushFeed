@@ -4056,3 +4056,11 @@ Enter an account handle or id	Digite o nome de usuário ou ID de uma conta
 That account is already in the list	Essa conta já está na lista
 No accounts are excluded yet. Add a handle or user ID above.	Nenhuma conta excluída ainda. Adicione um nome de usuário ou ID acima.
 No excluded accounts match this search. Clear the search to see them all.	Nenhuma conta excluída corresponde a esta pesquisa. Limpe a pesquisa para ver todas.
+# context: label under the second picture in a setting's help sheet, the switch turned on
+On	Ligado
+# context: screen reader text for a help sheet's two pictures: setting name, first label, second label
+Picture: %1$s, %2$s, then %3$s	Imagem: %1$s, %2$s e depois %3$s
+# context: switch on the settings home page that leaves the all-settings list view
+Show settings by category	Mostrar as configurações por categoria
+# context: switch on the settings home page that turns the category grid back into rows
+Show categories as rows	Mostrar as categorias em linhas

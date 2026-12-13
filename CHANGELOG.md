@@ -30,6 +30,10 @@ Every Hushfeed release, newest first.
 * Hushfeed's LIVE menu has a `Follow` row now, right after Mute, for a host you don't follow yet. It's in the small window's menu and in the menu over a LIVE you watch with `Watch LIVEs unseen`, and neither of those shows the room's own Follow. A tap sends the same follow TikTok's Follow button sends, and a toast says whether it took. It needs `Account cleanup` and `LIVE controls` patched (#413, #554).
 * `Hide inserted cards` names the People you may know card in its description now. It's the switch that takes that full-screen card out of For You, and the description only called it a friend recommendation card, so searching the settings for it found nothing (#678).
 * Searching the settings finds each profile tab by name now. The tabs are only listed inside the `Hide or reorder profile tabs` picker, so searching "stickers" turned up the sticker features and never the Stickers tab. Each tab shows as a result of its own, and tapping it opens the picker with that tab's box in sight (#456).
+* A category's page in the settings has Search at the top and the chips right under it now, and once you scroll past the chips a copy stays pinned over the rows. The page's bar holds just the back arrow, the way the other Hush packages do it.
+* New `Show categories as a grid` switch on the settings' main page, right under `Show all settings as a list`. It lays the categories out as tiles, two across or three on a wide screen, and a tap on a tile opens its page. It starts off.
+* The ? help sheet shows a picture of what a setting changes, Off beside On, for the switches you can see on screen, like `Hide the bottom tab names`, `Hide the Full screen button` and `Hide the unread badges on the bottom tabs`. `Bottom bar height` has a ? now too, with its shortest and tallest bar. The picture kit comes from HushGram by way of HushPine.
+* A choice row keeps just its value under its name, and the note about what it covers waits behind its ?. A greyed row shows only what to turn on first, and its description waits behind a ? that still opens while the row is greyed.
 
 ### Bug Fixes
 
@@ -66,6 +70,10 @@ Every Hushfeed release, newest first.
 * On TikTok Lite, `Remove feed ads` takes out the spots in For You that Lite keeps for another network's ads. Lite fills those spots after the feed is read, so they looked like ordinary videos then and played later as "Sponsored" (#668).
 * With `See-through bottom bar` on and `Pages under the bar` off, a video that plays on under the bar outside For You, like a LIVE on Home's LIVE tab, no longer has its bottom covered. The bar took it for a page that stops at the bar and painted over the bottom of the picture. It stays clear over any video under it now, the way it does on For You (#656).
 * Hushfeed reads TikTok's message contacts file for `Auto streak`, the names in the activity log and Ghost mode's `Excluded accounts`, and it leaves that file alone now if it ever can't make sense of it. Android's default answer to a database it can't read is to delete it, which would have cost TikTok its copy of your chat contacts (#655).
+* The `About your TikTok account` card at the top of the settings shows its red ! again, and the ! in its sentence is red too, so it points at the mark the switches wear.
+* A change that needs a restart shows one green `Tap to apply changes` button, pinned at the bottom of the settings. It used to sit between the chips and Search and push the page down, and a white bar with `Restart now` came up beside it for a few seconds.
+* The status card on the settings' main page lines up with the cards around it. It ran almost edge to edge.
+* `Video text color` and `Backdrop behind video text` print only their value in pink, like the other choices. Their description came out pink too.
 
 ### Build
 

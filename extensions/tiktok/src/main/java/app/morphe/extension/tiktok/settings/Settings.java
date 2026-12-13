@@ -368,6 +368,11 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting SETTINGS_AS_LIST = new BooleanSetting("settings_as_list", FALSE);
     /**
+     * The settings home shows its categories as a grid of tiles rather than rows on cards. Read
+     * with savedValue() like the list view, and the list view wins while both are on.
+     */
+    public static final BooleanSetting SETTINGS_CATEGORY_GRID = new BooleanSetting("settings_category_grid", FALSE);
+    /**
      * Got it on the settings' risk notice: the card stays off the main page from then on. A note
      * about this phone's screen rather than a setting, so it stays out of backups.
      */

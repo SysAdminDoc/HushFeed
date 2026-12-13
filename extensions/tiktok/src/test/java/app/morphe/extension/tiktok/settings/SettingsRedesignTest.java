@@ -315,10 +315,19 @@ public class SettingsRedesignTest {
             ((TwoStatePreference) page.findPreference(Settings.FOLDABLE_SPLIT_VIEW.key)).setChecked(true);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             ListView list = list(page);
-            int position = positionOf(list, "hushfeed_restart_pending");
-            assertTrue("a restart-gated switch owes no restart", position >= 0);
-            TextView button = rendered(list, position).findViewWithTag("hushfeed_restart_pending_row");
+            assertNotNull("a restart-gated switch owes no restart", page.findPreference("hushfeed_restart_pending"));
+            assertEquals("the button is a row between the chips and Search", -1,
+                    positionOf(list, "hushfeed_restart_pending"));
+            ViewGroup slot = page.getView().findViewWithTag("hushfeed_restart_slot");
+            assertNotNull("nothing pinned under the page", slot);
+            assertEquals(View.VISIBLE, slot.getVisibility());
+            TextView button = slot.findViewWithTag("hushfeed_restart_pending_row");
             assertNotNull(button);
+            // The button is the restart: no white Restart now bar comes up beside it.
+            View banner = activity.getWindow().getDecorView().findViewWithTag("hushfeed_settings_action_button");
+            assertTrue("a Restart now bar came up beside the button: "
+                            + (banner == null ? "" : ((TextView) banner).getText()),
+                    banner == null || !banner.isShown());
             assertEquals("Tap to apply changes", String.valueOf(button.getText()));
             Drawable background = button.getBackground();
             assertTrue("the button has no ripple", background instanceof RippleDrawable);
@@ -332,6 +341,101 @@ public class SettingsRedesignTest {
             assertTrue(String.valueOf(button.getContentDescription()).startsWith("Tap to apply changes"));
         } finally {
             Settings.FOLDABLE_SPLIT_VIEW.resetToDefault();
+        }
+    }
+
+    /**
+     * The risk card wears the red ! its words point at, and the "!" in its words is red too
+     * (S22, 12-12: no mark showed, and the "!" in the sentence was plain grey).
+     */
+    @Test public void theRiskNoticeShowsTheRedMarkItsWordsPointAt() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment home = attach(activity, null);
+            ListView list = list(home);
+            View card = rendered(list, positionOf(list, RISK_NOTICE));
+            ImageView bang = card.findViewById(android.R.id.icon);
+            assertNotNull("the card has no mark", bang == null ? null : bang.getDrawable());
+            assertEquals("the card's red ! is hidden", View.VISIBLE, bang.getVisibility());
+            assertTrue("the mark has no room", bang.getWidth() > 0 && bang.getHeight() > 0);
+            TextView words = card.findViewById(android.R.id.summary);
+            CharSequence text = words.getText();
+            int mark = String.valueOf(text).indexOf('!');
+            assertTrue("the card's words name no red !: " + text, mark >= 0);
+            assertTrue("the words carry no color of their own", text instanceof android.text.Spanned);
+            android.text.style.ForegroundColorSpan[] colors = ((android.text.Spanned) text)
+                    .getSpans(mark, mark + 1, android.text.style.ForegroundColorSpan.class);
+            assertEquals("the ! in the words is plain grey", 1, colors.length);
+            int red = colors[0].getForegroundColor();
+            assertTrue("the ! isn't red: " + Integer.toHexString(red),
+                    android.graphics.Color.red(red) > 180 && android.graphics.Color.green(red) < 120);
+            assertNotEquals(words.getCurrentTextColor(), red);
+        }
+    }
+
+    /** A category's page has the back arrow alone in its bar, however far it scrolls. */
+    @Test public void aPagesBarIsTheBackArrowAlone() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attach(activity, "PLAYBACK");
+            ListView list = list(page);
+            assertTrue(positionOf(list, Settings.AUTO_ADVANCE.key) >= 0);
+            TextView title = page.getView().findViewWithTag("hushfeed_page_title");
+            assertNotNull(title);
+            assertNotEquals("the page's bar names it " + title.getText(), View.VISIBLE, title.getVisibility());
+            rendered(list, list.getAdapter().getCount() - 1);
+            assertNotEquals("the bar named the page once it scrolled: " + title.getText(),
+                    View.VISIBLE, title.getVisibility());
+            ViewGroup toolbar = page.getView().findViewWithTag("hushfeed_toolbar");
+            assertTrue("the bar has no back arrow", toolbar.getChildAt(0).isShown());
+
+            TikTokPreferenceFragment home = attach(activity, null);
+            rendered(list(home), list(home).getAdapter().getCount() - 1);
+            assertEquals("the main page's bar lost its name", View.VISIBLE,
+                    ((TextView) home.getView().findViewWithTag("hushfeed_page_title")).getVisibility());
+        }
+    }
+
+    /**
+     * On a page, Search comes first and the chips right under it, as a row of the page; once they
+     * scroll away a copy with a hairline under it stays pinned over the rows (S22, 12-12: the
+     * chips sat above Search).
+     */
+    @Test public void aPageShowsSearchThenItsChipsAndPinsThemOnceTheyScrollAway() throws Exception {
+        try (var owner = Robolectric.buildActivity(ThemeActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attach(activity, "PLAYBACK");
+            ListView list = list(page);
+            int search = positionOf(list, "action_search_settings");
+            int chips = positionOf(list, "hushfeed_category_chips");
+            assertTrue("the page has no Search", search >= 0);
+            assertEquals("the chips aren't right under Search", search + 1, chips);
+            View strip = rendered(list, chips).findViewWithTag("hushfeed_category_strip");
+            assertNotNull("the chips' row shows no chips", strip);
+            assertTrue(strip.findViewWithTag("section_playback").isSelected());
+            assertNull("the row under Search has a hairline", strip.findViewWithTag("hushfeed_category_strip_hairline"));
+            ViewGroup pinned = page.getView().findViewWithTag("hushfeed_pinned_chips");
+            assertNotNull(pinned);
+            assertEquals("a pinned copy shows while the chips are in sight", 0, pinned.getChildCount());
+
+            rendered(list, list.getAdapter().getCount() - 1);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue("the chips scrolled away and nothing pinned them", pinned.getChildCount() > 0);
+            View copy = pinned.getChildAt(0);
+            assertNotNull("the pinned copy has no hairline", copy.findViewWithTag("hushfeed_category_strip_hairline"));
+            assertNotNull(copy.findViewWithTag("section_downloads"));
+            int[] listAt = new int[2];
+            int[] copyAt = new int[2];
+            list.getLocationInWindow(listAt);
+            copy.getLocationInWindow(copyAt);
+            assertEquals("the copy isn't over the list's top", listAt[1], copyAt[1]);
+
+            rendered(list, 0);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("the copy stayed with the chips back in sight", 0, pinned.getChildCount());
         }
     }
 

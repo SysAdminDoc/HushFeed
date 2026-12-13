@@ -43,7 +43,10 @@ public final class LicenseNotice {
             "hxreborn-tiktok-patches and kveld-morphe-patches, both under the GNU General\n" +
             "Public License v3.0 as well, and the files that carry their code name them in\n" +
             "their headers. The patch-time math helper (PatcherMath) comes from Hushfacebook,\n" +
-            "also GPLv3, and names it in its header. The notices below are reproduced from those projects. Morphe\n" +
+            "also GPLv3, and names it in its header. The settings help sheet's pictures and\n" +
+            "their drawing kit (SettingPictures and the pictures package) come from HushPine,\n" +
+            "which drew them after HushGram's, both GPLv3, and name both in their headers.\n" +
+            "The notices below are reproduced from those projects. Morphe\n" +
             "requires its text to be carried in derivative works and shown\n" +
             "to the person using the software, so it is also reachable in the app itself,\n" +
             "under Settings, About, Licenses.\n" +
@@ -57,6 +60,8 @@ public final class LicenseNotice {
             "  morphe-patches-library  https://github.com/MorpheApp/morphe-patches-library\n" +
             "  ReVanced                https://gitlab.com/ReVanced/revanced-patches\n" +
             "  Hushfacebook            https://github.com/SysAdminDoc/Hushfacebook\n" +
+            "  HushPine                https://github.com/SysAdminDoc/HushPine\n" +
+            "  HushGram                https://github.com/SysAdminDoc/HushGram\n" +
             "\n" +
             "\n" +
             "Hushfeed: Project Name Restriction\n" +

@@ -32,6 +32,8 @@ import java.util.List;
 final class CategoryStrip {
     /** Tags the strip, and each chip with its category's key, for tests and for scrolling to it. */
     static final String TAG = "hushfeed_category_strip";
+    /** Tags the pinned copy's hairline. */
+    static final String HAIRLINE_TAG = "hushfeed_category_strip_hairline";
 
     static final class Chip {
         final String key;
@@ -52,7 +54,58 @@ final class CategoryStrip {
     private CategoryStrip() {
     }
 
-    static View build(Context context, List<Chip> chips) {
+    /**
+     * The chips as a row of the page, right under Search (Search, then the chips), on the page's
+     * background. The pinned copy over the list takes their place once this row scrolls away.
+     */
+    @SuppressWarnings("deprecation")
+    static final class Row extends android.preference.Preference {
+        static final String KEY = "hushfeed_category_chips";
+
+        /** The chips to show now, asked on each bind so a chip tap outlines the new page. */
+        interface Source {
+            List<Chip> chips();
+        }
+
+        private final Source source;
+
+        Row(Context context, Source source) {
+            super(context);
+            this.source = source;
+            setKey(KEY);
+            setPersistent(false);
+            setSelectable(false);
+            // Right after the search (-900), before any page's own rows.
+            setOrder(-899);
+        }
+
+        /** Draws the chips again, for a page that opened or changed. */
+        void refresh() {
+            notifyChanged();
+        }
+
+        @Override
+        protected View onCreateView(ViewGroup parent) {
+            return new android.widget.FrameLayout(getContext());
+        }
+
+        @Override
+        protected void onBindView(View view) {
+            super.onBindView(view);
+            android.widget.FrameLayout holder = (android.widget.FrameLayout) view;
+            holder.removeAllViews();
+            List<Chip> chips = source.chips();
+            if (chips.isEmpty()) return;
+            holder.addView(build(getContext(), chips, false), new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+    }
+
+    /**
+     * The strip: [pinned] for the copy laid over the list's top, which ends in a hairline so rows
+     * scrolling under it have an edge; the row under Search has none.
+     */
+    static View build(Context context, List<Chip> chips, boolean pinned) {
         ScreenColors colors = ScreenColors.current();
         LinearLayout strip = new LinearLayout(context);
         strip.setOrientation(LinearLayout.VERTICAL);
@@ -76,10 +129,13 @@ final class CategoryStrip {
         strip.addView(scroller, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        View hairline = new View(context);
-        hairline.setBackgroundColor(colors.outline);
-        int half = Math.max(1, Math.round(context.getResources().getDisplayMetrics().density / 2f));
-        strip.addView(hairline, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, half));
+        if (pinned) {
+            View hairline = new View(context);
+            hairline.setTag(HAIRLINE_TAG);
+            hairline.setBackgroundColor(colors.outline);
+            int half = Math.max(1, Math.round(context.getResources().getDisplayMetrics().density / 2f));
+            strip.addView(hairline, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, half));
+        }
 
         // The page showing is in view when the strip arrives, wherever it sits in the row.
         View current = shown;

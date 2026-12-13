@@ -919,6 +919,7 @@
       "hide_settings_row",
       "settings_row_picks",
       "settings_as_list",
+      "settings_category_grid",
       "startup_message",
       "startup_message_title",
       "startup_message_text",
@@ -5350,6 +5351,12 @@
     "settings_as_list": {
       "field": "SETTINGS_AS_LIST",
       "key": "settings_as_list",
+      "type": "boolean",
+      "default": false
+    },
+    "settings_category_grid": {
+      "field": "SETTINGS_CATEGORY_GRID",
+      "key": "settings_category_grid",
       "type": "boolean",
       "default": false
     },

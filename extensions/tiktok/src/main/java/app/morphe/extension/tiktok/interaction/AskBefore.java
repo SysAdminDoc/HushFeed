@@ -10,7 +10,6 @@ import android.content.Context;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
-import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
 import app.morphe.extension.shared.Logger;
@@ -35,7 +34,7 @@ public final class AskBefore {
     private static final String FAMILY = "ask before";
     private static final String USER = "com.ss.android.ugc.aweme.profile.model.User";
     private static final Object NO_FIELD = new Object();
-    private static final Map<Class<?>, Object> USER_FIELDS = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<Class<?>, Object> USER_FIELDS = new ConcurrentHashMap<>();
 
     /** True only while a click a Yes let through runs again. TikTok's clicks run on the main thread. */
     private static boolean passing;
@@ -165,7 +164,13 @@ public final class AskBefore {
     /** The account the follow button stands for: the one field of TikTok's User type it holds. */
     private static Object userOf(Object delegate) {
         if (delegate == null) return null;
-        Object found = USER_FIELDS.computeIfAbsent(delegate.getClass(), AskBefore::userField);
+        // Map.computeIfAbsent and Map.putIfAbsent are API 24; ConcurrentMap's putIfAbsent reaches API 23.
+        Object found = USER_FIELDS.get(delegate.getClass());
+        if (found == null) {
+            found = userField(delegate.getClass());
+            Object raced = USER_FIELDS.putIfAbsent(delegate.getClass(), found);
+            if (raced != null) found = raced;
+        }
         if (found == NO_FIELD) {
             HookStatus.missingMember(FAMILY, "field", delegate.getClass().getName(), USER);
             return null;

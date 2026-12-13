@@ -22,9 +22,11 @@ import com.android.tools.smali.dexlib2.builder.BuilderInstruction
  * whose register doesn't fit its operand is left out of the output instead of refused: p0 in
  * `iget-object v0, p0, ...` or `invoke-static {p0}, ...` when the method has more than 16
  * registers. A dropped hook call is silent; the patch applies, the dex verifies and the hook
- * never runs (found by the Hushfacebook anchor audit, 2026-09-26). These keep the patcher's names
- * and count what the compiler kept against the instruction lines the patch wrote, so a drop
- * stops the patch and names the method. Patches import these, never the patcher's own; a
+ * never runs (found by the Hushfacebook anchor audit, 2026-09-26). Patcher 2.9.0 writes such a
+ * call in its range form, one for one, and moves any other such register through a temporary
+ * one, which adds an instruction. These keep the patcher's
+ * names and count what the compiler kept against the instruction lines the patch wrote, so a
+ * drop or an added move stops the patch and names the method. Patches import these, never the patcher's own; a
  * contract test holds that.
  */
 

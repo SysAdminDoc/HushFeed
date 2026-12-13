@@ -4,6 +4,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.instruction.ImmutableInstruction10x
@@ -41,20 +42,33 @@ class CheckedInstructionsTest {
         val read = assertThrows(PatchException::class.java) {
             method(20).addInstructions(0, "iget-object v0, p0, Lapp/Host;->field:Ljava/lang/Object;")
         }
-        assertTrue(read.message, read.message!!.contains("kept 0 of 1"))
-
-        val call = assertThrows(PatchException::class.java) {
-            method(20).addInstructions(
-                0,
-                """
-                    invoke-static { p0 }, Lapp/Hook;->seen(Ljava/lang/Object;)V
-                    return-void
-                """,
-            )
-        }
-        assertTrue(call.message, call.message!!.contains("kept 1 of 2"))
-        assertTrue(call.message, call.message!!.contains("Host;->hook"))
+        // Patcher 2.8 left the instruction out; 2.9.0 moves the register through a temporary one
+        // and adds an instruction. Either way the count is off and the patch stops.
+        assertTrue(read.message, miscount(read.message!!, written = 1))
+        assertTrue(read.message, read.message!!.contains("Host;->hook"))
     }
+
+    /** Patcher 2.9.0 writes a call that names a p register above v15 in its range form, one for one. */
+    @Test
+    fun `a call naming a p register above v15 goes in as its range form`() {
+        val host = method(20)
+        host.addInstructions(
+            0,
+            """
+                invoke-static { p0 }, Lapp/Hook;->seen(Ljava/lang/Object;)V
+                return-void
+            """,
+        )
+        val code = host.implementation!!.instructions.toList()
+        assertEquals(listOf(Opcode.INVOKE_STATIC_RANGE, Opcode.RETURN_VOID, Opcode.RETURN_VOID), code.map { it.opcode })
+        val call = code.first() as RegisterRangeInstruction
+        assertEquals("p0 is the last of 20 registers", 19, call.startRegister)
+        assertEquals(1, call.registerCount)
+    }
+
+    /** The guard's message says it kept some other number than the [written] instructions. */
+    private fun miscount(message: String, written: Int): Boolean =
+        Regex("""kept (\d+) of $written instructions""").find(message)?.groupValues?.get(1)?.toInt()?.let { it != written } == true
 
     @Test
     fun `this copied down first goes in whatever the register count`() {

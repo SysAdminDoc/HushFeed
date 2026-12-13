@@ -2545,6 +2545,8 @@ final class L10nTranslationsAz {
                 "Lentin yuxarı sol küncündəki LIVE düyməsini gizlədin.");
         table.put("Hide the LIVE row on Following",
                 "İzlənilənlər lentində LIVE sırasını gizlədin");
+        table.put("Hide the People you may know card and the other cards TikTok slots between videos.",
+                "«Tanıya biləcəyin insanlar» kartını və TikTok-un videolar arasına yerləşdirdiyi digər kartları gizlədin.");
         table.put("Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.",
                 "TikTok-un axtarış səhifəsində yazmazdan əvvəl indi yayımda olan hesabların Populyar LIVE siyahısını gizlədin. Axtarış tarixçəniz qalır.");
         table.put("Hide the Products block and product cards in search results.",
@@ -2601,8 +2603,6 @@ final class L10nTranslationsAz {
                 "Lentin üstündəki üzən tanıtım nişanını gizlədin.");
         table.put("Hide the follow button on the feed",
                 "Lentdəki izləmə düyməsini gizlədin");
-        table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
-                "Dost tövsiyəsi kartını və TikTok-un videolar arasına yerləşdirdiyi digər kartları gizlədin.");
         table.put("Hide the group chat prompt",
                 "Qrup söhbəti təklifini gizlədin");
         table.put("Hide the heart and the number beside it on each comment and reply. The thumbs down stays.",

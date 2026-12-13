@@ -870,7 +870,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Hide inserted cards",
-                    "Hide the friend recommendation card and the other cards TikTok slots between videos.",
+                    "Hide the People you may know card and the other cards TikTok slots between videos.",
                     Settings.HIDE_INSERTED_CARDS
             ));
         }

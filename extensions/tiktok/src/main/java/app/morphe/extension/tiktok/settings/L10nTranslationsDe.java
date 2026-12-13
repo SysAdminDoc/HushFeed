@@ -2545,6 +2545,8 @@ final class L10nTranslationsDe {
                 "Den LIVE-Knopf in der linken oberen Ecke des Feeds ausblenden.");
         table.put("Hide the LIVE row on Following",
                 "LIVE-Leiste bei „Gefolgt“ ausblenden");
+        table.put("Hide the People you may know card and the other cards TikTok slots between videos.",
+                "Die Karte „Personen, die du vielleicht kennst“ und die anderen Karten ausblenden, die TikTok zwischen Videos einschiebt.");
         table.put("Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.",
                 "Blende die Liste „Beliebte LIVEs“ mit Konten, die gerade live sind, auf TikToks Suchseite aus, bevor du etwas eingibst. Dein Suchverlauf bleibt erhalten.");
         table.put("Hide the Products block and product cards in search results.",
@@ -2601,8 +2603,6 @@ final class L10nTranslationsDe {
                 "Das schwebende Werbe-Abzeichen über dem Feed ausblenden.");
         table.put("Hide the follow button on the feed",
                 "Folgen-Knopf im Feed ausblenden");
-        table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
-                "Die Freundesvorschlagskarte und die anderen Karten ausblenden, die TikTok zwischen Videos einschiebt.");
         table.put("Hide the group chat prompt",
                 "Gruppenchat-Hinweis ausblenden");
         table.put("Hide the heart and the number beside it on each comment and reply. The thumbs down stays.",

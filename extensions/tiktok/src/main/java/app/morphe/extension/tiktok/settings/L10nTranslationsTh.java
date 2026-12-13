@@ -2545,6 +2545,8 @@ final class L10nTranslationsTh {
                 "ซ่อนปุ่ม LIVE ที่มุมซ้ายบนของฟีด");
         table.put("Hide the LIVE row on Following",
                 "ซ่อนแถว LIVE ในกำลังติดตาม");
+        table.put("Hide the People you may know card and the other cards TikTok slots between videos.",
+                "ซ่อนการ์ดบุคคลที่คุณอาจรู้จักและการ์ดอื่น ๆ ที่ TikTok แทรกไว้ระหว่างวิดีโอ");
         table.put("Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.",
                 "ซ่อนรายการ LIVE ยอดนิยมของบัญชีที่กำลังไลฟ์อยู่ในหน้าค้นหาของ TikTok ก่อนที่คุณจะพิมพ์ ประวัติการค้นหาของคุณจะยังคงอยู่");
         table.put("Hide the Products block and product cards in search results.",
@@ -2601,8 +2603,6 @@ final class L10nTranslationsTh {
                 "ซ่อนป้ายโปรโมชันแบบลอยเหนือฟีด");
         table.put("Hide the follow button on the feed",
                 "ซ่อนปุ่มติดตามบนฟีด");
-        table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
-                "ซ่อนการ์ดแนะนำเพื่อนและการ์ดอื่น ๆ ที่ TikTok แทรกไว้ระหว่างวิดีโอ");
         table.put("Hide the group chat prompt",
                 "ซ่อนข้อความแจ้งเตือนแชทกลุ่ม");
         table.put("Hide the heart and the number beside it on each comment and reply. The thumbs down stays.",

@@ -2959,6 +2959,8 @@ final class L10nTranslationsAr {
                 "إخفاء زر LIVE في الزاوية العلوية اليسرى من الخلاصة.");
         table.put("Hide the LIVE row on Following",
                 "إخفاء صف LIVE في أتابعه");
+        table.put("Hide the People you may know card and the other cards TikTok slots between videos.",
+                "إخفاء بطاقة «أشخاص قد تعرفهم» والبطاقات الأخرى التي يدرجها TikTok بين مقاطع الفيديو.");
         table.put("Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.",
                 "إخفاء قائمة «LIVE الشائعة» للحسابات التي تبث الآن في صفحة البحث في TikTok قبل أن تكتب. يبقى سجل البحث لديك.");
         table.put("Hide the Products block and product cards in search results.",
@@ -3015,8 +3017,6 @@ final class L10nTranslationsAr {
                 "إخفاء الشارة الترويجية العائمة فوق الخلاصة.");
         table.put("Hide the follow button on the feed",
                 "أخف زر المتابعة في الخلاصة");
-        table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
-                "إخفاء بطاقة اقتراح الأصدقاء والبطاقات الأخرى التي يدرجها TikTok بين مقاطع الفيديو.");
         table.put("Hide the group chat prompt",
                 "إخفاء دعوة الدردشة الجماعية");
         table.put("Hide the heart and the number beside it on each comment and reply. The thumbs down stays.",

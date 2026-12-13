@@ -2855,6 +2855,8 @@ final class L10nTranslationsRu {
                 "Скрывать кнопку LIVE в левом верхнем углу ленты.");
         table.put("Hide the LIVE row on Following",
                 "Скрывать ряд LIVE в «Подписках»");
+        table.put("Hide the People you may know card and the other cards TikTok slots between videos.",
+                "Скрывать карточку «Возможно, вы знакомы» и другие карточки, которые TikTok вставляет между видео.");
         table.put("Hide the Popular LIVE list of accounts streaming now on TikTok's search page before you type. Your search history stays.",
                 "Скрывать список «Популярные LIVE» с аккаунтами, которые сейчас в эфире, на странице поиска TikTok, пока вы ничего не ввели. История поиска сохраняется.");
         table.put("Hide the Products block and product cards in search results.",
@@ -2914,8 +2916,6 @@ final class L10nTranslationsRu {
     private static void fill23(Map<String, String> table) {
         table.put("Hide the follow button on the feed",
                 "Скрывать кнопку «Подписаться» в ленте");
-        table.put("Hide the friend recommendation card and the other cards TikTok slots between videos.",
-                "Скрывать карточку рекомендации друзей и другие карточки, которые TikTok вставляет между видео.");
         table.put("Hide the group chat prompt",
                 "Скрывать приглашение в групповой чат");
         table.put("Hide the heart and the number beside it on each comment and reply. The thumbs down stays.",

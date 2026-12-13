@@ -261,6 +261,43 @@ final class StreakMessenger {
         }
     }
 
+    /**
+     * The one to one chat a streak already went to, when its person no longer goes by the handle
+     * that was entered (#626). Renaming an @handle keeps the account's uid, and the chat's id holds
+     * both uids, so the person is found again by theirs among the account's contacts. Null for a
+     * group chat, an empty id, or someone who is no longer among the contacts.
+     */
+    static Target renamed(Context context, String selfUid, String conversation) {
+        if (selfUid == null || conversation == null || !conversation.startsWith("0:1:")) return null;
+        String[] uids = conversation.substring(4).split(":");
+        if (uids.length != 2) return null;
+        String peer = selfUid.equals(uids[0]) ? uids[1] : selfUid.equals(uids[1]) ? uids[0] : null;
+        if (peer == null || peer.isEmpty()) return null;
+        Contact contact = findContactByUid(context, selfUid, peer);
+        return contact == null ? null : new Target(conversationId(selfUid, contact.uid), contact.name);
+    }
+
+    /** The contact with this uid in the signed-in account's message contacts, or null. */
+    static Contact findContactByUid(Context context, String selfUid, String uid) {
+        File file = context.getDatabasePath("db_im_contact-" + selfUid);
+        if (!file.isFile()) return null;
+        SQLiteDatabase database = null;
+        try {
+            database = SQLiteDatabase.openDatabase(file.getPath(), null,
+                    SQLiteDatabase.OPEN_READONLY | SQLiteDatabase.NO_LOCALIZED_COLLATORS);
+            try (Cursor row = database.rawQuery("SELECT UID, NICK_NAME FROM IM_USER_BASE_INFO "
+                    + "WHERE UID = ? LIMIT 1", new String[]{uid})) {
+                if (!row.moveToFirst()) return null;
+                return new Contact(row.getString(0), row.getString(1));
+            }
+        } catch (RuntimeException unreadable) {
+            Logger.printInfo(() -> "Auto streak: contacts unreadable", unreadable);
+            return null;
+        } finally {
+            if (database != null) database.close();
+        }
+    }
+
     /** TikTok's IM service, created on the first request for it, or null. */
     static Object startMessaging() {
         try {

@@ -32,6 +32,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* `Keep a streak going` keeps messaging a friend who changed their @handle. It looked for the handle you typed and gave up once it was gone, so their streak message stopped. Now the chat their streak went to before finds them under the new handle (#626).
 * A reply you send from a message notification no longer leaves the notification spinning on Android 15 and newer. The message went out, but TikTok only cancels the notification afterwards, and Android keeps a notification you just replied to until the app updates it. Now it's updated quietly and goes away (#684).
 * `Ask before Not interested, Unfollow and Block` asks before the Unfollow row too. That's the row in the sheet the Following button opens on an account's profile, next to Customize name, and it used to unfollow without asking (#639).
 * `Confirm before a quick repost` covers holding Like now. On TikTok 48.2.1 a hold on the heart likes the video and reposts it about half a second in, with no menu, and the switch only knew the Repost button under the video, so the hold reposted without asking. With the switch on, the first hold does nothing and says "Hold again to repost", and a second hold on the same video within 4 seconds goes through. `Keep long press from reposting` still stops the hold altogether (#642).

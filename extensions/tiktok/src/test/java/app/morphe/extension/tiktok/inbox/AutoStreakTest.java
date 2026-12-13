@@ -586,6 +586,40 @@ public class AutoStreakTest {
         assertTrue(PushQuickActionReceiver.RECEIVED.isEmpty());
     }
 
+    /** A friend who changes their @handle keeps getting the streak in the same chat (#626). */
+    @Test public void aFriendWhoRenamedTheirHandleIsFoundByTheChatTheirStreakWentTo() throws Exception {
+        contacts("200", "100", "Friend.One", "Friend");
+        Settings.AUTO_STREAK.save(true);
+        Settings.AUTO_STREAK_RECIPIENT.save("@friend.one");
+        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+
+        // They rename. TikTok's contacts carry the new handle under the same uid.
+        File file = context.getDatabasePath("db_im_contact-200");
+        try (SQLiteDatabase database = SQLiteDatabase.openDatabase(file.getPath(), null, SQLiteDatabase.OPEN_READWRITE)) {
+            database.execSQL("UPDATE IM_USER_BASE_INFO SET UNIQUE_ID = 'friend.renamed' WHERE UID = '100'");
+        }
+        assertEquals("Found Friend in your chats.", AutoStreak.recipientNote(context, "@friend.one"));
+
+        AutoStreak.nowForTests = at(2026, Calendar.OCTOBER, 1, 9, 0);
+        assertTrue(sendNow().contains("Sent to 1/1 chats."));
+
+        assertEquals(2, PushQuickActionReceiver.RECEIVED.size());
+        Uri link = Uri.parse(PushQuickActionReceiver.RECEIVED.get(1).getStringExtra(StreakMessenger.REPLY_EXTRA));
+        assertEquals("0:1:100:200", link.getQueryParameter("conv_id"));
+        assertEquals(AutoStreak.Result.DISPATCHED, AutoStreak.state().result);
+    }
+
+    /** Only a chat with one other person counts, and only while that person is still a contact. */
+    @Test public void aRenamedLookupNeedsAOneToOneChatWithSomeoneStillThere() {
+        contacts("200", "100", "friend.one", "Friend");
+        assertEquals("0:1:100:200", StreakMessenger.renamed(context, "200", "0:1:100:200").conversationId);
+        assertNull("not this account's chat", StreakMessenger.renamed(context, "200", "0:1:100:300"));
+        assertNull("nobody with that uid", StreakMessenger.renamed(context, "200", "0:1:200:999"));
+        assertNull("a group", StreakMessenger.renamed(context, "200", "0:2:7041:1"));
+        assertNull(StreakMessenger.renamed(context, "200", ""));
+        assertNull(StreakMessenger.renamed(context, null, "0:1:100:200"));
+    }
+
     @Test public void someoneWithNoChatIsNotMessaged() throws Exception {
         contacts("200", "100", "friend.one", "Friend");
         Settings.AUTO_STREAK.save(true);

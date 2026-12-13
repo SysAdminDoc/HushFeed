@@ -746,6 +746,8 @@ public final class AutoStreak {
                     break; // Unvisited recipients keep their own retry allowance.
                 }
                 StreakMessenger.Target target = StreakMessenger.resolve(context, self, handle);
+                // Someone who changed their @handle since: the chat their streak went to finds them.
+                if (target == null) target = StreakMessenger.renamed(context, self, record.conversation);
                 if (target == null) {
                     recordResult(self, handle, Result.NOT_FOUND, count);
                     if (failure == Result.NONE) failure = Result.NOT_FOUND;
@@ -1278,8 +1280,11 @@ public final class AutoStreak {
         if (!key.equals(noteKey) || (noteMiss && now - noteAt >= NOTE_MISS_MILLIS)) {
             notePeers = new ArrayList<>();
             noteMiss = false;
+            State state = state();
             for (String handle : handles) {
                 StreakMessenger.Target peer = StreakMessenger.resolve(context, self, handle);
+                RecipientState record = state.recipients.get(self + ":" + handle.toLowerCase(Locale.ROOT));
+                if (peer == null && record != null) peer = StreakMessenger.renamed(context, self, record.conversation);
                 notePeers.add(peer);
                 noteMiss |= peer == null;
             }

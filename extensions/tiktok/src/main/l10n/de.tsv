@@ -4067,3 +4067,39 @@ Picture: %1$s, %2$s, then %3$s	Bild: %1$s, %2$s, dann %3$s
 Show settings by category	Einstellungen nach Kategorie zeigen
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Kategorien als Zeilen zeigen
+# context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
+Hourly like limit	Stündliches Like-Limit
+Hourly follow limit	Stündliches Folgen-Limit
+The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.	Der Hinweis nach einem Like warnt dich, sobald in der letzten Stunde so viele rausgegangen sind, denn auf schnelle Serien reagiert TikTok. Das Like geht trotzdem durch. Dafür muss „Meine Likes und Follows zählen“ an sein.
+The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.	Der Hinweis nach einem Folgen warnt dich, sobald in der letzten Stunde so viele rausgegangen sind, denn auf schnelle Serien reagiert TikTok. Das Folgen geht trotzdem durch. Dafür muss „Meine Likes und Follows zählen“ an sein.
+# context: Feed screen page: a switch that counts the comments and replies you send (#686)
+Count my comments	Meine Kommentare zählen
+After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.	Nach jedem Kommentar oder jeder Antwort, die du sendest, zeigt ein kurzer Hinweis, wie viele es heute waren. Die Zählung bleibt auf diesem Handy.
+Daily comment limit	Tägliches Kommentar-Limit
+A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.	Ein Limit als Erinnerung, das du dir selbst setzt, keins von TikTok. Der Hinweis nach jedem Kommentar sagt, wann du nah dran bist und wann du es erreicht hast, und der Kommentar geht trotzdem durch. Dafür muss „Meine Kommentare zählen“ an sein.
+Hourly comment limit	Stündliches Kommentar-Limit
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.	Der Hinweis nach einem Kommentar warnt dich, sobald in der letzten Stunde so viele rausgegangen sind. Der Kommentar geht trotzdem durch. Dafür muss „Meine Kommentare zählen“ an sein.
+# context: Feed screen page: when the like, follow and comment counts go back to 0; the choices are After 24 hours and At midnight (#686)
+Counts start over	Zählung beginnt neu
+After 24 hours	Nach 24 Stunden
+At midnight	Um Mitternacht
+# context: Counts start over: the note; After 24 hours and At midnight are the two choices above it, use their translations
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.	„Nach 24 Stunden“ zählt, was du in den letzten 24 Stunden gesendet hast. „Um Mitternacht“ setzt die Zählung auf 0, wenn dein Tag beginnt. Der Verlauf behält jeden Tag in beiden Fällen.
+%1$d comments a day	%1$d Kommentare pro Tag
+%1$d likes an hour	%1$d Likes pro Stunde
+%1$d follows an hour	%1$d Follows pro Stunde
+%1$d comments an hour	%1$d Kommentare pro Stunde
+# context: Feed screen page: saves the per-day like, follow and comment counts to a file (#686)
+Export count history	Zählverlauf exportieren
+Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.	Speichert, wie viele Likes, Follows und Kommentare du jeden Tag gesendet hast, als CSV- oder JSON-Datei in Download/Hushfeed. Jeder Tag bleibt ein Jahr lang auf diesem Handy.
+No counts kept yet	Noch keine Zählung gespeichert
+Count history saved to %1$s	Zählverlauf gespeichert unter %1$s
+# context: Count my comments: toast after a comment with no daily comment limit set (#686)
+Comments today: %1$d	Kommentare heute: %1$d
+%1$d of %2$d comments today. Limit reached.	%1$d von %2$d Kommentaren heute. Limit erreicht.
+%1$d of %2$d comments today. Close to your limit.	%1$d von %2$d Kommentaren heute. Fast am Limit.
+%1$d of %2$d comments today	%1$d von %2$d Kommentaren heute
+# context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
+%1$d likes in the last hour. Slow down.	%1$d Likes in der letzten Stunde. Mach langsamer.
+%1$d follows in the last hour. Slow down.	%1$d Follows in der letzten Stunde. Mach langsamer.
+%1$d comments in the last hour. Slow down.	%1$d Kommentare in einer Stunde. Mach langsamer.

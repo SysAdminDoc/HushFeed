@@ -218,7 +218,13 @@
       "COUNT_LIKES_FOLLOWS",
       "DAILY_LIKE_LIMIT",
       "DAILY_FOLLOW_LIMIT",
-      "LIKE_FOLLOW_WAIT"
+      "HOURLY_LIKE_LIMIT",
+      "HOURLY_FOLLOW_LIMIT",
+      "LIKE_FOLLOW_WAIT",
+      "COUNT_COMMENTS",
+      "DAILY_COMMENT_LIMIT",
+      "HOURLY_COMMENT_LIMIT",
+      "COUNT_RESET"
     ],
     "Copy bio and IDs": [
       "COPY_IDS",

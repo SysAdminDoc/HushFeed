@@ -253,9 +253,10 @@ val confirmInteractionsPatch = bytecodePatch(
     name = "Confirm feed interactions",
     description = "Asks for a second tap before Follow, a like, or a quick repost goes " +
         "through, so a stray tap doesn't count, and can ask if you're sure before Not interested, " +
-        "an unfollow or a block. It can also count the likes and follows you " +
-        "send each day and hold one that comes too soon after the last. Starts off. Turn it on " +
-        "in Hushfeed settings > Feed screen.",
+        "an unfollow or a block. It can also count the likes, follows and comments you send each " +
+        "day, warn you about a burst in the last hour, keep a history of each day you can export, " +
+        "and hold a like or follow that comes too soon after the last. Starts off. Turn it on in " +
+        "Hushfeed settings > Feed screen.",
 ) {
     category("Interaction")
     compatibleWith(*AppCompatibilities.tiktok())

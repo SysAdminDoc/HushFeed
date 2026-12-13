@@ -4067,3 +4067,39 @@ Picture: %1$s, %2$s, then %3$s	ภาพ: %1$s, %2$s แล้ว %3$s
 Show settings by category	แสดงการตั้งค่าตามหมวดหมู่
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	แสดงหมวดหมู่เป็นแถว
+# context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
+Hourly like limit	ขีดจำกัดการถูกใจต่อชั่วโมง
+Hourly follow limit	ขีดจำกัดการติดตามต่อชั่วโมง
+The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.	ข้อความหลังการถูกใจจะเตือนเมื่อส่งไปถึงจำนวนนี้ในชั่วโมงที่ผ่านมา เพราะ TikTok ตอบสนองต่อการกดรัวๆ การถูกใจยังส่งไปตามปกติ ต้องเปิด นับการถูกใจและการติดตามของฉัน ไว้
+The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.	ข้อความหลังการติดตามจะเตือนเมื่อส่งไปถึงจำนวนนี้ในชั่วโมงที่ผ่านมา เพราะ TikTok ตอบสนองต่อการกดรัวๆ การติดตามยังส่งไปตามปกติ ต้องเปิด นับการถูกใจและการติดตามของฉัน ไว้
+# context: Feed screen page: a switch that counts the comments and replies you send (#686)
+Count my comments	นับความคิดเห็นของฉัน
+After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.	หลังความคิดเห็นหรือการตอบกลับแต่ละครั้งที่คุณส่ง ข้อความสั้นๆ จะบอกว่าวันนี้คุณส่งไปกี่ครั้ง การนับอยู่ในโทรศัพท์เครื่องนี้เท่านั้น
+Daily comment limit	ขีดจำกัดความคิดเห็นต่อวัน
+A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.	ตัวเตือนที่คุณตั้งเอง ไม่ใช่ขีดจำกัดของ TikTok ข้อความหลังความคิดเห็นแต่ละครั้งจะบอกเมื่อคุณใกล้ถึงและเมื่อถึงแล้ว และความคิดเห็นยังส่งไปตามปกติ ต้องเปิด นับความคิดเห็นของฉัน ไว้
+Hourly comment limit	ขีดจำกัดความคิดเห็นต่อชั่วโมง
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.	ข้อความหลังความคิดเห็นจะเตือนเมื่อส่งไปถึงจำนวนนี้ในชั่วโมงที่ผ่านมา ความคิดเห็นยังส่งไปตามปกติ ต้องเปิด นับความคิดเห็นของฉัน ไว้
+# context: Feed screen page: when the like, follow and comment counts go back to 0; the choices are After 24 hours and At midnight (#686)
+Counts start over	เริ่มนับใหม่
+After 24 hours	หลัง 24 ชั่วโมง
+At midnight	ตอนเที่ยงคืน
+# context: Counts start over: the note; After 24 hours and At midnight are the two choices above it, use their translations
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.	หลัง 24 ชั่วโมง จะนับสิ่งที่คุณส่งใน 24 ชั่วโมงที่ผ่านมา ตอนเที่ยงคืน จะเริ่มนับจาก 0 เมื่อวันใหม่ของคุณเริ่มต้น ประวัติจะเก็บแต่ละวันไว้ทั้งสองแบบ
+%1$d comments a day	ความคิดเห็น %1$d ครั้งต่อวัน
+%1$d likes an hour	ถูกใจ %1$d ครั้งต่อชั่วโมง
+%1$d follows an hour	ติดตาม %1$d ครั้งต่อชั่วโมง
+%1$d comments an hour	ความคิดเห็น %1$d ครั้งต่อชั่วโมง
+# context: Feed screen page: saves the per-day like, follow and comment counts to a file (#686)
+Export count history	ส่งออกประวัติการนับ
+Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.	บันทึกจำนวนการถูกใจ การติดตาม และความคิดเห็นที่คุณส่งในแต่ละวันเป็นไฟล์ CSV หรือ JSON ใน Download/Hushfeed แต่ละวันจะเก็บไว้ในโทรศัพท์เครื่องนี้หนึ่งปี
+No counts kept yet	ยังไม่มีการนับที่เก็บไว้
+Count history saved to %1$s	บันทึกประวัติการนับไว้ที่ %1$s แล้ว
+# context: Count my comments: toast after a comment with no daily comment limit set (#686)
+Comments today: %1$d	ความคิดเห็นวันนี้: %1$d
+%1$d of %2$d comments today. Limit reached.	ความคิดเห็นวันนี้ %1$d จาก %2$d ถึงขีดจำกัดแล้ว
+%1$d of %2$d comments today. Close to your limit.	ความคิดเห็นวันนี้ %1$d จาก %2$d ใกล้ถึงขีดจำกัดแล้ว
+%1$d of %2$d comments today	ความคิดเห็นวันนี้ %1$d จาก %2$d
+# context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
+%1$d likes in the last hour. Slow down.	ถูกใจ %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+%1$d follows in the last hour. Slow down.	ติดตาม %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+%1$d comments in the last hour. Slow down.	ความคิดเห็น %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย

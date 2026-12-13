@@ -45,6 +45,7 @@ public class LikeFollowCountTest {
     private static final String HOST = "https://api16-normal-c-useast2a.tiktokv.com";
     private static final String LIKE_PATH = "/aweme/v1/commit/item/digg/";
     private static final String FOLLOW_PATH = "/aweme/v1/commit/follow/user/";
+    private static final String COMMENT_PATH = "/aweme/v1/comment/publish/";
     private static final long NOW = 1_780_000_000_000L;
 
     /** Shaped like TikTok's Request: getPath() leaves the query out, getUrl() keeps it. */
@@ -102,6 +103,12 @@ public class LikeFollowCountTest {
         Settings.DAILY_LIKE_LIMIT.resetToDefault();
         Settings.DAILY_FOLLOW_LIMIT.resetToDefault();
         Settings.LIKE_FOLLOW_WAIT.resetToDefault();
+        Settings.HOURLY_LIKE_LIMIT.resetToDefault();
+        Settings.HOURLY_FOLLOW_LIMIT.resetToDefault();
+        Settings.COUNT_COMMENTS.resetToDefault();
+        Settings.DAILY_COMMENT_LIMIT.resetToDefault();
+        Settings.HOURLY_COMMENT_LIMIT.resetToDefault();
+        Settings.COUNT_RESET.resetToDefault();
         Settings.CONFIRM_LIKE.resetToDefault();
         GestureActions.forgetDoubleTaps();
         Utils.setContext(RuntimeEnvironment.getApplication());
@@ -324,6 +331,168 @@ public class LikeFollowCountTest {
             LikeFollowCount.uptimeForTests = 52_000L;
             assertFalse(GestureActions.onDoubleTap());
         }
+    }
+
+    private static void comment() {
+        UrlRequest request = new UrlRequest(HOST + COMMENT_PATH + "?aweme_id=7400000000000000001");
+        LikeFollowCount.onRequest(request, request.getPath());
+    }
+
+    @Test public void aCommentCountsOnItsOwnSwitchWithItsOwnLimit() {
+        assertEquals("comment", LikeFollowCount.kindOf(COMMENT_PATH));
+        // Likes and follows on, comments off: a comment isn't counted.
+        Settings.COUNT_LIKES_FOLLOWS.save(true);
+        comment();
+        assertEquals(0, toasts());
+
+        Settings.COUNT_LIKES_FOLLOWS.save(false);
+        Settings.COUNT_COMMENTS.save(true);
+        comment();
+        assertEquals("Comments today: 1", latestToast());
+        like("1");
+        assertEquals("a like with its own switch off shows nothing", 1, toasts());
+
+        Settings.DAILY_COMMENT_LIMIT.save("20");
+        comment();
+        assertEquals("2 of 20 comments today", latestToast());
+        for (int index = 0; index < 16; index++) comment();
+        assertEquals("18 of 20 comments today. Close to your limit.", latestToast());
+        comment();
+        comment();
+        assertEquals("20 of 20 comments today. Limit reached.", latestToast());
+        assertEquals("comments sent in the last 24 hours: 20", LikeFollowCount.reportLine());
+
+        // A comment doesn't start the like and follow wait.
+        Settings.LIKE_FOLLOW_WAIT.save("3");
+        assertFalse(LikeFollowCount.tooSoon());
+
+        Settings.COUNT_LIKES_FOLLOWS.save(true);
+        assertEquals("likes and follows sent in the last 24 hours: 0 likes, 0 follows, 20 comments",
+                LikeFollowCount.reportLine());
+    }
+
+    @Test public void theHourlyWarningComesBeforeTheDailyLimitIsReached() {
+        Settings.COUNT_LIKES_FOLLOWS.save(true);
+        Settings.HOURLY_LIKE_LIMIT.save("10");
+        for (int index = 0; index < 9; index++) {
+            LikeFollowCount.nowForTests = NOW + index * 60_000L;
+            like("1");
+        }
+        assertEquals("Likes today: 9, follows: 0", latestToast());
+        LikeFollowCount.nowForTests = NOW + 9 * 60_000L;
+        like("1");
+        assertEquals("10 likes in the last hour. Slow down.", latestToast());
+        follow("1");
+        assertEquals("the follow's own hourly number is off", "Likes today: 10, follows: 1", latestToast());
+
+        // An hour after the first one, the hour holds only the last few again.
+        LikeFollowCount.nowForTests = NOW + LikeFollowCount.HOUR_MS + 30 * 60_000L;
+        like("1");
+        assertEquals("Likes today: 11, follows: 1", latestToast());
+
+        // Once the day's limit is reached, that's what the note says, burst or not.
+        Settings.DAILY_LIKE_LIMIT.save("100");
+        Settings.HOURLY_LIKE_LIMIT.save("1");
+        assertEquals("100 of 100 likes today. Limit reached.",
+                LikeFollowCount.noteFor("like", 100, 0, 0, 40));
+        assertEquals("40 likes in the last hour. Slow down.",
+                LikeFollowCount.noteFor("like", 99, 0, 0, 40));
+        Settings.HOURLY_FOLLOW_LIMIT.save("20");
+        assertEquals("20 follows in the last hour. Slow down.",
+                LikeFollowCount.noteFor("follow", 0, 20, 0, 20));
+        Settings.HOURLY_COMMENT_LIMIT.save("10");
+        assertEquals("12 comments in the last hour. Slow down.",
+                LikeFollowCount.noteFor("comment", 0, 0, 30, 12));
+    }
+
+    @Test public void atMidnightTheCountCoversTheLocalDayOnly() {
+        java.util.TimeZone zone = java.util.TimeZone.getDefault();
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+        try {
+            Settings.COUNT_LIKES_FOLLOWS.save(true);
+            // NOW is 20:26 UTC; four hours on is the next day.
+            like("1");
+            LikeFollowCount.nowForTests = NOW + 4 * LikeFollowCount.HOUR_MS;
+            like("1");
+            assertEquals("rolling: both are inside 24 hours", "Likes today: 2, follows: 0", latestToast());
+
+            Settings.COUNT_RESET.save("midnight");
+            like("1");
+            assertEquals("midnight: only the day's own", "Likes today: 2, follows: 0", latestToast());
+            assertEquals("likes and follows sent since midnight: 2 likes, 0 follows", LikeFollowCount.reportLine());
+            Settings.COUNT_RESET.save("rolling");
+            assertEquals("likes and follows sent in the last 24 hours: 3 likes, 0 follows",
+                    LikeFollowCount.reportLine());
+        } finally {
+            java.util.TimeZone.setDefault(zone);
+        }
+    }
+
+    @Test public void eachDayGoesIntoTheHistoryAndTheExport() throws Exception {
+        java.util.TimeZone zone = java.util.TimeZone.getDefault();
+        java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone("UTC"));
+        try {
+            assertEquals(0, LikeFollowCount.historyDays());
+            assertEquals("date,likes,follows,comments\r\n", LikeFollowCount.historyCsv());
+            assertEquals("[]\n", LikeFollowCount.historyJson());
+
+            Settings.COUNT_LIKES_FOLLOWS.save(true);
+            Settings.COUNT_COMMENTS.save(true);
+            like("1");
+            like("1");
+            follow("1");
+            LikeFollowCount.nowForTests = NOW + 4 * LikeFollowCount.HOUR_MS;
+            comment();
+            like("1");
+            like("0");
+
+            // A restart reads the days back from the file.
+            LikeFollowCount.forgetForTests();
+            assertEquals(2, LikeFollowCount.historyDays());
+            assertEquals("date,likes,follows,comments\r\n2026-05-28,2,1,0\r\n2026-05-29,1,0,1\r\n",
+                    LikeFollowCount.historyCsv());
+            assertEquals("[\n  {\"date\": \"2026-05-28\", \"likes\": 2, \"follows\": 1, \"comments\": 0},\n"
+                    + "  {\"date\": \"2026-05-29\", \"likes\": 1, \"follows\": 0, \"comments\": 1}\n]\n",
+                    LikeFollowCount.historyJson());
+
+            // A day the 24 hours left behind stays in the history.
+            LikeFollowCount.nowForTests = NOW + 3 * LikeFollowCount.DAY_MS;
+            assertEquals("likes and follows sent in the last 24 hours: 0 likes, 0 follows, 0 comments",
+                    LikeFollowCount.reportLine());
+            assertEquals(2, LikeFollowCount.historyDays());
+
+            String saved = app.morphe.extension.tiktok.settings.preference.CountHistoryExportPreference
+                    .save(RuntimeEnvironment.getApplication(), false);
+            assertTrue(saved, saved.startsWith("Count history saved to "));
+            java.io.File file = new java.io.File(saved.substring("Count history saved to ".length()));
+            String text = new String(java.nio.file.Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+            assertEquals("Excel needs the byte order mark to read UTF-8",
+                    (char) 0xFEFF + LikeFollowCount.historyCsv(), text);
+        } finally {
+            java.util.TimeZone.setDefault(zone);
+        }
+    }
+
+    @Test public void aDamagedHistoryDayIsSkippedAndTheYearIsCapped() {
+        java.util.TreeMap<String, int[]> days =
+                LikeFollowCount.parseDays("2026-12-12,4,1,0;junk;2026-12-13,9,x,1;2026-12-14,1,2,3");
+        assertEquals(2, days.size());
+        assertEquals("2026-12-12,4,1,0;2026-12-14,1,2,3", LikeFollowCount.joinDays(days));
+
+        StringBuilder many = new StringBuilder();
+        java.util.Calendar day = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"));
+        day.clear();
+        day.set(2025, java.util.Calendar.JANUARY, 1);
+        java.text.SimpleDateFormat format = new java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT);
+        format.setTimeZone(java.util.TimeZone.getTimeZone("UTC"));
+        for (int index = 0; index < LikeFollowCount.KEEP_DAYS + 5; index++) {
+            if (index > 0) many.append(';');
+            many.append(format.format(day.getTime())).append(",1,0,0");
+            day.add(java.util.Calendar.DAY_OF_MONTH, 1);
+        }
+        java.util.TreeMap<String, int[]> capped = LikeFollowCount.parseDays(many.toString());
+        assertEquals(LikeFollowCount.KEEP_DAYS, capped.size());
+        assertEquals("the oldest went first", "2025-01-06", capped.firstKey());
     }
 
     private static void play(Clip clip) {

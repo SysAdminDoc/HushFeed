@@ -24,6 +24,7 @@ import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
+import app.morphe.extension.tiktok.settings.preference.CountHistoryExportPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.PopupLabelChecklistPreference;
@@ -1467,17 +1468,54 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     .withNote("A reminder you set for yourself, not one from TikTok. The note after each follow "
                             + "says when you're close to it and when you've reached it, and the follow still goes "
                             + "through. It needs Count my likes and follows on."));
+            // #686: a burst is what TikTok reacts to, so each kind can warn per hour as well.
+            addPreference(new ChoicePreference(context, "Hourly like limit", Settings.HOURLY_LIKE_LIMIT,
+                    countLabels(context, HOUR_VALUES, Unit.LIKES_AN_HOUR), HOUR_VALUES)
+                    .withNote("The note after a like warns you once this many went out in the last hour, "
+                            + "since quick bursts are what TikTok reacts to. The like still goes through. "
+                            + "It needs Count my likes and follows on."));
+            addPreference(new ChoicePreference(context, "Hourly follow limit", Settings.HOURLY_FOLLOW_LIMIT,
+                    countLabels(context, HOUR_VALUES, Unit.FOLLOWS_AN_HOUR), HOUR_VALUES)
+                    .withNote("The note after a follow warns you once this many went out in the last hour, "
+                            + "since quick bursts are what TikTok reacts to. The follow still goes through. "
+                            + "It needs Count my likes and follows on."));
             addPreference(new ChoicePreference(context, "Wait between likes and follows", Settings.LIKE_FOLLOW_WAIT,
                     new String[]{"Off", "1 second", "2 seconds", "3 seconds", "5 seconds"},
                     new String[]{"0", "1", "2", "3", "5"})
                     .withNote("A like from the heart or a double tap, or a tap on Follow, that comes sooner than "
                             + "this after your last like or follow doesn't go through, and a note asks you to wait. "
                             + "Unlikes and unfollows aren't held."));
+            // #686: comments get a count and limits of their own.
+            addPreference(new TogglePreference(context, "Count my comments",
+                    "After each comment or reply you send, a short note says how many you've sent today. "
+                            + "The count stays on this phone.",
+                    Settings.COUNT_COMMENTS));
+            addPreference(new ChoicePreference(context, "Daily comment limit", Settings.DAILY_COMMENT_LIMIT,
+                    countLabels(context, COMMENT_LIMIT_VALUES, Unit.COMMENTS_A_DAY), COMMENT_LIMIT_VALUES)
+                    .withNote("A reminder you set for yourself, not one from TikTok. The note after each comment "
+                            + "says when you're close to it and when you've reached it, and the comment still goes "
+                            + "through. It needs Count my comments on."));
+            addPreference(new ChoicePreference(context, "Hourly comment limit", Settings.HOURLY_COMMENT_LIMIT,
+                    countLabels(context, HOUR_VALUES, Unit.COMMENTS_AN_HOUR), HOUR_VALUES)
+                    .withNote("The note after a comment warns you once this many went out in the last hour. "
+                            + "The comment still goes through. It needs Count my comments on."));
+            addPreference(new ChoicePreference(context, "Counts start over", Settings.COUNT_RESET,
+                    new String[]{"After 24 hours", "At midnight"}, new String[]{"rolling", "midnight"})
+                    .withNote("After 24 hours counts what you sent in the last 24 hours. At midnight starts "
+                            + "the counts at 0 when your day starts. The history keeps each day either way."));
+            addPreference(new CountHistoryExportPreference(context));
         }
     }
 
     /** The daily limits' values, "0" for none; Count my likes and follows reads them. */
     private static final String[] LIMIT_VALUES = {"0", "100", "200", "300", "500", "1000"};
+    /** The daily comment limit's values (#686). */
+    private static final String[] COMMENT_LIMIT_VALUES = {"0", "20", "50", "100", "200", "500"};
+    /** The hourly warnings' values (#686). */
+    private static final String[] HOUR_VALUES = {"0", "10", "20", "30", "50", "100"};
+
+    /** How a count's choice is worded. */
+    private enum Unit { COMMENTS_A_DAY, LIKES_AN_HOUR, FOLLOWS_AN_HOUR, COMMENTS_AN_HOUR }
 
     /** Each daily limit's choices: Off, then each count worded for likes or for follows. */
     private static String[] limitLabels(Context context, boolean likes) {
@@ -1487,6 +1525,29 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             int count = Integer.parseInt(LIMIT_VALUES[index]);
             labels[index] = likes ? L10n.f(context, "%1$d likes a day", count)
                     : L10n.f(context, "%1$d follows a day", count);
+        }
+        return labels;
+    }
+
+    /** A count's choices: Off, then each value worded for its unit. */
+    private static String[] countLabels(Context context, String[] values, Unit unit) {
+        String[] labels = new String[values.length];
+        labels[0] = "Off";
+        for (int index = 1; index < values.length; index++) {
+            int count = Integer.parseInt(values[index]);
+            switch (unit) {
+                case COMMENTS_A_DAY:
+                    labels[index] = L10n.f(context, "%1$d comments a day", count);
+                    break;
+                case LIKES_AN_HOUR:
+                    labels[index] = L10n.f(context, "%1$d likes an hour", count);
+                    break;
+                case FOLLOWS_AN_HOUR:
+                    labels[index] = L10n.f(context, "%1$d follows an hour", count);
+                    break;
+                default:
+                    labels[index] = L10n.f(context, "%1$d comments an hour", count);
+            }
         }
         return labels;
     }

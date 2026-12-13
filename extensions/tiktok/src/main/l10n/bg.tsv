@@ -4067,3 +4067,39 @@ Picture: %1$s, %2$s, then %3$s	Картина: %1$s, %2$s, после %3$s
 Show settings by category	Показвай настройките по категории
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Показвай категориите като редове
+# context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
+Hourly like limit	Лимит за харесвания на час
+Hourly follow limit	Лимит за следвания на час
+The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.	Бележката след харесване те предупреждава, щом толкова са излезли през последния час, защото TikTok реагира точно на бързите серии. Харесването пак минава. Нужно е „Брой моите харесвания и следвания“ да е включено.
+The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.	Бележката след следване те предупреждава, щом толкова са излезли през последния час, защото TikTok реагира точно на бързите серии. Следването пак минава. Нужно е „Брой моите харесвания и следвания“ да е включено.
+# context: Feed screen page: a switch that counts the comments and replies you send (#686)
+Count my comments	Брой моите коментари
+After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.	След всеки коментар или отговор, който изпратиш, кратка бележка казва колко си изпратил днес. Броят остава на този телефон.
+Daily comment limit	Дневен лимит за коментари
+A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.	Напомняне, което задаваш сам, а не лимит от TikTok. Бележката след всеки коментар казва кога си близо до него и кога си го достигнал, а коментарът пак минава. Нужно е „Брой моите коментари“ да е включено.
+Hourly comment limit	Лимит за коментари на час
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.	Бележката след коментар те предупреждава, щом толкова са излезли през последния час. Коментарът пак минава. Нужно е „Брой моите коментари“ да е включено.
+# context: Feed screen page: when the like, follow and comment counts go back to 0; the choices are After 24 hours and At midnight (#686)
+Counts start over	Броят започва отначало
+After 24 hours	След 24 часа
+At midnight	В полунощ
+# context: Counts start over: the note; After 24 hours and At midnight are the two choices above it, use their translations
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.	„След 24 часа“ брои изпратеното през последните 24 часа. „В полунощ“ започва броенето от 0, когато денят ти започне. Историята пази всеки ден и в двата случая.
+%1$d comments a day	%1$d коментара на ден
+%1$d likes an hour	%1$d харесвания на час
+%1$d follows an hour	%1$d следвания на час
+%1$d comments an hour	%1$d коментара на час
+# context: Feed screen page: saves the per-day like, follow and comment counts to a file (#686)
+Export count history	Експортирай историята на броенето
+Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.	Запазва колко харесвания, следвания и коментари си изпратил всеки ден като CSV или JSON файл в Download/Hushfeed. Всеки ден се пази на този телефон една година.
+No counts kept yet	Още няма запазени бройки
+Count history saved to %1$s	Историята на броенето е запазена в %1$s
+# context: Count my comments: toast after a comment with no daily comment limit set (#686)
+Comments today: %1$d	Коментари днес: %1$d
+%1$d of %2$d comments today. Limit reached.	%1$d от %2$d коментара днес. Лимитът е достигнат.
+%1$d of %2$d comments today. Close to your limit.	%1$d от %2$d коментара днес. Близо си до лимита.
+%1$d of %2$d comments today	%1$d от %2$d коментара днес
+# context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
+%1$d likes in the last hour. Slow down.	%1$d харесвания за час. Забави темпото.
+%1$d follows in the last hour. Slow down.	%1$d следвания за последния час. Забави темпото.
+%1$d comments in the last hour. Slow down.	%1$d коментара за последния час. Забави темпото.

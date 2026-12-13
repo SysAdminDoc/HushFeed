@@ -1,14 +1,24 @@
 source,target
 %1$d already matched,%1$d already matched
 %1$d areas were checked and everything they need is here.,%1$d areas were checked and everything they need is here.
+%1$d comments a day,%1$d comments a day
+%1$d comments an hour,%1$d comments an hour
 %1$d comments and replies loaded,%1$d comments and replies loaded
+%1$d comments in the last hour. Slow down.,%1$d comments in the last hour. Slow down.
 %1$d fields overridden,%1$d fields overridden
 %1$d fields will be overridden when requested,%1$d fields will be overridden when requested
 %1$d filtered out,%1$d filtered out
 %1$d follows a day,%1$d follows a day
+%1$d follows an hour,%1$d follows an hour
+%1$d follows in the last hour. Slow down.,%1$d follows in the last hour. Slow down.
 %1$d gates selected,%1$d gates selected
 %1$d likes a day,%1$d likes a day
+%1$d likes an hour,%1$d likes an hour
+%1$d likes in the last hour. Slow down.,%1$d likes in the last hour. Slow down.
 %1$d minutes left,%1$d minutes left
+%1$d of %2$d comments today,%1$d of %2$d comments today
+%1$d of %2$d comments today. Close to your limit.,%1$d of %2$d comments today. Close to your limit.
+%1$d of %2$d comments today. Limit reached.,%1$d of %2$d comments today. Limit reached.
 %1$d of %2$d follows today,%1$d of %2$d follows today
 %1$d of %2$d follows today. Close to your limit.,%1$d of %2$d follows today. Close to your limit.
 %1$d of %2$d follows today. Limit reached.,%1$d of %2$d follows today. Limit reached.
@@ -207,6 +217,7 @@ A press on Share under a video copies its link instead of opening the share shee
 A profile is already being saved,A profile is already being saved
 "A profile's share sheet gets an Account country button. It asks TikTok where that account is based, or where its latest videos were posted from.","A profile's share sheet gets an Account country button. It asks TikTok where that account is based, or where its latest videos were posted from."
 "A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched.","A profile's share sheet gets an Account facts button. It shows what TikTok already sent about the account: when it joined, its region and language, its gifter level and SecUID, how many posts, liked videos, favorites and reposts it has, when its username and display name last changed, whether it's private and whether its liked videos are public. Links to its profile picture and cover come last. Tap a value to copy just that one. Nothing extra is fetched."
+"A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.","A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on."
 "A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on.","A reminder you set for yourself, not one from TikTok. The note after each follow says when you're close to it and when you've reached it, and the follow still goes through. It needs Count my likes and follows on."
 "A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on.","A reminder you set for yourself, not one from TikTok. The note after each like says when you're close to it and when you've reached it, and the like still goes through. It needs Count my likes and follows on."
 A removal is already running,A removal is already running
@@ -318,8 +329,11 @@ Advanced JSON value,Advanced JSON value
 Advanced. Find and force the hidden switches TikTok uses to test features.,Advanced. Find and force the hidden switches TikTok uses to test features.
 After 1 minute,After 1 minute
 After 15 minutes,After 15 minutes
+After 24 hours,After 24 hours
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.,After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.
 After 5 minutes,After 5 minutes
 "After a LIVE you open from the row at the top of Following, swiping takes you through the row's other LIVEs in the order they sit there, starting with the next one. TikTok's own picks come after them.","After a LIVE you open from the row at the top of Following, swiping takes you through the row's other LIVEs in the order they sit there, starting with the next one. TikTok's own picks come after them."
+"After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.","After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone."
 "After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone.","After each like or follow you send, a short note says how many you've sent in the last 24 hours. Unlikes and unfollows don't count. The count stays on this phone."
 After the view count,After the view count
 "After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on.","After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on."
@@ -397,6 +411,7 @@ As patched,As patched
 Ask for the quality on each save,Ask for the quality on each save
 "Ask for the unlock your phone uses, like a fingerprint or a PIN, when TikTok starts and when you come back to it. A link you open from another app still goes to its video once you unlock. While this is on, TikTok's preview in recent apps stays blank. Needs a screen lock on the phone.","Ask for the unlock your phone uses, like a fingerprint or a PIN, when TikTok starts and when you come back to it. A link you open from another app still goes to its video once you unlock. While this is on, TikTok's preview in recent apps stays blank. Needs a screen lock on the phone."
 Asks TikTok to clear its caches when its memory nears the point where Android closes the main screen and the feed starts over.,Asks TikTok to clear its caches when its memory nears the point where Android closes the main screen and the feed starts over.
+At midnight,At midnight
 "At the same quality, Automatic saves H.264, which nearly every player opens. HEVC is often sharper, but some older players and TVs can't play it.","At the same quality, Automatic saves H.264, which nearly every player opens. HEVC is often sharper, but some older players and TVs can't play it."
 Attention,Attention
 Audience control,Audience control
@@ -601,6 +616,7 @@ Comments beside the video,Comments beside the video
 Comments range,Comments range
 Comments removed: %1$d,Comments removed: %1$d
 Comments removed: %1$d of %2$d,Comments removed: %1$d of %2$d
+Comments today: %1$d,Comments today: %1$d
 Commercial content library,Commercial content library
 Community in the bottom bar,Community in the bottom bar
 "Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there.","Community leaves the tabs at the top of the feed and gets a button in the bottom bar, with TikTok's own icon for it. TikTok only lets it sit in the second spot, so it takes the place of Friends or Discover there."
@@ -723,6 +739,8 @@ Couldn't undo the last change. Try again.,Couldn't undo the last change. Try aga
 Couldn't use that picture. Pick another.,Couldn't use that picture. Pick another.
 Couldn't write the details file. Save the post again.,Couldn't write the details file. Save the post again.
 Count a video as seen after,Count a video as seen after
+Count history saved to %1$s,Count history saved to %1$s
+Count my comments,Count my comments
 Count my likes and follows,Count my likes and follows
 "Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG.","Countries that keep their two letters with Three letters picked. Separate codes with commas, like FJ, PNG."
 Country and date opacity,Country and date opacity
@@ -731,6 +749,7 @@ Country and network preferences,Country and network preferences
 Country code,Country code
 Country code letters,Country code letters
 Country filters,Country filters
+Counts start over,Counts start over
 Counts under the buttons,Counts under the buttons
 Cover,Cover
 Cover saved to %1$s,Cover saved to %1$s
@@ -757,6 +776,7 @@ Cuts the tracking bits out of links you share.,Cuts the tracking bits out of lin
 DM translation preview,DM translation preview
 Daily budget,Daily budget
 "Daily budgets, reminders and the hold","Daily budgets, reminders and the hold"
+Daily comment limit,Daily comment limit
 Daily follow limit,Daily follow limit
 Daily like limit,Daily like limit
 Daily time budget,Daily time budget
@@ -895,6 +915,7 @@ Export CSV,Export CSV
 Export JSON,Export JSON
 Export button on Followers and Following,Export button on Followers and Following
 Export comments,Export comments
+Export count history,Export count history
 Export diagnostic report,Export diagnostic report
 Export followers and following,Export followers and following
 Export loaded values,Export loaded values
@@ -1345,6 +1366,9 @@ Home,Home
 Home screen shortcuts,Home screen shortcuts
 Home tab name,Home tab name
 Hook status,Hook status
+Hourly comment limit,Hourly comment limit
+Hourly follow limit,Hourly follow limit
+Hourly like limit,Hourly like limit
 "How big the bubble is drawn, from %1$d to %2$d. 100 is the normal size, which already grows with your phone's font size.","How big the bubble is drawn, from %1$d to %2$d. 100 is the normal size, which already grows with your phone's font size."
 How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.,How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.
 How far each edge press moves the video.,How far each edge press moves the video.
@@ -1765,6 +1789,7 @@ No clean copy yet. Saved the watermarked one to %1$s,No clean copy yet. Saved th
 No cleared videos fit the current history limits,No cleared videos fit the current history limits
 No comments are loaded to export yet.,No comments are loaded to export yet.
 No comments to show,No comments to show
+No counts kept yet,No counts kept yet
 No creator to block on this video,No creator to block on this video
 No creator to hide on this video,No creator to hide on this video
 "No creators are hidden yet. Hide one from a video, or add a handle above.","No creators are hidden yet. Hide one from a video, or add a handle above."
@@ -2416,6 +2441,7 @@ Saved. Restart TikTok to apply this.,Saved. Restart TikTok to apply this.
 Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.,Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.
 Saves at once,Saves at once
 "Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.","Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped."
+"Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.","Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year."
 Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.,Saves offline videos in the sharpest quality TikTok has instead of the lighter one it usually picks. Each video takes more storage. Videos you already saved stay as they are.
 Saves right now,Saves right now
 "Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies.","Saves subtitle (SRT) files with the video. They go to Movies on Android 11 and newer, Download on Android 10, and your video folder on older versions. On Android 11 and newer with Save details on, the video moves to Download or Documents and the subtitles stay in Movies."
@@ -3036,6 +3062,9 @@ The list stopped making progress. Results are incomplete.,The list stopped makin
 "The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.","The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up."
 The message didn't go through. It tries again at %1$s.,The message didn't go through. It tries again at %1$s.
 The network proxy from that file is off. Check its address before you turn it on,The network proxy from that file is off. Check its address before you turn it on
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.,The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.
+"The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.","The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on."
+"The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.","The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on."
 "The override changes no fields. Edit the field values, or reset the override.","The override changes no fields. Edit the field values, or reset the override."
 "The override couldn't be applied: %1$s. Edit the field values, or reset the override.","The override couldn't be applied: %1$s. Edit the field values, or reset the override."
 "The override doesn't say what list to return. Edit the field values, or reset the override.","The override doesn't say what list to return. Edit the field values, or reset the override."

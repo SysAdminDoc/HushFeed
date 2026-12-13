@@ -724,6 +724,19 @@ public class Settings extends BaseSettings {
             Setting.parent(COUNT_LIKES_FOLLOWS));
     public static final StringSetting DAILY_FOLLOW_LIMIT = new StringSetting("daily_follow_limit", "0", false,
             Setting.parent(COUNT_LIKES_FOLLOWS));
+    /** How many in the last hour the note warns at, "0" for no warning (#686). */
+    public static final StringSetting HOURLY_LIKE_LIMIT = new StringSetting("hourly_like_limit", "0", false,
+            Setting.parent(COUNT_LIKES_FOLLOWS));
+    public static final StringSetting HOURLY_FOLLOW_LIMIT = new StringSetting("hourly_follow_limit", "0", false,
+            Setting.parent(COUNT_LIKES_FOLLOWS));
+    /** Comments sent, counted apart from likes and follows, with their own limits (#686). */
+    public static final BooleanSetting COUNT_COMMENTS = new BooleanSetting("count_comments", FALSE);
+    public static final StringSetting DAILY_COMMENT_LIMIT = new StringSetting("daily_comment_limit", "0", false,
+            Setting.parent(COUNT_COMMENTS));
+    public static final StringSetting HOURLY_COMMENT_LIMIT = new StringSetting("hourly_comment_limit", "0", false,
+            Setting.parent(COUNT_COMMENTS));
+    /** When the counts start over: "rolling" keeps the last 24 hours, "midnight" starts each day at 0 (#686). */
+    public static final StringSetting COUNT_RESET = new StringSetting("count_reset", "rolling");
     /** Seconds a like or follow tap waits after the last one, "0" for no wait. */
     public static final StringSetting LIKE_FOLLOW_WAIT = new StringSetting("like_follow_wait", "0");
     public static final BooleanSetting CONFIRM_QUICK_REPOST = new BooleanSetting("confirm_quick_repost", FALSE);

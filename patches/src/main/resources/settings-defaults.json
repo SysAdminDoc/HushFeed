@@ -222,7 +222,13 @@
       "count_likes_follows",
       "daily_like_limit",
       "daily_follow_limit",
-      "like_follow_wait"
+      "hourly_like_limit",
+      "hourly_follow_limit",
+      "like_follow_wait",
+      "count_comments",
+      "daily_comment_limit",
+      "hourly_comment_limit",
+      "count_reset"
     ],
     "Copy bio and IDs": [
       "copy_ids",
@@ -1892,11 +1898,23 @@
       "type": "boolean",
       "default": false
     },
+    "count_comments": {
+      "field": "COUNT_COMMENTS",
+      "key": "count_comments",
+      "type": "boolean",
+      "default": false
+    },
     "count_likes_follows": {
       "field": "COUNT_LIKES_FOLLOWS",
       "key": "count_likes_follows",
       "type": "boolean",
       "default": false
+    },
+    "count_reset": {
+      "field": "COUNT_RESET",
+      "key": "count_reset",
+      "type": "string",
+      "default": "rolling"
     },
     "country_date_fold_country": {
       "field": "COUNTRY_DATE_FOLD_COUNTRY",
@@ -1981,6 +1999,12 @@
       "key": "custom_speeds",
       "type": "string",
       "default": ""
+    },
+    "daily_comment_limit": {
+      "field": "DAILY_COMMENT_LIMIT",
+      "key": "daily_comment_limit",
+      "type": "string",
+      "default": "0"
     },
     "daily_follow_limit": {
       "field": "DAILY_FOLLOW_LIMIT",
@@ -3887,6 +3911,24 @@
       "key": "home_tab_opens_settings",
       "type": "boolean",
       "default": true
+    },
+    "hourly_comment_limit": {
+      "field": "HOURLY_COMMENT_LIMIT",
+      "key": "hourly_comment_limit",
+      "type": "string",
+      "default": "0"
+    },
+    "hourly_follow_limit": {
+      "field": "HOURLY_FOLLOW_LIMIT",
+      "key": "hourly_follow_limit",
+      "type": "string",
+      "default": "0"
+    },
+    "hourly_like_limit": {
+      "field": "HOURLY_LIKE_LIMIT",
+      "key": "hourly_like_limit",
+      "type": "string",
+      "default": "0"
     },
     "hushfeed_language": {
       "field": "HUSHFEED_LANGUAGE",

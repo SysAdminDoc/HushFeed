@@ -4064,3 +4064,39 @@ Picture: %1$s, %2$s, then %3$s	Şəkil: %1$s, %2$s, sonra %3$s
 Show settings by category	Ayarları kateqoriyalara görə göstər
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Kateqoriyaları sətirlər kimi göstər
+# context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
+Hourly like limit	Saatlıq bəyənmə limiti
+Hourly follow limit	Saatlıq izləmə limiti
+The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.	Son bir saatda bu qədər bəyənmə göndəriləndə bəyənmədən sonrakı qeyd sizi xəbərdar edir, çünki TikTok məhz sürətli seriyalara reaksiya verir. Bəyənmə yenə göndərilir. Bunun üçün “Bəyənmə və izləmələrimi say” açıq olmalıdır.
+The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.	Son bir saatda bu qədər izləmə göndəriləndə izləmədən sonrakı qeyd sizi xəbərdar edir, çünki TikTok məhz sürətli seriyalara reaksiya verir. İzləmə yenə göndərilir. Bunun üçün “Bəyənmə və izləmələrimi say” açıq olmalıdır.
+# context: Feed screen page: a switch that counts the comments and replies you send (#686)
+Count my comments	Şərhlərimi say
+After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.	Göndərdiyiniz hər şərh və ya cavabdan sonra qısa qeyd bu gün neçə göndərdiyinizi deyir. Say bu telefonda qalır.
+Daily comment limit	Gündəlik şərh limiti
+A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.	Bu, TikTok-un deyil, özünüz üçün qoyduğunuz xatırlatmadır. Hər şərhdən sonrakı qeyd ona yaxınlaşdığınızı və çatdığınızı deyir, şərh isə yenə göndərilir. Bunun üçün “Şərhlərimi say” açıq olmalıdır.
+Hourly comment limit	Saatlıq şərh limiti
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.	Son bir saatda bu qədər şərh göndəriləndə şərhdən sonrakı qeyd sizi xəbərdar edir. Şərh yenə göndərilir. Bunun üçün “Şərhlərimi say” açıq olmalıdır.
+# context: Feed screen page: when the like, follow and comment counts go back to 0; the choices are After 24 hours and At midnight (#686)
+Counts start over	Saylar sıfırlanır
+After 24 hours	24 saatdan sonra
+At midnight	Gecə yarısı
+# context: Counts start over: the note; After 24 hours and At midnight are the two choices above it, use their translations
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.	“24 saatdan sonra” son 24 saatda göndərdiklərinizi sayır. “Gecə yarısı” gününüz başlayanda sayları 0-dan başladır. Tarixçə hər iki halda hər günü saxlayır.
+%1$d comments a day	Gündə %1$d şərh
+%1$d likes an hour	Saatda %1$d bəyənmə
+%1$d follows an hour	Saatda %1$d izləmə
+%1$d comments an hour	Saatda %1$d şərh
+# context: Feed screen page: saves the per-day like, follow and comment counts to a file (#686)
+Export count history	Say tarixçəsini ixrac et
+Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.	Hər gün göndərdiyiniz bəyənmə, izləmə və şərhlərin sayını Download/Hushfeed qovluğunda CSV və ya JSON faylı kimi saxlayır. Hər gün bu telefonda bir il saxlanılır.
+No counts kept yet	Hələ saxlanılan say yoxdur
+Count history saved to %1$s	Say tarixçəsi %1$s yerinə saxlanıldı
+# context: Count my comments: toast after a comment with no daily comment limit set (#686)
+Comments today: %1$d	Bu gün şərh: %1$d
+%1$d of %2$d comments today. Limit reached.	Bu gün %1$d / %2$d şərh. Limitə çatdınız.
+%1$d of %2$d comments today. Close to your limit.	Bu gün %1$d / %2$d şərh. Limitə yaxınsınız.
+%1$d of %2$d comments today	Bu gün %1$d / %2$d şərh
+# context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
+%1$d likes in the last hour. Slow down.	Son saatda %1$d bəyənmə. Yavaşlayın.
+%1$d follows in the last hour. Slow down.	Son saatda %1$d izləmə. Yavaşlayın.
+%1$d comments in the last hour. Slow down.	Son saatda %1$d şərh. Yavaşlayın.

@@ -3556,3 +3556,32 @@ On,Hidup
 "Picture: %1$s, %2$s, then %3$s","Gambar: %1$s, %2$s, lalu %3$s"
 Show settings by category,Tampilkan pengaturan per kategori
 Show categories as rows,Tampilkan kategori sebagai baris
+Hourly like limit,Batas suka per jam
+Hourly follow limit,Batas ikuti per jam
+"The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.","Catatan setelah suka memperingatkanmu begitu sebanyak ini terkirim dalam satu jam terakhir, karena TikTok bereaksi pada lonjakan cepat. Suka tetap terkirim. Perlu “Hitung suka dan ikuti saya” aktif."
+"The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.","Catatan setelah ikuti memperingatkanmu begitu sebanyak ini terkirim dalam satu jam terakhir, karena TikTok bereaksi pada lonjakan cepat. Ikuti tetap terkirim. Perlu “Hitung suka dan ikuti saya” aktif."
+Count my comments,Hitung komentar saya
+"After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.","Setelah setiap komentar atau balasan yang kamu kirim, catatan singkat memberi tahu berapa banyak yang sudah kamu kirim hari ini. Hitungannya tetap di ponsel ini."
+Daily comment limit,Batas komentar harian
+"A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.","Pengingat yang kamu atur sendiri, bukan batas dari TikTok. Catatan setelah setiap komentar memberi tahu saat kamu hampir mencapainya dan saat sudah mencapainya, dan komentar tetap terkirim. Perlu “Hitung komentar saya” aktif."
+Hourly comment limit,Batas komentar per jam
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.,Catatan setelah komentar memperingatkanmu begitu sebanyak ini terkirim dalam satu jam terakhir. Komentar tetap terkirim. Perlu “Hitung komentar saya” aktif.
+Counts start over,Hitungan dimulai ulang
+After 24 hours,Setelah 24 jam
+At midnight,Tengah malam
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.,“Setelah 24 jam” menghitung yang kamu kirim dalam 24 jam terakhir. “Tengah malam” memulai hitungan dari 0 saat harimu dimulai. Riwayat tetap menyimpan setiap hari di kedua pilihan.
+%1$d comments a day,%1$d komentar sehari
+%1$d likes an hour,%1$d suka per jam
+%1$d follows an hour,%1$d ikuti per jam
+%1$d comments an hour,%1$d komentar per jam
+Export count history,Ekspor riwayat hitungan
+"Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.","Menyimpan berapa banyak suka, ikuti, dan komentar yang kamu kirim setiap hari sebagai file CSV atau JSON di Download/Hushfeed. Setiap hari disimpan di ponsel ini selama setahun."
+No counts kept yet,Belum ada hitungan yang disimpan
+Count history saved to %1$s,Riwayat hitungan disimpan ke %1$s
+Comments today: %1$d,Komentar hari ini: %1$d
+%1$d of %2$d comments today. Limit reached.,%1$d dari %2$d komentar hari ini. Batas tercapai.
+%1$d of %2$d comments today. Close to your limit.,%1$d dari %2$d komentar hari ini. Hampir di batas.
+%1$d of %2$d comments today,%1$d dari %2$d komentar hari ini
+%1$d likes in the last hour. Slow down.,%1$d suka dalam satu jam terakhir. Pelan-pelan.
+%1$d follows in the last hour. Slow down.,%1$d ikuti dalam satu jam terakhir. Pelan-pelan.
+%1$d comments in the last hour. Slow down.,%1$d komentar dalam satu jam terakhir. Pelan-pelan.

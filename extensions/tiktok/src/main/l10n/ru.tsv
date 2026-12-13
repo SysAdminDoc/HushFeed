@@ -4277,3 +4277,39 @@ Picture: %1$s, %2$s, then %3$s	Картинка: %1$s, %2$s, затем %3$s
 Show settings by category	Показать настройки по категориям
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Показать категории строками
+# context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
+Hourly like limit	Лимит лайков в час
+Hourly follow limit	Лимит подписок в час
+The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.	Заметка после лайка предупредит, когда за последний час уйдёт столько лайков, ведь TikTok реагирует именно на быстрые серии. Лайк всё равно проходит. Нужно включить «Считать мои лайки и подписки».
+The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.	Заметка после подписки предупредит, когда за последний час уйдёт столько подписок, ведь TikTok реагирует именно на быстрые серии. Подписка всё равно проходит. Нужно включить «Считать мои лайки и подписки».
+# context: Feed screen page: a switch that counts the comments and replies you send (#686)
+Count my comments	Считать мои комментарии
+After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.	После каждого отправленного комментария или ответа короткая заметка показывает, сколько вы отправили сегодня. Счёт хранится только на этом телефоне.
+Daily comment limit	Дневной лимит комментариев
+A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.	Напоминание, которое вы ставите себе сами, а не лимит TikTok. Заметка после каждого комментария говорит, когда вы близко к нему и когда достигли его, а комментарий всё равно отправляется. Нужно включить «Считать мои комментарии».
+Hourly comment limit	Лимит комментариев в час
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.	Заметка после комментария предупредит, когда за последний час уйдёт столько комментариев. Комментарий всё равно отправляется. Нужно включить «Считать мои комментарии».
+# context: Feed screen page: when the like, follow and comment counts go back to 0; the choices are After 24 hours and At midnight (#686)
+Counts start over	Когда счёт начинается заново
+After 24 hours	Через 24 часа
+At midnight	В полночь
+# context: Counts start over: the note; After 24 hours and At midnight are the two choices above it, use their translations
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.	«Через 24 часа» считает отправленное за последние 24 часа. «В полночь» начинает счёт с 0, когда начинается ваш день. История хранит каждый день в обоих случаях.
+%1$d comments a day	%1$d комментариев в день
+%1$d likes an hour	%1$d лайков в час
+%1$d follows an hour	%1$d подписок в час
+%1$d comments an hour	%1$d комментариев в час
+# context: Feed screen page: saves the per-day like, follow and comment counts to a file (#686)
+Export count history	Экспортировать историю счёта
+Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.	Сохраняет, сколько лайков, подписок и комментариев вы отправляли каждый день, в файл CSV или JSON в папке Download/Hushfeed. Каждый день хранится на этом телефоне год.
+No counts kept yet	Счёт пока не сохранён
+Count history saved to %1$s	История счёта сохранена в %1$s
+# context: Count my comments: toast after a comment with no daily comment limit set (#686)
+Comments today: %1$d	Комментариев сегодня: %1$d
+%1$d of %2$d comments today. Limit reached.	%1$d из %2$d комментариев сегодня. Лимит достигнут.
+%1$d of %2$d comments today. Close to your limit.	%1$d из %2$d комментариев сегодня. Лимит уже близко.
+%1$d of %2$d comments today	%1$d из %2$d комментариев сегодня
+# context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
+%1$d likes in the last hour. Slow down.	%1$d лайков за последний час. Сбавьте темп.
+%1$d follows in the last hour. Slow down.	%1$d подписок за последний час. Сбавьте темп.
+%1$d comments in the last hour. Slow down.	%1$d комментариев за последний час. Сбавьте темп.

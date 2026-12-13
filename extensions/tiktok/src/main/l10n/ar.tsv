@@ -4351,3 +4351,39 @@ Picture: %1$s, %2$s, then %3$s	صورة: %1$s، %2$s، ثم %3$s
 Show settings by category	عرض الإعدادات حسب الفئة
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	عرض الفئات كصفوف
+# context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
+Hourly like limit	حد الإعجابات في الساعة
+Hourly follow limit	حد المتابعات في الساعة
+The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.	تنبّهك الملاحظة بعد الإعجاب عندما يُرسل هذا العدد خلال الساعة الأخيرة، لأن الدفعات السريعة هي ما يتفاعل معه TikTok. ويتم الإعجاب رغم ذلك. يتطلب تشغيل «عدّ إعجاباتي ومتابعاتي».
+The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.	تنبّهك الملاحظة بعد المتابعة عندما يُرسل هذا العدد خلال الساعة الأخيرة، لأن الدفعات السريعة هي ما يتفاعل معه TikTok. وتتم المتابعة رغم ذلك. يتطلب تشغيل «عدّ إعجاباتي ومتابعاتي».
+# context: Feed screen page: a switch that counts the comments and replies you send (#686)
+Count my comments	عدّ تعليقاتي
+After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.	بعد كل تعليق أو رد ترسله، تخبرك ملاحظة قصيرة بعدد ما أرسلته اليوم. يبقى العدد على هذا الهاتف.
+Daily comment limit	حد التعليقات اليومي
+A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.	تذكير تضعه لنفسك، وليس حدًا من TikTok. الملاحظة بعد كل تعليق تخبرك متى تقترب منه ومتى تصل إليه، ويُرسل التعليق رغم ذلك. يتطلب تشغيل «عدّ تعليقاتي».
+Hourly comment limit	حد التعليقات في الساعة
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.	تنبّهك الملاحظة بعد التعليق عندما يُرسل هذا العدد خلال الساعة الأخيرة. ويُرسل التعليق رغم ذلك. يتطلب تشغيل «عدّ تعليقاتي».
+# context: Feed screen page: when the like, follow and comment counts go back to 0; the choices are After 24 hours and At midnight (#686)
+Counts start over	متى يبدأ العد من جديد
+After 24 hours	بعد 24 ساعة
+At midnight	عند منتصف الليل
+# context: Counts start over: the note; After 24 hours and At midnight are the two choices above it, use their translations
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.	«بعد 24 ساعة» يعدّ ما أرسلته في آخر 24 ساعة. «عند منتصف الليل» يبدأ العد من 0 مع بداية يومك. ويحتفظ السجل بكل يوم في الحالتين.
+%1$d comments a day	%1$d تعليق يوميًا
+%1$d likes an hour	%1$d إعجاب في الساعة
+%1$d follows an hour	%1$d متابعة في الساعة
+%1$d comments an hour	%1$d تعليق في الساعة
+# context: Feed screen page: saves the per-day like, follow and comment counts to a file (#686)
+Export count history	تصدير سجل العدّ
+Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.	يحفظ عدد الإعجابات والمتابعات والتعليقات التي أرسلتها كل يوم في ملف CSV أو JSON داخل Download/Hushfeed. يبقى كل يوم على هذا الهاتف لمدة سنة.
+No counts kept yet	لا توجد أعداد محفوظة بعد
+Count history saved to %1$s	حُفظ سجل العدّ في %1$s
+# context: Count my comments: toast after a comment with no daily comment limit set (#686)
+Comments today: %1$d	التعليقات اليوم: %1$d
+%1$d of %2$d comments today. Limit reached.	%1$d من %2$d تعليق اليوم. وصلت إلى الحد.
+%1$d of %2$d comments today. Close to your limit.	%1$d من %2$d تعليق اليوم. اقتربت من حدك.
+%1$d of %2$d comments today	%1$d من %2$d تعليق اليوم
+# context: Hourly like limit: toast once the likes sent in the last hour reach the picked number (#686)
+%1$d likes in the last hour. Slow down.	%1$d إعجاب في الساعة الأخيرة. تمهّل.
+%1$d follows in the last hour. Slow down.	%1$d متابعة في الساعة الأخيرة. تمهّل.
+%1$d comments in the last hour. Slow down.	%1$d تعليق في الساعة الأخيرة. تمهّل.

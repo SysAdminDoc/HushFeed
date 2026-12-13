@@ -3554,3 +3554,32 @@ On,Bật
 "Picture: %1$s, %2$s, then %3$s","Hình: %1$s, %2$s, rồi %3$s"
 Show settings by category,Hiện cài đặt theo danh mục
 Show categories as rows,Hiện danh mục dạng hàng
+Hourly like limit,Giới hạn lượt thích mỗi giờ
+Hourly follow limit,Giới hạn lượt theo dõi mỗi giờ
+"The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.","Ghi chú sau lượt thích sẽ cảnh báo bạn khi đã gửi chừng này trong một giờ qua, vì TikTok phản ứng với các đợt dồn dập. Lượt thích vẫn được gửi. Cần bật “Đếm lượt thích và theo dõi của tôi”."
+"The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.","Ghi chú sau lượt theo dõi sẽ cảnh báo bạn khi đã gửi chừng này trong một giờ qua, vì TikTok phản ứng với các đợt dồn dập. Lượt theo dõi vẫn được gửi. Cần bật “Đếm lượt thích và theo dõi của tôi”."
+Count my comments,Đếm bình luận của tôi
+"After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.","Sau mỗi bình luận hoặc trả lời bạn gửi, một ghi chú ngắn cho biết hôm nay bạn đã gửi bao nhiêu. Số đếm chỉ lưu trên điện thoại này."
+Daily comment limit,Giới hạn bình luận mỗi ngày
+"A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.","Một lời nhắc bạn tự đặt, không phải giới hạn của TikTok. Ghi chú sau mỗi bình luận cho biết khi bạn sắp chạm và khi đã chạm mức này, và bình luận vẫn được gửi. Cần bật “Đếm bình luận của tôi”."
+Hourly comment limit,Giới hạn bình luận mỗi giờ
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.,Ghi chú sau bình luận sẽ cảnh báo bạn khi đã gửi chừng này trong một giờ qua. Bình luận vẫn được gửi. Cần bật “Đếm bình luận của tôi”.
+Counts start over,Đếm lại từ đầu
+After 24 hours,Sau 24 giờ
+At midnight,Lúc nửa đêm
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.,“Sau 24 giờ” đếm những gì bạn gửi trong 24 giờ qua. “Lúc nửa đêm” bắt đầu đếm từ 0 khi ngày của bạn bắt đầu. Lịch sử vẫn lưu từng ngày theo cả hai cách.
+%1$d comments a day,%1$d bình luận mỗi ngày
+%1$d likes an hour,%1$d lượt thích mỗi giờ
+%1$d follows an hour,%1$d lượt theo dõi mỗi giờ
+%1$d comments an hour,%1$d bình luận mỗi giờ
+Export count history,Xuất lịch sử đếm
+"Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.","Lưu số lượt thích, theo dõi và bình luận bạn đã gửi mỗi ngày thành tệp CSV hoặc JSON trong Download/Hushfeed. Mỗi ngày được giữ trên điện thoại này trong một năm."
+No counts kept yet,Chưa có số đếm nào được lưu
+Count history saved to %1$s,Đã lưu lịch sử đếm vào %1$s
+Comments today: %1$d,Bình luận hôm nay: %1$d
+%1$d of %2$d comments today. Limit reached.,%1$d/%2$d bình luận hôm nay. Đã đạt giới hạn.
+%1$d of %2$d comments today. Close to your limit.,%1$d/%2$d bình luận hôm nay. Sắp đạt giới hạn.
+%1$d of %2$d comments today,%1$d/%2$d bình luận hôm nay
+%1$d likes in the last hour. Slow down.,%1$d lượt thích trong giờ qua. Hãy chậm lại.
+%1$d follows in the last hour. Slow down.,%1$d lượt theo dõi trong giờ qua. Hãy chậm lại.
+%1$d comments in the last hour. Slow down.,%1$d bình luận trong giờ qua. Hãy chậm lại.

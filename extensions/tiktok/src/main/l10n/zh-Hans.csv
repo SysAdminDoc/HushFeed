@@ -3554,3 +3554,32 @@ On,开启
 "Picture: %1$s, %2$s, then %3$s",图片：%1$s，%2$s，然后 %3$s
 Show settings by category,按类别显示设置
 Show categories as rows,按行显示类别
+Hourly like limit,每小时点赞上限
+Hourly follow limit,每小时关注上限
+"The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.",过去一小时内发出这么多点赞时，点赞后的提示会提醒你，因为 TikTok 针对的正是短时间内的密集操作。点赞照常发出。需要开启“统计我的点赞和关注”.
+"The note after a follow warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The follow still goes through. It needs Count my likes and follows on.",过去一小时内发出这么多关注时，关注后的提示会提醒你，因为 TikTok 针对的正是短时间内的密集操作。关注照常发出。需要开启“统计我的点赞和关注”.
+Count my comments,统计我的评论
+"After each comment or reply you send, a short note says how many you've sent today. The count stays on this phone.",每发出一条评论或回复后，都会有简短提示告诉你今天已经发了多少条。计数只保存在这台手机上.
+Daily comment limit,每日评论上限
+"A reminder you set for yourself, not one from TikTok. The note after each comment says when you're close to it and when you've reached it, and the comment still goes through. It needs Count my comments on.",这是你给自己设的提醒，不是 TikTok 的限制。每次评论后的提示会告诉你何时接近、何时达到这个数，评论照常发出。需要开启“统计我的评论”.
+Hourly comment limit,每小时评论上限
+The note after a comment warns you once this many went out in the last hour. The comment still goes through. It needs Count my comments on.,过去一小时内发出这么多评论时，评论后的提示会提醒你。评论照常发出。需要开启“统计我的评论”.
+Counts start over,计数重新开始
+After 24 hours,24 小时后
+At midnight,午夜
+After 24 hours counts what you sent in the last 24 hours. At midnight starts the counts at 0 when your day starts. The history keeps each day either way.,“24 小时后”统计你过去 24 小时内发出的数量。“午夜”会在你的一天开始时把计数归零。两种方式下历史都会保留每一天.
+%1$d comments a day,每天 %1$d 条评论
+%1$d likes an hour,每小时 %1$d 个赞
+%1$d follows an hour,每小时关注 %1$d 人
+%1$d comments an hour,每小时 %1$d 条评论
+Export count history,导出计数历史
+"Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.",把你每天发出的点赞、关注和评论数量保存为 Download/Hushfeed 中的 CSV 或 JSON 文件。每一天都会在这台手机上保留一年.
+No counts kept yet,还没有保存任何计数
+Count history saved to %1$s,计数历史已保存到 %1$s
+Comments today: %1$d,今日评论：%1$d
+%1$d of %2$d comments today. Limit reached.,今日评论 %1$d/%2$d。已达到上限.
+%1$d of %2$d comments today. Close to your limit.,今日评论 %1$d/%2$d。快到上限了.
+%1$d of %2$d comments today,今日评论 %1$d/%2$d
+%1$d likes in the last hour. Slow down.,过去一小时点赞 %1$d 次。慢一点.
+%1$d follows in the last hour. Slow down.,过去一小时关注 %1$d 次。慢一点.
+%1$d comments in the last hour. Slow down.,过去一小时评论 %1$d 次。慢一点.

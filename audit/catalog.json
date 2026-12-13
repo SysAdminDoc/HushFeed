@@ -3280,10 +3280,46 @@
     "row": "Daily follow limit"
    },
    {
+    "key": "hourly_like_limit",
+    "default": "0",
+    "type": "string",
+    "row": "Hourly like limit"
+   },
+   {
+    "key": "hourly_follow_limit",
+    "default": "0",
+    "type": "string",
+    "row": "Hourly follow limit"
+   },
+   {
     "key": "like_follow_wait",
     "default": "0",
     "type": "string",
     "row": "Wait between likes and follows"
+   },
+   {
+    "key": "count_comments",
+    "default": false,
+    "type": "bool",
+    "row": "Count my comments"
+   },
+   {
+    "key": "daily_comment_limit",
+    "default": "0",
+    "type": "string",
+    "row": "Daily comment limit"
+   },
+   {
+    "key": "hourly_comment_limit",
+    "default": "0",
+    "type": "string",
+    "row": "Hourly comment limit"
+   },
+   {
+    "key": "count_reset",
+    "default": "rolling",
+    "type": "string",
+    "row": "Counts start over"
    }
   ],
   "surface": "feed",

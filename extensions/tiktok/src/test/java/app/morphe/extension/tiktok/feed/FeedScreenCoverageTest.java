@@ -421,6 +421,15 @@ public class FeedScreenCoverageTest {
         put("daily_follow_limit", YES, YES, YES);
         // The wait holds the heart, a double tap and Follow, which a LIVE room doesn't have.
         put("like_follow_wait", YES, YES, NONE);
+        // #686: counted where TikTok sends it, like the daily limits. A LIVE room's chat isn't a
+        // comment request, so the comment rows don't reach it.
+        put("hourly_like_limit", YES, YES, YES);
+        put("hourly_follow_limit", YES, YES, YES);
+        put("count_comments", YES, YES, NONE);
+        put("daily_comment_limit", YES, YES, NONE);
+        put("hourly_comment_limit", YES, YES, NONE);
+        put("count_reset", YES, YES, YES);
+        put("action_export_count_history", YES, YES, YES);
     }
 
     private final Map<Field, Boolean> statuses = new LinkedHashMap<>();

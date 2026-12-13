@@ -65,6 +65,7 @@ Every Hushfeed release, newest first.
 ### Build
 
 * **Tooling:** with `Log diagnostics` on and `LIVE controls` patched, a LIVE battle logs the hidden Enigma scores TikTok sends with each side's scores, and each co-host window's own line on whether its hidden score may be revealed. It's numbers only, never who a supporter is, and nothing on screen changes. It's there to find out whether a hidden score arrives before the battle reveals it (#509).
+* **Tooling:** `verify-all-patches.ps1 -Force -ProbePackage com.zhiliaoapp.musically.go` checks TikTok Lite properly now. It runs the patches that declare Lite, Dark mode included, instead of all of TikTok's, and skips the language pack check for a run without `Remove unused language packs`. Before, every Lite run failed on patches that never apply there (#48).
 
 ## 0.88.0 (2026-12-12)
 

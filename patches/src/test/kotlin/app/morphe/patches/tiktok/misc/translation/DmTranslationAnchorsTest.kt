@@ -92,12 +92,13 @@ class DmTranslationAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
             assertTrue(DM_ABILITY in owners.getValue(DM_INPUT).interfaces)
-            val scopeFactory = owners.getValue("LY/AObjectS181S0100000_26_I1;").methods.single { it.name == "invoke\$55" }
+            // 48.1.3's AObjectS181S0100000_26_I1 invoke$55 and LLLLLLLLL.
+            val scopeFactory = owners.getValue("LY/AObjectS154S0100000_18_I1;").methods.single { it.name == "invoke\$43" }
             assertTrue(scopeFactory.implementation!!.instructions.any { it.getReference<StringReference>() == null &&
                 it.getReference<com.android.tools.smali.dexlib2.iface.reference.TypeReference>()?.type == DM_ABILITY })
             assertTrue(calls(scopeFactory).any { it.definingClass == "LX/03e8;" && it.name == "getAbility" })
-            assertTrue(calls(scopeFactory).any { it.definingClass == "LX/0E1K;" && it.name == "LLLLLLLLL" })
-            val factory = owners.getValue("LX/0E1K;").methods.single { it.name == "LLLLLLLLL" }
+            assertTrue(calls(scopeFactory).any { it.definingClass == "LX/0E1K;" && it.name == "LLLLLLIL" })
+            val factory = owners.getValue("LX/0E1K;").methods.single { it.name == "LLLLLLIL" }
             val call = factory.implementation!!.instructions.single { it.getReference<MethodReference>()?.let { target ->
                 target.definingClass == DM_COMPOSER && target.name == "<init>"
             } == true } as RegisterRangeInstruction
@@ -114,7 +115,7 @@ class DmTranslationAnchorsTest {
             assertEquals("/aweme/v1/translation/dm/", annotation(request.annotations, "LX/0AL7;"))
             assertTrue(request.annotations.any { it.type == "LX/0B0c;" })
             assertEquals(listOf("original_list", "target_lang", "dnt_lang_list"),
-                request.parameters.map { annotation(it.annotations, "LX/0DYN;") })
+                request.parameters.map { annotation(it.annotations, "LX/0GKr;") })
             assertEquals(List(3) { "Ljava/lang/String;" }, request.parameterTypes.map(CharSequence::toString))
             assertEquals("LX/03VK;", request.returnType)
             for ((owner, expected) in mapOf(
@@ -135,7 +136,7 @@ class DmTranslationAnchorsTest {
             val getter = owners.getValue("LX/0GHS;").methods.single { it.name == "LIZ" }
             assertTrue(getter.implementation!!.instructions.any { it.getReference<FieldReference>()?.definingClass == "LX/0GHR;" })
             val lazy = owners.getValue("LX/0GHR;").methods.single { it.name == "<clinit>" }
-            // 48.2.1 un-merged the lazy's factory from a shared lambda (AFwS145S0000000_8_I1's invoke$47 on
+            // 48.1.3 un-merged the lazy's factory from a shared lambda (AFwS145S0000000_8_I1's invoke$47 on
             // 48.0.4) into a class of its own.
             assertTrue(calls(lazy).any { it.definingClass == "LX/0GHT;" && it.name == "<init>" })
             val factory = owners.getValue("LX/0GHT;").methods.single { it.name == "invoke" }
@@ -157,7 +158,7 @@ class DmTranslationAnchorsTest {
     @Test fun `both native adapters offer cancellable HTTP ownership before execute and enqueue`() {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
-            for ((adapter, operation, handle) in listOf(Triple("LX/0BAh;", "execute", "LX/0BfW;"), Triple("LX/07TY;", "enqueue", "LX/07U9;"))) {
+            for ((adapter, operation, handle) in listOf(Triple("LX/0BAh;", "execute", "LX/0BB2;"), Triple("LX/07TY;", "enqueue", "LX/07U9;"))) {
                 val subscribe = owners.getValue(adapter).methods.single { it.name == "LJLIL" }
                 val calls = calls(subscribe)
                 val before = calls.indexOfFirst { it.definingClass == "LX/03k4;" && it.name == "onSubscribe" }
@@ -179,16 +180,18 @@ class DmTranslationAnchorsTest {
     @Test fun `native Send still owns message construction and the ordinary text watcher only updates input state`() {
         Fixtures.forEachDeclared { apk ->
             val owners = owners(apk)
-            val send = owners.getValue(DM_COMPOSER).methods.single { it.name == "kb3" }
-            assertTrue(calls(send).any { it.definingClass == DM_ABILITY && it.name == "r82" })
-            assertTrue(calls(send).any { it.definingClass == "LX/0G72;" && it.name == "qz1" })
-            // 48.0.2, 48.0.4 and 48.1.3 give this composer's text watcher a class of its own.
+            // 48.1.3's kb3, r82 and qz1.
+            val send = owners.getValue(DM_COMPOSER).methods.single { it.name == "Na3" }
+            assertTrue(calls(send).any { it.definingClass == DM_ABILITY && it.name == "o72" })
+            assertTrue(calls(send).any { it.definingClass == "LX/0G72;" && it.name == "dy1" })
+            // 48.0.2, 48.0.4, 48.1.3 and 48.2.1 give this composer's text watcher a class of its own (48.1.3's As).
             val watcher = owners.getValue("LX/0fBE;").methods.single { it.name == "afterTextChanged" }
-            assertTrue(calls(watcher).any { it.definingClass == DM_ASSEM && it.name == "As" })
-            assertFalse(calls(watcher).any { it.name in setOf("kb3", "qz1", "Is", "hb3") })
-            // The assembly's send is Is on 48.1.3 (tr on 48.0.4, rr on 48.0.2, Pq on 47.9.3, Lq on 47.9.2, Cq on 47.9.1); the CharSequence parameter is what pins it.
-            val assemblySend = owners.getValue("Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/assems/input/sendmsg/SendMessageAssem;").methods.single { it.name == "Is" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/CharSequence;") }
-            assertTrue(calls(assemblySend).any { it.name == "hb3" })
+            assertTrue(calls(watcher).any { it.definingClass == DM_ASSEM && it.name == "Vs" })
+            assertFalse(calls(watcher).any { it.name in setOf("Na3", "dy1", "et", "Ka3") })
+            // The assembly's send is et on 48.2.1 (Is on 48.1.3, tr on 48.0.4, rr on 48.0.2, Pq on 47.9.3, Lq on 47.9.2, Cq on 47.9.1); the CharSequence parameter is what pins it.
+            val assemblySend = owners.getValue("Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/base/assems/input/sendmsg/SendMessageAssem;").methods.single { it.name == "et" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/CharSequence;") }
+            // SendMessageVM's send (48.1.3's hb3).
+            assertTrue(calls(assemblySend).any { it.name == "Ka3" })
             assertFalse(listOf(findDmPreviewTargets(owners::get).viewCreated, findDmPreviewTargets(owners::get).constructor).contains(send))
         }
     }

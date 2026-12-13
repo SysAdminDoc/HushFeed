@@ -73,7 +73,8 @@ class ReceivedDmTranslationFixturesTest {
         assertTrue(destination < offsets[constructor])
         val model = classes.getValue("LX/0foQ;")
         assertTrue("LX/0GTq;" in model.interfaces)
-        assertTrue(model.methods.single { it.name == "LJIILJJIL" }.fields().any { it.name == "LLJJJ" && it.type == "Ljava/lang/CharSequence;" })
+        // The model's CharSequence getter (48.1.3's LJIILJJIL).
+        assertTrue(model.methods.single { it.name == "LJIILIIL" }.fields().any { it.name == "LLJJJ" && it.type == "Ljava/lang/CharSequence;" })
         assertTrue(model.methods.single { it.name == RECEIVED_TRANSLATED_TEXT }.calls().any { it.definingClass == "LX/0GTk;" && it.name == "LIZJ" })
     }
 
@@ -85,8 +86,9 @@ class ReceivedDmTranslationFixturesTest {
             assertTrue(binder.calls().any { it.definingClass == "Landroid/widget/TextView;" && it.name == "setText" })
             assertTrue(binder.calls().any { it.definingClass == "Lcom/bytedance/tux/icon/TuxIconView;" && it.name == "setIconRes" })
         }
-        val dispatch = classes.getValue("Ljv6/AbS538S0100000_26_I1;")
-        for (name in listOf("LIZ\$0", "LIZ\$21")) {
+        // 48.1.3's Ljv6/AbS538S0100000_26_I1; LIZ$0 and LIZ$21.
+        val dispatch = classes.getValue("Lux6/AbS678S0100000_39_I1;")
+        for (name in listOf("LIZ\$5", "LIZ\$9")) {
             val method = dispatch.methods.single { it.name == name }
             assertEquals(listOf("Lkotlin/jvm/functions/Function1;->invoke"), method.calls().map { "${it.definingClass}->${it.name}" })
             assertEquals(listOf("LJII"), method.fields().filter { it.definingClass == "LX/1PZt;" }.map { it.name })
@@ -96,8 +98,8 @@ class ReceivedDmTranslationFixturesTest {
 
     @Test fun `native text session and current model remain distinct from alignment and sent row owners`() = withClasses { classes ->
         val assem = classes.getValue(RECEIVED_ASSEM)
-        // 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
-        val rendering = assem.methods.single { it.name == "Us" }
+        // 48.1.3's Us, 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
+        val rendering = assem.methods.single { it.name == "It" }
         assertTrue(rendering.fields().any { it.definingClass == RECEIVED_ASSEM && it.name == RECEIVED_SESSION_LAZY && it.type == "LX/08cH;" })
         assertTrue(rendering.fields().any { it.definingClass == "LX/0FdK;" && it.name == "LL" && it.type.endsWith("/SessionInfo;") })
         val getter = assem.methods.single { it.name == RECEIVED_BODY }
@@ -105,10 +107,10 @@ class ReceivedDmTranslationFixturesTest {
         assertTrue(classes.getValue("LX/0FLz;").fields.any { it.name == "LL" && it.type == "Landroid/view/View;" })
         // The skeleton's own body (48.0.4's Xr, 48.0.2's as, 47.9.3's hr) wraps the view it finds in its own
         // container. 48.0.4 built it in place and kept it in a field, with the lazy as the other path;
-        // 48.2.1's bt only reads the lazy, and the lazy's builder makes the body.
+        // 48.1.3's bt and 48.2.1's Xt only read the lazy, and the lazy's builder makes the body.
         val skeletonType = "Lcom/ss/android/ugc/aweme/im/sdk/chat/messagelist/skeleton/cell/IMSkeletonLayoutReusedUISlotAssem;"
         val skeleton = classes.getValue(skeletonType)
-        val alignment = skeleton.methods.single { it.name == "bt" && it.returnType == "LX/0FLz;" }
+        val alignment = skeleton.methods.single { it.name == "Xt" && it.returnType == "LX/0FLz;" }
         val alignmentLazy = alignment.fields().single { it.definingClass == skeletonType && it.type == "LX/02z5;" }.name
         val skeletonInit = skeleton.methods.single { it.name == "<init>" }.implementation!!.instructions.toList()
         val stored = skeletonInit.indexOfFirst { it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.name == alignmentLazy }
@@ -117,7 +119,10 @@ class ReceivedDmTranslationFixturesTest {
         assertTrue(build.calls().any { it.definingClass == "LX/0FLz;" && it.name == "<init>" && it.parameterTypes.first().toString() == "Landroid/view/View;" })
         assertTrue(build.fields().any { it.definingClass == builder && it.type == skeletonType })
         val unbind = assem.methods.single { it.name == "unBind" }
-        assertEquals(listOf(RECEIVED_CANCEL), unbind.calls().map { it.name })
+        // 48.1.3's unBind only cancelled. 48.2.1's cancels first, then clears the row's own LX/0Dvo; lazy
+        // (LLJLIL), which is still nothing the preview owns.
+        assertEquals(listOf(RECEIVED_CANCEL, "getValue", "clear"), unbind.calls().map { it.name })
+        assertEquals(listOf("LX/0Dvo;"), unbind.calls().filter { it.name == "clear" }.map { it.definingClass })
         val cancel = assem.methods.single { it.name == RECEIVED_CANCEL }
         assertTrue(cancel.calls().any { it.name == "dispose" && it.definingClass == "LX/03ru;" })
         assertTrue(cancel.calls().any { it.definingClass == "Lkotlinx/coroutines/JobSupport;" && it.name == "LIZ" })
@@ -182,7 +187,7 @@ class ReceivedDmTranslationFixturesTest {
             "LX/07so;" to replace(classes.getValue("LX/07so;"), methods = classes.getValue("LX/07so;").methods.filterNot { it.name == "LJJJLIIL" }),
             "LX/0GHS;" to replace(classes.getValue("LX/0GHS;"), methods = classes.getValue("LX/0GHS;").methods.filterNot { it.name == "LIZ" }),
             "LX/0GHX;" to replace(classes.getValue("LX/0GHX;"), methods = classes.getValue("LX/0GHX;").methods.filterNot { it.name == "LIZLLL" }),
-            "LX/03VK;" to replace(classes.getValue("LX/03VK;"), methods = classes.getValue("LX/03VK;").methods.filterNot { it.name == "LIZJ" }),
+            "LX/03VK;" to replace(classes.getValue("LX/03VK;"), methods = classes.getValue("LX/03VK;").methods.filterNot { it.name == "LIZ" }),
             "LX/03k4;" to replace(classes.getValue("LX/03k4;"), methods = classes.getValue("LX/03k4;").methods.filterNot { it.name == "onSubscribe" }),
             "LX/03jx;" to replace(classes.getValue("LX/03jx;"), methods = classes.getValue("LX/03jx;").methods.filterNot { it.name == "dispose" }),
             "Lcom/ss/android/ugc/aweme/translation/model/MultiTranslationResultDM;".let { type ->

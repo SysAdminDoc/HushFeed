@@ -84,7 +84,8 @@ internal fun findDmPreviewTargets(classOf: (String) -> ClassDef?): DmPreviewTarg
     val input = owner(DM_INPUT)
     if (DM_ABILITY !in input.interfaces) throw PatchException("$DM: changed native input ability owner")
     input.field("LLJJIJIIJIL", EDITOR)
-    input.abi("r82", EDITOR, emptyList())
+    // The cached editor's getter (48.1.3's r82).
+    input.abi("o72", EDITOR, emptyList())
     val assem = owner(DM_ASSEM)
     assem.field("LLJJIJIL", "LX/030t;")
     val created = assem.abi("onViewCreated", "V", listOf(VIEW))
@@ -130,14 +131,17 @@ internal fun validateNativeDmTranslation(classOf: (String) -> ClassDef?) {
     val language = owner("LX/07so;")
     language.field("LIZIZ", language.type, true)
     // The target language and the do-not-translate list (48.0.2's LJJLIIIJJIZ and LJJJJZ).
-    language.abi("LJJLIIIJLJLI", STRING, emptyList())
+    // 48.2.1 moved the target language back to 48.0.4's LJJLIIIJLLLLLLLZ; 48.1.3's
+    // LJJLIIIJLJLI now returns LX/06HR; instead of a String.
+    language.abi("LJJLIIIJLLLLLLLZ", STRING, emptyList())
     language.abi("LJJJLIIL", "[Ljava/lang/String;", emptyList())
     owner("LX/0GHS;").abi("LIZ", "LX/0GHX;", emptyList(), true)
     val api = owner("LX/0GHX;")
     if (!AccessFlags.INTERFACE.isSet(api.accessFlags)) throw PatchException("$DM: changed native request interface")
     // The DM translation request (47.9.3's LJ; 48.0.2's LJ is another request with a fourth int).
     api.abi("LIZLLL", "LX/03VK;", listOf(STRING, STRING, STRING))
-    owner("LX/03VK;").abi("LIZJ", "V", listOf("LX/03k4;"))
+    // The Observable's subscribe(Observer) (48.1.3's LX/03Ip;->LIZJ; 48.2.1's LIZJ takes a converter).
+    owner("LX/03VK;").abi("LIZ", "V", listOf("LX/03k4;"))
     val observer = owner("LX/03k4;")
     if (!AccessFlags.INTERFACE.isSet(observer.accessFlags)) throw PatchException("$DM: changed native observer")
     observer.abi("onSubscribe", "V", listOf("LX/03jx;"))

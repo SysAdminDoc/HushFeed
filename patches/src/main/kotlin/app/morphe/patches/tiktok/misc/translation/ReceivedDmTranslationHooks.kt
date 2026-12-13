@@ -25,17 +25,17 @@ internal const val RECEIVED_ASSEM = "${RECEIVED_CONTENT}TextTranslateAssem;"
 internal const val RECEIVED_ROW = "${RECEIVED_CONTENT}TextTranslateReceiveAssem;"
 internal const val RECEIVED_CELL = "${RECEIVED_CONTENT}TextTranslateReceiveCell;"
 internal const val RECEIVED_MENU = "${RECEIVED_CONTENT}TextTranslateReceiveCell\$createAssemAttached2Cell\$1;"
-/** The row's no-argument job cancellation, called by the bind and by unBind (47.7.3's zq, 47.8.3's Gq, 47.9.3's er, 48.0.4's Pr). */
-internal const val RECEIVED_CANCEL = "Ys"
-/** On 48.1.3, the received menu's builder and the row's bind, current-model getter and session lazy (48.0.4's as, Dr, es and LLJL, 47.9.3's lr, Uq, mr and LLJL). */
-internal const val RECEIVED_MENU_BUILD = "ft"
-internal const val RECEIVED_BIND = "Qs"
-internal const val RECEIVED_BODY = "jt"
+/** The row's no-argument job cancellation, called by the bind and by unBind (47.7.3's zq, 47.8.3's Gq, 47.9.3's er, 48.0.4's Pr, 48.1.3's Ys). */
+internal const val RECEIVED_CANCEL = "Nt"
+/** On 48.2.1, the received menu's builder and the row's bind, current-model getter and session lazy (48.1.3's ft, Qs, jt and LLJJL, 48.0.4's as, Dr, es and LLJL, 47.9.3's lr, Uq, mr and LLJL). */
+internal const val RECEIVED_MENU_BUILD = "Zt"
+internal const val RECEIVED_BIND = "nt"
+internal const val RECEIVED_BODY = "du"
 internal const val RECEIVED_SESSION_LAZY = "LLJJL"
-/** The menu's cell (48.0.4's LLLJ, 47.9.3's LLLILZLLLI). */
-internal const val RECEIVED_MENU_CELL = "LLLIIIIL"
-/** The received model's translated text, through LX/0OLv;->LIZJ (47.9.3's LLJJ). */
-internal const val RECEIVED_TRANSLATED_TEXT = "LLLLIL"
+/** The menu's cell (48.1.3's LLLIIIIL, 48.0.4's LLLJ, 47.9.3's LLLILZLLLI). */
+internal const val RECEIVED_MENU_CELL = "LLLIIIL"
+/** The received model's translated text, through LX/0GTk;->LIZJ (48.1.3's LLLLIL through LX/0OLv;->LIZJ, 47.9.3's LLJJ). */
+internal const val RECEIVED_TRANSLATED_TEXT = "LLLLJ"
 private const val RECEIVED = "Translate comments (received message preview)"
 private const val OBJECT = "Ljava/lang/Object;"
 private const val STRING = "Ljava/lang/String;"

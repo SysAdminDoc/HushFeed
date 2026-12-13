@@ -345,7 +345,7 @@ public final class ReceivedDmTranslationPreview {
             if (child != null) return null;
             child = candidate;
         }
-        Object cell = NativeDmTranslation.field(menu.getClass(), "LLLIIIIL",
+        Object cell = NativeDmTranslation.field(menu.getClass(), "LLLIIIL",
                 NativeDmTranslation.type(loader, CONTENT + "TextTranslateReceiveCell")).get(menu);
         if (child == null || cell == null) return null;
         Object model = NativeDmTranslation.type(loader, "com.bytedance.ies.powerlist.PowerCell").getMethod("getItem").invoke(cell);
@@ -387,13 +387,13 @@ public final class ReceivedDmTranslationPreview {
         Object sender = messageType.getMethod("getSender").invoke(message);
         if (!valid(conversation) || !conversation.equals(messageType.getMethod("getConversationId").invoke(message))
                 || !(sender instanceof Long) || ((Long) sender) <= 0 || !Long.toString((Long) sender).equals(peer)) return null;
-        Object body = owner.getMethod("jt").invoke(assem);
+        Object body = owner.getMethod("du").invoke(assem);
         Class<?> bodyType = NativeDmTranslation.type(loader, "X.0FLz");
         if (!bodyType.isInstance(body)) return null;
         Object view = NativeDmTranslation.field(bodyType, "LL", View.class).get(body);
         return !(view instanceof View) ? null : new Row(model, message, session, (View) view,
                 (String) messageType.getMethod("getUuid").invoke(message), conversation, peer,
-                (String) NativeDmTranslation.type(loader, "X.0GTq").getMethod("LLLLIL").invoke(model),
+                (String) NativeDmTranslation.type(loader, "X.0GTq").getMethod("LLLLJ").invoke(model),
                 (String) messageType.getMethod("getContent").invoke(message));
     }
 

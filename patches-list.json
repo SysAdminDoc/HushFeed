@@ -1347,7 +1347,7 @@
     },
     {
       "name": "Automatic video advance",
-      "description": "Moves on to the next video by itself when one ends, so you can watch hands-free. It can also turn on TikTok's auto scroll in search results. Starts off. Turn it on in Hushfeed settings > Playback.",
+      "description": "Moves on to the next video by itself when one ends, so you can watch hands-free. It can also turn on TikTok's auto scroll in search results, or only put TikTok's Auto scroll in the press-and-hold menu. Starts off. Turn it on in Hushfeed settings > Playback.",
       "category": "Playback",
       "use": true,
       "dependencies": [
@@ -1404,6 +1404,15 @@
         {
           "key": "auto_advance_hide_panel_action",
           "title": "Default: auto advance hide panel action",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "auto_scroll_in_menu",
+          "title": "Default: auto scroll in menu",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -2573,6 +2582,15 @@
         {
           "key": "hide_comment_surveys",
           "title": "Default: hide comment surveys",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_comment_to_post_prompt",
+          "title": "Default: hide comment to post prompt",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

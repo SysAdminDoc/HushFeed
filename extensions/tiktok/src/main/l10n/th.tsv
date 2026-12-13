@@ -2773,6 +2773,9 @@ Checking who you follow: %1$d	กำลังตรวจสอบบัญช�
 Checking your followers: %1$d	กำลังตรวจสอบผู้ติดตามของคุณ: %1$d
 Everyone you follow follows you back	ทุกคนที่คุณติดตามติดตามคุณกลับ
 Couldn't change the sound. Reopen the LIVE.	เปลี่ยนเสียงไม่ได้ โปรดเปิด LIVE ใหม่อีกครั้ง
+Follow	ติดตาม
+Followed the host	ติดตามโฮสต์แล้ว
+Couldn't follow. Try again.	ติดตามไม่ได้ โปรดลองอีกครั้ง
 Couldn't check who follows you back. Try again.	ตรวจสอบไม่ได้ว่าใครติดตามคุณกลับ โปรดลองอีกครั้ง
 Accounts to unfollow: %1$d. Starting in %2$d	บัญชีที่จะเลิกติดตาม: %1$d เริ่มใน %2$d
 Unfollowed: %1$d	เลิกติดตามแล้ว: %1$d

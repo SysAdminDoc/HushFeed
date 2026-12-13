@@ -2698,6 +2698,9 @@ Checking who you follow: %1$d,Đang kiểm tra người bạn theo dõi: %1$d
 Checking your followers: %1$d,Đang kiểm tra người theo dõi bạn: %1$d
 Everyone you follow follows you back,Mọi người bạn theo dõi đều theo dõi lại bạn
 Couldn't change the sound. Reopen the LIVE.,Không đổi được âm thanh. Hãy mở lại LIVE.
+Follow,Theo dõi
+Followed the host,Đã theo dõi chủ phòng
+Couldn't follow. Try again.,Không thể theo dõi. Vui lòng thử lại.
 Couldn't check who follows you back. Try again.,Không thể kiểm tra ai theo dõi lại bạn. Hãy thử lại.
 Accounts to unfollow: %1$d. Starting in %2$d,Tài khoản sẽ bỏ theo dõi: %1$d. Bắt đầu sau %2$d
 Unfollowed: %1$d,Đã bỏ theo dõi: %1$d

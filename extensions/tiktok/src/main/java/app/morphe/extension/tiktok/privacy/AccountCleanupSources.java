@@ -558,6 +558,30 @@ public final class AccountCleanupSources {
      * id when there is one (its plain id otherwise), type 0, and no channel or city.
      */
     static void unfollowOne(Services services, String uid, String secUid) throws Failure {
+        // The form goes in by name: SettingsL10nTest reads a String parameter inside a call named
+        // post, StartupMessage's, as text put on a view.
+        Map<String, String> form = followForm(uid, secUid, "0");
+        JSONObject body = answered(post(services.network(), FOLLOW, form));
+        // The answer carries the follow as it stands now: still following means it didn't take.
+        int now = body.optInt("follow_status", 0);
+        if (now == 1 || now == 2) throw new Failure(End.REFUSED, "still following after unfollow");
+    }
+
+    /**
+     * Follows one account with the same form as {@link #unfollowOne} with type 1, what TikTok's
+     * own Follow posts (#413, #554). An answer that says the account still isn't followed is a
+     * refusal; one that leaves the follow out counts as taken, as TikTok's status code says.
+     */
+    static void followOne(Services services, String uid, String secUid) throws Failure {
+        Map<String, String> form = followForm(uid, secUid, "1");
+        JSONObject body = answered(post(services.network(), FOLLOW, form));
+        if (body.has("follow_status") && body.optInt("follow_status", 0) == 0) {
+            throw new Failure(End.REFUSED, "not following after follow");
+        }
+    }
+
+    /** The account by its secure id when there is one (its plain id otherwise), the type, and no channel or city. */
+    private static Map<String, String> followForm(String uid, String secUid, String type) {
         Map<String, String> form = new LinkedHashMap<>();
         if (secUid == null || secUid.isEmpty()) {
             form.put("user_id", uid);
@@ -565,13 +589,10 @@ public final class AccountCleanupSources {
             form.put("sec_user_id", secUid);
         }
         // 1 follows, 0 unfollows.
-        form.put("type", "0");
+        form.put("type", type);
         form.put("channel_id", "-1");
         form.put("city", "");
-        JSONObject body = answered(post(services.network(), FOLLOW, form));
-        // The answer carries the follow as it stands now: still following means it didn't take.
-        int now = body.optInt("follow_status", 0);
-        if (now == 1 || now == 2) throw new Failure(End.REFUSED, "still following after unfollow");
+        return form;
     }
 
     /** One page of the comment history from {@code offset}, newest first. */

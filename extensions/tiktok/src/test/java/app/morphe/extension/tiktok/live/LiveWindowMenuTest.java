@@ -28,11 +28,14 @@ import android.widget.ScrollView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
+import app.morphe.extension.tiktok.privacy.HostFollow;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.wellbeing.SessionPlaybackHold;
 
+import com.bytedance.android.live.base.model.user.FollowInfo;
 import com.bytedance.android.live.base.model.user.User;
 import com.bytedance.android.livesdkapi.depend.model.live.Room;
 
@@ -57,6 +60,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Executor;
 
 /**
  * #413: the button in a LIVE's small window opens Hushfeed's menu by default, in a task of its
@@ -1034,6 +1038,86 @@ public class LiveWindowMenuTest {
 
         assertEquals("only the first tap reached a call", List.of(true), asked);
         assertFalse(sounding.mute);
+    }
+
+    /**
+     * #413, #554: the small window and a LIVE watched unseen show none of the room's own Follow,
+     * so the menu has one after Mute for a host the room's model says you don't follow. A host
+     * you follow by any of the model's three marks gets none, nor does your own LIVE, nor a build
+     * whose follow can't go out.
+     */
+    @Test public void aHostYouDontFollowGetsFollowAfterMute() {
+        sounding(true);
+        LiveWindowMenu.canFollowForTests = true;
+        User owner = (User) room.owner;
+        assertEquals(List.of("Record", "Mute", "Follow", "Copy username @some.host", "Share"),
+                names(LiveWindowMenu.rows(room, LivePipRecord.RECORD, true, "hd")).subList(4, 9));
+        assertTrue(names(LiveWindowMenu.screenRows(room, LivePipRecord.RECORD, true, "hd")).contains("Follow"));
+        owner.followInfo = new FollowInfo();
+        assertTrue("follow_status 0 is not followed", offersFollow());
+
+        owner.followInfo.followStatus = 2;
+        assertFalse("followed back", offersFollow());
+        owner.followInfo = null;
+        owner.isFollowing = true;
+        assertFalse(offersFollow());
+        owner.isFollowing = false;
+        owner.followStatus = 1L;
+        assertFalse(offersFollow());
+        owner.followStatus = null;
+        assertTrue(offersFollow());
+
+        SignedInUser.idForTests = "7000000001";
+        try {
+            assertFalse("your own LIVE", offersFollow());
+        } finally {
+            SignedInUser.idForTests = null;
+        }
+        LiveWindowMenu.canFollowForTests = false;
+        assertFalse("no request service in this build", offersFollow());
+    }
+
+    /**
+     * #413: a tap follows the host by the ids the room names, with TikTok's own form, and the
+     * menu stops offering it for that host although the room's model still says no. A follow
+     * that can't go out says so and keeps the row.
+     */
+    @Test public void aFollowTapFollowsTheRoomsHostAndTheMenuStopsOfferingIt() throws Exception {
+        LiveWindowMenu.canFollowForTests = true;
+        SignedInUser.idForTests = "7001";
+        ((User) room.owner).secUid = "MS4wHost";
+        Object account = ReflectionHelpers.callConstructor(
+                Class.forName("app.morphe.extension.tiktok.privacy.FakeTikTok$Account"));
+        ReflectionHelpers.setStaticField(HostFollow.class, "servicesForTests", account);
+        ReflectionHelpers.setStaticField(HostFollow.class, "executorForTests", (Executor) Runnable::run);
+        try {
+            tapFollow();
+            assertEquals(List.of("doPost /aweme/v1/commit/follow/user/ {sec_user_id=MS4wHost, type=1, channel_id=-1, city=}"),
+                    ReflectionHelpers.getField(account, "requests"));
+            assertEquals("Followed the host", ShadowToast.getTextOfLatestToast());
+            assertFalse(offersFollow());
+
+            LiveWindowMenu.resetForTests();
+            LiveWindowMenu.canFollowForTests = true;
+            ReflectionHelpers.setStaticField(HostFollow.class, "servicesForTests", null);
+            ShadowToast.reset();
+            tapFollow();
+            assertEquals("Couldn't follow. Try again.", ShadowToast.getTextOfLatestToast());
+            assertTrue(offersFollow());
+        } finally {
+            ReflectionHelpers.setStaticField(HostFollow.class, "servicesForTests", null);
+            ReflectionHelpers.setStaticField(HostFollow.class, "executorForTests", null);
+            SignedInUser.idForTests = null;
+        }
+    }
+
+    private boolean offersFollow() {
+        return names(LiveWindowMenu.rows(room, LivePipRecord.RECORD, true, "hd")).contains("Follow");
+    }
+
+    private void tapFollow() {
+        LiveWindowMenu.act(RuntimeEnvironment.getApplication(), room, feedRow(LiveWindowMenu.FOLLOW));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
     /**

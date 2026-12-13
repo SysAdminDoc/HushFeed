@@ -11,11 +11,13 @@ import android.os.SystemClock;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.download.ExternalDownloader;
 import app.morphe.extension.tiktok.download.OriginalPhotos;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
+import app.morphe.extension.tiktok.privacy.HostFollow;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.share.ShareUrlSanitizer;
@@ -63,6 +65,13 @@ final class LiveWindowMenu {
     static final int LIVE_PREVIOUS = 12;
     /** The playing LIVE's sound, off or back on (#413). */
     static final int MUTE = 13;
+    /** Follow the room's host, who the reader doesn't follow yet (#413, #554). */
+    static final int FOLLOW = 14;
+
+    /** The hosts followed from this menu since TikTok started, by id: the room's own model still says no. */
+    private static final Set<String> FOLLOWED = Collections.synchronizedSet(new HashSet<>());
+    /** Stand-in for a test: whether a follow can go out, or null to ask {@link HostFollow}. */
+    static volatile Boolean canFollowForTests;
 
     /**
      * TikTok's service registry and its LIVE service, by their own names (#413). The service's one
@@ -143,7 +152,8 @@ final class LiveWindowMenu {
      * stays there once another quality is picked, in a room that played on Auto or whose quality
      * list offers it, and a tap goes back to it (#554). Then Record (only while the room
      * can be recorded from its stream), Mute or Unmute (only while the player says whether its
-     * sound is off), Copy username and Share (only when the room's host is
+     * sound is off), Follow (only for a host you don't follow, see {@link #followable}), Copy
+     * username and Share (only when the room's host is
      * known), Previous LIVE while the window's buttons left it to the menu, and last the
      * recording quality, the setting's own choices with the saved one marked.
      */
@@ -175,6 +185,7 @@ final class LiveWindowMenu {
         if (muted != null) {
             rows.add(new Row(MUTE, muted ? L10n.t("Unmute") : L10n.t("Mute"), null, null, false, true));
         }
+        if (followable(room)) rows.add(new Row(FOLLOW, L10n.t("Follow"), null, null, false, true));
         String username = LivePipRecord.hostUsername(room);
         if (username != null && !username.isEmpty()) {
             rows.add(new Row(COPY, L10n.t("Copy username"), "@" + username, username, false, true));
@@ -278,6 +289,8 @@ final class LiveWindowMenu {
     static void resetForTests() {
         AUTO_ROOMS.clear();
         mutedInWindow = false;
+        FOLLOWED.clear();
+        canFollowForTests = null;
     }
 
     private static Row recordRow(int state) {
@@ -589,6 +602,9 @@ final class LiveWindowMenu {
                 // Read again as it's tapped: the row's label is as old as the menu.
                 setMuted(!Boolean.TRUE.equals(muted(player())));
                 break;
+            case FOLLOW:
+                follow(room);
+                break;
             case COPY:
                 copy(context, row.value);
                 break;
@@ -642,6 +658,54 @@ final class LiveWindowMenu {
             default:
                 break;
         }
+    }
+
+    /**
+     * Whether the menu offers Follow for {@code room}'s host (#413, #554): a host the room names
+     * by id, who isn't the reader, whom the room's model says the reader doesn't follow and who
+     * wasn't followed from this menu since, in a build whose follow request can go out.
+     */
+    static boolean followable(Object room) {
+        Object owner = room == null ? null : Reflect.readField(room, "owner");
+        String[] ids = hostIds(owner);
+        if (ids == null || FOLLOWED.contains(ids[0]) || following(owner)) return false;
+        if (ids[0].equals(SignedInUser.id())) return false;
+        Boolean canFollow = canFollowForTests;
+        return canFollow != null ? canFollow : HostFollow.available();
+    }
+
+    /** The host's id and secure id (null when the model has none), or null when it names no id. */
+    private static String[] hostIds(Object owner) {
+        if (owner == null) return null;
+        Object idStr = Reflect.readField(owner, "idStr");
+        String uid = idStr instanceof String && !((String) idStr).isEmpty() ? (String) idStr : null;
+        if (uid == null) {
+            Object id = Reflect.readField(owner, "id");
+            if (id instanceof Long && (Long) id > 0L) uid = String.valueOf(id);
+        }
+        if (uid == null) return null;
+        Object secUid = Reflect.readField(owner, "secUid");
+        return new String[] {uid, secUid instanceof String && !((String) secUid).isEmpty() ? (String) secUid : null};
+    }
+
+    /** Whether the room's model says the reader follows its host already, by any of its three marks. */
+    private static boolean following(Object owner) {
+        if (Boolean.TRUE.equals(Reflect.readField(owner, "isFollowing"))) return true;
+        Object status = Reflect.readField(owner, "followStatus");
+        if (status instanceof Number && ((Number) status).longValue() != 0L) return true;
+        Object info = Reflect.readField(owner, "followInfo");
+        Object infoStatus = info == null ? null : Reflect.readField(info, "followStatus");
+        return infoStatus instanceof Number && ((Number) infoStatus).longValue() != 0L;
+    }
+
+    /** Follows the room's host, read again as the row is tapped; the menu stops offering it once TikTok says yes. */
+    private static void follow(Object room) {
+        String[] ids = hostIds(room == null ? null : Reflect.readField(room, "owner"));
+        if (ids == null) {
+            Logger.printInfo(() -> "LIVE window menu: the room names no host to follow");
+            return;
+        }
+        HostFollow.follow(ids[0], ids[1], () -> FOLLOWED.add(ids[0]));
     }
 
     private static void copy(Context context, String username) {

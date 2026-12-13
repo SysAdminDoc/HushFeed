@@ -264,7 +264,10 @@ final class FakeTikTok {
                 List<Object> headers, Object extraInfo) {
             account.log("doPost " + url + " " + fields);
             if (account.dropping.getAsBoolean()) return new Call(null, Account.dropped());
-            if ("/aweme/v1/commit/follow/user/".equals(url)) return new Call(new RenamedResponse(account.unfollow(fields)));
+            if ("/aweme/v1/commit/follow/user/".equals(url)) {
+                return new Call(new RenamedResponse("1".equals(fields.get("type"))
+                        ? account.follow(fields) : account.unfollow(fields)));
+            }
             Object answer = account.commentDeleteAnswers.get(fields.get("cid"));
             if (answer instanceof RuntimeException) return new Call(null, (RuntimeException) answer);
             if (answer != null) return new Call(new RenamedResponse(answer));
@@ -449,6 +452,8 @@ final class FakeTikTok {
         final List<String> following = new ArrayList<>();
         /** The follow status the unfollow answers with; 0 is the unfollow taking. */
         volatile int followStatusAfterUnfollow;
+        /** The follow status a follow answers with; 1 is the follow taking, below 0 leaves it out. */
+        volatile int followStatusAfterFollow = 1;
         final List<String> requests = new ArrayList<>();
         volatile String refuse;
         volatile boolean refuseUnavailable;
@@ -575,6 +580,21 @@ final class FakeTikTok {
             String who = fields.containsKey("sec_user_id") ? fields.get("sec_user_id") : fields.get("user_id");
             Status status = remove(following, who);
             return "{\"status_code\":" + status.status_code + ",\"follow_status\":" + followStatusAfterUnfollow + "}";
+        }
+
+        /**
+         * TikTok's follow, the unfollow's form with type 1: the account joins {@link #following}
+         * unless it's {@link #refuse}, and the answer carries {@link #followStatusAfterFollow},
+         * or no follow_status at all while that's negative.
+         */
+        String follow(Map<String, String> fields) {
+            String who = fields.containsKey("sec_user_id") ? fields.get("sec_user_id") : fields.get("user_id");
+            if (who != null && who.equals(refuse)) return "{\"status_code\":2096,\"status_msg\":\"Slow down\"}";
+            synchronized (following) {
+                following.add(who);
+            }
+            return followStatusAfterFollow < 0 ? "{\"status_code\":0}"
+                    : "{\"status_code\":0,\"follow_status\":" + followStatusAfterFollow + "}";
         }
 
         String deleteComment(String url, Map<String, String> fields) {

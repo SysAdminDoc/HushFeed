@@ -2700,6 +2700,9 @@ Checking who you follow: %1$d,Memeriksa siapa yang kamu ikuti: %1$d
 Checking your followers: %1$d,Memeriksa pengikutmu: %1$d
 Everyone you follow follows you back,Semua yang kamu ikuti mengikutimu balik
 Couldn't change the sound. Reopen the LIVE.,Suara tidak berubah. Buka LIVE lagi.
+Follow,Ikuti
+Followed the host,Kamu mengikuti host ini
+Couldn't follow. Try again.,Gagal mengikuti. Coba lagi.
 Couldn't check who follows you back. Try again.,Tidak bisa memeriksa siapa yang mengikutimu balik. Coba lagi.
 Accounts to unfollow: %1$d. Starting in %2$d,Akun yang akan berhenti diikuti: %1$d. Mulai dalam %2$d
 Unfollowed: %1$d,Berhenti diikuti: %1$d

@@ -2956,6 +2956,9 @@ Checking who you follow: %1$d	Проверка ваших подписок: %1$d
 Checking your followers: %1$d	Проверка ваших подписчиков: %1$d
 Everyone you follow follows you back	Все, на кого вы подписаны, подписаны на вас
 Couldn't change the sound. Reopen the LIVE.	Звук не изменился. Откройте LIVE заново.
+Follow	Подписаться
+Followed the host	Вы подписались на ведущего
+Couldn't follow. Try again.	Не удалось подписаться. Повторите.
 Couldn't check who follows you back. Try again.	Не удалось проверить, кто подписан на вас. Попробуйте ещё раз.
 Accounts to unfollow: %1$d. Starting in %2$d	Аккаунтов для отписки: %1$d. Начало через %2$d
 Unfollowed: %1$d	Отписано: %1$d

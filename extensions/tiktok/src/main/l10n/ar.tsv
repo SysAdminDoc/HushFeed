@@ -3021,6 +3021,9 @@ Checking who you follow: %1$d	جارٍ التحقق ممن تتابعهم: %1$d
 Checking your followers: %1$d	جارٍ التحقق من متابعيك: %1$d
 Everyone you follow follows you back	كل من تتابعهم يتابعونك
 Couldn't change the sound. Reopen the LIVE.	تعذر تغيير الصوت. أعد فتح LIVE.
+Follow	متابعة
+Followed the host	أنت تتابع المضيف الآن
+Couldn't follow. Try again.	تعذرت المتابعة. حاول مرة أخرى.
 Couldn't check who follows you back. Try again.	تعذر التحقق ممن يتابعك. حاول مرة أخرى.
 Accounts to unfollow: %1$d. Starting in %2$d	حسابات لإلغاء متابعتها: %1$d. البدء خلال %2$d
 Unfollowed: %1$d	أُلغيت المتابعة: %1$d

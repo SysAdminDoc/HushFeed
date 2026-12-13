@@ -2770,6 +2770,9 @@ Checking who you follow: %1$d	İzlədikləriniz yoxlanılır: %1$d
 Checking your followers: %1$d	İzləyiciləriniz yoxlanılır: %1$d
 Everyone you follow follows you back	İzlədiyiniz hər kəs sizi izləyir
 Couldn't change the sound. Reopen the LIVE.	Səs dəyişmədi. LIVE-ı yenidən açın.
+Follow	İzlə
+Followed the host	Yayımçını izləyirsiniz
+Couldn't follow. Try again.	İzləmək alınmadı. Yenidən cəhd edin.
 Couldn't check who follows you back. Try again.	Sizi kimin izlədiyini yoxlamaq mümkün olmadı. Yenidən cəhd edin.
 Accounts to unfollow: %1$d. Starting in %2$d	İzləmədən çıxarılacaq hesablar: %1$d. Başlanğıc: %2$d
 Unfollowed: %1$d	İzləmədən çıxarıldı: %1$d

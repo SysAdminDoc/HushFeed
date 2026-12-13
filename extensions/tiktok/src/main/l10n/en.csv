@@ -653,6 +653,7 @@ Couldn't confirm unblocking %1$s. Check their profile.,Couldn't confirm unblocki
 Couldn't copy the report. Use Save report instead.,Couldn't copy the report. Use Save report instead.
 Couldn't copy. Use Save build details instead.,Couldn't copy. Use Save build details instead.
 Couldn't finish wiping TikTok's data. Tap to try again.,Couldn't finish wiping TikTok's data. Tap to try again.
+Couldn't follow. Try again.,Couldn't follow. Try again.
 Couldn't forget the saved videos. Try again.,Couldn't forget the saved videos. Try again.
 Couldn't get the country. Try again.,Couldn't get the country. Try again.
 Couldn't import watch history. Your saved history is unchanged.,Couldn't import watch history. Your saved history is unchanged.
@@ -952,9 +953,11 @@ Fold after,Fold after
 Fold long comments,Fold long comments
 Fold the country into a dot,Fold the country into a dot
 Fold the search into a button,Fold the search into a button
+Follow,Follow
 Follow probe,Follow probe
 Follow refused (%1$s). Maybe a hidden CAPTCHA.,Follow refused (%1$s). Maybe a hidden CAPTCHA.
 "Follow refused, code %1$s. Maybe a hidden CAPTCHA.","Follow refused, code %1$s. Maybe a hidden CAPTCHA."
+Followed the host,Followed the host
 Followers,Followers
 Following,Following
 Following list,Following list

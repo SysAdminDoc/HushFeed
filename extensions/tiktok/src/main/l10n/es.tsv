@@ -2770,6 +2770,9 @@ Checking who you follow: %1$d	Revisando a quién sigues: %1$d
 Checking your followers: %1$d	Revisando tus seguidores: %1$d
 Everyone you follow follows you back	Todas las cuentas que sigues te siguen
 Couldn't change the sound. Reopen the LIVE.	No se pudo cambiar el sonido. Reabre el LIVE.
+Follow	Seguir
+Followed the host	Ahora sigues al anfitrión
+Couldn't follow. Try again.	No se pudo seguir. Inténtalo de nuevo.
 Couldn't check who follows you back. Try again.	No se pudo comprobar quién te sigue. Vuelve a intentarlo.
 Accounts to unfollow: %1$d. Starting in %2$d	Cuentas por dejar de seguir: %1$d. Empieza en %2$d
 Unfollowed: %1$d	Dejadas de seguir: %1$d

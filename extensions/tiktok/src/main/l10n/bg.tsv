@@ -2773,6 +2773,9 @@ Checking who you follow: %1$d	Проверка на следваните: %1$d
 Checking your followers: %1$d	Проверка на последователите ти: %1$d
 Everyone you follow follows you back	Всички, които следваш, те следват
 Couldn't change the sound. Reopen the LIVE.	Звукът не се смени. Отвори LIVE отново.
+Follow	Последвай
+Followed the host	Вече следвате водещия
+Couldn't follow. Try again.	Не можа да се последва. Опитай пак.
 Couldn't check who follows you back. Try again.	Не можа да се провери кой те следва. Опитай пак.
 Accounts to unfollow: %1$d. Starting in %2$d	Акаунти за спиране на следването: %1$d. Започва след %2$d
 Unfollowed: %1$d	Спряно следване: %1$d

@@ -63,7 +63,7 @@ class TakoTopIconHookTest {
         val target = offsets.indexOf(offsets[3] + branch.codeOffset)
         assertEquals("false lands on the stock second instruction", 5, target)
         assertEquals(Opcode.INVOKE_STATIC, code[target].opcode)
-        assertEquals("LIZJ", ((code[target] as ReferenceInstruction).reference as MethodReference).name)
+        assertEquals("LIZLLL", ((code[target] as ReferenceInstruction).reference as MethodReference).name)
         // Everything after the guard is the stock body, in order.
         assertEquals(before.drop(1), code.drop(5).map { it.opcode })
     }

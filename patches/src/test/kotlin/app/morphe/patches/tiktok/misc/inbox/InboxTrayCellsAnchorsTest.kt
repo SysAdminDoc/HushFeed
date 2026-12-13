@@ -367,7 +367,8 @@ class InboxTrayCellsAnchorsTest {
             val body = after.subList(1, stock.size + 1)
             assertEquals(
                 "$version: TikTok's body, each return now a jump",
-                stock.map { if (it.opcode == Opcode.RETURN_OBJECT) Opcode.GOTO else it.opcode },
+                // 48.2.1's body already holds a goto/16 of its own.
+                stock.map { if (it.opcode == Opcode.RETURN_OBJECT) Opcode.GOTO else kind(it.opcode) },
                 body.map { kind(it.opcode) },
             )
             for (index in returns) {

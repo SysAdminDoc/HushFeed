@@ -45,9 +45,9 @@ public class InboxLayoutLifecycleTest {
      * 47.4.3's header, l92, is registered on the header so a list lookup going back to it fails
      * the header tests.
      */
-    private static final String[] RESOURCE_NAMES = {"48.1.3:osd", "47.4.3:l92", "48.1.3:q8r", "48.1.3:u96", "48.1.3:g6u", "48.1.3:x0b",
-            "user_name", "48.2.1:wfy", "48.2.1:dcz", "48.2.1:xkm", "tv_request_unread_count", "48.2.1:orh", "zci", "48.2.1:h0v",
-            "48.2.1:m7l", "48.2.1:l9u", "v15", "vid", "48.2.1:l9s"};
+    private static final String[] RESOURCE_NAMES = {"48.2.1:q42", "47.4.3:l92", "48.2.1:rjq", "48.2.1:vk4", "48.2.1:hiz", "48.2.1:yaf",
+            "user_name", "48.2.1:wfy", "48.2.1:dcz", "48.2.1:xkm", "tv_request_unread_count", "48.2.1:q36", "zci", "48.2.1:h0v",
+            "48.2.1:m7l", "48.2.1:mky", "v15", "vid", "48.2.1:mmp"};
     private final List<Inbox> inboxes = new ArrayList<>();
     private BooleanSetting[] switches;
 
@@ -248,7 +248,7 @@ public class InboxLayoutLifecycleTest {
         LinearLayout single = chatRow(inbox, "48.2.1:xkm", "Sam", true, false);
         LinearLayout group = chatRow(inbox, "48.2.1:xkm", "Weekend plans", false, false);
         LinearLayout requests = chatRow(inbox, "48.2.1:xkm", "Message requests", false, true);
-        LinearLayout sayHi = chatRow(inbox, "48.2.1:orh", "Andrew", false, false);
+        LinearLayout sayHi = chatRow(inbox, "48.2.1:q36", "Andrew", false, false);
 
         Settings.HIDE_INBOX_CONVERSATIONS.save(true);
         inbox.layout();
@@ -633,10 +633,10 @@ public class InboxLayoutLifecycleTest {
     }
 
     private static TextView addHeading(Inbox inbox, ViewGroup header, int color) {
-        header.setId(id("48.2.1:q8r"));
+        header.setId(id("48.2.1:rjq"));
         LinearLayout titleWrapper = new LinearLayout(inbox.activity);
         TextView title = new TextView(inbox.activity);
-        title.setId(id("48.2.1:u96"));
+        title.setId(id("48.2.1:vk4"));
         title.setText("Suggested accounts");
         title.setTextColor(color);
         titleWrapper.addView(title);
@@ -741,7 +741,7 @@ public class InboxLayoutLifecycleTest {
             back.setVisibility(View.GONE);
             header.addView(back, new LinearLayout.LayoutParams(48, 48));
             LinearLayout title = new LinearLayout(activity);
-            status.setId(id("48.2.1:l9u"));
+            status.setId(id("48.2.1:mky"));
             title.addView(status, new LinearLayout.LayoutParams(-2, 48));
             header.addView(title, new LinearLayout.LayoutParams(-2, 48));
             addPeople.setId(id("48.2.1:h0v"));
@@ -751,7 +751,7 @@ public class InboxLayoutLifecycleTest {
             searchWrapper.addView(search, new LinearLayout.LayoutParams(48, 48));
             header.addView(searchWrapper, new LinearLayout.LayoutParams(-2, 48));
             root.addView(header, new LinearLayout.LayoutParams(-1, 48));
-            rows.setId(id("48.2.1:l9s"));
+            rows.setId(id("48.2.1:mmp"));
             rows.setOrientation(LinearLayout.VERTICAL);
             root.addView(rows, new LinearLayout.LayoutParams(-1, -1));
             activity.setContentView(root);

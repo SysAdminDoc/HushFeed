@@ -45,9 +45,9 @@ class ForYouShowRepairTest {
      * shows here before it reaches a phone.
      */
     private val proved4773 = mapOf(
-        "nodeOf" to "rb3", "container" to "LL", "current" to "LLJJJIL", "shown" to "LLJJJJ",
+        "nodeOf" to "Ua3", "container" to "LL", "current" to "LLJJJIL", "shown" to "LLJJJJ",
         "dispatch" to "LJJIFFI", "visibleListeners" to "LLJJJJJIL", "switchListeners" to "LLJJJJLIIL",
-        "hoxOf" to "lb3", "containerTagOf" to "sb3", "panel" to "LLJJJJJIL",
+        "hoxOf" to "Oa3", "containerTagOf" to "Va3", "panel" to "LLJJJJJIL",
     )
 
     /** Each stub as the extension declares it: parameter types, then the return type. */

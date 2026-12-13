@@ -71,7 +71,7 @@ public class TapThroughControlsTest {
         VideoOverlayHider.resolveForTests("48.2.1:dcc", FRAME_ID);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", COVER_ID);
         VideoOverlayHider.resolveForTests("48.2.1:mxf", SEARCH_ID);
-        VideoOverlayHider.resolveForTests("48.2.1:v4p", PHOTO_EXIT_ID);
+        VideoOverlayHider.resolveForTests("48.2.1:wfq", PHOTO_EXIT_ID);
         Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(false);
         overlays = SettingsStatus.videoOverlaysEnabled;
         SettingsStatus.videoOverlaysEnabled = true;
@@ -91,7 +91,7 @@ public class TapThroughControlsTest {
         VideoOverlayHider.resolveForTests("48.2.1:dcc", 0);
         VideoOverlayHider.resolveForTests("videomusiccoverblock", 0);
         VideoOverlayHider.resolveForTests("48.2.1:mxf", 0);
-        VideoOverlayHider.resolveForTests("48.2.1:v4p", 0);
+        VideoOverlayHider.resolveForTests("48.2.1:wfq", 0);
         ClearDisplayShownControls.resetForTests();
     }
 

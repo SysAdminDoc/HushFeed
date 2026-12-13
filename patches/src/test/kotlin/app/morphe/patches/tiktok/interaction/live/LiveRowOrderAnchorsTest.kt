@@ -97,7 +97,10 @@ class LiveRowOrderAnchorsTest {
             val mutable = MutableMethod(handler)
             mutable.hookRowOrderPage(getter)
             val hooked = mutable.implementation!!.instructions.toList()
-            val p0 = handler.implementation!!.registerCount - handler.parameterTypes.size
+            // 48.2.1's handler takes a long, which holds two registers.
+            val parameterRegisters = (if (AccessFlags.STATIC.isSet(handler.accessFlags)) 0 else 1) +
+                handler.parameterTypes.sumOf { if (it.toString() == "J" || it.toString() == "D") 2 else 1 }
+            val p0 = handler.implementation!!.registerCount - parameterRegisters
             val call = hooked[4]
             assertEquals(Opcode.INVOKE_STATIC, call.opcode)
             val reference = call.getReference<MethodReference>()!!

@@ -28,8 +28,8 @@ import org.junit.Test
  * <p>Each fingerprint takes one method, and the shape checks the patch makes before writing
  * anything pass on it: the name setter hands its parameter straight to the name view and falls
  * from that write straight into its return, where the name's color goes on, the reply
- * label has one write whose text register is free after it, and the time row has the two time
- * writes the cell's layouts use. None of the three is the cell's bind, the method Comment
+ * label has one write whose text register is free after it, and the time row has its time write
+ * (one on 48.2.1, one per layout before). None of the three is the cell's bind, the method Comment
  * translation and Comment tools hook, so the patches edit different methods and the order they
  * are applied in can't matter. A cell that overrides the name setter or the time row still runs
  * the cell's own, so the hooks reach the reply cells too.
@@ -80,8 +80,9 @@ class CommenterDetailsAnchorsTest {
             assertEquals("$version: the time fingerprint takes ${times.map(::label)}", 1, times.size)
             val time = times.single()
             val timeSites = time.commentTimeSites(cell.commentGetter())
-            assertEquals("$version: time writes $timeSites", 2, timeSites.size)
-            assertEquals("$version: two time writes share a setText", 2, timeSites.map { it.writeIndex }.toSet().size)
+            // 48.2.1's time row writes the time in one place; 48.1.3 wrote it in two, one per layout.
+            assertEquals("$version: time writes $timeSites", 1, timeSites.size)
+            assertEquals("$version: two time writes share a setText", timeSites.size, timeSites.map { it.writeIndex }.toSet().size)
             assertTrue("$version: the comment would land on a time view",
                 timeSites.none { it.commentRegister == it.viewRegister })
 

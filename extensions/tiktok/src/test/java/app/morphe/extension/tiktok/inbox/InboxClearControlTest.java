@@ -37,8 +37,8 @@ import org.robolectric.shadows.ShadowToast;
 @Config(sdk = 28, qualifiers = "en")
 @LooperMode(LooperMode.Mode.PAUSED)
 public class InboxClearControlTest {
-    private static final String[] RESOURCE_NAMES = {"48.2.1:q42", "48.2.1:l9s", "48.2.1:q8r", "48.2.1:u96", "48.2.1:hiz",
-            "48.2.1:yaf", "user_name", "48.2.1:wfy", "48.2.1:dcz", "48.2.1:xkm", "48.2.1:h0v", "48.2.1:m7l", "48.2.1:l9u"};
+    private static final String[] RESOURCE_NAMES = {"48.2.1:q42", "48.2.1:mmp", "48.2.1:rjq", "48.2.1:vk4", "48.2.1:hiz",
+            "48.2.1:yaf", "user_name", "48.2.1:wfy", "48.2.1:dcz", "48.2.1:xkm", "48.2.1:h0v", "48.2.1:m7l", "48.2.1:mky"};
     private ActivityController<Activity> owner;
     private Activity activity;
     private LinearLayout rows;
@@ -481,14 +481,14 @@ public class InboxClearControlTest {
         tab.setSelected(true);
         root.addView(tab, new LinearLayout.LayoutParams(-1, 48));
         rows = new LinearLayout(activity);
-        rows.setId(id("48.2.1:l9s"));
+        rows.setId(id("48.2.1:mmp"));
         rows.setOrientation(LinearLayout.VERTICAL);
         root.addView(rows, new LinearLayout.LayoutParams(-1, -1));
         header = new RecordingHeader(activity);
-        header.setId(id("48.2.1:q8r"));
+        header.setId(id("48.2.1:rjq"));
         header.setOrientation(LinearLayout.HORIZONTAL);
         TextView title = new TextView(activity);
-        title.setId(id("48.2.1:u96"));
+        title.setId(id("48.2.1:vk4"));
         title.setText("Suggested accounts");
         title.setTextColor(Color.WHITE);
         LinearLayout nativeTitle = new LinearLayout(activity);

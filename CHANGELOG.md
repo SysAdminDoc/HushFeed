@@ -55,6 +55,7 @@ Every Hushfeed release, newest first.
 * After you pick a comment sort like Most recent or With media, the longer title and its sort arrow no longer slide under the expand button in the comments. The arrow stays where you can tap it, so you can open the sort menu again and switch back (#449).
 * With `Search in Add to collection` on, the first collection no longer sits under the search field when the sheet opens. The rows stayed under it until the keyboard came up and went away again (#623).
 * `Haptics on the tabs` ticks on a tap with the phone's animations turned off. A tap from a video tab to Profile or Inbox moved the lens there without a tick, since nothing slid across the tabs (#660).
+* `Blur the video behind the bar` blurs the caption, the sound name and other text under the bar along with the video. The pill used to cover that text with the blurred video alone, so it was cut off at the pill's edge (#573).
 
 ## 0.88.0 (2026-12-12)
 

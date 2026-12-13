@@ -521,6 +521,90 @@ public class GlassVideoBlurTest {
         }
     }
 
+    /**
+     * The caption, sound line and shade TikTok lays over the video's bottom are views drawn
+     * before the bar. The pill drew the blurred video over them, so text running under the bar
+     * vanished at the pill's edge instead of blurring with the video (#573). The views under the
+     * pill are drawn into its strip now, each where it shows in the window, in the order the
+     * window draws them; the bar's own tabs, anything drawn over the bar, anything away from the
+     * pill and the video's own surface stay out.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void theViewsUnderThePillAreDrawnIntoItsStripWhereTheyShow() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            View banner = new View(activity);
+            banner.setBackgroundColor(Color.GREEN);
+            root.addView(banner, new FrameLayout.LayoutParams(WIDTH, 100));
+            FrameLayout feed = new FrameLayout(activity);
+            feed.addView(new android.view.SurfaceView(activity), new FrameLayout.LayoutParams(WIDTH, 2400));
+            View caption = new View(activity);
+            caption.setBackgroundColor(Color.RED);
+            FrameLayout.LayoutParams under = new FrameLayout.LayoutParams(400, 60);
+            under.leftMargin = 100;
+            under.topMargin = 2300;
+            feed.addView(caption, under);
+            root.addView(feed, new FrameLayout.LayoutParams(WIDTH, 2400));
+            View gone = new View(activity);
+            gone.setVisibility(View.GONE);
+            root.addView(gone, new FrameLayout.LayoutParams(WIDTH, 2400));
+            View raised = new View(activity);
+            raised.setElevation(10f);
+            root.addView(raised, new FrameLayout.LayoutParams(WIDTH, 2400));
+
+            FrameLayout tabs = new FrameLayout(activity);
+            FrameLayout.LayoutParams bottom = new FrameLayout.LayoutParams(WIDTH, HEIGHT);
+            bottom.topMargin = 2400 - HEIGHT;
+            View shade = new View(activity);
+            shade.setBackgroundColor(Color.BLACK);
+            FrameLayout.LayoutParams right = new FrameLayout.LayoutParams(WIDTH - 600, HEIGHT);
+            right.leftMargin = 600;
+            tabs.addView(shade, right);
+            FrameLayout bar = new Bar(activity);
+            View homeTab = new View(activity);
+            homeTab.setBackgroundColor(Color.BLUE);
+            bar.addView(homeTab, new FrameLayout.LayoutParams(216, HEIGHT));
+            tabs.addView(bar, new FrameLayout.LayoutParams(WIDTH, HEIGHT));
+            root.addView(tabs, bottom);
+            View popup = new View(activity);
+            popup.setBackgroundColor(Color.YELLOW);
+            root.addView(popup, new FrameLayout.LayoutParams(WIDTH, 2400));
+            activity.setContentView(root);
+            root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, WIDTH, 2400);
+
+            // The window's decor puts the content a title bar's height down, so the window
+            // positions below are the root's plus its own offset.
+            int[] origin = new int[2];
+            root.getLocationInWindow(origin);
+            Rect pill = new Rect(54, 10, 1026, 140);
+            android.graphics.Matrix toPill = new android.graphics.Matrix();
+            Rect pillInWindow = new Rect();
+            assertTrue(GlassVideoBlur.windowToPill(bar, pill, toPill, pillInWindow));
+            assertEquals(new Rect(54 + origin[0], 2260 + origin[1], 1026 + origin[0], 2390 + origin[1]), pillInWindow);
+            List<View> behind = GlassVideoBlur.viewsBehind(bar, pillInWindow);
+            assertEquals("the feed, then the shade beside the bar", java.util.Arrays.asList(feed, shade), behind);
+
+            Bitmap strip = Bitmap.createBitmap(pill.width(), pill.height(), Bitmap.Config.ARGB_8888);
+            GlassVideoBlur.drawViews(new Canvas(strip), behind, toPill);
+            // The caption sits at 100 to 500 across and 2300 to 2360 down the root: 46 to 446
+            // and 40 to 100 in the strip. The Home tab over its left end is the bar's own.
+            assertEquals("the caption isn't in the strip", Color.RED, strip.getPixel(250, 70));
+            assertEquals("the bar's own tab went into the strip", Color.RED, strip.getPixel(100, 70));
+            assertEquals("the shade isn't in the strip", Color.BLACK, strip.getPixel(800, 70));
+            assertEquals("past the caption, the video shows", 0, Color.alpha(strip.getPixel(500, 20)));
+
+            // Mid-swipe the feed is lifted, and the caption with it, out from under the pill.
+            feed.setTranslationY(-200f);
+            strip.eraseColor(0);
+            GlassVideoBlur.drawViews(new Canvas(strip), GlassVideoBlur.viewsBehind(bar, pillInWindow), toPill);
+            assertEquals("the caption stayed where it was before the swipe", 0, Color.alpha(strip.getPixel(250, 70)));
+        }
+    }
+
     /** A TextureView player whose picture the test paints: red, with a blue band along its bottom tenth. */
     private static final class Player extends TextureView {
         boolean available = true;

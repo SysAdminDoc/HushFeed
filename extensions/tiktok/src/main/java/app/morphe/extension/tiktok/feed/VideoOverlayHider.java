@@ -813,6 +813,8 @@ public final class VideoOverlayHider {
             // The time over the bar asks the caption for room on the main feed (#173); an opened
             // video's caption already moves with its own bar (see alignBarRows), so none there.
             int roomAbove = detailPager ? 0 : SeekbarTime.roomAbove();
+            // Raise the caption and buttons (#680) lifts them by as much more on the main feed.
+            int raise = detailPager ? 0 : raisePx(activity);
             // Let the music line use the free width (#682).
             boolean wideMusic = MusicLineWidth.wanted();
             wideMusicNow = wideMusic;
@@ -833,7 +835,7 @@ public final class VideoOverlayHider {
                     || !LIVE_CAPTIONS_LIFTED.isEmpty()
                     || fadeLevel != 100 || anchorLevel != 100 || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
                     || !CAPTIONS_LIFTED.isEmpty() || !DISCS_LIFTED.isEmpty() || !RAILS_LIFTED.isEmpty()
-                    || touchScale != 1f || scaledLastPass || roomAbove > 0) {
+                    || touchScale != 1f || scaledLastPass || roomAbove > 0 || raise > 0) {
                 ViewGroup root = activity.findViewById(android.R.id.content);
                 int[] ids = TRAVERSAL.ids;
                 boolean[] hidden = TRAVERSAL.hidden;
@@ -969,7 +971,7 @@ public final class VideoOverlayHider {
                     VideoUnderGestureBar.OPENED.apply(activity, openedBar, openedBar != null);
                     // Before the guard, so it measures the caption where this pass leaves it.
                     liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, rise, roomLayers,
-                            roomAbove);
+                            roomAbove, raise);
                     liftLiveCaptions(activity, root, seeThroughBar, cellId);
                     guardBottomSpacer(hidden, found, TRAVERSAL.selected, seeThroughBar, cellId);
                     gateClearControls(hidden, found, TRAVERSAL.selected, carry);
@@ -987,7 +989,7 @@ public final class VideoOverlayHider {
                     // height low over the tabs until a later layout (#232).
                     if (settleStripColumns(strips) && liftForStrip) {
                         liftWidgetLayers(strips, true, layerId, cellId, infoIds, cardHintId, rise, roomLayers,
-                                roomAbove);
+                                roomAbove, raise);
                     }
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
                     alignBarRows(found, TRAVERSAL.selected, hidden, cellId);
@@ -1825,9 +1827,13 @@ public final class VideoOverlayHider {
      * <p>A video run on under the gesture bar (see {@link VideoUnderGestureBar}) grows every cell in
      * its frame by as much more at the bottom, and each of their layers goes up by that on top of
      * the rest (#408).
+     *
+     * <p>Raise the caption and buttons takes every layer up by [raise] px more, on top of whichever
+     * of those lifts it has (#680), so the user's spacing holds over the strip and the time alike.
      */
     private static void liftWidgetLayers(List<View> strips, boolean liftForStrip, int layerId, int cellId,
-                                         int[] infoIds, int cardHintId, int rise, List<View> roomLayers, int room) {
+                                         int[] infoIds, int cardHintId, int rise, List<View> roomLayers, int room,
+                                         int raise) {
         Map<View, Float> lifts = new HashMap<>();
         if (liftForStrip && layerId != 0 && cellId != 0) {
             for (View strip : strips) {
@@ -1843,10 +1849,10 @@ public final class VideoOverlayHider {
                 }
             }
         }
-        if (room > 0) {
+        if (room > 0 || raise > 0) {
             for (View layer : roomLayers) {
                 Float gained = lifts.get(layer);
-                lifts.put(layer, Math.max(gained == null ? 0f : gained, room));
+                lifts.put(layer, Math.max(gained == null ? 0f : gained, room) + raise);
             }
         }
         if (VideoUnderGestureBar.holdsAny()) {
@@ -1874,6 +1880,12 @@ public final class VideoOverlayHider {
     static float withRise(float gained, float full, int rise) {
         if (rise <= 0 || full <= 0f) return gained;
         return Math.round(gained + rise * Math.min(1f, gained / full));
+    }
+
+    /** Raise the caption and buttons in px on {@code activity}'s screen, 0 while it's off (#680). */
+    static int raisePx(Activity activity) {
+        int dp = Math.min(Settings.FEED_TEXT_RAISE.get(), Settings.FEED_TEXT_RAISE.maximum());
+        return dp <= 0 ? 0 : Math.round(dp * activity.getResources().getDisplayMetrics().density);
     }
 
     /** The main feed's bottom tabs under {@code root}, null where this build has none. */

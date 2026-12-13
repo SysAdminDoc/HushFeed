@@ -4023,3 +4023,7 @@ How much of the screen the comment sheet opens at. Open the comments at full hei
 Let the music line use the free width	Lascia che la riga della musica usi la larghezza libera
 # context: Feed screen page: note under 'Let the music line use the free width' (#682). TikTok gives the line a fixed shorter width of its own
 The track name runs on across the room beside the caption before it's cut off, rather than stopping at TikTok's shorter width.	Il nome del brano continua nello spazio accanto alla descrizione prima di essere tagliato, invece di fermarsi alla larghezza più corta di TikTok.
+# context: Feed screen page, Video info section: a number in dp that moves the caption, music line and the buttons on the right of the video up, away from the progress bar and the bottom tabs (#680)
+Raise the caption and buttons	Alza la descrizione e i pulsanti
+# context: Feed screen page: note under 'Raise the caption and buttons' (#680). dp is the unit the number is in; videos opened from a profile or search results aren't moved
+Lifts the caption, the music line and the buttons on the right this many dp on the main feed, away from the progress bar and the tabs. Videos you open from a profile or search keep their spot.	Alza la descrizione, la riga della musica e i pulsanti a destra di questi dp nel feed principale, lontano dalla barra di avanzamento e dalle schede. I video che apri da un profilo o dalla ricerca restano al loro posto.

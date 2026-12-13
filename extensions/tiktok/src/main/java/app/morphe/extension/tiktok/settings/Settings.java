@@ -1603,6 +1603,9 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_FEED_MUSIC = new BooleanSetting("hide_feed_music", FALSE);
     /** The music line runs on across the free width instead of TikTok's fixed one (#682). */
     public static final BooleanSetting WIDE_FEED_MUSIC = new BooleanSetting("wide_feed_music", FALSE);
+    /** Lifts the caption, the music line and the buttons beside them on the main feed, in dp (#680). */
+    public static final IntegerSetting FEED_TEXT_RAISE =
+            new IntegerSetting("feed_text_raise_dp", 0).withRange(0, 64);
     public static final BooleanSetting HIDE_FEED_ACTION_BAR = new BooleanSetting("hide_feed_action_bar", FALSE);
     public static final BooleanSetting HIDE_FEED_SURVEYS = new BooleanSetting("hide_feed_surveys", FALSE);
     /** The Footnotes banner TikTok lays over a video that carries a note. */

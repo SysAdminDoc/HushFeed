@@ -576,6 +576,7 @@
       "hide_feed_caption",
       "hide_feed_music",
       "wide_feed_music",
+      "feed_text_raise_dp",
       "hide_feed_action_bar",
       "hide_feed_surveys",
       "hide_footnotes",
@@ -2477,6 +2478,14 @@
       "key": "feed_text_color",
       "type": "string",
       "default": "off"
+    },
+    "feed_text_raise_dp": {
+      "field": "FEED_TEXT_RAISE",
+      "key": "feed_text_raise_dp",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 64
     },
     "fill_video_to_screen": {
       "field": "FILL_VIDEO_TO_SCREEN",

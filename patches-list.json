@@ -7666,6 +7666,15 @@
           "values": null
         },
         {
+          "key": "feed_text_raise_dp",
+          "title": "Default: feed text raise dp",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
           "key": "hide_feed_action_bar",
           "title": "Default: hide feed action bar",
           "description": null,

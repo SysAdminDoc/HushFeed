@@ -4023,3 +4023,7 @@ How much of the screen the comment sheet opens at. Open the comments at full hei
 Let the music line use the free width	Müzik satırı boş genişliği kullansın
 # context: Feed screen page: note under 'Let the music line use the free width' (#682). TikTok gives the line a fixed shorter width of its own
 The track name runs on across the room beside the caption before it's cut off, rather than stopping at TikTok's shorter width.	Parça adı kesilmeden önce açıklamanın yanındaki boş alan boyunca devam eder, TikTok'un daha kısa genişliğinde durmaz.
+# context: Feed screen page, Video info section: a number in dp that moves the caption, music line and the buttons on the right of the video up, away from the progress bar and the bottom tabs (#680)
+Raise the caption and buttons	Açıklamayı ve düğmeleri yukarı al
+# context: Feed screen page: note under 'Raise the caption and buttons' (#680). dp is the unit the number is in; videos opened from a profile or search results aren't moved
+Lifts the caption, the music line and the buttons on the right this many dp on the main feed, away from the progress bar and the tabs. Videos you open from a profile or search keep their spot.	Ana akışta açıklamayı, müzik satırını ve sağdaki düğmeleri bu kadar dp yukarı alır, ilerleme çubuğundan ve sekmelerden uzaklaştırır. Bir profilden veya aramadan açtığın videolar yerinde kalır.

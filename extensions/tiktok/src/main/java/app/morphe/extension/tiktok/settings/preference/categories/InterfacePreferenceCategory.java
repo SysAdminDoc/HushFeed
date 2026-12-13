@@ -652,6 +652,9 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "The track name runs on across the room beside the caption before it's cut off, rather than stopping at TikTok's shorter width.",
                     Settings.WIDE_FEED_MUSIC
             ));
+            addPreference(new NumberInputPreference(context, "Raise the caption and buttons",
+                    "Lifts the caption, the music line and the buttons on the right this many dp on the main feed, away from the progress bar and the tabs. Videos you open from a profile or search keep their spot.",
+                    Settings.FEED_TEXT_RAISE, "%1$s dp", "%1$s dp").zeroMeans("Off"));
         }
     }
 

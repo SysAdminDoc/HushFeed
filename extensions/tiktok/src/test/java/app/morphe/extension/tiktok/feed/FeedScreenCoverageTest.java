@@ -240,6 +240,8 @@ public class FeedScreenCoverageTest {
         put("hide_feed_music", YES, YES, NONE);
         // The music line's slot is in every cell the overlay walk reaches, in both windows (#682).
         put("wide_feed_music", YES, YES, NONE);
+        // The raise joins the time's room, which the main feed alone asks for (#680).
+        put("feed_text_raise_dp", YES, Reach.NO, NONE, "Videos you open from a profile or search keep their spot.");
 
         // Around the video. The LIVE button and the side menu button are the home toolbar's,
         // which an opened video doesn't have.

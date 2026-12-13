@@ -250,6 +250,12 @@ public final class CommentTools {
     /** One log line for a cell with no thumbs down, not a verdict on the build. */
     private static boolean warnedNoDislikeControl;
     private static final String[] DISLIKE_ICON_IDS = {"48.2.1:o14"};
+    /**
+     * The share arrow in the thumbs down's own box (#667). TikTok shows one of three icons there by
+     * alpha: this arrow where the App AB gate comment_share_expose_revamp is 1 or more (and its tap
+     * shares), the thumbs down where it's 0, the filled thumbs down on a comment you disliked.
+     */
+    private static final String[] SLOT_SHARE_ICON_IDS = {"48.2.1:nx1"};
     private static final String[] LIKE_COUNT_IDS = {"tv_like_count"};
     /**
      * The box holding the heart and the count beside it (#622). The thumbs down sits in a box of its
@@ -290,11 +296,17 @@ public final class CommentTools {
         final int iconImportance;
         final android.graphics.ColorFilter iconFilter;
         final android.graphics.drawable.Drawable iconDrawable;
+        final View shareIcon;
+        final android.graphics.ColorFilter shareIconFilter;
+        final android.graphics.drawable.Drawable shareIconDrawable;
         final float cellAlpha;
 
-        ControlState(View button, View icon, View cell) {
+        ControlState(View button, View icon, View shareIcon, View cell) {
             this.button = button;
             this.icon = icon;
+            this.shareIcon = shareIcon;
+            this.shareIconFilter = shareIcon instanceof ImageView ? ((ImageView) shareIcon).getColorFilter() : null;
+            this.shareIconDrawable = shareIcon instanceof ImageView ? ((ImageView) shareIcon).getDrawable() : null;
             this.cell = cell;
             this.buttonClickable = button != null && button.isClickable();
             this.description = button == null ? null : button.getContentDescription();
@@ -382,8 +394,13 @@ public final class CommentTools {
         return Settings.HIDE_COMMENT_LIKE_BUTTON.get();
     }
 
+    /**
+     * Where TikTok puts its share arrow in the thumbs down's box (#667), Dislike is in the
+     * long-press menu and the box is Share, so Hide the thumbs down leaves it.
+     */
     private static boolean hidesThumbsDown() {
-        return Settings.HIDE_COMMENT_DISLIKE.get() && !Settings.BLOCK_FROM_COMMENT.get();
+        return Settings.HIDE_COMMENT_DISLIKE.get() && !Settings.BLOCK_FROM_COMMENT.get()
+                && !ShareAnyComment.shareButtonBesideHeart();
     }
 
     private static boolean hidesAvatars() {
@@ -609,7 +626,7 @@ public final class CommentTools {
             // A press taken while this row held a different comment must not be released onto
             // the account that just arrived in it.
             View icon = commentControl(cell, DISLIKE_ICON_IDS);
-            rememberBeforeTakeover(cell, button, icon);
+            rememberBeforeTakeover(cell, button, icon, commentControl(cell, SLOT_SHARE_ICON_IDS));
             wireBlockControl(button, icon);
             if (holdsAnotherComment) {
                 // Forget the old comment, but keep ownership of its unfinished press even
@@ -682,11 +699,11 @@ public final class CommentTools {
     }
 
     /** Records what the takeover is about to overwrite, the first time it touches a control. */
-    private static void rememberBeforeTakeover(View cell, View button, View icon) {
+    private static void rememberBeforeTakeover(View cell, View button, View icon, View shareIcon) {
         if (button == null) return;
         ControlTouchListener listener = control(button);
         if (listener.state != null) return;
-        ControlState state = new ControlState(button, icon, cell);
+        ControlState state = new ControlState(button, icon, shareIcon, cell);
         listener.state = state;
         if (icon != null) control(icon).state = state;
     }
@@ -733,6 +750,13 @@ public final class CommentTools {
                 }
                 image.setColorFilter(state.iconFilter);
             }
+        }
+        if (state.shareIcon instanceof ImageView) {
+            ImageView image = (ImageView) state.shareIcon;
+            if (image.getDrawable() instanceof BlockGlyphDrawable) {
+                image.setImageDrawable(state.shareIconDrawable);
+            }
+            image.setColorFilter(state.shareIconFilter);
         }
         View cell = state.cell;
         if (cell != null && cell.getAlpha() != state.cellAlpha) cell.setAlpha(state.cellAlpha);
@@ -913,23 +937,29 @@ public final class CommentTools {
         // only sign an account was blocked, which a screen reader cannot see at all.
         describeBlockControl(commentControl(cell, DISLIKE_BUTTON_IDS), blocked);
 
-        View icon = commentControl(cell, DISLIKE_ICON_IDS);
-        if (icon instanceof ImageView) {
-            ImageView image = (ImageView) icon;
-            // A control that blocks an account in one tap looked exactly like TikTok's thumbs
-            // down, so the only thing telling a reader what the tap would do was having read
-            // the setting. The tint said "blocked" once it was too late. While the takeover
-            // holds the control it draws the block symbol instead, and the native drawable
-            // goes back the moment the control is handed over.
-            if (!(image.getDrawable() instanceof BlockGlyphDrawable)) {
-                image.setImageDrawable(new BlockGlyphDrawable(
-                        glyphColour(cell, image.getContext()), SettingsUi.dp(image.getContext(), 2)));
-            }
-            if (blocked) {
-                image.setColorFilter(BLOCKED_TINT, PorterDuff.Mode.SRC_IN);
-            } else {
-                image.clearColorFilter();
-            }
+        // A control that blocks an account in one tap looked exactly like TikTok's thumbs
+        // down, so the only thing telling a reader what the tap would do was having read
+        // the setting. The tint said "blocked" once it was too late. While the takeover
+        // holds the control it draws the block symbol instead, and the native drawable
+        // goes back the moment the control is handed over.
+        drawBlockGlyph(cell, commentControl(cell, DISLIKE_ICON_IDS), blocked);
+        // #667: where TikTok shows its share arrow in that box, the arrow is the icon on screen
+        // and the thumbs down sits at alpha 0, so a share arrow blocked the commenter. The arrow
+        // draws the block symbol too. TikTok swaps the two by alpha, never by drawable.
+        drawBlockGlyph(cell, commentControl(cell, SLOT_SHARE_ICON_IDS), blocked);
+    }
+
+    private static void drawBlockGlyph(View cell, View icon, boolean blocked) {
+        if (!(icon instanceof ImageView)) return;
+        ImageView image = (ImageView) icon;
+        if (!(image.getDrawable() instanceof BlockGlyphDrawable)) {
+            image.setImageDrawable(new BlockGlyphDrawable(
+                    glyphColour(cell, image.getContext()), SettingsUi.dp(image.getContext(), 2)));
+        }
+        if (blocked) {
+            image.setColorFilter(BLOCKED_TINT, PorterDuff.Mode.SRC_IN);
+        } else {
+            image.clearColorFilter();
         }
     }
 

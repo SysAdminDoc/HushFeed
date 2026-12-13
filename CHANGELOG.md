@@ -20,6 +20,8 @@ Every Hushfeed release, newest first.
 * While Hushfeed records a LIVE in the small window, the window's menu button turns into a white circle with its three dots cut out, and it goes back to plain dots after Stop. The dots were meant to turn red, but Android draws every button in the small window white, so a recording window looked like any other (#413).
 * `Hide stories from accounts you don't follow` covers the full-screen story viewer on TikTok 48.2.1 now. The circles were gone from the tray, but swiping through stories still landed on the ones from people you don't follow, because this TikTok puts the viewer's pages together a different way. A story you open from someone's profile still plays (#449).
 * With `LIVE time and viewers in the small window` on, the viewer count in a LIVE's small window keeps up with the room now. It stayed at the number the room had when it loaded. The count comes from TikTok's own counter in the room, so it needs `LIVE controls` patched, and a LIVE you watch with `Watch LIVEs unseen` keeps the number it loaded with, because Hushfeed doesn't ask TikTok about a room you're watching unseen (#413).
+* `Hide the thumbs down on comments` leaves the share arrow beside a comment's heart alone. Where TikTok puts Share in that spot, and with `Share any comment` on, Dislike moves into the menu you get by holding a comment, but the switch hid the spot anyway and Share went with it (#667).
+* With `Thumbs down blocks the commenter` on, the spot beside a comment's heart shows the block symbol even where TikTok puts its share arrow there. The arrow kept showing, so a tap on what looked like Share blocked the commenter (#667).
 
 ### Build
 

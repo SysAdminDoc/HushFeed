@@ -111,6 +111,26 @@ public class CommentRowControlsTest {
     }
 
     /**
+     * #667: where TikTok's comment_share_expose_revamp gate is on, its own or Share any comment's,
+     * the thumbs down's box holds the share arrow and Dislike is in the long-press menu. Hide the
+     * thumbs down took the box anyway, and with it the Share that Share any comment brought back.
+     */
+    @Test public void hideTheThumbsDownLeavesTheBoxWhereTikTokPutShareInIt() {
+        Settings.HIDE_COMMENT_DISLIKE.save(true);
+        try {
+            ShareAnyComment.shareGate("comment_share_expose_revamp", 1);
+            bind();
+            assertEquals("the share arrow went with the thumbs down", View.VISIBLE, thumbsDown.getVisibility());
+
+            ShareAnyComment.shareGate("comment_share_expose_revamp", 0);
+            bind();
+            assertEquals("a thumbs down still goes", View.GONE, thumbsDown.getVisibility());
+        } finally {
+            ShareAnyComment.shareGate("comment_share_expose_revamp", 0);
+        }
+    }
+
+    /**
      * #622: the heart's box, which holds the count too, goes with its own switch. The thumbs down
      * sits in a box of its own and stays, and a heart TikTok shows again goes before the next frame.
      */

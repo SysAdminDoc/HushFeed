@@ -619,16 +619,23 @@ internal object ProfileTabSwitcherFingerprint : Fingerprint(
 )
 
 /**
- * TikTok's switch_account_gesture experiment, the one `()Z` reader of it. The bottom bar asks it
- * before it puts the hold that posts Profile's tag on the tab, and [ProfileTabSwitcherFingerprint]'s
- * handler asks it again before the sheet. It answers no on some accounts, so holding Profile does
- * nothing there (#388).
+ * TikTok's switch_account_gesture experiment, the `()Z` reader that says yes for any group. The
+ * bottom bar asks it before it puts the hold that posts Profile's tag on the tab, and
+ * [ProfileTabSwitcherFingerprint]'s handler asks it again before the sheet. It answers no on some
+ * accounts, so holding Profile does nothing there (#388). 48.2.1 added a second `()Z` reader that
+ * says yes for group two only, by comparing the group with 2; neither the hold nor the handler
+ * asks that one, so a reader that compares the group with another value is left alone.
  */
 internal object SwitchAccountGestureFingerprint : Fingerprint(
     returnType = "Z",
     parameters = listOf(),
     strings = listOf("switch_account_gesture"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.none { it.opcode in GROUP_COMPARES } == true
+    },
 )
+
+private val GROUP_COMPARES = setOf(Opcode.IF_EQ, Opcode.IF_NE, Opcode.IF_LT, Opcode.IF_GE, Opcode.IF_GT, Opcode.IF_LE)
 
 internal const val HOME_VIEW_PAGER_ASSEM = "Lcom/ss/android/ugc/aweme/main/assems/mainfragment/HomeViewPagerAssem;"
 internal const val HOME_PAGE_EX_SERVICE = "Lcom/ss/android/ugc/aweme/homepage/IHomePageExService;"

@@ -379,6 +379,9 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
         addPreference(new RangeValuePreference(context, "LIVE followers range",
                 "Show only LIVEs from creators with this many followers.",
                 Settings.LIVE_MIN_MAX_FOLLOWERS));
+        addPreference(new RangeValuePreference(context, "Minutes a LIVE has been on",
+                "Show only LIVEs that started this many minutes ago.",
+                Settings.LIVE_MIN_MAX_MINUTES));
     }
 
     private void addSeenVideoRules(Context context) {

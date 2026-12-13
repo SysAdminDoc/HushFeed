@@ -1869,6 +1869,8 @@ Show how many were filtered,Hiển thị số lượng mục đã bị lọc
 Show last report,Hiển thị báo cáo gần nhất
 "Show likes, comments, shares and saves as a percentage of views, next to the creator's name and after the view count on profile grids.","Hiển thị lượt thích, bình luận, chia sẻ và lưu dưới dạng tỷ lệ phần trăm so với lượt xem, nằm bên cạnh tên nhà sáng tạo và sau số lượt xem trên lưới trang cá nhân."
 Show only LIVEs from creators with this many followers.,Chỉ hiển thị các buổi LIVE từ nhà sáng tạo có số lượng người theo dõi từ mức này.
+Minutes a LIVE has been on,Số phút LIVE đã phát
+Show only LIVEs that started this many minutes ago.,Chỉ hiển thị các buổi LIVE đã bắt đầu được số phút này.
 Show only LIVEs with this many people watching.,Chỉ hiển thị các buổi LIVE có số người xem từ mức này.
 Show only mutual friends on the Friends tab,Chỉ hiển thị bạn bè chung trên thẻ Bạn bè
 Show only videos with this many comments.,Chỉ hiển thị các video có số lượng bình luận từ mức này.

@@ -382,6 +382,7 @@
       "live_hidden_categories",
       "live_min_max_viewers",
       "live_min_max_followers",
+      "live_min_max_minutes",
       "hide_ai_cast"
     ],
     "Feed tab navigation": [
@@ -4192,6 +4193,12 @@
     "live_min_max_followers": {
       "field": "LIVE_MIN_MAX_FOLLOWERS",
       "key": "live_min_max_followers",
+      "type": "string",
+      "default": "0-9223372036854775807"
+    },
+    "live_min_max_minutes": {
+      "field": "LIVE_MIN_MAX_MINUTES",
+      "key": "live_min_max_minutes",
       "type": "string",
       "default": "0-9223372036854775807"
     },

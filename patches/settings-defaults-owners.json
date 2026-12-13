@@ -378,6 +378,7 @@
       "LIVE_HIDDEN_CATEGORIES",
       "LIVE_MIN_MAX_VIEWERS",
       "LIVE_MIN_MAX_FOLLOWERS",
+      "LIVE_MIN_MAX_MINUTES",
       "HIDE_AI_CAST"
     ],
     "Feed tab navigation": [

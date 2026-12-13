@@ -1715,6 +1715,8 @@ LIVE viewers range	LIVE izləyici aralığı
 Show only LIVEs with this many people watching.	Yalnız bu qədər adamın izlədiyi LIVE-ları göstərin.
 LIVE followers range	LIVE izləyən aralığı
 Show only LIVEs from creators with this many followers.	Yalnız bu qədər izləyicisi olan yaradıcıların LIVE-larını göstərin.
+Minutes a LIVE has been on	LIVE-ın davam etdiyi dəqiqələr
+Show only LIVEs that started this many minutes ago.	Yalnız bu qədər dəqiqə əvvəl başlamış LIVE-ları göstərin.
 Hide the comment bar on opened videos	Açılmış videolarda şərh panelini gizlədin
 Hide the Clear display controls	Təmiz ekran idarəetmələrini gizlədin
 Keep the progress bar	Gedişat zolağını saxlayın

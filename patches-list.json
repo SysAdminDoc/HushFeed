@@ -5045,6 +5045,15 @@
           "values": null
         },
         {
+          "key": "live_min_max_minutes",
+          "title": "Default: live min max minutes",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "0-9223372036854775807",
+          "values": null
+        },
+        {
           "key": "hide_ai_cast",
           "title": "Default: hide ai cast",
           "description": null,

@@ -1853,6 +1853,8 @@ LIVE viewers range	Диапазон зрителей LIVE
 Show only LIVEs with this many people watching.	Показывать только трансляции с таким количеством зрителей.
 LIVE followers range	Диапазон подписчиков авторов LIVE
 Show only LIVEs from creators with this many followers.	Показывать только трансляции авторов с таким количеством подписчиков.
+Minutes a LIVE has been on	Сколько минут идёт LIVE
+Show only LIVEs that started this many minutes ago.	Показывать только трансляции, которые начались столько минут назад.
 Hide the comment bar on opened videos	Скрывать строку комментария в открытых видео
 Hide the Clear display controls	Скрывать кнопки чистого вида
 Keep the progress bar	Оставить полосу прогресса

@@ -1715,6 +1715,8 @@ LIVE viewers range	CANLI izleyici aralığı
 Show only LIVEs with this many people watching.	Yalnızca bu kadar izleyicisi olan CANLI yayınları göster.
 LIVE followers range	CANLI takipçi aralığı
 Show only LIVEs from creators with this many followers.	Yalnızca bu kadar takipçisi olan içerik üreticilerinin CANLI yayınlarını göster.
+Minutes a LIVE has been on	CANLI yayının süresi (dakika)
+Show only LIVEs that started this many minutes ago.	Yalnızca bu kadar dakika önce başlamış CANLI yayınları göster.
 Hide the comment bar on opened videos	Açılan videolarda yorum çubuğunu gizle
 Hide the Clear display controls	Temiz ekran kontrollerini gizle
 Keep the progress bar	İlerleme çubuğunu koru

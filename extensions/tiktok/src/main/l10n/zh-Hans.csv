@@ -1682,6 +1682,8 @@ Show how many were filtered,显示过滤了多少个
 Show last report,显示上次报告
 "Show likes, comments, shares and saves as a percentage of views, next to the creator's name and after the view count on profile grids.",在创建者姓名旁边以及个人资料网格上的观看次数之后，以观看次数的百分比形式显示点赞、评论、分享和保存.
 Show only LIVEs from creators with this many followers.,仅显示拥有这么多关注者的创作者的直播.
+Minutes a LIVE has been on,直播已开始的分钟数
+Show only LIVEs that started this many minutes ago.,仅显示已开始这么多分钟的直播.
 Show only LIVEs with this many people watching.,仅显示有这么多人观看的直播.
 Show only mutual friends on the Friends tab,在“好友”选项卡上仅显示共同好友
 Show only videos with this many comments.,仅显示具有这么多评论的视频.

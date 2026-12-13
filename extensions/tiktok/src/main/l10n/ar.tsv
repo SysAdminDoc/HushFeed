@@ -1902,6 +1902,8 @@ LIVE viewers range	نطاق مشاهدي LIVE
 Show only LIVEs with this many people watching.	إظهار بثوث LIVE التي يشاهدها هذا العدد من الأشخاص فقط.
 LIVE followers range	نطاق متابعي LIVE
 Show only LIVEs from creators with this many followers.	إظهار بثوث LIVE فقط من منشئي محتوى لديهم هذا العدد من المتابعين.
+Minutes a LIVE has been on	دقائق بث LIVE منذ بدايته
+Show only LIVEs that started this many minutes ago.	إظهار بثوث LIVE التي بدأت قبل هذا العدد من الدقائق فقط.
 Hide the comment bar on opened videos	إخفاء شريط التعليقات في الفيديوهات المفتوحة
 Hide the Clear display controls	إخفاء عناصر التحكم في عرض نظيف
 Keep the progress bar	الإبقاء على شريط التقدم

@@ -117,6 +117,7 @@ public class LiveFeedFilterTest {
         Settings.LIVE_HIDDEN_CATEGORIES.save("");
         Settings.LIVE_MIN_MAX_VIEWERS.save(ANY);
         Settings.LIVE_MIN_MAX_FOLLOWERS.save(ANY);
+        Settings.LIVE_MIN_MAX_MINUTES.save(ANY);
         Settings.BLOCKED_CREATORS.save("");
         Settings.LOCAL_HIDDEN_CREATORS.save("");
         Settings.BLOCKED_CAPTION_WORDS.save("");
@@ -370,5 +371,46 @@ public class LiveFeedFilterTest {
         assertTrue(report, report.contains("LIVE rows outside the feed (Following, Inbox, pushes), blocked creators only: 1"));
         assertTrue(report, report.contains("Rooms checked: 4, hidden: 2"));
         assertTrue(report, report.contains("Hidden by rule: gaming 1, shopping 1"));
+    }
+
+    /** A LIVE room ID made at {@code ms}: the time it was made, in seconds, in its top 32 bits. */
+    private static long idMadeAt(long ms) {
+        return ((ms / 1000) << 32) | 4242;
+    }
+
+    /**
+     * #57: the LIVE feed sends each room's start time as 0, so how long a LIVE had been on was
+     * out of reach. A room's ID carries the time the room was made, the way the host's pill over
+     * a LIVE watched unseen reads it, so the range applies to that. A room whose ID says nothing
+     * is kept, the way a count TikTok didn't send is.
+     */
+    @Test
+    public void minutesLiveComeFromTheRoomsIdAndAnUnknownKeepsTheRoom() {
+        long now = System.currentTimeMillis();
+        Room fresh = room("fresh");
+        fresh.id = idMadeAt(now - 5 * 60_000L);
+        Room hourOld = room("hourOld");
+        hourOld.id = idMadeAt(now - 65 * 60_000L);
+        Room unknown = room("unknown");
+        assertEquals(5, LiveFeedFilter.LiveRoom.of(fresh, now).minutesLive);
+        assertEquals(65, LiveFeedFilter.LiveRoom.of(hourOld, now).minutesLive);
+        assertEquals(-1, LiveFeedFilter.LiveRoom.of(unknown, now).minutesLive);
+
+        List<Object> items = page(fresh, hourOld, unknown);
+        assertSame("the whole range keeps them all", items, LiveFeedFilter.filter(items));
+
+        Settings.LIVE_MIN_MAX_MINUTES.save("10-" + Long.MAX_VALUE);
+        assertEquals(Arrays.asList("hourOld", "unknown"),
+                handles(LiveFeedFilter.filter(page(fresh, hourOld, unknown))));
+
+        Settings.LIVE_MIN_MAX_MINUTES.save("0-30");
+        assertEquals(Arrays.asList("fresh", "unknown"),
+                handles(LiveFeedFilter.filter(page(fresh, hourOld, unknown))));
+
+        // A row outside the feed keeps every rule but a block off.
+        assertEquals(Arrays.asList("fresh", "hourOld", "unknown"),
+                handles(LiveFeedFilter.filter(page(fresh, hourOld, unknown), "following_live_skylight")));
+        String report = String.join("\n", LiveFeedFilter.Report.INSTANCE.lines());
+        assertTrue(report, report.contains("Hidden by rule: minutes live 2"));
     }
 }

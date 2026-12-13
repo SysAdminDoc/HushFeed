@@ -10,6 +10,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.Utils;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.ghostmode.LiveUnseenRoomBar;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -61,6 +62,7 @@ public final class LiveFeedFilter {
     static final String CATEGORY = "hidden category";
     static final String VIEWERS = "viewers";
     static final String FOLLOWERS = "followers";
+    static final String MINUTES_LIVE = "minutes live";
 
     /** The id of TikTok's Gaming LIVE category, the room's hashtag. */
     static final long GAMING_HASHTAG_ID = 5;
@@ -230,6 +232,9 @@ public final class LiveFeedFilter {
         // A count TikTok didn't send keeps the room: an unknown is not a small number.
         if (room.viewers >= 0 && (room.viewers < rules.minViewers || room.viewers > rules.maxViewers)) return VIEWERS;
         if (room.followers >= 0 && (room.followers < rules.minFollowers || room.followers > rules.maxFollowers)) return FOLLOWERS;
+        if (room.minutesLive >= 0 && (room.minutesLive < rules.minMinutes || room.minutesLive > rules.maxMinutes)) {
+            return MINUTES_LIVE;
+        }
         return null;
     }
 
@@ -238,6 +243,7 @@ public final class LiveFeedFilter {
         Logger.printDebug(() -> "LIVE room " + room.id + " @" + room.handle
                 + (reason == null ? " kept" : " hidden: " + reason)
                 + "; viewers " + room.viewers + ", followers " + room.followers
+                + ", minutes live " + (room.minutesLive < 0 ? "unknown" : String.valueOf(room.minutesLive))
                 + ", verified " + (room.verifiedBy == null ? "no" : "by " + room.verifiedBy)
                 + ", gaming " + room.gaming + ", shopping " + room.shopping + ", sponsored " + room.sponsored
                 + ", categories " + room.categories + ", title " + (room.title == null ? "none" : '"' + room.title + '"'));
@@ -256,6 +262,8 @@ public final class LiveFeedFilter {
         long maxViewers = Long.MAX_VALUE;
         long minFollowers;
         long maxFollowers = Long.MAX_VALUE;
+        long minMinutes;
+        long maxMinutes = Long.MAX_VALUE;
 
         static Rules fromSettings() {
             Rules rules = new Rules();
@@ -277,6 +285,9 @@ public final class LiveFeedFilter {
             long[] followers = Utils.parseMinMax(Settings.LIVE_MIN_MAX_FOLLOWERS);
             rules.minFollowers = followers[0];
             rules.maxFollowers = followers[1];
+            long[] minutes = Utils.parseMinMax(Settings.LIVE_MIN_MAX_MINUTES);
+            rules.minMinutes = minutes[0];
+            rules.maxMinutes = minutes[1];
             return rules;
         }
 
@@ -291,14 +302,17 @@ public final class LiveFeedFilter {
         boolean anySubjective() {
             return verified || gaming || !categories.isEmpty()
                     || minViewers > 0 || maxViewers != Long.MAX_VALUE
-                    || minFollowers > 0 || maxFollowers != Long.MAX_VALUE;
+                    || minFollowers > 0 || maxFollowers != Long.MAX_VALUE
+                    || minMinutes > 0 || maxMinutes != Long.MAX_VALUE;
         }
     }
 
     /**
      * What one room says about itself, read once. A count TikTok didn't send is -1. A feed room's
-     * start_time and create_time, and its owner's create_time, all read 0 on 47.0.3, so neither a
-     * running time nor an account age rule would have anything to go on.
+     * start_time and create_time, and its owner's create_time, all read 0 on 47.0.3, so an account
+     * age rule has nothing to go on. How long the room has been on comes from its ID instead,
+     * which carries the time the room was made in its top 32 bits (#57), the way the host's pill
+     * over a LIVE watched unseen times it.
      */
     static final class LiveRoom {
         long id;
@@ -315,16 +329,24 @@ public final class LiveFeedFilter {
         boolean gaming;
         boolean shopping;
         boolean sponsored;
+        /** Whole minutes since the room started, or -1 when neither its start time nor its ID says. */
+        long minutesLive = -1;
 
         String categoryText() {
             return String.join("\n", categories);
         }
 
         static LiveRoom of(Object room) {
+            return of(room, System.currentTimeMillis());
+        }
+
+        static LiveRoom of(Object room, long nowMs) {
             LiveRoom live = new LiveRoom();
             live.id = number(room, "id");
             live.title = text(room, "title");
             live.viewers = number(room, "userCount");
+            long started = LiveUnseenRoomBar.startedAtMs(room, nowMs);
+            if (started > 0 && started <= nowMs) live.minutesLive = (nowMs - started) / 60_000L;
 
             Object owner = Reflect.readField(room, "owner");
             if (owner != null) {

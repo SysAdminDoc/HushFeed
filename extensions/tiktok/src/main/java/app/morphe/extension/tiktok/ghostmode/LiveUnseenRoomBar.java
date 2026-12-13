@@ -648,9 +648,10 @@ public final class LiveUnseenRoomBar {
 
     /**
      * When the LIVE started, in milliseconds, or 0 when nothing says. The room's own start time
-     * first, then the time its ID was made, when that's within the last week.
+     * first, then the time its ID was made, when that's within the last week. The LIVE feed's
+     * filter reads it too (#57). Never throws.
      */
-    static long startedAtMs(Object room, long nowMs) {
+    public static long startedAtMs(Object room, long nowMs) {
         long started = LiveRoomInfo.startedAtMs(room);
         if (started > 0) return started;
         long fromId = AlwaysShowPublishDatePatch.fromId(LiveRecordChip.roomKey(room), nowMs) * 1000L;

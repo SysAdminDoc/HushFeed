@@ -1718,6 +1718,8 @@ LIVE viewers range	Диапазон на зрителите в LIVE
 Show only LIVEs with this many people watching.	Показва само LIVE излъчвания с толкова зрители.
 LIVE followers range	Диапазон на последователите за LIVE
 Show only LIVEs from creators with this many followers.	Показва само LIVE излъчвания от създатели с толкова последователи.
+Minutes a LIVE has been on	Минути, откакто LIVE е започнал
+Show only LIVEs that started this many minutes ago.	Показва само LIVE излъчвания, започнали преди толкова минути.
 Hide the comment bar on opened videos	Скриване на лентата за коментари в отворените видеа
 Hide the Clear display controls	Скриване на контролите на „Изчистен изглед“
 Keep the progress bar	Запазване на лентата за напредъка

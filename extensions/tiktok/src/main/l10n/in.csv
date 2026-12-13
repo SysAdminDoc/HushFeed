@@ -1684,6 +1684,8 @@ LIVE viewers range,Rentang penonton LIVE
 Show only LIVEs with this many people watching.,Hanya tampilkan LIVE dengan jumlah penonton sebanyak ini.
 LIVE followers range,Rentang pengikut LIVE
 Show only LIVEs from creators with this many followers.,Hanya tampilkan LIVE dari kreator dengan jumlah pengikut sebanyak ini.
+Minutes a LIVE has been on,Menit LIVE sudah berjalan
+Show only LIVEs that started this many minutes ago.,Hanya tampilkan LIVE yang dimulai sekian menit yang lalu.
 Hide the comment bar on opened videos,Sembunyikan bilah komentar di video yang dibuka
 Hide the Clear display controls,Sembunyikan kontrol Tampilan bersih
 Keep the progress bar,Pertahankan bilah progres

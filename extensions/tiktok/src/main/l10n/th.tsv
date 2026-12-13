@@ -1718,6 +1718,8 @@ LIVE viewers range	ช่วงจำนวนผู้ชม LIVE
 Show only LIVEs with this many people watching.	แสดงเฉพาะ LIVE ที่มีจำนวนคนดูตามนี้
 LIVE followers range	ช่วงจำนวนผู้ติดตามของ LIVE
 Show only LIVEs from creators with this many followers.	แสดงเฉพาะ LIVE จากผู้สร้างที่มีจำนวนผู้ติดตามตามนี้
+Minutes a LIVE has been on	จำนวนนาทีที่ LIVE ออกอากาศแล้ว
+Show only LIVEs that started this many minutes ago.	แสดงเฉพาะ LIVE ที่เริ่มมาแล้วตามจำนวนนาทีนี้
 Hide the comment bar on opened videos	ซ่อนแถบความคิดเห็นในวิดีโอที่เปิดอยู่
 Hide the Clear display controls	ซ่อนปุ่มควบคุมการล้างหน้าจอแสดงผล
 Keep the progress bar	เก็บแถบความคืบหน้าไว้

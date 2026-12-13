@@ -1715,6 +1715,8 @@ LIVE viewers range	Faixa de espectadores da LIVE
 Show only LIVEs with this many people watching.	Mostrar só LIVEs com essa quantidade de espectadores.
 LIVE followers range	Faixa de seguidores da LIVE
 Show only LIVEs from creators with this many followers.	Mostrar só LIVEs de criadores com essa quantidade de seguidores.
+Minutes a LIVE has been on	Minutos desde o início da LIVE
+Show only LIVEs that started this many minutes ago.	Mostrar só LIVEs que começaram há essa quantidade de minutos.
 Hide the comment bar on opened videos	Esconder a barra de comentários nos vídeos abertos
 Hide the Clear display controls	Esconder os controles da tela limpa
 Keep the progress bar	Manter a barra de progresso

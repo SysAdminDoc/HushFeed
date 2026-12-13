@@ -1715,6 +1715,8 @@ LIVE viewers range	Intervallo degli spettatori LIVE
 Show only LIVEs with this many people watching.	Mostra solo i LIVE con questo numero di spettatori.
 LIVE followers range	Intervallo dei follower LIVE
 Show only LIVEs from creators with this many followers.	Mostra solo i LIVE dei creator con questo numero di follower.
+Minutes a LIVE has been on	Minuti da quando è iniziato il LIVE
+Show only LIVEs that started this many minutes ago.	Mostra solo i LIVE iniziati da questo numero di minuti.
 Hide the comment bar on opened videos	Nascondi la barra dei commenti nei video aperti
 Hide the Clear display controls	Nascondi i controlli della vista pulita
 Keep the progress bar	Mantieni la barra di avanzamento

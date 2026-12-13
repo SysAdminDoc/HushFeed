@@ -247,9 +247,10 @@ public final class SessionLockOverlay {
                 requestQuiet();
                 return;
             }
-            // The feed lock alone is stricter about what counts as the feed: a video opened from
-            // a message or a search is a page of the same activity, and it is not covered.
-            boolean onFeed = budgetHold ? FeedVisibility.isOnFeed(activity)
+            // A video opened from a message, a profile, search or a link is not covered by
+            // either: it is a page of the same activity or one of its own (#692). The feed lock
+            // alone is stricter about an unknown Home tab, which the budget takes for the feed.
+            boolean onFeed = budgetHold ? FeedLock.holdCoversFeedOn(activity)
                     : FeedLock.coversFeedOn(activity);
             if (!onFeed) {
                 // Messages, profiles and search still work, which the panel says in as many

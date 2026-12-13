@@ -237,6 +237,18 @@ public final class FeedVisibility {
     }
 
     /**
+     * @return {@link #isOnFeed}'s answer with the videos opened from somewhere else left out: a
+     *         detail page on screen is a video from a profile's grid, a search or a message, not
+     *         the feed. For the daily hold, whose panel says messages, profiles and search still
+     *         work, and which stopped every video opened from them while the budget was locked
+     *         for the day (#692). An unknown Home tab still answers "assume the feed" when no
+     *         detail page shows, so a TikTok build that renames the tab keeps its hold.
+     */
+    public static boolean isOnFeedItself(Activity activity) {
+        return !isDetailVisible() && isOnFeed(activity);
+    }
+
+    /**
      * @return true while the feed's page is scrolled sideways to a creator's profile, a page of
      *         the same pager, with the Home tab still selected on it. {@link #isOnFeed} answers
      *         no there; this is for what rides on the feed's page and has to stay as it was

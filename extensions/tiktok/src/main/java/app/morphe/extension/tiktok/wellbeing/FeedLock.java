@@ -138,7 +138,8 @@ public final class FeedLock {
     /** A link started or reached the main activity. The next new video is the link's. */
     public static void noteLinkEntry() {
         boolean alone = aloneIsOn();
-        if (!isOn() && !alone) return;
+        // A spent budget lets a link's video through the same way (#692).
+        if (!isOn() && !alone && !SessionBudget.isLocked()) return;
         baseline = SessionPlaybackHold.currentAwemeId();
         permitted = null;
         alonePager = new WeakReference<>(null);
@@ -248,15 +249,31 @@ public final class FeedLock {
     /**
      * Whether the panel belongs over the main activity now: the lock is on, no link video is
      * being let through, the main activity is the one in front and the recommendation feed is
-     * certainly what it shows. Stricter than the budget's check on purpose: a video opened from
-     * a message, a profile or search is a page of the same activity, and the budget's panel
-     * covers it, where this one must not.
+     * certainly what it shows. A video opened from a message, a profile or search is a page of
+     * the same activity, or an activity of its own, and the panel must not cover it.
      */
     static boolean coversFeedOn(Activity main) {
-        if (!covers() || main == null) return false;
+        return covers() && inFront(main) && FeedVisibility.onFeedTab(main);
+    }
+
+    /**
+     * Whether the spent budget's panel belongs over the main activity now. The same as the
+     * lock's: the main activity in front, no link video being let through, and the feed itself
+     * showing rather than a video opened from a profile, search or a message (#692). Before, the
+     * budget's panel and its pause covered those videos too, and with the day's budget locked
+     * nothing played anywhere until the day started over, though the panel says messages,
+     * profiles and search still work. Looser than the lock's in one way it always was: an
+     * unknown Home tab still counts as the feed, so a build that renames it keeps the hold.
+     */
+    static boolean holdCoversFeedOn(Activity main) {
+        return !linkVideoOnScreen() && inFront(main) && FeedVisibility.isOnFeedItself(main);
+    }
+
+    /** The main activity is the one in front: a video in an activity of its own is never the feed. */
+    private static boolean inFront(Activity main) {
+        if (main == null) return false;
         Activity front = Utils.getVisibleActivity();
-        if (front != null && front != main) return false;
-        return FeedVisibility.onFeedTab(main);
+        return front == null || front == main;
     }
 
     /** Called at the pager's touch methods, so the idle case is a couple of volatile reads. */

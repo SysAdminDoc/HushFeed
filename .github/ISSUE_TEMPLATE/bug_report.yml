@@ -17,7 +17,7 @@ body:
     attributes:
       label: Hushfeed and TikTok versions
       description: In Hushfeed settings, tap the status beside the title to show the full status card. Copy the version line here.
-      placeholder: Version 0.87.0 for TikTok 48.1.3
+      placeholder: Version 0.88.0 for TikTok 48.2.1
     validations:
       required: true
   - type: dropdown

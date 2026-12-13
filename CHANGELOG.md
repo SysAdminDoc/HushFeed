@@ -4,6 +4,14 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+### Features
+
+* New `Fold the country into a dot` switch under `Show the country and date under the caption` on the Feed screen page. The line shows a dot where the country goes so the date has room, and a tap on it shows the country or folds it back. The next videos stay the way you left it. It starts off (#652).
+* A removal on the Privacy page shows a box while it runs. It counts what's gone, out of how many when that's known (picked comments and unfollows), with the time left, and keeps a log of each comment, video or account it removed or skipped and why. Cancel stops it. A tap beside the box doesn't close it, Close puts it away while the removal carries on, and a tap on any removal row brings it back (#650).
+* New `Comment sheet height` choice under Hushfeed settings > Comments, right below `Open the comments at full height`. Pick 40 to 90 percent of the screen and the comment sheet opens that tall instead of at TikTok's height. It starts on TikTok's height, and the full height switch still wins while it's on (#666).
+* New `Let the music line use the free width` switch on the Feed screen page, right under `Hide the music line`. A long track name runs on across the room beside the caption before it's cut off, instead of stopping at TikTok's shorter width (#682).
+* New `Raise the caption and buttons` setting on the Feed screen page. Pick how many dp the caption, the music line and the buttons on the right move up on the main feed, away from the progress bar and the tabs. It adds to the room the time over the progress bar already makes, and it starts at 0, which keeps TikTok's spot (#680).
+
 ### Changes
 
 * `Hide search result tabs` lists Top now. Tick it and the Top tab is gone from your search results, with Videos moved into its place, so a search opens on Videos. If Videos is ticked too, the search opens on the next tab left. Ticking every tab leaves the strip as it is, because a search has to open somewhere. The checklist is in Hushfeed settings > Feed filter (#669).
@@ -12,6 +20,7 @@ Every Hushfeed release, newest first.
 * When TikTok turns down a comment, Hushfeed tells you what TikTok said. A comment that won't post only shows Tap to retry, and tapping it sends the same thing again. Now the reason shows once on screen, and the diagnostic report keeps TikTok's last answer to a comment, or the kind of error when the request never got one. It needs the `Follow diagnostics` patch, which is in by default (#654, #662).
 * The Hushfeed menu on a LIVE has a `Mute` row now, right under Record. Tap it and the LIVE goes quiet while the picture keeps playing, and the row turns into `Unmute`. A LIVE you muted from the small window gets its sound back by itself when the window grows back into the room or closes. The row is in the small window's menu and in the one the share panel opens, with `LIVE controls` patched (#413).
 * The host's card in a LIVE you watch with `Watch LIVEs unseen` shows their bio under their name now, cut off after three lines, when the room TikTok loaded has one. It's read from that room, so the card still sends nothing to TikTok (#554).
+* `Unfollow accounts that don't follow you back` now explains the gap when your profile says you follow more accounts than it checked. TikTok leaves banned, deactivated and hidden accounts out of the list it hands over, so the box shows TikTok's count next to how many it listed, and how many of the accounts it found are still followed when the run ends. If TikTok cut the run short, `Try the rest again` goes back to the ones that are left with longer pauses (#663).
 
 ### Bug Fixes
 
@@ -24,24 +33,6 @@ Every Hushfeed release, newest first.
 * `Hide the thumbs down on comments` leaves the share arrow beside a comment's heart alone. Where TikTok puts Share in that spot, and with `Share any comment` on, Dislike moves into the menu you get by holding a comment, but the switch hid the spot anyway and Share went with it (#667).
 * With `Thumbs down blocks the commenter` on, the spot beside a comment's heart shows the block symbol even where TikTok puts its share arrow there. The arrow kept showing, so a tap on what looked like Share blocked the commenter (#667).
 * The black "No picture from this LIVE yet" cover in a LIVE's small window no longer gets stuck over the window, or over the top left corner of the LIVE after it grows back to full screen, until you reopen the LIVE. Its picture is taken off the screen first now, before the cover itself goes (#413).
-
-### Build
-
-* **Tooling:** with `Log diagnostics` on and `LIVE controls` patched, a LIVE battle logs the hidden Enigma scores TikTok sends with each side's scores, and each co-host window's own line on whether its hidden score may be revealed. It's numbers only, never who a supporter is, and nothing on screen changes. It's there to find out whether a hidden score arrives before the battle reveals it (#509).
-### Features
-
-* New `Fold the country into a dot` switch under `Show the country and date under the caption` on the Feed screen page. The line shows a dot where the country goes so the date has room, and a tap on it shows the country or folds it back. The next videos stay the way you left it. It starts off (#652).
-* A removal on the Privacy page shows a box while it runs. It counts what's gone, out of how many when that's known (picked comments and unfollows), with the time left, and keeps a log of each comment, video or account it removed or skipped and why. Cancel stops it. A tap beside the box doesn't close it, Close puts it away while the removal carries on, and a tap on any removal row brings it back (#650).
-* New `Comment sheet height` choice under Hushfeed settings > Comments, right below `Open the comments at full height`. Pick 40 to 90 percent of the screen and the comment sheet opens that tall instead of at TikTok's height. It starts on TikTok's height, and the full height switch still wins while it's on (#666).
-* New `Let the music line use the free width` switch on the Feed screen page, right under `Hide the music line`. A long track name runs on across the room beside the caption before it's cut off, instead of stopping at TikTok's shorter width (#682).
-* New `Raise the caption and buttons` setting on the Feed screen page. Pick how many dp the caption, the music line and the buttons on the right move up on the main feed, away from the progress bar and the tabs. It adds to the room the time over the progress bar already makes, and it starts at 0, which keeps TikTok's spot (#680).
-
-### Changes
-
-* `Unfollow accounts that don't follow you back` now explains the gap when your profile says you follow more accounts than it checked. TikTok leaves banned, deactivated and hidden accounts out of the list it hands over, so the box shows TikTok's count next to how many it listed, and how many of the accounts it found are still followed when the run ends. If TikTok cut the run short, `Try the rest again` goes back to the ones that are left with longer pauses (#663).
-
-### Bug Fixes
-
 * With `Hide the caption` on, the creator's name no longer sits above an empty gap over the progress bar. The caption's frame kept its height and the space under it after the caption went. The frame goes with the caption now, the way it does on a video with no caption, and stays when TikTok shows something else in it, like See translation (#652).
 * `Backdrop behind video text` now puts its band behind the country and date line under the caption too (#652).
 * A long country name no longer pushes the date off the line under the caption. The country gets cut short with an ellipsis instead, so the date always shows (#652).
@@ -58,6 +49,10 @@ Every Hushfeed release, newest first.
 * With `Search in Add to collection` on, the first collection no longer sits under the search field when the sheet opens. The rows stayed under it until the keyboard came up and went away again (#623).
 * `Haptics on the tabs` ticks on a tap with the phone's animations turned off. A tap from a video tab to Profile or Inbox moved the lens there without a tick, since nothing slid across the tabs (#660).
 * `Blur the video behind the bar` blurs the caption, the sound name and other text under the bar along with the video. The pill used to cover that text with the blurred video alone, so it was cut off at the pill's edge (#573).
+
+### Build
+
+* **Tooling:** with `Log diagnostics` on and `LIVE controls` patched, a LIVE battle logs the hidden Enigma scores TikTok sends with each side's scores, and each co-host window's own line on whether its hidden score may be revealed. It's numbers only, never who a supporter is, and nothing on screen changes. It's there to find out whether a hidden score arrives before the battle reveals it (#509).
 
 ## 0.88.0 (2026-12-12)
 

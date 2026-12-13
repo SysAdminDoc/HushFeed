@@ -60,6 +60,7 @@ Every Hushfeed release, newest first.
 * The daily hold covers only the feed now. Once a budget ran out, the hold also stopped videos you opened from a profile's grid, a search, a message or a link, and with `Lock today's budget` on that lasted until the day started over, even though the panel says messages, profiles and search still work. Those videos play now, a link's video included. The next video in the feed is held again (#692).
 * On TikTok Lite, `Only from these countries` and `Never from these countries` in the Feed filter work now. Lite's videos don't keep their country where the filter looked, so every video stayed. The filter now reads the same country `Show author region` shows on Lite, and it does that with `Show author region` off too (#657, #670).
 * On TikTok Lite, `Remove feed ads` takes out the spots in For You that Lite keeps for another network's ads. Lite fills those spots after the feed is read, so they looked like ordinary videos then and played later as "Sponsored" (#668).
+* With `See-through bottom bar` on and `Pages under the bar` off, a video that plays on under the bar outside For You, like a LIVE on Home's LIVE tab, no longer has its bottom covered. The bar took it for a page that stops at the bar and painted over the bottom of the picture. It stays clear over any video under it now, the way it does on For You (#656).
 
 ### Build
 

@@ -6,6 +6,8 @@ package app.morphe.extension.tiktok.feed;
 
 import android.app.Activity;
 import android.graphics.Rect;
+import android.view.SurfaceView;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.ViewParent;
@@ -200,12 +202,49 @@ final class PageUnderBar {
     }
 
     /**
+     * Whether a video plays on under {@code bar} in the page in front: a picture over more than
+     * half the frame's width whose shown part reaches below the bar's top. Home's LIVE tab sits in
+     * the feed's column, so it runs under the see-through bar along with the feed, but it holds no
+     * feed cell. With Pages under the bar off it was taken for a page that stops at the bar, and
+     * the bar was filled, or the pill's strip painted, over the bottom of its picture (#656).
+     */
+    static boolean videoRunsUnder(@Nullable View bar) {
+        if (bar == null || !bar.isShown() || bar.getHeight() <= 0) return false;
+        ViewGroup mask = VideoUnderGestureBar.maskOf(bar);
+        View first = mask != null ? mask.getChildAt(0) : null;
+        if (!(first instanceof ViewGroup) || !first.isShown()) return false;
+        int[] at = new int[2];
+        bar.getLocationInWindow(at);
+        return pictureBelow((ViewGroup) first, first, at[1], mask, 0);
+    }
+
+    private static boolean pictureBelow(ViewGroup group, View frame, int barTop, View mask, int depth) {
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() != View.VISIBLE) continue;
+            if (child instanceof TextureView || child instanceof SurfaceView) {
+                if (onScreen(child, mask) && clippedBottom(child, bottomInWindow(child), frame) > barTop + 1) {
+                    return true;
+                }
+            } else if (child instanceof ViewGroup && depth < MAX_DEPTH
+                    && pictureBelow((ViewGroup) child, frame, barTop, mask, depth + 1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
      * Where {@code list}'s rows end in the window: at its padding while it clips to it, and no
      * lower than a parent up to {@code frame} that clips its children lets them show.
      */
     private static int rowsBottom(ViewGroup list, View frame) {
-        int bottom = bottomInWindow(list) - (list.getClipToPadding() ? list.getPaddingBottom() : 0);
-        for (ViewParent parent = list.getParent(); parent instanceof ViewGroup; parent = parent.getParent()) {
+        return clippedBottom(list, bottomInWindow(list) - (list.getClipToPadding() ? list.getPaddingBottom() : 0), frame);
+    }
+
+    /** {@code bottom}, no lower than a parent of {@code view} up to {@code frame} that clips its children lets it show. */
+    private static int clippedBottom(View view, int bottom, View frame) {
+        for (ViewParent parent = view.getParent(); parent instanceof ViewGroup; parent = parent.getParent()) {
             ViewGroup group = (ViewGroup) parent;
             if (group.getClipChildren()) {
                 bottom = Math.min(bottom,

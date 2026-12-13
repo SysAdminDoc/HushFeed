@@ -956,9 +956,15 @@ public final class VideoOverlayHider {
                     // video, or a page that runs on under the bar, it stays clear: the user's own
                     // profile runs under it by TikTok's layout (#582).
                     boolean stopAtBar = seeThroughBar && !pagesUnder;
-                    boolean runsUnder = !feedInFront && !pageUnder && (rise > 0 || stopAtBar)
+                    // A video playing on under the bar off the feed, a LIVE on Home's LIVE tab,
+                    // keeps the bar clear over it like the feed's own: neither the fill nor the
+                    // pill's painted strip goes over the bottom of its picture (#656).
+                    boolean videoUnder = !feedInFront && !pageUnder && (rise > 0 || stopAtBar)
+                            && PageUnderBar.videoRunsUnder(bottomTabs);
+                    boolean runsUnder = !feedInFront && !pageUnder && !videoUnder && (rise > 0 || stopAtBar)
                             && PageUnderBar.runsUnder(bottomTabs, cellId);
-                    SeeThroughBottomBar.paintRiseStrip(tabs, rise > 0 && !feedInFront && !pageUnder && !runsUnder);
+                    SeeThroughBottomBar.paintRiseStrip(tabs,
+                            rise > 0 && !feedInFront && !pageUnder && !runsUnder && !videoUnder);
                     // With Pages under the bar off, that page stops at the bar like the others: the
                     // bar is filled the color around it, under the pill or as the clear bar (#582).
                     SeeThroughBottomBar.fillUnder(bottomTabs, stopAtBar && runsUnder);

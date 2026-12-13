@@ -10,6 +10,7 @@ import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.view.Gravity;
+import android.view.TextureView;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -521,6 +522,46 @@ public class PageUnderBarTest {
             window.settle(activity);
             assertEquals("the grid shows through the clear bar with Pages under the bar off", Color.BLACK,
                     pixel(window, 4, middle));
+        }
+    }
+
+    /**
+     * A video playing on under the bar off the feed, a LIVE on Home's LIVE tab, isn't a page that
+     * stops at the bar. With Pages under the bar off, the bar was filled and the pill's strip
+     * painted over the bottom of the picture (#656). The bar stays clear over it, as over the feed.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aVideoUnderTheBarOffTheFeedIsntCoveredWithPagesUnderTheBarOff() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            Window window = new Window(activity);
+            FrameLayout page = window.page(activity, 0);
+            // A pager of LIVE rooms, each a page tall with its picture filling it.
+            ScrollView rooms = new ScrollView(activity);
+            LinearLayout rows = new LinearLayout(activity);
+            rows.setOrientation(LinearLayout.VERTICAL);
+            FrameLayout room = new FrameLayout(activity);
+            room.setBackgroundColor(Color.RED);
+            room.addView(new TextureView(activity), new FrameLayout.LayoutParams(MATCH, MATCH));
+            rows.addView(room, new LinearLayout.LayoutParams(MATCH, 2181));
+            rooms.addView(rows, new FrameLayout.LayoutParams(MATCH, WRAP));
+            page.addView(rooms, new FrameLayout.LayoutParams(MATCH, MATCH));
+            window.show(activity);
+
+            window.settle(activity);
+            int rise = window.rise();
+            assertTrue(rise > 0);
+            int barTop = window.bar.getTop();
+            int middle = barTop + BAR / 2;
+            assertEquals("the bar is filled over the video", Color.RED, pixel(window, 4, middle));
+            assertEquals("the strip the pill stands in covers the video", Color.RED,
+                    pixel(window, 4, barTop - rise / 2));
+
+            Settings.FLOATING_BOTTOM_BAR.save(false);
+            window.settle(activity);
+            assertEquals("the clear bar is filled over the video", Color.RED, pixel(window, 4, middle));
         }
     }
 

@@ -59,6 +59,7 @@ Every Hushfeed release, newest first.
 * Holding Like doesn't speed the video up anymore on accounts where a held Like has nothing to do. TikTok only gives some accounts its held-Like repost, and where that's off the heart told TikTok's speed hold the press wasn't on it, so holding Like played the video at 2x. With `Long-press controls` patched, a hold on the heart isn't sped up on any account. Holding Like still only reposts where TikTok has turned that on for your account (#675).
 * The daily hold covers only the feed now. Once a budget ran out, the hold also stopped videos you opened from a profile's grid, a search, a message or a link, and with `Lock today's budget` on that lasted until the day started over, even though the panel says messages, profiles and search still work. Those videos play now, a link's video included. The next video in the feed is held again (#692).
 * On TikTok Lite, `Only from these countries` and `Never from these countries` in the Feed filter work now. Lite's videos don't keep their country where the filter looked, so every video stayed. The filter now reads the same country `Show author region` shows on Lite, and it does that with `Show author region` off too (#657, #670).
+* On TikTok Lite, `Remove feed ads` takes out the spots in For You that Lite keeps for another network's ads. Lite fills those spots after the feed is read, so they looked like ordinary videos then and played later as "Sponsored" (#668).
 
 ### Build
 

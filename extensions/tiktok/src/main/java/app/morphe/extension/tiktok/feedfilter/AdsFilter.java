@@ -27,11 +27,25 @@ public class AdsFilter implements IFilter {
         return item.isAd()
                 || item.isSoftAd()
                 || item.getAwemeRawAd() != null
+                || isThirdPartyAdSlot(item)
                 || item.isWithPromotionalMusic()
                 || isPseudoAd(item)
                 || isLemon8PromoCard(item)
                 || hasCreatorCommissionDisclosure(item)
                 || ContentMarkerFilters.hasPaidPartnershipMarker(item);
+    }
+
+    /**
+     * A place TikTok Lite keeps in its For You page for an ad from another ad network (#668).
+     * The response marks the item is3rdAd and carries no ad flag or raw ad on it yet. Lite's ad
+     * SDK fills it after the page is read (LX/DyD on 47.8.2 sets isAd and a raw ad of type
+     * "msdk"), so the checks above saw an ordinary video and it played as "Sponsored". Lite drops
+     * the places it can't fill, so taking one out leaves nothing missing.
+     */
+    static boolean isThirdPartyAdSlot(Aweme item) {
+        boolean slot = Boolean.TRUE.equals(Reflect.property(item, "is3rdAd", "is3rdAd"));
+        if (slot) FeedFilterCounters.sawKind(AD_SIGNALS_SOURCE, "third-party ad slot");
+        return slot;
     }
 
     /** The CardInsertInfo card type of the Lemon8 install promo card TikTok slots into For You. */

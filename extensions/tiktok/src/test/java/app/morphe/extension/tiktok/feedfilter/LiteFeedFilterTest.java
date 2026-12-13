@@ -109,6 +109,25 @@ public class LiteFeedFilterTest {
         assertEquals(Arrays.asList("first", "last"), aids(list));
     }
 
+    /** Lite's place for another network's ad, before Lite's ad SDK makes it a Sponsored video (#668). */
+    public static final class AdSlot extends AdsFilterTest.Video {
+        public boolean is3rdAd() {
+            return true;
+        }
+    }
+
+    @Test
+    public void aPlaceForAnotherNetworksAdLeavesLitesForYouListOnRead() {
+        asLite();
+        Settings.REMOVE_ADS.save(true);
+        AdSlot slot = new AdSlot();
+        slot.aid = "slot";
+        LiteFeedItemList list = new LiteFeedItemList();
+        list.items = new ArrayList<>(Arrays.asList(video("first", false), slot, video("last", false)));
+        FeedItemsFilter.filterLiteOnRead(list);
+        assertEquals(Arrays.asList("first", "last"), aids(list));
+    }
+
     @Test
     public void withHideAdsOffTheAdStays() {
         Settings.REMOVE_ADS.save(false);

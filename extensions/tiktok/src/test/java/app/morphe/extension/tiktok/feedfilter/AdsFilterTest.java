@@ -259,6 +259,32 @@ public class AdsFilterTest {
         }
     }
 
+    /**
+     * Lite's place for another network's ad, as its For You response sends it (47.8.2): is3rdAd,
+     * both as Lite's getter and its field, and none of the other ad signals until Lite's ad SDK
+     * fills it in after the read (#668).
+     */
+    public static class LiteAdSlot extends LiteVideo {
+        boolean is3rdAd = true;
+        public boolean is3rdAd() { return is3rdAd; }
+    }
+
+    @Test public void aPlaceLiteKeepsForAnotherNetworksAdIsAnAdBeforeItIsFilled() {
+        LiteAdSlot slot = new LiteAdSlot();
+        try {
+            FeedItemsFilter.tiktokFeedItemListPresent = false;
+            assertTrue(filter.getFiltered(slot));
+            assertTrue(FeedFilterCounters.report().toString(),
+                    FeedFilterCounters.report().contains("AdSignals: 0 lists, 0 items, 0 removed. Kinds: third-party ad slot 1"));
+
+            slot.is3rdAd = false;
+            assertFalse(filter.getFiltered(slot));
+            assertFalse(filter.getFiltered(new LiteVideo()));
+        } finally {
+            FeedItemsFilter.tiktokFeedItemListPresent = true;
+        }
+    }
+
     @Test public void missingAnchorGetterFailsOpenAndNamesTheContract() {
         VideoWithoutAnchors video = new VideoWithoutAnchors();
 

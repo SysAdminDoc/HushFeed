@@ -723,6 +723,17 @@ public class SettingsStatus {
         authorRegionFullRowEnabled = true;
     }
 
+    /**
+     * TikTok Lite's Gson hands each video's country to LiteVideoRegion where it would skip it
+     * (#502). Show author region shows that country and the Feed filter's country lists hide by
+     * it (#657, #670), so the hooks go in with either patch and set this once.
+     */
+    public static boolean liteVideoRegionEnabled = false;
+
+    public static void enableLiteVideoRegion() {
+        liteVideoRegionEnabled = true;
+    }
+
     public static void enableBlockAuthor() {
         blockAuthorEnabled = true;
     }

@@ -8,8 +8,14 @@ import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
+import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
+import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
@@ -192,7 +198,7 @@ internal fun planLiteRegions(): LiteRegionPlan {
 }
 
 /**
- * Show author region on TikTok Lite (#502). Lite's feed JSON has each video's "region", but
+ * Each TikTok Lite video's country (#502). Lite's feed JSON has each video's "region", but
  * Lite's Aweme has no field for it, so Gson skips it. Gson now tells the extension about each
  * model it makes and where, and skipValue lets the extension read a region right inside an
  * Aweme instead. The extension's three reader stubs get Gson's own calls.
@@ -225,4 +231,23 @@ internal fun LiteRegionPlan.write() {
     mutableClassDefBy(type).methods.single {
         it.name == reader.skipValue.name && it.parameterTypes.isEmpty() && it.returnType == "V"
     }.hookLiteSkip()
+}
+
+/**
+ * Keeps each TikTok Lite video's country. Show author region shows it, and the Feed filter's
+ * country lists hide by it (#657, #670: on Lite neither list matched anything, since the filter
+ * read a region Lite's Aweme doesn't have). Both depend on this, so a build with both writes the
+ * hooks once. Full TikTok's Aweme carries the region itself, so there's nothing to do there.
+ */
+internal val liteVideoRegionPatch = bytecodePatch {
+    dependsOn(settingsPatch, sharedExtensionPatch)
+
+    execute {
+        if (!isTikTokLite(packageMetadata.packageName)) return@execute
+        planLiteRegions().write()
+        SettingsStatusLoadFingerprint.method.addInstruction(
+            0,
+            "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableLiteVideoRegion()V",
+        )
+    }
 }

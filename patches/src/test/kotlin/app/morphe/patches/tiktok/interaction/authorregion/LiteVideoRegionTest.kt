@@ -9,6 +9,7 @@ import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patches.tiktok.feedfilter.feedFilterPatch
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -113,5 +114,16 @@ class LiteVideoRegionTest {
         val delegate = read("Lcom/google/gson/internal/Excluder\$1;")
         val thrown = assertThrows(PatchException::class.java) { liteMadeSite(delegate) }
         assertTrue(thrown.message, thrown.message!!.startsWith("Show author region: "))
+    }
+
+    /**
+     * #657, #670: Lite's Aweme has no region, so the Feed filter's country lists read the one
+     * these hooks keep. A Lite build with the Feed filter and without Show author region needs
+     * them too, and a build with both writes them once.
+     */
+    @Test
+    fun `the Feed filter and Show author region both bring Lite's country hooks`() {
+        assertTrue("Feed filter", liteVideoRegionPatch in feedFilterPatch.dependencies)
+        assertTrue("Show author region", liteVideoRegionPatch in showAuthorRegionPatch.dependencies)
     }
 }

@@ -16,12 +16,15 @@ import android.os.Looper;
 
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 
+import java.lang.reflect.Constructor;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.feedfilter.IFilter;
+import app.morphe.extension.tiktok.feedfilter.RegionFilter;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import org.junit.After;
@@ -76,6 +79,8 @@ public class LiteVideoRegionTest {
 
     private LiteVideoRegion.ReaderCalls original;
     private boolean regionPatched;
+    private boolean litePatched;
+    private boolean feedFilterPatched;
 
     @Before
     public void setUp() {
@@ -100,7 +105,10 @@ public class LiteVideoRegionTest {
             }
         };
         regionPatched = SettingsStatus.authorRegionEnabled;
+        litePatched = SettingsStatus.liteVideoRegionEnabled;
+        feedFilterPatched = SettingsStatus.feedFilterEnabled;
         SettingsStatus.authorRegionEnabled = true;
+        SettingsStatus.liteVideoRegionEnabled = true;
         Settings.SHOW_AUTHOR_REGION.save(true);
         LiteVideoRegion.clear();
         savedFile().edit().clear().commit();
@@ -114,7 +122,11 @@ public class LiteVideoRegionTest {
     public void tearDown() {
         LiteVideoRegion.calls = original;
         SettingsStatus.authorRegionEnabled = regionPatched;
+        SettingsStatus.liteVideoRegionEnabled = litePatched;
+        SettingsStatus.feedFilterEnabled = feedFilterPatched;
         Settings.SHOW_AUTHOR_REGION.resetToDefault();
+        Settings.REGION_ONLY_FROM.resetToDefault();
+        Settings.REGION_NEVER_FROM.resetToDefault();
         LiteVideoRegion.clear();
     }
 
@@ -177,6 +189,97 @@ public class LiteVideoRegionTest {
         SettingsStatus.authorRegionEnabled = false;
         assertFalse(LiteVideoRegion.skipping(reader.at("$.aweme_list[0].region", "US")));
         assertEquals(0, reader.strings);
+
+        SettingsStatus.authorRegionEnabled = true;
+        SettingsStatus.liteVideoRegionEnabled = false;
+        LiteVideoRegion.made(video, reader.at("$.aweme_list[0]", Token.BEGIN_OBJECT));
+        assertFalse("the hooks aren't in", LiteVideoRegion.skipping(reader.at("$.aweme_list[0].region", "US")));
+        assertEquals(0, reader.strings);
+    }
+
+    /** The Feed filter's country lists on Lite, whose Aweme has no region to read (#657, #670). */
+    private static IFilter regionFilter() throws ReflectiveOperationException {
+        Constructor<RegionFilter> made = RegionFilter.class.getDeclaredConstructor();
+        made.setAccessible(true);
+        return made.newInstance();
+    }
+
+    @Test
+    public void theFeedFiltersCountryListsReadTheKeptCountryWithTheAuthorRowOff() throws Exception {
+        Settings.SHOW_AUTHOR_REGION.save(false);
+        SettingsStatus.feedFilterEnabled = true;
+        FakeReader reader = new FakeReader();
+        Video unasked = new Video("7300000000000000016");
+        LiteVideoRegion.made(unasked, reader.at("$.aweme_list[0]", Token.BEGIN_OBJECT));
+        assertFalse("nothing asks for a country yet", LiteVideoRegion.skipping(reader.at("$.aweme_list[0].region", "MM")));
+
+        Settings.REGION_NEVER_FROM.save("MM");
+        Video myanmar = new Video("7300000000000000017");
+        Video thailand = new Video("7300000000000000018");
+        LiteVideoRegion.made(myanmar, reader.at("$.aweme_list[1]", Token.BEGIN_OBJECT));
+        assertTrue(LiteVideoRegion.skipping(reader.at("$.aweme_list[1].region", "MM")));
+        LiteVideoRegion.made(thailand, reader.at("$.aweme_list[2]", Token.BEGIN_OBJECT));
+        assertTrue(LiteVideoRegion.skipping(reader.at("$.aweme_list[2].region", "TH")));
+
+        IFilter never = regionFilter();
+        assertTrue(never.getFiltered(myanmar));
+        assertFalse(never.getFiltered(thailand));
+        assertFalse("a video with no country is kept", never.getFiltered(unasked));
+
+        Settings.REGION_NEVER_FROM.save("");
+        Settings.REGION_ONLY_FROM.save("TW");
+        Video taiwan = new Video("7300000000000000019");
+        LiteVideoRegion.made(taiwan, reader.at("$.aweme_list[3]", Token.BEGIN_OBJECT));
+        assertTrue(LiteVideoRegion.skipping(reader.at("$.aweme_list[3].region", "TW")));
+
+        IFilter only = regionFilter();
+        assertFalse(only.getFiltered(taiwan));
+        assertTrue(only.getFiltered(myanmar));
+        assertTrue(only.getFiltered(new Video("7300000000000000018")));
+    }
+
+    @Test
+    public void theListsDontReadLitesCountryWhereTheHooksArentIn() throws Exception {
+        FakeReader reader = new FakeReader();
+        Video myanmar = new Video("7300000000000000020");
+        LiteVideoRegion.made(myanmar, reader.at("$.aweme_list[0]", Token.BEGIN_OBJECT));
+        assertTrue(LiteVideoRegion.skipping(reader.at("$.aweme_list[0].region", "MM")));
+        Settings.REGION_NEVER_FROM.save("MM");
+
+        SettingsStatus.liteVideoRegionEnabled = false;
+        assertFalse(regionFilter().getFiltered(myanmar));
+    }
+
+    /** The Feed filter asks about every video of a page while Gson may still be reading the next. */
+    @Test
+    public void manyLookupsWhileGsonStillReadsAVideoDontStopItsCountryBeingSaved() {
+        FakeReader reader = new FakeReader();
+        Video made = new Video(null);
+        LiteVideoRegion.made(made, reader.at("$.aweme_list[5]", Token.BEGIN_OBJECT));
+        assertTrue(LiteVideoRegion.skipping(reader.at("$.aweme_list[5].region", "TW")));
+        for (int row = 0; row < 30; row++) {
+            assertNull(LiteVideoRegion.region(new Video("73000000000000021" + (10 + row))));
+        }
+
+        made.aid = "7300000000000000021";
+        assertEquals("TW", LiteVideoRegion.region(made));
+        LiteVideoRegion.clear();
+        assertEquals("TW", LiteVideoRegion.region(new Video("7300000000000000021")));
+    }
+
+    @Test
+    public void aVideoThatNeverGetsItsIdIsLetGoAfterAWhile() {
+        FakeReader reader = new FakeReader();
+        Video made = new Video(null);
+        LiteVideoRegion.made(made, reader.at("$.aweme_list[6]", Token.BEGIN_OBJECT));
+        assertTrue(LiteVideoRegion.skipping(reader.at("$.aweme_list[6].region", "VN")));
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(11));
+        assertNull(LiteVideoRegion.region(new Video("7300000000000000022")));
+
+        made.aid = "7300000000000000023";
+        assertEquals("still found as itself", "VN", LiteVideoRegion.region(made));
+        LiteVideoRegion.clear();
+        assertNull("never saved by its id", LiteVideoRegion.region(new Video("7300000000000000023")));
     }
 
     @Test

@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.feed;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.SystemClock;
 
 import java.lang.ref.WeakReference;
 import java.util.ArrayDeque;
@@ -24,7 +25,8 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * {@code region}, but Lite's Aweme has no field for it, so Gson skips the value. Show author
  * region catches it there: Gson tells this class about every Aweme it makes and where in the JSON
  * it made it, and when Gson is about to skip a {@code region} right inside one of those, this
- * reads the value instead and keeps it for that video.
+ * reads the value instead and keeps it for that video. The Feed filter's country lists read the
+ * same kept value (#657, #670).
  *
  * <p>After a restart Lite first shows a few videos from its own cache, which it fetches as it
  * goes to the background and writes from its model, so without the region. Each country is
@@ -47,8 +49,12 @@ public final class LiteVideoRegion {
     /** Countries saved by video id. Lite's cache holds a page or two. */
     private static final int MAX_SAVED = 300;
 
-    /** Lookups that may try to read a kept video's id before giving up on it. */
-    private static final int ID_TRIES = 8;
+    /**
+     * How long lookups keep trying to read a kept video's id. Gson fills it in within
+     * milliseconds. A count of tries ran out within one Feed filter read (#657): the filter asks
+     * about every video in a page while Gson may still be reading the next one on another thread.
+     */
+    private static final long ID_WAIT_MS = 10_000;
 
     /** Gson reads a page in milliseconds; the save waits this long past the first region kept. */
     private static final long SAVE_DELAY_MS = 1500;
@@ -100,7 +106,9 @@ public final class LiteVideoRegion {
         final String region;
         /** The video's id, read by a later lookup, once Gson is done with the video. */
         String aid;
-        int idTries;
+        /** When this was kept, so a video whose id never comes is let go. */
+        final long keptAt = SystemClock.uptimeMillis();
+        boolean noId;
 
         Kept(Object video, String region) {
             this.video = new WeakReference<>(video);
@@ -123,8 +131,23 @@ public final class LiteVideoRegion {
     private LiteVideoRegion() {
     }
 
+    /**
+     * Whether anything asks for a video's country: the author row with Show author region on, or
+     * the Feed filter with a country in either of its lists (#657, #670).
+     */
     private static boolean on() {
-        return SettingsStatus.authorRegionEnabled && Settings.SHOW_AUTHOR_REGION.get();
+        if (!SettingsStatus.liteVideoRegionEnabled) {
+            return false;
+        }
+        if (SettingsStatus.authorRegionEnabled && Settings.SHOW_AUTHOR_REGION.get()) {
+            return true;
+        }
+        return SettingsStatus.feedFilterEnabled
+                && (listed(Settings.REGION_ONLY_FROM.get()) || listed(Settings.REGION_NEVER_FROM.get()));
+    }
+
+    private static boolean listed(String countries) {
+        return countries != null && !countries.trim().isEmpty();
     }
 
     /** Lite has two Aweme models, the feed's and its own minilite one. */
@@ -274,18 +297,19 @@ public final class LiteVideoRegion {
      */
     private static void saveIds() {
         boolean changed = false;
+        long now = SystemClock.uptimeMillis();
         for (Kept kept : KEPT) {
-            if (kept.aid != null || kept.idTries >= ID_TRIES) {
+            if (kept.aid != null || kept.noId) {
                 continue;
             }
             Object made = kept.video.get();
             if (made == null) {
-                kept.idTries = ID_TRIES;
+                kept.noId = true;
                 continue;
             }
-            kept.idTries++;
             String aid = Reflect.string(made, "getAid", "aid");
             if (aid == null) {
+                kept.noId = now - kept.keptAt > ID_WAIT_MS;
                 continue;
             }
             kept.aid = aid;
@@ -366,9 +390,9 @@ public final class LiteVideoRegion {
         Logger.printException(() -> what, ex);
     }
 
-    // The three below are stubs. Show author region writes each body on TikTok Lite with the
-    // matching call on Gson's JsonReader, found by what each method does, since Lite's names
-    // for them are obfuscated. Elsewhere they stay as they are and nothing calls them.
+    // The three below are stubs. On TikTok Lite, Show author region or the Feed filter writes each
+    // body with the matching call on Gson's JsonReader, found by what each method does, since
+    // Lite's names for them are obfuscated. Elsewhere they stay as they are and nothing calls them.
 
     /** Gson's JsonReader.getPath(): where the reader is, like {@code $.aweme_list[3].region}. */
     @SuppressWarnings("unused")

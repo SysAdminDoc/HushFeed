@@ -87,22 +87,19 @@ val showAuthorRegionPatch = bytecodePatch(
         "Starts off. Turn it on in Hushfeed settings > Feed screen.",
 ) {
     category("Feed")
-    // Lite's author row is hooked once for this and Always show publish date.
-    dependsOn(settingsPatch, sharedExtensionPatch, authorRowPatch, liteAuthorRowPatch)
+    // Lite's author row is hooked once for this and Always show publish date, and Lite's country
+    // is kept once for this and the Feed filter.
+    dependsOn(settingsPatch, sharedExtensionPatch, authorRowPatch, liteAuthorRowPatch, liteVideoRegionPatch)
 
     compatibleWith(*AppCompatibilities.tiktokAndLite())
 
     execute {
-        val lite = if (isTikTokLite(packageMetadata.packageName)) planLiteRegions() else null
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAuthorRegion()V",
         )
-        if (lite != null) {
-            lite.write()
-            return@execute
-        }
+        if (isTikTokLite(packageMetadata.packageName)) return@execute
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, " +

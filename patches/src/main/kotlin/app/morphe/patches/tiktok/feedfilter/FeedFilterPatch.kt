@@ -21,6 +21,7 @@ import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.removeFlags
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.shared.compat.AppCompatibilities
+import app.morphe.patches.tiktok.interaction.authorregion.liteVideoRegionPatch
 import app.morphe.patches.tiktok.misc.extension.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.navigation.MainNewIntentFingerprint
@@ -88,8 +89,10 @@ val feedFilterPatch = bytecodePatch(
     default = true,
 ) {
     category("Feed")
-    dependsOn(settingsPatch, 
+    // On TikTok Lite the country lists read the country Lite's Gson would skip (#657, #670).
+    dependsOn(settingsPatch,
         sharedExtensionPatch,
+        liteVideoRegionPatch,
     )
 
     compatibleWith(*AppCompatibilities.tiktokAndLite())

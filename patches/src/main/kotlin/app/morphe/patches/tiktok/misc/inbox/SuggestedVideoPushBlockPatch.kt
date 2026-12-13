@@ -127,7 +127,7 @@ val suggestedVideoPushBlockPatch = bytecodePatch(
     default = true,
 ) {
     category("Inbox")
-    dependsOn(settingsPatch, sharedExtensionPatch, notificationFilterPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, notificationFilterPatch, notificationReplyPatch)
     compatibleWith(*AppCompatibilities.tiktok())
 
     execute {

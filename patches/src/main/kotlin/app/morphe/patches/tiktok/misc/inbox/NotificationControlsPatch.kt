@@ -131,7 +131,10 @@ val notificationControlsPatch = bytecodePatch(
 ) {
     category("Inbox")
     // The notify filter carries the drawer half of Turn off push notifications.
-    dependsOn(settingsPatch, sharedExtensionPatch, notificationFilterPatch, pushDeliveryDiagnosticsPatch)
+    dependsOn(
+        settingsPatch, sharedExtensionPatch, notificationFilterPatch, notificationReplyPatch,
+        pushDeliveryDiagnosticsPatch,
+    )
 
     compatibleWith(*AppCompatibilities.tiktok())
 

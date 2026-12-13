@@ -511,6 +511,8 @@ public final class VideoOverlayHider {
     private static boolean blurBarNow;
     /** Whether the Following tab's Stories pill is drawn as glass this pass (#409). */
     private static boolean storiesGlassNow;
+    /** Whether the music line takes the free width this pass (#682). */
+    private static boolean wideMusicNow;
 
     /**
      * Whether the current pass is in Clear display with the fade between 0 and 100 (#84). The
@@ -811,6 +813,9 @@ public final class VideoOverlayHider {
             // The time over the bar asks the caption for room on the main feed (#173); an opened
             // video's caption already moves with its own bar (see alignBarRows), so none there.
             int roomAbove = detailPager ? 0 : SeekbarTime.roomAbove();
+            // Let the music line use the free width (#682).
+            boolean wideMusic = MusicLineWidth.wanted();
+            wideMusicNow = wideMusic;
             // The Following tab's LIVE row (#262) is the main feed's; an opened video has none.
             boolean skylight = Settings.HIDE_FOLLOWING_LIVE_ROW.get() && !detailPager && !HushfeedPause.isPaused();
             // Its Stories pill can be glass (#409); a pill that has the glass keeps the pass going
@@ -823,7 +828,7 @@ public final class VideoOverlayHider {
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
                     || openedBar != null || VideoUnderGestureBar.holdsAny() || PageUnderBar.holds()
                     || anyRail || animatedCounts || !HIDDEN_HERE.isEmpty() || !FADED_HERE.isEmpty() || !WIDGETS_LIFTED.isEmpty()
-                    || !MUSIC_WRAPPERS_SQUEEZED.isEmpty()
+                    || !MUSIC_WRAPPERS_SQUEEZED.isEmpty() || wideMusic || MusicLineWidth.holdsAny()
                     || !SEEK_BARS_LIFTED.isEmpty()
                     || !LIVE_CAPTIONS_LIFTED.isEmpty()
                     || fadeLevel != 100 || anchorLevel != 100 || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
@@ -2816,6 +2821,7 @@ public final class VideoOverlayHider {
                     } else if (target == MUSIC_TARGET) {
                         setHidden(view, wanted);
                         squeezeMusicWrapper(view, wanted);
+                        MusicLineWidth.apply(view, wideMusicNow);
                     } else if (target == CAPTION_TARGET) {
                         setHidden(view, wanted);
                         hideCaptionFrame(view, wanted);

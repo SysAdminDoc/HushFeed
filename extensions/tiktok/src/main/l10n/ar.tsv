@@ -4306,3 +4306,7 @@ Comment sheet height	ارتفاع لوحة التعليقات
 TikTok's height	ارتفاع TikTok
 # context: Comments page, note under the chosen value of 'Comment sheet height'. 'Open the comments at full height' is the switch right above it and keeps that switch's translated name (#666)
 How much of the screen the comment sheet opens at. Open the comments at full height wins while it's on.	مقدار الشاشة الذي تفتح عنده لوحة التعليقات. يتقدم خيار فتح التعليقات بكامل الارتفاع ما دام مفعلا.
+# context: Feed screen page, Video info section, right under 'Hide the music line': the track name line under the caption may grow as wide as the free room beside it before it's cut off with an ellipsis (#682)
+Let the music line use the free width	السماح لسطر الموسيقى باستخدام المساحة الفارغة
+# context: Feed screen page: note under 'Let the music line use the free width' (#682). TikTok gives the line a fixed shorter width of its own
+The track name runs on across the room beside the caption before it's cut off, rather than stopping at TikTok's shorter width.	يمتد اسم المسار عبر المساحة بجانب الوصف قبل أن يُقطع، بدلًا من التوقف عند العرض الأقصر الذي يحدده TikTok.

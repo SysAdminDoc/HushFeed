@@ -238,6 +238,8 @@ public class FeedScreenCoverageTest {
         put("show_engagement_rate", YES, YES, NONE);
         put("hide_feed_caption", YES, YES, NONE);
         put("hide_feed_music", YES, YES, NONE);
+        // The music line's slot is in every cell the overlay walk reaches, in both windows (#682).
+        put("wide_feed_music", YES, YES, NONE);
 
         // Around the video. The LIVE button and the side menu button are the home toolbar's,
         // which an opened video doesn't have.

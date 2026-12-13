@@ -55,6 +55,7 @@ public class VideoMusicLineTest {
         Settings.CAPTION_ABOVE_COMMENTS.save(false);
         Settings.HIDE_FEED_MUSIC.save(false);
         Settings.HIDE_RAIL_MUSIC.save(false);
+        Settings.WIDE_FEED_MUSIC.save(false);
     }
 
     @After public void reset() throws ReflectiveOperationException {
@@ -62,6 +63,7 @@ public class VideoMusicLineTest {
         Settings.HIDE_FEED_CAPTION.save(false);
         Settings.HIDE_FEED_MUSIC.save(false);
         Settings.HIDE_RAIL_MUSIC.save(false);
+        Settings.WIDE_FEED_MUSIC.save(false);
         BuildNames.setRunningBuildForTests(null);
         // Robolectric reuses the sandbox. These cell IDs must not select another test's roots.
         var ids = VideoOverlayHider.class.getDeclaredField("RESOURCE_IDS");
@@ -255,6 +257,60 @@ public class VideoMusicLineTest {
                 assertEquals(0, ((LinearLayout.LayoutParams) wrapper.getLayoutParams()).topMargin);
             }
         }
+    }
+
+    /**
+     * TikTok gives the line's slot a fixed width for each video it binds, so a long track name
+     * stopped at 195 dp with the column free beside it (#682). With the switch on the slot wraps
+     * its line, up to the column's edge, on every bind; off gives TikTok's width back.
+     */
+    @Test public void aWideMusicLineRunsOnAcrossTheFreeWidthAndOffGivesTikToksBack() {
+        for (String build : BUILDS) {
+            bindIds(build);
+            for (Class<? extends Activity> route : List.of(MainActivity.class, DetailActivity.class)) {
+                try (var controller = Robolectric.buildActivity(route).setup()) {
+                    Activity activity = controller.get();
+                    LinearLayout column = new LinearLayout(activity);
+                    column.setOrientation(LinearLayout.VERTICAL);
+                    Title title = new Title(activity, titleId(build), false);
+                    title.ordinary.setMinWidth(900);
+                    FrameLayout slot = new FrameLayout(activity);
+                    slot.addView(title.root, new FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT));
+                    column.addView(slot, new LinearLayout.LayoutParams(548, LinearLayout.LayoutParams.WRAP_CONTENT));
+                    activity.setContentView(cell(activity, column));
+                    String where = build + " / " + route.getSimpleName();
+
+                    VideoOverlayHider.applyTo(activity);
+                    assertEquals(where + ": off, the line keeps TikTok's width", 548, widthOf(column, slot));
+
+                    Settings.WIDE_FEED_MUSIC.save(true);
+                    VideoOverlayHider.applyTo(activity);
+                    assertEquals(where, 900, widthOf(column, slot));
+
+                    // TikTok binds the next video into the cell and writes its width again.
+                    LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) slot.getLayoutParams();
+                    params.width = 548;
+                    slot.setLayoutParams(params);
+                    VideoOverlayHider.applyTo(activity);
+                    assertEquals(where + ": a rebind gets the free width again", 900, widthOf(column, slot));
+
+                    title.ordinary.setMinWidth(2000);
+                    assertEquals(where + ": a longer name stops at the column's edge", 1080, widthOf(column, slot));
+
+                    Settings.WIDE_FEED_MUSIC.save(false);
+                    VideoOverlayHider.applyTo(activity);
+                    assertEquals(where + ": off gives TikTok's width back", 548, slot.getLayoutParams().width);
+                    assertEquals(where, LinearLayout.LayoutParams.WRAP_CONTENT, title.root.getLayoutParams().width);
+                }
+            }
+        }
+    }
+
+    private static int widthOf(View column, View slot) {
+        column.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return slot.getMeasuredWidth();
     }
 
     private static int heightOf(View column) {

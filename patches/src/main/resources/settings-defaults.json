@@ -575,6 +575,7 @@
       "swipe_levels_right",
       "hide_feed_caption",
       "hide_feed_music",
+      "wide_feed_music",
       "hide_feed_action_bar",
       "hide_feed_surveys",
       "hide_footnotes",
@@ -5926,6 +5927,12 @@
       "key": "whole_profile_quality",
       "type": "string",
       "default": "same"
+    },
+    "wide_feed_music": {
+      "field": "WIDE_FEED_MUSIC",
+      "key": "wide_feed_music",
+      "type": "boolean",
+      "default": false
     },
     "yellow_private_lists": {
       "field": "YELLOW_PRIVATE_LISTS",

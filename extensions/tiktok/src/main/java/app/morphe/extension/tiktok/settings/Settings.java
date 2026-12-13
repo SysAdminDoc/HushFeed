@@ -1601,6 +1601,8 @@ public class Settings extends BaseSettings {
     /** The band behind that same text: off, or one of the colors in FeedTextStyle. */
     public static final StringSetting FEED_TEXT_BACKDROP = new StringSetting("feed_text_backdrop", "off");
     public static final BooleanSetting HIDE_FEED_MUSIC = new BooleanSetting("hide_feed_music", FALSE);
+    /** The music line runs on across the free width instead of TikTok's fixed one (#682). */
+    public static final BooleanSetting WIDE_FEED_MUSIC = new BooleanSetting("wide_feed_music", FALSE);
     public static final BooleanSetting HIDE_FEED_ACTION_BAR = new BooleanSetting("hide_feed_action_bar", FALSE);
     public static final BooleanSetting HIDE_FEED_SURVEYS = new BooleanSetting("hide_feed_surveys", FALSE);
     /** The Footnotes banner TikTok lays over a video that carries a note. */

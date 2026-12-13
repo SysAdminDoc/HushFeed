@@ -7657,6 +7657,15 @@
           "values": null
         },
         {
+          "key": "wide_feed_music",
+          "title": "Default: wide feed music",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_feed_action_bar",
           "title": "Default: hide feed action bar",
           "description": null,

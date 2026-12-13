@@ -646,6 +646,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the track name beside the caption.",
                     Settings.HIDE_FEED_MUSIC
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Let the music line use the free width",
+                    "The track name runs on across the room beside the caption before it's cut off, rather than stopping at TikTok's shorter width.",
+                    Settings.WIDE_FEED_MUSIC
+            ));
         }
     }
 

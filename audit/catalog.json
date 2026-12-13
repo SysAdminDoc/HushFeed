@@ -8429,6 +8429,18 @@
     "row": "Hide sticker suggestions"
    },
    {
+    "key": "hide_chat_tips",
+    "default": false,
+    "type": "bool",
+    "row": "Hide chat tips"
+   },
+   {
+    "key": "hide_chat_action_bar",
+    "default": false,
+    "type": "bool",
+    "row": "Hide the shortcuts above the message box"
+   },
+   {
     "key": "inbox_loaded_search",
     "default": false,
     "type": "bool",

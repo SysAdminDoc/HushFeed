@@ -330,6 +330,22 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide chat tips",
+                    "TikTok's own notes in a chat stop showing, like a new emoji game, how to "
+                            + "unlock a Streak or turning on message notifications. Messages "
+                            + "people send aren't touched.",
+                    Settings.HIDE_CHAT_TIPS
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the shortcuts above the message box",
+                    "The row of buttons over the message box, like Share post and Saved replies, "
+                            + "stops showing. The message box, the + button and your stickers "
+                            + "work as before.",
+                    Settings.HIDE_CHAT_ACTION_BAR
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Turn off double tap to react",
                     "A double tap on a message no longer adds a heart to it. A single tap and "
                             + "a long press work as before.",

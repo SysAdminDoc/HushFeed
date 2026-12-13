@@ -66,7 +66,7 @@ internal fun MutableMethod.installInboxLayoutFilter() {
 val inboxFilterPatch = bytecodePatch(
     name = "Hide inbox items",
     description = "Lets you hide Inbox rows you don't use, like message requests, TikTok Shop, " +
-        "the stories row and the On this day memory and Thoughts in it, the Create a story page at the end of the stories, plus call buttons and sticker suggestions in chats. Each has its own " +
+        "the stories row and the On this day memory and Thoughts in it, the Create a story page at the end of the stories, plus call buttons, sticker suggestions, TikTok's tips and the shortcuts above the message box in chats. Each has its own " +
         "switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles, and the ring around an unseen story can take another color. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
         "Unread and Starred tabs on any account, a way to rebuild message search, room to pin " +
         "more than 5 chats, the time under each chat message and a way to keep your place in a " +
@@ -271,6 +271,9 @@ val inboxFilterPatch = bytecodePatch(
         ChatTitleBarRightBindFingerprint.method.hideCallButtonsAtBind()
         ChatStickerBannerEnabledFingerprint.method.hideInboxWidget("shouldShowChatStickerBanner")
         gestures.skipChatGestures(gestureRegister)
+        // TikTok's own notes among a chat's messages, and the shortcuts above its message box (#681).
+        ChatTipInsertFingerprint.method.hideChatTips()
+        ChatActionBarViewCreatedFingerprint.method.hideChatActionBar()
 
         // The group chat prompt at the top of the Inbox. Returning before the update leaves the
         // banner at the INIT state it is built with, which shows nothing.

@@ -20,6 +20,8 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 /*
  * The chat screen's clutter, hidden one switch at a time. The title bar and the gesture
@@ -162,3 +164,92 @@ internal fun MutableMethod.hideCallButtonsAtBind() {
 }
 
 internal const val EXPECTED_CALL_BUTTONS = 2
+
+private const val CHAT_TIPS_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/ChatTips;"
+internal const val FAKE_MSG_PROTOCOL =
+    "Lcom/ss/android/ugc/aweme/im/messagelist/api/fake/message/protocol/FakeMsgProtocol;"
+internal const val CHAT_TIP_INTERCEPTED_LOG = "can't insert msg, it's intercepted"
+
+/**
+ * Where a chat puts one of TikTok's own notes among the messages (#681): the new emoji game
+ * invite, the hint to keep chatting to unlock a Streak, the nudge to turn on message
+ * notifications. Each note is a FakeMsgProtocol whose class keeps its name. The method asks the
+ * note's provider whether something intercepts it and, when it does, logs
+ * [CHAT_TIP_INTERCEPTED_LOG] and inserts nothing, which is the one place that log is written.
+ */
+internal object ChatTipInsertFingerprint : Fingerprint(
+    strings = listOf(CHAT_TIP_INTERCEPTED_LOG),
+    custom = { method, _ -> method.parameterTypes.any { it.toString() == FAKE_MSG_PROTOCOL } },
+)
+
+/**
+ * The index of TikTok's own intercept test: the `if-eqz` on the result of the boolean interface
+ * call nearest before [CHAT_TIP_INTERCEPTED_LOG]. Its fall-through is the intercepted branch.
+ */
+internal fun chatTipInterceptBranch(method: Method): Int {
+    val code = method.implementation?.instructions?.toList()
+        ?: throw PatchException("Hide inbox items: the chat's note insert has no code.")
+    val logged = code.indexOfFirst { it.getReference<StringReference>()?.string == CHAT_TIP_INTERCEPTED_LOG }
+    val result = (logged - 1 downTo 1).firstOrNull { index ->
+        code[index].opcode == Opcode.MOVE_RESULT && code[index - 1].opcode == Opcode.INVOKE_INTERFACE &&
+            code[index - 1].getReference<MethodReference>()?.returnType == "Z"
+    } ?: throw PatchException("Hide inbox items: the chat's note insert no longer asks whether a note is intercepted.")
+    val branch = code[result + 1]
+    val answer = (code[result] as OneRegisterInstruction).registerA
+    if (branch.opcode != Opcode.IF_EQZ || (branch as OneRegisterInstruction).registerA != answer || answer > 15) {
+        throw PatchException("Hide inbox items: the chat's note insert no longer branches on its intercept answer.")
+    }
+    return result + 1
+}
+
+/**
+ * The note's FakeMsgProtocol parameter as a p register, named from the parameter types (`this`
+ * takes p0 on an instance method, a long or a double two registers).
+ */
+internal fun chatTipProtocolParameter(method: Method): String {
+    val parameters = method.parameterTypes.map(CharSequence::toString)
+    val position = parameters.indexOf(FAKE_MSG_PROTOCOL)
+    if (position < 0) throw PatchException("Hide inbox items: the chat's note insert no longer takes the note.")
+    val width = { type: String -> if (type == "J" || type == "D") 2 else 1 }
+    val self = if (AccessFlags.STATIC.isSet(method.accessFlags)) 0 else 1
+    return "p" + (self + parameters.take(position).sumOf(width))
+}
+
+/**
+ * Lets the extension call a note intercepted when TikTok's own provider didn't. A note TikTok
+ * already intercepts skips the call. Otherwise the answer register takes the extension's answer,
+ * and TikTok's branch then logs the note as intercepted and inserts nothing, as it does for its own.
+ */
+internal fun MutableMethod.hideChatTips() {
+    val branch = chatTipInterceptBranch(this)
+    val answer = (getInstruction(branch) as OneRegisterInstruction).registerA
+    val protocol = chatTipProtocolParameter(this)
+    addInstructionsWithLabels(
+        branch,
+        """
+            if-nez v$answer, :tiktok_check
+            invoke-static/range { $protocol .. $protocol }, $CHAT_TIPS_EXTENSION->hide(Ljava/lang/Object;)I
+            move-result v$answer
+        """,
+        ExternalLabel("tiktok_check", getInstruction(branch)),
+    )
+}
+
+/**
+ * The row of shortcuts above a chat's message box (#681): Share post, Saved replies, a wave, a
+ * sticker and the like. The chat's action bar slot builds its view here.
+ */
+internal object ChatActionBarViewCreatedFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/im/actionbar/serviceimpl/ActionBarUIAssem;",
+    name = "onViewCreated",
+    returnType = "V",
+    parameters = listOf("Landroid/view/View;"),
+)
+
+/** Hands the action bar's view to the extension before the slot fills it. */
+internal fun MutableMethod.hideChatActionBar() {
+    addInstruction(
+        0,
+        "invoke-static/range {p1 .. p1}, Lapp/morphe/extension/tiktok/inbox/ChatActionBar;->hide(Landroid/view/View;)V",
+    )
+}

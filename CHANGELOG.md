@@ -6,6 +6,7 @@ Every Hushfeed release, newest first.
 
 ### Features
 
+* Two new switches under Hushfeed settings > Inbox, in the `In a chat` group. `Hide chat tips` keeps TikTok's own notes out of a chat, like "New emoji game", "Keep interacting with each other to unlock a Streak" and "Turn on direct message notifications". `Hide the shortcuts above the message box` takes away the row with Share post and Saved replies. Messages people send stay as they are (#681).
 * New `Fold the country into a dot` switch under `Show the country and date under the caption` on the Feed screen page. The line shows a dot where the country goes so the date has room, and a tap on it shows the country or folds it back. The next videos stay the way you left it. It starts off (#652).
 * A removal on the Privacy page shows a box while it runs. It counts what's gone, out of how many when that's known (picked comments and unfollows), with the time left, and keeps a log of each comment, video or account it removed or skipped and why. Cancel stops it. A tap beside the box doesn't close it, Close puts it away while the removal carries on, and a tap on any removal row brings it back (#650).
 * New `Comment sheet height` choice under Hushfeed settings > Comments, right below `Open the comments at full height`. Pick 40 to 90 percent of the screen and the comment sheet opens that tall instead of at TikTok's height. It starts on TikTok's height, and the full height switch still wins while it's on (#666).

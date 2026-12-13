@@ -3535,3 +3535,7 @@ Show Auto scroll in the hold menu,在长按菜单中显示自动滚动
 "Puts TikTok's own Auto scroll in the menu you get when you press and hold a video, without Auto-advance. Nothing scrolls until you turn Auto scroll on there. Restart TikTok to apply this.",把 TikTok 自己的自动滚动放进长按视频时出现的菜单，无需开启自动前进。在那里打开自动滚动之前不会滚动。重新启动 TikTok 以应用此操作.
 Hide the Post to feed prompt,隐藏“发布到动态”提示
 "Hide the box TikTok sometimes puts under a comment you just posted, with an AI rewrite of it and a Post to feed button, and the Post to get answers line it leaves once closed. Your comment posts as usual.",隐藏 TikTok 有时在你刚发布的评论下方显示的框，其中有 AI 改写的版本和发布到动态的按钮，以及关闭后留下的“发布以获取回答”行。你的评论照常发布.
+Hide chat tips,隐藏聊天提示
+"TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.",聊天中 TikTok 自己的提示不再显示，比如新的表情游戏、如何解锁 Streak 或开启消息通知。别人发来的消息不受影响.
+Hide the shortcuts above the message box,隐藏消息框上方的快捷按钮
+"The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before.",消息框上方的一排按钮（比如分享帖子和已保存的回复）不再显示。消息框、+ 按钮和你的贴纸照常可用.

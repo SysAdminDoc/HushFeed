@@ -528,6 +528,8 @@
       "hide_inbox_email_banner",
       "hide_chat_call_buttons",
       "hide_chat_sticker_banner",
+      "hide_chat_tips",
+      "hide_chat_action_bar",
       "turn_off_chat_double_tap",
       "turn_off_chat_swipe_reply",
       "hide_inbox_custom_titles",
@@ -2874,6 +2876,12 @@
       "type": "boolean",
       "default": false
     },
+    "hide_chat_action_bar": {
+      "field": "HIDE_CHAT_ACTION_BAR",
+      "key": "hide_chat_action_bar",
+      "type": "boolean",
+      "default": false
+    },
     "hide_chat_call_buttons": {
       "field": "HIDE_CHAT_CALL_BUTTONS",
       "key": "hide_chat_call_buttons",
@@ -2883,6 +2891,12 @@
     "hide_chat_sticker_banner": {
       "field": "HIDE_CHAT_STICKER_BANNER",
       "key": "hide_chat_sticker_banner",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_tips": {
+      "field": "HIDE_CHAT_TIPS",
+      "key": "hide_chat_tips",
       "type": "boolean",
       "default": false
     },

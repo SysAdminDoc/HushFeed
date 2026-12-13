@@ -4040,3 +4040,8 @@ Puts TikTok's own Auto scroll in the menu you get when you press and hold a vide
 Hide the Post to feed prompt	Akışta paylaş önerisini gizle
 # context: note under 'Hide the Post to feed prompt' (#673). 'Post to feed' and 'Post to get answers' are TikTok's own button and line labels
 Hide the box TikTok sometimes puts under a comment you just posted, with an AI rewrite of it and a Post to feed button, and the Post to get answers line it leaves once closed. Your comment posts as usual.	TikTok'un bazen yeni paylaştığın bir yorumun altına koyduğu, yorumun yapay zekâyla yeniden yazılmış hâlini ve akışta paylaş düğmesini içeren kutuyu ve kapatınca kalan yanıt almak için paylaş satırını gizle. Yorumun her zamanki gibi paylaşılır.
+# context: Inbox > In a chat: hide TikTok's notes among a chat's messages (emoji game invite, Streak hint, turn on message notifications) and the row of shortcut buttons above the message box (Share post, Saved replies) (#681)
+Hide chat tips	Sohbet ipuçlarını gizle
+TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.	TikTok'un sohbetteki kendi notları artık görünmez, örneğin yeni bir emoji oyunu, bir Streak'in nasıl açılacağı ya da mesaj bildirimlerini açma. İnsanların gönderdiği mesajlara dokunulmaz.
+Hide the shortcuts above the message box	Mesaj kutusunun üstündeki kısayolları gizle
+The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before.	Mesaj kutusunun üstündeki düğme sırası, örneğin gönderiyi paylaş ve kayıtlı yanıtlar, artık görünmez. Mesaj kutusu, + düğmesi ve çıkartmaların eskisi gibi çalışır.

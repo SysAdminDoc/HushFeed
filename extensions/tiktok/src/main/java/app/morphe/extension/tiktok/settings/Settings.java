@@ -2007,6 +2007,12 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hide_chat_call_buttons", FALSE);
     public static final BooleanSetting HIDE_CHAT_STICKER_BANNER =
             new BooleanSetting("hide_chat_sticker_banner", FALSE);
+    /** TikTok's own notes among a chat's messages (#681). See ChatTips. */
+    public static final BooleanSetting HIDE_CHAT_TIPS =
+            new BooleanSetting("hide_chat_tips", FALSE);
+    /** The row of shortcuts above a chat's message box (#681). See ChatActionBar. */
+    public static final BooleanSetting HIDE_CHAT_ACTION_BAR =
+            new BooleanSetting("hide_chat_action_bar", FALSE);
     /** A message's double tap and sideways swipe in a chat, read at each gesture. */
     public static final BooleanSetting TURN_OFF_CHAT_DOUBLE_TAP =
             new BooleanSetting("turn_off_chat_double_tap", FALSE);

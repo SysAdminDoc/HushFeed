@@ -347,6 +347,59 @@ internal fun MutableMethod.letFavoritesHitTestTakeTheButton() {
     )
 }
 
+/**
+ * Like's answer to TikTok's hold check and to the video's long-press panel, whether a press is on
+ * the heart: the one (FF)Z method of its assem.
+ */
+internal fun likeHitTest(lookup: (String) -> ClassDef?): Method {
+    val assem = lookup(DIGG_CLASS)
+        ?: throw PatchException("Long-press controls: $DIGG_CLASS is gone.")
+    val tests = assem.methods.filter { method ->
+        method.returnType == "Z" && method.implementation != null &&
+            method.parameterTypes.map(CharSequence::toString) == listOf("F", "F")
+    }
+    return tests.singleOrNull()
+        ?: throw PatchException("Long-press controls: Like answers ${tests.size} (FF)Z asks, not one.")
+}
+
+/**
+ * The index of the move of the hit test's first answer, its own class's static yes-or-no call that
+ * takes nothing: whether a hold on Like does anything on this account (VideoDiggAssem.du on
+ * 48.2.1, the held-Like repost's gates). Its long press asks the same call. Refused when the call
+ * isn't the hit test's first, or a jump lands right after it, where the hook goes.
+ */
+internal fun Method.likeHoldGateAnswer(): Int {
+    val instructions = implementation?.instructions?.toList()
+        ?: throw PatchException("Long-press controls: $definingClass->$name has no code.")
+    val first = instructions.firstOrNull()
+    val ref = first?.getReference<MethodReference>()
+    if (first?.opcode != Opcode.INVOKE_STATIC || ref == null || ref.definingClass != definingClass ||
+        ref.returnType != "Z" || ref.parameterTypes.isNotEmpty() || instructions.getOrNull(1)?.opcode != Opcode.MOVE_RESULT
+    ) {
+        throw PatchException("Long-press controls: $definingClass->$name no longer starts by asking whether a hold on Like does anything.")
+    }
+    if (2 in branchTargets()) {
+        throw PatchException("Long-press controls: a jump in $definingClass->$name lands after its hold question.")
+    }
+    return 1
+}
+
+/**
+ * Hands the hit test's first answer to the extension, which says yes, so Like looks where the
+ * press landed on every account and a press on the heart is never held at the hold speed (#675).
+ */
+internal fun MutableMethod.letLikeHitTestLook() {
+    val moveAt = likeHoldGateAnswer()
+    val register = (implementation!!.instructions[moveAt] as OneRegisterInstruction).registerA
+    addInstructions(
+        moveAt + 1,
+        """
+            invoke-static/range {v$register .. v$register}, $RAIL_HOLD_EXTENSION->likeChecksPress(I)Z
+            move-result v$register
+        """,
+    )
+}
+
 /** Whether the instruction is a Handler.removeCallbacks(Runnable) call. */
 internal fun Instruction.dropsCallbacks(): Boolean =
     opcode == Opcode.INVOKE_VIRTUAL && getReference<MethodReference>()?.let {

@@ -237,6 +237,11 @@ val longPressPatch = bytecodePatch(
             letFavoritesHitTestSignedOut()
             letFavoritesHitTestTakeTheButton()
         }
+        // Like told the hold check a press was never on it on accounts where TikTok gives a held
+        // Like nothing to do (no held-Like repost), so a hold on the heart was sped up (#675). It
+        // looks where the press is on every account now.
+        val likeHit = likeHitTest { classDefByOrNull(it) }
+        mutableClassDefBy(likeHit.definingClass).findMutableMethodOf(likeHit).letLikeHitTestLook()
         // A hold on Like, beside the save button, ran TikTok's plain long press like where its
         // like panel is off. With the hold save on, that plain like does nothing (#499); the
         // panel, which carries Repost, stays TikTok's (#642).

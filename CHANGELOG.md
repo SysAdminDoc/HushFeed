@@ -52,6 +52,7 @@ Every Hushfeed release, newest first.
 * With `Search in Add to collection` on, the first collection no longer sits under the search field when the sheet opens. The rows stayed under it until the keyboard came up and went away again (#623).
 * `Haptics on the tabs` ticks on a tap with the phone's animations turned off. A tap from a video tab to Profile or Inbox moved the lens there without a tick, since nothing slid across the tabs (#660).
 * `Blur the video behind the bar` blurs the caption, the sound name and other text under the bar along with the video. The pill used to cover that text with the blurred video alone, so it was cut off at the pill's edge (#573).
+* Holding Like doesn't speed the video up anymore on accounts where a held Like has nothing to do. TikTok only gives some accounts its held-Like repost, and where that's off the heart told TikTok's speed hold the press wasn't on it, so holding Like played the video at 2x. With `Long-press controls` patched, a hold on the heart isn't sped up on any account. Holding Like still only reposts where TikTok has turned that on for your account (#675).
 
 ### Build
 

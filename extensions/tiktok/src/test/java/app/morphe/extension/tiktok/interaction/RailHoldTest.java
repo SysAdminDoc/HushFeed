@@ -130,6 +130,31 @@ public class RailHoldTest {
         assertFalse(RailHold.buttonsBeforeHold(RailHold.HOLD_FIRST_GATE, true));
     }
 
+    /**
+     * #675: where TikTok gives a held Like nothing to do (no held-Like repost on the account), Like
+     * told the hold check "not on me" without looking, so a hold on the heart was sped up. Its
+     * question reads as yes, so Like looks where the press is; a paused Hushfeed leaves TikTok's no.
+     */
+    @Test public void likeLooksWhereThePressIsOnAccountsWithoutTheHeldRepost() throws Exception {
+        assertTrue("an account with the held repost was changed", RailHold.likeChecksPress(1));
+        assertTrue("Like still turned a press down without looking", RailHold.likeChecksPress(0));
+        assertTrue("the answer left no mark", HookStatus.report().toString().contains(RailHold.FAMILY));
+        Class<?> pause = Class.forName("app.morphe.extension.shared.settings.HushfeedPause");
+        Class<?> reason = Class.forName("app.morphe.extension.shared.settings.HushfeedPause$Reason");
+        java.lang.reflect.Method pauseNow = pause.getDeclaredMethod("pauseForTests", reason);
+        java.lang.reflect.Method resume = pause.getDeclaredMethod("resetForTests");
+        pauseNow.setAccessible(true);
+        resume.setAccessible(true);
+        Object[] reasons = reason.getEnumConstants();
+        try {
+            pauseNow.invoke(null, reasons[reasons.length - 1]);
+            assertFalse("a paused Hushfeed changed TikTok's answer", RailHold.likeChecksPress(0));
+            assertTrue(RailHold.likeChecksPress(1));
+        } finally {
+            resume.invoke(null);
+        }
+    }
+
     @Test public void eachSwitchFreesOnlyItsOwnButton() {
         Settings.RAIL_HOLD_COMMENT.save(true);
         assertFalse("Comment holds", RailHold.commentStopsHold(true));

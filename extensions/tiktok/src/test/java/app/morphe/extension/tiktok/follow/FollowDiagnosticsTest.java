@@ -786,6 +786,53 @@ public class FollowDiagnosticsTest {
         assertEquals("a failed call shows nothing of ours", 0, ShadowToast.shownToastCount());
     }
 
+    /**
+     * #110: a comment from a LIVE opened from the feed was taken by TikTok and still never showed
+     * to anyone else, while one from the same LIVE opened from the host's profile did. With
+     * logging off, the report keeps the last LIVE comment's answer and which LIVE it went to
+     * against the one TikTok entered last, never the room's id.
+     */
+    @Test
+    public void aLiveCommentsAnswerAndWhereItWentAreKeptWithLoggingOff() {
+        org.robolectric.shadows.ShadowLog.clear();
+        String chat = API_HOST + "/webcast/room/chat/?room_id=";
+
+        FollowDiagnostics.logParsedResponse(new UrlRequest(chat + "7400000000000000001"),
+                new ParsedResponse("{\"status_code\":0}"));
+        String report = answers();
+        assertTrue(report, report.contains("LIVE chat: TikTok accepted a comment at "));
+        assertTrue(report, report.contains(
+                "(status_code 0), sent to a LIVE, with no LIVE entered since TikTok started, with Hushfeed on"));
+
+        FollowDiagnostics.logParsedResponse(new UrlRequest(API_HOST
+                        + "/webcast/room/enter/?room_id=7400000000000000001&enter_method=live_cell"),
+                new ParsedResponse(new EnterBody()));
+        FollowDiagnostics.logParsedResponse(new UrlRequest(chat + "7400000000000000001"),
+                new ParsedResponse("{\"status_code\":0}"));
+        report = answers();
+        assertTrue(report, report.contains("(status_code 0), sent to the LIVE entered last, "));
+        assertTrue(report, report.contains(" s after entering it, with Hushfeed on"));
+
+        FollowDiagnostics.logParsedResponse(new UrlRequest(chat + "7400000000000000002"),
+                new ParsedResponse("{\"status_code\":4003,\"status_msg\":\"Too fast\"}"));
+        report = answers();
+        assertTrue(report, report.contains("LIVE chat: TikTok refused a comment at "));
+        assertTrue(report, report.contains("(status_code 4003: Too fast), sent to a LIVE other than the one entered last, "));
+
+        FollowDiagnostics.logNetworkThrowable(new UrlRequest(chat + "7400000000000000001"),
+                new java.net.SocketTimeoutException("timeout on " + chat) { });
+        report = answers();
+        assertTrue(report, report.contains("LIVE chat: a comment got no answer at "));
+        assertTrue(report, report.contains("(SocketTimeoutException), sent to the LIVE entered last, "));
+        assertTrue(report, report.contains("LIVE chat since TikTok started: 2 accepted, 1 refused, 1 failed, "
+                + "2 sent anywhere but the LIVE entered last"));
+        assertFalse("a LIVE comment isn't a video comment", report.contains("comments since TikTok started"));
+        assertFalse("the room ids stay out of the report", report.contains("740000000000000000"));
+        assertFalse("and so does the host", report.contains("tiktokv"));
+        assertEquals("logging off writes no probe line", 0,
+                linesStarting("[Morphe TikTok FollowProbe] live comment response ").size());
+    }
+
     private static final String API_HOST = "https://api16-normal-c-useast2a.tiktokv.com";
 
     /** Shaped like TikTok's com.bytedance.retrofit2.client.Request: getPath() is URI.getPath(). */

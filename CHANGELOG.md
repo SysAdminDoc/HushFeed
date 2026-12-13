@@ -21,6 +21,7 @@ Every Hushfeed release, newest first.
 * The Hushfeed menu on a LIVE has a `Mute` row now, right under Record. Tap it and the LIVE goes quiet while the picture keeps playing, and the row turns into `Unmute`. A LIVE you muted from the small window gets its sound back by itself when the window grows back into the room or closes. The row is in the small window's menu and in the one the share panel opens, with `LIVE controls` patched (#413).
 * The host's card in a LIVE you watch with `Watch LIVEs unseen` shows their bio under their name now, cut off after three lines, when the room TikTok loaded has one. It's read from that room, so the card still sends nothing to TikTok (#554).
 * `Unfollow accounts that don't follow you back` now explains the gap when your profile says you follow more accounts than it checked. TikTok leaves banned, deactivated and hidden accounts out of the list it hands over, so the box shows TikTok's count next to how many it listed, and how many of the accounts it found are still followed when the run ends. If TikTok cut the run short, `Try the rest again` goes back to the ones that are left with longer pauses (#663).
+* The diagnostic report's `WHAT TIKTOK ANSWERED` part now keeps your last LIVE comment too, even with `Log diagnostics` off. It says whether TikTok took it and whether it went to the LIVE you'd entered last, without the LIVE's ID. If your LIVE comments don't show up for others, export a report right after one (#110).
 
 ### Bug Fixes
 

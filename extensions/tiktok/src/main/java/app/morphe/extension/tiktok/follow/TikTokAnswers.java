@@ -30,7 +30,8 @@ import app.morphe.extension.shared.settings.preference.LogBufferManager;
  * logging is on. A sign-in step TikTok turns down says why only in its answer (error 7, "maximum
  * number of attempts", on a code it won't send, #455), so the last refusal is kept apart from
  * the last answer. A comment that won't post shows only "Tap to retry" (#654, #662), so the last
- * answer to a comment is kept too, or the kind of failure when the call never got one. No account
+ * answer to a comment is kept too, or the kind of failure when the call never got one, and the
+ * last LIVE comment's answer with which LIVE it went to (#110). No account
  * id, video id, phone number, email or typed text is kept, and nothing from a sign-in answer
  * TikTok accepted.
  */
@@ -55,6 +56,11 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     private int commentsAccepted;
     private int commentsRefused;
     private int commentsFailed;
+    private String lastLiveChat;
+    private int liveChatsAccepted;
+    private int liveChatsRefused;
+    private int liveChatsFailed;
+    private int liveChatsElsewhere;
 
     private static final class Follow {
         final FollowDiagnostics.FollowRequestContext context;
@@ -91,6 +97,8 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
             signInsAccepted = signInsRefused = 0;
             lastComment = null;
             commentsAccepted = commentsRefused = commentsFailed = 0;
+            lastLiveChat = null;
+            liveChatsAccepted = liveChatsRefused = liveChatsFailed = liveChatsElsewhere = 0;
         }
     }
 
@@ -239,6 +247,57 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     }
 
     /**
+     * The answer to a LIVE comment and where it went (#110): whether TikTok took it, its code,
+     * and {@code where}, the LIVE it was sent to against the one TikTok entered last, in words.
+     * A comment from a LIVE opened from the feed was taken and still never showed to anyone
+     * else, so the count of those sent anywhere but the LIVE entered last is kept too.
+     */
+    void liveChat(FollowVerdict verdict, String httpCode, boolean refused, boolean riskCheckHidden,
+                  String where, boolean toLastEntered) {
+        long now = System.currentTimeMillis();
+        boolean failed = !refused && httpCode != null && httpCode.matches("[0-9]{3}") && httpCode.charAt(0) != '2';
+        boolean unread = !refused && !failed && FollowVerdict.UNKNOWN.equals(verdict.statusCode);
+        StringBuilder line = new StringBuilder("LIVE chat: ");
+        if (refused) {
+            line.append("TikTok refused a comment at ").append(clock(now))
+                    .append(" (status_code ").append(verdict.statusCode);
+            if (!FollowVerdict.UNKNOWN.equals(verdict.statusMsg)) line.append(": ").append(verdict.statusMsg);
+            line.append(')');
+        } else if (failed) {
+            line.append("a comment's request failed at ").append(clock(now)).append(" (HTTP ").append(httpCode).append(')');
+        } else if (unread) {
+            line.append("TikTok answered a comment at ").append(clock(now)).append(" in a form this report doesn't read");
+        } else {
+            line.append("TikTok accepted a comment at ").append(clock(now))
+                    .append(" (status_code ").append(verdict.statusCode).append(')');
+        }
+        line.append(", sent ").append(where);
+        if (riskCheckHidden) line.append(", a risk check was hidden just before");
+        line.append(", ").append(hushfeedState());
+        synchronized (lock) {
+            lastLiveChat = line.toString();
+            if (refused) liveChatsRefused++;
+            else if (failed) liveChatsFailed++;
+            else if (!unread) liveChatsAccepted++;
+            if (!toLastEntered) liveChatsElsewhere++;
+        }
+    }
+
+    /** A LIVE comment's send that ended in an error before TikTok's answer could be read (#110). */
+    void liveChatFailed(String failure, boolean riskCheckHidden, String where, boolean toLastEntered) {
+        long now = System.currentTimeMillis();
+        StringBuilder line = new StringBuilder("LIVE chat: a comment got no answer at ").append(clock(now))
+                .append(" (").append(failure).append("), sent ").append(where);
+        if (riskCheckHidden) line.append(", a risk check was hidden just before");
+        line.append(", ").append(hushfeedState());
+        synchronized (lock) {
+            lastLiveChat = line.toString();
+            liveChatsFailed++;
+            if (!toLastEntered) liveChatsElsewhere++;
+        }
+    }
+
+    /**
      * The answer to a sign-in step the user took (a code sent or checked, a password, a phone
      * or email change). TikTok's account calls answer {"message":"error","data":{"error_code":
      * N,"description":"..."}} when they turn one down; error 7 on a code is "maximum number of
@@ -341,8 +400,8 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         // The two counts Count my likes and follows keeps, numbers only (#619).
         String counted = app.morphe.extension.tiktok.interaction.LikeFollowCount.reportLine();
         synchronized (lock) {
-            if (lastFollow == null && lastLike == null && lastComment == null && lastSignIn == null
-                    && puzzle.isEmpty() && counted == null) return lines;
+            if (lastFollow == null && lastLike == null && lastComment == null && lastLiveChat == null
+                    && lastSignIn == null && puzzle.isEmpty() && counted == null) return lines;
             if (counted != null) lines.add(counted);
             if (lastFollow != null) {
                 lines.add(lastFollow.line);
@@ -363,6 +422,12 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
                 lines.add(lastComment);
                 lines.add("comments since TikTok started: " + commentsAccepted + " accepted, "
                         + commentsRefused + " refused, " + commentsFailed + " failed");
+            }
+            if (lastLiveChat != null) {
+                lines.add(lastLiveChat);
+                lines.add("LIVE chat since TikTok started: " + liveChatsAccepted + " accepted, "
+                        + liveChatsRefused + " refused, " + liveChatsFailed + " failed, "
+                        + liveChatsElsewhere + " sent anywhere but the LIVE entered last");
             }
             if (lastSignIn != null) {
                 lines.add(lastSignIn);

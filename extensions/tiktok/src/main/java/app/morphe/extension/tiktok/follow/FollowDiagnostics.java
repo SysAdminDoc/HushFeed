@@ -533,12 +533,21 @@ public final class FollowDiagnostics {
     }
 
     /**
-     * A comment's publish call that threw before TikTok answered, or whose answer couldn't be
-     * read: the report keeps the kind of failure, never its message, which can carry the URL.
-     * Nothing here may throw into TikTok's network stack.
+     * A comment's publish call, or a LIVE comment's send, that threw before TikTok answered, or
+     * whose answer couldn't be read: the report keeps the kind of failure, never its message,
+     * which can carry the URL. Nothing here may throw into TikTok's network stack.
      */
     private static void noteCommentFailure(Object request, Throwable throwable) {
         try {
+            if (liveChatPath(request) != null) {
+                // A LIVE comment that got no answer, and the LIVE it was going to (#110).
+                String room = liveRoomId(request, requestUrl(request));
+                String failure = failureName(throwable);
+                TikTokAnswers.INSTANCE.liveChatFailed(failure, CaptchaGate.recentlySuppressedCheckId() != null,
+                        liveRoomInWords(room), room != null && room.equals(lastEnteredRoom));
+                Logger.printInfo(() -> "[Morphe TikTok FollowProbe] live comment request failed: " + failure);
+                return;
+            }
             if (commentPublishPath(request) == null) return;
             String failure = failureName(throwable);
             TikTokAnswers.INSTANCE.commentFailed(failure, CaptchaGate.recentlySuppressedCheckId() != null);
@@ -566,20 +575,27 @@ public final class FollowDiagnostics {
      * A LIVE comment that does not post leaves no trace on the app side, so the answer to the
      * send is recorded: the transport result, the server's status code and message, and whether
      * a risk check was hidden just before. Nothing the user typed and no account id is read.
+     * The report keeps the last answer and which LIVE it went to with logging off too (#110): a
+     * comment from a LIVE opened from the feed reached TikTok and was taken, yet nobody else saw
+     * it, so where it went is what the report needs, without asking for logging first.
      */
     private static void logLiveChatResponse(String path, Object request, Object response) {
-        if (!reserveNetworkEvent()) return;
-
         try {
             String fullPath = requestUrl(request);
             String room = liveRoomId(request, fullPath);
             Object body = response == null ? null : readField(response, "LIZIZ");
             FollowVerdict verdict = FollowVerdict.of(body);
             String suppressed = CaptchaGate.recentlySuppressedCheckId();
+            String httpCode = responseCode(response);
+            boolean entered = room != null && room.equals(lastEnteredRoom);
+            TikTokAnswers.INSTANCE.liveChat(verdict, httpCode, FollowVerdict.isRefusalCode(verdict.statusCode),
+                    suppressed != null, liveRoomInWords(room), entered);
+            if (!reserveNetworkEvent()) return;
+
             String line = "[Morphe TikTok FollowProbe] live comment response"
                     + " path=" + path
                     + " responseSuccess=" + responseSuccess(response)
-                    + " responseCode=" + responseCode(response)
+                    + " responseCode=" + httpCode
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " riskCheck=" + (suppressed == null ? "none" : safeShort(suppressed))
@@ -728,6 +744,16 @@ public final class FollowDiagnostics {
         long ago = Math.max(0L, (System.currentTimeMillis() - lastEnterAtMs) / 1000L);
         return (room.equals(lastEnteredRoom) ? "last_entered" : "other_than_last_entered")
                 + ",enteredSecondsAgo=" + ago;
+    }
+
+    /** {@link #roomAgainstLastEnter} in words for the report's answers, never the id (#110). */
+    static String liveRoomInWords(String room) {
+        if (room == null) return "to a LIVE this report couldn't read";
+        if (lastEnterAtMs == 0L) return "to a LIVE, with no LIVE entered since TikTok started";
+        long ago = Math.max(0L, (System.currentTimeMillis() - lastEnterAtMs) / 1000L);
+        return room.equals(lastEnteredRoom)
+                ? "to the LIVE entered last, " + ago + " s after entering it"
+                : "to a LIVE other than the one entered last, " + ago + " s after that enter";
     }
 
     /** The route keys present in a LIVE request, each with its value when it is a plain word. */

@@ -4,6 +4,8 @@ Every Hushfeed release, newest first.
 
 ## Unreleased
 
+## 0.88.0 (2026-12-12)
+
 ### Features
 
 * New `Ask before Not interested, Unfollow and Block` switch on the Feed screen page. With it on, a short sheet asks if you're sure before Not interested or an unfollow goes through, and Cancel sends nothing. It covers Not interested in TikTok's share and long press menus, and the Following button in your Following list. It starts off and needs `Confirm feed interactions` patched (#639).

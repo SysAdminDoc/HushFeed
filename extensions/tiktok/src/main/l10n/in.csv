@@ -3585,3 +3585,5 @@ Comments today: %1$d,Komentar hari ini: %1$d
 %1$d likes in the last hour. Slow down.,%1$d suka dalam satu jam terakhir. Pelan-pelan.
 %1$d follows in the last hour. Slow down.,%1$d ikuti dalam satu jam terakhir. Pelan-pelan.
 %1$d comments in the last hour. Slow down.,%1$d komentar dalam satu jam terakhir. Pelan-pelan.
+Only videos that fill the screen go under the bars,Hanya video yang memenuhi layar yang masuk ke bawah bilah
+"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.","Di feed utama, video yang lebih pendek dari layar tetap berada di antara bilah status dan tab, seperti yang ditampilkan TikTok di iPhone. Video yang lebih tinggi tetap berlanjut ke bawahnya. Perlu Bilah bawah transparan."

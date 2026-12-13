@@ -1112,6 +1112,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Lets Home's Community grid and other pages that stop above the tabs run on under the see-through bar, so they show through it in place of the black or white band. Their last row still scrolls up clear of the tabs. Needs See-through bottom bar.",
                     Settings.PAGES_UNDER_BOTTOM_BAR
             ));
+            // #582: the iPhone's way, where only a picture that fills the screen runs under the bars.
+            addPreference(new TogglePreference(
+                    context,
+                    "Only videos that fill the screen go under the bars",
+                    "A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.",
+                    Settings.ONLY_FULL_VIDEOS_UNDER_BARS
+            ));
             addPreference(new TogglePreference(
                     context,
                     "Floating bottom bar",

@@ -1727,6 +1727,13 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting PAGES_UNDER_BOTTOM_BAR = new BooleanSetting(
             "pages_under_bottom_bar", FALSE, false, Setting.parent(SEE_THROUGH_BOTTOM_BAR));
     /**
+     * With See-through bottom bar, a feed video whose picture is shorter than its cell stays between
+     * the bars instead of being grown under them, the way TikTok lays it out on an iPhone (#582).
+     * SeeThroughStatusBar.fill reads it on each pass. One as tall as the cell fills as before.
+     */
+    public static final BooleanSetting ONLY_FULL_VIDEOS_UNDER_BARS = new BooleanSetting(
+            "only_full_videos_under_bars", FALSE, false, Setting.parent(SEE_THROUGH_BOTTOM_BAR));
+    /**
      * With See-through bottom bar, draws the tabs on a rounded see-through pill inset from the
      * bar's sides and bottom instead of nothing (#124). Only the bar's background changes, so the
      * tabs keep their places. Read on each layout.

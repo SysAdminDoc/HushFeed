@@ -612,6 +612,7 @@
       "see_through_bottom_bar",
       "see_through_video_in_window",
       "pages_under_bottom_bar",
+      "only_full_videos_under_bars",
       "floating_bottom_bar",
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
@@ -4773,6 +4774,12 @@
     "offline_best_quality": {
       "field": "OFFLINE_BEST_QUALITY",
       "key": "offline_best_quality",
+      "type": "boolean",
+      "default": false
+    },
+    "only_full_videos_under_bars": {
+      "field": "ONLY_FULL_VIDEOS_UNDER_BARS",
+      "key": "only_full_videos_under_bars",
       "type": "boolean",
       "default": false
     },

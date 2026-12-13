@@ -3583,3 +3583,5 @@ Comments today: %1$d,今日评论：%1$d
 %1$d likes in the last hour. Slow down.,过去一小时点赞 %1$d 次。慢一点.
 %1$d follows in the last hour. Slow down.,过去一小时关注 %1$d 次。慢一点.
 %1$d comments in the last hour. Slow down.,过去一小时评论 %1$d 次。慢一点.
+Only videos that fill the screen go under the bars,只有填满屏幕的视频才延伸到栏下
+"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.",在主信息流中，比屏幕短的视频会停在状态栏和选项卡之间，就像 TikTok 在 iPhone 上显示的那样。更高的视频仍会延伸到它们下面。需要透明底栏.

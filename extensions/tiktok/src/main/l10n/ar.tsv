@@ -4387,3 +4387,7 @@ Comments today: %1$d	التعليقات اليوم: %1$d
 %1$d likes in the last hour. Slow down.	%1$d إعجاب في الساعة الأخيرة. تمهّل.
 %1$d follows in the last hour. Slow down.	%1$d متابعة في الساعة الأخيرة. تمهّل.
 %1$d comments in the last hour. Slow down.	%1$d تعليق في الساعة الأخيرة. تمهّل.
+# context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
+Only videos that fill the screen go under the bars	فقط الفيديوهات التي تملأ الشاشة تمتد أسفل الأشرطة
+# context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
+A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	في الخلاصة الرئيسية، يبقى الفيديو الأقصر من الشاشة بين شريط الحالة وعلامات التبويب، كما يعرضه TikTok على iPhone. أما الفيديو الأطول فيظل يمتد أسفلهما. يتطلب شريط سفلي شفاف.

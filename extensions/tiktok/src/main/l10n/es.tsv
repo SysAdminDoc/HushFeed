@@ -4100,3 +4100,7 @@ Comments today: %1$d	Comentarios hoy: %1$d
 %1$d likes in the last hour. Slow down.	%1$d me gusta en la última hora. Más despacio.
 %1$d follows in the last hour. Slow down.	%1$d seguimientos en la última hora. Más despacio.
 %1$d comments in the last hour. Slow down.	%1$d comentarios en la última hora. Más despacio.
+# context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
+Only videos that fill the screen go under the bars	Solo los vídeos que llenan la pantalla pasan bajo las barras
+# context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
+A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	En el feed principal, un vídeo más corto que la pantalla se queda entre la barra de estado y las pestañas, como lo muestra TikTok en un iPhone. Uno más alto sigue pasando por debajo de ellas. Necesita Barra inferior transparente.

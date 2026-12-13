@@ -339,6 +339,9 @@ public class FeedScreenCoverageTest {
         // The tab pages under that same bar (#436), Community's grid, profiles and the inbox: none
         // of the three windows, whose feed it leaves where it is.
         put("pages_under_bottom_bar", NONE, NONE, NONE);
+        // Where a short picture sits against that bar and a clear status bar (#582). An opened
+        // video has no tab bar, and its picture still fills under a see-through status bar.
+        put("only_full_videos_under_bars", YES, Reach.NO, NONE, "on the main feed");
         // Only the look of that same bar (#124).
         put("floating_bottom_bar", YES, NONE, NONE);
         // And of that pill (#218).

@@ -984,6 +984,15 @@ public final class VideoOverlayHider {
                     // Looked up while the picture is grown or still carries a scale to put back.
                     int coverId = wanted[PLAYER_VIEW_TARGET] || SeeThroughStatusBar.anyFilled()
                             ? identifier(activity, activity.getPackageName(), COVER_STILL_ID) : 0;
+                    // Only videos that fill the screen go under the bars (#582): a picture shorter
+                    // than its cell keeps to the rows between a clear status bar and the tabs, or
+                    // the pill over them. Fill the video to the screen wins, as it asks for the fill.
+                    SeeThroughStatusBar.keepClearOfBars(root,
+                            seeThroughBar && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get() && !VideoFit.fillsScreen(),
+                            seeThroughStatusBar ? SeeThroughStatusBar.statusBarHeight(root) : Float.NEGATIVE_INFINITY,
+                            bottomTabs != null && bottomTabs.isShown()
+                                    ? SeeThroughBottomBar.topInWindow(bottomTabs) - rise : Float.POSITIVE_INFINITY,
+                            cellId);
                     applySelectedTargets(ids, hidden, found, TRAVERSAL.selected,
                             touchScale != 1f, detailPager, coverId);
                     // After every target, so the like count is already gone when its row is weighed.

@@ -7990,6 +7990,15 @@
           "values": null
         },
         {
+          "key": "only_full_videos_under_bars",
+          "title": "Default: only full videos under bars",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "floating_bottom_bar",
           "title": "Default: floating bottom bar",
           "description": null,

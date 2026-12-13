@@ -3583,3 +3583,5 @@ Comments today: %1$d,Bình luận hôm nay: %1$d
 %1$d likes in the last hour. Slow down.,%1$d lượt thích trong giờ qua. Hãy chậm lại.
 %1$d follows in the last hour. Slow down.,%1$d lượt theo dõi trong giờ qua. Hãy chậm lại.
 %1$d comments in the last hour. Slow down.,%1$d bình luận trong giờ qua. Hãy chậm lại.
+Only videos that fill the screen go under the bars,Chỉ video đầy màn hình mới tràn xuống dưới các thanh
+"A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.","Trên bảng tin chính, video ngắn hơn màn hình nằm giữa thanh trạng thái và các thẻ, giống cách TikTok hiển thị trên iPhone. Video cao hơn vẫn tràn xuống dưới chúng. Yêu cầu bật Thanh dưới cùng trong suốt."

@@ -4100,3 +4100,7 @@ Comments today: %1$d	Bugün yorum: %1$d
 %1$d likes in the last hour. Slow down.	Son bir saatte %1$d beğeni. Biraz yavaşla.
 %1$d follows in the last hour. Slow down.	Son bir saatte %1$d takip. Biraz yavaşla.
 %1$d comments in the last hour. Slow down.	Son bir saatte %1$d yorum. Biraz yavaşla.
+# context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
+Only videos that fill the screen go under the bars	Yalnızca ekranı dolduran videolar çubukların altına uzanır
+# context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
+A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	Ana akışta ekrandan kısa bir video, TikTok'un iPhone'da gösterdiği gibi durum çubuğu ile sekmeler arasında kalır. Daha uzun olanlar yine çubukların altına uzanır. Şeffaf alt çubuk açık olmalıdır.

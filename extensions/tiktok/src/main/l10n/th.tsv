@@ -4103,3 +4103,7 @@ Comments today: %1$d	ความคิดเห็นวันนี้: %1$d
 %1$d likes in the last hour. Slow down.	ถูกใจ %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
 %1$d follows in the last hour. Slow down.	ติดตาม %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
 %1$d comments in the last hour. Slow down.	ความคิดเห็น %1$d ครั้งในชั่วโมงที่ผ่านมา ช้าลงหน่อย
+# context: Feed screen page, under 'Pages under the bar' with the other See-through bottom bar switches: a feed video whose shape is shorter than the screen sits between the status bar and the tabs instead of running on under them, the way TikTok lays it out on iPhones (#582)
+Only videos that fill the screen go under the bars	เฉพาะวิดีโอที่เต็มจอเท่านั้นที่แสดงใต้แถบ
+# context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
+A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	บนฟีดหลัก วิดีโอที่สั้นกว่าหน้าจอจะอยู่ระหว่างแถบสถานะกับแท็บ แบบที่ TikTok แสดงบน iPhone ส่วนวิดีโอที่สูงกว่ายังคงแสดงต่อลงไปใต้แถบ ต้องใช้แถบด้านล่างแบบโปร่งใส

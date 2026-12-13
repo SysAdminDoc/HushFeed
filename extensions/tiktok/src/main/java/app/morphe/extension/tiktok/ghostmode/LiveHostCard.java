@@ -35,7 +35,7 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 /**
  * The card a tap on the host's pill opens over a LIVE watched unseen (#554), in the look of
  * TikTok's own LIVE user card: a black sheet with a rounded top over the dimmed room, the host's
- * picture, name and @username, and how many follow them when the room says. Under them Open
+ * picture, name and @username, their bio and how many follow them when the room says. Under them Open
  * profile, which is what a tap on the pill did before, and Copy username. There's no Follow.
  *
  * <p>TikTok's own card can't stand in for it. Its first step is asking TikTok's LIVE server for
@@ -55,6 +55,8 @@ public final class LiveHostCard {
     private static final int SCRIM = 0x99000000;
     private static final int PICTURE_DP = 80;
     private static final int CORNER_DP = 16;
+    /** A long bio ends in an ellipsis after this many lines, as on TikTok's card. */
+    static final int BIO_LINES = 3;
 
     /** The card while it's up, so the room leaving the screen closes it. */
     private static WeakReference<Dialog> shown = new WeakReference<>(null);
@@ -66,6 +68,8 @@ public final class LiveHostCard {
     final TextView name;
     /** The @username, gone when the host has none. */
     final TextView handle;
+    /** The host's bio as the room holds it, gone when it holds none (#554). */
+    final TextView bio;
     /** How many follow the host, gone when the room doesn't say. */
     final TextView followers;
     /** Gone when the username makes no profile link. */
@@ -121,6 +125,14 @@ public final class LiveHostCard {
         LinearLayout.LayoutParams handlePlace = wrap();
         handlePlace.topMargin = dp(2);
         card.addView(handle, handlePlace);
+
+        bio = text(host.bio == null ? "" : host.bio, SettingsUi.TEXT_BODY_SMALL, SettingsUi.DARK_TEXT_SECONDARY);
+        bio.setMaxLines(BIO_LINES);
+        bio.setEllipsize(TextUtils.TruncateAt.END);
+        bio.setVisibility(host.bio == null ? View.GONE : View.VISIBLE);
+        LinearLayout.LayoutParams bioPlace = wrap();
+        bioPlace.topMargin = dp(8);
+        card.addView(bio, bioPlace);
 
         String count = followers(context, host.followers);
         followers = text(count == null ? "" : count, SettingsUi.TEXT_BODY_SMALL, SettingsUi.DARK_TEXT_PRIMARY);

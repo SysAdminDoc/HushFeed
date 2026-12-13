@@ -13,6 +13,8 @@ public class User {
     public ImageModel avatarThumb;
     /** follow_info; a host card reads its followerCount. */
     public FollowInfo followInfo;
+    /** The bio; a host card shows it. The real model has no getter for it. */
+    public String signature;
 
     public User(long id, String nickName) {
         this.id = id;

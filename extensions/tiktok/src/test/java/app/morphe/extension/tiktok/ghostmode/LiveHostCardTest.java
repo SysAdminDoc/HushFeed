@@ -219,6 +219,46 @@ public class LiveHostCardTest {
         assertEquals(0L, LiveUnseenRoomBar.fromRoomJson(bare, "7571234567890123456", null, false).followers);
     }
 
+    /** #554: the card shows the host's bio under their name when the room holds one. */
+    @Test public void theCardShowsTheHostsBioWhenTheRoomHoldsOne() {
+        Context context = RuntimeEnvironment.getApplication();
+        LiveHostCard bare = new LiveHostCard(context, host("some.host", 10), () -> { }, () -> { }, () -> { });
+        assertEquals("no bio in the room, no line for it", View.GONE, bare.bio.getVisibility());
+
+        LiveUnseenRoomBar.Host withBio = new LiveUnseenRoomBar.Host("Some Host", "some.host", null, 10,
+                "  Live every night at 9\nGaming and chat  ");
+        LiveHostCard card = new LiveHostCard(context, withBio, () -> { }, () -> { }, () -> { });
+        assertEquals("Live every night at 9\nGaming and chat", card.bio.getText().toString());
+        assertEquals(View.VISIBLE, card.bio.getVisibility());
+        assertEquals("a long one is cut short", LiveHostCard.BIO_LINES, card.bio.getMaxLines());
+        assertEquals("still two buttons and nothing else to press", 2, buttons(card.screen).size());
+
+        LiveUnseenRoomBar.Host blank = new LiveUnseenRoomBar.Host("Some Host", "some.host", null, 10, "   ");
+        assertNull(blank.bio);
+        assertEquals(View.GONE, new LiveHostCard(context, blank, () -> { }, () -> { }, () -> { }).bio.getVisibility());
+    }
+
+    /** #554: the bio comes with the host from the room TikTok loaded, or from the room data a page holds. */
+    @Test public void theBioComesWithTheHostFromTheRoom() {
+        Room room = new Room();
+        User owner = new User(7_000_000_001L, "Some Host");
+        owner.username = "some.host";
+        room.owner = owner;
+        assertNull(LiveUnseenRoomBar.host(room).bio);
+        owner.signature = "Live every night at 9";
+        assertEquals("Live every night at 9", LiveUnseenRoomBar.host(room).bio);
+
+        String json = "{\"id_str\":\"7571234567890123456\",\"owner\":{\"id_str\":\"7000000001\","
+                + "\"nickname\":\"Json Host\",\"display_id\":\"json.host\",\"bio_description\":\"From the room data\"}}";
+        assertEquals("From the room data",
+                LiveUnseenRoomBar.fromRoomJson(json, "7571234567890123456", null, false).bio);
+        String signed = json.replace("bio_description", "signature");
+        assertEquals("From the room data",
+                LiveUnseenRoomBar.fromRoomJson(signed, "7571234567890123456", null, false).bio);
+        String none = json.replace(",\"bio_description\":\"From the room data\"", "");
+        assertNull(LiveUnseenRoomBar.fromRoomJson(none, "7571234567890123456", null, false).bio);
+    }
+
     /** The card's button labeled {@code label}; the room bar's tests tap through it too. */
     static Button button(Dialog dialog, String label) {
         for (Button button : buttons(dialog.getWindow().getDecorView())) {

@@ -149,33 +149,43 @@ public final class LiveUnseenRoomBar {
     /** Rooms the log said where their host came from, or that none was found, once each. */
     private static final Set<String> HOST_NOTED = new HashSet<>();
 
-    /** The room's host as the bar and its card show them; 0 followers when the room doesn't say. */
+    /**
+     * The room's host as the bar and its card show them; 0 followers when the room doesn't say,
+     * and no bio when it holds none.
+     */
     static final class Host {
         final String name;
         final String handle;
         final String picture;
         final long followers;
+        final String bio;
 
         Host(String name, String handle, String picture) {
             this(name, handle, picture, 0);
         }
 
         Host(String name, String handle, String picture, long followers) {
+            this(name, handle, picture, followers, null);
+        }
+
+        Host(String name, String handle, String picture, long followers, String bio) {
             this.name = name;
             this.handle = handle;
             this.picture = picture;
             this.followers = Math.max(0, followers);
+            this.bio = bio == null || bio.trim().isEmpty() ? null : bio.trim();
         }
 
         @Override public boolean equals(Object other) {
             if (!(other instanceof Host)) return false;
             Host host = (Host) other;
             return name.equals(host.name) && Objects.equals(handle, host.handle)
-                    && Objects.equals(picture, host.picture) && followers == host.followers;
+                    && Objects.equals(picture, host.picture) && followers == host.followers
+                    && Objects.equals(bio, host.bio);
         }
 
         @Override public int hashCode() {
-            return Objects.hash(name, handle, picture, followers);
+            return Objects.hash(name, handle, picture, followers, bio);
         }
     }
 
@@ -333,7 +343,10 @@ public final class LiveUnseenRoomBar {
         if (owner == null) return null;
         String handle = Reflect.string(owner, "getUsername", "username");
         String name = Reflect.firstNonBlank(Reflect.string(owner, "getNickName", "nickName"), handle);
-        return name == null ? null : new Host(name, handle, picture(owner), followers(owner));
+        if (name == null) return null;
+        // The LIVE user's bio is its signature field, with no getter (#554).
+        Object bio = Reflect.readField(owner, "signature");
+        return new Host(name, handle, picture(owner), followers(owner), bio instanceof String ? (String) bio : null);
     }
 
     /** The follower count the LIVE user came with (its follow_info), or 0 when it has none. */
@@ -468,7 +481,8 @@ public final class LiveUnseenRoomBar {
             for (int i = 0; urls != null && i < urls.length(); i++) list.add(urls.opt(i));
             JSONObject follow = owner.optJSONObject("follow_info");
             long followers = follow == null ? 0 : follow.optLong("follower_count", 0);
-            return new Host(name.trim(), handle == null ? null : handle.trim(), secure(list), followers);
+            String bio = Reflect.firstNonBlank(owner.optString("bio_description", null), owner.optString("signature", null));
+            return new Host(name.trim(), handle == null ? null : handle.trim(), secure(list), followers, bio);
         } catch (JSONException unreadable) {
             return null;
         }

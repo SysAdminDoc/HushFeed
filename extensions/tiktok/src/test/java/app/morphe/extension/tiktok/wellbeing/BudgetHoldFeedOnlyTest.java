@@ -1,6 +1,7 @@
 package app.morphe.extension.tiktok.wellbeing;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertTrue;
 
@@ -239,7 +240,10 @@ public class BudgetHoldFeedOnlyTest {
         View panel = overlay();
         assertNotNull(what + " was not covered", panel);
         assertEquals(what + " was not covered", View.VISIBLE, panel.getVisibility());
-        assertEquals(what + " was not stopped", 1, player.getPlayerManager().pauses);
+        // At least once: after a link's video, the end of its pass and the next progress report
+        // each run a sync before TikTok's queued pause lands, and a second pause is harmless.
+        assertTrue(what + " was not stopped", player.getPlayerManager().pauses >= 1);
+        assertFalse(what + " still plays", player.getPlayerManager().isPlaying());
     }
 
     private static void assertPlays(NativeController player, String what) {

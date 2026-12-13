@@ -1199,6 +1199,10 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                     list.post(() -> {
                         if (isAdded()) ((SwitchListPreference) row).showChoicesAt(member);
                     });
+                } else if (state == null && member != null && row instanceof ProfileTabChecklistPreference) {
+                    list.post(() -> {
+                        if (isAdded()) ((ProfileTabChecklistPreference) row).showRowsAt(member);
+                    });
                 }
             }
         }
@@ -1713,6 +1717,16 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                 for (SwitchListPreference.Item item : ((SwitchListPreference) preference).items()) {
                     results.add(SearchResult.member(section, preference.getKey(), item.setting.key,
                             item.label, title.toString(), categoryTitle));
+                }
+            }
+            // The profile tabs picker names its tabs only inside its dialog, so "stickers" found
+            // the sticker features and never the Stickers tab (#456). Each tab is a result too.
+            if (preference instanceof ProfileTabChecklistPreference) {
+                for (app.morphe.extension.tiktok.profile.ProfileTabs.Row tab
+                        : app.morphe.extension.tiktok.profile.ProfileTabs.ROWS) {
+                    results.add(SearchResult.member(section, preference.getKey(),
+                            ProfileTabChecklistPreference.memberKey(tab.key),
+                            L10n.t(preference.getContext(), tab.label), title.toString(), categoryTitle));
                 }
             }
         }
@@ -2894,6 +2908,8 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             }
             if (member != null && row instanceof SwitchListPreference)
                 ((SwitchListPreference) row).showChoicesAt(member);
+            else if (member != null && row instanceof ProfileTabChecklistPreference)
+                ((ProfileTabChecklistPreference) row).showRowsAt(member);
         });
     }
 

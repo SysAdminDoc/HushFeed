@@ -78,6 +78,8 @@ public class SettingsSearchMembersTest {
     @After public void tearDown() throws Exception {
         if (owner != null) owner.pause().stop().destroy();
         for (BooleanSetting box : boxes()) box.resetToDefault();
+        Settings.PROFILE_TAB_PICKS.save("");
+        Settings.PROFILE_TAB_ORDER.save("");
         for (Map.Entry<Field, Boolean> entry : statuses.entrySet()) {
             entry.getKey().setBoolean(null, entry.getValue());
         }
@@ -236,6 +238,70 @@ public class SettingsSearchMembersTest {
                 again, ShadowAlertDialog.getLatestAlertDialog());
         assertFalse(Settings.HIDE_RAIL_COUNTS.savedValue());
     }
+
+    /**
+     * "stickers" found the sticker features and never the profile's Stickers tab, which only the
+     * profile tabs picker's dialog names (#456). Each tab is a result now, and opening one opens
+     * the picker with that tab's box in sight, unticked and nothing saved.
+     */
+    @Test public void aProfileTabIsFoundByItsNameAndOpensThePickerOnItsBox() throws Exception {
+        String[][] tabs = {{"Stickers", "sticker"}, {"Series", "series"}};
+        for (String[] tab : tabs) {
+            Settings.PROFILE_TAB_PICKS.save("");
+            TikTokPreferenceFragment search = attachSearch();
+            Preference result = memberResult(search, tab[0], PROFILE_TABS_ROW);
+            assertNotNull("searching \"" + tab[0] + "\" did not find the profile tab", result);
+            assertTrue(result.getOnPreferenceClickListener().onPreferenceClick(result));
+            settle();
+
+            ProfileTabChecklistPreference picker =
+                    (ProfileTabChecklistPreference) search.findPreference("profile_tab_checklist");
+            assertNotNull(picker);
+            assertTrue("opening " + tab[0] + " opened no picker",
+                    picker.getDialog() != null && picker.getDialog().isShowing());
+            View box = picker.getDialog().getWindow().getDecorView()
+                    .findViewWithTag(ProfileTabChecklistPreference.memberKey(tab[1]));
+            assertNotNull("the picker has no " + tab[0] + " box", box);
+            assertFalse("opening a tab ticked it", ((android.widget.CheckBox) box).isChecked());
+
+            View line = (View) box.getParent();
+            View rows = (View) line.getParent();
+            android.widget.ScrollView scroll = (android.widget.ScrollView) rows.getParent();
+            if (scroll.getHeight() == 0) {
+                // Short enough that the last tabs start out of sight, as on a phone with large text.
+                scroll.measure(View.MeasureSpec.makeMeasureSpec(1080, View.MeasureSpec.EXACTLY),
+                        View.MeasureSpec.makeMeasureSpec(260, View.MeasureSpec.EXACTLY));
+                scroll.layout(0, 0, 1080, 260);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+            }
+            assertTrue("every tab fits, so this proves nothing", rows.getHeight() > scroll.getHeight());
+            assertTrue(tab[0] + " was out of sight: its line " + line.getTop() + " to " + line.getBottom()
+                            + ", shown " + scroll.getScrollY() + " to " + (scroll.getScrollY() + scroll.getHeight()),
+                    line.getTop() >= scroll.getScrollY()
+                            && line.getBottom() <= scroll.getScrollY() + scroll.getHeight());
+            assertEquals("opening a tab saved a pick", "", Settings.PROFILE_TAB_PICKS.savedValue());
+
+            picker.getDialog().cancel();
+            settle();
+            owner.pause().stop().destroy();
+            owner = null;
+        }
+    }
+
+    @Test public void aProfileTabOfAnAbsentPatchIsNotFound() throws Exception {
+        statusField("profileTabsEnabled").setBoolean(null, false);
+        TikTokPreferenceFragment search = attachSearch();
+        assertEquals(null, memberResult(search, "Stickers", PROFILE_TABS_ROW));
+    }
+
+    @Test @Config(sdk = 28, qualifiers = "de")
+    public void aTranslatedQueryFindsTheTranslatedProfileTab() throws Exception {
+        TikTokPreferenceFragment search = attachSearch();
+        assertNotNull("the German tab name was not searchable",
+                memberResult(search, "Sticker", "Profil-Tabs ausblenden oder umsortieren"));
+    }
+
+    private static final String PROFILE_TABS_ROW = "Hide or reorder profile tabs";
 
     private static List<Boolean> values() {
         List<Boolean> values = new ArrayList<>();

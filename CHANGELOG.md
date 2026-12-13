@@ -27,6 +27,7 @@ Every Hushfeed release, newest first.
 * The diagnostic report's `WHAT TIKTOK ANSWERED` part now keeps your last LIVE comment too, even with `Log diagnostics` off. It says whether TikTok took it and whether it went to the LIVE you'd entered last, without the LIVE's ID. If your LIVE comments don't show up for others, export a report right after one (#110).
 * Hushfeed's LIVE menu has a `Follow` row now, right after Mute, for a host you don't follow yet. It's in the small window's menu and in the menu over a LIVE you watch with `Watch LIVEs unseen`, and neither of those shows the room's own Follow. A tap sends the same follow TikTok's Follow button sends, and a toast says whether it took. It needs `Account cleanup` and `LIVE controls` patched (#413, #554).
 * `Hide inserted cards` names the People you may know card in its description now. It's the switch that takes that full-screen card out of For You, and the description only called it a friend recommendation card, so searching the settings for it found nothing (#678).
+* Searching the settings finds each profile tab by name now. The tabs are only listed inside the `Hide or reorder profile tabs` picker, so searching "stickers" turned up the sticker features and never the Stickers tab. Each tab shows as a result of its own, and tapping it opens the picker with that tab's box in sight (#456).
 
 ### Bug Fixes
 

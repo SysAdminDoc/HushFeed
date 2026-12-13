@@ -56,13 +56,16 @@ public class GhostModeExclusionsTest {
 
     private boolean ghostModeInstalled;
     private boolean privateLinksInstalled;
+    private boolean exclusionsInstalled;
 
     @Before
     public void setUp() {
         ghostModeInstalled = SettingsStatus.ghostModeEnabled;
         privateLinksInstalled = SettingsStatus.ghostModePrivateLinksEnabled;
+        exclusionsInstalled = SettingsStatus.ghostModeExclusionsEnabled;
         SettingsStatus.ghostModeEnabled = true;
         SettingsStatus.ghostModePrivateLinksEnabled = true;
+        SettingsStatus.ghostModeExclusionsEnabled = true;
         SignedInUser.idForTests = "100001";
         SignedInUser.secIdForTests = "MS4w_self";
         Settings.GHOST_MODE.save(true);
@@ -87,6 +90,7 @@ public class GhostModeExclusionsTest {
         SignedInUser.secIdForTests = null;
         SettingsStatus.ghostModeEnabled = ghostModeInstalled;
         SettingsStatus.ghostModePrivateLinksEnabled = privateLinksInstalled;
+        SettingsStatus.ghostModeExclusionsEnabled = exclusionsInstalled;
         Settings.GHOST_MODE.resetToDefault();
         Settings.GHOST_HIDE_STORY_VIEWS.resetToDefault();
         Settings.GHOST_HIDE_PROFILE_VISITS.resetToDefault();
@@ -358,6 +362,62 @@ public class GhostModeExclusionsTest {
             dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
             Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             assertEquals("luca_b", Settings.GHOST_MODE_EXCLUSIONS.get());
+        }
+    }
+
+    /**
+     * 48.2.1's reportStoryViewed is (story_id, author_id), so the author is known even for a story
+     * whose ring was never worked out. reportUserInteraction's second id is the viewer's own,
+     * which never counts, even when it's on the list.
+     */
+    @Test
+    public void storyViewWithAnAuthorIdLetsAnExcludedAuthorThroughWithoutTheRing() {
+        Settings.GHOST_MODE_EXCLUSIONS.save("200001, 100001");
+
+        assertFalse(GhostMode.shouldBlockStoryView("story-never-seen", "200001"));
+        assertTrue(GhostMode.shouldBlockStoryView("story-never-seen", "200002"));
+        assertTrue("the viewer's own id is never an excluded author",
+                GhostMode.shouldBlockStoryView("story-never-seen", "100001"));
+        assertTrue(GhostMode.shouldBlockStoryView("story-never-seen", null));
+    }
+
+    /** The eye says the host can see you in an excluded host's LIVE, since the enter went out. */
+    @Test
+    public void anExcludedHostsLiveShowsTheEyeOpen() throws Exception {
+        Settings.GHOST_MODE_EXCLUSIONS.save("@host_friend");
+        GhostModeExclusions.rememberLiveRoom("9001", "500001", null, "host_friend");
+
+        LiveUnseen.holdEnter(new FakeInterceptor("/webcast/room/enter/",
+                "https://webcast.tiktokv.com/webcast/room/enter/?room_id=9001"), new Object());
+        assertTrue(LiveUnseen.revealed("9001"));
+
+        try {
+            LiveUnseen.holdEnter(new FakeInterceptor("/webcast/room/enter/",
+                    "https://webcast.tiktokv.com/webcast/room/enter/?room_id=9002"), new Object());
+        } catch (IOException held) {
+            // The other host's enter is held back, as the next assertion shows.
+        }
+        assertFalse(LiveUnseen.revealed("9002"));
+    }
+
+    /** TikTok Lite's reports don't say whose story or profile they're about, so no list there. */
+    @Test
+    public void thePrivacyPageLeavesTheListOutWhereItIsNotHooked() {
+        SettingsStatus.ghostModeExclusionsEnabled = false;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            Utils.setActivity(activity);
+            TikTokPreferenceFragment fragment = new TikTokPreferenceFragment();
+            Bundle args = new Bundle();
+            args.putString("morphe_settings_section", "PRIVACY");
+            fragment.setArguments(args);
+            activity.getFragmentManager().beginTransaction().replace(android.R.id.content, fragment).commit();
+            activity.getFragmentManager().executePendingTransactions();
+            Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+
+            assertNotNull(fragment.findPreference(Settings.GHOST_MODE.key));
+            assertNull(fragment.findPreference(Settings.GHOST_MODE_EXCLUSIONS.key));
         }
     }
 

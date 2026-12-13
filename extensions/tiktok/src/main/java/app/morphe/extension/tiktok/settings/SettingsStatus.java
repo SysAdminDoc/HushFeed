@@ -906,6 +906,16 @@ public class SettingsStatus {
         ghostModePrivateLinksEnabled = true;
     }
 
+    /**
+     * Ghost mode's Excluded accounts (#655). TikTok Lite's story and profile reports say nothing
+     * about whose they are, so the list is offered on TikTok only.
+     */
+    public static boolean ghostModeExclusionsEnabled = false;
+
+    public static void enableGhostModeExclusions() {
+        ghostModeExclusionsEnabled = true;
+    }
+
     public static void enableDisableTelemetry() {
         disableTelemetryEnabled = true;
     }

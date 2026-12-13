@@ -777,12 +777,13 @@ val ghostModePatch = bytecodePatch(
             0,
             "invoke-static {}, $GHOST_MODE_EXTENSION->installed()V",
         )
-        // TikTok Lite has neither, so their rows are offered only where they're hooked.
+        // TikTok Lite has none of these, so their rows are offered only where they're hooked.
         SettingsStatusLoadFingerprint.method.addInstructions(
             0,
             """
                 invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableGhostModeLiveViews()V
                 invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableGhostModeLocalLikes()V
+                invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableGhostModeExclusions()V
             """,
         )
 

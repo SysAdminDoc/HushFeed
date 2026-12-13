@@ -132,6 +132,18 @@ public final class GhostMode {
         return answer(STORY_VIEW, blocked);
     }
 
+    /**
+     * Story view reporter with its story id and a second id: 48.2.1's reportStoryViewed sends the
+     * story's author_id there, so an excluded author is known even for a story whose ring was
+     * never worked out. reportUserInteraction's second id is the viewer, which never matches.
+     */
+    public static boolean shouldBlockStoryView(String storyAid, String authorId) {
+        boolean blocked = Settings.GHOST_MODE.get() && Settings.GHOST_HIDE_STORY_VIEWS.get()
+                && !GhostModeExclusions.isStoryExcluded(storyAid)
+                && !GhostModeExclusions.isProfileTargetExcluded(authorId);
+        return answer(STORY_VIEW, blocked);
+    }
+
     public static boolean shouldBlockProfileView() {
         return answer(PROFILE_VIEW, Settings.GHOST_HIDE_PROFILE_VISITS);
     }

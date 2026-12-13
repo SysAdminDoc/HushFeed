@@ -471,6 +471,7 @@ Hushfeed stands on a lot of other people's work, and the licence asks that this 
 - [@lyyako](https://github.com/lyyako) for the sanitize sharing links hook, the seekbar patch, the anti-recording patch, `Open external links directly` and `Always show publish date`.
 - [@oscski](https://github.com/oscski) for `Disable the long press repost`.
 - [@inxomnyaa](https://github.com/inxomnyaa) for `Smaller text sizes`, `UI scale` and the home top bar hook in `Hide the Tako bubble`.
+- [@Anto426](https://github.com/Anto426) for Ghost mode's `Excluded accounts` and its friends picker.
 - [marin-m/SongRec](https://github.com/marin-m/SongRec) for the Shazam fingerprint behind `Identify the song with Shazam`, ported to Java from its Rust code.
 - [Google Fonts](https://github.com/google/fonts) for the 26 fonts behind `Pick a built-in font`. They're under the SIL Open Font License 1.1, apart from Permanent Marker and Special Elite (Apache License 2.0).
 - The [Morphe](https://github.com/MorpheApp) team for the patcher, the manager and the patches template.

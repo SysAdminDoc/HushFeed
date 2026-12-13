@@ -158,7 +158,9 @@ public final class LiveUnseen {
             }
             if (!GhostMode.holdLiveEnter(revealed || excluded)) {
                 if (room != null) BUILT.add(room);
-                if (revealed) ENTERED.add(room);
+                // An excluded host sees you as if the eye had been tapped, so the eye says so (#655).
+                if (excluded && room != null) REVEALED.add(room);
+                if ((revealed || excluded) && room != null) ENTERED.add(room);
                 return;
             }
             long now = SystemClock.elapsedRealtime();

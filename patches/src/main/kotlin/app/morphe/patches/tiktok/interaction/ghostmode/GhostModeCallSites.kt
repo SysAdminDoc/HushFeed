@@ -273,60 +273,48 @@ internal fun MutableMethod.skipReportAtCallSite(callIndex: Int, guard: String): 
  * Builds the guard invoke for [call], passing the target id argument(s) already sitting in the
  * call's registers so Ghost mode exclusions can let excluded accounts' reports through. Falls
  * back to the zero-argument guard when the reporter signature carries no String target id.
+ *
+ * <p>A story view hands over its first two Strings: 48.2.1's `reportStoryViewed` is
+ * `(story_id, author_id)`, and `reportUserInteraction`'s second String is the viewer, whom the
+ * extension never matches. A profile visit hands over up to three: `reportView` is
+ * `(user_id, sec_user_id, scene)`.
  */
 internal fun guardCallFor(call: Instruction, guard: String): String {
-    val reference = call.getReference<MethodReference>()
-        ?: return "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+    val none = "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+    val reference = call.getReference<MethodReference>() ?: return none
     val isStatic = call.opcode == Opcode.INVOKE_STATIC || call.opcode == Opcode.INVOKE_STATIC_RANGE
     val allRegs = call.namedRegisters()
     val paramTypes = reference.parameterTypes.map(CharSequence::toString)
     val paramRegs = mutableListOf<Int>()
     var slot = if (isStatic) 0 else 1
     for (type in paramTypes) {
-        if (slot >= allRegs.size) return "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
+        if (slot >= allRegs.size) return none
         paramRegs += allRegs[slot]
         slot += if (type == "J" || type == "D") 2 else 1
     }
-    return when (guard) {
-        "shouldBlockStoryView" -> {
-            if (paramTypes.firstOrNull() == "Ljava/lang/String;" && paramRegs.isNotEmpty()) {
-                val r = paramRegs[0]
-                if (r <= 15) {
-                    "invoke-static {v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
-                } else {
-                    "invoke-static/range {v$r .. v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
-                }
-            } else {
-                "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
-            }
+    val most = when (guard) {
+        "shouldBlockStoryView" -> 2
+        "shouldBlockProfileView" -> 3
+        else -> return none
+    }
+    val stringArgs = paramTypes.indices
+        .filter { paramTypes[it] == "Ljava/lang/String;" }
+        .map { paramRegs[it] }
+        .take(most)
+    if (stringArgs.isEmpty()) return none
+    val descriptor = "Ljava/lang/String;".repeat(stringArgs.size)
+    return when {
+        stringArgs.all { it <= 15 } -> {
+            val regs = stringArgs.joinToString(", ") { "v$it" }
+            "invoke-static {$regs}, $GHOST_MODE_EXTENSION->$guard($descriptor)Z"
         }
-        "shouldBlockProfileView" -> {
-            val stringArgs = paramTypes.indices
-                .filter { paramTypes[it] == "Ljava/lang/String;" }
-                .map { paramRegs[it] }
-                .take(3)
-            if (stringArgs.isEmpty()) {
-                "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
-            } else {
-                val descriptor = "Ljava/lang/String;".repeat(stringArgs.size)
-                when {
-                    stringArgs.all { it <= 15 } -> {
-                        val regs = stringArgs.joinToString(", ") { "v$it" }
-                        "invoke-static {$regs}, $GHOST_MODE_EXTENSION->$guard($descriptor)Z"
-                    }
-                    stringArgs.size == 1 ||
-                        (1 until stringArgs.size).all { stringArgs[it] == stringArgs[it - 1] + 1 } -> {
-                        "invoke-static/range {v${stringArgs.first()} .. v${stringArgs.last()}}, " +
-                            "$GHOST_MODE_EXTENSION->$guard($descriptor)Z"
-                    }
-                    else -> {
-                        val r = stringArgs.first()
-                        "invoke-static/range {v$r .. v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
-                    }
-                }
-            }
+        (1 until stringArgs.size).all { stringArgs[it] == stringArgs[it - 1] + 1 } ->
+            "invoke-static/range {v${stringArgs.first()} .. v${stringArgs.last()}}, " +
+                "$GHOST_MODE_EXTENSION->$guard($descriptor)Z"
+        else -> {
+            val r = stringArgs.first()
+            "invoke-static/range {v$r .. v$r}, $GHOST_MODE_EXTENSION->$guard(Ljava/lang/String;)Z"
         }
-        else -> "invoke-static {}, $GHOST_MODE_EXTENSION->$guard()Z"
     }
 }
 

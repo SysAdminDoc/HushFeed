@@ -1,6 +1,8 @@
 /*
  * Copyright 2026 Hushfeed contributors
  * https://github.com/SysAdminDoc/hushfeed
+ *
+ * Thanks to Anto426 for Excluded accounts and its friends picker (#655).
  */
 package app.morphe.extension.tiktok.ghostmode;
 

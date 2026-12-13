@@ -114,7 +114,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
         }
         if (SettingsStatus.ghostModeEnabled) {
             addPreference(new GhostModePreference(context));
-            addPreference(new CreatorListPreference(
+            // TikTok Lite's reports don't say whose story or profile they're about (#655).
+            if (SettingsStatus.ghostModeExclusionsEnabled) addPreference(new CreatorListPreference(
                     context,
                     "Excluded accounts",
                     "Ghost mode lets these accounts see your story views, profile visits, typing, "

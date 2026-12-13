@@ -475,13 +475,15 @@ class LiveDarkPanelsAnchorsTest {
             val bind = found.single()
             val calls = badgeTileCalls(bind)!!
             if ("48.2.1" in apk.name) {
-                // X.11Si.LJIJI(BadgeStruct)V, the badge's tile in a method of its own again (48.0.2
-                // had it inlined into the user bind, X.10ay.LJJIIZI(User)Z): its tile is a lazy field
-                // cast to View, and each background it picks (a border around the server's art, a
-                // server color, or a border alone) goes on in a call of its own.
+                // X.1Boe.LJJIIZI(User)Z, the user bind with the badge's tile inlined into it again,
+                // as 48.0.2's X.10ay.LJJIIZI had it (48.0.4 to 48.1.3 gave the tile a method of its
+                // own, LJIJI(BadgeStruct)V): its tile is a lazy field cast to View, and each
+                // background it picks (a border around the server's art, a server color, or a
+                // border alone) goes on in a call of its own.
                 assertEquals("${apk.name}: the badge module", "LX/1Boe;", bind.definingClass)
-                assertEquals("${apk.name}: the badge bind", "LJIJI", bind.name)
-                assertEquals("${apk.name}: the badge bind takes the badge", listOf(LIVE_BADGE), bind.parameterTypes.map { it.toString() })
+                assertEquals("${apk.name}: the badge bind", "LJJIIZI", bind.name)
+                assertEquals("${apk.name}: the badge bind takes the user",
+                    listOf("Lcom/bytedance/android/live/base/model/user/User;"), bind.parameterTypes.map { it.toString() })
                 assertEquals("${apk.name}: one background call per path", 3, calls.size)
             }
 
@@ -962,9 +964,26 @@ class LiveDarkPanelsAnchorsTest {
                     assertEquals(listOf(old.registerC, old.registerD, old.registerE), listOf(now.registerC, now.registerD, now.registerE))
                 }
             }
+            // The helpers setTheme hands the room to apply their styles through the extension too.
+            for (helper in roomThemeHelpers(setTheme)) {
+                val method = classes.getValue(helper.definingClass).methods.single {
+                    it.name == helper.name && it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/content/Context;")
+                }
+                val stock = method.implementation!!.instructions.count { appliesStyle(it) }
+                val hooked = MutableMethod(method)
+                assertEquals("${apk.name}: ${helper.definingClass}->${helper.name}", stock, hookRoomStyles(hooked))
+                assertTrue("${apk.name}: ${helper.name} keeps no applyStyle", hooked.implementation!!.instructions.none { appliesStyle(it) })
+                assertEquals("${apk.name}: ${helper.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(hooked))
+            }
             if ("48.2.1" in apk.name) {
-                // The room's setTheme applies six color scheme styles (aapt2 dump, 2026-11-08).
-                assertEquals("${apk.name}: setTheme's styles", 6, setTheme.implementation!!.instructions.count { appliesStyle(it) })
+                // The room's six color scheme styles, style/aac to style/aai: setTheme applies
+                // four itself and hands the room to X.052E.LIZ(Context) for style/aah and
+                // style/aai (48.1.3 applied all six in setTheme; dex and aapt2 dump, 2026-12-12).
+                assertEquals("${apk.name}: setTheme's styles", 4, setTheme.implementation!!.instructions.count { appliesStyle(it) })
+                val helpers = roomThemeHelpers(setTheme)
+                assertEquals("${apk.name}: setTheme's style helpers", listOf("LX/052E;->LIZ"), helpers.map { "${it.definingClass}->${it.name}" })
+                val helper = classes.getValue("LX/052E;").methods.single { it.name == "LIZ" && it.parameterTypes.size == 1 }
+                assertEquals("${apk.name}: the helper's styles", 2, helper.implementation!!.instructions.count { appliesStyle(it) })
             }
         }
     }
@@ -1013,11 +1032,11 @@ class LiveDarkPanelsAnchorsTest {
                 listOf(target.definingClass, target.name, target.parameterTypes.map(CharSequence::toString)))
             assertEquals(listOf(2, 0, 1), (back as FiveRegisterInstruction).let { listOf(it.registerCount, it.registerC, it.registerD) })
             if ("48.2.1" in apk.name) {
-                // X.0NCw.LIZ applies style/uz or style/v1 (48.0.4's uw and uy), which set
-                // attr/f80 (0x7f061f76), the DM tip's text (48.0.4's f7t), to #ff000000 and
-                // #fff5f5f5 (aapt2 dump, 2026-12-04).
+                // X.0KYJ.LIZ applies style/vv or style/vx (48.1.3's uz and v1), which set
+                // attr/c9_ (0x7f060f90) to #ff000000 and #fff5f5f5, the two colors the DM tip's
+                // text took on 48.0.4 (dex and aapt2 dump, 2026-12-12).
                 val literals = colorTheme.implementation!!.instructions.mapNotNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }
-                assertTrue("${apk.name}: uz and v1", literals.containsAll(listOf(0x7f1202f5, 0x7f1202f7)))
+                assertTrue("${apk.name}: vv and vx", literals.containsAll(listOf(0x7f120301, 0x7f120303)))
             }
         }
         assertThrows(PatchException::class.java) {

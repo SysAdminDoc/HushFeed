@@ -30,6 +30,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * A long LIVE recording with the `Screen` source no longer stops at the 2 GB size limit either. It goes on in a new video while the LIVE is still on screen, the way `Stream only` does, and Android doesn't ask to record the screen again in between (#526).
+* Profile-grid selection can include up to 5,000 posts per save run. Pick all selects only posts TikTok has loaded; scroll to load more before selecting again. Other batch pickers keep their 50-post limit.
 * With `Override SIM details` on, the `IMAGE LOADS` part of the diagnostic report shows what TikTok's image loader saw once a picture fails or gets canceled, even with `Log diagnostics` off. That's where each picture server's address came from and what the server answered, and the heading says why it's there (#415).
 * `Hide search result tabs` lists Top now. Tick it and the Top tab is gone from your search results, with Videos moved into its place, so a search opens on Videos. If Videos is ticked too, the search opens on the next tab left. Ticking every tab leaves the strip as it is, because a search has to open somewhere. The checklist is in Hushfeed settings > Feed filter (#669).
 * `Stop search results playing on their own` covers the Videos tab of a search. It only reached the Top tab before, so the grid of videos still started playing by itself (#669).

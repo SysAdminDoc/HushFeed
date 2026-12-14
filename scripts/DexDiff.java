@@ -1,4 +1,6 @@
+import com.android.tools.smali.dexlib2.AccessFlags;
 import com.android.tools.smali.dexlib2.DexFileFactory;
+import com.android.tools.smali.dexlib2.Opcode;
 import com.android.tools.smali.dexlib2.Opcodes;
 import com.android.tools.smali.dexlib2.iface.ClassDef;
 import com.android.tools.smali.dexlib2.iface.DexFile;
@@ -16,16 +18,22 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.ThreeRegisterInstruction;
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction;
 import com.android.tools.smali.dexlib2.iface.instruction.WideLiteralInstruction;
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference;
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference;
 import com.android.tools.smali.dexlib2.iface.reference.Reference;
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference;
 
 import java.io.File;
 import java.io.PrintWriter;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.MessageDigest;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -136,8 +144,12 @@ public class DexDiff {
         return out;
     }
 
-    /** Signature -> rendered body, for the named methods only. */
-    private static Map<String, List<String>> bodiesOf(File apk, Set<String> wanted) throws Exception {
+    /**
+     * Signature -> rendered body, for the named methods only. Each one's type problems go in
+     * {@code types}, or null for a method the type check couldn't read.
+     */
+    private static Map<String, List<String>> bodiesOf(File apk, Set<String> wanted,
+                                                      Map<String, List<String>> types) throws Exception {
         Map<String, List<String>> out = new LinkedHashMap<>();
         MultiDexContainer<? extends DexFile> container =
                 DexFileFactory.loadDexContainer(apk, Opcodes.getDefault());
@@ -154,6 +166,11 @@ public class DexDiff {
                         body.addAll(tryBlocks(impl));
                     }
                     out.put(s, body);
+                    try {
+                        types.put(s, TypeFlow.check(m));
+                    } catch (RuntimeException unreadable) {
+                        types.put(s, null);
+                    }
                 }
             }
         }
@@ -312,10 +329,17 @@ public class DexDiff {
         }
 
         System.out.println("[diff] reading both bodies for the changed and added methods");
+        // Methods a patch wrote into TikTok's own classes, where a hand-written body's types are
+        // the patch's alone. The extension's methods are compiled, so their types are the compiler's.
+        Set<String> hostAdded = new TreeSet<>(added);
+        hostAdded.removeAll(ownAdded);
         Set<String> wanted = new TreeSet<>(changed);
         wanted.addAll(ownAdded);
-        Map<String, List<String>> beforeBodies = bodiesOf(clean, changed);
-        Map<String, List<String>> afterBodies = bodiesOf(patched, wanted);
+        wanted.addAll(hostAdded);
+        Map<String, List<String>> beforeTypes = new HashMap<>();
+        Map<String, List<String>> afterTypes = new HashMap<>();
+        Map<String, List<String>> beforeBodies = bodiesOf(clean, changed, beforeTypes);
+        Map<String, List<String>> afterBodies = bodiesOf(patched, wanted, afterTypes);
 
         PrintWriter report = new PrintWriter(args[2], "UTF-8");
         try {
@@ -395,12 +419,39 @@ public class DexDiff {
                 report.println();
             }
 
+            // Register types: what each changed host method gained over TikTok's own body, and
+            // everything wrong in a body a patch wrote into a host class.
+            int typeProblems = 0;
+            int typeUnread = 0;
+            report.println("Register type problems the bundle added (ART rejects the whole class on any of these):");
+            Set<String> typed = new TreeSet<>(changed);
+            typed.addAll(hostAdded);
+            for (String s : typed) {
+                List<String> afterList = afterTypes.get(s);
+                List<String> beforeList = changed.contains(s) ? beforeTypes.get(s) : List.of();
+                if (afterList == null || beforeList == null) {
+                    typeUnread++;
+                    continue;
+                }
+                List<String> gained = addedTypeProblems(beforeList, afterList);
+                if (gained.isEmpty()) continue;
+                typeProblems += gained.size();
+                report.println("==== " + (changed.contains(s) ? "" : "added ") + s);
+                for (String problem : gained) report.println("  T  " + problem);
+            }
+            report.println("Register type problems added: " + typeProblems);
+            report.println("Methods the type check couldn't read: " + typeUnread);
+            report.println();
+
             report.println("Lines naming a register at or above the method's register count: " + overRegister);
             report.println("Methods whose register count could not be read: " + unreadable);
             System.out.println("[diff] methods whose register count could not be read: " + unreadable);
             System.out.println("[diff] injected lines naming an out-of-range register: " + overRegister);
+            System.out.println("[diff] register type problems the bundle added: " + typeProblems
+                    + " (over " + typed.size() + " methods, " + typeUnread + " unreadable)");
             if (unreadable != 0) problems++;
             if (overRegister != 0) problems++;
+            if (typeProblems != 0) problems++;
         } finally {
             report.close();
         }
@@ -438,5 +489,280 @@ public class DexDiff {
         int at = line.lastIndexOf("|maxreg=");
         if (at < 0) return -1;
         return Integer.parseInt(line.substring(at + "|maxreg=".length()).trim());
+    }
+
+    /** A type problem with its instruction index and register numbers taken out, so a shifted one still matches. */
+    private static String typeKey(String problem) {
+        return problem.replaceFirst("^\\[\\d+\\] ", "").replaceAll("\\bv\\d+\\b", "v_");
+    }
+
+    /** The type problems of [after] that [before] didn't already have, counting duplicates. */
+    static List<String> addedTypeProblems(List<String> before, List<String> after) {
+        Map<String, Integer> pool = new HashMap<>();
+        for (String problem : before) pool.merge(typeKey(problem), 1, Integer::sum);
+        List<String> out = new ArrayList<>();
+        for (String problem : after) {
+            Integer left = pool.get(typeKey(problem));
+            if (left != null && left > 0) pool.put(typeKey(problem), left - 1);
+            else out.add(problem);
+        }
+        return out;
+    }
+
+    /**
+     * The register typing ART's verifier applies, as far as a hook needs it, the twin of the patches
+     * tests' BridgeTypeFlow. A hook that hands TikTok an int where it passes a boolean on, or two
+     * references meeting where one class is wanted, assembles and applies cleanly and then rejects
+     * the whole class on the phone. Run on a host method before and after the bundle changed it,
+     * the problems only the patched body has are the ones a patch added.
+     *
+     * <p>Class hierarchies aren't known here, so two named classes are never judged against each
+     * other, and switch and catch edges aren't followed. Both only hide problems, never invent one.
+     * The small integers stay apart the way ART keeps them: a boolean goes anywhere an int does,
+     * an int into a boolean, byte, short or char parameter fails, and a return of a narrow type
+     * takes an int, as ART's return check does.
+     */
+    static final class TypeFlow {
+        private static final String ZERO = "0";
+        private static final String ONE = "1";
+        private static final String UNSET = "?";
+        private static final String CLASH = "!";
+        private static final String NEUTRAL = "*";
+        private static final String OBJECT = "Ljava/lang/Object;";
+        private static final String CONST32 = "#";
+        private static final String CONST64 = "##";
+        private static final Set<String> INTEGRAL = Set.of("Z", "B", "S", "C", "I");
+        private static final Set<String> NARROW = Set.of("Z", "B", "S", "C");
+        private static final Set<String> INTERFACES = Set.of("Ljava/lang/CharSequence;", "Ljava/lang/Runnable;",
+                "Ljava/lang/Iterable;", "Ljava/util/Collection;", "Ljava/util/List;", "Ljava/util/Map;",
+                "Ljava/util/Set;", "Landroid/text/Spanned;");
+
+        private TypeFlow() {
+        }
+
+        static List<String> check(Method method) {
+            MethodImplementation implementation = method.getImplementation();
+            if (implementation == null) return List.of();
+            List<Instruction> code = new ArrayList<>();
+            for (Instruction instruction : implementation.getInstructions()) code.add(instruction);
+            int[] addresses = new int[code.size() + 1];
+            Map<Integer, Integer> indexAt = new HashMap<>();
+            for (int index = 0; index < code.size(); index++) {
+                indexAt.put(addresses[index], index);
+                addresses[index + 1] = addresses[index] + code.get(index).getCodeUnits();
+            }
+            int registers = implementation.getRegisterCount();
+            List<String> parameters = new ArrayList<>();
+            if (!AccessFlags.STATIC.isSet(method.getAccessFlags())) parameters.add(method.getDefiningClass());
+            for (CharSequence parameter : method.getParameterTypes()) parameters.add(parameter.toString());
+            String[] entry = new String[registers];
+            Arrays.fill(entry, UNSET);
+            int slot = registers;
+            for (String parameter : parameters) slot -= width(parameter);
+            for (String parameter : parameters) {
+                if (slot >= 0 && slot < registers) entry[slot] = parameter;
+                slot += width(parameter);
+            }
+            Map<Integer, String[]> states = new HashMap<>();
+            Set<String> problems = new LinkedHashSet<>();
+            ArrayDeque<Integer> work = new ArrayDeque<>();
+            arrive(states, work, code.size(), 0, entry);
+            while (!work.isEmpty()) {
+                int at = work.removeFirst();
+                String[] state = states.get(at).clone();
+                Instruction instruction = code.get(at);
+                Opcode opcode = instruction.getOpcode();
+                String name = opcode.name;
+                int[] next = { at + 1 };
+                if (opcode == Opcode.NOP) {
+                    // nothing
+                } else if (name.startsWith("const-string")) {
+                    set(state, instruction, "Ljava/lang/String;");
+                } else if (opcode == Opcode.CONST_CLASS) {
+                    set(state, instruction, "Ljava/lang/Class;");
+                } else if (name.startsWith("const")) {
+                    String kind = NEUTRAL;
+                    if (name.contains("wide")) kind = CONST64;
+                    else if (instruction instanceof WideLiteralInstruction) {
+                        long value = ((WideLiteralInstruction) instruction).getWideLiteral();
+                        kind = value == 0 ? ZERO : value == 1 ? ONE : CONST32;
+                    }
+                    set(state, instruction, kind);
+                } else if (name.startsWith("move-result")) {
+                    set(state, instruction, returnTypeBefore(code, at));
+                } else if (opcode == Opcode.MOVE_EXCEPTION) {
+                    set(state, instruction, "Ljava/lang/Throwable;");
+                } else if (name.startsWith("move")) {
+                    TwoRegisterInstruction move = (TwoRegisterInstruction) instruction;
+                    state[move.getRegisterA()] = state[move.getRegisterB()];
+                    if (name.contains("wide")) state[move.getRegisterA() + 1] = state[move.getRegisterB() + 1];
+                } else if (opcode == Opcode.RETURN_VOID || opcode == Opcode.THROW) {
+                    next = new int[0];
+                } else if (name.startsWith("return")) {
+                    int register = ((OneRegisterInstruction) instruction).getRegisterA();
+                    expect(problems, at, "the return", register, state[register], method.getReturnType(), true);
+                    next = new int[0];
+                } else if (name.startsWith("iget") || name.startsWith("sget")) {
+                    set(state, instruction, ((FieldReference) ((ReferenceInstruction) instruction).getReference()).getType());
+                } else if (name.startsWith("iput") || name.startsWith("sput")) {
+                    // ART lets any integer into a primitive field.
+                } else if (opcode == Opcode.INSTANCE_OF) {
+                    set(state, instruction, "Z");
+                } else if (opcode == Opcode.ARRAY_LENGTH) {
+                    set(state, instruction, "I");
+                } else if (opcode == Opcode.CHECK_CAST || opcode == Opcode.NEW_INSTANCE || opcode == Opcode.NEW_ARRAY) {
+                    set(state, instruction, ((TypeReference) ((ReferenceInstruction) instruction).getReference()).getType());
+                } else if (name.startsWith("invoke")) {
+                    checkCall(problems, at, instruction, state);
+                } else if (name.startsWith("if-")) {
+                    next = new int[] { at + 1, target(code, addresses, indexAt, at) };
+                } else if (name.startsWith("goto")) {
+                    next = new int[] { target(code, addresses, indexAt, at) };
+                } else if (instruction instanceof OneRegisterInstruction) {
+                    set(state, instruction, NEUTRAL);
+                }
+                for (int index : next) arrive(states, work, code.size(), index, state);
+            }
+            return new ArrayList<>(problems);
+        }
+
+        private static int target(List<Instruction> code, int[] addresses, Map<Integer, Integer> indexAt, int at) {
+            Integer index = indexAt.get(addresses[at] + ((OffsetInstruction) code.get(at)).getCodeOffset());
+            return index == null ? -1 : index;
+        }
+
+        private static void arrive(Map<Integer, String[]> states, ArrayDeque<Integer> work, int size, int index,
+                                   String[] state) {
+            if (index < 0 || index >= size) return;
+            String[] known = states.get(index);
+            String[] merged = state.clone();
+            if (known != null) for (int k = 0; k < merged.length; k++) merged[k] = join(known[k], state[k]);
+            if (known == null || !Arrays.equals(merged, known)) {
+                states.put(index, merged);
+                work.addLast(index);
+            }
+        }
+
+        private static int width(String type) {
+            return type.equals("J") || type.equals("D") ? 2 : 1;
+        }
+
+        private static boolean isReference(String type) {
+            return type.startsWith("L") || type.startsWith("[");
+        }
+
+        /** Whether a value of kind [actual] may be read where [expected] is, by ART's rules. */
+        private static boolean fits(String actual, String expected) {
+            if (actual.equals(expected)) return true;
+            switch (actual) {
+                case ZERO:
+                    return isReference(expected) || INTEGRAL.contains(expected) || expected.equals("F")
+                            || expected.equals(ONE) || expected.equals(CONST32);
+                case ONE:
+                    return INTEGRAL.contains(expected) || expected.equals("F") || expected.equals(CONST32);
+                case CONST32:
+                    return expected.equals("B") || expected.equals("S") || expected.equals("C")
+                            || expected.equals("I") || expected.equals("F");
+                case CONST64:
+                    return expected.equals("J") || expected.equals("D");
+                case "Z":
+                    return INTEGRAL.contains(expected);
+                case "B":
+                    return expected.equals("S") || expected.equals("I");
+                case "S":
+                case "C":
+                    return expected.equals("I");
+                default:
+                    return false;
+            }
+        }
+
+        private static void set(String[] state, Instruction instruction, String type) {
+            int register = ((OneRegisterInstruction) instruction).getRegisterA();
+            if (register >= state.length) return;
+            state[register] = type;
+            if ((type.equals("J") || type.equals("D") || type.equals(CONST64)) && register + 1 < state.length) {
+                state[register + 1] = type;
+            }
+        }
+
+        private static String join(String a, String b) {
+            if (a.equals(b)) return a;
+            if (a.equals(UNSET) || b.equals(UNSET) || a.equals(CLASH) || b.equals(CLASH)) return CLASH;
+            if (a.equals(NEUTRAL) || b.equals(NEUTRAL)) return NEUTRAL;
+            if (fits(a, b)) return b;
+            if (fits(b, a)) return a;
+            if ((a.equals("Z") && b.equals(CONST32)) || (a.equals(CONST32) && b.equals("Z"))) return "B";
+            if (INTEGRAL.contains(a) && INTEGRAL.contains(b)) return "I";
+            if (isReference(a) && isReference(b)) return OBJECT;
+            return CLASH;
+        }
+
+        private static String returnTypeBefore(List<Instruction> code, int at) {
+            if (at == 0 || !(code.get(at - 1) instanceof ReferenceInstruction)) return NEUTRAL;
+            Reference reference = ((ReferenceInstruction) code.get(at - 1)).getReference();
+            if (reference instanceof MethodReference) return ((MethodReference) reference).getReturnType();
+            if (reference instanceof TypeReference) return ((TypeReference) reference).getType();
+            return NEUTRAL;
+        }
+
+        private static void checkCall(Set<String> problems, int at, Instruction instruction, String[] state) {
+            Reference target = ((ReferenceInstruction) instruction).getReference();
+            if (!(target instanceof MethodReference)) return;
+            MethodReference reference = (MethodReference) target;
+            List<Integer> arguments = new ArrayList<>();
+            if (instruction instanceof FiveRegisterInstruction) {
+                FiveRegisterInstruction five = (FiveRegisterInstruction) instruction;
+                int[] all = { five.getRegisterC(), five.getRegisterD(), five.getRegisterE(), five.getRegisterF(),
+                        five.getRegisterG() };
+                for (int k = 0; k < five.getRegisterCount(); k++) arguments.add(all[k]);
+            } else if (instruction instanceof RegisterRangeInstruction) {
+                RegisterRangeInstruction range = (RegisterRangeInstruction) instruction;
+                for (int k = 0; k < range.getRegisterCount(); k++) arguments.add(range.getStartRegister() + k);
+            } else {
+                return;
+            }
+            List<String> parameters = new ArrayList<>();
+            if (!instruction.getOpcode().name.startsWith("invoke-static")) parameters.add(reference.getDefiningClass());
+            for (CharSequence parameter : reference.getParameterTypes()) parameters.add(parameter.toString());
+            int slot = 0;
+            for (String parameter : parameters) {
+                if (slot >= arguments.size()) break;
+                int register = arguments.get(slot);
+                if (register < state.length) {
+                    expect(problems, at, reference.getName() + "'s argument", register, state[register], parameter, false);
+                }
+                slot += width(parameter);
+            }
+        }
+
+        private static void expect(Set<String> problems, int at, String what, int register, String actual,
+                                   String expected, boolean returning) {
+            String message;
+            if (actual.equals(NEUTRAL)) return;
+            if (actual.equals(UNSET)) {
+                message = "register v" + register + " is not set on every path into " + what;
+            } else if (actual.equals(CLASH)) {
+                message = "register v" + register + " holds different kinds on the paths into " + what;
+            } else if (isReference(expected)) {
+                if (actual.equals(ZERO) || ((expected.equals(OBJECT) || INTERFACES.contains(expected)) && isReference(actual))) return;
+                if (actual.equals(OBJECT)) {
+                    message = "register v" + register + " has type " + actual + " but expected " + expected
+                            + ": two references met at a label";
+                } else if (isReference(actual)) {
+                    return;
+                } else {
+                    message = "register v" + register + " holds " + actual + " but expected " + expected;
+                }
+            } else if (fits(actual, expected)) {
+                return;
+            } else if (returning && ((expected.equals("Z") && actual.equals("B"))
+                    || (actual.equals("I") && NARROW.contains(expected)))) {
+                return;
+            } else {
+                message = "register v" + register + " holds " + actual + " but expected " + expected;
+            }
+            problems.add("[" + at + "] " + what + ": " + message);
+        }
     }
 }

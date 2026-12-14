@@ -33,14 +33,26 @@ import com.android.tools.smali.dexlib2.iface.reference.TypeReference
  * other. The checks are exactly the ones a merge or a stray primitive can fail. ART's verifier
  * lets any reference into an interface parameter and only checks it when an interface method
  * is invoked on it, so the framework interfaces in [INTERFACES] take the Object a merge leaves too.
+ *
+ * The small primitives stay apart the way ART keeps them. A boolean goes anywhere an int does,
+ * but an int handed to a boolean, byte, short or char parameter rejects the class: a hook that
+ * answers `(I)I` where TikTok passes the value on to `StringBuilder.append(Z)` (#554's first try
+ * on 48.0.2's LIVE room) breaks that page. Returns are looser, as ART's are: a method declared
+ * to return a boolean, byte, short or char may return an int, and a boolean one a byte.
  */
 object BridgeTypeFlow {
     private const val ZERO = "0"
+    /** The literal 1, the only one besides 0 that ART lets into a boolean. */
+    private const val ONE = "1"
     private const val UNSET = "?"
     private const val CLASH = "!"
     private const val NEUTRAL = "*"
     private const val OBJECT = "Ljava/lang/Object;"
-    /** A 32-bit literal: dex constants are untyped, so it's an int or a float, whichever reads it. */
+    private val INTEGRAL = setOf("Z", "B", "S", "C", "I")
+    /**
+     * Any other 32-bit literal: dex constants are untyped, so it's an int, a float or a narrower
+     * integer, whichever reads it. Its value isn't kept, so a byte or short read takes it on trust.
+     */
     private const val CONST32 = "#"
     /** A 64-bit literal: a long or a double, whichever reads it. */
     private const val CONST64 = "##"
@@ -91,6 +103,7 @@ object BridgeTypeFlow {
                 name.startsWith("const") -> set(state, instruction, when {
                     name.contains("wide") -> CONST64
                     (instruction as WideLiteralInstruction).wideLiteral == 0L -> ZERO
+                    (instruction as WideLiteralInstruction).wideLiteral == 1L -> ONE
                     else -> CONST32
                 })
                 name.startsWith("move-result") -> set(state, instruction, returnTypeBefore(code, at))
@@ -103,13 +116,14 @@ object BridgeTypeFlow {
                 instruction.opcode == Opcode.RETURN_VOID || instruction.opcode == Opcode.THROW -> next = emptyList()
                 name.startsWith("return") -> {
                     val register = (instruction as OneRegisterInstruction).registerA
-                    expect(problems, at, "the return", register, state[register], normalize(method.returnType))
+                    expect(problems, at, "the return", register, state[register], normalize(method.returnType), returning = true)
                     next = emptyList()
                 }
                 name.startsWith("iget") || name.startsWith("sget") ->
                     set(state, instruction, normalize(((instruction as ReferenceInstruction).reference as FieldReference).type))
                 name.startsWith("iput") || name.startsWith("sput") -> Unit
-                instruction.opcode == Opcode.INSTANCE_OF || instruction.opcode == Opcode.ARRAY_LENGTH -> set(state, instruction, "I")
+                instruction.opcode == Opcode.INSTANCE_OF -> set(state, instruction, "Z")
+                instruction.opcode == Opcode.ARRAY_LENGTH -> set(state, instruction, "I")
                 instruction.opcode == Opcode.CHECK_CAST || instruction.opcode == Opcode.NEW_INSTANCE || instruction.opcode == Opcode.NEW_ARRAY ->
                     set(state, instruction, normalize(((instruction as ReferenceInstruction).reference as TypeReference).type))
                 name.startsWith("invoke") -> checkCall(problems, at, instruction, state)
@@ -124,15 +138,24 @@ object BridgeTypeFlow {
 
     private fun width(type: String) = if (type == "J" || type == "D") 2 else 1
 
-    private fun normalize(type: String) = if (type in listOf("Z", "B", "S", "C", "I")) "I" else type
+    private fun normalize(type: String) = type
 
     private fun isReference(type: String) = type.startsWith("L") || type.startsWith("[")
 
-    /** What a literal of [literal]'s kind can be read as. */
-    private fun reads(literal: String, type: String) = when (literal) {
-        ZERO -> isReference(type) || type == "I" || type == "F" || type == CONST32
-        CONST32 -> type == "I" || type == "F"
-        CONST64 -> type == "J" || type == "D"
+    /**
+     * Whether a value of kind [actual] may be read where [expected] is, by ART's rules: a literal
+     * as whatever reads it (0 as a reference too, 0 and 1 as a boolean), a boolean as any integer,
+     * a byte as a short or an int, a short or a char as an int.
+     */
+    private fun fits(actual: String, expected: String): Boolean = when (actual) {
+        expected -> true
+        ZERO -> isReference(expected) || expected in INTEGRAL || expected == "F" || expected == ONE || expected == CONST32
+        ONE -> expected in INTEGRAL || expected == "F" || expected == CONST32
+        CONST32 -> expected == "B" || expected == "S" || expected == "C" || expected == "I" || expected == "F"
+        CONST64 -> expected == "J" || expected == "D"
+        "Z" -> expected in INTEGRAL
+        "B" -> expected == "S" || expected == "I"
+        "S", "C" -> expected == "I"
         else -> false
     }
 
@@ -146,8 +169,12 @@ object BridgeTypeFlow {
         a == b -> a
         a == UNSET || b == UNSET || a == CLASH || b == CLASH -> CLASH
         a == NEUTRAL || b == NEUTRAL -> NEUTRAL
-        reads(a, b) -> b
-        reads(b, a) -> a
+        fits(a, b) -> b
+        fits(b, a) -> a
+        // A boolean and a literal besides 0 or 1 meet as a byte, as long as the literal is one.
+        (a == "Z" && b == CONST32) || (a == CONST32 && b == "Z") -> "B"
+        // A byte or short and a char, the narrowest both fit in.
+        a in INTEGRAL && b in INTEGRAL -> "I"
         isReference(a) && isReference(b) -> OBJECT
         else -> CLASH
     }
@@ -179,7 +206,8 @@ object BridgeTypeFlow {
         }
     }
 
-    private fun expect(problems: MutableSet<Problem>, at: Int, what: String, register: Int, actual: String, expected: String) {
+    private fun expect(problems: MutableSet<Problem>, at: Int, what: String, register: Int, actual: String,
+                       expected: String, returning: Boolean = false) {
         val message = when {
             actual == NEUTRAL -> return
             actual == UNSET -> "register v$register is not set on every path into $what"
@@ -190,8 +218,10 @@ object BridgeTypeFlow {
                 isReference(actual) -> return
                 else -> "register v$register holds $actual but expected $expected"
             }
-            reads(actual, expected) -> return
-            actual == expected -> return
+            fits(actual, expected) -> return
+            // ART's return check lets an int stand for a narrower declared type, and a byte for a boolean.
+            returning && ((expected == "Z" && actual == "B") ||
+                (actual == "I" && (expected == "Z" || expected == "B" || expected == "S" || expected == "C"))) -> return
             else -> "register v$register holds $actual but expected $expected"
         }
         problems.add(Problem(at, "$what: $message"))

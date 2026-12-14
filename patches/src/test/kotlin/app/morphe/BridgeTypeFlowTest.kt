@@ -95,6 +95,78 @@ class BridgeTypeFlowTest {
         assertEquals(BridgeTypeFlow.check(wrong).toString(), 2, BridgeTypeFlow.check(wrong).size)
     }
 
+    @Test fun `an int answer can't stand in for a boolean TikTok passes on`() {
+        // #554's first large-screen hook on 48.0.2: LivePlayFragment.onConfigurationChanged hands
+        // the answer it replaced to StringBuilder.append(Z) at @238, so an (I)I hook broke the class.
+        val stock = """
+            invoke-static { }, Lapp/morphe/Example;->flag()Z
+            move-result v0
+        """
+        val use = """
+            new-instance v1, Ljava/lang/StringBuilder;
+            invoke-direct { v1 }, Ljava/lang/StringBuilder;-><init>()V
+            invoke-virtual { v1, v0 }, Ljava/lang/StringBuilder;->append(Z)Ljava/lang/StringBuilder;
+            return-void
+        """
+        val asInt = method(2, stock + """
+            invoke-static { v0 }, Lapp/morphe/Example;->hook(I)I
+            move-result v0
+        """ + use)
+        val problems = BridgeTypeFlow.check(asInt)
+        assertEquals(problems.toString(), 1, problems.size)
+        assertEquals("[6] append's argument: register v0 holds I but expected Z", problems.single().toString())
+
+        val asBoolean = method(2, stock + """
+            invoke-static { v0 }, Lapp/morphe/Example;->hook(I)Z
+            move-result v0
+        """ + use)
+        assertEquals("a boolean goes into the int parameter and comes back a boolean",
+            emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(asBoolean))
+    }
+
+    @Test fun `the small integers keep their own kinds`() {
+        val wrong = method(2, """
+            const/4 v0, 0x1
+            invoke-static { v0 }, Lapp/morphe/Example;->flag(Z)V
+            const/4 v0, 0x2
+            invoke-static { v0 }, Lapp/morphe/Example;->flag(Z)V
+            invoke-static { }, Lapp/morphe/Example;->small()B
+            move-result v0
+            invoke-static { v0 }, Lapp/morphe/Example;->count(I)V
+            invoke-static { v0 }, Lapp/morphe/Example;->letter(C)V
+            const-class v1, Ljava/lang/String;
+            instance-of v0, v1, Ljava/lang/Class;
+            invoke-static { v0 }, Lapp/morphe/Example;->flag(Z)V
+            return-void
+        """)
+        val problems = BridgeTypeFlow.check(wrong).map { it.toString() }
+        assertEquals(listOf("[3] flag's argument: register v0 holds # but expected Z",
+            "[7] letter's argument: register v0 holds B but expected C"), problems)
+    }
+
+    @Test fun `a narrow return takes an int, as ART's return check does`() {
+        fun returning(type: String, smali: String) = MutableMethod(ImmutableMethod("Lapp/morphe/Example;", "answer",
+            emptyList(), type, AccessFlags.PRIVATE.value or AccessFlags.STATIC.value, null, null,
+            ImmutableMethodImplementation(1, emptyList(), null, null))).apply { addInstructionsWithLabels(0, smali) }
+        val count = "invoke-static { }, Lapp/morphe/Example;->count()I\n move-result v0\n return v0"
+        assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(returning("Z", count)))
+        assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(returning("C", count)))
+        val wrong = BridgeTypeFlow.check(returning("C",
+            "invoke-static { }, Lapp/morphe/Example;->small()B\n move-result v0\n return v0"))
+        assertEquals(wrong.toString(), 1, wrong.size)
+    }
+
+    @Test fun `a boolean and an int meet as an int`() {
+        val count = "invoke-static { }, Lapp/morphe/Example;->count()I\n        move-result v0"
+        val flag = "invoke-static { }, Lapp/morphe/Example;->flag()Z\n        move-result v0"
+        assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(merged(flag, count,
+            "invoke-static { v0 }, Lapp/morphe/Example;->count(I)V")))
+        val wrong = merged(flag, count, "invoke-static { v0 }, Lapp/morphe/Example;->flag(Z)V")
+        assertEquals(BridgeTypeFlow.check(wrong).toString(), 1, BridgeTypeFlow.check(wrong).size)
+        assertEquals("a boolean and a 0 stay a boolean", emptyList<BridgeTypeFlow.Problem>(),
+            BridgeTypeFlow.check(merged(flag, "const/4 v0, 0x0", "invoke-static { v0 }, Lapp/morphe/Example;->flag(Z)V")))
+    }
+
     @Test fun `a wide zero fills both halves of a long`() {
         val zero = method(2, """
             const-wide/16 v0, 0x0

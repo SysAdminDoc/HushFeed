@@ -86,9 +86,9 @@ class ReceivedDmTranslationFixturesTest {
             assertTrue(binder.calls().any { it.definingClass == "Landroid/widget/TextView;" && it.name == "setText" })
             assertTrue(binder.calls().any { it.definingClass == "Lcom/bytedance/tux/icon/TuxIconView;" && it.name == "setIconRes" })
         }
-        // 48.1.3's Ljv6/AbS538S0100000_26_I1; LIZ$0 and LIZ$21.
-        val dispatch = classes.getValue("Lux6/AbS678S0100000_39_I1;")
-        for (name in listOf("LIZ\$5", "LIZ\$9")) {
+        // 48.1.3's Ljv6/AbS538S0100000_26_I1; LIZ$0 and LIZ$21, 48.2.1's Lux6/AbS678S0100000_39_I1; LIZ$5 and LIZ$9.
+        val dispatch = classes.getValue("Lux6/AbS653S0100000_25_I1;")
+        for (name in listOf("LIZ\$14", "LIZ\$16")) {
             val method = dispatch.methods.single { it.name == name }
             assertEquals(listOf("Lkotlin/jvm/functions/Function1;->invoke"), method.calls().map { "${it.definingClass}->${it.name}" })
             assertEquals(listOf("LJII"), method.fields().filter { it.definingClass == "LX/0w20;" }.map { it.name })
@@ -98,8 +98,8 @@ class ReceivedDmTranslationFixturesTest {
 
     @Test fun `native text session and current model remain distinct from alignment and sent row owners`() = withClasses { classes ->
         val assem = classes.getValue(RECEIVED_ASSEM)
-        // 48.1.3's Us, 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
-        val rendering = assem.methods.single { it.name == "It" }
+        // 48.2.1's It, 48.1.3's Us, 48.0.4's Mr, 48.0.2's Jr, 47.9.3's Yq.
+        val rendering = assem.methods.single { it.name == "pt" }
         assertTrue(rendering.fields().any { it.definingClass == RECEIVED_ASSEM && it.name == RECEIVED_SESSION_LAZY && it.type == "LX/055q;" })
         assertTrue(rendering.fields().any { it.definingClass == "LX/0Lo7;" && it.name == "LL" && it.type.endsWith("/SessionInfo;") })
         val getter = assem.methods.single { it.name == RECEIVED_BODY }
@@ -107,10 +107,10 @@ class ReceivedDmTranslationFixturesTest {
         assertTrue(classes.getValue("LX/0Ldz;").fields.any { it.name == "LL" && it.type == "Landroid/view/View;" })
         // The skeleton's own body (48.0.4's Xr, 48.0.2's as, 47.9.3's hr) wraps the view it finds in its own
         // container. 48.0.4 built it in place and kept it in a field, with the lazy as the other path;
-        // 48.1.3's bt and 48.2.1's Xt only read the lazy, and the lazy's builder makes the body.
+        // 48.1.3's bt, 48.2.1's Xt and 48.2.3's Mt only read the lazy, and the lazy's builder makes the body.
         val skeletonType = "Lcom/ss/android/ugc/aweme/im/sdk/chat/messagelist/skeleton/cell/IMSkeletonLayoutReusedUISlotAssem;"
         val skeleton = classes.getValue(skeletonType)
-        val alignment = skeleton.methods.single { it.name == "Xt" && it.returnType == "LX/0Ldz;" }
+        val alignment = skeleton.methods.single { it.name == "Mt" && it.returnType == "LX/0Ldz;" }
         val alignmentLazy = alignment.fields().single { it.definingClass == skeletonType && it.type == "LX/02zH;" }.name
         val skeletonInit = skeleton.methods.single { it.name == "<init>" }.implementation!!.instructions.toList()
         val stored = skeletonInit.indexOfFirst { it.opcode == Opcode.IPUT_OBJECT && it.getReference<FieldReference>()?.name == alignmentLazy }

@@ -118,9 +118,9 @@ class FeatureGateRegionPresetFixturesTest {
         for ((owner, name) in listOf(KEYBOARD to "wu", KEYBOARD to "onViewCreated")) {
             assertTrue("$owner $name reads the gate", reads(owner, name, "$PHOTOS_GATE->LIZ()Z"))
         }
-        // Publishing (47.7.3's x53, 48.0.2's qa3, 48.0.4's ra3, 48.1.3's zb3, now cb3) asks a helper that takes the photo
-        // count, and the helper asks the gate when there's more than one photo.
-        assertTrue("$PUBLISH cb3 counts the photos", reads(PUBLISH, "cb3", "$PHOTO_COUNT->LIZ(I)Z"))
+        // Publishing (47.7.3's x53, 48.0.2's qa3, 48.0.4's ra3, 48.1.3's zb3, 48.2.1's cb3, now db3) asks a helper that takes the
+        // photo count, and the helper asks the gate when there's more than one photo.
+        assertTrue("$PUBLISH db3 counts the photos", reads(PUBLISH, "db3", "$PHOTO_COUNT->LIZ(I)Z"))
         assertTrue("$PHOTO_COUNT reads the gate", reads(PHOTO_COUNT, "LIZ", "$PHOTOS_GATE->LIZ()Z"))
     }
 

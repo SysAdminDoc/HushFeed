@@ -2714,8 +2714,8 @@ final class L10nTranslationsTh {
                 "ซ่อนแว่นขยายที่ด้านบนของกล่องขาเข้า การค้นหาบนฟีดและในความคิดเห็นจะไม่ได้รับผลกระทบ");
         table.put("Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.",
                 "ซ่อนแว่นขยายที่ด้านขวาบนของฟีดและแว่นขยายบนวิดีโอขณะที่เปิดความคิดเห็นอยู่ การค้นหาในกล่องขาเข้าและคำแนะนำเหนือความคิดเห็นจะยังคงเหมือนเดิม");
-        table.put("Hide the mini games you can play right in the For You feed.",
-                "ซ่อนมินิเกมที่คุณเล่นได้ทันทีในฟีดสำหรับคุณ");
+        table.put("Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.",
+                "ซ่อนมินิเกมที่คุณเล่นได้ทันทีในฟีดสำหรับคุณ และวิดีโอที่ลิงก์ไปยังเกม TikTok Minis");
         table.put("Hide the music line",
                 "ซ่อนบรรทัดเพลง");
         table.put("Hide the notification saying somebody new followed you before it reaches the drawer. Every other notification is left alone, and the follower still appears in the Inbox.",

@@ -2714,8 +2714,8 @@ final class L10nTranslationsDe {
                 "Die Lupe oben im Posteingang ausblenden. Die Suche im Feed und in Kommentaren bleibt unverändert.");
         table.put("Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.",
                 "Blende die Lupe oben rechts im Feed und die Lupe über dem Video bei geöffneten Kommentaren aus. Die Suche im Posteingang und die Vorschläge über Kommentaren bleiben unverändert.");
-        table.put("Hide the mini games you can play right in the For You feed.",
-                "Minispiele ausblenden, die du direkt im Feed „Für dich“ spielen kannst.");
+        table.put("Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.",
+                "Minispiele ausblenden, die du direkt im Feed „Für dich“ spielen kannst, und Videos, die auf ein Spiel von TikTok Minis verlinken.");
         table.put("Hide the music line",
                 "Musikzeile ausblenden");
         table.put("Hide the notification saying somebody new followed you before it reaches the drawer. Every other notification is left alone, and the follower still appears in the Inbox.",

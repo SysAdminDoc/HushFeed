@@ -2714,8 +2714,8 @@ final class L10nTranslationsIn {
                 "Sembunyikan ikon kaca pembesar di bagian atas Kotak Masuk. Pencarian di feed dan di komentar tidak berubah.");
         table.put("Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.",
                 "Sembunyikan ikon kaca pembesar di kanan atas feed dan di atas video saat komentar terbuka. Pencarian di Kotak Masuk dan saran di atas komentar tetap sama.");
-        table.put("Hide the mini games you can play right in the For You feed.",
-                "Sembunyikan game mini yang bisa kamu mainkan langsung di feed Untuk Kamu.");
+        table.put("Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.",
+                "Sembunyikan game mini yang bisa kamu mainkan langsung di feed Untuk Kamu, serta video yang menautkan ke game TikTok Minis.");
         table.put("Hide the music line",
                 "Sembunyikan baris musik");
         table.put("Hide the notification saying somebody new followed you before it reaches the drawer. Every other notification is left alone, and the follower still appears in the Inbox.",

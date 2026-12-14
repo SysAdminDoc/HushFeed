@@ -3128,8 +3128,8 @@ final class L10nTranslationsAr {
                 "أخف عدسة البحث أعلى صندوق الوارد. يبقى البحث في الخلاصة وفي التعليقات دون تغيير.");
         table.put("Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.",
                 "يخفي العدسة المكبرة في أعلى يمين الخلاصة وتلك التي فوق الفيديو أثناء فتح التعليقات. يبقى بحث في صندوق الوارد والاقتراحات فوق التعليقات دون تغيير.");
-        table.put("Hide the mini games you can play right in the For You feed.",
-                "إخفاء الألعاب الصغيرة التي يمكنك لعبها مباشرة في خلاصة لك.");
+        table.put("Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.",
+                "إخفاء الألعاب الصغيرة التي يمكنك لعبها مباشرة في خلاصة لك، والفيديوهات التي ترتبط بلعبة من TikTok Minis.");
         table.put("Hide the music line",
                 "إخفاء سطر الموسيقى");
         table.put("Hide the notification saying somebody new followed you before it reaches the drawer. Every other notification is left alone, and the follower still appears in the Inbox.",

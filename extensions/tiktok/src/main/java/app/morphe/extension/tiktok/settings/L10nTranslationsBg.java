@@ -2714,8 +2714,8 @@ final class L10nTranslationsBg {
                 "Скрива лупата в горната част на „Входящи“. Търсенето в лентата и в коментарите не се променя.");
         table.put("Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.",
                 "Скрива лупата горе вдясно в лентата и тази над видеото, докато коментарите са отворени. Търсенето във „Входящи“ и предложенията над коментарите не се променят.");
-        table.put("Hide the mini games you can play right in the For You feed.",
-                "Скрива мини игрите, които можеш да играеш направо в лентата „За вас“.");
+        table.put("Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.",
+                "Скрива мини игрите, които можеш да играеш направо в лентата „За вас“, и видеоклиповете с връзка към игра от TikTok Minis.");
         table.put("Hide the music line",
                 "Скриване на реда с музиката");
         table.put("Hide the notification saying somebody new followed you before it reaches the drawer. Every other notification is left alone, and the follower still appears in the Inbox.",

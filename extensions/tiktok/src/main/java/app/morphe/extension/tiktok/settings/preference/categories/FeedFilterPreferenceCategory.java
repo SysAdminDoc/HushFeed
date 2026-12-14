@@ -171,7 +171,7 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
         addPreference(new TogglePreference(
                 context,
                 "Hide playable games",
-                "Hide the mini games you can play right in the For You feed.",
+                "Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.",
                 Settings.HIDE_PLAYABLE_GAMES
         ));
         // A kind of post, not an ad: its summary says it goes even when the badge isn't paid.

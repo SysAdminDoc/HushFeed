@@ -366,9 +366,15 @@ public final class ContentMarkerFilters {
      * The mini games tagged "Playable" that For You serves as posts (#486). TikTok marks one by
      * its aweme type alone: its own check, the static Aweme to boolean that the Playable tag, the
      * game preloader and the repost guard all ask, is getAwemeType() == 260.
+     *
+     * <p>Ordinary videos can link one of those games too (#697): a TikTok Minis anchor over the
+     * caption, with the game's icon and name, that opens the game. TikTok finds that anchor by
+     * its type, an AnchorCommonStruct whose getType() is MINIS_ANCHOR's 96 (48.2.3's X.12T2
+     * LIZJ, the share link builder), so this switch takes those videos as well.
      */
     public static class PlayableGameFilter implements IFilter {
         static final int AWEME_TYPE_PLAYABLE = 260;
+        static final int ANCHOR_TYPE_MINIS = 96;
 
         @Override
         public boolean getEnabled() {
@@ -377,7 +383,17 @@ public final class ContentMarkerFilters {
 
         @Override
         public boolean getFiltered(Aweme item) {
-            return item.getAwemeType() == AWEME_TYPE_PLAYABLE;
+            if (item.getAwemeType() == AWEME_TYPE_PLAYABLE) return true;
+            Object anchors = Reflect.property(item, "getAnchors", "anchors");
+            if (!(anchors instanceof Collection)) return false;
+            for (Object anchor : (Collection<?>) anchors) {
+                if (anchor == null) continue;
+                // The list holds AnchorCommonStruct; an Anchor wraps one as its anchorInfo.
+                Object common = Reflect.property(anchor, "getAnchorInfo", "anchorInfo");
+                Object type = Reflect.property(common != null ? common : anchor, "getType", "type");
+                if (type instanceof Number && ((Number) type).intValue() == ANCHOR_TYPE_MINIS) return true;
+            }
+            return false;
         }
     }
 

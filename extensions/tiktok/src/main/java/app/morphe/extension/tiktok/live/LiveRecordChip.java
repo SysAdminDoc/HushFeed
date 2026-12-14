@@ -942,11 +942,20 @@ public final class LiveRecordChip {
 
     /** Capture stopped and its source is durable. Saving can continue without holding the chip. */
     private static void onSourceClosed(LiveRecorder owner) {
-        if (recorder != owner) return;
+        boolean screen = owner.target().transport == LiveRecorder.Transport.SCREEN;
+        if (recorder != owner) {
+            // Nothing will take over a capture this recording left running.
+            if (screen) ScreenCapture.releaseParked();
+            return;
+        }
         LiveRecorder.End end = owner.sourceEnd();
         streamEnded(owner, end);
         releaseChip();
-        if (continuesInNewVideo(end, owner.target().transport, enabled(), sameRoom(owner, page.get()))) {
+        boolean goesOn = continuesInNewVideo(end, enabled(),
+                roomInFront(owner.target().transport, sameRoom(owner, page.get()), hostResumed));
+        if (screen) {
+            if (!goesOn || !startNextScreenVideo(owner)) ScreenCapture.releaseParked();
+        } else if (goesOn) {
             try {
                 start(true);
             } catch (Throwable failure) {
@@ -957,14 +966,48 @@ public final class LiveRecordChip {
     }
 
     /**
-     * A stream recording that reached the size of one video goes on in the next while its room is
-     * still in front, so a long LIVE is saved as a few videos instead of stopping (#526). A screen
-     * recording can't: Android asks again before every one.
+     * A recording that reached the size of one video goes on in the next while its room is still
+     * in front, so a long LIVE is saved as a few videos instead of stopping (#526). A screen
+     * recording keeps the capture it has, so Android isn't asked again.
      */
-    static boolean continuesInNewVideo(LiveRecorder.End end, LiveRecorder.Transport transport,
-                                       boolean controls, boolean sameRoomInFront) {
-        return end == LiveRecorder.End.SIZE_LIMIT && transport != LiveRecorder.Transport.SCREEN
-                && controls && sameRoomInFront;
+    static boolean continuesInNewVideo(LiveRecorder.End end, boolean controls, boolean sameRoomInFront) {
+        return end == LiveRecorder.End.SIZE_LIMIT && controls && sameRoomInFront;
+    }
+
+    /**
+     * Whether the recorded room is still the one in front. A stream goes on in TikTok's small
+     * window too, a screen recording only while the room is on screen: it never films Home.
+     */
+    static boolean roomInFront(LiveRecorder.Transport transport, boolean sameRoom, boolean resumed) {
+        return sameRoom && (transport != LiveRecorder.Transport.SCREEN || resumed);
+    }
+
+    /**
+     * The next video of a Screen recording that filled its last one (#526). It takes over the
+     * capture that video left running, so there's no second consent screen. False when it didn't
+     * start, and the caller lets the capture go.
+     */
+    private static boolean startNextScreenVideo(LiveRecorder previous) {
+        Activity activity = host.get();
+        if (activity == null || page.get() == null || ScreenCapture.parked() == null) return false;
+        LiveRecorder[] owned = new LiveRecorder[1];
+        try {
+            LiveRecorder started = LiveRecordingSaver.createNextScreen(activity, previous.target(),
+                    result -> Utils.runOnMainThread(() -> onFinished(owned[0], result)),
+                    () -> Utils.runOnMainThread(() -> onSourceClosed(owned[0])));
+            owned[0] = started;
+            recorder = started;
+            saving = false;
+            started.start();
+            Utils.showToastShort(L10n.t("Recording goes on in a new video"));
+            refresh();
+            scheduleTick();
+            return true;
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Could not go on recording the screen in a new video", failure);
+            if (owned[0] != null && recorder == owned[0]) releaseChip();
+            return false;
+        }
     }
 
     private static void streamEnded(LiveRecorder owner, LiveRecorder.End reason) {

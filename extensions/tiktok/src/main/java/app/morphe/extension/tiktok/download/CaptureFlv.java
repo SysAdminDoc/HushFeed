@@ -396,6 +396,12 @@ final class CaptureFlv {
         }
     }
 
+    /** Whether encoder output holds an IDR picture, where a video can begin. */
+    static boolean idr(byte[] encoderOutput) throws IOException {
+        for (byte[] nal : nals(encoderOutput)) if ((nal[0] & 31) == 5) return true;
+        return false;
+    }
+
     private static boolean hasIdr(byte[] sample) throws IOException {
         for (byte[] nal : avccNals(sample)) if ((nal[0] & 31) == 5) return true;
         return false;

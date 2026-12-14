@@ -26,6 +26,8 @@ import app.morphe.extension.tiktok.live.ScreenCapture;
 import java.io.Closeable;
 import java.io.IOException;
 import java.nio.ByteBuffer;
+import java.util.ArrayDeque;
+import java.util.concurrent.Executor;
 
 /** Encodes AVC/AAC directly into complete recoverable FLV tags on the recorder's bounded spool. */
 final class ScreenSource implements LiveRecorder.Source {
@@ -39,9 +41,33 @@ final class ScreenSource implements LiveRecorder.Source {
             END_WAIT_MS = 4000,
             FORMAT_WAIT_MS = 4000,
             OUTPUT_WAIT_MS = 1500;
+    /**
+     * How long a capture that filled its video keeps running for the next one to take it over
+     * (#526). Past this, or past {@link #MAX_HELD_BYTES} of output waiting, it is let go.
+     */
+    static final long ADOPT_WAIT_MS = 10_000;
+    /** The most encoder output kept between two videos, over ten seconds at the top bitrate. */
+    static final long MAX_HELD_BYTES = 24L * 1024 * 1024;
+    /** Where an {@link Encoder} is between videos; guarded by its handoff lock. */
+    private static final int RECORDING = 0, PARKED = 1, LET_GO = 2;
+
+    /** Starts the thread that drains a parked capture's encoders. The tests run it by hand. */
+    static Executor keeper = task -> {
+        Thread thread = new Thread(task, "hushfeed-live-screen-hold");
+        thread.setDaemon(true);
+        // Not the recorder's background priority: the encoders drop what isn't drained.
+        thread.setPriority(Thread.NORM_PRIORITY);
+        thread.start();
+    };
 
     interface SinkFactory {
         CaptureFlv.Sink open(LiveRecorder.Output output, LiveRecorder.ScreenAudio audio)
+                throws IOException;
+    }
+
+    /** One video's recording with an encoder, from its start or from a parked capture. */
+    interface Body {
+        void record(Encoder encoder, LiveRecorder.Output output, LiveRecorder.Control control)
                 throws IOException;
     }
 
@@ -50,9 +76,20 @@ final class ScreenSource implements LiveRecorder.Source {
     private final boolean wantAudio;
     private final SinkFactory factory;
     private final MediaProjection expected;
+    /** The parked capture this next video takes over (#526); null when it starts its own. */
+    private final ScreenCapture.Session expectedSession;
     private LiveRecorder.ScreenAudio screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
 
     ScreenSource(Context app, DisplayMetrics metrics, boolean audio, SinkFactory factory) {
+        this(app, metrics, audio, factory, null);
+    }
+
+    ScreenSource(Context app, DisplayMetrics metrics, boolean audio) {
+        this(app, metrics, audio, null);
+    }
+
+    private ScreenSource(Context app, DisplayMetrics metrics, boolean audio, SinkFactory factory,
+                         ScreenCapture.Session next) {
         int[] size = captureSize(metrics.widthPixels, metrics.heightPixels);
         this.app = app;
         this.width = size[0];
@@ -60,11 +97,18 @@ final class ScreenSource implements LiveRecorder.Source {
         this.dpi = metrics.densityDpi;
         wantAudio = audio;
         this.factory = factory;
-        expected = ScreenCapture.pending();
+        expected = next == null ? ScreenCapture.pending() : null;
+        expectedSession = next;
     }
 
-    ScreenSource(Context app, DisplayMetrics metrics, boolean audio) {
-        this(app, metrics, audio, null);
+    /**
+     * The next video of a recording that filled its last (#526). It records with the capture that
+     * video left running, so Android isn't asked for the screen again.
+     */
+    static ScreenSource nextVideo(Context app, DisplayMetrics metrics, ScreenCapture.Session session,
+                                  SinkFactory factory) {
+        if (session == null) throw new IllegalArgumentException("No capture to go on with");
+        return new ScreenSource(app, metrics, false, factory, session);
     }
 
     static int[] captureSize(int screenWidth, int screenHeight) {
@@ -91,34 +135,90 @@ final class ScreenSource implements LiveRecorder.Source {
 
     @Override
     public void abandon() {
-        ScreenCapture.discardUnused(expected);
+        if (expectedSession == null) {
+            ScreenCapture.discardUnused(expected);
+            return;
+        }
+        ScreenCapture.Session waiting = ScreenCapture.adopt(expectedSession);
+        if (waiting != null) waiting.release();
     }
 
     @Override
     public void pump(LiveRecorder.Output output, LiveRecorder.Control control) throws IOException {
+        if (expectedSession != null) {
+            ScreenCapture.Session taken = ScreenCapture.adopt(expectedSession);
+            Encoder encoder = taken instanceof Parked ? ((Parked) taken).encoder : null;
+            if (encoder == null || !encoder.adopt(this))
+                throw new IOException("The screen capture ended before the next video");
+            carry(encoder, output, control, Encoder::resume);
+            return;
+        }
         MediaProjection projection = ScreenCapture.take(expected);
         if (projection == null) throw new IOException("Screen recording was not allowed");
-        Encoder encoder = new Encoder(projection);
+        carry(new Encoder(projection), output, control, Encoder::run);
+    }
+
+    /**
+     * Records one video with {@code encoder}. One that reaches its size limit leaves the capture
+     * running for the next video (#526); every other end lets the capture and its projection go.
+     */
+    void carry(Encoder encoder, LiveRecorder.Output output, LiveRecorder.Control control, Body body)
+            throws IOException {
         control.onStop(encoder);
         int background = raisePriority();
+        boolean full = false;
         try {
-            encoder.run(output, control);
+            body.record(encoder, output, control);
+        } catch (LiveRecorder.SpoolFull limit) {
+            full = limit.reason == LiveRecorder.End.SIZE_LIMIT;
+            throw limit;
         } finally {
             control.release(encoder);
+            boolean kept = false;
             try {
                 try {
                     if (encoder.writer != null) encoder.writer.checkpoint();
+                    kept = full && encoder.park(control);
                 } finally {
-                    encoder.release();
+                    if (!kept) encoder.release();
                 }
             } finally {
                 try {
-                    ScreenCapture.release(projection);
+                    if (!kept) ScreenCapture.release(encoder.projection);
                 } finally {
                     restorePriority(background);
                 }
             }
         }
+    }
+
+    /** What {@link ScreenCapture} holds for a capture waiting between two videos. */
+    static final class Parked implements ScreenCapture.Session {
+        final Encoder encoder;
+
+        Parked(Encoder encoder) {
+            this.encoder = encoder;
+        }
+
+        @Override
+        public void release() {
+            encoder.letGo();
+        }
+    }
+
+    /** Encoder output copied out while no video was open to write it. */
+    private static final class Held {
+        final byte[] bytes;
+        final long timeUs;
+
+        Held(byte[] bytes, long timeUs) {
+            this.bytes = bytes;
+            this.timeUs = timeUs;
+        }
+    }
+
+    static long nowMs() {
+        return System.nanoTime() / 1_000_000L;
     }
 
     /**
@@ -162,6 +262,23 @@ final class ScreenSource implements LiveRecorder.Source {
         private CaptureFlv.Writer writer;
         private boolean videoDone, audioDone, audioReadDone, audioInputDone, formatsReady;
         private long originUs, audioBaseUs, audioCutAt;
+        /** The source whose video this encoder writes now; the next one takes it over (#526). */
+        private ScreenSource owner = ScreenSource.this;
+        /**
+         * Where this video's clock starts on the capture's: 0 for the first video, the first key
+         * frame after the cut for each one after it.
+         */
+        private long shiftUs;
+        private final Object handoff = new Object();
+        private final Parked parked = new Parked(this);
+        // Guarded by handoff: where the capture is between videos, whether its thread is draining
+        // the encoders, whether it was let go, and until when it waits.
+        private int parkState = RECORDING, parks;
+        private boolean keeping, letGo;
+        private long parkedUntil;
+        // Between videos: output from the first key frame after the cut on, in capture time.
+        private final ArrayDeque<Held> heldVideo = new ArrayDeque<>(), heldAudio = new ArrayDeque<>();
+        private long heldBytes, cutUs = -1;
 
         Encoder(MediaProjection projection) {
             this.projection = projection;
@@ -178,6 +295,236 @@ final class ScreenSource implements LiveRecorder.Source {
             if (control.stopRequested() || stopRequested) return;
             setUp();
             startCapture();
+            loop(output, control);
+        }
+
+        /**
+         * Records the next video with the capture the last one left running (#526). It begins on
+         * the first key frame after the cut, its clock starting over there, then goes on like any
+         * recording.
+         */
+        void resume(LiveRecorder.Output output, LiveRecorder.Control control) throws IOException {
+            ScreenCapture.whenEnded(this::close);
+            long idrDeadline = nowMs() + FORMAT_WAIT_MS;
+            while (cutUs < 0) {
+                if (stopRequested || control.stopRequested()) return;
+                long now = nowMs();
+                if (now > idrDeadline)
+                    throw new IOException("Screen encoder did not produce an IDR frame");
+                if (!holdStep(now) && !control.pause(POLL_MS)) stopRequested = true;
+            }
+            shiftUs = cutUs;
+            beginWriter(output);
+            writeHeld();
+            loop(output, control);
+        }
+
+        /**
+         * Keeps this capture running for the next video (#526): a thread of its own drains the
+         * encoders into memory until the next video takes it over, and a key frame is asked for
+         * so that video can begin on one. False when the capture is ending anyway.
+         */
+        boolean park(LiveRecorder.Control control) {
+            if (stopRequested || control.stopRequested() || videoDone || videoCodec == null)
+                return false;
+            writer = null;
+            cutUs = -1;
+            clearHeld();
+            requestKeyFrame();
+            int generation;
+            synchronized (handoff) {
+                if (parkState != RECORDING) return false;
+                parkState = PARKED;
+                parkedUntil = nowMs() + ADOPT_WAIT_MS;
+                generation = ++parks;
+            }
+            try {
+                keeper.execute(() -> keep(generation));
+            } catch (RuntimeException | OutOfMemoryError failure) {
+                Logger.printInfo(() -> "A screen recording can't wait for its next video: " + failure);
+                synchronized (handoff) {
+                    parkState = RECORDING;
+                }
+                return false;
+            }
+            ScreenCapture.park(parked);
+            return true;
+        }
+
+        /** Asks for a key frame now, so the next video needn't wait out the key frame interval. */
+        private void requestKeyFrame() {
+            try {
+                android.os.Bundle request = new android.os.Bundle();
+                request.putInt(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0);
+                videoCodec.setParameters(request);
+            } catch (RuntimeException refused) {
+                Logger.printInfo(() -> "The screen encoder took no key frame request: " + refused);
+            }
+        }
+
+        /**
+         * A parked capture's own thread. It drains both encoders until the next video takes over,
+         * and lets the capture go when none does in time, when it's stopped or when it fails.
+         */
+        void keep(int generation) {
+            synchronized (handoff) {
+                if (parkState != PARKED || generation != parks) return;
+                keeping = true;
+            }
+            try {
+                while (true) {
+                    long now = nowMs();
+                    synchronized (handoff) {
+                        if (parkState != PARKED) break;
+                        if (stopRequested || now > parkedUntil) {
+                            Logger.printInfo(() -> stopRequested
+                                    ? "The screen capture was stopped between two videos"
+                                    : "No next video took the screen capture over");
+                            parkState = LET_GO;
+                            break;
+                        }
+                    }
+                    if (!holdStep(now)) {
+                        synchronized (handoff) {
+                            if (parkState == PARKED) handoff.wait(POLL_MS);
+                        }
+                    }
+                }
+            } catch (IOException | RuntimeException failure) {
+                Logger.printInfo(() -> "The screen capture failed between two videos: " + failure);
+                synchronized (handoff) {
+                    if (parkState == PARKED) parkState = LET_GO;
+                }
+            } catch (InterruptedException interrupted) {
+                synchronized (handoff) {
+                    if (parkState == PARKED) parkState = LET_GO;
+                }
+            } finally {
+                boolean release;
+                synchronized (handoff) {
+                    keeping = false;
+                    handoff.notifyAll();
+                    release = parkState == LET_GO && !letGo;
+                    if (release) letGo = true;
+                }
+                if (release) releaseCapture();
+            }
+        }
+
+        /**
+         * The next video takes this parked capture over, once its thread has stopped touching
+         * the encoders. False when the capture was let go already.
+         */
+        boolean adopt(ScreenSource next) {
+            synchronized (handoff) {
+                if (parkState != PARKED) return false;
+                parkState = RECORDING;
+                handoff.notifyAll();
+                boolean interrupted = false;
+                while (keeping) {
+                    try {
+                        handoff.wait();
+                    } catch (InterruptedException wake) {
+                        interrupted = true;
+                    }
+                }
+                if (interrupted) Thread.currentThread().interrupt();
+            }
+            next.screenAudio = owner.screenAudio;
+            owner = next;
+            return true;
+        }
+
+        /** Lets go of a parked capture whose next video won't start. Safe to call more than once. */
+        void letGo() {
+            synchronized (handoff) {
+                if (parkState != PARKED) return;
+                parkState = LET_GO;
+                handoff.notifyAll();
+                // A draining thread lets go on its way out, so nothing races it for the encoders.
+                if (keeping || letGo) return;
+                letGo = true;
+            }
+            releaseCapture();
+        }
+
+        private void releaseCapture() {
+            ScreenCapture.unpark(parked);
+            try {
+                release();
+            } finally {
+                ScreenCapture.release(projection);
+            }
+        }
+
+        /**
+         * Between two videos: copies each encoder's output out, from the first key frame after the
+         * cut on, so the next video has it. True when anything moved.
+         */
+        boolean holdStep(long now) throws IOException {
+            boolean moved = readVideo();
+            if (videoFrame != null) moved |= hold(videoFrame, true);
+            if (audioCodec != null) {
+                moved |= feedAudio(false, now);
+                moved |= readAudio();
+                if (audioFrame != null) moved |= hold(audioFrame, false);
+            }
+            return moved;
+        }
+
+        private boolean hold(Frame frame, boolean video) throws IOException {
+            try {
+                if (frame.end) throw new IOException("Screen encoder ended between two videos");
+                ByteBuffer view = frame.buffer.duplicate();
+                view.clear();
+                view.position(frame.offset);
+                view.limit(frame.offset + frame.size);
+                byte[] bytes = new byte[frame.size];
+                view.get(bytes);
+                if (video) {
+                    if (cutUs < 0) {
+                        if (!CaptureFlv.idr(bytes)) return true;
+                        cutUs = frame.timeUs;
+                        while (!heldAudio.isEmpty() && heldAudio.peek().timeUs < cutUs)
+                            heldBytes -= heldAudio.poll().bytes.length;
+                    }
+                    heldVideo.add(new Held(bytes, frame.timeUs));
+                } else {
+                    if (cutUs >= 0 && frame.timeUs < cutUs) return true;
+                    heldAudio.add(new Held(bytes, frame.timeUs));
+                }
+                heldBytes += bytes.length;
+                if (heldBytes > MAX_HELD_BYTES)
+                    throw new IOException("The next video took too long to start");
+                return true;
+            } finally {
+                frame.release();
+                if (video) videoFrame = null;
+                else audioFrame = null;
+            }
+        }
+
+        /** Writes what was kept since the cut, both tracks in time order. */
+        private void writeHeld() throws IOException {
+            while (!heldVideo.isEmpty() || !heldAudio.isEmpty()) {
+                Held video = heldVideo.peek(), audio = heldAudio.peek();
+                boolean picture = audio == null || video != null && video.timeUs <= audio.timeUs;
+                Held next = picture ? heldVideo.poll() : heldAudio.poll();
+                heldBytes -= next.bytes.length;
+                ByteBuffer data = ByteBuffer.wrap(next.bytes);
+                if (picture) writer.video(data, 0, next.bytes.length, next.timeUs - shiftUs);
+                else if (writer.config.aac != null)
+                    writer.audio(data, 0, next.bytes.length, next.timeUs - shiftUs);
+            }
+        }
+
+        private void clearHeld() {
+            heldVideo.clear();
+            heldAudio.clear();
+            heldBytes = 0;
+        }
+
+        void loop(LiveRecorder.Output output, LiveRecorder.Control control) throws IOException {
             long formatDeadline = System.nanoTime() / 1_000_000L + FORMAT_WAIT_MS,
                     firstOutputDeadline = Long.MAX_VALUE,
                     firstIdrDeadline = Long.MAX_VALUE,
@@ -199,7 +546,7 @@ final class ScreenSource implements LiveRecorder.Source {
                     if (audioCodec != null && audioFormat == null) {
                         releaseAudio();
                         audioDone = true;
-                        screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
+                        owner.screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
                     }
                 }
                 if (ending && now > endAt)
@@ -228,7 +575,7 @@ final class ScreenSource implements LiveRecorder.Source {
                     if (audioDone && audioFrame == null) {
                         releaseAudio();
                         audioFormat = null;
-                        screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
+                        owner.screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
                     }
                     beginWriter(output);
                     firstIdrDeadline = now + FORMAT_WAIT_MS;
@@ -254,7 +601,8 @@ final class ScreenSource implements LiveRecorder.Source {
                 writer.end(
                         Math.max(
                                 writer.lastPresentationUs(),
-                                endUs > 0 ? endUs : System.nanoTime() / 1000L - originUs));
+                                (endUs > 0 ? endUs : System.nanoTime() / 1000L - originUs)
+                                        - shiftUs));
         }
 
         private void beginWriter(LiveRecorder.Output output) throws IOException {
@@ -282,7 +630,7 @@ final class ScreenSource implements LiveRecorder.Source {
                     releaseAudio();
                     audioFormat = null;
                     audioDone = true;
-                    screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
+                    owner.screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
                 }
             }
             CaptureFlv.Config config =
@@ -294,8 +642,8 @@ final class ScreenSource implements LiveRecorder.Source {
                             channels);
             if (config.width != width || config.height != height)
                 throw new IOException("Screen AVC dimensions disagree with the configured display");
-            if (factory == null) throw new IOException("Screen capture journal is missing");
-            writer = new CaptureFlv.Writer(factory.open(output, screenAudio), config);
+            if (owner.factory == null) throw new IOException("Screen capture journal is missing");
+            writer = new CaptureFlv.Writer(owner.factory.open(output, owner.screenAudio), config);
         }
 
         private void setUp() throws IOException {
@@ -333,7 +681,7 @@ final class ScreenSource implements LiveRecorder.Source {
 
         /** Sound is optional: any failure here leaves a recording of the picture alone. */
         void setUpAudio(MediaProjection projection) {
-            screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
+            owner.screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
             if (!wantAudio || Build.VERSION.SDK_INT < 29) return;
             try {
                 AudioPlaybackCaptureConfiguration capture = captureConfiguration(projection);
@@ -368,7 +716,7 @@ final class ScreenSource implements LiveRecorder.Source {
                 if (audioRecord.getRecordingState() != AudioRecord.RECORDSTATE_RECORDING) {
                     throw new IllegalStateException("Playback capture did not start");
                 }
-                screenAudio = LiveRecorder.ScreenAudio.ENABLED;
+                owner.screenAudio = LiveRecorder.ScreenAudio.ENABLED;
             } catch (IOException | RuntimeException failure) {
                 Logger.printInfo(() -> "Screen recording without sound: " + failure);
                 releaseAudio();
@@ -459,7 +807,7 @@ final class ScreenSource implements LiveRecorder.Source {
                 releaseAudio();
                 audioFormat = null;
                 audioDone = true;
-                screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
+                owner.screenAudio = LiveRecorder.ScreenAudio.VIDEO_ONLY;
             }
             if (audioFrame != null
                     && !videoDone
@@ -478,8 +826,11 @@ final class ScreenSource implements LiveRecorder.Source {
             else return false;
             frame = video ? videoFrame : audioFrame;
             try {
-                if (video) writer.video(frame.buffer, frame.offset, frame.size, frame.timeUs);
-                else writer.audio(frame.buffer, frame.offset, frame.size, frame.timeUs);
+                // A next video's clock starts at its first key frame; sound from before it is cut.
+                if (video)
+                    writer.video(frame.buffer, frame.offset, frame.size, frame.timeUs - shiftUs);
+                else if (frame.timeUs >= shiftUs)
+                    writer.audio(frame.buffer, frame.offset, frame.size, frame.timeUs - shiftUs);
             } finally {
                 frame.release();
                 if (video) videoFrame = null;
@@ -605,6 +956,7 @@ final class ScreenSource implements LiveRecorder.Source {
         }
 
         void release() {
+            clearHeld();
             releaseFrame(videoFrame);
             videoFrame = null;
             releaseFrame(audioFrame);

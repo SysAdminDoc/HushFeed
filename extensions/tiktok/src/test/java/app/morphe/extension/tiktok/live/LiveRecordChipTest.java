@@ -468,25 +468,31 @@ public class LiveRecordChipTest {
         }
     }
 
-    @Test public void aStreamThatFillsOneVideoGoesOnInANewOneWhileItsRoomIsInFront() {
+    @Test public void aRecordingThatFillsOneVideoGoesOnInANewOneWhileItsRoomIsInFront() {
         // #526: a three hour LIVE at a high quality is more than one video's size limit holds.
-        assertTrue(LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT,
-                LiveRecorder.Transport.FLV, true, true));
-        assertTrue(LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT,
-                LiveRecorder.Transport.HLS, true, true));
-        assertFalse("Android asks again before every screen recording",
-                LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT,
-                        LiveRecorder.Transport.SCREEN, true, true));
+        assertTrue(LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT, true, true));
         assertFalse("LIVE controls were turned off",
-                LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT,
-                        LiveRecorder.Transport.FLV, false, true));
+                LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT, false, true));
         assertFalse("another room is in front",
-                LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT,
-                        LiveRecorder.Transport.FLV, true, false));
+                LiveRecordChip.continuesInNewVideo(LiveRecorder.End.SIZE_LIMIT, true, false));
         for (LiveRecorder.End end : LiveRecorder.End.values()) {
             if (end == LiveRecorder.End.SIZE_LIMIT) continue;
             assertFalse("a recording that ended with " + end + " stays ended",
-                    LiveRecordChip.continuesInNewVideo(end, LiveRecorder.Transport.FLV, true, true));
+                    LiveRecordChip.continuesInNewVideo(end, true, true));
+        }
+    }
+
+    @Test public void aScreenRecordingGoesOnOnlyWhileItsRoomIsOnScreen() {
+        // #526: the Screen source keeps its capture for the next video, so no consent stands in
+        // the way, but it must never film Home or the small window's launcher behind it.
+        assertTrue(LiveRecordChip.roomInFront(LiveRecorder.Transport.SCREEN, true, true));
+        assertFalse(LiveRecordChip.roomInFront(LiveRecorder.Transport.SCREEN, true, false));
+        assertFalse(LiveRecordChip.roomInFront(LiveRecorder.Transport.SCREEN, false, true));
+        for (LiveRecorder.Transport stream : new LiveRecorder.Transport[] {
+                LiveRecorder.Transport.FLV, LiveRecorder.Transport.HLS}) {
+            assertTrue("a stream goes on in TikTok's small window",
+                    LiveRecordChip.roomInFront(stream, true, false));
+            assertFalse(LiveRecordChip.roomInFront(stream, false, true));
         }
     }
 

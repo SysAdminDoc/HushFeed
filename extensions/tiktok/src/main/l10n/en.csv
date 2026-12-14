@@ -2250,6 +2250,7 @@ Record this LIVE from now,Record this LIVE from now
 Recorded gate reads (%1$d),Recorded gate reads (%1$d)
 Recording files deleted,Recording files deleted
 Recording files need recovery,Recording files need recovery
+Recording goes on in a new video,Recording goes on in a new video
 Recording quality,Recording quality
 Recording quality: %1$s,Recording quality: %1$s
 Recording stopped early. Saved to %1$s,Recording stopped early. Saved to %1$s

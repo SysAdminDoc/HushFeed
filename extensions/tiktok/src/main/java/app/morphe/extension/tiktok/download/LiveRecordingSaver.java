@@ -8,6 +8,7 @@ import android.content.Context;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.live.ScreenCapture;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
@@ -81,12 +82,35 @@ public final class LiveRecordingSaver {
 
     public static LiveRecorder createScreen(Context context, LiveRecorder.Target target, boolean audio,
                                             LiveRecorder.Listener listener, Runnable sourceClosed) throws IOException {
+        return screenRecorder(context, target, listener, sourceClosed, (app, journal) ->
+                new ScreenSource(app, app.getResources().getDisplayMetrics(), audio, journal));
+    }
+
+    /**
+     * The next video of a screen recording that filled its last one (#526). It records with the
+     * capture that video left running, so Android doesn't ask for the screen again. Each video
+     * has its own durable record, so a crash in one never touches the one before it.
+     */
+    public static LiveRecorder createNextScreen(Context context, LiveRecorder.Target target,
+                                                LiveRecorder.Listener listener, Runnable sourceClosed) throws IOException {
+        ScreenCapture.Session running = ScreenCapture.parked();
+        if (running == null) throw new IOException("No screen capture is waiting for a next video");
+        return screenRecorder(context, target, listener, sourceClosed, (app, journal) ->
+                ScreenSource.nextVideo(app, app.getResources().getDisplayMetrics(), running, journal));
+    }
+
+    private interface ScreenSources {
+        ScreenSource open(Context app, ScreenSource.SinkFactory journal);
+    }
+
+    private static LiveRecorder screenRecorder(Context context, LiveRecorder.Target target, LiveRecorder.Listener listener,
+                                               Runnable sourceClosed, ScreenSources sources) throws IOException {
         Context app=context.getApplicationContext()==null?context:context.getApplicationContext();
         RecordingRetention.Record record=begin(app,"flv",target.creator);
         try {
             record.update("capture",true,"captureComplete",false,"screenAudio",LiveRecorder.ScreenAudio.VIDEO_ONLY.name());
             File spool=record.source();if(!spool.createNewFile())throw new IOException("Screen capture source already exists");
-            ScreenSource source=new ScreenSource(app,app.getResources().getDisplayMetrics(),audio,(output,capturedAudio)->new CaptureJournal(record,output,capturedAudio));
+            ScreenSource source=sources.open(app,(output,capturedAudio)->new CaptureJournal(record,output,capturedAudio));
             return new LiveRecorder(target, spool, source, finisher(app, record),
                     result -> finished(record, result.withScreenAudio(source.screenAudio()), listener),
                     () -> captureClosed(record, sourceClosed));

@@ -18,7 +18,8 @@ import app.morphe.extension.shared.Utils;
  * running before the projection can be used, and the recorder that uses it (#37). One recording at
  * a time: {@link #request} asks, the consent screen answers through {@link #consented}, the service
  * turns the answer into a projection and reports it through {@link #projectionReady}, and the
- * recorder takes it with {@link #take}.
+ * recorder takes it with {@link #take}. A recording that fills one video {@link #park}s its running
+ * capture here for the next video to {@link #adopt}, so a long LIVE is asked about only once.
  */
 public final class ScreenCapture {
     private ScreenCapture() {
@@ -29,13 +30,26 @@ public final class ScreenCapture {
         void onResult(boolean granted);
     }
 
+    /**
+     * A capture left running between two videos of one recording (#526): its projection, virtual
+     * display, encoders and sound, kept so the next video doesn't have to ask Android again.
+     */
+    public interface Session {
+        /** Ends the capture and lets go of its projection. Safe to call more than once. */
+        void release();
+    }
+
     private static final Object LOCK = new Object();
     private static Ready waiting;
     private static MediaProjection projection;
     private static Runnable onEnded;
     private static Context app;
+    private static Session parked;
 
-    /** Asks Android for permission to capture the screen. Each recording asks again. */
+    /**
+     * Asks Android for permission to capture the screen. Each recording asks again; the next
+     * videos of one that fills its first don't.
+     */
     public static void request(Activity from, Ready ready) {
         synchronized (LOCK) {
             waiting = ready;
@@ -144,8 +158,57 @@ public final class ScreenCapture {
         }
     }
 
-    /** Lets go of a projection that was allowed but never used, such as when the room was left. */
+    /**
+     * Lets go of a projection that was allowed but never used, such as when the room was left,
+     * and of a capture still waiting for its next video.
+     */
     public static void discardUnused() {
         release(take());
+        releaseParked();
+    }
+
+    /** Keeps a running capture for the next video. One at a time: an older one is let go. */
+    public static void park(Session session) {
+        Session older;
+        synchronized (LOCK) {
+            older = parked;
+            parked = session;
+        }
+        if (older != null && older != session) older.release();
+    }
+
+    /** The capture waiting for the next video, left where it is; null when there isn't one. */
+    public static Session parked() {
+        synchronized (LOCK) {
+            return parked;
+        }
+    }
+
+    /** Hands over the waiting capture, but only the one {@code expected} saw. */
+    public static Session adopt(Session expected) {
+        synchronized (LOCK) {
+            if (expected == null || parked != expected) return null;
+            parked = null;
+            return expected;
+        }
+    }
+
+    /** Forgets {@code session} if it is still the one waiting; true when it was. */
+    public static boolean unpark(Session session) {
+        synchronized (LOCK) {
+            if (session == null || parked != session) return false;
+            parked = null;
+            return true;
+        }
+    }
+
+    /** Lets go of the capture waiting for a next video that won't start. */
+    public static void releaseParked() {
+        Session waiting;
+        synchronized (LOCK) {
+            waiting = parked;
+            parked = null;
+        }
+        if (waiting != null) waiting.release();
     }
 }

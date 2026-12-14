@@ -222,6 +222,47 @@ public class SettingsActionFlowTest {
         assertTrue("ending the search left the page it started on", feedScreen.isExpanded());
     }
 
+    /**
+     * #696: ListView takes focus for itself at the start of every layout while one of its rows
+     * holds it, then hands it back. Where the phone's input system checked focus in between, the
+     * keyboard started over on each layout, and Gboard and SwiftKey change height when they do,
+     * which resized the window and laid the list out again, about 40 times a second. By touch the
+     * search field keeps focus through a layout and through new results, and nothing else gets it.
+     */
+    @Test public void theSearchFieldKeepsFocusThroughTheListsLayouts() throws Exception {
+        Bundle arguments = new Bundle();
+        arguments.putBoolean("morphe_settings_search", true);
+        TikTokPreferenceFragment fragment = attach(arguments);
+        EditText input = fragment.getView().findViewWithTag("settings_search_input");
+        assertNotNull("the search input was not attached", input);
+        input.setText("hidd");
+        settle(fragment);
+        // A finger on the screen puts the window in touch mode, as on any phone.
+        Object root = View.class.getMethod("getViewRootImpl").invoke(input);
+        java.lang.reflect.Method touchMode = root.getClass().getDeclaredMethod("ensureTouchMode", boolean.class);
+        touchMode.setAccessible(true);
+        touchMode.invoke(root, true);
+        assertTrue(input.isInTouchMode());
+        assertTrue(input.requestFocus());
+        settle(fragment);
+        assertTrue(input.isFocused());
+
+        List<View> moves = new ArrayList<>();
+        input.getViewTreeObserver().addOnGlobalFocusChangeListener((was, now) -> moves.add(now));
+        ListView list = fragment.getView().findViewById(android.R.id.list);
+        list.requestLayout();
+        settle(fragment);
+        assertEquals("focus left the search field during the list's layout", List.of(), moves);
+        assertTrue(input.isFocused());
+
+        // A letter brings new results, and the list lays out with its data changed.
+        input.append("e");
+        settle(fragment);
+        assertSame(input, fragment.getView().findViewWithTag("settings_search_input"));
+        assertEquals("focus left the search field while the results changed", List.of(), moves);
+        assertTrue(input.isFocused());
+    }
+
     /** #232: the empty box lists earlier searches, and each one runs again or goes away. */
     @Test public void recentSearchesShowUnderTheEmptyBoxAndRunAgain() {
         Bundle arguments = new Bundle();

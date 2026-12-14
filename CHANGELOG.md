@@ -49,6 +49,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Typing in `Search settings` doesn't make the keyboard flicker anymore. On some phones with Gboard or SwiftKey, a search with results (like "s" or "hidd") restarted the keyboard dozens of times a second, so letters got dropped and a capital came back after each one. The results list kept taking focus away from the search box for a moment every time it redrew, and now it leaves the box alone (#696).
 * With `Override SIM details` on, TikTok's security check now reads your phone's own network code, the same one the puzzle request already carries. Before, it got the preset, so the two disagreed and a solved puzzle could come right back until Hushfeed was paused. The rest of TikTok still sees the preset (#612).
 * `Keep a streak going` keeps messaging a friend who changed their @handle. It looked for the handle you typed and gave up once it was gone, so their streak message stopped. Now the chat their streak went to before finds them under the new handle (#626).
 * A reply you send from a message notification no longer leaves the notification spinning on Android 15 and newer. The message went out, but TikTok only cancels the notification afterwards, and Android keeps a notification you just replied to until the app updates it. Now it's updated quietly and goes away (#684).

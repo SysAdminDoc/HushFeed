@@ -1139,6 +1139,11 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             SettingsUi.styleScrollableList(list);
             // Keep the inline editor focused when the list rebuilds its search results.
             list.setItemsCanFocus(true);
+            // The list itself never takes focus in touch mode (#696). AbsListView turns that on, and
+            // ListView's layout then pulls focus onto itself and hands it back to the search field,
+            // so the keyboard restarts its input on every layout. Gboard and SwiftKey change height
+            // when they do, the window resizes, the list lays out again, and the keyboard flickers.
+            list.setFocusableInTouchMode(false);
             list.setBackgroundColor(SettingsUi.background());
             list.setCacheColorHint(SettingsUi.background());
             list.setDivider(null);

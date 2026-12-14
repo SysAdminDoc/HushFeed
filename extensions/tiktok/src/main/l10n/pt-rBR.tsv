@@ -4223,3 +4223,6 @@ Hide the Promote banner and button on videos you posted, and the Promote prompt 
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Continuar mostrando vídeos offline no Para você
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	O Para você mostra seus vídeos salvos offline quando não consegue carregar vídeos novos, mas só os que você ainda não assistiu, e guarda alguns de reserva. Isto entrega todos eles, e quando você assistir a todos, recomeça do início.
+# context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
+Repost from a comment's menu	Republicar pelo menu de um comentário
+Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Toque e segure um comentário para encontrar o Republicar do TikTok no menu, em contas para as quais o TikTok não o oferece. O TikTok ainda pode recusar uma republicação.

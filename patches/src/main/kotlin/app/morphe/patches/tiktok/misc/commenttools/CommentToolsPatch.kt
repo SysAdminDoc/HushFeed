@@ -58,6 +58,7 @@ import com.android.tools.smali.dexlib2.iface.reference.StringReference
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/CommentTools;"
 private const val TRANSLATED_COMMENT_FILTER_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/TranslatedCommentFilter;"
 internal const val COMMENT_SHEET_GATES_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/CommentSheetGates;"
+internal const val COMMENT_REPOSTS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/comment/CommentReposts;"
 private const val COMMENT_DESCRIPTOR = "Lcom/ss/android/ugc/aweme/comment/model/Comment;"
 private const val COMMENT_LIST_DESCRIPTOR = "Lcom/ss/android/ugc/aweme/comment/model/CommentItemList;"
 private const val TOUCH_LISTENER_DESCRIPTOR = "Landroid/view/View\$OnTouchListener;"
@@ -316,6 +317,18 @@ val commentToolsPatch = bytecodePatch(
                     dm.answerShareable()
                     acl.answerShareable()
                     hookAppAbIntBoundary(SHARE_ANY_COMMENT_CLASS_DESCRIPTOR, "shareGate")
+                }
+                write
+            },
+            {
+                // Repost from a comment's menu (#694): the long-press menu builds its Repost row
+                // only while tt_comment_repost, or tt_comment_repost_interaction for accounts in
+                // TikTok's newer repost style, is 1. Both are App AB ints, answered 1 here while
+                // the switch is on (CommentRepostsAnchorsTest holds the gate to every declared
+                // build). The AB classes are resolved first so a build without them writes nothing.
+                appAbTypedClasses()
+                val write: CommentToolsWrite = {
+                    hookAppAbIntBoundary(COMMENT_REPOSTS_DESCRIPTOR, "answer")
                 }
                 write
             },

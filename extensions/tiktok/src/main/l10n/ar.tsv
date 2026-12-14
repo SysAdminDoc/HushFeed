@@ -4510,3 +4510,6 @@ Hide the Promote banner and button on videos you posted, and the Promote prompt 
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	استمرار ظهور الفيديوهات المحفوظة دون اتصال في «لك»
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	يعرض «لك» فيديوهاتك المحفوظة دون اتصال عندما يتعذر عليه تحميل فيديوهات جديدة، لكن فقط تلك التي لم تشاهدها، ويحتفظ ببعضها جانبًا. هذا يعطيه كل واحد منها، وبعد أن تشاهدها كلها يبدأ من جديد.
+# context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
+Repost from a comment's menu	إعادة النشر من قائمة التعليق
+Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	اضغط مطولاً على تعليق لتجد إعادة النشر من TikTok في قائمته، حتى في الحسابات التي لا يقدّمها لها TikTok. قد يرفض TikTok إعادة النشر مع ذلك.

@@ -211,6 +211,7 @@
       "remember_comments_expanded",
       "keep_video_size_under_comments",
       "share_any_comment",
+      "repost_from_comment_menu",
       "larger_comment_like_target"
     ],
     "Confirm feed interactions": [
@@ -5195,6 +5196,12 @@
     "report_newer_phone_to_game_live": {
       "field": "REPORT_NEWER_PHONE_TO_GAME_LIVE",
       "key": "report_newer_phone_to_game_live",
+      "type": "boolean",
+      "default": false
+    },
+    "repost_from_comment_menu": {
+      "field": "REPOST_FROM_COMMENT_MENU",
+      "key": "repost_from_comment_menu",
       "type": "boolean",
       "default": false
     },

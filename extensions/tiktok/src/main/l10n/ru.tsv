@@ -4436,3 +4436,6 @@ Hide the Promote banner and button on videos you posted, and the Promote prompt 
 # context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
 Keep offline videos coming in For You	Продолжать показывать офлайн-видео в «Рекомендациях»
 For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	«Рекомендации» показывают ваши сохранённые офлайн-видео, когда не могут загрузить новые, но только те, что вы ещё не смотрели, и часть из них придерживают. Это отдаёт им все, а когда вы посмотрите все, показ начнётся сначала.
+# context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
+Repost from a comment's menu	Репост из меню комментария
+Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Нажмите и удерживайте комментарий, чтобы найти в меню «Репост» TikTok, даже в аккаунтах, где TikTok его не предлагает. TikTok всё равно может отклонить репост.

@@ -207,6 +207,7 @@
       "REMEMBER_COMMENTS_EXPANDED",
       "KEEP_VIDEO_SIZE_UNDER_COMMENTS",
       "SHARE_ANY_COMMENT",
+      "REPOST_FROM_COMMENT_MENU",
       "LARGER_COMMENT_LIKE_TARGET"
     ],
     "Confirm feed interactions": [

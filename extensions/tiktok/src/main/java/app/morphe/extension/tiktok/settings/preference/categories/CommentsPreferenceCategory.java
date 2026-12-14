@@ -276,6 +276,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Share a comment or send it in a chat even when TikTok says it can't be shared.",
                     Settings.SHARE_ANY_COMMENT
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Repost from a comment's menu",
+                    "Press and hold a comment to find TikTok's Repost in its menu, on accounts "
+                            + "TikTok doesn't offer it to. TikTok can still turn a repost down.",
+                    Settings.REPOST_FROM_COMMENT_MENU
+            ));
         }
 
         boolean hiding = SettingsStatus.hideCommentQuickReactionsEnabled

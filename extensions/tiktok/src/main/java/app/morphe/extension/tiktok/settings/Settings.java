@@ -2431,6 +2431,12 @@ public class Settings extends BaseSettings {
     /** Shares or sends a comment TikTok marks as not shareable, by answering its share block with 0 (#481). */
     public static final BooleanSetting SHARE_ANY_COMMENT = new BooleanSetting("share_any_comment", FALSE);
     /**
+     * Offers Repost in a comment's long-press menu on accounts TikTok left out of its comment
+     * repost experiment, by answering both of its App AB keys with 1 (#694). Read once into a lazy
+     * holder, so it waits for a restart.
+     */
+    public static final BooleanSetting REPOST_FROM_COMMENT_MENU = new BooleanSetting("repost_from_comment_menu", FALSE, true);
+    /**
      * A commenter's @username in place of their display name, and in a reply's label once the
      * person it answers has been drawn. Read on each comment bind, so no restart.
      */

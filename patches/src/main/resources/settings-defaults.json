@@ -423,6 +423,7 @@
       "inbox_tab_flips_read_receipts",
       "search_instead_of_home",
       "search_bottom_tab",
+      "bottom_shortcut_tab",
       "start_page",
       "exit_with_one_back",
       "show_feed_buttons",
@@ -1595,6 +1596,12 @@
       "key": "bottom_navigation_tabs",
       "type": "string",
       "default": "HOME,FRIENDS,PUBLISH,INBOX,PROFILE,MALL"
+    },
+    "bottom_shortcut_tab": {
+      "field": "BOTTOM_SHORTCUT_TAB",
+      "key": "bottom_shortcut_tab",
+      "type": "string",
+      "default": "off"
     },
     "bottom_tab_icon_style": {
       "field": "BOTTOM_TAB_ICON_STYLE",

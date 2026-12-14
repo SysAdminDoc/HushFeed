@@ -132,6 +132,11 @@ public final class ProfileTabWatchHistory {
             openActivityCenter(context);
             return;
         }
+        openTikTokWatchHistory(context);
+    }
+
+    /** Opens TikTok's own Watch history page, the address its Watch history chip opens. */
+    static void openTikTokWatchHistory(Context context) {
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(WATCH_HISTORY_URI))
                 .setPackage(context.getPackageName());
         if (!(context instanceof Activity)) intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
@@ -145,6 +150,11 @@ public final class ProfileTabWatchHistory {
             Logger.printInfo(() -> "TikTok sent no Activity center address; opening Settings and privacy");
             address = SETTINGS_ROUTE;
         }
+        openRoute(context, address);
+    }
+
+    /** Opens [address] through TikTok's router, the way its own rows open their pages. */
+    static void openRoute(Context context, String address) throws ReflectiveOperationException {
         Class<?> router = Class.forName(ROUTER_CLASS, true, ProfileTabWatchHistory.class.getClassLoader());
         Object route = router.getMethod("buildRoute", Context.class, String.class)
                 .invoke(null, context, address);

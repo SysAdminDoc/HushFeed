@@ -902,6 +902,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting SEARCH_BOTTOM_TAB = new BooleanSetting("search_bottom_tab", FALSE);
     /**
+     * One more bottom button, after TikTok's last tab and after Search in the bottom bar, that
+     * opens a TikTok page the reader picks (#659): Watch history, Activity center, Favorites or
+     * Settings and privacy. "off" adds none.
+     */
+    public static final StringSetting BOTTOM_SHORTCUT_TAB = new StringSetting("bottom_shortcut_tab", "off");
+    /**
      * A long press on the Profile tab opens TikTok's Watch history (#199). Off by default: on some
      * accounts that press is TikTok's account switcher, which this takes over while it's on.
      */

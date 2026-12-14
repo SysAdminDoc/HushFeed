@@ -3554,6 +3554,12 @@ On,Bật
 "Picture: %1$s, %2$s, then %3$s","Hình: %1$s, %2$s, rồi %3$s"
 Show settings by category,Hiện cài đặt theo danh mục
 Show categories as rows,Hiện danh mục dạng hàng
+Extra button in the bottom bar,Nút thêm ở thanh dưới cùng
+"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.","Thêm một nút sau thẻ cuối cùng ở thanh dưới. Chạm vào sẽ mở trang TikTok bạn chọn ở đây, các thẻ khác vẫn ở nguyên chỗ cũ."
+Watch history,Lịch sử xem
+Settings and privacy,Cài đặt và quyền riêng tư
+History,Lịch sử
+TikTok didn't open that page,TikTok không mở được trang đó
 Hourly like limit,Giới hạn lượt thích mỗi giờ
 Hourly follow limit,Giới hạn lượt theo dõi mỗi giờ
 "The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.","Ghi chú sau lượt thích sẽ cảnh báo bạn khi đã gửi chừng này trong một giờ qua, vì TikTok phản ứng với các đợt dồn dập. Lượt thích vẫn được gửi. Cần bật “Đếm lượt thích và theo dõi của tôi”."

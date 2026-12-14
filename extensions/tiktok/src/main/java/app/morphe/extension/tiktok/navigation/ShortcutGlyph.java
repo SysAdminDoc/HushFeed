@@ -1,0 +1,135 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.extension.tiktok.navigation;
+
+import android.content.Context;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
+
+import app.morphe.extension.tiktok.settings.preference.SettingsUi;
+
+/**
+ * The extra bottom button's mark, drawn in lines like TikTok's tab icons in one color the button
+ * takes from the tab beside it: a clock for Watch history, a bell for Activity center, a bookmark
+ * for Favorites and a gear for Settings and privacy.
+ */
+final class ShortcutGlyph extends Drawable {
+    enum Kind { CLOCK, BELL, BOOKMARK, GEAR }
+
+    private final Kind kind;
+    private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final Path path = new Path();
+    private final RectF oval = new RectF();
+    private final int size;
+
+    ShortcutGlyph(Context context, Kind kind, int color) {
+        this.kind = kind;
+        paint.setColor(color);
+        paint.setStyle(Paint.Style.STROKE);
+        paint.setStrokeWidth(SettingsUi.strokePx(context, 2f));
+        paint.setStrokeCap(Paint.Cap.ROUND);
+        paint.setStrokeJoin(Paint.Join.ROUND);
+        size = SettingsUi.dp(context, 24);
+    }
+
+    Kind kind() {
+        return kind;
+    }
+
+    void setColor(int color) {
+        if (paint.getColor() == color) return;
+        paint.setColor(color);
+        invalidateSelf();
+    }
+
+    int getColor() {
+        return paint.getColor();
+    }
+
+    @Override public int getIntrinsicWidth() {
+        return size;
+    }
+
+    @Override public int getIntrinsicHeight() {
+        return size;
+    }
+
+    @Override public void draw(Canvas canvas) {
+        Rect bounds = getBounds();
+        if (bounds.isEmpty()) return;
+        float side = Math.min(bounds.width(), bounds.height());
+        float left = bounds.exactCenterX() - side / 2f;
+        float top = bounds.exactCenterY() - side / 2f;
+        float x = left + side / 2f;
+        float y = top + side / 2f;
+        switch (kind) {
+            case CLOCK: {
+                float radius = side * 0.36f;
+                canvas.drawCircle(x, y, radius, paint);
+                canvas.drawLine(x, y, x, y - radius * 0.6f, paint);
+                canvas.drawLine(x, y, x + radius * 0.45f, y + radius * 0.3f, paint);
+                break;
+            }
+            case BELL: {
+                path.rewind();
+                path.moveTo(left + side * 0.2f, top + side * 0.72f);
+                path.lineTo(left + side * 0.8f, top + side * 0.72f);
+                path.lineTo(left + side * 0.72f, top + side * 0.62f);
+                path.lineTo(left + side * 0.72f, top + side * 0.42f);
+                oval.set(left + side * 0.28f, top + side * 0.18f, left + side * 0.72f, top + side * 0.62f);
+                path.arcTo(oval, 0, -180, false);
+                path.lineTo(left + side * 0.28f, top + side * 0.62f);
+                path.close();
+                canvas.drawPath(path, paint);
+                canvas.drawLine(x - side * 0.07f, top + side * 0.84f, x + side * 0.07f, top + side * 0.84f, paint);
+                break;
+            }
+            case BOOKMARK: {
+                path.rewind();
+                path.moveTo(left + side * 0.28f, top + side * 0.16f);
+                path.lineTo(left + side * 0.72f, top + side * 0.16f);
+                path.lineTo(left + side * 0.72f, top + side * 0.84f);
+                path.lineTo(x, top + side * 0.66f);
+                path.lineTo(left + side * 0.28f, top + side * 0.84f);
+                path.close();
+                canvas.drawPath(path, paint);
+                break;
+            }
+            case GEAR: {
+                float inner = side * 0.13f;
+                float ring = side * 0.26f;
+                canvas.drawCircle(x, y, inner, paint);
+                canvas.drawCircle(x, y, ring, paint);
+                for (int tooth = 0; tooth < 8; tooth++) {
+                    double angle = Math.PI / 4 * tooth;
+                    float cos = (float) Math.cos(angle);
+                    float sin = (float) Math.sin(angle);
+                    canvas.drawLine(x + cos * ring, y + sin * ring, x + cos * side * 0.37f, y + sin * side * 0.37f, paint);
+                }
+                break;
+            }
+        }
+    }
+
+    @Override public void setAlpha(int alpha) {
+        paint.setAlpha(alpha);
+        invalidateSelf();
+    }
+
+    @Override public void setColorFilter(ColorFilter colorFilter) {
+        paint.setColorFilter(colorFilter);
+        invalidateSelf();
+    }
+
+    @Override public int getOpacity() {
+        return PixelFormat.TRANSLUCENT;
+    }
+}

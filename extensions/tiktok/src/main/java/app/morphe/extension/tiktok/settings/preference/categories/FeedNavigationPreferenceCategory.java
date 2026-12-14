@@ -10,6 +10,7 @@ import android.preference.PreferenceScreen;
 import app.morphe.extension.shared.settings.StringSetting;
 import app.morphe.extension.tiktok.navigation.BottomBarHeight;
 import app.morphe.extension.tiktok.navigation.BottomTabIcons;
+import app.morphe.extension.tiktok.navigation.ShortcutBottomTab;
 import app.morphe.extension.tiktok.navigation.StartPage;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -156,6 +157,13 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                             + "Home replaces it while that's on.",
                     Settings.SEARCH_BOTTOM_TAB
             ));
+            // Only pages TikTok's own menus open by a route it carries, so every pick opens.
+            addPreference(new ChoicePreference(context, "Extra button in the bottom bar", Settings.BOTTOM_SHORTCUT_TAB,
+                    new String[]{"None", "Watch history", "Activity center", "Favorites", "Settings and privacy"},
+                    new String[]{ShortcutBottomTab.OFF, ShortcutBottomTab.WATCH_HISTORY, ShortcutBottomTab.ACTIVITY_CENTER,
+                            ShortcutBottomTab.FAVORITES, ShortcutBottomTab.TIKTOK_SETTINGS})
+                    .withNote("One more button after your last bottom tab. A tap opens the TikTok page picked here, "
+                            + "and your other tabs stay where they are."));
         }
         addPreference(new TogglePreference(
                 context,

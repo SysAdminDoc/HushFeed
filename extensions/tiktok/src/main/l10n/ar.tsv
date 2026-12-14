@@ -4351,6 +4351,18 @@ Picture: %1$s, %2$s, then %3$s	صورة: %1$s، %2$s، ثم %3$s
 Show settings by category	عرض الإعدادات حسب الفئة
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	عرض الفئات كصفوف
+# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
+Extra button in the bottom bar	زر إضافي في الشريط السفلي
+# context: note under Extra button in the bottom bar
+One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	زر إضافي بعد آخر علامة تبويب في الأسفل. النقر عليه يفتح صفحة TikTok المختارة هنا، وتبقى علامات التبويب الأخرى في أماكنها.
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+Watch history	سجل المشاهدة
+# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
+Settings and privacy	الإعدادات والخصوصية
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+History	السجل
+# context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
+TikTok didn't open that page	لم يفتح TikTok تلك الصفحة
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	حد الإعجابات في الساعة
 Hourly follow limit	حد المتابعات في الساعة

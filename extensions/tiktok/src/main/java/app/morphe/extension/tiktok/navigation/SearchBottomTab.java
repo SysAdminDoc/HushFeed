@@ -78,13 +78,25 @@ public final class SearchBottomTab {
                 added = new WeakReference<>(cell);
             }
             int at = bar.indexOfChild(cell);
-            if (at >= 0 && at == bar.getChildCount() - 1) return;
+            if (at >= 0 && onlyCellsAfter(bar, at)) return;
             // A rebuilt bar, or a tab TikTok added after this one: the cell goes back at the end.
             detach(cell);
             bar.addView(cell, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
         } catch (Throwable error) {
             Logger.printException(() -> "Could not add the Search tab to the bottom bar", error);
         }
+    }
+
+    /**
+     * Whether everything after [at] in [bar] is another Hushfeed cell. The extra button (#659)
+     * sits after the Search tab, so the Search tab counts as in place there, and neither moves
+     * the other on every pass.
+     */
+    static boolean onlyCellsAfter(LinearLayout bar, int at) {
+        for (int i = at + 1; i < bar.getChildCount(); i++) {
+            if (!(bar.getChildAt(i) instanceof Cell)) return false;
+        }
+        return true;
     }
 
     /** The bar the Home tab sits in, when it is the horizontal LinearLayout this was built for. */
@@ -109,11 +121,19 @@ public final class SearchBottomTab {
         if (parent instanceof ViewGroup) ((ViewGroup) parent).removeView(cell);
     }
 
-    /** The Search tab: a magnifier over the name Search, drawn like TikTok's tab beside it. */
+    /**
+     * The Search tab, a magnifier over the name Search, or the extra button (#659), the page's
+     * mark over its name, drawn like TikTok's tab beside it.
+     */
     static final class Cell extends FrameLayout implements ViewTreeObserver.OnPreDrawListener {
         final ImageView icon;
         final TextView name;
+        /** The Search tab's magnifier, or null on the extra button. */
+        @Nullable
         final CommentSearch.SearchGlyphDrawable glyph;
+        /** The extra button's mark, or null on the Search tab. */
+        @Nullable
+        final ShortcutGlyph shortcut;
         /** Set once TikTok's tab view turns out to have no icon or name getter, so frames cost nothing. */
         private boolean missing;
         @Nullable
@@ -124,13 +144,25 @@ public final class SearchBottomTab {
         private Method titleGetter;
 
         Cell(Context context) {
+            this(context, new CommentSearch.SearchGlyphDrawable(context, Color.WHITE), null,
+                    L10n.t("Search"), view -> GestureActions.openSearchPage(view.getContext()));
+        }
+
+        /** The extra button: [mark] over [label], and [click] to open its page. */
+        Cell(Context context, ShortcutGlyph mark, String label, OnClickListener click) {
+            this(context, null, mark, label, click);
+        }
+
+        private Cell(Context context, @Nullable CommentSearch.SearchGlyphDrawable glyph,
+                @Nullable ShortcutGlyph shortcut, String label, OnClickListener click) {
             super(context);
-            glyph = new CommentSearch.SearchGlyphDrawable(context, Color.WHITE);
+            this.glyph = glyph;
+            this.shortcut = shortcut;
             icon = new ImageView(context);
-            icon.setImageDrawable(glyph);
+            icon.setImageDrawable(glyph != null ? glyph : shortcut);
             icon.setScaleType(ImageView.ScaleType.CENTER_INSIDE);
             name = new TextView(context);
-            name.setText(L10n.t("Search"));
+            name.setText(label);
             name.setSingleLine(true);
             name.setGravity(Gravity.CENTER);
             name.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
@@ -138,8 +170,18 @@ public final class SearchBottomTab {
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.CENTER));
             addView(name, new LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                     ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL));
-            setContentDescription(L10n.t("Search"));
-            setOnClickListener(view -> GestureActions.openSearchPage(view.getContext()));
+            setContentDescription(label);
+            setOnClickListener(click);
+        }
+
+        private int markColor() {
+            if (glyph != null) return glyph.getColor();
+            return shortcut != null ? shortcut.getColor() : 0;
+        }
+
+        private void paintMark(int color) {
+            if (glyph != null) glyph.setColor(color);
+            if (shortcut != null) shortcut.setColor(color);
         }
 
         @Override
@@ -181,8 +223,8 @@ public final class SearchBottomTab {
                     name.setTextColor(color);
                     changed = true;
                 }
-                if (glyph.getColor() != color) {
-                    glyph.setColor(color);
+                if (markColor() != color) {
+                    paintMark(color);
                     changed = true;
                 }
                 if (name.getTextSize() != title.getTextSize()) {

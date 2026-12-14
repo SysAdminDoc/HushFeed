@@ -939,6 +939,7 @@ Exported %1$d comments and %2$d replies,Exported %1$d comments and %2$d replies
 Exported %1$d loaded values,Exported %1$d loaded values
 Exported 1 loaded value,Exported 1 loaded value
 Extra bold,Extra bold
+Extra button in the bottom bar,Extra button in the bottom bar
 "Fade the buttons, caption and tabs over the video to this level instead of hiding them. 100 leaves them as TikTok draws them. Faded controls still take taps. At 0 the buttons and caption are hidden, and the tabs stay at 10.","Fade the buttons, caption and tabs over the video to this level instead of hiding them. 100 leaves them as TikTok draws them. Faded controls still take taps. At 0 the buttons and caption are hidden, and the tabs stay at 10."
 Fade the controls out,Fade the controls out
 Fade the feed out before the hold,Fade the feed out before the hold
@@ -1362,6 +1363,7 @@ Hiding,Hiding
 Highest,Highest
 Historical,Historical
 Historical values,Historical values
+History,History
 Hold TikTok's save button to download,Hold TikTok's save button to download
 Hold a gate to choose several,Hold a gate to choose several
 Hold a photo story,Hold a photo story
@@ -1933,6 +1935,7 @@ One at a time,One at a time
 One isn't on TikTok anymore,One isn't on TikTok anymore
 "One language code, like en or es. Comments and captions TikTok translates come out in this language instead of the app's. Leave it empty to keep TikTok's choice.","One language code, like en or es. Comments and captions TikTok translates come out in this language instead of the app's. Leave it empty to keep TikTok's choice."
 One minute left,One minute left
+"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.","One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are."
 One more save waiting,One more save waiting
 "One of the quote marks in that list has nothing to close it, so the rest of the line reads as one phrase. Add the missing quote or take the stray one out.","One of the quote marks in that list has nothing to close it, so the rest of the line reads as one phrase. Add the missing quote or take the stray one out."
 One per post,One per post
@@ -2581,6 +2584,7 @@ Series,Series
 Series posts,Series posts
 Set a sleep timer that closes TikTok,Set a sleep timer that closes TikTok
 Settings,Settings
+Settings and privacy,Settings and privacy
 Settings are back to their defaults. Restart TikTok to apply all changes.,Settings are back to their defaults. Restart TikTok to apply all changes.
 Settings backup saved,Settings backup saved
 Settings couldn't open,Settings couldn't open
@@ -3213,6 +3217,7 @@ TikTok default,TikTok default
 TikTok default (open the creator's profile),TikTok default (open the creator's profile)
 TikTok didn't accept the feedback. Try again later.,TikTok didn't accept the feedback. Try again later.
 TikTok didn't block %1$s. Try again in a moment.,TikTok didn't block %1$s. Try again in a moment.
+TikTok didn't open that page,TikTok didn't open that page
 TikTok didn't take the message.,TikTok didn't take the message.
 TikTok didn't unblock %1$s. Try again in a moment.,TikTok didn't unblock %1$s. Try again in a moment.
 TikTok forgets the LIVE quality you picked when it closes. This starts rooms at that quality again after a restart. A room whose stream doesn't have it opens at TikTok's choice.,TikTok forgets the LIVE quality you picked when it closes. This starts rooms at that quality again after a restart. A room whose stream doesn't have it opens at TikTok's choice.
@@ -3495,6 +3500,7 @@ Waiting to save one file,Waiting to save one file
 Waiting to save video,Waiting to save video
 Wallpaper,Wallpaper
 Watch LIVEs unseen,Watch LIVEs unseen
+Watch history,Watch history
 Watch history cleared,Watch history cleared
 Watch history was imported for the account that chose the file. Switch back to see it.,Watch history was imported for the account that chose the file. Switch back to see it.
 "WebP, exactly as TikTok sent it","WebP, exactly as TikTok sent it"

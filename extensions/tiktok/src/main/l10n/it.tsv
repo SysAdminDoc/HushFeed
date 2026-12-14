@@ -4064,6 +4064,18 @@ Picture: %1$s, %2$s, then %3$s	Immagine: %1$s, %2$s, poi %3$s
 Show settings by category	Mostra le impostazioni per categoria
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Mostra le categorie come righe
+# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
+Extra button in the bottom bar	Pulsante extra nella barra in basso
+# context: note under Extra button in the bottom bar
+One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Un pulsante in più dopo la tua ultima scheda in basso. Un tocco apre la pagina di TikTok scelta qui, e le altre schede restano dove sono.
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+Watch history	Cronologia visualizzazioni
+# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
+Settings and privacy	Impostazioni e privacy
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+History	Cronologia
+# context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
+TikTok didn't open that page	TikTok non ha aperto la pagina
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	Limite orario di Mi piace
 Hourly follow limit	Limite orario di follow

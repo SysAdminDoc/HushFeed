@@ -3554,6 +3554,12 @@ On,开启
 "Picture: %1$s, %2$s, then %3$s",图片：%1$s，%2$s，然后 %3$s
 Show settings by category,按类别显示设置
 Show categories as rows,按行显示类别
+Extra button in the bottom bar,底部栏的额外按钮
+"One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.",在最后一个底部标签后再加一个按钮。点按会打开这里选择的 TikTok 页面，其他标签的位置不变.
+Watch history,观看历史
+Settings and privacy,设置和隐私
+History,历史
+TikTok didn't open that page,TikTok 没有打开那个页面
 Hourly like limit,每小时点赞上限
 Hourly follow limit,每小时关注上限
 "The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.",过去一小时内发出这么多点赞时，点赞后的提示会提醒你，因为 TikTok 针对的正是短时间内的密集操作。点赞照常发出。需要开启“统计我的点赞和关注”.

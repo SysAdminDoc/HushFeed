@@ -62,6 +62,7 @@ public final class HomeTabSettingsShortcut {
             InboxTabReadReceipts.release();
             SearchInsteadOfHome.release();
             SearchBottomTab.release();
+            ShortcutBottomTab.release();
         }
     });
     /** The tab the listener is on, so a rebuilt tab gets it again and an old one is let go. */
@@ -137,6 +138,8 @@ public final class HomeTabSettingsShortcut {
             InboxTabReadReceipts.apply(activity);
             SearchInsteadOfHome.apply(activity);
             SearchBottomTab.apply(activity);
+            // After the Search tab, so the extra button lands last.
+            ShortcutBottomTab.apply(activity);
             View home = FeedVisibility.homeTabView(activity);
             View current = attached.get();
             boolean wanted = Settings.HOME_TAB_OPENS_SETTINGS.get();
@@ -189,6 +192,7 @@ public final class HomeTabSettingsShortcut {
         InboxTabReadReceipts.resetForTests();
         SearchInsteadOfHome.resetForTests();
         SearchBottomTab.resetForTests();
+        ShortcutBottomTab.resetForTests();
         attached = new WeakReference<>(null);
         refused = new WeakReference<>(null);
     }

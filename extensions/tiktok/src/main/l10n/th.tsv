@@ -4067,6 +4067,18 @@ Picture: %1$s, %2$s, then %3$s	ภาพ: %1$s, %2$s แล้ว %3$s
 Show settings by category	แสดงการตั้งค่าตามหมวดหมู่
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	แสดงหมวดหมู่เป็นแถว
+# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
+Extra button in the bottom bar	ปุ่มเพิ่มเติมในแถบด้านล่าง
+# context: note under Extra button in the bottom bar
+One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	ปุ่มเพิ่มอีกหนึ่งปุ่มต่อจากแท็บด้านล่างแท็บสุดท้าย แตะเพื่อเปิดหน้า TikTok ที่เลือกไว้ที่นี่ และแท็บอื่นๆ ยังอยู่ที่เดิม
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+Watch history	ประวัติการดู
+# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
+Settings and privacy	การตั้งค่าและความเป็นส่วนตัว
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+History	ประวัติ
+# context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
+TikTok didn't open that page	TikTok ไม่ได้เปิดหน้านั้น
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	ขีดจำกัดการถูกใจต่อชั่วโมง
 Hourly follow limit	ขีดจำกัดการติดตามต่อชั่วโมง

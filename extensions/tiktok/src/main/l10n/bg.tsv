@@ -4067,6 +4067,18 @@ Picture: %1$s, %2$s, then %3$s	Картина: %1$s, %2$s, после %3$s
 Show settings by category	Показвай настройките по категории
 # context: switch on the settings home page that turns the category grid back into rows
 Show categories as rows	Показвай категориите като редове
+# context: row title in Feed navigation; picks a TikTok page for one more bottom-bar button
+Extra button in the bottom bar	Допълнителен бутон в долната лента
+# context: note under Extra button in the bottom bar
+One more button after your last bottom tab. A tap opens the TikTok page picked here, and your other tabs stay where they are.	Още един бутон след последния ви долен раздел. Докосването отваря избраната тук страница на TikTok, а другите раздели остават на местата си.
+# context: TikTok's own page name (Settings and privacy > Activity center > Watch history); use TikTok's label in this language
+Watch history	История на гледане
+# context: TikTok's own page name (profile menu > Settings and privacy); use TikTok's label in this language
+Settings and privacy	Настройки и поверителност
+# context: short name under the extra bottom-bar button that opens Watch history; as short as TikTok's tab names
+History	История
+# context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
+TikTok didn't open that page	TikTok не отвори тази страница
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	Лимит за харесвания на час
 Hourly follow limit	Лимит за следвания на час

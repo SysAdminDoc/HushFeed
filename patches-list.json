@@ -5460,6 +5460,15 @@
           "values": null
         },
         {
+          "key": "bottom_shortcut_tab",
+          "title": "Default: bottom shortcut tab",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
+          "values": null
+        },
+        {
           "key": "start_page",
           "title": "Default: start page",
           "description": null,

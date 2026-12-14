@@ -205,6 +205,39 @@ public class OfflineVideoQualityTest {
                 .getSharedPreferences(OfflineVideoQuality.PREFS_NAME, Context.MODE_PRIVATE);
     }
 
+    /** #563: the storage estimate grows by how much bigger the saved gears run than TikTok's picks. */
+    @Test public void theStorageEstimateFollowsTheSavedGearsWhileTheSwitchIsOn() {
+        long tiktok = CustomOfflineVideosLimitPatch.storageBytes(1000);
+        assertEquals("switch off, TikTok's reckoning", tiktok, OfflineVideoQuality.storageBytes(1000));
+        switchOn();
+        assertEquals("nothing saved yet, TikTok's reckoning", tiktok, OfflineVideoQuality.storageBytes(1000));
+
+        // 1080p at 2.4 Mbps where TikTok would save 540p at 0.6: four times the room.
+        assertEquals(Collections.singletonList(sharp), OfflineVideoQuality.downloadGears(1, gears, aweme("1"), video));
+        assertEquals(4 * tiktok, OfflineVideoQuality.storageBytes(1000));
+        // A video whose best is 720p, twice TikTok's pick, brings the average to three.
+        List<Rendition> twoGears = Arrays.asList(middle, light);
+        assertEquals(Collections.singletonList(middle),
+                OfflineVideoQuality.downloadGears(1, twoGears, aweme("2"), new Video(twoGears)));
+        assertEquals(3 * tiktok, OfflineVideoQuality.storageBytes(1000));
+
+        Settings.OFFLINE_BEST_QUALITY.save(false);
+        assertEquals("switch off again", tiktok, OfflineVideoQuality.storageBytes(1000));
+    }
+
+    /** #563: the feed reads the saved qualities in ahead, once, so the offline page's first look doesn't. */
+    @Test public void warmReadsTheSavedQualitiesOnceAndOnlyWithThePatch() {
+        memory().edit().putString("1", "1|key-1080p").putString("2", "1|key-720p").commit();
+        OfflineVideoQuality.warm();
+        assertEquals("without the patch it reads nothing", -1, OfflineVideoQuality.knownForTests());
+        SettingsStatus.offlineBestQualityEnabled = true;
+        OfflineVideoQuality.warm();
+        assertEquals(2, OfflineVideoQuality.knownForTests());
+        memory().edit().putString("3", "1|key-540p").commit();
+        OfflineVideoQuality.warm();
+        assertEquals("once a process", 2, OfflineVideoQuality.knownForTests());
+    }
+
     /** Kotlin's takeLast, case by case, the way TikTok's build compiles it. */
     @Test public void takeLastIsKotlinsOwn() {
         List<String> three = Arrays.asList("a", "b", "c");

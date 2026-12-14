@@ -1627,6 +1627,8 @@ public final class FeedItemsFilter {
         // Counted before any rule decides, so an export with every switch off still says what
         // caption data TikTok sent (#217).
         if (forYou) CaptionReasons.count(list, extractor);
+        // TikTok's network thread, before anyone can open the offline page (#563).
+        if (forYou) app.morphe.extension.tiktok.offline.OfflineVideoQuality.warm();
         List<IFilter> activeContentFilters = getActiveFilters(
             forYou ? FOR_YOU_FILTERS : phase == FilterPhase.RESPONSE ? CONTENT_FILTERS : LATE_FOLLOW_FILTERS
         );

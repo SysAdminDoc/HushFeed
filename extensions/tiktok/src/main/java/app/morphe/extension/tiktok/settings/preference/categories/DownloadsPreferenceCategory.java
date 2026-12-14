@@ -13,6 +13,7 @@ import android.text.format.Formatter;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.offline.CustomOfflineVideosLimitPatch;
+import app.morphe.extension.tiktok.offline.OfflineVideoQuality;
 import app.morphe.extension.tiktok.offline.OfflineWatchedDelete;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -398,7 +399,7 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
             ) {
                 @Override protected String extraSummaryLine() {
                     return L10n.f(getContext(), "About %1$s of storage at this limit", Formatter.formatShortFileSize(
-                            getContext(), CustomOfflineVideosLimitPatch.storageBytes(Settings.CUSTOM_OFFLINE_VIDEO_LIMIT.get())));
+                            getContext(), OfflineVideoQuality.storageBytes(Settings.CUSTOM_OFFLINE_VIDEO_LIMIT.get())));
                 }
             });
             if (SettingsStatus.keepOfflineVideosEnabled) {

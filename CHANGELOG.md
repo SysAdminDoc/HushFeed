@@ -57,6 +57,8 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* With `Best quality for Offline videos` on, the `Offline videos limit` row's storage estimate counts the bigger files it saves. It used to read as if every video were saved in TikTok's lighter quality, so it came out low. It scales TikTok's own 2 MB a video by how much sharper your recent saves were than what TikTok would have picked (#563).
+* Opening TikTok's Offline videos page the first time doesn't wait on Hushfeed's list of saved qualities anymore. With thousands of saved videos that list can reach about 1.5 MB, and it's now read in the background while For You loads (#563).
 * The page chips at the top of the settings keep their round ends with larger text sizes.
 * The feed runs smoother with `Play SDR instead of HDR` and `Blur the video behind the bar` both on. With the SDR switch on, TikTok draws its videos inside its own window, and the blur used to copy the picture there in a way that made the app wait about 20 times a second. It copies the picture in the background now, the way it already does for videos TikTok draws on their own layer (#698).
 * `Hide the TikTok Minis icons in the profile menu` also catches the icon card when TikTok puts it at the bottom of the menu or files it under another name. The switch used to miss it there (#697).

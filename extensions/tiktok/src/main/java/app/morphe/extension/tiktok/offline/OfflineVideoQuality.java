@@ -87,9 +87,24 @@ public final class OfflineVideoQuality {
 
     static final String FAMILY = "offline video quality";
 
+    /**
+     * How much bigger the gears saved here have run than the ones TikTok would have saved, by
+     * bitrate, for the Offline videos limit's storage estimate (#563).
+     */
+    public static final String SIZES_NAME = "hushfeed_offline_sizes";
+    private static final String SIZE_RATIO = "ratio";
+    private static final String SIZE_SAMPLES = "samples";
+    /** The newest this many saves set the average, so it follows what's being saved now. */
+    static final int SIZE_WINDOW = 200;
+    /** One save's ratio is held to this range, so a gear with a bogus bitrate can't swing it. */
+    private static final float MIN_RATIO = 0.1f;
+    private static final float MAX_RATIO = 50f;
+
     private static final Object LOCK = new Object();
     /** Entries in the file, read once; -1 until then. Guarded by {@link #LOCK}. */
     private static int known = -1;
+    /** Whether this process has had the file read in off the main thread. */
+    private static volatile boolean warmed;
 
     private OfflineVideoQuality() {
     }
@@ -129,6 +144,7 @@ public final class OfflineVideoQuality {
                     if (key != null) {
                         remember(id, key);
                         keepEntry(id, post.entries.get(picked), post);
+                        noteSize(best, tiktok);
                         HookStatus.bound(FAMILY, "download best from its post");
                         logOffer(id, "saves " + describeWithCodec(best) + ", the best of " + from
                                 + ", instead of " + instead, gears, video);
@@ -146,6 +162,7 @@ public final class OfflineVideoQuality {
             }
             remember(id, key);
             dropEntry(id);
+            noteSize(best, tiktok);
             HookStatus.bound(FAMILY, adaptive ? "download best adaptive" : "download best");
             logOffer(id, "saves " + describeWithCodec(best) + ", the best of " + from + ", instead of " + instead,
                     gears, video);
@@ -1020,15 +1037,86 @@ public final class OfflineVideoQuality {
         }
     }
 
+    /**
+     * Notes how much bigger the gear saved is than the one TikTok would have saved, by bitrate, in
+     * a running average over the newest {@link #SIZE_WINDOW} saves. Notes nothing when either
+     * gear doesn't say its bitrate.
+     */
+    static void noteSize(Object saved, List<?> tiktok) {
+        if (tiktok.isEmpty()) return;
+        long mine = QualitySelector.bitRateOf(saved);
+        long theirs = QualitySelector.bitRateOf(tiktok.get(0));
+        SharedPreferences sizes = mine <= 0 || theirs <= 0 ? null : sizes();
+        if (sizes == null) return;
+        float ratio = Math.max(MIN_RATIO, Math.min(MAX_RATIO, (float) mine / theirs));
+        synchronized (LOCK) {
+            int samples = Math.min(sizes.getInt(SIZE_SAMPLES, 0) + 1, SIZE_WINDOW);
+            float average = sizes.getFloat(SIZE_RATIO, 1f);
+            sizes.edit()
+                    .putInt(SIZE_SAMPLES, samples)
+                    .putFloat(SIZE_RATIO, average + (ratio - average) / samples)
+                    .apply();
+        }
+    }
+
+    /**
+     * About how much room the offline list takes at {@code limit} videos: TikTok's own 2 MB a
+     * video, scaled while Best quality for Offline videos is on by how much bigger the saved gears
+     * have run than TikTok's picks. Until the first best-quality save it's TikTok's reckoning.
+     */
+    public static long storageBytes(int limit) {
+        long tiktok = CustomOfflineVideosLimitPatch.storageBytes(limit);
+        try {
+            if (!SettingsStatus.offlineBestQualityEnabled || !Settings.OFFLINE_BEST_QUALITY.get()) return tiktok;
+            SharedPreferences sizes = sizes();
+            if (sizes == null || sizes.getInt(SIZE_SAMPLES, 0) == 0) return tiktok;
+            return Math.round(tiktok * (double) sizes.getFloat(SIZE_RATIO, 1f));
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not estimate the offline videos' storage", error);
+            return tiktok;
+        }
+    }
+
+    /**
+     * Has the file of saved gears read in on the calling thread, once a process, so the offline
+     * page's first look doesn't wait on the main thread for a file that can reach about 1.5 MB.
+     * The feed calls it from TikTok's network thread with its first For You response.
+     */
+    public static void warm() {
+        if (warmed || !SettingsStatus.offlineBestQualityEnabled) return;
+        try {
+            SharedPreferences preferences = preferences();
+            if (preferences == null) return;
+            warmed = true;
+            synchronized (LOCK) {
+                if (known < 0) known = preferences.getAll().size();
+            }
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not read the offline videos' saved qualities ahead", error);
+        }
+    }
+
+    static int knownForTests() {
+        synchronized (LOCK) {
+            return known;
+        }
+    }
+
     private static SharedPreferences preferences() {
         Context context = Utils.getContext();
         return context == null ? null : context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
+    }
+
+    private static SharedPreferences sizes() {
+        Context context = Utils.getContext();
+        return context == null ? null : context.getSharedPreferences(SIZES_NAME, Context.MODE_PRIVATE);
     }
 
     static void resetForTests() {
         synchronized (LOCK) {
             known = -1;
         }
+        warmed = false;
         synchronized (LOOKUP_LOCK) {
             lookedUp = false;
         }

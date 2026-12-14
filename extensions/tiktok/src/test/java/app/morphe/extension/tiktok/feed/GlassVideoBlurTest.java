@@ -522,6 +522,68 @@ public class GlassVideoBlurTest {
     }
 
     /**
+     * With Play SDR instead of HDR every feed video plays in a TextureView. Reading it with
+     * getBitmap made the main thread wait for the render thread 20 times a second, which doubled
+     * the slow frames with the blur on (#698). The frame is copied off the main thread now and
+     * answered later; a copy that's refused is read by getBitmap after all, and once refused that
+     * many times in a row the copy isn't asked again.
+     */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aTextureViewIsCopiedWithoutHoldingTheMainThread() {
+        List<GlassVideoBlur.Copied> asked = new ArrayList<>();
+        GlassVideoBlur.textureCopy = (view, frame, copied) -> {
+            frame.eraseColor(Color.GREEN);
+            asked.add(copied);
+            return true;
+        };
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            Player player = new Player(activity);
+            root.addView(player, new FrameLayout.LayoutParams(WIDTH, 2400));
+            FrameLayout bar = new Bar(activity);
+            root.addView(bar, new FrameLayout.LayoutParams(WIDTH, HEIGHT));
+            activity.setContentView(root);
+            root.measure(View.MeasureSpec.makeMeasureSpec(WIDTH, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(2400, View.MeasureSpec.EXACTLY));
+            root.layout(0, 0, WIDTH, 2400);
+
+            GlassVideoBlur.Source source = GlassVideoBlur.findSource(bar);
+            assertNotNull(source);
+            Rect video = source.bounds();
+            Rect pill = new Rect(54, video.top + 2250, 1026, video.top + 2380);
+            Rect from = GlassVideoBlur.sourceRect(pill, video, source.bufferWidth(), source.bufferHeight());
+            int[] size = GlassVideoBlur.sampleSize(pill.width(), pill.height());
+            Bitmap sample = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
+            Boolean[] copied = {null};
+
+            source.read(from, sample, done -> copied[0] = done);
+            assertEquals("the copy was asked for", 1, asked.size());
+            assertNull("the read answered before the copy did", copied[0]);
+            asked.get(0).copied(android.view.PixelCopy.SUCCESS);
+            assertEquals(Boolean.TRUE, copied[0]);
+            assertEquals("the strip came from the copy", Color.GREEN, sample.getPixel(size[0] / 2, size[1] / 2));
+            assertEquals("the main thread waited on getBitmap", 0, player.bitmapReads);
+
+            for (int i = 1; i <= GlassVideoBlur.MAX_REFUSALS; i++) {
+                copied[0] = null;
+                source.read(from, sample, done -> copied[0] = done);
+                asked.get(asked.size() - 1).copied(android.view.PixelCopy.ERROR_SOURCE_NO_DATA);
+                assertEquals("a refused copy is read another way", Boolean.TRUE, copied[0]);
+                assertEquals(Color.BLUE, sample.getPixel(size[0] / 2, size[1] / 2));
+                assertEquals(i, player.bitmapReads);
+            }
+            int asks = asked.size();
+            source.read(from, sample, done -> copied[0] = done);
+            assertEquals("the copy was asked again after refusing every time", asks, asked.size());
+            assertEquals(GlassVideoBlur.MAX_REFUSALS + 1, player.bitmapReads);
+        } finally {
+            GlassVideoBlur.resetTextureCopy();
+        }
+    }
+
+    /**
      * The caption, sound line and shade TikTok lays over the video's bottom are views drawn
      * before the bar. The pill drew the blurred video over them, so text running under the bar
      * vanished at the pill's edge instead of blurring with the video (#573). The views under the
@@ -608,6 +670,8 @@ public class GlassVideoBlurTest {
     /** A TextureView player whose picture the test paints: red, with a blue band along its bottom tenth. */
     private static final class Player extends TextureView {
         boolean available = true;
+        /** getBitmap calls, each one a wait on the main thread for the render thread's copy. */
+        int bitmapReads;
 
         Player(Activity activity) {
             super(activity);
@@ -618,6 +682,7 @@ public class GlassVideoBlurTest {
         }
 
         @Override public Bitmap getBitmap(Bitmap bitmap) {
+            bitmapReads++;
             bitmap.eraseColor(Color.RED);
             Paint blue = new Paint();
             blue.setColor(Color.BLUE);

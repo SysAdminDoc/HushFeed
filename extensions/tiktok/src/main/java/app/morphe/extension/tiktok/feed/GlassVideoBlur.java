@@ -93,6 +93,32 @@ final class GlassVideoBlur {
         void done(boolean copied);
     }
 
+    /**
+     * Copies a TextureView's last frame without holding the main thread, answering PixelCopy's
+     * result later on the main thread, or returns false when it can't start one. PixelCopy on the
+     * phone; a test hands its own, since Robolectric has no texture to read.
+     */
+    interface TextureCopy {
+        boolean request(TextureView view, Bitmap frame, Copied copied);
+    }
+
+    /** PixelCopy's answer to a {@link TextureCopy}. */
+    interface Copied {
+        void copied(int result);
+    }
+
+    static TextureCopy textureCopy = TextureSource::pixelCopy;
+
+    /** PixelCopy failures in a row, each read by getBitmap after all, before it isn't asked again. */
+    static final int MAX_REFUSALS = 5;
+
+    /** Puts back PixelCopy and forgets its refusals, for tests that swap the copy. */
+    static void resetTextureCopy() {
+        textureCopy = TextureSource::pixelCopy;
+        TextureSource.copyRefused = false;
+        TextureSource.refusals = 0;
+    }
+
     /** The video the pill sits over: where it is in the window, how big its buffer is, and how to read it. */
     interface Source {
         /** The video's place in the window. */
@@ -703,20 +729,48 @@ final class GlassVideoBlur {
     }
 
     /**
-     * A TextureView player. PixelCopy takes only surfaces and windows, so its own getBitmap copies
-     * the whole picture, small, into one kept bitmap, and the pill's strip is cut from that. The
-     * buffer this source reports is that small copy, so the strip maps straight onto it.
+     * A TextureView player: a LIVE preview in For You, and every feed video while Play SDR instead
+     * of HDR has TikTok draw its videos in the window (#575). The whole picture is copied, small,
+     * into one kept bitmap, and the pill's strip is cut from that. The buffer this source reports
+     * is that small copy, so the strip maps straight onto it.
+     *
+     * <p>The copy is PixelCopy's, from a Surface on the view's SurfaceTexture: PixelCopy reads the
+     * frame the player last queued there on the render thread and answers later, as it does for a
+     * SurfaceView. TextureView's own getBitmap makes the main thread wait for the render thread
+     * to copy the frame, and at 20 reads a second that doubled the slow frames on the feed with
+     * both switches on (#698). A phone whose PixelCopy can't read a SurfaceTexture falls back to
+     * getBitmap for the rest of the run.
      */
+    @android.annotation.TargetApi(26)
     private static final class TextureSource implements Source {
         private final TextureView view;
         private final Rect bounds;
         private final Bitmap frame;
+
+        /** Set once PixelCopy has failed that many times on a TextureView whose getBitmap then worked. */
+        static boolean copyRefused;
+        private static int refusals;
+        /** The Surface kept on the last TextureView's SurfaceTexture, so a source found again reuses it. */
+        private static android.graphics.SurfaceTexture surfaceOf;
+        private static Surface surface;
 
         TextureSource(TextureView view, Rect bounds) {
             this.view = view;
             this.bounds = bounds;
             int[] size = frameSize(bounds);
             frame = Bitmap.createBitmap(size[0], size[1], Bitmap.Config.ARGB_8888);
+        }
+
+        /** A Surface on the view's SurfaceTexture, made once per texture, or null when it has none. */
+        private static Surface surfaceFor(TextureView view) {
+            android.graphics.SurfaceTexture texture = view.getSurfaceTexture();
+            if (texture == null) return null;
+            if (texture != surfaceOf || surface == null || !surface.isValid()) {
+                if (surface != null) surface.release();
+                surface = new Surface(texture);
+                surfaceOf = texture;
+            }
+            return surface;
         }
 
         @Override public Rect bounds() {
@@ -736,7 +790,40 @@ final class GlassVideoBlur {
         }
 
         @Override public void read(Rect from, Bitmap into, Done done) {
-            if (!view.isAvailable() || view.getBitmap(frame) == null) {
+            if (!view.isAvailable()) {
+                done.done(false);
+                return;
+            }
+            if (copyRefused || !textureCopy.request(view, frame, result -> {
+                if (result == PixelCopy.SUCCESS) {
+                    refusals = 0;
+                    copyStrip(frame, from, into);
+                    done.done(true);
+                } else if (view.isAvailable() && view.getBitmap(frame) != null) {
+                    // getBitmap read what PixelCopy wouldn't. A player that hadn't queued a frame
+                    // yet fails once; a phone whose PixelCopy can't read a texture fails every time.
+                    if (++refusals >= MAX_REFUSALS) {
+                        copyRefused = true;
+                        Logger.printInfo(() -> "Glass blur reads the TextureView on the main thread: PixelCopy answered " + result);
+                    }
+                    copyStrip(frame, from, into);
+                    done.done(true);
+                } else {
+                    done.done(false);
+                }
+            })) readNow(from, into, done);
+        }
+
+        /** PixelCopy's read of the frame the player last queued on the view's SurfaceTexture. */
+        static boolean pixelCopy(TextureView view, Bitmap frame, Copied copied) {
+            Surface target = surfaceFor(view);
+            if (target == null) return false;
+            PixelCopy.request(target, frame, copied::copied, mainHandler());
+            return true;
+        }
+
+        private void readNow(Rect from, Bitmap into, Done done) {
+            if (view.getBitmap(frame) == null) {
                 done.done(false);
                 return;
             }

@@ -87,6 +87,7 @@ public class GridSearchTest {
         Settings.GRID_SEARCH.resetToDefault();
         Settings.PROFILE_GRID_SORT.resetToDefault();
         Settings.LIKED_GRID_SORT.resetToDefault();
+        Settings.COLLECTION_GRID_SORT.resetToDefault();
         SettingsStatus.gridSortEnabled = gridSortEnabled;
         SettingsStatus.likedGridSortEnabled = likedGridSortEnabled;
         SettingsStatus.alwaysShowPublishDateEnabled = false;
@@ -268,23 +269,52 @@ public class GridSearchTest {
         assertTrue(millis + " ms", millis < 200);
     }
 
-    @Test public void onlyLikedAndFavoritesGridsTakeASearch() {
+    @Test public void onlyLikedFavoritesAndCollectionGridsTakeASearch() {
         Object liked = new Object();
         Object favorites = new Object();
         Object favoriteVideos = new Object();
+        Object collection = new Object();
         Object posts = new Object();
         Object sound = new Object();
         GridSort.tab(liked, GridSort.TAB_LIKED);
         GridSort.tab(favorites, GridSort.TAB_FAVORITES);
         GridSort.tab(favoriteVideos, GridSort.TAB_FAVORITE_VIDEOS);
+        GridSort.collectionData(collection, new ArrayList<>());
         GridSort.tab(posts, GridSort.TAB_POSTS);
         GridSort.soundGrid(sound, GridSort.SOUND_LABEL);
         assertTrue(GridSearch.searchable(liked));
         assertTrue(GridSearch.searchable(favorites));
         assertTrue(GridSearch.searchable(favoriteVideos));
+        assertTrue("a collection's folder takes no search (#672)", GridSearch.searchable(collection));
         assertFalse(GridSearch.searchable(posts));
         assertFalse(GridSearch.searchable(sound));
         assertFalse("a tab that never came in", GridSearch.searchable(new Object()));
+    }
+
+    /**
+     * Inside one collection of Favorites (#672): the folder gets the chip, a search narrows it to
+     * that collection's matches alone, and TikTok's list of the folder stays whole.
+     */
+    @Test public void aCollectionSearchesItsOwnVideosOnly() {
+        Settings.GRID_SEARCH.save(true);
+        Settings.COLLECTION_GRID_SORT.save("newest");
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            GridSortTest.GridAdapter folder = gridOnScreen(controller.get(), GridSort.TAB_POSTS);
+            List<Aweme> model = library();
+            model.remove(3);
+            folder.mmItems = GridSort.collectionData(folder, model);
+            idle(0);
+            assertEquals("fecba", ids(folder.mmItems));
+
+            GridSearch.search(folder, "cat");
+            assertNotNull("no Search chip over the collection", chip(folder));
+            assertTrue(GridSearch.searching(folder));
+            assertEquals("cba", ids(folder.mmItems));
+            assertEquals("the collection's list is left whole", "abcef", ids(model));
+
+            GridSearch.search(folder, "");
+            assertEquals("fecba", ids(folder.mmItems));
+        }
     }
 
     @Test public void aSearchNarrowsTheGridAndClearingItGivesBackTheSortedList() {

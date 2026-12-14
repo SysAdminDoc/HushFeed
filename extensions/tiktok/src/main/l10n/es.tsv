@@ -2974,7 +2974,7 @@ That list is full	Esa lista está llena
 # context: Row title of the switch that adds a search to the Liked and Favorites tabs of a profile
 Search Liked and Favorites grids	Buscar en las cuadrículas de Me gusta y Favoritos
 # context: Summary under that switch; Search is the button's own label
-Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.	Añade un botón Búsqueda arriba de las cuadrículas de Me gusta y Favoritos. Escribe una palabra de una descripción, un creador o un sonido para ver solo los vídeos cargados que la tengan.
+Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.	Añade un botón Búsqueda arriba de las cuadrículas de Me gusta y Favoritos. Escribe una palabra de una descripción, un creador o un sonido para ver solo los vídeos cargados que la tengan. Cada colección de Favoritos también tiene uno, que busca solo en esa colección.
 # context: Hint in the search box over a Liked or Favorites grid
 Caption, creator or sound	Descripción, creador o sonido
 # context: Row title of the switch that makes holding the Profile tab open TikTok's account switcher

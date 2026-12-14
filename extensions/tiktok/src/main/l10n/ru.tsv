@@ -3160,7 +3160,7 @@ That list is full	Этот список заполнен
 # context: Row title of the switch that adds a search to the Liked and Favorites tabs of a profile
 Search Liked and Favorites grids	Поиск в сетках «Понравилось» и «Избранное»
 # context: Summary under that switch; Search is the button's own label
-Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.	Добавляет кнопку «Поиск» вверху сеток «Понравилось» и «Избранное». Введите слово из подписи, имени автора или названия звука, чтобы видеть только загруженные видео с ним.
+Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.	Добавляет кнопку «Поиск» вверху сеток «Понравилось» и «Избранное». Введите слово из подписи, имени автора или названия звука, чтобы видеть только загруженные видео с ним. У каждой подборки в «Избранном» тоже есть такая кнопка, и она ищет только в этой подборке.
 # context: Hint in the search box over a Liked or Favorites grid
 Caption, creator or sound	Подпись, автор или звук
 # context: Row title of the switch that makes holding the Profile tab open TikTok's account switcher

@@ -722,8 +722,8 @@ final class L10nTranslationsPt_rBR {
                 "Adiciona uma linha Menu do Hushfeed ao painel que o botão de compartilhar de uma LIVE abre. Ela mostra o menu da janela pequena sobre a sala, para você mudar a qualidade, gravar ou compartilhar sem sair da tela cheia.");
         table.put("Adds a Record button to LIVE rooms. Tap it to start or stop recording. Leaving the room also stops a recording.",
                 "Adiciona um botão Gravar às salas de LIVE. Toque nele para iniciar ou parar uma gravação. Sair da sala também encerra a gravação.");
-        table.put("Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.",
-                "Adiciona um botão Pesquisa no topo das grades de curtidas e Favoritos. Digite uma palavra de uma legenda, de um criador ou de um som para ver só os vídeos carregados que a tenham.");
+        table.put("Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.",
+                "Adiciona um botão Pesquisa no topo das grades de curtidas e Favoritos. Digite uma palavra de uma legenda, de um criador ou de um som para ver só os vídeos carregados que a tenham. Cada coleção dos Favoritos também ganha um, que pesquisa só naquela coleção.");
         table.put("Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",
                 "Adiciona uma aba Pesquisa depois da sua última aba de baixo. Um toque abre a pesquisa do TikTok, e Início, Amigos, Caixa de entrada e Perfil ficam onde estão. Pesquisar no lugar de Início substitui ela enquanto estiver ligado.");
         table.put("Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.",

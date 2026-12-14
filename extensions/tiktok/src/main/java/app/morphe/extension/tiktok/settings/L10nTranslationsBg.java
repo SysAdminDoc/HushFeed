@@ -722,8 +722,8 @@ final class L10nTranslationsBg {
                 "Добавя ред „Меню на Hushfeed“ в панела, който бутонът за споделяне на LIVE отваря. Показва менюто на малкия прозорец върху стаята, за да смениш качеството, да записваш или да споделиш, без да излизаш от цял екран.");
         table.put("Adds a Record button to LIVE rooms. Tap it to start or stop recording. Leaving the room also stops a recording.",
                 "Добавя бутон „Запис“ в LIVE стаите. Докосни го, за да започнеш или спреш записа. Излизането от стаята също спира записа.");
-        table.put("Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.",
-                "Добавя бутон „Търсене“ горе в мрежите „Харесани“ и „Любими“. Напиши дума от описание, име на създател или звук, за да видиш само заредените видеа, които я съдържат.");
+        table.put("Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.",
+                "Добавя бутон „Търсене“ горе в мрежите „Харесани“ и „Любими“. Напиши дума от описание, име на създател или звук, за да видиш само заредените видеа, които я съдържат. Всяка колекция в „Любими“ също получава такъв бутон, който търси само в нея.");
         table.put("Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",
                 "Добавя раздел „Търсене“ след последния ти долен раздел. Докосването отваря търсенето на TikTok, а „Начало“, „Приятели“, „Входящи“ и „Профил“ остават на местата си. Опцията Търсене вместо „Начало“ го заменя, докато е включена.");
         table.put("Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.",

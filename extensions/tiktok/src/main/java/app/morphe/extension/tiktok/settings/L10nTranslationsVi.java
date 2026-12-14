@@ -722,8 +722,8 @@ final class L10nTranslationsVi {
                 "Thêm hàng Menu Hushfeed vào bảng mà nút chia sẻ của LIVE mở ra. Hàng này hiện menu của cửa sổ nhỏ trên phòng, để bạn đổi chất lượng, ghi hoặc chia sẻ mà không cần thoát toàn màn hình.");
         table.put("Adds a Record button to LIVE rooms. Tap it to start or stop recording. Leaving the room also stops a recording.",
                 "Thêm nút Ghi vào phòng LIVE. Chạm để bắt đầu hoặc dừng ghi. Rời phòng cũng sẽ dừng ghi.");
-        table.put("Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.",
-                "Thêm nút Tìm kiếm ở đầu lưới video đã thích và Yêu thích. Nhập một từ trong chú thích, tên nhà sáng tạo hoặc âm thanh để chỉ xem các video đã tải có từ đó.");
+        table.put("Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.",
+                "Thêm nút Tìm kiếm ở đầu lưới video đã thích và Yêu thích. Nhập một từ trong chú thích, tên nhà sáng tạo hoặc âm thanh để chỉ xem các video đã tải có từ đó. Mỗi bộ sưu tập trong Yêu thích cũng có nút này, chỉ tìm trong bộ sưu tập đó.");
         table.put("Adds a Search tab after your last bottom tab. A tap opens TikTok's search, and Home, Friends, Inbox and Profile stay where they are. Search instead of Home replaces it while that's on.",
                 "Thêm thẻ Tìm kiếm sau thẻ cuối cùng ở thanh dưới. Chạm vào sẽ mở trang tìm kiếm của TikTok, còn Trang chủ, Bạn bè, Hộp thư đến và Trang cá nhân vẫn ở nguyên chỗ cũ. Tìm kiếm thay cho Trang chủ sẽ thay thế thẻ này khi tùy chọn đó đang bật.");
         table.put("Adds a button to a LIVE's small window that opens Hushfeed's menu or your phone's share sheet while the LIVE keeps playing in the window. Nothing goes to TikTok, so it works with Ghost mode on.",

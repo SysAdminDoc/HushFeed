@@ -2974,7 +2974,7 @@ That list is full	Essa lista está cheia
 # context: Row title of the switch that adds a search to the Liked and Favorites tabs of a profile
 Search Liked and Favorites grids	Pesquisar nas grades de curtidas e Favoritos
 # context: Summary under that switch; Search is the button's own label
-Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.	Adiciona um botão Pesquisa no topo das grades de curtidas e Favoritos. Digite uma palavra de uma legenda, de um criador ou de um som para ver só os vídeos carregados que a tenham.
+Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.	Adiciona um botão Pesquisa no topo das grades de curtidas e Favoritos. Digite uma palavra de uma legenda, de um criador ou de um som para ver só os vídeos carregados que a tenham. Cada coleção dos Favoritos também ganha um, que pesquisa só naquela coleção.
 # context: Hint in the search box over a Liked or Favorites grid
 Caption, creator or sound	Legenda, criador ou som
 # context: Row title of the switch that makes holding the Profile tab open TikTok's account switcher

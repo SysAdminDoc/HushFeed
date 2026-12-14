@@ -529,7 +529,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     addPreference(new TogglePreference(
                             context,
                             "Search Liked and Favorites grids",
-                            "Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.",
+                            "Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.",
                             Settings.GRID_SEARCH
                     ));
                 }

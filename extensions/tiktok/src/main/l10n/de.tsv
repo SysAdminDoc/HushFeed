@@ -2977,7 +2977,7 @@ That list is full	Diese Liste ist voll
 # context: Row title of the switch that adds a search to the Liked and Favorites tabs of a profile
 Search Liked and Favorites grids	Raster mit „Gefällt mir“-Angaben und Favoriten durchsuchen
 # context: Summary under that switch; Search is the button's own label
-Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.	Fügt oben in den Rastern mit „Gefällt mir“-Angaben und Favoriten eine Schaltfläche Suche hinzu. Gib ein Wort aus einer Beschreibung, einem Creator oder einem Sound ein, um nur die geladenen Videos zu sehen, die es enthalten.
+Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.	Fügt oben in den Rastern mit „Gefällt mir“-Angaben und Favoriten eine Schaltfläche Suche hinzu. Gib ein Wort aus einer Beschreibung, einem Creator oder einem Sound ein, um nur die geladenen Videos zu sehen, die es enthalten. Jede Sammlung in den Favoriten bekommt auch eine, die nur in dieser Sammlung sucht.
 # context: Hint in the search box over a Liked or Favorites grid
 Caption, creator or sound	Beschreibung, Creator oder Sound
 # context: Row title of the switch that makes holding the Profile tab open TikTok's account switcher

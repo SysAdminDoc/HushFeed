@@ -2977,7 +2977,7 @@ That list is full	Този списък е пълен
 # context: Row title of the switch that adds a search to the Liked and Favorites tabs of a profile
 Search Liked and Favorites grids	Търсене в мрежите „Харесани“ и „Любими“
 # context: Summary under that switch; Search is the button's own label
-Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.	Добавя бутон „Търсене“ горе в мрежите „Харесани“ и „Любими“. Напиши дума от описание, име на създател или звук, за да видиш само заредените видеа, които я съдържат.
+Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.	Добавя бутон „Търсене“ горе в мрежите „Харесани“ и „Любими“. Напиши дума от описание, име на създател или звук, за да видиш само заредените видеа, които я съдържат. Всяка колекция в „Любими“ също получава такъв бутон, който търси само в нея.
 # context: Hint in the search box over a Liked or Favorites grid
 Caption, creator or sound	Описание, създател или звук
 # context: Row title of the switch that makes holding the Profile tab open TikTok's account switcher

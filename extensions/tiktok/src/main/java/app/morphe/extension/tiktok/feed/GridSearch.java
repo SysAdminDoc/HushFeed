@@ -44,7 +44,8 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.preference.SettingsUi;
 
 /**
- * Search on Liked and Favorites grids. A chip at the top of the grid opens a box that narrows what
+ * Search on Liked and Favorites grids, and inside one collection of Favorites (#672), where it
+ * looks through that collection's videos alone. A chip at the top of the grid opens a box that narrows what
  * the grid draws to the loaded videos whose caption, creator or sound holds every word typed, in
  * any case. TikTok keeps the whole list, so its paging, the order chip and the video page go on
  * over every loaded video, and a cleared search puts the sorted grid back. While a search is on the
@@ -78,10 +79,14 @@ public final class GridSearch {
         return Settings.GRID_SEARCH.get() && !Setting.isPaused();
     }
 
-    /** Whether this adapter's grid takes a search: a Liked or Favorites tab. */
+    /**
+     * Whether this adapter's grid takes a search: a Liked or Favorites tab, or a collection's
+     * folder, whose adapter holds that collection's videos and no others.
+     */
     static boolean searchable(Object adapter) {
         int tab = GridSort.tabOf(adapter);
-        return tab == GridSort.TAB_LIKED || tab == GridSort.TAB_FAVORITES || tab == GridSort.TAB_FAVORITE_VIDEOS;
+        return tab == GridSort.TAB_LIKED || tab == GridSort.TAB_FAVORITES || tab == GridSort.TAB_FAVORITE_VIDEOS
+                || tab == GridSort.TAB_COLLECTION;
     }
 
     static String queryOf(Object adapter) {

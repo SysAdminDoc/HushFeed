@@ -3225,7 +3225,7 @@ That list is full	هذه القائمة ممتلئة
 # context: Row title of the switch that adds a search to the Liked and Favorites tabs of a profile
 Search Liked and Favorites grids	بحث في شبكات «أعجبني» و«المفضلات»
 # context: Summary under that switch; Search is the button's own label
-Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it.	يضيف زر «بحث» أعلى شبكتي «أعجبني» و«المفضلات». اكتب كلمة من الوصف أو اسم المنشئ أو صوت لترى فقط المقاطع المحملة التي تحتويها.
+Adds a Search button to the top of the Liked and Favorites grids. Type a word from a caption, a creator or a sound to see only the loaded videos that have it. Each collection in Favorites gets one too, which searches only that collection.	يضيف زر «بحث» أعلى شبكتي «أعجبني» و«المفضلات». اكتب كلمة من الوصف أو اسم المنشئ أو صوت لترى فقط المقاطع المحملة التي تحتويها. وتحصل كل مجموعة في «المفضلات» على واحد أيضًا يبحث في تلك المجموعة وحدها.
 # context: Hint in the search box over a Liked or Favorites grid
 Caption, creator or sound	الوصف أو المنشئ أو الصوت
 # context: Row title of the switch that makes holding the Profile tab open TikTok's account switcher

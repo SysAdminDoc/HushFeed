@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.interaction.pip
 
+import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -365,6 +366,7 @@ class PictureInPictureAnchorsTest {
             val jumps = stock.filterIsInstance<BuilderOffsetInstruction>().filter { it.target.location.index == result + 1 }
             assertTrue("${apk.name}: ${jumps.size} paths jump past the paused call", jumps.size >= 2)
             val stockOpcodes = stock.map { it.opcode }
+            val known = BridgeTypeFlow.check(step).map { it.message }.toSet()
 
             mutable.keepPageSelectPlayingInWindow(result)
             val patched = mutable.implementation!!.instructions.toList()
@@ -376,6 +378,10 @@ class PictureInPictureAnchorsTest {
             assertEquals(EXTENSION, ask.definingClass)
             assertEquals("pageSelectPaused", ask.name)
             assertEquals(listOf("I"), ask.parameterTypes.map(CharSequence::toString))
+            // 48.2.3 logs the answer with StringBuilder.append(boolean): an int there fails the class.
+            assertEquals("Z", ask.returnType)
+            assertEquals("${apk.name}: register types", emptyList<String>(),
+                BridgeTypeFlow.check(mutable).map { it.message }.filter { it !in known })
             assertEquals(Opcode.MOVE_RESULT, patched[result + 2].opcode)
             assertEquals(answer, (patched[result + 2] as OneRegisterInstruction).registerA)
             jumps.forEach { assertEquals("${apk.name}: a path skips the hook", result + 1, it.target.location.index) }
@@ -403,6 +409,7 @@ class PictureInPictureAnchorsTest {
             assertEquals(answer, (read as OneRegisterInstruction).registerA)
             val jumps = before.filterIsInstance<BuilderOffsetInstruction>().filter { it.target.location.index == result + 1 }
             val beforeOpcodes = before.map { it.opcode }
+            val known = BridgeTypeFlow.check(step).map { it.message }.toSet()
 
             mutable.showPageSelectFeedInWindow(result)
             val patched = mutable.implementation!!.instructions.toList()
@@ -414,6 +421,9 @@ class PictureInPictureAnchorsTest {
             assertEquals(EXTENSION, ask.definingClass)
             assertEquals("pageSelectVisible", ask.name)
             assertEquals(listOf("I"), ask.parameterTypes.map(CharSequence::toString))
+            assertEquals("Z", ask.returnType)
+            assertEquals("${apk.name}: register types", emptyList<String>(),
+                BridgeTypeFlow.check(mutable).map { it.message }.filter { it !in known })
             assertEquals(Opcode.MOVE_RESULT, patched[result + 2].opcode)
             assertEquals(answer, (patched[result + 2] as OneRegisterInstruction).registerA)
             assertEquals(Opcode.IF_NEZ, patched[result + 3].opcode)
@@ -441,6 +451,7 @@ class PictureInPictureAnchorsTest {
             val jumps = stock.filterIsInstance<BuilderOffsetInstruction>().filter { it.target.location.index == read + 1 }
             assertTrue("${apk.name}: a path jumps between the read and its use", jumps.isEmpty())
             val stockOpcodes = stock.map { it.opcode }
+            val known = BridgeTypeFlow.check(taken.single()).map { it.message }.toSet()
 
             mutable.letPlayerPlayInWindow(read)
             val patched = mutable.implementation!!.instructions.toList()
@@ -452,7 +463,9 @@ class PictureInPictureAnchorsTest {
             assertEquals(EXTENSION, ask.definingClass)
             assertEquals("playerForeground", ask.name)
             assertEquals(listOf("I"), ask.parameterTypes.map(CharSequence::toString))
-            assertEquals("I", ask.returnType)
+            assertEquals("Z", ask.returnType)
+            assertEquals("${apk.name}: register types", emptyList<String>(),
+                BridgeTypeFlow.check(mutable).map { it.message }.filter { it !in known })
             assertEquals(Opcode.MOVE_RESULT, patched[read + 2].opcode)
             assertEquals(flag, (patched[read + 2] as OneRegisterInstruction).registerA)
             assertEquals("${apk.name}: TikTok's can-play check changed",

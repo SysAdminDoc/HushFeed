@@ -431,14 +431,15 @@ public final class PictureInPicture {
      * TikTok's "is the feed's activity paused?" inside its page-select step, as the step should see
      * it (#413). TikTok starts the next video only for a resumed activity or its own background
      * play, so the window's next arrow moved the pager onto a black cell. Non-zero means paused.
-     * Never throws.
+     * The answer is a boolean because 48.2.3 also logs it with StringBuilder.append(boolean), and
+     * ART rejects the whole feed player class when an int reaches that. Never throws.
      */
-    public static int pageSelectPaused(int paused) {
+    public static boolean pageSelectPaused(int paused) {
         try {
-            return pageSelectPaused(paused != 0, windowUp()) ? 1 : 0;
+            return pageSelectPaused(paused != 0, windowUp());
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Couldn't decide the page-select pause check", failure);
-            return paused;
+            return paused != 0;
         }
     }
 
@@ -452,12 +453,12 @@ public final class PictureInPicture {
      * it as the activity pauses, and the step skips the start for an unseen panel too, so with only
      * the pause answered the arrows still landed on a black cell. Non-zero means visible. Never throws.
      */
-    public static int pageSelectVisible(int visible) {
+    public static boolean pageSelectVisible(int visible) {
         try {
-            return pageSelectVisible(visible != 0, windowUp()) ? 1 : 0;
+            return pageSelectVisible(visible != 0, windowUp());
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Couldn't decide the page-select visibility check", failure);
-            return visible;
+            return visible != 0;
         }
     }
 
@@ -471,12 +472,12 @@ public final class PictureInPicture {
      * pauses the activity, so with both page-select answers handled the player still refused the
      * video the arrows moved to. Non-zero means in front. Never throws.
      */
-    public static int playerForeground(int foreground) {
+    public static boolean playerForeground(int foreground) {
         try {
-            return playerForeground(foreground != 0, windowUp()) ? 1 : 0;
+            return playerForeground(foreground != 0, windowUp());
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Couldn't decide the player's foreground check", failure);
-            return foreground;
+            return foreground != 0;
         }
     }
 

@@ -355,13 +355,17 @@ internal fun pageSelectPausedResult(method: Method) = pageSelectAnswer(method, O
 internal fun pageSelectVisibleResult(method: Method) =
     pageSelectAnswer(method, Opcode.INVOKE_VIRTUAL, "getUserVisibleHint")
 
-/** Runs the answer kept at [result] through the extension's [hook](I)I before anything reads it. */
+/**
+ * Runs the answer kept at [result] through the extension's [hook](I)Z before anything reads it.
+ * The hook answers a boolean, as TikTok's own call did: 48.2.3 also hands the paused answer to
+ * StringBuilder.append(boolean), and ART rejects the whole feed player class when an int gets there.
+ */
 private fun MutableMethod.handPageSelectAnswer(result: Int, hook: String) {
     val register = (implementation!!.instructions[result] as OneRegisterInstruction).registerA
     addInstructionsAtControlFlowLabel(
         result + 1,
         """
-            invoke-static/range { v$register .. v$register }, $EXTENSION->$hook(I)I
+            invoke-static/range { v$register .. v$register }, $EXTENSION->$hook(I)Z
             move-result v$register
         """,
     )
@@ -419,7 +423,7 @@ internal fun MutableMethod.letPlayerPlayInWindow(read: Int) {
     addInstructions(
         read + 1,
         """
-            invoke-static/range { v$register .. v$register }, $EXTENSION->playerForeground(I)I
+            invoke-static/range { v$register .. v$register }, $EXTENSION->playerForeground(I)Z
             move-result v$register
         """,
     )

@@ -8,7 +8,7 @@ package app.morphe.patches.tiktok.interaction.quickactions
 
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
-import app.morphe.util.addInstructionsAtControlFlowLabel
+import app.morphe.util.addInstructions
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
@@ -32,6 +32,7 @@ private const val FEATURE_CONTROLS_DESCRIPTOR =
 internal data class QuickCommentVisibilityWrite(
     val invokeIndex: Int,
     val visibilityRegister: Int,
+    val rowRegister: Int,
 )
 
 /**
@@ -66,11 +67,19 @@ internal fun Method.quickCommentVisibilityWrites(
                     target.parameterTypes.map(CharSequence::toString) == VISIBILITY_PARAMETERS
             } ?: return@mapIndexedNotNull null
         val invoke = instructions[invokeIndex] as FiveRegisterInstruction
-        QuickCommentVisibilityWrite(invokeIndex, invoke.registerC)
+        QuickCommentVisibilityWrite(invokeIndex, invoke.registerC, invoke.registerD)
     }
 }
 
-/** Forces every native show attempt for the reaction row through the Hushfeed setting. */
+/**
+ * Hides the reaction row right after each of TikTok's own visibility writes, when the switch is on.
+ *
+ * The hook writes no register. 48.2.3 sets the row VISIBLE from the same `const/4 v3, 0x0` it
+ * later hands to a boolean method as false, so swapping that value through an `(I)I` hook left an
+ * int where ART wants a boolean and the verifier rejected the whole class. The hook goes in
+ * after the write, so only the path that ran the write reaches it: TikTok's jump past the write
+ * for a null row still lands on its own next instruction.
+ */
 internal fun MutableMethod.hookQuickCommentVisibility(rowField: FieldReference): Int {
     val writes = quickCommentVisibilityWrites(rowField)
     if (writes.size < 2) {
@@ -81,13 +90,10 @@ internal fun MutableMethod.hookQuickCommentVisibility(rowField: FieldReference):
         )
     }
     writes.asReversed().forEach { write ->
-        val register = write.visibilityRegister
-        addInstructionsAtControlFlowLabel(
-            write.invokeIndex,
-            """
-                invoke-static { v$register }, $FEATURE_CONTROLS_DESCRIPTOR->hideQuickCommentReactionsVisibility(I)I
-                move-result v$register
-            """,
+        addInstructions(
+            write.invokeIndex + 1,
+            "invoke-static { v${write.rowRegister} }, " +
+                "$FEATURE_CONTROLS_DESCRIPTOR->hideQuickCommentReactionRow(Landroid/view/View;)V",
         )
     }
     return writes.size

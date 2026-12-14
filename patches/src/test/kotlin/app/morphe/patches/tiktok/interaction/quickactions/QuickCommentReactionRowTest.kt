@@ -1,13 +1,18 @@
 package app.morphe.patches.tiktok.interaction.quickactions
 
+import app.morphe.BridgeTypeFlow
+import app.morphe.Fixtures
+import app.morphe.takes
 import app.morphe.util.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.Opcodes
+import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
-import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -39,40 +44,72 @@ class QuickCommentReactionRowTest {
     }
 
     @Test
-    fun `every selected native write is routed through the setting`() {
+    fun `every selected native write is followed by the row hook`() {
         val method = bindMethod()
 
         assertEquals(2, method.hookQuickCommentVisibility(rowField))
 
         val instructions = method.implementation!!.instructions.toList()
-        val overrides = instructions.withIndex().filter { indexed ->
-            indexed.value.getReference<MethodReference>()?.let { target ->
-                target.definingClass == EXTENSION &&
-                    target.name == "hideQuickCommentReactionsVisibility"
-            } == true
-        }
-        assertEquals(2, overrides.size)
-        overrides.forEach { override ->
-            val moveResult = instructions[override.index + 1]
-            val native = instructions[override.index + 2]
-            val target = override.value.getReference<MethodReference>()
-            assertEquals(Opcode.INVOKE_STATIC, override.value.opcode)
-            assertEquals(EXTENSION, target?.definingClass)
-            assertEquals("hideQuickCommentReactionsVisibility", target?.name)
-            assertEquals(listOf("I"), target?.parameterTypes?.map(CharSequence::toString))
-            assertEquals("I", target?.returnType)
+        val hooks = instructions.withIndex().filter { it.value.isRowHook() }
+        assertEquals(2, hooks.size)
+        hooks.forEach { hook ->
+            val native = instructions[hook.index - 1]
+            assertEquals(Opcode.INVOKE_STATIC, hook.value.opcode)
             assertEquals(VISIBILITY, native.getReference<MethodReference>()?.toString())
-            assertEquals(
-                (native as FiveRegisterInstruction).registerC,
-                (override.value as FiveRegisterInstruction).registerC,
-            )
-            assertEquals(Opcode.MOVE_RESULT, moveResult.opcode)
-            assertEquals(
-                native.registerC,
-                (moveResult as OneRegisterInstruction).registerA,
-            )
+            val call = hook.value as FiveRegisterInstruction
+            assertEquals("the row TikTok just set", (native as FiveRegisterInstruction).registerD, call.registerC)
+            assertEquals(1, call.registerCount)
+        }
+        assertTrue("the hook writes no register", instructions.none { it.opcode == Opcode.MOVE_RESULT })
+    }
+
+    @Test
+    fun `each declared build hides the row after TikTok's own writes and keeps TikTok's registers`() {
+        // 48.2.3 sets the row VISIBLE from the const 0 it later hands to Qu(Z) as false, so the old
+        // (I)I swap of that value left an int where ART wants a boolean and failed the whole class.
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val owner = container.dexEntryNames.firstNotNullOf { entry ->
+                container.getEntry(entry)!!.dexFile.classes.firstOrNull { it.type == QUICK_COMMENT_ASSEM }
+            }
+            val bind = owner.methods.single { QuickCommentBindFingerprint.takes(it, owner) }
+            val row = owner.fields.single { it.type == QUICK_COMMENT_ROW }
+            val known = BridgeTypeFlow.check(bind).map { it.message }.toSet()
+            val mutable = MutableMethod(bind)
+            val stock = mutable.implementation!!.instructions.toList()
+            val writes = mutable.quickCommentVisibilityWrites(row)
+            val natives = writes.map { stock[it.invokeIndex] }
+            // Read before the hooks go in: a branch's target is live and moves with them.
+            val jumpsPast = writes.map { write ->
+                stock.filterIsInstance<BuilderOffsetInstruction>().filter { it.target.location.index == write.invokeIndex + 1 }
+            }
+
+            assertEquals(apk.name, writes.size, mutable.hookQuickCommentVisibility(row))
+
+            val patched = mutable.implementation!!.instructions.toList()
+            writes.forEachIndexed { i, write ->
+                val at = patched.indexOfFirst { it === natives[i] }
+                val hook = patched[at + 1]
+                assertTrue("${apk.name}: the hook follows write $i", hook.isRowHook())
+                assertEquals(write.rowRegister, (hook as FiveRegisterInstruction).registerC)
+                jumpsPast[i].forEach {
+                    assertEquals("${apk.name}: a jump past write $i still skips the hook", at + 2, it.target.location.index)
+                }
+            }
+            assertEquals("${apk.name}: TikTok's code", stock.map { kind(it) }.filter { it != Opcode.NOP },
+                patched.filterNot { it.isRowHook() }.map { kind(it) }.filter { it != Opcode.NOP })
+            assertEquals("${apk.name}: register types", emptyList<String>(),
+                BridgeTypeFlow.check(mutable).map { it.message }.filter { it !in known })
         }
     }
+
+    private fun kind(instruction: Instruction) = when (instruction.opcode) {
+        Opcode.GOTO_16, Opcode.GOTO_32 -> Opcode.GOTO
+        else -> instruction.opcode
+    }
+
+    private fun Instruction.isRowHook() = getReference<MethodReference>()?.toString() ==
+        "$EXTENSION->hideQuickCommentReactionRow(Landroid/view/View;)V"
 
     @Test
     fun `a partial row contract fails instead of reporting a silent patch`() {

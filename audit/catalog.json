@@ -7530,7 +7530,7 @@
     "steps": [
      {
       "apk": "dex-string",
-      "expect": "hideQuickCommentReactionsVisibility"
+      "expect": "hideQuickCommentReactionRow"
      },
      {
       "apk": "dex-string",

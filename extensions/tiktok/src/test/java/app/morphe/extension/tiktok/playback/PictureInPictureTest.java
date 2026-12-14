@@ -184,18 +184,18 @@ public class PictureInPictureTest {
         assertFalse(PictureInPicture.pageSelectPaused(false, true));
 
         Activity activity = owner.get();
-        assertEquals("no window, TikTok's answer stands", 1, PictureInPicture.pageSelectPaused(1));
-        assertEquals(0, PictureInPicture.pageSelectPaused(0));
+        assertTrue("no window, TikTok's answer stands", PictureInPicture.pageSelectPaused(1));
+        assertFalse(PictureInPicture.pageSelectPaused(0));
         try {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<>(activity));
-            assertEquals("opened, but not in the window yet", 1, PictureInPicture.pageSelectPaused(1));
+            assertTrue("opened, but not in the window yet", PictureInPicture.pageSelectPaused(1));
             activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
-            assertEquals(0, PictureInPicture.pageSelectPaused(1));
-            assertEquals(0, PictureInPicture.pageSelectPaused(0));
+            assertFalse(PictureInPicture.pageSelectPaused(1));
+            assertFalse(PictureInPicture.pageSelectPaused(0));
         } finally {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<Activity>(null));
         }
-        assertEquals(1, PictureInPicture.pageSelectPaused(1));
+        assertTrue(PictureInPicture.pageSelectPaused(1));
     }
 
     /**
@@ -209,18 +209,18 @@ public class PictureInPictureTest {
         assertTrue(PictureInPicture.pageSelectVisible(false, true));
 
         Activity activity = owner.get();
-        assertEquals("no window, TikTok's answer stands", 0, PictureInPicture.pageSelectVisible(0));
-        assertEquals(1, PictureInPicture.pageSelectVisible(1));
+        assertFalse("no window, TikTok's answer stands", PictureInPicture.pageSelectVisible(0));
+        assertTrue(PictureInPicture.pageSelectVisible(1));
         try {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<>(activity));
-            assertEquals("opened, but not in the window yet", 0, PictureInPicture.pageSelectVisible(0));
+            assertFalse("opened, but not in the window yet", PictureInPicture.pageSelectVisible(0));
             activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
-            assertEquals(1, PictureInPicture.pageSelectVisible(0));
-            assertEquals(1, PictureInPicture.pageSelectVisible(1));
+            assertTrue(PictureInPicture.pageSelectVisible(0));
+            assertTrue(PictureInPicture.pageSelectVisible(1));
         } finally {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<Activity>(null));
         }
-        assertEquals(0, PictureInPicture.pageSelectVisible(0));
+        assertFalse(PictureInPicture.pageSelectVisible(0));
     }
 
     /**
@@ -234,17 +234,17 @@ public class PictureInPictureTest {
         assertTrue(PictureInPicture.playerForeground(false, true));
 
         Activity activity = owner.get();
-        assertEquals("no window, TikTok's answer stands", 0, PictureInPicture.playerForeground(0));
-        assertEquals(1, PictureInPicture.playerForeground(1));
+        assertFalse("no window, TikTok's answer stands", PictureInPicture.playerForeground(0));
+        assertTrue(PictureInPicture.playerForeground(1));
         try {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<>(activity));
-            assertEquals("opened, but not in the window yet", 0, PictureInPicture.playerForeground(0));
+            assertFalse("opened, but not in the window yet", PictureInPicture.playerForeground(0));
             activity.enterPictureInPictureMode(new PictureInPictureParams.Builder().build());
-            assertEquals(1, PictureInPicture.playerForeground(0));
+            assertTrue(PictureInPicture.playerForeground(0));
         } finally {
             ReflectionHelpers.setStaticField(PictureInPicture.class, "opened", new WeakReference<Activity>(null));
         }
-        assertEquals(0, PictureInPicture.playerForeground(0));
+        assertFalse(PictureInPicture.playerForeground(0));
     }
 
     /** #413: previous, play or pause, then next, when the video is in a pager and the window has room. */

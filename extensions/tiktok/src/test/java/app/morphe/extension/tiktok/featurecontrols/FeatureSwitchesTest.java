@@ -136,18 +136,22 @@ public class FeatureSwitchesTest {
     }
 
     @Test public void quickCommentReactionsKeepNativeVisibilityUntilHidden() {
+        // The hook runs right after TikTok's own visibility write, with the row TikTok just set.
+        View row = new View(RuntimeEnvironment.getApplication());
         Settings.HIDE_COMMENT_QUICK_REACTIONS.save(false);
-        assertEquals(View.VISIBLE,
-                FeatureControls.hideQuickCommentReactionsVisibility(View.VISIBLE));
-        assertEquals(View.INVISIBLE,
-                FeatureControls.hideQuickCommentReactionsVisibility(View.INVISIBLE));
+        FeatureControls.hideQuickCommentReactionRow(row);
+        assertEquals(View.VISIBLE, row.getVisibility());
+        row.setVisibility(View.INVISIBLE);
+        FeatureControls.hideQuickCommentReactionRow(row);
+        assertEquals("TikTok's own state was changed with the switch off",
+                View.INVISIBLE, row.getVisibility());
         assertFalse(FeatureControls.hideQuickCommentReactions());
 
         Settings.HIDE_COMMENT_QUICK_REACTIONS.save(true);
-        assertEquals(View.GONE,
-                FeatureControls.hideQuickCommentReactionsVisibility(View.VISIBLE));
-        assertEquals(View.GONE,
-                FeatureControls.hideQuickCommentReactionsVisibility(View.INVISIBLE));
+        row.setVisibility(View.VISIBLE);
+        FeatureControls.hideQuickCommentReactionRow(row);
+        assertEquals(View.GONE, row.getVisibility());
+        FeatureControls.hideQuickCommentReactionRow(null);
         assertTrue(FeatureControls.hideQuickCommentReactions());
     }
 

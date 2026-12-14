@@ -4208,3 +4208,15 @@ These all point to the same country.	ทั้งหมดชี้ไปยั�
 Turn overrides off	ปิดการเขียนทับ
 # context: Banner with Undo after the Region check card's button turned the overrides off
 Overrides turned off	ปิดการเขียนทับแล้ว
+# context: a link on the About your TikTok account card that lists every switch with the red !
+Show them	ดูสวิตช์เหล่านี้
+# context: a link on the About your TikTok account card that turns off every switch with the red ! that's on
+Turn them all off	ปิดทั้งหมด
+# context: title of the list of every switch with the red !, opened from the About your TikTok account card
+Switches TikTok can see	สวิตช์ที่ TikTok มองเห็นได้
+# context: bar with Undo after Turn them all off turned every switch with the red ! off
+Switches TikTok can see are off	ปิดสวิตช์ที่ TikTok มองเห็นได้แล้ว
+# context: bar shown when Turn them all off finds no switch with the red ! turned on
+None of them are on	ไม่มีสวิตช์ใดเปิดอยู่
+# context: bar shown when Show them finds no switch with the red ! in the patched app
+None of them are in this build	บิลด์นี้ไม่มีสวิตช์เหล่านี้เลย

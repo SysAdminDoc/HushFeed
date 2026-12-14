@@ -1866,6 +1866,8 @@ Nobody was signed in to TikTok.,Nobody was signed in to TikTok.
 None,None
 None of the photos could be saved. Try again.,None of the photos could be saved. Try again.
 None of the picked videos could be saved. Try again.,None of the picked videos could be saved. Try again.
+None of them are in this build,None of them are in this build
+None of them are on,None of them are on
 None of these gates had an override to reset,None of these gates had an override to reset
 None of these gates takes a true or false value,None of these gates takes a true or false value
 None recorded,None recorded
@@ -2720,6 +2722,7 @@ Show the time zone,Show the time zone
 Show the value before copying,Show the value before copying
 Show the whole Activity and New followers lists instead of stopping at a View all button.,Show the whole Activity and New followers lists instead of stopping at a View all button.
 "Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.","Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen."
+Show them,Show them
 Show translation,Show translation
 Show video length on profile grids,Show video length on profile grids
 Show what changed since your last visit,Show what changed since your last visit
@@ -2942,6 +2945,8 @@ Swiping a message sideways no longer starts a reply to it. Taps and long presses
 "Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more.","Swiping right on the For You feed no longer opens TikTok's side menu, with Your orders, TikTok Minis and more."
 Switch account,Switch account
 Switched to %1$s,Switched to %1$s
+Switches TikTok can see,Switches TikTok can see
+Switches TikTok can see are off,Switches TikTok can see are off
 System,System
 System and other notices,System and other notices
 Tag saved videos with their details,Tag saved videos with their details
@@ -3362,6 +3367,7 @@ Turn on Thoughts,Turn on Thoughts
 Turn on overrides,Turn on overrides
 Turn overrides off,Turn overrides off
 "Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to.","Turn the music disc at the bottom of the right column while a video plays, the way TikTok used to."
+Turn them all off,Turn them all off
 Turned off %1$d gates,Turned off %1$d gates
 Turned off %1$d of %2$d gates,Turned off %1$d of %2$d gates
 Turned off %1$d overrides. Check them for TikTok %2$s.,Turned off %1$d overrides. Check them for TikTok %2$s.

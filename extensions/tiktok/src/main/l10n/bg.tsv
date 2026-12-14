@@ -4208,3 +4208,15 @@ These all point to the same country.	Всички сочат към една и 
 Turn overrides off	Изключване на замените
 # context: Banner with Undo after the Region check card's button turned the overrides off
 Overrides turned off	Замените са изключени
+# context: a link on the About your TikTok account card that lists every switch with the red !
+Show them	Покажи ги
+# context: a link on the About your TikTok account card that turns off every switch with the red ! that's on
+Turn them all off	Изключи всички
+# context: title of the list of every switch with the red !, opened from the About your TikTok account card
+Switches TikTok can see	Превключватели, които TikTok вижда
+# context: bar with Undo after Turn them all off turned every switch with the red ! off
+Switches TikTok can see are off	Превключвателите, които TikTok вижда, са изключени
+# context: bar shown when Turn them all off finds no switch with the red ! turned on
+None of them are on	Нито един не е включен
+# context: bar shown when Show them finds no switch with the red ! in the patched app
+None of them are in this build	Нито един от тях не е в тази версия

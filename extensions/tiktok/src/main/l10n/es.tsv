@@ -4205,3 +4205,15 @@ These all point to the same country.	Todos apuntan al mismo país.
 Turn overrides off	Desactivar las sustituciones
 # context: Banner with Undo after the Region check card's button turned the overrides off
 Overrides turned off	Sustituciones desactivadas
+# context: a link on the About your TikTok account card that lists every switch with the red !
+Show them	Mostrarlos
+# context: a link on the About your TikTok account card that turns off every switch with the red ! that's on
+Turn them all off	Desactivarlos todos
+# context: title of the list of every switch with the red !, opened from the About your TikTok account card
+Switches TikTok can see	Interruptores que TikTok puede ver
+# context: bar with Undo after Turn them all off turned every switch with the red ! off
+Switches TikTok can see are off	Los interruptores que TikTok puede ver están desactivados
+# context: bar shown when Turn them all off finds no switch with the red ! turned on
+None of them are on	Ninguno está activado
+# context: bar shown when Show them finds no switch with the red ! in the patched app
+None of them are in this build	Ninguno está en esta versión

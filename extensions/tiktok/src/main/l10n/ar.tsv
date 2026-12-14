@@ -4492,3 +4492,15 @@ These all point to the same country.	كلها تشير إلى البلد نفس�
 Turn overrides off	إيقاف التجاوزات
 # context: Banner with Undo after the Region check card's button turned the overrides off
 Overrides turned off	أُوقفت التجاوزات
+# context: a link on the About your TikTok account card that lists every switch with the red !
+Show them	اعرضها
+# context: a link on the About your TikTok account card that turns off every switch with the red ! that's on
+Turn them all off	أوقفها كلها
+# context: title of the list of every switch with the red !, opened from the About your TikTok account card
+Switches TikTok can see	مفاتيح يستطيع TikTok رؤيتها
+# context: bar with Undo after Turn them all off turned every switch with the red ! off
+Switches TikTok can see are off	تم إيقاف المفاتيح التي يستطيع TikTok رؤيتها
+# context: bar shown when Turn them all off finds no switch with the red ! turned on
+None of them are on	لا يوجد أي منها مفعّل
+# context: bar shown when Show them finds no switch with the red ! in the patched app
+None of them are in this build	لا يوجد أي منها في هذا الإصدار

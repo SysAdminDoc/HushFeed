@@ -28,8 +28,9 @@ import app.morphe.extension.tiktok.settings.L10n;
 
 /**
  * The card at the top of the main page that says plainly where your TikTok account stands: a red
- * "!", "About your TikTok account" and a short why. Got it takes it off for good. It never shows on
- * a category's page.
+ * "!", "About your TikTok account" and a short why. Show them lists the switches with the red "!"
+ * and Turn them all off turns those off, with Undo (#622). Got it takes the card off for good. It
+ * never shows on a category's page.
  */
 @SuppressWarnings("deprecation")
 public final class RiskNoticePreference extends Preference {
@@ -47,43 +48,64 @@ public final class RiskNoticePreference extends Preference {
     /** The About row that shows the notice again. */
     static final String AGAIN_KEY = "hushfeed_risk_notice_again";
     static final String AGAIN_SUMMARY = "Read the warning from the top of these settings again";
+    static final String SHOW_THEM = "Show them";
+    static final String TURN_THEM_OFF = "Turn them all off";
+    /** Tags the card's Show them and Turn them all off, for a test to find. */
+    static final String SHOW_TAG = "hushfeed_risk_notice_show_them";
+    static final String TURN_OFF_TAG = "hushfeed_risk_notice_turn_off";
 
     private final Runnable dismiss;
+    private final Runnable show;
+    private final Runnable turnOff;
 
     /**
      * The last row of About Hushfeed: the notice again, for whoever tapped Got it without reading
      * it, since Got it takes the card off the top for good. It changes no setting, so the card
-     * stays off. The same row HushGram's About has (SysAdminDoc/HushGram, AboutCategory).
+     * stays off. The same row HushGram's About has (SysAdminDoc/HushGram, AboutCategory). Its
+     * dialog carries the card's Show them and Turn them all off too, [show] and [turnOff] (#622).
      */
-    static Preference againRow(Context context) {
+    static Preference againRow(Context context, Runnable show, Runnable turnOff) {
         Preference row = new Preference(context);
         row.setKey(AGAIN_KEY);
         row.setPersistent(false);
         row.setTitle(L10n.t(context, TITLE));
         row.setSummary(L10n.t(context, AGAIN_SUMMARY));
         row.setOnPreferenceClickListener(preference -> {
-            showAgain(context);
+            showAgain(context, show, turnOff);
             return true;
         });
         return row;
     }
 
-    /** The card's words in a dialog, as HushGram's showRiskNotice puts them. */
-    static void showAgain(Context context) {
+    /**
+     * The card's words in a dialog, as HushGram's showRiskNotice puts them, with Show them and
+     * Turn them all off beside OK, since the card itself is gone after Got it.
+     */
+    static void showAgain(Context context, Runnable show, Runnable turnOff) {
         if (SettingsUi.dialogOpen(AGAIN_KEY, context)) return;
-        AlertDialog dialog = new AlertDialog.Builder(context)
+        AlertDialog.Builder builder = new AlertDialog.Builder(context)
                 .setTitle(L10n.t(context, TITLE))
                 .setMessage(L10n.t(context, SUMMARY))
-                .setPositiveButton(L10n.t(context, "OK"), (target, which) -> target.dismiss())
-                .create();
+                .setPositiveButton(L10n.t(context, "OK"), (target, which) -> target.dismiss());
+        if (show != null) builder.setNeutralButton(L10n.t(context, SHOW_THEM), (target, which) -> show.run());
+        if (turnOff != null) {
+            builder.setNegativeButton(L10n.t(context, TURN_THEM_OFF), (target, which) -> turnOff.run());
+        }
+        AlertDialog dialog = builder.create();
         dialog.show();
         SettingsUi.dialogOpened(AGAIN_KEY, context, dialog);
         SettingsUi.styleStandardAlertDialog(dialog);
     }
 
-    public RiskNoticePreference(Context context, Runnable dismiss) {
+    /**
+     * The card. Got it runs [dismiss]; under the words, Show them runs [show], the list of the
+     * switches TikTok can see, and Turn them all off runs [turnOff] (#622). A null one has no button.
+     */
+    public RiskNoticePreference(Context context, Runnable dismiss, Runnable show, Runnable turnOff) {
         super(context);
         this.dismiss = dismiss;
+        this.show = show;
+        this.turnOff = turnOff;
         setKey(KEY);
         setPersistent(false);
         setSelectable(false);
@@ -125,27 +147,55 @@ public final class RiskNoticePreference extends Preference {
         summaryRoom.topMargin = SettingsUi.dp(context, 6);
         card.addView(summary, summaryRoom);
 
-        // A text button at the card's end, as tall as a touch target, read out as a button.
-        Button gotIt = new Button(context);
-        gotIt.setTag(BUTTON_TAG);
-        gotIt.setAllCaps(false);
-        gotIt.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        gotIt.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
-        gotIt.setMinHeight(SettingsUi.dp(context, 48));
-        gotIt.setMinimumHeight(SettingsUi.dp(context, 48));
-        gotIt.setMinWidth(SettingsUi.dp(context, 64));
-        gotIt.setMinimumWidth(SettingsUi.dp(context, 64));
-        gotIt.setPadding(SettingsUi.dp(context, 12), 0, SettingsUi.dp(context, 12), 0);
-        gotIt.setStateListAnimator(null);
-        gotIt.setOnClickListener(view -> {
+        // Show them and Turn them all off under the words (#622): the red ! switches sit on a
+        // dozen pages, and the card that points at them is where a reader acts on them. The
+        // first one's text starts where the words do. Got it doesn't fit beside them in most
+        // languages, so it keeps its own line at the end.
+        if (show != null || turnOff != null) {
+            LinearLayout actions = new LinearLayout(context);
+            actions.setOrientation(LinearLayout.HORIZONTAL);
+            actions.setGravity(Gravity.CENTER_VERTICAL);
+            if (show != null) actions.addView(textButton(context, SHOW_TAG, show, true), wrap());
+            if (turnOff != null) actions.addView(textButton(context, TURN_OFF_TAG, turnOff, show == null), wrap());
+            LinearLayout.LayoutParams actionsRoom = new LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            actionsRoom.topMargin = SettingsUi.dp(context, 4);
+            card.addView(actions, actionsRoom);
+        }
+
+        Button gotIt = textButton(context, BUTTON_TAG, () -> {
             if (dismiss != null) dismiss.run();
-        });
-        LinearLayout.LayoutParams buttonRoom = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        }, false);
+        LinearLayout.LayoutParams buttonRoom = wrap();
         buttonRoom.gravity = Gravity.END;
         buttonRoom.topMargin = SettingsUi.dp(context, 2);
         card.addView(gotIt, buttonRoom);
         return card;
+    }
+
+    /**
+     * A text button on the card, as tall as a touch target, read out as a button. One that leads
+     * its line ([flush]) has no room before its text, so the text lines up with the words above.
+     */
+    private static Button textButton(Context context, String tag, Runnable action, boolean flush) {
+        Button button = new Button(context);
+        button.setTag(tag);
+        button.setAllCaps(false);
+        button.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+        button.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        button.setMinHeight(SettingsUi.dp(context, 48));
+        button.setMinimumHeight(SettingsUi.dp(context, 48));
+        button.setMinWidth(SettingsUi.dp(context, 64));
+        button.setMinimumWidth(SettingsUi.dp(context, 64));
+        button.setPaddingRelative(flush ? 0 : SettingsUi.dp(context, 12), 0, SettingsUi.dp(context, 12), 0);
+        if (flush) button.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+        button.setStateListAnimator(null);
+        button.setOnClickListener(view -> action.run());
+        return button;
+    }
+
+    private static LinearLayout.LayoutParams wrap() {
+        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     @Override
@@ -182,15 +232,21 @@ public final class RiskNoticePreference extends Preference {
             summary.setTextColor(colors.summary);
             summary.setVisibility(TextUtils.isEmpty(getSummary()) ? View.GONE : View.VISIBLE);
         }
-        Button gotIt = view.findViewWithTag(BUTTON_TAG);
-        if (gotIt != null) {
-            gotIt.setText(L10n.t(context, GOT_IT));
-            gotIt.setTextColor(colors.accent);
-            GradientDrawable press = new GradientDrawable();
-            press.setColor(0xFFFFFFFF);
-            press.setCornerRadius(SettingsUi.dp(context, 12));
-            gotIt.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.accent), null, press));
-        }
+        paint(view.findViewWithTag(SHOW_TAG), L10n.t(context, SHOW_THEM), colors);
+        paint(view.findViewWithTag(TURN_OFF_TAG), L10n.t(context, TURN_THEM_OFF), colors);
+        paint(view.findViewWithTag(BUTTON_TAG), L10n.t(context, GOT_IT), colors);
+    }
+
+    /** A card button's words in the accent, pressed in a rounded ripple. */
+    private static void paint(View found, String text, ScreenColors colors) {
+        if (!(found instanceof Button)) return;
+        Button button = (Button) found;
+        button.setText(text);
+        button.setTextColor(colors.accent);
+        GradientDrawable press = new GradientDrawable();
+        press.setColor(0xFFFFFFFF);
+        press.setCornerRadius(SettingsUi.dp(button.getContext(), 12));
+        button.setBackground(new RippleDrawable(ScreenColors.interactionRipple(colors.accent), null, press));
     }
 
     /**

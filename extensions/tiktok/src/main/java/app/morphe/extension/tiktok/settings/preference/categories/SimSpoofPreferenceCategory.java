@@ -14,6 +14,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
+import app.morphe.extension.tiktok.settings.preference.RegionCheckPreference;
 import app.morphe.extension.tiktok.settings.preference.SectionHeadingPreference;
 import app.morphe.extension.tiktok.settings.preference.SimPresetPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
@@ -92,6 +93,10 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
     }
 
     private void addRegionRows(Context context) {
+        // What each signal says and one tap to turn the spoofs off (#688). It's on the page from
+        // the start, and the page shows it only while a spoof is on, so it comes and goes with
+        // the switch below without the page being built again.
+        addPreference(new RegionCheckPreference(context));
         addPreference(new TogglePreference(
                 context,
                 "Override SIM details",

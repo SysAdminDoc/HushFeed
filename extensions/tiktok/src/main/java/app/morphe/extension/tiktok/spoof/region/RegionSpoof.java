@@ -136,7 +136,7 @@ public final class RegionSpoof {
      * an offset never follows daylight saving anyway.
      */
     @Nullable
-    private static String timeZoneName(@Nullable String value) {
+    public static String timeZoneName(@Nullable String value) {
         if (value == null) return null;
         String typed = value.trim().replace(' ', '_');
         if (typed.isEmpty()) return null;

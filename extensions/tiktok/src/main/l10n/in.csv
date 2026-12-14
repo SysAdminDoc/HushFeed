@@ -3636,3 +3636,19 @@ Nothing in that preset can be changed here,Tidak ada isi preset itu yang bisa di
 Minimum account age,Usia minimum akun
 "Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Hari. Nol menampilkan semua akun. Menyembunyikan kiriman dari akun yang dibuat lebih baru, seperti akun baru tempat peternakan konten memposting. Usia diambil dari ID akun, dan Pengecualian kreator tetap ditampilkan."
 Account age,Usia akun
+Region check,Pemeriksaan wilayah
+SIM country: %1$s,Negara SIM: %1$s
+Operator code %1$s: %2$s,Kode operator %1$s: %2$s
+Locale and time zone: %1$s,Lokal dan zona waktu: %1$s
+Time zone %1$s: %2$s,Zona waktu %1$s: %2$s
+TikTok hasn't saved a store region yet,TikTok belum menyimpan wilayah toko
+"TikTok's store region: %1$s, from the account","Wilayah toko TikTok: %1$s, dari akun"
+"TikTok's store region: %1$s, from the device","Wilayah toko TikTok: %1$s, dari perangkat"
+"TikTok's store region: %1$s, worked out on the phone","Wilayah toko TikTok: %1$s, ditentukan di ponsel"
+TikTok's store region: %1$s,Wilayah toko TikTok: %1$s
+"Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.","Pengaturanmu sendiri menunjuk ke lebih dari satu negara. Atur semuanya ke negara yang sama, atau matikan penimpaan."
+"TikTok's servers are told your phone's real SIM, so the store region follows the country you're in. That difference is normal with these settings.","Server TikTok diberi tahu SIM asli ponselmu, jadi wilayah toko mengikuti negara tempatmu berada. Perbedaan itu normal dengan pengaturan ini."
+TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.,"Server TikTok diberi tahu SIM di atas, tapi tetap memakai jawabannya sendiri. Alamat IP atau riwayat akunmu bisa menahan suatu wilayah."
+These all point to the same country.,Semuanya menunjuk ke negara yang sama.
+Turn overrides off,Matikan penimpaan
+Overrides turned off,Penimpaan dimatikan

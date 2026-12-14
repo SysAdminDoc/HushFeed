@@ -4386,3 +4386,35 @@ Minimum account age	Минимальный возраст аккаунта
 Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.	Дни. Ноль сохраняет любой аккаунт. Скрывает публикации аккаунтов, созданных позже, например совсем новых, с которых публикуют контент-фермы. Возраст берётся из ID аккаунта, а Исключения для авторов по-прежнему видны.
 # context: a reason the feed filter names in its notice: posts hidden by Minimum account age
 Account age	Возраст аккаунта
+# context: Region page: title of the card that lists what each region signal says (#688)
+Region check	Проверка региона
+# context: Region check card line; %1$s is a country name with its code, like Japan (JP)
+SIM country: %1$s	Страна SIM: %1$s
+# context: Region check card line; %1$s is a numeric operator code like 44010, %2$s the country it belongs to
+Operator code %1$s: %2$s	Код оператора %1$s: %2$s
+# context: Region check card line: the country Match locale and timezone to country uses
+Locale and time zone: %1$s	Язык и часовой пояс: %1$s
+# context: Region check card line; %1$s is a zone name like Asia/Tokyo, %2$s its country
+Time zone %1$s: %2$s	Часовой пояс %1$s: %2$s
+# context: Region check card line when TikTok's own store region file is empty
+TikTok hasn't saved a store region yet	TikTok ещё не сохранил регион магазина
+# context: Region check card line: the store region TikTok's servers gave, decided by the account
+TikTok's store region: %1$s, from the account	Регион магазина TikTok: %1$s, по аккаунту
+# context: Region check card line: the store region, decided by the device
+TikTok's store region: %1$s, from the device	Регион магазина TikTok: %1$s, по устройству
+# context: Region check card line: the store region, worked out by TikTok on the phone itself
+TikTok's store region: %1$s, worked out on the phone	Регион магазина TikTok: %1$s, определён на телефоне
+# context: Region check card line: the store region with no known source
+TikTok's store region: %1$s	Регион магазина TikTok: %1$s
+# context: Region check card: the user's SIM, operator code and time zone name different countries
+Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.	Ваши собственные настройки указывают на разные страны. Задайте везде одну страну или отключите переопределения.
+# context: Region check card: the store region differs from the SIM override because TikTok's servers get the real SIM by default
+TikTok's servers are told your phone's real SIM, so the store region follows the country you're in. That difference is normal with these settings.	Серверам TikTok сообщается настоящая SIM вашего телефона, поэтому регион магазина следует за страной, где вы находитесь. При этих настройках такая разница нормальна.
+# context: Region check card: TikTok's servers get the overridden SIM but still gave another store region
+TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.	Серверам TikTok сообщается SIM выше, но они оставили свой ответ. Ваш IP-адрес или история аккаунта могут удерживать регион.
+# context: Region check card: every signal names one country
+These all point to the same country.	Всё указывает на одну и ту же страну.
+# context: Region check card button: turns Override SIM details off (and with it the region rows)
+Turn overrides off	Отключить переопределения
+# context: Banner with Undo after the Region check card's button turned the overrides off
+Overrides turned off	Переопределения отключены

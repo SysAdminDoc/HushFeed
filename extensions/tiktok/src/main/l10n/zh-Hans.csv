@@ -3634,3 +3634,19 @@ Nothing in that preset can be changed here,这个预设中没有可在此更改�
 Minimum account age,最低账号年龄
 "Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.",天。零保留所有账号。隐藏创建时间更近的账号发布的帖子，例如内容农场用来发帖的全新账号。年龄取自账号 ID，创作者例外仍会显示.
 Account age,账号年龄
+Region check,地区检查
+SIM country: %1$s,SIM 卡国家/地区：%1$s
+Operator code %1$s: %2$s,操作员代码 %1$s：%2$s
+Locale and time zone: %1$s,区域设置和时区：%1$s
+Time zone %1$s: %2$s,时区 %1$s：%2$s
+TikTok hasn't saved a store region yet,TikTok 尚未保存商店地区
+"TikTok's store region: %1$s, from the account",TikTok 的商店地区：%1$s，来自账号
+"TikTok's store region: %1$s, from the device",TikTok 的商店地区：%1$s，来自设备
+"TikTok's store region: %1$s, worked out on the phone",TikTok 的商店地区：%1$s，在手机上得出
+TikTok's store region: %1$s,TikTok 的商店地区：%1$s
+"Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.",你自己的设置指向不止一个国家/地区。请把它们都设为同一个国家/地区，或关闭覆盖.
+"TikTok's servers are told your phone's real SIM, so the store region follows the country you're in. That difference is normal with these settings.",TikTok 的服务器获知的是你手机的真实 SIM 卡，所以商店地区跟随你所在的国家/地区。在这些设置下，这种差异是正常的.
+TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.,TikTok 的服务器获知的是上面的 SIM 卡，但仍保留了自己的结果。你的 IP 地址或账号历史可能会让地区保持不变.
+These all point to the same country.,这些都指向同一个国家/地区.
+Turn overrides off,关闭覆盖
+Overrides turned off,已关闭覆盖

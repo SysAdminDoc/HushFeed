@@ -158,6 +158,7 @@ final class SettingsListAdapter extends BaseAdapter implements WrapperListAdapte
                 || item instanceof SettingsSearchEntryPreference
                 || item instanceof SettingsHeader
                 || item instanceof RiskNoticePreference
+                || item instanceof RegionCheckPreference
                 || item instanceof SettingsMenuPreference && ((SettingsMenuPreference) item).isHero()
                 // The restart bar is a button on the 18 dp line, not a row of the page.
                 || item instanceof RestartPendingPreference

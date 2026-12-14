@@ -2330,6 +2330,9 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
      */
     private boolean shownOnPage(Object item) {
         if (item == restartPending && restartPending != null) return false;
+        // The Region page's check card (#688) has nothing to say while both spoofs are off. Read
+        // each time the list changes, so flipping the SIM switch brings it or takes it away.
+        if (item instanceof RegionCheckPreference && !RegionCheckPreference.shows()) return false;
         Section page = openPage;
         if (item == chipsRow && chipsRow != null) return page != null;
         if (item == categoryGrid && categoryGrid != null) return page == null && gridShown();

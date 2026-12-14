@@ -4460,3 +4460,35 @@ Minimum account age	الحد الأدنى لعمر الحساب
 Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.	الأيام. الصفر يبقي كل الحسابات. يخفي منشورات الحسابات التي أُنشئت بعد ذلك، مثل الحسابات الجديدة تمامًا التي تنشر منها مزارع المحتوى. يُحسب العمر من معرّف الحساب، وتظل استثناءات صناع المحتوى ظاهرة.
 # context: a reason the feed filter names in its notice: posts hidden by Minimum account age
 Account age	عمر الحساب
+# context: Region page: title of the card that lists what each region signal says (#688)
+Region check	فحص المنطقة
+# context: Region check card line; %1$s is a country name with its code, like Japan (JP)
+SIM country: %1$s	بلد SIM: %1$s
+# context: Region check card line; %1$s is a numeric operator code like 44010, %2$s the country it belongs to
+Operator code %1$s: %2$s	رمز المشغل %1$s: %2$s
+# context: Region check card line: the country Match locale and timezone to country uses
+Locale and time zone: %1$s	اللغة والمنطقة الزمنية: %1$s
+# context: Region check card line; %1$s is a zone name like Asia/Tokyo, %2$s its country
+Time zone %1$s: %2$s	المنطقة الزمنية %1$s: %2$s
+# context: Region check card line when TikTok's own store region file is empty
+TikTok hasn't saved a store region yet	لم يحفظ TikTok منطقة متجر بعد
+# context: Region check card line: the store region TikTok's servers gave, decided by the account
+TikTok's store region: %1$s, from the account	منطقة متجر TikTok: %1$s، من الحساب
+# context: Region check card line: the store region, decided by the device
+TikTok's store region: %1$s, from the device	منطقة متجر TikTok: %1$s، من الجهاز
+# context: Region check card line: the store region, worked out by TikTok on the phone itself
+TikTok's store region: %1$s, worked out on the phone	منطقة متجر TikTok: %1$s، محسوبة على الهاتف
+# context: Region check card line: the store region with no known source
+TikTok's store region: %1$s	منطقة متجر TikTok: %1$s
+# context: Region check card: the user's SIM, operator code and time zone name different countries
+Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.	إعداداتك نفسها تشير إلى أكثر من بلد. اضبطها كلها على البلد نفسه، أو أوقف التجاوزات.
+# context: Region check card: the store region differs from the SIM override because TikTok's servers get the real SIM by default
+TikTok's servers are told your phone's real SIM, so the store region follows the country you're in. That difference is normal with these settings.	تُبلَّغ خوادم TikTok بشريحة SIM الحقيقية في هاتفك، لذا تتبع منطقة المتجر البلد الذي أنت فيه. هذا الاختلاف طبيعي مع هذه الإعدادات.
+# context: Region check card: TikTok's servers get the overridden SIM but still gave another store region
+TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.	تُبلَّغ خوادم TikTok بشريحة SIM أعلاه ومع ذلك احتفظت بإجابتها الخاصة. يمكن لعنوان IP أو سجل حسابك أن يُبقي المنطقة كما هي.
+# context: Region check card: every signal names one country
+These all point to the same country.	كلها تشير إلى البلد نفسه.
+# context: Region check card button: turns Override SIM details off (and with it the region rows)
+Turn overrides off	إيقاف التجاوزات
+# context: Banner with Undo after the Region check card's button turned the overrides off
+Overrides turned off	أُوقفت التجاوزات

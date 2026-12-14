@@ -4176,3 +4176,35 @@ Minimum account age	อายุบัญชีขั้นต่ำ
 Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.	วัน ค่าศูนย์จะเก็บทุกบัญชี ซ่อนโพสต์จากบัญชีที่สร้างหลังจากนั้น เช่น บัญชีใหม่เอี่ยมที่ฟาร์มคอนเทนต์ใช้โพสต์ อายุคำนวณจาก ID ของบัญชี และข้อยกเว้นสำหรับครีเอเตอร์ยังคงแสดงอยู่
 # context: a reason the feed filter names in its notice: posts hidden by Minimum account age
 Account age	อายุบัญชี
+# context: Region page: title of the card that lists what each region signal says (#688)
+Region check	ตรวจสอบภูมิภาค
+# context: Region check card line; %1$s is a country name with its code, like Japan (JP)
+SIM country: %1$s	ประเทศของ SIM: %1$s
+# context: Region check card line; %1$s is a numeric operator code like 44010, %2$s the country it belongs to
+Operator code %1$s: %2$s	รหัสผู้ให้บริการเครือข่าย %1$s: %2$s
+# context: Region check card line: the country Match locale and timezone to country uses
+Locale and time zone: %1$s	ภาษาและเขตเวลา: %1$s
+# context: Region check card line; %1$s is a zone name like Asia/Tokyo, %2$s its country
+Time zone %1$s: %2$s	เขตเวลา %1$s: %2$s
+# context: Region check card line when TikTok's own store region file is empty
+TikTok hasn't saved a store region yet	TikTok ยังไม่ได้บันทึกภูมิภาคสโตร์
+# context: Region check card line: the store region TikTok's servers gave, decided by the account
+TikTok's store region: %1$s, from the account	ภูมิภาคสโตร์ของ TikTok: %1$s จากบัญชี
+# context: Region check card line: the store region, decided by the device
+TikTok's store region: %1$s, from the device	ภูมิภาคสโตร์ของ TikTok: %1$s จากอุปกรณ์
+# context: Region check card line: the store region, worked out by TikTok on the phone itself
+TikTok's store region: %1$s, worked out on the phone	ภูมิภาคสโตร์ของ TikTok: %1$s คำนวณบนโทรศัพท์
+# context: Region check card line: the store region with no known source
+TikTok's store region: %1$s	ภูมิภาคสโตร์ของ TikTok: %1$s
+# context: Region check card: the user's SIM, operator code and time zone name different countries
+Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.	การตั้งค่าของคุณเองชี้ไปยังมากกว่าหนึ่งประเทศ ตั้งทั้งหมดให้เป็นประเทศเดียวกัน หรือปิดการเขียนทับ
+# context: Region check card: the store region differs from the SIM override because TikTok's servers get the real SIM by default
+TikTok's servers are told your phone's real SIM, so the store region follows the country you're in. That difference is normal with these settings.	เซิร์ฟเวอร์ของ TikTok ได้รับ SIM จริงของโทรศัพท์คุณ ภูมิภาคสโตร์จึงเป็นไปตามประเทศที่คุณอยู่ ความต่างนี้เป็นเรื่องปกติกับการตั้งค่าเหล่านี้
+# context: Region check card: TikTok's servers get the overridden SIM but still gave another store region
+TikTok's servers are told the SIM above and still kept their own answer. Your IP address or account history can keep a region in place.	เซิร์ฟเวอร์ของ TikTok ได้รับ SIM ด้านบน แต่ยังคงใช้คำตอบของตัวเอง ที่อยู่ IP หรือประวัติบัญชีของคุณอาจตรึงภูมิภาคไว้
+# context: Region check card: every signal names one country
+These all point to the same country.	ทั้งหมดชี้ไปยังประเทศเดียวกัน
+# context: Region check card button: turns Override SIM details off (and with it the region rows)
+Turn overrides off	ปิดการเขียนทับ
+# context: Banner with Undo after the Region check card's button turned the overrides off
+Overrides turned off	ปิดการเขียนทับแล้ว

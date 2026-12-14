@@ -698,7 +698,7 @@ val feedFilterPatch = bytecodePatch(
             "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideAskBar()Z",
             "return-void",
         )
-        // 48.2.1 has no roof variant any more, only the trigger above.
+        // 48.2.3 has no roof variant any more, only the trigger above.
         TakoFeedTriggerRoofBindFingerprint.methodOrNull?.guardAtEntry(
             "Feed filter",
             "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideAskBar()Z",
@@ -1616,7 +1616,7 @@ private fun MutableMethod.filterChainedCacheDelivery(
     // The block used to do its work in the payload's own register, so both labels it re-enters
     // at were reached with a boolean sitting in a register the native path holds a reference in.
     // On 46.2.3 the instruction at each label writes that register before anything reads it
-    // (index 6 and index 8 of LX/0qNL;->LIZ), so nothing was actually wrong; the block no longer
+    // (index 6 and index 8 of LX/0ln4;->LIZ), so nothing was actually wrong; the block no longer
     // depends on the host doing that. A register of its own also leaves the payload read the
     // patcher branched on exactly as the host wrote it.
     val scratchRegister = getFreeRegisterProvider(

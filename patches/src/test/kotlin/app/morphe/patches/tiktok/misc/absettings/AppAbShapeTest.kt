@@ -112,7 +112,7 @@ class AppAbShapeTest {
         parameters: List<String>,
         flags: Int = AccessFlags.PUBLIC.value or AccessFlags.FINAL.value,
     ) = ImmutableMethod(
-        "LX/0Bco;",
+        "LX/03LS;",
         name,
         parameters.map { ImmutableMethodParameter(it, null, null) },
         returnType,
@@ -123,7 +123,7 @@ class AppAbShapeTest {
     )
 
     private fun classDefWith(methods: List<ImmutableMethod>) = ImmutableClassDef(
-        "LX/0Bco;",
+        "LX/03LS;",
         AccessFlags.PUBLIC.value,
         "Ljava/lang/Object;",
         null,

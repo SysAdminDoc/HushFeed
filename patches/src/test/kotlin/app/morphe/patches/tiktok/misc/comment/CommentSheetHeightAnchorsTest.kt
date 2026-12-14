@@ -67,7 +67,7 @@ class CommentSheetHeightAnchorsTest {
                 assertEquals("${apk.name}: the mode's answer is not moved", Opcode.MOVE_RESULT, result.opcode)
                 val register = (result as OneRegisterInstruction).registerA
                 // Only constants for other registers may sit between the move and the test (48.0.2
-                // sets two there, 48.2.1 the 1 it compares with), so the lifted mode is what the test reads.
+                // sets two there, 48.2.3 the 1 it compares with), so the lifted mode is what the test reads.
                 val testIndex = (modeRead + 1 until instructions.size).first { instructions[it].opcode != Opcode.CONST_4 }
                 val constants = instructions.subList(modeRead + 1, testIndex)
                 assertTrue(
@@ -180,7 +180,7 @@ class CommentSheetHeightAnchorsTest {
     }
 
     /**
-     * The S22 on 48.2.1 (pass g): with the switch on, the sheet's top went up to the status bar
+     * The S22 on 48.2.3 (pass g): with the switch on, the sheet's top went up to the status bar
      * while the list still ended about 1470 and the comment box sat at 1496 to 1620 over a blank
      * strip, and a switch set in settings only showed after a restart. Each panel sizing that reads
      * the mode now has its header anchor flag read set while the sheet is sized here, so the list

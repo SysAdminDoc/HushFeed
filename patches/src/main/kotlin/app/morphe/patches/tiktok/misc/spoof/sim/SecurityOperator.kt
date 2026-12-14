@@ -29,7 +29,7 @@ private fun Instruction.stringConstant() = getReference<StringReference>()?.stri
 
 /**
  * Whether [reference] reads the phone's network code: TelephonyManager's own getter, or one of
- * TikTok's static privacy wrappers around it (`LX/0BQF;->LLII` on 48.2.1), which takes the manager
+ * TikTok's static privacy wrappers around it (`LX/03Ir;->LLII` on 48.2.3), which takes the manager
  * first and whose body calls that getter.
  */
 private fun readsNetworkOperator(reference: MethodReference, classOf: (String) -> ClassDef?): Boolean {
@@ -59,7 +59,7 @@ private fun networkOperatorRead(instructions: List<Instruction>, classOf: (Strin
     }.singleOrNull()
 
 /**
- * The shape of the security SDK's network code collector (`Lcs/bd/o/h1;->LIZ` on 48.2.1): it takes
+ * The shape of the security SDK's network code collector (`Lcs/bd/o/h1;->LIZ` on 48.2.3): it takes
  * a long, a String and an Object and answers an Object, asks the context for the "phone" service,
  * reads the network code once and hands it back as "MCC/MNC".
  */

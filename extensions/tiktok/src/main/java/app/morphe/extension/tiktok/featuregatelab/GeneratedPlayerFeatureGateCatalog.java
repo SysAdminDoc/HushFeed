@@ -7,7 +7,7 @@
 package app.morphe.extension.tiktok.featuregatelab;
 
 /**
- * Generated from TikTok 48.2.1 (version code 2024802010), from the player setting registry.
+ * Generated from TikTok 48.2.3 (version code 2024802030), from the player setting registry.
  * The rows every build has are stored once; each build's other rows follow, in
  * GeneratedGateCatalogBuilds.BUILDS order, and a build's rows are the shared ones then its own.
  * Do not edit: ./gradlew :patches:generateGateCatalog writes it again.

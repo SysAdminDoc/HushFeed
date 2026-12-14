@@ -26,6 +26,8 @@ private const val COPY_ON_WRITE = "Ljava/util/concurrent/CopyOnWriteArrayList;"
 private const val TOP_TAB_SCENE = "scene_get_top_tab"
 private const val BOTTOM_TAB_SCENE = "scene_get_bottom_tab"
 private val LIST_QUESTIONS = setOf("isEmpty", "size")
+// A build whose dex holds more than 65536 strings loads the later ones with const-string/jumbo.
+private val STRING_LOADS = setOf(Opcode.CONST_STRING, Opcode.CONST_STRING_JUMBO)
 
 /**
  * Whether the method is a tab list getter for [scene]: fill the tabs, hand back the list.
@@ -97,7 +99,7 @@ private fun Method.isOnlyTabModelList(classDef: ClassDef, scene: String) =
         classDef.methods.count { it.isTabModelList(classDef, scene) } == 1
 
 /**
- * The bottom tab icon's badge setters. The icon class is renamed on every build (`LX/15j2;` on
+ * The bottom tab icon's badge setters. The icon class is renamed on every build (`LX/151b;` on
  * 46.2.3, `LX/066P;` on 47.0.3), but its setters keep their names, and each is the one method of
  * that name and shape in the app. Every show of the red count (Inbox) or the dot (Profile) goes
  * through them; the callers that fetch the views themselves animate them and write no visibility.
@@ -492,8 +494,8 @@ internal fun Method.backPress(): BackPress? {
         val event = instructions.getOrNull(i - 2) ?: return@firstOrNull false
         post.definingClass == definingClass && post.returnType == "V" &&
             post.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Object;", "Ljava/lang/String;") &&
-            home.opcode == Opcode.CONST_STRING && home.getReference<StringReference>()?.string == "HOME" &&
-            event.opcode == Opcode.CONST_STRING && event.getReference<StringReference>()?.string == "performClickTab" &&
+            home.opcode in STRING_LOADS && home.getReference<StringReference>()?.string == "HOME" &&
+            event.opcode in STRING_LOADS && event.getReference<StringReference>()?.string == "performClickTab" &&
             (instructions[i] as FiveRegisterInstruction).let {
                 it.registerD == (home as OneRegisterInstruction).registerA && it.registerE == (event as OneRegisterInstruction).registerA
             }

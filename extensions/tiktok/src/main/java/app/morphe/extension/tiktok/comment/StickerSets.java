@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
  * the curated sets section, the rest to the sticker sets section. Between them they hold the sets
  * you made, the ones you added from other people, and the ones TikTok puts there itself. A set's
  * page greys out Add and Remove for a set that you didn't add and nobody made, which is how
- * TikTok's own sets stay on the panel. On TikTok 48.2.1 those come in the sticker sets half, so
+ * TikTok's own sets stay on the panel. On TikTok 48.2.3 those come in the sticker sets half, so
  * the patch hands the whole list here before the split, and with the switch on those sets are
  * left out of both sections. Nothing goes to TikTok, so the sets are back the next time the panel
  * opens with the switch off.

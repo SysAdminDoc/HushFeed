@@ -62,7 +62,7 @@ class StickerCreatorPatchTest {
             val bridges = stickerCreatorBridges(calls)
             assertEquals(apk, lines.keys, bridges.map { it.name }.toSet())
             for (bridge in bridges) {
-                // One more null on 48.2.1, whose save takes another String.
+                // One more null on 48.2.3, whose save takes another String.
                 val extra = if (bridge.name == "saveSticker") calls.save.trailingStrings else 0
                 assertEquals("$apk: ${bridge.name} keeps every line", lines.getValue(bridge.name) + extra, bridge.implementation!!.instructions.count())
                 assertEquals("$apk: ${bridge.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(bridge))

@@ -126,7 +126,7 @@ public final class TapConfirmation {
     static final String HELD_REPOST = "held repost";
 
     /**
-     * A hold on the feed's Like that TikTok answers with a repost (#642). On 48.2.1 TikTok likes
+     * A hold on the feed's Like that TikTok answers with a repost (#642). On 48.2.3 TikTok likes
      * the video and reposts it about half a second into the hold, with no panel and nothing to
      * release, so the hold asks the way the bar's Repost does: the first hold is stopped whole
      * and a second hold on the same heart within the window goes through. {@code video} is the

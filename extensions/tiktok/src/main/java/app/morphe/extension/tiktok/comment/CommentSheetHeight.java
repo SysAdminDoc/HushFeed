@@ -201,7 +201,7 @@ public final class CommentSheetHeight {
 
     /**
      * Injection point, on the sheet's mode as its sizing reads it. A mode of 0 or below sends the
-     * sheet to a fixed height that never asks for the tall one, and TikTok 48.2.1 opens the tall
+     * sheet to a fixed height that never asks for the tall one, and TikTok 48.2.3 opens the tall
      * sheet only at exactly 1, so with the switch on, or a height picked, every mode becomes 1.
      * Never throws.
      */
@@ -211,7 +211,7 @@ public final class CommentSheetHeight {
 
     /**
      * Injection point, on the header anchor flag the panel's sizing reads right after the mode
-     * (TikTok 48.2.1). Unless that flag is set, or TikTok's expand button experiment is on for the
+     * (TikTok 48.2.3). Unless that flag is set, or TikTok's expand button experiment is on for the
      * account, the panel keeps the list at a fixed 430 dp and only wraps around it. The sheet then
      * moved up to the height asked for while the list and the comment box kept their size, with
      * blank space under the box. With the sheet sized here the flag reads set, so the list fills

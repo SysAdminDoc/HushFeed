@@ -324,12 +324,12 @@ internal fun renamedPathCollisions(
  * (47.4.3 added two), and an older build's names there are an accent and see-through white
  * overlays, which the patch painted black until this was read off the fixture (AmoledPaletteTest
  * holds every fixture's block to its entry here). Only the declared build is listed, so a build
- * the bundle moves to needs its own entry read off its fixture. 48.2.1's sit at a2f to a2s, well
+ * the bundle moves to needs its own entry read off its fixture. 48.2.3's sit at a2f to a2s, well
  * short of 47.6.3's a3w to a49, so a shift by one would have painted other colors. The block's pure
  * black is a token of its own and stays.
  */
 internal val DARK_BACKGROUND_COLORS: Map<String, Set<String>> = linkedMapOf(
-    "48.2.1" to setOf("a2f", "a2h", "a2i", "a2k", "a2s"),
+    "48.2.3" to setOf("a2f", "a2h", "a2i", "a2k", "a2s"),
 )
 
 /** This build's background grays, or a refusal: a name carried over from another build is a guess. */
@@ -388,7 +388,7 @@ internal fun declaredVersions(): Set<String> =
  * another surface tier, which is why only a build whose names were read is patched.
  */
 internal val SURFACE_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.2.1" to setOf("ah_", "ch", "aj0", "aj6", "aj8", "cb", "ahc", "ah5", "ah6", "ah7", "aha", "ahb", "aj4", "aj2"),
+    "48.2.3" to setOf("ah_", "ch", "aj0", "aj6", "aj8", "cb", "ahc", "ah5", "ah6", "ah7", "aha", "ahb", "aj4", "aj2"),
 )
 
 /**
@@ -398,7 +398,7 @@ internal val SURFACE_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
  * up to [RAISED_SURFACE_CEILING]; every value they hold is a raised sheet gray, never text.
  */
 internal val RAISED_STYLE_ITEMS: Map<String, Set<String>> = linkedMapOf(
-    "48.2.1" to setOf("aj4"),
+    "48.2.3" to setOf("aj4"),
 )
 
 internal const val RAISED_SURFACE_CEILING = 0x50

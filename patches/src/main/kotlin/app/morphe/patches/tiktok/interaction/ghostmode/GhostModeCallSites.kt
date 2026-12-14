@@ -274,7 +274,7 @@ internal fun MutableMethod.skipReportAtCallSite(callIndex: Int, guard: String): 
  * call's registers so Ghost mode exclusions can let excluded accounts' reports through. Falls
  * back to the zero-argument guard when the reporter signature carries no String target id.
  *
- * <p>A story view hands over its first two Strings: 48.2.1's `reportStoryViewed` is
+ * <p>A story view hands over its first two Strings: 48.2.3's `reportStoryViewed` is
  * `(story_id, author_id)`, and `reportUserInteraction`'s second String is the viewer, whom the
  * extension never matches. A profile visit hands over up to three: `reportView` is
  * `(user_id, sec_user_id, scene)`.

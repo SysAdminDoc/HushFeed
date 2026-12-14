@@ -79,10 +79,11 @@ internal const val PHOTO_COMMENT_DIGG_ASSEM = "Lcom/ss/android/ugc/aweme/comment
 
 /**
  * A photo post's comment like. It doesn't keep the comment where the list's view does: it reads it
- * off the item the photo post's like component is bound to, before anything else happens. 48.2.1
+ * off the item the photo post's like component is bound to, before anything else happens. 48.1.3
  * folded the component's handler into one of TikTok's generated click listeners, a static method
  * that casts the listener's captured object to the component (LY/ACListenerS130S0100000_35_I1;
- * onClick$19), and dropped the second version (CommentInnerDiggAssemV2) 48.0.4 still had.
+ * onClick$19 then, LY/ACListenerS111S0100000_32_I1; onClick$38 on 48.2.3), and dropped the second
+ * version (CommentInnerDiggAssemV2) 48.0.4 still had.
  */
 internal object PhotoCommentLikeClickFingerprint : Fingerprint(
     returnType = "V",
@@ -154,7 +155,7 @@ internal fun Method.firstParameterRegister(): Int = implementation!!.registerCou
 /**
  * Asks with the comment the method has just read, before it has done anything else. p0 is what the
  * second tap has to come from: the like component on a build that keeps the handler there, the
- * generated listener that holds it on one that folds the handler into a static method (48.2.1).
+ * generated listener that holds it on one that folds the handler into a static method (48.1.3 on).
  */
 internal fun MutableMethod.hookAfterCommentRead() {
     val read = firstCommentRead()
@@ -205,19 +206,21 @@ private fun writes(instruction: com.android.tools.smali.dexlib2.iface.instructio
 }
 
 /**
- * #642: on 48.2.1 a hold on the feed's Like has TikTok like the video and repost it about half a
- * second in, with no panel and nothing to release. It happens in the Like button's long-click, the
- * method Disable the long press repost stops at its top. On the branch where TikTok reposts, the
- * long-click logs [HELD_LIKE_REPOST_LOG] and posts the repost right after; the other branch turns
- * the hold into a plain like and is left alone. The ask goes in front of that log, with the
- * button and the video the long-click read at its start, and a stopped hold answers true, which
- * says the press was handled, so letting go isn't turned into a tap that likes.
+ * #642: on 48.2.1 and 48.2.3 a hold on the feed's Like has TikTok like the video and repost it
+ * about half a second in, with no panel and nothing to release. It happens in the Like button's
+ * long-click, the method Disable the long press repost stops at its top. On the branch where
+ * TikTok reposts, the long-click logs [HELD_LIKE_REPOST_LOG] and posts the repost right after; the
+ * other branch turns the hold into a plain like and is left alone. The ask goes in front of that
+ * log, with the button and the video the long-click read at its start, and a stopped hold answers
+ * true, which says the press was handled, so letting go isn't turned into a tap that likes.
  */
 internal fun MutableMethod.hookHeldLikeRepost() {
     val patch = "Confirm interactions"
     val code = implementation!!.instructions.toList()
+    // 48.2.3 loads the log's name with const-string/jumbo; 48.2.1 used a plain const-string.
     val at = code.indexOfFirst {
-        it.opcode == Opcode.CONST_STRING && it.getReference<StringReference>()?.string == HELD_LIKE_REPOST_LOG
+        (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+            it.getReference<StringReference>()?.string == HELD_LIKE_REPOST_LOG
     }
     if (at < 0) throw PatchException("$patch: $definingClass->$name no longer logs the repost a held Like sends")
     val read = code.indexOfFirst {

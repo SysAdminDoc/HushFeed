@@ -21,17 +21,17 @@ class ProgressStoreTest {
     /** The names on one build: the holder, its Lazy and its record type. */
     private class Build(val holder: String, val lazy: String, val record: String)
 
-    private val v4623 = Build("LX/195L;", "LX/01tu;", "LX/0D1V;")
-    private val v4683 = Build("LX/0T6j;", "LX/015I;", "LX/0DSq;")
+    private val v4623 = Build("LX/1JGx;", "LX/01ty;", "LX/0L4H;")
+    private val v4683 = Build("LX/0TVQ;", "LX/0159;", "LX/0KAW;")
 
     @Test
     fun `the store is read off the put that ends the progress callback`() {
         val store = storeOf(v4623)
-        assertEquals("LX/195L;->LIZLLL:LX/01tu;", store.cache.smali())
-        assertEquals("LX/01tu;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
+        assertEquals("LX/1JGx;->LIZLLL:LX/01ty;", store.cache.smali())
+        assertEquals("LX/01ty;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
         assertEquals("invoke-interface", store.cacheValueInvoke)
-        assertEquals("LX/195L;->LJ:LX/0D1V;", store.lastRecord.smali())
-        assertEquals("LX/195L;->LJFF:Ljava/lang/String;", store.lastAid.smali())
+        assertEquals("LX/1JGx;->LJ:LX/0L4H;", store.lastRecord.smali())
+        assertEquals("LX/1JGx;->LJFF:Ljava/lang/String;", store.lastAid.smali())
     }
 
     @Test
@@ -39,10 +39,10 @@ class ProgressStoreTest {
         // 46.8.3, where every one of the three classes has another name and LX/0Lze; is a
         // class with no fields at all.
         val store = storeOf(v4683)
-        assertEquals("LX/0T6j;->LIZLLL:LX/015I;", store.cache.smali())
-        assertEquals("LX/015I;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
-        assertEquals("LX/0T6j;->LJ:LX/0DSq;", store.lastRecord.smali())
-        assertEquals("LX/0T6j;->LJFF:Ljava/lang/String;", store.lastAid.smali())
+        assertEquals("LX/0TVQ;->LIZLLL:LX/0159;", store.cache.smali())
+        assertEquals("LX/0159;->getValue()Ljava/lang/Object;", store.cacheValue.smali())
+        assertEquals("LX/0TVQ;->LJ:LX/0KAW;", store.lastRecord.smali())
+        assertEquals("LX/0TVQ;->LJFF:Ljava/lang/String;", store.lastAid.smali())
     }
 
     @Test

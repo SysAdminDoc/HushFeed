@@ -457,7 +457,7 @@ public class InboxTrayCellsTest {
     }
 
     /**
-     * #449: on 48.2.1 the viewer builds its own pages from the tray's items, past the mapping and
+     * #449: on 48.2.3 the viewer builds its own pages from the tray's items, past the mapping and
      * the model's list, so with the circles hidden the stories of accounts you don't follow were
      * still pages to swipe to. Its page list goes through the extension: every item its model
      * holds is asked, the ones never bound on screen too, and those stories leave the list.

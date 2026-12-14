@@ -133,7 +133,7 @@ public final class GhostMode {
     }
 
     /**
-     * Story view reporter with its story id and a second id: 48.2.1's reportStoryViewed sends the
+     * Story view reporter with its story id and a second id: 48.2.3's reportStoryViewed sends the
      * story's author_id there, so an excluded author is known even for a story whose ring was
      * never worked out. reportUserInteraction's second id is the viewer, which never matches.
      */

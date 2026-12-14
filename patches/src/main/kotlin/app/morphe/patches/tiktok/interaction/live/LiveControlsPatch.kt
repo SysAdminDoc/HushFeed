@@ -240,7 +240,7 @@ internal const val LIVE_PREVIEW_HIGHLIGHT_KEY = "live_preview_highlight_enable"
 /**
  * Whether a feed LIVE preview plays its highlight (#625): a clip TikTok's server picked from
  * earlier in the stream (LiveRoomStruct.aiLivePreviewHighlight), played with TikTok's highlight
- * label over it until the preview is opened. X.0Df6.LIZLLL on 48.2.1, a static that takes the
+ * label over it until the preview is opened. X.0IgZ.LIZLLL on 48.2.3, a static that takes the
  * preview's room and answers Pair(play, reasons). Its first check reads the
  * live_preview_highlight_enable experiment and adds "ab_miss" when that's off. The preview's
  * holder (bind and view model) copies the answer into its session item, which the highlight
@@ -1523,7 +1523,7 @@ private const val COLOR_SPAN = "Landroid/text/style/ForegroundColorSpan;"
 /**
  * The profile card's bio being shown (HeaderCell.LJIJJLI on 47.4.3, #159). A translated bio ends
  * in a "See original" link. Its ForegroundColorSpan gets the right color from the card's theme,
- * but the link also carries a replacement span (X.0bSk), which Android draws without color spans,
+ * but the link also carries a replacement span (X.0bh9), which Android draws without color spans,
  * in the view's own text color: the light theme's dark one, on the dark card.
  */
 internal object LiveProfileBioFingerprint : Fingerprint(
@@ -2315,7 +2315,7 @@ internal fun hookRoomStyles(method: MutableMethod): Int {
 
 /**
  * The static `(Context)V` helpers the room's [setTheme] hands the room itself to. 48.2.1 moved two
- * of the room's six color scheme styles out of setTheme into one, X.052E.LIZ(Context), which
+ * of the room's six color scheme styles out of setTheme into one, X.04Xw.LIZ(Context), which
  * applies them to the room's own theme, so its styles go through [hookRoomStyles] too. The
  * extension applies a style to any other theme exactly as TikTok would, so another caller of a
  * helper sees no change.
@@ -2786,7 +2786,7 @@ internal data class ViewerCountSite(
 
 /**
  * Every call in [widget] to a static (J)Ljava/lang/String; helper that isn't the JDK's, or only
- * those to [formatter] when given. That helper is the "K+", "M+" and "B+" abbreviator (X.0RSY.LIZJ
+ * those to [formatter] when given. That helper is the "K+", "M+" and "B+" abbreviator (X.0Rrb.LIZJ
  * on 47.0.3, X.0LDD on 47.1.3, X.0LDH on 47.1.4), renamed per build, so the shape is matched, not
  * the name. Throws if any such call has a shape the hook can't take: a site the patch skipped would
  * keep showing the rounded count with nothing to say so.

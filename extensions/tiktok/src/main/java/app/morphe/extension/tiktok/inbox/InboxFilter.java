@@ -75,20 +75,20 @@ import java.util.WeakHashMap;
  * </pre>
  */
 public final class InboxFilter {
-    private static final String[] LIST_IDS = {"48.2.1:mmp"};
-    private static final String[] SYSTEM_ROW_IDS = {"48.2.1:wfy"};
-    private static final String[] CHAT_ROW_IDS = {"48.2.1:xkm"};
+    private static final String[] LIST_IDS = {"48.2.3:mmn"};
+    private static final String[] SYSTEM_ROW_IDS = {"48.2.3:wfw"};
+    private static final String[] CHAT_ROW_IDS = {"48.2.3:xkk"};
     private static final String[] MESSAGE_REQUESTS_IDS = {"tv_request_unread_count"};
-    private static final String[] SAY_HI_ROW_IDS = {"48.2.1:q36"};
-    private static final String[] SYSTEM_ROW_TITLE_IDS = {"48.2.1:dcz"};
+    private static final String[] SAY_HI_ROW_IDS = {"48.2.3:q34"};
+    private static final String[] SYSTEM_ROW_TITLE_IDS = {"48.2.3:dcz"};
     private static final String[] USER_ROW_TITLE_IDS = {"user_name"};
-    private static final String[] STORIES_TITLE_IDS = {"48.2.1:yaf"};
-    private static final String[] SUGGESTED_HEADER_IDS = {"48.2.1:rjq"};
-    private static final String[] SUGGESTED_TITLE_IDS = {"48.2.1:vk4"};
-    private static final String[] SUGGESTED_REMOVE_IDS = {"48.2.1:hiz"};
-    private static final String[] HEADER_ADD_PEOPLE_IDS = {"48.2.1:h0v"};
-    private static final String[] HEADER_SEARCH_IDS = {"48.2.1:m7l"};
-    private static final String[] HEADER_ACTIVITY_STATUS_IDS = {"48.2.1:mky"};
+    private static final String[] STORIES_TITLE_IDS = {"48.2.3:yad"};
+    private static final String[] SUGGESTED_HEADER_IDS = {"48.2.3:rjo"};
+    private static final String[] SUGGESTED_TITLE_IDS = {"48.2.3:vk2"};
+    private static final String[] SUGGESTED_REMOVE_IDS = {"48.2.3:hix"};
+    private static final String[] HEADER_ADD_PEOPLE_IDS = {"48.2.3:h0t"};
+    private static final String[] HEADER_SEARCH_IDS = {"48.2.3:m7j"};
+    private static final String[] HEADER_ACTIVITY_STATUS_IDS = {"48.2.3:mkw"};
 
     /** One dismissal at a time, so bulk clearing does not hammer TikTok's API. */
     private static final long DISMISS_INTERVAL_MS = 300L;
@@ -440,7 +440,7 @@ public final class InboxFilter {
 
     /**
      * Called at the top of the full-screen story viewer's own page list, with the viewer (#449).
-     * On 48.2.1 it builds its pages from its model's items itself for most of the ways it opens,
+     * On 48.2.3 it builds its pages from its model's items itself for most of the ways it opens,
      * past {@link #dropStoryPage} and {@link #onStoryListRead}, so a story whose circle the tray
      * hid was still a page to swipe to. Every tray item the model holds is asked here, the ones
      * never bound on screen too. A viewer opened from a profile or a video holds no tray items,

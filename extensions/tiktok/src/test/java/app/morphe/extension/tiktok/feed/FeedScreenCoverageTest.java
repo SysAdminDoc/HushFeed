@@ -582,14 +582,14 @@ public class FeedScreenCoverageTest {
         int cellId = 0x7f0a1c01;
         Map<String, Integer> ids = new LinkedHashMap<>();
         ids.put("desc", 0x7f0a1c02);
-        ids.put("48.2.1:pmn", 0x7f0a1c03);
-        ids.put("48.2.1:mxr", 0x7f0a1c04);
-        ids.put("48.2.1:grr", 0x7f0a1c05);
+        ids.put("48.2.3:pml", 0x7f0a1c03);
+        ids.put("48.2.3:mxp", 0x7f0a1c04);
+        ids.put("48.2.3:grp", 0x7f0a1c05);
         Map<BooleanSetting, String> switches = new LinkedHashMap<>();
         switches.put(Settings.HIDE_FEED_CAPTION, "desc");
-        switches.put(Settings.HIDE_FEED_MUSIC, "48.2.1:pmn");
-        switches.put(Settings.HIDE_FEED_ACTION_BAR, "48.2.1:mxr");
-        switches.put(Settings.HIDE_FEED_SURVEYS, "48.2.1:grr");
+        switches.put(Settings.HIDE_FEED_MUSIC, "48.2.3:pml");
+        switches.put(Settings.HIDE_FEED_ACTION_BAR, "48.2.3:mxp");
+        switches.put(Settings.HIDE_FEED_SURVEYS, "48.2.3:grp");
         for (BooleanSetting setting : switches.keySet()) {
             Coverage coverage = TABLE.get(setting.key);
             assertNotNull(setting.key, coverage);

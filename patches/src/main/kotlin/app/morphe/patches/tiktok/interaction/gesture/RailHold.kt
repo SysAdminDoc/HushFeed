@@ -256,7 +256,7 @@ internal fun MutableMethod.giveFavoritesItsOwnHold() {
 }
 
 /**
- * Favorites' answer to whether a press is on its button (a01 on 48.2.1), the only (FF)Z method of
+ * Favorites' answer to whether a press is on its button (a01 on 48.2.3), the only (FF)Z method of
  * its assem. TikTok's hold check asks it, and so does the video's long-press panel. Signed out it
  * says no before it looks, so a hold on the button the hold save gives its own long press was
  * also held at the hold speed (#499).
@@ -365,7 +365,7 @@ internal fun likeHitTest(lookup: (String) -> ClassDef?): Method {
 /**
  * The index of the move of the hit test's first answer, its own class's static yes-or-no call that
  * takes nothing: whether a hold on Like does anything on this account (VideoDiggAssem.du on
- * 48.2.1, the held-Like repost's gates). Its long press asks the same call. Refused when the call
+ * 48.2.3, the held-Like repost's gates). Its long press asks the same call. Refused when the call
  * isn't the hit test's first, or a jump lands right after it, where the hook goes.
  */
 internal fun Method.likeHoldGateAnswer(): Int {

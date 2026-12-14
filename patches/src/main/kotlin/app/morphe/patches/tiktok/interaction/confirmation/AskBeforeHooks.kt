@@ -27,7 +27,7 @@ private const val FUNCTION2 = "Lkotlin/jvm/functions/Function2;"
 /**
  * TikTok's Not interested in a video's share and long press menu (#639): the click of the menu
  * action whose key is "dislike" and which holds the video. TikTok's other two dislike actions, a
- * comment's and one for another kind of item, hold no video. On 48.2.1 the click takes the package
+ * comment's and one for another kind of item, hold no video. On 48.2.3 the click takes the package
  * first, reads the menu's secondary actions flag and logs the share panel as where it came from;
  * the action's other two package-first methods are a default dispatch and an empty one.
  */
@@ -66,7 +66,7 @@ internal object RelationRequestFingerprint : Fingerprint(
 
 /**
  * The request behind the Follow button on an account's profile, which follows and unfollows alike
- * (#639). On 48.2.1 the profile's Following button opens TikTok's sheet (Customize name and
+ * (#639). On 48.2.3 the profile's Following button opens TikTok's sheet (Customize name and
  * Unfollow), and that sheet's Unfollow row sends this request at once, through the profile's
  * social interaction ability. TikTok's own Unfollow confirm sheets, the button's plain tap and the
  * follow after a sign-in come here too. It reads the account's follow status, works out the next

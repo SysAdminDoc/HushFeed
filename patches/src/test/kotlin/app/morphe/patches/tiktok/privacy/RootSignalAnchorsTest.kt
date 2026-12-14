@@ -44,13 +44,13 @@ class RootSignalAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val found = find(apk)
             val expected = mapOf(
-                RootSignal.STATUS to "classes2.dex:LX/0470;->LJJI()Z",
-                RootSignal.PACKAGES to "classes25.dex:LX/0pnR;->LJ(Landroid/content/Context;)$MAP",
-                RootSignal.PATHS to "classes25.dex:LX/0pnR;->LJFF()$MAP",
-                RootSignal.WHICH_SU to "classes25.dex:LX/0pnR;->LJIILIIL()$MAP",
-                RootSignal.SU_COMMAND to "classes25.dex:LX/0pnR;->LJI()$MAP",
+                RootSignal.STATUS to "classes4.dex:LX/06ZQ;->LJJI()Z",
+                RootSignal.PACKAGES to "classes25.dex:LX/0q3N;->LJ(Landroid/content/Context;)$MAP",
+                RootSignal.PATHS to "classes25.dex:LX/0q3N;->LJFF()$MAP",
+                RootSignal.WHICH_SU to "classes25.dex:LX/0q3N;->LJIILIIL()$MAP",
+                RootSignal.SU_COMMAND to "classes25.dex:LX/0q3N;->LJI()$MAP",
             )
-            assertEquals("48.2.1", Fixtures.versionOf(apk))
+            assertEquals("48.2.3", Fixtures.versionOf(apk))
             assertEquals(expected, found.targets.mapValues { (_, target) -> "${target.dex}:${signature(target.method)}" })
             assertEquals(1, found.targets.filterKeys { it != RootSignal.STATUS }.values.map { it.owner.type }.toSet().size)
             for ((signal, target) in found.targets) {
@@ -144,7 +144,7 @@ class RootSignalAnchorsTest {
         Fixtures.forEachDeclared { apk ->
             val found = find(apk)
             val code = found.collector.implementation!!.instructions.toList()
-            assertEquals("LX/0GVL;->LIZ(${STRING}Lkotlin/jvm/functions/Function1;)LX/0y6u;", signature(found.collector))
+            assertEquals("LX/0Hew;->LIZ(${STRING}Lkotlin/jvm/functions/Function1;)LX/12dr;", signature(found.collector))
             for ((key, signal) in mapOf("root_packages" to RootSignal.PACKAGES, "root_paths" to RootSignal.PATHS,
                 "which_su" to RootSignal.WHICH_SU, "su_command" to RootSignal.SU_COMMAND, "is_root" to RootSignal.STATUS)) {
                 assertTrue(strings(found.collector).contains(key))

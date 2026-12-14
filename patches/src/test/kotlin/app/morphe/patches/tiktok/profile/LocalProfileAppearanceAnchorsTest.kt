@@ -144,7 +144,7 @@ class LocalProfileAppearanceAnchorsTest {
     }
 
     /**
-     * #549: with no name set, the bind hands the measured header (48.2.1 `LJJZZIII`) TikTok's own badge
+     * #549: with no name set, the bind hands the measured header (48.2.3 `LJJZZIII`) TikTok's own badge
      * straight from v6, so neither the local check nor the picked picture reached it. That one call
      * goes through the bridge, which selects the badge and marks the render the way the named header does.
      */
@@ -352,7 +352,7 @@ class LocalProfileAppearanceAnchorsTest {
             assertEquals(listOf(NICKNAME_OWNER to NICKNAME_RENDER, NICKNAME_OWNER to "LJJZZIII", NAVBAR_NICKNAME_OWNER to NAVBAR_RENDER,
                 LEGACY_NICKNAME_OWNER to found.legacy.first.name), renderers.map { it.first.definingClass to it.first.name })
             // The header's plain and arrow layouts, the measured header's same two, the top bar's four
-            // arrow and alert layouts, and the older header's one blue badge. On 48.2.1 the measured header's
+            // arrow and alert layouts, and the older header's one blue badge. On 48.2.3 the measured header's
             // and the top bar's sites sit behind an out-of-line fallback that writes the span's register.
             assertEquals(listOf(2, 2, 4, 1), renderers.map { it.first.badgeSpanSites()?.size })
             for ((renderer, hook) in renderers) {
@@ -376,7 +376,7 @@ class LocalProfileAppearanceAnchorsTest {
                 for (site in sites) {
                     val call = stock[site].getReference<MethodReference>()!!
                     if (call.toString() == SET_SPAN) continue
-                    // 48.2.1's measured header sets it through a static wrapper R8 outlined, which only sets the span.
+                    // 48.2.3's measured header sets it through a static wrapper R8 outlined, which only sets the span.
                     assertEquals(Opcode.INVOKE_STATIC, stock[site].opcode)
                     val wrapper = found.classes.getValue(call.definingClass).methods.single { it.name == call.name &&
                         it.parameterTypes.map(CharSequence::toString) == call.parameterTypes.map(CharSequence::toString) }
@@ -428,7 +428,7 @@ class LocalProfileAppearanceAnchorsTest {
             val moved = MutableMethod(header).apply { replaceInstruction(resource, "iput v${first + 1}, v$icon, $BADGE_ICON->LIZ:I") }
             assertNull(moved.badgeSpanSites())
             // The measured header copies its Integer badge into another register before unboxing it
-            // (48.2.1); a copy of the next parameter instead is not the badge.
+            // (48.2.3); a copy of the next parameter instead is not the badge.
             val measuredCode = measured.implementation!!.instructions.toList()
             val integer = measured.implementation!!.registerCount - measured.parameterTypes.size
             val copy = measuredCode.indices.firstOrNull { at -> measuredCode[at].opcode == Opcode.MOVE_OBJECT_FROM16 &&
@@ -738,7 +738,7 @@ class LocalProfileAppearanceAnchorsTest {
             val nullable = render.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }.single { ref ->
                 ref.definingClass == NICKNAME_OWNER && ref.parameterTypes.map(CharSequence::toString) == listOf(INTEGER, STRING, "I", "Z") }
             val nullableRender = owner.methods.single { it.name == nullable.name && it.parameterTypes == nullable.parameterTypes }
-            // The null check is on the Integer itself, or (48.2.1) on the register it's copied into first.
+            // The null check is on the Integer itself, or (48.2.3) on the register it's copied into first.
             val nullableCode = nullableRender.implementation!!.instructions.toList()
             val integer = nullableRender.implementation!!.registerCount - 4
             val copies = nullableCode.filter { it.opcode in setOf(Opcode.MOVE_OBJECT, Opcode.MOVE_OBJECT_FROM16, Opcode.MOVE_OBJECT_16) &&

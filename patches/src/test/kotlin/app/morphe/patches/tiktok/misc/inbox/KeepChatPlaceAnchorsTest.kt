@@ -132,15 +132,15 @@ class KeepChatPlaceAnchorsTest {
 
     @Test
     fun `an event that already answers its name keeps it, and one answering another name stops the patch`() {
-        fun event(vararg methods: Method) = ImmutableClassDef("LX/0eZC;", AccessFlags.PUBLIC.value, "Ljava/lang/Object;",
-            listOf("LX/0GPF;"), null, null, null, methods.toList())
-        val named = chatEventNameMethod(ChatEventName("LX/0eZC;", "OnSendMessageEvent", true))
-        assertEquals(listOf(ChatEventName("LX/0eZC;", "OnSendMessageEvent", false)),
-            chatEventNames(patch, "LX/0GPF;", mapOf("OnSendMessageEvent" to event(named))))
-        assertEquals(listOf(ChatEventName("LX/0eZC;", "OnSendMessageEvent", true)),
-            chatEventNames(patch, "LX/0GPF;", mapOf("OnSendMessageEvent" to event())))
-        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0GPF;", mapOf("OnGetMessageEvent" to event(named))) }
-        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0GPG;", mapOf("OnSendMessageEvent" to event())) }
+        fun event(vararg methods: Method) = ImmutableClassDef("LX/0fIu;", AccessFlags.PUBLIC.value, "Ljava/lang/Object;",
+            listOf("LX/0M7F;"), null, null, null, methods.toList())
+        val named = chatEventNameMethod(ChatEventName("LX/0fIu;", "OnSendMessageEvent", true))
+        assertEquals(listOf(ChatEventName("LX/0fIu;", "OnSendMessageEvent", false)),
+            chatEventNames(patch, "LX/0M7F;", mapOf("OnSendMessageEvent" to event(named))))
+        assertEquals(listOf(ChatEventName("LX/0fIu;", "OnSendMessageEvent", true)),
+            chatEventNames(patch, "LX/0M7F;", mapOf("OnSendMessageEvent" to event())))
+        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0M7F;", mapOf("OnGetMessageEvent" to event(named))) }
+        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0M7G;", mapOf("OnSendMessageEvent" to event())) }
     }
 
     private fun checkHook(version: String, native: Method, hook: ChatScrollHook) {
@@ -200,7 +200,7 @@ class KeepChatPlaceAnchorsTest {
         )
     }
 
-    private val DECIDER = ImmutableMethodReference("LX/0GQv;", "LIZ", listOf("LX/0GPF;", "Ljava/util/List;", "LX/0YGA;", "Z"), "Z")
+    private val DECIDER = ImmutableMethodReference("LX/0M8v;", "LIZ", listOf("LX/0M7F;", "Ljava/util/List;", "LX/0fcQ;", "Z"), "Z")
 
     private fun decide(reference: MethodReference = DECIDER) = ImmutableInstruction35c(Opcode.INVOKE_INTERFACE, 5, 2, 7, 5, 1, 0, reference)
 
@@ -213,7 +213,7 @@ class KeepChatPlaceAnchorsTest {
 
     /** The ability's list change handler cut down, as 48.0.2 has it: eight registers, the event in p1 (v7). */
     private fun accept(vararg code: Instruction): Method = ImmutableMethod(
-        SUBMIT_LIST_ABILITY, "LJIILL", listOf(ImmutableMethodParameter("LX/0GPF;", null, null)), "V",
+        SUBMIT_LIST_ABILITY, "LJIILL", listOf(ImmutableMethodParameter("LX/0M7F;", null, null)), "V",
         AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, null, null,
         ImmutableMethodImplementation(8, code.toList(), null, null),
     )

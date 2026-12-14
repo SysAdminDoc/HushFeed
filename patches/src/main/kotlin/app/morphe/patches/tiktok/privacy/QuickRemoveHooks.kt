@@ -30,7 +30,7 @@ private const val VIEW = "Landroid/view/View;"
  * The Reposts tab's cell tap (#401): a click lambda holding the cell and its row, which reads the
  * row's video straight from the row it holds and opens it, logging "click". The other clicks on a
  * Reposts cell (its note and the note's guide bubble) get the row from the cell. Up to 48.1.3 R8
- * merged the lambda into a static `onClick$N(lambda, View)` with untyped fields; 48.2.1 keeps it
+ * merged the lambda into a static `onClick$N(lambda, View)` with untyped fields; 48.2.3 keeps it
  * a listener class of its own, whose `onClick(View)` reads typed fields. Either way p0 is the
  * lambda and p1 the view.
  */
@@ -74,7 +74,7 @@ private fun Method.callsNamed(name: String) =
 
 /**
  * The cell, read from a field of the lambda and cast to [REPOST_LIST_CELL] (or read from a field
- * of that type, 48.2.1), whose view model getter follows; and the row, read from another field of
+ * of that type, 48.2.3), whose view model getter follows; and the row, read from another field of
  * the lambda, cast or typed, and its video read. Null when the method has another shape.
  */
 internal fun repostTapParts(method: Method): RepostTapParts? {
@@ -88,7 +88,7 @@ internal fun repostTapParts(method: Method): RepostTapParts? {
     var video: FieldReference? = null
     for (index in 0 until code.size - 1) {
         val instruction = code[index]
-        // A field of the lambda's own, cast to the type it holds, or (48.2.1) declared as that type.
+        // A field of the lambda's own, cast to the type it holds, or (48.2.3) declared as that type.
         val (field, type) = when (instruction.opcode) {
             Opcode.CHECK_CAST -> (ownField(index - 1) ?: continue) to (instruction.getReference<TypeReference>()?.type ?: continue)
             Opcode.IGET_OBJECT -> (ownField(index) ?: continue).let { it to it.type }

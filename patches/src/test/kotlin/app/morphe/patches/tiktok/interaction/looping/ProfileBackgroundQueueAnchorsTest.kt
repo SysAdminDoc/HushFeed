@@ -167,7 +167,8 @@ class ProfileBackgroundQueueAnchorsTest {
     @Test
     fun `the player's play takes the off-screen surface hook`() {
         Fixtures.forEachDeclared { apk ->
-            val plays = classes(apk).flatMap { it.methods }.filter {
+            val all = classes(apk)
+            val plays = all.flatMap { it.methods }.filter {
                 it.returnType == "V" && it.holds(RADIO_MODE) && it.holds(BORN_TIME) &&
                     it.parameterTypes.size == 3 &&
                     it.parameterTypes.drop(1).map(CharSequence::toString) == listOf("Ljava/lang/String;", "Ljava/util/Map;")
@@ -177,8 +178,14 @@ class ProfileBackgroundQueueAnchorsTest {
             val engine = play.playEngine()
             assertNotNull("the play no longer reads its engine before \"$RADIO_MODE\"", engine)
             val original = play.implementation!!.instructions.toList()
+            fun MethodReference.startsEngine() = name == "play" && parameterTypes.isEmpty()
+            // 48.2.3 starts the engine through a setter of its own class (X.03tI.LLJLLL(Z)V: set a
+            // flag, then play()), where 48.2.1 set the flag and called play() in the play itself.
+            fun MethodReference.wrapsStart() = definingClass == engine?.type && all.single { it.type == definingClass }
+                .methods.singleOrNull { it.name == name && it.parameterTypes.map(CharSequence::toString) == parameterTypes.map(CharSequence::toString) }
+                ?.implementation?.instructions?.any { it.getReference<MethodReference>()?.startsEngine() == true } == true
             assertTrue("the play never calls the engine's play()", original.any {
-                it.getReference<MethodReference>()?.let { call -> call.name == "play" && call.parameterTypes.isEmpty() } == true
+                it.getReference<MethodReference>()?.let { call -> call.startsEngine() || call.wrapsStart() } == true
             })
             val addresses = original.runningFold(0) { address, instruction -> address + instruction.codeUnits }
             val intoTop = original.indices.filter {

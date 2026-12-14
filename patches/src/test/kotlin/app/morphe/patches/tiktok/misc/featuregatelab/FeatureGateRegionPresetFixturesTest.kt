@@ -21,12 +21,12 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * The native readers behind the scrolling comments and several-photos presets on TikTok 48.2.1
+ * The native readers behind the scrolling comments and several-photos presets on TikTok 48.2.3
  * (#98): which key each reads, through which AB read, and which values turn the feature on.
  */
 class FeatureGateRegionPresetFixturesTest {
     private val app by lazy {
-        val container = Fixtures.dexContainer(Fixtures.apkOf("48.2.1"), Opcodes.getDefault())
+        val container = Fixtures.dexContainer(Fixtures.apkOf("48.2.3"), Opcodes.getDefault())
         val owners = setOf(
             DANMAKU_READ, DANMAKU_HOLDER, DANMAKU_MASTER, LANDSCAPE_READ, DANMAKU_SERVICE, AWEME,
             PHOTOS_READ, PHOTOS_GATE, PHOTO_COUNT, PUBLISH, KEYBOARD, TAB_READ, AB_READS, AB_CALLBACK,
@@ -45,7 +45,7 @@ class FeatureGateRegionPresetFixturesTest {
 
         val holder = method(DANMAKU_HOLDER, "<clinit>")
         assertTrue("the holder's lazy group and master", holder.created().containsAll(listOf(DANMAKU_READ, DANMAKU_MASTER)))
-        assertEquals("the master is read back as a boolean", listOf("$DANMAKU_HOLDER->LIZLLL:LX/02z5;"),
+        assertEquals("the master is read back as a boolean", listOf("$DANMAKU_HOLDER->LIZLLL:LX/02zH;"),
             method(DANMAKU_HOLDER, "LIZIZ").fields())
         assertEquals("the service asks the master", "$DANMAKU_HOLDER->LIZIZ()Z",
             method(DANMAKU_SERVICE, "LJFF").calls().single().toString())
@@ -78,8 +78,8 @@ class FeatureGateRegionPresetFixturesTest {
         for (master in listOf(false, true)) for (value in -1..3) {
             assertEquals("master=$master value=$value", master && value == 1, run(read) { call, _ ->
                 when (call.toString()) {
-                    "LX/05XH;->LJFF()Z" -> if (master) 1 else 0
-                    "Lyu4/m;->LJIILLIIL()Lyu4/m;" -> Any()
+                    "LX/08dB;->LJFF()Z" -> if (master) 1 else 0
+                    "Lzu4/m;->LJIIIZ()Lzu4/m;" -> Any()
                     AB_INT_READ -> value
                     "Ljava/lang/Boolean;->valueOf(Z)Ljava/lang/Boolean;" -> null
                     else -> error("Unexpected call: $call")
@@ -108,14 +108,14 @@ class FeatureGateRegionPresetFixturesTest {
         for (group in -1..4) {
             assertEquals("group $group", group == 2, run(gate) { call, _ ->
                 when (call.toString()) {
-                    "LX/02z5;->getValue()Ljava/lang/Object;" -> group
+                    "LX/02zH;->getValue()Ljava/lang/Object;" -> group
                     "Ljava/lang/Number;->intValue()I" -> group
                     else -> error("Unexpected call: $call")
                 }
             })
         }
-        // 48.2.1 names 47.7.3's iJ zu (48.1.3's Ct, 48.0.4's Fs, 48.0.2's Hs, 47.9.3's Sr), the same signature and the same first read.
-        for ((owner, name) in listOf(KEYBOARD to "zu", KEYBOARD to "onViewCreated")) {
+        // 48.2.3 names 47.7.3's iJ wu (48.2.1's zu, 48.1.3's Ct, 48.0.4's Fs, 48.0.2's Hs, 47.9.3's Sr), the same signature and the same first read.
+        for ((owner, name) in listOf(KEYBOARD to "wu", KEYBOARD to "onViewCreated")) {
             assertTrue("$owner $name reads the gate", reads(owner, name, "$PHOTOS_GATE->LIZ()Z"))
         }
         // Publishing (47.7.3's x53, 48.0.2's qa3, 48.0.4's ra3, 48.1.3's zb3, now cb3) asks a helper that takes the photo
@@ -138,8 +138,8 @@ class FeatureGateRegionPresetFixturesTest {
         }
 
         // The tag is mounted only when TikTok's visual search part is there and both gates pass.
-        // 48.1.3's Qs, now nt(VideoItemParams)Z.
-        val trigger = method(TAG_TRIGGER, "nt")
+        // 48.1.3's Qs, 48.2.1's nt, now lt(VideoItemParams)Z.
+        val trigger = method(TAG_TRIGGER, "lt")
         for (loaded in listOf(false, true)) for (feedTag in listOf(false, true)) for (vision in listOf(false, true)) {
             assertEquals("loaded=$loaded feedTag=$feedTag vision=$vision", loaded && feedTag && vision,
                 run(trigger) { call, _ ->
@@ -157,7 +157,7 @@ class FeatureGateRegionPresetFixturesTest {
         for (value in -1..3) {
             assertEquals("enable_vision_search=$value", value == 1, run(vision) { call, args ->
                 when (call.toString()) {
-                    "LX/02z5;->getValue()Ljava/lang/Object;" -> value
+                    "LX/02zH;->getValue()Ljava/lang/Object;" -> value
                     "Ljava/lang/Number;->intValue()I" -> args.single()
                     else -> error("Unexpected call: $call")
                 }
@@ -178,9 +178,9 @@ class FeatureGateRegionPresetFixturesTest {
             }
             assertEquals("feedTag=$feedTag blocked=$blocked after=$after crowd=$crowd", expected, run(gate, field) { call, args ->
                 when (call.toString()) {
-                    "LX/02z5;->getValue()Ljava/lang/Object;" -> when (args.single()) {
-                        "$FEED_TAG_GATE->LIZ:LX/02z5;" -> feedTag
-                        "$AFTER_BLOCK_HOLDER->LIZ:LX/02z5;" -> after
+                    "LX/02zH;->getValue()Ljava/lang/Object;" -> when (args.single()) {
+                        "$FEED_TAG_GATE->LIZ:LX/02zH;" -> feedTag
+                        "$AFTER_BLOCK_HOLDER->LIZ:LX/02zH;" -> after
                         else -> error("Unexpected lazy: ${args.single()}")
                     }
                     "Ljava/lang/Number;->intValue()I" -> args.single()
@@ -189,7 +189,7 @@ class FeatureGateRegionPresetFixturesTest {
                     "$SERVICES->getService(Ljava/lang/Class;)Ljava/lang/Object;" -> Any()
                     "Lcom/ss/android/ugc/aweme/spi/IHomePageService;->LIZIZ()Z" -> blocked.toInt()
                     "Ljava/lang/Object;->getClass()Ljava/lang/Class;" -> Any()
-                    "LX/061f;->LIZ()$CROWD" -> if (crowd == null) null else Any()
+                    "LX/09Ch;->LIZ()$CROWD" -> if (crowd == null) null else Any()
                     else -> error("Unexpected call: $call")
                 }
             })
@@ -203,15 +203,16 @@ class FeatureGateRegionPresetFixturesTest {
         assertTrue("read as a TabConfig", read.implementation!!.instructions.any {
             it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == TAB_CONFIG
         })
-        assertEquals("$AB_READS->LJJIIJ(ZLjava/lang/String;ILjava/lang/Class;Ljava/lang/Object;I)Ljava/lang/Object;",
+        assertEquals("$AB_READS->LJIJJLI(ZLjava/lang/String;ILjava/lang/Class;Ljava/lang/Object;I)Ljava/lang/Object;",
             read.calls().single { it.returnType == "Ljava/lang/Object;" }.toString())
         // That read's callback goes on to the App AB class's (String, boolean, boolean, Class, int)
-        // getter, the shape FeatureGateLabPatch hooks for OBJECT rules.
-        assertTrue("the callback reads through LJJIFFI", app.getValue(AB_CALLBACK).methods.any { callback ->
+        // getter, the shape FeatureGateLabPatch hooks for OBJECT rules. 48.2.3 dropped the int the
+        // twin's object read took before the Class (48.2.1's LJJIFFI), along with its timing.
+        assertTrue("the callback reads through LJIJ", app.getValue(AB_CALLBACK).methods.any { callback ->
             callback.implementation?.let { callback.calls() }.orEmpty()
-                .any { it.toString() == "$AB_READS->LJJIFFI(ZLjava/lang/String;ILjava/lang/Class;I)Ljava/lang/Object;" }
+                .any { it.toString() == "$AB_READS->LJIJ(ZLjava/lang/String;Ljava/lang/Class;I)Ljava/lang/Object;" }
         })
-        val typed = method(AB_READS, "LJJIFFI").calls().filter { it.returnType == "Ljava/lang/Object;" }
+        val typed = method(AB_READS, "LJIJ").calls().filter { it.returnType == "Ljava/lang/Object;" }
             .distinctBy { it.toString() }.single()
         assertEquals(listOf("Ljava/lang/String;", "Z", "Z", "Ljava/lang/Class;", "I"),
             typed.parameterTypes.map { it.toString() })
@@ -319,31 +320,31 @@ class FeatureGateRegionPresetFixturesTest {
     }
 
     private companion object {
-        const val AB_INT_READ = "Lyu4/m;->LJIJ(IILjava/lang/String;Z)I"
-        const val DANMAKU_READ = "LX/0GLC;"
-        const val DANMAKU_HOLDER = "LX/0GLA;"
-        const val DANMAKU_MASTER = "LX/0GLF;"
-        const val LANDSCAPE_READ = "LX/1Dij;"
+        const val AB_INT_READ = "Lzu4/m;->LJIIJJI(IILjava/lang/String;Z)I"
+        const val DANMAKU_READ = "LX/0GCP;"
+        const val DANMAKU_HOLDER = "LX/0GCO;"
+        const val DANMAKU_MASTER = "LX/0GCT;"
+        const val LANDSCAPE_READ = "LX/1Bge;"
         const val LANDSCAPE_METHOD = "invoke"
         const val DANMAKU_SERVICE = "Lcom/ss/android/ugc/aweme/service/DanmakuServiceImpl;"
         const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
-        const val PHOTOS_READ = "LX/0NCM;"
-        const val PHOTOS_GATE = "LX/0NCL;"
-        const val PHOTO_COUNT = "LX/1FFz;"
+        const val PHOTOS_READ = "LX/0OAg;"
+        const val PHOTOS_GATE = "LX/0OAf;"
+        const val PHOTO_COUNT = "LX/1A44;"
         const val PUBLISH = "Lcom/ss/android/ugc/aweme/commentv2/commentlist/viewmodel/CommentPublishViewModel;"
         const val KEYBOARD = "Lcom/ss/android/ugc/aweme/comment/keyboard/keyboardv2/refactor/PortraitInputKeyboard;"
-        const val TAB_READ = "LX/0804;"
+        const val TAB_READ = "LX/04Fu;"
         const val TAB_CONFIG = "Lcom/ss/android/ugc/aweme/experiment/TabConfig;"
-        const val AB_READS = "Lyu4/m;"
-        const val AB_CALLBACK = "LX/083M;"
+        const val AB_READS = "Lzu4/m;"
+        const val AB_CALLBACK = "LX/04te;"
         const val TAG_TRIGGER = "Lcom/ss/android/ugc/aweme/search/entry/visualsearch/ui/SearchVisualTagComponentTrigger;"
-        const val VISUAL_SEARCH_LOADED = "LX/06BL;"
-        const val FEED_TAG_GATE = "LX/05zj;"
-        const val FEED_TAG_READ = "LX/05zl;"
-        const val AFTER_BLOCK_HOLDER = "LX/0EI0;"
-        const val AFTER_BLOCK_READ = "LX/0EI1;"
-        const val VISION_GATE = "LX/05yZ;"
-        const val VISION_READ = "LX/05yb;"
+        const val VISUAL_SEARCH_LOADED = "LX/09Ml;"
+        const val FEED_TAG_GATE = "LX/0992;"
+        const val FEED_TAG_READ = "LX/0993;"
+        const val AFTER_BLOCK_HOLDER = "LX/0DyB;"
+        const val AFTER_BLOCK_READ = "LX/0E09;"
+        const val VISION_GATE = "LX/08vC;"
+        const val VISION_READ = "LX/08vE;"
         const val CROWD = "Lcom/ss/android/ugc/aweme/config/Crowd;"
         const val SERVICES = "Lcom/ss/android/ugc/aweme/framework/services/ServiceManager;"
     }

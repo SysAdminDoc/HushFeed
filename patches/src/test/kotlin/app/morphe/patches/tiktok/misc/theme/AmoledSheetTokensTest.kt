@@ -280,6 +280,6 @@ class AmoledSheetTokensTest {
 
     private companion object {
         /** The oval behind the comments' close X, per build: drawable names move with every build. */
-        val CLOSE_BUTTON_OVAL = mapOf("48.2.1" to "ak2")
+        val CLOSE_BUTTON_OVAL = mapOf("48.2.3" to "ak2")
     }
 }

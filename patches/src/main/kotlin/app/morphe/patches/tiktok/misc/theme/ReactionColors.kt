@@ -36,12 +36,12 @@ internal class ReactionFiles(
 
 /**
  * The liked heart per build. On 48.0.2 the feed's like button (X.08uG) builds its liked state from
- * one of the raw icons or a drawable (`c2t` on 48.2.1), and plays one of the animations when tapped; the animations' red
+ * one of the raw icons or a drawable (`c2t` on 48.2.3), and plays one of the animations when tapped; the animations' red
  * parts are the pictures and their own color arrays. ReactionColorsFixtureTest holds each declared
  * build's fixture to its entry here.
  */
 internal val LIKE_FILES: Map<String, ReactionFiles> = linkedMapOf(
-    "48.2.1" to ReactionFiles(
+    "48.2.3" to ReactionFiles(
         rawIcons = listOf(
             "icon_color_like_red_shadow",
             "icon_color_like_red_shadow_2",
@@ -65,12 +65,12 @@ internal val LIKE_FILES: Map<String, ReactionFiles> = linkedMapOf(
 
 /**
  * The saved bookmark per build. On 48.0.2 the feed's save button (X.091u) shows the yellow raw icon
- * or a drawable (`c05` on 48.2.1) through its helper (X.08fL), TikTok's icon table swaps in the `favoriate` raws for some
+ * or a drawable (`c05` on 48.2.3) through its helper (X.064M), TikTok's icon table swaps in the `favoriate` raws for some
  * experiment groups, and the fill animation draws `ic_bookmark_2.png`. The older button plays the
  * favorite animation.
  */
 internal val SAVE_FILES: Map<String, ReactionFiles> = linkedMapOf(
-    "48.2.1" to ReactionFiles(
+    "48.2.3" to ReactionFiles(
         rawIcons = listOf(
             "icon_color_bookmark_yellow_shadow",
             "icon_color_bookmark_yellow_shadow_alt_1",

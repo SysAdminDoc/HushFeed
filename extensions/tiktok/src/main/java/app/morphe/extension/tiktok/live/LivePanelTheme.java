@@ -69,7 +69,7 @@ public final class LivePanelTheme {
     static final String THEMED_FRAGMENT = "com.bytedance.android.live.design.resource.theme.LiveThemeAwareFragment";
     /**
      * The daily ranking. Its sheet is a fixed white rounded shape it sets on its root itself (dtp,
-     * dto, dtn and dtq on 48.2.1, solid #FFFFFF or a theme color), so it was left stock light until
+     * dto, dtn and dtq on 48.2.3, solid #FFFFFF or a theme color), so it was left stock light until
      * #159 came back for it (2026-12-12). It's a dark panel now: the white sheet goes black like
      * the guest panel's, found by its width, and its pages and lists take its dark context.
      */
@@ -156,7 +156,7 @@ public final class LivePanelTheme {
             "com.bytedance.android.live.liveinteract.multiguestv3.main.media.guest.previewv1.PreviewDialogFragment";
     /**
      * The "Block these keywords from your LIVEs?" prompt a LIVE shows after you flag comments
-     * (#362, 48.2.1): a sheet whose fill reads the dark theme, with a page inside it whose title,
+     * (#362, 48.2.3): a sheet whose fill reads the dark theme, with a page inside it whose title,
      * line under it, keyword chips and footer are fixed #161823 inks, so they read dark on black.
      * The chips sit on TikTok's white at 12%.
      */

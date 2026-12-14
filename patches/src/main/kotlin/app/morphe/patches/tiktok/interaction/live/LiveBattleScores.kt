@@ -40,7 +40,7 @@ internal const val HIGH_SCORE_CONTROL_CFG_DECODER =
 
 /**
  * Where the high score rule is read off the wire (_HighScoreControlCfg_ProtoDecoder.LIZLLL on
- * 48.2.1), for every battle message and response that carries one: the battle info, the battle
+ * 48.2.3), for every battle message and response that carries one: the battle info, the battle
  * message and the supporters' (LinkMicBattleArmiesMessage). The supporters list is a Lynx page
  * handed those decoded messages whole, and it reads normal_control_applied itself, so the rule is
  * cleared here, before anything reads it (#552). The only writer of the field in the app.
@@ -100,8 +100,8 @@ internal data class BattleFlag(val index: Int, val register: Int)
 private fun Method.code() = implementation?.instructions?.toList() ?: emptyList()
 
 /**
- * The type of the (capped, threshold) class the rule method builds with a (ZJ)V constructor. 48.2.1
- * builds it in a static helper the rule hands the rule to (X.1ADx.LJIIJ), so when the rule builds
+ * The type of the (capped, threshold) class the rule method builds with a (ZJ)V constructor. 48.2.3
+ * builds it in a static helper the rule hands the rule to (X.1EUt.LJIIJ), so when the rule builds
  * none itself, the static calls it makes with the rule as their first argument are read instead.
  */
 internal fun battleScoreCapType(rule: Method, resolve: (MethodReference) -> Method? = { null }): String {
@@ -260,7 +260,7 @@ internal const val ENIGMA_REVEAL_LINE = "updateScoreTextViewValue overall: isVal
 
 /**
  * The wire decoder of one host's side of a battle (_BattleUserArmies_ProtoDecoder.LIZLLL on
- * 48.2.1), real-named like the side itself. Every battle message that carries supporters' scores
+ * 48.2.3), real-named like the side itself. Every battle message that carries supporters' scores
  * decodes them through it, a team's side included.
  */
 internal object BattleUserArmiesDecodeFingerprint : Fingerprint(
@@ -270,7 +270,7 @@ internal object BattleUserArmiesDecodeFingerprint : Fingerprint(
     custom = { method, _ -> method.parameterTypes.size == 1 },
 )
 
-/** The wire decoder of one team's side of a team battle (_BattleTeamUserArmies_ProtoDecoder.LIZLLL on 48.2.1). */
+/** The wire decoder of one team's side of a team battle (_BattleTeamUserArmies_ProtoDecoder.LIZLLL on 48.2.3). */
 internal object BattleTeamUserArmiesDecodeFingerprint : Fingerprint(
     definingClass = "Lcom/bytedance/android/livesdkapi/depend/model/live/match/_BattleTeamUserArmies_ProtoDecoder;",
     returnType = BATTLE_TEAM_USER_ARMIES,
@@ -279,7 +279,7 @@ internal object BattleTeamUserArmiesDecodeFingerprint : Fingerprint(
 )
 
 /**
- * A co-host window's score update (X.19vn.r2 on 48.2.1), given the score and the hidden Enigma
+ * A co-host window's score update (X.1EGM.r2 on 48.2.3), given the score and the hidden Enigma
  * score. It writes TikTok's own log a line saying whether the hidden score may be revealed, whether
  * a periodic reveal runs and whether the viewer is an Enigma themselves.
  */

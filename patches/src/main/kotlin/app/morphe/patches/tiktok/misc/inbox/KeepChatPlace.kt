@@ -54,7 +54,8 @@ internal data class ChatEventName(val type: String, val name: String, val add: B
 /** The string a `getName()` written as a const-string and its return answers, or null. */
 internal fun Method.constantName(): String? {
     val code = implementation?.instructions?.toList() ?: return null
-    if (code.size != 2 || code[0].opcode != Opcode.CONST_STRING || code[1].opcode != Opcode.RETURN_OBJECT) return null
+    if (code.size != 2 || code[1].opcode != Opcode.RETURN_OBJECT) return null
+    if (code[0].opcode != Opcode.CONST_STRING && code[0].opcode != Opcode.CONST_STRING_JUMBO) return null
     return code[0].getReference<StringReference>()?.string
 }
 

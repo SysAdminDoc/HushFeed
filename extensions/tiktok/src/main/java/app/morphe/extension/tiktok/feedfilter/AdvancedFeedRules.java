@@ -288,7 +288,7 @@ public final class AdvancedFeedRules {
 
     /**
      * Hides posts from accounts younger than the reader's minimum (#687). A feed item's author
-     * carries no follower, following or post counts on 48.2.1 (they read 0 until the profile
+     * carries no follower, following or post counts on 48.2.3 (they read 0 until the profile
      * itself loads), so the one thing every item has is the account's id, whose top half is the
      * time TikTok made it. An id that carries no time (musical.ly's short ones) keeps the post.
      */

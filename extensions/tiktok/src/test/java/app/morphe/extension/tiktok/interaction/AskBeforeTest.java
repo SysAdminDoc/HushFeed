@@ -52,7 +52,7 @@ public class AskBeforeTest {
 
     /**
      * The Follow button on an account's profile, which holds no User and asks the profile page
-     * for it through one getter, the way TikTok 48.2.1's HeaderCTAFollowComponent does.
+     * for it through one getter, the way TikTok 48.2.3's HeaderCTAFollowComponent does.
      */
     public static final class ProfileFollowButton {
         private int followStatus = -1;

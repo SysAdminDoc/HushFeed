@@ -31,7 +31,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
  * itself uses are offered. Watch history is the webview address its Watch history chip opens,
  * Activity center the address its Settings and privacy row reads from TikTok's servers, Settings
  * and privacy its {@code aweme://setting} route, and Favorites its {@code aweme://favorite} route,
- * found in 48.2.1's code. Liked videos, Downloads and Subscriptions have no such way in: Liked
+ * found in 48.2.1's code and still there in 48.2.3's. Liked videos, Downloads and Subscriptions have no such way in: Liked
  * videos is a tab of the profile page, which opens on Videos.
  *
  * <p>The cell is {@link SearchBottomTab}'s, drawn like the unselected TikTok tab beside it, and
@@ -45,7 +45,7 @@ public final class ShortcutBottomTab {
     public static final String FAVORITES = "favorites";
     public static final String TIKTOK_SETTINGS = "tiktok_settings";
 
-    /** TikTok's own route to the Favorites page (48.2.1, its "aweme://favorite?tab_name=" links). */
+    /** TikTok's own route to the Favorites page (48.2.1 and 48.2.3, their "aweme://favorite?tab_name=" links). */
     static final String FAVORITES_ROUTE = "aweme://favorite";
 
     private static WeakReference<SearchBottomTab.Cell> added = new WeakReference<>(null);

@@ -367,7 +367,7 @@ public class GhostModeExclusionsTest {
     }
 
     /**
-     * 48.2.1's reportStoryViewed is (story_id, author_id), so the author is known even for a story
+     * 48.2.3's reportStoryViewed is (story_id, author_id), so the author is known even for a story
      * whose ring was never worked out. reportUserInteraction's second id is the viewer's own,
      * which never counts, even when it's on the list.
      */

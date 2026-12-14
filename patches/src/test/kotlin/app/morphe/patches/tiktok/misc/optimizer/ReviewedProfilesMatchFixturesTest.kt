@@ -84,27 +84,25 @@ class ReviewedProfilesMatchFixturesTest {
     fun `creation tools empty the effect plugins and leave the face model and effect editor whole`() {
         // Emptied, the face model left face effects and Beauty unable to find a face, and an empty
         // effect creator library closed TikTok on All effects (#285). The universal APK carries the
-        // effect plugins, and the 47.9.2 split bundle has none left to empty.
+        // effect plugins, and 48.2.3's split bundle does too, for arm64-v8a (its df_camera split).
         val apks = fixtures()
-        assertTrue("no 48.2.1 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
+        assertTrue("no 48.2.3 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
             val root = temporary.newFolder("creation-${apk.extension}")
             val kept = { path: String -> path.startsWith(FACE_MODEL) || path.endsWith(EFFECT_EDITOR) }
             extract(apk, root) { it in studioNativeFiles || kept(it) }
             val whole = digestsUnder(root, "").filterKeys(kept)
             assertTrue("${apk.name} ships no face model", whole.keys.any { it.startsWith(FACE_MODEL) })
-            // 48.2.1's split bundle leaves the effect editor out with the effect plugins, so only the
-            // universal APK has one to keep whole.
-            if (apk.extension == "apk") {
-                assertTrue("${apk.name} ships no arm64 effect editor", "lib/arm64-v8a/$EFFECT_EDITOR" in whole)
-            }
+            // 48.2.3's split bundle carries the arm64 effect editor in its df_ship split (48.2.1's
+            // left it out with the effect plugins), so both have one to keep whole.
+            assertTrue("${apk.name} ships no arm64 effect editor", "lib/arm64-v8a/$EFFECT_EDITOR" in whole)
 
             val result = stripVerifiedResources(
                 root, "creation tools", emptyList(), studioNativeFiles, studioAssetProfiles,
                 versionName = Fixtures.versionOf(apk),
             )
 
-            if (apk.extension == "apk") assertTrue("${apk.name}: nothing was emptied", result.files > 0 && !result.alreadyStripped)
+            assertTrue("${apk.name}: nothing was emptied", result.files > 0 && !result.alreadyStripped)
             assertEquals("${apk.name}: the face model or effect editor changed", whole, digestsUnder(root, "").filterKeys(kept))
             val libraries = studioNativeFiles.map(root::resolve).filter(File::exists)
             assertEquals(apk.name, result.files, libraries.size)
@@ -118,7 +116,7 @@ class ReviewedProfilesMatchFixturesTest {
         // so friends' invitations, co-hosting and joining as a guest stopped working (#382, #132).
         // The match templates draw the battle score bar and the guest names (#107).
         val apks = fixtures()
-        assertTrue("no 48.2.1 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
+        assertTrue("no 48.2.3 universal APK and split bundle to compare", apks.map { it.extension }.toSet() == setOf("apk", "apkm"))
         for (apk in apks) {
             val root = temporary.newFolder("live-${apk.extension}")
             val guestCalls = { path: String -> path.endsWith(GUEST_CALL_LIBRARY) || path.startsWith(MATCH_SCREENS) }

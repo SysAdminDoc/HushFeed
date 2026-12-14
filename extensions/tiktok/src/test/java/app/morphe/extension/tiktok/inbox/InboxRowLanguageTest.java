@@ -44,11 +44,11 @@ public class InboxRowLanguageTest {
         Settings.HIDE_INBOX_CUSTOM_TITLES.save("");
         String packageName = RuntimeEnvironment.getApplication().getPackageName();
         InboxFilter.resolveForTests(packageName, "user_name", 102);
-        InboxFilter.resolveForTests(packageName, "48.2.1:wfy", 103);
-        InboxFilter.resolveForTests(packageName, "48.2.1:dcz", 104);
-        InboxFilter.resolveForTests(packageName, "48.2.1:xkm", 105);
-        InboxFilter.resolveForTests(packageName, "48.2.1:mmp", 200);
-        FeedVisibility.resolveForTests(packageName, "48.2.1:q42", 201);
+        InboxFilter.resolveForTests(packageName, "48.2.3:wfw", 103);
+        InboxFilter.resolveForTests(packageName, "48.2.3:dcz", 104);
+        InboxFilter.resolveForTests(packageName, "48.2.3:xkk", 105);
+        InboxFilter.resolveForTests(packageName, "48.2.3:mmn", 200);
+        FeedVisibility.resolveForTests(packageName, "48.2.3:q40", 201);
         predicate = InboxFilter.class.getDeclaredMethod("shouldHideRow", Activity.class, View.class);
         predicate.setAccessible(true);
     }
@@ -207,7 +207,7 @@ public class InboxRowLanguageTest {
         Pod(Kind kind) { dataType = kind; }
     }
     private static final class Archive { public String itemUniqueId() { return "archive_entrance"; } }
-    /** TikTok's ContactPermissionPod on 48.2.1 answers this id. */
+    /** TikTok's ContactPermissionPod on 48.2.3 answers this id. */
     private static final class ContactPermission { public String itemUniqueId() { return "contact_permission"; } }
     private static final class Entrance { public final Cell entranceCell = new Cell(); }
     private static final class Cell { public boolean isTako() { return true; } }

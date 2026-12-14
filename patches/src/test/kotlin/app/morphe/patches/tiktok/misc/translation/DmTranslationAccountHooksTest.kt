@@ -53,9 +53,9 @@ class DmTranslationAccountHooksTest {
         assertEquals(listOf(0, 1), constants(targets.login))
         assertEquals(listOf(0, 0, 4, 1), constants(targets.logout))
         assertEquals(listOf(71776, 2, 0), constants(targets.switch))
-        val adapter = classes.getValue("LX/1S5M;").methods.single { it.name == "onAccountResult" }
+        val adapter = classes.getValue("LX/1HRW;").methods.single { it.name == "onAccountResult" }
         assertTrue(adapter.implementation!!.instructions.any {
-            it.getReference<MethodReference>()?.let { call -> call.definingClass == "LX/038u;" && call.name == "onAccountResult" } == true
+            it.getReference<MethodReference>()?.let { call -> call.definingClass == "LX/038p;" && call.name == "onAccountResult" } == true
         })
     }
 
@@ -118,11 +118,12 @@ class DmTranslationAccountHooksTest {
     @Test fun `successful account switch broadcasts before its UI continuation while failure preserves false`() = withClasses { classes ->
         val callers = listOf(
             // 48.1.3's LX/1L0F;, LX/0pnF;, LX/0pnE; and LY/ARunnableS80S0200000_37_I1; LIZ$24.
-            classes.getValue("LX/1Jth;").methods.single { it.name == "then" } to true,
-            classes.getValue("LX/0eBb;").methods.single { it.name == "run" } to false,
+            classes.getValue("LX/1JZG;").methods.single { it.name == "then" } to true,
+            classes.getValue("LX/1JZL;").methods.single { it.name == "run" } to false,
             // 47.9.3's LY/ARunnableS98S0100000_33_I1 run$34 (AccountAfterSwitchAccountHook), now a class of its own.
-            classes.getValue("LX/0eBa;").methods.single { it.name == "run" } to true,
-            classes.getValue("LY/ARunnableS65S0200000_36_I1;").methods.single { it.name == "LIZ\$13" } to true,
+            classes.getValue("LX/1JZI;").methods.single { it.name == "run" } to true,
+            // 48.2.1's LY/ARunnableS65S0200000_36_I1; LIZ$13.
+            classes.getValue("LY/ARunnableS67S0200000_36_I1;").methods.single { it.name == "LIZ\$14" } to true,
         )
         for ((method, success) in callers) {
             val code = method.implementation!!.instructions.toList()
@@ -145,8 +146,8 @@ class DmTranslationAccountHooksTest {
                 }
                 assertEquals(mapOf(call.registerC to 0, call.registerD to 0), loads)
             }
-            if (method.definingClass == "LX/1Jth;") assertTrue(index < code.indexOfFirst {
-                it.getReference<MethodReference>()?.let { continuation -> continuation.definingClass == "LX/1Jwm;" && continuation.name == "LIZIZ" } == true
+            if (method.definingClass == "LX/1JZG;") assertTrue(index < code.indexOfFirst {
+                it.getReference<MethodReference>()?.let { continuation -> continuation.definingClass == "LX/1Jb7;" && continuation.name == "LIZIZ" } == true
             })
         }
     }

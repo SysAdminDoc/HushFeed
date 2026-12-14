@@ -53,7 +53,7 @@ private const val CURATED_KIND = 1
  * panel's sets collector, which splits the account's sets between the curated sets section and the
  * sticker sets section by setKind, the StickerSetInfo fields the extension reads by name, and a
  * hook that hands the whole list over before that split. Up to 48.1.3 the patch hooked the curated
- * section alone, and on 48.2.1 TikTok's own sets come in the other half, so it never ran.
+ * section alone, and on 48.2.3 TikTok's own sets come in the other half, so it never ran.
  */
 class HideTikTokStickerSetsAnchorsTest {
     @Test
@@ -109,7 +109,7 @@ class HideTikTokStickerSetsAnchorsTest {
     /**
      * The split is TikTok's curated check: the enum whose CURATED a method compares with
      * StickerSetInfo.setKind builds CURATED with kind 1, so every other kind (TikTok's own sets on
-     * 48.2.1 among them) goes to the sticker sets section, past where the old hook sat.
+     * 48.2.3 among them) goes to the sticker sets section, past where the old hook sat.
      */
     @Test
     fun `the split is by setKind against CURATED, kind 1`() {

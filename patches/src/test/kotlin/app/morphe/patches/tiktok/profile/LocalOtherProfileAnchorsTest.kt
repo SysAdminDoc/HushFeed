@@ -49,7 +49,7 @@ class LocalOtherProfileAnchorsTest {
                     "Landroid/view/ViewGroup;", "Landroid/view/View;")))
             // The User the hook reads is the bind's own argument: TikTok's real model class.
             assertTrue(classes.containsKey(PROFILE_USER))
-            // The avatar's view really is what the bind loads: it calls into that view, or (48.2.1) hands
+            // The avatar's view really is what the bind loads: it calls into that view, or (48.2.3) hands
             // it to a static helper that takes one of the view's interfaces first.
             val avatarTypes = setOf(AVATAR_COMPONENT_VIEW) +
                 classes.getValue(AVATAR_COMPONENT_VIEW).interfaces.map(CharSequence::toString)
@@ -203,7 +203,7 @@ class LocalOtherProfileAnchorsTest {
             assertEquals(Opcode.RETURN_OBJECT, code[site!!.index].opcode)
             assertEquals(PLATFORM_PROFILE_USER, code[site.index - 1].getReference<FieldReference>()!!.definingClass)
             // The ProfileUser read is the root's own field, which the root fills from the profile reply.
-            // 48.2.1 falls back to the profile state's untyped value when that's empty, cast to ProfileUser.
+            // 48.2.3 falls back to the profile state's untyped value when that's empty, cast to ProfileUser.
             val writes = code.subList(0, site.index - 1).withIndex().filter { (_, it) ->
                 it.opcode == Opcode.IGET_OBJECT && (it as TwoRegisterInstruction).registerA == site.profile
             }

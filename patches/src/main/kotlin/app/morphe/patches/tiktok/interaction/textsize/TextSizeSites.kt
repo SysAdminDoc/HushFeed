@@ -177,7 +177,8 @@ private fun List<Instruction>.keyOf(index: Int): String? {
     val call = this[index] as? FiveRegisterInstruction ?: return null
     if (call.registerCount != 3) return null
     return subList(maxOf(0, index - 3), index).lastOrNull {
-        it.opcode == Opcode.CONST_STRING && (it as OneRegisterInstruction).registerA == call.registerD
+        (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+            (it as OneRegisterInstruction).registerA == call.registerD
     }?.getReference<StringReference>()?.string
 }
 

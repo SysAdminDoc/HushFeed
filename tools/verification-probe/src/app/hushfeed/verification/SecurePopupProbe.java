@@ -115,7 +115,7 @@ final class SecurePopupProbe {
      * R8 named them.
      */
     private static String[] composeNames() {
-        return new String[]{"X.012h", "X.01o6", "X.012f", "X.01rs"};
+        return new String[]{"X.012g", "X.01o0", "X.012e", "X.01ry"};
     }
 
     private static int dp(Activity activity, int value) {

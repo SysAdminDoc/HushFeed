@@ -316,9 +316,10 @@ private val microblinkFiles = listOf(
 // rest (read 2026-11-19). 47.9.3's universal APK carries every one of 47.9.2's files byte for byte
 // (read 2026-11-21). 48.0.2 rebuilt the avmdl relay and the LIVE game core and kept the rest
 // (read 2026-11-26). 48.0.4's universal APK carries every one of 48.0.2's files byte for byte
-// (read 2026-11-29). 48.2.1 rebuilt the avmdl relay and the LIVE game core and kept the rest
-// (read 2026-12-04).
-private const val REVIEWED_BUILD = "48.2.1"
+// (read 2026-11-29). 48.1.3 rebuilt the avmdl relay and the LIVE game core and kept the rest
+// (read 2026-12-04). 48.2.1 rebuilt the log monitor and the avmdl relay and kept the rest (read
+// 2026-12-09). 48.2.3 rebuilt the avmdl relay and kept the rest (read 2026-12-13).
+private const val REVIEWED_BUILD = "48.2.3"
 
 private val c2paArm64Files = listOf(
     file("lib/arm64-v8a/libtt_c2pa_sdk.so", "4b4b8e8435f9d1786b5e54c13690ca7b728bd976abd10c3ccf67a257fcd9b763"),
@@ -330,20 +331,21 @@ private val c2paArmeabiFiles = listOf(
     file("lib/armeabi-v7a/libtt_c2pa_sdk_d.so", "a96af4a99de68503234e3ab658d9702ac436ae1e0650dc5551e4e29a89700b0c"),
 )
 
-// 47.9.2 to 48.1.3 (APKMirror's universal APKs, read 2026-11-19 to 2026-12-04). The split
-// bundle holds the universal APK's bytes for every file it carries.
+// 48.2.1 and 48.2.3 (APKMirror's universal APKs, read 2026-12-09 and 2026-12-13; 47.9.2 to
+// 48.1.3 carried others). The split bundle holds the universal APK's bytes for every file it carries.
 private val monitorFiles = listOf(
     file("lib/arm64-v8a/libartlog_monitor.so", "e78cd6ee1650ddf039c55d4fbf98774190e9f43fd2efa3a370b54b477cce3730"),
     file("lib/armeabi-v7a/libartlog_monitor.so", "7bdb5f7fc14334524e589cf0348f2c5b00b32ee394af20b07b5c6e14e02903b6"),
 )
 
-// APKMirror also sells TikTok as a split bundle (tiktok-48-2-1, "arm64-v8a + armeabi-v7a",
-// 120-640dpi, read on 2026-12-09, base.apk and 7 feature splits where 48.1.3's had 53). Morphe
+// APKMirror also sells TikTok as a split bundle (tiktok-48-2-3, "arm64-v8a + armeabi-v7a",
+// 120-640dpi, read on 2026-12-13, base.apk and 84 feature splits where 48.2.1's had 7). Morphe
 // Manager and the desktop CLI merge every split in one, and every file the merged APK shares with
-// the universal APK is byte-identical. 48.2.1's bundle leaves out every copy, both ABIs, of the
-// effect and editor libraries, the C2PA debug library, the speech epg and spg libraries, the whole
-// P2P relay and the Microblink card scanner models, so its P2P relay profile is empty. Each bundle
-// profile is the universal APK's profile less those files. It keeps 25 languages.
+// the universal APK is byte-identical. 48.2.3's bundle carries the arm64 copies and the Microblink
+// card scanner models again (48.2.1's left out every copy, both ABIs), and leaves out only the
+// armeabi-v7a copies of the effect and editor libraries, the C2PA debug library, the speech epg
+// and spg libraries and the P2P relay. Each bundle profile is the universal APK's profile less
+// those files. It keeps 25 languages.
 
 /**
  * [profile] without [absent], every one of which it must list: its build's split bundle. A bundle
@@ -366,20 +368,6 @@ internal val coreAssetProfiles = listOf(
     coreAssets,
     bundleOf(
         coreAssets,
-        "assets/microblink/blinkcard/Model_1118d9d674e23996f70c6416b2bf5a6ce6ef24a6ad2c92f0ddd1e198e5f05305.rtttl",
-        "assets/microblink/blinkcard/Model_349432d66ef2b216155673b634f7d5c47795bed35719b954f726b5f0856740f3.rtttl",
-        "assets/microblink/blinkcard/Model_3b11c3ffacbbf390b932fb9a7024f1a0016f66281ea8c790f8b5903374ad89c2.rtttl",
-        "assets/microblink/blinkcard/Model_47a2b4fe3503a673b9119db53c50711a9f9ae9b3ada515a534fdbd8013623d43.rtttl",
-        "assets/microblink/blinkcard/Model_830c13896f96c1cb6d5cad725f44e6aae470f8672d640d20b3272ed4bb839699.rtttl",
-        "assets/microblink/blinkcard/Model_9f6734be0f5c1e4f3c6c621f4a72db8241feaf7c8705dc68a9cc07a7b634ee85.rtttl",
-        "assets/microblink/blinkcard/Model_b9263312a9b623d1a3b75b643ccdcbc36aae52c278d721443468147c50e44583.rtttl",
-        "assets/microblink/blinkcard/Model_cc1fab8df49d9a21de6c7b76ccf0dac40b17fcfb7073cc520eca073cbf8e33e9.rtttl",
-        "assets/microblink/blinkcard/Model_e946dc0b1d15d7dd6ab8b936593bd77a07a9d8a5fa7a803e531713a6f5d2eab6.rtttl",
-        "assets/microblink/blinkcard/Model_ee471cb6e7b68287281f761c2b05221043b9b059c6cea9132523ab2981f9a7ca.rtttl",
-        "assets/microblink/blinkcard/Model_f132d1bd7614b1274fafb8a41ec6c047b84b2a43654ae2da5ddd78a2765601c6.rtttl",
-        "assets/microblink/blinkcard/device_list.json",
-        "assets/microblink/blinkcard/device_list_mb.json",
-        "lib/arm64-v8a/libtt_c2pa_sdk_d.so",
         "lib/armeabi-v7a/libtt_c2pa_sdk_d.so",
     ),
 )
@@ -402,8 +390,6 @@ internal val studioAssetProfiles = listOf(
     studioAssets,
     bundleOf(
         studioAssets,
-        "lib/arm64-v8a/libeffect_plugin.so",
-        "lib/arm64-v8a/libttvesdk_plugin.so",
         "lib/armeabi-v7a/libeffect_plugin.so",
         "lib/armeabi-v7a/libttvesdk_plugin.so",
     ),
@@ -422,9 +408,9 @@ internal val liveAssetProfiles = listOf(
 private val p2pRelay = ResourceProfile(
     "TikTok $REVIEWED_BUILD",
     listOf(
-        file("lib/arm64-v8a/libavmdlp2pv2.so", "22005c48a931d1680d7bfa003fe11913a9d47860cd59f16364755a9413d76d6e"),
+        file("lib/arm64-v8a/libavmdlp2pv2.so", "69ad407facff59ab9d5bb546aeda0c16022a882ab1053b8a9df2cd28563fcb82"),
         file("lib/arm64-v8a/libp2plivevdp.so", "ed35b032fac7c169860d3f37bc3be1933df9bddc8ac6785413f9608945946337"),
-        file("lib/armeabi-v7a/libavmdlp2pv2.so", "c98c8996a7bdea7bb88da09bd335d84ab1e9d4dceeb5230715e507617e47fda3"),
+        file("lib/armeabi-v7a/libavmdlp2pv2.so", "c48c207138695c2af28a706e6b6fdf908d348b0f4b00c28f00d57cd15303f094"),
         file("lib/armeabi-v7a/libp2plivevdp.so", "dd8a626f8b0efe36a883096923bed56ecb457e9408b26262c844442901dc1d09"),
         // The LIVE relay's own base and NAT punch libraries (#70). Only libp2plivevdp needs
         // libbase_live, and nothing links libpunch. libbase_live is also df_live_p2p's load probe,
@@ -441,13 +427,9 @@ internal val p2pRelayProfiles = listOf(
     p2pRelay,
     bundleOf(
         p2pRelay,
-        "lib/arm64-v8a/libavmdlp2pv2.so",
         "lib/armeabi-v7a/libavmdlp2pv2.so",
-        "lib/arm64-v8a/libp2plivevdp.so",
         "lib/armeabi-v7a/libp2plivevdp.so",
-        "lib/arm64-v8a/libbase_live.so",
         "lib/armeabi-v7a/libbase_live.so",
-        "lib/arm64-v8a/libpunch.so",
         "lib/armeabi-v7a/libpunch.so",
     ),
 )
@@ -470,9 +452,7 @@ internal val voiceToolsProfiles = listOf(
     voiceTools,
     bundleOf(
         voiceTools,
-        "lib/arm64-v8a/libspeechepg.so",
         "lib/armeabi-v7a/libspeechepg.so",
-        "lib/arm64-v8a/libspeechspg.so",
         "lib/armeabi-v7a/libspeechspg.so",
     ),
 )

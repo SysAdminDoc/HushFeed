@@ -50,7 +50,7 @@ public class OnlyFullVideosUnderBarsTest {
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
         VideoOverlayHider.resolveForTests("player_view", PLAYER_ID);
         VideoOverlayHider.resolveForTests("cover", COVER_ID);
-        VideoOverlayHider.resolveForTests("48.2.1:q49", BAR_ID);
+        VideoOverlayHider.resolveForTests("48.2.3:q47", BAR_ID);
         SeeThroughBottomBar.reset();
     }
 
@@ -66,7 +66,7 @@ public class OnlyFullVideosUnderBarsTest {
         VideoOverlayHider.resolveForTests("view_rootview", 0);
         VideoOverlayHider.resolveForTests("player_view", 0);
         VideoOverlayHider.resolveForTests("cover", 0);
-        VideoOverlayHider.resolveForTests("48.2.1:q49", 0);
+        VideoOverlayHider.resolveForTests("48.2.3:q47", 0);
         Utils.setContext(RuntimeEnvironment.getApplication());
     }
 

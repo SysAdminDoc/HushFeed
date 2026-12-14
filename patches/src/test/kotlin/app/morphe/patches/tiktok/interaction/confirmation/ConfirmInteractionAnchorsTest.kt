@@ -192,7 +192,8 @@ class ConfirmInteractionAnchorsTest {
             val (_, native) = Build(apk).single(LongPressRepostGateFingerprint)
             val stock = native.implementation!!.instructions.toList()
             val log = stock.indexOfFirst {
-                it.opcode == Opcode.CONST_STRING && it.getReference<StringReference>()?.string == HELD_LIKE_REPOST_LOG
+                (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
+                    it.getReference<StringReference>()?.string == HELD_LIKE_REPOST_LOG
             }
             assertTrue("$version: the long-click has no repost branch", log >= 0)
             assertTrue("$version: the repost isn't posted after its log", stock.drop(log).any {

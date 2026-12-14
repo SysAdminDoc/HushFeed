@@ -57,6 +57,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Hushfeed's settings draw a lot less while they sit open. The colors drifting through the page titles kept the screen drawing about 60 frames a second even when nothing else moved. Between the white sweeps that drift now draws half as often, and it looks the same.
 * With `Best quality for Offline videos` on, the `Offline videos limit` row's storage estimate counts the bigger files it saves. It used to read as if every video were saved in TikTok's lighter quality, so it came out low. It scales TikTok's own 2 MB a video by how much sharper your recent saves were than what TikTok would have picked (#563).
 * Opening TikTok's Offline videos page the first time doesn't wait on Hushfeed's list of saved qualities anymore. With thousands of saved videos that list can reach about 1.5 MB, and it's now read in the background while For You loads (#563).
 * The page chips at the top of the settings keep their round ends with larger text sizes.

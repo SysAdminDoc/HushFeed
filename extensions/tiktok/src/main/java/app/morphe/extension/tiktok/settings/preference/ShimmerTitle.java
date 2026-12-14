@@ -26,7 +26,8 @@ import java.util.WeakHashMap;
  * screens that stand in for them. The colours drift along the words all the time the title is on
  * screen, and as it opens, and every {@link #PERIOD_MS} after, a white sheen sweeps over them. It
  * moves whatever Android's animation scale says, since the S22 runs with animations off and a
- * ValueAnimator would sit still there.
+ * ValueAnimator would sit still there. A sweep draws every frame; between sweeps the drift draws
+ * every {@link #DRIFT_FRAME_MS}.
  */
 public final class ShimmerTitle implements Choreographer.FrameCallback, Runnable, View.OnAttachStateChangeListener {
     /** One sheen sweep and the wait after it. */
@@ -40,7 +41,13 @@ public final class ShimmerTitle implements Choreographer.FrameCallback, Runnable
      * 120 Hz screen. A frame posted with no wait runs at once wherever time stands still, as in a
      * test's paused looper, which then never goes idle.
      */
-    private static final long FRAME_MS = 10;
+    static final long FRAME_MS = 10;
+    /**
+     * The least time between frames while only the colours drift, between sweeps. The drift is
+     * slow, so 30 frames a second look the same as 60, the pace AnimatedText's gradient keeps, and
+     * an open settings page stops drawing at the screen's full rate the whole time it sits idle.
+     */
+    static final long DRIFT_FRAME_MS = 33;
     /** How often a title that isn't showing checks whether it is again. */
     private static final long HIDDEN_CHECK_MS = 500;
     /**
@@ -159,7 +166,18 @@ public final class ShimmerTitle implements Choreographer.FrameCallback, Runnable
         long now = frameTimeNanos / 1_000_000L;
         if (startedAt < 0L) startedAt = now;
         frame(now - startedAt);
-        Choreographer.getInstance().postFrameCallbackDelayed(this, FRAME_MS);
+        Choreographer.getInstance().postFrameCallbackDelayed(this, nextFrameIn(now - startedAt));
+    }
+
+    /**
+     * How long to wait for the frame after the one drawn [sinceStart] ms after the title opened:
+     * every frame while a sheen sweeps, and the drift's slower pace between sweeps, cut short so
+     * the next sweep still starts on time.
+     */
+    static long nextFrameIn(long sinceStart) {
+        if (sinceStart < 0L || sweep(sinceStart) >= 0f) return FRAME_MS;
+        long untilSweep = PERIOD_MS - sinceStart % PERIOD_MS;
+        return Math.max(FRAME_MS, Math.min(DRIFT_FRAME_MS, untilSweep));
     }
 
     /** Shades [title], which wears the gradient, as it stands [sinceStart] ms after it opened. */

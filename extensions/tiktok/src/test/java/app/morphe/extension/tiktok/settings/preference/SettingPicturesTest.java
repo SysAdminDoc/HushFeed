@@ -522,4 +522,90 @@ public class SettingPicturesTest {
         Spanned alone = (Spanned) SettingsListAdapter.valueInAccent("White", 0xFFFF0050);
         assertEquals(5, alone.getSpanEnd(alone.getSpans(0, 5, ForegroundColorSpan.class)[0]));
     }
+
+    /**
+     * Show descriptions under each setting (#676) prints a switch's description and a choice's
+     * note under the row's name, and no row keeps its "?". The switch sits under Colors and
+     * language.
+     */
+    @Test public void descriptionsUnderEachSettingPrintThemAllAndDropTheQuestionMarks() {
+        Settings.SEE_THROUGH_STATUS_BAR.save(true);
+        Activity activity = activity();
+        TikTokPreferenceFragment look = attach(activity, "LOOK");
+        ListView lookList = look.getView().findViewById(android.R.id.list);
+        assertTrue("the switch isn't under Colors and language",
+                positionOf(lookList, Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES.key) >= 0);
+        assertFalse(Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES.get());
+
+        Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES.save(true);
+        turnedOn.add(Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES);
+        TikTokPreferenceFragment page = attach(activity, "INTERFACE");
+        ListView list = page.getView().findViewById(android.R.id.list);
+        int shade = positionOf(list, Settings.STATUS_BAR_SHADE.key);
+        assertTrue("Shade behind the status bar isn't on Feed screen", shade >= 0);
+        View row = rendered(list, shade);
+        TextView summary = row.findViewById(android.R.id.summary);
+        assertEquals(View.VISIBLE, summary.getVisibility());
+        assertTrue(String.valueOf(summary.getText()),
+                String.valueOf(summary.getText()).startsWith("A soft dark fade behind the clock and status icons"));
+        assertFalse("the switch kept its ?", badged(row.findViewById(android.R.id.title)));
+
+        int color = positionOf(list, Settings.FEED_TEXT_COLOR.key);
+        row = rendered(list, color);
+        summary = row.findViewById(android.R.id.summary);
+        assertEquals("TikTok's color\nColors the description, the author's name and the post date on videos.",
+                String.valueOf(summary.getText()));
+        assertFalse("the choice kept its ?", badged(row.findViewById(android.R.id.title)));
+    }
+
+    /**
+     * The "?" answers a touch anywhere in the 48 dp square around it (#676): one just under the
+     * title, where the row took it as a tap on the switch, opens the sheet and leaves the switch.
+     */
+    @Test public void aTouchJustUnderTheQuestionMarkOpensItsSheetAndLeavesTheSwitch() {
+        Settings.SEE_THROUGH_STATUS_BAR.save(true);
+        boolean before = Settings.STATUS_BAR_SHADE.get();
+        Activity activity = activity();
+        TikTokPreferenceFragment page = attach(activity, "INTERFACE");
+        ListView list = page.getView().findViewById(android.R.id.list);
+        int position = positionOf(list, Settings.STATUS_BAR_SHADE.key);
+        assertTrue("Shade behind the status bar isn't on Feed screen", position >= 0);
+        View row = rendered(list, position);
+        TextView title = row.findViewById(android.R.id.title);
+        assertTrue("the switch has no ?", badged(title));
+
+        float left = 0;
+        float top = 0;
+        for (View at = title; at != row; at = (View) at.getParent()) {
+            left += at.getLeft();
+            top += at.getTop();
+        }
+        Drawable mark = title.getCompoundDrawablesRelative()[2];
+        float x = left + title.getWidth() - title.getPaddingRight() - mark.getBounds().width() / 2f;
+        float y = top + title.getHeight() + SettingsUi.dp(activity, 2);
+        float middle = top + title.getHeight() / 2f;
+        assertTrue("the touch isn't inside the 48 dp square", y - middle <= SettingsUi.dp(activity, RowMarks.TARGET_DP / 2));
+        assertTrue("the row ends above the touch", y < row.getHeight());
+        assertTrue(RowMarks.nearMark(row, title, x, y));
+        assertFalse("a touch at the row's start counts as the ?", RowMarks.nearMark(row, title, left + 1, y));
+
+        long now = SystemClock.uptimeMillis();
+        float listX = row.getLeft() + x;
+        float listY = row.getTop() + y;
+        MotionEvent down = MotionEvent.obtain(now, now, MotionEvent.ACTION_DOWN, listX, listY, 0);
+        MotionEvent up = MotionEvent.obtain(now, now + 50, MotionEvent.ACTION_UP, listX, listY, 0);
+        list.dispatchTouchEvent(down);
+        list.dispatchTouchEvent(up);
+        down.recycle();
+        up.recycle();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+        AlertDialog sheet = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull("the near miss opened nothing", sheet);
+        assertTrue(String.valueOf(((TextView) sheet.findViewById(android.R.id.message)).getText())
+                .startsWith("A soft dark fade behind the clock and status icons"));
+        sheet.dismiss();
+        assertEquals("the near miss flipped the switch", before, Settings.STATUS_BAR_SHADE.get());
+        assertEquals(before, ((TwoStatePreference) list.getAdapter().getItem(position)).isChecked());
+    }
 }

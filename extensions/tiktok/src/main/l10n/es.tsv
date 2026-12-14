@@ -4080,6 +4080,10 @@ TikTok didn't open that page	TikTok no abrió esa página
 Vehicle motion cues	Indicaciones de movimiento del vehículo
 # context: description of Vehicle motion cues
 Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	Unos puntos a los lados de la pantalla se balancean cuando el coche acelera, frena y gira, lo que puede aliviar el mareo cuando miras como pasajero. Solo aparecen mientras el teléfono nota que el coche se mueve, y el sensor de movimiento solo se lee mientras TikTok está abierto.
+# context: row title on the Colors and language page (#676)
+Show descriptions under each setting	Mostrar las descripciones debajo de cada ajuste
+# context: description of Show descriptions under each setting; ? is the help badge
+Prints what each setting does right under its name, the way these settings used to look, instead of behind a ? button.	Muestra lo que hace cada ajuste justo debajo de su nombre, como se veían antes estos ajustes, en lugar de detrás de un botón ?.
 # context: switch above the Block popups checklist on the Feed screen page (#647)
 Hide every pop-up	Ocultar todas las ventanas emergentes
 # context: description of Hide every pop-up; below = the Block popups checklist under it

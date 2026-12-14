@@ -930,6 +930,7 @@
       "settings_row_picks",
       "settings_as_list",
       "settings_category_grid",
+      "settings_descriptions_under_titles",
       "startup_message",
       "startup_message_title",
       "startup_message_text",
@@ -5430,6 +5431,12 @@
     "settings_category_grid": {
       "field": "SETTINGS_CATEGORY_GRID",
       "key": "settings_category_grid",
+      "type": "boolean",
+      "default": false
+    },
+    "settings_descriptions_under_titles": {
+      "field": "SETTINGS_DESCRIPTIONS_UNDER_TITLES",
+      "key": "settings_descriptions_under_titles",
       "type": "boolean",
       "default": false
     },

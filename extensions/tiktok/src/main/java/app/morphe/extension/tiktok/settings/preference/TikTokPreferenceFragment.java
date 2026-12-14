@@ -2226,6 +2226,28 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         group.addPreference(animatedTextRow(context));
         addAnimatedTikTokTextRows(group, context);
         group.addPreference(languageRow(context));
+        group.addPreference(descriptionsRow(context));
+    }
+
+    /**
+     * Descriptions under each setting (#676): every row prints its description under its name and
+     * the "?" badges go. The rows on screen are drawn again at once with the pick.
+     */
+    private TogglePreference descriptionsRow(Context context) {
+        TogglePreference descriptions = new TogglePreference(context, "Show descriptions under each setting",
+                "Prints what each setting does right under its name, the way these settings used to look, "
+                        + "instead of behind a ? button.",
+                Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES);
+        mark(descriptions, SettingsIcons.ABOUT);
+        descriptions.setOnPreferenceChangeListener((preference, value) -> {
+            Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES.save(Boolean.TRUE.equals(value));
+            View root = getView();
+            if (root != null) root.post(() -> {
+                if (styledAdapter != null) styledAdapter.setShown(this::shownOnPage);
+            });
+            return true;
+        });
+        return descriptions;
     }
 
     /** Got it on the risk notice: the card goes, and stays gone. */

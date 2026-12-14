@@ -23,6 +23,7 @@ Every Hushfeed release, newest first.
 * New `Extra button in the bottom bar` choice in Feed tabs, under `Search in the bottom bar`. It puts one more button after your last bottom tab that opens Watch history, Activity center, Favorites or Settings and privacy, and your other tabs stay where they are. Each one opens the way TikTok's own menus open it. It starts on None and needs `Feed tab navigation` patched (#659).
 * `Search Liked and Favorites grids` now puts its Search button in each collection in Favorites too. A search there looks through that collection's videos only, and clearing it gives the whole collection back (#672).
 * New `Vehicle motion cues` switch on the App page. Dots along both sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch from the passenger seat. They only show while the phone feels the car moving, the motion sensor is read only while TikTok is on screen, and nothing goes online. It starts off (#651).
+* New `Show descriptions under each setting` switch in Colors and language. Every row prints what it does right under its name, the way the settings used to look, and the ? buttons go away. It starts off (#676).
 * New `Hide every pop-up` switch on the Feed screen page, right above the `Block popups` checklist. It hides every prompt and promo sheet TikTok's pop-up layer tries to show, the ones you haven't seen yet too, so you don't have to tick them one at a time. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. It starts off (#647).
 
 ### Changes
@@ -84,6 +85,7 @@ Every Hushfeed release, newest first.
 * A change that needs a restart shows one green `Tap to apply changes` button, pinned at the bottom of the settings. It used to sit between the chips and Search and push the page down, and a white bar with `Restart now` came up beside it for a few seconds.
 * The status card on the settings' main page lines up with the cards around it. It ran almost edge to edge.
 * `Video text color` and `Backdrop behind video text` print only their value in pink, like the other choices. Their description came out pink too.
+* The ? beside a setting's name answers a touch anywhere in a finger-sized square around it now. A tap that landed just under it, or a little to its side, flipped the switch instead of opening the help (#676).
 * With `Where the date goes on grids` set to `After the view count`, a date too long for its cell shrinks until it fits instead of getting cut off. The view count and the dot before the date keep their size (#647).
 
 ### Build

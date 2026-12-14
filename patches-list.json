@@ -12403,6 +12403,15 @@
           "values": null
         },
         {
+          "key": "settings_descriptions_under_titles",
+          "title": "Default: settings descriptions under titles",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "startup_message",
           "title": "Default: startup message",
           "description": null,

@@ -373,6 +373,12 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting SETTINGS_CATEGORY_GRID = new BooleanSetting("settings_category_grid", FALSE);
     /**
+     * Every row on a settings page prints its description under its name, the old way, and the
+     * "?" badges go (#676). Read as each row binds.
+     */
+    public static final BooleanSetting SETTINGS_DESCRIPTIONS_UNDER_TITLES =
+            new BooleanSetting("settings_descriptions_under_titles", FALSE);
+    /**
      * Got it on the settings' risk notice: the card stays off the main page from then on. A note
      * about this phone's screen rather than a setting, so it stays out of backups.
      */

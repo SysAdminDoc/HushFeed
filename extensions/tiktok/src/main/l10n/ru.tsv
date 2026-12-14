@@ -4293,6 +4293,10 @@ TikTok didn't open that page	TikTok не открыл эту страницу
 Vehicle motion cues	Подсказки движения транспорта
 # context: description of Vehicle motion cues
 Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	Точки по краям экрана покачиваются, когда машина разгоняется, тормозит и поворачивает. Это может облегчить укачивание, когда вы смотрите как пассажир. Они появляются только пока телефон чувствует движение машины, а датчик движения читается только пока TikTok открыт.
+# context: row title on the Colors and language page (#676)
+Show descriptions under each setting	Показывать описания под каждой настройкой
+# context: description of Show descriptions under each setting; ? is the help badge
+Prints what each setting does right under its name, the way these settings used to look, instead of behind a ? button.	Пишет, что делает каждая настройка, прямо под её названием, как раньше выглядели эти настройки, а не за кнопкой ?.
 # context: switch above the Block popups checklist on the Feed screen page (#647)
 Hide every pop-up	Скрывать все всплывающие окна
 # context: description of Hide every pop-up; below = the Block popups checklist under it

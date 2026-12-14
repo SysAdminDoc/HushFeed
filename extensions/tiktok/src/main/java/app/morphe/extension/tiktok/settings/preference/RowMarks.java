@@ -155,8 +155,8 @@ final class RowMarks {
         // picture over its description, or alone.
         boolean pictured = helps && SettingPictures.has(preference.getKey());
         if (pictured && sheet == null) sheet = "";
-        badge(title, sheet != null ? preference.getTitle() : null, sheet, preference.getKey(), colors);
-        if (sheet != null && title != null && !title.isEnabled()) keepTappable(title);
+        badge(row, title, sheet != null ? preference.getTitle() : null, sheet, preference.getKey(), colors);
+        if (sheet != null && title != null && !title.isEnabled()) keepTappable(row, title);
         if (summary == null) return;
         if (marked) {
             summary.setText(withLine(sight, red, context));
@@ -197,13 +197,14 @@ final class RowMarks {
 
     /**
      * A disabled view never hears its touch listener, and a greyed row's bind disables its title,
-     * so its "?" would open nothing. The title alone takes touches again in the greyed color it
-     * has; a touch off the "?" still does nothing, as on the rest of the row. The next bind sets
-     * it back.
+     * so its "?" would open nothing. The title and the row itself take touches again, the title in
+     * the greyed color it has, so the "?" and the reach around it answer; a touch anywhere else
+     * still does nothing, as before. The next bind sets them back.
      */
-    private static void keepTappable(TextView title) {
+    private static void keepTappable(View row, TextView title) {
         title.setTextColor(title.getTextColors().getColorForState(new int[0], title.getCurrentTextColor()));
         title.setEnabled(true);
+        if (row != null) row.setEnabled(true);
     }
 
     /** [own] with the red line after it, on a line of its own. */
@@ -216,8 +217,12 @@ final class RowMarks {
         return text;
     }
 
-    /** Whether descriptions go behind the badge: not while a screen reader explores by touch. */
+    /**
+     * Whether descriptions go behind the badge: not while a screen reader explores by touch, and
+     * not once the reader asked for them under each row's name (#676).
+     */
     static boolean wanted(Context context) {
+        if (Settings.SETTINGS_DESCRIPTIONS_UNDER_TITLES.get()) return false;
         AccessibilityManager accessibility = (AccessibilityManager) context.getSystemService(Context.ACCESSIBILITY_SERVICE);
         return accessibility == null || !accessibility.isTouchExplorationEnabled();
     }
@@ -226,9 +231,13 @@ final class RowMarks {
      * Puts the "?" badge at the end of [title], beside a new row's dot when it has one, and opens
      * [description] in a help sheet when it's tapped, with [key]'s picture when it has one. A null
      * description takes the badge off.
+     *
+     * <p>The badge is drawn small, so its tap target is the {@link #TARGET_DP} square around it
+     * (#676): the title takes the touches on itself, and [row] the ones above and below it that no
+     * other view took, so a near miss opens the sheet rather than flipping the switch.
      */
     @SuppressLint("ClickableViewAccessibility") // A screen reader gets the description in the row instead.
-    private static void badge(TextView title, CharSequence name, CharSequence description, String key,
+    private static void badge(View row, TextView title, CharSequence name, CharSequence description, String key,
             ScreenColors colors) {
         if (title == null) return;
         Drawable[] drawables = title.getCompoundDrawablesRelative();
@@ -239,7 +248,15 @@ final class RowMarks {
                 title.setCompoundDrawablesRelative(drawables[0], drawables[1], dot, drawables[3]);
             }
             title.setOnTouchListener(null);
+            if (row != null) row.setOnTouchListener(null);
             return;
+        }
+        if (row != null) {
+            row.setOnTouchListener((view, event) -> {
+                if (!nearMark(view, title, event.getX(), event.getY())) return false;
+                if (event.getActionMasked() == MotionEvent.ACTION_UP) show(view.getContext(), name, description, key);
+                return true;
+            });
         }
         int size = Math.max(SettingsUi.dp(title.getContext(), 16), Math.round(title.getTextSize()));
         Mark mark = new Mark(Mark.blend(colors.heading, colors.card, 0.2f), colors.heading, size);
@@ -255,15 +272,52 @@ final class RowMarks {
         });
     }
 
-    /** Whether a touch at [x] lands on the badge, with 12 dp of slack around it. */
+    /** The badge's tap target, in dp each way: Android's 48 dp minimum. */
+    static final int TARGET_DP = 48;
+
+    /**
+     * Whether a touch at [x] on the title lands on the badge: 12 dp of slack past the gap before
+     * it, and never less than half of {@link #TARGET_DP} from its middle.
+     */
     static boolean onMark(TextView title, float x) {
         Drawable end = title.getCompoundDrawablesRelative()[2];
         if (end == null) return false;
+        int width = markWidth(end);
         int reach = end instanceof Beside
-                ? ((Beside) end).second.getBounds().width() + ((Beside) end).gap + SettingsUi.dp(title.getContext(), 12)
-                : end.getBounds().width() + title.getCompoundDrawablePadding() + SettingsUi.dp(title.getContext(), 12);
+                ? width + ((Beside) end).gap + SettingsUi.dp(title.getContext(), 12)
+                : width + title.getCompoundDrawablePadding() + SettingsUi.dp(title.getContext(), 12);
+        reach = Math.max(reach, width / 2 + SettingsUi.dp(title.getContext(), TARGET_DP / 2));
         boolean rtl = title.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
         return rtl ? x <= title.getPaddingLeft() + reach : x >= title.getWidth() - title.getPaddingRight() - reach;
+    }
+
+    private static int markWidth(Drawable end) {
+        return end instanceof Beside ? ((Beside) end).second.getBounds().width() : end.getBounds().width();
+    }
+
+    /**
+     * Whether a touch at [x], [y] on [row] lands in the {@link #TARGET_DP} square around [title]'s
+     * badge. The badge sits at the title's end, across its middle.
+     */
+    static boolean nearMark(View row, TextView title, float x, float y) {
+        Drawable end = title.getCompoundDrawablesRelative()[2];
+        if (!(end instanceof Mark || end instanceof Beside) || title.getWidth() == 0) return false;
+        float left = 0;
+        float top = 0;
+        View at = title;
+        while (at != null && at != row) {
+            left += at.getLeft() - at.getScrollX();
+            top += at.getTop() - at.getScrollY();
+            at = at.getParent() instanceof View ? (View) at.getParent() : null;
+        }
+        if (at != row) return false;
+        int width = markWidth(end);
+        boolean rtl = title.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL;
+        float centerX = left + (rtl ? title.getPaddingLeft() + width / 2f
+                : title.getWidth() - title.getPaddingRight() - width / 2f);
+        float centerY = top + title.getHeight() / 2f;
+        float half = SettingsUi.dp(title.getContext(), TARGET_DP / 2);
+        return Math.abs(x - centerX) <= half && Math.abs(y - centerY) <= half;
     }
 
     /** The help sheet: the row's name over its description, and Close. */

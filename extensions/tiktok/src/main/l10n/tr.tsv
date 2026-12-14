@@ -4080,6 +4080,10 @@ TikTok didn't open that page	TikTok o sayfayı açmadı
 Vehicle motion cues	Araç hareketi işaretleri
 # context: description of Vehicle motion cues
 Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	Araba hızlanırken, fren yaparken ve dönerken ekranın kenarlarındaki noktalar sallanır, bu da yolcu olarak izlerken araç tutmasını hafifletebilir. Yalnızca telefon arabanın hareket ettiğini hissederken görünürler ve hareket sensörü yalnızca TikTok açıkken okunur.
+# context: row title on the Colors and language page (#676)
+Show descriptions under each setting	Açıklamaları her ayarın altında göster
+# context: description of Show descriptions under each setting; ? is the help badge
+Prints what each setting does right under its name, the way these settings used to look, instead of behind a ? button.	Her ayarın ne yaptığını bir ? düğmesinin arkasında değil, adının hemen altında yazar, bu ayarlar eskiden nasıl görünüyorsa öyle.
 # context: switch above the Block popups checklist on the Feed screen page (#647)
 Hide every pop-up	Tüm açılır pencereleri gizle
 # context: description of Hide every pop-up; below = the Block popups checklist under it

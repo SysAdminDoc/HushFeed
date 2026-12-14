@@ -2160,6 +2160,7 @@ Preview translation,Preview translation
 Preview with a made-up post:,Preview with a made-up post:
 Previous LIVE,Previous LIVE
 Previous video,Previous video
+"Prints what each setting does right under its name, the way these settings used to look, instead of behind a ? button.","Prints what each setting does right under its name, the way these settings used to look, instead of behind a ? button."
 Privacy,Privacy
 Privacy Center,Privacy Center
 Privacy and app,Privacy and app
@@ -2645,6 +2646,7 @@ Show commenters' handles,Show commenters' handles
 Show comments,Show comments
 "Show counts as full numbers, like 1,234,567 instead of 1.2M.","Show counts as full numbers, like 1,234,567 instead of 1.2M."
 Show dates on profile grids,Show dates on profile grids
+Show descriptions under each setting,Show descriptions under each setting
 Show download progress,Show download progress
 Show each commenter's @username instead of the display name they chose. A reply to a reply names the person it answers the same way once their own comment has loaded.,Show each commenter's @username instead of the display name they chose. A reply to a reply names the person it answers the same way once their own comment has loaded.
 Show engagement rate,Show engagement rate

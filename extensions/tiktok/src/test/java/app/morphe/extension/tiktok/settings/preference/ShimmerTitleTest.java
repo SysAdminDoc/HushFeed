@@ -25,6 +25,9 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import app.morphe.extension.shared.Utils;
+
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -50,6 +53,12 @@ import java.util.concurrent.TimeUnit;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34, qualifiers = "w411dp-h891dp-xxhdpi")
 public class ShimmerTitleTest {
+    /** The dialog styling reads settings, which need the app's context whichever test class runs first. */
+    @Before
+    public void setUp() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+    }
+
     @Test
     public void everyGradientStopReadsOnItsThemesSurfaces() {
         int[] dark = {SettingsUi.DARK_BACKGROUND, SettingsUi.DARK_SURFACE, SettingsUi.DARK_SURFACE_LIFTED};

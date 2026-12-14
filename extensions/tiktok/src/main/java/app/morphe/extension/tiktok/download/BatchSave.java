@@ -85,10 +85,9 @@ final class BatchSave {
         }
     }
 
-    /** Whether a post can go into a joined video: a photo post with no live photo in it. */
+    /** Whether a photo post with readable stills or clips can go into a joined video. */
     static boolean joinable(Object post) {
-        return Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") != null
-                && !OriginalPhotos.anyChosenIsLive(post, null);
+        return Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") != null;
     }
 
     static int joinableCount(List<?> posts) {
@@ -206,9 +205,8 @@ final class BatchSave {
             if (checkSaved && SavedVideoArchive.find(app, id) != null) return Result.ALREADY_SAVED;
             long photoGeneration = SavedVideoArchive.generation();
             MediaFileWriter.Saved first;
-            // As a single save does: Save photo posts as a video makes the video, not the photos.
-            // A live photo stays with the photos, as it stays with TikTok's own save.
-            if (SlideshowVideo.enabled() && !OriginalPhotos.anyChosenIsLive(post, null)) {
+            // Save photo posts as a video also carries live-photo clips into the MP4.
+            if (SlideshowVideo.enabled()) {
                 // A single save of the same post's video is under way; this one would race it.
                 if (SlideshowVideo.saving(id)) throw new IOException("This post is already being saved as a video");
                 first = SlideshowVideo.makeForRun(app, post);

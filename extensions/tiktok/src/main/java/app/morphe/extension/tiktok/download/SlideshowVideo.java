@@ -330,17 +330,18 @@ public final class SlideshowVideo {
 
     /**
      * The video of all of a post's photos, made now on the media worker that's calling, for a run
-     * of picked posts (#197). It is the single save without its queue slot, its progress row and
-     * its banner: the run has its own.
+     * of picked posts (#197). Moving parts are carried over as clips too. It is the single save
+     * without its queue slot, its progress row and its banner: the run has its own.
      */
     static MediaFileWriter.Saved makeForRun(Context app, Object aweme) throws IOException {
-        List<List<String>> photos = OriginalPhotos.sources(aweme);
+        List<List<String>> clips = clips(aweme);
+        List<List<String>> photos = OriginalPhotos.sources(aweme, clips);
         if (photos.isEmpty()) throw new IOException("The original photos aren't available");
         String name = DownloadFilenameFormatter.formatSelectedVideoName(aweme);
         String path = DownloadFilenameFormatter.destinationPath(aweme, false);
         List<String> sound = soundSources(aweme);
         Sound under = new Sound(sound, photos.size(), playsWholeSound(photos.size(), false, sound));
-        return make(app, photos, null, Collections.singletonList(under),
+        return make(app, photos, clips, Collections.singletonList(under),
                 seconds(Settings.PHOTO_VIDEO_SECONDS.get()), name, path, SaveProgress.begin(1), new boolean[]{false});
     }
 
@@ -354,7 +355,7 @@ public final class SlideshowVideo {
         if (plan.first == null) throw new IOException("The original photos aren't available");
         String name = DownloadFilenameFormatter.formatSelectedVideoName(plan.first);
         String path = DownloadFilenameFormatter.destinationPath(plan.first, false);
-        return make(app, plan.photos, null, plan.sounds, seconds(Settings.PHOTO_VIDEO_SECONDS.get()), name, path,
+        return make(app, plan.photos, plan.clips, plan.sounds, seconds(Settings.PHOTO_VIDEO_SECONDS.get()), name, path,
                 SaveProgress.begin(1), new boolean[]{false});
     }
 
@@ -376,9 +377,10 @@ public final class SlideshowVideo {
         }
     }
 
-    /** What a video of several photo posts is made from: every photo in pick order, and each post's sound. */
+    /** What a video of several photo posts is made from: stills, moving clips and each post's sound. */
     static final class Plan {
         final List<List<String>> photos = new ArrayList<>();
+        final List<List<String>> clips = new ArrayList<>();
         final List<Sound> sounds = new ArrayList<>();
         /** The first post with photos, which names the video. Null when none has any. */
         Object first;
@@ -388,10 +390,12 @@ public final class SlideshowVideo {
     static Plan plan(List<?> posts) {
         Plan plan = new Plan();
         for (Object post : posts) {
-            List<List<String>> photos = OriginalPhotos.sources(post);
+            List<List<String>> postClips = clips(post);
+            List<List<String>> photos = OriginalPhotos.sources(post, postClips);
             if (photos.isEmpty()) continue;
             if (plan.first == null) plan.first = post;
             plan.photos.addAll(photos);
+            plan.clips.addAll(postClips);
             plan.sounds.add(new Sound(soundSources(post), photos.size()));
         }
         return plan;

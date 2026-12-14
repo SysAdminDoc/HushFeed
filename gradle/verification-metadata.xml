@@ -2602,20 +2602,20 @@
             <sha256 value="2773b0e948964d21e37b0e1dcf39025e627b873e0ce6aa2a47e23c374303e0c4" origin="Maven Central, matched the published .sha256 on 2026-09-15 for the Robolectric 4.17 move"/>
          </artifact>
       </component>
-      <component group="software.morphe" name="morphe-patches-gradle-plugin" version="2.3.0">
-         <artifact name="morphe-patches-gradle-plugin-2.3.0.jar">
-            <sha256 value="ab80d1936724f7ea4f77cb2752fc6d1a905291e64a4ddeb0e47ddd9ce85b6b2b" origin="Matched the Gradle Plugin Portal sha1 fd5753bb3ec6d32bb8ed51c0df3dc9c022a110f9"/>
+      <component group="software.morphe" name="morphe-patches-gradle-plugin" version="2.3.1">
+         <artifact name="morphe-patches-gradle-plugin-2.3.1.jar">
+            <sha256 value="5a5818604f616ad43e0d36d0cf7fee66b4017d20704a016465f7240a9a3a6f6a" origin="Matched the Gradle Plugin Portal sha1 34ed82670b37fe481c4b0979955f4d3bc6f1f1ac"/>
          </artifact>
-         <artifact name="morphe-patches-gradle-plugin-2.3.0.module">
-            <sha256 value="72711e43aeba67818a97cda6b37f0b2d8daef81deac0354ae017f35e9ba82866" origin="Matched the Gradle Plugin Portal sha1 5edab2219f60e51fae511fd4d2eca475710951a8"/>
+         <artifact name="morphe-patches-gradle-plugin-2.3.1.module">
+            <sha256 value="374dec903dbaad1a6fa6c196d3a9cefb777e959afc868f1ac11bfebb384107b4" origin="Matched the Gradle Plugin Portal sha1 aff89c97824bde43ee53603f5ef3e64c21434042"/>
          </artifact>
-         <artifact name="morphe-patches-gradle-plugin-2.3.0.pom">
-            <sha256 value="7b9eb9e682a97e48b352fc0bc6860a9670d757b3ad29eb5654a82541e7c425f3" origin="Matched the Gradle Plugin Portal sha1 98413aac6ec45f4212a379c0f2aa6b9aa92ab952"/>
+         <artifact name="morphe-patches-gradle-plugin-2.3.1.pom">
+            <sha256 value="ad134b96035a557fde43af8948222bca13932db813353f2fe34168760f835750" origin="Matched the Gradle Plugin Portal sha1 343b5e85b9ca01f17c5392dd3cbc92c9bdb40a5b"/>
          </artifact>
       </component>
-      <component group="software.morphe.patches" name="software.morphe.patches.gradle.plugin" version="2.3.0">
-         <artifact name="software.morphe.patches.gradle.plugin-2.3.0.pom">
-            <sha256 value="29279af491aaa6f9c0a9933968f24bbecea0b4eb6cf3e1848fa7805939cda151" origin="Matched the Gradle Plugin Portal sha1 613cc608db72c70681c6f167d88ec08378b09ac7"/>
+      <component group="software.morphe.patches" name="software.morphe.patches.gradle.plugin" version="2.3.1">
+         <artifact name="software.morphe.patches.gradle.plugin-2.3.1.pom">
+            <sha256 value="b38d9c8a0a8a3b2c0262b11b0cf7921c1452a9c804e57e14a25f05ee2a2b584d" origin="Matched the Gradle Plugin Portal sha1 a1ce68e633f96d06cc419efe4b64ef88bce351f2"/>
          </artifact>
       </component>
    </components>

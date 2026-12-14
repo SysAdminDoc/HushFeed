@@ -51,7 +51,7 @@ manager-floor = "2.11.0"
 #noinspection GradleDependency
 smali = "a68ae1212f"
 # The Android Gradle plugin and Kotlin come from the software.morphe.patches settings plugin
-# (2.3.0 and 2.2.0 bring AGP 9.5.3 and Kotlin 2.4.21; 2.0.0 to 2.1.2 brought AGP 9.1.0); nothing here pins them.
+# (2.3.1, 2.3.0 and 2.2.0 bring AGP 9.5.3 and Kotlin 2.4.21; 2.0.0 to 2.1.2 brought AGP 9.1.0); nothing here pins them.
 annotation = "1.11.0"
 gson = "2.15.0"
 # LAME as pure Java, LGPL 2.1 or later. Shipped inside the extension for the MP3 sound format; the

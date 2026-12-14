@@ -13,7 +13,6 @@ import android.content.Context;
 
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 
-import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.feed.ProfileGridCount;
@@ -34,6 +33,8 @@ import org.robolectric.shadows.ShadowSystemClock;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 
 /** The check mark profile grids put on videos saved here, and the ids in memory it reads. */
@@ -42,6 +43,13 @@ import java.util.concurrent.TimeUnit;
 public class SavedVideoMarkTest {
     @Rule public final SettingsContextRule settings = new SettingsContextRule();
     private Context context;
+    /**
+     * The reads of the ids the archive asked for, which {@link #runReads} runs on this thread. A
+     * wait on the shared background pool timed out whenever a read ran past its five seconds, and
+     * the first read in a test JVM unpacks Robolectric's native SQLite, which took 12 seconds on
+     * Windows, alone as well as under load.
+     */
+    private final List<Runnable> reads = new ArrayList<>();
 
     private static final String MARKED = SavedVideoMark.MARK + " 12.3K";
 
@@ -58,7 +66,7 @@ public class SavedVideoMarkTest {
 
     @Before public void setUp() throws Exception {
         context = RuntimeEnvironment.getApplication();
-        Utils.awaitBackgroundTasksForTests();
+        SavedVideoArchive.readOnForTests(reads::add);
         context.deleteDatabase(SavedVideoArchive.DATABASE_NAME);
         SavedVideoArchive.resetForTests();
         SettingsStatus.advancedDownloadsEnabled = true;
@@ -67,7 +75,8 @@ public class SavedVideoMarkTest {
     }
 
     @After public void tearDown() throws Exception {
-        Utils.awaitBackgroundTasksForTests();
+        reads.clear();
+        SavedVideoArchive.readOnForTests(null);
         PausedProcess.set(false);
         SettingsStatus.advancedDownloadsEnabled = false;
         Settings.CHECK_SAVED_VIDEOS.save(false);
@@ -93,7 +102,9 @@ public class SavedVideoMarkTest {
 
         assertEquals("the first cell waited on the database", "12.3K",
                 SavedVideoMark.gridText("12.3K", new Cell("7")));
-        Utils.awaitBackgroundTasksForTests();
+        assertEquals("the first cell didn't ask for the ids", 1, reads.size());
+        assertFalse("the first cell read the ids itself", SavedVideoArchive.idsReadForTests());
+        runReads();
         assertTrue("the ids were never read", SavedVideoArchive.idsReadForTests());
 
         assertEquals(MARKED, SavedVideoMark.gridText("12.3K", new Cell("7")));
@@ -167,12 +178,12 @@ public class SavedVideoMarkTest {
         Settings.MARK_SAVED_VIDEOS.save(false);
         SavedVideoMark.gridText("12.3K", new Cell("7"));
         SavedVideoMark.warm();
-        Utils.awaitBackgroundTasksForTests();
+        runReads();
         assertFalse("the ids were read for a switch that's off", SavedVideoArchive.idsReadForTests());
 
         Settings.MARK_SAVED_VIDEOS.save(true);
         SavedVideoMark.warm();
-        Utils.awaitBackgroundTasksForTests();
+        runReads();
         assertTrue("the start didn't get the marks ready", SavedVideoArchive.idsReadForTests());
     }
 
@@ -232,23 +243,29 @@ public class SavedVideoMarkTest {
         File database = context.getDatabasePath(SavedVideoArchive.DATABASE_NAME);
         assertTrue(database.mkdirs());
         assertEquals("12.3K", SavedVideoMark.gridText("12.3K", new Cell("7")));
-        Utils.awaitBackgroundTasksForTests();
+        assertEquals(1, reads.size());
+        runReads();
         assertFalse(SavedVideoArchive.idsReadForTests());
 
         assertTrue(database.delete());
         SavedVideoMark.gridText("12.3K", new Cell("7"));
-        Utils.awaitBackgroundTasksForTests();
+        assertTrue("a failed read was asked for again at once", reads.isEmpty());
         assertFalse("a failed read was tried again at once", SavedVideoArchive.idsReadForTests());
 
         ShadowSystemClock.advanceBy(SavedVideoArchive.IDS_RETRY_MS, TimeUnit.MILLISECONDS);
         SavedVideoMark.gridText("12.3K", new Cell("7"));
-        Utils.awaitBackgroundTasksForTests();
+        runReads();
         assertTrue("the read was never tried again", SavedVideoArchive.idsReadForTests());
+    }
+
+    /** Runs the reads of the ids the archive asked for, here and in the order asked. */
+    private void runReads() {
+        while (!reads.isEmpty()) reads.remove(0).run();
     }
 
     private void readIds() throws Exception {
         SavedVideoArchive.readIdsLater();
-        Utils.awaitBackgroundTasksForTests();
+        runReads();
         assertTrue("the ids were never read", SavedVideoArchive.idsReadForTests());
     }
 

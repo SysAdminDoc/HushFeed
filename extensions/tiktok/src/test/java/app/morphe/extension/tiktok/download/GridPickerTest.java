@@ -24,6 +24,7 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.NativeSqlite;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -84,6 +85,7 @@ public class GridPickerTest {
     }
 
     @Before public void setUp() {
+        NativeSqlite.load();
         owner = Robolectric.buildActivity(SaveNoticeTest.HostActivity.class).setup().visible();
         activity = owner.get();
         Utils.setActivity(activity);

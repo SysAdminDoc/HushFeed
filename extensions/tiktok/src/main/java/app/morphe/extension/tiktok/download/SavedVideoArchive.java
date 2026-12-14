@@ -236,6 +236,25 @@ public final class SavedVideoArchive {
         return !ids.contains(id);
     }
 
+    /** Where a read of the ids runs: false when it couldn't be started. */
+    interface Reader {
+        boolean start(Runnable read);
+    }
+
+    /** The shared background pool. */
+    private static final Reader SHARED_POOL = Utils::runOnBackgroundThread;
+    private static volatile Reader reader = SHARED_POOL;
+
+    /**
+     * Has the reads of the ids go to [queue], which a test runs when it chooses, or back to the
+     * shared pool with null. The first read in a test JVM also unpacks Robolectric's native SQLite,
+     * which took 12 seconds on Windows, and a test that waited for it on the shared pool with a
+     * deadline failed whenever the read ran past it. Tests only.
+     */
+    static void readOnForTests(Reader queue) {
+        reader = queue == null ? SHARED_POOL : queue;
+    }
+
     /**
      * Has the ids read off the main thread, unless they are read already, a read is under way, or
      * the last one failed less than {@link #IDS_RETRY_MS} ago.
@@ -246,7 +265,7 @@ public final class SavedVideoArchive {
         if (context == null || !READING_IDS.compareAndSet(false, true)) return;
         Context application = context.getApplicationContext();
         Context app = application == null ? context : application;
-        boolean started = Utils.runOnBackgroundThread(() -> {
+        boolean started = reader.start(() -> {
             try {
                 readIds(app);
             } finally {

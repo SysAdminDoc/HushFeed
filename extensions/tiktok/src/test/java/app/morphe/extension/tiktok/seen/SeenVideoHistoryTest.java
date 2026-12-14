@@ -6,6 +6,7 @@ import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.NativeSqlite;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.feedfilter.FeedItemsFilter;
 import app.morphe.extension.tiktok.feedfilter.SeenVideoFilter;
@@ -46,6 +47,7 @@ public class SeenVideoHistoryTest {
     private static final String ME = "me";
 
     @Before public void setUp() throws Exception {
+        NativeSqlite.load();
         Utils.setContext(RuntimeEnvironment.getApplication());
         SignedInUser.idForTests = ME;
         Settings.HIDE_SEEN_VIDEOS.save(true);

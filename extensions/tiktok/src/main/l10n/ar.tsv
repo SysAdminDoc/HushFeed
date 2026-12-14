@@ -1970,7 +1970,7 @@ Posts	المنشورات
 Show exact counts	إظهار الأعداد الدقيقة
 Show counts as full numbers, like 1,234,567 instead of 1.2M.	عرض الأعداد كأرقام كاملة، مثل 1,234,567 بدلا من 1.2M.
 Play SDR instead of HDR	تشغيل SDR بدلا من HDR
-HDR videos light the screen extra bright. This plays the standard (SDR) version instead, so the screen doesn't jump to full brightness. On Android 13 and later it also draws videos inside TikTok instead of on a layer of their own, so one with no standard version (Dolby Vision, HDR10+) stays at normal brightness. It can use a little more battery.	فيديوهات HDR تجعل الشاشة ساطعة بشكل إضافي. هذا يشغّل النسخة القياسية (SDR) بدلاً منها، حتى لا تقفز الشاشة إلى السطوع الكامل. في Android 13 وما بعده يرسم الفيديوهات أيضًا داخل TikTok بدلًا من طبقة خاصة بها، فيبقى الفيديو الذي لا يملك نسخة قياسية (Dolby Vision، HDR10+) بالسطوع العادي. قد يستهلك بطارية أكثر قليلًا.
+HDR videos light the screen extra bright. This plays the standard (SDR) version instead, so the screen doesn't jump to full brightness.	فيديوهات HDR تجعل الشاشة ساطعة بشكل إضافي. هذا يشغّل النسخة القياسية (SDR) بدلاً منها، حتى لا تقفز الشاشة إلى السطوع الكامل.
 Remove story rings	إزالة حلقات القصص
 Take the story ring off profile pictures on the feed, in comments and on profiles. Tapping a picture opens the profile instead of the story.	إزالة حلقة القصة من صور الملف الشخصي في الخلاصة وفي التعليقات وفي الملفات الشخصية. النقر على صورة يفتح الملف الشخصي بدلاً من القصة.
 Remove the LIVE ring	إزالة حلقة LIVE
@@ -4549,3 +4549,7 @@ Views an hour since posting: %1$s	المشاهدات في الساعة منذ ا
 Views in the last day: %1$s	المشاهدات في آخر يوم: %1$s
 Keep stats of your videos is off, so new counts aren't noted.	الاحتفاظ بإحصاءات فيديوهاتك متوقف، لذا لا تُسجَّل الأعداد الجديدة.
 Video stats cleared	تم مسح إحصاءات الفيديو
+# context: Playback page: switch under Play SDR instead of HDR, on Android 13 and later (#698)
+Draw videos inside TikTok	رسم الفيديوهات داخل TikTok
+# context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
+Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	يرسم الفيديوهات داخل TikTok بدلًا من طبقة خاصة بها، فيبقى الفيديو الذي لا يملك نسخة قياسية (Dolby Vision، HDR10+) بالسطوع العادي أيضًا. هذا يتطلب عملًا أكثر وبطارية أكثر قليلًا، لذا أوقفه إذا شعرت أن الخلاصة متقطعة. يتطلب تشغيل SDR بدلا من HDR.

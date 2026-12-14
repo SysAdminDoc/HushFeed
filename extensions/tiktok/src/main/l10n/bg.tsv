@@ -1786,7 +1786,7 @@ Posts	Публикации
 Show exact counts	Показване на точните бройки
 Show counts as full numbers, like 1,234,567 instead of 1.2M.	Показва бройките като цели числа, например 1 234 567 вместо 1,2 млн.
 Play SDR instead of HDR	Възпроизвеждане в SDR вместо в HDR
-HDR videos light the screen extra bright. This plays the standard (SDR) version instead, so the screen doesn't jump to full brightness. On Android 13 and later it also draws videos inside TikTok instead of on a layer of their own, so one with no standard version (Dolby Vision, HDR10+) stays at normal brightness. It can use a little more battery.	HDR видеата правят екрана особено ярък. Това пуска стандартната (SDR) версия, за да не скача екранът на пълна яркост. На Android 13 и по-нови също изобразява видеата вътре в TikTok вместо на отделен слой, така че и видео без стандартна версия (Dolby Vision, HDR10+) остава с нормална яркост. Може да харчи малко повече батерия.
+HDR videos light the screen extra bright. This plays the standard (SDR) version instead, so the screen doesn't jump to full brightness.	HDR видеата правят екрана особено ярък. Това пуска стандартната (SDR) версия, за да не скача екранът на пълна яркост.
 Remove story rings	Премахване на кръговете на историите
 Take the story ring off profile pictures on the feed, in comments and on profiles. Tapping a picture opens the profile instead of the story.	Маха кръга на историята от профилните снимки в лентата, в коментарите и в профилите. Докосването на снимка отваря профила вместо историята.
 Remove the LIVE ring	Премахване на LIVE кръга
@@ -4265,3 +4265,7 @@ Views an hour since posting: %1$s	Гледания на час от публик
 Views in the last day: %1$s	Гледания за последния ден: %1$s
 Keep stats of your videos is off, so new counts aren't noted.	„Пази статистика за видеата ти“ е изключено, затова новите броячи не се отбелязват.
 Video stats cleared	Статистиката на видеата е изчистена
+# context: Playback page: switch under Play SDR instead of HDR, on Android 13 and later (#698)
+Draw videos inside TikTok	Изобразяване на видеата вътре в TikTok
+# context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
+Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Изобразява видеата вътре в TikTok вместо на отделен слой, така че и видео без стандартна версия (Dolby Vision, HDR10+) остава с нормална яркост. Това иска повече работа и малко повече батерия, така че го изключи, ако лентата насича. Изисква „Възпроизвеждане в SDR вместо в HDR“.

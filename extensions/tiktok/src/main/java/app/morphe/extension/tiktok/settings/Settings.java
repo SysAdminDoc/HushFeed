@@ -216,10 +216,18 @@ public class Settings extends BaseSettings {
     /** The heaviest video to play, in Mb/s, or "off" (#454). */
     public static final StringSetting PLAYBACK_BITRATE_LIMIT = new StringSetting("playback_bitrate_limit", "off");
     /**
-     * Restart: on Android 13 and later it also has TikTok draw videos in its window (#575), and
-     * TikTok picks the player's view as it starts.
+     * Restart: on Android 13 and later it also has TikTok draw videos in its window (#575) while
+     * {@link #PLAY_SDR_IN_WINDOW} is on, and TikTok picks the player's view as it starts.
      */
     public static final BooleanSetting PLAY_SDR = new BooleanSetting("play_sdr", FALSE, true);
+    /**
+     * With Play SDR on Android 13 and later, whether TikTok draws its videos in the window, where
+     * Android tone maps an HDR stream that carries no mark (#575). Every video frame then goes
+     * through TikTok's own renderer: on the S22 the app drew 2.4 times the frames with 3.5 times
+     * the janky ones, which a slower phone feels as lag (#698). Restart, like Play SDR.
+     */
+    public static final BooleanSetting PLAY_SDR_IN_WINDOW = new BooleanSetting(
+            "play_sdr_in_window", TRUE, true, Setting.parent(PLAY_SDR));
     public static final BooleanSetting PREFER_H264 = new BooleanSetting("prefer_h264", FALSE);
     public static final StringSetting DOWNLOAD_VIDEO_QUALITY = new StringSetting("download_video_quality", "auto");
     /** At the same height a save takes H.264 first ("auto"), HEVC first ("hevc") or H.264 alone ("h264"). */

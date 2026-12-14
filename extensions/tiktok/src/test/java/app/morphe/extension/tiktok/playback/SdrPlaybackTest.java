@@ -77,6 +77,7 @@ public class SdrPlaybackTest {
 
     @After public void tearDown() {
         Settings.PLAY_SDR.save(false);
+        Settings.PLAY_SDR_IN_WINDOW.save(true);
         Settings.PLAYBACK_QUALITY.save("auto");
         SettingsStatus.sdrPlaybackEnabled = false;
         SdrPlayback.resetForTests();
@@ -251,10 +252,46 @@ public class SdrPlaybackTest {
 
             SettingsStatus.sdrPlaybackEnabled = true;
             assertTrue(PlaybackPreferenceCategory.isAvailable());
+            SdrPlayback.sdkForTests = 33;
             PreferenceScreen with = activity.getPreferenceManager().createPreferenceScreen(activity);
             new PlaybackPreferenceCategory(activity, with);
             assertNotNull(with.findPreference(Settings.PLAY_SDR.key));
+            assertNotNull(with.findPreference(Settings.PLAY_SDR_IN_WINDOW.key));
+
+            // Before Android 13 the window can't tone map, so there's nothing to choose.
+            SdrPlayback.sdkForTests = 32;
+            PreferenceScreen older = activity.getPreferenceManager().createPreferenceScreen(activity);
+            new PlaybackPreferenceCategory(activity, older);
+            assertNotNull(older.findPreference(Settings.PLAY_SDR.key));
+            assertNull(older.findPreference(Settings.PLAY_SDR_IN_WINDOW.key));
         }
+    }
+
+    /**
+     * Drawing every video in the window doubled the frames TikTok drew on the S22 and the janky
+     * ones with them (#698). With Draw videos inside TikTok off, Play SDR still picks the standard
+     * version but the video keeps its own layer, and the switch starts on so #575's fix stays.
+     */
+    @Test public void drawVideosInsideTikTokOffKeepsTheVideoOnItsOwnLayer() {
+        assertTrue("on by default", Settings.PLAY_SDR_IN_WINDOW.defaultValue);
+        SettingsStatus.sdrPlaybackEnabled = true;
+        Settings.PLAY_SDR.save(true);
+        Settings.PLAY_SDR_IN_WINDOW.save(false);
+        SdrPlayback.sdkForTests = 35;
+
+        assertFalse(SdrPlayback.inWindow());
+        assertEquals(1, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
+        assertEquals(3, SdrPlayback.videoSurfaceGate("search_player_surface_view", 3));
+        assertTrue("the standard version is still asked for", SdrPlayback.forceHdrOff(false));
+        Gear hdr = new Gear("1080p", 900, 1);
+        Gear sdr = new Gear("1080p", 600, 0);
+        assertEquals(List.of(sdr), SdrPlayback.filterPlayerVideoGears(List.of(hdr, sdr)));
+
+        SdrPlayback.resetForTests();
+        SdrPlayback.sdkForTests = 35;
+        Settings.PLAY_SDR_IN_WINDOW.save(true);
+        assertTrue(SdrPlayback.inWindow());
+        assertEquals(0, SdrPlayback.videoSurfaceGate("player_enable_surface_surfaceview", 1));
     }
 
     /** TTPlayerSurface's shape: its layer in the one SurfaceControl field, named by ProGuard. */

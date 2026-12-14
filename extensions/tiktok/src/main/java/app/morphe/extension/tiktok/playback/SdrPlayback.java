@@ -60,7 +60,9 @@ import org.json.JSONObject;
  * down to the window's own SDR, so no HDR layer reaches the screen at all, whatever the stream
  * and whoever made the phone. So with the switch on, {@link #videoSurfaceGate} answers both of
  * TikTok's keys for a TextureView. TikTok reads them as its players start, so the answer is
- * settled once for the process and the switch asks for a restart.
+ * settled once for the process and the switch asks for a restart. Every video frame then goes
+ * through TikTok's own renderer, so Draw videos inside TikTok, on by default, lets a phone that
+ * feels that work keep the video on its own layer and only the gear filter (#698).
  *
  * <p>The decoder itself is left as TikTok sets it up: asking it for SDR output
  * ({@code color-transfer-request}) turned the picture green and pink on a Galaxy S23 Ultra and
@@ -263,9 +265,16 @@ public final class SdrPlayback {
         return answer;
     }
 
+    /** Whether this Android tone maps an HDR video drawn in the window, so Draw videos inside TikTok has a row. */
+    public static boolean windowToneMaps() {
+        return sdk() >= WINDOW_TONE_MAPS_FROM;
+    }
+
     /**
      * Whether TikTok is told to draw its videos in the window in this process: the patch is in,
-     * the switch was on at the first ask and this is Android 13 or later. Kept for the life of
+     * the switch and Draw videos inside TikTok were on at the first ask and this is Android 13 or
+     * later. With the second off the video keeps its own layer, which costs TikTok far less work
+     * per frame (#698) but lets an unmarked HDR stream through. Kept for the life of
      * the process, because TikTok asks again for every later player and a feed with half its
      * videos on layers of their own is the mix Keep the middle unstretched had to work around
      * (#468). Fit the video to the screen asks too, so its own drawing knows where the video is.
@@ -274,7 +283,7 @@ public final class SdrPlayback {
         Boolean settled = windowed;
         if (settled == null) {
             settled = sdk() >= WINDOW_TONE_MAPS_FROM && SettingsStatus.sdrPlaybackEnabled
-                    && Settings.PLAY_SDR.get();
+                    && Settings.PLAY_SDR.get() && Settings.PLAY_SDR_IN_WINDOW.get();
             windowed = settled;
         }
         return settled;

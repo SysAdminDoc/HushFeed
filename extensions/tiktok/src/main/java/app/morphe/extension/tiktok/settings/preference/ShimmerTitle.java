@@ -44,10 +44,12 @@ public final class ShimmerTitle implements Choreographer.FrameCallback, Runnable
     static final long FRAME_MS = 10;
     /**
      * The least time between frames while only the colours drift, between sweeps. The drift is
-     * slow, so 30 frames a second look the same as 60, the pace AnimatedText's gradient keeps, and
-     * an open settings page stops drawing at the screen's full rate the whole time it sits idle.
+     * slow, so 30 frames a second look the same as 60, and an open settings page stops drawing at
+     * the screen's full rate the whole time it sits idle. The wait starts a moment into a frame and
+     * the frame after it is due runs it, so 33 gave every third frame at 60 Hz (20 a second on the
+     * S22); 28 lands on every second frame at 60 Hz, every third at 90 and every fourth at 120.
      */
-    static final long DRIFT_FRAME_MS = 33;
+    static final long DRIFT_FRAME_MS = 28;
     /** How often a title that isn't showing checks whether it is again. */
     private static final long HIDDEN_CHECK_MS = 500;
     /**

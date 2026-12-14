@@ -17,12 +17,14 @@ import java.util.Locale;
 
 /**
  * Walks a built view tree and fails on any backdrop drawn as an oval or rounded off the bundle's
- * scale: 0, 4, 6, 8, 10 or 12 dp, and 14 for the settings cards (ScreenColors.CARD_RADIUS_DP, the
- * shared Hush look). Glyphs (compound drawables, image content) aren't backdrops and aren't read; a
- * status dot is allowed to be round.
+ * scale: 0, 4, 6, 8, 10 or 12 dp, 14 for the settings cards (ScreenColors.CARD_RADIUS_DP, the
+ * shared Hush look), and round ends for a pill (SettingsUi.RADIUS_ROUND_ENDS, as the page chips
+ * are). Glyphs (compound drawables, image content) aren't backdrops and aren't read; a status dot
+ * is allowed to be round.
  */
 public final class RadiusScale {
-    private static final int[] SCALE = {0, 4, 6, 8, 10, 12, ScreenColors.CARD_RADIUS_DP};
+    private static final int[] SCALE = {0, 4, 6, 8, 10, 12, ScreenColors.CARD_RADIUS_DP,
+            SettingsUi.RADIUS_ROUND_ENDS};
 
     private RadiusScale() {
     }
@@ -30,7 +32,8 @@ public final class RadiusScale {
     public static void assertOnScale(View root, String where) {
         List<String> off = new ArrayList<>();
         collect(root, where, off);
-        assertTrue("backdrops off the 0/4/6/8/10/12/14 dp scale on " + where + ": " + off, off.isEmpty());
+        assertTrue("backdrops off the 0/4/6/8/10/12/14 dp and round-ends scale on " + where + ": " + off,
+                off.isEmpty());
     }
 
     private static void collect(View view, String where, List<String> off) {

@@ -54,6 +54,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* The page chips at the top of the settings keep their round ends with larger text sizes.
 * The feed runs smoother with `Play SDR instead of HDR` and `Blur the video behind the bar` both on. With the SDR switch on, TikTok draws its videos inside its own window, and the blur used to copy the picture there in a way that made the app wait about 20 times a second. It copies the picture in the background now, the way it already does for videos TikTok draws on their own layer (#698).
 * `Hide the TikTok Minis icons in the profile menu` also catches the icon card when TikTok puts it at the bottom of the menu or files it under another name. The switch used to miss it there (#697).
 * Typing in `Search settings` doesn't make the keyboard flicker anymore. On some phones with Gboard or SwiftKey, a search with results (like "s" or "hidd") restarted the keyboard dozens of times a second, so letters got dropped and a capital came back after each one. The results list kept taking focus away from the search box for a moment every time it redrew, and now it leaves the box alone (#696).

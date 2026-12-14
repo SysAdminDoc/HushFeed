@@ -170,8 +170,9 @@ final class CategoryStrip {
         view.addView(name);
 
         // A 36 dp pill inside a 48 dp touch target: the current page outlined, the rest filled.
+        // Round ends, the shared Hush chip, whatever height the chip's text gives it.
         GradientDrawable pill = new GradientDrawable();
-        pill.setCornerRadius(SettingsUi.dp(context, 18));
+        pill.setCornerRadius(SettingsUi.dp(context, SettingsUi.RADIUS_ROUND_ENDS));
         pill.setColor(chip.current ? colors.background : colors.card);
         pill.setStroke(SettingsUi.dp(context, chip.current ? 2 : 1), chip.current ? colors.heading : colors.outline);
         int gap = SettingsUi.dp(context, 6);

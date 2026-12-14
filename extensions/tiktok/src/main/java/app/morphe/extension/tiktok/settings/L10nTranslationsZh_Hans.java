@@ -2673,8 +2673,8 @@ final class L10nTranslationsZh_Hans {
                 "隐藏“发布到动态”提示");
         table.put("Hide the Products block and product cards in search results.",
                 "隐藏搜索结果中的产品块和产品卡.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "隐藏你发布的视频上的 Promote 横幅和按钮，以及你发布后 TikTok 立即显示的 Promote 提示.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "隐藏你发布的视频上的 Promote 横幅和按钮、你发布后 TikTok 立即显示的 Promote 提示，以及这些视频分享面板中的 Promote 按钮.");
         table.put("Hide the Report button on videos",
                 "隐藏视频上的举报按钮");
         table.put("Hide the Send to row",

@@ -2673,8 +2673,8 @@ final class L10nTranslationsTr {
                 "Akışta paylaş önerisini gizle");
         table.put("Hide the Products block and product cards in search results.",
                 "Arama sonuçlarındaki Ürünler bölümünü ve ürün kartlarını gizle.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Paylaştığın videolardaki Promote afişini ve düğmesini, ayrıca TikTok'un paylaşımdan hemen sonra gösterdiği Promote önerisini gizle.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Paylaştığın videolardaki Promote afişini ve düğmesini, TikTok'un paylaşımdan hemen sonra gösterdiği Promote önerisini ve paylaşım menüsündeki Promote düğmesini gizle.");
         table.put("Hide the Report button on videos",
                 "Videolardaki Bildir düğmesini gizle");
         table.put("Hide the Send to row",

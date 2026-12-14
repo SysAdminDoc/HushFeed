@@ -10,6 +10,8 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.shared.settings.StringSetting;
+import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.feedfilter.PromoteOffers;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -40,11 +42,25 @@ public final class ShareModelFilter {
      * after. One sheet is open at a time, so the last one built is the one on screen.
      */
     private static volatile ShareSurface current = ShareSurface.VIDEO;
+    /**
+     * TikTok's key for Promote, as ShareActionCatalog.canonical spells it. On a video you posted
+     * the action reads Increase views and opens TikTok's Promote order page (#695).
+     */
+    private static final String PROMOTE = "promote for others fyp";
+    /** Whether the sheet being built shares a video the signed-in account posted, set beside [current]. */
+    private static volatile boolean ownPost;
 
     private ShareModelFilter() {}
 
     /** Called with the {@code BaseSharePackage} the share model is being built from. */
     public static void surface(Object sharePackage) {
+        ownPost = false;
+        try {
+            ownPost = postedBySignedInUser(sharePackage);
+        } catch (Throwable ex) {
+            HookStatus.threw(FAMILY, "own post", ex);
+            Logger.printException(() -> "Could not tell whose video the share sheet is for", ex);
+        }
         try {
             current = ShareSurface.of(Reflect.string(sharePackage, "getItemType", "itemType"));
             // The export then says which sheets this process has actually opened.
@@ -58,6 +74,16 @@ public final class ShareModelFilter {
 
     static ShareSurface current() {
         return current;
+    }
+
+    /** Whether [sharePackage] shares a post whose author is the signed-in account. */
+    static boolean postedBySignedInUser(Object sharePackage) {
+        if (sharePackage == null || !ShareSurface.isPost(Reflect.string(sharePackage, "getItemType", "itemType"))) {
+            return false;
+        }
+        Object author = Reflect.invoke(Reflect.readField(sharePackage, "aweme"), "getAuthor");
+        String uid = Reflect.string(author, "getUid", "uid");
+        return uid != null && uid.equals(SignedInUser.id());
     }
 
     /** The setting that holds [surface]'s own list. Videos and every other kind share the original. */
@@ -219,12 +245,15 @@ public final class ShareModelFilter {
         if (hideRow) return new ArrayList<>();
         String hidden = hiddenItems();
         boolean hideNotInterested = Settings.HIDE_SHARE_NOT_INTERESTED.get();
-        if (hidden.trim().isEmpty() && !hideNotInterested) return items;
+        boolean ownVideo = ownPost;
+        if (hidden.trim().isEmpty() && !hideNotInterested && !ownVideo) return items;
         List<Object> kept = new ArrayList<>(items.size());
         for (Object item : items) {
             String key = Reflect.string(item, "key", "key");
-            boolean hide = hideNotInterested && key != null
-                    && NOT_INTERESTED.equals(ShareActionCatalog.canonical(key));
+            String canonical = key == null ? null : ShareActionCatalog.canonical(key);
+            boolean hide = hideNotInterested && NOT_INTERESTED.equals(canonical);
+            // Hide Promote offers on your videos takes Increase views off your own video's sheet (#695).
+            if (!hide && ownVideo && PROMOTE.equals(canonical)) hide = PromoteOffers.hideShareAction();
             if (key != null && !hide) {
                 for (String entry : hidden.split("[,\\n]")) {
                     if (!entry.trim().isEmpty()

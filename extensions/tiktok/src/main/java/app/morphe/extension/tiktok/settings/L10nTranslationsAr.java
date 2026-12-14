@@ -3087,8 +3087,8 @@ final class L10nTranslationsAr {
                 "إخفاء اقتراح النشر في الخلاصة");
         table.put("Hide the Products block and product cards in search results.",
                 "إخفاء كتلة المنتجات وبطاقات المنتجات في نتائج البحث.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "إخفاء شريط Promote وزرّه على الفيديوهات التي نشرتها، وتنبيه Promote الذي يعرضه TikTok بعد النشر مباشرة.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "إخفاء شريط Promote وزرّه على الفيديوهات التي نشرتها، وتنبيه Promote الذي يعرضه TikTok بعد النشر مباشرة، وزر Promote في قائمة المشاركة الخاصة بها.");
         table.put("Hide the Report button on videos",
                 "إخفاء زر «إبلاغ» في الفيديوهات");
         table.put("Hide the Send to row",

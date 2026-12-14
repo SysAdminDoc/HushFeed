@@ -2673,8 +2673,8 @@ final class L10nTranslationsVi {
                 "Ẩn lời mời đăng lên bảng tin");
         table.put("Hide the Products block and product cards in search results.",
                 "Ẩn khối Sản phẩm và thẻ sản phẩm trong kết quả tìm kiếm.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Ẩn biểu ngữ và nút Promote trên các video bạn đã đăng, cùng lời mời Promote mà TikTok hiện ngay sau khi bạn đăng.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Ẩn biểu ngữ và nút Promote trên các video bạn đã đăng, lời mời Promote mà TikTok hiện ngay sau khi bạn đăng, và nút Promote trong bảng chia sẻ của chúng.");
         table.put("Hide the Report button on videos",
                 "Ẩn nút Báo cáo trên video");
         table.put("Hide the Send to row",

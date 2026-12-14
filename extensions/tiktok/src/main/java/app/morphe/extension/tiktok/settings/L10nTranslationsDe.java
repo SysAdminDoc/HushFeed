@@ -2673,8 +2673,8 @@ final class L10nTranslationsDe {
                 "Hinweis „Im Feed posten“ ausblenden");
         table.put("Hide the Products block and product cards in search results.",
                 "Den Produkte-Block und Produktkarten in den Suchergebnissen ausblenden.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Blendet das Promote-Banner und die Promote-Schaltfläche bei deinen eigenen Videos aus, ebenso den Promote-Hinweis, den TikTok direkt nach dem Posten zeigt.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Blendet das Promote-Banner und die Promote-Schaltfläche bei deinen eigenen Videos aus, ebenso den Promote-Hinweis, den TikTok direkt nach dem Posten zeigt, und die Promote-Schaltfläche in ihrem Teilen-Menü.");
         table.put("Hide the Report button on videos",
                 "Melden-Schaltfläche auf Videos ausblenden");
         table.put("Hide the Send to row",

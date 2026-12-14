@@ -2673,8 +2673,8 @@ final class L10nTranslationsTh {
                 "ซ่อนคำชวนโพสต์ลงฟีด");
         table.put("Hide the Products block and product cards in search results.",
                 "ซ่อนบล็อกสินค้าและการ์ดสินค้าในผลการค้นหา");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "ซ่อนแบนเนอร์และปุ่ม Promote บนวิดีโอที่คุณโพสต์ และข้อความชวน Promote ที่ TikTok แสดงทันทีหลังจากคุณโพสต์");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "ซ่อนแบนเนอร์และปุ่ม Promote บนวิดีโอที่คุณโพสต์ ข้อความชวน Promote ที่ TikTok แสดงทันทีหลังจากคุณโพสต์ และปุ่ม Promote ในเมนูแชร์ของวิดีโอเหล่านั้น");
         table.put("Hide the Report button on videos",
                 "ซ่อนปุ่มรายงานบนวิดีโอ");
         table.put("Hide the Send to row",

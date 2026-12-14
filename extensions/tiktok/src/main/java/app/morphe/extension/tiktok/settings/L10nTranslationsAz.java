@@ -2673,8 +2673,8 @@ final class L10nTranslationsAz {
                 "Lentə paylaş təklifini gizlədin");
         table.put("Hide the Products block and product cards in search results.",
                 "Axtarış nəticələrindəki Məhsullar blokunu və məhsul kartlarını gizlədin.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Paylaşdığınız videolarda Promote bannerini və düyməsini, həmçinin paylaşandan dərhal sonra TikTok-un göstərdiyi Promote təklifini gizlədin.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Paylaşdığınız videolarda Promote bannerini və düyməsini, paylaşandan dərhal sonra TikTok-un göstərdiyi Promote təklifini və onların paylaşma menyusundakı Promote düyməsini gizlədin.");
         table.put("Hide the Report button on videos",
                 "Videolardakı Şikayət düyməsini gizlədin");
         table.put("Hide the Send to row",

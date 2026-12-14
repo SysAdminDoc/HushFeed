@@ -2673,8 +2673,8 @@ final class L10nTranslationsEs {
                 "Ocultar la sugerencia de publicar en el feed");
         table.put("Hide the Products block and product cards in search results.",
                 "Ocultar el bloque de Productos y las tarjetas de producto en los resultados de búsqueda.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Oculta el banner y el botón de Promote en los videos que publicaste, y el aviso de Promote que TikTok muestra justo después de publicar.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Oculta el banner y el botón de Promote en los videos que publicaste, el aviso de Promote que TikTok muestra justo después de publicar y el botón de Promote en su menú de compartir.");
         table.put("Hide the Report button on videos",
                 "Ocultar el botón Denunciar en los videos");
         table.put("Hide the Send to row",

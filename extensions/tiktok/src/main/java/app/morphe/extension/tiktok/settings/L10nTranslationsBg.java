@@ -2673,8 +2673,8 @@ final class L10nTranslationsBg {
                 "Скриване на подканата за публикуване в лентата");
         table.put("Hide the Products block and product cards in search results.",
                 "Скрива блока „Продукти“ и картите с продукти в резултатите от търсенето.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Скрива банера и бутона Promote във видеоклиповете, които си публикувал, и подканата за Promote, която TikTok показва веднага след публикуване.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Скрива банера и бутона Promote във видеоклиповете, които си публикувал, подканата за Promote, която TikTok показва веднага след публикуване, и бутона Promote в менюто им за споделяне.");
         table.put("Hide the Report button on videos",
                 "Скриване на бутона „Подай сигнал“ върху видеата");
         table.put("Hide the Send to row",

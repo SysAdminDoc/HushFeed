@@ -2983,8 +2983,8 @@ final class L10nTranslationsRu {
                 "Скрывать предложение опубликовать в ленте");
         table.put("Hide the Products block and product cards in search results.",
                 "Скрывать блок «Товары» и карточки товаров в результатах поиска.");
-        table.put("Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.",
-                "Скрывать баннер и кнопку Promote под вашими видео и предложение Promote, которое TikTok показывает сразу после публикации.");
+        table.put("Hide the Promote banner and button on videos you posted, the Promote prompt TikTok shows right after you post, and Increase views in their share sheet.",
+                "Скрывать баннер и кнопку Promote под вашими видео, предложение Promote, которое TikTok показывает сразу после публикации, и кнопку Promote в их меню «Поделиться».");
         table.put("Hide the Report button on videos",
                 "Скрывать кнопку «Пожаловаться» на видео");
         table.put("Hide the Send to row",

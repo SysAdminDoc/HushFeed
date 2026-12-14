@@ -135,6 +135,53 @@ public class ShareModelFilterTest {
         assertEquals(Arrays.asList(save, dislike, unknown), ShareModelFilter.actions(input));
     }
 
+    /** Stands in for TikTok's post share package: its aweme field, the video's author and the author's uid. */
+    public static final class PostPackage {
+        public final String itemType = "aweme";
+        public final Object aweme;
+        PostPackage(String uid) { aweme = new Video(uid); }
+    }
+    public static final class Video {
+        private final Author author;
+        Video(String uid) { author = new Author(uid); }
+        public Author getAuthor() { return author; }
+    }
+    public static final class Author {
+        private final String uid;
+        Author(String uid) { this.uid = uid; }
+        public String getUid() { return uid; }
+    }
+
+    /**
+     * Hide Promote offers on your videos takes Promote, which reads Increase views on a video you
+     * posted, out of your own video's share sheet and nobody else's (#695).
+     */
+    @Test public void promoteLeavesYourOwnVideosSheetWithHidePromoteOffers() {
+        String signedIn = app.morphe.extension.tiktok.SignedInUser.idForTests;
+        try {
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "7001";
+            Object save = new Item("save"), promote = new Item("promote_for_others_fyp"), unknown = new Object();
+            List<?> input = Arrays.asList(save, promote, unknown);
+
+            ShareModelFilter.surface(new PostPackage("7001"));
+            assertSame("off by default, your own sheet keeps it", input, ShareModelFilter.actions(input));
+            Settings.HIDE_PROMOTE_OFFERS.save(true);
+            assertEquals(Arrays.asList(save, unknown), ShareModelFilter.actions(input));
+            assertEquals("TikTok's list is never changed", 3, input.size());
+
+            ShareModelFilter.surface(new PostPackage("8002"));
+            assertSame("someone else's video keeps Promote", input, ShareModelFilter.actions(input));
+            ShareModelFilter.surface(new Package("user"));
+            assertSame("a profile's sheet isn't a post of yours", input, ShareModelFilter.actions(input));
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "";
+            ShareModelFilter.surface(new PostPackage("7001"));
+            assertSame("signed out, nothing is yours", input, ShareModelFilter.actions(input));
+        } finally {
+            app.morphe.extension.tiktok.SignedInUser.idForTests = signedIn;
+            Settings.HIDE_PROMOTE_OFFERS.save(false);
+        }
+    }
+
     /** A list that behaves the way TikTok's own model does not, to prove the boundary holds. */
     static final class HostileList extends java.util.AbstractList<Object> {
         @Override public Object get(int index) { throw new IllegalStateException("hostile"); }

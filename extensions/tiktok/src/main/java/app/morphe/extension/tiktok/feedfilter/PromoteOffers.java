@@ -18,7 +18,9 @@ import com.ss.android.ugc.aweme.feed.model.banner.BannerCommonStruct;
  * {@code Aweme.getBanners()}, keyed {@code bottom_banner_promote_video_entrance}, so the banner
  * filter takes it out of the list. TikTok's promote service also answers three questions, one per
  * offer, and each is asked here first: a yes from these hooks makes the service answer no, the
- * answer TikTok gives for a video that isn't eligible.
+ * answer TikTok gives for a video that isn't eligible. The share sheet of a video you posted has
+ * Promote too, as Increase views, and the share sheet filter asks {@link #hideShareAction} before
+ * it leaves that in.
  */
 public final class PromoteOffers {
     static final String HOOK_FAMILY = "promote offers";
@@ -49,6 +51,14 @@ public final class PromoteOffers {
     /** Asked before the service shows its Promote push after you post. */
     public static boolean hidePostPush() {
         return answer("promote push after posting");
+    }
+
+    /**
+     * Asked as the share sheet of a video you posted is built with TikTok's Promote action in it,
+     * the one that reads Increase views there and opens the Promote order page.
+     */
+    public static boolean hideShareAction() {
+        return answer("promote share action");
     }
 
     private static boolean answer(String hook) {

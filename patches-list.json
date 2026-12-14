@@ -13201,6 +13201,15 @@
           "values": null
         },
         {
+          "key": "follow_history",
+          "title": "Default: follow history",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "local_profile_count_values",
           "title": "Default: local profile count values",
           "description": null,

@@ -38,7 +38,8 @@ public final class FollowListExportPreference extends Preference {
             + "plain text file in Download/Hushfeed. They're read at about the pace of scrolling the list, up to "
             + "%1$s at a time.";
 
-    private static final AtomicBoolean RUNNING = new AtomicBoolean();
+    /** A list being read, by this row or Follow history's Update now, which share it. */
+    static final AtomicBoolean RUNNING = new AtomicBoolean();
     /** The run on screen now: Stop sets it. */
     private static volatile AtomicBoolean stop;
     private static final Runnable STOP = () -> {

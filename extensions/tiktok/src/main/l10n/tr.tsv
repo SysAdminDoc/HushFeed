@@ -4226,3 +4226,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	Yorum menüsünden yeniden gönder
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Bir yoruma basılı tutun ve TikTok'un Yeniden gönder seçeneğini menüsünde bulun, TikTok'un bunu sunmadığı hesaplarda bile. TikTok yine de yeniden göndermeyi reddedebilir.
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	Takip geçmişi tut
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	Hushfeed takipçi veya takip edilenler listenizin tamamını her okuduğunda kimin yeni geldiğini ve kimin gittiğini tarihiyle not eder. Bunları Takipçileri ve takip edilenleri dışa aktar, Sizi geri takip etmeyen hesapları takipten çık ve Takip geçmişi altındaki Şimdi güncelle okur. Hepsi bu telefonda kalır.
+Follow history	Takip geçmişi
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	Geçmiş başladığından beri sizi kimin takip etmeye başladığı ya da bıraktığı, tarihleriyle, ve kimin sizi geri takip ettiği. Buradan CSV olarak kaydedilebilir.
+Update now	Şimdi güncelle
+Save as CSV	CSV olarak kaydet
+Nothing is in the history yet. Update now reads both of your lists to start it.	Geçmişte henüz bir şey yok. Şimdi güncelle, başlatmak için iki listenizi de okur.
+Turn on Keep a follow history to start one.	Başlatmak için Takip geçmişi tut seçeneğini açın.
+History started %1$s, last read %2$s	Geçmiş başlangıcı %1$s, son okuma %2$s
+New followers: %1$s	Yeni takipçiler: %1$s
+Unfollowed you: %1$s	Sizi takipten çıkanlar: %1$s
+Followed you back: %1$s	Sizi geri takip edenler: %1$s
+Not following you back: %1$s	Sizi geri takip etmeyenler: %1$s
+And %1$s more	Ve %1$s kişi daha
+Keep a follow history is off, so new reads aren't noted.	Takip geçmişi tut kapalı, bu yüzden yeni okumalar not edilmiyor.
+Follow history started	Takip geçmişi başladı
+Follow history updated	Takip geçmişi güncellendi
+Stopped before the end of the list	Listenin sonundan önce durdu
+Follow history cleared	Takip geçmişi temizlendi

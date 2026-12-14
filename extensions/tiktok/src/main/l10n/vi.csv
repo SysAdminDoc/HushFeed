@@ -3662,3 +3662,22 @@ Keep offline videos coming in For You,Tiếp tục hiện video ngoại tuyến 
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.","Dành cho bạn phát các video ngoại tuyến bạn đã lưu khi không tải được video mới, nhưng chỉ những video bạn chưa xem, và giữ lại một số. Tùy chọn này đưa ra tất cả, và khi bạn đã xem hết, nó bắt đầu lại từ đầu."
 Repost from a comment's menu,Đăng lại từ menu của bình luận
 "Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.","Nhấn giữ một bình luận để thấy Đăng lại của TikTok trong menu, kể cả trên tài khoản TikTok không cung cấp tính năng này. TikTok vẫn có thể từ chối lượt đăng lại."
+Keep a follow history,Lưu lịch sử theo dõi
+"Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.","Mỗi lần Hushfeed đọc toàn bộ danh sách người theo dõi hoặc đang theo dõi của bạn, nó ghi lại ai mới đến và ai đã rời đi, kèm ngày. Các mục đọc danh sách là Xuất danh sách người theo dõi và đang theo dõi, Bỏ theo dõi tài khoản không theo dõi lại bạn và Cập nhật ngay trong Lịch sử theo dõi. Tất cả chỉ lưu trên điện thoại này."
+Follow history,Lịch sử theo dõi
+"Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.","Ai đã bắt đầu hoặc ngừng theo dõi bạn kể từ khi lịch sử bắt đầu, kèm ngày, và ai đã theo dõi lại bạn. Có thể lưu dưới dạng CSV từ đây."
+Update now,Cập nhật ngay
+Save as CSV,Lưu dưới dạng CSV
+Nothing is in the history yet. Update now reads both of your lists to start it.,Lịch sử chưa có gì. Cập nhật ngay sẽ đọc cả hai danh sách của bạn để bắt đầu.
+Turn on Keep a follow history to start one.,Bật Lưu lịch sử theo dõi để bắt đầu.
+"History started %1$s, last read %2$s","Lịch sử bắt đầu %1$s, đọc lần cuối %2$s"
+New followers: %1$s,Người theo dõi mới: %1$s
+Unfollowed you: %1$s,Đã bỏ theo dõi bạn: %1$s
+Followed you back: %1$s,Đã theo dõi lại bạn: %1$s
+Not following you back: %1$s,Không theo dõi lại bạn: %1$s
+And %1$s more,Và %1$s người khác
+"Keep a follow history is off, so new reads aren't noted.",Lưu lịch sử theo dõi đang tắt nên các lần đọc mới không được ghi lại.
+Follow history started,Đã bắt đầu lịch sử theo dõi
+Follow history updated,Đã cập nhật lịch sử theo dõi
+Stopped before the end of the list,Đã dừng trước khi hết danh sách
+Follow history cleared,Đã xóa lịch sử theo dõi

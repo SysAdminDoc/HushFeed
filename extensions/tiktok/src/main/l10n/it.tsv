@@ -4226,3 +4226,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	Repost dal menu di un commento
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Tieni premuto un commento per trovare il Repost di TikTok nel suo menu, sugli account a cui TikTok non lo offre. TikTok può comunque rifiutare un repost.
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	Tieni una cronologia dei follower
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	Ogni volta che Hushfeed legge per intero la lista dei tuoi follower o dei seguiti, annota chi è nuovo e chi se n'è andato, con la data. Le leggono Esporta follower e seguiti, Smetti di seguire chi non ti segue e Aggiorna ora in Cronologia dei follower. Resta tutto su questo telefono.
+Follow history	Cronologia dei follower
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	Chi ha iniziato o smesso di seguirti da quando è iniziata la cronologia, con le date, e chi ha ricambiato il follow. Da qui puoi salvarla come CSV.
+Update now	Aggiorna ora
+Save as CSV	Salva come CSV
+Nothing is in the history yet. Update now reads both of your lists to start it.	La cronologia è ancora vuota. Aggiorna ora legge entrambe le liste per avviarla.
+Turn on Keep a follow history to start one.	Attiva Tieni una cronologia dei follower per avviarne una.
+History started %1$s, last read %2$s	Cronologia iniziata il %1$s, ultima lettura %2$s
+New followers: %1$s	Nuovi follower: %1$s
+Unfollowed you: %1$s	Hanno smesso di seguirti: %1$s
+Followed you back: %1$s	Hanno ricambiato il follow: %1$s
+Not following you back: %1$s	Non ricambiano il follow: %1$s
+And %1$s more	E altri %1$s
+Keep a follow history is off, so new reads aren't noted.	Tieni una cronologia dei follower è disattivato, quindi le nuove letture non vengono annotate.
+Follow history started	Cronologia dei follower avviata
+Follow history updated	Cronologia dei follower aggiornata
+Stopped before the end of the list	Interrotto prima della fine della lista
+Follow history cleared	Cronologia dei follower cancellata

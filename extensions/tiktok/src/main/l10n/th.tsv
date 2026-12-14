@@ -4229,3 +4229,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	รีโพสต์จากเมนูของความคิดเห็น
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	กดค้างที่ความคิดเห็นเพื่อค้นหาปุ่มรีโพสต์ของ TikTok ในเมนู แม้ในบัญชีที่ TikTok ไม่ได้เปิดให้ใช้ TikTok ยังคงปฏิเสธการรีโพสต์ได้
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	เก็บประวัติการติดตาม
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	ทุกครั้งที่ Hushfeed อ่านรายชื่อผู้ติดตามหรือที่กำลังติดตามของคุณจนครบ จะบันทึกว่าใครมาใหม่และใครออกไป พร้อมวันที่ รายการเหล่านี้ถูกอ่านโดย ส่งออกผู้ติดตามและที่กำลังติดตาม เลิกติดตามบัญชีที่ไม่ได้ติดตามคุณกลับ และ อัปเดตตอนนี้ ใน ประวัติการติดตาม ทั้งหมดอยู่ในโทรศัพท์เครื่องนี้
+Follow history	ประวัติการติดตาม
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	ใครเริ่มหรือเลิกติดตามคุณตั้งแต่เริ่มประวัติ พร้อมวันที่ และใครติดตามคุณกลับ บันทึกเป็น CSV ได้จากที่นี่
+Update now	อัปเดตตอนนี้
+Save as CSV	บันทึกเป็น CSV
+Nothing is in the history yet. Update now reads both of your lists to start it.	ยังไม่มีอะไรในประวัติ อัปเดตตอนนี้ จะอ่านทั้งสองรายการของคุณเพื่อเริ่มต้น
+Turn on Keep a follow history to start one.	เปิด เก็บประวัติการติดตาม เพื่อเริ่มต้น
+History started %1$s, last read %2$s	เริ่มประวัติเมื่อ %1$s อ่านล่าสุด %2$s
+New followers: %1$s	ผู้ติดตามใหม่: %1$s
+Unfollowed you: %1$s	เลิกติดตามคุณ: %1$s
+Followed you back: %1$s	ติดตามคุณกลับ: %1$s
+Not following you back: %1$s	ไม่ได้ติดตามคุณกลับ: %1$s
+And %1$s more	และอีก %1$s
+Keep a follow history is off, so new reads aren't noted.	เก็บประวัติการติดตาม ปิดอยู่ จึงไม่บันทึกการอ่านครั้งใหม่
+Follow history started	เริ่มประวัติการติดตามแล้ว
+Follow history updated	อัปเดตประวัติการติดตามแล้ว
+Stopped before the end of the list	หยุดก่อนถึงท้ายรายการ
+Follow history cleared	ล้างประวัติการติดตามแล้ว

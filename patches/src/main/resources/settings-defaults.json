@@ -999,6 +999,7 @@
       "local_other_profile_button",
       "local_profile_verified_badge",
       "hide_own_profile_restriction_notice",
+      "follow_history",
       "local_profile_count_values",
       "local_other_profile_values"
     ],
@@ -2628,6 +2629,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 65
+    },
+    "follow_history": {
+      "field": "FOLLOW_HISTORY",
+      "key": "follow_history",
+      "type": "boolean",
+      "default": false
     },
     "follow_list_export_button": {
       "field": "FOLLOW_LIST_EXPORT_BUTTON",

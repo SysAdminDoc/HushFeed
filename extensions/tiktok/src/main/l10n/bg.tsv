@@ -4229,3 +4229,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	„Повторно публикуване“ от менюто на коментар
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Натисни и задръж коментар, за да намериш „Повторно публикуване“ на TikTok в менюто му, дори в акаунти, на които TikTok не го предлага. TikTok пак може да откаже повторното публикуване.
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	Пази история на следването
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	Всеки път, когато Hushfeed прочете целия ти списък с последователи или следвани, отбелязва кой е нов и кой си е тръгнал, с датата. Списъците се четат от „Експортиране на последователите и следваните“, „Спри да следваш акаунтите, които не те следват“ и „Обнови сега“ в „История на следването“. Всичко остава на този телефон.
+Follow history	История на следването
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	Кой те последва или спря да те следва, откакто започна историята, с датите, и кой те последва обратно. Оттук може да се запази като CSV.
+Update now	Обнови сега
+Save as CSV	Запази като CSV
+Nothing is in the history yet. Update now reads both of your lists to start it.	В историята още няма нищо. „Обнови сега“ чете двата ти списъка, за да я започне.
+Turn on Keep a follow history to start one.	Включи „Пази история на следването“, за да започнеш такава.
+History started %1$s, last read %2$s	Историята започна на %1$s, последно четене на %2$s
+New followers: %1$s	Нови последователи: %1$s
+Unfollowed you: %1$s	Спряха да те следват: %1$s
+Followed you back: %1$s	Последваха те обратно: %1$s
+Not following you back: %1$s	Не те следват обратно: %1$s
+And %1$s more	И още %1$s
+Keep a follow history is off, so new reads aren't noted.	„Пази история на следването“ е изключено, затова новите четения не се отбелязват.
+Follow history started	Историята на следването започна
+Follow history updated	Историята на следването е обновена
+Stopped before the end of the list	Спря преди края на списъка
+Follow history cleared	Историята на следването е изчистена

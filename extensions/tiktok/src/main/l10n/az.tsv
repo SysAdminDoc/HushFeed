@@ -4226,3 +4226,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	Şərhin menyusundan Repost
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Şərhə basıb saxlayın və menyusunda TikTok-un Repost seçimini tapın, hətta TikTok-un onu təklif etmədiyi hesablarda da. TikTok yenə də repostu rədd edə bilər.
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	İzləmə tarixçəsini saxla
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	Hushfeed hər dəfə izləyicilər və ya izlədikləriniz siyahısını tam oxuyanda kimin yeni gəldiyini və kimin getdiyini tarixlə qeyd edir. Bunları İzləyiciləri və izlədiklərinizi ixrac edin, Sizi izləməyən hesabları izləmədən çıxar və İzləmə tarixçəsi altındakı İndi yenilə oxuyur. Hamısı bu telefonda qalır.
+Follow history	İzləmə tarixçəsi
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	Tarixçə başlayandan bəri kimin sizi izləməyə başladığı və ya dayandırdığı, tarixləri ilə, həm də kimin sizi geri izlədiyi. Buradan CSV kimi saxlamaq olar.
+Update now	İndi yenilə
+Save as CSV	CSV kimi saxla
+Nothing is in the history yet. Update now reads both of your lists to start it.	Tarixçədə hələ heç nə yoxdur. İndi yenilə onu başlatmaq üçün hər iki siyahınızı oxuyur.
+Turn on Keep a follow history to start one.	Başlatmaq üçün İzləmə tarixçəsini saxla seçimini aktiv edin.
+History started %1$s, last read %2$s	Tarixçə başladı %1$s, son oxunma %2$s
+New followers: %1$s	Yeni izləyicilər: %1$s
+Unfollowed you: %1$s	Sizi izləməyi dayandıranlar: %1$s
+Followed you back: %1$s	Sizi geri izləyənlər: %1$s
+Not following you back: %1$s	Sizi geri izləməyənlər: %1$s
+And %1$s more	Və daha %1$s
+Keep a follow history is off, so new reads aren't noted.	İzləmə tarixçəsini saxla söndürülüb, ona görə yeni oxunmalar qeyd olunmur.
+Follow history started	İzləmə tarixçəsi başladı
+Follow history updated	İzləmə tarixçəsi yeniləndi
+Stopped before the end of the list	Siyahının sonundan əvvəl dayandı
+Follow history cleared	İzləmə tarixçəsi təmizləndi

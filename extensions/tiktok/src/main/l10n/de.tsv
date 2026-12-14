@@ -4229,3 +4229,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	Reposten aus dem Kommentarmenü
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Halte einen Kommentar gedrückt, um TikToks „Reposten“ im Menü zu finden, auch bei Konten, denen TikTok es nicht anbietet. TikTok kann einen Repost trotzdem ablehnen.
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	Follow-Verlauf führen
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	Jedes Mal, wenn Hushfeed deine ganze Follower- oder Gefolgt-Liste liest, notiert es mit Datum, wer neu ist und wer weg ist. Gelesen werden sie von „Follower und gefolgte Konten exportieren“, „Konten entfolgen, die dir nicht zurückfolgen“ und „Jetzt aktualisieren“ unter „Follow-Verlauf“. Alles bleibt auf diesem Handy.
+Follow history	Follow-Verlauf
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	Wer dir seit Beginn des Verlaufs folgt oder nicht mehr folgt, mit Datum, und wer dir zurückgefolgt ist. Von hier aus lässt er sich als CSV speichern.
+Update now	Jetzt aktualisieren
+Save as CSV	Als CSV speichern
+Nothing is in the history yet. Update now reads both of your lists to start it.	Im Verlauf ist noch nichts. „Jetzt aktualisieren“ liest beide Listen, um ihn zu beginnen.
+Turn on Keep a follow history to start one.	Schalte „Follow-Verlauf führen“ ein, um einen zu beginnen.
+History started %1$s, last read %2$s	Verlauf seit %1$s, zuletzt gelesen %2$s
+New followers: %1$s	Neue Follower: %1$s
+Unfollowed you: %1$s	Folgen dir nicht mehr: %1$s
+Followed you back: %1$s	Folgen dir zurück: %1$s
+Not following you back: %1$s	Folgen dir nicht zurück: %1$s
+And %1$s more	Und %1$s weitere
+Keep a follow history is off, so new reads aren't noted.	„Follow-Verlauf führen“ ist aus, daher werden neue Lesevorgänge nicht notiert.
+Follow history started	Follow-Verlauf begonnen
+Follow history updated	Follow-Verlauf aktualisiert
+Stopped before the end of the list	Vor dem Ende der Liste gestoppt
+Follow history cleared	Follow-Verlauf geleert

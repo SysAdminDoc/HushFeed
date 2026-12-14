@@ -3662,3 +3662,22 @@ Keep offline videos coming in For You,让离线视频继续出现在“For You�
 "For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.",当“For You”无法加载新视频时，会播放你保存的离线视频，但只播放你还没看过的，而且会留下一部分不用。开启后会把全部视频都交给它，等你全部看完后再从头开始.
 Repost from a comment's menu,从评论菜单转发
 "Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.",长按评论即可在菜单中找到 TikTok 的“转发”，即使 TikTok 没有向该账号提供此功能。TikTok 仍可能拒绝转发.
+Keep a follow history,保留关注历史
+"Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.",每当 Hushfeed 读取你完整的粉丝或关注列表时，都会记下谁是新来的、谁离开了，并附上日期。会读取列表的有：导出粉丝和关注列表、取消关注没有回关你的账号，以及关注历史中的立即更新。所有内容都只保存在这部手机上.
+Follow history,关注历史
+"Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.",自记录开始以来谁关注了你或取消了关注（附日期），以及谁回关了你。可以在这里保存为 CSV.
+Update now,立即更新
+Save as CSV,保存为 CSV
+Nothing is in the history yet. Update now reads both of your lists to start it.,历史中还没有内容。立即更新会读取你的两个列表来开始记录.
+Turn on Keep a follow history to start one.,开启保留关注历史即可开始记录.
+"History started %1$s, last read %2$s",记录始于 %1$s，最近读取于 %2$s
+New followers: %1$s,新粉丝：%1$s
+Unfollowed you: %1$s,取消关注你的：%1$s
+Followed you back: %1$s,回关你的：%1$s
+Not following you back: %1$s,没有回关你的：%1$s
+And %1$s more,还有 %1$s 个
+"Keep a follow history is off, so new reads aren't noted.",保留关注历史已关闭，所以新的读取不会被记下.
+Follow history started,已开始记录关注历史
+Follow history updated,关注历史已更新
+Stopped before the end of the list,在列表结束前停止了
+Follow history cleared,关注历史已清除

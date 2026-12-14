@@ -23,6 +23,7 @@ import app.morphe.extension.tiktok.settings.preference.AppIconPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.CustomBadgePreference;
+import app.morphe.extension.tiktok.settings.preference.FollowHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.FollowListExportPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportedFontPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
@@ -493,6 +494,13 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Hide the restriction notice on your own profile on this phone. TikTok's restrictions and appeals still apply.",
                     Settings.HIDE_OWN_PROFILE_RESTRICTION_NOTICE));
             addPreference(new FollowListExportPreference(context));
+            addPreference(new TogglePreference(context, "Keep a follow history",
+                    "Each time Hushfeed reads your whole followers or following list, it notes who's new and "
+                            + "who's gone, with the date. Export followers and following, Unfollow accounts that "
+                            + "don't follow you back and Update now under Follow history all read them. It stays "
+                            + "on this phone.",
+                    Settings.FOLLOW_HISTORY));
+            addPreference(new FollowHistoryPreference(context));
         }
         if (SettingsStatus.copyIdsEnabled) {
             addPreference(new TogglePreference(

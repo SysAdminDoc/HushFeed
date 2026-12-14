@@ -283,8 +283,11 @@ public final class FollowLists {
         if (uid == null) return new Result(Collections.emptyList(), End.SIGNED_OUT);
         Source forTests = sourceForTests;
         long gap = gapForTests >= 0 ? gapForTests : PAGE_GAP_MS;
-        return read(kind, uid, secUid, forTests != null ? forTests : AccountCountry::fetch, gap, stopped,
+        Result result = read(kind, uid, secUid, forTests != null ? forTests : AccountCountry::fetch, gap, stopped,
                 progress, onPage);
+        // Keep a follow history (#689) notes every read of your own lists, whoever asked for it.
+        FollowHistory.readEnded(kind, uid, result);
+        return result;
     }
 
     static Result read(Kind kind, String uid, @Nullable String secUid, Source source, long gap,

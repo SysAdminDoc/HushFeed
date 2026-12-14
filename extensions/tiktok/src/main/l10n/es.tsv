@@ -4226,3 +4226,23 @@ For You plays your saved offline videos when it can't load new ones, but only th
 # context: Comments page row (#694). Repost is TikTok's own action; use the word this table's Keep Repost row uses for it
 Repost from a comment's menu	Republicar desde el menú de un comentario
 Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.	Mantén pulsado un comentario para encontrar Republicar de TikTok en su menú, en cuentas a las que TikTok no se lo ofrece. TikTok aún puede rechazar una republicación.
+# context: Profile page rows and the Follow history dialog (#689). Name Export followers and following, Unfollow accounts that don't follow you back and Update now by the titles this table gives them; the last four are short notices
+Keep a follow history	Guardar un historial de seguidores
+Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.	Cada vez que Hushfeed lee tu lista completa de seguidores o de seguidos, anota quién es nuevo y quién se fue, con la fecha. La leen Exportar seguidores y seguidos, Dejar de seguir a las cuentas que no te siguen y Actualizar ahora en Historial de seguidores. Todo se queda en este teléfono.
+Follow history	Historial de seguidores
+Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.	Quién empezó o dejó de seguirte desde que empezó el historial, con fechas, y quién te siguió de vuelta. Desde aquí se puede guardar como CSV.
+Update now	Actualizar ahora
+Save as CSV	Guardar como CSV
+Nothing is in the history yet. Update now reads both of your lists to start it.	El historial aún está vacío. Actualizar ahora lee tus dos listas para empezarlo.
+Turn on Keep a follow history to start one.	Activa Guardar un historial de seguidores para empezar uno.
+History started %1$s, last read %2$s	Historial desde %1$s, última lectura %2$s
+New followers: %1$s	Seguidores nuevos: %1$s
+Unfollowed you: %1$s	Dejaron de seguirte: %1$s
+Followed you back: %1$s	Te siguieron de vuelta: %1$s
+Not following you back: %1$s	No te siguen de vuelta: %1$s
+And %1$s more	Y %1$s más
+Keep a follow history is off, so new reads aren't noted.	Guardar un historial de seguidores está desactivado, así que las lecturas nuevas no se anotan.
+Follow history started	Historial de seguidores iniciado
+Follow history updated	Historial de seguidores actualizado
+Stopped before the end of the list	Se detuvo antes del final de la lista
+Follow history cleared	Historial de seguidores borrado

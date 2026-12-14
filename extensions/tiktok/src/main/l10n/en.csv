@@ -388,6 +388,7 @@ An earlier recording is waiting. Retry or delete it.,An earlier recording is wai
 "An operator code is five or six digits, like 310260","An operator code is five or six digits, like 310260"
 An override changes the value TikTok reads from this gate. It doesn't change TikTok's saved copy or prove the named feature changed.,An override changes the value TikTok reads from this gate. It doesn't change TikTok's saved copy or prove the named feature changed.
 Analytics,Analytics
+And %1$s more,And %1$s more
 And %1$s more saves,And %1$s more saves
 And one more save,And one more save
 "Android stops telling TikTok a VPN is on, and the VPN's tunnel is left out of the network list. TikTok can still see the VPN's IP address. Leave this off if you need a feature that checks for a VPN.","Android stops telling TikTok a VPN is on, and the VPN's tunnel is left out of the network list. TikTok can still see the VPN's IP address. Leave this off if you need a feature that checks for a VPN."
@@ -879,6 +880,7 @@ Draws a dark shadow under the line's letters so it stays readable on bright vide
 Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.,Each area shows how many of the things Hushfeed looks for were found in this TikTok and how many are missing.
 "Each chat gets a random time of its own in the window, so the messages don't all go out at once.","Each chat gets a random time of its own in the window, so the messages don't all go out at once."
 "Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value.","Each line on the Account facts sheet sits in a rounded bar of its own, its name small over its value, so long values are easier to read. Tap a bar to copy its value."
+"Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone.","Each time Hushfeed reads your whole followers or following list, it notes who's new and who's gone, with the date. Export followers and following, Unfollow accounts that don't follow you back and Update now under Follow history all read them. It stays on this phone."
 "Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen.","Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen."
 "Each try that didn't go through, newest first, with the chat and why.","Each try that didn't go through, newest first, with the chat and why."
 Earlier this session,Earlier this session
@@ -996,10 +998,15 @@ Fold long comments,Fold long comments
 Fold the country into a dot,Fold the country into a dot
 Fold the search into a button,Fold the search into a button
 Follow,Follow
+Follow history,Follow history
+Follow history cleared,Follow history cleared
+Follow history started,Follow history started
+Follow history updated,Follow history updated
 Follow probe,Follow probe
 Follow refused (%1$s). Maybe a hidden CAPTCHA.,Follow refused (%1$s). Maybe a hidden CAPTCHA.
 "Follow refused, code %1$s. Maybe a hidden CAPTCHA.","Follow refused, code %1$s. Maybe a hidden CAPTCHA."
 Followed the host,Followed the host
+Followed you back: %1$s,Followed you back: %1$s
 Followers,Followers
 Following,Following
 Following list,Following list
@@ -1370,6 +1377,7 @@ Highest,Highest
 Historical,Historical
 Historical values,Historical values
 History,History
+"History started %1$s, last read %2$s","History started %1$s, last read %2$s"
 Hold TikTok's save button to download,Hold TikTok's save button to download
 Hold a gate to choose several,Hold a gate to choose several
 Hold a photo story,Hold a photo story
@@ -1478,6 +1486,8 @@ Keep For You on a Home tap,Keep For You on a Home tap
 Keep For You on a pull down,Keep For You on a pull down
 Keep LIVEs from these creators,Keep LIVEs from these creators
 Keep Repost,Keep Repost
+Keep a follow history,Keep a follow history
+"Keep a follow history is off, so new reads aren't noted.","Keep a follow history is off, so new reads aren't noted."
 Keep a local record of what you have watched and hide those videos when the feed sends them again.,Keep a local record of what you have watched and hide those videos when the feed sends them again.
 Keep a paused video paused,Keep a paused video paused
 "Keep a photo story on screen until you tap or swipe, instead of moving on after a few seconds.","Keep a photo story on screen until you tap or swipe, instead of moving on after a few seconds."
@@ -1786,6 +1796,7 @@ Network proxy,Network proxy
 Never from these countries,Never from these countries
 New comment emoji,New comment emoji
 New device identity,New device identity
+New followers: %1$s,New followers: %1$s
 New style 1,New style 1
 New style 2,New style 2
 New value,New value
@@ -1880,6 +1891,7 @@ Normal,Normal
 "Not a part Hushfeed fills in, so it's kept as typed: %1$s","Not a part Hushfeed fills in, so it's kept as typed: %1$s"
 Not available on this TikTok version,Not available on this TikTok version
 Not blocked,Not blocked
+Not following you back: %1$s,Not following you back: %1$s
 Not interested in this video,Not interested in this video
 Not interested in this video?,Not interested in this video?
 Not read yet,Not read yet
@@ -1894,6 +1906,7 @@ Nothing has been kept,Nothing has been kept
 "Nothing has been looked up yet. Use the app for a moment, then come back.","Nothing has been looked up yet. Use the app for a moment, then come back."
 Nothing hidden.,Nothing hidden.
 Nothing in that preset can be changed here,Nothing in that preset can be changed here
+Nothing is in the history yet. Update now reads both of your lists to start it.,Nothing is in the history yet. Update now reads both of your lists to start it.
 Nothing is playing to seek,Nothing is playing to seek
 Nothing is playing to speed up,Nothing is playing to speed up
 Nothing is saving right now,Nothing is saving right now
@@ -2401,6 +2414,7 @@ Save a story from its share sheet,Save a story from its share sheet
 Save a story on a long press,Save a story on a long press
 Save again,Save again
 Save all saved stickers,Save all saved stickers
+Save as CSV,Save as CSV
 Save as video,Save as video
 Save box for chat stickers,Save box for chat stickers
 Save build details,Save build details
@@ -2890,6 +2904,7 @@ Stopped after dismissing one suggested account,Stopped after dismissing one sugg
 Stopped because you left the list,Stopped because you left the list
 Stopped because you left the profile,Stopped because you left the profile
 Stopped before anyone was read,Stopped before anyone was read
+Stopped before the end of the list,Stopped before the end of the list
 Stopped by an unexpected error,Stopped by an unexpected error
 Stopped waiting for the file app. It hasn't said yet whether the backup was saved.,Stopped waiting for the file app. It hasn't said yet whether the backup was saved.
 Stopped waiting for the file app. It hasn't said yet whether the export was saved.,Stopped waiting for the file app. It hasn't said yet whether the export was saved.
@@ -3368,6 +3383,7 @@ Turn off swipe to reply,Turn off swipe to reply
 Turn off the swipe to the side menu,Turn off the swipe to the side menu
 Turn off the timer (TikTok closes at %1$s),Turn off the timer (TikTok closes at %1$s)
 Turn on %1$s first.,Turn on %1$s first.
+Turn on Keep a follow history to start one.,Turn on Keep a follow history to start one.
 Turn on Keep a streak going first,Turn on Keep a streak going first
 Turn on Thoughts,Turn on Thoughts
 Turn on overrides,Turn on overrides
@@ -3422,6 +3438,7 @@ Undo last restore or reset,Undo last restore or reset
 Undoing the last change,Undoing the last change
 Unfollow accounts that don't follow you back,Unfollow accounts that don't follow you back
 Unfollow this account?,Unfollow this account?
+Unfollowed you: %1$s,Unfollowed you: %1$s
 Unfollowed: %1$d,Unfollowed: %1$d
 Unfollowed: %1$d of %2$d,Unfollowed: %1$d of %2$d
 Unfollowed: %1$s,Unfollowed: %1$s
@@ -3439,6 +3456,7 @@ Up and down,Up and down
 Up to %1$s,Up to %1$s
 Upcoming LIVE events,Upcoming LIVE events
 Update,Update
+Update now,Update now
 "Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption.","Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption."
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the author's name and the post date next to it, and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the author's name and the post date next to it, and keeps Android's font scaling."
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling."
@@ -3568,6 +3586,7 @@ Where the time goes,Where the time goes
 "While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed.","While you hold a video, slide left or right to step through the speed menu's speeds, and a bubble shows the one you're on. Your next hold starts there. Letting go goes back to normal. A pull-down lock keeps the speed you slid to. On a locked video, letting go locks the new speed."
 White,White
 White on black,White on black
+"Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here.","Who followed you or stopped since the history started, with dates, and who followed you back. It can be saved as a CSV from here."
 Who to message,Who to message
 Whole profile,Whole profile
 Whole profile video quality,Whole profile video quality

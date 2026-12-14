@@ -4104,3 +4104,42 @@ Comments today: %1$d	Comentarios hoy: %1$d
 Only videos that fill the screen go under the bars	Solo los vídeos que llenan la pantalla pasan bajo las barras
 # context: Feed screen page: note under 'Only videos that fill the screen go under the bars' (#582). 'See-through bottom bar' is the switch above it and keeps that switch's translated name
 A video shorter than the screen stays between the status bar and the tabs on the main feed, the way TikTok shows it on an iPhone. A taller one still runs on under them. Needs See-through bottom bar.	En el feed principal, un vídeo más corto que la pantalla se queda entre la barra de estado y las pestañas, como lo muestra TikTok en un iPhone. Uno más alto sigue pasando por debajo de ellas. Necesita Barra inferior transparente.
+# context: heading on Backup and restore over the preset rows
+Presets	Preajustes
+Apply a preset	Aplicar un preajuste
+Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.	Espectador, Privacidad, Creador, Investigación o uno tuyo. Solo cambian sus propios ajustes, y ves cada cambio antes.
+Save current settings as a preset	Guardar los ajustes actuales como preajuste
+Keeps every setting you changed from its default under a name, to apply later or share.	Guarda con un nombre cada ajuste que cambiaste respecto al predeterminado, para aplicarlo después o compartirlo.
+Export a preset	Exportar un preajuste
+Saves a preset as a file in Download/Hushfeed, for another phone or a friend.	Guarda un preajuste como archivo en Download/Hushfeed, para otro teléfono o un amigo.
+Import a preset	Importar un preajuste
+Choose a preset file. It's added to your presets, and you see what it changes before anything does.	Elige un archivo de preajuste. Se añade a tus preajustes, y ves lo que cambia antes de que cambie nada.
+Your settings already match this preset	Tus ajustes ya coinciden con este preajuste
+%1$s deleted	%1$s eliminado
+Couldn't delete that preset. Try again.	No se pudo eliminar ese preajuste. Inténtalo de nuevo.
+# context: a preset preview's value for a typed text setting, after its row title and a colon
+your text	tu texto
+That preset couldn't be applied. Nothing was changed.	No se pudo aplicar ese preajuste. No cambió nada.
+Settings put back	Ajustes restaurados
+# context: the field's label and hint in the Save current settings as a preset dialog
+Preset name	Nombre del preajuste
+Preset saved	Preajuste guardado
+Type a name for the preset	Escribe un nombre para el preajuste
+A built-in preset has that name. Pick another.	Un preajuste integrado tiene ese nombre. Elige otro.
+Every setting is at its default, so there's nothing to save.	Todos los ajustes están en su valor predeterminado, así que no hay nada que guardar.
+You can keep %1$d presets. Delete one first.	Puedes guardar %1$d preajustes. Elimina uno antes.
+The preset couldn't be saved. Try again.	No se pudo guardar el preajuste. Inténtalo de nuevo.
+Preset saved to %1$s	Preajuste guardado en %1$s
+%1$s added	%1$s añadido
+%1$s added. Settings a preset can't change were left out: %2$d	%1$s añadido. Ajustes que un preajuste no puede cambiar y se dejaron fuera: %2$d
+That file couldn't be read. Try again.	No se pudo leer ese archivo. Inténtalo de nuevo.
+# context: a built-in preset's name: a clean feed for watching
+Viewer	Espectador
+# context: a built-in preset's name: pacing and numbers for your own account
+Creator	Creador
+# context: a built-in preset's name: countries, dates, exact numbers and detailed saves
+Research	Investigación
+That file is too large to be a preset	Ese archivo es demasiado grande para ser un preajuste
+That file isn't a Hushfeed preset	Ese archivo no es un preajuste de Hushfeed
+That preset is from a newer Hushfeed. Update Hushfeed, then import it again.	Ese preajuste es de un Hushfeed más nuevo. Actualiza Hushfeed y vuelve a importarlo.
+Nothing in that preset can be changed here	Nada de ese preajuste se puede cambiar aquí

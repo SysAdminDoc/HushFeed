@@ -44,12 +44,15 @@ source,target
 %1$s Mb/s,%1$s Mb/s
 %1$s account,%1$s account
 %1$s accounts,%1$s accounts
+%1$s added,%1$s added
+%1$s added. Settings a preset can't change were left out: %2$d,%1$s added. Settings a preset can't change were left out: %2$d
 %1$s and above,%1$s and above
 %1$s appears more than once in this file.,%1$s appears more than once in this file.
 %1$s aren't on TikTok anymore,%1$s aren't on TikTok anymore
 %1$s by %2$s,%1$s by %2$s
 %1$s day,%1$s day
 %1$s days,%1$s days
+%1$s deleted,%1$s deleted
 %1$s destinations must start with %2$s,%1$s destinations must start with %2$s
 %1$s dp,%1$s dp
 %1$s entries skipped.,%1$s entries skipped.
@@ -184,6 +187,7 @@ A LIVE room shows how many people are watching as a rounded number like 1.2K. Th
 "A LIVE you swipe to comes back with its chat, gifts and buttons showing. This keeps clear screen on from room to room until you turn it off.","A LIVE you swipe to comes back with its chat, gifts and buttons showing. This keeps clear screen on from room to room until you turn it off."
 A Lab change is already running,A Lab change is already running
 "A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on.","A TikTok link you open from another app loses the parts that say who shared it, so TikTok isn't told whose share you opened. Short links are opened on this phone first, without your account. Needs Ghost mode on."
+A built-in preset has that name. Pick another.,A built-in preset has that name. Pick another.
 "A change that makes your budget looser waits until the day starts over, and a stricter one applies at once. Looser means a higher or no budget, a shorter hold, more times to open the feed anyway, a new start hour, or turning this off. A restored backup follows the same rule, and Start today over is off while this is on.","A change that makes your budget looser waits until the day starts over, and a stricter one applies at once. Looser means a higher or no budget, a shorter hold, more times to open the feed anyway, a new start hour, or turning this off. A restored backup follows the same rule, and Start today over is off while this is on."
 A chat you've scrolled up in stays where you were when you come back from a video or send a reply. Sending a regular message or tapping the down arrow still takes you to the newest.,A chat you've scrolled up in stays where you were when you come back from a video or send a reply. Sending a regular message or tapping the down arrow still takes you to the newest.
 A comment poll shows how many picked each answer before you vote. Tapping an answer still votes.,A comment poll shows how many picked each answer before you vote. Tapping an answer still votes.
@@ -400,6 +404,7 @@ Appearance,Appearance
 "Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.","Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already."
 Applies to both video and photo downloads.,Applies to both video and photo downloads.
 Apply,Apply
+Apply a preset,Apply a preset
 Apply enables these overrides. Undo last Lab change puts your previous rules back until you change anything else in the Lab.,Apply enables these overrides. Undo last Lab change puts your previous rules back until you change anything else in the Lab.
 Apply overrides,Apply overrides
 "Apply saves these overrides. Turn on overrides in the Lab to use them. Turning them on is a Lab change too, so after that Undo turns them off rather than putting your previous rules back.","Apply saves these overrides. Turn on overrides in the Lab to use them. Turning them on is a Lab change too, so after that Undo turns them off rather than putting your previous rules back."
@@ -553,6 +558,7 @@ Checking your followers: %1$d,Checking your followers: %1$d
 "Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.","Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay."
 Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.,Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.
 Choose a backup file. Your current settings are kept for Undo.,Choose a backup file. Your current settings are kept for Undo.
+"Choose a preset file. It's added to your presets, and you see what it changes before anything does.","Choose a preset file. It's added to your presets, and you see what it changes before anything does."
 Choose a subfolder under %1$s.,Choose a subfolder under %1$s.
 Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.,Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.
 Choose the file again after this run to save the other %1$s,Choose the file again after this run to save the other %1$s
@@ -673,6 +679,7 @@ Couldn't confirm blocking %1$s. Check their profile.,Couldn't confirm blocking %
 Couldn't confirm unblocking %1$s. Check their profile.,Couldn't confirm unblocking %1$s. Check their profile.
 Couldn't copy the report. Use Save report instead.,Couldn't copy the report. Use Save report instead.
 Couldn't copy. Use Save build details instead.,Couldn't copy. Use Save build details instead.
+Couldn't delete that preset. Try again.,Couldn't delete that preset. Try again.
 Couldn't finish wiping TikTok's data. Tap to try again.,Couldn't finish wiping TikTok's data. Tap to try again.
 Couldn't follow. Try again.,Couldn't follow. Try again.
 Couldn't forget the saved videos. Try again.,Couldn't forget the saved videos. Try again.
@@ -758,6 +765,7 @@ Cover saved to %1$s,Cover saved to %1$s
 "Cover the whole window with half the crop of Fill and half the stretch of Stretch, so neither is easy to spot. A video far from the screen's shape keeps TikTok's size.","Cover the whole window with half the crop of Fill and half the stretch of Stretch, so neither is easy to spot. A video far from the screen's shape keeps TikTok's size."
 Cover the whole window without cropping anything. The video gets a little taller or wider to do it. A video far from the screen's shape keeps TikTok's size.,Cover the whole window without cropping anything. The video gets a little taller or wider to do it. A video far from the screen's shape keeps TikTok's size.
 Create,Create
+Creator,Creator
 Creator exceptions,Creator exceptions
 Creators and sounds,Creators and sounds
 Creators hidden on this phone,Creators hidden on this phone
@@ -905,6 +913,7 @@ Episode %1$s,Episode %1$s
 Errors,Errors
 Español,Español
 Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.,Every line is hidden. Clear some boxes under Hide lines in Account facts in Hushfeed settings.
+"Every setting is at its default, so there's nothing to save.","Every setting is at its default, so there's nothing to save."
 Everyone you follow follows you back,Everyone you follow follows you back
 Everything,Everything
 Excluded accounts,Excluded accounts
@@ -914,6 +923,7 @@ Expanded,Expanded
 Explore or Community,Explore or Community
 Export CSV,Export CSV
 Export JSON,Export JSON
+Export a preset,Export a preset
 Export button on Followers and Following,Export button on Followers and Following
 Export comments,Export comments
 Export count history,Export count history
@@ -1414,6 +1424,7 @@ Identify the song with Shazam,Identify the song with Shazam
 "If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar.","If the feed's video blinks as you swipe with See-through bottom bar on, this draws it inside TikTok instead of on a layer of its own. It can use a little more battery. Needs See-through bottom bar."
 If your account gets suspended,If your account gets suspended
 Import a font file,Import a font file
+Import a preset,Import a preset
 Import an emoji font file,Import an emoji font file
 Import finished,Import finished
 Import loaded values,Import loaded values
@@ -1502,6 +1513,7 @@ Keep videos out of Watch history,Keep videos out of Watch history
 Keep watching in a small window,Keep watching in a small window
 "Keep what you search for out of the search history TikTok saves on this phone. Searches already there stay until you delete them, and TikTok's servers may still keep their own record.","Keep what you search for out of the search history TikTok saves on this phone. Searches already there stay until you delete them, and TikTok's servers may still keep their own record."
 Keep your place in chats,Keep your place in chats
+"Keeps every setting you changed from its default under a name, to apply later or share.","Keeps every setting you changed from its default under a name, to apply later or share."
 "Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on.","Keeps logging until you turn it off, even after a restart. TikTok can feel slower while it's on."
 "Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered.","Keeps the cover, creator, caption and post date of each video in your Favorites on this phone as the grid loads it. If one is later deleted or made private, its tile shows the kept cover and creator instead of a grey box, and a tap shows the rest. Videos that were already gone can't be recovered."
 "Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you.","Keeps the times TikTok shows people in your inbox as active, on this phone only, so you can look back at them. TikTok only shows this for people who share their activity status with you."
@@ -1866,6 +1878,7 @@ Not unfollowed: %1$d,Not unfollowed: %1$d
 Nothing has been kept,Nothing has been kept
 "Nothing has been looked up yet. Use the app for a moment, then come back.","Nothing has been looked up yet. Use the app for a moment, then come back."
 Nothing hidden.,Nothing hidden.
+Nothing in that preset can be changed here,Nothing in that preset can be changed here
 Nothing is playing to seek,Nothing is playing to seek
 Nothing is playing to speed up,Nothing is playing to speed up
 Nothing is saving right now,Nothing is saving right now
@@ -2114,7 +2127,11 @@ Posts to delete: %1$d. Starting in %2$d,Posts to delete: %1$d. Starting in %2$d
 Prefer H.264 video,Prefer H.264 video
 Preset applied,Preset applied
 Preset doesn't match the gates. Nothing changed.,Preset doesn't match the gates. Nothing changed.
+Preset name,Preset name
+Preset saved,Preset saved
+Preset saved to %1$s,Preset saved to %1$s
 Preset saved. Turn on overrides to use it.,Preset saved. Turn on overrides to use it.
+Presets,Presets
 Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.,Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.","Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from."
 Press and hold a profile picture to save the full size original to your photo destination.,Press and hold a profile picture to save the full size original to your photo destination.
@@ -2294,6 +2311,7 @@ Reposts,Reposts
 "Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one.","Reposts and comments go by when you made them. Likes and Favorites go by the video's post date, since TikTok doesn't say when you liked or saved one."
 Reposts removed: %1$d,Reposts removed: %1$d
 Required,Required
+Research,Research
 Researched,Researched
 Researched values,Researched values
 Reset,Reset
@@ -2367,6 +2385,7 @@ Save color,Save color
 Save comments to Favorites,Save comments to Favorites
 Save cover,Save cover
 Save cover button in the share sheet,Save cover button in the share sheet
+Save current settings as a preset,Save current settings as a preset
 Save details as JSON,Save details as JSON
 Save details beside the video,Save details beside the video
 Save episodes,Save episodes
@@ -2441,6 +2460,7 @@ Saved videos that go away show up here,Saved videos that go away show up here
 Saved. Open the profile again.,Saved. Open the profile again.
 Saved. Restart TikTok to apply this.,Saved. Restart TikTok to apply this.
 Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.,Saves TikTok's latest crash report on this phone so it can go in the diagnostic report.
+"Saves a preset as a file in Download/Hushfeed, for another phone or a friend.","Saves a preset as a file in Download/Hushfeed, for another phone or a friend."
 Saves at once,Saves at once
 "Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped.","Saves every sticker on your Saved stickers page to the sticker folder, moving ones included. Ones saved here before are skipped."
 "Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year.","Saves how many likes, follows and comments you sent each day as a CSV or JSON file in Download/Hushfeed. Each day is kept on this phone for a year."
@@ -2562,6 +2582,7 @@ Settings are back to their defaults. Restart TikTok to apply all changes.,Settin
 Settings backup saved,Settings backup saved
 Settings couldn't open,Settings couldn't open
 Settings couldn't refresh completely. Reopen settings and try again.,Settings couldn't refresh completely. Reopen settings and try again.
+Settings put back,Settings put back
 Settings restored. Restart TikTok to apply all changes.,Settings restored. Restart TikTok to apply all changes.
 Settings restored. The Feature Gate Lab rules were for another TikTok version and were left out. Restart TikTok to apply all changes.,Settings restored. The Feature Gate Lab rules were for another TikTok version and were left out. Restart TikTok to apply all changes.
 Settings theme,Settings theme
@@ -2953,12 +2974,15 @@ That creator is already in the list,That creator is already in the list
 "That creator pattern could stall the feed, so it wasn't added: %1$s","That creator pattern could stall the feed, so it wasn't added: %1$s"
 "That creator pattern is too long, so it wasn't added: %1$s","That creator pattern is too long, so it wasn't added: %1$s"
 That export lists no liked or favorited videos,That export lists no liked or favorited videos
+That file couldn't be read. Try again.,That file couldn't be read. Try again.
 That file has more than %1$s watch-history entries.,That file has more than %1$s watch-history entries.
 That file is larger than %1$s MB. Choose a seen-history file saved by Hushfeed.,That file is larger than %1$s MB. Choose a seen-history file saved by Hushfeed.
 That file is larger than %1$s MB. Choose a smaller font file.,That file is larger than %1$s MB. Choose a smaller font file.
 That file is larger than %1$s MB. Choose a smaller watch-history export.,That file is larger than %1$s MB. Choose a smaller watch-history export.
 That file is larger than %1$s MB. Choose the JSON file from the export.,That file is larger than %1$s MB. Choose the JSON file from the export.
+That file is too large to be a preset,That file is too large to be a preset
 That file is too large to be a settings backup. Nothing was altered.,That file is too large to be a settings backup. Nothing was altered.
+That file isn't a Hushfeed preset,That file isn't a Hushfeed preset
 That file isn't a font Android can use. Choose a .ttf or .otf file.,That file isn't a font Android can use. Choose a .ttf or .otf file.
 "That file isn't a loaded-values export, or it's larger than the Lab accepts","That file isn't a loaded-values export, or it's larger than the Lab accepts"
 "That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP.","That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP."
@@ -2980,6 +3004,8 @@ That list is too large. Keep it to %1$s KB or less.,That list is too large. Keep
 That loosens the budget. It waits until %1$s.,That loosens the budget. It waits until %1$s.
 That loosens the lock. It waits until %1$s.,That loosens the lock. It waits until %1$s.
 That picture is larger than %1$s MB. Choose a smaller one.,That picture is larger than %1$s MB. Choose a smaller one.
+That preset couldn't be applied. Nothing was changed.,That preset couldn't be applied. Nothing was changed.
+"That preset is from a newer Hushfeed. Update Hushfeed, then import it again.","That preset is from a newer Hushfeed. Update Hushfeed, then import it again."
 That preset isn't recognized. Choose another.,That preset isn't recognized. Choose another.
 That seen-history file is damaged or was edited. Nothing was restored.,That seen-history file is damaged or was edited. Nothing was restored.
 That settings backup contains a feed rule list larger than Hushfeed accepts. Nothing was altered.,That settings backup contains a feed rule list larger than Hushfeed accepts. Nothing was altered.
@@ -3073,6 +3099,7 @@ The note after a comment warns you once this many went out in the last hour. The
 The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.,The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.
 The partial file couldn't be removed. Delete it from the folder you chose.,The partial file couldn't be removed. Delete it from the folder you chose.
 "The port the proxy listens on, like 8080 or 1080.","The port the proxy listens on, like 8080 or 1080."
+The preset couldn't be saved. Try again.,The preset couldn't be saved. Try again.
 The presets couldn't load. Open the Lab again.,The presets couldn't load. Open the Lab again.
 The profile couldn't be saved. Try again.,The profile couldn't be saved. Try again.
 The profile picture couldn't be loaded. Try again.,The profile picture couldn't be loaded. Try again.
@@ -3321,6 +3348,7 @@ Two letters,Two letters
 "Two letters, like us, gb or jp.","Two letters, like us, gb or jp."
 Type,Type
 "Type a color code of six hex digits, like #2D7FF9.","Type a color code of six hex digits, like #2D7FF9."
+Type a name for the preset,Type a name for the preset
 "Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name.","Type a website name to use instead of tiktok.com in links you share or copy, like vxtiktok.com. Leave empty to share TikTok's own links. Only TikTok links change, and only the website name."
 Type another model,Type another model
 "Type one language code here, like en.","Type one language code here, like en."
@@ -3443,6 +3471,8 @@ Videos with the sound %1$s,Videos with the sound %1$s
 Videos you like on this phone show up here,Videos you like on this phone show up here
 Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.,Videos you save in TikTok Lite come without the watermark. A change applies to videos Lite loads after it.
 Videos you watch show up here,Videos you watch show up here
+Viewer,Viewer
+"Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.","Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first."
 Viewers,Viewers
 Views range,Views range
 Visual search,Visual search
@@ -3532,6 +3562,7 @@ Yellow,Yellow
 Yellow counts for private lists,Yellow counts for private lists
 Yes,Yes
 You can continue now.,You can continue now.
+You can keep %1$d presets. Delete one first.,You can keep %1$d presets. Delete one first.
 You can pick up to %1$s at a time,You can pick up to %1$s at a time
 "You have %1$s. Update the patches in Morphe Manager, then patch TikTok again.","You have %1$s. Update the patches in Morphe Manager, then patch TikTok again."
 You have no saved stickers,You have no saved stickers
@@ -3562,6 +3593,7 @@ Your other app,Your other app
 Your phone's share sheet,Your phone's share sheet
 Your seen history changed before the import finished. Choose the file again.,Your seen history changed before the import finished. Choose the file again.
 Your settings,Your settings
+Your settings already match this preset,Your settings already match this preset
 "Zero means no limit. Counts the videos Hushfeed advanced past for you, not the ones you swiped yourself, and starts again when the feed is rebuilt or you change this number.","Zero means no limit. Counts the videos Hushfeed advanced past for you, not the ones you swiped yourself, and starts again when the feed is rebuilt or you change this number."
 "Zero means the way out of the hold is always there. Any other number is how many times a day it works. Once they're used up, the hold stays until the day starts over. Ignored while the budget is locked, which removes the way out.","Zero means the way out of the hold is always there. Any other number is how many times a day it works. Once they're used up, the hold stays until the day starts over. Ignored while the budget is locked, which removes the way out."
 "Zero shows the notice and leaves the feed alone. Anything else covers the feed for that many minutes once a budget is reached. Messages, profiles and search keep working, and nothing in the feed is thrown away.","Zero shows the notice and leaves the feed alone. Anything else covers the feed for that many minutes once a budget is reached. Messages, profiles and search keep working, and nothing in the feed is thrown away."
@@ -3580,6 +3612,7 @@ picture in picture PiP,picture in picture PiP
 save photos,save photos
 search suggestions,search suggestions
 this creator,this creator
+your text,your text
 Русский,Русский
 العربية,العربية
 ไทย,ไทย

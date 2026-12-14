@@ -1698,6 +1698,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             if (section == Section.BACKUP) {
                 PreferenceScreen backupRows = getPreferenceManager().createPreferenceScreen(context);
                 SettingsBackupPreference.addTo(this, backupRows);
+                FeedPresetsPreference.addTo(this, backupRows);
                 indexRows(results, backupRows, section, L10n.t(context, section.title));
                 continue;
             }
@@ -1781,6 +1782,91 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
                 about
         ));
         return results;
+    }
+
+    /** A setting's row on a page, the way a preset's preview names it (#685). */
+    static final class SettingRow {
+        final String title;
+        /** The page the row is on, as its menu names it. */
+        final String page;
+        /** A choice row's labels by value, or null for any other row. */
+        @androidx.annotation.Nullable final java.util.Map<String, String> labels;
+
+        SettingRow(String title, String page, @androidx.annotation.Nullable java.util.Map<String, String> labels) {
+            this.title = title;
+            this.page = page;
+            this.labels = labels;
+        }
+    }
+
+    /**
+     * Every setting a page shows, by key, with its row's title and a choice row's labels: what a
+     * preset may change and how its preview names each change (#685). A setting from a patch left
+     * out has no row, so a preset never changes it out of sight. A box in a checklist row is named
+     * by its own label. The pages are walked the way the search index walks them.
+     */
+    java.util.Map<String, SettingRow> settingRows() {
+        java.util.Map<String, SettingRow> rows = new java.util.LinkedHashMap<>();
+        Context context = getActivity();
+        if (context == null) return rows;
+        PreferenceScreen scratch = getPreferenceManager().createPreferenceScreen(context);
+        for (Section section : Section.values()) {
+            // Backup and restore holds actions, never a setting.
+            if (section == Section.BACKUP) continue;
+            String page = L10n.t(context, section.title);
+            try {
+                if (section == Section.LOOK) {
+                    PreferenceScreen lookRows = getPreferenceManager().createPreferenceScreen(context);
+                    addLookRows(context, lookRows);
+                    collectSettingRows(lookRows, page, rows);
+                    continue;
+                }
+                PreferenceCategory category = createCategory(context, scratch, section);
+                if (category == null) continue;
+                collectSettingRows(category, page, rows);
+                scratch.removePreference(category);
+            } catch (RuntimeException unreadable) {
+                app.morphe.extension.shared.Logger.printException(
+                        () -> "Couldn't read the rows on " + section + " for a preset", unreadable);
+            }
+        }
+        return rows;
+    }
+
+    private static void collectSettingRows(PreferenceGroup group, String page, java.util.Map<String, SettingRow> rows) {
+        for (int index = 0; index < group.getPreferenceCount(); index++) {
+            Preference preference = group.getPreference(index);
+            if (preference instanceof PreferenceGroup) {
+                collectSettingRows((PreferenceGroup) preference, page, rows);
+                continue;
+            }
+            if (preference instanceof SwitchListPreference) {
+                for (SwitchListPreference.Item item : ((SwitchListPreference) preference).items()) {
+                    if (!rows.containsKey(item.setting.key)) {
+                        rows.put(item.setting.key, new SettingRow(item.label, page, null));
+                    }
+                }
+                continue;
+            }
+            String key = preference.getKey();
+            CharSequence title = preference.getTitle();
+            if (key == null || title == null || title.length() == 0 || rows.containsKey(key)
+                    || Setting.getSettingFromPath(key) == null) {
+                continue;
+            }
+            java.util.Map<String, String> labels = null;
+            if (preference instanceof android.preference.ListPreference) {
+                CharSequence[] entries = ((android.preference.ListPreference) preference).getEntries();
+                CharSequence[] values = ((android.preference.ListPreference) preference).getEntryValues();
+                if (entries != null && values != null && entries.length == values.length) {
+                    labels = new java.util.HashMap<>();
+                    for (int choice = 0; choice < values.length; choice++) {
+                        labels.put(String.valueOf(values[choice]), String.valueOf(entries[choice]));
+                    }
+                }
+            }
+            rows.put(key, new SettingRow(title.toString(), page, labels));
+        }
     }
 
     private void indexRows(List<SearchResult> results, PreferenceGroup group, Section section,
@@ -2909,6 +2995,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             if (section == Section.BACKUP) {
                 menu.addPreference(new SectionHeadingPreference(getActivity(), "Your settings"));
                 SettingsBackupPreference.addTo(this, menu);
+                FeedPresetsPreference.addTo(this, menu);
             }
         }
         // Each time it opens: a row a section adds while it's closed gets its icon too.
@@ -3203,6 +3290,7 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
         if (ImportSeenVideoHistoryPreference.onResult(this, requestCode, resultCode, data)) return;
         if (SeenHistoryFilePreference.onResult(this, requestCode, resultCode, data)) return;
         if (SettingsBackupPreference.onResult(this, requestCode, resultCode, data)) return;
+        if (FeedPresetsPreference.onResult(this, requestCode, resultCode, data)) return;
         if (ImportedFontPreference.onResult(this, requestCode, resultCode, data)) return;
         if (LikesExportPreference.onResult(this, requestCode, resultCode, data)) return;
         if (CustomBadgePreference.onResult(this, requestCode, resultCode, data)) return;

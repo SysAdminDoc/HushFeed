@@ -70,7 +70,8 @@ public class LaunchCrashCleanupTest {
                         "hushfeed_sticker_recents", "hushfeed_new_dots", "hushfeed_story_reads",
                         "hushfeed_picture_in_picture", "hushfeed_local_likes", "hushfeed_profile_changes",
                         "hushfeed_lite_regions", "hushfeed_suggested_pushes", "hushfeed_offline_gears",
-                        "hushfeed_activity_log", "hushfeed_saved_stickers", "hushfeed_like_follow_counts"),
+                        "hushfeed_activity_log", "hushfeed_saved_stickers", "hushfeed_like_follow_counts",
+                        "hushfeed_presets"),
                 Arrays.asList(kept).subList(TIKTOK_KEEPS.length, kept.length));
         assertArrayEquals(LaunchCrashCleanup.HUSHFEED_FILES, LaunchCrashCleanup.keepHushfeedFiles(null));
     }
@@ -87,6 +88,7 @@ public class LaunchCrashCleanupTest {
         expected.put("feed/LiteVideoRegion.java", Arrays.asList("PREFS_NAME"));
         expected.put("ghostmode/LocalLikes.java", Arrays.asList("PREFS_NAME"));
         expected.put("ghostmode/StoryReads.java", Arrays.asList("PREFS_NAME"));
+        expected.put("settings/FeedPresets.java", Arrays.asList("PREFS_NAME"));
         expected.put("settings/L10n.java", Arrays.asList("Setting.PREFERENCES_NAME"));
         expected.put("settings/preference/NewSettingDots.java", Arrays.asList("FILE"));
         expected.put("settings/preference/ReleaseNotes.java", Arrays.asList(
@@ -130,6 +132,7 @@ public class LaunchCrashCleanupTest {
         assertTrue(kept.contains(app.morphe.extension.tiktok.inbox.ActivityLog.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.download.SavedStickerSaves.PREFS_NAME));
         assertTrue(kept.contains(app.morphe.extension.tiktok.interaction.LikeFollowCount.PREFS_NAME));
+        assertTrue(kept.contains(FeedPresets.PREFS_NAME));
         assertFalse("TikTok's store-region file stays off Hushfeed's list",
                 kept.contains(constant(app.morphe.extension.tiktok.spoof.sim.ImageLoads.class, "STORE_PREFS")));
     }

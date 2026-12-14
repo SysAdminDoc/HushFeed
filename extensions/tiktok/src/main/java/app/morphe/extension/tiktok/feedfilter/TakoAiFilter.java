@@ -617,25 +617,32 @@ public final class TakoAiFilter {
             if (banners.isEmpty()) return banners;
             boolean hideAsk = Settings.HIDE_TAKO_AI.get();
             boolean hideSearch = Settings.HIDE_BOTTOM_SEARCH_BAR.get();
+            boolean hidePromote = Settings.HIDE_PROMOTE_OFFERS.get();
             if (containsAskBanner(banners)) {
                 HookStatus.bound(HOOK_FAMILY, hideAsk ? ASK_BANNER_HIDDEN : ASK_BANNER_LEFT);
             }
-            if (!hideAsk && !hideSearch) return banners;
+            if (!hideAsk && !hideSearch && !hidePromote) return banners;
 
             List kept = null;
-            int removedAsk = 0, removedSearch = 0;
+            int removedAsk = 0, removedSearch = 0, removedPromote = 0;
             for (int i = 0; i < banners.size(); i++) {
                 Object banner = banners.get(i);
                 boolean ask = hideAsk && isAskBanner(banner);
                 boolean search = hideSearch && isSearchBanner(banner);
-                if (ask || search) {
+                boolean promote = hidePromote && PromoteOffers.isPromoteBanner(banner);
+                if (ask || search || promote) {
                     if (kept == null) kept = new ArrayList(banners.subList(0, i));
                     if (ask) removedAsk++;
-                    else removedSearch++;
+                    else if (search) removedSearch++;
+                    else removedPromote++;
                 } else if (kept != null) kept.add(banner);
             }
             if (kept == null) return banners;
             if (video != null) video.setBanners(kept);
+            if (removedPromote > 0) {
+                HookStatus.bound(PromoteOffers.HOOK_FAMILY, "promote banner removed");
+                FeedFilterCounters.removed(BANNER_SOURCE, removedPromote, PromoteOffers.BANNER_REASON);
+            }
             if (removedAsk > 0) {
                 logAskBannerHidden();
                 FeedFilterCounters.removed(BANNER_SOURCE, removedAsk, ASK_BANNER_REASON);

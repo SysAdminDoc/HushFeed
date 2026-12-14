@@ -4217,3 +4217,6 @@ Switches TikTok can see are off	TikTok-un görə bildiyi açarlar söndürüldü
 None of them are on	Heç biri açıq deyil
 # context: bar shown when Show them finds no switch with the red ! in the patched app
 None of them are in this build	Bu versiyada onların heç biri yoxdur
+# context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
+Hide Promote offers on your videos	Videolarınızda Promote təkliflərini gizlədin
+Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.	Paylaşdığınız videolarda Promote bannerini və düyməsini, həmçinin paylaşandan dərhal sonra TikTok-un göstərdiyi Promote təklifini gizlədin.

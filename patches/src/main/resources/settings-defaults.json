@@ -367,6 +367,7 @@
       "filter_cached_offline_videos",
       "feed_filter_count_pill",
       "hide_bottom_search_bar",
+      "hide_promote_offers",
       "local_hide_button",
       "block_sound_button",
       "hide_blocked_sounds",
@@ -3565,6 +3566,12 @@
     "hide_profile_views_button": {
       "field": "HIDE_PROFILE_VIEWS_BUTTON",
       "key": "hide_profile_views_button",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_promote_offers": {
+      "field": "HIDE_PROMOTE_OFFERS",
+      "key": "hide_promote_offers",
       "type": "boolean",
       "default": false
     },

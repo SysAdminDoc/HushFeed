@@ -923,6 +923,14 @@ val feedFilterPatch = bytecodePatch(
             }
         }
 
+        // Promote offers on your own videos (#695). The banner also leaves through the banner
+        // filter above; the service's own checks answer no as well, which covers the button and
+        // the push after posting, neither of which is a banner.
+        promoteOfferChecks.forEach { (fingerprint, hook) ->
+            val check = if (declaredBuild) fingerprint.method else fingerprint.methodOrNull
+            check?.answerNoToPromote(hook)
+        }
+
         TakoAiFeedButtonBindFingerprint.method.apply {
             // After the base class has laid the view out, which is what index 2 meant on 46.2.3
             // and what it stops meaning the moment anything is added above it.

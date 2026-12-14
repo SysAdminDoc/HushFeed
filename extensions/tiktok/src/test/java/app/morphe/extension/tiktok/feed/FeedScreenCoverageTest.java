@@ -280,6 +280,9 @@ public class FeedScreenCoverageTest {
         put("hide_opened_video_search", NONE, YES, NONE);
         put("hide_opened_video_back", NONE, YES, NONE);
         put("hide_bottom_search_bar", YES, YES, NONE);
+        // The banner leaves through the same getter, and the promote service's own checks serve
+        // a video you posted wherever it plays (#695).
+        put("hide_promote_offers", YES, YES, NONE);
         put("hide_playlist_bar", YES, UNCHECKED, NONE);
         put("hide_event_badge", YES, UNCHECKED, NONE);
         put("hide_inserted_cards", YES, UNCHECKED, NONE);

@@ -86,15 +86,17 @@ public class LiteSettingsRowsTest {
         assertNull(lite.findPreference(Settings.HIDE_BOTTOM_SEARCH_BAR.key));
         assertNull(lite.findPreference(Settings.HIDE_PLAYLIST_BAR.key));
         assertNull(lite.findPreference(Settings.HIDE_EVENT_BADGE.key));
+        assertNull(lite.findPreference(Settings.HIDE_PROMOTE_OFFERS.key));
         assertNotNull("an item filter, which Lite's feed runs", lite.findPreference(Settings.HIDE_INSERTED_CARDS.key));
     }
 
     @Test
-    public void tiktoksFeedScreenKeepsAllFour() {
+    public void tiktoksFeedScreenKeepsThemAll() {
         PreferenceScreen tiktok = feedScreen(true);
         assertNotNull(tiktok.findPreference(Settings.HIDE_BOTTOM_SEARCH_BAR.key));
         assertNotNull(tiktok.findPreference(Settings.HIDE_PLAYLIST_BAR.key));
         assertNotNull(tiktok.findPreference(Settings.HIDE_EVENT_BADGE.key));
+        assertNotNull(tiktok.findPreference(Settings.HIDE_PROMOTE_OFFERS.key));
         assertNotNull(tiktok.findPreference(Settings.HIDE_INSERTED_CARDS.key));
     }
 

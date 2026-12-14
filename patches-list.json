@@ -4910,6 +4910,15 @@
           "values": null
         },
         {
+          "key": "hide_promote_offers",
+          "title": "Default: hide promote offers",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "local_hide_button",
           "title": "Default: local hide button",
           "description": null,

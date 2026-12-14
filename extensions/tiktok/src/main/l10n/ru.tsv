@@ -4430,3 +4430,6 @@ Switches TikTok can see are off	Переключатели, которые ви�
 None of them are on	Ни один не включён
 # context: bar shown when Show them finds no switch with the red ! in the patched app
 None of them are in this build	В этой сборке нет ни одного из них
+# context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
+Hide Promote offers on your videos	Скрывать предложения Promote в ваших видео
+Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.	Скрывать баннер и кнопку Promote под вашими видео и предложение Promote, которое TikTok показывает сразу после публикации.

@@ -234,6 +234,30 @@ val customOfflineVideosLimitPatch = bytecodePatch(
             null
         }
 
+        // Keep offline videos coming in For You (#627). For You fills a short feed only with saved
+        // videos nobody watched yet, and only while more than a server-set count of them are left,
+        // so once a few had played it stopped. The count goes through the extension, and a query
+        // that finds none left can start them over through TikTok's own reset. Required on a
+        // declared build, where OfflineFeedReplayAnchorsTest holds it, and left out with a note on
+        // any other.
+        val feedReplay = try {
+            val countQuery = UnwatchedOfflineCountQueryFingerprint.method
+            val dao = classDefByOrNull(countQuery.definingClass)
+                ?: throw PatchException("$PATCH_NAME: ${countQuery.definingClass} is not in the app.")
+            offlineFeedReplaySites(
+                OfflineSelfKeepCountFingerprint.method,
+                OfflineFeedCacheFingerprint.method,
+                ResetWatchedOfflineStatementFingerprint.method.definingClass,
+                dao,
+                { type -> classDefByOrNull(type) },
+                PATCH_NAME,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Keep offline videos coming in For You on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+
         settingsStatus.addInstruction(
             0,
             "invoke-static {}, " +
@@ -328,6 +352,17 @@ val customOfflineVideosLimitPatch = bytecodePatch(
                 0,
                 "invoke-static {}, " +
                     "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOfflineBestQuality()V",
+            )
+        }
+
+        // After the gear trims, which write further down For You's offline cache than this does.
+        feedReplay?.let { sites ->
+            OfflineSelfKeepCountFingerprint.method.keepNoOfflineVideosBack(sites)
+            OfflineFeedCacheFingerprint.method.startOfflineFeedOver(sites)
+            settingsStatus.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOfflineFeedReplay()V",
             )
         }
     }

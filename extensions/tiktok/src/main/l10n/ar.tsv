@@ -4507,3 +4507,6 @@ None of them are in this build	لا يوجد أي منها في هذا الإص�
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	إخفاء عروض Promote على فيديوهاتك
 Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.	إخفاء شريط Promote وزرّه على الفيديوهات التي نشرتها، وتنبيه Promote الذي يعرضه TikTok بعد النشر مباشرة.
+# context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
+Keep offline videos coming in For You	استمرار ظهور الفيديوهات المحفوظة دون اتصال في «لك»
+For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	يعرض «لك» فيديوهاتك المحفوظة دون اتصال عندما يتعذر عليه تحميل فيديوهات جديدة، لكن فقط تلك التي لم تشاهدها، ويحتفظ ببعضها جانبًا. هذا يعطيه كل واحد منها، وبعد أن تشاهدها كلها يبدأ من جديد.

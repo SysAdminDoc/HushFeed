@@ -441,6 +441,17 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                         Settings.OFFLINE_BEST_QUALITY
                 ));
             }
+            if (SettingsStatus.offlineFeedReplayEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Keep offline videos coming in For You",
+                        "For You plays your saved offline videos when it can't load new ones, but "
+                                + "only the ones you haven't watched, and it holds some of those "
+                                + "back. This hands it every one, and once you've watched them all, "
+                                + "it starts over.",
+                        Settings.OFFLINE_FEED_REPLAY
+                ));
+            }
         }
     }
 

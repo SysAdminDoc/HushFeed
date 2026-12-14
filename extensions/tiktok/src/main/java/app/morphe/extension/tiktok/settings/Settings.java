@@ -1026,6 +1026,16 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting DELETE_WATCHED_OFFLINE_VIDEOS = new BooleanSetting("delete_watched_offline_videos", FALSE, true);
     /** Offline videos save in their sharpest version instead of TikTok's pick, read at each download (#563). */
     public static final BooleanSetting OFFLINE_BEST_QUALITY = new BooleanSetting("offline_best_quality", FALSE);
+    /**
+     * For You gets every unwatched offline video and starts over once all were watched (#627).
+     * Moot while Delete watched offline videos clears the watched ones at each start.
+     */
+    public static final BooleanSetting OFFLINE_FEED_REPLAY = new BooleanSetting(
+            "offline_feed_replay",
+            FALSE,
+            true,
+            Setting.parentNot(DELETE_WATCHED_OFFLINE_VIDEOS)
+    );
     public static final BooleanSetting SHOW_SEEKBAR = new BooleanSetting("show_seekbar", TRUE);
     /** The time played and the video's length at the end of the progress bar (#90). */
     public static final BooleanSetting SEEKBAR_TIME = new BooleanSetting("seekbar_time", FALSE);

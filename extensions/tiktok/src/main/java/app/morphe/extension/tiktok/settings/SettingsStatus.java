@@ -423,6 +423,13 @@ public class SettingsStatus {
         offlineBestQualityEnabled = true;
     }
 
+    /** Custom offline videos limit found For You's offline fallback and TikTok's watched reset (#627). */
+    public static boolean offlineFeedReplayEnabled = false;
+
+    public static void enableOfflineFeedReplay() {
+        offlineFeedReplayEnabled = true;
+    }
+
     public static void enableSimSpoof() {
         simSpoofEnabled = true;
     }

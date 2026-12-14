@@ -4220,3 +4220,6 @@ None of them are in this build	Ninguno está en esta versión
 # context: Feed screen row (#695). Promote is TikTok's paid boost for your own videos; keep the name Promote as TikTok shows it
 Hide Promote offers on your videos	Ocultar las ofertas de Promote en tus videos
 Hide the Promote banner and button on videos you posted, and the Promote prompt TikTok shows right after you post.	Oculta el banner y el botón de Promote en los videos que publicaste, y el aviso de Promote que TikTok muestra justo después de publicar.
+# context: Downloads page row (#627). For You is TikTok's main feed tab; use the name the other offline rows in this table use for it
+Keep offline videos coming in For You	Seguir mostrando videos sin conexión en Para ti
+For You plays your saved offline videos when it can't load new ones, but only the ones you haven't watched, and it holds some of those back. This hands it every one, and once you've watched them all, it starts over.	Para ti reproduce tus videos guardados sin conexión cuando no puede cargar nuevos, pero solo los que no has visto, y guarda algunos aparte. Esto se los da todos, y cuando ya los viste todos, vuelve a empezar.

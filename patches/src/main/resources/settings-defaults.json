@@ -264,7 +264,8 @@
       "custom_offline_video_limit",
       "delete_watched_offline_videos",
       "keep_offline_videos",
-      "offline_best_quality"
+      "offline_best_quality",
+      "offline_feed_replay"
     ],
     "Dark mode": [
       "lite_dark_mode"
@@ -4806,6 +4807,12 @@
     "offline_best_quality": {
       "field": "OFFLINE_BEST_QUALITY",
       "key": "offline_best_quality",
+      "type": "boolean",
+      "default": false
+    },
+    "offline_feed_replay": {
+      "field": "OFFLINE_FEED_REPLAY",
+      "key": "offline_feed_replay",
       "type": "boolean",
       "default": false
     },

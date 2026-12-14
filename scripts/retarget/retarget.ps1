@@ -12,7 +12,8 @@
       Propagate     the tracer: class, member and resource id pairs by vote (propagate.tsv)
       rename.py     --write: member refs, then class names, outside history lines (rename.txt)
       swap.py       --write: version name, code and constants, outside history lines (swap.txt)
-      viewmap.py    --write: the view names the extension looks up, by the tracer's id votes (viewmap.txt)
+      viewmap.py    --write: the view names the extension looks up, by the tracer's id votes, and for a
+                    view only a layout names, by the same element in both builds' layouts (viewmap.txt)
       identities.py --write: obfuscated-identities.txt follows the code (identities.txt)
 
     Then it prints the full-bundle patch run that goes past failing patches, so one run lists
@@ -171,7 +172,8 @@ $swapArguments = @($root, "--old=$($old.versionName)", "--new=$($new.versionName
 $passes = @(
     @('rename.py', $renameArguments, 'rename.txt', '^=='),
     @('swap.py', $swapArguments, 'swap.txt', '^=='),
-    @('viewmap.py', @($WorkDir, "--repo=$root", "--build=$($new.versionName)", '--write'), 'viewmap.txt', '^(==|unmapped)'),
+    @('viewmap.py', @($WorkDir, "--repo=$root", "--build=$($new.versionName)", "--old-apk=$oldApk", "--new-apk=$newApk",
+        '--write'), 'viewmap.txt', '^(==|unmapped)'),
     @('identities.py', @($root, '--write'), 'identities.txt', '^(added|gone|written)')
 )
 foreach ($pass in $passes) {

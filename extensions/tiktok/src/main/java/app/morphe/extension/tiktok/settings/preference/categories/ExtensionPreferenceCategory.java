@@ -836,6 +836,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 "Off, only its button closes it.",
                 Settings.STARTUP_MESSAGE_DISMISSIBLE
         ));
+        // Follows TikTok's screens from the same start of the main screen, so every bundle has it (#651).
+        addPreference(new TogglePreference(
+                context,
+                "Vehicle motion cues",
+                "Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can "
+                        + "ease motion sickness when you watch as a passenger. They come in only while the phone "
+                        + "feels the car moving, and the motion sensor is read only while TikTok is open.",
+                Settings.VEHICLE_MOTION_CUES
+        ));
         // Asked from the same opening of TikTok as the startup message (#377).
         addPreference(new TogglePreference(
                 context,

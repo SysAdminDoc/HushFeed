@@ -12430,6 +12430,15 @@
           "values": null
         },
         {
+          "key": "vehicle_motion_cues",
+          "title": "Default: vehicle motion cues",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "check_for_updates",
           "title": "Default: check for updates",
           "description": null,

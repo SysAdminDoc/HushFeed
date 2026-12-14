@@ -933,6 +933,7 @@
       "startup_message_title",
       "startup_message_text",
       "startup_message_dismissible",
+      "vehicle_motion_cues",
       "check_for_updates",
       "notices_at_top",
       "notice_blur"
@@ -6016,6 +6017,12 @@
     "uncap_refresh_rate": {
       "field": "UNCAP_REFRESH_RATE",
       "key": "uncap_refresh_rate",
+      "type": "boolean",
+      "default": false
+    },
+    "vehicle_motion_cues": {
+      "field": "VEHICLE_MOTION_CUES",
+      "key": "vehicle_motion_cues",
       "type": "boolean",
       "default": false
     },

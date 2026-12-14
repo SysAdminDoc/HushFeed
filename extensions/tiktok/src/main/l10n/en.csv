@@ -857,6 +857,7 @@ Done,Done
 "Done. %1$d removed, %2$d skipped.","Done. %1$d removed, %2$d skipped."
 Done. %1$d removed.,Done. %1$d removed.
 Done. %1$d unfollowed.,Done. %1$d unfollowed.
+"Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.","Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open."
 Double tap,Double tap
 Double tap by corner,Double tap by corner
 Double tap seeks by,Double tap seeks by
@@ -3446,6 +3447,7 @@ Using TikTok's value,Using TikTok's value
 Value,Value
 Value to return,Value to return
 Value: %1$s to %2$s,Value: %1$s to %2$s
+Vehicle motion cues,Vehicle motion cues
 Verified accounts,Verified accounts
 Version %1$s,Version %1$s
 Version %1$s for TikTok %2$s,Version %1$s for TikTok %2$s

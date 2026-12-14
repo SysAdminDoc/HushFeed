@@ -4363,6 +4363,10 @@ Settings and privacy	الإعدادات والخصوصية
 History	السجل
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	لم يفتح TikTok تلك الصفحة
+# context: row title on the App page; dots at the screen edges that move with a car's motion, like iOS Vehicle Motion Cues
+Vehicle motion cues	إشارات حركة المركبة
+# context: description of Vehicle motion cues
+Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	تتمايل نقاط على جانبي الشاشة حين تسرع السيارة أو تكبح أو تنعطف، وهذا قد يخفف دوار الحركة حين تشاهد وأنت راكب. لا تظهر إلا حين يشعر الهاتف بحركة السيارة، ولا يُقرأ مستشعر الحركة إلا وTikTok مفتوح.
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	حد الإعجابات في الساعة
 Hourly follow limit	حد المتابعات في الساعة

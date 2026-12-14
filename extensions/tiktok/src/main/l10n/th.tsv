@@ -4079,6 +4079,10 @@ Settings and privacy	การตั้งค่าและความเป�
 History	ประวัติ
 # context: toast when the extra bottom-bar button's page fails to open; fits two lines of 28
 TikTok didn't open that page	TikTok ไม่ได้เปิดหน้านั้น
+# context: row title on the App page; dots at the screen edges that move with a car's motion, like iOS Vehicle Motion Cues
+Vehicle motion cues	สัญญาณการเคลื่อนที่ของยานพาหนะ
+# context: description of Vehicle motion cues
+Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	จุดตามขอบจอจะโยกไปตามตอนที่รถเร่ง เบรก และเลี้ยว ซึ่งช่วยลดอาการเมารถได้เมื่อคุณดูในฐานะผู้โดยสาร จุดจะขึ้นเฉพาะตอนที่โทรศัพท์รู้สึกว่ารถกำลังเคลื่อนที่ และเซ็นเซอร์การเคลื่อนไหวจะถูกอ่านเฉพาะตอนที่ TikTok เปิดอยู่
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	ขีดจำกัดการถูกใจต่อชั่วโมง
 Hourly follow limit	ขีดจำกัดการติดตามต่อชั่วโมง

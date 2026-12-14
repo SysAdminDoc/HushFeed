@@ -25,6 +25,7 @@ import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.StartupMessage;
 import app.morphe.extension.tiktok.settings.TikTokActivityHook;
 import app.morphe.extension.tiktok.wellbeing.IdleLeave;
+import app.morphe.extension.tiktok.wellbeing.MotionCues;
 
 /**
  * A long press on the Home tab opens Hushfeed's settings (#45), which otherwise sit behind
@@ -113,6 +114,8 @@ public final class HomeTabSettingsShortcut {
         // And the trim that heads that off, asked for after a collection leaves the Java heap
         // near the line where Android closes the main screen (#419).
         if (context instanceof Activity) HeapRelief.onMainActivityCreate((Activity) context);
+        // And the motion cues (#651), which follow every screen from here and do nothing while off.
+        if (context instanceof Activity) MotionCues.onMainActivityCreate((Activity) context);
         try {
             if (!(context instanceof Activity) || !SettingsStatus.feedNavigationEnabled) return;
             FRONT.add((Activity) context);

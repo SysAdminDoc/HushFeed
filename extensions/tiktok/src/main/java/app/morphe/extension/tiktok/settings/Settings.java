@@ -546,6 +546,11 @@ public class Settings extends BaseSettings {
     public static final StringSetting SETTINGS_ROW_CATALOG = new StringSetting("settings_row_catalog", "");
     /** A message of the reader's own, shown each time TikTok opens (#347). */
     public static final BooleanSetting STARTUP_MESSAGE = new BooleanSetting("startup_message", FALSE);
+    /**
+     * Dots at the sides of the screen that sway with a car's motion (#651), drawn while a TikTok
+     * screen is in front and the phone feels a steady push. Off until turned on. Read on each resume.
+     */
+    public static final BooleanSetting VEHICLE_MOTION_CUES = new BooleanSetting("vehicle_motion_cues", FALSE);
     public static final StringSetting STARTUP_MESSAGE_TITLE = new StringSetting(
             "startup_message_title", "", false, Setting.parent(STARTUP_MESSAGE));
     public static final StringSetting STARTUP_MESSAGE_TEXT = new StringSetting(

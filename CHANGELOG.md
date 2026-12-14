@@ -29,6 +29,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Live Photos in profile-grid batch downloads are saved as individual MP4s beside their still images, even when `Save photo posts as a video` is on. They stay out of slideshow and multi-post join videos.
 * A long LIVE recording with the `Screen` source no longer stops at the 2 GB size limit either. It goes on in a new video while the LIVE is still on screen, the way `Stream only` does, and Android doesn't ask to record the screen again in between (#526).
 * With `Override SIM details` on, the `IMAGE LOADS` part of the diagnostic report shows what TikTok's image loader saw once a picture fails or gets canceled, even with `Log diagnostics` off. That's where each picture server's address came from and what the server answered, and the heading says why it's there (#415).
 * `Hide search result tabs` lists Top now. Tick it and the Top tab is gone from your search results, with Videos moved into its place, so a search opens on Videos. If Videos is ticked too, the search opens on the next tab left. Ticking every tab leaves the strip as it is, because a search has to open somewhere. The checklist is in Hushfeed settings > Feed filter (#669).

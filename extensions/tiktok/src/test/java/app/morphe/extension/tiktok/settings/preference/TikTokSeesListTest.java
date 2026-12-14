@@ -13,6 +13,7 @@ import android.os.Bundle;
 import android.os.Looper;
 import android.preference.Preference;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.Button;
 import android.widget.ListAdapter;
 import android.widget.ListView;
@@ -251,6 +252,57 @@ public class TikTokSeesListTest {
             assertEquals("Switches TikTok can see are off", banner(activity, "hushfeed_settings_action_message"));
             assertTrue("reading the notice again turned the card back on", Settings.RISK_NOTICE_DISMISSED.get());
         }
+    }
+
+    /**
+     * Got it shares the line with Show them and Turn them all off, at its end, so the card stays
+     * short enough for the home's first screen. Too narrow a line moves Got it down whole, and a
+     * right-to-left language mirrors the row.
+     */
+    @Test public void theCardsButtonsShareOneLineWithGotItAtTheEnd() throws Exception {
+        try (var owner = Robolectric.buildActivity(Window.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment home = attach(activity);
+            View card = rendered(list(home), positionOf(list(home), RiskNoticePreference.KEY));
+            Button show = card.findViewWithTag(RiskNoticePreference.SHOW_TAG);
+            Button turnOff = card.findViewWithTag(RiskNoticePreference.TURN_OFF_TAG);
+            Button gotIt = card.findViewWithTag(RiskNoticePreference.BUTTON_TAG);
+            assertNotNull(show);
+            assertNotNull(turnOff);
+            assertNotNull("the card has no Got it", gotIt);
+            assertTrue(gotIt.getMinHeight() >= 48);
+            ViewGroup row = (ViewGroup) show.getParent();
+            assertSame("the buttons sit in different rows", row, gotIt.getParent());
+            assertSame(row, turnOff.getParent());
+            assertEquals("Got it isn't on the line with the other two", show.getTop(), gotIt.getTop());
+            assertEquals(show.getTop(), turnOff.getTop());
+            assertEquals("Show them doesn't start the line", 0, show.getLeft());
+            assertEquals("Turn them all off doesn't follow Show them", show.getRight(), turnOff.getLeft());
+            assertEquals("Got it isn't at the line's end", row.getWidth(), gotIt.getRight());
+            assertEquals("the row is taller than one line", gotIt.getHeight(), row.getHeight());
+
+            int full = row.getWidth();
+            int narrow = show.getWidth() + turnOff.getWidth() + gotIt.getWidth() - 1;
+            lay(row, narrow);
+            assertEquals(show.getTop(), turnOff.getTop());
+            assertEquals("Got it didn't move down when it didn't fit", show.getBottom(), gotIt.getTop());
+            assertEquals("Got it isn't at its line's end", narrow, gotIt.getRight());
+            assertEquals(show.getHeight() + gotIt.getHeight(), row.getMeasuredHeight());
+
+            row.setLayoutDirection(View.LAYOUT_DIRECTION_RTL);
+            lay(row, full);
+            assertEquals("Show them doesn't start a right-to-left line", full, show.getRight());
+            assertEquals(show.getLeft(), turnOff.getRight());
+            assertEquals("Got it isn't at a right-to-left line's end", 0, gotIt.getLeft());
+            assertEquals(show.getTop(), gotIt.getTop());
+        }
+    }
+
+    private static void lay(ViewGroup row, int width) {
+        row.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        row.layout(0, 0, width, row.getMeasuredHeight());
     }
 
     /** Every switch RowMarks marks, as the settings registry has it. */

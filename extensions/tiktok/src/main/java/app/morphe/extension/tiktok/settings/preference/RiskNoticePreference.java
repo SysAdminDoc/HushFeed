@@ -149,28 +149,87 @@ public final class RiskNoticePreference extends Preference {
 
         // Show them and Turn them all off under the words (#622): the red ! switches sit on a
         // dozen pages, and the card that points at them is where a reader acts on them. The
-        // first one's text starts where the words do. Got it doesn't fit beside them in most
-        // languages, so it keeps its own line at the end.
-        if (show != null || turnOff != null) {
-            LinearLayout actions = new LinearLayout(context);
-            actions.setOrientation(LinearLayout.HORIZONTAL);
-            actions.setGravity(Gravity.CENTER_VERTICAL);
-            if (show != null) actions.addView(textButton(context, SHOW_TAG, show, true), wrap());
-            if (turnOff != null) actions.addView(textButton(context, TURN_OFF_TAG, turnOff, show == null), wrap());
-            LinearLayout.LayoutParams actionsRoom = new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-            actionsRoom.topMargin = SettingsUi.dp(context, 4);
-            card.addView(actions, actionsRoom);
+        // first one's text starts where the words do. Got it shares their line at its end, so
+        // the card stays short enough for the home's first screen; a language too long for one
+        // line moves Got it down instead of cutting a label.
+        ActionRow actions = new ActionRow(context);
+        if (show != null) actions.addView(textButton(context, SHOW_TAG, show, true));
+        if (turnOff != null) actions.addView(textButton(context, TURN_OFF_TAG, turnOff, show == null));
+        actions.addView(textButton(context, BUTTON_TAG, () -> {
+            if (dismiss != null) dismiss.run();
+        }, false));
+        LinearLayout.LayoutParams actionsRoom = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        actionsRoom.topMargin = SettingsUi.dp(context, 4);
+        card.addView(actions, actionsRoom);
+        return card;
+    }
+
+    /**
+     * The card's buttons in reading order, a line at a time: a button that doesn't fit after
+     * the ones before it starts the next line, and the last one (Got it) sits at the end of
+     * whichever line it lands on. Mirrors for right-to-left languages.
+     */
+    static final class ActionRow extends ViewGroup {
+        ActionRow(Context context) {
+            super(context);
         }
 
-        Button gotIt = textButton(context, BUTTON_TAG, () -> {
-            if (dismiss != null) dismiss.run();
-        }, false);
-        LinearLayout.LayoutParams buttonRoom = wrap();
-        buttonRoom.gravity = Gravity.END;
-        buttonRoom.topMargin = SettingsUi.dp(context, 2);
-        card.addView(gotIt, buttonRoom);
-        return card;
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            boolean bounded = MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED;
+            int room = MeasureSpec.getSize(widthSpec);
+            int childWidth = bounded
+                    ? MeasureSpec.makeMeasureSpec(room, MeasureSpec.AT_MOST)
+                    : MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+            int childHeight = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED);
+            int x = 0;
+            int lineHeight = 0;
+            int height = 0;
+            int widest = 0;
+            for (int i = 0; i < getChildCount(); i++) {
+                View child = getChildAt(i);
+                if (child.getVisibility() == GONE) continue;
+                child.measure(childWidth, childHeight);
+                int width = child.getMeasuredWidth();
+                if (x > 0 && bounded && x + width > room) {
+                    height += lineHeight;
+                    x = 0;
+                    lineHeight = 0;
+                }
+                x += width;
+                widest = Math.max(widest, x);
+                lineHeight = Math.max(lineHeight, child.getMeasuredHeight());
+            }
+            setMeasuredDimension(resolveSize(widest, widthSpec), resolveSize(height + lineHeight, heightSpec));
+        }
+
+        @Override
+        protected void onLayout(boolean changed, int left, int top, int right, int bottom) {
+            int room = right - left;
+            boolean rtl = getLayoutDirection() == LAYOUT_DIRECTION_RTL;
+            int last = getChildCount() - 1;
+            while (last >= 0 && getChildAt(last).getVisibility() == GONE) last--;
+            int x = 0;
+            int y = 0;
+            int lineHeight = 0;
+            for (int i = 0; i <= last; i++) {
+                View child = getChildAt(i);
+                if (child.getVisibility() == GONE) continue;
+                int width = child.getMeasuredWidth();
+                int height = child.getMeasuredHeight();
+                if (x > 0 && x + width > room) {
+                    y += lineHeight;
+                    x = 0;
+                    lineHeight = 0;
+                }
+                int start = i == last ? Math.max(x, room - width) : x;
+                int childLeft = rtl ? room - start - width : start;
+                child.layout(childLeft, y, childLeft + width, y + height);
+                x = start + width;
+                lineHeight = Math.max(lineHeight, height);
+            }
+        }
     }
 
     /**
@@ -192,10 +251,6 @@ public final class RiskNoticePreference extends Preference {
         button.setStateListAnimator(null);
         button.setOnClickListener(view -> action.run());
         return button;
-    }
-
-    private static LinearLayout.LayoutParams wrap() {
-        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
     }
 
     @Override

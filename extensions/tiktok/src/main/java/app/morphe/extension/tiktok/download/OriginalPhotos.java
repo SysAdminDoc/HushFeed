@@ -195,10 +195,22 @@ public final class OriginalPhotos {
         if (!(raw instanceof List<?>)) return true;
         List<?> photos = (List<?>) raw;
         for (int position : positions(indices, photos.size())) {
-            Object live = Reflect.property(photos.get(position), "getLivePhotoStruct", "livePhotoStruct");
-            if (live != null && Reflect.property(live, "getVideoModel", "videoModel") != null) return true;
+            if (hasLivePhotoVideo(photos, position)) return true;
         }
         return false;
+    }
+
+    /** Whether one carousel item carries its own moving part. */
+    static boolean hasLivePhotoVideo(Object aweme, int position) {
+        Object info = Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo");
+        Object raw = Reflect.property(info, "getImageList", "imageList");
+        return raw instanceof List<?> && hasLivePhotoVideo((List<?>) raw, position);
+    }
+
+    private static boolean hasLivePhotoVideo(List<?> photos, int position) {
+        if (position < 0 || position >= photos.size()) return false;
+        Object live = Reflect.property(photos.get(position), "getLivePhotoStruct", "livePhotoStruct");
+        return live != null && Reflect.property(live, "getVideoModel", "videoModel") != null;
     }
 
     /** The positions to save, in the post's order: all of them for null, else the ones asked for. */

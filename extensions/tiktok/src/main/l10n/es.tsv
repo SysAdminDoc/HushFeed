@@ -4246,3 +4246,19 @@ Follow history started	Historial de seguidores iniciado
 Follow history updated	Historial de seguidores actualizado
 Stopped before the end of the list	Se detuvo antes del final de la lista
 Follow history cleared	Historial de seguidores borrado
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Guardar estadísticas de tus videos
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Cuando se carga tu perfil, las vistas, los me gusta, los comentarios, las veces compartido y los guardados que TikTok muestra de tus videos se anotan con el tiempo. Estadísticas de tus videos muestra qué tan rápido creció cada uno. Todo se queda en este teléfono.
+Your video stats	Estadísticas de tus videos
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	Qué tan rápido creció cada uno de tus videos y a qué horas del día les fue mejor a tus videos en sus primeros días. Desde aquí se puede guardar como CSV.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Aún no hay nada anotado. Abre tu perfil y los números de tus videos se anotan mientras cargan.
+Turn on Keep stats of your videos to start.	Activa Guardar estadísticas de tus videos para empezar.
+Videos noted: %1$s	Videos anotados: %1$s
+Best times show up once videos are noted in their first %1$s days.	Las mejores horas aparecen cuando hay videos anotados en sus primeros %1$s días.
+Best times to post, by views an hour in a video's first %1$s days:	Mejores horas para publicar, por vistas por hora en los primeros %1$s días de un video:
+%1$s to %2$s: %3$s views an hour	De %1$s a %2$s: %3$s vistas por hora
+Views: %1$s, likes: %2$s	Vistas: %1$s, me gusta: %2$s
+Views an hour since posting: %1$s	Vistas por hora desde que se publicó: %1$s
+Views in the last day: %1$s	Vistas en el último día: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	Guardar estadísticas de tus videos está desactivado, así que los números nuevos no se anotan.
+Video stats cleared	Estadísticas de videos borradas

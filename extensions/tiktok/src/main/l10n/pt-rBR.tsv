@@ -4246,3 +4246,19 @@ Follow history started	Histórico de seguidores iniciado
 Follow history updated	Histórico de seguidores atualizado
 Stopped before the end of the list	Parou antes do fim da lista
 Follow history cleared	Histórico de seguidores limpo
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Manter estatísticas dos seus vídeos
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Quando seu perfil carrega, as visualizações, curtidas, comentários, compartilhamentos e salvamentos que o TikTok mostra dos seus vídeos são anotados ao longo do tempo. Estatísticas dos seus vídeos mostra a rapidez com que cada um cresceu. Tudo fica neste celular.
+Your video stats	Estatísticas dos seus vídeos
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	A rapidez com que cada um dos seus vídeos cresceu e em quais horários do dia seus vídeos foram melhor nos primeiros dias. Dá para salvar como CSV daqui.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Nada foi anotado ainda. Abra seu perfil e os números dos seus vídeos são anotados enquanto carregam.
+Turn on Keep stats of your videos to start.	Ative Manter estatísticas dos seus vídeos para começar.
+Videos noted: %1$s	Vídeos anotados: %1$s
+Best times show up once videos are noted in their first %1$s days.	Os melhores horários aparecem quando houver vídeos anotados nos primeiros %1$s dias.
+Best times to post, by views an hour in a video's first %1$s days:	Melhores horários para postar, por visualizações por hora nos primeiros %1$s dias de um vídeo:
+%1$s to %2$s: %3$s views an hour	Das %1$s às %2$s: %3$s visualizações por hora
+Views: %1$s, likes: %2$s	Visualizações: %1$s, curtidas: %2$s
+Views an hour since posting: %1$s	Visualizações por hora desde a postagem: %1$s
+Views in the last day: %1$s	Visualizações no último dia: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	Manter estatísticas dos seus vídeos está desativado, então novos números não são anotados.
+Video stats cleared	Estatísticas de vídeos limpas

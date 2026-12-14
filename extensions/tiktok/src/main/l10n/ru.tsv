@@ -4459,3 +4459,19 @@ Follow history started	История подписок начата
 Follow history updated	История подписок обновлена
 Stopped before the end of the list	Остановлено до конца списка
 Follow history cleared	История подписок очищена
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Вести статистику ваших видео
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Когда загружается ваш профиль, просмотры, лайки, комментарии, репосты и сохранения, которые TikTok показывает для ваших видео, отмечаются со временем. «Статистика ваших видео» показывает, как быстро росло каждое. Всё остаётся на этом телефоне.
+Your video stats	Статистика ваших видео
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	Как быстро росло каждое ваше видео и в какое время дня ваши видео лучше всего шли в первые дни. Отсюда её можно сохранить как CSV.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Пока ничего не отмечено. Откройте свой профиль, и счётчики ваших видео отметятся при загрузке.
+Turn on Keep stats of your videos to start.	Включите «Вести статистику ваших видео», чтобы начать.
+Videos noted: %1$s	Отмечено видео: %1$s
+Best times show up once videos are noted in their first %1$s days.	Лучшее время появится, когда видео будут отмечены в первые дни после публикации (дней: %1$s).
+Best times to post, by views an hour in a video's first %1$s days:	Лучшее время для публикации по просмотрам в час за первые дни видео (дней: %1$s):
+%1$s to %2$s: %3$s views an hour	С %1$s до %2$s, просмотров в час: %3$s
+Views: %1$s, likes: %2$s	Просмотры: %1$s, лайки: %2$s
+Views an hour since posting: %1$s	Просмотров в час с момента публикации: %1$s
+Views in the last day: %1$s	Просмотры за последний день: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	«Вести статистику ваших видео» выключено, поэтому новые счётчики не отмечаются.
+Video stats cleared	Статистика видео очищена

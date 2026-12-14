@@ -106,6 +106,7 @@ source,target
 %1$s time,%1$s time
 %1$s times,%1$s times
 %1$s to %2$s,%1$s to %2$s
+%1$s to %2$s: %3$s views an hour,%1$s to %2$s: %3$s views an hour
 %1$s video,%1$s video
 %1$s video didn't fit in the newest %2$s.,%1$s video didn't fit in the newest %2$s.
 %1$s video had a date later than this phone's clock.,%1$s video had a date later than this phone's clock.
@@ -463,6 +464,8 @@ Balance,Balance
 Bend the video at the edges,Bend the video at the edges
 Beside the bar,Beside the bar
 Best quality for Offline videos,Best quality for Offline videos
+Best times show up once videos are noted in their first %1$s days.,Best times show up once videos are noted in their first %1$s days.
+"Best times to post, by views an hour in a video's first %1$s days:","Best times to post, by views an hour in a video's first %1$s days:"
 Between two dates,Between two dates
 Bigger progress bar handle,Bigger progress bar handle
 Bio copied,Bio copied
@@ -1401,6 +1404,7 @@ Hourly like limit,Hourly like limit
 "How big the bubble is drawn, from %1$d to %2$d. 100 is the normal size, which already grows with your phone's font size.","How big the bubble is drawn, from %1$d to %2$d. 100 is the normal size, which already grows with your phone's font size."
 How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.,How far a double tap on the left or right third moves the video. A double tap in the middle still likes it.
 How far each edge press moves the video.,How far each edge press moves the video.
+"How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.","How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here."
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.
 "How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded.","How many accounts to save, counted from the top of the list, up to %1$s. With 0 it saves only the accounts already loaded."
 How many lines of a long comment show before more.,How many lines of a long comment show before more.
@@ -1509,6 +1513,8 @@ Keep out of the Inbox,Keep out of the Inbox
 Keep photos as TikTok sent them,Keep photos as TikTok sent them
 Keep playing in the background,Keep playing in the background
 "Keep playing in the background is on in Hushfeed's Playback settings, so TikTok gets 2 for this key and an override here has no effect until that switch is off.","Keep playing in the background is on in Hushfeed's Playback settings, so TikTok gets 2 for this key and an override here has no effect until that switch is off."
+Keep stats of your videos,Keep stats of your videos
+"Keep stats of your videos is off, so new counts aren't noted.","Keep stats of your videos is off, so new counts aren't noted."
 Keep suggestions on profiles,Keep suggestions on profiles
 Keep the Favorites tab,Keep the Favorites tab
 Keep the For You feed on your real SIM,Keep the For You feed on your real SIM
@@ -1907,6 +1913,7 @@ Nothing has been kept,Nothing has been kept
 Nothing hidden.,Nothing hidden.
 Nothing in that preset can be changed here,Nothing in that preset can be changed here
 Nothing is in the history yet. Update now reads both of your lists to start it.,Nothing is in the history yet. Update now reads both of your lists to start it.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.,Nothing is noted yet. Open your profile and your videos' counts are noted as they load.
 Nothing is playing to seek,Nothing is playing to seek
 Nothing is playing to speed up,Nothing is playing to speed up
 Nothing is saving right now,Nothing is saving right now
@@ -3385,6 +3392,7 @@ Turn off the timer (TikTok closes at %1$s),Turn off the timer (TikTok closes at 
 Turn on %1$s first.,Turn on %1$s first.
 Turn on Keep a follow history to start one.,Turn on Keep a follow history to start one.
 Turn on Keep a streak going first,Turn on Keep a streak going first
+Turn on Keep stats of your videos to start.,Turn on Keep stats of your videos to start.
 Turn on Thoughts,Turn on Thoughts
 Turn on overrides,Turn on overrides
 Turn overrides off,Turn overrides off
@@ -3519,12 +3527,14 @@ Video playback quality,Video playback quality
 Video player settings,Video player settings
 Video saved,Video saved
 Video saved with %1$s subtitles in %2$s,Video saved with %1$s subtitles in %2$s
+Video stats cleared,Video stats cleared
 Video text color,Video text color
 Videos,Videos
 "Videos and the other tabs make room for the bar at its new height. With the tab names hidden, the icons fit the shorter bars best.","Videos and the other tabs make room for the bar at its new height. With the tab names hidden, the icons fit the shorter bars best."
 "Videos can't be saved to the folder in that file, so your video folder was kept","Videos can't be saved to the folder in that file, so your video folder was kept"
 Videos from %1$s,Videos from %1$s
 Videos in search results show their cover and play when you open them. The feed and the videos you open play as usual.,Videos in search results show their cover and play when you open them. The feed and the videos you open play as usual.
+Videos noted: %1$s,Videos noted: %1$s
 Videos posted from %1$s,Videos posted from %1$s
 Videos tagged %1$s,Videos tagged %1$s
 Videos with the sound %1$s,Videos with the sound %1$s
@@ -3534,7 +3544,10 @@ Videos you watch show up here,Videos you watch show up here
 Viewer,Viewer
 "Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first.","Viewer, Privacy, Creator, Research or one of yours. Only its own settings change, and you see each change first."
 Viewers,Viewers
+Views an hour since posting: %1$s,Views an hour since posting: %1$s
+Views in the last day: %1$s,Views in the last day: %1$s
 Views range,Views range
+"Views: %1$s, likes: %2$s","Views: %1$s, likes: %2$s"
 Visual search,Visual search
 Visual search on paused videos,Visual search on paused videos
 Volume,Volume
@@ -3576,6 +3589,7 @@ What's new on TikTok,What's new on TikTok
 When to send,When to send
 "When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later.","When you leave TikTok while a video plays, it keeps playing in a small window over your other apps, with buttons to pause it and to go to the previous or next video. Works in the feed, in LIVEs and on videos you open from a profile, search or a sound. Needs Android 8 or later."
 "When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual.","When you open TikTok from its icon, the first video in the feed waits for one tap before it plays. A link, a notification or a shortcut opens as usual."
+"When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.","When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone."
 Where TikTok shows it,Where TikTok shows it
 Where the comments sit while they're beside the video.,Where the comments sit while they're beside the video.
 Where the date goes on grids,Where the date goes on grids
@@ -3657,6 +3671,7 @@ Your phone's share sheet,Your phone's share sheet
 Your seen history changed before the import finished. Choose the file again.,Your seen history changed before the import finished. Choose the file again.
 Your settings,Your settings
 Your settings already match this preset,Your settings already match this preset
+Your video stats,Your video stats
 "Zero means no limit. Counts the videos Hushfeed advanced past for you, not the ones you swiped yourself, and starts again when the feed is rebuilt or you change this number.","Zero means no limit. Counts the videos Hushfeed advanced past for you, not the ones you swiped yourself, and starts again when the feed is rebuilt or you change this number."
 "Zero means the way out of the hold is always there. Any other number is how many times a day it works. Once they're used up, the hold stays until the day starts over. Ignored while the budget is locked, which removes the way out.","Zero means the way out of the hold is always there. Any other number is how many times a day it works. Once they're used up, the hold stays until the day starts over. Ignored while the budget is locked, which removes the way out."
 "Zero shows the notice and leaves the feed alone. Anything else covers the feed for that many minutes once a budget is reached. Messages, profiles and search keep working, and nothing in the feed is thrown away.","Zero shows the notice and leaves the feed alone. Anything else covers the feed for that many minutes once a budget is reached. Messages, profiles and search keep working, and nothing in the feed is thrown away."

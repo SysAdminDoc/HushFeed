@@ -4249,3 +4249,19 @@ Follow history started	เริ่มประวัติการติดต
 Follow history updated	อัปเดตประวัติการติดตามแล้ว
 Stopped before the end of the list	หยุดก่อนถึงท้ายรายการ
 Follow history cleared	ล้างประวัติการติดตามแล้ว
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	เก็บสถิติวิดีโอของคุณ
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	เมื่อโปรไฟล์ของคุณโหลด ยอดดู ยอดถูกใจ ความคิดเห็น การแชร์ และการบันทึกที่ TikTok แสดงสำหรับวิดีโอของคุณจะถูกจดไว้ตามเวลา สถิติวิดีโอของคุณ แสดงว่าแต่ละวิดีโอเติบโตเร็วแค่ไหน ทั้งหมดอยู่ในโทรศัพท์เครื่องนี้
+Your video stats	สถิติวิดีโอของคุณ
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	วิดีโอแต่ละรายการของคุณเติบโตเร็วแค่ไหน และช่วงเวลาใดของวันที่วิดีโอของคุณทำได้ดีที่สุดในช่วงวันแรก ๆ บันทึกเป็น CSV ได้จากที่นี่
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	ยังไม่มีอะไรถูกจดไว้ เปิดโปรไฟล์ของคุณ แล้วตัวเลขของวิดีโอจะถูกจดไว้ขณะโหลด
+Turn on Keep stats of your videos to start.	เปิด เก็บสถิติวิดีโอของคุณ เพื่อเริ่มต้น
+Videos noted: %1$s	วิดีโอที่จดไว้: %1$s
+Best times show up once videos are noted in their first %1$s days.	เวลาที่ดีที่สุดจะแสดงเมื่อมีวิดีโอที่จดไว้ใน %1$s วันแรก
+Best times to post, by views an hour in a video's first %1$s days:	เวลาที่ดีที่สุดในการโพสต์ ตามยอดดูต่อชั่วโมงใน %1$s วันแรกของวิดีโอ:
+%1$s to %2$s: %3$s views an hour	%1$s ถึง %2$s: ยอดดู %3$s ต่อชั่วโมง
+Views: %1$s, likes: %2$s	ยอดดู: %1$s, ยอดถูกใจ: %2$s
+Views an hour since posting: %1$s	ยอดดูต่อชั่วโมงตั้งแต่โพสต์: %1$s
+Views in the last day: %1$s	ยอดดูในวันล่าสุด: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	เก็บสถิติวิดีโอของคุณ ปิดอยู่ จึงไม่จดตัวเลขใหม่
+Video stats cleared	ล้างสถิติวิดีโอแล้ว

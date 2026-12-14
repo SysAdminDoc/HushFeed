@@ -4246,3 +4246,19 @@ Follow history started	İzləmə tarixçəsi başladı
 Follow history updated	İzləmə tarixçəsi yeniləndi
 Stopped before the end of the list	Siyahının sonundan əvvəl dayandı
 Follow history cleared	İzləmə tarixçəsi təmizləndi
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Videolarınızın statistikasını saxla
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Profiliniz yüklənəndə TikTok-un videolarınız üçün göstərdiyi baxış, bəyənmə, şərh, paylaşım və yadda saxlama sayları zamanla qeyd olunur. Videolarınızın statistikası hər birinin nə qədər sürətlə böyüdüyünü göstərir. Hamısı bu telefonda qalır.
+Your video stats	Videolarınızın statistikası
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	Hər videonuzun nə qədər sürətlə böyüdüyü və videolarınızın ilk günlərində günün hansı saatlarında daha yaxşı getdiyi. Buradan CSV kimi saxlamaq olar.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Hələ heç nə qeyd olunmayıb. Profilinizi açın, videolarınızın sayları yükləndikcə qeyd olunacaq.
+Turn on Keep stats of your videos to start.	Başlamaq üçün Videolarınızın statistikasını saxla seçimini aktiv edin.
+Videos noted: %1$s	Qeyd olunan videolar: %1$s
+Best times show up once videos are noted in their first %1$s days.	Ən yaxşı vaxtlar videolar ilk %1$s günündə qeyd olunandan sonra görünür.
+Best times to post, by views an hour in a video's first %1$s days:	Paylaşmaq üçün ən yaxşı vaxtlar, videonun ilk %1$s günündə saatlıq baxışlara görə:
+%1$s to %2$s: %3$s views an hour	%1$s ilə %2$s arası: saatda %3$s baxış
+Views: %1$s, likes: %2$s	Baxışlar: %1$s, bəyənmələr: %2$s
+Views an hour since posting: %1$s	Paylaşılandan bəri saatlıq baxış: %1$s
+Views in the last day: %1$s	Son gündə baxışlar: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	Videolarınızın statistikasını saxla söndürülüb, ona görə yeni saylar qeyd olunmur.
+Video stats cleared	Video statistikası təmizləndi

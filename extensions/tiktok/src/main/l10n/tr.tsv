@@ -4246,3 +4246,19 @@ Follow history started	Takip geçmişi başladı
 Follow history updated	Takip geçmişi güncellendi
 Stopped before the end of the list	Listenin sonundan önce durdu
 Follow history cleared	Takip geçmişi temizlendi
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Videolarınızın istatistiklerini tut
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Profiliniz yüklendiğinde TikTok'un videolarınız için gösterdiği izlenme, beğeni, yorum, paylaşım ve kaydetme sayıları zaman içinde not edilir. Video istatistikleriniz her birinin ne kadar hızlı büyüdüğünü gösterir. Hepsi bu telefonda kalır.
+Your video stats	Video istatistikleriniz
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	Her videonuzun ne kadar hızlı büyüdüğü ve videolarınızın ilk günlerinde günün hangi saatlerinde en iyi gittiği. Buradan CSV olarak kaydedilebilir.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Henüz bir şey not edilmedi. Profilinizi açın, videolarınızın sayıları yüklenirken not edilir.
+Turn on Keep stats of your videos to start.	Başlamak için Videolarınızın istatistiklerini tut seçeneğini açın.
+Videos noted: %1$s	Not edilen videolar: %1$s
+Best times show up once videos are noted in their first %1$s days.	En iyi saatler, videolar ilk %1$s gününde not edildikten sonra görünür.
+Best times to post, by views an hour in a video's first %1$s days:	Paylaşmak için en iyi saatler, bir videonun ilk %1$s günündeki saatlik izlenmeye göre:
+%1$s to %2$s: %3$s views an hour	%1$s ile %2$s arası: saatte %3$s izlenme
+Views: %1$s, likes: %2$s	İzlenme: %1$s, beğeni: %2$s
+Views an hour since posting: %1$s	Paylaşımdan beri saatlik izlenme: %1$s
+Views in the last day: %1$s	Son bir günde izlenme: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	Videolarınızın istatistiklerini tut kapalı, bu yüzden yeni sayılar not edilmiyor.
+Video stats cleared	Video istatistikleri temizlendi

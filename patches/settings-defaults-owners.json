@@ -392,7 +392,8 @@
       "LIVE_MIN_MAX_VIEWERS",
       "LIVE_MIN_MAX_FOLLOWERS",
       "LIVE_MIN_MAX_MINUTES",
-      "HIDE_AI_CAST"
+      "HIDE_AI_CAST",
+      "OWN_VIDEO_STATS"
     ],
     "Feed tab navigation": [
       "FEED_NAVIGATION",

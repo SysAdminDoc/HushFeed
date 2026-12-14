@@ -3683,3 +3683,18 @@ Follow history started,Riwayat mengikuti dimulai
 Follow history updated,Riwayat mengikuti diperbarui
 Stopped before the end of the list,Berhenti sebelum akhir daftar
 Follow history cleared,Riwayat mengikuti dihapus
+Keep stats of your videos,Simpan statistik videomu
+"When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.","Saat profilmu dimuat, jumlah tayangan, suka, komentar, bagikan, dan simpan yang ditampilkan TikTok untuk videomu dicatat dari waktu ke waktu. Statistik videomu menunjukkan seberapa cepat masing-masing tumbuh. Semuanya tetap di ponsel ini."
+Your video stats,Statistik videomu
+"How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.","Seberapa cepat setiap videomu tumbuh, dan jam berapa saja videomu paling bagus di hari-hari pertamanya. Bisa disimpan sebagai CSV dari sini."
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.,Belum ada yang dicatat. Buka profilmu dan jumlah di videomu dicatat saat dimuat.
+Turn on Keep stats of your videos to start.,Aktifkan Simpan statistik videomu untuk memulai.
+Videos noted: %1$s,Video tercatat: %1$s
+Best times show up once videos are noted in their first %1$s days.,Waktu terbaik muncul setelah ada video yang dicatat di %1$s hari pertamanya.
+"Best times to post, by views an hour in a video's first %1$s days:","Waktu terbaik untuk memposting, menurut tayangan per jam di %1$s hari pertama video:"
+%1$s to %2$s: %3$s views an hour,%1$s sampai %2$s: %3$s tayangan per jam
+"Views: %1$s, likes: %2$s","Tayangan: %1$s, suka: %2$s"
+Views an hour since posting: %1$s,Tayangan per jam sejak diposting: %1$s
+Views in the last day: %1$s,Tayangan dalam sehari terakhir: %1$s
+"Keep stats of your videos is off, so new counts aren't noted.","Simpan statistik videomu nonaktif, jadi jumlah baru tidak dicatat."
+Video stats cleared,Statistik video dihapus

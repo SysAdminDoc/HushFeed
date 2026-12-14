@@ -4249,3 +4249,19 @@ Follow history started	Follow-Verlauf begonnen
 Follow history updated	Follow-Verlauf aktualisiert
 Stopped before the end of the list	Vor dem Ende der Liste gestoppt
 Follow history cleared	Follow-Verlauf geleert
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Statistiken deiner Videos führen
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Wenn dein Profil lädt, werden die Aufrufe, Likes, Kommentare, Shares und Speicherungen, die TikTok für deine Videos zeigt, über die Zeit notiert. „Deine Videostatistiken“ zeigt, wie schnell jedes gewachsen ist. Alles bleibt auf diesem Handy.
+Your video stats	Deine Videostatistiken
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	Wie schnell jedes deiner Videos gewachsen ist und zu welchen Tageszeiten deine Videos in ihren ersten Tagen am besten liefen. Von hier aus lässt sich das als CSV speichern.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Noch ist nichts notiert. Öffne dein Profil, dann werden die Zahlen deiner Videos beim Laden notiert.
+Turn on Keep stats of your videos to start.	Schalte „Statistiken deiner Videos führen“ ein, um zu beginnen.
+Videos noted: %1$s	Notierte Videos: %1$s
+Best times show up once videos are noted in their first %1$s days.	Die besten Zeiten erscheinen, sobald Videos in ihren ersten %1$s Tagen notiert wurden.
+Best times to post, by views an hour in a video's first %1$s days:	Beste Zeiten zum Posten, nach Aufrufen pro Stunde in den ersten %1$s Tagen eines Videos:
+%1$s to %2$s: %3$s views an hour	%1$s bis %2$s: %3$s Aufrufe pro Stunde
+Views: %1$s, likes: %2$s	Aufrufe: %1$s, Likes: %2$s
+Views an hour since posting: %1$s	Aufrufe pro Stunde seit dem Posten: %1$s
+Views in the last day: %1$s	Aufrufe am letzten Tag: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	„Statistiken deiner Videos führen“ ist aus, daher werden neue Zahlen nicht notiert.
+Video stats cleared	Videostatistiken geleert

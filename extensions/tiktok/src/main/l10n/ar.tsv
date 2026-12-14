@@ -4533,3 +4533,19 @@ Follow history started	بدأ سجل المتابعة
 Follow history updated	تم تحديث سجل المتابعة
 Stopped before the end of the list	توقّف قبل نهاية القائمة
 Follow history cleared	تم مسح سجل المتابعة
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	الاحتفاظ بإحصاءات فيديوهاتك
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	عند تحميل ملفك الشخصي، تُسجَّل مع الوقت المشاهدات والإعجابات والتعليقات والمشاركات ومرات الحفظ التي يعرضها TikTok لفيديوهاتك. تعرض إحصاءات فيديوهاتك مدى سرعة نمو كل فيديو. يبقى كل ذلك على هذا الهاتف.
+Your video stats	إحصاءات فيديوهاتك
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	مدى سرعة نمو كل فيديو من فيديوهاتك، وأي أوقات اليوم كانت فيها فيديوهاتك الأفضل في أيامها الأولى. يمكن حفظها بصيغة CSV من هنا.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	لم يُسجَّل شيء بعد. افتح ملفك الشخصي وستُسجَّل أعداد فيديوهاتك عند تحميلها.
+Turn on Keep stats of your videos to start.	شغّل الاحتفاظ بإحصاءات فيديوهاتك للبدء.
+Videos noted: %1$s	الفيديوهات المسجّلة: %1$s
+Best times show up once videos are noted in their first %1$s days.	تظهر أفضل الأوقات بعد تسجيل فيديوهات في أول %1$s أيام من نشرها.
+Best times to post, by views an hour in a video's first %1$s days:	أفضل أوقات النشر، حسب المشاهدات في الساعة خلال أول %1$s أيام للفيديو:
+%1$s to %2$s: %3$s views an hour	من %1$s إلى %2$s، المشاهدات في الساعة: %3$s
+Views: %1$s, likes: %2$s	المشاهدات: %1$s، الإعجابات: %2$s
+Views an hour since posting: %1$s	المشاهدات في الساعة منذ النشر: %1$s
+Views in the last day: %1$s	المشاهدات في آخر يوم: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	الاحتفاظ بإحصاءات فيديوهاتك متوقف، لذا لا تُسجَّل الأعداد الجديدة.
+Video stats cleared	تم مسح إحصاءات الفيديو

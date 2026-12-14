@@ -3681,3 +3681,18 @@ Follow history started,Đã bắt đầu lịch sử theo dõi
 Follow history updated,Đã cập nhật lịch sử theo dõi
 Stopped before the end of the list,Đã dừng trước khi hết danh sách
 Follow history cleared,Đã xóa lịch sử theo dõi
+Keep stats of your videos,Lưu thống kê video của bạn
+"When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.","Khi trang cá nhân của bạn tải, số lượt xem, lượt thích, bình luận, lượt chia sẻ và lượt lưu mà TikTok hiển thị cho video của bạn được ghi lại theo thời gian. Thống kê video của bạn cho biết mỗi video tăng nhanh đến đâu. Tất cả chỉ lưu trên điện thoại này."
+Your video stats,Thống kê video của bạn
+"How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.",Mỗi video của bạn tăng nhanh đến đâu và video của bạn làm tốt nhất vào những giờ nào trong ngày trong những ngày đầu. Có thể lưu dưới dạng CSV từ đây.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.,Chưa có gì được ghi lại. Mở trang cá nhân của bạn và số liệu video sẽ được ghi lại khi tải.
+Turn on Keep stats of your videos to start.,Bật Lưu thống kê video của bạn để bắt đầu.
+Videos noted: %1$s,Video đã ghi lại: %1$s
+Best times show up once videos are noted in their first %1$s days.,Giờ tốt nhất sẽ hiện khi có video được ghi lại trong %1$s ngày đầu.
+"Best times to post, by views an hour in a video's first %1$s days:","Giờ tốt nhất để đăng, theo lượt xem mỗi giờ trong %1$s ngày đầu của video:"
+%1$s to %2$s: %3$s views an hour,%1$s đến %2$s: %3$s lượt xem mỗi giờ
+"Views: %1$s, likes: %2$s","Lượt xem: %1$s, lượt thích: %2$s"
+Views an hour since posting: %1$s,Lượt xem mỗi giờ kể từ khi đăng: %1$s
+Views in the last day: %1$s,Lượt xem trong ngày qua: %1$s
+"Keep stats of your videos is off, so new counts aren't noted.",Lưu thống kê video của bạn đang tắt nên số liệu mới không được ghi lại.
+Video stats cleared,Đã xóa thống kê video

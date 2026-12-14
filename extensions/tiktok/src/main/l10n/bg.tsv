@@ -4249,3 +4249,19 @@ Follow history started	Историята на следването започн
 Follow history updated	Историята на следването е обновена
 Stopped before the end of the list	Спря преди края на списъка
 Follow history cleared	Историята на следването е изчистена
+# context: Profile page rows and the Your video stats dialog (#690). Name Keep stats of your videos and Your video stats by the titles this table gives them; %1$s to %2$s are clock times; the last one is a short notice
+Keep stats of your videos	Пази статистика за видеата ти
+When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.	Когато профилът ти се зареди, гледанията, харесванията, коментарите, споделянията и запазванията, които TikTok показва за видеата ти, се отбелязват с времето. „Статистика за видеата ти“ показва колко бързо е растяло всяко. Всичко остава на този телефон.
+Your video stats	Статистика за видеата ти
+How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.	Колко бързо е растяло всяко от видеата ти и в кои часове на деня видеата ти са се справяли най-добре през първите си дни. Оттук може да се запази като CSV.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.	Още нищо не е отбелязано. Отвори профила си и броячите на видеата ти ще се отбележат, докато се зареждат.
+Turn on Keep stats of your videos to start.	Включи „Пази статистика за видеата ти“, за да започнеш.
+Videos noted: %1$s	Отбелязани видеа: %1$s
+Best times show up once videos are noted in their first %1$s days.	Най-добрите часове се появяват, след като видеа бъдат отбелязани през първите си %1$s дни.
+Best times to post, by views an hour in a video's first %1$s days:	Най-добри часове за публикуване по гледания на час през първите %1$s дни на видеото:
+%1$s to %2$s: %3$s views an hour	От %1$s до %2$s: %3$s гледания на час
+Views: %1$s, likes: %2$s	Гледания: %1$s, харесвания: %2$s
+Views an hour since posting: %1$s	Гледания на час от публикуването: %1$s
+Views in the last day: %1$s	Гледания за последния ден: %1$s
+Keep stats of your videos is off, so new counts aren't noted.	„Пази статистика за видеата ти“ е изключено, затова новите броячи не се отбелязват.
+Video stats cleared	Статистиката на видеата е изчистена

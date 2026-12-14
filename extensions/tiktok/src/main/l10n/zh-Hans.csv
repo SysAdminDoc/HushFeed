@@ -3681,3 +3681,18 @@ Follow history started,已开始记录关注历史
 Follow history updated,关注历史已更新
 Stopped before the end of the list,在列表结束前停止了
 Follow history cleared,关注历史已清除
+Keep stats of your videos,保留你的视频统计
+"When your profile loads, the views, likes, comments, shares and saves TikTok shows for your videos are noted over time. Your video stats shows how fast each one grew. It stays on this phone.",你的主页加载时，TikTok 为你的视频显示的播放、点赞、评论、分享和收藏数会随时间记下。你的视频统计会显示每个视频增长得有多快。所有内容都只保存在这部手机上.
+Your video stats,你的视频统计
+"How fast each of your videos grew, and which times of day your videos did best in their first days. It can be saved as a CSV from here.",你的每个视频增长得有多快，以及你的视频在最初几天里在一天中哪些时段表现最好。可以在这里保存为 CSV.
+Nothing is noted yet. Open your profile and your videos' counts are noted as they load.,还没有记下任何内容。打开你的主页，视频的数字会在加载时记下.
+Turn on Keep stats of your videos to start.,开启保留你的视频统计即可开始.
+Videos noted: %1$s,已记下的视频：%1$s
+Best times show up once videos are noted in their first %1$s days.,视频在发布后最初 %1$s 天内被记下后，就会显示最佳时段.
+"Best times to post, by views an hour in a video's first %1$s days:",最佳发布时段，按视频最初 %1$s 天的每小时播放量:
+%1$s to %2$s: %3$s views an hour,%1$s 至 %2$s：每小时 %3$s 次播放
+"Views: %1$s, likes: %2$s",播放：%1$s，点赞：%2$s
+Views an hour since posting: %1$s,发布以来每小时播放量：%1$s
+Views in the last day: %1$s,最近一天的播放量：%1$s
+"Keep stats of your videos is off, so new counts aren't noted.",保留你的视频统计已关闭，所以新的数字不会被记下.
+Video stats cleared,视频统计已清除

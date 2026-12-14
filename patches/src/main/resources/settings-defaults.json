@@ -396,7 +396,8 @@
       "live_min_max_viewers",
       "live_min_max_followers",
       "live_min_max_minutes",
-      "hide_ai_cast"
+      "hide_ai_cast",
+      "own_video_stats"
     ],
     "Feed tab navigation": [
       "feed_navigation",
@@ -4845,6 +4846,12 @@
     "original_audio": {
       "field": "ORIGINAL_AUDIO",
       "key": "original_audio",
+      "type": "boolean",
+      "default": false
+    },
+    "own_video_stats": {
+      "field": "OWN_VIDEO_STATS",
+      "key": "own_video_stats",
       "type": "boolean",
       "default": false
     },

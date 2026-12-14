@@ -9,6 +9,7 @@ import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.profile.OwnVideoStats;
 import app.morphe.extension.tiktok.seen.SeenVideoHistory;
 import app.morphe.extension.tiktok.settings.Settings;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
@@ -275,6 +276,7 @@ public final class FeedItemsFilter {
         }
 
         if (isProfileList(feedItemList)) {
+            noteOwnPosts(feedItemList);
             filterProfileList(feedItemList);
             return;
         }
@@ -549,6 +551,40 @@ public final class FeedItemsFilter {
     private static boolean isOpenedList(FeedItemList list) {
         synchronized (PARSED_PROFILE_LISTS) {
             return OPENED_LISTS.containsKey(list);
+        }
+    }
+
+    /** When each profile list's own posts were last handed to Keep stats of your videos, by identity. */
+    private static final Map<FeedItemList, Long> STATS_NOTED = new WeakHashMap<>();
+    /** A list's posts are looked at again only after this long; TikTok reads getItems on every bind. */
+    static final long STATS_LIST_GAP_MS = 60_000;
+
+    /**
+     * Keep stats of your videos (#690): the signed-in account's own posts in a profile list, with
+     * the counts TikTok just sent, go to {@link OwnVideoStats}. Someone else's stamped profile is
+     * passed over without looking at its posts, and a list is looked at once a minute at most.
+     */
+    static void noteOwnPosts(FeedItemList list) {
+        try {
+            if (!OwnVideoStats.on()) return;
+            String self = SignedInUser.id();
+            String profile = list.dataUserId;
+            if (self == null || (profile != null && !profile.isEmpty() && !profile.equals(self))) return;
+            long now = System.currentTimeMillis();
+            synchronized (STATS_NOTED) {
+                Long last = STATS_NOTED.get(list);
+                if (last != null && now - last < STATS_LIST_GAP_MS) return;
+                STATS_NOTED.put(list, now);
+            }
+            List<?> items = list.items;
+            if (items == null) return;
+            for (Object item : new ArrayList<>(items)) {
+                if (item instanceof Aweme && self.equals(CreatorIdentity.uidOf((Aweme) item))) {
+                    OwnVideoStats.seen(self, (Aweme) item);
+                }
+            }
+        } catch (Throwable failure) {
+            Logger.printException(() -> "Video stats couldn't read a profile list", failure);
         }
     }
 

@@ -25,6 +25,7 @@ import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.CustomBadgePreference;
 import app.morphe.extension.tiktok.settings.preference.FollowHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.FollowListExportPreference;
+import app.morphe.extension.tiktok.settings.preference.OwnVideoStatsPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportedFontPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
 import app.morphe.extension.tiktok.settings.preference.ProfileShortcutChecklistPreference;
@@ -106,6 +107,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.profileBackgroundEnabled
                 || SettingsStatus.creatorPlaylistsEnabled
                 || SettingsStatus.followStatusEnabled
+                || SettingsStatus.feedFilterEnabled
                 || SettingsStatus.copyIdsEnabled
                 || SettingsStatus.hdUploadEnabled
                 || SettingsStatus.schedulePostsEnabled
@@ -407,6 +409,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
         }
         if (SettingsStatus.keepFavoritesTabEnabled || SettingsStatus.promotionalBannersEnabled
                 || SettingsStatus.profileShortcutsEnabled || SettingsStatus.followStatusEnabled
+                || SettingsStatus.feedFilterEnabled
                 || SettingsStatus.copyIdsEnabled || SettingsStatus.profileBackgroundEnabled
                 || SettingsStatus.creatorPlaylistsEnabled || SettingsStatus.videoOverlaysEnabled) {
             addPreference(new SectionHeadingPreference(context, "Profile"));
@@ -501,6 +504,14 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "on this phone.",
                     Settings.FOLLOW_HISTORY));
             addPreference(new FollowHistoryPreference(context));
+        }
+        if (SettingsStatus.feedFilterEnabled) {
+            addPreference(new TogglePreference(context, "Keep stats of your videos",
+                    "When your profile loads, the views, likes, comments, shares and saves TikTok shows for "
+                            + "your videos are noted over time. Your video stats shows how fast each one grew. "
+                            + "It stays on this phone.",
+                    Settings.OWN_VIDEO_STATS));
+            addPreference(new OwnVideoStatsPreference(context));
         }
         if (SettingsStatus.copyIdsEnabled) {
             addPreference(new TogglePreference(

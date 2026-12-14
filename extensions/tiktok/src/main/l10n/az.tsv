@@ -4080,6 +4080,10 @@ TikTok didn't open that page	TikTok o səhifəni açmadı
 Vehicle motion cues	Nəqliyyat hərəkəti işarələri
 # context: description of Vehicle motion cues
 Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	Maşın sürətlənəndə, əyləc edəndə və dönəndə ekranın kənarlarındakı nöqtələr yırğalanır, bu da sərnişin kimi baxanda hərəkət xəstəliyini yüngülləşdirə bilər. Onlar yalnız telefon maşının hərəkətini hiss edəndə görünür, hərəkət sensoru isə yalnız TikTok açıq olanda oxunur.
+# context: switch above the Block popups checklist on the Feed screen page (#647)
+Hide every pop-up	Bütün açılan pəncərələri gizlət
+# context: description of Hide every pop-up; below = the Block popups checklist under it
+Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones included, so you don't have to tick them one by one below. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. If something you tap stops opening, turn this off.	TikTok-un açılan pəncərə qatının göstərmək istədiyi hər bildirişi və reklam pəncərəsini, yeniləri də daxil olmaqla, gizlədir, beləliklə onları aşağıda bir-bir işarələməli olmursunuz. Giriş, CAPTCHA, təsdiq, yaş, məxfilik və blok bildirişləri yenə görünür. Toxunduğunuz bir şey açılmırsa, bunu söndürün.
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	Saatlıq bəyənmə limiti
 Hourly follow limit	Saatlıq izləmə limiti

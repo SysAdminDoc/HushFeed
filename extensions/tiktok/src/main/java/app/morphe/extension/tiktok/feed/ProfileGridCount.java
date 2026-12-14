@@ -11,11 +11,14 @@ import android.graphics.drawable.InsetDrawable;
 import android.os.Build;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.Layout;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.TextUtils;
 import android.text.style.DynamicDrawableSpan;
 import android.text.style.ImageSpan;
+import android.text.style.RelativeSizeSpan;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
@@ -86,6 +89,15 @@ public final class ProfileGridCount {
     private static String answered;
     private static String answeredCount;
     private static Object answeredItem;
+    /** The date {@link #label} put after the count, or null, for the same show call. */
+    private static String answeredBeside;
+    private static String besideDate;
+    /** The date each cell shrinks to fit after its count (#647), until its next show. Main thread. */
+    private static final Map<TextView, String> BESIDE = new WeakHashMap<>();
+    /** The smallest a date after the count gets, against the count's size. */
+    static final float SMALLEST_DATE = 0.6f;
+    private static final View.OnLayoutChangeListener FIT_DATE =
+            (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> fitDate((TextView) view);
     /** The store the switches are watched in. The app has one; tests hand each test its own. */
     private static SharedPreferences watched;
     /** Held here, since SharedPreferences keeps its listeners weakly. */
@@ -97,10 +109,12 @@ public final class ProfileGridCount {
     }
 
     public static String text(String count, Object item) {
+        besideDate = null;
         String label = label(count, item);
         answered = label;
         answeredCount = count;
         answeredItem = item;
+        answeredBeside = besideDate;
         return label;
     }
 
@@ -115,6 +129,7 @@ public final class ProfileGridCount {
         String spot = dateSpot();
         if (top != null && date != null && SPOT_BESIDE.equals(spot)) {
             top = top + SEPARATOR + date;
+            besideDate = date;
             date = null;
         }
         String under = date == null ? length : length == null ? date : date + SEPARATOR + length;
@@ -140,9 +155,11 @@ public final class ProfileGridCount {
         Drawable[] icons = view.getCompoundDrawablesRelative();
         boolean hide = hidesViews();
         boolean lines = text != null && TextUtils.indexOf(text, '\n') >= 0;
+        String beside = text != null && text == answered ? answeredBeside : null;
         view.setText(!hide && lines ? iconOnCountLine(view, text) : text);
         remember(view, text, false, icons, -1);
         animate(view);
+        besideFits(view, beside);
         if (hide || lines) {
             fitBar(view);
         }
@@ -209,6 +226,66 @@ public final class ProfileGridCount {
             answered = null;
             answeredCount = null;
             answeredItem = null;
+            answeredBeside = null;
+        }
+    }
+
+    /** The date's own size, so a cell can tell its shrink from the rest of the label's spans. */
+    static final class DateSize extends RelativeSizeSpan {
+        DateSize(float proportion) {
+            super(proportion);
+        }
+    }
+
+    /**
+     * With the date after the count (#647), a narrow cell cut the date off. The date alone shrinks
+     * as far as the cell's width needs, down to {@link #SMALLEST_DATE}, and the count and the dot
+     * before it keep their size. The width is only known once the cell is laid out, so each layout
+     * fits it again; a cell given other text, or no date after its count, is left as it is.
+     */
+    private static void besideFits(TextView view, String date) {
+        try {
+            if (date == null) {
+                BESIDE.remove(view);
+                return;
+            }
+            BESIDE.put(view, date);
+            view.removeOnLayoutChangeListener(FIT_DATE);
+            view.addOnLayoutChangeListener(FIT_DATE);
+            fitDate(view);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not fit a grid cell's date", ex);
+        }
+    }
+
+    static void fitDate(TextView view) {
+        try {
+            String date = BESIDE.get(view);
+            int width = view.getWidth() - view.getTotalPaddingLeft() - view.getTotalPaddingRight();
+            if (date == null || width <= 0) return;
+            CharSequence shown = view.getText();
+            int lineEnd = TextUtils.indexOf(shown, '\n');
+            if (lineEnd < 0) lineEnd = shown.length();
+            int start = shown.toString().lastIndexOf(date, lineEnd - date.length());
+            if (start < 0) return;
+            int end = start + date.length();
+            SpannableStringBuilder label = new SpannableStringBuilder(shown);
+            float was = 1f;
+            for (DateSize old : label.getSpans(0, label.length(), DateSize.class)) {
+                was = old.getSizeChange();
+                label.removeSpan(old);
+            }
+            TextPaint paint = view.getPaint();
+            float line = Layout.getDesiredWidth(label, 0, lineEnd, paint);
+            float own = Layout.getDesiredWidth(label, start, end, paint);
+            float size = line <= width || own <= 0 ? 1f
+                    : Math.max(SMALLEST_DATE, Math.min(1f, (width - (line - own)) / own));
+            // Only a real change sets the text, which lays the cell out and comes back here.
+            if (Math.abs(size - was) < 0.01f) return;
+            if (size < 1f) label.setSpan(new DateSize(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            view.setText(label);
+        } catch (Throwable ex) {
+            Logger.printException(() -> "Could not fit a grid cell's date", ex);
         }
     }
 

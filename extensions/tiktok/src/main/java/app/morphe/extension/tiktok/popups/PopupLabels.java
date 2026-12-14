@@ -27,7 +27,8 @@ import app.morphe.extension.tiktok.settings.Settings;
  * The patch hands this class the task and the filter's answer. The label is recorded so the
  * checklist can offer it, and a label the reader ticked turns the answer into "drop it".
  *
- * <p>Nothing is blocked until a label is ticked. A prompt the account has to answer, such as a
+ * <p>Nothing is blocked until a label is ticked, or until Hide every pop-up drops them all, the
+ * ones not seen yet included (#647). A prompt the account has to answer, such as a
  * CAPTCHA, verification, sign-in, age, ban or appeal screen or a consent the law asks for, is
  * never recorded and never dropped, even if its label was typed into the saved list by hand.
  */
@@ -86,7 +87,7 @@ public final class PopupLabels {
             first = seen.add(key);
         }
         if (first) PopupLabelCatalog.observe(label);
-        return picked().contains(key);
+        return Settings.HIDE_EVERY_POPUP.get() || picked().contains(key);
     }
 
     /** What TikTok calls the popup, or empty when it names none. */

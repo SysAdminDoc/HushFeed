@@ -904,6 +904,16 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
         }
         if (SettingsStatus.popupLabelsEnabled) {
+            // One switch for the lot, the ones TikTok hasn't shown yet too (#647).
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide every pop-up",
+                    "Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones "
+                            + "included, so you don't have to tick them one by one below. Sign-in, "
+                            + "CAPTCHA, verification, age, privacy and ban prompts still show. If "
+                            + "something you tap stops opening, turn this off.",
+                    Settings.HIDE_EVERY_POPUP
+            ));
             addPreference(new PopupLabelChecklistPreference(context));
             addPreference(new TogglePreference(
                     context,

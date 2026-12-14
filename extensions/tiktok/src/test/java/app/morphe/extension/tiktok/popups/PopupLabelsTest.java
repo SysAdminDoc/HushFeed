@@ -47,6 +47,7 @@ public class PopupLabelsTest {
 
     @Before @After public void reset() {
         PausedProcess.set(false);
+        Settings.HIDE_EVERY_POPUP.resetToDefault();
         Settings.POPUP_LABEL_PICKS.save("");
         Settings.POPUP_LABEL_CATALOG.save("");
         PopupLabels.forgetSeen();
@@ -71,6 +72,31 @@ public class PopupLabelsTest {
         assertTrue("ticked, matched without regard to case", PopupLabels.filter(new Sub("Follow Friends"), false));
         assertFalse(PopupLabels.filter(new Sub("Upsell sheet"), false));
         assertTrue("TikTok's own drop stays a drop", PopupLabels.filter(new Sub("Upsell sheet"), true));
+    }
+
+    /**
+     * Hide every pop-up (#647) drops each labeled popup, one never seen or ticked included, and
+     * still lists it. A prompt the account has to answer, one with no label and every popup
+     * while Hushfeed is paused still show.
+     */
+    @Test public void hideEveryPopupDropsTheUnseenOnesTooButNeverASafetyPrompt() {
+        assertFalse(Settings.HIDE_EVERY_POPUP.get());
+        Settings.HIDE_EVERY_POPUP.save(true);
+
+        assertTrue("a label never seen before", PopupLabels.filter(new Sub("Invite friends sheet"), false));
+        assertTrue(PopupLabels.filter(new Sub("coin_task_upsell"), false));
+        assertEquals("each one is still listed", Arrays.asList("Invite friends sheet", "coin_task_upsell"), catalog());
+        for (String label : Arrays.asList("CAPTCHA challenge", "Verify your email", "age_gate",
+                "privacy_consent", "Account suspended", "tiktok_adfree_pick_your_plan")) {
+            assertFalse(label + " is dropped", PopupLabels.filter(new Sub(label), false));
+        }
+        assertFalse("a popup with no label", PopupLabels.filter(new Sub(""), false));
+
+        PausedProcess.set(true);
+        assertFalse("paused", PopupLabels.filter(new Sub("Invite friends sheet"), false));
+        PausedProcess.set(false);
+        Settings.HIDE_EVERY_POPUP.save(false);
+        assertFalse("off again", PopupLabels.filter(new Sub("Invite friends sheet"), false));
     }
 
     @Test public void promptsTheAccountMustAnswerAreNeverRecordedOrBlockedEvenWhenTyped() {

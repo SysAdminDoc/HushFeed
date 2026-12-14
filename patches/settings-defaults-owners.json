@@ -156,6 +156,7 @@
     ],
     "Block popups": [
       "POPUP_LABEL_PICKS",
+      "HIDE_EVERY_POPUP",
       "HIDE_LIVE_BUBBLE",
       "HIDE_WIND_DOWN_SCREENS"
     ],

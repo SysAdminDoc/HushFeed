@@ -157,6 +157,7 @@
     ],
     "Block popups": [
       "popup_label_picks",
+      "hide_every_popup",
       "hide_live_bubble",
       "hide_wind_down_screens"
     ],
@@ -3071,6 +3072,12 @@
     "hide_event_badge": {
       "field": "HIDE_EVENT_BADGE",
       "key": "hide_event_badge",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_every_popup": {
+      "field": "HIDE_EVERY_POPUP",
+      "key": "hide_every_popup",
       "type": "boolean",
       "default": false
     },

@@ -289,6 +289,8 @@ public class FeedScreenCoverageTest {
         put("hide_homepage_coin", YES, YES, NONE);
         // SecApiImpl's puzzle entry points serve every window, and LiveHostUser has its own copy.
         put("hide_browsing_captcha_popups", YES, YES, YES);
+        // The same layer and Pop Suite hooks as the checklist under it (#647).
+        put("hide_every_popup", YES, YES, YES);
         put("popup_label_checklist", YES, YES, YES);
         put("hide_live_bubble", YES, YES, NONE);
         put("hide_wind_down_screens", YES, YES, NONE);

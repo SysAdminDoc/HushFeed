@@ -4083,6 +4083,10 @@ TikTok didn't open that page	TikTok не отвори тази страница
 Vehicle motion cues	Знаци за движението на превозното средство
 # context: description of Vehicle motion cues
 Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	Точки по краищата на екрана се люлеят, когато колата ускорява, спира и завива, което може да облекчи прилошаването, докато гледаш като пътник. Появяват се само докато телефонът усеща, че колата се движи, а сензорът за движение се чете само докато TikTok е отворен.
+# context: switch above the Block popups checklist on the Feed screen page (#647)
+Hide every pop-up	Скриване на всички изскачащи прозорци
+# context: description of Hide every pop-up; below = the Block popups checklist under it
+Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones included, so you don't have to tick them one by one below. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. If something you tap stops opening, turn this off.	Скрива всяко съобщение и рекламен панел, които слоят с изскачащи прозорци на TikTok се опитва да покаже, включително новите, така че да не ги отмятате един по един по-долу. Съобщенията за вход, CAPTCHA, потвърждение, възраст, поверителност и блокиране продължават да се показват. Ако нещо, което докосвате, спре да се отваря, изключете това.
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	Лимит за харесвания на час
 Hourly follow limit	Лимит за следвания на час

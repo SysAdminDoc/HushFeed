@@ -64,6 +64,7 @@ public class PopupSwitchesTest {
     @Before @After public void reset() {
         PausedProcess.set(false);
         Settings.HIDE_LIVE_BUBBLE.resetToDefault();
+        Settings.HIDE_EVERY_POPUP.resetToDefault();
         Settings.POPUP_LABEL_PICKS.save("");
         Settings.POPUP_LABEL_CATALOG.save("");
         PopupLabels.forgetSeen();
@@ -82,6 +83,14 @@ public class PopupSwitchesTest {
         assertNull("a ticked campaign comes back as nothing to show", PopupSwitches.campaign(upsell));
         Campaign other = new Campaign("creator_tools_intro");
         assertSame("only the ticked one", other, PopupSwitches.campaign(other));
+    }
+
+    /** Hide every pop-up (#647) drops a Pop Suite campaign nobody ticked, and leaves a safety one. */
+    @Test public void hideEveryPopupDropsEveryCampaignButASafetyOne() {
+        Settings.HIDE_EVERY_POPUP.save(true);
+        assertNull(PopupSwitches.campaign(new Campaign("creator_tools_intro")));
+        Campaign security = new Campaign("account_security_notice");
+        assertSame(security, PopupSwitches.campaign(security));
     }
 
     @Test public void aCampaignTheAccountHasToAnswerIsNeverListedOrDropped() {

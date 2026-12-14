@@ -4367,6 +4367,10 @@ TikTok didn't open that page	لم يفتح TikTok تلك الصفحة
 Vehicle motion cues	إشارات حركة المركبة
 # context: description of Vehicle motion cues
 Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.	تتمايل نقاط على جانبي الشاشة حين تسرع السيارة أو تكبح أو تنعطف، وهذا قد يخفف دوار الحركة حين تشاهد وأنت راكب. لا تظهر إلا حين يشعر الهاتف بحركة السيارة، ولا يُقرأ مستشعر الحركة إلا وTikTok مفتوح.
+# context: switch above the Block popups checklist on the Feed screen page (#647)
+Hide every pop-up	إخفاء كل النوافذ المنبثقة
+# context: description of Hide every pop-up; below = the Block popups checklist under it
+Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones included, so you don't have to tick them one by one below. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. If something you tap stops opening, turn this off.	يخفي كل تنبيه ولوحة ترويجية تحاول طبقة النوافذ المنبثقة في TikTok عرضها، بما فيها الجديدة، فلا تحتاج إلى تحديدها واحدة واحدة في الأسفل. تبقى تنبيهات تسجيل الدخول وCAPTCHA والتحقق والعمر والخصوصية والحظر ظاهرة. إذا توقف شيء تنقر عليه عن الفتح، فأوقف هذا.
 # context: Feed screen page: Count my likes and follows; warns when this many likes went out in the last hour (#686)
 Hourly like limit	حد الإعجابات في الساعة
 Hourly follow limit	حد المتابعات في الساعة

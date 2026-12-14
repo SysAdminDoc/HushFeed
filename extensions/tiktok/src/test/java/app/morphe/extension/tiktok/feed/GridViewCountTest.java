@@ -16,6 +16,7 @@ import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
+import android.text.Layout;
 import android.text.Spanned;
 import android.text.style.ImageSpan;
 import android.view.View;
@@ -49,6 +50,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
@@ -430,5 +432,68 @@ public class GridViewCountTest {
         view.setCompoundDrawablesRelative(icon, null, null, null);
         ProfileGridCount.show(view, "1K");
         assertEquals(icon, view.getCompoundDrawablesRelative()[0]);
+    }
+
+    /**
+     * #647: with the date after the count, a cell too narrow for the line shrinks the date alone
+     * once it's laid out, so it fits; the count and the dot keep their size. A wide cell, and a
+     * label with no date after the count, are left as they are.
+     */
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void aDateAfterTheCountShrinksToFitANarrowCell() {
+        Settings.SHOW_ENGAGEMENT_RATE.save(true);
+        Settings.PUBLISH_DATE_ON_GRID.save(true);
+        Settings.PUBLISH_DATE_GRID_SPOT.save("beside");
+        Cell item = new Cell();
+        String date = AlwaysShowPublishDatePatch.gridDate(item);
+        TextView view = countInBar();
+        view.setSingleLine(true);
+        ProfileGridCount.show(view, ProfileGridCount.text("1K", item));
+        String dot = " " + (char) 0x00B7 + " ";
+        String label = "1K" + dot + "4.2%" + dot + date;
+        assertEquals(label, view.getText().toString());
+        float line = Layout.getDesiredWidth(label, view.getPaint());
+        float own = Layout.getDesiredWidth(date, view.getPaint());
+        int width = Math.round(line - own * 0.25f);
+
+        View root = (View) barOf(view).getParent();
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(BAR_HEIGHT, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, width, BAR_HEIGHT);
+        CharSequence shown = view.getText();
+        assertEquals("the words stay", label, shown.toString());
+        ProfileGridCount.DateSize[] sizes = ((Spanned) shown).getSpans(0, shown.length(), ProfileGridCount.DateSize.class);
+        assertEquals(1, sizes.length);
+        assertEquals("only the date", label.length() - date.length(), ((Spanned) shown).getSpanStart(sizes[0]));
+        assertEquals(label.length(), ((Spanned) shown).getSpanEnd(sizes[0]));
+        assertTrue("it shrank " + sizes[0].getSizeChange(),
+                sizes[0].getSizeChange() < 0.8f && sizes[0].getSizeChange() >= ProfileGridCount.SMALLEST_DATE);
+        assertTrue("it fits", Layout.getDesiredWidth(shown, 0, shown.length(), view.getPaint()) <= width + 1);
+
+        // A second layout at the same width changes nothing.
+        root.requestLayout();
+        root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(BAR_HEIGHT, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, width, BAR_HEIGHT);
+        assertTrue(shown == view.getText());
+
+        // Wide enough, the date is back at full size.
+        int wide = Math.round(line) + 40;
+        root.measure(View.MeasureSpec.makeMeasureSpec(wide, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(BAR_HEIGHT, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, wide, BAR_HEIGHT);
+        shown = view.getText();
+        assertEquals(0, shown instanceof Spanned
+                ? ((Spanned) shown).getSpans(0, shown.length(), ProfileGridCount.DateSize.class).length : 0);
+
+        // Under the count, nothing shrinks, however narrow the cell.
+        Settings.PUBLISH_DATE_GRID_SPOT.save("under");
+        ProfileGridCount.show(view, ProfileGridCount.text("1K", item));
+        root.measure(View.MeasureSpec.makeMeasureSpec(width / 2, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(BAR_HEIGHT, View.MeasureSpec.EXACTLY));
+        root.layout(0, 0, width / 2, BAR_HEIGHT);
+        shown = view.getText();
+        assertEquals(0, shown instanceof Spanned
+                ? ((Spanned) shown).getSpans(0, shown.length(), ProfileGridCount.DateSize.class).length : 0);
     }
 }

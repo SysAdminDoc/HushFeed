@@ -2502,6 +2502,8 @@ public class Settings extends BaseSettings {
     // Popup labels (TikTok's own popup layer): the labels ticked in the checklist, and the ones
     // TikTok has tried to show on this phone, which the checklist offers.
     public static final StringSetting POPUP_LABEL_PICKS = new StringSetting("popup_label_picks", "");
+    /** Every labeled popup and Pop Suite campaign dropped at once, new ones too (#647); safety prompts stay. */
+    public static final BooleanSetting HIDE_EVERY_POPUP = new BooleanSetting("hide_every_popup", FALSE);
     public static final BooleanSetting HIDE_LIVE_BUBBLE = new BooleanSetting("hide_live_bubble", FALSE);
     // TikTok's bedtime wind-down, breathing exercise and daily-limit screens over the feed, kept
     // back only on an account TikTok treats as an adult's (WindDownScreens).

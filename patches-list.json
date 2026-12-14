@@ -1954,6 +1954,15 @@
           "values": null
         },
         {
+          "key": "hide_every_popup",
+          "title": "Default: hide every popup",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_live_bubble",
           "title": "Default: hide live bubble",
           "description": null,

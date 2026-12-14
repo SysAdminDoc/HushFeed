@@ -3562,6 +3562,8 @@ History,历史
 TikTok didn't open that page,TikTok 没有打开那个页面
 Vehicle motion cues,车辆运动提示
 "Dots along the sides of the screen sway as the car speeds up, brakes and turns, which can ease motion sickness when you watch as a passenger. They come in only while the phone feels the car moving, and the motion sensor is read only while TikTok is open.",汽车加速、刹车和转弯时，屏幕两侧的圆点会随之摆动，坐车观看时可以减轻晕车。只有手机感到车在动时才会出现，而且只在 TikTok 打开时读取运动传感器.
+Hide every pop-up,隐藏所有弹窗
+"Hides every prompt and promo sheet TikTok's pop-up layer tries to show, new ones included, so you don't have to tick them one by one below. Sign-in, CAPTCHA, verification, age, privacy and ban prompts still show. If something you tap stops opening, turn this off.",隐藏 TikTok 弹窗层要显示的每个提示和推广面板，新出现的也包括在内，这样就不用在下方逐个勾选。登录、CAPTCHA、验证、年龄、隐私和封禁提示仍会显示。如果点了某样东西却打不开，就关闭此项.
 Hourly like limit,每小时点赞上限
 Hourly follow limit,每小时关注上限
 "The note after a like warns you once this many went out in the last hour, since quick bursts are what TikTok reacts to. The like still goes through. It needs Count my likes and follows on.",过去一小时内发出这么多点赞时，点赞后的提示会提醒你，因为 TikTok 针对的正是短时间内的密集操作。点赞照常发出。需要开启“统计我的点赞和关注”.

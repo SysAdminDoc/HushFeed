@@ -6,6 +6,7 @@ import android.preference.SwitchPreference;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
+import app.morphe.extension.tiktok.settings.preference.RestartPendingPreference;
 import app.morphe.extension.tiktok.settings.preference.TikTokPreferenceFragment;
 import org.junit.Rule;
 import org.junit.Test;
@@ -43,7 +44,19 @@ public class RestartNoticeTest {
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             assertTrue(Settings.FOLDABLE_SPLIT_VIEW.get());
             assertNull(ShadowDialog.getLatestDialog());
-            assertTrue(ShadowToast.getTextOfLatestToast().contains("Restart"));
+            // The restart a switch owes is the green button pinned under the page. The bar that
+            // came up beside it went in the S22 look pass (d04bee005), so nothing else offers it.
+            android.view.View slot = fragment.getView().findViewWithTag("hushfeed_restart_slot");
+            assertNotNull("the page has no slot for the restart button", slot);
+            assertEquals("the restart button isn't under the page", android.view.View.VISIBLE, slot.getVisibility());
+            assertTrue("the button doesn't offer the restart: " + textOf(slot),
+                    textOf(slot).contains(RestartPendingPreference.BUTTON_TEXT));
+            // What the restart applies goes to a screen reader with the button.
+            android.view.View button = slot.findViewWithTag(RestartPendingPreference.ROW_TAG);
+            assertNotNull("the slot holds no restart button", button);
+            assertTrue("the button doesn't say what it applies: " + button.getContentDescription(),
+                    String.valueOf(button.getContentDescription()).contains(RestartPendingPreference.label(activity)));
+            assertNull("a toast offers the restart beside the button", ShadowToast.getTextOfLatestToast());
             ((NumberInputPreference) fragment.findPreference("foldable_split_view_min_width_dp")).setValue("720");
             org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
             assertEquals(720, (int) Settings.FOLDABLE_SPLIT_VIEW_MIN_WIDTH_DP.get());
@@ -51,5 +64,16 @@ public class RestartNoticeTest {
             assertFalse(activity.isFinishing());
             app.morphe.extension.tiktok.UiCapture.save(activity.getWindow().getDecorView(), "restart-notice-settings.png");
         }
+    }
+
+    /** Every line of text under [view], joined. */
+    private static String textOf(android.view.View view) {
+        if (view instanceof android.widget.TextView) return String.valueOf(((android.widget.TextView) view).getText());
+        StringBuilder text = new StringBuilder();
+        if (view instanceof android.view.ViewGroup) {
+            android.view.ViewGroup group = (android.view.ViewGroup) view;
+            for (int i = 0; i < group.getChildCount(); i++) text.append(textOf(group.getChildAt(i))).append('\n');
+        }
+        return text.toString();
     }
 }

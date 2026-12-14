@@ -189,6 +189,18 @@ public final class ProfileMenuCells {
         return hide;
     }
 
+    /**
+     * Asked as the TikTok Minis icon card makes its view (#697). True leaves the card without one,
+     * the way TikTok shows a Minis cell that has no card data. The menu can place the card outside
+     * the lists {@link #hide} and {@link #components} see, so its own view is the one place every
+     * route to it passes.
+     */
+    public static boolean hideMinisCard() {
+        boolean hide = Settings.HIDE_PROFILE_MENU_MINIS_ICONS.get();
+        HookStatus.bound("profile menu minis icons", hide ? "card view left out" : "card view made");
+        return hide;
+    }
+
     /** Whether a switch hides the cell with this id. */
     private static boolean hidden(String cell) {
         boolean hide = false;
@@ -263,7 +275,8 @@ public final class ProfileMenuCells {
 
     /** Whether a switch hides this cell of the newer menu: by its id, or Balance by the page it opens. */
     private static boolean hidden(ProfileComponents component) {
-        if (hidden(component.componentName)) return true;
+        // The server can put the cell's id in either field, the name or the template id (#697).
+        if (hidden(component.componentName) || hidden(component.componentId)) return true;
         if (!Settings.HIDE_PROFILE_MENU_BALANCE.get() || !isMenuCell(component) || !opensWallet(component)) {
             return false;
         }

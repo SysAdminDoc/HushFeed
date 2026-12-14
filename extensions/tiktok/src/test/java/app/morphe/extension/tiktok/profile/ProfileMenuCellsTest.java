@@ -118,6 +118,34 @@ public class ProfileMenuCellsTest {
         assertTrue(report, report.contains("profile menu minis icons"));
     }
 
+    /**
+     * #697: the card can sit outside every list the cell question and the newer menu's lists see,
+     * so its own view asks too. On, it gets none, the answer TikTok gives a cell with no card data.
+     * A card named only by its template id is caught in the newer menu's lists as well.
+     */
+    @Test public void theMinisCardsOwnViewAndItsTemplateIdFollowTheSwitch() {
+        assertFalse("off, the card makes its view", ProfileMenuCells.hideMinisCard());
+        Settings.HIDE_PROFILE_MENU_MINIS_ICONS.save(true);
+        assertTrue("on, it gets none", ProfileMenuCells.hideMinisCard());
+        // Both answers reach the export: the view made with the switch off, left out with it on.
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains("profile menu minis icons: 2 found, 0 missing"));
+
+        ProfileComponents minis = node("content_section_cell_tiktok_minis");
+        ProfileComponents byTemplate = node("content_section_cell_rich_base_item");
+        byTemplate.componentId = ProfileMenuCells.MINIS_ICONS;
+        ProfileComponents other = node("content_section_cell_rich_base_item");
+        other.componentId = "content_section_cell_rich_base_item";
+        assertEquals(List.of(minis, other),
+                ProfileMenuCells.components(new ArrayList<>(List.of(minis, byTemplate, other))));
+
+        PausedProcess.set(true);
+        assertFalse("paused, TikTok's own card", ProfileMenuCells.hideMinisCard());
+        PausedProcess.set(false);
+        Settings.HIDE_PROFILE_MENU_MINIS_ICONS.save(false);
+        assertFalse("turned back off, the card is back", ProfileMenuCells.hideMinisCard());
+    }
+
     @Test public void theMinisIconsRowSitsBesideBalanceAndNamesTheEntryItKeeps() {
         try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
             var activity = controller.get();

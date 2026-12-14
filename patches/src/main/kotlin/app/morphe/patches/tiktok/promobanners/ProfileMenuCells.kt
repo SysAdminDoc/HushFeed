@@ -179,3 +179,29 @@ internal fun MutableMethod.hideProfileMenuCells(patch: String) = guardAtEntry(
         return v0
     """,
 )
+
+/** The view of the TikTok Minis icon card in your profile's menu. The class keeps its real name. */
+internal const val PROFILE_MINIS_CARD_UI =
+    "Lcom/ss/android/ugc/profile/business/profile/menu/business/content/minis/ContentCellRichCardUIComponent;"
+
+/**
+ * Makes the Minis icon card's view (#697): a row holding a hybrid view of the game icons, for the
+ * rich card cell only. TikTok answers null itself when the cell carries no card data, and the menu
+ * then shows nothing for it. The card can sit at the bottom of the menu, outside the lists the
+ * cell question and the newer menu's lists see, so this is where every route to it ends.
+ */
+internal object ProfileMinisCardViewFingerprint : Fingerprint(
+    definingClass = PROFILE_MINIS_CARD_UI,
+    returnType = "Landroid/view/View;",
+    parameters = listOf("Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponentUIConfig;"),
+)
+
+/** With Hide the TikTok Minis icons on, the card's view is null, the answer for a cell with no card. */
+internal fun MutableMethod.leaveOutMinisCard(patch: String) = guardAtEntry(
+    patch,
+    "invoke-static {}, $PROFILE_MENU_CELLS->hideMinisCard()Z",
+    """
+        const/4 v0, 0x0
+        return-object v0
+    """,
+)

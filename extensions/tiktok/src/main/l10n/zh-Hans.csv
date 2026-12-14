@@ -3618,3 +3618,6 @@ That file is too large to be a preset,这个文件太大，不是预设
 That file isn't a Hushfeed preset,这个文件不是 Hushfeed 预设
 "That preset is from a newer Hushfeed. Update Hushfeed, then import it again.",这个预设来自更新版本的 Hushfeed。请更新 Hushfeed 后再导入.
 Nothing in that preset can be changed here,这个预设中没有可在此更改的内容
+Minimum account age,最低账号年龄
+"Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.",天。零保留所有账号。隐藏创建时间更近的账号发布的帖子，例如内容农场用来发帖的全新账号。年龄取自账号 ID，创作者例外仍会显示.
+Account age,账号年龄

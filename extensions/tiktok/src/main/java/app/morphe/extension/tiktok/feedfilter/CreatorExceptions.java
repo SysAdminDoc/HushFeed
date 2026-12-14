@@ -51,6 +51,7 @@ public final class CreatorExceptions {
             ContentMarkerFilters.SubscriberOnlyFilter.class,
             ContentMarkerFilters.PlayableGameFilter.class,
             AdvancedFeedRules.PublicationAgeFilter.class,
+            AdvancedFeedRules.AccountAgeFilter.class,
             AdvancedFeedRules.QualityFilter.class,
             AdvancedFeedRules.UnpersonalizedForYouFilter.class,
             AdvancedFeedRules.KeptWordsFilter.class,

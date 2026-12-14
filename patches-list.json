@@ -4685,6 +4685,15 @@
           "values": null
         },
         {
+          "key": "min_account_age_days",
+          "title": "Default: min account age days",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
           "key": "max_views_per_like",
           "title": "Default: max views per like",
           "description": null,

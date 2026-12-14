@@ -5575,6 +5575,12 @@
     "row": "Maximum post age"
    },
    {
+    "key": "min_account_age_days",
+    "default": 0,
+    "type": "int",
+    "row": "Minimum account age"
+   },
+   {
     "key": "min_max_views",
     "default": "0-9223372036854775807",
     "type": "string",

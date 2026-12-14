@@ -4356,3 +4356,8 @@ That file is too large to be a preset	Файл слишком большой д�
 That file isn't a Hushfeed preset	Этот файл не предустановка Hushfeed
 That preset is from a newer Hushfeed. Update Hushfeed, then import it again.	Эта предустановка из более новой версии Hushfeed. Обновите Hushfeed и импортируйте её снова.
 Nothing in that preset can be changed here	Ничего из этой предустановки здесь изменить нельзя
+# context: Feed filter > Limits row: hide posts from accounts younger than this many days
+Minimum account age	Минимальный возраст аккаунта
+Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.	Дни. Ноль сохраняет любой аккаунт. Скрывает публикации аккаунтов, созданных позже, например совсем новых, с которых публикуют контент-фермы. Возраст берётся из ID аккаунта, а Исключения для авторов по-прежнему видны.
+# context: a reason the feed filter names in its notice: posts hidden by Minimum account age
+Account age	Возраст аккаунта

@@ -257,6 +257,7 @@ Above the view count takes the video length along with the date.,Above the view 
 Accent color,Accent color
 Accessibility,Accessibility
 Account,Account
+Account age,Account age
 Account based in %1$s,Account based in %1$s
 Account country,Account country
 Account country on profiles,Account country on profiles
@@ -800,6 +801,7 @@ Date instead of age,Date instead of age
 Date range,Date range
 Day before month,Day before month
 Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.,Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.
+"Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show."
 "Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible.","Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible."
 Deactivate or delete account,Deactivate or delete account
 Default,Default
@@ -1731,6 +1733,7 @@ Message title,Message title
 Microphone in use,Microphone in use
 Mini dramas,Mini dramas
 Minimum,Minimum
+Minimum account age,Minimum account age
 Minimum video length,Minimum video length
 Minutes a LIVE has been on,Minutes a LIVE has been on
 Missed messages,Missed messages

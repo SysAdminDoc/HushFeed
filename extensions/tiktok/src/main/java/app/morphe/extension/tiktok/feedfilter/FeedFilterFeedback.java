@@ -342,6 +342,7 @@ final class FeedFilterFeedback {
         if ("RegionFilter".equals(reason)) return "Country filters";
         if ("CaptionLanguageFilter".equals(reason)) return "Caption languages";
         if ("PublicationAgeFilter".equals(reason)) return "Post age";
+        if ("AccountAgeFilter".equals(reason)) return "Account age";
         if ("QualityFilter".equals(reason)) return "Length and views per like";
         return OTHER_REASON;
     }

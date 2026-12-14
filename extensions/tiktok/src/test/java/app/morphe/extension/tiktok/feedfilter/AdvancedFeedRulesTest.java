@@ -29,8 +29,9 @@ public class AdvancedFeedRulesTest {
     public static final class Author {
         String handle;
         String secUid = "";
+        String uid = "123";
         public String getUniqueId() { return handle; }
-        public String getUid() { return "123"; }
+        public String getUid() { return uid; }
         public String getSecUid() { return secUid; }
     }
     public static final class Stats extends AwemeStatistics {
@@ -71,6 +72,7 @@ public class AdvancedFeedRulesTest {
         Settings.MAX_VIDEO_SECONDS.save(0);
         Settings.MIN_VIDEO_SECONDS.save(0);
         Settings.MAX_PUBLICATION_AGE_DAYS.save(0);
+        Settings.MIN_ACCOUNT_AGE_DAYS.save(0);
         Settings.MAX_VIEWS_PER_LIKE.save(0);
     }
     private FeedItemList page(Item... items) {
@@ -245,5 +247,39 @@ public class AdvancedFeedRulesTest {
         old.createTime = (System.currentTimeMillis() - 8 * 86_400_000L) / 1000L;
         assertTrue(new AdvancedFeedRules.PublicationAgeFilter().getFiltered(old));
         assertTrue(page(old).items.isEmpty());
+    }
+
+    @Test public void accountAgeKeepsUnknownAndBoundaryAccounts() {
+        long now = 1_700_000_000_000L;
+        long nowSeconds = now / 1000L;
+        long day = 86_400L;
+        assertTrue(AdvancedFeedRules.AccountAgeFilter.youngerThan(nowSeconds - 7 * day + 1, now, 7));
+        assertFalse(AdvancedFeedRules.AccountAgeFilter.youngerThan(nowSeconds - 7 * day, now, 7));
+        assertFalse(AdvancedFeedRules.AccountAgeFilter.youngerThan(0, now, 7));
+        assertFalse(AdvancedFeedRules.AccountAgeFilter.youngerThan(nowSeconds - day, now, 0));
+        assertTrue("an account the clock says is from the future is new",
+                AdvancedFeedRules.AccountAgeFilter.youngerThan(nowSeconds + 60, now, 7));
+        assertTrue(AdvancedFeedRules.AccountAgeFilter.youngerThan(nowSeconds - 1, now, Integer.MAX_VALUE));
+    }
+
+    /**
+     * A brand new account's post goes and an old account's stays, read from the uid's top half
+     * the way TikTok mints it. A short musical.ly uid carries no time, so its post stays.
+     */
+    @Test public void accountAgeHidesPostsFromNewAccountsOnly() {
+        Settings.MIN_ACCOUNT_AGE_DAYS.save(30);
+        long nowSeconds = System.currentTimeMillis() / 1000L;
+        Item fresh = new Item("fresh", "fresh_farm", 2_000);
+        fresh.author.uid = Long.toString((nowSeconds - 3 * 86_400L) << 32);
+        Item settled = new Item("settled", "settled", 2_000);
+        settled.author.uid = Long.toString((nowSeconds - 400 * 86_400L) << 32);
+        Item legacy = new Item("legacy", "legacy", 2_000);
+        legacy.author.uid = "6543210";
+        assertTrue(new AdvancedFeedRules.AccountAgeFilter().getFiltered(fresh));
+        assertEquals(Arrays.asList(settled, legacy), page(fresh, settled, legacy).items);
+
+        Settings.MIN_ACCOUNT_AGE_DAYS.save(0);
+        assertFalse(new AdvancedFeedRules.AccountAgeFilter().getEnabled());
+        assertEquals(Arrays.asList(fresh, settled, legacy), page(fresh, settled, legacy).items);
     }
 }

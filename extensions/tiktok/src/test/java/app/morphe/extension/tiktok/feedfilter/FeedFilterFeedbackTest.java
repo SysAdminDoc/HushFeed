@@ -219,7 +219,7 @@ public class FeedFilterFeedbackTest {
         // seen history and the two page-level filters can all legitimately wipe list after
         // list. None of them is a predicate on a marker, and none is pinned.
         for (String reason : new String[]{"KeywordFilter", "CreatorFilter", "SoundFilter",
-                "ViewCountFilter", "LikeCountFilter", "RegionFilter", "PublicationAgeFilter",
+                "ViewCountFilter", "LikeCountFilter", "RegionFilter", "PublicationAgeFilter", "AccountAgeFilter",
                 "QualityFilter", "SeenVideoFilter", "LiveFilter", "AdsFilter", "MidAdFilter", "CaptionLanguageFilter"}) {
             FeedFilterFeedback.resetForTests();
             FeedFilterCounters.clear();

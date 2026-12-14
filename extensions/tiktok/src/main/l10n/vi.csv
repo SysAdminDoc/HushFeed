@@ -3618,3 +3618,6 @@ That file is too large to be a preset,Tệp đó quá lớn để là cấu hìn
 That file isn't a Hushfeed preset,Tệp đó không phải cấu hình sẵn của Hushfeed
 "That preset is from a newer Hushfeed. Update Hushfeed, then import it again.",Cấu hình sẵn đó đến từ Hushfeed mới hơn. Hãy cập nhật Hushfeed rồi nhập lại.
 Nothing in that preset can be changed here,Không có gì trong cấu hình sẵn đó đổi được ở đây
+Minimum account age,Tuổi tài khoản tối thiểu
+"Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Số ngày. Đặt bằng 0 sẽ giữ mọi tài khoản. Ẩn bài đăng từ các tài khoản được tạo gần đây hơn, như những tài khoản mới tinh mà các trang trại nội dung dùng để đăng. Tuổi được lấy từ ID của tài khoản, và Ngoại lệ nhà sáng tạo vẫn hiển thị."
+Account age,Tuổi tài khoản

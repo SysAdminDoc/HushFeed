@@ -342,6 +342,7 @@
       "min_video_seconds",
       "max_video_seconds",
       "max_publication_age_days",
+      "min_account_age_days",
       "max_views_per_like",
       "max_views_per_comment",
       "hide_promotional_music",
@@ -4510,6 +4511,14 @@
       "default": 0,
       "minimum": 0,
       "maximum": 1000000
+    },
+    "min_account_age_days": {
+      "field": "MIN_ACCOUNT_AGE_DAYS",
+      "key": "min_account_age_days",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 3650
     },
     "min_max_comments": {
       "field": "MIN_MAX_COMMENTS",

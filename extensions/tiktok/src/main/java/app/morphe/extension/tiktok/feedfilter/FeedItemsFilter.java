@@ -74,6 +74,7 @@ public final class FeedItemsFilter {
         new RegionFilter(),
         new CaptionLanguageFilter(),
         new AdvancedFeedRules.PublicationAgeFilter(),
+        new AdvancedFeedRules.AccountAgeFilter(),
         new AdvancedFeedRules.QualityFilter()
     );
     private static final AdvancedFeedRules.UnpersonalizedForYouFilter UNPERSONALIZED_FILTER =

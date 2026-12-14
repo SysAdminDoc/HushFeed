@@ -10,6 +10,7 @@ import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.publishdate.AlwaysShowPublishDatePatch;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
@@ -282,6 +283,41 @@ public final class AdvancedFeedRules {
                     ? Long.MAX_VALUE : ageDays * DAY_MS;
             long cutoff = nowMillis < ageMillis ? Long.MIN_VALUE : nowMillis - ageMillis;
             return timestampMillis < cutoff;
+        }
+    }
+
+    /**
+     * Hides posts from accounts younger than the reader's minimum (#687). A feed item's author
+     * carries no follower, following or post counts on 48.2.1 (they read 0 until the profile
+     * itself loads), so the one thing every item has is the account's id, whose top half is the
+     * time TikTok made it. An id that carries no time (musical.ly's short ones) keeps the post.
+     */
+    public static final class AccountAgeFilter implements IFilter {
+        private static final long DAY_MS = 86_400_000L;
+
+        @Override
+        public boolean getEnabled() {
+            return Settings.MIN_ACCOUNT_AGE_DAYS.get() > 0;
+        }
+
+        @Override
+        public boolean getFiltered(Aweme item) {
+            long now = System.currentTimeMillis();
+            return youngerThan(AlwaysShowPublishDatePatch.fromId(CreatorIdentity.uidOf(item), now),
+                    now, Settings.MIN_ACCOUNT_AGE_DAYS.get());
+        }
+
+        /**
+         * Whether an account made at {@code madeSeconds} is under {@code days} old. An account
+         * exactly that old stays, and an unknown time (0) never hides anything.
+         */
+        static boolean youngerThan(long madeSeconds, long nowMillis, long days) {
+            if (madeSeconds <= 0 || days <= 0) return false;
+            if (madeSeconds > Long.MAX_VALUE / 1000L) return true;
+            long madeMillis = madeSeconds * 1000L;
+            if (madeMillis >= nowMillis) return true;
+            long minimumMillis = days > Long.MAX_VALUE / DAY_MS ? Long.MAX_VALUE : days * DAY_MS;
+            return nowMillis - madeMillis < minimumMillis;
         }
     }
 

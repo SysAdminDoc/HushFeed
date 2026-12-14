@@ -242,6 +242,8 @@ public class CreatorExceptionsTest {
                         item -> item.awemeType = 260),
                 new Case("PublicationAgeFilter", () -> Settings.MAX_PUBLICATION_AGE_DAYS.save(7),
                         item -> item.createTime = nowSeconds - 30L * 86_400L),
+                new Case("AccountAgeFilter", () -> Settings.MIN_ACCOUNT_AGE_DAYS.save(30),
+                        item -> item.author.uid = Long.toString((nowSeconds - 86_400L) << 32)),
                 new Case("QualityFilter", () -> Settings.MAX_VIDEO_SECONDS.save(1),
                         item -> item.durationMs = 5_000),
                 new Case("UnpersonalizedForYouFilter", () -> Settings.HIDE_UNPERSONALIZED_FOR_YOU.save(true),
@@ -332,7 +334,7 @@ public class CreatorExceptionsTest {
 
     private static IntegerSetting[] limits() {
         return new IntegerSetting[]{
-                Settings.MAX_VIDEO_SECONDS, Settings.MAX_PUBLICATION_AGE_DAYS,
+                Settings.MAX_VIDEO_SECONDS, Settings.MAX_PUBLICATION_AGE_DAYS, Settings.MIN_ACCOUNT_AGE_DAYS,
                 Settings.MAX_VIEWS_PER_LIKE, Settings.MAX_VIEWS_PER_COMMENT,
         };
     }
@@ -531,6 +533,8 @@ public class CreatorExceptionsTest {
             other.author.handle = "someone_else";
             other.author.uid = "999";
             other.author.secUid = "MS4wLjABAAAAother";
+            // Again, for the trip that is the uid itself (account age).
+            which.trip.accept(other);
             Item plain = new Item("plain");
             plain.author.handle = "someone_else";
             plain.author.uid = "999";
@@ -543,6 +547,8 @@ public class CreatorExceptionsTest {
     @Test
     public void aPostThatSaysNobodyPostedItIsHiddenLikeAnyOther() {
         for (Case which : subjectiveCases()) {
+            // Account age is read from the uid, so a post with none has no age and stays.
+            if (which.filter.equals("AccountAgeFilter")) continue;
             quiet();
             which.enable.run();
             Settings.CREATOR_FILTER_EXCEPTIONS.save(HANDLE + ", " + UID + ", " + SEC_UID + ", " + NICKNAME);
@@ -790,9 +796,11 @@ public class CreatorExceptionsTest {
             for (Case which : cases) {
                 quiet();
                 which.enable.run();
-                SignedInUser.idForTests = UID;
+                Item mine = tripped("mine", which);
+                // UID, except for the account age case, whose trip is a newer uid.
+                SignedInUser.idForTests = mine.author.uid;
                 assertEquals(which.filter + " hid the reader's own post",
-                        List.of("mine", "plain"), survivors(page(tripped("mine", which), stranger("plain"))));
+                        List.of("mine", "plain"), survivors(page(mine, stranger("plain"))));
                 SignedInUser.idForTests = "";
                 assertEquals(which.filter + " did not run signed out, so the own-post case proves nothing",
                         List.of("plain"), survivors(page(tripped("mine", which), stranger("plain"))));
@@ -898,7 +906,7 @@ public class CreatorExceptionsTest {
         // The documented set. A filter moving between the two is a README change as well.
         Set<String> subjective = new TreeSet<>();
         for (Class<?> type : CreatorExceptions.SUBJECTIVE) subjective.add(type.getSimpleName());
-        assertEquals(new TreeSet<>(List.of("AiGeneratedFilter", "CommentCountFilter", "FavouriteCountFilter",
+        assertEquals(new TreeSet<>(List.of("AccountAgeFilter", "AiGeneratedFilter", "CommentCountFilter", "FavouriteCountFilter",
                 "ImageVideoFilter", "KeptWordsFilter", "LikeCountFilter", "LocationBadgeFilter", "PlayableGameFilter", "PlaylistFilter",
                 "PublicationAgeFilter", "QualityFilter", "ShareCountFilter", "StoryFilter", "SubscriberOnlyFilter",
                 "UnpersonalizedForYouFilter", "VerifiedFilter", "ViewCountFilter")), subjective);

@@ -3620,3 +3620,6 @@ That file is too large to be a preset,File itu terlalu besar untuk sebuah preset
 That file isn't a Hushfeed preset,File itu bukan preset Hushfeed
 "That preset is from a newer Hushfeed. Update Hushfeed, then import it again.","Preset itu dari Hushfeed yang lebih baru. Perbarui Hushfeed, lalu impor lagi."
 Nothing in that preset can be changed here,Tidak ada isi preset itu yang bisa diubah di sini
+Minimum account age,Usia minimum akun
+"Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Hari. Nol menampilkan semua akun. Menyembunyikan kiriman dari akun yang dibuat lebih baru, seperti akun baru tempat peternakan konten memposting. Usia diambil dari ID akun, dan Pengecualian kreator tetap ditampilkan."
+Account age,Usia akun

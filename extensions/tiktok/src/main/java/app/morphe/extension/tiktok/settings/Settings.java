@@ -770,6 +770,9 @@ public class Settings extends BaseSettings {
             new IntegerSetting("max_video_seconds", 0).withRange(0, 86400);
     public static final IntegerSetting MAX_PUBLICATION_AGE_DAYS =
             new IntegerSetting("max_publication_age_days", 0).withRange(0, 3650);
+    /** Hide posts from accounts younger than this many days, read from the author's id (#687); 0 is off. */
+    public static final IntegerSetting MIN_ACCOUNT_AGE_DAYS =
+            new IntegerSetting("min_account_age_days", 0).withRange(0, 3650);
     public static final IntegerSetting MAX_VIEWS_PER_LIKE =
             new IntegerSetting("max_views_per_like", 0).withRange(0, 1000000);
     public static final IntegerSetting MAX_VIEWS_PER_COMMENT =

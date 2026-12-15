@@ -261,6 +261,7 @@ final class VideoDownloads {
         boolean withDetails = Settings.DOWNLOAD_DETAILS.get();
         boolean detailsAsJson = Settings.DOWNLOAD_DETAILS_JSON.get();
         boolean withTags = Settings.DOWNLOAD_TAGS.get();
+        long publicationTime = MediaDates.publicationTime(aweme);
         boolean burnCaption = Settings.DOWNLOAD_BURN_CAPTION.get();
         boolean checkSaved = Settings.CHECK_SAVED_VIDEOS.get();
         // Read as the save is accepted: a forget in settings while it runs leaves it unrecorded.
@@ -427,7 +428,7 @@ final class VideoDownloads {
                             // Before the tags, so they land on the file that's published.
                             if (burnCaption) result = captioned(app, temporary, result, facts, progress);
                             if (!tags.isEmpty()) result = tagged(app, temporary, result, tags);
-                            published[0] = MediaFileWriter.publishForResult(app, result, name, "video/mp4", path, true);
+                            published[0] = MediaDates.publish(app, result, name, "video/mp4", path, true, publicationTime);
                         } catch (PlayableVideo.Refused refusal) {
                             refused[0] = refusal.problem;
                             progress.stop();

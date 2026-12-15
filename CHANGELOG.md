@@ -36,6 +36,8 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hushfeed's own photo and video downloads now use the post's publication time in image metadata and MP4 headers when available. This helps galleries and backups retain a consistent capture date.
+
 * Hushfeed moves to TikTok 48.2.3, and only that one. 48.2.1 isn't supported anymore. Get the 48.2.3 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * `Hide playable games` also hides videos that link to a TikTok Minis game, the ones with a game's icon and name over the caption. Marking them Not interested didn't stop them (#697).
 * A long LIVE recording with the `Screen` source no longer stops at the 2 GB size limit either. It goes on in a new video while the LIVE is still on screen, the way `Stream only` does, and Android doesn't ask to record the screen again in between (#526).

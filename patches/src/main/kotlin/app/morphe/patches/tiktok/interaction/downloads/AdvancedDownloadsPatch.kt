@@ -347,7 +347,7 @@ val advancedDownloadsPatch = bytecodePatch(
         "sound on its own or a photo post as one video, hold a profile picture or story to save " +
         "it, save a story, a video's cover or a mini drama's episodes from the share sheet, put " +
         "a save button on the video, and pick videos on a profile grid to save in one run (or " +
-        "delete your own picked posts). " +
+        "delete your own picked posts). A video already on the phone saves with no connection. " +
         "Starts off. Turn it on in " +
         "Hushfeed settings > Downloads. The save button's switch is in Feed screen > Buttons " +
         "on videos.",
@@ -390,6 +390,15 @@ val advancedDownloadsPatch = bytecodePatch(
             PhotoGalleryCopyFingerprint.methodOrNull
         }
         galleryCopy?.recordPhotoGalleryCopy()
+        // With no connection, the menus' Download goes ahead for a video the phone holds whole,
+        // which the save above then copies from TikTok's player cache (#647). It passes two
+        // checks: the menu's question to the action, then the download's own question to the
+        // phone. Only that needs them, so a build where either moved keeps the rest.
+        val declared = packageMetadata.versionName in declaredVersions()
+        val shareActionRun = if (declared) ShareActionRunFingerprint.method else ShareActionRunFingerprint.methodOrNull
+        shareActionRun?.askPlayerCacheBeforeTheNetwork()
+        val downloadCheck = if (declared) DownloadCheckFingerprint.method else DownloadCheckFingerprint.methodOrNull
+        downloadCheck?.countAHeldVideoAsOnline()
         PhotoVideoConversionFingerprint.method.interceptPhotoVideoConversion()
         ProfileUserResponseFingerprint.method.addInstruction(
             0,

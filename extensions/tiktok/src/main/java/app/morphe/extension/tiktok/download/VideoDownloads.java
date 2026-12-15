@@ -282,16 +282,17 @@ final class VideoDownloads {
         Object selected = pick == AUTOMATIC
                 ? (captions.isEmpty() ? null : selectedGear(video, quality, true))
                 : pick != null ? pick : selectedGear(video, quality, !captions.isEmpty());
-        if (selected == null && captions.isEmpty() && !muted && !extras) return false;
-        List<String> selectedUrls = urls(Reflect.property(selected, "getPlayAddr", "playAddr"));
-        if (selected == null) {
-            selectedUrls = automaticUrls(video);
-        }
-        List<String> videoUrls = List.copyOf(selectedUrls);
+        // TikTok's own Download needs a connection, so with none this save takes over a video the
+        // phone holds whole (#647).
+        boolean fromPhone = !Utils.isNetworkConnected() && PlayerCache.largest(PlayerCache.keys(video)) != null;
+        if (selected == null && captions.isEmpty() && !muted && !extras && !fromPhone) return false;
+        Object chosen = selected != null ? Reflect.property(selected, "getPlayAddr", "playAddr") : automaticAddress(video);
+        List<String> videoUrls = List.copyOf(urls(chosen));
+        String chosenKey = PlayerCache.keyOf(chosen);
         List<String> stampedUrls = stampedFallback ? stampedFallbackUrls(video, videoUrls) : Collections.emptyList();
         boolean dash = selected != null && Boolean.TRUE.equals(Reflect.invoke(video, "hasDashBitrate"));
         List<String> audioUrls = dash ? List.copyOf(audioUrls(video, selected)) : Collections.emptyList();
-        boolean unavailable = videoUrls.isEmpty() || (dash && !muted && audioUrls.isEmpty());
+        boolean unavailable = (videoUrls.isEmpty() || (dash && !muted && audioUrls.isEmpty())) && !fromPhone;
         if (unavailable && !checkSaved) {
             // A details file can't come from TikTok's own save, so that save is refused here. A
             // progress row alone is no reason to refuse one TikTok could still have made. After a
@@ -381,26 +382,41 @@ final class VideoDownloads {
                             // Whether the picture and the sound are separate files to be put
                             // together. TikTok's stamped copy is one file with both in it.
                             boolean separate = dash;
-                            try {
-                                RemoteMedia.fetch(videoUrls, picture[0], RemoteMedia.Kind.VIDEO, progress::transfer);
-                                progress.transfer(0, -1);
-                                if (dash && !muted) {
-                                    // The sound is a separate stream here and the save is not
-                                    // finished without it, so a failure to fetch it fails the whole thing.
-                                    sound[0] = temp(app, temporary);
-                                    RemoteMedia.fetch(audioUrls, sound[0], RemoteMedia.Kind.VIDEO);
+                            // The file TikTok's player already holds whole is copied rather than
+                            // fetched again (#647). A split picture has no sound, so it's fetched.
+                            boolean onPhone = !dash && PlayerCache.copy(chosenKey, picture[0]) && playableCopy(picture[0]);
+                            if (!onPhone) try {
+                                try {
+                                    RemoteMedia.fetch(videoUrls, picture[0], RemoteMedia.Kind.VIDEO, progress::transfer);
+                                    progress.transfer(0, -1);
+                                    if (dash && !muted) {
+                                        // The sound is a separate stream here and the save is not
+                                        // finished without it, so a failure to fetch it fails the whole thing.
+                                        sound[0] = temp(app, temporary);
+                                        RemoteMedia.fetch(audioUrls, sound[0], RemoteMedia.Kind.VIDEO);
+                                    }
+                                } catch (MediaBudget.StopException stop) {
+                                    // A cancel, or out of time or space, is the save's answer.
+                                    throw stop;
+                                } catch (IOException clean) {
+                                    if (stampedUrls.isEmpty()) throw clean;
+                                    Logger.printException(() -> "The clean video couldn't be fetched, so TikTok's watermarked copy is saved instead", clean);
+                                    sound[0] = null;
+                                    RemoteMedia.fetch(stampedUrls, picture[0], RemoteMedia.Kind.VIDEO, progress::transfer);
+                                    progress.transfer(0, -1);
+                                    separate = false;
+                                    stamped[0] = true;
                                 }
                             } catch (MediaBudget.StopException stop) {
-                                // A cancel, or out of time or space, is the save's answer.
                                 throw stop;
-                            } catch (IOException clean) {
-                                if (stampedUrls.isEmpty()) throw clean;
-                                Logger.printException(() -> "The clean video couldn't be fetched, so TikTok's watermarked copy is saved instead", clean);
+                            } catch (IOException unreachable) {
+                                // No connection: the largest whole copy of the video the phone
+                                // holds, any rendition, sound and all (#647).
+                                if (!PlayerCache.copy(PlayerCache.largest(PlayerCache.keys(video)), picture[0])) throw unreachable;
+                                Logger.printInfo(() -> "The video couldn't be fetched, so the copy on the phone is saved: " + unreachable);
                                 sound[0] = null;
-                                RemoteMedia.fetch(stampedUrls, picture[0], RemoteMedia.Kind.VIDEO, progress::transfer);
-                                progress.transfer(0, -1);
                                 separate = false;
-                                stamped[0] = true;
+                                stamped[0] = false;
                             }
                             // Encrypted, or no picture to play (#544): it stays out of the
                             // gallery, and the temporary files go below.
@@ -608,7 +624,6 @@ final class VideoDownloads {
         }
     }
 
-    /** Every address the video itself can be fetched from, best first. */
     /**
      * Automatic, taken over for a switch like details or progress, keeps to the file TikTok's
      * own save would have made: the stamped one while Remove watermark is off. It fetched the
@@ -648,8 +663,28 @@ final class VideoDownloads {
         return List.copyOf(stamped);
     }
 
+    /** Every address the video itself can be fetched from, best first. */
     static List<String> sourceUrls(Object video) {
         return urls(sourceAddress(video));
+    }
+
+    /**
+     * Whether a save of this post can come from the phone with no connection (#647): a video, not
+     * a photo post, with a whole copy of one of its files in TikTok's player cache.
+     */
+    static boolean savesFromPhone(Object aweme) {
+        if (Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo") != null) return false;
+        return PlayerCache.largest(PlayerCache.keys(Reflect.property(aweme, "getVideo", "video"))) != null;
+    }
+
+    /** Whether a file copied from the player cache plays as it is: not encrypted, with a picture. */
+    private static boolean playableCopy(File file) {
+        try {
+            return PlayableVideo.problemWith(file) == null;
+        } catch (IOException unreadable) {
+            Logger.printInfo(() -> "The copy from the player cache can't be read: " + unreadable);
+            return false;
+        }
     }
 
     /** The clean download address, then the stamped one, then the play address: the first with a usable URL. */

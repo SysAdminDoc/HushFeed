@@ -57,6 +57,7 @@ Every Hushfeed release, newest first.
 * New `Show categories as a grid` switch on the settings' main page, right under `Show all settings as a list`. It lays the categories out as tiles, two across or three on a wide screen, and a tap on a tile opens its page. It starts off.
 * The ? help sheet shows a picture of what a setting changes, Off beside On, for the switches you can see on screen, like `Hide the bottom tab names`, `Hide the Full screen button` and `Hide the unread badges on the bottom tabs`. `Bottom bar height` has a ? now too, with its shortest and tallest bar. The picture kit comes from HushGram by way of HushPine.
 * A choice row keeps just its value under its name, and the note about what it covers waits behind its ?. A greyed row shows only what to turn on first, and its description waits behind a ? that still opens while the row is greyed.
+* Saving a video with no connection works now when the whole video is already on your phone, from TikTok's Download in the share sheet, a long press or the save button. TikTok used to stop with "No internet connection" even for a video it had just played. With a connection, a save copies the file straight from the phone too when it's there in full, instead of downloading it again (#647).
 
 ### Bug Fixes
 

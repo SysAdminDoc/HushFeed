@@ -130,10 +130,16 @@ public final class StickerSets {
         if (set == null) return;
         Object id = read(set, "setId");
         if (!NOTED.add(id + (tikToks ? ":hid" : ":kept"))) return;
+        // A key named author or creator makes the log's redactor drop the rest of the line, so who
+        // made the set is logged as yes or no, never as an id.
         Logger.printDebug(() -> "Sticker sets: " + (tikToks ? "hid " : "kept ") + id + " \"" + read(set, "name")
                 + "\" kind=" + read(set, "setKind") + " added=" + read(set, "viewerHasAdded")
-                + " author=" + read(set, "authorUid") + " creator=" + creatorUid(set)
-                + " type=" + read(set, "stickerType") + " status=" + read(set, "setStatus"));
+                + " type=" + read(set, "stickerType") + " status=" + read(set, "setStatus")
+                + " tier=" + read(set, "tierId") + " count=" + read(set, "addCount")
+                + " entry=" + read(set, "enterMethod") + " sub=" + read(set, "subscribeStatus")
+                + " subtype=" + read(set, "stickerSubType") + " meta=" + (read(set, "stickerMeta") != null)
+                + " made_by_someone=" + isPerson(read(set, "authorUid"))
+                + " subscription_set=" + isPerson(creatorUid(set)));
     }
 
     private static Object creatorUid(Object set) {

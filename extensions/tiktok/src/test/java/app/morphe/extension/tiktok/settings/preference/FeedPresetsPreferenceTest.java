@@ -7,9 +7,18 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 import android.os.Bundle;
 import android.os.Looper;
+import android.preference.Preference;
 import android.preference.PreferenceScreen;
+import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
@@ -31,6 +40,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.Shadows;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowAlertDialog;
 
 /**
  * The preset rows on Backup and restore (#685), and the preview that names each change the way
@@ -117,6 +127,51 @@ public class FeedPresetsPreferenceTest {
         assertEquals(Boolean.TRUE, FeedPresets.savedNamed("Mine").valueOf(Settings.HIDE_STORY.key));
         assertEquals("Viewer (2)", FeedPresetsPreference.uniqueName(
                 FeedPresets.renamed(FeedPresets.savedNamed("Mine"), "Viewer")).name);
+    }
+
+    /**
+     * The name dialog opens with the keyboard up, and a refused name's reason goes under the
+     * field. On the S22 the keyboard stayed down and "A built-in preset has that name" was drawn
+     * over the typed name, since the field was the dialog's whole view.
+     */
+    @Test public void theNameDialogOpensTheKeyboardAndPutsARefusalUnderTheField() {
+        TikTokPreferenceFragment page = backupPage();
+        Preference save = page.getPreferenceScreen().findPreference(FeedPresetsPreference.SAVE);
+        save.getOnPreferenceClickListener().onPreferenceClick(save);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog dialog = (AlertDialog) ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull("Save current settings as a preset opened no dialog", dialog);
+        try {
+            assertEquals("the name dialog leaves the keyboard down",
+                    WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE,
+                    dialog.getWindow().getAttributes().softInputMode & WindowManager.LayoutParams.SOFT_INPUT_MASK_STATE);
+            EditText field = field(dialog.getWindow().getDecorView());
+            assertNotNull("the name dialog has no field", field);
+
+            dialog.getButton(DialogInterface.BUTTON_POSITIVE).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+            assertTrue("an empty name closed the dialog", dialog.isShowing());
+            assertTrue("the field is not in a column, so its reason is drawn over it",
+                    field.getParent() instanceof LinearLayout
+                            && ((LinearLayout) field.getParent()).getOrientation() == LinearLayout.VERTICAL);
+            ViewGroup column = (ViewGroup) field.getParent();
+            View under = column.getChildAt(column.indexOfChild(field) + 1);
+            assertTrue("nothing is under the field", under instanceof TextView);
+            assertEquals("Type a name for the preset", ((TextView) under).getText().toString());
+        } finally {
+            dialog.dismiss();
+        }
+    }
+
+    private static EditText field(View view) {
+        if (view instanceof EditText) return (EditText) view;
+        if (!(view instanceof ViewGroup)) return null;
+        for (int index = 0; index < ((ViewGroup) view).getChildCount(); index++) {
+            EditText found = field(((ViewGroup) view).getChildAt(index));
+            if (found != null) return found;
+        }
+        return null;
     }
 
     @Test public void aPresetFileIsNamedAfterThePreset() {

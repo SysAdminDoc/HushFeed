@@ -13,7 +13,10 @@ import android.preference.Preference;
 import android.preference.PreferenceGroup;
 import android.text.InputType;
 import android.view.View;
+import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 
 import androidx.annotation.Nullable;
 
@@ -279,12 +282,27 @@ public final class FeedPresetsPreference extends Preference {
         field.setHint(L10n.t(window, "Preset name"));
         SettingsUi.styleEditText(field);
         SettingsUi.labelEditor(field, L10n.t(window, "Preset name"));
+        // The field in a column inset like the title, as the other text dialogs have it, so the
+        // reason a name is refused goes under the field. Handed over bare, the field ran to the
+        // dialog's edges and the reason was drawn over the typed name.
+        LinearLayout form = new LinearLayout(window);
+        form.setOrientation(LinearLayout.VERTICAL);
+        int inset = SettingsUi.dp(window, 22);
+        form.setPadding(inset, SettingsUi.dp(window, 8), inset, 0);
+        form.addView(field, new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         AlertDialog dialog = new AlertDialog.Builder(window)
                 .setTitle(L10n.t(window, "Save current settings as a preset"))
-                .setView(field)
+                .setView(form)
                 .setPositiveButton(L10n.t(window, "Save"), null)
                 .setNegativeButton(L10n.t(window, "Cancel"), null)
-                .show();
+                .create();
+        // The dialog is for typing a name, so the keyboard comes up with it, as it does for
+        // every other text setting. Without this the field took focus and the keyboard stayed down.
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_VISIBLE);
+        }
+        dialog.show();
         SettingsUi.styleStandardAlertDialog(dialog);
         SettingsUi.submitOnDone(field, dialog);
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {

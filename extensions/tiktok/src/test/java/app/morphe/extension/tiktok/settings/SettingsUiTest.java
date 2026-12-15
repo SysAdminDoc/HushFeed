@@ -203,6 +203,87 @@ public class SettingsUiTest {
         }
     }
 
+    /**
+     * A field handed to a dialog bare sits in a FrameLayout, where a message added beside it is
+     * drawn on top of it. The preset name dialog's "A built-in preset has that name" covered the
+     * typed name that way on the S22.
+     */
+    @Test
+    public void aFieldErrorGoesUnderAFieldThatSitsInAFrame() {
+        try (var owner = Robolectric.buildActivity(DialogActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            android.widget.FrameLayout frame = new android.widget.FrameLayout(activity);
+            TextView before = new TextView(activity);
+            frame.addView(before);
+            EditText field = new EditText(activity);
+            SettingsUi.styleEditText(field);
+            frame.addView(field, new android.widget.FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            activity.setContentView(frame);
+
+            SettingsUi.reportFieldError(field, "Type a name for the preset");
+
+            assertTrue("the field was left in the frame, so its error is drawn over it",
+                    field.getParent() instanceof android.widget.LinearLayout);
+            android.widget.LinearLayout column = (android.widget.LinearLayout) field.getParent();
+            assertEquals(android.widget.LinearLayout.VERTICAL, column.getOrientation());
+            assertSame("the field's column did not take the field's place", column, frame.getChildAt(1));
+            assertEquals("the frame gained a child besides the column", 2, frame.getChildCount());
+            assertSame("the view before the field moved", before, frame.getChildAt(0));
+            assertEquals("the field's column kept the field's width", ViewGroup.LayoutParams.MATCH_PARENT,
+                    column.getLayoutParams().width);
+            assertEquals("the field is not first in its column", 0, column.indexOfChild(field));
+            TextView error = (TextView) column.getChildAt(1);
+            assertEquals("Type a name for the preset", error.getText().toString());
+            assertEquals(View.VISIBLE, error.getVisibility());
+            assertTrue("the field did not get focus back after Save was refused", field.hasFocus());
+
+            SettingsUi.reportFieldError(field, "A built-in preset has that name. Pick another.");
+            assertEquals("a second refusal added another column or message", 2, column.getChildCount());
+            assertSame(column, frame.getChildAt(1));
+            assertEquals("A built-in preset has that name. Pick another.", error.getText().toString());
+        }
+    }
+
+    /**
+     * The creator lists' add box sits in a row with its Add button. A full-width reason added to
+     * that row took it over on the S22: the box and Add were gone, so the refused entry could not
+     * be fixed. The reason goes under the box, and the box keeps its share of the row.
+     */
+    @Test
+    public void aFieldErrorGoesUnderAFieldThatSharesARowWithItsButton() {
+        try (var owner = Robolectric.buildActivity(DialogActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            android.widget.LinearLayout row = new android.widget.LinearLayout(activity);
+            EditText field = new EditText(activity);
+            SettingsUi.styleEditText(field);
+            row.addView(field, new android.widget.LinearLayout.LayoutParams(0,
+                    ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+            TextView add = new TextView(activity);
+            add.setText("Add");
+            row.addView(add, new android.widget.LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            activity.setContentView(row);
+
+            SettingsUi.reportFieldError(field, "Hushfeed can't read the creator pattern /[/");
+
+            assertEquals("the reason was added to the row beside the box and the Add button", 2,
+                    row.getChildCount());
+            assertSame("the Add button moved", add, row.getChildAt(1));
+            assertTrue("the box is not in a column of its own",
+                    row.getChildAt(0) instanceof android.widget.LinearLayout);
+            android.widget.LinearLayout column = (android.widget.LinearLayout) row.getChildAt(0);
+            assertEquals(android.widget.LinearLayout.VERTICAL, column.getOrientation());
+            assertSame(field, column.getChildAt(0));
+            assertEquals("the box's column lost the box's share of the row", 1f,
+                    ((android.widget.LinearLayout.LayoutParams) column.getLayoutParams()).weight, 0f);
+            assertEquals("Hushfeed can't read the creator pattern /[/",
+                    ((TextView) column.getChildAt(1)).getText().toString());
+        }
+    }
+
     @Test
     @Config(sdk = 29, qualifiers = "w480dp-h960dp-night-mdpi")
     public void errorTextAndScrollableEdgesUseTheSharedThemeTokens() {

@@ -969,6 +969,82 @@ public class GridSearchTest {
         }
     }
 
+    /**
+     * A collection's Add posts picker on 48.2.3 (#671) holds the folder's grid in a layout with its
+     * title above it, in a plain frame. The chips go in that frame over the grid's top, so a search
+     * narrows what the picker offers to tick.
+     */
+    @Test public void theAddPostsPickerGetsItsChipsInTheFrameAroundItsLayout() {
+        Settings.GRID_SEARCH.save(true);
+        Settings.COLLECTION_GRID_SORT.save("newest");
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            FrameLayout frame = new FrameLayout(activity);
+            RelativeLayout page = new RelativeLayout(activity);
+            View title = new View(activity);
+            title.setId(View.generateViewId());
+            page.addView(title, new RelativeLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 120));
+            FrameLayout grid = new FrameLayout(activity);
+            RelativeLayout.LayoutParams gridAt = new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+            gridAt.addRule(RelativeLayout.BELOW, title.getId());
+            page.addView(grid, gridAt);
+            frame.addView(page, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            activity.setContentView(frame);
+            idle(50);
+            GridSortTest.GridAdapter picker = new GridSortTest.GridAdapter();
+            picker.mmRecyclerView = grid;
+            picker.mmItems = GridSort.collectionData(picker, library());
+            idle(50);
+
+            assertSame(frame, GridSort.overlayFrame(grid));
+            TextView search = frame.findViewWithTag(GridSearch.CHIP_TAG);
+            assertNotNull("the search chip shows over the picker", search);
+            assertSame(frame, search.getParent());
+            assertEquals("under the picker's title", 120f, search.getTranslationY(), 0f);
+            assertEquals(View.VISIBLE, search.getVisibility());
+
+            GridSearch.search(picker, "cat");
+            idle(50);
+            assertEquals("dcba", ids(picker.mmItems));
+            GridSearch.search(picker, "");
+            assertEquals("fedcba", ids(picker.mmItems));
+        }
+    }
+
+    /** A list's row. Its children move and get reused, so nothing floats in the frame around it. */
+    public static final class RowsRecyclerView extends RelativeLayout {
+        public RowsRecyclerView(Context context) {
+            super(context);
+        }
+    }
+
+    @Test public void aGridInsideAListGetsNoOverlay() {
+        Settings.GRID_SEARCH.save(true);
+        Settings.COLLECTION_GRID_SORT.save("newest");
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            FrameLayout frame = new FrameLayout(activity);
+            RowsRecyclerView list = new RowsRecyclerView(activity);
+            FrameLayout grid = new FrameLayout(activity);
+            list.addView(grid, new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            frame.addView(list, new FrameLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            activity.setContentView(frame);
+            idle(50);
+            assertNull(GridSort.overlayFrame(grid));
+
+            GridSortTest.GridAdapter adapter = new GridSortTest.GridAdapter();
+            adapter.mmRecyclerView = grid;
+            adapter.mmItems = GridSort.collectionData(adapter, library());
+            idle(50);
+            assertNull(frame.findViewWithTag(GridSearch.CHIP_TAG));
+            assertNull(frame.findViewWithTag(GridSort.CHIP_TAG));
+        }
+    }
+
     @Test public void theChipSitsTopMiddleOnLikedAndFavoritesOnlyWhileTheSwitchIsOn() {
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
             GridSortTest.GridAdapter liked = gridOnScreen(controller.get(), GridSort.TAB_LIKED);

@@ -189,6 +189,8 @@ public final class GridSort {
     private static final Map<Object, Boolean> TIMED_OUT = new WeakHashMap<>();
     /** Per frame class, whether it takes any view an overlay adds. Main thread only. */
     private static final Map<Class<?>, Boolean> TAKES_VIEWS = new WeakHashMap<>();
+    /** Per layout class, whether it keeps its children where it put them. Main thread only. */
+    private static final Map<Class<?>, Boolean> HOLDS_STILL = new WeakHashMap<>();
 
     private GridSort() {
     }
@@ -1193,20 +1195,38 @@ public final class GridSort {
 
     /**
      * The FrameLayout the grid's chips, rail and loading cover float in: the grid's own parent, or
-     * the frame around the LinearLayout TikTok wraps the Favorites grid in. On 47.9.3 that layout
-     * sits in a fragment container, which refuses any other view, inside a plain frame of the
-     * same size, so a frame that vets what's added to it is passed over, as is a scroll view.
+     * the frame around the layout TikTok wraps the grid in. The Favorites grid sits in a
+     * LinearLayout, and on 47.9.3 that layout sits in a fragment container, which refuses any other
+     * view, inside a plain frame of the same size, so a frame that vets what's added to it is
+     * passed over, as is a scroll view. A collection's Add posts picker (#671, 48.2.3) holds the
+     * same folder grid in a layout with its title above and its Add button below, in a plain frame.
      */
     static FrameLayout overlayFrame(View grid) {
         if (grid == null) return null;
         ViewParent parent = grid.getParent();
         if (parent instanceof FrameLayout) return (FrameLayout) parent;
-        if (!(parent instanceof LinearLayout)) return null;
+        if (!(parent instanceof ViewGroup) || !holdsStill(parent.getClass())) return null;
         ViewParent above = parent.getParent();
         for (int level = 0; level < 2 && above instanceof FrameLayout; level++, above = above.getParent()) {
             if (takesViews(above.getClass())) return (FrameLayout) above;
         }
         return null;
+    }
+
+    /**
+     * Whether a layout keeps its children where it put them. A list or a pager moves and reuses
+     * its children, so an overlay in the frame around one would float over the other pages too.
+     */
+    private static boolean holdsStill(Class<?> type) {
+        Boolean known = HOLDS_STILL.get(type);
+        if (known != null) return known;
+        boolean still = !android.widget.AdapterView.class.isAssignableFrom(type);
+        for (Class<?> at = type; still && at != null && at != ViewGroup.class; at = at.getSuperclass()) {
+            String name = at.getName();
+            still = !name.endsWith("RecyclerView") && !name.contains("ViewPager") && !name.endsWith("ScrollView");
+        }
+        HOLDS_STILL.put(type, still);
+        return still;
     }
 
     /** Whether a frame takes any view, rather than checking each one in its own addView. */

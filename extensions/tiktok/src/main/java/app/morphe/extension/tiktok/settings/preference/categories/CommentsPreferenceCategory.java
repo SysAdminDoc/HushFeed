@@ -312,7 +312,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(
                     context,
                     "Hide TikTok's sticker sets",
-                    "The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
+                    "TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",
                     Settings.HIDE_TIKTOK_STICKER_SETS
             ));
         }

@@ -3972,7 +3972,7 @@ Hide the email prompt	E-posta önerisini gizle
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	Gelen Kutusu'nun üstünde hesabınla ilgili e-postalara abone olmanı isteyen banner artık görünmez ve birkaç gün sonra geri gelmez.
 # context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
 Hide TikTok's sticker sets	TikTok'un çıkartma setlerini gizle
-The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	TikTok'un yorumlarda ve sohbetlerde çıkartma paneline eklediği, kaldıramadığın çıkartma setleri artık görünmez. Oluşturduğun veya eklediğin setler kalır.
+TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.	TikTok'un kendi çıkartma setleri, senin için eklediği setler ve çıkartma mağazasındakiler, yorumlarda ve sohbetlerde çıkartma panelinde artık görünmez. Oluşturduğun setler kalır.
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	Hikaye oluştur sayfasını gizle
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry

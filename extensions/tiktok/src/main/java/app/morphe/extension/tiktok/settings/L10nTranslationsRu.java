@@ -7008,8 +7008,6 @@ final class L10nTranslationsRu {
                 "Не удалось сохранить звук. Повторите попытку.");
         table.put("The sticker couldn't be saved. Try again.",
                 "Не удалось сохранить стикер. Повторите попытку.");
-        table.put("The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
-                "Наборы стикеров, которые TikTok добавляет в панель стикеров в комментариях и чатах и которые нельзя удалить, больше не показываются. Наборы, которые вы создали или добавили, остаются.");
         table.put("The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.",
                 "Баннер с подсказками стикеров больше не показывается в чате. Ваши стикеры остаются в выборе стикеров.");
         table.put("The story couldn't be saved. Try again.",
@@ -7094,11 +7092,11 @@ final class L10nTranslationsRu {
                 "На этом телефоне нет выбора файлов, поэтому выбрать файл здесь невозможно");
         table.put("This phone has no speech recognition. Choose one under Android's voice input settings, then open the LIVE again.",
                 "На этом телефоне нет распознавания речи. Выберите его в настройках голосового ввода Android, затем снова откройте LIVE.");
+        table.put("This photo post is already saved",
+                "Эта фотопубликация уже сохранена");
     }
 
     private static void fill57(Map<String, String> table) {
-        table.put("This photo post is already saved",
-                "Эта фотопубликация уже сохранена");
         table.put("This preset isn't available for your installed TikTok version.",
                 "Эта предустановка недоступна для установленной версии TikTok.");
         table.put("This profile picture isn't available to save",
@@ -7217,11 +7215,11 @@ final class L10nTranslationsRu {
                 "TikTok прочитал его");
         table.put("TikTok read it, but the override couldn't be applied. Reset it and save it again.",
                 "TikTok прочитал его, но переопределение не удалось применить. Сбросьте его и сохраните заново.");
+        table.put("TikTok red",
+                "Красный TikTok");
     }
 
     private static void fill58(Map<String, String> table) {
-        table.put("TikTok red",
-                "Красный TikTok");
         table.put("TikTok refused it",
                 "TikTok отказал");
         table.put("TikTok refused it (code %1$d)",
@@ -7306,6 +7304,8 @@ final class L10nTranslationsRu {
                 "Собственное имя TikTok");
         table.put("TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.",
                 "Собственные заметки TikTok в чате больше не показываются, например новая эмодзи-игра, как открыть Streak или включить уведомления о сообщениях. Сообщения, которые присылают люди, не затрагиваются.");
+        table.put("TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",
+                "Собственные наборы стикеров TikTok больше не показываются в панели стикеров в комментариях и чатах, как те, что он добавляет вам сам, так и наборы из магазина стикеров. Наборы, которые вы создали, остаются.");
         table.put("TikTok's own value",
                 "Собственное значение TikTok");
         table.put("TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",

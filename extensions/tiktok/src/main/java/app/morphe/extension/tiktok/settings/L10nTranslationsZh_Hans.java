@@ -6605,8 +6605,6 @@ final class L10nTranslationsZh_Hans {
                 "声音无法保存。再试一次.");
         table.put("The sticker couldn't be saved. Try again.",
                 "无法保存贴纸。再试一次.");
-        table.put("The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
-                "TikTok 在评论和聊天的贴纸面板中添加的、你无法移除的贴纸集不再显示。你创建或添加的贴纸集会保留.");
         table.put("The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.",
                 "贴纸建议横幅停止在聊天中显示。你自己的贴纸仍在贴纸选择器中.");
         table.put("The story couldn't be saved. Try again.",
@@ -6721,11 +6719,11 @@ final class L10nTranslationsZh_Hans {
                 "该视频没有可保存的原声");
         table.put("This video has no sound of its own",
                 "该视频没有自己的声音");
+        table.put("This video has no sound to identify",
+                "这个视频没有可识别的声音");
     }
 
     private static void fill54(Map<String, String> table) {
-        table.put("This video has no sound to identify",
-                "这个视频没有可识别的声音");
         table.put("This video has no sound to save",
                 "该视频没有可保存的声音");
         table.put("This video is already saved",
@@ -6844,11 +6842,11 @@ final class L10nTranslationsZh_Hans {
                 "TikTok 拒绝了。已取消关注 %1$d 个.");
         table.put("TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.",
                 "TikTok 在设定的时间（有时仅两天）后删除保存用于离线观看的视频，无论观看与否。启用此功能后，它们会一直保留，直到你在 TikTok 的离线视频设置中删除它们为止。当你的手机空间不足时，TikTok 仍然可以清除观看的内容.");
+        table.put("TikTok reports additional filtered accounts. This list is incomplete.",
+                "TikTok 报告其他已过滤的账号。此列表不完整.");
     }
 
     private static void fill55(Map<String, String> table) {
-        table.put("TikTok reports additional filtered accounts. This list is incomplete.",
-                "TikTok 报告其他已过滤的账号。此列表不完整.");
         table.put("TikTok reports no more items in this list.",
                 "TikTok 报告此列表中不再有任何项目.");
         table.put("TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.",
@@ -6903,6 +6901,8 @@ final class L10nTranslationsZh_Hans {
                 "TikTok 自己的名字");
         table.put("TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.",
                 "聊天中 TikTok 自己的提示不再显示，比如新的表情游戏、如何解锁 Streak 或开启消息通知。别人发来的消息不受影响.");
+        table.put("TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",
+                "TikTok 自己的贴纸集不再显示在评论和聊天的贴纸面板中，包括它为你添加的和贴纸商店里的。你创建的贴纸集会保留.");
         table.put("TikTok's own value",
                 "TikTok 自身的值");
         table.put("TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",

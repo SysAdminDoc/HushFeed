@@ -6605,8 +6605,6 @@ final class L10nTranslationsVi {
                 "Không thể lưu âm thanh. Vui lòng thử lại.");
         table.put("The sticker couldn't be saved. Try again.",
                 "Không thể lưu nhãn dán. Vui lòng thử lại.");
-        table.put("The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
-                "Các bộ nhãn dán TikTok thêm vào bảng nhãn dán trong bình luận và tin nhắn, những bộ bạn không xóa được, sẽ không hiện nữa. Các bộ bạn đã tạo hoặc đã thêm vẫn được giữ lại.");
         table.put("The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.",
                 "Biểu ngữ gợi ý nhãn dán sẽ dừng hiển thị trong đoạn chat. Nhãn dán của riêng bạn vẫn nằm trong trình chọn nhãn dán.");
         table.put("The story couldn't be saved. Try again.",
@@ -6721,11 +6719,11 @@ final class L10nTranslationsVi {
                 "Video này không có âm thanh gốc để lưu");
         table.put("This video has no sound of its own",
                 "Video này không có âm thanh riêng");
+        table.put("This video has no sound to identify",
+                "Video này không có âm thanh để nhận diện");
     }
 
     private static void fill54(Map<String, String> table) {
-        table.put("This video has no sound to identify",
-                "Video này không có âm thanh để nhận diện");
         table.put("This video has no sound to save",
                 "Video này không có âm thanh để lưu");
         table.put("This video is already saved",
@@ -6844,11 +6842,11 @@ final class L10nTranslationsVi {
                 "TikTok đã từ chối. Đã bỏ theo dõi %1$d.");
         table.put("TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.",
                 "TikTok xóa các video đã lưu để xem ngoại tuyến sau một khoảng thời gian nhất định (thỉnh thoảng chỉ hai ngày), dù đã xem hay chưa. Khi bật tính năng này, các video sẽ được giữ lại cho đến khi bạn tự xóa chúng trong phần cài đặt Video ngoại tuyến của TikTok. TikTok vẫn có thể xóa các video đã xem khi điện thoại của bạn sắp hết dung lượng.");
+        table.put("TikTok reports additional filtered accounts. This list is incomplete.",
+                "TikTok báo cáo có thêm các tài khoản bị lọc. Danh sách này chưa đầy đủ.");
     }
 
     private static void fill55(Map<String, String> table) {
-        table.put("TikTok reports additional filtered accounts. This list is incomplete.",
-                "TikTok báo cáo có thêm các tài khoản bị lọc. Danh sách này chưa đầy đủ.");
         table.put("TikTok reports no more items in this list.",
                 "TikTok báo cáo không còn mục nào khác trong danh sách này.");
         table.put("TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.",
@@ -6903,6 +6901,8 @@ final class L10nTranslationsVi {
                 "Tên gốc của TikTok");
         table.put("TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.",
                 "Các ghi chú riêng của TikTok trong cuộc trò chuyện sẽ ẩn đi, như trò chơi emoji mới, cách mở khóa Streak hoặc bật thông báo tin nhắn. Tin nhắn mọi người gửi không bị ảnh hưởng.");
+        table.put("TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",
+                "Các bộ nhãn dán của chính TikTok sẽ không hiện nữa trong bảng nhãn dán ở bình luận và tin nhắn, cả những bộ TikTok thêm cho bạn lẫn những bộ từ cửa hàng nhãn dán. Các bộ bạn đã tạo vẫn được giữ lại.");
         table.put("TikTok's own value",
                 "Giá trị gốc của TikTok");
         table.put("TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",

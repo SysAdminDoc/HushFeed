@@ -7142,8 +7142,6 @@ final class L10nTranslationsAr {
                 "تعذر حفظ الصوت. حاول مرة أخرى.");
         table.put("The sticker couldn't be saved. Try again.",
                 "تعذر حفظ الملصق. حاول مرة أخرى.");
-        table.put("The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
-                "تتوقف مجموعات الملصقات التي يضيفها TikTok إلى لوحة الملصقات في التعليقات والدردشات، وهي التي لا يمكنك إزالتها، عن الظهور. تبقى المجموعات التي أنشأتها أو أضفتها.");
         table.put("The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.",
                 "يتوقف شريط اقتراحات الملصقات عن الظهور في المحادثة. ملصقاتك الخاصة تبقى في منتقي الملصقات.");
         table.put("The story couldn't be saved. Try again.",
@@ -7218,11 +7216,11 @@ final class L10nTranslationsAr {
                 "هذا السطر يبدأ قاعدة ولا يكملها: %1$s. اكتب عبارتين كـ \"a\" & \"b\" لكلتيهما، أو \"a\" !& \"b\" للأولى بدون الثانية.");
         table.put("This list is too long to preview here. Saving still follows the usual limit.",
                 "هذه القائمة طويلة جدًا لمعاينتها هنا. الحفظ ما زال يلتزم بالحد المعتاد.");
+        table.put("This list isn't available on this TikTok build.",
+                "هذه القائمة غير متاحة في هذا الإصدار من TikTok.");
     }
 
     private static void fill58(Map<String, String> table) {
-        table.put("This list isn't available on this TikTok build.",
-                "هذه القائمة غير متاحة في هذا الإصدار من TikTok.");
         table.put("This original sound isn't on YouTube Music",
                 "هذا الصوت الأصلي ليس على YouTube Music");
         table.put("This page is already at its defaults",
@@ -7341,11 +7339,11 @@ final class L10nTranslationsAr {
                 "يتيح لك TikTok اختيار جودة LIVE في بعض الغرف فقط. يضيف هذا خيار جودة الفيديو إلى القائمة في معظم الغرف الأخرى، وتفتح الغرفة التالية بالجودة التي اخترتها آخر مرة.");
         table.put("TikTok may have taken it. Delivery isn't confirmed.",
                 "ربما استلمها TikTok. التسليم غير مؤكد.");
+        table.put("TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today.",
+                "ربما استلم TikTok هذه الرسالة. لم يتم تأكيد التسليم، لذا لن تتم إعادة المحاولة اليوم.");
     }
 
     private static void fill59(Map<String, String> table) {
-        table.put("TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today.",
-                "ربما استلم TikTok هذه الرسالة. لم يتم تأكيد التسليم، لذا لن تتم إعادة المحاولة اليوم.");
         table.put("TikTok needs the microphone permission for speech recognition. Allow it in Android's app settings, then open the LIVE again.",
                 "يحتاج TikTok إلى إذن الميكروفون للتعرّف على الكلام. اسمح به من إعدادات التطبيقات في Android، ثم افتح LIVE مجددًا.");
         table.put("TikTok opens a Share to sheet a few seconds after it saves a video. This stops it. The share button and the saved notice stay as they are.",
@@ -7440,6 +7438,8 @@ final class L10nTranslationsAr {
                 "اسم TikTok الأصلي");
         table.put("TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.",
                 "تتوقف ملاحظات TikTok الخاصة في الدردشة عن الظهور، مثل لعبة إيموجي جديدة أو كيفية فتح Streak أو تشغيل إشعارات الرسائل. لا تتأثر الرسائل التي يرسلها الأشخاص.");
+        table.put("TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",
+                "تتوقف مجموعات ملصقات TikTok الخاصة عن الظهور في لوحة الملصقات في التعليقات والدردشات، سواء التي يضيفها لك أو التي من متجر الملصقات. تبقى المجموعات التي أنشأتها.");
         table.put("TikTok's own value",
                 "قيمة TikTok الافتراضية");
         table.put("TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",

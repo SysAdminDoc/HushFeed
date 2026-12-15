@@ -3975,7 +3975,7 @@ Hide the email prompt	ซ่อนข้อความชวนรับอี�
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	แบนเนอร์ด้านบนของกล่องขาเข้าที่ชวนให้คุณสมัครรับอีเมลเกี่ยวกับบัญชีจะไม่แสดงอีก และไม่กลับมาหลังผ่านไปไม่กี่วัน
 # context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
 Hide TikTok's sticker sets	ซ่อนชุดสติกเกอร์ของ TikTok
-The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	ชุดสติกเกอร์ที่ TikTok เพิ่มไว้ในแผงสติกเกอร์ของความคิดเห็นและแชท ซึ่งคุณลบไม่ได้ จะไม่แสดงอีก ส่วนชุดที่คุณสร้างหรือเพิ่มไว้ยังอยู่เหมือนเดิม
+TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.	ชุดสติกเกอร์ของ TikTok เองจะไม่แสดงในแผงสติกเกอร์ของความคิดเห็นและแชทอีก ทั้งชุดที่ TikTok เพิ่มให้และชุดจากร้านสติกเกอร์ ส่วนชุดที่คุณสร้างเองยังอยู่เหมือนเดิม
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	ซ่อนหน้าสร้างสตอรี่
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry

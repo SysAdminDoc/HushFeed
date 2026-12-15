@@ -6605,8 +6605,6 @@ final class L10nTranslationsPt_rBR {
                 "Não foi possível salvar o som. Tente de novo.");
         table.put("The sticker couldn't be saved. Try again.",
                 "Não foi possível salvar o sticker. Tente de novo.");
-        table.put("The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.",
-                "Os pacotes de figurinhas que o TikTok coloca no painel de figurinhas dos comentários e das conversas, os que você não consegue remover, deixam de aparecer. Os pacotes que você criou ou adicionou continuam.");
         table.put("The sticker suggestion banner stops showing in a chat. Your own stickers are still in the sticker picker.",
                 "O banner de sugestões de figurinhas deixa de aparecer em um chat. Suas próprias figurinhas continuam no seletor de figurinhas.");
         table.put("The story couldn't be saved. Try again.",
@@ -6721,11 +6719,11 @@ final class L10nTranslationsPt_rBR {
                 "Este vídeo não tem som original para salvar");
         table.put("This video has no sound of its own",
                 "Este vídeo não tem som próprio");
+        table.put("This video has no sound to identify",
+                "Este vídeo não tem som para identificar");
     }
 
     private static void fill54(Map<String, String> table) {
-        table.put("This video has no sound to identify",
-                "Este vídeo não tem som para identificar");
         table.put("This video has no sound to save",
                 "Este vídeo não tem som para salvar");
         table.put("This video is already saved",
@@ -6844,11 +6842,11 @@ final class L10nTranslationsPt_rBR {
                 "O TikTok recusou. Deixou de seguir %1$d.");
         table.put("TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.",
                 "O TikTok remove os vídeos salvos para ver off-line depois de um tempo, às vezes só dois dias, tenham sido assistidos ou não. Com isso ligado, eles ficam até você apagá-los nas configurações de vídeos off-line do TikTok. O TikTok ainda pode limpar os já assistidos quando o celular está com pouco espaço.");
+        table.put("TikTok reports additional filtered accounts. This list is incomplete.",
+                "O TikTok informa mais contas filtradas. Esta lista está incompleta.");
     }
 
     private static void fill55(Map<String, String> table) {
-        table.put("TikTok reports additional filtered accounts. This list is incomplete.",
-                "O TikTok informa mais contas filtradas. Esta lista está incompleta.");
         table.put("TikTok reports no more items in this list.",
                 "O TikTok informa que não há mais itens nesta lista.");
         table.put("TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.",
@@ -6903,6 +6901,8 @@ final class L10nTranslationsPt_rBR {
                 "O nome do próprio TikTok");
         table.put("TikTok's own notes in a chat stop showing, like a new emoji game, how to unlock a Streak or turning on message notifications. Messages people send aren't touched.",
                 "As notas do próprio TikTok em um chat deixam de aparecer, como um novo jogo de emoji, como desbloquear um Streak ou ativar as notificações de mensagens. As mensagens que as pessoas enviam não são afetadas.");
+        table.put("TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",
+                "Os pacotes de figurinhas do próprio TikTok deixam de aparecer no painel de figurinhas dos comentários e das conversas, os que ele coloca para você e os da loja de figurinhas. Os pacotes que você criou continuam.");
         table.put("TikTok's own value",
                 "Valor do próprio TikTok");
         table.put("TikTok's server picks the qualities a game LIVE can stream in, and some phones get fewer than they can handle. While you set up a LIVE, this tells the LIVE server you have a Galaxy S25 Ultra. Sign-in and everything else still see your real phone. A quality your phone can't keep up with may stutter.",

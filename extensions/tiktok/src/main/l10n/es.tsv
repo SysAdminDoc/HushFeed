@@ -3972,7 +3972,7 @@ Hide the email prompt	Ocultar la sugerencia de correo
 The banner at the top of the Inbox that asks you to subscribe to emails about your account stops showing, and doesn't come back after a few days.	El banner de la parte superior de la bandeja de entrada que te pide suscribirte a correos sobre tu cuenta deja de mostrarse y no vuelve a los pocos días.
 # context: Comments: hide the sticker sets TikTok itself puts in the sticker panel of comments and chats, which can't be removed there (#640)
 Hide TikTok's sticker sets	Ocultar los packs de stickers de TikTok
-The sticker sets TikTok adds to the sticker panel in comments and chats, the ones you can't remove, stop showing. Sets you made or added stay.	Los packs de stickers que TikTok añade al panel de stickers en comentarios y chats, los que no puedes quitar, dejan de mostrarse. Los packs que creaste o añadiste se quedan.
+TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.	Los packs de stickers propios de TikTok dejan de mostrarse en el panel de stickers de comentarios y chats, los que añade por ti y los de su tienda de stickers. Los packs que creaste se quedan.
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	Ocultar la página Crear una historia
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry

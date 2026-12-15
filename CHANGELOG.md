@@ -42,6 +42,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * Hushfeed moves to TikTok 48.2.3, and only that one. 48.2.1 isn't supported anymore. Get the 48.2.3 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
+* `Pick videos to save from profile grids` takes up to 5,000 posts in one run now, where it stopped at 50. `Pick all` picks that many of the posts TikTok has loaded, so scroll down to load more before you tap it again. Picking stories or drama episodes still stops at 50. pbzin sent it in a pull request (#702).
 * `Hide playable games` also hides videos that link to a TikTok Minis game, the ones with a game's icon and name over the caption. Marking them Not interested didn't stop them (#697).
 * A long LIVE recording with the `Screen` source no longer stops at the 2 GB size limit either. It goes on in a new video while the LIVE is still on screen, the way `Stream only` does, and Android doesn't ask to record the screen again in between (#526).
 * With `Override SIM details` on, the `IMAGE LOADS` part of the diagnostic report shows what TikTok's image loader saw once a picture fails or gets canceled, even with `Log diagnostics` off. That's where each picture server's address came from and what the server answered, and the heading says why it's there (#415).

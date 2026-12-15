@@ -218,7 +218,7 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(context, "Pick videos to save from profile grids",
                     L10n.f(context, "Puts a circle on each video in a profile, Liked or Favorites "
                             + "grid. Pick up to %1$s, then tap Save to save them one after another, "
-                            + "with a count and Cancel.", String.valueOf(GridPicker.MAX_PICKED)),
+                            + "with a count and Cancel.", String.valueOf(GridPicker.MAX_PROFILE_PICKED)),
                     Settings.PICK_GRID_VIDEOS));
             addPreference(new TogglePreference(context, "Delete your picked posts",
                     "Adds a trash button to the picking bar while every picked post is your own. It counts "

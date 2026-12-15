@@ -48,7 +48,7 @@ import org.robolectric.shadows.ShadowToast;
 /**
  * Picking posts on a profile grid (#27): a recycled cell answers for the post it shows now and
  * never for one it showed before, picks are kept by post and survive scrolling, a story or an ad
- * gets no circle, the run takes at most {@link GridPicker#MAX_PICKED}, Save hands the picks over
+ * gets no circle, the run takes at most {@link GridPicker#MAX_PROFILE_PICKED}, Save hands the picks over
  * in the order picked, and off or paused the cell is TikTok's as it was.
  */
 @RunWith(RobolectricTestRunner.class)
@@ -232,18 +232,21 @@ public class GridPickerTest {
         assertTrue("the pick made before stays", GridPicker.isPicked("v"));
     }
 
+    /** PR #702: a profile grid's run goes past the other pickers' 50, up to its own cap. */
     @Test public void aRunTakesAtMostTheCap() {
+        assertEquals(5000, GridPicker.MAX_PROFILE_PICKED);
         FrameLayout cell = cell();
-        for (int index = 0; index < GridPicker.MAX_PICKED; index++) {
+        for (int index = 0; index < GridPicker.MAX_PROFILE_PICKED; index++) {
             GridPicker.bind(cell, new Post("p" + index));
             circle(cell).performClick();
         }
-        assertEquals(GridPicker.MAX_PICKED, GridPicker.pickedCount());
+        assertTrue("the 51st pick was refused", GridPicker.isPicked("p" + GridPicker.MAX_PICKED));
+        assertEquals(GridPicker.MAX_PROFILE_PICKED, GridPicker.pickedCount());
         GridPicker.bind(cell, new Post("one too many"));
         cover(cell).performClick();
         assertFalse(GridPicker.isPicked("one too many"));
-        assertEquals(GridPicker.MAX_PICKED, GridPicker.pickedCount());
-        assertEquals("You can pick up to 50 at a time", ShadowToast.getTextOfLatestToast());
+        assertEquals(GridPicker.MAX_PROFILE_PICKED, GridPicker.pickedCount());
+        assertEquals("You can pick up to 5000 at a time", ShadowToast.getTextOfLatestToast());
     }
 
     @Test public void saveHandsThePicksOverInTheOrderPickedAndGivesTheGridBack() {
@@ -487,15 +490,15 @@ public class GridPickerTest {
 
     @Test public void pickAllStopsAtTheCapAndSaysHowToGetTheRest() {
         Settings.CHECK_SAVED_VIDEOS.save(false);
-        RecyclerView list = list((Object[]) posts(0, 53));
+        RecyclerView list = list((Object[]) posts(0, GridPicker.MAX_PROFILE_PICKED + 3));
         FrameLayout cell = cellIn(list);
         GridPicker.bind(cell, list.data.get(0));
         circle(cell).performClick();
         barText("Pick all").performClick();
-        assertEquals(GridPicker.MAX_PICKED, GridPicker.pickedCount());
-        assertTrue(GridPicker.isPicked("p49"));
-        assertFalse(GridPicker.isPicked("p50"));
-        assertEquals("Picked 50. Save, then tap Pick all for more.",
+        assertEquals(GridPicker.MAX_PROFILE_PICKED, GridPicker.pickedCount());
+        assertTrue(GridPicker.isPicked("p4999"));
+        assertFalse(GridPicker.isPicked("p5000"));
+        assertEquals("Picked 5000. Save, then tap Pick all for more.",
                 ShadowToast.getTextOfLatestToast());
     }
 

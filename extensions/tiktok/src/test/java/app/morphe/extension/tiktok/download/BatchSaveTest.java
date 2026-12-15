@@ -172,6 +172,42 @@ public class BatchSaveTest {
         assertFalse("nothing to start", BatchSave.start(context, new ArrayList<>()));
     }
 
+    /** PR #702: a run picked on a profile grid keeps every post up to its own cap, past the others' 50. */
+    @Test public void aGridRunKeepsMoreThanFiftyPosts() throws Exception {
+        List<Object> many = new ArrayList<>();
+        for (int index = 0; index < GridPicker.MAX_PICKED + 10; index++) many.add("grid-" + index);
+        List<Object> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+        CountDownLatch done = new CountDownLatch(many.size());
+        BatchSave.saverForTests = (app, post, last) -> {
+            seen.add(post);
+            done.countDown();
+            return BatchSave.Result.SAVED;
+        };
+        assertTrue(BatchSave.startGrid(context, new ArrayList<>(many), false));
+        assertTrue("the grid run stopped at " + seen.size(), done.await(10, TimeUnit.SECONDS));
+        SaveRecordsFixtures.drain();
+        assertEquals(many, seen);
+        assertEquals("Saved 60 videos", said());
+    }
+
+    /** The other pickers (stories, episodes) still save at most 50 in one run. */
+    @Test public void anotherPickersRunStillStopsAtFifty() throws Exception {
+        List<Object> many = new ArrayList<>();
+        for (int index = 0; index < GridPicker.MAX_PICKED + 10; index++) many.add("story-" + index);
+        List<Object> seen = new java.util.concurrent.CopyOnWriteArrayList<>();
+        CountDownLatch done = new CountDownLatch(GridPicker.MAX_PICKED);
+        BatchSave.saverForTests = (app, post, last) -> {
+            seen.add(post);
+            done.countDown();
+            return BatchSave.Result.SAVED;
+        };
+        assertTrue(BatchSave.start(context, new ArrayList<>(many)));
+        assertTrue(done.await(10, TimeUnit.SECONDS));
+        SaveRecordsFixtures.drain();
+        assertEquals("Saved 50 videos", said());
+        assertEquals(many.subList(0, GridPicker.MAX_PICKED), seen);
+    }
+
     @Test public void aRunCutOffByTikTokClosingIsNamedWithoutItsAlreadySavedVideos() throws Exception {
         CountDownLatch hold = new CountDownLatch(1);
         holds.add(hold);

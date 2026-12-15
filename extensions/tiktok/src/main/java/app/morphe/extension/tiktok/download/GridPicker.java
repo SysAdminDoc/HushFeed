@@ -58,7 +58,7 @@ import java.util.WeakHashMap;
  * with Pick all, Save and Cancel. Save hands the picked posts to {@link BatchSave} as one run,
  * with the running count and Cancel of {@link SaveProgress}. Pick all takes every post the list
  * has loaded (see {@link #pickAll}), so a whole Liked, Favorites or Reposts list saves in runs of
- * {@link #MAX_PICKED}, each one picking up where the last stopped. With Delete your picked posts
+ * {@link #MAX_PROFILE_PICKED}, each one picking up where the last stopped. With Delete your picked posts
  * on, the bar also offers Delete while every picked post is your own ({@link PostDelete}).
  * TikTok's own tap and long press on a cell are
  * never replaced: the circle and the cover are views of ours laid over the cell, and they go
@@ -67,8 +67,14 @@ import java.util.WeakHashMap;
  * <p>Main thread only: binds and taps both arrive there.
  */
 public final class GridPicker {
-    /** The most posts one run takes, so a long grid can't queue an unbounded save. */
+    /** The most posts one run of the other pickers takes (stories, episodes). */
     public static final int MAX_PICKED = 50;
+    /**
+     * The most posts one run from a profile, Liked, Favorites or Reposts grid takes (PR #702 by
+     * pbzin). The posts are TikTok's own loaded rows, saved one after another, so the cap only
+     * keeps a run from being unbounded.
+     */
+    public static final int MAX_PROFILE_PICKED = 5000;
     static final String CIRCLE_TAG = "hushfeed_grid_pick";
     static final String COVER_TAG = "hushfeed_grid_pick_cover";
     static final String BAR_TAG = "hushfeed_grid_pick_bar";
@@ -261,9 +267,9 @@ public final class GridPicker {
             lastCell = new WeakReference<>(cell);
             if (PICKED.containsKey(id)) {
                 PICKED.remove(id);
-            } else if (PICKED.size() >= MAX_PICKED) {
+            } else if (PICKED.size() >= MAX_PROFILE_PICKED) {
                 Utils.showToastShort(L10n.f(cell.getContext(), "You can pick up to %1$s at a time",
-                        String.valueOf(MAX_PICKED)));
+                        String.valueOf(MAX_PROFILE_PICKED)));
                 return;
             } else {
                 PICKED.put(id, item);
@@ -339,13 +345,13 @@ public final class GridPicker {
             if (joins != null) joins.add(joinPhotos);
             return;
         }
-        BatchSave.start(context, posts, joinPhotos);
+        BatchSave.startGrid(context, posts, joinPhotos);
     }
 
     /**
      * Pick all on the bar: every post the list has loaded, in the list's order, leaving out what
      * is picked already and, with Check for already-saved videos on, the videos saved here before.
-     * Picking stops at {@link #MAX_PICKED}, so a long list saves in runs: save these, and the next
+     * Picking stops at {@link #MAX_PROFILE_PICKED}, so a long list saves in runs: save these, and the next
      * Pick all starts where this run ended. Only posts TikTok has loaded are picked, from the
      * adapter's own list, so nothing is requested from TikTok's servers; scrolling down loads more.
      */
@@ -363,7 +369,7 @@ public final class GridPicker {
                 String id = pickableId(post);
                 if (id == null || PICKED.containsKey(id)) continue;
                 if (skipSaved && SavedVideoArchive.isSaved(id)) continue;
-                if (PICKED.size() >= MAX_PICKED) {
+                if (PICKED.size() >= MAX_PROFILE_PICKED) {
                     full = true;
                     break;
                 }
@@ -375,7 +381,7 @@ public final class GridPicker {
             if (full) {
                 Utils.showToastLong(L10n.f(cell.getContext(),
                         "Picked %1$s. Save, then tap Pick all for more.",
-                        String.valueOf(MAX_PICKED)));
+                        String.valueOf(MAX_PROFILE_PICKED)));
             } else if (added == 0) {
                 Utils.showToastLong(L10n.t(cell.getContext(),
                         "All loaded items are picked or saved. Scroll for more."));

@@ -122,7 +122,17 @@ final class BatchSave {
         return Collections.unmodifiableList(items);
     }
 
+    /** A run picked in a profile, Liked, Favorites or Reposts grid, which takes up to {@link GridPicker#MAX_PROFILE_PICKED}. */
+    static boolean startGrid(Context context, List<Object> posts, boolean joinPhotos) {
+        return start(context, posts, false, joinPhotos, GridPicker.MAX_PROFILE_PICKED);
+    }
+
     private static boolean start(Context context, List<Object> posts, boolean stories, boolean joinPhotos) {
+        return start(context, posts, stories, joinPhotos, GridPicker.MAX_PICKED);
+    }
+
+    private static boolean start(Context context, List<Object> posts, boolean stories, boolean joinPhotos,
+            int maxPosts) {
         if (context == null || posts == null || posts.isEmpty()) return false;
         if (android.os.Build.VERSION.SDK_INT < 29
                 && context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -132,7 +142,7 @@ final class BatchSave {
         }
         // List.copyOf is API 30; the payload's floor is 23.
         List<Object> picked = Collections.unmodifiableList(
-                new ArrayList<>(posts.subList(0, Math.min(posts.size(), GridPicker.MAX_PICKED))));
+                new ArrayList<>(posts.subList(0, Math.min(posts.size(), maxPosts))));
         List<Object> snapshot = joinPhotos && !stories ? joined(picked) : picked;
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         Saver saver = saverForTests != null ? saverForTests

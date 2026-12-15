@@ -285,7 +285,7 @@ public class GridSearchTest {
         assertTrue(GridSearch.searchable(liked));
         assertTrue(GridSearch.searchable(favorites));
         assertTrue(GridSearch.searchable(favoriteVideos));
-        assertTrue("a collection's folder takes no search (#672)", GridSearch.searchable(collection));
+        assertTrue("a collection's folder takes a search (#672)", GridSearch.searchable(collection));
         assertFalse(GridSearch.searchable(posts));
         assertFalse(GridSearch.searchable(sound));
         assertFalse("a tab that never came in", GridSearch.searchable(new Object()));
@@ -314,6 +314,39 @@ public class GridSearchTest {
 
             GridSearch.search(folder, "");
             assertEquals("fecba", ids(folder.mmItems));
+        }
+    }
+
+    /**
+     * A collection on 48.2.3 (#672): its rows wrap their video and its header row wraps none. A
+     * search reads each row's video, keeps the header above the results and counts videos only.
+     */
+    @Test public void aCollectionsRowsAreSearchedByTheirVideosAndItsHeaderStays() {
+        Settings.GRID_SEARCH.save(true);
+        Settings.COLLECTION_GRID_SORT.save("newest");
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            GridSortTest.GridAdapter folder = gridOnScreen(controller.get(), GridSort.TAB_POSTS);
+            List<Object> model = new ArrayList<>();
+            model.add(new GridSortTest.Row(null, 1, "H"));
+            for (Aweme video : library()) model.add(new GridSortTest.Row(video, 0, video.toString()));
+            folder.mmItems = GridSort.collectionData(folder, model);
+            idle(0);
+            assertEquals("Hfedcba", ids(folder.mmItems));
+            TextView count = new TextView(controller.get());
+
+            GridSearch.search(folder, "cat");
+            assertEquals("the header, then the rows whose videos match", "Hdcba", ids(folder.mmItems));
+            GridSearch.showCount(count, folder);
+            assertEquals("4 of 6", String.valueOf(count.getText()));
+            assertEquals("the collection's list is left whole", "Habcdef", ids(model));
+
+            GridSearch.search(folder, "dog");
+            assertEquals("H", ids(folder.mmItems));
+            GridSearch.showCount(count, folder);
+            assertEquals("No videos match", String.valueOf(count.getText()));
+
+            GridSearch.search(folder, "");
+            assertEquals("Hfedcba", ids(folder.mmItems));
         }
     }
 

@@ -5,23 +5,27 @@
 package app.morphe.patches.tiktok.interaction.searchautoplay
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.guardAtEntry
+import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructionsWithLabels
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
+private const val PATCH = "Stop search autoplay"
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/search/SearchAutoplay;"
-
-/** The provider behind the Videos tab's grid of results. */
-internal const val SEARCH_VIDEO_GRID_PROVIDER =
-    "Lcom/ss/android/ugc/aweme/search/pages/result/autoplay/core/model/dataproviders/VerticalScrollDoubleColumnProvider;"
 
 /**
  * The search results list's autoplay check, which picks the visible result to play and starts
@@ -38,31 +42,90 @@ internal object SearchAutoplayCheckFingerprint : Fingerprint(
 )
 
 /**
- * The Videos tab's grid doesn't go through that check. Its own provider works out the tiles on
- * screen as the grid scrolls and hands them to the player here (#669). The class keeps its name
- * on every build, and this is its one method that passes its argument on to the superclass's
- * method of the same name; the lifecycle callbacks beside it take one object too and pass
- * nothing on. It already returns without handing anything over while the provider's own hold
- * flag is set, so returning at entry is a state TikTok handles: the tiles stay on their covers.
+ * The search player's controller, where every request to play a result lands (#669). The
+ * Videos tab's grid sends its tiles here as it scrolls, its first tile comes here straight
+ * from the page when the results load, and the Top tab's list and the search music player
+ * send theirs here too. It sorts what it gets by type (0GaW.LIZ on 48.2.3): a play request
+ * carries the results to start, and the rest pause, resume or track what's on screen. It's
+ * the one method that asks TikTok's own autoplay gates `isEnable()` and drives the player's
+ * `pause()` and `resume()`. When a gate says no, TikTok pauses the player in place of playing,
+ * so a pause is a state the player already handles.
  */
-internal object SearchVideoGridAutoplayFingerprint : Fingerprint(
-    definingClass = SEARCH_VIDEO_GRID_PROVIDER,
-    accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
+internal object SearchPlayerControllerFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("L"),
     custom = { method, _ ->
-        method.implementation?.instructions?.any { instruction ->
-            instruction.opcode == Opcode.INVOKE_SUPER &&
-                ((instruction as ReferenceInstruction).reference as MethodReference).let {
-                    it.name == method.name && it.returnType == "V" && it.parameterTypes.size == 1
-                }
-        } == true
+        val instructions = method.implementation?.instructions
+        instructions != null && instructions.firstOrNull()?.opcode == Opcode.INSTANCE_OF &&
+            instructions.mapNotNull { instruction ->
+                ((instruction as? ReferenceInstruction)?.reference as? MethodReference)
+                    ?.takeIf { instruction.opcode == Opcode.INVOKE_INTERFACE && it.parameterTypes.isEmpty() }
+                    ?.let { it.name + it.returnType }
+            }.toSet().containsAll(listOf("isEnableZ", "pauseV", "resumeV"))
     },
 )
 
+/**
+ * What the hold needs from the controller: the play request's type (the first one the
+ * controller tests for), the field holding the player, and the player's `pause()`.
+ */
+internal class SearchPlayHold(val playRequest: String, val player: String, val pause: String) {
+    companion object {
+        fun of(controller: Method): SearchPlayHold {
+            val instructions = controller.implementation?.instructions?.toList()
+                ?: throw PatchException("$PATCH: the search player's controller has no code")
+            val playRequest = (instructions.first().takeIf { it.opcode == Opcode.INSTANCE_OF } as? ReferenceInstruction)
+                ?.let { (it.reference as TypeReference).type }
+                ?: throw PatchException("$PATCH: the search player's controller no longer starts by testing the request's type")
+            val pause = instructions.firstNotNullOfOrNull { instruction ->
+                ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.takeIf {
+                    instruction.opcode == Opcode.INVOKE_INTERFACE && it.name == "pause" && it.parameterTypes.isEmpty() && it.returnType == "V"
+                }
+            } ?: throw PatchException("$PATCH: the search player's controller no longer pauses the player")
+            val player = instructions.firstNotNullOfOrNull { instruction ->
+                ((instruction as? ReferenceInstruction)?.reference as? FieldReference)?.takeIf {
+                    instruction.opcode == Opcode.IGET_OBJECT && it.definingClass == controller.definingClass && it.type == pause.definingClass
+                }
+            } ?: throw PatchException("$PATCH: the search player's controller keeps no player of the type it pauses")
+            return SearchPlayHold(
+                playRequest = playRequest,
+                player = "${player.definingClass}->${player.name}:${player.type}",
+                pause = "${pause.definingClass}->pause()V",
+            )
+        }
+    }
+}
+
+/**
+ * While the switch is on, a play request pauses the player and goes no further. TikTok's own
+ * gate pauses and then keeps the request to play once the gate opens; the hold keeps nothing,
+ * so the player has no current result and nothing pending, and the resume requests that follow
+ * find nothing to start. Every other request runs as it always did.
+ */
+internal fun MutableMethod.holdSearchPlayRequests(hold: SearchPlayHold) {
+    requireLocals(PATCH, 1)
+    addInstructionsWithLabels(
+        0,
+        """
+            invoke-static {}, $EXTENSION->shouldSkip()Z
+            move-result v0
+            if-eqz v0, :morphe_search_play_through
+            instance-of v0, p1, ${hold.playRequest}
+            if-eqz v0, :morphe_search_play_through
+            iget-object v0, p0, ${hold.player}
+            if-eqz v0, :morphe_search_play_held
+            invoke-interface {v0}, ${hold.pause}
+            :morphe_search_play_held
+            return-void
+            :morphe_search_play_through
+            nop
+        """,
+    )
+}
+
 @Suppress("unused")
 val stopSearchAutoplayPatch = bytecodePatch(
-    name = "Stop search autoplay",
+    name = PATCH,
     description = "Stops videos in search results from playing by themselves. Each one shows " +
         "its cover until you open it, so searching stays quiet. Starts off. Turn it on in " +
         "Hushfeed settings > App.",
@@ -78,14 +141,11 @@ val stopSearchAutoplayPatch = bytecodePatch(
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableSearchAutoplay()V",
         )
         check.guardAtEntry(
-            "Stop search autoplay",
+            PATCH,
             "invoke-static {}, $EXTENSION->shouldSkip()Z",
             "return-void",
         )
-        SearchVideoGridAutoplayFingerprint.method.guardAtEntry(
-            "Stop search autoplay",
-            "invoke-static {}, $EXTENSION->shouldSkip()Z",
-            "return-void",
-        )
+        val controller = SearchPlayerControllerFingerprint.method
+        controller.holdSearchPlayRequests(SearchPlayHold.of(controller))
     }
 }

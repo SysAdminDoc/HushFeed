@@ -14,9 +14,10 @@ public final class SearchAutoplay {
     }
 
     /**
-     * True while the search list's autoplay check, and the Videos tab's grid handing its tiles to
-     * the player, should do nothing. A video opened from the results plays in its own player,
-     * which this doesn't reach. Paused, the switch answers off.
+     * True while the search list's autoplay check should do nothing and the search player's
+     * controller should pause in place of playing a result, on every tab the Videos grid
+     * included. A video opened from the results plays in its own player, which this doesn't
+     * reach. Paused, the switch answers off.
      */
     public static boolean shouldSkip() {
         return SettingsStatus.searchAutoplayEnabled && Settings.STOP_SEARCH_AUTOPLAY.get();

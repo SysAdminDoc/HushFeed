@@ -116,6 +116,7 @@ Every Hushfeed release, newest first.
 * **Tooling:** `verify-all-patches.ps1` names each patch that failed and the first line of its error again. The desktop patcher writes failures in a new shape, so the script had been printing "unknown patch" with an empty reason.
 * **Tooling:** the retarget's view name pass maps a view that only a layout file names, by finding the same element in both builds' layouts. Before, those names stayed at the old build's ids, and six of them were wrong on 48.2.3.
 * **Tooling:** the saved video mark, grid picker and seen video tests don't time out on a fresh test run anymore. The first database open in a test JVM unpacks Robolectric's native SQLite, which took 12 seconds on Windows, so those tests load it before any timed wait, and the saved video mark test runs its reads itself.
+* **Tooling:** the device audit's catalog has entries for the five TikTok patches it was missing (`Fix notifications on OPPO, OnePlus and realme`, `Group likes per comment`, `Hide TikTok's sticker sets`, `Split activity list` and `Turn profiles and comment pictures on tablets`), and its two report checks look for TikTok 48.2.3. `run-audit.ps1 -Validate` no longer asks for an entry for TikTok Lite's `Dark mode`, which a TikTok audit can't run, and it knows the Hushfeed language setting.
 
 ## 0.88.0 (2026-12-12)
 

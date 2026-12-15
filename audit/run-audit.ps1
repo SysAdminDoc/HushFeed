@@ -160,7 +160,11 @@ if ($Validate) {
     $entries = $allCatalogEntries
     $patchList = Get-Content -LiteralPath (Join-Path $root 'patches-list.json') -Raw | ConvertFrom-Json
     . (Join-Path $root 'scripts/patch-target.ps1')
-    $declared = @($patchList.patches | ForEach-Object { [string]$_.name })
+    # The audit drives one app, so a patch declared only for another (TikTok Lite's Dark mode)
+    # has nothing to check here and needs no entry.
+    $declared = @($patchList.patches | Where-Object {
+            -not $_.compatiblePackages -or @($_.compatiblePackages.PSObject.Properties.Name) -contains $script:package
+        } | ForEach-Object { [string]$_.name })
     $targetVersions = @((Get-PatchTarget -PatchList $patchList).PackageVersions)
     $named = @($entries | ForEach-Object { [string]$_.name })
     foreach ($name in $declared) { if ($named -notcontains $name) { $problems.Add("no entry for the patch '$name'") } }
@@ -172,6 +176,9 @@ if ($Validate) {
     Get-ChildItem -Path (Join-Path $root 'extensions') -Recurse -Filter *.java | Where-Object { $_.FullName -match '[\\/]src[\\/]main[\\/]' } | ForEach-Object {
         foreach ($found in [regex]::Matches((Get-Content -LiteralPath $_.FullName -Raw), 'Setting\(\s*"([A-Za-z0-9_]+)"')) { [void]$keys.Add($found.Groups[1].Value) }
     }
+    # Hushfeed's language pick is stored under L10n.PICK_KEY, outside the Setting classes.
+    $l10n = Join-Path $root 'extensions/tiktok/src/main/java/app/morphe/extension/tiktok/settings/L10n.java'
+    foreach ($found in [regex]::Matches((Get-Content -LiteralPath $l10n -Raw), 'PICK_KEY\s*=\s*"([A-Za-z0-9_]+)"')) { [void]$keys.Add($found.Groups[1].Value) }
     $stepKinds = 'set', 'restart', 'open', 'swipe', 'wait', 'tap', 'longpress', 'back', 'probe', 'log', 'logNot', 'shot', 'apk', 'night', 'animations', 'theme', 'vibrations', 'record'
     $apkKinds = 'entry-empty', 'entry-absent', 'entry-present', 'manifest', 'resources', 'icon-xml', 'dex-string'
     foreach ($entry in $entries) {

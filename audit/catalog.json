@@ -4090,7 +4090,7 @@
      },
      {
       "probe": "report",
-      "expect": "target_version: 47\\.7\\.3"
+      "expect": "target_version: 48\\.2\\.3"
      }
     ],
     "auto": true
@@ -5199,6 +5199,92 @@
   "notes": "The collapse flag is read while the list container is built (constructor and onCreate), so each phase restarts first. The flag matters only when the list is longer than TikTok's cut-off; a test account with few notifications shows no View all in either state. New followers uses its own AtomicBoolean that the patch seeds the same way. No log line exists; the dex check proves the seam is there."
  },
  {
+  "name": "Group likes per comment",
+  "category": "Inbox",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/inbox/GroupActivityLikesPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/ActivityLikeBundler.java"
+  ],
+  "settings": [
+   {
+    "key": "bundle_activity_likes",
+    "default": false,
+    "type": "bool",
+    "row": "Group likes per comment"
+   }
+  ],
+  "surface": "inbox",
+  "checks": [
+   {
+    "id": "injected",
+    "what": "The patched dex carries the likes grouper and the patch registered itself. (The dex-string step shows the extension class is shipped; the registered-switch step is what shows the patch ran.)",
+    "steps": [
+     {
+      "apk": "dex-string",
+      "expect": "Lapp/morphe/extension/tiktok/inbox/ActivityLikeBundler;"
+     },
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\bbundleActivityLikes\\b"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "With bundle_activity_likes on, the Inbox's Likes list shows one row per liked comment or video with everyone who liked it counted, from the next time the list loads. What the list holds depends on the account's own likes, so the grouping is judged by hand on an account several people liked recently: turn the switch on, open Inbox > Activity > Likes, and look for one row per item."
+ },
+ {
+  "name": "Split activity list",
+  "category": "Inbox",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/inbox/SplitActivityListPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/ActivitySplit.java"
+  ],
+  "settings": [
+   {
+    "key": "split_activity_list",
+    "default": false,
+    "type": "bool",
+    "row": "Split the Activity page"
+   },
+   {
+    "key": "split_activity_likes_first",
+    "default": false,
+    "type": "bool",
+    "row": "(kept by the split page's swap button, no row)"
+   },
+   {
+    "key": "split_activity_bottom_hidden",
+    "default": false,
+    "type": "bool",
+    "row": "(kept by the split page's hide button, no row)"
+   }
+  ],
+  "surface": "inbox",
+  "checks": [
+   {
+    "id": "injected",
+    "what": "The patched dex carries the split Activity page and the patch registered itself. (The dex-string step shows the extension class is shipped; the registered-switch step is what shows the patch ran.)",
+    "steps": [
+     {
+      "apk": "dex-string",
+      "expect": "Lapp/morphe/extension/tiktok/inbox/ActivitySplit;"
+     },
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\bsplitActivityList\\b"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "With split_activity_list on, Inbox > Activity shows the newest comments on top and likes below, each scrolling on its own, with a bar that swaps them or hides the lower one (saved in split_activity_likes_first and split_activity_bottom_hidden). Picking another list from Activity still shows just that list. The page's rows depend on the account's activity, so the layout is judged by hand."
+ },
+ {
   "name": "Feature Gate Lab",
   "category": "Settings",
   "default": true,
@@ -5382,7 +5468,7 @@
       "extras": {
        "op": "stop"
       },
-      "expect": "\\\"target\\\": \\\"TikTok 47\\.7\\.3\\\"[\\s\\S]*\\\"gate_count\\\": [1-9]"
+      "expect": "\\\"target\\\": \\\"TikTok 48\\.2\\.3\\\"[\\s\\S]*\\\"gate_count\\\": [1-9]"
      }
     ],
     "auto": true
@@ -6947,6 +7033,36 @@
    }
   ],
   "notes": "A foldable is not needed: the setting 'Split comment minimum width' (320 to 1600 dp, default 600) decides what counts as wide enough and the S22's configuration width is about 360 dp, so 320 makes the phone qualify. Roadmap_Blocked.md 'Fold/reopen acceptance' keeps the true unfold/refold check, which needs a foldable. The debug line 'Split view: the window crossed the width threshold, so the feed is built again' only appears on a size change. Seen 2026-10-16 on the S22 (47.1.4): both hooks asked and answered yes at 320 dp, and the sheet still opened over the video, so the visual check belongs on a window 600 dp or wider (a tablet or foldable, or a lean tablet emulator)."
+ },
+ {
+  "name": "Turn profiles and comment pictures on tablets",
+  "category": "Interface",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/foldable/TabletRotationPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/foldable/TabletRotation.java"
+  ],
+  "settings": [],
+  "surface": "other",
+  "checks": [
+   {
+    "id": "injected",
+    "what": "The patched dex carries the tablet rotation fix and the patch registered itself. (The dex-string step shows the extension class is shipped; the registered-switch step is what shows the patch ran.)",
+    "steps": [
+     {
+      "apk": "dex-string",
+      "expect": "Lapp/morphe/extension/tiktok/foldable/TabletRotation;"
+     },
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\btabletRotation\\b"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "No settings row. TabletRotation.orientation and follow act only on a tablet where TikTok lets its main screen turn: a profile or a comment picture opened there turns with it instead of staying upright. On a phone TikTok keeps every screen upright, so the S22 can only show that the patch registered."
  },
  {
   "name": "Follow diagnostics",
@@ -10919,6 +11035,43 @@
   "notes": "Issue #156. TikTok's full sticker panel is the on-demand df_im_bootfinish module, which a patched install can't download, so patched TikTok shows its basic panel, whose Saved page has no Recently used row. The patch puts up to four of the store's newest stickers and a Recently used heading above Saved each time the page builds its rows (StickerRecents.addRow). TikTok also keeps that list in memory only and empties it the first time its sticker store is used in each process and on every account result, so the row is blank after every restart. The patch hands each new list to StickerRecents.save as a sticker goes on it (one list per account in hushfeed_sticker_recents, tied to the app version) and puts this account's list back right after the reset. The natural check is on a signed-in account: send a sticker in a comment, reopen the sticker panel and it's first under Recently used, then force-stop and reopen TikTok and it's still there. A sticker whose image links have all expired is left out."
  },
  {
+  "name": "Hide TikTok's sticker sets",
+  "category": "Comments",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/comment/HideTikTokStickerSetsPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/comment/StickerSets.java"
+  ],
+  "settings": [
+   {
+    "key": "hide_tiktok_sticker_sets",
+    "default": false,
+    "type": "bool",
+    "row": "Hide TikTok's sticker sets"
+   }
+  ],
+  "surface": "comments",
+  "checks": [
+   {
+    "id": "injected",
+    "what": "The patched dex carries the sticker set filter and the patch registered itself. (The dex-string step shows the extension class is shipped; the registered-switch step is what shows the patch ran.)",
+    "steps": [
+     {
+      "apk": "dex-string",
+      "expect": "Lapp/morphe/extension/tiktok/comment/StickerSets;"
+     },
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\bhideTikTokStickerSets\\b"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "Issue #640. StickerSets.panelSets drops the sets TikTok made (told apart by their author ids) from the sticker panel in comments and chats, store sets included, and keeps the ones the account made. Checked by hand on the S22 with TikTok 48.2.3 on 2026-12-14: with the switch on TikTok's seven sets left the panel while Emoji and the store button stayed, and they came back with it off. Opening the panel needs the comment box's sticker button, which the runner doesn't drive."
+ },
+ {
   "name": "Keep the Favorites tab",
   "category": "Settings",
   "default": true,
@@ -12883,6 +13036,36 @@
    }
   ],
   "notes": "Follower pushes and the global Turn off push notifications switch act on pushes TikTok receives, which the audit cannot trigger; turn_off_push_notifications also reroutes wake locks and the push setup (PushShutoff) and is restart-required. NotificationControls.hideMessageStreaks is a no-argument static, so the probe call action returns the setting value (call class app.morphe.extension.tiktok.inbox.NotificationControls method hideMessageStreaks) but that proves only the setting read. Natural check: with Hide new follower notifications on, a new follower produces no notification while a comment or like still does."
+ },
+ {
+  "name": "Fix notifications on OPPO, OnePlus and realme",
+  "category": "Inbox",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/inbox/OppoPushPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/inbox/OppoPush.java"
+  ],
+  "settings": [],
+  "surface": "app-start",
+  "checks": [
+   {
+    "id": "injected",
+    "what": "The patched dex carries the OPPO push answer and the patch registered itself. (The dex-string step shows the extension class is shipped; the registered-switch step is what shows the patch ran.)",
+    "steps": [
+     {
+      "apk": "dex-string",
+      "expect": "Lapp/morphe/extension/tiktok/inbox/OppoPush;"
+     },
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\boppoPushFix\\b"
+     }
+    ],
+    "auto": true
+   }
+  ],
+  "notes": "No settings row. OppoPush.skipOppoPush answers TikTok's OPPO push availability check and its registration, so TikTok's notifications stay on its own push route on those phones. A phone from another maker never takes that path, so on the S22 the patch can only show that it registered; the notification fix itself needs an OPPO, OnePlus or realme phone."
  },
  {
   "name": "Open external links directly",

@@ -4273,3 +4273,9 @@ Draws videos inside TikTok instead of on a layer of their own, so a video with n
 Keep the video below the top tabs	Mantener el vídeo debajo de las pestañas superiores
 # context: Playback page: summary of the switch under Fit the video to the screen (#647)
 With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.	Con Ajustar el vídeo a la pantalla activado, un vídeo del feed principal empieza debajo de las pestañas superiores de TikTok en lugar de detrás, y se hace un poco más pequeño cuando hace falta.
+# context: Privacy page: the row that deletes every Activity notification one at a time, its countdown and its running count (#622)
+Remove all notifications	Quitar todas las notificaciones
+Deletes every notification on your Activity page one after another.	Borra cada notificación de tu página de Actividad, una tras otra.
+Removing all notifications in %1$d	Quitando todas las notificaciones en %1$d
+Removing notifications in %1$d	Quitando notificaciones en %1$d
+Notifications removed: %1$d	Notificaciones quitadas: %1$d

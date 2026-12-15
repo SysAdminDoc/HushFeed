@@ -854,7 +854,7 @@ public class AccountCleanupTest {
         SettingsStatus.accountCleanupEnabled = true;
         SettingsMenuPreference privacy = privacyPage();
         List<Preference> rows = cleanupRows(privacy);
-        assertEquals(6, rows.size());
+        assertEquals(7, rows.size());
         assertEquals("Remove all reposts", rows.get(0).getTitle().toString());
         assertEquals("Removes every repost from your account one after another.", rows.get(0).getSummary().toString());
         assertEquals("Remove all likes", rows.get(1).getTitle().toString());
@@ -867,9 +867,12 @@ public class AccountCleanupTest {
         assertEquals("Deletes every comment you've posted one after another.", rows.get(3).getSummary().toString());
         assertEquals("Remove selected comments", rows.get(4).getTitle().toString());
         assertEquals("Pick comments from your comment history to delete.", rows.get(4).getSummary().toString());
-        assertEquals("Unfollow accounts that don't follow you back", rows.get(5).getTitle().toString());
+        assertEquals("Remove all notifications", rows.get(5).getTitle().toString());
+        assertEquals("Deletes every notification on your Activity page one after another.",
+                rows.get(5).getSummary().toString());
+        assertEquals("Unfollow accounts that don't follow you back", rows.get(6).getTitle().toString());
         assertEquals("Checks your followers first and says how many it found, then unfollows them one after "
-                + "another. Accounts that follow you back stay.", rows.get(5).getSummary().toString());
+                + "another. Accounts that follow you back stay.", rows.get(6).getSummary().toString());
         // The date range sits first under the heading, above the removals it applies to (#598).
         int heading = indexOf(privacy, rows.get(0)) - 2;
         assertEquals("Clean up your account", privacy.getPreference(heading).getTitle().toString());
@@ -888,7 +891,7 @@ public class AccountCleanupTest {
         AccountCleanup.servicesForTests = new FakeTikTok.Account();
         List<Runnable> later = new ArrayList<>();
         AccountCleanup.executorForTests = later::add;
-        Preference unfollow = rows.get(5);
+        Preference unfollow = rows.get(6);
         assertTrue(unfollow.getOnPreferenceClickListener().onPreferenceClick(unfollow));
         assertEquals("Checking who you follow: 0", shownText());
         assertEquals(1, later.size());
@@ -912,6 +915,57 @@ public class AccountCleanupTest {
         assertFalse("a comment TikTok took down isn't asked about",
                 account.requests.stream().anyMatch(request -> request.contains("taken-down")));
         assertEquals("every request but the first waited", account.requests.size() - 1, pauses.size());
+    }
+
+    @Test public void removeAllNotificationsDeletesEveryNotificationOnTheActivityPage() {
+        // #622: the Activity page's "All activity" list, read a page at a time and deleted one by
+        // one with TikTok's own delete, its id in the query.
+        FakeTikTok.Account account = new FakeTikTok.Account().withNotices(23, JUN_8);
+        AccountCleanup.servicesForTests = account;
+
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS);
+        assertEquals("Removing all notifications in 5", shownText());
+        countDown();
+
+        assertEquals("Done. 23 removed.", shownText());
+        assertEquals(List.of(), account.notices);
+        assertEquals("doGet /aweme/v1/notice/multi/ {group_list=[{\"count\":20,\"group\":602,\"is_mark_read\":1,"
+                + "\"max_time\":0,\"min_time\":0}], scenario=0}", account.requests.get(0));
+        assertEquals("doPost /aweme/v1/notice/del/ {} query {notice_id=n0}", account.requests.get(1));
+        assertEquals(23, account.requests.stream().filter(request -> request.startsWith("doPost ")).count());
+        assertEquals("every request but the first waited", account.requests.size() - 1, pauses.size());
+    }
+
+    @Test public void aNotificationTikTokWontDeleteIsSkippedAndTheRestGo() {
+        FakeTikTok.Account account = new FakeTikTok.Account().withNotices(23, JUN_8);
+        account.noticeDeleteAnswers.put("n1", "{\"status_code\":2001,\"status_msg\":\"can't delete\"}");
+        AccountCleanup.servicesForTests = account;
+
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS);
+        countDown();
+
+        assertEquals("Done. 22 removed, 1 skipped.", shownText());
+        assertEquals(List.of("n1"), account.notices);
+    }
+
+    @Test public void aDateRangeDeletesOnlyTheNotificationsInIt() {
+        // Older pages are asked for by the oldest time so far, past the ones a range leaves.
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withNotices(40, JUN_6 + 24 * 60);
+        AccountCleanup.servicesForTests = account;
+        Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-06");
+
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS);
+        assertEquals("Removing notifications in 5\nOnly ones older than Jun 6, 2025", shownText());
+        countDown();
+
+        assertEquals("Done. 15 removed.", shownText());
+        // n0 to n24 were made on Jun 6, from 12:24am down to midnight, so they stay. The whole
+        // first page was theirs, so the second was asked for from n19's time.
+        assertEquals(java.util.stream.IntStream.rangeClosed(0, 24).mapToObj(index -> "n" + index).toList(),
+                account.notices);
+        assertTrue(account.requests.stream().anyMatch(request -> request.startsWith("doGet ")
+                && request.contains("\"max_time\":" + (JUN_6 + 5 * 60))));
     }
 
     @Test public void aCommentOnAVideoThatsGoneIsSkippedAndTheRestAreDeleted() {
@@ -1486,7 +1540,8 @@ public class AccountCleanupTest {
             String key = row.getKey();
             if (key != null && (key.equals("action_remove_reposts") || key.equals("action_remove_likes")
                     || key.equals("action_clear_favorites") || key.equals("action_remove_comments")
-                    || key.equals("action_pick_comments") || key.equals("action_unfollow_not_following_back"))) {
+                    || key.equals("action_pick_comments") || key.equals("action_remove_notifications")
+                    || key.equals("action_unfollow_not_following_back"))) {
                 rows.add(row);
             }
         }

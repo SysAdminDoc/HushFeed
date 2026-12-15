@@ -257,13 +257,18 @@ final class FakeTikTok {
                 List<Object> headers, Object extraInfo) {
             account.log("doGet " + url + " " + query + (addCommonParam ? "" : " without the app's query"));
             if (account.dropping.getAsBoolean()) return new Call(null, Account.dropped());
+            if ("/aweme/v1/notice/multi/".equals(url)) return new Call(new RenamedResponse(account.noticeList(query)));
             return new Call(new RenamedResponse(account.commentHistory(url, query)));
         }
 
         public Call doPost(int maxLength, String url, Map<String, String> query, Map<String, String> fields,
                 List<Object> headers, Object extraInfo) {
-            account.log("doPost " + url + " " + fields);
+            account.log("doPost " + url + " " + fields + (query.isEmpty() ? "" : " query " + query));
             if (account.dropping.getAsBoolean()) return new Call(null, Account.dropped());
+            if ("/aweme/v1/notice/del/".equals(url)) {
+                if (!fields.isEmpty()) throw new AssertionError("a notice delete has no form: " + fields);
+                return new Call(new RenamedResponse(account.deleteNotice(query.get("notice_id"))));
+            }
             if ("/aweme/v1/commit/follow/user/".equals(url)) {
                 return new Call(new RenamedResponse("1".equals(fields.get("type"))
                         ? account.follow(fields) : account.unfollow(fields)));
@@ -448,6 +453,12 @@ final class FakeTikTok {
         final List<String> posts = new ArrayList<>();
         /** Your comments, newest first, as the comment history lists them. */
         final List<String> comments = new ArrayList<>();
+        /** Your Activity page's notifications, newest first, each made a minute before the one above. */
+        final List<String> notices = new ArrayList<>();
+        /** When each notification was made, by nid, in seconds. */
+        final Map<String, Long> noticeTimes = new java.util.concurrent.ConcurrentHashMap<>();
+        /** What deleting a notification answers instead of deleting it, by nid, as a JSON body. */
+        final Map<String, String> noticeDeleteAnswers = new java.util.concurrent.ConcurrentHashMap<>();
         /** The accounts you follow, by the id an unfollow names them with. */
         final List<String> following = new ArrayList<>();
         /** The follow status the unfollow answers with; 0 is the unfollow taking. */
@@ -542,6 +553,57 @@ final class FakeTikTok {
         Account withPosts(int count) {
             for (int index = 0; index < count; index++) posts.add("p" + index);
             return this;
+        }
+
+        Account withNotices(int count, long newest) {
+            for (int index = 0; index < count; index++) {
+                notices.add("n" + index);
+                noticeTimes.put("n" + index, newest - index * 60L);
+            }
+            return this;
+        }
+
+        /**
+         * The Activity page's list as notice/multi answers it: the asked-for group's notifications
+         * older than max_time (all of them for 0), a page of the size asked for, with the oldest
+         * one's time as min_time for the next page.
+         */
+        String noticeList(Map<String, String> query) {
+            if (!"0".equals(query.get("scenario"))) throw new AssertionError("scenario " + query);
+            org.json.JSONObject asked;
+            try {
+                asked = new org.json.JSONArray(query.get("group_list")).getJSONObject(0);
+            } catch (org.json.JSONException notAList) {
+                throw new AssertionError("group_list " + query.get("group_list"));
+            }
+            int group = asked.optInt("group");
+            long maxTime = asked.optLong("max_time");
+            int count = asked.optInt("count");
+            List<String> older = new ArrayList<>();
+            synchronized (notices) {
+                for (String nid : notices) {
+                    if (maxTime == 0 || noticeTimes.get(nid) < maxTime) older.add(nid);
+                }
+            }
+            List<String> shown = older.subList(0, Math.min(count, older.size()));
+            StringBuilder list = new StringBuilder();
+            long oldest = 0;
+            for (String nid : shown) {
+                if (list.length() > 0) list.append(',');
+                long time = noticeTimes.get(nid);
+                oldest = time;
+                list.append("{\"nid\":\"").append(nid).append("\",\"type\":31,\"create_time\":").append(time).append('}');
+            }
+            return "{\"status_code\":0,\"notice_lists\":[{\"group\":" + group + ",\"notice_list\":[" + list
+                    + "],\"has_more\":" + (older.size() > shown.size()) + ",\"min_time\":" + oldest
+                    + ",\"max_time\":" + maxTime + "}]}";
+        }
+
+        String deleteNotice(String nid) {
+            String answer = noticeDeleteAnswers.get(nid);
+            if (answer != null) return answer;
+            Status status = remove(notices, nid);
+            return "{\"status_code\":" + status.status_code + "}";
         }
 
         void log(String request) {

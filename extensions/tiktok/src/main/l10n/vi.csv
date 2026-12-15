@@ -3703,3 +3703,8 @@ Draw videos inside TikTok,Vẽ video ngay trong TikTok
 "Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.","Vẽ video ngay trong TikTok thay vì trên một lớp riêng, nên video không có phiên bản chuẩn (Dolby Vision, HDR10+) cũng giữ độ sáng bình thường. Việc này tốn công xử lý hơn và tốn pin hơn một chút, nên hãy tắt nếu bảng tin bị giật. Yêu cầu bật Phát định dạng SDR thay vì HDR."
 Keep the video below the top tabs,Giữ video bên dưới các tab trên cùng
 "With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.","Khi bật Hiển thị vừa vặn video trên màn hình, video trong bảng tin chính bắt đầu bên dưới các tab trên cùng của TikTok thay vì nằm sau chúng, và nhỏ lại một chút khi cần."
+Remove all notifications,Xóa tất cả thông báo
+Deletes every notification on your Activity page one after another.,Lần lượt xóa từng thông báo trên trang Hoạt động.
+Removing all notifications in %1$d,Xóa tất cả thông báo sau %1$d
+Removing notifications in %1$d,Xóa thông báo sau %1$d
+Notifications removed: %1$d,Đã xóa thông báo: %1$d

@@ -4273,3 +4273,9 @@ Draws videos inside TikTok instead of on a layer of their own, so a video with n
 Keep the video below the top tabs	Tieni il video sotto le schede in alto
 # context: Playback page: summary of the switch under Fit the video to the screen (#647)
 With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.	Con Adatta il video allo schermo attivo, un video nel feed principale inizia sotto le schede in alto di TikTok invece che dietro, e diventa un po' più piccolo quando serve.
+# context: Privacy page: the row that deletes every Activity notification one at a time, its countdown and its running count (#622)
+Remove all notifications	Rimuovi tutte le notifiche
+Deletes every notification on your Activity page one after another.	Elimina ogni notifica della pagina Attività, una dopo l'altra.
+Removing all notifications in %1$d	Rimozione delle notifiche tra %1$d
+Removing notifications in %1$d	Rimozione delle notifiche tra %1$d
+Notifications removed: %1$d	Notifiche rimosse: %1$d

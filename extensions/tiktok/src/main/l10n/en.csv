@@ -817,6 +817,7 @@ Delete watched offline videos,Delete watched offline videos
 Delete your picked posts,Delete your picked posts
 Deletes %1$s from TikTok's storage.,Deletes %1$s from TikTok's storage.
 Deletes every comment you've posted one after another.,Deletes every comment you've posted one after another.
+Deletes every notification on your Activity page one after another.,Deletes every notification on your Activity page one after another.
 "Deletes the picture, and the blue check comes back.","Deletes the picture, and the blue check comes back."
 Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.,Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.
 Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.,Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.
@@ -1930,6 +1931,7 @@ Nothing was recorded,Nothing was recorded
 Nothing was sent. Check the streak settings and try again.,Nothing was sent. Check the streak settings and try again.
 Notices from this project and the ones it's built on,Notices from this project and the ones it's built on
 Notifications,Notifications
+Notifications removed: %1$d,Notifications removed: %1$d
 OK,OK
 Off,Off
 "Off forces the value to false, on forces it to true. Reset lets TikTok decide again.","Off forces the value to false, on forces it to true. Reset lets TikTok decide again."
@@ -2308,6 +2310,7 @@ Remove,Remove
 Remove %1$s,Remove %1$s
 Remove all comments,Remove all comments
 Remove all likes,Remove all likes
+Remove all notifications,Remove all notifications
 Remove all overrides,Remove all overrides
 Remove all reposts,Remove all reposts
 Remove feed ads,Remove feed ads
@@ -2337,9 +2340,11 @@ Removes every video from Favorites one after another. A date range goes by the v
 Removing Favorites in %1$d,Removing Favorites in %1$d
 Removing all comments in %1$d,Removing all comments in %1$d
 Removing all likes in %1$d,Removing all likes in %1$d
+Removing all notifications in %1$d,Removing all notifications in %1$d
 Removing all reposts in %1$d,Removing all reposts in %1$d
 Removing comments in %1$d,Removing comments in %1$d
 Removing likes in %1$d,Removing likes in %1$d
+Removing notifications in %1$d,Removing notifications in %1$d
 Removing reposts in %1$d,Removing reposts in %1$d
 Removing the kept messages,Removing the kept messages
 Removing the picked comments in %1$d,Removing the picked comments in %1$d

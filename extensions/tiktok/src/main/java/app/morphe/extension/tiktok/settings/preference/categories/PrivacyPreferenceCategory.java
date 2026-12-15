@@ -387,6 +387,8 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
             // Your comments, all of them or the ones picked from your history (#442).
             addPreference(new AccountCleanupPreference(context, Kind.COMMENTS));
             addPreference(new CommentPickerPreference(context));
+            // The Activity page's notifications, deleted one at a time (#622).
+            addPreference(new AccountCleanupPreference(context, Kind.NOTIFICATIONS));
             addPreference(new AccountCleanupPreference(context, Kind.NOT_FOLLOWING_BACK));
         }
     }

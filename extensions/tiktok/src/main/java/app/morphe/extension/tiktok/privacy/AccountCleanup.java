@@ -267,6 +267,9 @@ public final class AccountCleanup {
             case COMMENTS:
                 first = L10n.f(context, "Removing comments in %1$d", seconds);
                 break;
+            case NOTIFICATIONS:
+                first = L10n.f(context, "Removing notifications in %1$d", seconds);
+                break;
             default:
                 first = L10n.f(context, "Removing Favorites in %1$d", seconds);
                 break;
@@ -283,6 +286,8 @@ public final class AccountCleanup {
                 return L10n.f(context, "Removing all likes in %1$d", seconds);
             case COMMENTS:
                 return L10n.f(context, "Removing all comments in %1$d", seconds);
+            case NOTIFICATIONS:
+                return L10n.f(context, "Removing all notifications in %1$d", seconds);
             default:
                 return L10n.f(context, "Clearing Favorites in %1$d", seconds);
         }
@@ -345,6 +350,8 @@ public final class AccountCleanup {
                 return L10n.f(context, "Likes removed: %1$d", count);
             case COMMENTS:
                 return L10n.f(context, "Comments removed: %1$d", count);
+            case NOTIFICATIONS:
+                return L10n.f(context, "Notifications removed: %1$d", count);
             default:
                 return L10n.f(context, "Favorites removed: %1$d", count);
         }

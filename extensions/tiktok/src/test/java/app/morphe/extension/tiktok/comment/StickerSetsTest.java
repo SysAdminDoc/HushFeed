@@ -15,12 +15,14 @@ import android.preference.PreferenceScreen;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.CommentsPreferenceCategory;
 
 import org.junit.After;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -45,6 +47,14 @@ public class StickerSetsTest {
     private static final String TITLE = "Hide TikTok's sticker sets";
     /** StickerSetInfo's setKind for a curated set; every other kind goes to the sticker sets section. */
     private static final int CURATED = 1;
+    /** The signed-in account in these tests. */
+    private static final long ME = 42;
+    /** Someone else, who drew a set. */
+    private static final long ARTIST = 99;
+    /** TikTok Features, the author TikTok 48.2.3 gives six of its own sets. */
+    private static final long TIKTOK_FEATURES = 7176841825176847366L;
+    /** The author of Funny Everyday, TikTok's seventh. */
+    private static final long FUNNY_EVERYDAY_AUTHOR = 7080817764705256454L;
 
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
@@ -88,11 +98,23 @@ public class StickerSetsTest {
         }
     }
 
+    @Before public void signIn() {
+        SignedInUser.idForTests = String.valueOf(ME);
+    }
+
     @After public void restore() {
         PausedProcess.set(false);
         HookStatus.clear();
         StickerSets.resetForTests();
         Settings.HIDE_TIKTOK_STICKER_SETS.resetToDefault();
+        SignedInUser.idForTests = null;
+    }
+
+    /** A set as 48.2.3's panel list has it: no kind, and the account that made it. */
+    private static FakeSet drawnBy(long id, long author) {
+        FakeSet set = new FakeSet(id, null);
+        set.authorUid = author;
+        return set;
     }
 
     private static FakeSet tikToks(long id) {
@@ -105,16 +127,62 @@ public class StickerSetsTest {
         return set;
     }
 
+    /**
+     * TikTok 48.2.3's panel list has no kind, and the seven sets an account with none of its own
+     * gets (the S22's, logged 12-14) name TikTok Features or Funny Everyday's author. Those go, a
+     * set another artist drew stays as one you added, and one you drew stays.
+     */
+    @Test public void onTikTok4823TikToksOwnSetsAreKnownByTheirAuthor() {
+        Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
+        FakeSet frog = drawnBy(600576003L, TIKTOK_FEATURES);
+        FakeSet unbearable = drawnBy(1953804547L, TIKTOK_FEATURES);
+        FakeSet funny = drawnBy(10752006L, FUNNY_EVERYDAY_AUTHOR);
+        FakeSet added = drawnBy(7, ARTIST);
+        FakeSet mine = drawnBy(8, ME);
+        List<FakeSet> sets = Arrays.asList(frog, added, unbearable, mine, funny);
+
+        assertEquals(Arrays.asList(added, mine), StickerSets.panelSets(sets));
+    }
+
+    @Test public void aSetOfTikToksYouAddedOrSubscribedToStays() {
+        Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
+        FakeSet added = drawnBy(1, TIKTOK_FEATURES);
+        added.viewerHasAdded = true;
+        FakeSet subscription = drawnBy(2, TIKTOK_FEATURES);
+        subscription.tierId = "tier";
+        FakeSet creators = drawnBy(3, TIKTOK_FEATURES);
+        creators.creatorUserInfo = new FakeCreator(ARTIST);
+        List<FakeSet> sets = Arrays.asList(added, subscription, creators);
+        assertSame(sets, StickerSets.panelSets(sets));
+    }
+
+    /**
+     * A set's page greys out Add for a curated set unless you made it, so a curated set someone
+     * else drew is TikTok's, and one you made stays.
+     */
+    @Test public void aCuratedSetSomeoneElseDrewIsTikToksAndYoursStays() {
+        Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
+        FakeSet theirs = madeBy(1, ARTIST);
+        FakeSet mine = madeBy(2, ME);
+        assertEquals(Collections.singletonList(mine), StickerSets.panelSets(Arrays.asList(theirs, mine)));
+    }
+
+    @Test public void signedOutNoCuratedSetIsYours() {
+        Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
+        SignedInUser.idForTests = "";
+        assertTrue(StickerSets.panelSets(Arrays.asList(madeBy(1, ME))).isEmpty());
+    }
+
     @Test public void theSwitchStartsOffAndTheListIsTikToks() {
         assertFalse(Settings.HIDE_TIKTOK_STICKER_SETS.defaultValue);
-        List<FakeSet> sets = Arrays.asList(tikToks(1), madeBy(2, 42));
+        List<FakeSet> sets = Arrays.asList(tikToks(1), drawnBy(2, TIKTOK_FEATURES));
         assertSame(sets, StickerSets.panelSets(sets));
     }
 
     @Test public void withTheSwitchOnTikToksOwnSetsAreLeftOutInOrder() {
         Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
         FakeSet first = tikToks(1);
-        FakeSet mine = madeBy(2, 42);
+        FakeSet mine = madeBy(2, ME);
         FakeSet added = tikToks(3);
         added.viewerHasAdded = true;
         FakeSet second = tikToks(4);
@@ -132,8 +200,8 @@ public class StickerSetsTest {
 
     /**
      * TikTok 48.2.1 puts its own sets in the sticker sets section, not the curated one (the S22's
-     * "Frog" and "The unbearable gang" on an account with no sets of its own), so a set nobody
-     * made goes whatever its kind, and one a person made stays whatever its kind.
+     * "Frog" and "The unbearable gang" on an account with no sets of its own, with no author then),
+     * so a set nobody made goes whatever its kind, and one a person made stays unless it's curated.
      */
     @Test public void setsOutsideTheCuratedSectionNobodyMadeAreTikToksToo() {
         Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
@@ -141,7 +209,7 @@ public class StickerSetsTest {
         FakeSet unknownKind = new FakeSet(2, 0);
         FakeSet otherKind = new FakeSet(3, 2);
         FakeSet madeUnknown = new FakeSet(4, 0);
-        madeUnknown.authorUid = 42L;
+        madeUnknown.authorUid = ARTIST;
         FakeSet addedUnknown = new FakeSet(5, null);
         addedUnknown.viewerHasAdded = true;
         List<FakeSet> sets = Arrays.asList(noKind, unknownKind, otherKind, madeUnknown, addedUnknown);
@@ -186,7 +254,7 @@ public class StickerSetsTest {
     @Test public void pausedTheSetsAreTikToks() {
         Settings.HIDE_TIKTOK_STICKER_SETS.save(true);
         PausedProcess.set(true);
-        List<FakeSet> sets = Arrays.asList(tikToks(1), madeBy(2, 42));
+        List<FakeSet> sets = Arrays.asList(tikToks(1), drawnBy(2, TIKTOK_FEATURES));
         assertSame(sets, StickerSets.panelSets(sets));
     }
 

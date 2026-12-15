@@ -27,6 +27,7 @@ import android.graphics.drawable.LayerDrawable;
 import android.os.Looper;
 import android.util.TypedValue;
 import android.view.ContextThemeWrapper;
+import android.view.Gravity;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -2157,6 +2158,156 @@ public class LivePanelThemeTest {
                 textColor(LivePanelTheme.darkLivePanel(hourly, tiktok).getContext()));
         LayoutInflater day = LayoutInflater.from(light);
         assertSame("light mode", day, LivePanelTheme.darkLivePanel(daily, day));
+    }
+
+    /**
+     * Stands in for Material's shape drawable, an app bar's own background, which TikTok's build
+     * renames along with its fill methods: a fill paint drawn under its tint.
+     */
+    public static final class ShapeFill extends Drawable {
+        private final Paint paint = new Paint();
+        private android.content.res.ColorStateList tint;
+        private android.graphics.PorterDuff.Mode tintMode = android.graphics.PorterDuff.Mode.SRC_IN;
+
+        ShapeFill(int color) {
+            paint.setColor(color);
+        }
+
+        public void setShapeAppearanceModel(Object model) {
+        }
+
+        @Override public void draw(android.graphics.Canvas canvas) {
+            paint.setColorFilter(tint == null ? null
+                    : new android.graphics.PorterDuffColorFilter(tint.getDefaultColor(), tintMode));
+            canvas.drawRect(getBounds(), paint);
+        }
+
+        @Override public void setTintList(android.content.res.ColorStateList tint) {
+            this.tint = tint;
+            invalidateSelf();
+        }
+
+        @Override public void setTintMode(android.graphics.PorterDuff.Mode mode) {
+            tintMode = mode;
+        }
+
+        @Override public void setAlpha(int alpha) {
+        }
+
+        @Override public void setColorFilter(android.graphics.ColorFilter filter) {
+        }
+
+        @Override public int getOpacity() {
+            return android.graphics.PixelFormat.TRANSLUCENT;
+        }
+    }
+
+    private static int drawn(Drawable drawable) {
+        android.graphics.Bitmap pixel = android.graphics.Bitmap.createBitmap(1, 1, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Canvas canvas = new android.graphics.Canvas(pixel);
+        canvas.translate(-drawable.getBounds().exactCenterX(), -drawable.getBounds().exactCenterY());
+        drawable.draw(canvas);
+        return pixel.getPixel(0, 0);
+    }
+
+    private android.graphics.drawable.BitmapDrawable picture(int color) {
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(16, 16, android.graphics.Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(color);
+        return new android.graphics.drawable.BitmapDrawable(dark.getResources(), bitmap);
+    }
+
+    /** The daily ranking's second-place picture: a light numeral over its top 10 rows of 16, then white at 3%. */
+    private android.graphics.drawable.BitmapDrawable numbered() {
+        android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(16, 16, android.graphics.Bitmap.Config.ARGB_8888);
+        bitmap.eraseColor(0x08FFFFFF);
+        for (int y = 0; y < 10; y++) {
+            for (int x = 0; x < 16; x++) {
+                bitmap.setPixel(x, y, 0xFFE6E9EE);
+            }
+        }
+        return new android.graphics.drawable.BitmapDrawable(dark.getResources(), bitmap);
+    }
+
+    /**
+     * #159 (S22 2026-12-15): on the darkened daily ranking the header behind Next update stayed
+     * white, an app bar's Material shape fill under a name TikTok's build hides. The top three's
+     * names and scores stayed dark gray on the black sheet, each on a picture that's all but
+     * clear, and the ranking name chip's dark red text stayed dark on its dark fill. On device-23
+     * second and third place still did: their pictures hold a big light numeral beside the clear
+     * strip under the name, so the picture as a whole read light.
+     */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void theDailyRankingsHeaderTopThreeAndChipReadOnItsBlackSheet() {
+        FrameLayout root = new FrameLayout(dark);
+        android.widget.LinearLayout sheet = new android.widget.LinearLayout(dark);
+        sheet.setOrientation(android.widget.LinearLayout.VERTICAL);
+        GradientDrawable white = new GradientDrawable();
+        white.setColor(Color.WHITE);
+        sheet.setBackground(white);
+        android.widget.LinearLayout header = new android.widget.LinearLayout(dark);
+        ShapeFill headerFill = new ShapeFill(Color.WHITE);
+        header.setBackground(headerFill);
+        TextView chip = text(dark, 0xFF512219);
+        chip.setBackground(new ColorDrawable(0xFFFFF1EC));
+        TextView countdown = text(dark, 0xFF161823);
+        TextView history = text(dark, 0xFFEB8D00);
+        header.addView(chip);
+        header.addView(countdown);
+        header.addView(history);
+        FrameLayout first = new FrameLayout(dark);
+        first.setBackground(picture(0x08FFFFFF));
+        TextView firstName = text(dark, 0xFF1E1E1E);
+        TextView firstScore = text(dark, 0x8F161823);
+        first.addView(firstName);
+        first.addView(firstScore);
+        // Second place: a big light numeral over the top of its picture, see-through under the name.
+        FrameLayout second = new FrameLayout(dark);
+        second.setBackground(numbered());
+        TextView onNumeral = text(dark, 0xFF161823);
+        TextView secondName = text(dark, 0xFF1E1E1E);
+        second.addView(onNumeral, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 40, Gravity.TOP));
+        second.addView(secondName, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 40, Gravity.BOTTOM));
+        FrameLayout lit = new FrameLayout(dark);
+        lit.setBackground(picture(0xFFFBE8CC));
+        TextView onLight = text(dark, 0xFF161823);
+        lit.addView(onLight);
+        sheet.addView(header, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 150));
+        sheet.addView(first, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 120));
+        sheet.addView(second, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 160));
+        sheet.addView(lit, new android.widget.LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 120));
+        root.addView(sheet, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        RankListDialog daily = new RankListDialog();
+        daily.overlay = OVERLAY;
+        daily.lightOverlay = DARK_OVERLAY;
+        daily.context = dark;
+        daily.view = root;
+        layOut(root);
+
+        Settings.DARK_LIVE_PANELS.save(true);
+        LivePanelTheme.darkLivePanel(daily, LayoutInflater.from(dark));
+
+        assertEquals("the sheet goes black", LivePanelTheme.SHEET_FILL, white.getColor().getDefaultColor());
+        assertEquals("the header's white shape fill takes the tiles' fill", LivePanelTheme.DARK_FILL, drawn(headerFill));
+        assertEquals("the countdown on it turns light", Color.WHITE, countdown.getCurrentTextColor());
+        assertEquals("the history pill's orange keeps its color", 0xFFEB8D00, history.getCurrentTextColor());
+        assertEquals("the chip's light fill goes dark", LivePanelTheme.DARK_FILL, ((ColorDrawable) chip.getBackground()).getColor());
+        int chipInk = chip.getCurrentTextColor();
+        assertTrue("the chip's dark red text takes a light red, not white: " + Integer.toHexString(chipInk),
+                LivePanelTheme.isLight(chipInk) && Color.red(chipInk) > Color.green(chipInk) + 60
+                        && Color.red(chipInk) > Color.blue(chipInk) + 60);
+        assertEquals("a name on an all but clear picture turns light", Color.WHITE, firstName.getCurrentTextColor());
+        assertEquals("a score keeps its see-through amount", 0x8FFFFFFF, firstScore.getCurrentTextColor());
+        assertEquals("a name on a light picture keeps its dark ink", 0xFF161823, onLight.getCurrentTextColor());
+        assertEquals("a name on the clear part of a numbered picture turns light", Color.WHITE,
+                secondName.getCurrentTextColor());
+        assertEquals("ink on the numeral itself keeps its dark ink", 0xFF161823, onNumeral.getCurrentTextColor());
+
+        // Later layouts find the fill already dark and leave the shape as it is.
+        int tinted = drawn(headerFill);
+        root.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertEquals(tinted, drawn(headerFill));
+        assertEquals(Color.WHITE, countdown.getCurrentTextColor());
     }
 
     /** A plain LIVE sheet with a window, like the gift sheet: dark through its overlay, no fills of its own. */

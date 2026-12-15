@@ -59,8 +59,10 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.util.ReflectionHelpers;
 import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -1594,6 +1596,54 @@ public class LivePanelThemeTest {
             other.setColor(Color.WHITE);
             unselected.setColor(0x0D000000);
         }
+    }
+
+    /**
+     * A rounded row that paints its own fill from gradient colors and has no background, the way
+     * the daily ranking's rows are built on 48.2.3 (#159).
+     */
+    public static final class GradientRow extends FrameLayout {
+        int[] colors;
+
+        GradientRow(Context context, int[] colors) {
+            super(context);
+            this.colors = colors;
+        }
+
+        public int[] getGradientColors() {
+            return colors;
+        }
+
+        public void setGradientColors(int[] colors) {
+            this.colors = colors;
+        }
+    }
+
+    @Test public void theRankingsRowsThatPaintTheirOwnLightGradientTakeTheDarkFill() {
+        FrameLayout root = new FrameLayout(dark);
+        GradientRow white = new GradientRow(dark, new int[] {Color.WHITE, 0xFFF8F8F8});
+        TextView name = new TextView(dark);
+        name.setTextColor(0xFF161823);
+        white.addView(name);
+        // TikTok's red sits below mid gray, so this gradient is an accent, not a white tile.
+        GradientRow accent = new GradientRow(dark, new int[] {0xFFFE2C55, 0xFFFF6B81});
+        GradientRow none = new GradientRow(dark, null);
+        root.addView(white);
+        root.addView(accent);
+        root.addView(none);
+        List<View> ink = new ArrayList<>();
+
+        LivePanelTheme.darkFills(root, ink);
+        assertTrue("a light row's fill goes dark", Arrays.equals(
+                new int[] {LivePanelTheme.DARK_FILL, LivePanelTheme.DARK_FILL}, white.colors));
+        assertTrue("its name is lit over it", ink.contains(name));
+        assertTrue("an accent gradient keeps its colors", Arrays.equals(new int[] {0xFFFE2C55, 0xFFFF6B81}, accent.colors));
+        assertSame("a row with no colors stays without", null, none.colors);
+
+        int[] before = white.colors;
+        LivePanelTheme.darkFills(root, ink);
+        assertSame("a dark row isn't written again", before, white.colors);
+        assertTrue("and its name stays lit", ink.contains(name));
     }
 
     private Dialog dialogWith(View content) {

@@ -517,6 +517,7 @@ public final class LivePanelTheme {
         }
         boolean dark = fillHolder(view) && darkBackground(view, view == sheet ? SHEET_FILL : DARK_FILL);
         dark |= darkCard(view);
+        dark |= darkGradient(view);
         dark |= darkPaints(view);
         if (dark || view == sheet) {
             filled.add(view);
@@ -719,6 +720,68 @@ public final class LivePanelTheme {
             }
         }
         return color == DARK_FILL;
+    }
+
+    /**
+     * A rounded layout that paints its own fill from a list of gradient colors, with no
+     * background, gets the dark fill when every color is a light one; true when its fill is the
+     * dark one. The daily ranking's rows are built this way (#159, 48.2.3: each row draws a white
+     * rectangle through its delegate, so its names, lit for the dark sheet, read white on white).
+     * A gradient with any darker color in it is an accent, not a white tile, and keeps its colors.
+     */
+    private static boolean darkGradient(View view) {
+        Method[] pair = gradientMethods(view.getClass());
+        if (pair.length == 0) {
+            return false;
+        }
+        try {
+            Object colors = pair[0].invoke(view);
+            if (!(colors instanceof int[]) || ((int[]) colors).length == 0) {
+                return false;
+            }
+            boolean light = true;
+            boolean dark = true;
+            for (int color : (int[]) colors) {
+                light &= lightFill(color);
+                dark &= color == DARK_FILL;
+            }
+            if (dark || !light) {
+                return dark;
+            }
+            int[] fill = new int[((int[]) colors).length];
+            Arrays.fill(fill, DARK_FILL);
+            pair[1].invoke(view, (Object) fill);
+            view.invalidate();
+            return true;
+        } catch (ReflectiveOperationException | RuntimeException failure) {
+            Logger.printException(() -> "Could not darken a LIVE row's gradient fill", failure);
+            return false;
+        }
+    }
+
+    /** Each view class's public getGradientColors()[I and setGradientColors([I)V, or none. */
+    private static final Map<Class<?>, Method[]> GRADIENT_METHODS = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Method[] NO_GRADIENT = new Method[0];
+
+    private static Method[] gradientMethods(Class<?> type) {
+        Method[] pair = GRADIENT_METHODS.get(type);
+        if (pair != null) {
+            return pair;
+        }
+        pair = NO_GRADIENT;
+        if (!type.getName().startsWith("android.")) {
+            try {
+                Method get = type.getMethod("getGradientColors");
+                Method set = type.getMethod("setGradientColors", int[].class);
+                if (get.getReturnType() == int[].class) {
+                    pair = new Method[] {get, set};
+                }
+            } catch (NoSuchMethodException | RuntimeException missing) {
+                // Not a view that paints its own gradient fill.
+            }
+        }
+        GRADIENT_METHODS.put(type, pair);
+        return pair;
     }
 
     private static boolean hasSuperName(Class<?> type, String simpleName) {

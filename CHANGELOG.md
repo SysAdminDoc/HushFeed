@@ -123,6 +123,7 @@ Every Hushfeed release, newest first.
 
 ### Build
 
+* **Tooling:** dependency verification knows the Linux aapt2 jar and the kotlinx-coroutines-bom 1.8.0 pom, so the project builds on Linux. pbzin found both, and their hashes match the ones Google's Maven and Maven Central publish (#701, #702).
 * **Tooling:** each unit test run empties its temporary folder first. The test JVMs left about 140 unpacked class files there every run, and once 145,000 had piled up, Morphe's settings plugin spent over fifteen minutes walking them before a build could even start.
 * **Tooling:** the bundle is built with Morphe's patches plugin 2.3.1. It's the fix for building with Gradle's configuration cache on, which we sent upstream, and `:patches:jar` and `:patches:buildAndroid` now pass with `--configuration-cache`. It brings the same Android Gradle plugin and Kotlin as 2.3.0, so the bundle comes out the same.
 * **Tooling:** `scripts/DexDiff.java` checks register types now. For each TikTok method the bundle changes, it lists every type problem the bundle added, since Android's verifier refuses the whole class over any one of them. It and the patch tests' `BridgeTypeFlow` keep booleans, bytes, shorts and chars apart the way the verifier does. On 48.2.3 it found two hooks that handed an int to code that wants a boolean, in Picture-in-picture's page select and in `Hide quick comment reactions`. Both are fixed. The page select answers come back as booleans now, and the reaction row gets hidden right after TikTok sets it, so TikTok's own value stays as it was.

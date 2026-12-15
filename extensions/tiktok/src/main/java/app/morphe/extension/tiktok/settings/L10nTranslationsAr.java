@@ -3034,8 +3034,8 @@ final class L10nTranslationsAr {
                 "أخف موجه «البحث عن هذه الصورة» المعروض فوق الفيديوهات. زر البحث في الخلاصة والاقتراحات فوق التعليقات إعدادات منفصلة.");
         table.put("Hide the AI Cast button",
                 "إخفاء زر AI Cast");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "إخفاء مطالبة إضافة نبذة وفقاعات التلميحات التي يوجّهها TikTok إلى عناصر في ملفك الشخصي. يمكنك إضافة نبذة من تعديل الملف الشخصي.");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "إخفاء مطالبتي إضافة نبذة وإضافة كلية وفقاعات التلميحات التي يوجّهها TikTok إلى عناصر في ملفك الشخصي. يمكنك إضافتهما من تعديل الملف الشخصي.");
     }
 
     private static void fill24(Map<String, String> table) {

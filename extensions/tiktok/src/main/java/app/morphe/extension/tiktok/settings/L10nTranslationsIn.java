@@ -2620,8 +2620,8 @@ final class L10nTranslationsIn {
                 "Sembunyikan ajakan \"Cari gambar ini\" yang muncul di atas video. Tombol pencarian feed dan saran di atas komentar memiliki pengaturan terpisah.");
         table.put("Hide the AI Cast button",
                 "Sembunyikan tombol AI Cast");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "Sembunyikan ajakan Tambahkan bio dan gelembung tips yang ditunjukkan TikTok ke berbagai hal di profil Anda sendiri. Anda tetap bisa menambahkan bio dari Edit profil.");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "Sembunyikan ajakan Tambahkan bio dan Tambahkan kampus serta gelembung tips yang ditunjukkan TikTok ke berbagai hal di profil Anda sendiri. Anda tetap bisa menambahkannya dari Edit profil.");
         table.put("Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
                 "Sembunyikan bilah Tambahkan komentar di bawah komentar, supaya daftarnya memenuhi panel.");
         table.put("Hide the Add friends button at the top of your profile. The menu button stays where it is.",

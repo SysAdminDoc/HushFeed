@@ -2620,8 +2620,8 @@ final class L10nTranslationsTh {
                 "ซ่อนข้อความแจ้งเตือน \"ค้นหารูปภาพนี้\" ที่แสดงบนวิดีโอ ปุ่มค้นหาบนฟีดและคำแนะนำเหนือความคิดเห็นเป็นการตั้งค่าที่แยกต่างหาก");
         table.put("Hide the AI Cast button",
                 "ซ่อนปุ่ม AI Cast");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "ซ่อนข้อความชวนเพิ่มประวัติและบับเบิลคำแนะนำที่ TikTok ชี้ไปยังส่วนต่างๆ บนโปรไฟล์ของคุณ คุณยังเพิ่มประวัติได้จากแก้ไขโปรไฟล์");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "ซ่อนข้อความชวนเพิ่มประวัติและเพิ่มวิทยาลัย รวมถึงบับเบิลคำแนะนำที่ TikTok ชี้ไปยังส่วนต่างๆ บนโปรไฟล์ของคุณ คุณยังเพิ่มได้จากแก้ไขโปรไฟล์");
         table.put("Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
                 "ซ่อนแถบเพิ่มความคิดเห็นใต้รายการความคิดเห็น เพื่อให้รายการเต็มแผง");
         table.put("Hide the Add friends button at the top of your profile. The menu button stays where it is.",

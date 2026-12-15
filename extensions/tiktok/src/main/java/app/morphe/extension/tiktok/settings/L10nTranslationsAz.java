@@ -2620,8 +2620,8 @@ final class L10nTranslationsAz {
                 "Videoların üstündə göstərilən \"Bu şəkli axtarın\" təklifini gizlədin. Lentdəki axtarış düyməsi və şərhlərin üstündəki təkliflər ayrı ayarlardır.");
         table.put("Hide the AI Cast button",
                 "AI Cast düyməsini gizlət");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "Profilinizdə Bio əlavə et təklifini və TikTok-un elementlərə göstərdiyi ipucu balonlarını gizlədin. Bio-nu yenə də Profili redaktə edin bölməsindən əlavə edə bilərsiniz.");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "Profilinizdə Bio əlavə et və Kollec əlavə et təkliflərini və TikTok-un elementlərə göstərdiyi ipucu balonlarını gizlədin. Onları yenə də Profili redaktə edin bölməsindən əlavə edə bilərsiniz.");
         table.put("Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
                 "Şərhlərin altındakı Add comment panelini gizlədin ki, siyahı bütün pəncərəni doldursun.");
         table.put("Hide the Add friends button at the top of your profile. The menu button stays where it is.",

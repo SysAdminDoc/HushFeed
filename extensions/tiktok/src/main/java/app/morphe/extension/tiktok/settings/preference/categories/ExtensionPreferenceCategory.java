@@ -627,8 +627,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 addPreference(new TogglePreference(
                         context,
                         "Hide tips on your profile",
-                        "Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. "
-                                + "You can still add a bio from Edit profile.",
+                        "Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on "
+                                + "your own profile. You can still add them from Edit profile.",
                         Settings.HIDE_ADD_BIO
                 ));
             }

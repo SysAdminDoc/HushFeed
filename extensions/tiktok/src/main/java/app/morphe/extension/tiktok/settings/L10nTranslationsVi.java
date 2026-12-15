@@ -2620,8 +2620,8 @@ final class L10nTranslationsVi {
                 "Ẩn lời nhắc \"Tìm kiếm hình ảnh này\" hiển thị trên video. Nút tìm kiếm bảng tin và gợi ý phía trên bình luận là các cài đặt độc lập.");
         table.put("Hide the AI Cast button",
                 "Ẩn nút AI Cast");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "Ẩn lời nhắc Thêm tiểu sử và các bong bóng mẹo TikTok chỉ vào những mục trên trang cá nhân của bạn. Bạn vẫn có thể thêm tiểu sử trong Sửa hồ sơ.");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "Ẩn lời nhắc Thêm tiểu sử và Thêm trường đại học cùng các bong bóng mẹo TikTok chỉ vào những mục trên trang cá nhân của bạn. Bạn vẫn có thể thêm chúng trong Sửa hồ sơ.");
         table.put("Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
                 "Ẩn thanh Thêm bình luận ở cuối phần bình luận, để danh sách chiếm hết bảng.");
         table.put("Hide the Add friends button at the top of your profile. The menu button stays where it is.",

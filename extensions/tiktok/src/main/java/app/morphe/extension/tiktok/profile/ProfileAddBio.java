@@ -16,14 +16,15 @@ import app.morphe.extension.tiktok.settings.Settings;
 
 /**
  * The "+ Add bio" prompt on your own profile (#466), the pill TikTok puts under your name while
- * the profile has no bio.
+ * the profile has no bio, and the "+ Add college" pill under the bio (#647).
  *
  * <p>The header's Add bio component shows its view when the bio is empty and hides it when there
  * is one, every time the header binds. The patch asks here right after the view is shown, so with
  * the switch on it goes straight back to gone, and the rest of the bind (which reads the view's
- * visibility to decide whether it was shown) sees a profile with nothing to prompt for.
+ * visibility to decide whether it was shown) sees a profile with nothing to prompt for. The Add
+ * college component builds its pill once, and the patch hands it here as it's built.
  *
- * <p>The view is also the component's whole view, and TikTok's profile framework keeps a
+ * <p>Each view is also its component's whole view, and TikTok's profile framework keeps a
  * visibility of its own for each component that it puts back on that view when the header
  * updates. Clearing your bio in Edit profile and coming back showed the prompt again that way
  * (S22, 2026-11-18), so every layout pass while the switch is on puts it back to gone too. The
@@ -37,6 +38,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  */
 public final class ProfileAddBio {
     private static final String FAMILY = "profile add bio";
+    private static final String SCHOOL = "profile add school";
     private static final String TIPS = "profile tips";
     private static final WeakHashMap<View, Keeper> KEEPERS = new WeakHashMap<>();
 
@@ -47,6 +49,19 @@ public final class ProfileAddBio {
     public static void shown(View prompt) {
         boolean hide = Settings.HIDE_ADD_BIO.get();
         HookStatus.bound(FAMILY, hide ? "prompt hidden" : "prompt left");
+        keep(prompt, hide);
+    }
+
+    /** Called with the Add college pill as its component returns it, null when it built none. */
+    public static void schoolBuilt(View prompt) {
+        if (prompt == null) return;
+        boolean hide = Settings.HIDE_ADD_BIO.get();
+        HookStatus.bound(SCHOOL, hide ? "prompt hidden" : "prompt left");
+        keep(prompt, hide);
+    }
+
+    /** Hides the prompt now with the switch on, and watches it so a later show is undone too. */
+    private static void keep(View prompt, boolean hide) {
         if (prompt == null) return;
         if (hide) prompt.setVisibility(View.GONE);
         try {
@@ -56,7 +71,7 @@ public final class ProfileAddBio {
             prompt.addOnAttachStateChangeListener(keeper);
             if (prompt.isAttachedToWindow()) keeper.onViewAttachedToWindow(prompt);
         } catch (RuntimeException error) {
-            Logger.printException(() -> "Could not keep the Add bio prompt hidden", error);
+            Logger.printException(() -> "Could not keep a profile prompt hidden", error);
         }
     }
 
@@ -103,7 +118,7 @@ public final class ProfileAddBio {
             View view = prompt.get();
             if (view == null || view.getVisibility() == View.GONE || !Settings.HIDE_ADD_BIO.get()) return;
             view.setVisibility(View.GONE);
-            Logger.printDebug(() -> "Profile add bio: TikTok showed the prompt again, hidden");
+            Logger.printDebug(() -> "Profile add bio: TikTok showed a prompt again, hidden");
         }
     }
 }

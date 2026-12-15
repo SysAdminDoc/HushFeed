@@ -2620,8 +2620,8 @@ final class L10nTranslationsTr {
                 "Videoların üzerinde gösterilen \"Bu görseli ara\" istemini gizle. Akıştaki arama düğmesi ve yorumların üzerindeki öneriler ayrı ayarlardır.");
         table.put("Hide the AI Cast button",
                 "AI Cast düğmesini gizle");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "Profilindeki Biyografi ekle istemini ve TikTok'un öğeleri gösterdiği ipucu balonlarını gizle. Biyografiyi yine Profili düzenle bölümünden ekleyebilirsin.");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "Profilindeki Biyografi ekle ve Üniversite ekle istemlerini ve TikTok'un öğeleri gösterdiği ipucu balonlarını gizle. Bunları yine Profili düzenle bölümünden ekleyebilirsin.");
         table.put("Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
                 "Yorumların altındaki yorum ekleme çubuğunu gizler, böylece liste paneli doldurur.");
         table.put("Hide the Add friends button at the top of your profile. The menu button stays where it is.",

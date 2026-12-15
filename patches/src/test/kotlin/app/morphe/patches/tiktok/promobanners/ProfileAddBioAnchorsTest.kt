@@ -42,8 +42,9 @@ private val OTHER_TIP_COLORS = setOf("TuxTooltip__tux_tooltipPopoverBgColor", "T
 
 /**
  * What Hide tips on your profile hooks, held to each declared build: the Add bio component's one
- * bind, its one call that shows the prompt, and the hook right after it (#466), and the message
- * tip's builder, its view and both tip windows' show() with the hook at their top (#546).
+ * bind, its one call that shows the prompt, and the hook right after it (#466), the Add college
+ * component's builder with the hook before each return (#647), and the message tip's builder, its
+ * view and both tip windows' show() with the hook at their top (#546).
  */
 class ProfileAddBioAnchorsTest {
     @Test
@@ -85,6 +86,50 @@ class ProfileAddBioAnchorsTest {
             assertEquals(
                 before.filter { it.opcode != Opcode.NOP }.map { it.opcode },
                 (after.take(show.index + 1) + after.drop(show.index + 2)).filter { it.opcode != Opcode.NOP }.map { it.opcode },
+            )
+        }
+    }
+
+    @Test
+    fun `the Add college builder hands every view it returns to the hook`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val taken = methodsOf(apk) { classDef, method -> ProfileAddSchoolViewFingerprint.takes(method, classDef) }
+            assertEquals("$version: builders ${taken.map { it.second.name }}", 1, taken.size)
+            val native = taken.single().second
+            val before = native.implementation!!.instructions.toList()
+            val returns = native.addSchoolReturns(PATCH)
+
+            // Two returns: null when there's no context, and the pill, read back off the component.
+            assertEquals("$version: returns", 2, returns.size)
+            val written = returns.map { point ->
+                before.subList(0, point.index).last { earlier ->
+                    earlier is OneRegisterInstruction && earlier.registerA == point.register && earlier.opcode.setsRegister()
+                }
+            }
+            assertEquals("$version: the null return", 0, (written.first() as? NarrowLiteralInstruction)?.narrowLiteral)
+            assertEquals(Opcode.IGET_OBJECT, written.last().opcode)
+            assertEquals("Lcom/bytedance/tux/input/TuxTextView;", written.last().getReference<FieldReference>()!!.type)
+
+            val patched = MutableMethod(native)
+            patched.hideAddSchool(returns)
+            val after = patched.implementation!!.instructions.toList()
+            val ends = after.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }
+            assertEquals("$version: returns after the hook", returns.size, ends.size)
+            for ((index, end) in ends) {
+                val hook = after[index - 1]
+                assertEquals("$version: before the return at $index", Opcode.INVOKE_STATIC_RANGE, hook.opcode)
+                val call = hook.getReference<MethodReference>()!!
+                assertEquals("Lapp/morphe/extension/tiktok/profile/ProfileAddBio;->schoolBuilt", "${call.definingClass}->${call.name}")
+                assertEquals(listOf("Landroid/view/View;"), call.parameterTypes.map(CharSequence::toString))
+                assertEquals("V", call.returnType)
+                assertEquals((end as OneRegisterInstruction).registerA, (hook as RegisterRangeInstruction).startRegister)
+                assertEquals(1, hook.registerCount)
+            }
+            // TikTok's own instructions are all still there, in their own order.
+            assertEquals(
+                before.filter { it.opcode != Opcode.NOP }.map { it.opcode },
+                after.filter { it.opcode != Opcode.NOP && it.getReference<MethodReference>()?.name != "schoolBuilt" }.map { it.opcode },
             )
         }
     }

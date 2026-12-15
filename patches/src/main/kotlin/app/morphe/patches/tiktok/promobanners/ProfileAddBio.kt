@@ -11,6 +11,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
@@ -90,6 +91,52 @@ internal fun MutableMethod.hideAddBio(show: AddBioShow) = addInstruction(
     show.index + 1,
     "invoke-static/range { v${show.view} .. v${show.view} }, $ADD_BIO->shown(Landroid/view/View;)V",
 )
+
+/**
+ * The header component that shows "+ Add college" under the bio on your own profile (#647). Its
+ * real name is kept on 48.2.3.
+ */
+internal const val PROFILE_ADD_SCHOOL_COMPONENT =
+    "Lcom/ss/android/ugc/profile/platform/business/header/business/bio/business/school/ProfileHeaderAddSchoolComponent;"
+
+/**
+ * The Add college component's view builder (#647). It makes the pill, a TuxTextView it keeps in a
+ * field, and returns it, or returns null when it has no context to build with. The pill is the
+ * component's whole view.
+ */
+internal object ProfileAddSchoolViewFingerprint : Fingerprint(
+    definingClass = PROFILE_ADD_SCHOOL_COMPONENT,
+    returnType = "Landroid/view/View;",
+    parameters = listOf("Lcom/ss/android/ugc/profile/platform/base/data/ProfileComponentUIConfig;"),
+)
+
+/** One of the builder's returns: where it is and the register it hands back. */
+internal class AddSchoolReturn(val index: Int, val register: Int)
+
+/** The builder's returns, every one of them, so the hook sees whatever view it hands back. */
+internal fun Method.addSchoolReturns(patch: String): List<AddSchoolReturn> {
+    val instructions = implementation?.instructions?.toList()
+        ?: throw PatchException("$patch: $definingClass->$name has no implementation.")
+    val returns = instructions.withIndex().filter { it.value.opcode == Opcode.RETURN_OBJECT }
+        .map { (index, instruction) -> AddSchoolReturn(index, (instruction as OneRegisterInstruction).registerA) }
+    if (returns.isEmpty()) throw PatchException("$patch: the Add college builder never returns a view.")
+    return returns
+}
+
+/**
+ * Right before each of the builder's returns, hands the view it returns to the extension, which
+ * sets it gone when Hide tips on your profile is on and keeps it gone. The hook takes the return's
+ * place in the control flow, so a branch that went to the return runs it too. The last return goes
+ * first, so the earlier indexes stay where they were.
+ */
+internal fun MutableMethod.hideAddSchool(returns: List<AddSchoolReturn>) {
+    for (point in returns.sortedByDescending { it.index }) {
+        addInstructionsAtControlFlowLabel(
+            point.index,
+            "invoke-static/range { v${point.register} .. v${point.register} }, $ADD_BIO->schoolBuilt(Landroid/view/View;)V",
+        )
+    }
+}
 
 /** The style entry only the message tip's builder reads in its constructor. */
 private const val MESSAGE_TIP_COLOR = "TuxTooltip__tux_tooltipMessageBgColor"

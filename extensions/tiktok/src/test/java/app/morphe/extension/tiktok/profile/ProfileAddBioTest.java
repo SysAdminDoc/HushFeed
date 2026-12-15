@@ -26,7 +26,8 @@ import org.robolectric.annotation.Config;
 
 /**
  * Hide Add bio (#466): off by default, hides the shown prompt only with its switch, keeps it
- * hidden when TikTok's profile framework shows it again, honours Pause.
+ * hidden when TikTok's profile framework shows it again, honours Pause. The Add college pill
+ * (#647) goes with the same switch.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
@@ -118,6 +119,43 @@ public class ProfileAddBioTest {
         prompt.setVisibility(View.VISIBLE);
         layOut();
         assertEquals(View.VISIBLE, prompt.getVisibility());
+    }
+
+    /** #647: the "+ Add college" pill under your bio rides the same switch. */
+    @Test public void theAddCollegePillGoesWithTheSameSwitch() {
+        View pill = prompt();
+        ProfileAddBio.schoolBuilt(pill);
+        layOut();
+        assertEquals(View.VISIBLE, pill.getVisibility());
+        Settings.HIDE_ADD_BIO.save(true);
+        layOut();
+        assertEquals(View.GONE, pill.getVisibility());
+        String report = String.join(" ", HookStatus.report());
+        assertTrue(report, report.contains("profile add school: 1 found"));
+    }
+
+    /** The component builds its pill before the header holds it, and shows it once it's in. */
+    @Test public void aPillBuiltBeforeItsHeaderIsKeptGoneOnceItIsAdded() {
+        Settings.HIDE_ADD_BIO.save(true);
+        View pill = new View(header.getContext());
+        ProfileAddBio.schoolBuilt(pill);
+        assertEquals(View.GONE, pill.getVisibility());
+        header.addView(pill);
+        pill.setVisibility(View.VISIBLE);
+        layOut();
+        assertEquals(View.GONE, pill.getVisibility());
+        Settings.HIDE_ADD_BIO.save(false);
+        pill.setVisibility(View.VISIBLE);
+        layOut();
+        assertEquals(View.VISIBLE, pill.getVisibility());
+    }
+
+    /** With no context the component builds nothing, and that null is neither touched nor counted. */
+    @Test public void noPillIsLeftAlone() {
+        Settings.HIDE_ADD_BIO.save(true);
+        ProfileAddBio.schoolBuilt(null);
+        String report = String.join(" ", HookStatus.report());
+        assertFalse(report, report.contains("profile add school"));
     }
 
     @Test public void pausedThePromptIsTikToks() {

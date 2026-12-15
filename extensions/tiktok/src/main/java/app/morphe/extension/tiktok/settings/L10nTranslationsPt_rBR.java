@@ -2620,8 +2620,8 @@ final class L10nTranslationsPt_rBR {
                 "Oculte o aviso \"Pesquisar esta imagem\" mostrado sobre os vídeos. O botão de pesquisa do feed e as sugestões acima dos comentários têm configurações separadas.");
         table.put("Hide the AI Cast button",
                 "Ocultar o botão AI Cast");
-        table.put("Hide the Add bio prompt and the tip bubbles TikTok points at things on your own profile. You can still add a bio from Edit profile.",
-                "Oculta o aviso Adicionar bio e os balões de dica que o TikTok aponta para coisas no seu próprio perfil. Você ainda pode adicionar uma bio em Editar Perfil.");
+        table.put("Hide the Add bio and Add college prompts and the tip bubbles TikTok points at things on your own profile. You can still add them from Edit profile.",
+                "Oculta os avisos Adicionar bio e Adicionar faculdade e os balões de dica que o TikTok aponta para coisas no seu próprio perfil. Você ainda pode adicioná-los em Editar Perfil.");
         table.put("Hide the Add comment bar at the bottom of the comments, so the list fills the sheet.",
                 "Esconde a barra para adicionar comentário embaixo dos comentários, para a lista ocupar o painel todo.");
         table.put("Hide the Add friends button at the top of your profile. The menu button stays where it is.",

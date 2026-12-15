@@ -819,6 +819,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         Settings.HIDE_QUICK_COMMENT_BAR
                 ));
             }
+            if (SettingsStatus.quickShareBarEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the Share with bar",
+                        "Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.",
+                        Settings.HIDE_QUICK_SHARE_BAR
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Hide Search this image prompts",

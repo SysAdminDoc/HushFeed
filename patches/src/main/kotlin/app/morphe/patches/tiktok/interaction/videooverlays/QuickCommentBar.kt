@@ -69,3 +69,30 @@ internal fun resolveQuickCommentBar(
  */
 internal fun List<MutableMethod>.dropQuickCommentBar(patch: String) =
     forEach { it.returnBooleanWhenOn(patch, QUICK_COMMENT_BAR_SWITCH, false) }
+
+/**
+ * The "Share with" bar under a feed video (#713), friends' pictures to send it to in one tap
+ * (bottom_button_quick_share). One trigger mounts it in the same bottom button container as the
+ * quick comment bar, by answering the same question of the trigger base.
+ */
+internal const val QUICK_SHARE_TRIGGER =
+    "Lcom/ss/android/ugc/aweme/internalshare/impl/feedquickshare/QuickShareButtonTrigger;"
+internal const val QUICK_SHARE_BAR_SWITCH = "Lapp/morphe/extension/tiktok/feed/FeedOverlayControls;->quickShareBarHidden()Z"
+
+/** The Share with trigger's answer to [base]'s mount question; [methodsOf] as above. */
+internal fun resolveQuickShareBar(
+    patch: String,
+    base: ClassDef,
+    methodsOf: (String) -> Iterable<MutableMethod>?,
+): MutableMethod {
+    val question = mountQuestionName(base)
+        ?: throw PatchException("$patch: $CELL_TRIGGER no longer has one question deciding a mount.")
+    val answer = methodsOf(QUICK_SHARE_TRIGGER)?.mountAnswer(question)
+        ?: throw PatchException("$patch: $QUICK_SHARE_TRIGGER doesn't answer $question.")
+    answer.checkBooleanWhenOn(patch)
+    return answer
+}
+
+/** With Hide the Share with bar on the trigger answers false, which is what a video with no bar gets. */
+internal fun MutableMethod.dropQuickShareBar(patch: String) =
+    returnBooleanWhenOn(patch, QUICK_SHARE_BAR_SWITCH, false)

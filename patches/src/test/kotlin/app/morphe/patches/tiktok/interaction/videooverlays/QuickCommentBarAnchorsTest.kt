@@ -90,6 +90,37 @@ class QuickCommentBarAnchorsTest {
     }
 
     @Test
+    fun `each declared build's Share with trigger answers the base's question, and false first with the switch on`() {
+        Fixtures.forEachDeclared { apk ->
+            val version = Fixtures.versionOf(apk)
+            val found = triggerClasses(apk)
+            val question = mountQuestionName(found.getValue(CELL_TRIGGER))!!
+            val trigger = found[QUICK_SHARE_TRIGGER]
+            assertNotNull("$version: $QUICK_SHARE_TRIGGER is gone", trigger)
+            assertEquals("$version: $QUICK_SHARE_TRIGGER", CELL_TRIGGER, trigger!!.superclass)
+            val hooked = resolveQuickShareBar("Hide video overlays", found.getValue(CELL_TRIGGER)) { type ->
+                found[type]?.methods?.map(::MutableMethod)
+            }
+            assertEquals(question, hooked.name)
+            assertEquals(QUICK_SHARE_TRIGGER, hooked.definingClass)
+            val stock = hooked.implementation!!.instructions.map { it.opcode }
+            hooked.dropQuickShareBar("Hide video overlays")
+            val after = hooked.implementation!!.instructions.toList()
+            val target = after[0].getReference<MethodReference>()!!
+            assertEquals("$version: the trigger asks the switch first", Opcode.INVOKE_STATIC, after[0].opcode)
+            assertEquals(QUICK_SHARE_BAR_SWITCH, "${target.definingClass}->${target.name}()${target.returnType}")
+            assertEquals(listOf(Opcode.MOVE_RESULT, Opcode.IF_EQZ, Opcode.CONST_4, Opcode.RETURN, Opcode.NOP),
+                after.subList(1, QUICK_COMMENT_GUARD_SIZE).map { it.opcode })
+            assertEquals("$version: the answer is false", 0, (after[3] as NarrowLiteralInstruction).narrowLiteral)
+            assertEquals(stock.filter { it != Opcode.NOP }, after.drop(QUICK_COMMENT_GUARD_SIZE).map { it.opcode }.filter { it != Opcode.NOP })
+        }
+        // A build whose trigger no longer answers the question: nothing to hook.
+        val base = ImmutableClassDef(CELL_TRIGGER, AccessFlags.ABSTRACT.value, "Ljava/lang/Object;", null, null, null, null,
+            listOf(question("Dr", AccessFlags.PUBLIC.value or AccessFlags.ABSTRACT.value)))
+        assertThrows(PatchException::class.java) { resolveQuickShareBar("Hide video overlays", base) { null } }
+    }
+
+    @Test
     fun `a base with no one question, or a trigger that no longer answers it, stops the patch`() {
         val abstractQuestion = question("Dr", AccessFlags.PUBLIC.value or AccessFlags.ABSTRACT.value)
         val base = ImmutableClassDef(CELL_TRIGGER, AccessFlags.ABSTRACT.value, "Ljava/lang/Object;", null, null, null, null,
@@ -111,9 +142,9 @@ class QuickCommentBarAnchorsTest {
         CELL_TRIGGER, name, listOf(ImmutableMethodParameter(QUICK_COMMENT_TEST_PARAMS, null, null)), "Z", flags, null, null, null,
     )
 
-    /** The base and the three triggers of one build, walked once and never held. */
+    /** The base, the three quick comment triggers and the Share with one of a build, walked once and never held. */
     private fun triggerClasses(apk: File): Map<String, ClassDef> {
-        val types = setOf(CELL_TRIGGER, QUICK_COMMENT_TRIGGER) + QUICK_COMMENT_OTHER_TRIGGERS
+        val types = setOf(CELL_TRIGGER, QUICK_COMMENT_TRIGGER, QUICK_SHARE_TRIGGER) + QUICK_COMMENT_OTHER_TRIGGERS
         val found = mutableMapOf<String, ClassDef>()
         val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
         for (entry in container.dexEntryNames) {

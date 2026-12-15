@@ -4282,3 +4282,7 @@ Deletes every notification on your Activity page one after another.	Изтрив
 Removing all notifications in %1$d	Премахване на всички известия след %1$d
 Removing notifications in %1$d	Премахване на известия след %1$d
 Notifications removed: %1$d	Премахнати известия: %1$d
+# context: Feed row title: hides the Share with bar with friends' pictures TikTok shows under some videos (#713); Share with is the text TikTok shows in that bar
+Hide the Share with bar	Скриване на лентата „Сподели с“
+# context: Summary of the row above
+Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	Премахва лентата „Сподели с“ със снимките на приятелите ти, която TikTok слага под някои видеа. Бутонът за споделяне вдясно продължава да работи.

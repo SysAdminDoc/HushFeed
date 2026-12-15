@@ -4279,3 +4279,7 @@ Deletes every notification on your Activity page one after another.	Borra cada n
 Removing all notifications in %1$d	Quitando todas las notificaciones en %1$d
 Removing notifications in %1$d	Quitando notificaciones en %1$d
 Notifications removed: %1$d	Notificaciones quitadas: %1$d
+# context: Feed row title: hides the Share with bar with friends' pictures TikTok shows under some videos (#713); Share with is the text TikTok shows in that bar
+Hide the Share with bar	Ocultar la barra Compartir con
+# context: Summary of the row above
+Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	Quita la barra Compartir con, con las fotos de tus amigos, que TikTok pone debajo de algunos videos. El botón de compartir de la derecha sigue funcionando.

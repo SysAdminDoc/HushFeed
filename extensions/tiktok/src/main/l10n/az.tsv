@@ -4279,3 +4279,7 @@ Deletes every notification on your Activity page one after another.	Fəaliyyət 
 Removing all notifications in %1$d	Bildirişlər silinir: %1$d
 Removing notifications in %1$d	Bildirişlər silinir: %1$d
 Notifications removed: %1$d	Silinən bildirişlər: %1$d
+# context: Feed row title: hides the Share with bar with friends' pictures TikTok shows under some videos (#713); Share with is the text TikTok shows in that bar
+Hide the Share with bar	«Paylaş» zolağını gizlət
+# context: Summary of the row above
+Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	TikTok-un bəzi videoların altına qoyduğu, dostlarınızın şəkilləri olan «Paylaş» zolağını çıxarır. Sağdakı paylaş düyməsi işləməyə davam edir.

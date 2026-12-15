@@ -361,6 +361,33 @@ public class FeedOverlayControlsTest {
         }
     }
 
+    /**
+     * Issue #713: the Share with bar, friends' pictures under a video, sits in the same container
+     * as the quick comment bar and goes with a switch of its own, not with that bar's.
+     */
+    @Test public void theShareWithBarGoesWithItsOwnSwitchAndHonoursPause() {
+        try {
+            assertEquals(Boolean.FALSE, Settings.HIDE_QUICK_SHARE_BAR.defaultValue);
+            assertTrue("the bar's switch should ask for a restart", Settings.HIDE_QUICK_SHARE_BAR.rebootApp);
+            assertFalse(FeedOverlayControls.quickShareBarHidden());
+            Settings.HIDE_QUICK_COMMENT_BAR.save(true);
+            assertFalse("the quick comment bar's switch dropped the Share with bar", FeedOverlayControls.quickShareBarHidden());
+            Settings.HIDE_QUICK_SHARE_BAR.save(true);
+            Settings.HIDE_QUICK_COMMENT_BAR.resetToDefault();
+            assertTrue(FeedOverlayControls.quickShareBarHidden());
+            assertFalse("the Share with switch dropped the quick comment bar", FeedOverlayControls.quickCommentBarHidden());
+            PausedProcess.set(true);
+            assertFalse("a paused Hushfeed still dropped the bar", FeedOverlayControls.quickShareBarHidden());
+            PausedProcess.set(false);
+            assertTrue(String.join(" ", HookStatus.report()).contains("share with bar"));
+        } finally {
+            PausedProcess.set(false);
+            HookStatus.clear();
+            Settings.HIDE_QUICK_SHARE_BAR.resetToDefault();
+            Settings.HIDE_QUICK_COMMENT_BAR.resetToDefault();
+        }
+    }
+
     /** The prompt to repost reaches the same bar without going through the chip's question. */
     @Test public void theRepostBarStaysOffWithTheChipsSwitchAndHonoursPause() {
         try {

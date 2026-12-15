@@ -186,6 +186,18 @@ public final class FeedOverlayControls {
         return hide;
     }
 
+    /**
+     * Whether the "Share with" bar under a feed video stays off (#713): friends' pictures to send
+     * the video to in one tap, mounted in the same bottom button container as the quick comment
+     * bar. Asked by its trigger before TikTok mounts it; true answers the way a video with no bar
+     * does. The Share button on the right still opens the share sheet.
+     */
+    public static boolean quickShareBarHidden() {
+        boolean hide = Settings.HIDE_QUICK_SHARE_BAR.get();
+        HookStatus.bound("share with bar", hide ? "bar kept off" : "bar left");
+        return hide;
+    }
+
     private static boolean isBrandZone(String name) {
         return name != null && name.toLowerCase(Locale.ROOT).contains("brand_zone");
     }

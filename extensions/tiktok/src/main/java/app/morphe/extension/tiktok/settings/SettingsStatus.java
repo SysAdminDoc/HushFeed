@@ -1094,6 +1094,13 @@ public class SettingsStatus {
         quickCommentBarEnabled = true;
     }
 
+    /** Hide video overlays found the Share with bar's trigger and hooked it (#713). */
+    public static boolean quickShareBarEnabled = false;
+
+    public static void enableQuickShareBar() {
+        quickShareBarEnabled = true;
+    }
+
     /** Hide video overlays found the music disc's two animation settings on this build and hooked them (#68). */
     public static boolean musicDiscSpinEnabled = false;
 

@@ -4279,3 +4279,7 @@ Deletes every notification on your Activity page one after another.	Etkinlik say
 Removing all notifications in %1$d	Bildirimler kaldırılıyor: %1$d
 Removing notifications in %1$d	Bildirimler kaldırılıyor: %1$d
 Notifications removed: %1$d	Kaldırılan bildirimler: %1$d
+# context: Feed row title: hides the Share with bar with friends' pictures TikTok shows under some videos (#713); Share with is the text TikTok shows in that bar
+Hide the Share with bar	Şununla paylaş çubuğunu gizle
+# context: Summary of the row above
+Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	TikTok'un bazı videoların altına koyduğu, arkadaşlarının resimleri olan Şununla paylaş çubuğunu kaldırır. Sağdaki paylaş düğmesi çalışmaya devam eder.

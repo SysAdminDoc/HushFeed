@@ -4282,3 +4282,7 @@ Deletes every notification on your Activity page one after another.	ลบทุ
 Removing all notifications in %1$d	กำลังลบการแจ้งเตือนทั้งหมดใน %1$d
 Removing notifications in %1$d	กำลังลบการแจ้งเตือนใน %1$d
 Notifications removed: %1$d	ลบการแจ้งเตือนแล้ว: %1$d
+# context: Feed row title: hides the Share with bar with friends' pictures TikTok shows under some videos (#713); Share with is the text TikTok shows in that bar
+Hide the Share with bar	ซ่อนแถบแชร์กับ
+# context: Summary of the row above
+Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	นำแถบแชร์กับที่มีรูปเพื่อนของคุณซึ่ง TikTok วางไว้ใต้วิดีโอบางรายการออก ปุ่มแชร์ทางขวายังใช้งานได้

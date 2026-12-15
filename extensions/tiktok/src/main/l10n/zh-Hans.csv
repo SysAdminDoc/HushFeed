@@ -3708,3 +3708,5 @@ Deletes every notification on your Activity page one after another.,逐条删除
 Removing all notifications in %1$d,%1$d 秒后删除所有通知
 Removing notifications in %1$d,%1$d 秒后删除通知
 Notifications removed: %1$d,已删除通知：%1$d
+Hide the Share with bar,隐藏“分享给”栏
+Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.,移除 TikTok 放在部分视频下方、带有好友头像的“分享给”栏。右侧的分享按钮仍可使用.

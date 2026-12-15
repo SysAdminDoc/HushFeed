@@ -183,6 +183,16 @@ val hideVideoOverlaysPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the quick comment bar on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
+        // The Share with bar in the same container (#713), the same way: required where
+        // QuickCommentBarAnchorsTest holds its trigger's answer, left out with a note anywhere else.
+        val quickShareBar = try {
+            val base = classDefByOrNull(CELL_TRIGGER) ?: throw PatchException("$PATCH_NAME: $CELL_TRIGGER isn't in this TikTok.")
+            resolveQuickShareBar(PATCH_NAME, base) { type -> mutableClassDefByOrNull(type)?.methods }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the Share with bar on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
         // The chip saying someone you follow reposted the video (#319), the same way: required where
         // RepostChipAnchorsTest holds the trigger's answer, left out with a note anywhere else.
         val repostChip = try {
@@ -316,6 +326,13 @@ val hideVideoOverlaysPatch = bytecodePatch(
             status.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableQuickCommentBar()V",
+            )
+        }
+        if (quickShareBar != null) {
+            quickShareBar.dropQuickShareBar(PATCH_NAME)
+            status.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableQuickShareBar()V",
             )
         }
         if (repostChip != null) {

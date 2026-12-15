@@ -176,12 +176,17 @@ public final class DownloadFilenameFormatter {
         return new Planned(folder, target.getName());
     }
 
+    /** Whether saves go in the creator's folder: the template starts with {creator}/, or Folder per creator is on (#706). */
     static boolean hasCreatorFolder(String template) {
+        return startsWithCreatorFolder(template) || Settings.SAVE_FOLDER_PER_CREATOR.get();
+    }
+
+    private static boolean startsWithCreatorFolder(String template) {
         return template != null && template.trim().replace('\\', '/').startsWith("{creator}/");
     }
 
     private static String filenameTemplate(String template) {
-        return hasCreatorFolder(template) ? template.trim().substring("{creator}/".length()) : template;
+        return startsWithCreatorFolder(template) ? template.trim().substring("{creator}/".length()) : template;
     }
 
     static String creatorFolder(String creator) {

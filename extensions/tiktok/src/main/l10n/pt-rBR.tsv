@@ -4287,3 +4287,7 @@ Takes out the Share with bar with your friends' pictures that TikTok puts under 
 Date saves by when they were posted	Datar salvos pela publicação
 # context: Summary of the row above
 Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	Fotos e vídeos que você salva levam a data em que o post foi publicado, então sua galeria os organiza por esse dia em vez do dia em que você salvou.
+# context: Downloads row title: each creator's saves go in a folder named after that creator (#706); creator is the account that posted
+Folder per creator	Pasta por criador
+# context: Summary of the row above; keep {creator}/ exactly as written
+Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Os vídeos e fotos de cada criador vão para uma pasta com o nome dele, dentro dos destinos acima. É o mesmo que começar um nome de arquivo com {creator}/.

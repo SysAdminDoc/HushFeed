@@ -4290,3 +4290,7 @@ Takes out the Share with bar with your friends' pictures that TikTok puts under 
 Date saves by when they were posted	ลงวันที่ไฟล์ที่บันทึกตามวันที่โพสต์
 # context: Summary of the row above
 Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	รูปภาพและวิดีโอที่คุณบันทึกจะใช้วันที่โพสต์ขึ้น แกลเลอรีจึงเรียงตามวันนั้นแทนวันที่คุณบันทึก
+# context: Downloads row title: each creator's saves go in a folder named after that creator (#706); creator is the account that posted
+Folder per creator	โฟลเดอร์แยกตามครีเอเตอร์
+# context: Summary of the row above; keep {creator}/ exactly as written
+Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	วิดีโอและรูปภาพของครีเอเตอร์แต่ละคนจะอยู่ในโฟลเดอร์ชื่อของเขาภายในปลายทางด้านบน เหมือนกับการขึ้นต้นชื่อไฟล์ด้วย {creator}/

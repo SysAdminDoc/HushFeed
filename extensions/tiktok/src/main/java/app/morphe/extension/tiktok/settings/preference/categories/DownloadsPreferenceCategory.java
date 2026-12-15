@@ -145,6 +145,13 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
             ).withNameKeyboard().withPreview(DownloadNamePreview::photo));
             addPreference(new TogglePreference(
                     context,
+                    "Folder per creator",
+                    "Each creator's videos and photos go in a folder named after them, inside the "
+                            + "destinations above. It's the same as starting a filename with {creator}/.",
+                    Settings.SAVE_FOLDER_PER_CREATOR
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Date saves by when they were posted",
                     "Photos and videos you save carry the date the post went up, so your gallery "
                             + "sorts them by that day instead of the day you saved them.",

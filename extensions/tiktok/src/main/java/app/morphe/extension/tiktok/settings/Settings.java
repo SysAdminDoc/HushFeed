@@ -269,6 +269,8 @@ public class Settings extends BaseSettings {
     public static final StringSetting DOWNLOAD_SAVES_AT_ONCE = new StringSetting("download_saves_at_once", "3");
     /** Network saves wait for an unmetered network and stop when it turns metered; local saves still run. */
     public static final BooleanSetting DOWNLOAD_UNMETERED_ONLY = new BooleanSetting("download_unmetered_only", FALSE);
+    /** Each creator's saves go in a folder named after them, as a {creator}/ filename does (#706). */
+    public static final BooleanSetting SAVE_FOLDER_PER_CREATOR = new BooleanSetting("save_folder_per_creator", FALSE);
     /** Saved photos and videos carry the post's publication time as their date (PR #712 by pbzin). */
     public static final BooleanSetting DATE_SAVES_BY_POST_TIME = new BooleanSetting("date_saves_by_post_time", FALSE);
     public static final BooleanSetting DOWNLOAD_DETAILS =new BooleanSetting("download_details", FALSE);

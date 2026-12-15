@@ -268,7 +268,7 @@ public final class OriginalPhotos {
         }
         Sidecar details = withDetails ? Sidecar.of(aweme, Settings.DOWNLOAD_DETAILS_JSON.get(), chosen, path) : null;
         Retry run = new Retry(id, SignedInUser.id(), photoSnapshot, List.copyOf(names), path, chosen,
-                SystemClock.elapsedRealtime(), details);
+                SystemClock.elapsedRealtime(), details, MediaDates.publicationTime(aweme));
         // The scheduler already reports a refusal. A requested image save must not become a
         // native converted video merely because the image queue is full.
         return queue(context.getApplicationContext(), run, SavedVideoArchive.photoTitle(story)) || owned;
@@ -369,7 +369,7 @@ public final class OriginalPhotos {
             // Numbered by the photo's place in the post, also when only some are saved.
             String named = run.names.get(position);
             String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-            return MediaFileWriter.publishForResult(app, temp, name, mime, run.path, false);
+            return MediaDates.publish(app, temp, name, mime, run.path, false, run.publicationTime);
         } finally {
             if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove original photo temporary file");
         }
@@ -427,6 +427,7 @@ public final class OriginalPhotos {
         final String path;
         final List<Integer> positions;
         final long madeAt;
+        final long publicationTime;
         /** The post's one details file, shared by the save and its Retry; null with the switch off. */
         final Sidecar details;
         private final AtomicBoolean used = new AtomicBoolean();
@@ -438,6 +439,11 @@ public final class OriginalPhotos {
 
         Retry(String id, String account, List<List<String>> photos, List<String> names, String path,
                 List<Integer> positions, long madeAt, Sidecar details) {
+            this(id, account, photos, names, path, positions, madeAt, details, 0);
+        }
+
+        Retry(String id, String account, List<List<String>> photos, List<String> names, String path,
+                List<Integer> positions, long madeAt, Sidecar details, long publicationTime) {
             this.id = id;
             this.account = account;
             this.photos = photos;
@@ -445,6 +451,7 @@ public final class OriginalPhotos {
             this.path = path;
             this.positions = Collections.unmodifiableList(new ArrayList<>(positions));
             this.madeAt = madeAt;
+            this.publicationTime = publicationTime;
             this.details = details;
         }
 
@@ -457,7 +464,7 @@ public final class OriginalPhotos {
             if (outcome.unsaved.isEmpty()) return null;
             List<Integer> left = new ArrayList<>();
             for (int index : outcome.unsaved) left.add(positions.get(index));
-            return new Retry(id, account, photos, names, path, left, madeAt, details);
+            return new Retry(id, account, photos, names, path, left, madeAt, details, publicationTime);
         }
 
         /** Whether it may run now, which it can do once: same account, inside the window. */

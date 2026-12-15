@@ -232,7 +232,7 @@ final class BatchSave {
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
         String name = DownloadFilenameFormatter.formatSelectedVideoName(post);
         String path = DownloadFilenameFormatter.destinationPath(post, false);
-        MediaFileWriter.Saved saved = fetchVideo(app, source, name, path);
+        MediaFileWriter.Saved saved = fetchVideo(app, source, name, path, MediaDates.publicationTime(post));
         last[0] = saved;
         if (checkSaved) {
             try {
@@ -263,11 +263,12 @@ final class BatchSave {
         Source source = source(Reflect.property(post, "getVideo", "video"), quality,
                 Settings.DOWNLOAD_WITHOUT_SOUND.get());
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
-        last[0] = fetchVideo(app, source, DownloadFilenameFormatter.formatSelectedVideoName(post), folder);
+        last[0] = fetchVideo(app, source, DownloadFilenameFormatter.formatSelectedVideoName(post), folder,
+                MediaDates.publicationTime(post));
     }
 
     /** The video and any separate sound fetched, put together and published as {@code name} in {@code path}. */
-    private static MediaFileWriter.Saved fetchVideo(Context app, Source source, String name, String path)
+    private static MediaFileWriter.Saved fetchVideo(Context app, Source source, String name, String path, long time)
             throws IOException {
         List<File> temporary = new ArrayList<>();
         try {
@@ -284,7 +285,7 @@ final class BatchSave {
                 result = temp(app, temporary);
                 TrackMuxer.videoOnly(picture, result);
             }
-            return MediaFileWriter.publishForResult(app, result, name, "video/mp4", path, true);
+            return MediaDates.publish(app, result, name, "video/mp4", path, true, time);
         } finally {
             for (File file : temporary) if (!MediaCache.delete(file)) Logger.printInfo(() -> "Could not remove a run's temporary file");
         }
@@ -378,7 +379,7 @@ final class BatchSave {
                 String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
                 String named = DownloadFilenameFormatter.formatOriginalPhotoName(post, i + 1, "tmp");
                 String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-                last[0] = MediaFileWriter.publishForResult(app, temp, name, mime, path, false);
+                last[0] = MediaDates.publish(app, temp, name, mime, path, false, MediaDates.publicationTime(post));
                 if (first == null) first = last[0];
             } finally {
                 if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's photo temporary file");

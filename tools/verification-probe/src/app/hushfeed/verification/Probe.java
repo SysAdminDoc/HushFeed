@@ -3067,6 +3067,145 @@ public final class Probe extends Instrumentation {
                                 + " covers=" + (pictures > 0 && covers) + out);
                         break;
                     }
+                    case "fitdiag": {
+                        // Keep the video below the top tabs (#647): the top tab Hushfeed holds for
+                        // each shown player, the tab's views up to the window with where each ends,
+                        // where Hushfeed reads the strip as ending, and the room it holds back.
+                        android.app.Activity activity = (android.app.Activity) loader.loadClass(UTILS)
+                                .getMethod("getActivity").invoke(null);
+                        if (activity == null) throw new IllegalStateException("no current activity");
+                        int playerId = activity.getResources().getIdentifier("player_view", "id", activity.getPackageName());
+                        Class<?> shortcut = loader.loadClass("app.morphe.extension.tiktok.navigation.ForYouTabSettingsShortcut");
+                        Class<?> fit = loader.loadClass("app.morphe.extension.tiktok.interaction.VideoFit");
+                        java.lang.reflect.Method shown = shortcut.getMethod("shownTopTab", android.view.View.class);
+                        java.lang.reflect.Method bottom = fit.getDeclaredMethod("tabsBottom", android.view.View.class, int.class);
+                        bottom.setAccessible(true);
+                        Class<?> modes = loader.loadClass("app.morphe.extension.tiktok.interaction.VideoFit$Mode");
+                        Object fitMode = modes.getField("FIT").get(null);
+                        java.lang.reflect.Method reserve = fit.getDeclaredMethod("topReserve", android.view.View.class, modes, int.class);
+                        reserve.setAccessible(true);
+                        java.lang.reflect.Field held = shortcut.getDeclaredField("lastTopTab");
+                        held.setAccessible(true);
+                        Object reference = held.get(null);
+                        android.view.View last = reference == null ? null
+                                : (android.view.View) ((java.lang.ref.WeakReference<?>) reference).get();
+                        StringBuilder out = new StringBuilder(" held=").append(describeView(last));
+                        if (last != null) {
+                            out.append(" shown=").append(last.isShown()).append(" root=").append(last.getRootView().getHeight())
+                                    .append(" chain:");
+                            android.view.View step = last;
+                            for (int level = 0; step != null && level < 12; level++) {
+                                out.append(" <").append(describeView(step)).append('>');
+                                android.view.ViewParent up = step.getParent();
+                                step = up instanceof android.view.View ? (android.view.View) up : null;
+                            }
+                        }
+                        java.util.ArrayDeque<android.view.View> pending = new java.util.ArrayDeque<>(windowRoots());
+                        while (!pending.isEmpty()) {
+                            android.view.View view = pending.removeFirst();
+                            if (view instanceof android.view.ViewGroup) {
+                                android.view.ViewGroup group = (android.view.ViewGroup) view;
+                                for (int i = 0; i < group.getChildCount(); i++) pending.add(group.getChildAt(i));
+                            }
+                            if (view.getId() != playerId || !view.isShown() || !(view instanceof android.view.ViewGroup)) continue;
+                            android.view.ViewGroup player = (android.view.ViewGroup) view;
+                            for (int i = 0; i < player.getChildCount(); i++) {
+                                android.view.View picture = player.getChildAt(i);
+                                if (!(picture instanceof android.view.SurfaceView || picture instanceof android.view.TextureView)) continue;
+                                android.view.View tab = (android.view.View) shown.invoke(null, picture);
+                                out.append(" | player ").append(describeView(player)).append(" tab=").append(describeView(tab))
+                                        .append(" tabsBottom=").append(bottom.invoke(null, tab, -1))
+                                        .append(" reserve=").append(reserve.invoke(null, picture, fitMode, player.getHeight()));
+                            }
+                        }
+                        // The last decisions Fit made, the lines its diagnostic report carries.
+                        java.lang.reflect.Field kept = fit.getDeclaredField("DECISIONS");
+                        kept.setAccessible(true);
+                        java.util.Collection<?> decisions = (java.util.Collection<?>) kept.get(null);
+                        synchronized (decisions) {
+                            int skip = Math.max(0, decisions.size() - 6);
+                            for (Object decision : decisions) {
+                                if (skip-- > 0) continue;
+                                java.lang.reflect.Field line = decision.getClass().getDeclaredField("line");
+                                java.lang.reflect.Field times = decision.getClass().getDeclaredField("times");
+                                line.setAccessible(true);
+                                times.setAccessible(true);
+                                String text = String.valueOf(line.get(decision));
+                                int cut = text.indexOf(". Above the video");
+                                // The chain above the video only where Fit left it, which is the puzzle.
+                                boolean left = text.contains("left as it was");
+                                out.append(" || ").append(times.get(decision)).append("x ")
+                                        .append(cut > 0 && !left ? text.substring(0, cut) : text.substring(0, Math.min(text.length(), 900)));
+                            }
+                        }
+                        Log.i(TAG, "ok fitdiag" + out);
+                        break;
+                    }
+                    case "playercache": {
+                        // Saving with no connection (#647): the current video's file keys, the url
+                        // key of each rendition, and what TikTok's media loader holds under each.
+                        Object aweme = currentAweme();
+                        if (aweme == null) throw new IllegalStateException("no current video");
+                        Object video = aweme.getClass().getMethod("getVideo").invoke(aweme);
+                        Class<?> type = loader.loadClass("com.ss.mediakit.medialoader.AVMDLDataLoader");
+                        Object mdl = type.getMethod("getInstance").invoke(null);
+                        java.lang.reflect.Method info = type.getMethod("getCacheInfo", String.class);
+                        StringBuilder out = new StringBuilder();
+                        java.util.List<Object[]> addresses = new java.util.ArrayList<>();
+                        addresses.add(new Object[]{"playAddr", optional(video, "getPlayAddr")});
+                        addresses.add(new Object[]{"downloadAddr", optional(video, "getDownloadAddr")});
+                        addresses.add(new Object[]{"noWatermark", optional(video, "getDownloadNoWatermarkAddr")});
+                        Object rates = optional(video, "getBitRate");
+                        if (rates instanceof java.util.List) {
+                            for (Object gear : (java.util.List<?>) rates) {
+                                addresses.add(new Object[]{"gear " + optional(gear, "getGearName"), optional(gear, "getPlayAddr")});
+                            }
+                        }
+                        for (Object[] named : addresses) {
+                            Object address = named[1];
+                            out.append(" | ").append(named[0]);
+                            if (address == null) { out.append(" none"); continue; }
+                            Object key = optional(address, "getUrlKey");
+                            Object fileHash = optional(address, "getFileHash");
+                            Object uri = optional(address, "getUri");
+                            out.append(" key=").append(key).append(" fileHash=").append(fileHash).append(" uri=").append(uri);
+                            for (Object candidate : new Object[]{key, fileHash, uri}) {
+                                if (!(candidate instanceof String) || ((String) candidate).isEmpty()) continue;
+                                Object answer = info.invoke(mdl, candidate);
+                                if (answer == null) continue;
+                                out.append(" [").append(candidate.equals(key) ? "key" : candidate.equals(fileHash) ? "fileHash" : "uri")
+                                        .append(" cached=").append(answer.getClass().getField("mCacheSize").get(answer))
+                                        .append(" of ").append(answer.getClass().getField("mContentLenght").get(answer))
+                                        .append(" at ").append(answer.getClass().getField("mFilePath").get(answer)).append(']');
+                            }
+                        }
+                        out.append(" | hasDashBitrate=").append(optional(video, "hasDashBitrate"));
+                        Class<?> cache = loader.loadClass("app.morphe.extension.tiktok.download.PlayerCache");
+                        java.lang.reflect.Method keys = cache.getDeclaredMethod("keys", Object.class);
+                        keys.setAccessible(true);
+                        java.lang.reflect.Method largest = cache.getDeclaredMethod("largest", java.util.List.class);
+                        largest.setAccessible(true);
+                        Object hushfeedKeys = keys.invoke(null, video);
+                        out.append(" | hushfeed keys=").append(hushfeedKeys)
+                                .append(" largest=").append(largest.invoke(null, hushfeedKeys));
+                        Log.i(TAG, "ok playercache" + out);
+                        break;
+                    }
+                    case "playercopy": {
+                        // Copies one key's cached file out with the loader's own copyFile, into
+                        // TikTok's external files folder where adb can pull it (#647).
+                        String key = intent.getStringExtra("key");
+                        if (key == null || key.isEmpty()) throw new IllegalArgumentException("key extra missing");
+                        java.io.File folder = app.getExternalFilesDir(null);
+                        if (folder == null) throw new IllegalStateException("no external files folder");
+                        java.io.File target = new java.io.File(folder, "hf647-copy.mp4");
+                        target.delete();
+                        Class<?> type = loader.loadClass("com.ss.mediakit.medialoader.AVMDLDataLoader");
+                        Object mdl = type.getMethod("getInstance").invoke(null);
+                        Object answer = type.getMethod("copyFile", String.class, String.class).invoke(mdl, key, target.getPath());
+                        Log.i(TAG, "ok playercopy answer=" + answer + " length=" + target.length() + " at " + target.getPath());
+                        break;
+                    }
                     case "fadestate": {
                         // The feed controls Fade the video controls and Clear display both write
                         // opacity to (#84): for each shown rail column, caption, anchor frame, search
@@ -7770,6 +7909,20 @@ public final class Probe extends Instrumentation {
             } catch (ReflectiveOperationException | RuntimeException failure) {
                 return "?(" + failure.getClass().getSimpleName() + ")";
             }
+        }
+
+        /** A view's class, id name, top in its window, height and visibility. */
+        private static String describeView(android.view.View view) {
+            if (view == null) return "null";
+            int[] at = new int[2];
+            view.getLocationInWindow(at);
+            String id = "";
+            try {
+                if (view.getId() != android.view.View.NO_ID) id = "/" + view.getResources().getResourceEntryName(view.getId());
+            } catch (RuntimeException unnamed) {
+                id = "/#" + Integer.toHexString(view.getId());
+            }
+            return view.getClass().getSimpleName() + id + " y=" + at[1] + " h=" + view.getHeight() + " vis=" + view.getVisibility();
         }
 
         /** A no-argument getter's value, or null when the target or the getter is missing. */

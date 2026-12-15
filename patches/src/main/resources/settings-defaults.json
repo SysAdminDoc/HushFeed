@@ -445,6 +445,7 @@
     "Fit the video to the screen": [
       "fit_video_to_screen",
       "fit_fills_tall_screen",
+      "fit_below_top_tabs",
       "fill_video_to_screen",
       "fill_wide_videos",
       "stretch_video_to_screen",
@@ -831,7 +832,8 @@
       "live_window_line"
     ],
     "Play SDR instead of HDR": [
-      "play_sdr"
+      "play_sdr",
+      "play_sdr_in_window"
     ],
     "Play original audio": [
       "original_audio"
@@ -2562,6 +2564,12 @@
     "filter_location_videos": {
       "field": "FILTER_LOCATION_VIDEOS",
       "key": "filter_location_videos",
+      "type": "boolean",
+      "default": false
+    },
+    "fit_below_top_tabs": {
+      "field": "FIT_BELOW_TOP_TABS",
+      "key": "fit_below_top_tabs",
       "type": "boolean",
       "default": false
     },
@@ -4918,6 +4926,12 @@
       "key": "play_sdr",
       "type": "boolean",
       "default": false
+    },
+    "play_sdr_in_window": {
+      "field": "PLAY_SDR_IN_WINDOW",
+      "key": "play_sdr_in_window",
+      "type": "boolean",
+      "default": true
     },
     "playback_bitrate_limit": {
       "field": "PLAYBACK_BITRATE_LIMIT",

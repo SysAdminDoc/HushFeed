@@ -3703,3 +3703,5 @@ Views in the last day: %1$s,Tayangan dalam sehari terakhir: %1$s
 Video stats cleared,Statistik video dihapus
 Draw videos inside TikTok,Gambar video di dalam TikTok
 "Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.","Menggambar video di dalam TikTok, bukan di lapisan tersendiri, sehingga video tanpa versi standar (Dolby Vision, HDR10+) juga tetap pada kecerahan normal. Ini butuh kerja lebih dan sedikit lebih banyak baterai, jadi matikan jika feed terasa patah-patah. Perlu Putar SDR, bukan HDR."
+Keep the video below the top tabs,Jaga video di bawah tab atas
+"With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.","Saat Sesuaikan video dengan layar aktif, video di feed utama dimulai di bawah tab atas TikTok, bukan di belakangnya, dan sedikit mengecil bila perlu."

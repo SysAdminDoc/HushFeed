@@ -6705,6 +6705,12 @@
     "row": "Fill a tall screen instead"
    },
    {
+    "key": "fit_below_top_tabs",
+    "default": false,
+    "type": "bool",
+    "row": "Keep the video below the top tabs"
+   },
+   {
     "key": "fill_video_to_screen",
     "default": false,
     "type": "bool",
@@ -13307,6 +13313,13 @@
     "default": false,
     "type": "bool",
     "row": "Play SDR instead of HDR",
+    "restart": true
+   },
+   {
+    "key": "play_sdr_in_window",
+    "default": true,
+    "type": "bool",
+    "row": "Draw videos inside TikTok",
     "restart": true
    }
   ],

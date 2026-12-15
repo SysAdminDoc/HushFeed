@@ -4482,3 +4482,7 @@ Video stats cleared	Статистика видео очищена
 Draw videos inside TikTok	Рисовать видео внутри TikTok
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
 Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Рисует видео внутри TikTok, а не на отдельном слое, поэтому видео без обычной версии (Dolby Vision, HDR10+) тоже остаётся на обычной яркости. Это требует больше работы и чуть больше батареи, так что выключите, если лента подтормаживает. Нужна «Воспроизводить SDR вместо HDR».
+# context: Playback page: switch under Fit the video to the screen (#647)
+Keep the video below the top tabs	Видео под верхними вкладками
+# context: Playback page: summary of the switch under Fit the video to the screen (#647)
+With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.	Когда включено «Вписывать видео в экран», видео в основной ленте начинается под верхними вкладками TikTok, а не за ними, и при необходимости становится немного меньше.

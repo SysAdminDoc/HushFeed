@@ -4269,3 +4269,7 @@ Video stats cleared	Statistiche dei video cancellate
 Draw videos inside TikTok	Disegna i video dentro TikTok
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
 Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	Disegna i video dentro TikTok invece che su un livello a parte, così anche uno senza versione standard (Dolby Vision, HDR10+) resta alla luminosità normale. Richiede più lavoro e un po' più di batteria, quindi disattivalo se il feed scatta. Richiede Riproduci in SDR invece che in HDR.
+# context: Playback page: switch under Fit the video to the screen (#647)
+Keep the video below the top tabs	Tieni il video sotto le schede in alto
+# context: Playback page: summary of the switch under Fit the video to the screen (#647)
+With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.	Con Adatta il video allo schermo attivo, un video nel feed principale inizia sotto le schede in alto di TikTok invece che dietro, e diventa un po' più piccolo quando serve.

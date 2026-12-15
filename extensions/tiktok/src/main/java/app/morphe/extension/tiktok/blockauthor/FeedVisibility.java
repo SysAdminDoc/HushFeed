@@ -209,6 +209,11 @@ public final class FeedVisibility {
         return MAIN_ACTIVITY.equals(name) || DETAIL_PAGER.equals(name);
     }
 
+    /** The main feed's own window, For You and Following, with no opened video over it. */
+    public static boolean isMainFeed(Object activity) {
+        return activity instanceof Activity && MAIN_ACTIVITY.equals(activity.getClass().getName());
+    }
+
     public static boolean isDetailPager(Object activity) {
         return activity instanceof Activity && DETAIL_PAGER.equals(activity.getClass().getName());
     }

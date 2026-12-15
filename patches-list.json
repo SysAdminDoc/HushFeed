@@ -5702,6 +5702,15 @@
           "values": null
         },
         {
+          "key": "fit_below_top_tabs",
+          "title": "Default: fit below top tabs",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "fill_video_to_screen",
           "title": "Default: fill video to screen",
           "description": null,
@@ -10716,6 +10725,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "play_sdr_in_window",
+          "title": "Default: play sdr in window",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": true,
           "values": null
         }
       ]

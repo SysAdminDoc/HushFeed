@@ -477,6 +477,9 @@ public class Settings extends BaseSettings {
     /** With Fit on, a tall window like a folded phone's front screen is filled instead (#345). */
     public static final BooleanSetting FIT_FILLS_TALL_SCREEN =
             new BooleanSetting("fit_fills_tall_screen", FALSE, false, Setting.parent(FIT_VIDEO_TO_SCREEN));
+    /** With Fit on, a main feed video starts under TikTok's top tabs instead of behind them (#647). */
+    public static final BooleanSetting FIT_BELOW_TOP_TABS =
+            new BooleanSetting("fit_below_top_tabs", FALSE, false, Setting.parent(FIT_VIDEO_TO_SCREEN));
     /** The opposite: crop the video until it covers the window (issue #29). Fit wins when both are on. */
     public static final BooleanSetting FILL_VIDEO_TO_SCREEN =
             new BooleanSetting("fill_video_to_screen", FALSE);

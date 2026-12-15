@@ -155,7 +155,7 @@ public final class SeeThroughStatusBar {
      * bar height before the window has any.
      */
     @SuppressWarnings("deprecation")
-    static int statusBarHeight(View decor) {
+    public static int statusBarHeight(View decor) {
         WindowInsets insets = decor.getRootWindowInsets();
         int top = insets == null ? 0 : insets.getSystemWindowInsetTop();
         if (top > 0) return top;

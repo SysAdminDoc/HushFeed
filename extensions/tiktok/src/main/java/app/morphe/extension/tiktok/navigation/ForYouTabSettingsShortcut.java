@@ -17,6 +17,7 @@ import android.view.accessibility.AccessibilityEvent;
 import android.view.accessibility.AccessibilityNodeInfo;
 import android.view.accessibility.AccessibilityNodeProvider;
 
+import java.lang.ref.WeakReference;
 import java.lang.reflect.Field;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -55,7 +56,21 @@ public final class ForYouTabSettingsShortcut {
     /** The timer on each top tab that has shown For You, so a tab bound again keeps the one it has. */
     private static final Map<View, Press> PRESSES = new WeakHashMap<>();
 
+    /** The top tab TikTok bound last. Every tab sits in the one strip, so any of them says where it ends. */
+    private static volatile WeakReference<View> lastTopTab;
+
     private ForYouTabSettingsShortcut() {
+    }
+
+    /**
+     * A top tab TikTok bound, while it shows in the same window as {@code near} (the activity's
+     * decor), or null. Keep the video below the top tabs reads where the strip ends from it (#647).
+     */
+    public static View shownTopTab(View near) {
+        WeakReference<View> held = lastTopTab;
+        View tab = held == null ? null : held.get();
+        if (tab == null || near == null || !tab.isShown()) return null;
+        return tab.getWindowToken() != null && tab.getWindowToken() == near.getWindowToken() ? tab : null;
     }
 
     /**
@@ -66,6 +81,7 @@ public final class ForYouTabSettingsShortcut {
     public static void onTopTab(View tab, String tag) {
         try {
             if (tab == null) return;
+            lastTopTab = new WeakReference<>(tab);
             boolean forYou = NavigationTabOptions.HOT.equals(NavigationTabOptions.normalizeRuntimeTag(tag));
             synchronized (PRESSES) {
                 Press press = PRESSES.get(tab);

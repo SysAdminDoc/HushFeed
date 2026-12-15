@@ -4272,3 +4272,7 @@ Video stats cleared	ล้างสถิติวิดีโอแล้ว
 Draw videos inside TikTok	เรนเดอร์วิดีโอภายใน TikTok
 # context: Playback page: summary of the switch under Play SDR instead of HDR (#698)
 Draws videos inside TikTok instead of on a layer of their own, so a video with no standard version (Dolby Vision, HDR10+) stays at normal brightness too. That takes more work and a little more battery, so turn it off if the feed feels choppy. Needs Play SDR instead of HDR.	เรนเดอร์วิดีโอภายใน TikTok แทนที่จะอยู่บนเลเยอร์แยกต่างหาก วิดีโอที่ไม่มีเวอร์ชันมาตรฐาน (Dolby Vision, HDR10+) จึงคงความสว่างปกติไว้ด้วย วิธีนี้ใช้การประมวลผลมากขึ้นและใช้แบตเตอรี่เพิ่มขึ้นเล็กน้อย จึงควรปิดไว้หากฟีดกระตุก ต้องใช้เล่นแบบ SDR แทน HDR
+# context: Playback page: switch under Fit the video to the screen (#647)
+Keep the video below the top tabs	ให้วิดีโออยู่ใต้แท็บด้านบน
+# context: Playback page: summary of the switch under Fit the video to the screen (#647)
+With Fit the video to the screen on, a video in the main feed starts under TikTok's top tabs instead of behind them, and gets a little smaller when it has to.	เมื่อเปิดปรับวิดีโอให้พอดีกับหน้าจอ วิดีโอในฟีดหลักจะเริ่มใต้แท็บด้านบนของ TikTok แทนที่จะอยู่ด้านหลัง และจะเล็กลงเล็กน้อยเมื่อจำเป็น

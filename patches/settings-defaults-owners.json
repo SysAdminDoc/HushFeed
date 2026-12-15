@@ -441,6 +441,7 @@
     "Fit the video to the screen": [
       "FIT_VIDEO_TO_SCREEN",
       "FIT_FILLS_TALL_SCREEN",
+      "FIT_BELOW_TOP_TABS",
       "FILL_VIDEO_TO_SCREEN",
       "FILL_WIDE_VIDEOS",
       "STRETCH_VIDEO_TO_SCREEN",
@@ -827,7 +828,8 @@
       "ORIGINAL_AUDIO"
     ],
     "Play SDR instead of HDR": [
-      "PLAY_SDR"
+      "PLAY_SDR",
+      "PLAY_SDR_IN_WINDOW"
     ],
     "Playback quality": [
       "PLAYBACK_QUALITY",

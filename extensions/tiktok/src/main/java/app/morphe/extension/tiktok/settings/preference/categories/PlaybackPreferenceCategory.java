@@ -481,6 +481,12 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "folding phone's front screen. A squarer one, like the big screen "
                             + "opened up, still shows the whole video.",
                     Settings.FIT_FILLS_TALL_SCREEN));
+            // #647: the top of a fitted video sat behind For You and Following.
+            addPreference(new TogglePreference(context, "Keep the video below the top tabs",
+                    "With Fit the video to the screen on, a video in the main feed starts under "
+                            + "TikTok's top tabs instead of behind them, and gets a little smaller "
+                            + "when it has to.",
+                    Settings.FIT_BELOW_TOP_TABS));
             addPreference(fill);
             // #505: Fill leaves wide and square videos whole (#394); this crops them too.
             addPreference(new TogglePreference(context, "Fill wide videos too",

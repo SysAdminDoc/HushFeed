@@ -51,6 +51,8 @@ final class CleanupBox {
     static final String DETAIL_TAG = "hushfeed_cleanup_detail";
     static final String BAR_TAG = "hushfeed_cleanup_bar";
     static final String LOG_TAG = "hushfeed_cleanup_log";
+    /** "It keeps going if you close this box", true only while the run goes on. */
+    static final String HINT_TAG = "hushfeed_cleanup_hint";
     /** Log lines kept; the oldest go first. */
     static final int LOG_LINES = 300;
     /** Characters of a comment or caption the log shows. */
@@ -154,6 +156,7 @@ final class CleanupBox {
         TextView hint = SettingsUi.text(context,
                 L10n.t(context, "It keeps going if you close this box, and pauses while TikTok isn't on screen."),
                 SettingsUi.TEXT_CAPTION, SettingsUi.textSecondary(), Typeface.NORMAL);
+        hint.setTag(HINT_TAG);
         LinearLayout.LayoutParams hintParams = new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         hintParams.topMargin = SettingsUi.dp(context, 4);
@@ -283,7 +286,10 @@ final class CleanupBox {
         ProgressBar bar = root.findViewWithTag(BAR_TAG);
         TextView detail = root.findViewWithTag(DETAIL_TAG);
         TextView lines = root.findViewWithTag(LOG_TAG);
+        TextView hint = root.findViewWithTag(HINT_TAG);
         Button stop = dialog.getButton(DialogInterface.BUTTON_NEGATIVE);
+        // Once the run has ended there's nothing left to keep going.
+        hint.setVisibility(ended != null ? View.GONE : View.VISIBLE);
 
         count.setText(ended != null ? ended : countText(context, kind, removed, total));
         bar.setVisibility(ended != null ? View.GONE : View.VISIBLE);
@@ -305,6 +311,8 @@ final class CleanupBox {
         }
         lines.setText(text);
         lines.setVisibility(log.isEmpty() ? View.GONE : View.VISIBLE);
+        // The log's scroll keeps a fixed height, so with nothing in it the box would hold an empty block.
+        ((View) lines.getParent()).setVisibility(log.isEmpty() ? View.GONE : View.VISIBLE);
     }
 
     /** "Comments removed: 35 of 216" when the run knows how many, the running count otherwise. */

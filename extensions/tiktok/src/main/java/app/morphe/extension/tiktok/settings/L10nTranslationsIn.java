@@ -15,7 +15,7 @@ final class L10nTranslationsIn {
     }
 
     static Map<String, String> build() {
-        Map<String, String> table = new HashMap<>(7398);
+        Map<String, String> table = new HashMap<>(7404);
         fill0(table);
         fill1(table);
         fill2(table);
@@ -7631,6 +7631,12 @@ final class L10nTranslationsIn {
                 "Nol mematikan ini. Menghitung setiap video yang muncul di feed dan memberitahumu saat batas tercapai. Terpisah dari batas sesi maju otomatis di Pemutaran, yang hanya menghitung video yang dilewati Hushfeed untukmu.");
         table.put("Zero switches this off. The first time the feed opens after TikTok starts or comes back from the background, a countdown covers it for that many seconds before you can continue, or leave. Messages, profiles and search open without it.",
                 "Nol mematikan ini. Saat feed pertama kali terbuka setelah TikTok dimulai atau kembali dari latar belakang, hitung mundur menutupinya selama sekian detik sebelum kamu bisa lanjut atau keluar. Pesan, profil dan pencarian terbuka tanpa jeda ini.");
+        table.put("[No text]",
+                "[Tanpa teks]");
+        table.put("[Sticker]",
+                "[Stiker]");
+        table.put("[Voice comment]",
+                "[Komentar suara]");
         table.put("autoplay auto play",
                 "putar otomatis autoplay");
         table.put("collapsed",

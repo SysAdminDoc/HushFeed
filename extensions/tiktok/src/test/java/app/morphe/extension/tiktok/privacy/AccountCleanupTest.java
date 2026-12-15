@@ -334,6 +334,37 @@ public class AccountCleanupTest {
         assertEquals("the one TikTok refused is still there", List.of("c0", "c2"), account.comments);
     }
 
+    @Test public void theBoxDropsItsCloseHintOnceTheRunEndsAndHasNoEmptyLog() {
+        // #650 on the S22: a cancelled run still said it keeps going if you close the box, and a
+        // run with nothing logged held a tall empty block.
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(2);
+        AccountCleanup.servicesForTests = account;
+        List<Runnable> later = new ArrayList<>();
+        AccountCleanup.executorForTests = later::add;
+        List<Integer> whileRunning = new ArrayList<>();
+        duringPause = pause -> {
+            if (pause == 1) {
+                looper.idle();
+                AlertDialog box = box();
+                assertNotNull("no removal box on screen", box);
+                whileRunning.add(inBox(box, CleanupBox.HINT_TAG).getVisibility());
+                whileRunning.add(((View) inBox(box, CleanupBox.LOG_TAG).getParent()).getVisibility());
+            }
+        };
+
+        AccountCleanup.startPickedComments(activity, List.of(
+                new AccountCleanupSources.Comment("c1", "first one", JUN_5)));
+        countDown();
+        later.get(0).run();
+        looper.idle();
+
+        assertEquals("before the first comment: the hint, and no log area yet",
+                List.of(View.VISIBLE, View.GONE), whileRunning);
+        assertEquals("Done. 1 removed.", shownText());
+        assertEquals(View.GONE, inBox(box(), CleanupBox.HINT_TAG).getVisibility());
+        assertEquals(View.VISIBLE, ((View) inBox(box(), CleanupBox.LOG_TAG).getParent()).getVisibility());
+    }
+
     @Test public void aTapOutsideTheBoxLeavesItAndCloseKeepsTheRunGoing() {
         FakeTikTok.Account account = new FakeTikTok.Account().withReposts(3);
         AccountCleanup.servicesForTests = account;
@@ -1180,6 +1211,30 @@ public class AccountCleanupTest {
                 "collect {aweme_id=f1, action=0}",
                 "collect {aweme_id=f2, action=0}",
                 "list {cursor=0, count=20}"), account.requests);
+    }
+
+    @Test public void aCommentWithNoTextIsLoggedByWhatItHolds() {
+        // #650 on the S22: three sticker comments went as "Removed: 7707095675251983135 (Nov 11, 2026)".
+        inNewYork();
+        FakeTikTok.Account account = new FakeTikTok.Account().withComments(4);
+        account.made.put("c0", JUN_8);
+        account.made.put("c1", JUN_7);
+        account.made.put("c2", JUN_5);
+        account.made.put("c3", JUN_5);
+        account.media.put("c0", "sticker");
+        account.media.put("c1", "audio");
+        account.media.put("c2", "photo");
+        AccountCleanup.servicesForTests = account;
+
+        AccountCleanup.start(activity, Kind.COMMENTS);
+        countDown();
+
+        assertEquals("Done. 4 removed.", shownText());
+        assertEquals(List.of(
+                "Removed: \"said c3\" (Jun 5, 2025)",
+                "Removed: [No text] (Jun 5, 2025)",
+                "Removed: [Voice comment] (Jun 7, 2025)",
+                "Removed: [Sticker] (Jun 8, 2025)"), boxLog());
     }
 
     @Test public void commentsGoByWhenYouPostedThemAndPickedOnesTakeNoRange() {

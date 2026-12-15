@@ -98,17 +98,41 @@ public final class AccountCleanupSources {
         }
     }
 
+    /**
+     * What the run's log calls a comment with no text, from what the history says it holds, the way
+     * TikTok's own Comment history page marks them (#650). Translated as the log shows them.
+     */
+    static final String STICKER_LABEL = "[Sticker]";
+    static final String VOICE_LABEL = "[Voice comment]";
+    static final String NO_TEXT_LABEL = "[No text]";
+
+    static boolean mediaLabel(String label) {
+        return STICKER_LABEL.equals(label) || VOICE_LABEL.equals(label) || NO_TEXT_LABEL.equals(label);
+    }
+
     /** One of your comments as the comment history lists it. */
     public static final class Comment {
         public final String cid;
         public final String text;
         /** When it was posted, in seconds, or 0 when the list didn't say. */
         public final long postedSeconds;
+        /** For one with no text, what it holds (one of the labels above), or null. */
+        final String media;
 
         Comment(String cid, String text, long postedSeconds) {
+            this(cid, text, postedSeconds, null);
+        }
+
+        Comment(String cid, String text, long postedSeconds, String media) {
             this.cid = cid;
             this.text = text;
             this.postedSeconds = postedSeconds;
+            this.media = media;
+        }
+
+        /** What the run's log calls it: its text, or what it holds when it has none. */
+        String label() {
+            return text == null || text.trim().isEmpty() ? media : text;
         }
     }
 
@@ -480,7 +504,7 @@ public final class AccountCleanupSources {
                 for (Comment comment : page.comments) {
                     cids.add(comment.cid);
                     if (comment.postedSeconds > 0) times.put(comment.cid, comment.postedSeconds);
-                    texts.put(comment.cid, comment.text);
+                    texts.put(comment.cid, comment.label());
                 }
                 return new Page(cids, times, texts, page.next, page.more);
             }
@@ -611,7 +635,9 @@ public final class AccountCleanupSources {
                 if (entry == null) continue;
                 String cid = entry.optString("cid", "");
                 if (cid.isEmpty()) continue;
-                comments.add(new Comment(cid, entry.optString("text", ""), postedSeconds(entry, cid)));
+                String text = entry.optString("text", "");
+                comments.add(new Comment(cid, text, postedSeconds(entry, cid),
+                        text.trim().isEmpty() ? mediaOf(entry) : null));
             }
         }
         long next = body.has("offset") ? body.optLong("offset", offset) : offset + COMMENT_PAGE;
@@ -753,6 +779,13 @@ public final class AccountCleanupSources {
             throw new Failure(End.REFUSED, "status code " + status + " " + json.optString("status_msg", ""), status);
         }
         return json;
+    }
+
+    /** A history entry with no text: a sticker, a voice comment, or something else (a photo). */
+    private static String mediaOf(JSONObject entry) {
+        if (flag(entry.opt("has_sticker"))) return STICKER_LABEL;
+        if (flag(entry.opt("has_audio"))) return VOICE_LABEL;
+        return NO_TEXT_LABEL;
     }
 
     private static boolean flag(Object value) {

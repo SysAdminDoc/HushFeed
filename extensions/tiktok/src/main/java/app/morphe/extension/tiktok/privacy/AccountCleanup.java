@@ -358,7 +358,8 @@ public final class AccountCleanup {
      */
     static String logLine(Context context, Kind kind, Outcome outcome, String id, String label, long seconds,
             int code) {
-        String what = label == null ? id : kind == Kind.NOT_FOLLOWING_BACK ? label : CleanupBox.quoted(label);
+        String what = label == null ? id : kind == Kind.NOT_FOLLOWING_BACK ? label
+                : AccountCleanupSources.mediaLabel(label) ? L10n.t(context, label) : CleanupBox.quoted(label);
         if (seconds > 0) {
             what += " (" + DateFormat.getDateInstance(DateFormat.MEDIUM, L10n.shownLocale(context))
                     .format(new Date(seconds * 1000L)) + ")";

@@ -41,6 +41,8 @@ public final class ChatTips {
             "com.ss.android.ugc.aweme.thread.guide.ThreadCreationGuideFakeMsgProtocol",
             "com.ss.android.ugc.aweme.im.fakemessage.VoiceMsgEntranceFakeMsgProtocol",
             "com.ss.android.ugc.aweme.im.sdk.chat.feature.translation.IMTextTranslationInlineTurnOnAutoTranslateFakeMessageProtocol",
+            // "Create an avatar to unlock new stickers", the avatar sticker card (S22, 48.2.3).
+            "com.ss.android.ugc.aweme.socialavatar.mixstudio.fusion.SaStickerFusionFakeMsgProtocol",
             // Cards for TikTok's Whee app.
             "com.ss.android.ugc.aweme.im.messagelist.whee.WheeDiversionCardFakeMsgProtocol",
             "com.ss.android.ugc.aweme.chatnoticenew.feature.streak.StreakWheeDriveTrafficCardFakeMsgProtocol",

@@ -144,6 +144,17 @@ public class ChatDeclutterTest {
         assertEquals(0, ChatTips.hide(null));
     }
 
+    /**
+     * TikTok's "Create an avatar to unlock new stickers" card sits among the messages as its own
+     * note kind, and it stayed with Hide chat tips on (S22, 48.2.3). It goes with the other tips.
+     */
+    @Test public void theAvatarStickerCardGoesWithTheTips() {
+        Object card = new com.ss.android.ugc.aweme.socialavatar.mixstudio.fusion.SaStickerFusionFakeMsgProtocol();
+        assertEquals(0, ChatTips.hide(card));
+        Settings.HIDE_CHAT_TIPS.save(true);
+        assertEquals("the avatar sticker card stayed with Hide chat tips on", 1, ChatTips.hide(card));
+    }
+
     @Test public void theShortcutRowIsKeptOutOfSightOnlyWhileItsSwitchIsOn() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup()) {
             Activity activity = owner.get();

@@ -63,6 +63,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* With the floating bottom bar on, the playlist, search and shop bars under a video's caption don't sit on the progress bar anymore. The pill takes the progress bar up, and the caption went up less than that, or not at all on the Following tab, so the bar along its bottom ran into the line. The caption now goes up as far as the progress bar and keeps TikTok's usual gap over it (#680).
 * Hushfeed's settings draw a lot less while they sit open. The colors drifting through the page titles kept the screen drawing about 60 frames a second even when nothing else moved. Between the white sweeps that drift now draws half as often, and it looks the same.
 * With `Best quality for Offline videos` on, the `Offline videos limit` row's storage estimate counts the bigger files it saves. It used to read as if every video were saved in TikTok's lighter quality, so it came out low. It scales TikTok's own 2 MB a video by how much sharper your recent saves were than what TikTok would have picked (#563).
 * Opening TikTok's Offline videos page the first time doesn't wait on Hushfeed's list of saved qualities anymore. With thousands of saved videos that list can reach about 1.5 MB, and it's now read in the background while For You loads (#563).

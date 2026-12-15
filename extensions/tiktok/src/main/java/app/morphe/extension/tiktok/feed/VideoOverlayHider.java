@@ -944,6 +944,8 @@ public final class VideoOverlayHider {
                     View tabs = floatingBarNow ? bottomTabs : null;
                     int rise = tabs != null && tabs.isShown() ? SeeThroughBottomBar.riseOver(tabs) : 0;
                     pillRiseNow = rise;
+                    // The caption layers follow the progress line up over the pill (#680).
+                    int pillLift = SeeThroughBottomBar.seekBarLift(rise, activity.getResources().getDisplayMetrics().density);
                     boolean pagesUnder = seeThroughBar && Settings.PAGES_UNDER_BOTTOM_BAR.get();
                     boolean feedInFront = seeThroughBar && FeedVisibility.isOnFeed(activity)
                             && feedCellOnScreen(root, cellId);
@@ -977,7 +979,7 @@ public final class VideoOverlayHider {
                             seeThroughBar && (FeedVisibility.isOnFeed(activity) || pageUnder));
                     VideoUnderGestureBar.OPENED.apply(activity, openedBar, openedBar != null);
                     // Before the guard, so it measures the caption where this pass leaves it.
-                    liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, rise, roomLayers,
+                    liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                             roomAbove, raise);
                     liftLiveCaptions(activity, root, seeThroughBar, cellId);
                     guardBottomSpacer(hidden, found, TRAVERSAL.selected, seeThroughBar, cellId);
@@ -1004,7 +1006,7 @@ public final class VideoOverlayHider {
                     // frame is drawn, or the caption, the buttons and the search bar sat a strip's
                     // height low over the tabs until a later layout (#232).
                     if (settleStripColumns(strips) && liftForStrip) {
-                        liftWidgetLayers(strips, true, layerId, cellId, infoIds, cardHintId, rise, roomLayers,
+                        liftWidgetLayers(strips, true, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                                 roomAbove, raise);
                     }
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
@@ -1834,8 +1836,14 @@ public final class VideoOverlayHider {
      * measures that room from where TikTok laid the layer out, before either lift, so it already
      * counts the strip's height when both are on: the layer takes the larger of the two.
      *
-     * <p>A floating pill stands {@code rise} px above the bar, and the layers go up by that much
-     * more, in step with the room reached (see {@link #withRise}).
+     * <p>A floating pill takes the progress line {@code pillLift} px up (see {@link
+     * SeeThroughBottomBar#seekBarLift}), and the layers go up by as much more, so the caption and
+     * the search, playlist or shop bar at their bottom keep the spacing TikTok gives them over the
+     * line (#680). In step with the room reached where a strip gives the room (see {@link
+     * #withRise}). A layer whose strip has no height of its own, the Following tab's on 48.2.3
+     * (TikTok lays that pager out full height and the strip at 0), takes the whole of it: it got
+     * none before, and the line ran 22 px into the bar along the bottom (S22, 2026-12-15). Up by
+     * the pill's own rise only, short of the line's 4dp more, For You's bar sat 11 px over it.
      *
      * <p>An opened video's strip gone for Fill the screen with the video lifts its layers the same
      * way, so the caption stays above the comment bar (#406).
@@ -1848,9 +1856,12 @@ public final class VideoOverlayHider {
      * of those lifts it has (#680), so the user's spacing holds over the strip and the time alike.
      */
     private static void liftWidgetLayers(List<View> strips, boolean liftForStrip, int layerId, int cellId,
-                                         int[] infoIds, int cardHintId, int rise, List<View> roomLayers, int room,
-                                         int raise) {
+                                         int[] infoIds, int cardHintId, int pillLift, List<View> roomLayers,
+                                         int room, int raise) {
         Map<View, Float> lifts = new HashMap<>();
+        // The pill's share of each layer's lift, kept apart so the time's room is weighed against
+        // the strip's room alone and the pill goes on top of whichever is larger.
+        Map<View, Float> pillShares = new HashMap<>();
         if (liftForStrip && layerId != 0 && cellId != 0) {
             for (View strip : strips) {
                 if (!HIDDEN_HERE.containsKey(strip) || !(strip.getParent() instanceof View)) continue;
@@ -1860,8 +1871,17 @@ public final class VideoOverlayHider {
                 float full = params == null ? 0f : params.height;
                 for (View layer : layers) {
                     if (!(layer.getParent() instanceof View)) continue;
+                    if (full <= 0f) {
+                        if (pillLift > 0) pillShares.put(layer, (float) pillLift);
+                        continue;
+                    }
                     float gained = roomReached(strip, (View) layer.getParent());
-                    if (gained > 0f) lifts.put(layer, withRise(gained, full, rise));
+                    if (gained <= 0f) {
+                        pillShares.put(layer, 0f);
+                        continue;
+                    }
+                    lifts.put(layer, gained);
+                    pillShares.put(layer, withRise(gained, full, pillLift) - gained);
                 }
             }
         }
@@ -1870,6 +1890,11 @@ public final class VideoOverlayHider {
                 Float gained = lifts.get(layer);
                 lifts.put(layer, Math.max(gained == null ? 0f : gained, room) + raise);
             }
+        }
+        for (Map.Entry<View, Float> share : pillShares.entrySet()) {
+            if (share.getValue() <= 0f) continue;
+            Float lift = lifts.get(share.getKey());
+            lifts.put(share.getKey(), (lift == null ? 0f : lift) + share.getValue());
         }
         if (VideoUnderGestureBar.holdsAny()) {
             for (View layer : roomLayers) {

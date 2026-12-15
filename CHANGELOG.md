@@ -112,6 +112,8 @@ Every Hushfeed release, newest first.
 * The ? beside a setting's name answers a touch anywhere in a finger-sized square around it now. A tap that landed just under it, or a little to its side, flipped the switch instead of opening the help (#676).
 * With `Where the date goes on grids` set to `After the view count`, a date too long for its cell shrinks until it fits on the count's line, year and all, instead of getting cut off. The view count and the dot before the date keep their size (#647).
 * When `Creators hidden on this phone` or Ghost mode's creator list turns down what you typed, the reason shows under the add box. It used to take the box's whole row, so the box and its Add button disappeared and you had to close the list to fix the entry.
+* The Inbox switches work again on TikTok 48.2.1 and 48.2.3. Hushfeed mistook the Inbox's top bar for the list under it, so `Hide the add people icon` came right back and `Hide stories tray`, `Hide TikTok Shop` and the other row switches never reached their rows (#679).
+* A stories tray your own switches emptied closes up instead of leaving a blank gap at the top of the Inbox. That happens when `Hide the Create circle in story rows`, the two "from accounts you don't follow" switches, `Hide the Widget circle` and `Stories tray shows` together leave no circle. It opens again as soon as one shows (#679).
 
 ### Build
 
@@ -125,6 +127,7 @@ Every Hushfeed release, newest first.
 * **Tooling:** the saved video mark, grid picker and seen video tests don't time out on a fresh test run anymore. The first database open in a test JVM unpacks Robolectric's native SQLite, which took 12 seconds on Windows, so those tests load it before any timed wait, and the saved video mark test runs its reads itself.
 * **Tooling:** the device audit's catalog has entries for the five TikTok patches it was missing (`Fix notifications on OPPO, OnePlus and realme`, `Group likes per comment`, `Hide TikTok's sticker sets`, `Split activity list` and `Turn profiles and comment pictures on tablets`), and its two report checks look for TikTok 48.2.3. `run-audit.ps1 -Validate` no longer asks for an entry for TikTok Lite's `Dark mode`, which a TikTok audit can't run, and it knows the Hushfeed language setting.
 * **Tooling:** the verification probe has three new actions. `fitdiag` shows where the fit reads TikTok's top tabs as ending, the room it holds back and its last six decisions. `playercache` lists the keys of the video on screen and how much of each file TikTok's player holds, and `playercopy` copies one of them out so its streams can be checked.
+* **Tooling:** the view name anchor test takes `under:<type>[#n]`, which matches a view whose type or any of its parent classes is that type, and the Inbox list uses it. An `at:` anchor that breaks now warns that it counts places, so the name has to be read off the live screen first. That's how the Inbox list ended up on its top bar. Three feed anchors that moved on 48.2.3 and two stale name records are up to date.
 
 ## 0.88.0 (2026-12-12)
 

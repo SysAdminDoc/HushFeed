@@ -343,6 +343,13 @@ class RuntimeViewIdAnchorsTest {
          */
         data class On(val type: String, val ordinal: Int?) : Tell
 
+        /**
+         * As [On], with the view's type this type or any class under it. For a view whose own
+         * class has an R8 name: BaseInboxFragment casts its list to X.0KcZ on 48.2.3, which
+         * extends RecyclerView, and an at: tell there counted the header first (#679).
+         */
+        data class Under(val type: String, val ordinal: Int?) : Tell
+
         /** The id sits on an element with this tag in a layout the owner inflates; the n-th such id. */
         data class Tag(val tag: String, val ordinal: Int?) : Tell
 
@@ -376,6 +383,8 @@ class RuntimeViewIdAnchorsTest {
         val semantic: SemanticLiterals,
         /** Every id in every package's table, to tell a table id among the literals a class loads. */
         val allIds: Set<Int>,
+        /** Each class's superclass, by descriptor, read only when an under: tell needs it. */
+        val parents: Map<String, String>,
     )
 
     private fun facts(apk: File, anchors: List<Anchor>, appPackage: String): Facts {
@@ -388,7 +397,7 @@ class RuntimeViewIdAnchorsTest {
                 else -> null
             }
         }.map(::descriptor).toSet()
-        val (loaded, classUses) = literalsLoadedBy(apk, classOwners, allIds)
+        val (loaded, classUses, parents) = literalsLoadedBy(apk, classOwners, allIds, anchors.any { it.tell is Tell.Under })
         // Every package's layouts in one map: an id carries its package in its top byte.
         val layouts = if (anchors.none { it.owner is Owner.LayoutClass || it.owner is Owner.LayoutMethodString }) emptyMap()
             else ResourceIds.files(apk, "layout").values.fold(mutableMapOf<Int, List<String>>()) { all, one -> all.apply { putAll(one) } }
@@ -414,7 +423,7 @@ class RuntimeViewIdAnchorsTest {
                 }
             }
         }
-        return Facts(tables, loaded, classUses, layouts, elements, semantic, allIds)
+        return Facts(tables, loaded, classUses, layouts, elements, semantic, allIds, parents)
     }
 
     /** The layouts a layout owner inflates, in the order of their ids, each path once. */
@@ -470,11 +479,15 @@ class RuntimeViewIdAnchorsTest {
     ): Coverage {
         val verdict = ownedVerdict(facts, anchor, owner, used, wanted, names)
         if (verdict.state != State.BROKEN) return verdict
-        val picked = pick(anchor.tell, ownerUses(facts, owner)) ?: return verdict
+        val picked = pick(anchor.tell, ownerUses(facts, owner), facts.parents) ?: return verdict
         if (picked == wanted) return verdict
         val pickedNames = ids.filterValues { picked in it }.keys.sorted()
+        // A place in the owner's code is no proof of the view: 48.2.1 and 48.2.3 took the Inbox
+        // header for its list this way (#679), as 47.4.3 had (#221).
+        val caution = if (anchor.tell is Tell.At) ". An at: tell counts places, so read the view off the live tree before " +
+            "taking that name" else ""
         return Coverage(anchor, verdict.state, verdict.detail + "; its owner and tell pick ${hex(picked)}, " +
-            pickedNames.ifEmpty { listOf("a name this table lacks") }.joinToString("/") + ", on this build",
+            pickedNames.ifEmpty { listOf("a name this table lacks") }.joinToString("/") + ", on this build" + caution,
             verdict.candidates)
     }
 
@@ -489,22 +502,30 @@ class RuntimeViewIdAnchorsTest {
     }
 
     /** The id {@code tell} picks out of {@code uses}, or the one id they load when there's no tell. */
-    private fun pick(tell: Tell?, uses: List<IdUse>): Int? {
+    private fun pick(tell: Tell?, uses: List<IdUse>, parents: Map<String, String>): Int? {
         if (tell == null) return uses.map { it.id }.distinct().singleOrNull()
-        val matching = matching(tell, uses)
+        val matching = matching(tell, uses, parents)
         val ordinal = ordinal(tell)
         return if (ordinal != null) matching.getOrNull(ordinal - 1) else matching.singleOrNull()
     }
 
-    private fun matching(tell: Tell, uses: List<IdUse>): List<Int> = when (tell) {
+    private fun matching(tell: Tell, uses: List<IdUse>, parents: Map<String, String>): List<Int> = when (tell) {
         is Tell.On -> uses.filter { it.type != null && typeMatches(it.type, tell.type) }.map { it.id }.distinct()
+        is Tell.Under -> uses.filter { use ->
+            use.type != null && lineage(use.type, parents).any { typeMatches(it, tell.type) }
+        }.map { it.id }.distinct()
         is Tell.Tag -> uses.filter { it.tag != null && typeMatches(it.tag, tell.tag) }.map { it.id }.distinct()
         is Tell.To -> uses.filter { it.to != null && typeMatches(it.to, tell.className) }.map { it.id }.distinct()
         is Tell.At -> uses.map { it.id }.distinct()
     }
 
+    /** A dotted type and every superclass the APK's code declares above it, nearest first. */
+    private fun lineage(type: String, parents: Map<String, String>): Sequence<String> =
+        generateSequence(descriptor(type)) { parents[it] }.map(::dotted)
+
     private fun ordinal(tell: Tell): Int? = when (tell) {
         is Tell.On -> tell.ordinal
+        is Tell.Under -> tell.ordinal
         is Tell.Tag -> tell.ordinal
         is Tell.At -> tell.ordinal
         is Tell.To -> null
@@ -603,7 +624,7 @@ class RuntimeViewIdAnchorsTest {
                     },
                 candidates)
         }
-        val matching = matching(tell, uses)
+        val matching = matching(tell, uses, facts.parents)
         val ordinal = ordinal(tell)
         val picked = when {
             ordinal != null -> matching.getOrNull(ordinal - 1)
@@ -859,13 +880,18 @@ class RuntimeViewIdAnchorsTest {
      * ships a module's code as a zip holding its dex, named lib/<abi>/libdex_<module>.so, the same
      * file under every ABI.
      */
-    private fun literalsLoadedBy(apk: File, owners: Set<String>, ids: Set<Int>): Pair<Map<String, Set<Int>>, Map<String, List<IdUse>>> {
+    private fun literalsLoadedBy(
+        apk: File, owners: Set<String>, ids: Set<Int>, withParents: Boolean,
+    ): Triple<Map<String, Set<Int>>, Map<String, List<IdUse>>, Map<String, String>> {
         val found = mutableMapOf<String, MutableSet<Int>>()
         val uses = mutableMapOf<String, MutableList<IdUse>>()
-        if (owners.isEmpty()) return found to uses
+        // Only classes under something other than Object: a view's lineage never passes one.
+        val parents = mutableMapOf<String, String>()
+        if (owners.isEmpty()) return Triple(found, uses, parents)
 
         fun scan(dexFile: DexFile) {
             for (classDef in dexFile.classes) {
+                if (withParents) classDef.superclass?.takeIf { it != "Ljava/lang/Object;" }?.let { parents[classDef.type] = it }
                 if (classDef.type !in owners) continue
                 val literals = found.getOrPut(classDef.type) { mutableSetOf() }
                 val classUses = uses.getOrPut(classDef.type) { mutableListOf() }
@@ -894,7 +920,7 @@ class RuntimeViewIdAnchorsTest {
                 }
             }
         }
-        return found to uses
+        return Triple(found, uses, parents)
     }
 
     private fun anchors(): List<Anchor> {
@@ -948,21 +974,26 @@ class RuntimeViewIdAnchorsTest {
                     assertTrue("bad class in tell of: $line", name.matches(TYPE_NAME))
                     assertTrue("an obfuscated name in the tell of: $line; use at:n", !name.matches(OBFUSCATED))
                 })
-                tellField.startsWith("on:") || tellField.startsWith("tag:") -> {
+                tellField.startsWith("on:") || tellField.startsWith("under:") || tellField.startsWith("tag:") -> {
                     val body = tellField.substringAfter(':')
                     val name = body.substringBefore('#')
                     val ordinal = if ('#' in body) body.substringAfter('#').toIntOrNull() ?: error("bad ordinal in: $line") else null
                     assertTrue("bad type in tell of: $line", name.matches(TYPE_NAME))
-                    assertTrue("an obfuscated name in the tell of: $line; use at:n", !name.matches(OBFUSCATED))
+                    assertTrue("an obfuscated name in the tell of: $line; use under:<a named superclass> or at:n",
+                        !name.matches(OBFUSCATED))
                     assertTrue("an ordinal counts from one in: $line", ordinal == null || ordinal >= 1)
-                    if (tellField.startsWith("on:")) Tell.On(name, ordinal) else Tell.Tag(name, ordinal)
+                    when {
+                        tellField.startsWith("on:") -> Tell.On(name, ordinal)
+                        tellField.startsWith("under:") -> Tell.Under(name, ordinal)
+                        else -> Tell.Tag(name, ordinal)
+                    }
                 }
-                else -> error("bad tell in: $line (on:<type>[#n], tag:<tag>[#n], to:<class>, at:<n> or -)")
+                else -> error("bad tell in: $line (on:<type>[#n], under:<type>[#n], tag:<tag>[#n], to:<class>, at:<n> or -)")
             }
             assertTrue("a tell without an owner in: $line", owner != null || tell == null)
             assertTrue("a layout owner takes tag: or at:, not $tellField, in: $line",
                 (owner !is Owner.LayoutClass && owner !is Owner.LayoutMethodString) || tell == null || tell is Tell.Tag || tell is Tell.At)
-            assertTrue("a code owner takes on:, to: or at:, not $tellField, in: $line",
+            assertTrue("a code owner takes on:, under:, to: or at:, not $tellField, in: $line",
                 owner is Owner.LayoutClass || owner is Owner.LayoutMethodString || owner == null || tell == null || tell !is Tell.Tag)
             Anchor(
                 lookup = "$source|$group|$names",

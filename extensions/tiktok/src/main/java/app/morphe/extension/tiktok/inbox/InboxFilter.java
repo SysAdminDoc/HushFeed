@@ -52,30 +52,32 @@ import java.util.WeakHashMap;
  * content, which keeps recycled views correct: a hidden row that gets reused for
  * something else is shown again on the next pass.
  *
- * Resource ids are TikTok 47.5.3's, the declared target. 47.4.3's list, rows and header were read
- * off the S22's live Inbox on 2026-10-20, and 47.5.3's names are the same views found again in its
- * dex by the classes and layouts that load them. No older build's name is kept as a fallback:
- * TikTok hands the same short names out again on every build, and an older build's name is some
- * other view on this one (47.1.4's list was l91, and 47.4.3's l92 was the header).
+ * Resource ids are TikTok 48.2.3's, the declared target. The list, its rows and the header were
+ * read off the S22's live Inbox on 2026-12-15 (#679); the "Say hi to" row and the suggested
+ * accounts names are the views their classes and layouts load in the dex. No older build's name
+ * is kept as a fallback: TikTok hands the same short names out again on every build, and an older
+ * build's name is some other view on this one. Three moves took the header bar for the list
+ * (47.4.3's l92, 48.2.1's mmp, 48.2.3's mmn), and every pass then walked the header's controls as
+ * rows and showed Add people again right after hiding it.
  * <pre>
- *   op2        bottom navigation, the Inbox tab (looked up by FeedVisibility)
- *   l89        the Inbox RecyclerView
- *   v0g        a system notice row, with its title in br_
- *   w3x        the root of a chat row: a single chat, a group chat or the message requests row
+ *   q40        bottom navigation, the Inbox tab (looked up by FeedVisibility)
+ *   mku        the Inbox RecyclerView, under mkv (mmn beside them is the header bar)
+ *   wfw        a system notice row, with its title in dcz
+ *   xkk        the root of a chat row: a single chat, a group chat or the message requests row
  *   tv_request_unread_count  the request count, which only the message requests row has
- *   oo6        the root of a "Say hi to" row, an account suggested with Follow and a wave
+ *   q34        the root of a "Say hi to" row, an account suggested with Follow and a wave
  *   user_name  the title of a chat row or a "Say hi to" row
- *   wtk        a title inside the horizontal stories tray
- *   q5n        the suggested accounts section header, holding u4_
- *   u4_        the suggested accounts section title
- *   fyu        remove an account from suggested accounts
- *   fh0        header, add people
- *   kpy        header, search
- *   l8a        header, activity status
+ *   yad        a title inside the horizontal stories tray
+ *   rjo        the suggested accounts section header, holding vk2
+ *   vk2        the suggested accounts section title
+ *   hix        remove an account from suggested accounts
+ *   h0t        header, add people
+ *   m7j        header, search
+ *   mkw        header, activity status
  * </pre>
  */
 public final class InboxFilter {
-    private static final String[] LIST_IDS = {"48.2.3:mmn"};
+    private static final String[] LIST_IDS = {"48.2.3:mku"};
     private static final String[] SYSTEM_ROW_IDS = {"48.2.3:wfw"};
     private static final String[] CHAT_ROW_IDS = {"48.2.3:xkk"};
     private static final String[] MESSAGE_REQUESTS_IDS = {"tv_request_unread_count"};
@@ -794,7 +796,12 @@ public final class InboxFilter {
             for (int index = 0; index < rows.getChildCount(); index++) {
                 View row = rows.getChildAt(index);
                 if (fullFilter) {
-                    setRowHidden(row, shouldHideRow(activity, row));
+                    boolean hide = shouldHideRow(activity, row);
+                    if (!hide && isStoriesTray(activity, row) && trayEmptied(row)) {
+                        collapseTray(row);
+                    } else {
+                        setRowHidden(row, hide);
+                    }
                 } else {
                     applyStoriesOnly(activity, row);
                 }
@@ -847,9 +854,83 @@ public final class InboxFilter {
         boolean wasStories = STORY_ROWS.remove(row) != null;
         if (stories) {
             STORY_ROWS.put(row, Boolean.TRUE);
-            setRowHidden(row, Settings.HIDE_INBOX_STORIES.get());
+            boolean hide = Settings.HIDE_INBOX_STORIES.get();
+            if (!hide && trayEmptied(row)) {
+                collapseTray(row);
+            } else {
+                setRowHidden(row, hide);
+            }
         } else if (wasStories) {
             setRowHidden(row, false);
+        }
+    }
+
+    /**
+     * Whether Hushfeed's own switches took every circle out of the tray. The circles go one by one
+     * as TikTok binds them, so a tray that follows nobody with a story or LIVE up, with its Create
+     * circle and the suggested ones hidden, stood empty at full height between the Inbox title and
+     * the chats (#679). The row holds the circles itself, or a list directly inside it does. A tray
+     * with no circles yet, or one TikTok left empty itself, isn't Hushfeed's to take away.
+     */
+    static boolean trayEmptied(View row) {
+        ViewGroup cells = circlesOf(row);
+        if (cells == null) {
+            return false;
+        }
+        for (int index = 0; index < cells.getChildCount(); index++) {
+            if (cells.getChildAt(index).getVisibility() != View.GONE) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    private static ViewGroup circlesOf(View row) {
+        if (!(row instanceof ViewGroup)) {
+            return null;
+        }
+        ViewGroup group = (ViewGroup) row;
+        if (holdsHiddenCircle(group)) {
+            return group;
+        }
+        for (int index = 0; index < group.getChildCount(); index++) {
+            View child = group.getChildAt(index);
+            if (child instanceof ViewGroup && holdsHiddenCircle((ViewGroup) child)) {
+                return (ViewGroup) child;
+            }
+        }
+        return null;
+    }
+
+    private static boolean holdsHiddenCircle(ViewGroup group) {
+        for (int index = 0; index < group.getChildCount(); index++) {
+            if (ORIGINAL_CELL_SIZES.containsKey(group.getChildAt(index))) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Takes an emptied tray's height away while it stays shown, so TikTok goes on binding its
+     * circles. The next pass after one of them shows again (a new story, a switch turned off) gives
+     * the height back through {@link #setRowHidden}.
+     */
+    private static void collapseTray(View row) {
+        ViewGroup.LayoutParams params = row.getLayoutParams();
+        if (params == null) {
+            return;
+        }
+        if (params.height != 0 && !ORIGINAL_HEIGHTS.containsKey(row)) {
+            ORIGINAL_HEIGHTS.put(row, params.height);
+        }
+        if (row.getVisibility() != View.VISIBLE) {
+            row.setVisibility(View.VISIBLE);
+        }
+        if (params.height != 0) {
+            params.height = 0;
+            row.setLayoutParams(params);
+            skipThisFrame(row);
         }
     }
 

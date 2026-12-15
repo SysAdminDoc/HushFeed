@@ -37,7 +37,7 @@ import org.robolectric.shadows.ShadowToast;
 @Config(sdk = 28, qualifiers = "en")
 @LooperMode(LooperMode.Mode.PAUSED)
 public class InboxClearControlTest {
-    private static final String[] RESOURCE_NAMES = {"48.2.3:q40", "48.2.3:mmn", "48.2.3:rjo", "48.2.3:vk2", "48.2.3:hix",
+    private static final String[] RESOURCE_NAMES = {"48.2.3:q40", "48.2.3:mku", "48.2.3:rjo", "48.2.3:vk2", "48.2.3:hix",
             "48.2.3:yad", "user_name", "48.2.3:wfw", "48.2.3:dcz", "48.2.3:xkk", "48.2.3:h0t", "48.2.3:m7j", "48.2.3:mkw"};
     private ActivityController<Activity> owner;
     private Activity activity;
@@ -481,7 +481,7 @@ public class InboxClearControlTest {
         tab.setSelected(true);
         root.addView(tab, new LinearLayout.LayoutParams(-1, 48));
         rows = new LinearLayout(activity);
-        rows.setId(id("48.2.3:mmn"));
+        rows.setId(id("48.2.3:mku"));
         rows.setOrientation(LinearLayout.VERTICAL);
         root.addView(rows, new LinearLayout.LayoutParams(-1, -1));
         header = new RecordingHeader(activity);

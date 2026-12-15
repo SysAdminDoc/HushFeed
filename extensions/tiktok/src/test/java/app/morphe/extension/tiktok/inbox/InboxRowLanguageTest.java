@@ -47,7 +47,7 @@ public class InboxRowLanguageTest {
         InboxFilter.resolveForTests(packageName, "48.2.3:wfw", 103);
         InboxFilter.resolveForTests(packageName, "48.2.3:dcz", 104);
         InboxFilter.resolveForTests(packageName, "48.2.3:xkk", 105);
-        InboxFilter.resolveForTests(packageName, "48.2.3:mmn", 200);
+        InboxFilter.resolveForTests(packageName, "48.2.3:mku", 200);
         FeedVisibility.resolveForTests(packageName, "48.2.3:q40", 201);
         predicate = InboxFilter.class.getDeclaredMethod("shouldHideRow", Activity.class, View.class);
         predicate.setAccessible(true);

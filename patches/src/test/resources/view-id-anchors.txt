@@ -24,7 +24,9 @@
 #          many ids would pass any of them. on:<type>[#n], the id is set on, cast to or stored
 #          as a view of that type (the receiver of setId in a generated inflater, the check-cast
 #          after a findViewById, or the type of the field the found view lands in), and with #n
-#          the n-th distinct such id in code order; tag:<tag>[#n], for a layout owner, the id
+#          the n-th distinct such id in code order; under:<type>[#n], the same with the view's
+#          type that type or any class the APK declares under it, for a view whose own class has
+#          an R8 name; tag:<tag>[#n], for a layout owner, the id
 #          sits on an element with that tag, the n-th such id over the owner's layouts in the
 #          order of their ids; to:<class>, the id is handed to a method of that class other than
 #          a find or setId; at:<n>, the n-th distinct id the owner loads, for an id nothing else
@@ -46,7 +48,7 @@ feed/VideoOverlayHider.java|LIVE_ENTRANCE_IDS|48.2.3:ls3|app|com.bytedance.tikto
 feed/VideoOverlayHider.java|LIVE_CAPTION_IDS|48.2.3:pj2|app|com.ss.android.ugc.aweme.feed.adapter.widget.survey.LiveSurveyWidgetV2|at:1
 feed/VideoOverlayHider.java|CAPTION_IDS|desc|app|com.ss.android.ugc.aweme.feed.assem.desc.VideoDescAssem|on:View
 feed/VideoOverlayHider.java|MUSIC_IDS|48.2.3:pml|app|com.ss.android.ugc.aweme.feed.assem.music.VideoMusicTitleAssem|on:LinearLayout#1
-feed/VideoOverlayHider.java|ACTION_BAR_IDS|48.2.3:mxp|app|com.ss.android.ugc.feed.platform.cell.interact.InteractAreaComponent|on:View#5
+feed/VideoOverlayHider.java|ACTION_BAR_IDS|48.2.3:mxp|app|com.ss.android.ugc.feed.platform.cell.interact.InteractAreaComponent|on:View#7
 feed/VideoOverlayHider.java|SURVEY_IDS|48.2.3:grp|app|layout:com.by.andInflater.common_feed_item_feed|tag:RelativeLayout#1
 feed/VideoOverlayHider.java|INTEREST_BUTTONS_IDS|48.2.3:myx|app|layout-method-string:last_interest_feedback_show_time|tag:FrameLayout
 feed/VideoOverlayHider.java|TAB_STRIP_IDS|48.2.3:wdu|app|com.ss.android.ugc.aweme.homepage.ui.view.tab.top.TopTabLayoutAbility|on:View
@@ -82,7 +84,7 @@ feed/VideoOverlayHider.java|WIDGET_LAYER_ID|widget_container|app|com.by.andInfla
 feed/VideoOverlayHider.java|LIVE_PREVIEW_NAME_ID|tv_live_nickname|app|com.ss.android.ugc.aweme.feed.adapter.widget.LivePreviewInteractionLayerWidget|on:View#5
 feed/VideoOverlayHider.java|LIVE_PREVIEW_TIPS_ID|tv_live_tips|app|class-method:getTvLiveTipsFromXml|at:14
 feed/VideoOverlayHider.java|DRAMA_TIPS_ID|tv_drama_tips|app|com.ss.android.ugc.aweme.series.commonfeed.holder.PaidContentImmersiveViewHolder|on:TuxTextView#1
-feed/VideoOverlayHider.java|CARD_SWIPE_HINT_ID|tv_swipe_up|app|com.ss.android.ugc.aweme.relation.feed.v4.RecSwipeUserCardRootAssem|at:2
+feed/VideoOverlayHider.java|CARD_SWIPE_HINT_ID|tv_swipe_up|app|com.ss.android.ugc.aweme.relation.feed.v4.RecSwipeUserCardRootAssem|under:TuxTextView#2
 feed/VideoOverlayHider.java|LIKE_COUNT_ROW_IDS|48.2.3:ht4|app|com.by.andInflater.common_feed_layout_video_digg|on:InteractRelativeLayout
 feed/VideoOverlayHider.java|COMMENT_COUNT_ROW_IDS|48.2.3:g4b|app|com.by.andInflater.common_feed_layout_video_comment_count|on:InteractRelativeLayout
 feed/VideoOverlayHider.java|FAVORITE_COUNT_ROW_IDS|48.2.3:jqs|app|com.by.andInflater.common_feed_layout_video_favorite|on:InteractRelativeLayout
@@ -97,14 +99,14 @@ feed/VideoOverlayHider.java|COMMENT_BUTTON_IDS|48.2.3:g_d|app|com.ss.android.ugc
 feed/VideoOverlayHider.java|FAVORITE_BUTTON_IDS|48.2.3:jrt|app|com.ss.android.ugc.aweme.feed.favorite.VideoFavoriteAssem|to:ScrollHardwareLayerDelegateKt
 feed/VideoOverlayHider.java|MUSIC_BUTTON_IDS|48.2.3:r4j|app|com.ss.android.ugc.aweme.feed.assem.music.VideoMusicCoverAssem|on:RelativeLayout
 feed/VideoOverlayHider.java|SHARE_BUTTON_IDS|48.2.3:xte|app|com.ss.android.ugc.aweme.feed.assem.share.VideoShareAssem|to:ScrollHardwareLayerDelegateKt
-feed/VideoOverlayHider.java|RAIL_SLOT_ID|48.2.3:gg9|app|com.ss.android.ugc.feed.platform.cell.RootCellComponent|at:5
+feed/VideoOverlayHider.java|RAIL_SLOT_ID|48.2.3:gg9|app|com.ss.android.ugc.feed.platform.cell.RootCellComponent|under:FrameLayout#1
 feed/FeedOverlayControls.java|inline|view_rootview|app|com.ss.android.ugc.aweme.feed.adapter.VideoViewCell|at:3
 feed/FeedOverlayControls.java|inline|feed_multi_tag_layout|app|com.ss.android.ugc.aweme.fcpanchor.access.VideoFeedMultiTagAssem|at:1
 feed/AuthorRegion.java|NAME_ID|title|app|com.by.andInflater.common_feed_layout_video_title|at:4
 feed/AuthorRegion.java|POST_TIME_ID|tv_post_time|app|com.ss.android.ugc.aweme.feed.assem.videoauthorinfo.VideoAuthorInfoRelationAssem|on:TuxTextView#1
 feed/CaptionLine.java|CAPTION_ID|desc|app|com.ss.android.ugc.aweme.feed.assem.desc.VideoDescAssem|on:View
 feed/LiveStatusBar.java|VIDEO_CONTAINER|video_view_container|app|com.bytedance.android.livesdk.chatroom.ui.LivePlayFragment|on:ViewGroup#2
-inbox/InboxFilter.java|LIST_IDS|48.2.3:mmn|app|com.ss.android.ugc.aweme.inbox.BaseInboxFragment|at:3
+inbox/InboxFilter.java|LIST_IDS|48.2.3:mku|app|com.ss.android.ugc.aweme.inbox.BaseInboxFragment|under:RecyclerView
 inbox/InboxFilter.java|SYSTEM_ROW_IDS|48.2.3:wfw|app|layout:com.ss.android.ugc.aweme.inbox.lego.PreloadInboxTask|tag:MultiSelectConstraintLayout
 inbox/InboxFilter.java|CHAT_ROW_IDS|48.2.3:xkk|app|com.by.andInflater.im_item_session_inbox_single_chat_cell|on:MultiSelectConstraintLayout
 inbox/InboxFilter.java|MESSAGE_REQUESTS_IDS|tv_request_unread_count|app|com.by.andInflater.im_item_session_inbox_message_request_cell|at:11

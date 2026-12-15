@@ -68,6 +68,11 @@ final class BatchSave {
         return start(context, posts, false, joinPhotos);
     }
 
+    /** The profile grid allows a larger selection than other batch pickers. */
+    static boolean startGrid(Context context, List<Object> posts, boolean joinPhotos) {
+        return start(context, posts, false, joinPhotos, GridPicker.MAX_PROFILE_PICKED);
+    }
+
     /**
      * The stories picked in {@link StoryPicker} as one run (#393), each video taken the way a
      * single story save takes it ({@link #storySource}).
@@ -123,6 +128,11 @@ final class BatchSave {
     }
 
     private static boolean start(Context context, List<Object> posts, boolean stories, boolean joinPhotos) {
+        return start(context, posts, stories, joinPhotos, GridPicker.MAX_PICKED);
+    }
+
+    private static boolean start(Context context, List<Object> posts, boolean stories, boolean joinPhotos,
+            int maxPosts) {
         if (context == null || posts == null || posts.isEmpty()) return false;
         if (android.os.Build.VERSION.SDK_INT < 29
                 && context.checkSelfPermission(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -132,7 +142,7 @@ final class BatchSave {
         }
         // List.copyOf is API 30; the payload's floor is 23.
         List<Object> picked = Collections.unmodifiableList(
-                new ArrayList<>(posts.subList(0, Math.min(posts.size(), GridPicker.MAX_PICKED))));
+                new ArrayList<>(posts.subList(0, Math.min(posts.size(), maxPosts))));
         List<Object> snapshot = joinPhotos && !stories ? joined(picked) : picked;
         Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
         Saver saver = saverForTests != null ? saverForTests

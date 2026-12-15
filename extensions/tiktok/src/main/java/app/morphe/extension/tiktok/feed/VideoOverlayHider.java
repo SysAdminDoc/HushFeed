@@ -272,9 +272,10 @@ public final class VideoOverlayHider {
     /**
      * The red "Use sound" bar a post opened from a sound's page has over the strip in place of
      * the comment bar, in the same bottom container (#153, a reporter's layout recording on
-     * 47.4.3: the frame around its icon and label). TikTok's other "use this" bars on opened
-     * posts (a template's, a sticker's) fill the same frame. Only ever read, never hidden: while
-     * it shows the strip stays under it.
+     * 47.4.3: the frame around its icon and label). On 48.2.3 the template bars ("Use CapCut
+     * template with this sound" and others) sit beside it in one row instead of filling it, so
+     * the row counts (see useThisBarShown). Only ever read, never hidden: while a bar in that row
+     * shows the strip stays under it.
      */
     private static final String[] DETAIL_SOUND_BAR_IDS = {"48.2.3:e3f"};
     /**
@@ -1544,7 +1545,7 @@ public final class VideoOverlayHider {
         boolean soundBar = false;
         if (!bar) {
             for (View view : selectedViews(found, selected, DETAIL_SOUND_BAR_TARGET)) {
-                soundBar |= shownUpTheTree(view);
+                soundBar |= useThisBarShown(view);
             }
         }
         if (soundBar) {
@@ -2572,6 +2573,26 @@ public final class VideoOverlayHider {
      * Whether {@code view} and everything above it is VISIBLE. Unlike isShown this doesn't ask
      * whether the window is attached yet, which a pass can run before.
      */
+    /**
+     * Whether a post opened from a sound's page shows one of TikTok's "use this" bars. On 48.2.3
+     * the Use sound frame shares a row with the template bars ("Use CapCut template with this
+     * sound" and two other template slots) as siblings, one shown at a time, so a post whose sound
+     * offers a template has the frame GONE and its CapCut bar up beside it. Reading the frame
+     * alone took the strip from under that bar and the progress bar ran through it (S22, 48.2.3).
+     * The row is the frame's parent when that is a LinearLayout, as TikTok lays it out; any
+     * other parent is the page itself, where only the frame counts.
+     */
+    private static boolean useThisBarShown(View frame) {
+        if (shownUpTheTree(frame)) return true;
+        android.view.ViewParent parent = frame.getParent();
+        if (!(parent instanceof android.widget.LinearLayout) || !shownUpTheTree((View) parent)) return false;
+        ViewGroup row = (ViewGroup) parent;
+        for (int i = 0; i < row.getChildCount(); i++) {
+            if (row.getChildAt(i).getVisibility() == View.VISIBLE) return true;
+        }
+        return false;
+    }
+
     private static boolean shownUpTheTree(View view) {
         View at = view;
         while (true) {

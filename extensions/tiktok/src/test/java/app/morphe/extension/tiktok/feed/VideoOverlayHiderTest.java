@@ -2775,6 +2775,65 @@ public class VideoOverlayHiderTest {
     }
 
     /**
+     * On 48.2.3 the Use sound frame shares a row with the template bars, one shown at a time. A
+     * post whose sound offers a CapCut template has the frame GONE and "Use CapCut template with
+     * this sound" up beside it, and the strip went from under that bar, so the progress bar ran
+     * through it (S22). Any bar shown in that row keeps the strip now, and a row with none
+     * shown still lets it go.
+     */
+    @Test
+    public void theStripStaysUnderATemplateBarBesideTheUseSoundFrame() {
+        resolveCommentBarIds();
+        VideoOverlayHider.resolveForTests("48.2.3:e3f", SOUND_BAR_ID);
+        VideoOverlayHider.resolveForTests("video_seek_bar", SEEK_ROW_ID);
+        VideoOverlayHider.resolveForTests("48.2.3:dcc", CAPTION_FRAME_ID);
+        Settings.HIDE_DETAIL_COMMENT_BAR.save(true);
+        HookStatus.clear();
+        try (var detailController = Robolectric.buildActivity(
+                com.ss.android.ugc.aweme.detail.ui.DetailActivity.class).create().start()) {
+            Activity detail = detailController.get();
+            View[] views = openedVideo(detail, false);
+            FrameLayout root = (FrameLayout) views[0];
+            root.removeView(root.findViewById(BAR_ID));
+            LinearLayout row = new LinearLayout(detail);
+            FrameLayout soundFrame = new FrameLayout(detail);
+            soundFrame.setId(SOUND_BAR_ID);
+            soundFrame.setVisibility(View.GONE);
+            row.addView(soundFrame, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 107));
+            LinearLayout templateBar = new LinearLayout(detail);
+            row.addView(templateBar, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, 107));
+            root.addView(row, new FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT, 138, android.view.Gravity.BOTTOM));
+            layOutAt(root);
+            VideoOverlayHider.applyTo(detail);
+            layOutAt(root);
+            VideoOverlayHider.applyTo(detail);
+
+            assertEquals("the strip went from under the CapCut template bar", View.VISIBLE,
+                    views[2].getVisibility());
+            assertEquals(View.VISIBLE, templateBar.getVisibility());
+            assertEquals("the progress bar moved under a bar that stayed", 0f, views[1].getTranslationY(), 0f);
+
+            // Neither bar shows: the row alone keeps nothing.
+            templateBar.setVisibility(View.GONE);
+            VideoOverlayHider.applyTo(detail);
+            assertEquals(View.GONE, views[2].getVisibility());
+
+            soundFrame.setVisibility(View.VISIBLE);
+            VideoOverlayHider.applyTo(detail);
+            assertEquals(View.VISIBLE, views[2].getVisibility());
+        } finally {
+            Settings.HIDE_DETAIL_COMMENT_BAR.save(false);
+            HookStatus.clear();
+            VideoOverlayHider.resolveForTests("48.2.3:e3f", 0);
+            VideoOverlayHider.resolveForTests("video_seek_bar", 0);
+            VideoOverlayHider.resolveForTests("48.2.3:dcc", 0);
+        }
+    }
+
+    /**
      * A short caption ends above the lowest line, so it needs no lift and the line comes down to
      * meet it. The disc only ever took the caption's lift, so it got none and sat across the end of
      * the line and the time beside it (#153, a video opened from search on 0.73.0). It now goes up

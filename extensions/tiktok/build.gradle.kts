@@ -234,6 +234,12 @@ val verifyBouncyCastleTestGraph = tasks.register("verifyBouncyCastleTestGraph") 
 // test JVM on a graph nothing had looked at.
 tasks.withType<Test>().configureEach {
     dependsOn(verifyBouncyCastleTestGraph)
+    // The test JVMs leave jar_extract_*_tmp class files in this task's temporary folder (their
+    // java.io.tmpdir), about 140 a run, and nothing removes them. 145,000 had piled up by
+    // December, and the Morphe settings plugin walks this tree before every build, so a build sat
+    // in configuration for over fifteen minutes. Emptying it first keeps one run's worth at most.
+    val scratch = temporaryDir
+    doFirst { scratch.listFiles()?.forEach { it.deleteRecursively() } }
 }
 
 dependencies {

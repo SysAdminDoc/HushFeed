@@ -30,9 +30,10 @@ import java.util.List;
  * <p>Each post is saved the way Download saves it with the chosen quality: the clean file when
  * Remove watermark is on (TikTok's own when it is off and the quality is Automatic), its sound
  * put back in when the rendition carries it separately, or left out with Save videos without
- * sound. A photo post saves every photo at full size, or as one video with Save photo posts as a
- * video on, as a single download does; with that switch on, several picked photo posts can also
- * go out together as one video (#430, {@link Joined}). With Check for already-saved videos on, a
+ * sound. A photo post saves every photo at full size, each Live Photo as its own MP4 (PR #701),
+ * or as one video with Save photo posts as a video on, as a single download does; with that
+ * switch on, several picked photo posts with no Live Photo can also go out together as one video
+ * (#430, {@link Joined}). With Check for already-saved videos on, a
  * video or photo post saved here before is counted and left alone, and a post this run saves is
  * remembered.
  * Details files, subtitles, tags and a caption written on the video are single-save extras and
@@ -370,31 +371,61 @@ final class BatchSave {
     }
 
     /**
-     * Every photo of a photo post at full size, as Download original photos saves them.
+     * Every photo of a photo post at full size, as Download original photos saves them, with a
+     * Live Photo's moving part saved as its own MP4 in the photo's place (PR #701).
      *
      * @return the first photo that landed, which the record of saved posts opens
      */
     private static MediaFileWriter.Saved savePhotos(Context app, Object post, MediaFileWriter.Saved[] last, String path)
             throws IOException {
-        List<List<String>> photos = OriginalPhotos.sources(post);
+        List<List<String>> clips = SlideshowVideo.clips(post);
+        List<List<String>> photos = OriginalPhotos.sources(post, clips);
         if (photos.isEmpty()) throw new IOException("The original photos aren't available");
         MediaFileWriter.Saved first = null;
         for (int i = 0; i < photos.size(); i++) {
             MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);
-            File temp = MediaCache.createTempFile(app, "original-photo-", ".tmp");
-            try {
-                String extension = PhotoToJpeg.convert(app, temp,
-                        RemoteMedia.fetch(photos.get(i), temp, RemoteMedia.Kind.IMAGE));
-                String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
-                String named = DownloadFilenameFormatter.formatOriginalPhotoName(post, i + 1, "tmp");
-                String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-                last[0] = MediaFileWriter.publishForResult(app, temp, name, mime, path, false);
-                if (first == null) first = last[0];
-            } finally {
-                if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's photo temporary file");
+            List<String> clip = i < clips.size() ? clips.get(i) : Collections.<String>emptyList();
+            if (clip.isEmpty() && OriginalPhotos.hasLivePhotoVideo(post, i)) {
+                // A Live Photo whose moving part has no address TikTok's server shape allows: the
+                // post fails rather than going out as stills only (PR #701).
+                throw new IOException("Live Photo " + (i + 1) + " has no downloadable video address");
             }
+            if (!clip.isEmpty()) {
+                last[0] = saveLiveClip(app, post, clip, i, path);
+            } else {
+                if (photos.get(i).isEmpty()) throw new IOException("Original photo " + (i + 1) + " isn't available");
+                File temp = MediaCache.createTempFile(app, "original-photo-", ".tmp");
+                try {
+                    String extension = PhotoToJpeg.convert(app, temp,
+                            RemoteMedia.fetch(photos.get(i), temp, RemoteMedia.Kind.IMAGE));
+                    String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
+                    String named = DownloadFilenameFormatter.formatOriginalPhotoName(post, i + 1, "tmp");
+                    String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
+                    last[0] = MediaFileWriter.publishForResult(app, temp, name, mime, path, false);
+                } finally {
+                    if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's photo temporary file");
+                }
+            }
+            if (first == null) first = last[0];
         }
         return first;
+    }
+
+    /**
+     * A Live Photo's moving part (or a video item of a photo post), saved as its own MP4 under the
+     * photo's numbered name, the way TikTok's own save of that photo takes the video over the still.
+     */
+    private static MediaFileWriter.Saved saveLiveClip(Context app, Object post, List<String> clip, int index,
+            String path) throws IOException {
+        File temp = MediaCache.createTempFile(app, "original-live-photo-", ".mp4");
+        try {
+            RemoteMedia.fetch(clip, temp, RemoteMedia.Kind.VIDEO);
+            PlayableVideo.check(temp);
+            String name = DownloadFilenameFormatter.formatOriginalPhotoName(post, index + 1, "mp4");
+            return MediaFileWriter.publishForResult(app, temp, name, "video/mp4", path, true);
+        } finally {
+            if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's Live Photo temporary file");
+        }
     }
 
     private static File temp(Context context, List<File> files) throws IOException {

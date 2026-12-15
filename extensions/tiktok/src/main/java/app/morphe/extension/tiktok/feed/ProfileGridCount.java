@@ -96,6 +96,8 @@ public final class ProfileGridCount {
     private static final Map<TextView, String> BESIDE = new WeakHashMap<>();
     /** The smallest a date after the count gets, against the count's size. */
     static final float SMALLEST_DATE = 0.6f;
+    /** How far a date that still came out too wide steps down at a time. */
+    private static final float DATE_STEP = 0.01f;
     private static final View.OnLayoutChangeListener FIT_DATE =
             (view, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> fitDate((TextView) view);
     /** The store the switches are watched in. The app has one; tests hand each test its own. */
@@ -280,13 +282,29 @@ public final class ProfileGridCount {
             float own = Layout.getDesiredWidth(label, start, end, paint);
             float size = line <= width || own <= 0 ? 1f
                     : Math.max(SMALLEST_DATE, Math.min(1f, (width - (line - own)) / own));
-            // Only a real change sets the text, which lays the cell out and comes back here.
-            if (Math.abs(size - was) < 0.01f) return;
+            // Glyphs don't narrow in exact step with the text size, so a date sized to fill the
+            // line to the last pixel can come out a hair too wide, and TikTok's label then wraps
+            // the year onto a second line (#647, S22). Measure the line at that size and step down.
+            while (size < 1f && size > SMALLEST_DATE && lineWidth(label, lineEnd, start, end, size, paint) > width) {
+                size = Math.max(SMALLEST_DATE, size - DATE_STEP);
+            }
+            // Only a real change sets the text, which lays the cell out and comes back here. A date
+            // already at most a hair smaller than it needs to be still fits, so it stays. Any other
+            // shrink is set, however small: a line a pixel too wide wraps just the same.
+            if (size >= 1f ? was >= 1f : was <= size && size - was < 0.01f) return;
             if (size < 1f) label.setSpan(new DateSize(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             view.setText(label);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not fit a grid cell's date", ex);
         }
+    }
+
+    /** The width of the label's first line with the date at {@code size} of its own size. */
+    private static float lineWidth(SpannableStringBuilder label, int lineEnd, int start, int end, float size,
+                                   TextPaint paint) {
+        SpannableStringBuilder sized = new SpannableStringBuilder(label);
+        sized.setSpan(new DateSize(size), start, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        return Layout.getDesiredWidth(sized, 0, lineEnd, paint);
     }
 
     /** Whether {@code key} is a switch the grid's label reads, or every key at once (null). */

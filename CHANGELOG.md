@@ -106,7 +106,7 @@ Every Hushfeed release, newest first.
 * The status card on the settings' main page lines up with the cards around it. It ran almost edge to edge.
 * `Video text color` and `Backdrop behind video text` print only their value in pink, like the other choices. Their description came out pink too.
 * The ? beside a setting's name answers a touch anywhere in a finger-sized square around it now. A tap that landed just under it, or a little to its side, flipped the switch instead of opening the help (#676).
-* With `Where the date goes on grids` set to `After the view count`, a date too long for its cell shrinks until it fits instead of getting cut off. The view count and the dot before the date keep their size (#647).
+* With `Where the date goes on grids` set to `After the view count`, a date too long for its cell shrinks until it fits on the count's line, year and all, instead of getting cut off. The view count and the dot before the date keep their size (#647).
 * When `Creators hidden on this phone` or Ghost mode's creator list turns down what you typed, the reason shows under the add box. It used to take the box's whole row, so the box and its Add button disappeared and you had to close the list to fix the entry.
 
 ### Build

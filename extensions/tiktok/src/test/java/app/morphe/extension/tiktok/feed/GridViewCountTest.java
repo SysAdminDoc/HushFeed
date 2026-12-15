@@ -12,13 +12,19 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
+import android.graphics.Paint;
 import android.graphics.Rect;
+import android.graphics.Typeface;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Looper;
 import android.text.Layout;
+import android.text.SpannableStringBuilder;
 import android.text.Spanned;
+import android.text.TextPaint;
 import android.text.style.ImageSpan;
+import android.text.style.RelativeSizeSpan;
+import android.util.TypedValue;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -495,5 +501,75 @@ public class GridViewCountTest {
         shown = view.getText();
         assertEquals(0, shown instanceof Spanned
                 ? ((Spanned) shown).getSpans(0, shown.length(), ProfileGridCount.DateSize.class).length : 0);
+    }
+
+    /**
+     * #647 on the S22 (TikTok 48.2.3, a profile's older videos): the date was sized to fill the
+     * cell to the last pixel, and glyphs don't narrow in exact step with the text size, so two
+     * cells in three came out a hair too wide and TikTok's label, which can wrap, put the year on a
+     * second line. A line only a pixel or two too wide wasn't shrunk at all, since a change under a
+     * hundredth of the date's size was skipped, which left a cell made a pixel narrower with the
+     * date sized for the wider one. At every width the shrink covers, up to the last pixel under
+     * the full line and back down again, at phone sizes, bold or not and with hinted glyph widths
+     * too, the count and the shrunk date stay on one line.
+     */
+    @Config(sdk = 35, qualifiers = "xxhdpi")
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    @Test public void aShrunkDateKeepsItsYearOnTheCountsLine() {
+        Settings.PUBLISH_DATE_ON_GRID.save(true);
+        Settings.PUBLISH_DATE_GRID_SPOT.save("beside");
+        Cell item = new Cell();
+        String date = AlwaysShowPublishDatePatch.gridDate(item);
+        assertTrue("the date has a space to wrap at: " + date, date.indexOf(' ') > 0);
+        StringBuilder wrapped = new StringBuilder();
+        int tried = 0;
+        for (float sp : new float[] {12f, 13f, 15f}) {
+            for (boolean bold : new boolean[] {false, true}) {
+                for (boolean hinted : new boolean[] {false, true}) {
+                    String setup = sp + "sp" + (bold ? " bold" : "") + (hinted ? " hinted" : "");
+                    TextView view = countInBar();
+                    view.setTextSize(TypedValue.COMPLEX_UNIT_SP, sp);
+                    if (bold) view.setTypeface(Typeface.DEFAULT_BOLD);
+                    if (hinted) {
+                        TextPaint paint = view.getPaint();
+                        paint.setSubpixelText(false);
+                        paint.setLinearText(false);
+                        paint.setHinting(Paint.HINTING_ON);
+                    }
+                    ProfileGridCount.show(view, ProfileGridCount.text("2.5M", item));
+                    String label = view.getText().toString();
+                    int dateAt = label.lastIndexOf(date);
+                    assertTrue(setup + ": " + label, dateAt > 0);
+                    float line = Layout.getDesiredWidth(label, view.getPaint());
+                    // From the narrowest width the floor still fits, measured with the date at the floor.
+                    SpannableStringBuilder floor = new SpannableStringBuilder(label);
+                    floor.setSpan(new RelativeSizeSpan(ProfileGridCount.SMALLEST_DATE), dateAt,
+                            dateAt + date.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                    int narrowest = (int) Math.ceil(Layout.getDesiredWidth(floor, view.getPaint())) + 1;
+                    View root = (View) barOf(view).getParent();
+                    int widest = (int) Math.ceil(line) - 1;
+                    // Wider a pixel at a time, then narrower: a date fitted to the pixel before has
+                    // to shrink again, however little.
+                    for (int step = 0; step <= 2 * (widest - narrowest) + 1; step++) {
+                        boolean narrowing = step > widest - narrowest;
+                        int width = narrowing ? widest - (step - (widest - narrowest) - 1) : narrowest + step;
+                        for (int pass = 0; pass < 2; pass++) {
+                            root.requestLayout();
+                            root.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                                    View.MeasureSpec.makeMeasureSpec(BAR_HEIGHT, View.MeasureSpec.EXACTLY));
+                            root.layout(0, 0, width, BAR_HEIGHT);
+                        }
+                        tried++;
+                        assertEquals(setup + ": the words stay", label, view.getText().toString());
+                        if (view.getLayout().getLineCount() > 1) {
+                            wrapped.append(" [").append(setup).append(" at ").append(width)
+                                    .append(narrowing ? " narrowing" : "").append(']');
+                        }
+                    }
+                }
+            }
+        }
+        assertTrue("tried " + tried, tried > 100);
+        assertEquals("widths where the year went to a second line:", "", wrapped.toString());
     }
 }

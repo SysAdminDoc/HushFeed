@@ -44,6 +44,11 @@ public final class FeedItemsFilter {
 
     private static final AdsFilter ADS_FILTER = new AdsFilter();
     private static final LiveFilter LIVE_FILTER = new LiveFilter();
+    private static final AdsFilter.CreatorCommissionFilter COMMISSION_FILTER = new AdsFilter.CreatorCommissionFilter();
+    private static final ContentMarkerFilters.PaidPartnershipFilter PAID_PARTNERSHIP_FILTER =
+        new ContentMarkerFilters.PaidPartnershipFilter();
+    private static final AdvancedFeedRules.PromotionalMusicFilter PROMOTIONAL_MUSIC_FILTER =
+        new AdvancedFeedRules.PromotionalMusicFilter();
     private static final LocationBadgeFilter LOCATION_FILTER = new LocationBadgeFilter();
     private static final SeenVideoFilter SEEN_FILTER = new SeenVideoFilter();
     private static final ContentMarkerFilters.SubscriberOnlyFilter SUBSCRIBER_ONLY_FILTER =
@@ -55,7 +60,8 @@ public final class FeedItemsFilter {
         new ImageVideoFilter(),
         new ShopFilter(),
         new SoundFilter(),
-        new ContentMarkerFilters.PaidPartnershipFilter(),
+        PAID_PARTNERSHIP_FILTER,
+        COMMISSION_FILTER,
         LOCATION_FILTER,
         new ContentMarkerFilters.AiGeneratedFilter(),
         new ContentMarkerFilters.VerifiedFilter(),
@@ -70,7 +76,7 @@ public final class FeedItemsFilter {
         new AdvancedFeedRules.KeywordFilter(),
         new AdvancedFeedRules.StickerTextFilter(),
         new AdvancedFeedRules.CreatorFilter(),
-        new AdvancedFeedRules.PromotionalMusicFilter(),
+        PROMOTIONAL_MUSIC_FILTER,
         new AdvancedFeedRules.LiveReplayFilter(),
         new RegionFilter(),
         new CaptionLanguageFilter(),
@@ -101,10 +107,20 @@ public final class FeedItemsFilter {
     private static volatile List<IFilter> RANGE_FILTERS = createRangeFilters();
     private static final List<IFilter> AD_ONLY_FILTERS = List.of(ADS_FILTER);
     /**
+     * The feed's own ad routes outside the main read: ads and the three kinds of paid promotion,
+     * each under its own switch.
+     */
+    private static final List<IFilter> FEED_AD_ROUTE_FILTERS = List.of(
+        ADS_FILTER, COMMISSION_FILTER, PAID_PARTNERSHIP_FILTER, PROMOTIONAL_MUSIC_FILTER);
+    /**
      * A profile's rules: ads, and the subscriber-only posts a creator's grid is where they
      * mostly sit (#219). The feed's other preferences stay off profiles (#35).
      */
     private static final List<IFilter> PROFILE_FILTERS = List.of(ADS_FILTER, SUBSCRIBER_ONLY_FILTER);
+    /** {@link #PROFILE_FILTERS} with paid promotion, once the reader extends it to profiles. */
+    private static final List<IFilter> PROFILE_PROMOTION_FILTERS = List.of(
+        ADS_FILTER, COMMISSION_FILTER, PAID_PARTNERSHIP_FILTER, PROMOTIONAL_MUSIC_FILTER,
+        SUBSCRIBER_ONLY_FILTER);
     /**
      * The Following tab's rules where TikTok reads its list. On 47.1.4 the tab never loads
      * through the response hook, so this read is the only place its videos meet the feed rules,
@@ -485,7 +501,16 @@ public final class FeedItemsFilter {
     }
 
     public static List filterProfileAds(List items) {
-        return filterAwemeList("ProfileAwemeList", items, PROFILE_FILTERS);
+        return filterAwemeList("ProfileAwemeList", items, profileGridRules());
+    }
+
+    /**
+     * A profile grid's rules. Paid promotion joins them only with Also hide them on profiles on,
+     * and only on the grid: a list the reader opened keeps to ads, so the pager stays on the
+     * video that was tapped (#135).
+     */
+    private static List<IFilter> profileGridRules() {
+        return Settings.HIDE_PROMOTION_ON_PROFILES.get() ? PROFILE_PROMOTION_FILTERS : PROFILE_FILTERS;
     }
 
     /**
@@ -597,14 +622,15 @@ public final class FeedItemsFilter {
      * stamps the profile's uid on it, so every read went through the main feed's getItems filter,
      * and the feed's preferences emptied pages the reader chose to open: a place badge took an
      * owner's recent posts off their own grid (#35), and a minimum view count thinned out a small
-     * creator's page. A profile gets what the profile routes give it: ads, and subscriber-only
-     * posts with their switch on. A list the reader opened loses ads alone.
+     * creator's page. A profile gets what the profile routes give it: ads and subscriber-only
+     * posts with their switches on, and paid promotion with Also hide them on profiles on. A list
+     * the reader opened loses ads alone.
      */
     @SuppressWarnings({"rawtypes", "unchecked"})
     private static void filterProfileList(FeedItemList feedItemList) {
         List items = feedItemList.items;
         List kept = filterAwemeList(PROFILE_LIST_SOURCE, items,
-                isOpenedList(feedItemList) ? AD_ONLY_FILTERS : PROFILE_FILTERS);
+                isOpenedList(feedItemList) ? AD_ONLY_FILTERS : profileGridRules());
         if (kept == items) return;
         try {
             items.clear();
@@ -647,8 +673,8 @@ public final class FeedItemsFilter {
 
     /**
      * Whether TikTok's answer says the reader liked or saved this video. The grid routes run the
-     * ad rules, and a video someone chose to keep can carry an ad mark, a paid partnership or
-     * promotional music: TikTok accepted the like, listed the video on Liked, and it was gone from
+     * ad rules, and a video someone chose to keep can carry an ad mark or a paid-promotion
+     * label: TikTok accepted the like, listed the video on Liked, and it was gone from
      * that list here (#269). The For You routes don't ask, so a liked ad stays out of the feed.
      * Read by name, since only the two flags are wanted.
      */
@@ -669,7 +695,7 @@ public final class FeedItemsFilter {
      * already lost its subscriber-only posts by then.
      */
     public static List filterProfileDetailAds(List items) {
-        return filterAdOnlyAwemeList("ProfileDetailAdEvent", items);
+        return filterAwemeList("ProfileDetailAdEvent", items, AD_ONLY_FILTERS);
     }
 
     /** The counter line for the mid-roll splice, so an export names the route. */
@@ -909,8 +935,8 @@ public final class FeedItemsFilter {
             // the page, so only the adverts go, as they did before the Shop switch existed;
             // otherwise the page is left alone.
             // A page matched only on TikTok's verdict or the videos' own ad evidence isn't a
-            // broken shape: a product search serves pages where nearly every video carries a
-            // commission disclosure. It's left alone all the same, and logged as information.
+            // broken shape: a product search can serve a page where nearly every video is marked as
+            // an advert. It's left alone all the same, and logged as information.
             if (adsRemoved == 0 || adsRemoved == items.size()) {
                 if (shapeMatched == 0) {
                     Logger.printInfo(() -> "Every search result on this page was marked as an advert by TikTok or by its video, so none were removed");
@@ -1200,20 +1226,20 @@ public final class FeedItemsFilter {
 
     public static List filterLateInsertedAds(String source, List items) {
         String insertionSource = source == null ? "unknown" : source;
-        return filterAdOnlyAwemeList("FeedInsertion:" + insertionSource, items);
+        return filterFeedAdRoute("FeedInsertion:" + insertionSource, items);
     }
 
     /**
      * The drama tab's feed answer, as SeriesFeedResp's constructor finishes (#294). That feed's
      * own requests build it straight from the server's answer, so the list never passes
-     * {@link #filter(FeedItemList)} and its ads reached the page. Ads only: every item on that
-     * page is an episode, so the series and drama rules would empty it.
+     * {@link #filter(FeedItemList)} and its ads reached the page. Ads and paid promotion only:
+     * every item on that page is an episode, so the series and drama rules would empty it.
      */
     @SuppressWarnings("rawtypes")
     public static List filterDramaFeed(List items) {
         try {
             HookStatus.bound("drama feed", "SeriesFeedResp.<init>");
-            return filterAdOnlyAwemeList("DramaFeed", items);
+            return filterFeedAdRoute("DramaFeed", items);
         } catch (Throwable ex) {
             HookStatus.threw("drama feed", "SeriesFeedResp.<init>", ex);
             Logger.printException(() -> "Could not filter the drama feed", ex);
@@ -1222,8 +1248,8 @@ public final class FeedItemsFilter {
     }
 
     @SuppressWarnings("rawtypes")
-    private static List filterAdOnlyAwemeList(String source, List items) {
-        return filterAwemeList(source, items, AD_ONLY_FILTERS);
+    private static List filterFeedAdRoute(String source, List items) {
+        return filterAwemeList(source, items, FEED_AD_ROUTE_FILTERS);
     }
 
     @SuppressWarnings({"rawtypes", "unchecked"})

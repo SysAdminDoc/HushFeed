@@ -175,9 +175,13 @@ public final class FeedPresets {
     /** The four built in, in the order the list shows them. */
     public static List<Preset> builtIns() {
         List<Preset> presets = new ArrayList<>();
-        // A clean feed: no ads, Shop, LIVE or coins, the best picture and captions kept.
+        // A clean feed: no ads or paid promotion, Shop, LIVE or coins, the best picture and
+        // captions kept.
         presets.add(builtIn("Viewer",
                 Settings.REMOVE_ADS, true,
+                Settings.HIDE_CREATOR_COMMISSION, true,
+                Settings.HIDE_PAID_PARTNERSHIP, true,
+                Settings.HIDE_PROMOTIONAL_MUSIC, true,
                 Settings.SKIP_SPLASH_AD, true,
                 Settings.HIDE_SHOP, true,
                 Settings.HIDE_SEARCH_SHOP, true,

@@ -1,12 +1,17 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s ليس رمز لغة. استخدم حرفين، مثل en أو es أو de.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	يضيف حفظ الغلاف بجانب تنزيل عند مشاركة فيديو، بحيث تحفظ الغلاف فقط عندما تريده. بينما يكون هذا مفعلاً، يحفظ خيار تنزيل الفيديو فقط، حتى مع تفعيل حفظ الغلاف أيضًا.
+Also hide them on profiles	إخفاؤها في الملفات الشخصية أيضًا
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	ينطبق على حفظ الصوت أيضًا وعلى حفظ الصوت الأصلي عند الضغط المطول. ينتج Opus ملفًا أصغر حجمًا. يتم إعادة ترميز Opus و MP3 من نسخة TikTok، ما لم تكن MP3 بالفعل.
 As TikTok sent it (M4A or MP3)	كما أرسله TikTok (M4A أو MP3)
 Burn-in guard	حماية من الاحتراق
 Couldn't add the caption. Saving without it.	تعذرت إضافة الوصف. سيتم الحفظ بدونه.
+Creator commission posts	منشورات عمولة صناع المحتوى
 Dim when idle	تعتيم عند الخمول
 Dim when idle and shift	تعتيم عند الخمول والإزاحة
 Hashtags	علامات الهاشتاج
+Hide creator commission posts	إخفاء منشورات عمولة صناع المحتوى
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	إخفاء منشورات عمولة صناع المحتوى والشراكات المدفوعة والموسيقى الترويجية في صفحات الملفات الشخصية أيضًا، كلٌّ حسب مفتاحه أعلاه. تبقى منشوراتك والمنشورات التي أعجبتك أو حفظتها.
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	إخفاء منشورات صناع المحتوى المُشار إلى أنهم يحصلون على عمولة منها، بما في ذلك تسميات شراكة المواقع.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	استيراد سجل جديد أنهى إمكانية التراجع عن المسح السابق. يمكنك مسح السجل المستورد.
 %1$d setting in that file can't be restored here and was skipped	%1$d إعداد في هذا الملف لا يمكن استعادته هنا وتم تخطيه
 %1$d settings in that file can't be restored here and were skipped	%1$d إعداد في هذا الملف لا يمكن استعادته هنا وتم تخطيه
@@ -19,6 +24,7 @@ Keep the language picked in TikTok	أبق اللغة المختارة في TikTo
 Freeze TikTok's experiments	تجميد تجارب TikTok
 Photos	الصور
 Places	الأماكن
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	إزالة مقاطع الفيديو المموّلة وبطاقات الإعلانات التي يضيفها TikTok إلى الخلاصات.
 Sounds	الأصوات
 TikTok's servers keep sending it new settings, which is how it tests new layouts and features on people. With this on, TikTok keeps the ones it has now and ignores new ones. If something in TikTok stops working, turn this off so it can get fixes.	تستمر خوادم TikTok في إرسال إعدادات جديدة إليه، وهكذا يختبر تخطيطات وميزات جديدة على الناس. مع تفعيل هذا، يحتفظ TikTok بالإعدادات الحالية ويتجاهل الجديدة. إذا توقف شيء في TikTok عن العمل، فقم بإيقاف هذا حتى يتمكن من الحصول على الإصلاحات.
 Nothing is playing to speed up	لا شيء قيد التشغيل لتسريعه
@@ -1043,7 +1049,6 @@ Remove	إزالة
 Remove %1$s	إزالة %1$s
 Remove all overrides	إزالة كل التجاوزات
 Remove feed ads	إزالة إعلانات الخلاصة
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	إزالة إعلانات الخلاصة، ومنشورات عمولات منشئي المحتوى، والشراكات المدفوعة، والمحتوى ذي العلامة التجارية.
 Hide voting cards and poll results above the comments, including polls that have ended.	إخفاء بطاقات التصويت ونتائج الاستطلاعات فوق التعليقات، بما في ذلك الاستطلاعات المنتهية.
 Hide the Share via row.	إخفاء صف «مشاركة عبر».
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)

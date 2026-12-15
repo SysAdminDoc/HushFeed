@@ -2126,6 +2126,11 @@ public class Settings extends BaseSettings {
     public static final StringSetting BLOCKED_SOUND_IDS = new StringSetting("blocked_sound_ids", "");
     public static final StringSetting BLOCKED_SOUND_NAMES = new StringSetting("blocked_sound_names", "");
     public static final BooleanSetting HIDE_PAID_PARTNERSHIP = new BooleanSetting("hide_paid_partnership", FALSE, true);
+    public static final BooleanSetting HIDE_CREATOR_COMMISSION = new BooleanSetting("hide_creator_commission", TRUE, true);
+    // Off by default: the promotion markers are broad, and a brand's own grid could empty out (#35).
+    public static final BooleanSetting HIDE_PROMOTION_ON_PROFILES = new BooleanSetting(
+            "hide_promotion_on_profiles", FALSE, true,
+            Setting.parentsAny(HIDE_CREATOR_COMMISSION, HIDE_PAID_PARTNERSHIP, HIDE_PROMOTIONAL_MUSIC));
     public static final BooleanSetting FILTER_LOCATION_VIDEOS = new BooleanSetting("filter_location_videos", FALSE, true);
     public static final BooleanSetting HIDE_AI_GENERATED = new BooleanSetting("hide_ai_generated", FALSE, true);
     public static final BooleanSetting HIDE_VERIFIED = new BooleanSetting("hide_verified", FALSE, true);

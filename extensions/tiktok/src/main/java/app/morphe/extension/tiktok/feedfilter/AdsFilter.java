@@ -28,11 +28,21 @@ public class AdsFilter implements IFilter {
                 || item.isSoftAd()
                 || item.getAwemeRawAd() != null
                 || isThirdPartyAdSlot(item)
-                || item.isWithPromotionalMusic()
                 || isPseudoAd(item)
-                || isLemon8PromoCard(item)
-                || hasCreatorCommissionDisclosure(item)
-                || ContentMarkerFilters.hasPaidPartnershipMarker(item);
+                || isLemon8PromoCard(item);
+    }
+
+    /** Creator posts carrying a commission or location-affiliate disclosure label. */
+    public static final class CreatorCommissionFilter implements IFilter {
+        @Override
+        public boolean getEnabled() {
+            return Settings.HIDE_CREATOR_COMMISSION.get();
+        }
+
+        @Override
+        public boolean getFiltered(Aweme item) {
+            return hasCreatorCommissionDisclosure(item);
+        }
     }
 
     /**

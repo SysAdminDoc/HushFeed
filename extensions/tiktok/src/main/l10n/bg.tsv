@@ -4286,3 +4286,7 @@ Notifications removed: %1$d	Премахнати известия: %1$d
 Hide the Share with bar	Скриване на лентата „Сподели с“
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	Премахва лентата „Сподели с“ със снимките на приятелите ти, която TikTok слага под някои видеа. Бутонът за споделяне вдясно продължава да работи.
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	Дата на запазеното според публикуването
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	Снимките и видеоклиповете, които запазваш, получават датата на публикуване, така че галерията ги подрежда по нея, а не по деня, в който си ги запазил.

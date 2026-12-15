@@ -803,6 +803,7 @@ Dark mode,Dark mode
 Data Saver,Data Saver
 Date instead of age,Date instead of age
 Date range,Date range
+Date saves by when they were posted,Date saves by when they were posted
 Day before month,Day before month
 Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.,Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.
 "Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show."
@@ -2086,6 +2087,7 @@ Photo destination,Photo destination
 Photo filename,Photo filename
 Photos,Photos
 Photos and stickers,Photos and stickers
+"Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.","Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them."
 "Photos can't be saved to the folder in that file, so your photo folder was kept","Photos can't be saved to the folder in that file, so your photo folder was kept"
 Pick a .ttf or .otf file of up to %1$s MB.,Pick a .ttf or .otf file of up to %1$s MB.
 Pick a built-in font,Pick a built-in font

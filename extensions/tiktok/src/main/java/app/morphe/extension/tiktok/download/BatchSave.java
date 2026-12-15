@@ -243,7 +243,7 @@ final class BatchSave {
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
         String name = DownloadFilenameFormatter.formatSelectedVideoName(post);
         String path = DownloadFilenameFormatter.destinationPath(post, false);
-        MediaFileWriter.Saved saved = fetchVideo(app, source, name, path);
+        MediaFileWriter.Saved saved = fetchVideo(app, source, name, path, MediaDates.timeToStamp(post));
         last[0] = saved;
         if (checkSaved) {
             try {
@@ -274,12 +274,13 @@ final class BatchSave {
         Source source = source(Reflect.property(post, "getVideo", "video"), quality,
                 Settings.DOWNLOAD_WITHOUT_SOUND.get());
         if (source.video.isEmpty()) throw new IOException("This video isn't available as a complete file");
-        last[0] = fetchVideo(app, source, DownloadFilenameFormatter.formatSelectedVideoName(post), folder);
+        last[0] = fetchVideo(app, source, DownloadFilenameFormatter.formatSelectedVideoName(post), folder,
+                MediaDates.timeToStamp(post));
     }
 
     /** The video and any separate sound fetched, put together and published as {@code name} in {@code path}. */
-    private static MediaFileWriter.Saved fetchVideo(Context app, Source source, String name, String path)
-            throws IOException {
+    private static MediaFileWriter.Saved fetchVideo(Context app, Source source, String name, String path,
+            long time) throws IOException {
         List<File> temporary = new ArrayList<>();
         try {
             File picture = temp(app, temporary);
@@ -295,7 +296,7 @@ final class BatchSave {
                 result = temp(app, temporary);
                 TrackMuxer.videoOnly(picture, result);
             }
-            return MediaFileWriter.publishForResult(app, result, name, "video/mp4", path, true);
+            return MediaDates.publish(app, result, name, "video/mp4", path, true, time);
         } finally {
             for (File file : temporary) if (!MediaCache.delete(file)) Logger.printInfo(() -> "Could not remove a run's temporary file");
         }
@@ -381,6 +382,7 @@ final class BatchSave {
         List<List<String>> clips = SlideshowVideo.clips(post);
         List<List<String>> photos = OriginalPhotos.sources(post, clips);
         if (photos.isEmpty()) throw new IOException("The original photos aren't available");
+        long time = MediaDates.timeToStamp(post);
         MediaFileWriter.Saved first = null;
         for (int i = 0; i < photos.size(); i++) {
             MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);
@@ -391,7 +393,7 @@ final class BatchSave {
                 throw new IOException("Live Photo " + (i + 1) + " has no downloadable video address");
             }
             if (!clip.isEmpty()) {
-                last[0] = saveLiveClip(app, post, clip, i, path);
+                last[0] = saveLiveClip(app, post, clip, i, path, time);
             } else {
                 if (photos.get(i).isEmpty()) throw new IOException("Original photo " + (i + 1) + " isn't available");
                 File temp = MediaCache.createTempFile(app, "original-photo-", ".tmp");
@@ -401,7 +403,7 @@ final class BatchSave {
                     String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
                     String named = DownloadFilenameFormatter.formatOriginalPhotoName(post, i + 1, "tmp");
                     String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-                    last[0] = MediaFileWriter.publishForResult(app, temp, name, mime, path, false);
+                    last[0] = MediaDates.publish(app, temp, name, mime, path, false, time);
                 } finally {
                     if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's photo temporary file");
                 }
@@ -416,13 +418,13 @@ final class BatchSave {
      * photo's numbered name, the way TikTok's own save of that photo takes the video over the still.
      */
     private static MediaFileWriter.Saved saveLiveClip(Context app, Object post, List<String> clip, int index,
-            String path) throws IOException {
+            String path, long time) throws IOException {
         File temp = MediaCache.createTempFile(app, "original-live-photo-", ".mp4");
         try {
             RemoteMedia.fetch(clip, temp, RemoteMedia.Kind.VIDEO);
             PlayableVideo.check(temp);
             String name = DownloadFilenameFormatter.formatOriginalPhotoName(post, index + 1, "mp4");
-            return MediaFileWriter.publishForResult(app, temp, name, "video/mp4", path, true);
+            return MediaDates.publish(app, temp, name, "video/mp4", path, true, time);
         } finally {
             if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's Live Photo temporary file");
         }

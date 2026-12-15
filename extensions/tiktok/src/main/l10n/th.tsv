@@ -4286,3 +4286,7 @@ Notifications removed: %1$d	ลบการแจ้งเตือนแล้�
 Hide the Share with bar	ซ่อนแถบแชร์กับ
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	นำแถบแชร์กับที่มีรูปเพื่อนของคุณซึ่ง TikTok วางไว้ใต้วิดีโอบางรายการออก ปุ่มแชร์ทางขวายังใช้งานได้
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	ลงวันที่ไฟล์ที่บันทึกตามวันที่โพสต์
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	รูปภาพและวิดีโอที่คุณบันทึกจะใช้วันที่โพสต์ขึ้น แกลเลอรีจึงเรียงตามวันนั้นแทนวันที่คุณบันทึก

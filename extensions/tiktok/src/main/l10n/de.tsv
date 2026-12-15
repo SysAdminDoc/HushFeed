@@ -4286,3 +4286,7 @@ Notifications removed: %1$d	Entfernte Benachrichtigungen: %1$d
 Hide the Share with bar	„Teilen mit“-Leiste ausblenden
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	Entfernt die „Teilen mit“-Leiste mit den Bildern deiner Freunde, die TikTok unter manche Videos setzt. Der Teilen-Button rechts funktioniert weiter.
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	Gespeichertes nach Veröffentlichung datieren
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	Gespeicherte Fotos und Videos tragen das Datum, an dem der Beitrag erschienen ist, sodass deine Galerie sie nach diesem Tag sortiert statt nach dem Tag des Speicherns.

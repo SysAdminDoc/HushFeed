@@ -4283,3 +4283,7 @@ Notifications removed: %1$d	Silinən bildirişlər: %1$d
 Hide the Share with bar	«Paylaş» zolağını gizlət
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	TikTok-un bəzi videoların altına qoyduğu, dostlarınızın şəkilləri olan «Paylaş» zolağını çıxarır. Sağdakı paylaş düyməsi işləməyə davam edir.
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	Saxlananlara paylaşıldığı tarixi ver
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	Saxladığın şəkil və videolar paylaşımın yayımlandığı tarixi daşıyır, belə ki, qalereya onları saxladığın gün yox, həmin günə görə sıralayır.

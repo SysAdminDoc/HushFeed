@@ -4496,3 +4496,7 @@ Notifications removed: %1$d	Удалено уведомлений: %1$d
 Hide the Share with bar	Скрыть панель «Поделиться с»
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	Убирает панель «Поделиться с» с фотографиями ваших друзей, которую TikTok ставит под некоторыми видео. Кнопка «Поделиться» справа продолжает работать.
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	Дата сохранённого по публикации
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	Сохранённые фото и видео получают дату публикации поста, поэтому галерея сортирует их по этому дню, а не по дню сохранения.

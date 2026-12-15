@@ -143,6 +143,13 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "instead. The file ending is added for you.",
                     Settings.DOWNLOAD_PHOTO_FILENAME_TEMPLATE
             ).withNameKeyboard().withPreview(DownloadNamePreview::photo));
+            addPreference(new TogglePreference(
+                    context,
+                    "Date saves by when they were posted",
+                    "Photos and videos you save carry the date the post went up, so your gallery "
+                            + "sorts them by that day instead of the day you saved them.",
+                    Settings.DATE_SAVES_BY_POST_TIME
+            ));
             if (SettingsStatus.downloadEnabled) {
                 addPreference(new InputTextPreference(
                         context,

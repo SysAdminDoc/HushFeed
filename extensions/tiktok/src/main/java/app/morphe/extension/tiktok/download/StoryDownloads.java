@@ -355,6 +355,7 @@ public final class StoryDownloads {
         }
         String capturedAudioName = audioName;
         boolean stamped = source.stamped;
+        long time = MediaDates.timeToStamp(aweme);
         // The photos' row follows the job from the moment it is accepted; a video has none.
         SaveProgress progress = SaveProgress.queued(Math.max(1, photoSnapshot.size()), false);
         // A video story's sound is a second file in the gallery, though the row counts one.
@@ -362,9 +363,9 @@ public final class StoryDownloads {
         MediaJobScheduler.Job job = progress.submit("story", key, files, () -> {
             try {
                 if (photoSnapshot.isEmpty()) {
-                    saveVideo(app, videoName, path, videoSnapshot, capturedAudioName, stamped);
+                    saveVideo(app, videoName, path, videoSnapshot, capturedAudioName, stamped, time);
                 } else {
-                    savePhotos(app, photoNames, path, photoSnapshot, progress);
+                    savePhotos(app, photoNames, path, photoSnapshot, progress, time);
                 }
             } catch (PlayableVideo.Refused refusal) {
                 Logger.printInfo(() -> "The story was left out: " + refusal.getMessage());
@@ -412,14 +413,14 @@ public final class StoryDownloads {
     }
 
     private static void saveVideo(Context app, String name, String path, List<String> urls, String audioName,
-            boolean stamped) throws IOException {
+            boolean stamped, long time) throws IOException {
         MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);
         File temp = MediaCache.createTempFile(app, "story-", ".mp4");
         try {
             RemoteMedia.fetch(urls, temp, RemoteMedia.Kind.VIDEO);
             PlayableVideo.check(temp);
-            MediaFileWriter.Saved saved = MediaFileWriter.publishForResult(app, temp,
-                    name, "video/mp4", path, true);
+            MediaFileWriter.Saved saved = MediaDates.publish(app, temp,
+                    name, "video/mp4", path, true, time);
             // The sound's word goes on the story's banner. Its own banner went up first and the
             // story's, a tick later, took it down before anyone saw it (refutation review of
             // 3d5395f2), and its toast came up over the story's banner or went down with it (#299).
@@ -452,7 +453,7 @@ public final class StoryDownloads {
     }
 
     private static void savePhotos(Context app, List<String> names, String path, List<List<String>> photos,
-            SaveProgress progress) {
+            SaveProgress progress, long time) {
         List<File> temporary = new ArrayList<>();
         // The banner's Open lands on the newest photo, which is where the gallery puts the rest.
         MediaFileWriter.Saved[] last = {null};
@@ -470,7 +471,7 @@ public final class StoryDownloads {
                 String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
                 String named = names.get(index);
                 String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-                last[0] = MediaFileWriter.publishForResult(app, temp, name, mime, path, false);
+                last[0] = MediaDates.publish(app, temp, name, mime, path, false, time);
             });
             if (outcome.saved == 0 && outcome.cancelled == 0) {
                 Utils.showToastLong(L10n.f("Saved %1$s of %2$s photos before the story failed",

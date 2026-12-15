@@ -4570,3 +4570,7 @@ Notifications removed: %1$d	الإشعارات المحذوفة: %1$d
 Hide the Share with bar	إخفاء شريط «مشاركة مع»
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	يزيل شريط «مشاركة مع» الذي يعرض صور أصدقائك ويضعه TikTok أسفل بعض الفيديوهات. يبقى زر المشاركة على اليمين يعمل.
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	تأريخ المحفوظات بتاريخ نشرها
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	تحمل الصور والفيديوهات التي تحفظها تاريخ نشر المنشور، فيرتّبها معرض الصور حسب ذلك اليوم بدلًا من يوم حفظها.

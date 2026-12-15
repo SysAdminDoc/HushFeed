@@ -4283,3 +4283,7 @@ Notifications removed: %1$d	Notifiche rimosse: %1$d
 Hide the Share with bar	Nascondi la barra Condividi con
 # context: Summary of the row above
 Takes out the Share with bar with your friends' pictures that TikTok puts under some videos. The share button on the right still works.	Toglie la barra Condividi con, con le foto dei tuoi amici, che TikTok mette sotto alcuni video. Il pulsante di condivisione a destra continua a funzionare.
+# context: Downloads row title: saved photos and videos get the date the post was published instead of the day they were saved (PR #712)
+Date saves by when they were posted	Data dei salvataggi alla pubblicazione
+# context: Summary of the row above
+Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.	Foto e video che salvi riportano la data in cui il post è stato pubblicato, così la galleria li ordina per quel giorno invece che per il giorno in cui li hai salvati.

@@ -32,6 +32,10 @@ The steps run what actually proves the bundle: the runtime and patch tests once,
 
 The local helpers are `scripts/gen-l10n.py`, `scripts/verify-all-patches.ps1` and `scripts/patch-for-device.ps1`. The last two need a Morphe desktop jar and a fixture APK. Anything more than one of them needs goes in `scripts/common.ps1`, which they all dot-source. The jar runs on JDK 21 or newer, so set `HUSHFEED_JAVA` or `JAVA_HOME` if that isn't the `java` first on your PATH. An explicit `-Java` directory must contain `bin/java.exe` or `bin/java`.
 
+The runtime tests (`:extensions:tiktok:testDebugUnitTest`) need JDK 25 on Windows. On JDK 21 the settings file cases fail there, since they write through Android's AtomicFile. Android Studio's bundled JBR 25 works. A filtered run uses `testDebugUnitTest --tests <class>`, since the `:extensions:tiktok:test` aggregate refuses `--tests`.
+
+The release command reads three more variables. `HUSH_RELEASE_CONFIG` names an untracked JSON file with the devices, keys and fixture folders each step uses. `HUSH_RELEASE_STATE_DIR`, when set, gets a `<repo>-<version>.json` status file naming the step that's running. `HUSHFEED_BUNDLE_SIGNING_KEY` is the Base64 Ed25519 private key the bundle is signed with. Without it the bundle stays unsigned, and a release run refuses that.
+
 When the TikTok target moves, record the content-marker corpus again on the new build.
 `ContentMarkerCorpusTest` replays shapes recorded from real videos through the AI label, paid
 partnership, series and playlist filters, because hand-built test objects never carried the

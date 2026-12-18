@@ -124,6 +124,7 @@ Every Hushfeed release, newest first.
 
 ### Build
 
+* **Tooling:** a release's index step writes the README's other patch counts from `patches-list.json` too: the Browse link, and how many patches Simple mode picks for TikTok and how many wait for Expert mode. They were typed by hand and had drifted to 151, 158 and 141 against a 163-patch bundle.
 * **Tooling:** dependency verification knows the Linux aapt2 jar and the kotlinx-coroutines-bom 1.8.0 pom, so the project builds on Linux. pbzin found both, and their hashes match the ones Google's Maven and Maven Central publish (#701, #702).
 * **Tooling:** each unit test run empties its temporary folder first. The test JVMs left about 140 unpacked class files there every run, and once 145,000 had piled up, Morphe's settings plugin spent over fifteen minutes walking them before a build could even start.
 * **Tooling:** the bundle is built with Morphe's patches plugin 2.3.1. It's the fix for building with Gradle's configuration cache on, which we sent upstream, and `:patches:jar` and `:patches:buildAndroid` now pass with `--configuration-cache`. It brings the same Android Gradle plugin and Kotlin as 2.3.0, so the bundle comes out the same.

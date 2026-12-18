@@ -231,6 +231,14 @@ def global_count() -> int:
                or any(app.get("packageName", TIKTOK) == TIKTOK for app in patch["compatibility"]))
 
 
+def simple_mode_count() -> int:
+    """How many of global TikTok's patches Simple mode in Morphe Manager selects (`use` true)."""
+    return sum(1 for patch in catalog_patches()
+               if patch.get("use")
+               and (not patch.get("compatibility")
+                    or any(app.get("packageName", TIKTOK) == TIKTOK for app in patch["compatibility"])))
+
+
 def spoken(items: list[str]) -> str:
     return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1]
 
@@ -509,6 +517,13 @@ def index(args) -> None:
     swap(edits, readme, r"^The main branch contains \d+ patches, .*$",
          f"The main branch contains {count} patches, the same set as v{args.version}.")
     swap(edits, readme, r"shows all \d+ Hushfeed patches", f"shows all {count} Hushfeed patches")
+    # The counts that used to be hand-written and drifted (151, 158 and 141 beside a 163-patch bundle).
+    simple = simple_mode_count()
+    swap(edits, readme, r"\[Browse all \d+ patches\]", f"[Browse all {count} patches]")
+    swap(edits, readme, r"selects \d+ of the \d+ Hushfeed patches for TikTok\. The other \d+ need",
+         f"selects {simple} of the {on_tiktok} Hushfeed patches for TikTok. The other {on_tiktok - simple} need")
+    swap(edits, readme, r"selects \d+ of the \d+ patches for TikTok\. (.*?)The other \d+ stay out",
+         f"selects {simple} of the {on_tiktok} patches for TikTok. \\1The other {on_tiktok - simple} stay out")
     swap(edits, ROOT / ".github/ISSUE_TEMPLATE/bug_report.yml",
          r"placeholder: Version \d+\.\d+\.\d+ for TikTok \d+\.\d+\.\d+(?!\.?\d)",
          f"placeholder: Version {args.version} for TikTok {targets[-1]}")

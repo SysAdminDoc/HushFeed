@@ -1,5 +1,6 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s no es un código de idioma. Usa dos letras, como en, es o de.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Añade Guardar portada junto a Descargar cuando compartes un vídeo, para que guardes la portada solo cuando la quieras. Mientras esté activado, Descargar guarda solo el vídeo, aunque Guardar también la portada esté activado.
+Also hide them on profiles	Ocultarlos también en los perfiles
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Se aplica a Guardar también el sonido y a Guardar el sonido original al mantener pulsado. Opus da un archivo más pequeño. Opus y MP3 se vuelven a codificar a partir de la copia de TikTok, salvo que ya sea un MP3.
 As TikTok sent it (M4A or MP3)	Tal como lo envía TikTok (M4A o MP3)
 Burn-in guard	Protección contra el quemado de pantalla
@@ -7,6 +8,7 @@ Couldn't add the caption. Saving without it.	No se añadió la descripción. Se 
 Dim when idle	Atenuar en reposo
 Dim when idle and shift	Atenuar en reposo y desplazar
 Hashtags	Hashtags
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	Oculta también en las páginas de perfil las publicaciones con comisión para creadores, las colaboraciones pagadas y la música promocional, cada una según su propio interruptor de arriba. Tus publicaciones y las que te gustaron o guardaste se quedan.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	Importar un historial nuevo impide deshacer el borrado anterior. Puedes borrar el historial importado.
 %1$d setting in that file can't be restored here and was skipped	%1$d ajuste del archivo no se puede restaurar aquí y se omitió
 %1$d settings in that file can't be restored here and were skipped	%1$d ajustes del archivo no se pueden restaurar aquí y se omitieron
@@ -618,6 +620,8 @@ Hide message streaks	Ocultar las rachas de mensajes
 Hide new follower notifications	Ocultar las notificaciones de nuevos seguidores
 Hide new followers	Ocultar los nuevos seguidores
 Hide paid partnerships	Ocultar las colaboraciones pagadas
+Hide creator commission posts	Ocultar publicaciones con comisión para creadores
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	Oculta las publicaciones marcadas porque el creador gana una comisión, incluidas las etiquetas de afiliados de ubicaciones.
 Hide parts of the room line	Ocultar partes de la línea de la sala
 Hide people and options by name	Ocultar personas y opciones por nombre
 Hide photo posts	Ocultar las publicaciones de fotos
@@ -915,6 +919,7 @@ Overrides are disabled in the Feature Gate Lab.	Las sustituciones están desacti
 Overrides disabled. Restart TikTok to apply.	Sustituciones desactivadas. Reinicia TikTok.
 Overrides enabled. Restart TikTok to apply.	Sustituciones activadas. Reinicia TikTok.
 Paid partnerships	Colaboraciones pagadas
+Creator commission posts	Publicaciones con comisión para creadores
 People, shortcuts and sending controls	Personas, atajos y controles de envío
 Photo	Foto
 Photo and image posts	Publicaciones de fotos e imágenes
@@ -960,7 +965,7 @@ Remove	Quitar
 Remove %1$s	Quitar %1$s
 Remove all overrides	Quitar todas las sustituciones
 Remove feed ads	Quitar los anuncios del feed
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	Quita los anuncios del feed, las publicaciones con comisión para creadores, las colaboraciones pagadas y el contenido de marca.
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	Quita los videos patrocinados y las tarjetas de anuncios que TikTok inserta en los feeds.
 Hide voting cards and poll results above the comments, including polls that have ended.	Oculta las tarjetas de votación y sus resultados sobre los comentarios, incluidas las encuestas finalizadas.
 Hide the Share via row.	Ocultar la fila Compartir con.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)

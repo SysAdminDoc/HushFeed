@@ -1,6 +1,7 @@
 source,target
 "%1$s isn't a language code. Use two letters, like en, es or de.","%1$s bukan kode bahasa. Gunakan dua huruf, seperti en, es, atau de."
 "Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.","Menambahkan Simpan sampul di sebelah Unduh saat kamu membagikan video, jadi kamu menyimpan sampul hanya saat kamu mau. Selama ini aktif, Unduh hanya menyimpan videonya, meskipun Simpan sampulnya juga aktif."
+Also hide them on profiles,Sembunyikan juga di profil
 "Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.","Berlaku untuk Simpan suaranya juga dan Simpan suara asli saat tekan lama. Opus menghasilkan berkas lebih kecil. Opus dan MP3 dikodekan ulang dari salinan TikTok, kecuali salinannya sudah MP3."
 As TikTok sent it (M4A or MP3),Seperti yang dikirim TikTok (M4A atau MP3)
 Burn-in guard,Pelindung burn-in layar
@@ -8,6 +9,7 @@ Couldn't add the caption. Saving without it.,Keterangan gagal ditambah. Disimpan
 Dim when idle,Redupkan saat diam
 Dim when idle and shift,Redupkan saat diam dan geser
 Hashtags,Tagar
+"Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.","Sembunyikan juga postingan komisi kreator, kemitraan berbayar, dan musik promosi di halaman profil, masing-masing sesuai tombolnya di atas. Postingan Anda sendiri dan yang Anda sukai atau simpan tetap ada."
 Importing new history ended Undo for the earlier clear. You can clear the imported history.,Impor riwayat baru mengakhiri opsi Urungkan untuk penghapusan sebelumnya. Anda dapat menghapus riwayat yang diimpor.
 %1$d setting in that file can't be restored here and was skipped,%1$d pengaturan dalam berkas tidak dapat dipulihkan di sini dan dilewati
 %1$d settings in that file can't be restored here and were skipped,%1$d pengaturan dalam berkas tidak dapat dipulihkan di sini dan dilewati
@@ -603,6 +605,8 @@ Hide message streaks,Sembunyikan rentetan pesan
 Hide new follower notifications,Sembunyikan notifikasi pengikut baru
 Hide new followers,Sembunyikan pengikut baru
 Hide paid partnerships,Sembunyikan kemitraan berbayar
+Hide creator commission posts,Sembunyikan postingan komisi kreator
+"Hide creator posts labeled as earning a commission, including location-affiliate labels.","Sembunyikan postingan kreator yang diberi label mendapatkan komisi, termasuk label afiliasi lokasi."
 Hide parts of the room line,Sembunyikan bagian baris ruang
 Hide people and options by name,Sembunyikan orang dan opsi berdasarkan nama
 Hide photo posts,Sembunyikan publikasi foto
@@ -899,6 +903,7 @@ Overrides are disabled in the Feature Gate Lab.,Penggantian dimatikan di Feature
 Overrides disabled. Restart TikTok to apply.,Penggantian nonaktif. Mulai ulang TikTok.
 Overrides enabled. Restart TikTok to apply.,Penggantian aktif. Mulai ulang TikTok.
 Paid partnerships,Kemitraan berbayar
+Creator commission posts,Postingan komisi kreator
 "People, shortcuts and sending controls","Orang, pintasan, dan kontrol pengiriman"
 Photo,Foto
 Photo and image posts,Kiriman foto dan gambar
@@ -944,7 +949,7 @@ Remove,Hapus
 Remove %1$s,Hapus %1$s
 Remove all overrides,Hapus semua penggantian
 Remove feed ads,Hapus iklan di feed
-"Remove feed ads, creator commission posts, paid partnerships, and branded content.","Hapus iklan di feed, postingan komisi kreator, kemitraan berbayar, dan konten bermerek."
+Remove sponsored videos and the ad cards TikTok inserts into feeds.,Hapus video bersponsor dan kartu iklan yang disisipkan TikTok ke feed.
 "Hide voting cards and poll results above the comments, including polls that have ended.","Sembunyikan kartu jajak pendapat dan hasilnya di atas komentar, termasuk jajak pendapat yang sudah berakhir."
 Hide the Share via row.,Sembunyikan baris Bagikan lewat.
 Keep Repost,Pertahankan Posting ulang

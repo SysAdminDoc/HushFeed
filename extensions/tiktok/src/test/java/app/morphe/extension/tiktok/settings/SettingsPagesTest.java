@@ -1303,14 +1303,18 @@ public class SettingsPagesTest {
             ListView list = page.getView().findViewById(android.R.id.list);
 
             int removeAds = positionOf(list, Settings.REMOVE_ADS.key);
+            int commission = positionOf(list, Settings.HIDE_CREATOR_COMMISSION.key);
             int partnerships = positionOf(list, Settings.HIDE_PAID_PARTNERSHIP.key);
             int promotionalMusic = positionOf(list, Settings.HIDE_PROMOTIONAL_MUSIC.key);
+            int onProfiles = positionOf(list, Settings.HIDE_PROMOTION_ON_PROFILES.key);
             int shop = positionOf(list, Settings.HIDE_SHOP.key);
             assertTrue(removeAds >= 0);
-            assertEquals(removeAds + 1, partnerships);
+            assertEquals(removeAds + 1, commission);
+            assertEquals(commission + 1, partnerships);
             assertEquals(partnerships + 1, promotionalMusic);
+            assertEquals(promotionalMusic + 1, onProfiles);
             assertTrue("the ad controls were scattered among unrelated post types",
-                    promotionalMusic < shop);
+                    onProfiles < shop);
         }
     }
 

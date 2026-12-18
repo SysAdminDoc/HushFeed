@@ -217,8 +217,13 @@ Already marked as not interested,Đã đánh dấu là không quan tâm
 Already saved. Open TikTok to save another copy.,Đã lưu rồi. Mở TikTok để lưu thêm bản khác.
 Also apply these filters to downloaded videos TikTok uses when the feed can't load enough new items.,Cũng áp dụng các bộ lọc này cho các video đã tải xuống mà TikTok sử dụng khi bảng tin không thể tải đủ mục mới.
 Also change the region TikTok reports internally and set TikTok to the country's time zone. Keeps your interface language. Your IP address and your account's own rules still apply.,Cũng thay đổi khu vực mà TikTok báo cáo nội bộ và đặt múi giờ TikTok theo quốc gia đó. Giữ nguyên ngôn ngữ giao diện của bạn. Địa chỉ IP và các quy tắc riêng của tài khoản vẫn được áp dụng.
+Also hide them on profiles,Ẩn cả trên trang cá nhân
 Also hide videos whose text stickers match a blocked caption word. Text stickers are the words a creator types over the video in TikTok's editor. Text that's part of the picture itself can't be read.,Cũng ẩn các video có nhãn chữ khớp với từ khóa tiêu đề bị chặn. Nhãn chữ là các từ nhà sáng tạo gõ lên video trong trình chỉnh sửa của TikTok. Văn bản là một phần của bức ảnh thì không thể đọc được.
 "Also on a block list, so still hidden: %1$s",Cũng nằm trong danh sách chặn nên vẫn bị ẩn: %1$s
+Creator commission posts,Bài đăng có hoa hồng của nhà sáng tạo
+Hide creator commission posts,Ẩn bài đăng có hoa hồng của nhà sáng tạo
+"Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.","Ẩn cả trên trang cá nhân các bài đăng có hoa hồng của nhà sáng tạo, hợp tác trả phí và nhạc quảng bá, mỗi loại theo công tắc riêng ở trên. Bài đăng của bạn và những bài bạn đã thích hoặc đã lưu vẫn được giữ lại."
+"Hide creator posts labeled as earning a commission, including location-affiliate labels.","Ẩn bài đăng của nhà sáng tạo được gắn nhãn nhận hoa hồng, kể cả nhãn liên kết địa điểm."
 Hide the search bar on opened videos,Ẩn thanh tìm kiếm trên các video đã mở
 Also replaces the saved region and country code TikTok sends with every request. Signing in still sends your real region. Your IP address and your account's own rules still apply.,Đồng thời thay thế mã vùng và mã quốc gia đã lưu mà TikTok gửi trong mọi yêu cầu. Đăng nhập vẫn sẽ gửi khu vực thực tế của bạn. Địa chỉ IP và các quy tắc riêng của tài khoản vẫn được áp dụng.
 Also turns on TikTok's own Auto scroll for videos opened from search. Restart TikTok to apply this.,Đồng thời bật tính năng Tự động cuộn của riêng TikTok cho các video mở từ kết quả tìm kiếm. Khởi động lại TikTok để áp dụng.
@@ -289,6 +294,7 @@ Block this commenter,Chặn người bình luận này
 Block this creator,Chặn nhà sáng tạo này
 Block this sound,Chặn âm thanh này
 Block sound,Chặn âm thanh
+Remove sponsored videos and the ad cards TikTok inserts into feeds.,Xóa video được tài trợ và các thẻ quảng cáo mà TikTok chèn vào bảng tin.
 Unblock sound,Bỏ chặn âm thanh
 Blocked,Đã chặn
 Blocked %1$s,Đã chặn %1$s
@@ -1596,7 +1602,6 @@ Remove,Xóa
 Remove %1$s,Xóa %1$s
 Remove all overrides,Xóa tất cả các ghi đè
 Remove feed ads,Xóa quảng cáo trên bảng tin
-"Remove feed ads, creator commission posts, paid partnerships, and branded content.","Xóa quảng cáo trên bảng tin, bài đăng hoa hồng của nhà sáng tạo, nội dung hợp tác trả phí và nội dung thương hiệu."
 Remove story rings,Xóa vòng viền tin (story)
 Remove the LIVE ring,Xóa vòng viền LIVE
 Remove the imported font,Xóa phông chữ đã nhập

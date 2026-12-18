@@ -1,5 +1,6 @@
 %1$s isn't a language code. Use two letters, like en, es or de.	%1$s ist kein Sprachcode. Nutze zwei Buchstaben, etwa en, es oder de.
 Adds Save cover next to Download when you share a video, so you save the cover only when you want it. While this is on, Download saves just the video, even with Save the cover as well on.	Fügt beim Teilen eines Videos „Titelbild speichern“ neben Herunterladen hinzu, damit du das Titelbild nur speicherst, wenn du es willst. Solange das an ist, speichert Herunterladen nur das Video, auch wenn Titelbild ebenfalls speichern an ist.
+Also hide them on profiles	Auch auf Profilen ausblenden
 Applies to Save the sound as well and to Save the original sound on a long press. Opus makes a smaller file. Opus and MP3 are encoded again from TikTok's copy, unless it's an MP3 already.	Gilt für Ton ebenfalls speichern und für Originalsound speichern beim langen Drücken. Opus ergibt eine kleinere Datei. Opus und MP3 werden aus TikToks Kopie neu kodiert, außer sie ist schon ein MP3.
 As TikTok sent it (M4A or MP3)	So, wie TikTok ihn liefert (M4A oder MP3)
 Burn-in guard	Einbrennschutz
@@ -7,6 +8,7 @@ Couldn't add the caption. Saving without it.	Beschreibung fehlt. Video wird ohne
 Dim when idle	Bei Inaktivität abdunkeln
 Dim when idle and shift	Bei Inaktivität abdunkeln und verschieben
 Hashtags	Hashtags
+Takes creator commission posts, paid partnerships and promotional music off profile pages too, each under its own switch above. Your own posts and the ones you liked or saved stay.	Posts mit Creator-Provision, bezahlte Partnerschaften und Werbemusik auch auf Profilseiten ausblenden, jeweils nach dem eigenen Schalter oben. Deine eigenen Posts und die, die du geliked oder gespeichert hast, bleiben.
 Importing new history ended Undo for the earlier clear. You can clear the imported history.	Durch den Import ist das Rückgängigmachen des früheren Löschens beendet. Du kannst den importierten Verlauf löschen.
 %1$d setting in that file can't be restored here and was skipped	%1$d Einstellung in der Datei kann hier nicht wiederhergestellt werden und wurde übersprungen
 %1$d settings in that file can't be restored here and were skipped	%1$d Einstellungen in der Datei können hier nicht wiederhergestellt werden und wurden übersprungen
@@ -621,6 +623,8 @@ Hide message streaks	Nachrichten-Serien ausblenden
 Hide new follower notifications	Follower-Hinweise ausblenden
 Hide new followers	Neue Follower ausblenden
 Hide paid partnerships	Bezahlte Partnerschaften ausblenden
+Hide creator commission posts	Posts mit Creator-Provision ausblenden
+Hide creator posts labeled as earning a commission, including location-affiliate labels.	Posts ausblenden, bei denen Creator laut Kennzeichnung eine Provision erhalten, auch mit Standort-Partnerlabel.
 Hide parts of the room line	Teile der Raumzeile ausblenden
 Hide people and options by name	Personen und Optionen nach Name ausblenden
 Hide photo posts	Fotobeiträge ausblenden
@@ -918,6 +922,7 @@ Overrides are disabled in the Feature Gate Lab.	Überschreibungen sind im Featur
 Overrides disabled. Restart TikTok to apply.	Überschreiben deaktiviert. TikTok neu starten.
 Overrides enabled. Restart TikTok to apply.	Überschreibungen aktiviert. TikTok neu starten.
 Paid partnerships	Bezahlte Partnerschaften
+Creator commission posts	Posts mit Creator-Provision
 People, shortcuts and sending controls	Kontakte, Verknüpfungen und Versandoptionen
 Photo	Foto
 Photo and image posts	Foto- und Bildbeiträge
@@ -963,7 +968,7 @@ Remove	Entfernen
 Remove %1$s	%1$s entfernen
 Remove all overrides	Alle Überschreibungen entfernen
 Remove feed ads	Werbung im Feed entfernen
-Remove feed ads, creator commission posts, paid partnerships, and branded content.	Feed-Werbung, Posts mit Creator-Provision, bezahlte Partnerschaften und Markeninhalte entfernen.
+Remove sponsored videos and the ad cards TikTok inserts into feeds.	Gesponserte Videos und Werbekarten entfernen, die TikTok in Feeds einfügt.
 Hide voting cards and poll results above the comments, including polls that have ended.	Blende Abstimmungen und ihre Ergebnisse über den Kommentaren aus, auch wenn die Abstimmung bereits beendet ist.
 Hide the Share via row.	Die Zeile „Teilen über“ ausblenden.
 # context: Share sheet page: a switch under Hide sharing apps that keeps TikTok's Repost button in the hidden Share via row (#622)

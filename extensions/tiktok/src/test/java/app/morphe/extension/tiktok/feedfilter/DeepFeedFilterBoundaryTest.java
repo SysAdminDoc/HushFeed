@@ -72,6 +72,10 @@ public class DeepFeedFilterBoundaryTest {
         private long createTime;
         public List<?> anchors;
         public String commercialVideoInfo;
+        public boolean promotionalMusic;
+        /** Read by their field names, like TikTok's answer sets them: 1 means liked, or saved. */
+        public int userDigg;
+        public int collectStatus;
         /** Aweme's is_sub_only_video field on 47.4.3, read by its own name. */
         public boolean isSubOnlyVideo;
         /** The aweme type LiveFilter reads by name; 101 is a LIVE. */
@@ -93,7 +97,7 @@ public class DeepFeedFilterBoundaryTest {
         @Override public boolean isAd() { return ad; }
         @Override public boolean isSoftAd() { return false; }
         @Override public AwemeRawAd getAwemeRawAd() { return rawAd; }
-        @Override public boolean isWithPromotionalMusic() { return false; }
+        @Override public boolean isWithPromotionalMusic() { return promotionalMusic; }
         @Override public long getLiveId() { return 0; }
         @Override public boolean isLiveReplay() { return false; }
         @Override public String getLiveType() { return null; }
@@ -185,6 +189,8 @@ public class DeepFeedFilterBoundaryTest {
         save(Settings.HIDE_SHOP);
         save(Settings.HIDE_BLOCKED_SOUNDS);
         save(Settings.HIDE_PAID_PARTNERSHIP);
+        save(Settings.HIDE_CREATOR_COMMISSION);
+        save(Settings.HIDE_PROMOTION_ON_PROFILES);
         save(Settings.FILTER_LOCATION_VIDEOS);
         save(Settings.HIDE_AI_GENERATED);
         save(Settings.HIDE_VERIFIED);
@@ -254,6 +260,8 @@ public class DeepFeedFilterBoundaryTest {
         Settings.HIDE_SHOP.save(false);
         Settings.HIDE_BLOCKED_SOUNDS.save(false);
         Settings.HIDE_PAID_PARTNERSHIP.save(false);
+        Settings.HIDE_CREATOR_COMMISSION.save(false);
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(false);
         Settings.FILTER_LOCATION_VIDEOS.save(false);
         Settings.HIDE_AI_GENERATED.save(false);
         Settings.HIDE_VERIFIED.save(false);
@@ -352,6 +360,7 @@ public class DeepFeedFilterBoundaryTest {
     @Test
     public void repeatedResponseIsRescannedWhenCommissionMetadataArrives() {
         Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_CREATOR_COMMISSION.save(true);
         BaseSettings.DEBUG.save(true);
         FeedItemList page = new FeedItemList();
         Video video = new Video("late-commission", false, 500, "");
@@ -494,6 +503,7 @@ public class DeepFeedFilterBoundaryTest {
     @Test
     public void aKeptVideoStillGoesWhenItsAdMetadataArrivesLate() {
         Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_CREATOR_COMMISSION.save(true);
         Settings.MAX_PUBLICATION_AGE_DAYS.save(1);
         Video video = new Video("kept-then-commission", false, 500, "").postedHoursAgo(1);
         FeedItemList page = new FeedItemList();
@@ -509,6 +519,7 @@ public class DeepFeedFilterBoundaryTest {
     @Test
     public void feedItemListReadCatchesCommissionDisclosureMissedByTheResponseHook() {
         Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_CREATOR_COMMISSION.save(true);
         FeedItemList page = new FeedItemList();
         Video video = new Video("late-read-commission", false, 500, "")
                 .withCreatorCommissionDisclosure();
@@ -522,6 +533,7 @@ public class DeepFeedFilterBoundaryTest {
     @Test
     public void feedItemListReadCatchesLateLocationAllianceMetadata() {
         Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_CREATOR_COMMISSION.save(true);
         FeedItemList page = new FeedItemList();
         Video video = new Video("native-commission", false, 500, "");
         page.items = new ArrayList<>(List.of(video));
@@ -538,6 +550,7 @@ public class DeepFeedFilterBoundaryTest {
     @Test
     public void responseDropsLocationCommissionBeforeDisplayAndKeepsOrdinaryVideo() {
         Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_CREATOR_COMMISSION.save(true);
         Video commission = new Video("location-commission", false, 500, "");
         commission.contentModel = new AdsFilterTest.Content(new AdsFilterTest.Business(
                 new AdsFilterTest.Alliance(1, "Creator earns commission")));
@@ -548,21 +561,137 @@ public class DeepFeedFilterBoundaryTest {
         FeedItemsFilter.filter(page);
 
         assertEquals(List.of(ordinary), page.items);
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(true);
         assertEquals(List.of(ordinary), FeedItemsFilter.filterProfileAds(List.of(commission, ordinary)));
         Settings.REMOVE_ADS.save(false);
+        Settings.HIDE_CREATOR_COMMISSION.save(false);
         assertEquals(List.of(commission, ordinary),
                 FeedItemsFilter.filterProfileAds(List.of(commission, ordinary)));
+    }
+
+    /** Commission posts, paid partnerships and promotional music, one of each, and a plain video. */
+    private static List<Video> promotionAndPlain() {
+        Video commission = new Video("promo-commission", false, 500, "")
+                .withCreatorCommissionDisclosure();
+        Video partnership = new Video("promo-partnership", false, 500, "").asPaidPartnership();
+        Video music = new Video("promo-music", false, 500, "");
+        music.promotionalMusic = true;
+        return List.of(commission, partnership, music, new Video("promo-plain", false, 500, ""));
+    }
+
+    private static void hidePromotion(boolean hide) {
+        Settings.HIDE_CREATOR_COMMISSION.save(hide);
+        Settings.HIDE_PAID_PARTNERSHIP.save(hide);
+        Settings.HIDE_PROMOTIONAL_MUSIC.save(hide);
+    }
+
+    @Test
+    public void paidPromotionLeavesEveryFeedRouteUnderItsOwnSwitches() {
+        Settings.REMOVE_ADS.save(false);
+        hidePromotion(true);
+        List<Video> videos = promotionAndPlain();
+        Video plain = videos.get(3);
+        FeedItemList page = new FeedItemList();
+        page.items = new ArrayList<>(videos);
+
+        FeedItemsFilter.filter(page);
+
+        assertEquals(List.of(plain), page.items);
+        assertEquals(List.of(plain), FeedItemsFilter.filterLateInsertedAds("test", new ArrayList<>(videos)));
+        assertEquals(List.of(plain), FeedItemsFilter.filterDramaFeed(new ArrayList<>(videos)));
+        SearchCard partnershipSearch = new SearchCard(videos.get(1));
+        SearchResult search = new SearchResult(partnershipSearch);
+        FeedItemsFilter.filterSearchAds(search);
+        assertEquals("search cards lose ads alone", List.of(partnershipSearch), search.mItems);
+
+        hidePromotion(false);
+        page.items = new ArrayList<>(videos);
+        FeedItemsFilter.filter(page);
+        assertEquals(videos, page.items);
+        assertEquals(videos, FeedItemsFilter.filterLateInsertedAds("test", new ArrayList<>(videos)));
+    }
+
+    @Test
+    public void paidPromotionStaysOnProfilesUntilTheReaderExtendsItThere() {
+        Settings.REMOVE_ADS.save(false);
+        hidePromotion(true);
+        List<Video> videos = promotionAndPlain();
+        Video plain = videos.get(3);
+
+        assertEquals(videos, FeedItemsFilter.filterProfileAds(new ArrayList<>(videos)));
+        assertEquals(videos, profileResponse(videos));
+
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(true);
+        assertEquals(List.of(plain), FeedItemsFilter.filterProfileAds(new ArrayList<>(videos)));
+        assertEquals(List.of(plain), profileResponse(videos));
+
+        hidePromotion(false);
+        assertEquals("the profile switch hides nothing its kinds' own switches leave",
+                videos, FeedItemsFilter.filterProfileAds(new ArrayList<>(videos)));
+    }
+
+    @Test
+    public void aListTheReaderOpenedKeepsItsPaidPromotionSoThePagerStaysPut() {
+        hidePromotion(true);
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(true);
+        List<Video> videos = promotionAndPlain();
+
+        FeedItemList opened = new FeedItemList();
+        opened.items = new ArrayList<>(videos);
+        FeedItemsFilter.markOpenedList(opened);
+        FeedItemsFilter.filterOnRead(opened);
+
+        assertEquals(videos, opened.items);
+        assertEquals(videos, FeedItemsFilter.filterProfileDetailAds(new ArrayList<>(videos)));
+    }
+
+    @Test
+    public void eachKindOfPaidPromotionLeavesAProfileUnderItsOwnSwitch() {
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(true);
+        List<Video> videos = promotionAndPlain();
+        List<BooleanSetting> switches = List.of(Settings.HIDE_CREATOR_COMMISSION,
+                Settings.HIDE_PAID_PARTNERSHIP, Settings.HIDE_PROMOTIONAL_MUSIC);
+        for (int kind = 0; kind < switches.size(); kind++) {
+            hidePromotion(false);
+            switches.get(kind).save(true);
+            List<Video> expected = new ArrayList<>(videos);
+            expected.remove(kind);
+            assertEquals(switches.get(kind).key, expected,
+                    FeedItemsFilter.filterProfileAds(new ArrayList<>(videos)));
+        }
+    }
+
+    @Test
+    public void paidPromotionTheReaderLikedOrSavedStaysOnAProfile() {
+        hidePromotion(true);
+        Settings.HIDE_PROMOTION_ON_PROFILES.save(true);
+        List<Video> videos = promotionAndPlain();
+        videos.get(0).userDigg = 1;
+        videos.get(1).collectStatus = 1;
+
+        assertEquals(List.of(videos.get(0), videos.get(1), videos.get(3)),
+                FeedItemsFilter.filterProfileAds(new ArrayList<>(videos)));
+    }
+
+    /** A profile's own answer, read the way its grid reads it. */
+    private static List<Object> profileResponse(List<Video> videos) {
+        FeedItemList profile = new FeedItemList();
+        profile.items = new ArrayList<>(videos);
+        FeedItemsFilter.markProfileResponse(profile);
+        FeedItemsFilter.filterOnRead(profile);
+        return new ArrayList<>(profile.items);
     }
 
     @Test
     public void rawMetadataAdsReachEverySharedDeliveryDelegate() {
         Settings.REMOVE_ADS.save(true);
+        Settings.HIDE_PAID_PARTNERSHIP.save(true);
         Video rawAd = new Video("raw-ad", false, 500, "").withRawAd();
         Video partnership = new Video("partnership", false, 500, "").asPaidPartnership();
 
         AdsFilter classifier = new AdsFilter();
         assertTrue(classifier.getFiltered(rawAd));
-        assertTrue(classifier.getFiltered(partnership));
+        assertFalse(classifier.getFiltered(partnership));
 
         FeedItemList response = new FeedItemList();
         response.items = new ArrayList<>(Arrays.asList(rawAd, partnership));

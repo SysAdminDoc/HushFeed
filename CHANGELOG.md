@@ -73,6 +73,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Background work sees the current screen when you switch activities.
 * The network report keeps request counts and sizes together when different kinds of requests arrive at once.
 * If several connections through Network proxy fail at once, Hushfeed checks the proxy once for the whole group.
 * When a download finishes, the next save waiting for Wi-Fi can take its place even if another thread just added it to the queue.

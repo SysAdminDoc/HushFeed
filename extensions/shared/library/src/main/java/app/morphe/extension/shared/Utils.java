@@ -75,7 +75,7 @@ import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.shared.ui.Dim;
 
 public class Utils {
-    private static WeakReference<Activity> activityRef = new WeakReference<>(null);
+    private static volatile WeakReference<Activity> activityRef = new WeakReference<>(null);
 
     @SuppressLint("StaticFieldLeak")
     static volatile Context context;

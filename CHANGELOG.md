@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Auto streak and Send it now wait for TikTok to confirm a message or spark. You can try again if TikTok refuses it. A send with no answer stays unconfirmed so it won’t go out twice.
 * The diagnostic report keeps LIVE alert counts after TikTok restarts. It shows how many arrived, how many were dropped and whether Android was asked to post them. Notification text stays private.
 * Hide playable games also catches Minis posts that use a single link or a game card. Other mini apps stay in the feed.
 * The diagnostic report separates failed likes from those TikTok accepted. A reply with no readable status counts as unconfirmed. The same check covers LIVE chat.

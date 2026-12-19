@@ -13,13 +13,17 @@ import android.net.Uri;
 import android.os.SystemClock;
 
 import java.io.File;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
 import java.lang.reflect.Proxy;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.WeakHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -38,6 +42,9 @@ import app.morphe.extension.tiktok.SignedInUser;
  * alarm started has not started it: a launch does that, and holds it back until its startup
  * phase ends. Such a process sets messaging up the way a launch does and runs TikTok's start
  * task at once.
+ *
+ * <p>A message or a spark counts as sent only once TikTok's own send says it went (#626): the
+ * quick reply's send result, which the patch hands over, or the spark's send listener.
  */
 final class StreakMessenger {
     private static final String SERVICE_MANAGER =
@@ -454,7 +461,7 @@ final class StreakMessenger {
      * then the retry would send a second one.
      */
     static void deliver(Context context, String conversationId, String text) throws Exception {
-        deliver(context, conversationId, text, () -> {}, handOffMillis);
+        deliver(context, conversationId, text, () -> {}, handOffMillis, new Waiter());
     }
 
     interface BeforeDispatch {
@@ -469,50 +476,306 @@ final class StreakMessenger {
     }
 
     static void deliver(Context context, String conversationId, String text,
-                        BeforeDispatch before, long waitMillis) throws Exception {
+                        BeforeDispatch before, long waitMillis, Waiter waiter) throws Exception {
         if (waitMillis <= 0) throw new IllegalStateException("No time left for the hand-off");
         Class<?> type = Class.forName(QUICK_REPLY_RECEIVER);
         BroadcastReceiver receiver = (BroadcastReceiver) type.getDeclaredConstructor().newInstance();
         Intent intent = new Intent().setClassName(context.getPackageName(), QUICK_REPLY_RECEIVER)
                 .putExtra(REPLY_EXTRA, replyLink(conversationId, text));
+        synchronized (waiters) {
+            waiters.put(receiver, waiter);
+        }
         handOff(before, waitMillis, () -> {
             receiver.onReceive(context, intent);
             return true;
         });
+        waiter.await("the quick reply");
     }
 
-    /** The light interaction the streak button in a chat sends: TikTok's spark. */
+    /** The light interaction a chat's streak button sends: TikTok's spark. */
     static final String SPARK = "spark_v1";
 
     /** So a test can stand in for the send the patch fills in. */
     interface LightInteraction {
-        boolean send(String conversationId, String name);
+        boolean send(String conversationId, String peer, String name, Map<String, String> extras, Listener listener);
+    }
+
+    /** What TikTok's send listener is told, handed on as it comes. */
+    interface Listener {
+        void heard(Object... arguments);
     }
 
     static volatile LightInteraction lightInteractionForTests;
 
     /**
-     * Sends TikTok's spark into a chat the way the streak button in its action bar does (#626),
-     * on the main thread like the button, with the same check before it as a message.
+     * Sends TikTok's spark into a chat the way the streak button in the chat does (#626), on the
+     * main thread like the button, with the same check before it as a message, and waits for
+     * TikTok's send listener to say it went.
      */
-    static void spark(String conversationId, BeforeDispatch before, long waitMillis) throws Exception {
+    static void spark(String conversationId, String peer, BeforeDispatch before, long waitMillis, Waiter waiter) throws Exception {
         if (waitMillis <= 0) throw new IllegalStateException("No time left for the hand-off");
-        handOff(before, waitMillis, () -> {
-            LightInteraction stand = lightInteractionForTests;
-            return stand != null ? stand.send(conversationId, SPARK)
-                    : sendLightInteraction(null, conversationId, null, null, SPARK, 0L);
-        });
+        // The native spark has its own listener. A quick reply in the same chat is unrelated.
+        Map<String, String> extras = sparkExtras();
+        LightInteraction stand = lightInteractionForTests;
+        Object listener = stand != null ? null : sparkListener(waiter);
+        handOff(before, waitMillis, () -> stand != null
+                ? stand.send(conversationId, peer, SPARK, extras, waiter::heard)
+                : sendLightInteraction(null, SPARK, conversationId, peer, null, extras,
+                null, null, null, null, listener, null));
+        waiter.await("the spark");
+    }
+
+    /** The tracking the chat's streak button puts on its spark. */
+    static Map<String, String> sparkExtras() {
+        Map<String, String> extras = new HashMap<>();
+        extras.put("interaction_type", "quick_reaction");
+        extras.put("interaction_name", "spark");
+        extras.put("message_from", "spark");
+        return extras;
     }
 
     /**
-     * The chat action bar's own light interaction send, filled in by the patch: TikTok's light
-     * interaction service, the chat, the two kinds the button names, the name, and the time it
-     * reads, the phone's or the server's as the service says. False when there's no service.
-     * The parameters are laid out the way the send takes them, so the patch's copy reuses them.
+     * The other person in a one to one chat, which the spark is addressed to as well, or empty
+     * for a group, as the chat's button leaves it.
      */
-    static boolean sendLightInteraction(Object service, String conversationId, Object kind, Object action,
-                                        String name, long seconds) {
+    static String peerOf(String selfUid, String conversationId) {
+        if (selfUid == null || conversationId == null || !conversationId.startsWith("0:1:")) return "";
+        String[] uids = conversationId.substring(4).split(":");
+        if (uids.length != 2) return "";
+        return selfUid.equals(uids[0]) ? uids[1] : selfUid.equals(uids[1]) ? uids[0] : "";
+    }
+
+    /**
+     * The chat's own spark send, filled in by the patch from the streak button's: TikTok's light
+     * interaction service, then the name, the chat, the person, the message's extras, the
+     * tracking, five things the button leaves empty, its send listener, and one more empty one.
+     * False when there's no service. The parameters are laid out the way the send takes them, so
+     * the patch's copy ends in one call over them.
+     */
+    @SuppressWarnings("unused")
+    static boolean sendLightInteraction(Object service, String name, String conversationId, String peer,
+                                        Map<String, String> ext, Map<String, String> extras, Object reference,
+                                        Object attachment, Object video, Object type, Object listener,
+                                        Object header) {
         return false;
+    }
+
+    /** The interface TikTok's send listener has, filled in by the patch, or null. */
+    static Class<?> sparkListenerType() {
+        return null;
+    }
+
+    /** A send listener of TikTok's kind that hands what it's told to the waiter, or null. */
+    static Object sparkListener(Waiter waiter) {
+        Class<?> type;
+        try {
+            type = sparkListenerType();
+        } catch (LinkageError missing) {
+            return null;
+        }
+        if (type == null || !type.isInterface()) return null;
+        return Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, (proxy, method, arguments) -> {
+            if (method.getDeclaringClass() == Object.class) {
+                switch (method.getName()) {
+                    case "equals": return proxy == arguments[0];
+                    case "hashCode": return System.identityHashCode(proxy);
+                    default: return "Hushfeed streak spark listener";
+                }
+            }
+            waiter.heard(arguments == null ? new Object[0] : arguments);
+            return defaultOf(method.getReturnType());
+        });
+    }
+
+    // ---------------------------------------------------------------------------------------
+    // TikTok's answer (#626): a streak counts as sent only once TikTok's send says it went.
+
+    enum Answer { SENT, RETRYING, FAILED }
+
+    /** How long TikTok gets to answer a send before it counts as unconfirmed. */
+    static volatile long answerMillis = 15_000L;
+
+    /** TikTok answered that the message didn't go. Nothing went out, so it can be tried again. */
+    static final class Refused extends Exception {
+        Refused(String detail) {
+            super("TikTok didn't send it: " + detail);
+        }
+    }
+
+    /** A send waiting on TikTok's answer for one chat. */
+    static final class Waiter {
+        private final CountDownLatch answered = new CountDownLatch(1);
+        private volatile Answer answer;
+        private final long deadline;
+        private LateAnswer late;
+
+        Waiter() { this(Long.MAX_VALUE); }
+        Waiter(long deadline) { this.deadline = deadline; }
+
+        interface LateAnswer { void received(Answer outcome); }
+
+        synchronized void onLateAnswer(LateAnswer listener) {
+            if (answer == null || answer == Answer.RETRYING) late = listener;
+            else listener.received(answer);
+        }
+
+        /** One call on TikTok's send listener. Calls that come before the send ends are passed over. */
+        void heard(Object... arguments) {
+            settle(answerOf(false, arguments));
+        }
+
+        synchronized void settle(Answer outcome) {
+            if (outcome == null || answer == Answer.SENT || answer == Answer.FAILED) return;
+            answer = outcome;
+            answered.countDown();
+            if (late != null && outcome != Answer.RETRYING) {
+                late.received(answer);
+                late = null;
+            }
+            Logger.printInfo(() -> "Auto streak: TikTok answered " + outcome);
+        }
+
+        /** Returns once TikTok says it went, or throws for any other answer or none. */
+        void await(String what) throws Exception {
+            long remaining = Math.min(answerMillis, deadline - SystemClock.elapsedRealtime());
+            if (remaining > 0) answered.await(remaining, TimeUnit.MILLISECONDS);
+            Answer outcome = answer;
+            if (outcome == Answer.SENT) return;
+            if (outcome == Answer.FAILED) throw new Refused(what);
+            throw new UnconfirmedDispatch(new IllegalStateException(outcome == Answer.RETRYING
+                    ? "TikTok has not confirmed " + what
+                    : "TikTok didn't answer " + what + " in time"));
+        }
+    }
+
+    // Each attempt creates its own receiver. The coroutine retains it while suspended.
+    // A typed notification reply uses another instance, even in the very same chat.
+    private static final Map<BroadcastReceiver, Waiter> waiters = new WeakHashMap<>();
+
+    static void quickReplyAnswered(Object receiver, Object result) {
+        if (!(receiver instanceof BroadcastReceiver) || result == null || result instanceof Enum) return;
+        Waiter waiter;
+        synchronized (waiters) {
+            waiter = waiters.get(receiver);
+        }
+        if (waiter == null) return;
+        Answer outcome = answerOf(true, result);
+        waiter.settle(outcome);
+        if (outcome == Answer.SENT || outcome == Answer.FAILED) {
+            synchronized (waiters) {
+                waiters.remove(receiver);
+            }
+        }
+    }
+
+    /**
+     * Reads TikTok's answer by the names its message and error kept: a message says whether it
+     * went ({@code isSuccessStatus}), an error carries a status message ({@code getStatusMsg}),
+     * and a send's result says whether TikTok is still retrying it. {@code last} is the send's
+     * own end, where a message that hasn't gone yet means TikTok took it over to retry. Null when
+     * nothing here settles it.
+     */
+    static Answer answerOf(boolean last, Object... parts) {
+        Facts facts = new Facts();
+        // A listener's arguments are read as they are: a chat's fields hold older messages.
+        for (Object part : parts) facts.read(part, last ? 0 : Facts.SHALLOW);
+        if (facts.failed) return Answer.FAILED;
+        if (Boolean.TRUE.equals(facts.retrying)) return Answer.RETRYING;
+        if (facts.delivered != null) {
+            if (facts.delivered) return Answer.SENT;
+            return last ? Answer.RETRYING : null;
+        }
+        return null;
+    }
+
+    private static final class Facts {
+        /** The depth below which a part's fields aren't looked into. */
+        static final int SHALLOW = 2;
+        boolean failed;
+        Boolean delivered;
+        Boolean retrying;
+
+        void read(Object part, int depth) {
+            if (part == null || part instanceof Enum || part instanceof String || part instanceof Number
+                    || part instanceof Boolean) return;
+            if (part instanceof Throwable) {
+                failed = true;
+                return;
+            }
+            if (has(part, "getStatusMsg")) {
+                failed = true;
+                return;
+            }
+            Method success = method(part, "isSuccessStatus");
+            if (success != null && success.getReturnType() == boolean.class) {
+                try {
+                    delivered = (Boolean) success.invoke(part);
+                } catch (ReflectiveOperationException | RuntimeException unreadable) {
+                    // An unreadable message settles nothing.
+                }
+                return;
+            }
+            if (depth >= SHALLOW || part.getClass().getName().startsWith("java.")) return;
+            // Only follow the result's outcome slot. A conversation can carry an older
+            // successful message, and must never serve as this send's confirmation.
+            Object outcome = null;
+            Object message = null;
+            boolean outcomeSlot = false;
+            boolean error = false;
+            int flags = 0;
+            Boolean retry = null;
+            for (Class<?> type = part.getClass(); type != null && type != Object.class; type = type.getSuperclass()) {
+                for (Field field : type.getDeclaredFields()) {
+                    if (Modifier.isStatic(field.getModifiers())) continue;
+                    Object held = value(field, part);
+                    if (field.getType() == boolean.class) {
+                        flags++;
+                        retry = (Boolean) held;
+                    } else if (field.getType() == Object.class) {
+                        outcomeSlot = true;
+                        outcome = held;
+                    } else if (held instanceof Throwable) {
+                        failed = true;
+                    } else if (!field.getType().isPrimitive() && held != null) {
+                        if (method(held, "isSuccessStatus") != null) message = held;
+                        else error = true;
+                    }
+                }
+            }
+            if (outcomeSlot && depth == 0) {
+                if (flags == 1 && Boolean.TRUE.equals(retry)) {
+                    retrying = true;
+                } else if (outcome == null && error) {
+                    failed = true;
+                } else {
+                    read(outcome, depth + 1);
+                }
+            } else if (message != null && flags == 1 && retry != null) {
+                retrying = retry;
+                read(message, SHALLOW);
+            }
+        }
+
+        private static Object value(Field field, Object owner) {
+            try {
+                field.setAccessible(true);
+                return field.get(owner);
+            } catch (ReflectiveOperationException | RuntimeException unreadable) {
+                return null;
+            }
+        }
+
+        private static boolean has(Object part, String name) {
+            return method(part, name) != null;
+        }
+
+        private static Method method(Object part, String name) {
+            try {
+                return part.getClass().getMethod(name);
+            } catch (NoSuchMethodException | RuntimeException absent) {
+                return null;
+            }
+        }
     }
 
     /** What runs on the main thread: true once it handed something over, false if nothing went. */

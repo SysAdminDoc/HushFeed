@@ -2217,29 +2217,8 @@ Translated message	Messaggio tradotto
 Show original	Mostra l'originale
 Show translation	Mostra la traduzione
 Couldn't translate this message. Try again.	Messaggio non tradotto. Riprova.
-Saved posts	Post salvati
 Blocked accounts	Account bloccati
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Questi sono i post salvati dal tuo account connesso. Le altre categorie dei Preferiti non sono incluse.
-Read-only list. Accounts won't be opened or unblocked.	Elenco di sola lettura. Gli account non vengono aperti né sbloccati.
 Load more	Carica altri
-%1$s items loaded	Elementi caricati: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	Totale secondo TikTok: %1$s. Account filtrati: %2$s.
-Your account changed. Close this list and open it again.	Il tuo account è cambiato. Chiudi questo elenco e riaprilo.
-Loading cancelled. The list is incomplete.	Caricamento annullato. L'elenco è incompleto.
-Loading page %1$s…	Caricamento della pagina %1$s…
-TikTok reports no more items in this list.	TikTok indica che non ci sono altri elementi in questo elenco.
-More items are available.	Sono disponibili altri elementi.
-Sign in to view this list	Accedi per vedere questo elenco
-This list isn't available on this TikTok build.	Questo elenco non è disponibile in questa versione di TikTok.
-Couldn't read this list. Close it and try again.	Impossibile leggere questo elenco. Chiudilo e riprova.
-TikTok refused this request (%1$s).	TikTok ha rifiutato questa richiesta (%1$s).
-The request timed out. The list may be incomplete.	La richiesta ha impiegato troppo tempo. L'elenco potrebbe essere incompleto.
-The list stopped making progress. Results are incomplete.	L'elenco ha smesso di avanzare. I risultati sono incompleti.
-The list reached its limit. More items may remain.	L'elenco ha raggiunto il suo limite. Potrebbero esserci altri elementi.
-The list changed while loading. Results are incomplete.	L'elenco è cambiato durante il caricamento. I risultati sono incompleti.
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok indica altri account filtrati. Questo elenco è incompleto.
-Saved post	Post salvato
-Blocked account	Account bloccato
 Use an imported font	Usa un carattere importato
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	Mostra il testo di TikTok con il file di carattere che importi qui sotto. Se sono attive entrambe, questa ha la precedenza su Usa il carattere di sistema. Se il file viene rimosso o non si può leggere, il testo torna come lo mostra Usa il carattere di sistema.
 Import a font file	Importa un file di carattere
@@ -2712,7 +2691,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	TikTok torna agli ID di questo telefono dopo il riavvio. Tocca di nuovo per annullare.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	In un post con una sola foto, Scarica video crea un MP4 con l'audio del post e senza logo TikTok né scheda finale. In un post con più foto, Scarica chiede se vuoi gli originali o un solo video. Anche una storia di foto viene salvata come video.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Quanto resta sullo schermo ogni foto in un video creato da un post di foto. Un post con una sola foto dura quanto il suo audio. Il video di una storia dura quanto la storia.
-Stop loading	Interrompi il caricamento
 Recording files deleted	File della registrazione eliminati
 Hide story views	Nascondi le visualizzazioni delle storie
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Non comparirai nell'elenco di chi ha visto le storie che guardi. Serve la modalità fantasma attiva.

@@ -2220,29 +2220,8 @@ Translated message	Преведено съобщение
 Show original	Покажи оригинала
 Show translation	Покажи превода
 Couldn't translate this message. Try again.	Съобщението не можа да се преведе. Опитай пак.
-Saved posts	Запазени публикации
 Blocked accounts	Блокирани акаунти
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Това са публикациите, запазени от акаунта, в който си влязъл. Другите категории в „Любими“ не са включени.
-Read-only list. Accounts won't be opened or unblocked.	Списък само за четене. Акаунтите няма да се отварят или отблокират.
 Load more	Зареди още
-%1$s items loaded	Заредени елементи: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	Общо според TikTok: %1$s. Филтрирани акаунти: %2$s.
-Your account changed. Close this list and open it again.	Акаунтът ти е сменен. Затвори този списък и го отвори отново.
-Loading cancelled. The list is incomplete.	Зареждането е отменено. Списъкът е непълен.
-Loading page %1$s…	Зареждане на страница %1$s…
-TikTok reports no more items in this list.	Според TikTok в този списък няма повече елементи.
-More items are available.	Има още елементи.
-Sign in to view this list	Влез, за да видиш този списък
-This list isn't available on this TikTok build.	Този списък не е наличен в тази версия на TikTok.
-Couldn't read this list. Close it and try again.	Списъкът не можа да се прочете. Затвори го и опитай пак.
-TikTok refused this request (%1$s).	TikTok отказа тази заявка (%1$s).
-The request timed out. The list may be incomplete.	Времето за заявката изтече. Списъкът може да е непълен.
-The list stopped making progress. Results are incomplete.	Списъкът спря да напредва. Резултатите са непълни.
-The list reached its limit. More items may remain.	Списъкът стигна лимита си. Може да има още елементи.
-The list changed while loading. Results are incomplete.	Списъкът се промени по време на зареждането. Резултатите са непълни.
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok съобщава за още филтрирани акаунти. Този списък е непълен.
-Saved post	Запазена публикация
-Blocked account	Блокиран акаунт
 Use an imported font	Използване на импортиран шрифт
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	Показва текста на TikTok с файла с шрифт, който импортираш по-долу. Когато и двете са включени, това има предимство пред „Използване на системния шрифт“. Ако файлът бъде премахнат или не може да се прочете, текстът се връща към това, което показва „Използване на системния шрифт“.
 Import a font file	Импортирай файл с шрифт
@@ -2715,7 +2694,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	След рестартирането TikTok се връща към ID на този телефон. Докосни пак, за да отмениш.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	При публикация с една снимка „Изтегли видео“ прави MP4 със звука на публикацията, без логото на TikTok и без финалния кадър. При публикация с няколко снимки „Изтегли“ пита дали искаш оригиналите или едно видео. История със снимка също се запазва като видео.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Колко дълго стои всяка снимка на екрана във видео, направено от публикация със снимки. Публикация само с една снимка трае толкова, колкото и звукът ѝ. Видеото от история трае колкото самата история.
-Stop loading	Спри зареждането
 Recording files deleted	Файловете от записа са изтрити
 Hide story views	Скриване на гледанията на истории
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Не се появяваш в списъка със зрители на историите, които гледаш. Изисква включен „Режим призрак“.

@@ -1,19 +1,6 @@
 # Names one TikTok build made up, still written into the sources as identities.
 # One "path|name" per line. ObfuscatedIdentityTest fails on a name that is not listed here and on
 # a line here that no longer matches, so this list can only shrink. See that test for why.
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|LIZ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|LIZIZ
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.02uj
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.02vF
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.02vP
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.0E1o
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.1CLk
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.1CLl
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.1RBk
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountLists.java|X.1RBl
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountOwner.java|LJIILL
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountOwner.java|LJJII
-extensions/tiktok/src/main/java/app/morphe/extension/tiktok/accountmanagement/NativeAccountOwner.java|X.03ie
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/blockauthor/FeedVisibility.java|q7_
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/blockauthor/FeedVisibility.java|q7a
 extensions/tiktok/src/main/java/app/morphe/extension/tiktok/blockauthor/FeedVisibility.java|q7b

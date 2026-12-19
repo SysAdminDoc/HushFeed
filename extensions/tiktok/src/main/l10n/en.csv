@@ -76,7 +76,6 @@ source,target
 "%1$s isn't a language code. Use two letters, like en, es or de.","%1$s isn't a language code. Use two letters, like en, es or de."
 %1$s isn't in this Lab catalog.,%1$s isn't in this Lab catalog.
 %1$s isn't installed or doesn't take links,%1$s isn't installed or doesn't take links
-%1$s items loaded,%1$s items loaded
 %1$s left,%1$s left
 %1$s like,%1$s like
 %1$s likes,%1$s likes
@@ -492,7 +491,6 @@ Block this sound,Block this sound
 Blocked,Blocked
 Blocked %1$s,Blocked %1$s
 Blocked %1$s. Unblock,Blocked %1$s. Unblock
-Blocked account,Blocked account
 Blocked accounts,Blocked accounts
 Blocked and hidden creators,Blocked and hidden creators
 Blocked caption words,Blocked caption words
@@ -710,7 +708,6 @@ Couldn't read that file. Choose it again.,Couldn't read that file. Choose it aga
 Couldn't read that file. Try again.,Couldn't read that file. Try again.
 Couldn't read that photo. Try another one.,Couldn't read that photo. Try another one.
 Couldn't read the list. Try again in a moment.,Couldn't read the list. Try again in a moment.
-Couldn't read this list. Close it and try again.,Couldn't read this list. Close it and try again.
 Couldn't read your saved stickers. Try again.,Couldn't read your saved stickers. Try again.
 Couldn't rebuild search. Try again.,Couldn't rebuild search. Try again.
 Couldn't recover a change. Restore a backup if needed.,Couldn't recover a change. Restore a backup if needed.
@@ -1675,11 +1672,9 @@ Live photo clips: %1$s,Live photo clips: %1$s
 Load more,Load more
 Loaded current values. Loading all known gates…,Loaded current values. Loading all known gates…
 Loaded-value file export failed,Loaded-value file export failed
-Loading cancelled. The list is incomplete.,Loading cancelled. The list is incomplete.
 Loading episodes,Loading episodes
 Loading gates…,Loading gates…
 Loading more of the list,Loading more of the list
-Loading page %1$s…,Loading page %1$s…
 "Loading replies, %1$d of %2$d","Loading replies, %1$d of %2$d"
 Loading the gate list and TikTok's current values…,Loading the gate list and TikTok's current values…
 Loading the profile's posts,Loading the profile's posts
@@ -1772,7 +1767,6 @@ Minimum video length,Minimum video length
 Minutes a LIVE has been on,Minutes a LIVE has been on
 Missed messages,Missed messages
 More hashtags per post,More hashtags per post
-More items are available.,More items are available.
 More opens the comments,More opens the comments
 More options,More options
 More see-through,More see-through
@@ -2267,7 +2261,6 @@ Random time each day,Random time each day
 Read receipts hidden,Read receipts hidden
 Read receipts shown,Read receipts shown
 Read the warning from the top of these settings again,Read the warning from the top of these settings again
-Read-only list. Accounts won't be opened or unblocked.,Read-only list. Accounts won't be opened or unblocked.
 Reading,Reading
 Reading the data export,Reading the data export
 Reading the font file,Reading the font file
@@ -2504,8 +2497,6 @@ Saved one original photo,Saved one original photo
 Saved one sticker,Saved one sticker
 Saved one video,Saved one video
 "Saved photos, covers, story photos and stickers that don't move are the exact files TikTok sent, not a new JPEG or PNG. Some galleries and computers can't open HEIF or WebP.","Saved photos, covers, story photos and stickers that don't move are the exact files TikTok sent, not a new JPEG or PNG. Some galleries and computers can't open HEIF or WebP."
-Saved post,Saved post
-Saved posts,Saved posts
 Saved the photos as a video in %1$s,Saved the photos as a video in %1$s
 Saved the profile to %1$s,Saved the profile to %1$s
 "Saved to %1$s, but without sound","Saved to %1$s, but without sound"
@@ -2793,7 +2784,6 @@ Sign in to TikTok before importing watch history.,Sign in to TikTok before impor
 Sign in to TikTok before saving or restoring seen history.,Sign in to TikTok before saving or restoring seen history.
 Sign in to TikTok first,Sign in to TikTok first
 Sign in to edit your own profile counts,Sign in to edit your own profile counts
-Sign in to view this list,Sign in to view this list
 Sign in without a passkey,Sign in without a passkey
 Sign up,Sign up
 Since %1$s: %2$s,Since %1$s: %2$s
@@ -2902,7 +2892,6 @@ Stop a long press on Share from opening TikTok's quick share action.,Stop a long
 Stop analytics and tracking,Stop analytics and tracking
 Stop and save the feed capture,Stop and save the feed capture
 Stop feature gate recording,Stop feature gate recording
-Stop loading,Stop loading
 Stop on-device AI profiling,Stop on-device AI profiling
 Stop recording this LIVE,Stop recording this LIVE
 Stop search results playing on their own,Stop search results playing on their own
@@ -3149,9 +3138,6 @@ The last one is still waiting for Wi-Fi,The last one is still waiting for Wi-Fi
 The last one is still waiting to start,The last one is still waiting to start
 The last report is still being saved,The last report is still being saved
 "The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos.","The line under the caption shows a dot in place of the country, so the date has room. Tap the line to show the country or fold it back, and it stays that way for the next videos."
-The list changed while loading. Results are incomplete.,The list changed while loading. Results are incomplete.
-The list reached its limit. More items may remain.,The list reached its limit. More items may remain.
-The list stopped making progress. Results are incomplete.,The list stopped making progress. Results are incomplete.
 "The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up.","The main feed's glass pill swells a little when you press and hold anywhere on it, lighting up under your finger, and squishes while the feed scrolls, then springs back. Needs Liquid glass look and Android 13 and up."
 The message didn't go through. It tries again at %1$s.,The message didn't go through. It tries again at %1$s.
 The network proxy from that file is off. Check its address before you turn it on,The network proxy from that file is off. Check its address before you turn it on
@@ -3178,7 +3164,6 @@ The recording couldn't start. Try again.,The recording couldn't start. Try again
 The recovery record is damaged. Export a copy of the recording files or delete them.,The recovery record is damaged. Export a copy of the recording files or delete them.
 "The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching.","The red words on TikTok's Lynx pages, like the suggested searches. As patched keeps the color picked while patching."
 The report couldn't be saved. Try again.,The report couldn't be saved. Try again.
-The request timed out. The list may be incomplete.,The request timed out. The list may be incomplete.
 The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.,The ring around a story you haven't watched yet. Rings around stories you've seen stay gray.
 "The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before.","The row of buttons over the message box, like Share post and Saved replies, stops showing. The message box, the + button and your stickers work as before."
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.,The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.
@@ -3214,7 +3199,6 @@ There was nothing to put back,There was nothing to put back
 There were no saved videos to forget,There were no saved videos to forget
 There's no video on screen to save a frame from,There's no video on screen to save a frame from
 These all point to the same country.,These all point to the same country.
-These are posts saved by your signed-in account. Other Favorites categories aren't included.,These are posts saved by your signed-in account. Other Favorites categories aren't included.
 These loaded values are for a different TikTok version,These loaded values are for a different TikTok version
 These notes are in English.,These notes are in English.
 This LIVE's stream can't be saved,This LIVE's stream can't be saved
@@ -3230,7 +3214,6 @@ This gate type isn't supported,This gate type isn't supported
 "This key touches account safety. Forcing it can change login, region, payment or security checks.","This key touches account safety. Forcing it can change login, region, payment or security checks."
 "This line opens a rule and doesn't finish it: %1$s. Write two phrases as ""a"" & ""b"" for both, or ""a"" !& ""b"" for the first without the second.","This line opens a rule and doesn't finish it: %1$s. Write two phrases as ""a"" & ""b"" for both, or ""a"" !& ""b"" for the first without the second."
 This list is too long to preview here. Saving still follows the usual limit.,This list is too long to preview here. Saving still follows the usual limit.
-This list isn't available on this TikTok build.,This list isn't available on this TikTok build.
 This original sound isn't on YouTube Music,This original sound isn't on YouTube Music
 This page is already at its defaults,This page is already at its defaults
 "This phone has no file picker, so there's no way to choose a file here","This phone has no file picker, so there's no way to choose a file here"
@@ -3304,14 +3287,11 @@ TikTok refused the follow with code %1$s,TikTok refused the follow with code %1$
 TikTok refused the follow: %1$s,TikTok refused the follow: %1$s
 TikTok refused the like with code %1$s,TikTok refused the like with code %1$s
 TikTok refused the like: %1$s,TikTok refused the like: %1$s
-TikTok refused this request (%1$s).,TikTok refused this request (%1$s).
 TikTok refused to list your comments,TikTok refused to list your comments
 "TikTok refused. %1$d removed, %2$d skipped.","TikTok refused. %1$d removed, %2$d skipped."
 TikTok refused. %1$d removed.,TikTok refused. %1$d removed.
 TikTok refused. %1$d unfollowed.,TikTok refused. %1$d unfollowed.
 "TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.","TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space."
-TikTok reports additional filtered accounts. This list is incomplete.,TikTok reports additional filtered accounts. This list is incomplete.
-TikTok reports no more items in this list.,TikTok reports no more items in this list.
 TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.,TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.
 "TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work.","TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work."
 TikTok showed no posts to save,TikTok showed no posts to save
@@ -3351,7 +3331,6 @@ TikTok's store region: %1$s,TikTok's store region: %1$s
 "TikTok's store region: %1$s, from the device","TikTok's store region: %1$s, from the device"
 "TikTok's store region: %1$s, worked out on the phone","TikTok's store region: %1$s, worked out on the phone"
 "TikTok's terms don't allow changed versions of its app like this one, but so far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you'd rather play it safe.","TikTok's terms don't allow changed versions of its app like this one, but so far nobody has reported an account banned for using Hushfeed. Switches with a red ! change what the app tells ByteDance, the company behind TikTok, so it can see when they're on. Leave those off if you'd rather play it safe."
-TikTok's total: %1$s. Filtered accounts: %2$s.,TikTok's total: %1$s. Filtered accounts: %2$s.
 TikTok's width,TikTok's width
 Time and well-being,Time and well-being
 Time zone,Time zone
@@ -3666,7 +3645,6 @@ YouTube Music didn't open. Open it yourself to search.,YouTube Music didn't open
 YouTube Music isn't installed,YouTube Music isn't installed
 Your Long press choice runs only on the left and right thirds of the video. A press in the middle still opens TikTok's own menu. It needs a Long press choice other than TikTok default.,Your Long press choice runs only on the left and right thirds of the video. A press in the middle still opens TikTok's own menu. It needs a Long press choice other than TikTok default.
 Your TikTok account changed. Choose the file again for this account.,Your TikTok account changed. Choose the file again for this account.
-Your account changed. Close this list and open it again.,Your account changed. Close this list and open it again.
 Your account changed. Open the count editor again.,Your account changed. Open the count editor again.
 Your downloader app isn't installed. Check Downloads.,Your downloader app isn't installed. Check Downloads.
 Your feed,Your feed

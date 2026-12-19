@@ -2448,29 +2448,8 @@ Translated message	الرسالة المترجمة
 Show original	إظهار الأصل
 Show translation	عرض الترجمة
 Couldn't translate this message. Try again.	تعذرت ترجمة هذه الرسالة. حاول مرة أخرى.
-Saved posts	المنشورات المحفوظة
 Blocked accounts	الحسابات المحظورة
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	هذه منشورات حفظها حسابك المسجل دخوله. لا تدرج فئات المفضلات الأخرى.
-Read-only list. Accounts won't be opened or unblocked.	قائمة للقراءة فقط. لن يتم فتح الحسابات أو إلغاء حظرها.
 Load more	تحميل المزيد
-%1$s items loaded	%1$s عنصر تم تحميله
-TikTok's total: %1$s. Filtered accounts: %2$s.	إجمالي TikTok: %1$s. الحسابات المُصفّاة: %2$s.
-Your account changed. Close this list and open it again.	تغير حسابك. أغلق هذه القائمة وافتحها مرة أخرى.
-Loading cancelled. The list is incomplete.	تم إلغاء التحميل. القائمة غير مكتملة.
-Loading page %1$s…	جارٍ تحميل الصفحة %1$s…
-TikTok reports no more items in this list.	يفيد TikTok بعدم وجود عناصر أخرى في هذه القائمة.
-More items are available.	توجد عناصر إضافية.
-Sign in to view this list	سجل الدخول لعرض هذه القائمة
-This list isn't available on this TikTok build.	هذه القائمة غير متاحة في هذا الإصدار من TikTok.
-Couldn't read this list. Close it and try again.	تعذرت قراءة هذه القائمة. أغلقها وحاول مرة أخرى.
-TikTok refused this request (%1$s).	رفض TikTok هذا الطلب (%1$s).
-The request timed out. The list may be incomplete.	انتهت مهلة الطلب. قد تكون القائمة غير مكتملة.
-The list stopped making progress. Results are incomplete.	توقفت القائمة عن التقدم. النتائج غير مكتملة.
-The list reached its limit. More items may remain.	بلغت القائمة حدها الأقصى. قد تبقى عناصر أخرى.
-The list changed while loading. Results are incomplete.	تغيرت القائمة أثناء التحميل. النتائج غير مكتملة.
-TikTok reports additional filtered accounts. This list is incomplete.	يبلغ TikTok عن حسابات إضافية تمت تصفيتها. هذه القائمة غير مكتملة.
-Saved post	منشور محفوظ
-Blocked account	حساب محظور
 Use an imported font	استخدام خط مستورد
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	يعرض نص TikTok بخط الملف الذي تستورده أدناه. عند تفعيل كليهما، يتفوق هذا الخيار على استخدام خط النظام. إذا حذف الملف أو تعذرت قراءته، يعود النص إلى ما يعرضه استخدام خط النظام.
 Import a font file	استيراد ملف خط
@@ -2963,7 +2942,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	يعود TikTok إلى معرفات هذا الهاتف بعد إعادة التشغيل. اضغط مرة أخرى للإلغاء.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	في منشور بصورة واحدة، زر «تنزيل الفيديو» ينشئ ملف MP4 مع صوت المنشور وبدون شعار TikTok أو بطاقة النهاية. في منشور يضم عدة صور، يسأل «تنزيل» إن كنت تريد النسخ الأصلية أو فيديو واحد. قصة الصور تُحفظ كفيديو أيضًا.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	مدة بقاء كل صورة على الشاشة في فيديو مصنوع من منشور صور. يستمر فيديو المنشور ذي الصورة الواحدة بطول صوته. يعمل فيديو القصة بنفس مدة القصة.
-Stop loading	أوقف التحميل
 Recording files deleted	تم حذف ملفات التسجيل
 Hide story views	إخفاء مشاهدات القصة
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	لن تظهر في قائمة مشاهدي القصص التي تشاهدها. يتطلب تفعيل وضع الشبح.

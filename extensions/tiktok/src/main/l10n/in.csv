@@ -2166,29 +2166,8 @@ Translated message,Pesan terjemahan
 Show original,Tampilkan asli
 Show translation,Tampilkan terjemahan
 Couldn't translate this message. Try again.,Pesan tidak bisa diterjemahkan. Coba lagi.
-Saved posts,Postingan tersimpan
 Blocked accounts,Akun yang diblokir
-These are posts saved by your signed-in account. Other Favorites categories aren't included.,Ini adalah postingan yang disimpan oleh akun yang sedang masuk. Kategori Favorit lainnya tidak disertakan.
-Read-only list. Accounts won't be opened or unblocked.,Daftar hanya-baca. Akun tidak akan dibuka atau dibuka blokirnya.
 Load more,Muat lebih banyak
-%1$s items loaded,Item dimuat: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.,Total menurut TikTok: %1$s. Akun yang difilter: %2$s.
-Your account changed. Close this list and open it again.,Akun kamu berubah. Tutup daftar ini lalu buka lagi.
-Loading cancelled. The list is incomplete.,Pemuatan dibatalkan. Daftar ini tidak lengkap.
-Loading page %1$s…,Memuat halaman %1$s…
-TikTok reports no more items in this list.,TikTok melaporkan tidak ada item lagi di daftar ini.
-More items are available.,Masih ada item lain.
-Sign in to view this list,Masuk untuk melihat daftar ini
-This list isn't available on this TikTok build.,Daftar ini tidak tersedia pada versi TikTok ini.
-Couldn't read this list. Close it and try again.,Daftar ini tidak dapat dibaca. Tutup lalu coba lagi.
-TikTok refused this request (%1$s).,TikTok menolak permintaan ini (%1$s).
-The request timed out. The list may be incomplete.,Permintaan melewati batas waktu. Daftar ini mungkin tidak lengkap.
-The list stopped making progress. Results are incomplete.,Daftar berhenti bergerak maju. Hasilnya tidak lengkap.
-The list reached its limit. More items may remain.,Daftar mencapai batasnya. Mungkin masih ada item lain.
-The list changed while loading. Results are incomplete.,Daftar berubah saat dimuat. Hasilnya tidak lengkap.
-TikTok reports additional filtered accounts. This list is incomplete.,TikTok melaporkan ada akun lain yang difilter. Daftar ini tidak lengkap.
-Saved post,Postingan tersimpan
-Blocked account,Akun yang diblokir
 Use an imported font,Gunakan font yang diimpor
 "Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.","Menampilkan teks TikTok dengan berkas font yang kamu impor di bawah. Jika keduanya menyala, pengaturan ini lebih diutamakan daripada Gunakan font sistem. Jika berkasnya dihapus atau tidak dapat dibaca, teks kembali seperti yang ditampilkan Gunakan font sistem."
 Import a font file,Impor berkas font
@@ -2643,7 +2622,6 @@ Use this phone's own IDs,Pakai ID asli ponsel ini
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.,TikTok kembali ke ID ponsel ini setelah dimulai ulang. Ketuk lagi untuk membatalkan.
 "On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.","Pada kiriman satu foto, Unduh video membuat MP4 dengan suara kiriman tanpa logo TikTok dan kartu penutup. Pada kiriman dengan beberapa foto, Unduh menanyakan apakah kamu mau foto asli atau satu video. Story foto juga disimpan sebagai video."
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,Berapa lama setiap foto tampil di layar dalam video yang dibuat dari unggahan foto. Unggahan dengan satu foto saja berdurasi sama dengan suaranya. Video dari Story berdurasi sama dengan Story-nya.
-Stop loading,Berhenti memuat
 Recording files deleted,File rekaman dihapus
 Hide story views,Sembunyikan tayangan cerita
 You stay off the viewer list of stories you watch. Needs Ghost mode on.,Kamu tidak akan muncul di daftar penonton cerita yang kamu tonton. Mode siluman harus menyala.

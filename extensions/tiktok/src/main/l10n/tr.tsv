@@ -2217,29 +2217,8 @@ Translated message	Çevrilmiş mesaj
 Show original	Özgünü göster
 Show translation	Çeviriyi göster
 Couldn't translate this message. Try again.	Mesaj çevrilemedi. Tekrar dene.
-Saved posts	Kaydedilen gönderiler
 Blocked accounts	Engellenen hesaplar
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Bunlar, giriş yaptığın hesabın kaydettiği gönderiler. Diğer Favoriler kategorileri dahil değil.
-Read-only list. Accounts won't be opened or unblocked.	Salt okunur liste. Hesaplar açılmaz ve engelleri kaldırılmaz.
 Load more	Daha fazla yükle
-%1$s items loaded	Yüklenen öğe: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	TikTok'a göre toplam: %1$s. Filtrelenen hesap: %2$s.
-Your account changed. Close this list and open it again.	Hesabın değişti. Bu listeyi kapatıp yeniden aç.
-Loading cancelled. The list is incomplete.	Yükleme iptal edildi. Liste eksik.
-Loading page %1$s…	%1$s. sayfa yükleniyor…
-TikTok reports no more items in this list.	TikTok bu listede başka öğe olmadığını bildiriyor.
-More items are available.	Daha fazla öğe var.
-Sign in to view this list	Bu listeyi görmek için giriş yap
-This list isn't available on this TikTok build.	Bu liste bu TikTok sürümünde kullanılamıyor.
-Couldn't read this list. Close it and try again.	Bu liste okunamadı. Kapatıp yeniden dene.
-TikTok refused this request (%1$s).	TikTok bu isteği reddetti (%1$s).
-The request timed out. The list may be incomplete.	İstek zaman aşımına uğradı. Liste eksik olabilir.
-The list stopped making progress. Results are incomplete.	Liste ilerlemeyi bıraktı. Sonuçlar eksik.
-The list reached its limit. More items may remain.	Liste sınırına ulaştı. Başka öğeler kalmış olabilir.
-The list changed while loading. Results are incomplete.	Liste yüklenirken değişti. Sonuçlar eksik.
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok başka filtrelenmiş hesaplar olduğunu bildiriyor. Bu liste eksik.
-Saved post	Kaydedilen gönderi
-Blocked account	Engellenen hesap
 Use an imported font	İçe aktarılan yazı tipini kullan
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	TikTok'un metnini aşağıda içe aktardığınız yazı tipi dosyasıyla gösterir. İkisi de açıksa bu ayar, Sistem yazı tipini kullan ayarından önce gelir. Dosya kaldırılırsa veya okunamazsa metin, Sistem yazı tipini kullan ayarının gösterdiği hâline döner.
 Import a font file	Yazı tipi dosyası içe aktar
@@ -2712,7 +2691,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	Yeniden başlatmanın ardından TikTok bu telefonun kimliklerine döner. İptal etmek için yeniden dokunun.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	Tek fotoğraflı bir gönderide Videoyu indir, gönderinin sesiyle, TikTok logosu ve bitiş kartı olmadan bir MP4 oluşturur. Birden çok fotoğraflı gönderide İndir, orijinalleri mi yoksa tek bir video mu istediğini sorar. Fotoğraflı bir hikaye de video olarak kaydedilir.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Bir fotoğraf gönderisinden yapılan videoda her fotoğrafın ekranda ne kadar kalacağı. Tek fotoğraflı bir gönderinin videosu, sesi kadar sürer. Bir hikayenin videosu hikaye kadar sürer.
-Stop loading	Yüklemeyi durdur
 Recording files deleted	Kayıt dosyaları silindi
 Hide story views	Hikâye görüntülemelerini gizle
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	İzlediğin hikâyelerin izleyici listesinde görünmezsin. Hayalet modu açık olmalı.

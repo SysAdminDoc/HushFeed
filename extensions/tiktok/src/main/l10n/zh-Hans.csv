@@ -49,7 +49,6 @@ Turned off %1$d overrides. Check them for TikTok %2$s.,已关闭 %1$d 个覆盖�
 "%1$s isn't a language code. Use two letters, like en, es or de.",%1$s 不是语言代码。使用两个字母，例如 en、es 或 de.
 %1$s isn't in this Lab catalog.,%1$s 不在该实验室目录中.
 %1$s isn't installed or doesn't take links,%1$s 未安装或未获取链接
-%1$s items loaded,%1$s 物品已加载
 %1$s left,%1$s 左
 %1$s millisecond,%1$s 毫秒
 %1$s milliseconds,%1$s 毫秒
@@ -295,7 +294,6 @@ Unblock sound,取消阻止声音
 Blocked,被阻止
 Blocked %1$s,已屏蔽 %1$s
 Blocked %1$s. Unblock,已阻止 %1$s。解锁
-Blocked account,账号被冻结
 Blocked accounts,账号被冻结
 Blocked and hidden creators,被屏蔽和隐藏的创作者
 Blocked caption words,屏蔽的标题文字
@@ -443,7 +441,6 @@ Couldn't put the saved videos back. Try again.,无法恢复保存的视频。再
 Proxy %1$s is down. Turn it off if TikTok won't load.,代理 %1$s 无法连接。TikTok 无法加载时请关闭代理.
 Couldn't read TikTok's current values. Refresh values from the menu to try again.,无法读取 TikTok 的当前值。从菜单中刷新值以重试.
 Couldn't read that file. Choose it again.,无法读取该文件。再选择一次.
-Couldn't read this list. Close it and try again.,无法阅读此列表。关闭它并重试.
 Can't tell who wrote this. Block them on their profile.,无法识别评论者，请在其主页拉黑.
 Layout not recorded. Try again from Diagnostics.,未记录布局，请从“诊断”重试.
 Couldn't remove the imported font. Try again.,无法删除导入的字体。再试一次.
@@ -1047,9 +1044,7 @@ Load more,加载更多
 Loaded current values. Loading all known gates…,加载当前值。正在加载所有已知的门…
 Still reading loaded values. Try again soon.,仍在读取已加载的值，请稍后重试.
 Loaded-value file export failed,加载值文件导出失败
-Loading cancelled. The list is incomplete.,加载已取消。该列表不完整.
 Loading gates…,装载门…
-Loading page %1$s…,正在加载页面%1$s…
 Loading the gate list and TikTok's current values…,正在加载门列表和 TikTok 的当前值…
 Local profile counts,本地档案计数
 Local verified badge,本地验证徽章
@@ -1106,7 +1101,6 @@ Mini dramas,迷你剧
 Minimum,最低
 Minimum video length,最小视频长度
 More hashtags per post,每个帖子有更多主题标签
-More items are available.,还有更多商品可供选择.
 More opens the comments,更多打开评论
 More options,更多选择
 "More than %1$d comments were loaded, so the rest aren't in the file.",已加载超过 %1$d 注释，因此其余注释不在文件中.
@@ -1406,7 +1400,6 @@ Putting the settings back to their defaults,将设置恢复为默认值
 Quality,品质
 "Quality, files, subtitles and hand-off",质量、文件、字幕和交接
 "Quality, speed and auto-advance",质量、速度和自动推进
-Read-only list. Accounts won't be opened or unblocked.,只读列表。账号不会被开设或解锁.
 Reading,阅读
 Reading the font file,读取字体文件
 Reading the seen-history file,读取查看的历史文件
@@ -1540,8 +1533,6 @@ Saved %1$s videos,已保存 %1$s 视频
 Saved 1 seen video to the file,已将 1 个看过的视频保存到文件中
 Saved one original photo,保存了一张原始照片
 Saved one video,已保存一个视频
-Saved post,已保存的帖子
-Saved posts,已保存的帖子
 Saved the photos as a video in %1$s,将照片另存为 %1$s 中的视频
 "Saved to %1$s, but without sound",已保存到 %1$s，但没有声音
 Saved videos forgotten. The files are still there.,已保存的视频被遗忘。文件还在那里.
@@ -1775,7 +1766,6 @@ Shows Add to Story in the share sheet and on stories even when the creator turne
 Sign in to TikTok before importing watch history.,导入观看历史记录之前，请登录 TikTok.
 Sign in to TikTok before saving or restoring seen history.,在保存或恢复查看的历史记录之前，请登录 TikTok.
 Sign in to edit your own profile counts,登录以编辑你自己的个人资料计数
-Sign in to view this list,登录查看此列表
 Sign in without a passkey,无需密码即可登录
 Skip TikTok's setup screens,跳过 TikTok 的设置屏幕
 Skip content warnings,跳过内容警告
@@ -2010,9 +2000,6 @@ The frame couldn't be saved. Try again.,无法保存该帧。再试一次.
 The last feed capture wasn't saved. Tap to try again.,上次的信息流捕获未保存。点击重试.
 The last one is still waiting to start,最后一期还在等待开始
 The last report is still being saved,最新报告仍在保存中
-The list changed while loading. Results are incomplete.,加载时列表发生变化。结果不完整.
-The list reached its limit. More items may remain.,该列表已达到极限。可能会留下更多物品.
-The list stopped making progress. Results are incomplete.,该清单停止取得进展。结果不完整.
 Couldn't save the live photo's clip. Try again.,无法保存实时照片的片段，请重试.
 Couldn't read that file. Try again.,无法读取该文件，请重试.
 The message didn't go through. It tries again at %1$s.,消息没有传出去。它在 %1$s 再次尝试.
@@ -2037,7 +2024,6 @@ Size limit reached. Recording saved to %1$s,已达大小上限，录制已保存
 2 GB reached. Recording goes on in a new video.,已达 2 GB，录制将在新视频中继续.
 Recording goes on in a new video,录制将在新视频中继续
 The report couldn't be saved. Try again.,无法保存报告。再试一次.
-The request timed out. The list may be incomplete.,请求超时。该列表可能不完整.
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.,收件箱顶部的一排故事头像出现了。故事仍然通过信息流和个人资料播放.
 The saved-video choice couldn't open. Try again.,无法打开已保存的视频选项。再试一次.
 The saved-video choice is still open,保存视频的选择仍然开放
@@ -2067,7 +2053,6 @@ There isn't enough room on the phone to record,手机空间不足，无法录音
 There was nothing to put back,没有什么可以放回去的
 There were no saved videos to forget,没有可忘记的已保存视频
 There's no video on screen to save a frame from,屏幕上没有视频可保存帧
-These are posts saved by your signed-in account. Other Favorites categories aren't included.,这些是你登录账号保存的帖子。不包括其他收藏夹类别.
 These loaded values are for a different TikTok version,这些加载的值适用于不同的 TikTok 版本
 These notes are in English.,这些注释是英文的.
 This LIVE's stream can't be saved,无法保存此 LIVE 的流
@@ -2082,7 +2067,6 @@ This original sound isn't on YouTube Music,此原声不在 YouTube Music 上
 "This key touches account safety. Forcing it can change login, region, payment or security checks.",这个键涉及账号安全。强制设置它可能会改变登录、地区、付款或安全检查.
 "This line opens a rule and doesn't finish it: %1$s. Write two phrases as ""a"" & ""b"" for both, or ""a"" !& ""b"" for the first without the second.",此行打开一条规则但未完成它：%1$s。将两个短语写为“a”和“b”，或者将第一个短语写为“a”！&“b”，而没有第二个.
 This list is too long to preview here. Saving still follows the usual limit.,此列表太长，无法在此处预览。储蓄仍遵循通常的限额.
-This list isn't available on this TikTok build.,此列表在此 TikTok 版本上不可用.
 "This phone has no file picker, so there's no way to choose a file here",这款手机没有文件选择器，因此无法在此处选择文件
 No folder picker here. Type the folder in the row.,此处没有文件夹选择器，请在该行中输入文件夹.
 Preset doesn't match the gates. Nothing changed.,预设与开关不匹配，未做任何更改.
@@ -2134,14 +2118,11 @@ TikTok refused the follow with code %1$s,TikTok 拒绝了关注，代码 %1$s
 "Follow refused, code %1$s. Maybe a hidden CAPTCHA.",关注被拒绝，代码 %1$s。可能是隐藏的 CAPTCHA.
 TikTok refused the follow: %1$s,TikTok 拒绝了关注：%1$s
 Follow refused (%1$s). Maybe a hidden CAPTCHA.,关注被拒绝（%1$s）。可能是隐藏的 CAPTCHA.
-TikTok refused this request (%1$s).,TikTok 拒绝了此请求 (%1$s).
 "TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.",TikTok 在设定的时间（有时仅两天）后删除保存用于离线观看的视频，无论观看与否。启用此功能后，它们会一直保留，直到你在 TikTok 的离线视频设置中删除它们为止。当你的手机空间不足时，TikTok 仍然可以清除观看的内容.
 Delete watched offline videos,删除已看过的离线视频
 "Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen.",每次 TikTok 启动时，删除你已看过的离线视频，让下一次下载用新视频填补它们的位置。视频只要在屏幕上出现过，就算已看过.
 1 unwatched offline video left,还剩 1 个未看的离线视频
 %1$d unwatched offline videos left,还剩 %1$d 个未看的离线视频
-TikTok reports additional filtered accounts. This list is incomplete.,TikTok 报告其他已过滤的账号。此列表不完整.
-TikTok reports no more items in this list.,TikTok 报告此列表中不再有任何项目.
 TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.,TikTok 看到的是一个空的联系人列表，而不是你的。查找你可能认识的朋友和人无法再使用你的联系人.
 "TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work.",TikTok 看到的是一个空的应用程序列表，而不是手机上的应用程序。检查一个特定的应用程序，例如当 TikTok 打开你点击的应用程序时，仍然有效.
 TikTok slips the videos it saved for offline viewing back into For You when it can't load enough new ones. This takes them all out. Your offline list stays as it is.,当 TikTok 无法加载足够的新视频时，会将其保存的供离线观看的视频滑回到“For You”中。这会将他们全部带走。你的离线列表保持原样.
@@ -2156,7 +2137,6 @@ TikTok's messages didn't start in time. It tries again at %1$s.,TikTok 的消息
 TikTok's own name,TikTok 自己的名字
 TikTok's own value,TikTok 自身的值
 TikTok's size,TikTok 的大小
-TikTok's total: %1$s. Filtered accounts: %2$s.,TikTok 总计：%1$s。过滤的账号：%2$s.
 Timed logging stopped,定时记录已停止
 Times you can open the feed anyway,你无论如何都可以打开信息流的次数
 Today can't start over while Wait a day to loosen the budget is on. The day starts over at %1$s.,当“等待一天放松预算”开始时，今天无法重新开始。这一天从 %1$s 开始.
@@ -2337,7 +2317,6 @@ You can pick up to %1$s at a time,你一次最多可以领取 %1$s
 YouTube Music didn't open. Open it yourself to search.,YouTube Music 未打开。请自行打开后搜索.
 YouTube Music isn't installed,未安装 YouTube 音乐
 Your TikTok account changed. Choose the file again for this account.,你的 TikTok 账号已更改。再次为此账号选择文件.
-Your account changed. Close this list and open it again.,你的账号已更改。关闭此列表并再次打开它.
 Your account changed. Open the count editor again.,你的账号已更改。再次打开计数编辑器.
 Your feed,你的信息流
 Your feed. Your rules.,你的信息流。你的规则.
@@ -2641,7 +2620,6 @@ Use this phone's own IDs,使用这部手机自己的 ID
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.,重启后 TikTok 会换回这部手机的 ID. 再次点按可取消.
 "On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.",在一张照片帖子中，下载视频会生成带有帖子声音的 MP4，但没有 TikTok 徽标或结束卡。在包含多张照片的帖子中，“下载”会询问你是否想要原件或一个视频。照片故事也会保存为视频.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,由照片帖子制作的视频中每张照片在屏幕上停留的时间。只有一张照片的帖子，视频时长与其声音相同。故事的视频时长与故事相同.
-Stop loading,停止加载
 Recording files deleted,录制文件已删除
 Hide story views,隐藏故事观看
 You stay off the viewer list of stories you watch. Needs Ghost mode on.,你不会出现在你观看的故事的观看者列表中。需要开启幽灵模式.

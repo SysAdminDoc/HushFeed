@@ -2388,29 +2388,8 @@ Translated message	Переведённое сообщение
 Show original	Показать оригинал
 Show translation	Показать перевод
 Couldn't translate this message. Try again.	Сообщение не переведено. Повторите.
-Saved posts	Сохранённые публикации
 Blocked accounts	Заблокированные аккаунты
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Это публикации, сохранённые вашим аккаунтом, в который выполнен вход. Другие категории Избранного не включены.
-Read-only list. Accounts won't be opened or unblocked.	Список только для просмотра. Аккаунты не открываются и не разблокируются.
 Load more	Загрузить ещё
-%1$s items loaded	Загружено элементов: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	Всего по данным TikTok: %1$s. Отфильтровано аккаунтов: %2$s.
-Your account changed. Close this list and open it again.	Аккаунт изменился. Закройте этот список и откройте его снова.
-Loading cancelled. The list is incomplete.	Загрузка отменена. Список неполный.
-Loading page %1$s…	Загрузка страницы %1$s…
-TikTok reports no more items in this list.	По данным TikTok, в этом списке больше нет элементов.
-More items are available.	Доступны ещё элементы.
-Sign in to view this list	Войдите, чтобы посмотреть этот список
-This list isn't available on this TikTok build.	Этот список недоступен в этой версии TikTok.
-Couldn't read this list. Close it and try again.	Не удалось прочитать этот список. Закройте его и повторите попытку.
-TikTok refused this request (%1$s).	TikTok отклонил этот запрос (%1$s).
-The request timed out. The list may be incomplete.	Время ожидания запроса истекло. Список может быть неполным.
-The list stopped making progress. Results are incomplete.	Загрузка списка перестала продвигаться. Результаты неполные.
-The list reached its limit. More items may remain.	Список достиг предела. Могут остаться ещё элементы.
-The list changed while loading. Results are incomplete.	Список изменился во время загрузки. Результаты неполные.
-TikTok reports additional filtered accounts. This list is incomplete.	По данным TikTok, есть ещё отфильтрованные аккаунты. Этот список неполный.
-Saved post	Сохранённая публикация
-Blocked account	Заблокированный аккаунт
 Use an imported font	Использовать импортированный шрифт
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	Показывает текст TikTok шрифтом из файла, который вы импортируете ниже. Если включены оба переключателя, этот важнее, чем Использовать системный шрифт. Если файл удалён или не читается, текст снова выглядит так, как его показывает Использовать системный шрифт.
 Import a font file	Импортировать файл шрифта
@@ -2898,7 +2877,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	После перезапуска TikTok вернётся к ID этого телефона. Нажмите ещё раз, чтобы отменить.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	В посте с одним фото «Скачать видео» делает MP4 со звуком поста, без логотипа TikTok и заключительной заставки. В посте с несколькими фото «Скачать» спрашивает, нужны ли оригиналы или одно видео. Фотоистория тоже сохраняется как видео.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Сколько каждое фото остаётся на экране в видео из фотопубликации. Публикация с одним фото длится столько же, сколько её звук. Видео из истории длится столько же, сколько сама история.
-Stop loading	Остановить загрузку
 Recording files deleted	Файлы записи удалены
 Hide story views	Скрыть просмотры историй
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Вас не будет в списке зрителей историй, которые вы смотрите. Нужен включённый режим призрака.

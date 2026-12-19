@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The extension no longer carries an unused account management screen or its translations.
 * The register check reads each DEX entry once per APK.
 * Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
 * The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.

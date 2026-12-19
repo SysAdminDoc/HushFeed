@@ -2217,29 +2217,8 @@ Translated message	Tərcümə edilmiş mesaj
 Show original	Orijinalı göstər
 Show translation	Tərcüməni göstər
 Couldn't translate this message. Try again.	Mesaj tərcümə olunmadı. Yenidən cəhd edin.
-Saved posts	Yadda saxlanmış paylaşımlar
 Blocked accounts	Bloklanmış hesablar
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Bunlar daxil olduğunuz hesabın yadda saxladığı paylaşımlardır. Digər Favoritlər kateqoriyaları daxil deyil.
-Read-only list. Accounts won't be opened or unblocked.	Yalnız oxumaq üçün siyahı. Hesablar açılmır və blokdan çıxarılmır.
 Load more	Daha çox yükləyin
-%1$s items loaded	Yüklənmiş elementlər: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	TikTok-a görə cəmi: %1$s. Süzgəclənmiş hesablar: %2$s.
-Your account changed. Close this list and open it again.	Hesabınız dəyişdi. Bu siyahını bağlayıb yenidən açın.
-Loading cancelled. The list is incomplete.	Yükləmə ləğv edildi. Siyahı natamamdır.
-Loading page %1$s…	%1$s səhifəsi yüklənir…
-TikTok reports no more items in this list.	TikTok bu siyahıda başqa element olmadığını bildirir.
-More items are available.	Daha çox element var.
-Sign in to view this list	Bu siyahını görmək üçün daxil olun
-This list isn't available on this TikTok build.	Bu siyahı bu TikTok buildində əlçatan deyil.
-Couldn't read this list. Close it and try again.	Bu siyahını oxumaq alınmadı. Onu bağlayıb yenidən cəhd edin.
-TikTok refused this request (%1$s).	TikTok bu sorğunu rədd etdi (%1$s).
-The request timed out. The list may be incomplete.	Sorğunun vaxtı bitdi. Siyahı natamam ola bilər.
-The list stopped making progress. Results are incomplete.	Siyahı irəliləməyi dayandırdı. Nəticələr natamamdır.
-The list reached its limit. More items may remain.	Siyahı limitinə çatdı. Başqa elementlər qala bilər.
-The list changed while loading. Results are incomplete.	Siyahı yüklənərkən dəyişdi. Nəticələr natamamdır.
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok əlavə süzgəclənmiş hesablar olduğunu bildirir. Bu siyahı natamamdır.
-Saved post	Yadda saxlanmış paylaşım
-Blocked account	Bloklanmış hesab
 Use an imported font	İdxal edilmiş şriftdən istifadə edin
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	TikTok mətnini aşağıda idxal etdiyiniz şrift faylı ilə göstərir. Hər ikisi açıq olduqda bu ayar Sistem şriftindən istifadə edin ayarından üstündür. Fayl silinərsə və ya oxuna bilməzsə, mətn Sistem şriftindən istifadə edin ayarının göstərdiyi kimi olur.
 Import a font file	Şrift faylını idxal edin
@@ -2712,7 +2691,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	Yenidən başladıqdan sonra TikTok bu telefonun ID-lərinə qayıdır. Ləğv etmək üçün yenidən toxunun.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	Tək fotolu yazıda Download video yazının səsi ilə, TikTok loqosu və son kart olmadan MP4 hazırlayır. Bir neçə fotolu yazıda Download orijinalları, yoxsa tək video istədiyinizi soruşur. Foto hekayə də video kimi saxlanılır.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Foto paylaşımından hazırlanan videoda hər fotonun ekranda nə qədər qalması. Tək fotolu paylaşımın videosu səsi qədər davam edir. Hekayənin videosu hekayənin özü qədər davam edir.
-Stop loading	Yükləməni dayandır
 Recording files deleted	Qeyd faylları silindi
 Hide story views	Hekayə baxışlarını gizlət
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Baxdığınız hekayələrin baxış siyahısında görünməyəcəksiniz. Xəyal rejimi açıq olmalıdır.

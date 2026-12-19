@@ -100,8 +100,6 @@ def tracked_lines():
     for rel in files:
         if not rel.endswith(EXT) or rel.startswith(SKIP_PREFIX):
             continue
-        if "/accountmanagement/" in rel or "AccountManagement" in rel:
-            continue
         path = repo / rel
         try:
             raw = path.read_bytes()

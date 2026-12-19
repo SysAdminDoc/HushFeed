@@ -2220,29 +2220,8 @@ Translated message	ข้อความที่แปลแล้ว
 Show original	แสดงต้นฉบับ
 Show translation	แสดงคำแปล
 Couldn't translate this message. Try again.	ไม่สามารถแปลข้อความนี้ได้ โปรดลองอีกครั้ง
-Saved posts	โพสต์ที่บันทึกไว้
 Blocked accounts	บัญชีที่ถูกบล็อก
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	นี่คือโพสต์ที่บันทึกไว้โดยบัญชีที่คุณเข้าสู่ระบบ หมวดหมู่อื่นๆ ในรายการโปรดจะไม่รวมอยู่ในนี้
-Read-only list. Accounts won't be opened or unblocked.	รายการสำหรับดูอย่างเดียว บัญชีจะไม่ถูกเปิดหรือปลดบล็อก
 Load more	โหลดเพิ่มเติม
-%1$s items loaded	โหลดแล้ว %1$s รายการ
-TikTok's total: %1$s. Filtered accounts: %2$s.	จำนวนทั้งหมดของ TikTok: %1$s บัญชีที่ถูกกรอง: %2$s
-Your account changed. Close this list and open it again.	บัญชีของคุณมีการเปลี่ยนแปลง โปรดปิดรายการนี้แล้วเปิดใหม่อีกครั้ง
-Loading cancelled. The list is incomplete.	ยกเลิกการโหลดแล้ว รายการยังไม่สมบูรณ์
-Loading page %1$s…	กำลังโหลดหน้า %1$s…
-TikTok reports no more items in this list.	TikTok รายงานว่าไม่มีรายการเพิ่มเติมในรายการนี้
-More items are available.	มีรายการเพิ่มเติม
-Sign in to view this list	เข้าสู่ระบบเพื่อดูรายการนี้
-This list isn't available on this TikTok build.	รายการนี้ไม่พร้อมใช้งานในบิลด์ TikTok นี้
-Couldn't read this list. Close it and try again.	ไม่สามารถอ่านรายการนี้ได้ โปรดปิดแล้วลองอีกครั้ง
-TikTok refused this request (%1$s).	TikTok ปฏิเสธคำขอนี้ (%1$s)
-The request timed out. The list may be incomplete.	คำขอหมดเวลา รายการอาจไม่สมบูรณ์
-The list stopped making progress. Results are incomplete.	รายการหยุดการดำเนินการ ผลลัพธ์ยังไม่สมบูรณ์
-The list reached its limit. More items may remain.	รายการถึงขีดจำกัดแล้ว อาจยังมีรายการเพิ่มเติมหลงเหลืออยู่
-The list changed while loading. Results are incomplete.	รายการมีการเปลี่ยนแปลงขณะโหลด ผลลัพธ์ยังไม่สมบูรณ์
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok รายงานว่ามีบัญชีที่ถูกกรองเพิ่มเติม รายการนี้ยังไม่สมบูรณ์
-Saved post	โพสต์ที่บันทึกไว้
-Blocked account	บัญชีที่ถูกบล็อก
 Use an imported font	ใช้แบบอักษรที่นำเข้า
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	แสดงข้อความของ TikTok ด้วยไฟล์แบบอักษรที่คุณนำเข้าด้านล่างนี้ หากเปิดใช้งานทั้งคู่ ตัวเลือกนี้จะมีความสำคัญเหนือกว่า "ใช้ฟอนต์ของระบบ" หากไฟล์ถูกลบหรือไม่สามารถอ่านได้ ข้อความจะกลับไปแสดงผลตามตัวเลือก "ใช้ฟอนต์ของระบบ"
 Import a font file	นำเข้าไฟล์แบบอักษร
@@ -2715,7 +2694,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	TikTok จะเปลี่ยนกลับไปใช้ ID ของโทรศัพท์เครื่องนี้หลังจากรีสตาร์ท แตะอีกครั้งเพื่อยกเลิก
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	ในโพสต์ที่มีรูปภาพเดียว "ดาวน์โหลดวิดีโอ" จะสร้างไฟล์ MP4 พร้อมเสียงของโพสต์โดยไม่มีโลโก้ TikTok หรือการ์ดปิดท้าย ในโพสต์ที่มีหลายรูปภาพ "ดาวน์โหลด" จะถามว่าคุณต้องการรูปภาพต้นฉบับหรือวิดีโอเดียว สตอรี่ที่เป็นรูปภาพจะบันทึกเป็นวิดีโอด้วยเช่นกัน
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	ระยะเวลาที่แต่ละรูปภาพจะแสดงบนหน้าจอในวิดีโอที่สร้างจากโพสต์รูปภาพ โพสต์ที่มีรูปภาพเดียวจะยาวเท่ากับเสียงของโพสต์นั้น วิดีโอของสตอรี่จะเล่นตามความยาวของสตอรี่นั้น
-Stop loading	หยุดโหลด
 Recording files deleted	ลบไฟล์บันทึกแล้ว
 Hide story views	ซ่อนการดูสตอรี่
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	คุณจะไม่ปรากฏในรายชื่อผู้ดูของสตอรี่ที่คุณรับชม ต้องเปิดใช้งานโหมด Ghost

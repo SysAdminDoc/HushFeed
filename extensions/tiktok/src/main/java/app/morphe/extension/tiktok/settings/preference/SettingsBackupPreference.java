@@ -254,6 +254,7 @@ public final class SettingsBackupPreference extends Preference
         int keptAsTheyWere = 0;
         int settingsSkipped = 0;
         SettingsBackup.ProxyHold proxyHold = SettingsBackup.ProxyHold.NONE;
+        java.util.List<String> worthSaying = java.util.Collections.emptyList();
         java.util.List<app.morphe.extension.tiktok.download.DownloadDestination.Kind> foldersKept =
                 java.util.Collections.emptyList();
         // Whether the write has the file. Before that, a file the user chose to replace still
@@ -278,6 +279,7 @@ public final class SettingsBackupPreference extends Preference
                 if (!file.commit()) return;
                 // Asked first: afterwards the phone already holds what the restore wrote.
                 proxyHold = SettingsBackup.proxyHold(text);
+                worthSaying = SettingsBackup.changesWorthSaying(text);
                 SettingsBackup.restore(context, text, true);
                 labRulesSkipped = SettingsBackup.labRulesWereSkipped(text);
                 keptAsTheyWere = SettingsBackup.settingsNotInFile(text);
@@ -348,6 +350,9 @@ public final class SettingsBackupPreference extends Preference
             } else if (proxyHold == SettingsBackup.ProxyHold.KEPT_THIS_PHONES) {
                 notes.append(L10n.t("Your network proxy was kept, since a backup can't change it")).append(". ");
             }
+            // A shared file can turn privacy switches off or point links somewhere else like any
+            // setting. It still may, since your own backup does the same, but it says so.
+            for (String change : worthSaying) notes.append(change).append(". ");
             String message = notes + outcome;
             if (action == EXPORT) SettingsActionBanner.showNotice(TikTokPreferenceFragment.reportWindow(window, context), message);
             else SettingsActionBanner.showRestart(TikTokPreferenceFragment.reportWindow(window, context), message);

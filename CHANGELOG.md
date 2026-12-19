@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Restoring a backup tells you which privacy switches it turned off and where shared links and downloads now go.
 * The network proxy closes idle connections after five minutes. A download in progress keeps its connection.
 * Long filenames keep their extensions and album numbers. Videos leave room for the subtitle language, and downloads reject names that lead outside the folder.
 * If Android can't open the screen lock, TikTok stays covered. Tap Unlock to try again. Time spent in picture-in-picture now counts toward the lock delay.

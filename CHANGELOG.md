@@ -70,6 +70,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* When a download finishes, the next save waiting for Wi-Fi can take its place even if another thread just added it to the queue.
 * The feed filter log shows the count for the pass that wrote the entry, even when another pass starts on the same list.
 * Opening a section or the Lab frees the previous settings screen's views. The page rebuilds them when you go back.
 * With Dark LIVE panels on, a closed panel no longer keeps its room in memory or redraws on every layout. Reopening a page still brings back its dark theme.

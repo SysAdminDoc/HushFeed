@@ -215,8 +215,13 @@ final class MediaJobScheduler {
             } finally {
                 // Over, whichever way: the record closes whether the save worked or not.
                 SaveRecords.close(record);
-                // A place in the executor's line came free for a save that waited for Wi-Fi.
-                if (!PARKED.isEmpty() && SaveNetwork.allowed()) releaseParked();
+                // A place in the executor's line came free for a save that waited for Wi-Fi. Read
+                // under the list's lock: a save parked on another thread must not look missing.
+                boolean waiting;
+                synchronized (PARKED) {
+                    waiting = !PARKED.isEmpty();
+                }
+                if (waiting && SaveNetwork.allowed()) releaseParked();
             }
         }
 

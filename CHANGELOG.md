@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
 * The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.
 * Repeated patch checks reuse the same decoded APK without reading the whole file again for every lookup.
 * Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.

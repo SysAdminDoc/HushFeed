@@ -6,8 +6,9 @@
 .DESCRIPTION
     Works in its own detached worktree under the temp folder, made from origin/main, so the main
     checkout can hold anything. A rerun picks up at the first unfinished step. A fix goes in the
-    worktree as a commit; the rerun then rebuilds the bundle and repeats apply and walk, not the
-    tests. Commits landing on main after the cut stay out of this release. A walk takes the first
+    worktree as a commit; the rerun then runs the tests and lint again (Gradle redoes only what
+    the fix touched), rebuilds the bundle and repeats apply and walk. Commits landing on main
+    after the cut stay out of this release. A walk takes the first
     free device and never waits for one, and anything but PASS stops the run.
 
     Device, key and fixture details live in the untracked JSON file $env:HUSH_RELEASE_CONFIG
@@ -166,12 +167,23 @@ function Step-cut {
     Invoke-Gradle @(':patches:generatePatchesList')
     Invoke-ReleaseText guide
     Invoke-Program py.exe '-3.13' -X utf8 (Join-Path $work 'tools/gen-release-notes.py')
-    Invoke-Git add -A
-    if (git.exe -C $work status --porcelain) { Invoke-Git commit -q -m "chore(release): prepare $Version for publication" }
+    # Commit only tracked release outputs, even if other paths were staged before a retry.
+    $outputs = @('gradle.properties', 'README.md', 'CHANGELOG.md', 'patches-list.json', 'concepts/patch-development.md',
+        'extensions/tiktok/src/main/java/app/morphe/extension/tiktok/settings/preference/ReleaseNotesData.java')
+    $outputs += @(git.exe -C $work ls-tree -r --name-only HEAD -- extensions/tiktok/src/main/l10n/notes)
+    if ($LASTEXITCODE -ne 0) { throw 'Could not list the tracked release notes.' }
+    if (git.exe -C $work diff HEAD --name-only -- @outputs) {
+        Invoke-Git commit --only -q -m "chore(release): prepare $Version for publication" -- @outputs
+    }
     Push-Main
 }
 
-function Step-test { Invoke-Gradle $Repo.Tests }
+function Step-test {
+    $tested = (git.exe -C $work rev-parse HEAD).Trim()
+    Invoke-Gradle $Repo.Tests
+    if ((git.exe -C $work rev-parse HEAD).Trim() -ne $tested) { throw 'HEAD moved during tests. Rerun the release.' }
+    $state.head = $tested
+}
 
 function Step-bundle {
     Invoke-Gradle @(':patches:buildAndroid')
@@ -189,7 +201,7 @@ function Step-bundle {
     Copy-Item -LiteralPath $built -Destination $assets -Force
     $state.bundle = (Get-FileHash -Algorithm SHA256 -LiteralPath $bundlePath).Hash.ToLowerInvariant()
     [IO.File]::WriteAllText((Join-Path $assets 'SHA256SUMS.txt'), "$($state.bundle)  $bundleName`n", [Text.UTF8Encoding]::new($false))
-    $state.head = (git.exe -C $work rev-parse HEAD).Trim()
+    if ((git.exe -C $work rev-parse HEAD).Trim() -ne $state.head) { throw 'HEAD moved during the bundle build. Rerun the release.' }
     Say "$($state.bundle)  $bundleName"
 }
 
@@ -214,13 +226,10 @@ function Test-DeviceFree([string]$Device) {
     # Anything unreadable in someone else's lease file counts as busy.
     $record = try { Get-Content -LiteralPath $lease -Raw | ConvertFrom-Json -DateKind String } catch { $null }
     $until = [DateTimeOffset]::MinValue
-    if (-not $record -or -not [DateTimeOffset]::TryParse([string]$record.expiresUtc, [ref]$until) -or $until -gt [DateTimeOffset]::UtcNow) {
-        Say "$Device is leased to $($record.project) ($($record.purpose))"
-        return $false
-    }
-    Say "$Device has a lapsed lease from $($record.project), clearing it"
-    Remove-Item -LiteralPath $lease -Force
-    return $true
+    # A lapsed lease is still held (device-lease.ps1 never reclaims one): its test may be running yet.
+    $lapsed = $record -and [DateTimeOffset]::TryParse([string]$record.expiresUtc, [ref]$until) -and $until -le [DateTimeOffset]::UtcNow
+    Say "$Device is leased to $($record.project) ($($record.purpose))$(if ($lapsed) { ', lapsed: once that run is stopped, delete ' + $lease })"
+    return $false
 }
 
 function Get-Attached { @(adb.exe devices | Select-String '^(\S+)\s+device$' | ForEach-Object { $_.Matches[0].Groups[1].Value }) }
@@ -336,8 +345,10 @@ function Step-index {
     $devices = @($state.walks.Values | ForEach-Object { $_.device } | Select-Object -Unique) -join ' and '
     Invoke-ReleaseText index --version $Version --created $created --readme-summary (Write-Text 'readme.txt' $text.README) `
         --bundle-summary (Write-Text 'bundle.txt' $text.Manager) --device-line "This bundle ran through a whole-app walk of $apps on $devices with no crash." "--fixture-dirs=$((@((Get-RepoEnv 'FIXTURE_DIR')) + @((Get-MachineConfig).fixtureDirs) | Where-Object { $_ }) -join ';')"
-    Invoke-Git add -A
-    if (git.exe -C $work status --porcelain) { Invoke-Git commit -q -m "chore(release): point Manager to the verified $Version bundle" }
+    $outputs = @('patches-bundle.json', 'README.md', '.github/ISSUE_TEMPLATE/bug_report.yml', 'concepts/patch-development.md')
+    if (git.exe -C $work diff HEAD --name-only -- @outputs) {
+        Invoke-Git commit --only -q -m "chore(release): point Manager to the verified $Version bundle" -- @outputs
+    }
     Push-Main
     $hosted = gh api "repos/$repository/contents/patches-bundle.json" -H 'Accept: application/vnd.github.raw' | ConvertFrom-Json
     if ($hosted.version -ne $Version) { throw "GitHub's patches-bundle.json reads $($hosted.version), not $Version." }
@@ -405,15 +416,16 @@ $state = if (Test-Path -LiteralPath $statePath) { Get-Content -LiteralPath $stat
     @{ done = @{}; head = ''; bundle = ''; walks = @{}; started = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds() }
 }
 if ($From) { foreach ($step in $Steps[$Steps.IndexOf($From)..($Steps.Count - 1)]) { [void]$state.done.Remove($step) } }
-# A fix committed in the worktree needs a new bundle and a new walk, but not another test run.
-if ($state.head -and -not $state.done.ContainsKey('publish') -and (git.exe -C $work rev-parse HEAD).Trim() -ne $state.head) {
-    Say 'HEAD moved since the bundle was built, so bundle, apply and walk run again'
-    foreach ($step in 'bundle', 'apply', 'walk') { [void]$state.done.Remove($step) }
+# A fix committed in the worktree ships, so it goes through the tests and lint again (Gradle reruns
+# only what it touched) before a new bundle and a new walk.
+if ($state.done.ContainsKey('test') -and -not $state.done.ContainsKey('publish') -and (git.exe -C $work rev-parse HEAD).Trim() -ne $state.head) {
+    Say 'HEAD changed since testing, so test, bundle, apply and walk run again'
+    foreach ($step in 'test', 'bundle', 'apply', 'walk') { [void]$state.done.Remove($step) }
 }
 
 foreach ($step in $Steps) {
     if ($state.done.ContainsKey($step)) { continue }
-    if ($step -notin 'cut', 'index' -and (git.exe -C $work status --porcelain)) {
+    if ($step -notin 'cut', 'index' -and (git.exe -C $work status --porcelain --untracked-files=normal)) {
         Set-Status $step 'failed' "Uncommitted changes in $work"
         throw "Commit the changes in $work first, then rerun."
     }
@@ -422,6 +434,9 @@ foreach ($step in $Steps) {
     $clock = [Diagnostics.Stopwatch]::StartNew()
     try {
         & "Step-$step"
+        if ($step -in 'test', 'bundle' -and (git.exe -C $work status --porcelain --untracked-files=normal)) {
+            throw "Uncommitted changes appeared during $step. Commit them and rerun."
+        }
     } catch {
         Save-State
         Set-Status $step 'failed' $_.Exception.Message

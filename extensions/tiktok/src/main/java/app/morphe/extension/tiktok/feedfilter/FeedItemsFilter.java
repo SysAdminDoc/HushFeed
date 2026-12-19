@@ -2545,7 +2545,12 @@ public final class FeedItemsFilter {
             seen.lastAfterSample = afterSample;
             seen.lastBeforeSize = beforeSize;
             seen.lastAfterSize = afterSize;
-            return seen;
+            // A copy for the log line, which is written after the lock: another filter call on
+            // the same list can count it again meanwhile.
+            ProbeSeenList shown = new ProbeSeenList();
+            shown.seenCount = seen.seenCount;
+            shown.previousBeforeSample = seen.previousBeforeSample;
+            return shown;
         }
     }
 

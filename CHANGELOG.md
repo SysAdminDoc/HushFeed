@@ -70,6 +70,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* The feed filter log shows the count for the pass that wrote the entry, even when another pass starts on the same list.
 * Opening a section or the Lab frees the previous settings screen's views. The page rebuilds them when you go back.
 * With Dark LIVE panels on, a closed panel no longer keeps its room in memory or redraws on every layout. Reopening a page still brings back its dark theme.
 * The comment sorting preset works on TikTok 48.3.2. One retired animation setting kept the whole preset from applying.

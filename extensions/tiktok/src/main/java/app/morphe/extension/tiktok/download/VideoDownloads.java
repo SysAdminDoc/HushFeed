@@ -314,7 +314,20 @@ final class VideoDownloads {
         DownloadDetails details = withDetails ? facts : null;
         Map<String, String> tags = withTags ? Mp4Tags.of(facts) : Collections.emptyMap();
         try {
-            name = DownloadFilenameFormatter.formatSelectedVideoName(aweme);
+            String original = DownloadFilenameFormatter.formatSelectedVideoName(aweme);
+            // Keep a single stem even when a subtitle's language needs more bytes than .mp4.
+            int dot = original.lastIndexOf('.');
+            if (dot > 0 && (details != null || !captions.isEmpty())) {
+                String extension = original.substring(dot);
+                int reserve = extension.length();
+                if (details != null) reserve = Math.max(reserve, details.extension().length());
+                for (SubtitleDownloads.Track track : captions) {
+                    reserve = Math.max(reserve, MediaFileWriter.utf8Length(track.language) + ".srt".length() + 1);
+                }
+                name = MediaFileWriter.fitStem(original.substring(0, dot), reserve) + extension;
+            } else {
+                name = original;
+            }
             String destination = DownloadFilenameFormatter.destinationPath(aweme, false);
             path = withDetails ? DownloadDetails.pairedPath(destination)
                     : captions.isEmpty() ? destination : SubtitleDownloads.pairedPath(destination);

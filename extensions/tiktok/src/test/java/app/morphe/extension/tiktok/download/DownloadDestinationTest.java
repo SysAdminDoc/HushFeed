@@ -57,6 +57,25 @@ public class DownloadDestinationTest {
         assertEquals("Pictures/Clips", DownloadDestination.validate("/Pictures/Clips/", DownloadDestination.Kind.PHOTO));
     }
 
+    /**
+     * A folder name Android's storage refuses (a colon, a question mark, a control character from
+     * a pasted or restored path) is refused when typed, and a saved one keeps saving with an
+     * underscore in place of each, rather than failing every save or moving to DCIM/TikTok.
+     */
+    @Test public void aFolderNameAndroidRefusesIsRefusedAndASavedOneIsRepaired() {
+        for (String path : new String[] {"DCIM/Clips:2", "DCIM/What?", "Download/a*b", "Movies/\"q\"",
+                "DCIM/<x>", "DCIM/a|b", "DCIM/line\nbreak", "DCIM/tab\tname", "Download/tail\n", "DCIM/end\t", "DCIM/del" + (char) 0x7F}) {
+            assertThrows(path, IllegalArgumentException.class,
+                    () -> DownloadDestination.validate(path, DownloadDestination.Kind.VIDEO));
+        }
+        assertEquals("DCIM/Clips_2", DownloadDestination.resolve("DCIM/Clips:2", DownloadDestination.Kind.VIDEO));
+        assertEquals("Download/line_break", DownloadDestination.resolve("download/line\nbreak", DownloadDestination.Kind.PHOTO));
+        assertEquals(DownloadDestination.DEFAULT_PATH,
+                DownloadDestination.resolve("DCIM/../Movies:", DownloadDestination.Kind.VIDEO));
+        assertEquals("DCIM/My Clips-2026 (1)", DownloadDestination.validate(
+                "DCIM/My Clips-2026 (1)", DownloadDestination.Kind.VIDEO));
+    }
+
     // On Android 10's classes, since MediaStore.Downloads is new there.
     @Test @Config(sdk = 29) public void collectionUriUsesFilesForSharedRootsOnModernAndroid() {
         int originalSdk = android.os.Build.VERSION.SDK_INT;

@@ -164,7 +164,10 @@ final class SubtitleDownloads {
             MediaBudget.checkDiskSpace(context.getCacheDir(), srt.length() * 2L);
             temp = MediaCache.createTempFile(context, "subtitle-", ".srt");
             try (var output = new FileOutputStream(temp)) { output.write(srt.getBytes(StandardCharsets.UTF_8)); }
-            MediaFileWriter.publish(context, temp, stem + "." + track.language + ".srt", "application/x-subrip", path, false);
+            // Cut in the video's part, so a long name keeps its language and stays under the
+            // 255 bytes Android's filesystems allow a name.
+            MediaFileWriter.publish(context, temp, MediaFileWriter.fitName(stem, "." + track.language + ".srt"),
+                    "application/x-subrip", path, false);
         } finally {
             if (temp != null && !MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove temporary subtitle file");
         }

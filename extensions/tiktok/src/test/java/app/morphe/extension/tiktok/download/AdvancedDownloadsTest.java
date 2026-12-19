@@ -883,6 +883,102 @@ public class AdvancedDownloadsTest {
         assertTrue("the name was handed out without taking it", first.isFile() && second.isFile());
     }
 
+    /**
+     * Below Android 10 the save goes straight to disk, so the name is all that keeps it in the
+     * download folder. A name with a folder in it (a dot-dot step, a slash, a control character)
+     * used to be created wherever it pointed; now it's refused and nothing is written.
+     */
+    @Test public void aNameThatLeavesTheDownloadFolderIsRefused() throws Exception {
+        File parent = temporary.newFolder("hushfeed-escape");
+        File folder = new File(parent, "Downloads");
+        assertTrue(folder.mkdirs());
+
+        for (String name : new String[] {"../escape.mp4", "..", ".", "", "sub/inner.mp4", "no?.mp4", "song:1.mp3",
+                "back\\slash.mp4", "null" + (char) 0 + ".mp4", "line" + (char) 10 + ".mp4"}) {
+            try {
+                File claimed = MediaFileWriter.claim(folder, name);
+                fail("claimed " + claimed + " for " + name);
+            } catch (IOException expected) {
+                // Refused before anything touched the disk.
+            }
+        }
+        assertFalse("a file was made outside the download folder", new File(parent, "escape.mp4").exists());
+        assertArrayEquals(new String[0], folder.list());
+
+        // Ordinary names, dots and spaces inside included, still save where they should.
+        assertEquals("my clip..v2.mp4", MediaFileWriter.claim(folder, "my clip..v2.mp4").getName());
+        assertEquals(".hidden-ish.mp4", MediaFileWriter.claim(folder, ".hidden-ish.mp4").getName());
+        assertTrue(MediaFileWriter.isPlainName("dancer_1.jpg"));
+        assertFalse(MediaFileWriter.isPlainName(null));
+    }
+
+    /**
+     * Linux filesystems take 255 bytes per name, so a longer one failed the whole save. It's cut
+     * in its stem, on a whole character, with room left for a collision number, and the
+     * extension stays.
+     */
+    @Test public void aCollisionNeverCutsTheExtensionOrExceedsTheLimit() throws Exception {
+        File folder = temporary.newFolder("collision");
+        String name = "a." + "x".repeat(238);
+        File original = MediaFileWriter.claim(folder, name);
+        assertEquals(name, original.getName());
+        try {
+            MediaFileWriter.claim(folder, name);
+            fail("a second name cannot fit the number as well as the extension");
+        } catch (IOException expected) {
+            assertArrayEquals(new String[] {name}, folder.list());
+        }
+    }
+
+    @Test public void aLongNameIsCutToFitWithItsExtension() {
+        StringBuilder ascii = new StringBuilder();
+        for (int index = 0; index < 300; index++) ascii.append('a');
+        String fitted = MediaFileWriter.fitName(ascii + ".mp4");
+        assertEquals(MediaFileWriter.MAX_NAME_BYTES, fitted.getBytes(StandardCharsets.UTF_8).length);
+        assertTrue(fitted, fitted.endsWith("a.mp4"));
+
+        // Three bytes each, so the cut lands on a character boundary short of the budget.
+        StringBuilder wide = new StringBuilder();
+        for (int index = 0; index < 200; index++) wide.append((char) 0x4E2D);
+        String subtitle = MediaFileWriter.fitName(wide.toString(), ".en.srt");
+        int bytes = subtitle.getBytes(StandardCharsets.UTF_8).length;
+        assertTrue(subtitle + " is " + bytes + " bytes", bytes <= MediaFileWriter.MAX_NAME_BYTES);
+        assertEquals(77 + ".en.srt".length(), subtitle.length());
+        assertTrue(subtitle.endsWith(".en.srt"));
+
+        // A pair of surrogates is never split.
+        StringBuilder emoji = new StringBuilder();
+        for (int index = 0; index < 100; index++) emoji.appendCodePoint(0x1F600);
+        String cut = MediaFileWriter.fitName(emoji + ".jpg");
+        assertFalse(Character.isHighSurrogate(cut.charAt(cut.length() - ".jpg".length() - 1)));
+        assertEquals(cut.length() - ".jpg".length(), cut.codePointCount(0, cut.length() - ".jpg".length()) * 2);
+
+        // Short names don't change.
+        assertEquals("clip.mp4", MediaFileWriter.fitName("clip.mp4"));
+        assertNull(MediaFileWriter.fitName("file." + "a".repeat(240)));
+        String album = "界".repeat(79);
+        String first = MediaFileWriter.fitName(album + "_1.jpg");
+        String second = MediaFileWriter.fitName(album + "_2.jpg");
+        assertTrue(first.endsWith("_1.jpg"));
+        assertTrue(second.endsWith("_2.jpg"));
+        assertTrue(second.getBytes(StandardCharsets.UTF_8).length <= MediaFileWriter.MAX_NAME_BYTES);
+        assertEquals(".nomedia", MediaFileWriter.fitName(".nomedia"));
+    }
+
+    /** With no folder named, a save below Android 10 lands in storage's root, not a crash. */
+    @Test public void aSaveWithNoFolderLandsInStoragesOwnFolder() throws Exception {
+        File source = temporary.newFile("no-folder-source.bin");
+        Files.write(source.toPath(), new byte[] {4, 5, 6});
+        String name = MediaFileWriter.publish(RuntimeEnvironment.getApplication(), source,
+                "no-folder-test.bin", "application/octet-stream", null, false);
+        File saved = new File(Environment.getExternalStorageDirectory(), name);
+        try {
+            assertArrayEquals(new byte[] {4, 5, 6}, Files.readAllBytes(saved.toPath()));
+        } finally {
+            assertTrue(saved.delete());
+        }
+    }
+
     /** Two photos of one post reach distinct names without anything probing a folder. */
     @Test public void twoPhotosOfOnePostStillReachDistinctPublishedNames() throws Exception {
         Utils.setContext(RuntimeEnvironment.getApplication());

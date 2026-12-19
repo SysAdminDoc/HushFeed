@@ -79,6 +79,9 @@ final class MediaFileWriter {
     static Saved publishForResult(Context context, File source, String name, String mime, String path, boolean video,
             long maxBytes, Publication owner) throws IOException {
         MediaBudget.check(null);
+        if (!isPlainName(name)) throw new IOException("That file name can't be saved");
+        name = fitName(name);
+        if (!isPlainName(name)) throw new IOException("That file name is too long");
         boolean sidecar = "application/x-subrip".equals(mime) || "text/plain".equals(mime) || "application/json".equals(mime);
         if (sidecar && path != null) path = DownloadDestination.sidecarPath(path);
         File destinationDirectory = path == null
@@ -176,8 +179,9 @@ final class MediaFileWriter {
                 throw exception;
             }
         } else {
-            File directory = new File(Environment.getExternalStorageDirectory(), path);
-            if (!directory.isDirectory() && !directory.mkdirs()) throw new IOException("Could not create download folder");
+            // The folder the space check read: storage's own when no path came, not a crash.
+            File directory = destinationDirectory;
+            if (!directory.mkdirs() && !directory.isDirectory()) throw new IOException("Could not create download folder");
             File target = claim(directory, owner == null ? name : owner.legacyName(name), owner);
             // With the size a complete copy has, so the next start can tell it from a cut-off one.
             SaveRecords.Slot slot = SaveRecords.located(target, source.length());
@@ -218,18 +222,103 @@ final class MediaFileWriter {
     }
 
     private static File claim(File directory, String name, Publication owner) throws IOException {
+        // The name is one file in this folder: a slash or a dot segment would put it somewhere
+        // else, which below Android 10 nothing else stops, since the file goes straight to disk.
+        if (!isPlainName(name) || utf8Length(name) > MAX_NAME_BYTES) {
+            throw new IOException("That file name can't be saved");
+        }
         int dot = name.lastIndexOf('.');
         String stem = dot < 0 ? name : name.substring(0, dot);
         String extension = dot < 0 ? "" : name.substring(dot);
+        File folder = directory.getCanonicalFile();
         File target = new File(directory, name);
         int suffix = 1;
         while (true) {
+            if (!folder.equals(target.getCanonicalFile().getParentFile())) {
+                throw new IOException("That file name leads out of the download folder");
+            }
             if (owner != null) owner.legacyIntent(target);
             if (target.createNewFile()) break;
             if (++suffix > 1000) throw new IOException("Too many files with that name");
-            target = new File(directory, stem + "_" + suffix + extension);
+            String ending = "_" + suffix + extension;
+            if (utf8Length(ending) >= MAX_NAME_BYTES) throw new IOException("That extension is too long");
+            target = new File(directory, fitName(stem, ending));
         }
         return target;
+    }
+
+    /** One name with no folder in it, and no character a filesystem treats as an end or a break. */
+    static boolean isPlainName(String name) {
+        if (name == null || name.isEmpty() || ".".equals(name) || "..".equals(name)) return false;
+        for (int index = 0; index < name.length(); index++) {
+            char c = name.charAt(index);
+            if (c == '/' || c == '\\' || DownloadDestination.isUnsafe(c)) return false;
+        }
+        return true;
+    }
+
+    /**
+     * The longest name a save makes, in UTF-8 bytes. ext4 and f2fs allow 255, and this leaves
+     * room for the number the media store or {@link #claim} adds to a name already taken.
+     */
+    static final int MAX_NAME_BYTES = 240;
+
+    /** {@code name} within {@link #MAX_NAME_BYTES}, cut in its stem so its extension stays. */
+    static String fitName(String name) {
+        if (name == null) return null;
+        int dot = name.lastIndexOf('.');
+        if (dot > 0 && utf8Length(name.substring(dot)) >= MAX_NAME_BYTES) return null;
+        return dot > 0 ? fitName(name.substring(0, dot), name.substring(dot)) : fitName(name, "");
+    }
+
+    /**
+     * {@code stem + suffix} within {@link #MAX_NAME_BYTES}. The stem is cut on a code point, so
+     * a character is never split, and the suffix is kept whole: it's the extension, or a
+     * subtitle's language and extension.
+     */
+    static String fitName(String stem, String suffix) {
+        return fitStem(stem, utf8Length(suffix)) + suffix;
+    }
+
+    static String fitStem(String stem, int suffixBytes) {
+        int budget = MAX_NAME_BYTES - suffixBytes;
+        // Each photo in an album has the same stem apart from the final number.
+        int marker = Math.max(stem.lastIndexOf('_'), stem.lastIndexOf('-'));
+        String number = "";
+        if (marker > 0 && marker + 1 < stem.length() && stem.length() - marker < budget
+                && stem.substring(marker + 1).matches("[0-9]+")) {
+            number = stem.substring(marker);
+            stem = stem.substring(0, marker);
+            budget -= number.length();
+        }
+        int end = 0;
+        int used = 0;
+        while (end < stem.length()) {
+            int codePoint = stem.codePointAt(end);
+            int bytes = utf8Bytes(codePoint);
+            if (used + bytes > budget) break;
+            used += bytes;
+            end += Character.charCount(codePoint);
+        }
+        return (end == stem.length() ? stem : stem.substring(0, end)) + number;
+    }
+
+    static int utf8Length(String text) {
+        int bytes = 0;
+        for (int index = 0; index < text.length(); ) {
+            int codePoint = text.codePointAt(index);
+            bytes += utf8Bytes(codePoint);
+            index += Character.charCount(codePoint);
+        }
+        return bytes;
+    }
+
+    private static int utf8Bytes(int codePoint) {
+        if (codePoint < 0x80) return 1;
+        if (codePoint < 0x800) return 2;
+        // A lone surrogate counts as the three bytes a character there would take.
+        if (codePoint < 0x10000) return 3;
+        return 4;
     }
 
     static long copy(InputStream input, OutputStream output) throws IOException {

@@ -180,6 +180,30 @@ public class SubtitleDownloadsTest {
         assertTrue(new File(directory, "video.en.srt").delete());
     }
 
+    /**
+     * A video name near the filesystem's 255-byte limit left no room for ".en.srt", so the
+     * subtitle failed to save. Its name is now cut in the video's part, keeping the language.
+     */
+    @Test public void aLongVideoNameStillGetsItsSubtitle() throws Exception {
+        var context = RuntimeEnvironment.getApplication();
+        Utils.setContext(context);
+        String srt = "1\n00:00:00,500 --> 00:00:02,000\nSaved caption\n\n";
+        String path = "DCIM/SubtitleLongNameTest";
+        StringBuilder stem = new StringBuilder();
+        for (int index = 0; index < 250; index++) stem.append((char) ('a' + index % 26));
+        var track = new SubtitleDownloads.Track(
+                "en", "srt", List.of("https://v16.tiktokcdn.com/captions"), true);
+
+        assertEquals(1, SubtitleDownloads.save(
+                context, List.of(track), stem + ".mp4", path, subtitleTransport(srt)));
+
+        String expected = stem.substring(0, MediaFileWriter.MAX_NAME_BYTES - ".en.srt".length()) + ".en.srt";
+        assertEquals(MediaFileWriter.MAX_NAME_BYTES, expected.getBytes(StandardCharsets.UTF_8).length);
+        File captions = new File(new File(Environment.getExternalStorageDirectory(), path), expected);
+        assertEquals(srt, new String(Files.readAllBytes(captions.toPath()), StandardCharsets.UTF_8));
+        assertTrue(captions.delete());
+    }
+
     private static MediaTransport.Client subtitleTransport(String text) {
         byte[] body = text.getBytes(StandardCharsets.UTF_8);
         return MediaTransportFixtures.publicClient(url ->

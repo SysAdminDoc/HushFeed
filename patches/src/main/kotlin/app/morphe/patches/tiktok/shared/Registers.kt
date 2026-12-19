@@ -8,6 +8,7 @@ import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.numberOfParameterRegisters
+import java.util.concurrent.atomic.AtomicInteger
 
 /** How much of the frame an argument takes, and how it has to be copied. */
 internal enum class Width(val move: String, val registers: Int) {
@@ -156,7 +157,7 @@ internal fun MutableMethod.requireLocals(patch: String, count: Int) {
 }
 
 /** Labels for the guard below, unique across one patching run so two guards in one method cannot clash. */
-private var guardLabels = 0
+private val guardLabels = AtomicInteger()
 
 /**
  * Puts a question in front of the method. [call] is an invoke that answers `Z`; when it answers
@@ -167,7 +168,7 @@ private var guardLabels = 0
  */
 internal fun MutableMethod.guardAtEntry(patch: String, call: String, returnSmali: String) {
     requireLocals(patch, 1)
-    val through = "morphe_guard_through_${guardLabels++}"
+    val through = "morphe_guard_through_${guardLabels.getAndIncrement()}"
     addInstructionsWithLabels(
         0,
         """

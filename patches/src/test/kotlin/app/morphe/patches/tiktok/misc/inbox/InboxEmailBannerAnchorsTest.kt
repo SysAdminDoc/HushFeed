@@ -93,7 +93,7 @@ class InboxEmailBannerAnchorsTest {
             assertTrue(
                 "$version: the resume no longer posts its id after the base call",
                 instructions.drop(superIndex + 1).any {
-                    // 48.2.3 loads it with const-string/jumbo.
+                    // 48.3.2 loads it with const-string/jumbo.
                     (it.opcode == Opcode.CONST_STRING || it.opcode == Opcode.CONST_STRING_JUMBO) &&
                         it.getReference<StringReference>()?.string == EMAIL_BANNER_ID
                 },

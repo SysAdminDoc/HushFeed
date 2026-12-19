@@ -44,7 +44,7 @@ Every Hushfeed release, newest first.
 ### Changes
 
 * Hushfeed checks the TikTok Lite file before patching. If the file has the right version but a different build, the message tells you which APK to use.
-* Hushfeed moves to TikTok 48.2.3, and only that one. 48.2.1 isn't supported anymore. Get the 48.2.3 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
+* Hushfeed moves to TikTok 48.3.2, and only that one. 48.2.1 isn't supported anymore. Get the 48.3.2 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * `Pick videos to save from profile grids` takes up to 5,000 posts in one run now, where it stopped at 50. `Pick all` picks that many of the posts TikTok has loaded, so scroll down to load more before you tap it again. Picking stories or drama episodes still stops at 50. pbzin sent it in a pull request (#702).
 * A Live Photo in a photo post you save from a grid, or with a whole profile save, comes out as its own MP4 next to the other photos, the way a single save does. Only its still picture was kept before. When its video can't be found, the post counts as skipped instead of going out as a still. pbzin sent it in a pull request (#701).
 * `Hide playable games` also hides videos that link to a TikTok Minis game, the ones with a game's icon and name over the caption. Marking them Not interested didn't stop them (#697).
@@ -69,6 +69,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* The comment sorting preset works on TikTok 48.3.2. One retired animation setting kept the whole preset from applying.
 * The Excluded accounts picker under Ghost mode can list friends on Android 6 again. It tried to sort them with a method that arrived in Android 7.
 * With the floating bottom bar on, the playlist, search and shop bars under a video's caption don't sit on the progress bar anymore. The pill takes the progress bar up, and the caption went up less than that, or not at all on the Following tab, so the bar along its bottom ran into the line. The caption now goes up as far as the progress bar and keeps TikTok's usual gap over it (#680).
 * Hushfeed's settings draw a lot less while they sit open. The colors drifting through the page titles kept the screen drawing about 60 frames a second even when nothing else moved. Between the white sweeps that drift now draws half as often, and it looks the same.

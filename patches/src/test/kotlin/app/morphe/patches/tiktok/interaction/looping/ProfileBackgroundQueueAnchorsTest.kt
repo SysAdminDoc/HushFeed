@@ -179,7 +179,7 @@ class ProfileBackgroundQueueAnchorsTest {
             assertNotNull("the play no longer reads its engine before \"$RADIO_MODE\"", engine)
             val original = play.implementation!!.instructions.toList()
             fun MethodReference.startsEngine() = name == "play" && parameterTypes.isEmpty()
-            // 48.2.3 starts the engine through a setter of its own class (X.03tI.LLJLLL(Z)V: set a
+            // 48.3.2 starts the engine through a setter of its own class (X.04NA.LLJLLL(Z)V: set a
             // flag, then play()), where 48.2.1 set the flag and called play() in the play itself.
             fun MethodReference.wrapsStart() = definingClass == engine?.type && all.single { it.type == definingClass }
                 .methods.singleOrNull { it.name == name && it.parameterTypes.map(CharSequence::toString) == parameterTypes.map(CharSequence::toString) }

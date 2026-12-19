@@ -54,10 +54,10 @@ public class CommentRowControlsTest {
         Object cache = ReflectionHelpers.getStaticField(CommentTools.class, "RESOURCE_IDS");
         Map<String, Integer> ids = ReflectionHelpers.getField(cache, "ids");
         ids.put(activity.getPackageName() + ":tv_like_count", 0x7f000103);
-        ids.put(activity.getPackageName() + ":48.2.3:lih", 0x7f000101);
-        ids.put(activity.getPackageName() + ":48.2.3:o12", 0x7f000102);
-        ids.put(activity.getPackageName() + ":48.2.3:k43", AVATAR_ID);
-        ids.put(activity.getPackageName() + ":48.2.3:oqy", HEART_ID);
+        ids.put(activity.getPackageName() + ":48.3.2:llh", 0x7f000101);
+        ids.put(activity.getPackageName() + ":48.3.2:o4j", 0x7f000102);
+        ids.put(activity.getPackageName() + ":48.3.2:k79", AVATAR_ID);
+        ids.put(activity.getPackageName() + ":48.3.2:oue", HEART_ID);
         ReflectionHelpers.<Map<View, ?>>getStaticField(CommentTools.class, "CELL_COMMENTS").clear();
         ReflectionHelpers.<Set<String>>getStaticField(CommentTools.class, "IN_FLIGHT").clear();
         ReflectionHelpers.<Set<String>>getStaticField(CommentTools.class, "BLOCKED_UIDS").clear();

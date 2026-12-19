@@ -53,9 +53,9 @@ class DmTranslationAccountHooksTest {
         assertEquals(listOf(0, 1), constants(targets.login))
         assertEquals(listOf(0, 0, 4, 1), constants(targets.logout))
         assertEquals(listOf(71776, 2, 0), constants(targets.switch))
-        val adapter = classes.getValue("LX/1HRW;").methods.single { it.name == "onAccountResult" }
+        val adapter = classes.getValue("LX/1MO5;").methods.single { it.name == "onAccountResult" }
         assertTrue(adapter.implementation!!.instructions.any {
-            it.getReference<MethodReference>()?.let { call -> call.definingClass == "LX/038p;" && call.name == "onAccountResult" } == true
+            it.getReference<MethodReference>()?.let { call -> call.definingClass == "LX/031F;" && call.name == "onAccountResult" } == true
         })
     }
 
@@ -118,12 +118,13 @@ class DmTranslationAccountHooksTest {
     @Test fun `successful account switch broadcasts before its UI continuation while failure preserves false`() = withClasses { classes ->
         val callers = listOf(
             // 48.1.3's LX/1L0F;, LX/0pnF;, LX/0pnE; and LY/ARunnableS80S0200000_37_I1; LIZ$24.
-            classes.getValue("LX/1JZG;").methods.single { it.name == "then" } to true,
-            classes.getValue("LX/1JZL;").methods.single { it.name == "run" } to false,
-            // 47.9.3's LY/ARunnableS98S0100000_33_I1 run$34 (AccountAfterSwitchAccountHook), now a class of its own.
-            classes.getValue("LX/1JZI;").methods.single { it.name == "run" } to true,
-            // 48.2.1's LY/ARunnableS65S0200000_36_I1; LIZ$13.
-            classes.getValue("LY/ARunnableS67S0200000_36_I1;").methods.single { it.name == "LIZ\$14" } to true,
+            classes.getValue("LX/1F1m;").methods.single { it.name == "then" } to true,
+            classes.getValue("LX/1APp;").methods.single { it.name == "run" } to false,
+            // 47.9.3's LY/ARunnableS98S0100000_33_I1 run$34 (AccountAfterSwitchAccountHook), a class of its own
+            // on 48.2.3 (LX/1JZI;) and back in a lambda group on 48.3.2.
+            classes.getValue("LY/ARunnableS96S0100000_35_I1;").methods.single { it.name == "run\$14" } to true,
+            // 48.2.1's LY/ARunnableS65S0200000_36_I1; LIZ$13, 48.2.3's LY/ARunnableS67S0200000_36_I1; LIZ$14.
+            classes.getValue("LY/ARunnableS75S0200000_35_I1;").methods.single { it.name == "LIZ\$9" } to true,
         )
         for ((method, success) in callers) {
             val code = method.implementation!!.instructions.toList()
@@ -146,8 +147,8 @@ class DmTranslationAccountHooksTest {
                 }
                 assertEquals(mapOf(call.registerC to 0, call.registerD to 0), loads)
             }
-            if (method.definingClass == "LX/1JZG;") assertTrue(index < code.indexOfFirst {
-                it.getReference<MethodReference>()?.let { continuation -> continuation.definingClass == "LX/1Jb7;" && continuation.name == "LIZIZ" } == true
+            if (method.definingClass == "LX/1F1m;") assertTrue(index < code.indexOfFirst {
+                it.getReference<MethodReference>()?.let { continuation -> continuation.definingClass == "LX/1F1p;" && continuation.name == "LIZIZ" } == true
             })
         }
     }

@@ -354,7 +354,7 @@ class InboxTrayCellsAnchorsTest {
     }
 
     /**
-     * #449: on 48.2.3 the full-screen viewer builds its own pages from the items its model holds,
+     * #449: on 48.3.2 the full-screen viewer builds its own pages from the items its model holds,
      * past the mapping and the model's list, so a story whose circle the tray hid was still a page
      * to swipe to. That page list is found by what it does, the viewer goes to the extension as it
      * starts, and each list it returns goes through the extension's filter the same way. The
@@ -485,7 +485,7 @@ class InboxTrayCellsAnchorsTest {
                 method.reportTrayLiveBind("Hide inbox items")
                 val after = method.implementation!!.instructions.filter { it.opcode != Opcode.NOP }
                 // A bind whose frame is too big for a plain call to name the cell (one of them on
-                // 48.2.3) copies it into a local first, which nothing holds yet at the top.
+                // 48.3.2) copies it into a local first, which nothing holds yet at the top.
                 val call = after.indexOfFirst { it.opcode == Opcode.INVOKE_STATIC }
                 assertTrue("$version: $type's call comes first, after at most one copy", call in 0..1)
                 assertEquals("$version: $type's bind follows untouched",

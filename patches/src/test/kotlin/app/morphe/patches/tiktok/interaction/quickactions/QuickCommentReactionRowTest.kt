@@ -65,7 +65,7 @@ class QuickCommentReactionRowTest {
 
     @Test
     fun `each declared build hides the row after TikTok's own writes and keeps TikTok's registers`() {
-        // 48.2.3 sets the row VISIBLE from the const 0 it later hands to Qu(Z) as false, so the old
+        // 48.3.2 sets the row VISIBLE from the const 0 it later hands to Qu(Z) as false, so the old
         // (I)I swap of that value left an int where ART wants a boolean and failed the whole class.
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())

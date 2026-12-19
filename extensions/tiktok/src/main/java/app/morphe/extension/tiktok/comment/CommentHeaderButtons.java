@@ -66,21 +66,21 @@ public final class CommentHeaderButtons {
      * and the expand chevron, which DefaultCommentPageContainerFragment shows only to accounts in
      * the {@code comment_panel_full_page} experiment.
      */
-    static final String CLOSE_BUTTON_ID = "48.2.3:ddr";
-    static final String EXPAND_BUTTON_ID = "48.2.3:jgq";
+    static final String CLOSE_BUTTON_ID = "48.3.2:dk7";
+    static final String EXPAND_BUTTON_ID = "48.3.2:jjk";
     /**
      * The newer top bar's two banner holders in the comment column, both of the 47.9.3 comment
      * panel layout and kept as ViewGroups by CommentPageActionBarAssem: the top bar's own and the
      * one the suggested search lands in.
      */
-    static final String TOP_BAR_HOLDER_ID = "48.2.3:g7l";
-    static final String SUGGESTION_HOLDER_ID = "48.2.3:g9o";
+    static final String TOP_BAR_HOLDER_ID = "48.3.2:gc3";
+    static final String SUGGESTION_HOLDER_ID = "48.3.2:ge6";
     /**
      * The comment filter icon at the end of the bar's title row (48.2.3's a4s layout). The expand
      * button's row has one with the same id, but CommentPageActionBarAssem looks the id up from
      * the bar (or the fragment's root, which reaches the bar first) and shows the title row's.
      */
-    static final String FILTER_ICON_ID = "48.2.3:g8v";
+    static final String FILTER_ICON_ID = "48.3.2:gdc";
     /** How many of the bar's ancestors are searched for a button: bar slot, column, container. */
     private static final int DEPTH = 4;
     private static final ResourceIdCache RESOURCE_IDS = new ResourceIdCache();

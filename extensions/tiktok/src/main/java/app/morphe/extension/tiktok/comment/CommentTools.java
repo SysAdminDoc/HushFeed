@@ -245,29 +245,29 @@ public final class CommentTools {
     }
 
     private static final String POLL_HOOK_FAMILY = "comment polls";
-    private static final String[] DISLIKE_BUTTON_IDS = {"48.2.3:lih"};
+    private static final String[] DISLIKE_BUTTON_IDS = {"48.3.2:llh"};
 
     /** One log line for a cell with no thumbs down, not a verdict on the build. */
     private static boolean warnedNoDislikeControl;
-    private static final String[] DISLIKE_ICON_IDS = {"48.2.3:o12"};
+    private static final String[] DISLIKE_ICON_IDS = {"48.3.2:o4j"};
     /**
      * The share arrow in the thumbs down's own box (#667). TikTok shows one of three icons there by
      * alpha: this arrow where the App AB gate comment_share_expose_revamp is 1 or more (and its tap
      * shares), the thumbs down where it's 0, the filled thumbs down on a comment you disliked.
      */
-    private static final String[] SLOT_SHARE_ICON_IDS = {"48.2.3:nwz"};
+    private static final String[] SLOT_SHARE_ICON_IDS = {"48.3.2:o0h"};
     private static final String[] LIKE_COUNT_IDS = {"tv_like_count"};
     /**
      * The box holding the heart and the count beside it (#622). The thumbs down sits in a box of its
      * own beside it, so it stays.
      */
-    private static final String[] LIKE_BUTTON_IDS = {"48.2.3:oqy"};
+    private static final String[] LIKE_BUTTON_IDS = {"48.3.2:oue"};
     /**
      * The frame holding the commenter's picture, in comments and replies alike (#352). The name
      * is placed after it, and the text and the row under it line up with the name, so with the
      * frame gone they all move over to the row's own padding.
      */
-    private static final String[] AVATAR_IDS = {"48.2.3:k43"};
+    private static final String[] AVATAR_IDS = {"48.3.2:k79"};
     /**
      * Faded enough to read as blocked, still readable. At 0.35 the comment text dropped to about
      * 3:1 on the sheet, which is below the floor for text of that size.

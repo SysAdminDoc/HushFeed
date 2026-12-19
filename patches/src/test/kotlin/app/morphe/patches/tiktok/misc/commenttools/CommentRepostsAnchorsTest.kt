@@ -33,8 +33,8 @@ private const val REPOST_VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 
 /**
  * What Repost from a comment's menu (#694) relies on, held to every declared build. The long-press
- * menu's repository builds its Repost row after one check of the comment and its video (48.2.3
- * `LX/1Bhm;->LIZ`), and that check starts with one yes/no (`LX/0BaC;->LIZIZ`) that is either of
+ * menu's repository builds its Repost row after one check of the comment and its video (48.3.2
+ * `LX/0vIz;->LIZ`), and that check starts with one yes/no (`LX/0Bds;->LIZIZ`) that is either of
  * two experiment answers: `tt_comment_repost` at 1, or `tt_comment_repost_interaction` at 1. Both
  * keys are read through the App AB int getter into a lazy holder (AppAbTwinFixturesTest holds the
  * getter to a hooked class), so answering 1 there for both is what offers the row.

@@ -186,7 +186,7 @@ internal object InboxStoryListFingerprint : Fingerprint(
 )
 
 /**
- * The full-screen story viewer's own page list (#449). On 48.2.3 it builds its pages from the
+ * The full-screen story viewer's own page list (#449). On 48.3.2 it builds its pages from the
  * items its model holds by itself for most of the ways it opens, past both hooks above, so a
  * story whose circle the tray hid was still a page to swipe to. It's the viewer's one method that
  * answers a list from nothing and reads the model's items, whatever TikTok names it.

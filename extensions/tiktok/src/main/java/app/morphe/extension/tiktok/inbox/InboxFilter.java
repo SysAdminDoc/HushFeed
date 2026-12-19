@@ -52,45 +52,45 @@ import java.util.WeakHashMap;
  * content, which keeps recycled views correct: a hidden row that gets reused for
  * something else is shown again on the next pass.
  *
- * Resource ids are TikTok 48.2.3's, the declared target. The list, its rows and the header were
- * read off the S22's live Inbox on 2026-12-15 (#679); the "Say hi to" row and the suggested
+ * Resource ids are TikTok 48.3.2's, the declared target. The list, its rows and the header were
+ * read off the S22's live 48.2.3 Inbox on 2026-12-15 (#679) and followed into 48.3.2's layouts; the "Say hi to" row and the suggested
  * accounts names are the views their classes and layouts load in the dex. No older build's name
  * is kept as a fallback: TikTok hands the same short names out again on every build, and an older
  * build's name is some other view on this one. Three moves took the header bar for the list
  * (47.4.3's l92, 48.2.1's mmp, 48.2.3's mmn), and every pass then walked the header's controls as
  * rows and showed Add people again right after hiding it.
  * <pre>
- *   q40        bottom navigation, the Inbox tab (looked up by FeedVisibility)
- *   mku        the Inbox RecyclerView, under mkv (mmn beside them is the header bar)
- *   wfw        a system notice row, with its title in dcz
- *   xkk        the root of a chat row: a single chat, a group chat or the message requests row
+ *   q7b        bottom navigation, the Inbox tab (looked up by FeedVisibility)
+ *   mod        the Inbox RecyclerView, under moe (mq7 beside them is the header bar)
+ *   wk3        a system notice row, with its title in dje
+ *   xow        the root of a chat row: a single chat, a group chat or the message requests row
  *   tv_request_unread_count  the request count, which only the message requests row has
- *   q34        the root of a "Say hi to" row, an account suggested with Follow and a wave
+ *   q6f        the root of a "Say hi to" row, an account suggested with Follow and a wave
  *   user_name  the title of a chat row or a "Say hi to" row
- *   yad        a title inside the horizontal stories tray
- *   rjo        the suggested accounts section header, holding vk2
- *   vk2        the suggested accounts section title
- *   hix        remove an account from suggested accounts
- *   h0t        header, add people
- *   m7j        header, search
- *   mkw        header, activity status
+ *   yer        a title inside the horizontal stories tray
+ *   rmz        the suggested accounts section header, holding voa
+ *   voa        the suggested accounts section title
+ *   hn6        remove an account from suggested accounts
+ *   h5i        header, add people
+ *   m__        header, search
+ *   mof        header, activity status
  * </pre>
  */
 public final class InboxFilter {
-    private static final String[] LIST_IDS = {"48.2.3:mku"};
-    private static final String[] SYSTEM_ROW_IDS = {"48.2.3:wfw"};
-    private static final String[] CHAT_ROW_IDS = {"48.2.3:xkk"};
+    private static final String[] LIST_IDS = {"48.3.2:mod"};
+    private static final String[] SYSTEM_ROW_IDS = {"48.3.2:wk3"};
+    private static final String[] CHAT_ROW_IDS = {"48.3.2:xow"};
     private static final String[] MESSAGE_REQUESTS_IDS = {"tv_request_unread_count"};
-    private static final String[] SAY_HI_ROW_IDS = {"48.2.3:q34"};
-    private static final String[] SYSTEM_ROW_TITLE_IDS = {"48.2.3:dcz"};
+    private static final String[] SAY_HI_ROW_IDS = {"48.3.2:q6f"};
+    private static final String[] SYSTEM_ROW_TITLE_IDS = {"48.3.2:dje"};
     private static final String[] USER_ROW_TITLE_IDS = {"user_name"};
-    private static final String[] STORIES_TITLE_IDS = {"48.2.3:yad"};
-    private static final String[] SUGGESTED_HEADER_IDS = {"48.2.3:rjo"};
-    private static final String[] SUGGESTED_TITLE_IDS = {"48.2.3:vk2"};
-    private static final String[] SUGGESTED_REMOVE_IDS = {"48.2.3:hix"};
-    private static final String[] HEADER_ADD_PEOPLE_IDS = {"48.2.3:h0t"};
-    private static final String[] HEADER_SEARCH_IDS = {"48.2.3:m7j"};
-    private static final String[] HEADER_ACTIVITY_STATUS_IDS = {"48.2.3:mkw"};
+    private static final String[] STORIES_TITLE_IDS = {"48.3.2:yer"};
+    private static final String[] SUGGESTED_HEADER_IDS = {"48.3.2:rmz"};
+    private static final String[] SUGGESTED_TITLE_IDS = {"48.3.2:voa"};
+    private static final String[] SUGGESTED_REMOVE_IDS = {"48.3.2:hn6"};
+    private static final String[] HEADER_ADD_PEOPLE_IDS = {"48.3.2:h5i"};
+    private static final String[] HEADER_SEARCH_IDS = {"48.3.2:m__"};
+    private static final String[] HEADER_ACTIVITY_STATUS_IDS = {"48.3.2:mof"};
 
     /** One dismissal at a time, so bulk clearing does not hammer TikTok's API. */
     private static final long DISMISS_INTERVAL_MS = 300L;
@@ -442,7 +442,7 @@ public final class InboxFilter {
 
     /**
      * Called at the top of the full-screen story viewer's own page list, with the viewer (#449).
-     * On 48.2.3 it builds its pages from its model's items itself for most of the ways it opens,
+     * On 48.3.2 it builds its pages from its model's items itself for most of the ways it opens,
      * past {@link #dropStoryPage} and {@link #onStoryListRead}, so a story whose circle the tray
      * hid was still a page to swipe to. Every tray item the model holds is asked here, the ones
      * never bound on screen too. A viewer opened from a profile or a video holds no tray items,

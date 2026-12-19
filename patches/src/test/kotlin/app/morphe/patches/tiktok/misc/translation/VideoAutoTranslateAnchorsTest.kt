@@ -121,7 +121,7 @@ class VideoAutoTranslateAnchorsTest {
     @Test
     fun `anything else is not the read`() {
         assertFalse("another state getter", read(getter = ImmutableMethodReference(OWNER, "LIZIZ", listOf(), STATE_CLASS)).isMasterTranslationRead(STATE))
-        assertFalse("the getter of another class", read(getter = ImmutableMethodReference("LX/0i0t;", "LJII", listOf(), STATE_CLASS)).isMasterTranslationRead(STATE))
+        assertFalse("the getter of another class", read(getter = ImmutableMethodReference("LX/0Y57;", "LJII", listOf(), STATE_CLASS)).isMasterTranslationRead(STATE))
         assertFalse("another answer", read(answer = "isOff").isMasterTranslationRead(STATE))
         assertFalse("an instance method", read(static = false).isMasterTranslationRead(STATE))
         assertFalse("an int answer", read(returns = "I").isMasterTranslationRead(STATE))
@@ -386,9 +386,9 @@ class VideoAutoTranslateAnchorsTest {
         )
 
     private companion object {
-        const val OWNER = "LX/06lH;"
-        const val STATE_CLASS = "LX/08e2;"
-        const val PUBLISHED = "LX/0DZg;"
+        const val OWNER = "LX/06aD;"
+        const val STATE_CLASS = "LX/08Fq;"
+        const val PUBLISHED = "LX/0D1D;"
 
         /** The captions' Keva service, whose one call to the read decides whether captions translate. */
         const val CAPTION_KEVA_SERVICE = "Lcom/ss/android/ugc/aweme/service/CaptionKevaServiceImpl;"

@@ -46,7 +46,7 @@ import org.robolectric.annotation.Config;
 public class PlayableGameFilterTest {
     private static final String FEED = "FeedItemList:response";
     private static final int PLAYABLE = 260;
-    /** MINIS_ANCHOR's type in TikTok's anchor type enum (48.2.3's LX/0971;, "tt_minis"). */
+    /** MINIS_ANCHOR's type in TikTok's anchor type enum (48.3.2's LX/08v4;, "tt_minis"). */
     private static final int MINIS = 96;
 
     private boolean before;

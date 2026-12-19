@@ -37,7 +37,7 @@ public final class ProfileMenuCells {
     static final String BALANCE = "content_section_cell_balance";
     /**
      * Balance's row in the sheet the same button opens on some accounts: TikTok's own id for it
-     * (SemiPopBalanceProtocol on 48.2.3).
+     * (SemiPopBalanceProtocol on 48.3.2).
      */
     static final String SEMI_POP_BALANCE = "settings_semi_pop_up_balance";
     /**

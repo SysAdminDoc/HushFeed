@@ -48,8 +48,8 @@ public class SeeThroughStatusBarTest {
     public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
         VideoOverlayHider.resolveForTests("view_rootview", CELL_ID);
-        VideoOverlayHider.resolveForTests("48.2.3:ff7", SPACER_ID);
-        VideoOverlayHider.resolveForTests("48.2.3:y2c", BAND_ID);
+        VideoOverlayHider.resolveForTests("48.3.2:fkz", SPACER_ID);
+        VideoOverlayHider.resolveForTests("48.3.2:y6p", BAND_ID);
         VideoOverlayHider.resolveForTests("player_view", PLAYER_ID);
         VideoOverlayHider.resolveForTests("cover", COVER_ID);
     }
@@ -65,8 +65,8 @@ public class SeeThroughStatusBarTest {
         SettingsStatus.videoFitEnabled = false;
         PausedProcess.set(false);
         VideoOverlayHider.resolveForTests("view_rootview", 0);
-        VideoOverlayHider.resolveForTests("48.2.3:ff7", 0);
-        VideoOverlayHider.resolveForTests("48.2.3:y2c", 0);
+        VideoOverlayHider.resolveForTests("48.3.2:fkz", 0);
+        VideoOverlayHider.resolveForTests("48.3.2:y6p", 0);
         VideoOverlayHider.resolveForTests("player_view", 0);
         VideoOverlayHider.resolveForTests("cover", 0);
         Utils.setContext(RuntimeEnvironment.getApplication());

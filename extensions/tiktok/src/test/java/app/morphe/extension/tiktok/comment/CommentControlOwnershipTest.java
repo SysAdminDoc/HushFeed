@@ -47,8 +47,8 @@ public class CommentControlOwnershipTest {
         ShadowToast.reset();
         Object cache = ReflectionHelpers.getStaticField(CommentTools.class, "RESOURCE_IDS");
         Map<String, Integer> ids = ReflectionHelpers.getField(cache, "ids");
-        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.2.3:lih", 0x7f000201);
-        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.2.3:o12", 0x7f000202);
+        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.3.2:llh", 0x7f000201);
+        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.3.2:o4j", 0x7f000202);
         ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":jlk", 0x7f000101);
         ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":m3b", 0x7f000102);
     }
@@ -127,7 +127,7 @@ public class CommentControlOwnershipTest {
     @Test public void theShareArrowInTheThumbsDownsBoxDrawsTheBlockSymbolToo() {
         Map<String, Integer> ids = ReflectionHelpers.getField(
                 ReflectionHelpers.getStaticField(CommentTools.class, "RESOURCE_IDS"), "ids");
-        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.2.3:nwz", 0x7f000203);
+        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.3.2:o0h", 0x7f000203);
         Cell cell = new Cell();
         ImageView arrow = new ImageView(cell.itemView.getContext());
         arrow.setId(0x7f000203);

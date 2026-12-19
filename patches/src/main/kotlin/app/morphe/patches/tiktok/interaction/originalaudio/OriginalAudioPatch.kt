@@ -64,7 +64,7 @@ internal object TranslatedVideoFingerprint : Fingerprint(
 )
 
 /**
- * The player's switch to the sound of a post in another language (X.03re.LJLLL on 48.2.3, which
+ * The player's switch to the sound of a post in another language (X.04H4.LJLLL on 48.3.2, which
  * logs "switchAudioLanguage"), the third way a dub reaches the player (#463). TikTok dubs some
  * mini dramas on its servers: every dub is an extra audio stream in the post's own video, with
  * no dub track and no dubbed copy, and TikTok switches the playing video to the stream in the
@@ -84,7 +84,7 @@ internal const val PLAY_MODEL = "Lcom/ss/android/ugc/playerkit/simapicommon/mode
 internal const val PLAY_MODEL_LABEL = "awemeToVideoUrlModel"
 
 /**
- * TikTok's converter from a post to the model playing and preloading both start from (X.089F.LJFF
+ * TikTok's converter from a post to the model playing and preloading both start from (X.07rs.LJFF
  * on 48.2.3). A post's line in the diagnostics comes from here (#463).
  */
 internal object PlayModelFingerprint : Fingerprint(
@@ -95,7 +95,7 @@ internal object PlayModelFingerprint : Fingerprint(
 )
 
 /**
- * The same converter with a scene and a language (X.089F.LJI on 48.2.3), which also sets the
+ * The same converter with a scene and a language (X.07rs.LJI on 48.3.2), which also sets the
  * language a dub is picked by and hands the player the post's dub tracks.
  */
 internal object DubbedPlayModelFingerprint : Fingerprint(
@@ -180,7 +180,7 @@ internal const val CLA_COMBINE_SETTINGS = "Lcom/ss/android/ugc/aweme/setting/ser
 private val isStatic: (Method, ClassDef) -> Boolean = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) }
 
 /**
- * Where TikTok stores the viewer's auto dubbing preference on the phone (X.06xG.LJIILIIL on
+ * Where TikTok stores the viewer's auto dubbing preference on the phone (X.06wB.LJIILIIL on
  * 48.2.3), with the state's number (#463).
  */
 internal object AutoDubbingStoreFingerprint : Fingerprint(
@@ -190,14 +190,14 @@ internal object AutoDubbingStoreFingerprint : Fingerprint(
     custom = isStatic,
 )
 
-/** TikTok's read of that preference, as its state (X.06xG.LIZIZ, an enum, on 48.2.3). */
+/** TikTok's read of that preference, as its state (X.06wB.LIZIZ, an enum, on 48.3.2). */
 internal object AutoDubbingStateFingerprint : Fingerprint(
     parameters = listOf(),
     strings = listOf(AUTO_DUBBING_KEY),
     custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType.startsWith("L") },
 )
 
-/** The caption service TikTok's auto dubbing toggle calls (X.077e.LIZ on 48.2.3). */
+/** The caption service TikTok's auto dubbing toggle calls (X.06yA.LIZ on 48.3.2). */
 internal object CaptionKevaServiceFingerprint : Fingerprint(
     returnType = CAPTION_KEVA_SERVICE,
     parameters = listOf(),

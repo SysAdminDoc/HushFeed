@@ -96,6 +96,11 @@ internal const val CHAT_SUBMIT_LOG = "MessageListSubmitListAbilityImpl [IMessage
  * `scrollToPositionWithOffset(0, 0)` on the chat's layout manager. This is the one caller of that
  * decider, and its `p0` is the ability the hook reaches the list through. 47.9.3 had the body
  * inline in the consumer (`LX/0YgJ.accept`), reading the ability from a field.
+ *
+ * <p>48.3.2 answers with a decision object instead of a boolean: `LX/0sGH.LIZIZ(event, list,
+ * state, flag)` in `LJIILLIIL(event)` returns an `LX/0sGI` or null. Null leaves the list alone;
+ * a decision queues the timestamp with the decision's own flag, and the commit that reads it
+ * scrolls the same way.
  */
 internal object ChatScrollDecisionFingerprint : Fingerprint(
     definingClass = SUBMIT_LIST_ABILITY,
@@ -108,14 +113,15 @@ internal object ChatScrollDecisionFingerprint : Fingerprint(
 /** Where the decider's answer is taken, and the registers that hold it and the event. */
 internal data class ChatScrollDecision(val answer: Int, val answerRegister: Int, val eventRegister: Int)
 
+/** A decider answers one of TikTok's own decision classes, never a platform type, or null. */
 private fun MethodReference.isScrollDecider() =
-    returnType == "Z" && parameterTypes.size == 4 &&
+    returnType.startsWith("LX/") && returnType.endsWith(";") && parameterTypes.size == 4 &&
         parameterTypes[1].toString() == "Ljava/util/List;" && parameterTypes[3].toString() == "Z"
 
 /**
- * The single decider call and the `move-result` right after it, or null. The event is the call's
- * first argument after the decider itself. The hook goes right after the `move-result`, which
- * nothing may branch to, or a path landing there would skip it.
+ * The single decider call and the `move-result-object` right after it, or null. The event is the
+ * call's first argument after the decider itself. The hook goes right after the
+ * `move-result-object`, which nothing may branch to, or a path landing there would skip it.
  */
 internal fun Method.chatScrollDecision(): ChatScrollDecision? {
     val instructions = implementation?.instructions?.toList() ?: return null
@@ -128,7 +134,7 @@ internal fun Method.chatScrollDecision(): ChatScrollDecision? {
     val invoke = instructions[call] as FiveRegisterInstruction
     if (invoke.registerCount != 5) return null
     val move = instructions.getOrNull(call + 1) ?: return null
-    if (move.opcode != Opcode.MOVE_RESULT) return null
+    if (move.opcode != Opcode.MOVE_RESULT_OBJECT) return null
     if (isBranchTarget(call + 2)) return null
     return ChatScrollDecision(call + 1, (move as OneRegisterInstruction).registerA, invoke.registerD)
 }
@@ -147,6 +153,8 @@ internal class ChatScrollHook(
     val layoutManager: ImmutableMethodReference,
     /** The decider's event parameter, which every event the extension names implements. */
     val eventType: String,
+    /** The decision class the decider answers, cast back onto the extension's answer. */
+    val decisionType: String,
 )
 
 /** [ability] is the class that holds [method], the list ability itself. */
@@ -164,21 +172,24 @@ internal fun chatScrollHook(patch: String, method: Method, ability: ClassDef): C
     if (maxOf(self, scratch, decision.answerRegister, decision.eventRegister) > 15) {
         throw PatchException("$patch: the scroll decision sits in registers past v15.")
     }
+    val decider = method.implementation!!.instructions.toList()[decision.answer - 1].getReference<MethodReference>()!!
     return ChatScrollHook(
         method,
         decision,
         self,
         scratch,
         ImmutableMethodReference(getter.definingClass, getter.name, emptyList(), getter.returnType),
-        method.implementation!!.instructions.toList()[decision.answer - 1].getReference<MethodReference>()!!
-            .parameterTypes[0].toString(),
+        decider.parameterTypes[0].toString(),
+        decider.returnType,
     )
 }
 
 /**
  * Hands the decider's answer to the extension with the chat's layout manager and the event, and
- * takes the extension's answer in its place. Straight-line, with only a register nothing reads
- * written besides the answer, so TikTok's code after it runs as it always did.
+ * takes the extension's answer in its place: the same decision, or null to leave the list where
+ * it is. The answer is cast back to the decision class before TikTok reads its flag. Straight-line,
+ * with only a register nothing reads written besides the answer, so TikTok's code after it runs as
+ * it always did.
  */
 internal fun MutableMethod.keepChatPlace(hook: ChatScrollHook) {
     val answer = hook.decision.answerRegister
@@ -187,8 +198,13 @@ internal fun MutableMethod.keepChatPlace(hook: ChatScrollHook) {
         """
             invoke-virtual { v${hook.self} }, ${hook.layoutManager}
             move-result-object v${hook.scratch}
-            invoke-static { v$answer, v${hook.scratch}, v${hook.decision.eventRegister} }, $KEEP_CHAT_PLACE->scrollToNewest(ILjava/lang/Object;Ljava/lang/Object;)Z
-            move-result v$answer
+            invoke-static { v$answer, v${hook.scratch}, v${hook.decision.eventRegister} }, $KEEP_CHAT_PLACE_DECISION
+            move-result-object v$answer
+            check-cast v$answer, ${hook.decisionType}
         """,
     )
 }
+
+/** The extension's answer for one decision: TikTok's own, or null to keep the reader's place. */
+internal const val KEEP_CHAT_PLACE_DECISION =
+    "$KEEP_CHAT_PLACE->scrollDecision(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;"

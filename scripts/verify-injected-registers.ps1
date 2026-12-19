@@ -64,8 +64,8 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# The vendor 48.2.3 build main targets, which is the only clean side this comparison means.
-$CleanApkSha256 = 'cd28260148eb0aeba1a6fdc98f5274101932f3e3e934bf138545f4d2556e254d'
+# The vendor 48.3.2 build main targets, which is the only clean side this comparison means.
+$CleanApkSha256 = '685178040a8ae0eff5c4da48e1de05274acd4ab0d8c8f4dfb4b00b91d7b441c0'
 . (Join-Path $PSScriptRoot 'Resolve-Java.ps1')
 . (Join-Path $PSScriptRoot 'device-lease.ps1')
 . (Join-Path $PSScriptRoot 'injected-register-contracts.ps1')
@@ -106,7 +106,7 @@ if (-not $CleanApk -or -not (Test-Path -LiteralPath $CleanApk -PathType Leaf)) {
 # report differences, and the run passes while comparing nothing against a clean baseline.
 $cleanHash = (Get-FileHash -LiteralPath $CleanApk -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($cleanHash -ne $CleanApkSha256) {
-    throw "The clean APK at $CleanApk hashes to $cleanHash, not the vendor 48.2.3 build ($CleanApkSha256)."
+    throw "The clean APK at $CleanApk hashes to $cleanHash, not the vendor 48.3.2 build ($CleanApkSha256)."
 }
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("hushfeed-regs-" + [guid]::NewGuid().ToString('N').Substring(0, 8))

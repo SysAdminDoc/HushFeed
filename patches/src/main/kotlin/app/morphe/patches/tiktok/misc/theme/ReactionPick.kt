@@ -206,7 +206,7 @@ internal fun reactionPickFacts(versionName: String?, like: String, save: String,
         "likeFiles" to paths(likeFiles),
         "saveIcons" to icons(saveFiles),
         "saveFiles" to paths(saveFiles),
-        "followIcons" to accentIcons(versionName).map { "drawable/$it" },
+        "followIcons" to accentIcons(versionName).map { "drawable/${it.name}" },
         "badges" to accentBadges(versionName).map { "drawable/$it" },
     ).joinToString(";") { (key, values) -> key + "=" + values.joinToString(",") }
 }

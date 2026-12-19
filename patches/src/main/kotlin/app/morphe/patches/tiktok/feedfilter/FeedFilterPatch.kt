@@ -698,7 +698,7 @@ val feedFilterPatch = bytecodePatch(
             "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideAskBar()Z",
             "return-void",
         )
-        // 48.2.3 has no roof variant any more, only the trigger above.
+        // 48.3.2 has no roof variant any more, only the trigger above.
         TakoFeedTriggerRoofBindFingerprint.methodOrNull?.guardAtEntry(
             "Feed filter",
             "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideAskBar()Z",

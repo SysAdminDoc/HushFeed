@@ -18,7 +18,7 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 private val reviewedSplashGateInstructionCounts = setOf(
     listOf(4, 4, 30),
     listOf(4, 4),
-    // 48.2.3: the two flag gates read the holder's static booleans (X.0688) straight, without the holder's null check.
+    // 48.3.2: the two flag gates read the holder's static booleans (X.05K3) straight, without the holder's null check.
     listOf(2, 2, 30),
 )
 

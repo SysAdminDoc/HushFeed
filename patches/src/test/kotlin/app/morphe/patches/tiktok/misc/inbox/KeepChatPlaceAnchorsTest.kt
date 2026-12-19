@@ -20,6 +20,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -76,7 +77,13 @@ class KeepChatPlaceAnchorsTest {
         val call = instructions[hook.decision.answer - 1]
         assertEquals("$version: the decider is an interface call", Opcode.INVOKE_INTERFACE, call.opcode)
         val decider = call.getReference<MethodReference>()!!
-        assertEquals("$version: ${decider.definingClass}->${decider.name} answers a boolean", "Z", decider.returnType)
+        assertEquals("$version: ${decider.definingClass}->${decider.name} answers TikTok's decision class", hook.decisionType, decider.returnType)
+        assertEquals("$version: decision returned by the chat list", "LX/0sGI;", decider.returnType)
+        val firstUse = instructions.drop(hook.decision.answer + 1).first {
+            it.reads(hook.decision.answerRegister) || it.writes(hook.decision.answerRegister)
+        }
+        assertEquals("$version: a missing decision skips scrolling", Opcode.IF_EQZ, firstUse.opcode)
+        assertEquals(hook.decision.answerRegister, (firstUse as OneRegisterInstruction).registerA)
         assertEquals("$version: the event is the method's own parameter", native.implementation!!.registerCount - 1, hook.decision.eventRegister)
         assertTrue(
             "$version: nothing before the decider puts anything but the event in its register",
@@ -132,15 +139,15 @@ class KeepChatPlaceAnchorsTest {
 
     @Test
     fun `an event that already answers its name keeps it, and one answering another name stops the patch`() {
-        fun event(vararg methods: Method) = ImmutableClassDef("LX/0fIu;", AccessFlags.PUBLIC.value, "Ljava/lang/Object;",
-            listOf("LX/0M7F;"), null, null, null, methods.toList())
-        val named = chatEventNameMethod(ChatEventName("LX/0fIu;", "OnSendMessageEvent", true))
-        assertEquals(listOf(ChatEventName("LX/0fIu;", "OnSendMessageEvent", false)),
-            chatEventNames(patch, "LX/0M7F;", mapOf("OnSendMessageEvent" to event(named))))
-        assertEquals(listOf(ChatEventName("LX/0fIu;", "OnSendMessageEvent", true)),
-            chatEventNames(patch, "LX/0M7F;", mapOf("OnSendMessageEvent" to event())))
-        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0M7F;", mapOf("OnGetMessageEvent" to event(named))) }
-        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0M7G;", mapOf("OnSendMessageEvent" to event())) }
+        fun event(vararg methods: Method) = ImmutableClassDef("LX/0s3B;", AccessFlags.PUBLIC.value, "Ljava/lang/Object;",
+            listOf("LX/0QUg;"), null, null, null, methods.toList())
+        val named = chatEventNameMethod(ChatEventName("LX/0s3B;", "OnSendMessageEvent", true))
+        assertEquals(listOf(ChatEventName("LX/0s3B;", "OnSendMessageEvent", false)),
+            chatEventNames(patch, "LX/0QUg;", mapOf("OnSendMessageEvent" to event(named))))
+        assertEquals(listOf(ChatEventName("LX/0s3B;", "OnSendMessageEvent", true)),
+            chatEventNames(patch, "LX/0QUg;", mapOf("OnSendMessageEvent" to event())))
+        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0QUg;", mapOf("OnGetMessageEvent" to event(named))) }
+        assertThrows(PatchException::class.java) { chatEventNames(patch, "LX/0QUh;", mapOf("OnSendMessageEvent" to event())) }
     }
 
     private fun checkHook(version: String, native: Method, hook: ChatScrollHook) {
@@ -150,15 +157,19 @@ class KeepChatPlaceAnchorsTest {
         patched.keepChatPlace(hook)
         val after = patched.implementation!!.instructions.toList()
 
-        assertEquals("$version: four instructions added", before.size + 4, after.size)
+        assertEquals("$version: five instructions added", before.size + 5, after.size)
         // The rebuilt method writes its backward gotos as goto/16, the same jump in a wider form.
         fun List<Instruction>.shape() = map { if (it.opcode == Opcode.GOTO_16 || it.opcode == Opcode.GOTO_32) Opcode.GOTO else it.opcode }
         assertEquals("$version: TikTok's code up to the answer", before.take(at).shape(), after.take(at).shape())
-        assertEquals("$version: TikTok's code after the hook", before.drop(at).shape(), after.drop(at + 4).shape())
+        assertEquals("$version: TikTok's code after the hook", before.drop(at).shape(), after.drop(at + 5).shape())
         assertEquals(
-            listOf(Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT),
-            after.subList(at, at + 4).map { it.opcode },
+            listOf(Opcode.INVOKE_VIRTUAL, Opcode.MOVE_RESULT_OBJECT, Opcode.INVOKE_STATIC, Opcode.MOVE_RESULT_OBJECT, Opcode.CHECK_CAST),
+            after.subList(at, at + 5).map { it.opcode },
         )
+        val cast = after[at + 4]
+        assertEquals("$version: the answer is cast back to the decision class", hook.decisionType,
+            cast.getReference<TypeReference>()!!.type)
+        assertEquals(hook.decision.answerRegister, (cast as OneRegisterInstruction).registerA)
         val getter = after[at] as FiveRegisterInstruction
         assertEquals("$version: the layout manager comes off the ability in p0", hook.self, getter.registerC)
         assertEquals(1, getter.registerCount)
@@ -166,7 +177,7 @@ class KeepChatPlaceAnchorsTest {
         assertEquals(hook.layoutManager.toString(), after[at].getReference<MethodReference>().toString())
         assertEquals(hook.scratch, (after[at + 1] as OneRegisterInstruction).registerA)
         val call = after[at + 2] as FiveRegisterInstruction
-        assertEquals("$KEEP_CHAT_PLACE->scrollToNewest(ILjava/lang/Object;Ljava/lang/Object;)Z", after[at + 2].getReference<MethodReference>().toString())
+        assertEquals(KEEP_CHAT_PLACE_DECISION, after[at + 2].getReference<MethodReference>().toString())
         assertEquals(3, call.registerCount)
         assertEquals("$version: TikTok's answer goes in", hook.decision.answerRegister, call.registerC)
         assertEquals("$version: with the layout manager", hook.scratch, call.registerD)
@@ -189,9 +200,17 @@ class KeepChatPlaceAnchorsTest {
         assertNull("the answer isn't taken", accept(decide(), ImmutableInstruction10x(Opcode.NOP), nanoTime(), returnVoid()).chatScrollDecision())
         assertNull("two deciders", accept(decide(), answer(), decide(), answer(), returnVoid()).chatScrollDecision())
         assertNull(
-            "a decider answering an int",
-            accept(decide(ImmutableMethodReference(DECIDER.definingClass, DECIDER.name, DECIDER.parameterTypes, "I")), answer(), returnVoid())
-                .chatScrollDecision(),
+            "a decider answering a boolean, as 48.2.3's did",
+            accept(
+                decide(ImmutableMethodReference(DECIDER.definingClass, DECIDER.name, DECIDER.parameterTypes, "Z")),
+                ImmutableInstruction11x(Opcode.MOVE_RESULT, 0),
+                returnVoid(),
+            ).chatScrollDecision(),
+        )
+        assertNull(
+            "a decider answering a platform type",
+            accept(decide(ImmutableMethodReference(DECIDER.definingClass, DECIDER.name, DECIDER.parameterTypes, "Ljava/lang/Object;")),
+                answer(), returnVoid()).chatScrollDecision(),
         )
         // if-eqz (2 code units) jumps over the decider (3) and its move-result (1) to nanoTime at 6.
         assertNull(
@@ -200,11 +219,11 @@ class KeepChatPlaceAnchorsTest {
         )
     }
 
-    private val DECIDER = ImmutableMethodReference("LX/0M8v;", "LIZ", listOf("LX/0M7F;", "Ljava/util/List;", "LX/0fcQ;", "Z"), "Z")
+    private val DECIDER = ImmutableMethodReference("LX/0sGH;", "LIZIZ", listOf("LX/0QUg;", "Ljava/util/List;", "LX/0LfH;", "Z"), "LX/0sGI;")
 
     private fun decide(reference: MethodReference = DECIDER) = ImmutableInstruction35c(Opcode.INVOKE_INTERFACE, 5, 2, 7, 5, 1, 0, reference)
 
-    private fun answer() = ImmutableInstruction11x(Opcode.MOVE_RESULT, 0)
+    private fun answer() = ImmutableInstruction11x(Opcode.MOVE_RESULT_OBJECT, 0)
 
     private fun nanoTime() = ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0,
         ImmutableMethodReference("Ljava/lang/System;", "nanoTime", listOf(), "J"))
@@ -213,7 +232,7 @@ class KeepChatPlaceAnchorsTest {
 
     /** The ability's list change handler cut down, as 48.0.2 has it: eight registers, the event in p1 (v7). */
     private fun accept(vararg code: Instruction): Method = ImmutableMethod(
-        SUBMIT_LIST_ABILITY, "LJIILL", listOf(ImmutableMethodParameter("LX/0M7F;", null, null)), "V",
+        SUBMIT_LIST_ABILITY, "LJIILL", listOf(ImmutableMethodParameter("LX/0QUg;", null, null)), "V",
         AccessFlags.PUBLIC.value or AccessFlags.FINAL.value, null, null,
         ImmutableMethodImplementation(8, code.toList(), null, null),
     )

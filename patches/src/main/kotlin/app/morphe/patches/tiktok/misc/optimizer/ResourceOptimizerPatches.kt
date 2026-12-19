@@ -285,27 +285,11 @@ private fun StripSummary.report(patchName: String) {
 
 private fun file(path: String, sha256: String) = ResourceFileContract(path, sha256)
 
-private val microblinkFiles = listOf(
-    file("assets/microblink/blinkcard/Model_1118d9d674e23996f70c6416b2bf5a6ce6ef24a6ad2c92f0ddd1e198e5f05305.rtttl", "5175cfccf687db041900edf58775cdda68553977e043941166fc63d26d460298"),
-    file("assets/microblink/blinkcard/Model_349432d66ef2b216155673b634f7d5c47795bed35719b954f726b5f0856740f3.rtttl", "70c2d6e2db5739948f6b25c691454328e64fee3de381b19d4f984d238f201e2c"),
-    file("assets/microblink/blinkcard/Model_3b11c3ffacbbf390b932fb9a7024f1a0016f66281ea8c790f8b5903374ad89c2.rtttl", "baae6d2360a3ce299b13b0750f6f8f21d4eb9961031b1cb6318bb59c29ca2d65"),
-    file("assets/microblink/blinkcard/Model_47a2b4fe3503a673b9119db53c50711a9f9ae9b3ada515a534fdbd8013623d43.rtttl", "f088377e3391855d5ada5ff4001c89fdb6acd29a40f25b346bc988c6e84f4f50"),
-    file("assets/microblink/blinkcard/Model_830c13896f96c1cb6d5cad725f44e6aae470f8672d640d20b3272ed4bb839699.rtttl", "ee18e0f7a9b964eb2fb4dd08abe6f5017f0ae9486f308c9a27d65e81dcc85aa8"),
-    file("assets/microblink/blinkcard/Model_9f6734be0f5c1e4f3c6c621f4a72db8241feaf7c8705dc68a9cc07a7b634ee85.rtttl", "c0d8dca352eef82edbfcb63465f656783e5cdda57b435104c25b1a552ddd6263"),
-    file("assets/microblink/blinkcard/Model_b9263312a9b623d1a3b75b643ccdcbc36aae52c278d721443468147c50e44583.rtttl", "8cd96554162a2b0b7d413d95b3d99da6cfd8e84caa499714f034850f788cbcd7"),
-    file("assets/microblink/blinkcard/Model_cc1fab8df49d9a21de6c7b76ccf0dac40b17fcfb7073cc520eca073cbf8e33e9.rtttl", "61e33f9748bd27c4e2bb88fc677e05a8517b018fbc3d9899b6e9e852a627dcc0"),
-    file("assets/microblink/blinkcard/Model_e946dc0b1d15d7dd6ab8b936593bd77a07a9d8a5fa7a803e531713a6f5d2eab6.rtttl", "5b531081f2d15eda91f1598089281c4a887a4990325eac3f66ffbf23de359e8f"),
-    file("assets/microblink/blinkcard/Model_ee471cb6e7b68287281f761c2b05221043b9b059c6cea9132523ab2981f9a7ca.rtttl", "74174713ad1974152b8a5d92405b91bf84ee515a36f5691f7314a6b4720f352c"),
-    file("assets/microblink/blinkcard/Model_f132d1bd7614b1274fafb8a41ec6c047b84b2a43654ae2da5ddd78a2765601c6.rtttl", "00caf18a73114c05903ddb448afbd1191ff07825a318664fcc82360ce7e9290d"),
-    file("assets/microblink/blinkcard/device_list.json", "7093365bcfc7a97ac57f2aefb23d9be05b0fc707b5aea58305ec76a8abefd670"),
-    file("assets/microblink/blinkcard/device_list_mb.json", "07b3a400c1246e09de51fc15c57308d5ff0feeb09ae2bbfa3511fdd4afe06aed"),
-)
-
 // One reviewed path set per strip for the declared build, read off its universal APK and its
 // split bundle. The log monitor, camera and relay libraries are rebuilt from one TikTok build to
 // the next, so a strip refuses any other build's files ("no reviewed path set matched"), and a
-// build the bundle moves to needs its own sets read off its fixtures. The Microblink files and the
-// C2PA debug libraries have been byte-identical on every build read so far, and 47.4.3 rebuilt the
+// build the bundle moves to needs its own sets read off its fixtures. The Microblink files (through
+// 48.2.3) and the C2PA debug libraries have been byte-identical on every build read so far, and 47.4.3 rebuilt the
 // main C2PA library. 47.5.3 kept 47.4.3's C2PA, monitor, editor and speech libraries and rebuilt
 // the arm64 and armeabi-v7a P2P video relay. 47.6.3 kept the editor and speech libraries and
 // rebuilt the main C2PA, log monitor and avmdl relay libraries. 47.7.2 kept the C2PA, monitor,
@@ -318,8 +302,11 @@ private val microblinkFiles = listOf(
 // (read 2026-11-26). 48.0.4's universal APK carries every one of 48.0.2's files byte for byte
 // (read 2026-11-29). 48.1.3 rebuilt the avmdl relay and the LIVE game core and kept the rest
 // (read 2026-12-04). 48.2.1 rebuilt the log monitor and the avmdl relay and kept the rest (read
-// 2026-12-09). 48.2.3 rebuilt the avmdl relay and kept the rest (read 2026-12-13).
-private const val REVIEWED_BUILD = "48.2.3"
+// 2026-12-09). 48.2.3 rebuilt the avmdl relay and kept the rest (read 2026-12-13). 48.3.2 rebuilt
+// the log monitor and the avmdl relay, ships none of the Microblink card scanner's 13 files in the
+// universal APK or the bundle, and kept the rest (read 2026-12-18). The strip still scans
+// assets/microblink, so a build that brings them back matches no set here.
+private const val REVIEWED_BUILD = "48.3.2"
 
 private val c2paArm64Files = listOf(
     file("lib/arm64-v8a/libtt_c2pa_sdk.so", "4b4b8e8435f9d1786b5e54c13690ca7b728bd976abd10c3ccf67a257fcd9b763"),
@@ -331,21 +318,21 @@ private val c2paArmeabiFiles = listOf(
     file("lib/armeabi-v7a/libtt_c2pa_sdk_d.so", "a96af4a99de68503234e3ab658d9702ac436ae1e0650dc5551e4e29a89700b0c"),
 )
 
-// 48.2.1 and 48.2.3 (APKMirror's universal APKs, read 2026-12-09 and 2026-12-13; 47.9.2 to
-// 48.1.3 carried others). The split bundle holds the universal APK's bytes for every file it carries.
+// 48.3.2 (APKMirror's universal APK, read 2026-12-18; 48.2.1 and 48.2.3 shared another pair).
+// The split bundle holds the universal APK's bytes for every file it carries.
 private val monitorFiles = listOf(
-    file("lib/arm64-v8a/libartlog_monitor.so", "e78cd6ee1650ddf039c55d4fbf98774190e9f43fd2efa3a370b54b477cce3730"),
-    file("lib/armeabi-v7a/libartlog_monitor.so", "7bdb5f7fc14334524e589cf0348f2c5b00b32ee394af20b07b5c6e14e02903b6"),
+    file("lib/arm64-v8a/libartlog_monitor.so", "50ebf04ab7a339980d63573f9d7d2282f65111452ec5767844de5589c75447fb"),
+    file("lib/armeabi-v7a/libartlog_monitor.so", "facec47fd0bc606f49d8b09906c7796f1d91525a157a28fa8b3ddbf2cfb00184"),
 )
 
-// APKMirror also sells TikTok as a split bundle (tiktok-48-2-3, "arm64-v8a + armeabi-v7a",
-// 120-640dpi, read on 2026-12-13, base.apk and 84 feature splits where 48.2.1's had 7). Morphe
+// APKMirror also sells TikTok as a split bundle (tiktok-48-3-2, "arm64-v8a + armeabi-v7a",
+// 120-640dpi, read on 2026-12-18, base.apk and 45 feature splits where 48.2.3's had 84). Morphe
 // Manager and the desktop CLI merge every split in one, and every file the merged APK shares with
-// the universal APK is byte-identical. 48.2.3's bundle carries the arm64 copies and the Microblink
-// card scanner models again (48.2.1's left out every copy, both ABIs), and leaves out only the
-// armeabi-v7a copies of the effect and editor libraries, the C2PA debug library, the speech epg
-// and spg libraries and the P2P relay. Each bundle profile is the universal APK's profile less
-// those files. It keeps 25 languages.
+// the universal APK is byte-identical. 48.3.2's bundle leaves out both ABIs' effect and editor
+// plugins and C2PA debug library, the arm64 avmdl relay, and the armeabi-v7a copies of the speech
+// epg and spg libraries and of every P2P relay library (48.2.3's kept the arm64 plugins, debug
+// library and relay). Each bundle profile is the universal APK's profile less those files, and the
+// plugins' is empty. It keeps 25 languages.
 
 /**
  * [profile] without [absent], every one of which it must list: its build's split bundle. A bundle
@@ -361,13 +348,14 @@ private fun bundleOf(profile: ResourceProfile, vararg absent: String): ResourceP
 
 private val coreAssets = ResourceProfile(
     "TikTok $REVIEWED_BUILD",
-    microblinkFiles + c2paArm64Files + c2paArmeabiFiles + monitorFiles,
+    c2paArm64Files + c2paArmeabiFiles + monitorFiles,
 )
 
 internal val coreAssetProfiles = listOf(
     coreAssets,
     bundleOf(
         coreAssets,
+        "lib/arm64-v8a/libtt_c2pa_sdk_d.so",
         "lib/armeabi-v7a/libtt_c2pa_sdk_d.so",
     ),
 )
@@ -390,6 +378,8 @@ internal val studioAssetProfiles = listOf(
     studioAssets,
     bundleOf(
         studioAssets,
+        "lib/arm64-v8a/libeffect_plugin.so",
+        "lib/arm64-v8a/libttvesdk_plugin.so",
         "lib/armeabi-v7a/libeffect_plugin.so",
         "lib/armeabi-v7a/libttvesdk_plugin.so",
     ),
@@ -408,9 +398,9 @@ internal val liveAssetProfiles = listOf(
 private val p2pRelay = ResourceProfile(
     "TikTok $REVIEWED_BUILD",
     listOf(
-        file("lib/arm64-v8a/libavmdlp2pv2.so", "69ad407facff59ab9d5bb546aeda0c16022a882ab1053b8a9df2cd28563fcb82"),
+        file("lib/arm64-v8a/libavmdlp2pv2.so", "c3f44a4406630a3dda78f5a56228e7ef6a9bbf94dbbbbe472b01c5e5a914a5c6"),
         file("lib/arm64-v8a/libp2plivevdp.so", "ed35b032fac7c169860d3f37bc3be1933df9bddc8ac6785413f9608945946337"),
-        file("lib/armeabi-v7a/libavmdlp2pv2.so", "c48c207138695c2af28a706e6b6fdf908d348b0f4b00c28f00d57cd15303f094"),
+        file("lib/armeabi-v7a/libavmdlp2pv2.so", "c0079b9169ed01cfff475b5f1026bc8f309ff818d2cb848676e035b4a21c3503"),
         file("lib/armeabi-v7a/libp2plivevdp.so", "dd8a626f8b0efe36a883096923bed56ecb457e9408b26262c844442901dc1d09"),
         // The LIVE relay's own base and NAT punch libraries (#70). Only libp2plivevdp needs
         // libbase_live, and nothing links libpunch. libbase_live is also df_live_p2p's load probe,
@@ -427,6 +417,7 @@ internal val p2pRelayProfiles = listOf(
     p2pRelay,
     bundleOf(
         p2pRelay,
+        "lib/arm64-v8a/libavmdlp2pv2.so",
         "lib/armeabi-v7a/libavmdlp2pv2.so",
         "lib/armeabi-v7a/libp2plivevdp.so",
         "lib/armeabi-v7a/libbase_live.so",
@@ -467,7 +458,7 @@ internal val languageInventories = listOf(
             "ru", "sk", "sl", "sq", "sv", "sw", "ta", "te", "th", "tr", "uk", "ur", "uz", "vi", "zh", "zu",
         ),
         pathManifestSha256 = "38f412319f00a31a025e03095ea9bf4266b412c2322d2a6b0b4a031a073b0c08",
-        contentManifestSha256 = setOf("a1b427d1599ca1f4248bcdfdd8a4770ee675682800e977eb4aecef55e9c2617b"),
+        contentManifestSha256 = setOf("a0694160deff9f537a4d8bb5cd2e47f3fb79bd372b2c68455071d7da3bc386b5"),
     ),
     // The split bundle: 25 language directories and 102 files. 48.0.2 drops the Hebrew split
     // (he and iw) again, which 47.8.3 and 47.9.3 had and 47.9.1 and 47.9.2 lacked.
@@ -477,6 +468,6 @@ internal val languageInventories = listOf(
             "ja", "ko", "ms", "nl", "pl", "pt", "ru", "sv", "th", "tr", "uk", "vi", "zh",
         ),
         pathManifestSha256 = "33aad0753feebf540e226b415eecfc59323d40f7b52dfc70a06bd278e7acc9a6",
-        contentManifestSha256 = setOf("6ba0a0c04d6099a37fa8da283716c777462c303e5699c77924aab3fc75fa396f"),
+        contentManifestSha256 = setOf("fc1053baf1a49d48ee474e75826d302506305a58f2d99f1cb0e3ea18ec76df37"),
     ),
 )

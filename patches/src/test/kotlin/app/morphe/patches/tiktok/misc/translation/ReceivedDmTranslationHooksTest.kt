@@ -86,7 +86,7 @@ class ReceivedDmTranslationHooksTest {
     }
 
     private fun menu(owner: String = RECEIVED_MENU, registers: Int = 14, result: String = "return-object v0", prefix: String = "") =
-        method(owner, RECEIVED_MENU_BUILD, listOf("LX/0Eoa;"), "Ljava/util/List;", registers, """
+        method(owner, RECEIVED_MENU_BUILD, listOf("LX/0Do9;"), "Ljava/util/List;", registers, """
             if-eqz p1, :empty
             $prefix
             $nativeMenu
@@ -96,8 +96,8 @@ class ReceivedDmTranslationHooksTest {
             return-object v0
         """)
 
-    private fun bind(overwrite: String = "") = method(RECEIVED_ASSEM, RECEIVED_BIND, listOf("LX/0MBm;", "Z"), "V", 40, """
-        invoke-virtual/range {p0 .. p0}, $RECEIVED_ASSEM->hr()LX/0Ldz;
+    private fun bind(overwrite: String = "") = method(RECEIVED_ASSEM, RECEIVED_BIND, listOf("LX/0t0N;", "Z"), "V", 40, """
+        invoke-virtual/range {p0 .. p0}, $RECEIVED_ASSEM->hr()LX/0szX;
         move-result-object v0
         if-nez v0, :ready
         return-void
@@ -117,7 +117,7 @@ class ReceivedDmTranslationHooksTest {
 
     private companion object {
         const val nativeMenu = """
-            invoke-static/range {v2 .. v11}, LX/0fuF;->LIZ(LX/0Eoa;LX/0vHB;Landroid/content/Context;Landroidx/fragment/app/FragmentManager;Lcom/ss/android/ugc/aweme/im/sdk/chat/feature/IMMessageListTranslationViewModel;ZLjava/lang/String;Lcom/ss/android/ugc/aweme/im/messagelist/api/select/IMSelectTextAbility;LX/0fuJ;Ljava/lang/CharSequence;)Ljava/util/List;
+            invoke-static/range {v2 .. v11}, LX/0sy2;->LIZ(LX/0Do9;LX/0t0g;Landroid/content/Context;Landroidx/fragment/app/FragmentManager;Lcom/ss/android/ugc/aweme/im/sdk/chat/feature/IMMessageListTranslationViewModel;ZLjava/lang/String;Lcom/ss/android/ugc/aweme/im/messagelist/api/select/IMSelectTextAbility;LX/0sy6;Ljava/lang/CharSequence;)Ljava/util/List;
             move-result-object v0
         """
     }

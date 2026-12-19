@@ -141,7 +141,7 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out suggested stories in the story viewer on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
-        // The viewer's own page list, which builds its pages past both of those on 48.2.3 (#449),
+        // The viewer's own page list, which builds its pages past both of those on 48.3.2 (#449),
         // held by InboxTrayCellsAnchorsTest as well.
         val storyViewerPages = try {
             StoryViewerPagesFingerprint.method

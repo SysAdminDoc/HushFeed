@@ -62,11 +62,11 @@ class SoundSeekbarAnchorsTest {
             if (Fixtures.versionOf(apk) == "47.4.3") {
                 assertEquals("ir", members.coverViewModel)
                 assertEquals("i33", members.playerGetter)
-                assertEquals("LX/0CWK;", members.player)
+                assertEquals("LX/0BpG;", members.player)
                 assertEquals("LJ", members.position)
                 assertEquals("S2", members.duration)
                 assertEquals("Ig", members.seek)
-                assertEquals("LX/1B5J;", members.seekCallback)
+                assertEquals("LX/138O;", members.seekCallback)
                 assertEquals("LLJJLIIIJLLLLLLLZ", members.sound)
                 assertEquals("Lkotlin/jvm/internal/AwS25S0001000_26_I1;", members.playTime)
                 assertEquals(1, members.playTimeSelector)

@@ -94,7 +94,7 @@ internal fun MutableMethod.hideAddBio(show: AddBioShow) = addInstruction(
 
 /**
  * The header component that shows "+ Add college" under the bio on your own profile (#647). Its
- * real name is kept on 48.2.3.
+ * real name is kept on 48.3.2.
  */
 internal const val PROFILE_ADD_SCHOOL_COMPONENT =
     "Lcom/ss/android/ugc/profile/platform/business/header/business/bio/business/school/ProfileHeaderAddSchoolComponent;"

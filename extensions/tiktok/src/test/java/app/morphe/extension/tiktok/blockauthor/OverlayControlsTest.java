@@ -801,7 +801,7 @@ public class OverlayControlsTest {
         Method resolve = app.morphe.extension.tiktok.feed.VideoOverlayHider.class
                 .getDeclaredMethod("resolveForTests", String.class, int.class);
         resolve.setAccessible(true);
-        resolve.invoke(null, "48.2.3:mxp", columnId);
+        resolve.invoke(null, "48.3.2:n1g", columnId);
         try {
             FrameLayout column = new FrameLayout(root.getContext());
             column.setId(columnId);
@@ -853,7 +853,7 @@ public class OverlayControlsTest {
                     ShadowToast.getTextOfLatestToast());
             dragging.setBoolean(null, false);
         } finally {
-            resolve.invoke(null, "48.2.3:mxp", 0);
+            resolve.invoke(null, "48.3.2:n1g", 0);
         }
     }
 

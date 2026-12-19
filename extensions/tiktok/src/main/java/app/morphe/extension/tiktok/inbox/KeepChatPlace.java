@@ -23,7 +23,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *
  * <p>Every change to a chat's message list goes through one consumer in TikTok's message list
  * ability. It hands the event behind the change to a decider, which answers whether the list
- * should move to the newest message once the change is drawn. A yes queues TikTok's
+ * should move to the newest message once the change is drawn (a decision object or null on
+ * 48.3.2). A yes queues TikTok's
  * {@code scrollToPositionWithOffset(0, 0)} for the next list commit. Two of those yeses move a
  * reader who never asked to go anywhere:
  *
@@ -35,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *       message you were answering.</li>
  * </ul>
  *
- * <p>The patch hands each yes to {@link #scrollToNewest} with the list's layout manager and the
+ * <p>The patch hands each answer to {@link #scrollDecision} with the list's layout manager and the
  * event. While the switch is on and the newest message is off screen, the list stays where it
  * is, except for the two moves a person asks for: a plain message they send, and a page TikTok
  * loads because they tapped the down arrow (TikTok only moves to an incoming page for that tap
@@ -60,11 +61,22 @@ public final class KeepChatPlace {
     }
 
     /**
+     * The decider's answer once the reader's place is weighed: TikTok's own decision, or null to
+     * leave the list where it is. {@code decision} is what TikTok's decider answered, null for
+     * no move, {@code layoutManager} the chat list's layout manager and {@code event} the
+     * change's event. Since 48.3.2 the decider answers a decision object rather than a boolean.
+     */
+    @Nullable
+    public static Object scrollDecision(@Nullable Object decision, @Nullable Object layoutManager, @Nullable Object event) {
+        return scrollToNewest(decision == null ? 0 : 1, layoutManager, event) ? decision : null;
+    }
+
+    /**
      * Whether the chat moves to its newest message once this change is drawn. {@code tiktok} is
      * the decider's answer (non-zero for yes), {@code layoutManager} the chat list's layout
      * manager and {@code event} the change's event.
      */
-    public static boolean scrollToNewest(int tiktok, @Nullable Object layoutManager, @Nullable Object event) {
+    static boolean scrollToNewest(int tiktok, @Nullable Object layoutManager, @Nullable Object event) {
         if (tiktok == 0) return false;
         try {
             if (!keepPlace()) return true;

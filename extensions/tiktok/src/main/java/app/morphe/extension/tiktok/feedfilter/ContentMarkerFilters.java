@@ -369,7 +369,7 @@ public final class ContentMarkerFilters {
      *
      * <p>Ordinary videos can link one of those games too (#697): a TikTok Minis anchor over the
      * caption, with the game's icon and name, that opens the game. TikTok finds that anchor by
-     * its type, an AnchorCommonStruct whose getType() is MINIS_ANCHOR's 96 (48.2.3's X.12T2
+     * its type, an AnchorCommonStruct whose getType() is MINIS_ANCHOR's 96 (48.3.2's X.11cT
      * LIZJ, the share link builder), so this switch takes those videos as well.
      */
     public static class PlayableGameFilter implements IFilter {

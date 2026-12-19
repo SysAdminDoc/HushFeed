@@ -133,7 +133,7 @@ internal fun messageAvatarHookRegisters(request: Int?, uid: FieldReference?) = i
 
 /**
  * At the top of a load, where nothing jumps: the loader's view, and the request's account or null.
- * A load with no account hands only the view, so it needs one free register (48.2.3's string
+ * A load with no account hands only the view, so it needs one free register (48.3.2's string
  * load in the second loader has just the one).
  */
 internal fun MutableMethod.addMessageAvatarHook(view: Field, request: Int?, uid: FieldReference?) {
@@ -227,7 +227,7 @@ internal fun ClassDef.sharerStateMaker(): Method? = methods.singleOrNull {
     it.name == "paramSync2StateAccept" && !AccessFlags.STATIC.isSet(it.accessFlags) && it.implementation != null
 }
 
-/** The view model's sharer getter (48.2.3 `Ma3`): takes nothing and answers its video's sharer through AwemeBizExtKt.getSharer. */
+/** The view model's sharer getter (48.3.2 `Qb3`): takes nothing and answers its video's sharer through AwemeBizExtKt.getSharer. */
 internal fun ClassDef.sharerGetter(): Method? = methods.singleOrNull { method ->
     !AccessFlags.STATIC.isSet(method.accessFlags) && method.parameterTypes.isEmpty() && method.returnType == PROFILE_USER &&
         method.implementation?.instructions?.any { instruction ->

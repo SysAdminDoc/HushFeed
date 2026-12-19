@@ -107,7 +107,7 @@ internal fun hookLocalOtherProfiles(commonInfo: Method) {
         ?: throw PatchException("$OTHER_PROFILES: the picture background bind sets no single SmartImageView.")
     mutableClassDefBy(PROFILE_BACKGROUND_COMPONENT).findMutableMethodOf(backgroundBind).addCoverHook(imageField, commonInfo)
 
-    // On 48.2.3 someone else's profile comes from the server with no profile_background at all,
+    // On 48.2.3 someone else's profile came from the server with no profile_background at all,
     // so TikTok never builds a background there and the bind above never runs. The profile root's
     // slot reader answers one made of the kept cover instead (#599).
     val slotReader = classDefBy(PROFILE_ROOT_COMPONENT).profileSlotReader()
@@ -146,7 +146,7 @@ private const val CLASS = "Ljava/lang/Class;"
 private const val STRING = "Ljava/lang/String;"
 
 /**
- * The profile root's slot reader (`kt` on 48.2.3): handed a slot's name (header, nav_bar,
+ * The profile root's slot reader (`Zt` on 48.3.2): handed a slot's name (header, nav_bar,
  * profile_tab, profile_background) and answering the components the profile has for it. TikTok
  * builds the slot's component only when this answers something.
  */
@@ -186,7 +186,7 @@ internal fun Method.coverSlotSite(): CoverSlotSite? {
 }
 
 /**
- * TikTok's JSON reader for profile data (`X.0L1J` on 48.2.3): the class of the one static
+ * TikTok's JSON reader for profile data (`X.0JBz` on 48.3.2): the class of the one static
  * `(String, Class) -> Object` call ProfileBackgroundComponent's static parser of a background's
  * data makes. The extension reads the cover's background with it, the way the server's is read.
  */

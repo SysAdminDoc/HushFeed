@@ -25,8 +25,8 @@ import org.junit.Test
  * instead. The hook reads the same score first and returns it whole when ExactCounts gives one.
  */
 class SupporterScoreHookTest {
-    private val row = "LX/0Stk;"
-    private val formatter = "LX/0SnE;"
+    private val row = "LX/1086;"
+    private val formatter = "LX/1Jg0;"
 
     // 21 registers as on 48.0.2: Z in v17, J in v18 and v19, the row in v20, past a 4-bit field.
     private val stock = """
@@ -43,7 +43,7 @@ class SupporterScoreHookTest {
         assertNotNull(field)
         assertEquals("$row->LIZIZ:J", "${field!!.definingClass}->${field.name}:${field.type}")
         assertNull("a read handed to another class's formatter isn't the score",
-            scoreText(stock).supporterScoreField("LX/0AjF;"))
+            scoreText(stock).supporterScoreField("LX/0BEI;"))
         assertNull("a long of another type isn't the row's", scoreText("""
             move-object/from16 v0, p3
             iget-wide v1, v0, LX/0Other;->LIZIZ:J
@@ -87,7 +87,7 @@ class SupporterScoreHookTest {
 
     private fun scoreText(body: String) = MutableMethod(
         ImmutableMethod(
-            "LX/0Stw;",
+            "LX/1087;",
             "LIZ",
             listOf(
                 ImmutableMethodParameter("Z", null, null),

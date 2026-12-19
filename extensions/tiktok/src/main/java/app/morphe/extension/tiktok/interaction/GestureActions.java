@@ -77,6 +77,30 @@ public final class GestureActions {
         commentControl(owner).view = new WeakReference<>(view);
     }
 
+    /**
+     * Where TikTok says the cell showing this post opened it from, "homepage_hot" for For You,
+     * or the main feed's when no cell holds it. Not interested sends it as TikTok's does (#731).
+     */
+    public static String enterFromOf(Object aweme) {
+        if (aweme == null) return FEED_ENTER_FROM;
+        String id = Reflect.string(aweme, "getAid", "aid");
+        CommentControl visible = onScreen(id).control;
+        if (visible == null || visible.aweme.get() != aweme) {
+            Map.Entry<Object, CommentControl> bound = boundButton(id, false);
+            visible = bound == null ? null : bound.getValue();
+        }
+        if (visible != null && visible.aweme.get() == aweme) {
+            return android.text.TextUtils.isEmpty(visible.eventType) ? FEED_ENTER_FROM : visible.eventType;
+        }
+        String source = null;
+        for (CommentControl control : COMMENTS.values()) {
+            if (control.aweme.get() != aweme || android.text.TextUtils.isEmpty(control.eventType)) continue;
+            if (source != null && !source.equals(control.eventType)) return FEED_ENTER_FROM;
+            source = control.eventType;
+        }
+        return source == null ? FEED_ENTER_FROM : source;
+    }
+
     public static void bindCommentView(Object owner, Object params) {
         Object aweme = Reflect.property(params, "getAweme", "aweme");
         CommentControl control = commentControl(owner);

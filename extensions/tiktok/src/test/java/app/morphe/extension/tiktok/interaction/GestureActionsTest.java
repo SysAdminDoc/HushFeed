@@ -65,6 +65,24 @@ public class GestureActionsTest {
         }
     }
 
+    /** A cell's binding with the enter_from TikTok gives it. */
+    public static final class FeedParams {
+        public final Clip aweme;
+        public final String mEventType;
+        FeedParams(Clip clip, String from) { aweme = clip; mEventType = from; }
+    }
+
+    /** #731: Not interested names the feed the post's cell was opened from, the main feed with no cell. */
+    @Test public void aPostsFeedIsTheOneItsCellWasOpenedFrom() {
+        Object owner = new Object();
+        Clip followed = new Clip("follow-731");
+        GestureActions.bindCommentView(owner, new FeedParams(followed, "homepage_follow"));
+        assertEquals("homepage_follow", GestureActions.enterFromOf(followed));
+        assertEquals("homepage_hot", GestureActions.enterFromOf(new Clip("unbound-731")));
+        assertEquals("homepage_hot", GestureActions.enterFromOf(null));
+        assertNotNull("the binding's owner stays held to the end", owner);
+    }
+
     /** A press at {@code x} across the screen, which is what decides the seek zone. */
     private static MotionEvent press(float x) {
         return MotionEvent.obtain(0L, 0L, MotionEvent.ACTION_DOWN, x, 10f, 0);
@@ -1483,4 +1501,28 @@ public class GestureActionsTest {
             Settings.DOUBLE_TAP_BOTTOM_RIGHT_ACTION.resetToDefault();
         }
     }
+
+    @Test public void feedbackFollowsTheVisibleCellWhenTwoFeedsShareOnePost() {
+        try (var controller = Robolectric.buildActivity(android.app.Activity.class).setup().visible()) {
+            var activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            activity.setContentView(root);
+            Clip clip = new Clip("both-feeds");
+            Object follow = new Object(), profile = new Object();
+            View first = new View(activity), second = new View(activity);
+            GestureActions.registerCommentView(follow, first);
+            GestureActions.registerCommentView(profile, second);
+            GestureActions.bindCommentView(follow, new FeedParams(clip, "homepage_follow"));
+            GestureActions.bindCommentView(profile, new FeedParams(clip, "others_homepage"));
+            root.addView(first);
+            assertEquals("homepage_follow", GestureActions.enterFromOf(clip));
+            root.removeView(first);
+            root.addView(second);
+            assertEquals("others_homepage", GestureActions.enterFromOf(clip));
+            GestureActions.bindCommentView(profile, new FeedParams(clip, ""));
+            assertEquals("homepage_hot", GestureActions.enterFromOf(clip));
+        }
+    }
+
 }

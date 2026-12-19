@@ -10,6 +10,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.interaction.GestureActions;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.lang.reflect.Modifier;
@@ -49,17 +50,13 @@ public final class NotInterested {
             return;
         }
         Utils.showToastShort(L10n.t("Sending feedback"));
+        // Read here, on the thread that binds the feed's cells.
+        String enterFrom = GestureActions.enterFromOf(video);
         boolean accepted = Utils.runOnBackgroundThread(() -> {
             boolean success = false;
             try {
                 String requestId = Reflect.string(video, "getRequestId", "requestId");
-                Map<String, String> fields = new HashMap<>();
-                String authorId = Reflect.string(video, "getAuthorUid", "authorUid");
-                if (authorId != null) fields.put("author_id", authorId);
-                Object music = Reflect.invoke(video, "getMusic");
-                String musicId = Reflect.string(music, "getMid", "mid");
-                if (musicId != null) fields.put("music_id", musicId);
-                Object call = createCall(id, requestId == null ? "" : requestId, fields);
+                Object call = createCall(id, requestId, requestFields(video, enterFrom));
                 if (call == null) throw new IllegalStateException("Dislike service is unavailable");
                 Method execute = call.getClass().getMethod("execute");
                 execute.setAccessible(true);
@@ -83,6 +80,62 @@ public final class NotInterested {
         if (!accepted) {
             IN_FLIGHT.set(false);
             Utils.showToastShort(L10n.t("Couldn't send the feedback. Try again in a moment."));
+        }
+    }
+
+    /**
+     * The fields TikTok's own Not interested sends beside the video's id (#731, 48.3.2's feed
+     * menu): the creator's id, read from the post's author the way TikTok reads it (Aweme has no
+     * author id of its own, so it went missing), and the feed the post was on, as TikTok numbers
+     * feeds. The sound id and a reason belong to the follow-up call TikTok makes when a reason is
+     * picked afterwards, not to this one.
+     */
+    static Map<String, String> requestFields(Object video, String enterFrom) {
+        Map<String, String> fields = new HashMap<>();
+        String authorId = Reflect.string(Reflect.invoke(video, "getAuthor"), "getUid", "uid");
+        if (authorId == null) authorId = Reflect.string(video, "getAuthorUid", "authorUid");
+        if (authorId != null) fields.put("author_id", authorId);
+        fields.put("channel_id", String.valueOf(channel(enterFrom)));
+        return fields;
+    }
+
+    /**
+     * TikTok's number for the feed a post was opened from, read from 48.3.2's own table; -1 for
+     * a feed it doesn't number, as TikTok sends it.
+     */
+    static int channel(String enterFrom) {
+        if (enterFrom == null) return -1;
+        switch (enterFrom) {
+            case "homepage_hot": return 0;
+            case "homepage_follow": return 1;
+            case "others_homepage":
+            case "personal_homepage": return 3;
+            case "challenge":
+            case "challenge_fresh": return 5;
+            case "single_song":
+            case "single_song_fresh": return 6;
+            case "playlist":
+            case "discovery":
+            case "discovery_category":
+            case "discovery_tab": return 7;
+            case "other_following": return 10;
+            case "homepage_fresh":
+            case "homepage_fresh_feed":
+            case "homepage_nearby": return 21;
+            case "search_result":
+            case "general_search":
+            case "photos": return 23;
+            case "hot_search_video_board": return 24;
+            case "fans":
+            case "other_fans": return 26;
+            case "message": return 27;
+            case "task_activity": return 28;
+            case "homepage_long_video": return 80;
+            case "long_video_detail_page": return 81;
+            case "homepage_friends": return 199;
+            case "homepage_popular": return 200;
+            case "homepage_explore": return 233;
+            default: return -1;
         }
     }
 

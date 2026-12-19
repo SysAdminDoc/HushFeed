@@ -75,6 +75,20 @@ public class FollowResponseShapeTest {
         assertTrue(line, line.contains("outcome=server_accept"));
     }
 
+    @Test public void acceptedBodyOnHttpFailureIsNotAnAcceptedLike() {
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(LIKE),
+                SsResponse.LIZJ("{\"status_code\":0}", new RawResponse(503)));
+        String line = only("like response");
+        assertTrue(line, line.contains("outcome=http_failure"));
+    }
+
+    @Test public void aLikeWithAnUnreadableAnswerStaysUnknown() {
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(LIKE),
+                SsResponse.LIZJ("{}", new RawResponse(200)));
+        String line = only("like response");
+        assertTrue(line, line.contains("outcome=unknown"));
+    }
+
     @Test public void theOlderShapeWithItsOwnGettersIsStillRead() {
         FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(FOLLOW),
                 new FollowProfileReadbackTest.ParsedResponse(new FollowProfileReadbackTest.FollowStatus()));

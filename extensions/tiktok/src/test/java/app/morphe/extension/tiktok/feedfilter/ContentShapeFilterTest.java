@@ -368,6 +368,21 @@ public class ContentShapeFilterTest {
         assertEquals(Arrays.asList("liked", "saved", "plain"), aids(profile));
     }
 
+    @Test public void refreshingLikedKeepsTheReturnedPostWithoutInventingAMissingOne() {
+        Settings.HIDE_SUBSCRIBER_ONLY.save(true);
+        for (int i = 0; i < 2; i++) {
+            FeedItemList fresh = page(new Item("liked").subOnly().liked(), new Item("plain"));
+            FeedItemsFilter.markProfileResponse(fresh);
+            FeedItemsFilter.filterOnRead(fresh);
+            FeedItemsFilter.filterOnRead(fresh);
+            assertEquals(Arrays.asList("liked", "plain"), aids(fresh));
+        }
+        FeedItemList gone = page(new Item("plain"));
+        FeedItemsFilter.markProfileResponse(gone);
+        FeedItemsFilter.filterOnRead(gone);
+        assertEquals(Arrays.asList("plain"), aids(gone));
+    }
+
     @Test
     public void viewRangeFiltersTheFeedResponse() { assertRange(0); }
 

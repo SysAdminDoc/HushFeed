@@ -188,6 +188,9 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         } else if (failed) {
             line.append(article).append(noun).append(" failed at ").append(clock(now))
                     .append(" (HTTP ").append(httpCode).append(')');
+        } else if (!verdict.acceptedStatus()) {
+            line.append(article).append(noun).append(" was unconfirmed at ").append(clock(now))
+                    .append(" (unreadable status)");
         } else {
             line.append("TikTok accepted ").append(article).append(noun).append(" at ").append(clock(now))
                     .append(" (status_code ").append(verdict.statusCode).append(')');
@@ -196,7 +199,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         synchronized (lock) {
             lastLike = line.toString();
             if (refused) likesRefused++;
-            else if (!failed) likesAccepted++;
+            else if (!failed && verdict.acceptedStatus()) likesAccepted++;
         }
     }
 
@@ -208,7 +211,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     void comment(FollowVerdict verdict, String httpCode, boolean refused, boolean riskCheckHidden) {
         long now = System.currentTimeMillis();
         boolean failed = !refused && httpCode != null && httpCode.matches("[0-9]{3}") && httpCode.charAt(0) != '2';
-        boolean unread = !refused && !failed && FollowVerdict.UNKNOWN.equals(verdict.statusCode);
+        boolean unread = !refused && !failed && !verdict.acceptedStatus();
         StringBuilder line = new StringBuilder("comment: ");
         if (refused) {
             line.append("TikTok refused it at ").append(clock(now))
@@ -256,7 +259,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
                   String where, boolean toLastEntered) {
         long now = System.currentTimeMillis();
         boolean failed = !refused && httpCode != null && httpCode.matches("[0-9]{3}") && httpCode.charAt(0) != '2';
-        boolean unread = !refused && !failed && FollowVerdict.UNKNOWN.equals(verdict.statusCode);
+        boolean unread = !refused && !failed && !verdict.acceptedStatus();
         StringBuilder line = new StringBuilder("LIVE chat: ");
         if (refused) {
             line.append("TikTok refused a comment at ").append(clock(now))

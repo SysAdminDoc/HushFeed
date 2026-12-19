@@ -51,6 +51,17 @@ public final class FollowVerdict {
         }
     }
 
+    /** A missing or malformed status is not a zero. Older models can lack an HTTP code. */
+    boolean acceptedStatus() {
+        return statusCode.trim().matches("[-+]?0+(?:\\.0+)?");
+    }
+
+    String outcome(String httpCode) {
+        if (isRefusal()) return "refused";
+        if (httpCode != null && httpCode.matches("[0-9]{3}") && httpCode.charAt(0) != '2') return "http_failure";
+        return acceptedStatus() ? "server_accept" : "unknown";
+    }
+
     public boolean isEmpty() {
         return UNKNOWN.equals(statusCode) && UNKNOWN.equals(statusMsg);
     }

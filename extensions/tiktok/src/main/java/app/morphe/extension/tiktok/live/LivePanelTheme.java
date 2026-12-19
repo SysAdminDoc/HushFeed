@@ -822,15 +822,38 @@ public final class LivePanelTheme {
             drawable.setBounds(0, 0, width, height);
             bounds = drawable.getBounds();
         }
-        Bitmap pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Bitmap pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            try {
+                return drawnPixel(drawable, bounds, pixel, new Canvas(pixel));
+            } finally {
+                pixel.recycle();
+            }
+        }
+        // The layout passes that ask run on the main thread, a few times a frame, so they share one.
+        if (mainPixel == null) {
+            mainPixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            mainCanvas = new Canvas(mainPixel);
+        }
+        return drawnPixel(drawable, bounds, mainPixel, mainCanvas);
+    }
+
+    /** The main thread's pixel for {@link #drawnColor}, made on its first use. */
+    private static Bitmap mainPixel;
+    private static Canvas mainCanvas;
+
+    private static int drawnPixel(Drawable drawable, Rect bounds, Bitmap pixel, Canvas canvas) {
+        pixel.eraseColor(Color.TRANSPARENT);
+        int density = canvas.getDensity();
+        int saved = canvas.save();
         try {
-            Canvas canvas = new Canvas(pixel);
             canvas.translate(-bounds.exactCenterX(), -bounds.exactCenterY());
             drawable.draw(canvas);
-            return pixel.getPixel(0, 0);
         } finally {
-            pixel.recycle();
+            canvas.restoreToCount(saved);
+            if (canvas.getDensity() != density) canvas.setDensity(density);
         }
+        return pixel.getPixel(0, 0);
     }
 
     /**
@@ -943,10 +966,7 @@ public final class LivePanelTheme {
         }
         boolean changed = false;
         boolean dark = false;
-        for (Field field : type.getDeclaredFields()) {
-            if (field.getType() != Paint.class || Modifier.isStatic(field.getModifiers())) {
-                continue;
-            }
+        for (Field field : paintFields(type)) {
             try {
                 field.setAccessible(true);
                 Paint paint = (Paint) field.get(view);
@@ -970,6 +990,27 @@ public final class LivePanelTheme {
             view.invalidate();
         }
         return dark;
+    }
+
+    /**
+     * Each view class's own Paint fields, read once: the fill walk asks for every plain view of a
+     * panel on each layout, and every getDeclaredFields() call copies the class's whole field list.
+     */
+    private static final Map<Class<?>, Field[]> PAINT_FIELDS = new ConcurrentHashMap<>();
+
+    static Field[] paintFields(Class<?> type) {
+        Field[] fields = PAINT_FIELDS.get(type);
+        if (fields == null) {
+            List<Field> paints = new ArrayList<>();
+            for (Field field : type.getDeclaredFields()) {
+                if (field.getType() == Paint.class && !Modifier.isStatic(field.getModifiers())) {
+                    paints.add(field);
+                }
+            }
+            fields = paints.toArray(new Field[0]);
+            PAINT_FIELDS.put(type, fields);
+        }
+        return fields;
     }
 
     /**
@@ -1008,7 +1049,7 @@ public final class LivePanelTheme {
         if (view.getVisibility() != View.VISIBLE || KEEP_LIGHT.containsKey(view) || depth > MAX_TREE_DEPTH) {
             return;
         }
-        if (area != null && !Rect.intersects(area, treeRect(view))) {
+        if (area != null && !meets(area, view)) {
             return;
         }
         Drawable background = view.getBackground();
@@ -1054,6 +1095,26 @@ public final class LivePanelTheme {
      * every view cover every other.
      */
     private static Rect treeRect(View view) {
+        long origin = treeOrigin(view);
+        int x = (int) (origin >> 32);
+        int y = (int) origin;
+        return new Rect(x, y, x + view.getWidth(), y + view.getHeight());
+    }
+
+    /**
+     * Whether the view's {@link #treeRect} meets {@code area}, as {@link Rect#intersects} answers,
+     * without a Rect for each view the ink walk passes.
+     */
+    private static boolean meets(Rect area, View view) {
+        long origin = treeOrigin(view);
+        int x = (int) (origin >> 32);
+        int y = (int) origin;
+        return area.left < x + view.getWidth() && x < area.right
+                && area.top < y + view.getHeight() && y < area.bottom;
+    }
+
+    /** The view's left in its tree in the high half, its top in the low half. */
+    private static long treeOrigin(View view) {
         float left = 0;
         float top = 0;
         View current = view;
@@ -1067,9 +1128,7 @@ public final class LivePanelTheme {
             left -= current.getScrollX();
             top -= current.getScrollY();
         }
-        int x = Math.round(left);
-        int y = Math.round(top);
-        return new Rect(x, y, x + view.getWidth(), y + view.getHeight());
+        return ((long) Math.round(left) << 32) | (Math.round(top) & 0xFFFFFFFFL);
     }
 
     /**

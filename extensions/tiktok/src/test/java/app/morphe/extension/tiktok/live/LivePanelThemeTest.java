@@ -2181,6 +2181,61 @@ public class LivePanelThemeTest {
         return new java.lang.ref.WeakReference<>(panel);
     }
 
+    /** A strip view's own paints are looked up once for its class, and a static one is left out. */
+    @Test public void aStripsPaintFieldsAreReadOncePerClass() {
+        java.lang.reflect.Field[] paints = paintFields(StripView.class);
+        assertEquals(3, paints.length);
+        assertSame("the class's fields were read again", paints, paintFields(StripView.class));
+        assertEquals("a static paint was counted", 0, paintFields(SharedPaintView.class).length);
+    }
+
+    private static java.lang.reflect.Field[] paintFields(Class<?> type) {
+        return ReflectionHelpers.callStaticMethod(LivePanelTheme.class, "paintFields",
+                ClassParameter.from(Class.class, type));
+    }
+
+    static final class SharedPaintView extends View {
+        static final Paint SHARED = new Paint();
+
+        SharedPaintView(Context context) {
+            super(context);
+        }
+    }
+
+    /**
+     * The shape check reads a background's color through one pixel the main thread reuses: each
+     * read starts clear and from the canvas's own origin, whatever the read before it drew or moved.
+     */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void eachShapeReadStartsFromAClearUnmovedPixel() {
+        assertEquals(Color.RED, drawnColor(new ColorDrawable(Color.RED)));
+        assertEquals("the last read's color showed through", Color.TRANSPARENT,
+                drawnColor(new ColorDrawable(Color.TRANSPARENT)));
+        int[] density = new int[1];
+        Drawable moving = new ColorDrawable(Color.TRANSPARENT) {
+            @Override public void draw(android.graphics.Canvas canvas) {
+                density[0] = canvas.getDensity();
+                canvas.setDensity(density[0] + 1);
+                canvas.translate(1000, 1000);
+            }
+        };
+        drawnColor(moving);
+        drawnColor(new ColorDrawable(Color.TRANSPARENT) {
+            @Override public void draw(android.graphics.Canvas canvas) {
+                assertEquals("the last read changed the density", density[0], canvas.getDensity());
+            }
+        });
+        assertEquals("the last read moved the canvas", Color.RED, drawnColor(new ColorDrawable(Color.RED)));
+    }
+
+    private static int drawnColor(Drawable drawable) {
+        Integer color = ReflectionHelpers.callStaticMethod(LivePanelTheme.class, "drawnColor",
+                ClassParameter.from(Drawable.class, drawable), ClassParameter.from(int.class, 10),
+                ClassParameter.from(int.class, 10));
+        assertNotNull(color);
+        return color;
+    }
+
     /**
      * #159 (2026-12-12): the daily ranking stayed white with Dark LIVE panels on, since it was
      * kept on TikTok's light theme for its fixed white sheet. It inflates through its dark overlay

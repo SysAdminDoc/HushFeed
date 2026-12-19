@@ -112,6 +112,11 @@ public final class AppLock {
     /** A new process has been away, which is how a cold start counts. */
     private static boolean away = true;
     private static long leftAt = NEVER;
+    /**
+     * When TikTok went into a picture-in-picture window. That pauses its screen but never stops
+     * it, so a return from it is seen at the resume rather than the start.
+     */
+    private static long pipAt = NEVER;
     private static boolean locked;
     private static Asking asking = Asking.NONE;
     /** The reader closed the prompt. The panel's button asks again; nothing else does. */
@@ -241,6 +246,15 @@ public final class AppLock {
     private static void onResumed(Activity activity) {
         if (!inMainProcess()) return;
         resumed = new WeakReference<>(activity);
+        // Back from the small window to the whole app: the same check as a start after leaving.
+        // Split screen isn't leaving, since TikTok stays on the screen the whole time.
+        if (pipAt != NEVER && !inPictureInPicture(activity)) {
+            long since = pipAt;
+            pipAt = NEVER;
+            if (enabled() && !locked && SystemClock.elapsedRealtime() - since >= timeoutMillis()) {
+                lock(activity);
+            }
+        }
         if (locked) keepCovered(activity);
         showInRecentsAgain(activity);
         syncRecentsScreenshot(activity, enabled());
@@ -267,23 +281,40 @@ public final class AppLock {
     private static void onPaused(Activity activity) {
         if (!inMainProcess()) return;
         if (resumed.get() == activity) resumed = new WeakReference<>(null);
+        // Home from a video or a LIVE that goes on in a small window. The screen stays started,
+        // so the stop that marks TikTok as left never comes while the window is up.
+        if (inPictureInPicture(activity)) onPictureInPictureEntered();
         hideFromRecents(activity);
+    }
+
+    /** Android can report the window only after onPause, without ever stopping the activity. */
+    public static void onPictureInPictureEntered() {
+        if (pipAt == NEVER && inMainProcess() && enabled() && !locked) {
+            pipAt = SystemClock.elapsedRealtime();
+        }
+    }
+
+    private static boolean inPictureInPicture(Activity activity) {
+        return Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode();
     }
 
     private static void onStopped(Activity activity) {
         if (!inMainProcess()) return;
         STARTED.remove(activity);
         // A rotation stops the screen and starts its replacement, and the confirm screen stops
-        // TikTok while it asks. Neither is TikTok being left.
+        // TikTok while it asks. Neither is TikTok being left. Asking only happens while locked,
+        // and the cover stays up through a return, so a Home press then needs nothing here.
         if (!STARTED.isEmpty() || activity.isChangingConfigurations() || asking != Asking.NONE) return;
         away = true;
-        leftAt = SystemClock.elapsedRealtime();
+        // Closing the small window ends a time away that began when it opened.
+        leftAt = pipAt != NEVER ? pipAt : SystemClock.elapsedRealtime();
+        pipAt = NEVER;
         declined = false;
         systemCancels = 0;
     }
 
     private static void lock(Activity activity) {
-        if (!deviceSecure(activity)) {
+        if (noScreenLock(activity)) {
             tellNoScreenLock();
             return;
         }
@@ -317,7 +348,7 @@ public final class AppLock {
     static void ask(Activity activity) {
         MAIN.removeCallbacks(ASK);
         if (!locked || asking != Asking.NONE || activity == null || activity.isFinishing()) return;
-        if (!deviceSecure(activity)) {
+        if (noScreenLock(activity)) {
             letInWithoutScreenLock();
             return;
         }
@@ -343,15 +374,21 @@ public final class AppLock {
     }
 
     private static void askForCredential(Activity activity) {
-        KeyguardManager keyguard = (KeyguardManager) activity.getSystemService(Context.KEYGUARD_SERVICE);
-        String title = L10n.t(activity, "Unlock TikTok");
-        Intent intent = keyguard == null ? null : keyguard.createConfirmDeviceCredentialIntent(title, null);
-        if (intent == null) {
-            letInWithoutScreenLock();
+        Intent intent;
+        try {
+            KeyguardManager keyguard = (KeyguardManager) activity.getSystemService(Context.KEYGUARD_SERVICE);
+            intent = keyguard == null ? null
+                    : keyguard.createConfirmDeviceCredentialIntent(L10n.t(activity, "Unlock TikTok"), null);
+        } catch (RuntimeException unavailable) {
+            Logger.printInfo(() -> "App lock couldn't request confirmation: " + unavailable);
+            couldNotAsk(activity);
             return;
         }
         FragmentManager fragments = activity.getFragmentManager();
-        if (fragments == null || fragments.isDestroyed()) return;
+        if (intent == null || fragments == null || fragments.isDestroyed()) {
+            couldNotAsk(activity);
+            return;
+        }
         asking = Asking.CREDENTIAL;
         CredentialRequest request = new CredentialRequest();
         Bundle arguments = new Bundle();
@@ -390,7 +427,7 @@ public final class AppLock {
                 }
                 return;
             case BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL:
-                letInWithoutScreenLock();
+                couldNotAsk(activity);
                 return;
             case BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE:
             case BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT:
@@ -416,15 +453,35 @@ public final class AppLock {
         tellNoScreenLock();
     }
 
+    /**
+     * Neither the prompt nor the confirm screen could ask. Only a phone with no screen lock is
+     * let in for that; any other failure keeps the cover up, and its Unlock button asks again.
+     */
+    static void couldNotAsk(Context context) {
+        asking = Asking.NONE;
+        Context asker = context != null ? context : Utils.getContext();
+        if (asker != null && noScreenLock(asker)) {
+            letInWithoutScreenLock();
+            return;
+        }
+        declined = true;
+        Utils.showToastLong(L10n.t("Screen lock didn't open. Tap Unlock to try again."));
+    }
+
     private static void tellNoScreenLock() {
         if (toldNoScreenLock) return;
         toldNoScreenLock = true;
         Utils.showToastLong(L10n.t("TikTok can't lock without a phone screen lock"));
     }
 
-    private static boolean deviceSecure(Context context) {
-        KeyguardManager keyguard = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
-        return keyguard != null && keyguard.isDeviceSecure();
+    private static boolean noScreenLock(Context context) {
+        try {
+            KeyguardManager keyguard = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+            return keyguard != null && !keyguard.isDeviceSecure();
+        } catch (RuntimeException unavailable) {
+            Logger.printInfo(() -> "App lock couldn't check the phone's screen lock: " + unavailable);
+            return false;
+        }
     }
 
     /** Kept apart so no API 28 type is loaded on an older phone. */
@@ -486,9 +543,11 @@ public final class AppLock {
                 if (intent == null) throw new IllegalStateException("no confirm intent");
                 startActivityForResult(intent, REQUEST);
             } catch (RuntimeException unavailable) {
+                Activity owner = getActivity();
                 leave();
                 Logger.printInfo(() -> "App lock has no confirm screen to ask with: " + unavailable);
-                guard(AppLock::letInWithoutScreenLock);
+                // Lets in only a phone with no screen lock. Anything else keeps TikTok covered.
+                guard(() -> couldNotAsk(owner));
             }
         }
 
@@ -904,6 +963,7 @@ public final class AppLock {
         resumed = new WeakReference<>(null);
         away = true;
         leftAt = NEVER;
+        pipAt = NEVER;
         locked = false;
         asking = Asking.NONE;
         declined = false;

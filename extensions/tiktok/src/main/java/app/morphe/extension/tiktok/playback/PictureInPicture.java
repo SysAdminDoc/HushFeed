@@ -41,6 +41,7 @@ import app.morphe.extension.tiktok.download.PlayerLayers;
 import app.morphe.extension.tiktok.feedfilter.LiveFilter;
 import app.morphe.extension.tiktok.live.LivePipRecord;
 import app.morphe.extension.tiktok.live.LiveWindowMenuActivity;
+import app.morphe.extension.tiktok.privacy.AppLock;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -522,6 +523,7 @@ public final class PictureInPicture {
     public static void onModeChanged(Activity activity, boolean inWindow) {
         if (Build.VERSION.SDK_INT < 26) return;
         try {
+            if (activity != null && inWindow) AppLock.onPictureInPictureEntered();
             follow(activity, inWindow);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Picture-in-picture couldn't follow the window", failure);

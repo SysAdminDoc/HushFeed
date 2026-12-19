@@ -697,6 +697,121 @@ public class AppLockTest {
         }
     }
 
+    /**
+     * A confirm screen that won't open on a phone that has a screen lock is no reason to let
+     * anyone in. It used to be: every failure to start it took the cover down.
+     */
+    @Config(sdk = 27)
+    @Test public void aConfirmScreenThatWontOpenKeepsTikTokCoveredAndUnlockAsksAgain() {
+        AppLock.askerForTests = null;
+        Shadows.shadowOf(application).checkActivities(true);
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNotNull("a confirm screen that wouldn't open let the reader in", coverOf(activity));
+            assertTrue(AppLock.isLocked());
+            assertEquals(L10n.t("Screen lock didn't open. Tap Unlock to try again."),
+                    ShadowToast.getTextOfLatestToast());
+            assertNull("the failed request stayed behind",
+                    activity.getFragmentManager().findFragmentByTag(AppLock.CREDENTIAL_TAG));
+
+            Shadows.shadowOf(application).checkActivities(false);
+            assertTrue(unlockOf(coverOf(activity)).performClick());
+            idle();
+            Fragment again = activity.getFragmentManager().findFragmentByTag(AppLock.CREDENTIAL_TAG);
+            assertNotNull("Unlock did not ask again", again);
+            again.onActivityResult(AppLock.CredentialRequest.REQUEST, Activity.RESULT_OK, null);
+            idle();
+            assertNull("confirming the screen lock left the cover up", coverOf(activity));
+        } finally {
+            Shadows.shadowOf(application).checkActivities(false);
+        }
+    }
+
+    /**
+     * Home from a video or LIVE that carries on in a small window pauses TikTok's screen but
+     * never stops it, so the return to the whole app is checked against the delay at its resume.
+     */
+    @Test public void aReturnFromThePictureInPictureWindowPastTheDelayLocksAgain() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            AppLock.succeeded();
+            asked.clear();
+
+            activity.enterPictureInPictureMode();
+            screen.pause();
+            idleFor(Duration.ofMinutes(4).toMillis());
+            leavePictureInPicture(activity);
+            screen.resume();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNull("a return inside five minutes was covered", coverOf(activity));
+            assertTrue("a return inside five minutes was asked", asked.isEmpty());
+
+            activity.enterPictureInPictureMode();
+            screen.pause();
+            idleFor(Duration.ofMinutes(5).toMillis() + 1_000);
+            leavePictureInPicture(activity);
+            screen.resume();
+            assertNotNull("a return from the small window past five minutes was not covered",
+                    coverOf(activity));
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertEquals(List.of(activity), asked);
+        }
+    }
+
+    /** Split screen keeps TikTok on the screen, so working in the other half isn't leaving it. */
+    @Test public void splitScreenIsNotLeaving() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            AppLock.succeeded();
+            asked.clear();
+
+            Shadows.shadowOf(activity).setInMultiWindowMode(true);
+            screen.pause();
+            idleFor(Duration.ofMinutes(10).toMillis());
+            screen.resume();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNull(coverOf(activity));
+            assertTrue(asked.isEmpty());
+        }
+    }
+
+    private static void leavePictureInPicture(Activity activity) {
+        ReflectionHelpers.setField(Shadows.shadowOf(activity), "isInPictureInPictureMode", false);
+    }
+
+    @Test public void aMissingKeyguardServiceIsNotAnUnlockedPhone() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            android.content.Context unknown = new android.content.ContextWrapper(screen.get()) {
+                @Override public Object getSystemService(String name) {
+                    if (KEYGUARD_SERVICE.equals(name)) return null;
+                    return super.getSystemService(name);
+                }
+            };
+            ReflectionHelpers.callStaticMethod(AppLock.class, "couldNotAsk",
+                    ReflectionHelpers.ClassParameter.from(Context.class, unknown));
+            assertTrue(AppLock.isLocked());
+            assertNotNull(coverOf(screen.get()));
+        }
+    }
+
+    @Test public void aPipEntryAfterPauseAlsoCountsTowardTheDelay() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            AppLock.succeeded();
+            screen.pause();
+            activity.enterPictureInPictureMode();
+            app.morphe.extension.tiktok.playback.PictureInPicture.onModeChanged(activity, true);
+            idleFor(Duration.ofMinutes(5).toMillis() + 1_000);
+            leavePictureInPicture(activity);
+            screen.resume();
+            assertNotNull(coverOf(activity));
+        }
+    }
+
     private void secure(boolean secure) {
         KeyguardManager keyguard = (KeyguardManager) application.getSystemService(Context.KEYGUARD_SERVICE);
         Shadows.shadowOf(keyguard).setIsDeviceSecure(secure);

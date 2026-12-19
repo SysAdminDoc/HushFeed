@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Grid controls and gestures reuse the methods they find instead of looking them up on every use.
 * The Lab looks up a structured setting's constructor and fields once per class.
 * Writing a diagnostic entry no longer counts every line in the log first.
 * Dark LIVE panels reuse their color sample and look up each type of view's paint fields once.

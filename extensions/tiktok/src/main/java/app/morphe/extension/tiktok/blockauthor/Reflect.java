@@ -174,10 +174,24 @@ public final class Reflect {
         }
     }
 
+    /**
+     * Classes and public methods the required lookups found, since grids, gestures and gates ask
+     * for them again on every use. Only finds are kept: a class a feature module hasn't loaded
+     * yet can turn up later.
+     */
+    private static final Map<String, Class<?>> REQUIRED_CLASSES = new ConcurrentHashMap<>();
+    // Typed as ConcurrentHashMap for its own putIfAbsent: Map's default one is API 24.
+    private static final ConcurrentHashMap<Class<?>, ConcurrentHashMap<String, Method>> REQUIRED_METHODS =
+            new ConcurrentHashMap<>();
+
     /** A class whose absence disables the caller's whole hook family. */
     public static Class<?> requiredClass(String className, String family) {
         try {
-            Class<?> type = Class.forName(className);
+            Class<?> type = className == null ? null : REQUIRED_CLASSES.get(className);
+            if (type == null) {
+                type = Class.forName(className);
+                REQUIRED_CLASSES.put(className, type);
+            }
             HookStatus.bound(family, "TikTok#" + className);
             return type;
         } catch (Throwable ignored) {
@@ -195,14 +209,38 @@ public final class Reflect {
     ) {
         if (type == null) return null;
         try {
-            Method method = type.getMethod(methodName, parameterTypes);
-            method.setAccessible(true);
+            ConcurrentHashMap<String, Method> found = REQUIRED_METHODS.get(type);
+            if (found == null) {
+                found = new ConcurrentHashMap<>();
+                ConcurrentHashMap<String, Method> raced = REQUIRED_METHODS.putIfAbsent(type, found);
+                if (raced != null) found = raced;
+            }
+            String signature = signature(methodName, parameterTypes);
+            Method method = found.get(signature);
+            // Different feature class loaders can define a parameter with the same binary name.
+            if (method == null || (parameterTypes != null && parameterTypes.length != 0
+                    && !java.util.Arrays.equals(method.getParameterTypes(), parameterTypes))) {
+                method = type.getMethod(methodName, parameterTypes);
+                method.setAccessible(true);
+                found.put(signature, method);
+            }
             HookStatus.bound(family, key(type, methodName));
             return method;
         } catch (Throwable ignored) {
             noteMissing(family, "method", type, methodName);
             return null;
         }
+    }
+
+    /** The name and each parameter's class, which together name one public method of a class. */
+    private static String signature(String methodName, Class<?>[] parameterTypes) {
+        StringBuilder key = new StringBuilder(String.valueOf(methodName)).append('(');
+        if (parameterTypes != null) {
+            for (Class<?> parameter : parameterTypes) {
+                key.append(parameter == null ? "null" : parameter.getName()).append(',');
+            }
+        }
+        return key.append(')').toString();
     }
 
     /** Invokes a required member and reports an unusable member instead of hiding the failure. */

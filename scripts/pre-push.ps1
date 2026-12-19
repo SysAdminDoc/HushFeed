@@ -21,6 +21,9 @@ $noObject = '0' * 40
 $aiAddress = '(?i)(noreply@anthropic|@anthropic\.com|copilot@|codex@|noreply@openai|@openai\.com)'
 $aiTrailer = '(?im)^\s*co-authored-by:.*(claude|anthropic|copilot|codex|openai|chatgpt)'
 $homePath = '(?i)c:[\\/]+users[\\/]+[a-z0-9_.-]+[\\/]'
+# macOS and Linux homes, case as those systems write them. A URL's own /home/ or /users/ path
+# follows a host or a word, so it doesn't count.
+$unixHomePath = '(?<![\w.~-])(/Users/|/home/)[A-Za-z0-9_.-]+'
 # Samsung serials: R, a digit, nine more. Hashes are lowercase hex and constants have no digit there.
 $serial = '(?<![A-Za-z0-9])R[0-9][0-9A-Z]{9}(?![A-Za-z0-9])'
 $problems = [Collections.Generic.List[string]]::new()
@@ -37,7 +40,7 @@ foreach ($line in ([Console]::In.ReadToEnd() -split "`r?`n")) {
         }
         foreach ($added in @(& git.exe show --format= --unified=0 --no-color --no-ext-diff $commit)) {
             if (-not $added.StartsWith('+') -or $added.StartsWith('+++')) { continue }
-            if ($added -cmatch $serial -or $added -match $homePath) {
+            if ($added -cmatch $serial -or $added -match $homePath -or $added -cmatch $unixHomePath) {
                 $problems.Add("$commit adds a device serial or home folder path: $($added.Substring(0, [Math]::Min(100, $added.Length)))")
             }
         }

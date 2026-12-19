@@ -9,6 +9,8 @@ package app.morphe.extension.tiktok.interaction;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
+import android.graphics.Matrix;
 import android.graphics.Rect;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -1148,11 +1150,25 @@ public final class GestureActions {
         swipeFired = false;
         swipeChild = null;
         if (swipeTracking && pager instanceof ViewGroup) {
-            View taker = dragTakerUnder((View) pager, (int) swipeDownX, (int) swipeDownY,
+            View taker = dragTakerUnder((View) pager, swipeDownX, swipeDownY,
                     towardProfile(pager, -1) > 0 ? -1 : 1, false, false);
             if (taker != null && !FEED_PAGER.equals(taker.getClass().getName())) swipeChild = new WeakReference<>(taker);
         }
         if (swipeTracking && swipeOpener == swipeCollectionOpener) noteFavoritesPlace();
+    }
+
+    /** Map a touch into the child's coordinates the same way ViewGroup delivers it. */
+    static boolean pointInChild(ViewGroup group, View child, float x, float y, float[] point) {
+        if (child.getVisibility() != View.VISIBLE) return false;
+        point[0] = x + group.getScrollX() - child.getLeft();
+        point[1] = y + group.getScrollY() - child.getTop();
+        Matrix matrix = child.getMatrix();
+        if (!matrix.isIdentity()) {
+            Matrix inverse = new Matrix();
+            if (!matrix.invert(inverse)) return false;
+            inverse.mapPoints(point);
+        }
+        return point[0] >= 0 && point[0] < child.getWidth() && point[1] >= 0 && point[1] < child.getHeight();
     }
 
     /**
@@ -1164,25 +1180,23 @@ public final class GestureActions {
      * so a photo carousel on its last photo leaves the swipe to the pager. Null when nothing takes
      * it, or the feed pager itself when the feed is under the finger and nothing in it does.
      */
-    static View dragTakerUnder(View view, int x, int y, int dx, boolean self, boolean inFeed) {
+    static View dragTakerUnder(View view, float x, float y, int dx, boolean self, boolean inFeed) {
         boolean feed = FEED_PAGER.equals(view.getClass().getName());
         View found = feed ? view : null;
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
-            int inX = x + view.getScrollX();
-            int inY = y + view.getScrollY();
+            float[] point = new float[2];
             for (int i = group.getChildCount() - 1; i >= 0; i--) {
                 View child = group.getChildAt(i);
-                if (child.getVisibility() != View.VISIBLE || inX < child.getLeft() || inX >= child.getRight()
-                        || inY < child.getTop() || inY >= child.getBottom()) {
-                    continue;
-                }
-                View under = dragTakerUnder(child, inX - child.getLeft(), inY - child.getTop(), dx, true, inFeed || feed);
+                if (!pointInChild(group, child, x, y, point)) continue;
+                View under = dragTakerUnder(child, point[0], point[1], dx, true, inFeed || feed);
                 if (under == null) continue;
                 if (!FEED_PAGER.equals(under.getClass().getName())) return under;
                 found = under;
             }
         }
+        // Seek bars handle drags without implementing canScrollHorizontally.
+        if (self && view instanceof android.widget.AbsSeekBar) return view;
         if (self && found == null && (view.canScrollHorizontally(-dx)
                 || !inFeed && (view.canScrollHorizontally(dx) || sidewaysList(view)))) {
             return view;
@@ -1214,8 +1228,8 @@ public final class GestureActions {
             return scrolls;
         }
         View child = swipeChild == null ? null : swipeChild.get();
-        if (child != null) return child.canScrollHorizontally(-dx);
-        int found = scrollsUnder((View) pager, (int) event.getX(), (int) event.getY(), dx, false);
+        if (child != null) return child instanceof android.widget.AbsSeekBar || child.canScrollHorizontally(-dx);
+        int found = scrollsUnder((View) pager, event.getX(), event.getY(), dx, false);
         return (found & HOLDS_FEED) == 0 ? scrolls : (found & SCROLLS) != 0;
     }
 
@@ -1228,23 +1242,20 @@ public final class GestureActions {
      * against {@code dx}, HOLDS_FEED when the feed pager is among them. A view holding the feed
      * pager isn't asked itself.
      */
-    static int scrollsUnder(View view, int x, int y, int dx, boolean self) {
+    static int scrollsUnder(View view, float x, float y, int dx, boolean self) {
         int found = FEED_PAGER.equals(view.getClass().getName()) ? HOLDS_FEED : 0;
         if (view instanceof ViewGroup) {
             ViewGroup group = (ViewGroup) view;
-            int inX = x + view.getScrollX();
-            int inY = y + view.getScrollY();
+            float[] point = new float[2];
             for (int i = group.getChildCount() - 1; i >= 0; i--) {
                 View child = group.getChildAt(i);
-                if (child.getVisibility() != View.VISIBLE || inX < child.getLeft() || inX >= child.getRight()
-                        || inY < child.getTop() || inY >= child.getBottom()) {
-                    continue;
-                }
-                found |= scrollsUnder(child, inX - child.getLeft(), inY - child.getTop(), dx, true);
+                if (!pointInChild(group, child, x, y, point)) continue;
+                found |= scrollsUnder(child, point[0], point[1], dx, true);
                 if ((found & SCROLLS) != 0) return found;
             }
         }
-        if (self && found == 0 && view.canScrollHorizontally(-dx)) found |= SCROLLS;
+        if (self && found == 0 && (view instanceof android.widget.AbsSeekBar
+                || view.canScrollHorizontally(-dx))) found |= SCROLLS;
         return found;
     }
 
@@ -1442,41 +1453,67 @@ public final class GestureActions {
     private static int[] shownInCell;
     private static int shownOnWidth;
     private static int shownOnHeight;
+    private static int lastCellX;
+    private static int lastCellY;
 
     /**
-     * Where the popup goes, as TikTok's own long press measures it: left, top, right and bottom of
-     * the Favorites button in the comment button's cell, by its place in the window. The comment
-     * button, right above it on the rail, stands in for a build that moved it.
-     *
-     * <p>Clear display fades the rail out and then hides it, so its place goes stale: the popup
-     * sat lower than a swipe without Clear display put it (#445), and a cell laid out with the
-     * rail already hidden had no place at all. With the rail hidden, the popup goes where
-     * Favorites last showed in its cell on a screen this size, and failing that, the old
-     * measurement, then the right edge halfway down the screen.
+     * The popup expects window bounds. Remember the visible button relative to its cell,
+     * so a different video can reuse it even if Clear display hid the rail before layout.
+     * Remember the cell origin as well for a cold start with no bound comment button yet.
      */
     static int[] anchorOf(View button, int width, int height) {
+        int side = Math.max(1, width / 8);
         View cell = button == null ? null : cellOf(button);
         View favorites = cell == null ? null : laidOut(cell, FAVORITE_POPUP_ANCHOR_IDS);
         if (favorites == null && cell != null) favorites = laidOut(cell, FAVORITE_BUTTON_IDS);
+        Context context = button == null ? Utils.getContext() : button.getContext();
+        SharedPreferences saved = context == null ? null
+                : context.getSharedPreferences("hushfeed_favorites_position", Context.MODE_PRIVATE);
+        String layout = width + "x" + height + ".";
         if (favorites != null && showing(favorites, cell)) {
             int[] place = placeOf(favorites);
             int[] at = placeOf(cell);
-            shownInCell = new int[]{place[0] - at[0], place[1] - at[1], place[2] - at[0], place[3] - at[1]};
-            shownOnWidth = width;
-            shownOnHeight = height;
+            int[] relative = {place[0] - at[0], place[1] - at[1], place[2] - at[0], place[3] - at[1]};
+            if (place[0] >= 0 && place[2] <= width && place[1] >= 0 && place[3] <= height
+                    && (shownOnWidth != width || shownOnHeight != height || !Arrays.equals(relative, shownInCell)
+                    || lastCellX != at[0] || lastCellY != at[1])) {
+                shownOnWidth = width;
+                shownOnHeight = height;
+                shownInCell = relative;
+                lastCellX = at[0];
+                lastCellY = at[1];
+                if (saved != null) saved.edit()
+                        .putInt(layout + "x", at[0]).putInt(layout + "y", at[1])
+                        .putInt(layout + "left", relative[0]).putInt(layout + "top", relative[1])
+                        .putInt(layout + "right", relative[2]).putInt(layout + "bottom", relative[3]).apply();
+            }
             return place;
         }
+        boolean clear = RememberClearDisplayPatch.isClearDisplayNow();
         boolean buttonLaidOut = button != null && button.getWidth() > 0 && button.getHeight() > 0;
-        if (favorites == null && buttonLaidOut && showing(button, cell)) return placeOf(button);
-        int[] last = shownInCell;
-        if (cell != null && last != null && shownOnWidth == width && shownOnHeight == height) {
-            int[] at = placeOf(cell);
-            return new int[]{at[0] + last[0], at[1] + last[1], at[0] + last[2], at[1] + last[3]};
+        if (!clear && favorites == null && buttonLaidOut && showing(button, cell)) return placeOf(button);
+        if ((shownInCell == null || shownOnWidth != width || shownOnHeight != height)
+                && saved != null && saved.contains(layout + "left")) {
+            shownOnWidth = width;
+            shownOnHeight = height;
+            lastCellX = saved.getInt(layout + "x", 0);
+            lastCellY = saved.getInt(layout + "y", 0);
+            shownInCell = new int[]{saved.getInt(layout + "left", 0), saved.getInt(layout + "top", 0),
+                    saved.getInt(layout + "right", 0), saved.getInt(layout + "bottom", 0)};
         }
-        if (favorites != null) return placeOf(favorites);
-        if (buttonLaidOut) return placeOf(button);
-        int side = Math.max(1, width / 8);
-        return new int[]{width - side, height / 2 - side / 2, width, height / 2 + side / 2};
+        int[] last = shownInCell;
+        if ((cell != null || clear) && last != null && shownOnWidth == width && shownOnHeight == height) {
+            int[] at = cell == null ? new int[]{lastCellX, lastCellY} : placeOf(cell);
+            if (at[0] + last[0] >= 0 && at[0] + last[2] <= width && at[1] + last[1] >= 0
+                    && at[1] + last[3] <= height && last[0] < last[2] && last[1] < last[3]) {
+                return new int[]{at[0] + last[0], at[1] + last[1], at[0] + last[2], at[1] + last[3]};
+            }
+        }
+        if (!clear && favorites != null) return placeOf(favorites);
+        if (!clear && buttonLaidOut) return placeOf(button);
+        // No visible measurement yet. Aim beside the usual Favorites row, above the bottom controls.
+        int center = clear ? height * 13 / 20 : height / 2;
+        return new int[]{width - side, center - side / 2, width, center + side / 2};
     }
 
     /**

@@ -13,6 +13,7 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -107,6 +108,45 @@ public class SwipeLeftTest {
         GestureActions.ANCHOR_IDS.clear();
         GestureActions.forgetFavoritesPlaceForTests();
         Settings.SWIPE_LEFT_ACTION.resetToDefault();
+    }
+
+    @Test public void draggingTheProgressBarIsNeverAPageSwipe() {
+        Settings.SWIPE_LEFT_ACTION.save("collection");
+        android.widget.SeekBar seek = new android.widget.SeekBar(pager.getContext());
+        pager.addView(seek);
+        pager.layout(0, 0, 1080, 2200);
+        seek.layout(0, 2020, 1080, 2110);
+        swipe(900, 2060, 400, 2050, 100, 2030);
+        assertEquals(0, collected);
+        seek.setScaleY(2f);
+        swipe(900, 1990, 200, 1995);
+        assertEquals(0, collected);
+        seek.setScaleY(1f);
+        seek.setTranslationY(-200f);
+        swipe(900, 1850, 200, 1855);
+        assertEquals(0, collected);
+        swipe(900, 1300, 200, 1310);
+        assertEquals(1, collected);
+        Settings.SWIPE_LEFT_ACTION.save("comments");
+        swipe(900, 1850, 200, 1855);
+        assertEquals(0, opened);
+    }
+
+    static final class Clear {
+        public final boolean LIZ;
+        public final int LIZIZ = 0;
+        Clear(boolean value) { LIZ = value; }
+    }
+
+    @Test public void clearOnFirstLaunchUsesTheRailEvenWithoutAMeasurement() {
+        try {
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(true));
+            int[] anchor = GestureActions.anchorOf(null, 1080, 2340);
+            assertTrue(anchor[1] > 1170 && anchor[3] < 2000);
+            assertEquals(1080, anchor[2]);
+        } finally {
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(false));
+        }
     }
 
     @Test public void tiktoksDefaultPagesAsItAlwaysDid() {
@@ -358,6 +398,14 @@ public class SwipeLeftTest {
      * hidden, and a screen of another size goes back to measuring.
      */
     @Test public void inClearDisplayThePopupSitsWhereFavoritesShowed() {
+        checkRail(false);
+    }
+
+    @Test public void inClearDisplayAnotherLayoutHasItsOwnPosition() {
+        checkRail(true);
+    }
+
+    private void checkRail(boolean rotate) {
         GestureActions.forgetFavoritesPlaceForTests();
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         Context context = activity;
@@ -397,6 +445,14 @@ public class SwipeLeftTest {
         GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jtw", 0x7f0a2c7c);
         int[] shown = {x + 950, y + 1460, x + 1080, y + 1590};
         assertArrayEquals("with the rail showing", shown, GestureActions.anchorOf(comments, 1080, 2340));
+        if (rotate) {
+            rail.layout(2210, 400, 2340, 1000);
+            favorites.layout(0, 260, 130, 390);
+            assertArrayEquals(new int[]{x + 2210, y + 660, x + 2340, y + 790},
+                    GestureActions.anchorOf(comments, 2340, 1080));
+        }
+        // A process restart loses the last frame's in-memory position.
+        GestureActions.forgetFavoritesPlaceForTests();
 
         // Clear display: faded out, then hidden, and what holds it moves while it's hidden.
         rail.setAlpha(0f);

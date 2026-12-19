@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Names you set with Edit on this phone also appear on the card above a chat and in the notice when you’ve blocked that account.
 * Not interested now tells TikTok which creator and feed the video came from, even if you opened the same video in two places.
 * Auto streak and Send it now wait for TikTok to confirm a message or spark. You can try again if TikTok refuses it. A send with no answer stays unconfirmed so it won’t go out twice.
 * The diagnostic report keeps LIVE alert counts after TikTok restarts. It shows how many arrived, how many were dropped and whether Android was asked to post them. Notification text stays private.

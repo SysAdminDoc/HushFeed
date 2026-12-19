@@ -143,11 +143,16 @@ public final class LocalOtherProfileNames {
         }
     }
 
-    /** The name over a one-to-one chat, with the chat's IMUser. Never throws. */
-    public static String chatTitle(View text, Object user, String name) {
+    /** Chat title or profile card. The blocked notice formats the name before it has a view. */
+    public static String chatTitle(@Nullable View text, Object user, String name) {
         try {
             HookStatus.bound(LocalOtherProfiles.FAMILY, "chat title");
-            return contactName(text, Reflect.string(user, "getUid", "uid"), name);
+            String uid = Reflect.string(user, "getUid", "uid");
+            if (text == null) {
+                String kept = LocalOtherProfiles.name(uid, Name.NAME);
+                return kept == null ? name : kept;
+            }
+            return contactName(text, uid, name);
         } catch (Throwable error) {
             Logger.printException(() -> "Local edits on other profiles: could not show a chat title", error);
             return name;

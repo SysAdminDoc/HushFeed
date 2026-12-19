@@ -484,6 +484,18 @@
     "default": false,
     "type": "bool",
     "row": "Pick videos to save from profile grids"
+   },
+   {
+    "key": "save_folder_per_creator",
+    "default": false,
+    "type": "bool",
+    "row": "Folder per creator"
+   },
+   {
+    "key": "date_saves_by_post_time",
+    "default": false,
+    "type": "bool",
+    "row": "Date saves by when they were posted"
    }
   ],
   "surface": "downloads",
@@ -4594,6 +4606,18 @@
     "row": "Photo filename"
    },
    {
+    "key": "save_folder_per_creator",
+    "default": false,
+    "type": "bool",
+    "row": "Folder per creator"
+   },
+   {
+    "key": "date_saves_by_post_time",
+    "default": false,
+    "type": "bool",
+    "row": "Date saves by when they were posted"
+   },
+   {
     "key": "download_watermark_fallback",
     "default": false,
     "type": "bool",
@@ -8623,6 +8647,12 @@
     "row": "Pin more chats"
    },
    {
+    "key": "unread_count_edits",
+    "default": false,
+    "type": "bool",
+    "row": "Edit unread count"
+   },
+   {
     "key": "show_message_times",
     "default": false,
     "type": "bool",
@@ -9903,6 +9933,12 @@
     "default": false,
     "type": "bool",
     "row": "See-through bottom bar"
+   },
+   {
+    "key": "hide_quick_share_bar",
+    "default": false,
+    "type": "bool",
+    "row": "Hide the Share with bar"
    }
   ],
   "surface": "feed",

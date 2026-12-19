@@ -58,6 +58,8 @@
       "DOWNLOAD_PHOTO_PATH",
       "DOWNLOAD_VIDEO_FILENAME_TEMPLATE",
       "DOWNLOAD_PHOTO_FILENAME_TEMPLATE",
+      "SAVE_FOLDER_PER_CREATOR",
+      "DATE_SAVES_BY_POST_TIME",
       "SHARE_AFTER_SAVE",
       "VIDEO_BUTTON_SIZE",
       "VIDEO_BUTTONS_OVER_RAIL"
@@ -311,6 +313,8 @@
       "DOWNLOAD_STICKER_PATH",
       "DOWNLOAD_VIDEO_FILENAME_TEMPLATE",
       "DOWNLOAD_PHOTO_FILENAME_TEMPLATE",
+      "SAVE_FOLDER_PER_CREATOR",
+      "DATE_SAVES_BY_POST_TIME",
       "DOWNLOAD_COMMENT_MEDIA_FILENAME_TEMPLATE",
       "REMOVE_DOWNLOAD_WATERMARK",
       "SKIP_POST_DOWNLOAD_SHARE_SHEET"
@@ -544,6 +548,7 @@
       "INBOX_HIDDEN_KINDS",
       "SHOW_INBOX_FILTERS",
       "PIN_MORE_CHATS",
+      "UNREAD_COUNT_EDITS",
       "SHOW_MESSAGE_TIMES",
       "KEEP_CHAT_PLACE"
     ],
@@ -601,6 +606,7 @@
       "HIDE_STORY_CREATE",
       "HIDE_REPOST_CHIP",
       "HIDE_QUICK_COMMENT_BAR",
+      "HIDE_QUICK_SHARE_BAR",
       "HIDE_DETAIL_COMMENT_BAR",
       "HIDE_CLEAR_DISPLAY_CONTROLS",
       "KEEP_CLEAR_DISPLAY_SEEK_BAR",
@@ -1113,6 +1119,7 @@
     ]
   },
   "excluded": {
+    "UNREAD_COUNT_VALUES": "Unread counts belong to the account and conversation on this phone.",
     "CAPTION_REGULAR_WEIGHT": "Runtime state or legacy migration data; not a configurable feature default.",
     "LIVE_LISTEN_SOUND_IGNORED": "Runtime state or legacy migration data; not a configurable feature default.",
     "RECENT_SETTINGS_SEARCHES": "Runtime state or legacy migration data; not a configurable feature default.",

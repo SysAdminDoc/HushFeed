@@ -796,6 +796,24 @@
           "values": null
         },
         {
+          "key": "save_folder_per_creator",
+          "title": "Default: save folder per creator",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "date_saves_by_post_time",
+          "title": "Default: date saves by post time",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "share_after_save",
           "title": "Default: share after save",
           "description": null,
@@ -4231,6 +4249,24 @@
           "values": null
         },
         {
+          "key": "save_folder_per_creator",
+          "title": "Default: save folder per creator",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "date_saves_by_post_time",
+          "title": "Default: date saves by post time",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "download_comment_media_filename_template",
           "title": "Default: download comment media filename template",
           "description": null,
@@ -7202,6 +7238,15 @@
           "values": null
         },
         {
+          "key": "unread_count_edits",
+          "title": "Default: unread count edits",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "show_message_times",
           "title": "Default: show message times",
           "description": null,
@@ -7947,6 +7992,15 @@
         {
           "key": "hide_quick_comment_bar",
           "title": "Default: hide quick comment bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_quick_share_bar",
+          "title": "Default: hide quick share bar",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

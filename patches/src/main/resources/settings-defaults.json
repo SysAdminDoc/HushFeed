@@ -65,6 +65,8 @@
       "download_photo_path",
       "download_video_filename_template",
       "download_photo_filename_template",
+      "save_folder_per_creator",
+      "date_saves_by_post_time",
       "share_after_save",
       "video_button_size",
       "video_buttons_over_rail"
@@ -315,6 +317,8 @@
       "download_sticker_path",
       "download_video_filename_template",
       "download_photo_filename_template",
+      "save_folder_per_creator",
+      "date_saves_by_post_time",
       "download_comment_media_filename_template",
       "down_watermark",
       "skip_post_download_share_sheet"
@@ -551,6 +555,7 @@
       "inbox_hidden_kinds",
       "show_inbox_filters",
       "pin_more_chats",
+      "unread_count_edits",
       "show_message_times",
       "keep_chat_place"
     ],
@@ -608,6 +613,7 @@
       "hide_story_create",
       "hide_repost_chip",
       "hide_quick_comment_bar",
+      "hide_quick_share_bar",
       "hide_detail_comment_bar",
       "hide_clear_display_controls",
       "keep_clear_display_seek_bar",
@@ -2048,6 +2054,12 @@
       "key": "dark_quick_favorites",
       "type": "boolean",
       "default": true
+    },
+    "date_saves_by_post_time": {
+      "field": "DATE_SAVES_BY_POST_TIME",
+      "key": "date_saves_by_post_time",
+      "type": "boolean",
+      "default": false
     },
     "default_speed": {
       "field": "DEFAULT_SPEED",
@@ -3602,6 +3614,12 @@
     "hide_quick_comment_bar": {
       "field": "HIDE_QUICK_COMMENT_BAR",
       "key": "hide_quick_comment_bar",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_quick_share_bar": {
+      "field": "HIDE_QUICK_SHARE_BAR",
+      "key": "hide_quick_share_bar",
       "type": "boolean",
       "default": false
     },
@@ -5257,6 +5275,12 @@
       "type": "boolean",
       "default": false
     },
+    "save_folder_per_creator": {
+      "field": "SAVE_FOLDER_PER_CREATOR",
+      "key": "save_folder_per_creator",
+      "type": "boolean",
+      "default": false
+    },
     "save_new_saved_stickers": {
       "field": "SAVE_NEW_SAVED_STICKERS",
       "key": "save_new_saved_stickers",
@@ -6080,6 +6104,12 @@
     "uncap_refresh_rate": {
       "field": "UNCAP_REFRESH_RATE",
       "key": "uncap_refresh_rate",
+      "type": "boolean",
+      "default": false
+    },
+    "unread_count_edits": {
+      "field": "UNREAD_COUNT_EDITS",
+      "key": "unread_count_edits",
       "type": "boolean",
       "default": false
     },

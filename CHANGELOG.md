@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Writing a diagnostic entry no longer counts every line in the log first.
 * Dark LIVE panels reuse their color sample and look up each type of view's paint fields once.
 * Hushfeed checks the TikTok Lite file before patching. If the file has the right version but a different build, the message tells you which APK to use.
 * Hushfeed moves to TikTok 48.3.2, and only that one. 48.2.1 isn't supported anymore. Get the 48.3.2 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.

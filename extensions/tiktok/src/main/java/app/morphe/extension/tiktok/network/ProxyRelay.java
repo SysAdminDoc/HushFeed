@@ -20,6 +20,7 @@ import java.net.InetSocketAddress;
 import java.net.Proxy;
 import java.net.ServerSocket;
 import java.net.Socket;
+import java.net.SocketTimeoutException;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.Collections;
@@ -28,6 +29,7 @@ import java.util.Locale;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 
 /**
  * Signs in to a proxy on behalf of TikTok's network stacks, which can't do it themselves.
@@ -41,20 +43,35 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * <p>Loopback isn't private to one app, so another app on the phone could reach the port while
  * TikTok runs. It never learns the password, and the relay only opens tunnels to the domains
- * TikTok's own stacks use, so it can't send its traffic anywhere else through the proxy. The user
- * name row says the port can be reached. The user name, password and tunnel targets are never
- * logged. A turned-down host is, once, so a domain TikTok starts using shows up in a debug log.
+ * TikTok's own stacks use, so it can't send its traffic anywhere else through the proxy. A login
+ * of the relay's own wouldn't keep it out: Chromium's SOCKS5 client, which TTNet is, only ever
+ * offers no sign-in, and its rule has nowhere to put one. What it can still do is take the
+ * relay's connections, so a tunnel nothing moves through for {@link #IDLE_LIMIT_MS} closes and
+ * {@link #MAX_CONNECTIONS} are served at once. The user name row says the port can be reached.
+ * The user name, password and tunnel targets are never logged. A turned-down host is, once, so a
+ * domain TikTok starts using shows up in a debug log.
  */
 final class ProxyRelay {
     private static final String THREAD_NAME = "Hushfeed proxy relay";
     private static final long THREAD_STACK_BYTES = 128 * 1024L;
     private static final int BACKLOG = 64;
-    /** Two threads a connection, and TikTok holds a few dozen at most. */
-    private static final int MAX_CONNECTIONS = 256;
+    /**
+     * Two threads a connection. Chromium opens at most 32 sockets to one proxy, and TikTok's Java
+     * clients hold a few dozen more at most.
+     */
+    static final int MAX_CONNECTIONS = 128;
     private static final int PUMP_BUFFER_BYTES = 16 * 1024;
     /** A slow proxy is why people notice a timeout, so these leave room for one. */
     private static final int CONNECT_TIMEOUT_MS = 20_000;
     private static final int HANDSHAKE_TIMEOUT_MS = 30_000;
+    /**
+     * A tunnel nothing has gone through, either way, for this long is closed: the time Chromium
+     * keeps a pooled socket it isn't using. TikTok opens another when it needs one, and an app
+     * that reached the port can't hold a tunnel and its two threads for good.
+     */
+    static final long IDLE_LIMIT_MS = 5 * 60_000L;
+    /** How often the accept loop checks both directions, including blocked writes. */
+    private static final int IDLE_CHECK_MS = 30_000;
     private static final int LONGEST_HEADER_BYTES = 16 * 1024;
 
     private static final int SOCKS = 5;
@@ -106,11 +123,16 @@ final class ProxyRelay {
     private final ServerSocket server;
     private final ThreadStarter threads;
     private final AtomicInteger connections = new AtomicInteger();
+    private final long idleLimitNanos;
+    private final int idleCheckMs;
+    private final ConcurrentHashMap<Socket, AtomicLong> activity = new ConcurrentHashMap<>();
 
-    private ProxyRelay(NetworkProxy.Config upstream, ServerSocket server, ThreadStarter threads) {
+    private ProxyRelay(NetworkProxy.Config upstream, ServerSocket server, ThreadStarter threads, long idleLimitMs) {
         this.upstream = upstream;
         this.server = server;
         this.threads = threads;
+        this.idleLimitNanos = idleLimitMs * 1_000_000L;
+        this.idleCheckMs = (int) Math.max(1, Math.min(idleLimitMs, IDLE_CHECK_MS));
     }
 
     /** Binds a free loopback port and starts answering on it. */
@@ -119,9 +141,21 @@ final class ProxyRelay {
     }
 
     static ProxyRelay start(NetworkProxy.Config upstream, ThreadStarter threads) throws IOException {
+        return start(upstream, threads, IDLE_LIMIT_MS);
+    }
+
+    /** With an idle limit of its own, which tests shorten. */
+    static ProxyRelay start(NetworkProxy.Config upstream, ThreadStarter threads, long idleLimitMs)
+            throws IOException {
         // By address, so this can't turn into a lookup on the main thread during start-up.
         InetAddress loopback = InetAddress.getByAddress(new byte[]{127, 0, 0, 1});
-        ProxyRelay relay = new ProxyRelay(upstream, new ServerSocket(0, BACKLOG, loopback), threads);
+        ProxyRelay relay = new ProxyRelay(upstream, new ServerSocket(0, BACKLOG, loopback), threads, idleLimitMs);
+        try {
+            relay.server.setSoTimeout(relay.idleCheckMs);
+        } catch (IOException failure) {
+            relay.close();
+            throw failure;
+        }
         if (!relay.startThread(relay::acceptLoop)) {
             relay.close();
             throw new IOException("no thread to accept on");
@@ -142,6 +176,7 @@ final class ProxyRelay {
 
     void close() {
         closeQuietly(server);
+        for (Socket socket : activity.keySet()) closeQuietly(socket);
     }
 
     /**
@@ -162,10 +197,22 @@ final class ProxyRelay {
     }
 
     private void acceptLoop() {
+        long lastCheck = System.nanoTime();
         while (!server.isClosed()) {
+            // Neither pump can check its own deadline while both are blocked in write().
+            // Use the existing accept thread, even when connections keep arriving.
+            long now = System.nanoTime();
+            if (now - lastCheck >= idleCheckMs * 1_000_000L) {
+                lastCheck = now;
+                for (var entry : activity.entrySet()) {
+                    if (now - entry.getValue().get() >= idleLimitNanos) closeQuietly(entry.getKey());
+                }
+            }
             Socket client;
             try {
                 client = server.accept();
+            } catch (SocketTimeoutException quiet) {
+                continue;
             } catch (IOException failure) {
                 if (server.isClosed()) return;
                 Logger.printDebug(() -> "Network proxy relay: accept failed, " + failure.getClass().getSimpleName());
@@ -227,21 +274,28 @@ final class ProxyRelay {
             answer(toClient, answer);
             if (answer != ANSWER_OK) return;
 
+            // Handshake timeouts give way to one idle deadline for both directions.
             client.setSoTimeout(0);
             remote.setSoTimeout(0);
+            AtomicLong lastMoved = new AtomicLong(System.nanoTime());
+            activity.put(client, lastMoved);
+            activity.put(remote, lastMoved);
+            if (server.isClosed()) return;
             Socket tunnel = remote;
             boolean started = startThread(() -> {
-                pump(tunnel, client);
+                pump(tunnel, client, lastMoved);
                 closeQuietly(tunnel);
                 closeQuietly(client);
             });
             // With no thread for the way back the tunnel can't carry anything, so both ends close.
             if (!started) return;
-            pump(client, tunnel);
+            pump(client, tunnel, lastMoved);
         } catch (IOException | RuntimeException failure) {
             // TikTok hung up or timed out mid-handshake. It retries on its own.
             Logger.printDebug(() -> "Network proxy relay: a connection ended early, " + failure.getClass().getSimpleName());
         } finally {
+            activity.remove(client);
+            if (remote != null) activity.remove(remote);
             closeQuietly(remote);
             closeQuietly(client);
         }
@@ -498,16 +552,23 @@ final class ProxyRelay {
         return bytes;
     }
 
-    /** Copies one way until either side ends. */
-    private static void pump(Socket from, Socket to) {
+    /**
+     * Copies one way until either side ends, or until neither way has moved a byte for the idle
+     * limit. {@code lastMoved} is the tunnel's, shared by both ways, so a download that only
+     * comes back keeps the quiet way open too. Whichever way returns first, both ends close.
+     */
+    private void pump(Socket from, Socket to, AtomicLong lastMoved) {
         byte[] buffer = new byte[PUMP_BUFFER_BYTES];
         try {
             InputStream in = from.getInputStream();
             OutputStream out = to.getOutputStream();
-            int count;
-            while ((count = in.read(buffer)) >= 0) {
+            while (true) {
+                int count = in.read(buffer);
+                if (count < 0) return;
+                lastMoved.set(System.nanoTime());
                 out.write(buffer, 0, count);
                 out.flush();
+                lastMoved.set(System.nanoTime());
             }
         } catch (IOException ended) {
             // The other side closed. Closing both ends is all that's left, and the caller does it.

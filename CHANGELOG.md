@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The diagnostic report keeps LIVE alert counts after TikTok restarts. It shows how many arrived, how many were dropped and whether Android was asked to post them. Notification text stays private.
 * Hide playable games also catches Minis posts that use a single link or a game card. Other mini apps stay in the feed.
 * The diagnostic report separates failed likes from those TikTok accepted. A reply with no readable status counts as unconfirmed. The same check covers LIVE chat.
 * Turn on **Edit unread count** in Inbox, then press and hold a chat to set its count on this phone. The number stays through refreshes and restarts. **Reset unread counts** brings back the real counts for this account. Read receipts stay the same.

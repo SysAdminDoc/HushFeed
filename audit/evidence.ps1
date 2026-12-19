@@ -241,10 +241,22 @@ function Get-AuditEvidenceHashes($Evidence, [string]$Directory) {
     }
 }
 
+# A check names its build by hash (buildSha256), and the results file keeps each build once, in
+# its builds table. Files from before 2026-12-18 carry the whole build in every check instead.
+function Get-AuditResultBuild($Result, $Builds) {
+    if ($null -ne $Result.build) { return $Result.build }
+    $hash = [string]$Result.buildSha256
+    if ($hash -cnotmatch '^[a-f0-9]{64}$' -or $null -eq $Builds) { return $null }
+    $build = $Builds.$hash
+    if ($null -eq $build -or (Get-AuditHash $build) -cne $hash) { return $null }
+    return $build
+}
+
 function Set-AuditCheckReceipt($Result, [string]$Directory) {
     $Result.receipt = [ordered]@{
         execution = [Guid]::NewGuid().ToString('N'); definition = $Result.definitionHash
-        apk = $Result.apkSha256; installed = $Result.installedApkSha256; build = $Result.build
+        apk = $Result.apkSha256; installed = $Result.installedApkSha256
+        build = if ($null -ne $Result.build) { $Result.build } else { $Result.buildSha256 }
         evidence = @($Result.evidence); files = @(Get-AuditEvidenceHashes $Result.evidence $Directory)
         review = @($Result.review); auto = $Result.auto; status = $Result.status; failures = @($Result.failures)
     }
@@ -350,15 +362,17 @@ function Get-AuditPatchSelectionProblem($Entry, $Check, $Build) {
     return $null
 }
 
-function Test-AuditCheckBinding($Entry, $Check, $Result, [string]$ApkHash, [string]$Directory, $ExecutableInputs, [string]$GitRoot, $App) {
-    if ((Get-AuditNativeBuildProblem $Result.build $ApkHash $App) -or
-        (Get-AuditPatchSelectionProblem $Entry $Check $Result.build)) { return $false }
-    if (-not (Test-AuditExecutableInputBinding $Result.build $ExecutableInputs $GitRoot)) { return $false }
+function Test-AuditCheckBinding($Entry, $Check, $Result, [string]$ApkHash, [string]$Directory, $ExecutableInputs, [string]$GitRoot, $App, $Builds) {
+    $build = Get-AuditResultBuild $Result $Builds
+    if ($null -eq $build) { return $false }
+    if ((Get-AuditNativeBuildProblem $build $ApkHash $App) -or
+        (Get-AuditPatchSelectionProblem $Entry $Check $build)) { return $false }
+    if (-not (Test-AuditExecutableInputBinding $build $ExecutableInputs $GitRoot)) { return $false }
     if ($Result.definitionHash -cne (Get-AuditDefinitionHash $Entry $Check)) { return $false }
     if ($ApkHash -notmatch '^[a-fA-F0-9]{64}$' -or $Result.apkSha256 -cne $ApkHash) { return $false }
-    if ($Result.receiptId -notmatch '^[a-f0-9]{64}$' -or $Result.build.status -cne 'verified' -or
-        $Result.build.receiptSha256 -notmatch '^[a-f0-9]{64}$') { return $false }
-    $source = $Result.build.source
+    if ($Result.receiptId -notmatch '^[a-f0-9]{64}$' -or $build.status -cne 'verified' -or
+        $build.receiptSha256 -notmatch '^[a-f0-9]{64}$') { return $false }
+    $source = $build.source
     if ($source.commit -notmatch '^[a-f0-9]{40}$' -or $source.clean -isnot [bool] -or -not $source.clean -or
         $source.startFingerprint -notmatch '^[a-fA-F0-9]{64}$' -or
         $source.startFingerprint -cne $source.endFingerprint) { return $false }
@@ -369,7 +383,7 @@ function Test-AuditCheckBinding($Entry, $Check, $Result, [string]$ApkHash, [stri
         (Get-AuditHash $receipt) -cne $Result.receiptId -or
         $receipt.definition -cne $Result.definitionHash -or $receipt.apk -cne $Result.apkSha256 -or
         $receipt.installed -cne $Result.installedApkSha256 -or $receipt.auto -ne $Result.auto -or
-        (Get-AuditHash $receipt.build) -cne (Get-AuditHash $Result.build) -or
+        $(if ($null -ne $Result.build) { Get-AuditHash $receipt.build } else { [string]$receipt.build }) -cne (Get-AuditHash $build) -or
         (Get-AuditHash @($receipt.review)) -cne (Get-AuditHash @($Result.review)) -or
         (Get-AuditHash @($receipt.failures)) -cne (Get-AuditHash @($Result.failures)) -or
         (Get-AuditHash @($receipt.evidence)) -cne (Get-AuditHash @($Result.evidence))) { return $false }
@@ -433,7 +447,7 @@ function Get-AuditResultValidation($Entries, $Run, [string]$Directory, [string]$
             $entry, $check = $expected[$key]
             if ($result.definitionHash -cne (Get-AuditDefinitionHash $entry $check)) { $changed.Add($key) }
             if ($null -ne $executableInputs -and
-                (Test-AuditCheckBinding $entry $check $result ([string]$Run.apk.sha256) $Directory $executableInputs $GitRoot $Run.app)) {
+                (Test-AuditCheckBinding $entry $check $result ([string]$Run.apk.sha256) $Directory $executableInputs $GitRoot $Run.app $Run.builds)) {
                 $current++
                 if ($result.status -ceq 'pass') { $currentPass++ }
             } else { $historical.Add($key) }
@@ -524,7 +538,7 @@ function Set-AuditVerdicts($Entries, $Run, $Verdicts, [string]$Directory, [strin
         if ($verdict.status -cnotin @('pass','fail') -or [string]::IsNullOrWhiteSpace([string]$verdict.note)) {
             throw "$($property.Name) needs pass/fail and a review note."
         }
-        if (-not (Test-AuditCheckBinding $entriesFound[0] $check $result ([string]$Run.apk.sha256) $Directory $executableInputs $GitRoot $Run.app) -or
+        if (-not (Test-AuditCheckBinding $entriesFound[0] $check $result ([string]$Run.apk.sha256) $Directory $executableInputs $GitRoot $Run.app $Run.builds) -or
             $verdict.receiptId -cne $result.receiptId) { throw "$($property.Name) has stale or unbound evidence." }
         $updates += , @($result, $verdict)
     }

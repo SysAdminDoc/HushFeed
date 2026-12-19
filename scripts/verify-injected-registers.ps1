@@ -66,6 +66,7 @@ param(
 $ErrorActionPreference = 'Stop'
 # The vendor 48.3.2 build main targets, which is the only clean side this comparison means.
 $CleanApkSha256 = '685178040a8ae0eff5c4da48e1de05274acd4ab0d8c8f4dfb4b00b91d7b441c0'
+. (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'Resolve-Java.ps1')
 . (Join-Path $PSScriptRoot 'device-lease.ps1')
 . (Join-Path $PSScriptRoot 'injected-register-contracts.ps1')
@@ -77,19 +78,6 @@ if (-not $DesktopJar -or -not (Test-Path -LiteralPath $DesktopJar -PathType Leaf
     # dexlib2 comes from the desktop CLI. Without it the comparison cannot run at all, and
     # saying so beats a stack trace about a missing class.
     throw 'No Morphe desktop CLI. Pass -DesktopJar or set HUSHFEED_DESKTOP_JAR.'
-}
-
-function Resolve-Adb {
-    param([string]$Explicit)
-    if ($Explicit) { return $Explicit }
-    if ($env:HUSHFEED_ADB) { return $env:HUSHFEED_ADB }
-    $onPath = Get-Command adb -ErrorAction SilentlyContinue
-    if ($onPath) { return $onPath.Source }
-    $winget = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
-    $found = Get-ChildItem $winget -Recurse -Filter 'adb.exe' -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-    if ($found) { return $found.FullName }
-    throw 'No adb found. Pass -Adb or set HUSHFEED_ADB.'
 }
 
 if (-not $CleanApk -and $env:HUSHFEED_FIXTURE_DIR) {

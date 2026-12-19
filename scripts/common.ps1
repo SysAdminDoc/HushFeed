@@ -256,3 +256,43 @@ function Get-PatcherHeapArguments {
     if ($env:JDK_JAVA_OPTIONS -match '-Xmx') { return @() }
     return @('-Xmx2560m')
 }
+
+function Resolve-Adb {
+    <#
+    .SYNOPSIS
+        The adb the device scripts drive, or a throw saying how to name one.
+    .DESCRIPTION
+        Taken in order from -Explicit, HUSHFEED_ADB, the PATH, the SDK's platform-tools
+        (ANDROID_HOME, else Android Studio's default folder) and winget's platform-tools package.
+        The walk, the audit, the register check and the probe build each had a copy, and each
+        looked in a different few of these.
+    #>
+    param([string]$Explicit)
+
+    if ($Explicit) { return $Explicit }
+    if ($env:HUSHFEED_ADB) { return $env:HUSHFEED_ADB }
+    $onPath = Get-Command adb -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($onPath) { return $onPath.Source }
+    $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
+    $sdkAdb = Join-Path $sdk 'platform-tools\adb.exe'
+    if (Test-Path -LiteralPath $sdkAdb -PathType Leaf) { return $sdkAdb }
+    $found = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Recurse -Filter 'adb.exe' `
+        -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($found) { return $found.FullName }
+    throw 'No adb found. Put it on the PATH, or set HUSHFEED_ADB (or pass -Adb where the script takes it).'
+}
+
+# Words that start the label of a control that acts on a real account or reaches other people (a
+# follow, a like, a message, a post, a block) or changes the account or Hushfeed's settings in one
+# tap (a quick setup or preset), in each language a test phone runs. The device walk and the patch
+# audit both refuse to tap a node whose text or description starts with one. The audit adds
+# "following", which on somebody's profile is the button that unfollows. The walk opens the
+# Following feed tab, so it can't. "Add bio" and "add comment" open the account's own bio and the
+# comment box.
+$OutwardActionWords = 'follow|follows|followers|follow back|unfollow|add(?! comment| bio)|message|send|post|repost|' +
+    'share to|like|liked|reply|request|join|invite|gift|vote|block|report|duet|stitch|go live|subscribe|buy|' +
+    'shop now|install|claim|confirm|delete|remove|log ?out|switch account|download|save|back to defaults|use "|' +
+    'segui|segui anche tu|smetti di seguire|follower|messaggio|invia|pubblica|ripubblica|condividi su|metti mi piace|' +
+    'mi piace|rispondi|aggiungi amic[oi]|aggiungi person[ae]|invita|vota|blocca|segnala|duetto|vai in live|' +
+    'iscriviti|acquista|installa|riscatta|conferma|elimina|rimuovi|esci|cambia account|scarica|salva|' +
+    'ripristina predefiniti|usa "'

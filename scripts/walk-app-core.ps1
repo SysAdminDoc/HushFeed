@@ -10,12 +10,10 @@
 
 $WalkPackage = 'com.zhiliaoapp.musically'
 
-# Labels the walk never taps, by text or content description, in every language a walk phone
-# runs. Each one acts on a real account or another person (a follow, a like, a message, a post,
-# a block) or changes Hushfeed's settings in one tap (a quick setup or preset). A walk only
-# opens screens and sheets and leaves them with Back, so nothing it needs to touch can match.
-$WalkDeniedLabel = '(?i)^\W*(follow|follow back|unfollow|message|send|post|repost|like|add friends?|add (a )?person|add people|invite|confirm|block|report|delete|remove|log ?out|switch account|download|save|duet|stitch|go live|subscribe|buy|shop now|install|claim|back to defaults|use "|' +
-    'segui|segui anche tu|smetti di seguire|messaggio|invia|pubblica|ripubblica|metti mi piace|mi piace|aggiungi amic[oi]|aggiungi person[ae]|invita|conferma|blocca|segnala|elimina|rimuovi|esci|cambia account|scarica|salva|duetto|vai in live|iscriviti|acquista|installa|riscatta|ripristina predefiniti|usa ")\b'
+# Labels the walk never taps, by text or content description: common.ps1's $OutwardActionWords,
+# the ones that act on a real account or another person or change settings in one tap. A walk
+# only opens screens and sheets and leaves them with Back, so nothing it needs to touch can match.
+$WalkDeniedLabel = "(?i)^\W*($OutwardActionWords)\b"
 
 # TikTok's labels the walk looks for, as regexes over every language a walk phone runs. TikTok
 # takes its language from its own settings, over the phone's and Android's per-app locale, so a

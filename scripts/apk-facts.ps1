@@ -78,8 +78,9 @@ function Resolve-Aapt2 {
         The aapt2 that reads a binary AndroidManifest.xml, or a throw saying where to get one.
     .DESCRIPTION
         Taken in order from -Explicit, HUSHFEED_AAPT2, and the newest build-tools directory of
-        the SDK named in local.properties or ANDROID_HOME. Newest by version number, not by text:
-        sorting build-tools as strings puts 9.0.0 above 37.0.0.
+        the SDK named in local.properties or ANDROID_HOME, else Android Studio's default SDK
+        folder. Newest by version number, not by text: sorting build-tools as strings puts 9.0.0
+        above 37.0.0.
     #>
     param([string]$Explicit, [string]$Root)
 
@@ -99,6 +100,10 @@ function Resolve-Aapt2 {
         $line = @(Get-Content -LiteralPath $localProperties |
             Where-Object { $_ -match '^\s*sdk\.dir\s*=' }) | Select-Object -First 1
         if ($line) { $sdk = ($line -replace '^\s*sdk\.dir\s*=\s*', '') -replace '\\\\', '\' }
+    }
+    if (-not $sdk -and $env:LOCALAPPDATA) {
+        $studioSdk = Join-Path $env:LOCALAPPDATA 'Android\Sdk'
+        if (Test-Path -LiteralPath $studioSdk -PathType Container) { $sdk = $studioSdk }
     }
     if (-not $sdk) { throw 'No Android SDK: set ANDROID_HOME, sdk.dir or HUSHFEED_AAPT2.' }
 

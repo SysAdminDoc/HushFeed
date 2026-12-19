@@ -156,6 +156,29 @@ internal fun MutableMethod.requireLocals(patch: String, count: Int) {
     }
 }
 
+/** A consecutive run of parameter words needs no scratch even above v15. */
+internal fun MutableMethod.parameterInvoke(opcode: String, first: Int, last: Int): String {
+    val frame = implementation ?: throw PatchException("$definingClass->$name has no implementation")
+    val parameters = numberOfParameterRegisters
+    val locals = frame.registerCount - parameters
+    if (frame.registerCount !in 0..65535 || locals < 0 || first !in 0..last || last >= parameters || last - first >= 255) {
+        throw PatchException("$definingClass->$name: p$first .. p$last cannot be passed from $parameters parameter words")
+    }
+    return if (locals + last <= HIGHEST_35C_REGISTER && last - first < 5) {
+        "$opcode {${(first..last).joinToString(", ") { "p$it" }}}"
+    } else {
+        "$opcode/range {p$first .. p$last}"
+    }
+}
+
+/** An instance-field access names its registers in four bits. */
+internal fun MutableMethod.requireLowRegisters(patch: String) {
+    val body = implementation ?: throw PatchException("$patch: $definingClass->$name has no implementation")
+    if (body.registerCount > 16) {
+        throw PatchException("$patch: $definingClass->$name has ${body.registerCount} registers, expected at most 16")
+    }
+}
+
 /** Labels for the guard below, unique across one patching run so two guards in one method cannot clash. */
 private val guardLabels = AtomicInteger()
 

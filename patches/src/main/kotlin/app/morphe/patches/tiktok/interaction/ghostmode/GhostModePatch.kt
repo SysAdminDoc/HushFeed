@@ -12,6 +12,7 @@ import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.util.addInstruction
+import app.morphe.patches.tiktok.shared.parameterInvoke
 import app.morphe.util.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -570,7 +571,7 @@ internal fun MutableMethod.readKeptLikes() {
 
 /** Hands each like and unlike TikTok sets on a video to the extension, before it's set. */
 internal fun MutableMethod.noteLikeChanges() {
-    addInstructions(0, "invoke-static {p0, p1}, $LOCAL_LIKES_EXTENSION->setUserDigg(Ljava/lang/Object;I)V")
+    addInstructions(0, "${parameterInvoke("invoke-static", 0, 1)}, $LOCAL_LIKES_EXTENSION->setUserDigg(Ljava/lang/Object;I)V")
 }
 
 internal const val KEPT_LIKES_TAB_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/KeptLikesTab;"

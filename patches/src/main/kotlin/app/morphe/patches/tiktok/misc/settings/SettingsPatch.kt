@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.classDefByStrings
 import app.morphe.patcher.patch.packageMetadata
+import app.morphe.util.RegisterLiveness
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
@@ -393,15 +394,18 @@ val settingsPatch = bytecodePatch(
                 // The highest local. Counting parameters rather than the registers they occupy
                 // put this on top of a wide parameter's upper half on any method holding one.
                 val locals = activityImplementation.registerCount - numberOfParameterRegisters
-                check(locals >= 1) {
-                    "Settings: the ad personalisation activity has no free local register."
+                val liveness = RegisterLiveness.of(this)
+                if (initializeSettingsIndex >= liveness.size) {
+                    throw PatchException("Settings: missing body after the activity's super call")
                 }
-                val usableRegister = locals - 1
+                val live = liveness.liveInto(initializeSettingsIndex)
+                val usableRegister = (minOf(locals - 1, 255) downTo 0).firstOrNull { it !in live }
+                    ?: throw PatchException("Settings: no free local after the activity's super call")
 
                 addInstructionsWithLabels(
                     initializeSettingsIndex,
                     """
-                        invoke-static {v$thisRegister}, $initializeSettingsMethodDescriptor
+                        invoke-static/range {v$thisRegister .. v$thisRegister}, $initializeSettingsMethodDescriptor
                         move-result v$usableRegister
                         if-eqz v$usableRegister, :do_not_open
                         return-void

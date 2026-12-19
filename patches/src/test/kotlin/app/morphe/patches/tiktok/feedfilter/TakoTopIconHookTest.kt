@@ -98,6 +98,20 @@ class TakoTopIconHookTest {
         assertLeftAlone(onCreate(1, body))
     }
 
+    @Test
+    fun `a local read immediately after the super call must survive`() {
+        val body = """
+            invoke-super {p0}, LX/03LN;->onCreate()V
+            invoke-static {v0}, LX/035Q;->use(I)V
+            return-void
+        """
+        val refused = assertThrows(PatchException::class.java) {
+            onCreate(2, body).hideTakoTopIconAfterSuper(required = true)
+        }
+        assertTrue(refused.message, refused.message!!.contains("v0"))
+        assertLeftAlone(onCreate(2, body))
+    }
+
     /** A forced build: the method comes back exactly as it went in. */
     private fun assertLeftAlone(method: MutableMethod) {
         val before = method.implementation!!.instructions.map { it.opcode }

@@ -10,6 +10,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.shared.requireLocals
+import app.morphe.patches.tiktok.shared.parameterInvoke
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
@@ -92,10 +93,10 @@ internal fun MutableMethod.passOwnRingColors(patch: String) {
     addInstructionsWithLabels(
         0,
         """
-            invoke-static {p1}, $STORY_RING_COLOR->ownColor(Ljava/lang/Integer;)Z
+            ${parameterInvoke("invoke-static", 1, 1)}, $STORY_RING_COLOR->ownColor(Ljava/lang/Integer;)Z
             move-result v0
             if-eqz v0, :resolve
-            invoke-virtual {p1}, Ljava/lang/Integer;->intValue()I
+            ${parameterInvoke("invoke-virtual", 1, 1)}, Ljava/lang/Integer;->intValue()I
             move-result v0
             return v0
         """.trimIndent(),

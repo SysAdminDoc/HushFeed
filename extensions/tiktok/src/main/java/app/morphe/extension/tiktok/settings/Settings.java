@@ -970,6 +970,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting NO_VIDEO_AUTO_TRANSLATE = new BooleanSetting("no_video_auto_translate", FALSE, true);
     /** The one language TikTok translates into instead of its own choice, empty for TikTok's (TranslateInto). */
     public static final StringSetting TRANSLATE_INTO = new StringSetting("translate_into", "");
+    public static final StringSetting COMMENT_TRANSLATION_LANGUAGES =
+            new StringSetting("comment_translation_languages", "");
     /**
      * TikTok's own translate button in the comment header (#85). Takes a restart: since 47.9.3
      * TikTok keeps one comment sheet for the whole feed and asks the button's gates only when it

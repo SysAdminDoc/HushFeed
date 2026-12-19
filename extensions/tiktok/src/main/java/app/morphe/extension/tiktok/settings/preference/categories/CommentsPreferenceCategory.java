@@ -30,6 +30,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
     public static boolean isAvailable() {
         return SettingsStatus.commentToolsEnabled
                 || SettingsStatus.commentTranslationEnabled
+                || SettingsStatus.commentLanguagesEnabled
                 || SettingsStatus.doNotAutoTranslateEnabled
                 || SettingsStatus.videoAutoTranslateEnabled
                 || SettingsStatus.translateIntoEnabled
@@ -55,6 +56,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
     @Override
     public void addPreferences(Context context) {
         boolean reading = SettingsStatus.commentTranslationEnabled
+                || SettingsStatus.commentLanguagesEnabled
                 || SettingsStatus.doNotAutoTranslateEnabled
                 || SettingsStatus.videoAutoTranslateEnabled
                 || SettingsStatus.translateIntoEnabled
@@ -76,6 +78,16 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Translate comments as they load, using TikTok's own translator.",
                     Settings.COMMENT_BATCH_TRANSLATION
             ));
+        }
+        if (SettingsStatus.commentLanguagesEnabled) {
+            addPreference(new InputTextPreference(
+                    context,
+                    "Comment translation languages",
+                    "Enter codes like am, en. Tap Translate under a comment or reply to see each language. "
+                            + "Leave blank to turn it off.",
+                    Settings.COMMENT_TRANSLATION_LANGUAGES)
+                    .withCheck(app.morphe.extension.tiktok.translation.CommentLanguages::problem)
+                    .withNameKeyboard());
         }
         if (SettingsStatus.doNotAutoTranslateEnabled) {
             addPreference(new InputTextPreference(

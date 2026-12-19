@@ -32,7 +32,7 @@ Most switches start off, so a freshly patched TikTok looks and works the way it 
 
 Hushfeed v0.88.0 contains 162 patches for TikTok 48.2.1. New in this one: TikTok 48.2.1, a clearer glass bar, `Hide the heart on comments`, `Search in Add to collection`, and tab filters, Clear display and `Double tap` in TikTok Lite. It needs Morphe Manager 2.11.0 or newer.
 
-The main branch contains 163 patches, the same set as v0.88.0.
+The main branch contains 164 patches. Translate one comment is new since v0.88.0.
 
 ## What it changes
 
@@ -294,6 +294,7 @@ Simple mode in Morphe Manager selects 145 of the 162 patches for TikTok. Each ro
 | `Subtitle tools` | Lets you make captions bigger, change their background and keep them in clear display, bring back TikTok's captions switch where it's missing, skip the part of a video whose caption has a promo word you list, and save subtitle files with downloaded videos. Starts off. Turn it on in Hushfeed settings > Feed screen, Feed filter for promo words, and Downloads for subtitle files. |
 | `Swipe-left controls` | Lets a left swipe on a video open its comments, open the popup that saves it to one of your collections, or do nothing, instead of opening the creator's profile. Starts off. Pick an action in Hushfeed settings > Feed screen. |
 | `Translate comments` | Translates comments as they load, using TikTok's own translator, so you don't have to tap Translate on each one. Starts off. Turn it on in Hushfeed settings > Comments, where more rows list languages TikTok's automatic translation should leave alone, keep videos in the language they were made in, pick the language translations come out in, and add TikTok's translate button beside the comment count. |
+| `Translate one comment` | In Comments, set `Comment translation languages` to codes such as `am, en` for Amharic and English. Tap `Translate` under a comment or reply. Tap a language to fold its translation or `Show original` to hide them all. Leave the list empty to turn it off. |
 | `Trust user certificates` | Lets TikTok trust security certificates you install yourself, so a tool like mitmproxy can show what the app sends. The risk: anyone who gets a certificate onto your phone can read TikTok's traffic too. Use it only on a test phone. |
 | `Turn off haptics` | Stops the little vibrations TikTok makes when you tap or hold things. Your keyboard and your phone's own vibrations stay. Starts off. Turn it on in Hushfeed settings > App. |
 | `Turn off screen transitions` | Opens and closes TikTok's screens without the sliding animation, so moving around feels quicker. Swipes still follow your finger. Starts off. Turn it on in Hushfeed settings > App. |

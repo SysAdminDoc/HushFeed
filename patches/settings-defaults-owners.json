@@ -1091,6 +1091,9 @@
       "COMMENT_TRANSLATE_BUTTON",
       "SHOW_TRANSLATION_SETTINGS"
     ],
+    "Translate one comment": [
+      "COMMENT_TRANSLATION_LANGUAGES"
+    ],
     "Turn off haptics": [
       "TURN_OFF_HAPTICS"
     ],

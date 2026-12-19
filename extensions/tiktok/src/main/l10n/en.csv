@@ -621,6 +621,7 @@ Comment panel side,Comment panel side
 Comment panel width,Comment panel width
 Comment sheet height,Comment sheet height
 Comment sort and dislike styles,Comment sort and dislike styles
+Comment translation languages,Comment translation languages
 "Comment with live photos, the camera or audio","Comment with live photos, the camera or audio"
 Comments,Comments
 Comments aren't available for this video,Comments aren't available for this video
@@ -917,6 +918,7 @@ Enter a whole number,Enter a whole number
 Enter a zone like Asia/Tokyo,Enter a zone like Asia/Tokyo
 Enter an account handle or id,Enter an account handle or id
 "Enter an hour, like 6 or 06:00","Enter an hour, like 6 or 06:00"
+"Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.","Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off."
 Enter one speed from %1$s to %2$s,Enter one speed from %1$s to %2$s
 Enter true or false,Enter true or false
 Enter up to %1$d comma-separated speeds from %2$s to %3$s,Enter up to %1$d comma-separated speeds from %2$s to %3$s
@@ -3371,6 +3373,7 @@ Top left double tap,Top left double tap
 Top right double tap,Top right double tap
 Tracking,Tracking
 "Tracking, device access and links","Tracking, device access and links"
+Translate,Translate
 Translate button in comments,Translate button in comments
 "Translate comments as they load, using TikTok's own translator.","Translate comments as they load, using TikTok's own translator."
 Translate draft,Translate draft

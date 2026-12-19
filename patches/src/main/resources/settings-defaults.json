@@ -1099,6 +1099,9 @@
       "comment_translate_button",
       "show_translation_settings"
     ],
+    "Translate one comment": [
+      "comment_translation_languages"
+    ],
     "Turn off haptics": [
       "turn_off_haptics"
     ],
@@ -1856,6 +1859,12 @@
       "key": "comment_translate_button",
       "type": "boolean",
       "default": false
+    },
+    "comment_translation_languages": {
+      "field": "COMMENT_TRANSLATION_LANGUAGES",
+      "key": "comment_translation_languages",
+      "type": "string",
+      "default": ""
     },
     "comments_full_height": {
       "field": "COMMENTS_FULL_HEIGHT",

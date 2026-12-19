@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Set Comment translation languages in Comments to a list like `am, en`. Tap Translate under a comment or reply to see it in Amharic and English. Tap a language to fold it or Show original to hide both. Leave the list blank to keep the button off.
 * You can set defaults for creator folders, post dates, the Share with bar and the unread count editor when patching. Your chat counts stay on your phone.
 * Names you set with Edit on this phone also appear on the card above a chat and in the notice when you’ve blocked that account.
 * Not interested now tells TikTok which creator and feed the video came from, even if you opened the same video in two places.

@@ -318,6 +318,12 @@ public class SettingsStatus {
         exitWithOneBackEnabled = true;
     }
 
+    public static boolean commentLanguagesEnabled = false;
+
+    public static void enableCommentLanguages() {
+        commentLanguagesEnabled = true;
+    }
+
     public static void enableCommentTranslation() {
         commentTranslationEnabled = true;
     }

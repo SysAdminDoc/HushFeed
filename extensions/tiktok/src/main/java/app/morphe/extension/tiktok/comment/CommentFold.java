@@ -180,7 +180,7 @@ public final class CommentFold {
      * cut of a long one. A name can hold a short comment's letters, so a short one must match whole.
      */
     @Nullable
-    static TextView commentText(View cell, String comment) {
+    public static TextView commentText(View cell, String comment) {
         String said = comment.replace(ZERO_WIDTH_SPACE, "").trim();
         if (said.isEmpty()) return null;
         TextView whole = findWholeText(cell, said, 0);

@@ -18568,6 +18568,71 @@
   "notes": "Translation only has work to do when the comments on screen are in another language than the target: with a phone in English and an all-English comment list the translator reads the page and ignores it ('loaded.batch ignored items=' lines), which still satisfies the first check's loaded.batch alternative but proves less. translate_into is left blank so TikTok's own target is used. #143: the server sets feed_translation_reverse=1 and/or pure_feed_reverse per account. The first takes See translation off descriptions, captions, photo titles and stickers (every CLATranslatabilityServiceImpl check on 47.1.4) and hides the Language page rows. The second only hides the rows there. Bring back TikTok's translation answers both on the Language page and the first one everywhere (a restart is needed for videos, since TikTok keeps the first answer for the process)."
  },
  {
+  "name": "Translate one comment",
+  "category": "Comments",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/CommentLanguagesPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/CommentLanguages.java"
+  ],
+  "settings": [
+   {
+    "key": "comment_translation_languages",
+    "default": "",
+    "type": "string",
+    "row": "Comment translation languages"
+   }
+  ],
+  "surface": "comments",
+  "checks": [
+   {
+    "id": "registered",
+    "what": "The patch registers the language list.",
+    "steps": [
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\bcommentLanguages\\b"
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "two-languages",
+    "what": "Review: tap Translate on one comment, then on one reply. Each shows English and Spanish below the original. Fold one language, use Show original and scroll. Other comments stay unchanged.",
+    "steps": [
+     {
+      "set": {
+       "comment_translation_languages": "en, es"
+      }
+     },
+     {
+      "open": "feed"
+     },
+     {
+      "probe": "videoinfo",
+      "expect": "likes=over1000",
+      "retrySwipe": 8,
+      "precondition": true
+     },
+     {
+      "probe": "comments",
+      "expect": "openComments\\([^)]*\\)=true",
+      "waitMs": 2500
+     },
+     {
+      "shot": "language-rows",
+      "review": "Each text comment and reply has Translate. Each tap shows English and Spanish below just that comment. Fold one and use Show original."
+     },
+     {
+      "back": true
+     }
+    ]
+   }
+  ],
+  "notes": "Choose text comments in another language. Only an explicit tap starts a translation."
+ },
+ {
   "name": "Trust user certificates",
   "category": "Privacy",
   "default": false,

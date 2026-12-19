@@ -15,6 +15,7 @@ Two kinds of other build don't make a line history:
   declared one. Only the old build's literals move; the stand-in stays.
 Each literal is replaced only as a whole: 147.9.1, 47.9.1.5 and TIKTOK_47910 aren't 47.9.1.
 """
+import json
 import pathlib
 import re
 import subprocess
@@ -70,6 +71,9 @@ PAIRS = [(whole(OLD, r"[\d.]", r"\d|\.\d"), NEW),
          (whole("TIKTOK_" + OLD.replace(".", ""), r"\w", r"\d"), "TIKTOK_" + NEW.replace(".", "")),
          # APKMirror's slug: tiktok-47-9-1-release.
          (whole(OLD.replace(".", "-"), r"\d", r"\d|-\d"), NEW.replace(".", "-"))]
+# Audit patterns quote the dots as regex literals, then JSON escapes the backslashes.
+PAIRS.append((whole(json.dumps(re.escape(OLD))[1:-1], r"[\d.]", r"\d|\\\\\.\d"),
+              json.dumps(re.escape(NEW))[1:-1]))
 if "old-sha" in opts:
     PAIRS.append((whole(opts["old-sha"], "[0-9a-fA-F]", "[0-9a-fA-F]"), opts["new-sha"]))
 SKIP_PREFIX = ("l10n/", "CHANGELOG", "concepts/assets/", "audit/results/", "README.md", "patches-list.json", "patches-bundle.json",
@@ -81,6 +85,36 @@ SKIP_PART = ("/src/main/java/app/morphe/extension/tiktok/featuregatelab/Generate
 files = subprocess.run(["git", "-C", str(repo), "ls-files"], check=True, capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
 changed, history = [], []
 nfiles = 0
+# The release dry run and device scripts read this catalog before a bundle is built.
+# Move only the app declarations. The project version, Lite and the published index stay put.
+catalog = repo / "patches-list.json"
+if catalog.is_file():
+    source = catalog.read_text(encoding="utf-8")
+    data = json.loads(source)
+    package = "com.zhiliaoapp.musically"
+    targets_changed = 0
+    for patch in data["patches"]:
+        packages = patch["compatiblePackages"]
+        targets = [target for app in patch["compatibility"] if app["packageName"] == package
+                   for target in app["targets"] if target["version"] == OLD]
+        versions = packages.get(package, [])
+        if not targets and OLD not in versions:
+            continue
+        if len(targets) != 1 or versions.count(OLD) != 1:
+            sys.exit(f"Inconsistent {OLD} declaration in {patch['name']}")
+        codes = targets[0]["versionCodes"]
+        if not codes or set(codes.values()) != {int(opts["old-code"])}:
+            sys.exit(f"Unexpected {OLD} version codes in {patch['name']}: {codes}")
+        versions[versions.index(OLD)] = NEW
+        targets[0]["version"] = NEW
+        targets[0]["versionCodes"] = dict.fromkeys(codes, int(opts["new-code"]))
+        targets_changed += 1
+    if targets_changed:
+        nfiles += 1
+        changed.append(f"{catalog.name}: {targets_changed} patch declarations for {NEW}")
+        if write:
+            text = json.dumps(data, indent=2, ensure_ascii=False) + ("\n" if source.endswith("\n") else "")
+            catalog.write_text(text, encoding="utf-8", newline="\n")
 for rel in files:
     if rel.startswith(SKIP_PREFIX) or rel.endswith(SKIP_NAME) or any(p in rel for p in SKIP_PART):
         continue
@@ -104,7 +138,7 @@ for rel in files:
             continue
         new = line
         for pattern, replacement in PAIRS:
-            new = pattern.sub(replacement, new)
+            new = pattern.sub(lambda _, value=replacement: value, new)
         changed.append(f"{rel}:{i}: {new.strip()[:170]}")
         out.append(new)
         dirty = True

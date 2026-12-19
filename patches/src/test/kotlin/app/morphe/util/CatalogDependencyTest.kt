@@ -6,6 +6,7 @@
  */
 package app.morphe.util
 
+import app.morphe.patches.shared.compat.AppCompatibilities
 import com.google.gson.JsonParser
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -29,6 +30,33 @@ class CatalogDependencyTest {
         assertTrue("could not find the patch list from ${File(".").absolutePath}", catalog.isFile)
         JsonParser.parseString(catalog.readText()).asJsonObject.getAsJsonArray("patches")
             .map { it.asJsonObject }
+    }
+
+    @Test
+    fun `the checked in catalog declares each app build and every architecture`() {
+        val apps = AppCompatibilities.tiktokAndLite().associateBy { it.packageName }
+        val seen = mutableSetOf<String>()
+        for (patch in catalogPatches()) {
+            val packages = patch.getAsJsonObject("compatiblePackages")
+            val targets = patch.getAsJsonArray("compatibility").map { it.asJsonObject }
+            val name = patch["name"].asString
+            assertEquals(name, packages.keySet(), targets.map { it["packageName"].asString }.toSet())
+            for (app in targets) {
+                val pkg = app["packageName"].asString
+                seen += pkg
+                val builds = apps.getValue(pkg).targets.associate { target ->
+                    target.version to target.versionCodes.orEmpty().mapKeys { it.key.name }
+                }
+                assertEquals("$name $pkg", builds.keys, packages[pkg].asJsonArray.map { it.asString }.toSet())
+                val codes = app["targets"].asJsonArray.associate { item ->
+                    val build = item.asJsonObject
+                    build["version"].asString to build["versionCodes"].asJsonObject.entrySet()
+                        .associate { it.key to it.value.asInt }
+                }
+                assertEquals("$name $pkg", builds, codes)
+            }
+        }
+        assertEquals(apps.keys, seen)
     }
 
     @Test

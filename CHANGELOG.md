@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.
 * Grid controls and gestures reuse the methods they find instead of looking them up on every use.
 * The Lab looks up a structured setting's constructor and fields once per class.
 * Writing a diagnostic entry no longer counts every line in the log first.

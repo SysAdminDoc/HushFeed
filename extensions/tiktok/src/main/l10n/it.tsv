@@ -816,6 +816,10 @@ Use Save report for this large report	Usa Salva rapporto per questo rapporto gra
 Video player settings	Impostazioni del lettore video
 The network proxy from that file is off. Check its address before you turn it on	Il proxy di rete di quel file è spento. Controlla il suo indirizzo prima di attivarlo
 Your network proxy was kept, since a backup can't change it	Il tuo proxy di rete è stato mantenuto, perché un backup non può cambiarlo
+That file turned on a network proxy: %1$s	Quel file ha attivato un proxy di rete: %1$s
+That file turned off the %1$s switch	Quel file ha disattivato l'interruttore «%1$s»
+That file changed the website in shared links to %1$s	Quel file ha cambiato il sito nei link condivisi in %1$s
+That file made the save button send links to %1$s	Con quel file il pulsante di salvataggio invia i link a %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	I video non possono essere salvati nella cartella indicata in quel file, quindi è stata mantenuta la tua cartella video
 Views range	Intervallo delle visualizzazioni
 Minimum	Minimo
@@ -1835,6 +1839,7 @@ Use screen lock	Usa il blocco schermo
 TikTok is locked	TikTok è bloccato
 Unlock	Sblocca
 TikTok can't lock without a phone screen lock	Impossibile bloccare TikTok senza blocco schermo
+Screen lock didn't open. Tap Unlock to try again.	Il blocco schermo non si è aperto. Tocca «Sblocca».
 Save photo posts as a video	Salva i post di foto come video
 Seconds per photo	Secondi per foto
 Save photos or a video?	Salvare le foto o un video?

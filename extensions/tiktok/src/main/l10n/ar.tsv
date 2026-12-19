@@ -896,6 +896,10 @@ Use Save report for this large report	استخدم «حفظ التقرير» ل�
 Video player settings	إعدادات مشغل الفيديو
 The network proxy from that file is off. Check its address before you turn it on	وكيل الشبكة من ذلك الملف متوقف. تحقق من عنوانه قبل تشغيله
 Your network proxy was kept, since a backup can't change it	تم الإبقاء على وكيل الشبكة لديك، لأن النسخة الاحتياطية لا يمكنها تغييره
+That file turned on a network proxy: %1$s	شغّل ذلك الملف وكيل شبكة: %1$s
+That file turned off the %1$s switch	أوقف ذلك الملف مفتاح «%1$s»
+That file changed the website in shared links to %1$s	غيّر ذلك الملف الموقع في الروابط المشاركة إلى %1$s
+That file made the save button send links to %1$s	جعل ذلك الملف زر الحفظ يرسل الروابط إلى %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	تعذر حفظ الفيديوهات في المجلد الموجود في ذلك الملف، لذلك تم الإبقاء على مجلد الفيديو الخاص بك
 Views range	نطاق المشاهدات
 Minimum	الحد الأدنى
@@ -2022,6 +2026,7 @@ Use screen lock	استخدام قفل الشاشة
 TikTok is locked	TikTok مقفل
 Unlock	إلغاء القفل
 TikTok can't lock without a phone screen lock	لا يمكن قفل TikTok بدون قفل شاشة الهاتف
+Screen lock didn't open. Tap Unlock to try again.	لم يُفتح قفل الشاشة. اضغط «إلغاء القفل».
 Save photo posts as a video	حفظ منشورات الصور كفيديو
 Seconds per photo	ثوان لكل صورة
 Save photos or a video?	حفظ الصور أم فيديو؟

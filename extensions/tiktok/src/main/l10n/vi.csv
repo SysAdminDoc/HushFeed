@@ -2267,6 +2267,7 @@ Three at once,Ba tệp cùng lúc
 Thumbs down blocks the commenter,Nút không thích giúp chặn người bình luận
 TikTok account facts,Thông tin tài khoản TikTok
 TikTok can't lock without a phone screen lock,TikTok không khóa được nếu máy chưa có khóa màn hình
+Screen lock didn't open. Tap Unlock to try again.,Không mở được khóa màn hình. Chạm Mở khóa để thử lại.
 "TikTok checks how it was signed and installed. This answers those checks the way the Play Store version would. Try it if follows or likes undo themselves after a refresh. It may not help, since TikTok has other checks.",TikTok kiểm tra cách ứng dụng được ký chữ ký số và cài đặt. Tùy chọn này phản hồi các kiểm tra đó theo cách của bản Play Store. Hãy thử nếu các lượt theo dõi hoặc thích tự động hủy sau khi làm mới. Tùy chọn có thể không hiệu quả nếu TikTok dùng các biện pháp kiểm tra khác.
 TikTok closed during these saves,TikTok đã đóng trong quá trình lưu
 "TikTok closed three times within a minute of starting, so Hushfeed paused itself. Your settings stay as they are.","TikTok đã đóng 3 lần trong vòng một phút kể từ khi khởi động, do đó Hushfeed đã tự động tạm dừng. Cài đặt của bạn vẫn được giữ nguyên."
@@ -2519,6 +2520,10 @@ Your feed. Your rules.,Bảng tin của bạn. Quy tắc của bạn.
 Your filters hid everything TikTok just sent. Most were %1$s.,Các bộ lọc của bạn đã ẩn tất cả nội dung TikTok vừa gửi. Phần lớn là %1$s.
 "Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s.",Các bộ lọc của bạn đã ẩn tất cả nội dung do TikTok gửi trong %1$d lần liên tiếp. Phần lớn là %2$s.
 "Your network proxy was kept, since a backup can't change it",Proxy mạng của bạn được giữ nguyên vì tệp sao lưu không thể thay đổi cài đặt này
+That file turned on a network proxy: %1$s,Tệp đó đã bật proxy mạng: %1$s
+That file turned off the %1$s switch,Tệp đó đã tắt công tắc %1$s
+That file changed the website in shared links to %1$s,Tệp đó đã đổi trang web trong các liên kết chia sẻ thành %1$s
+That file made the save button send links to %1$s,Tệp đó khiến nút lưu gửi liên kết sang %1$s
 "Your operator's name, like T-Mobile.","Tên nhà mạng của bạn, ví dụ T-Mobile."
 "Your operator's numeric code, like 310260.","Mã số nhà mạng của bạn, ví dụ 310260."
 Your seen history changed before the import finished. Choose the file again.,Lịch sử đã xem của bạn đã thay đổi trước khi quá trình nhập hoàn tất. Vui lòng chọn lại tệp.

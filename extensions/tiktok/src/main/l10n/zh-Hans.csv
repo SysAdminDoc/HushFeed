@@ -2109,6 +2109,7 @@ TikTok gets no location from your phone. The Region settings change your country
 "TikTok hasn't loaded this setting yet. Open the part of the app that uses it, then come back.",TikTok 尚未加载此设置。打开使用它的应用程序部分，然后返回.
 TikTok is locked,TikTok 已锁定
 TikTok can't lock without a phone screen lock,手机没有锁屏，TikTok 无法锁定
+Screen lock didn't open. Tap Unlock to try again.,无法打开锁屏。点击“解锁”重试.
 "TikTok lets you pick a LIVE's quality only in some rooms. This adds Video quality to the menu in most of the others, and the next room opens at the quality you picked last.",TikTok 允许你仅在某些房间中选择 LIVE 的品质。这会将视频质量添加到大多数其他房间的菜单中，并且下一个房间会以你上次选择的质量打开.
 "TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today.",TikTok 可能已收到此消息。交货尚未确认，因此今天不会重试.
 Only a watermarked copy existed. Saved to %1$s,只有带水印的副本，已保存到 %1$s
@@ -2323,6 +2324,10 @@ Your feed. Your rules.,你的信息流。你的规则.
 Your filters hid everything TikTok just sent. Most were %1$s.,你的过滤器隐藏了刚刚发送的所有内容 TikTok。大多数是%1$s.
 "Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s.",你的过滤器连续 %1$d 次隐藏了 TikTok 发送的所有内容。大多数是%2$s.
 "Your network proxy was kept, since a backup can't change it",你的网络代理已保留，因为备份无法更改它
+That file turned on a network proxy: %1$s,该文件开启了网络代理：%1$s
+That file turned off the %1$s switch,该文件关闭了“%1$s”开关
+That file changed the website in shared links to %1$s,该文件将共享链接中的网站改为 %1$s
+That file made the save button send links to %1$s,该文件让保存按钮把链接发送到 %1$s
 "Your operator's name, like T-Mobile.",你的运营商名称，例如 T-Mobile.
 "Your operator's numeric code, like 310260.",你的运营商的数字代码，例如 310260.
 Your seen history changed before the import finished. Choose the file again.,在导入完成之前，你看到的历史记录发生了变化。再次选择该文件.

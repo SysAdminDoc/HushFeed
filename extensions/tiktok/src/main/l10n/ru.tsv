@@ -876,6 +876,10 @@ Use Save report for this large report	Для этого большого отч�
 Video player settings	Настройки видеоплеера
 The network proxy from that file is off. Check its address before you turn it on	Сетевой прокси из этого файла выключен. Проверьте его адрес, прежде чем включать
 Your network proxy was kept, since a backup can't change it	Ваш сетевой прокси сохранён, так как резервная копия не может его менять
+That file turned on a network proxy: %1$s	Этот файл включил сетевой прокси: %1$s
+That file turned off the %1$s switch	Этот файл выключил переключатель «%1$s»
+That file changed the website in shared links to %1$s	Этот файл заменил сайт в отправляемых ссылках на %1$s
+That file made the save button send links to %1$s	После этого файла кнопка сохранения отправляет ссылки в %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	Видео нельзя сохранить в папку из этого файла, поэтому ваша папка для видео осталась прежней
 Views range	Диапазон просмотров
 Minimum	Минимум
@@ -1973,6 +1977,7 @@ Use screen lock	Использовать блокировку экрана
 TikTok is locked	TikTok заблокирован
 Unlock	Разблокировать
 TikTok can't lock without a phone screen lock	Без блокировки экрана TikTok не заблокируется
+Screen lock didn't open. Tap Unlock to try again.	Блокировка не открылась. Нажмите «Разблокировать».
 Save photo posts as a video	Сохранять фотопубликации как видео
 Seconds per photo	Секунд на фото
 Save photos or a video?	Сохранить фото или видео?

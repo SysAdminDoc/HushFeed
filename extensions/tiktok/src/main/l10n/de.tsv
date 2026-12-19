@@ -816,6 +816,10 @@ Use Save report for this large report	Nutze für diesen großen Bericht „Beric
 Video player settings	Einstellungen des Videoplayers
 The network proxy from that file is off. Check its address before you turn it on	Der Netzwerk-Proxy aus dieser Datei ist aus. Prüfe seine Adresse, bevor du ihn einschaltest
 Your network proxy was kept, since a backup can't change it	Dein Netzwerk-Proxy wurde behalten, weil eine Sicherung ihn nicht ändern kann
+That file turned on a network proxy: %1$s	Diese Datei hat einen Netzwerk-Proxy eingeschaltet: %1$s
+That file turned off the %1$s switch	Diese Datei hat den Schalter „%1$s“ ausgeschaltet
+That file changed the website in shared links to %1$s	Diese Datei hat die Website in geteilten Links auf %1$s geändert
+That file made the save button send links to %1$s	Durch diese Datei schickt die Speichern-Schaltfläche Links an %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	Im Ordner aus dieser Datei lassen sich keine Videos speichern, deshalb wurde dein Videoordner beibehalten
 Views range	Spanne der Aufrufe
 Minimum	Minimum
@@ -1838,6 +1842,7 @@ Use screen lock	Displaysperre verwenden
 TikTok is locked	TikTok ist gesperrt
 Unlock	Entsperren
 TikTok can't lock without a phone screen lock	TikTok lässt sich ohne Displaysperre nicht sperren
+Screen lock didn't open. Tap Unlock to try again.	Displaysperre ging nicht auf. Tippe auf „Entsperren“.
 Save photo posts as a video	Fotobeiträge als Video speichern
 Seconds per photo	Sekunden pro Foto
 Save photos or a video?	Fotos oder ein Video speichern?

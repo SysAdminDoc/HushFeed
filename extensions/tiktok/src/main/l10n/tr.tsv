@@ -835,6 +835,10 @@ Use Save report for this large report	Bu büyük rapor için "Raporu kaydet"i ku
 Video player settings	Video oynatıcı ayarları
 The network proxy from that file is off. Check its address before you turn it on	O dosyadaki ağ proxy'si kapalı. Açmadan önce adresini kontrol et
 Your network proxy was kept, since a backup can't change it	Ağ proxy'n korundu, çünkü bir yedek onu değiştiremez
+That file turned on a network proxy: %1$s	O dosya bir ağ proxy'si açtı: %1$s
+That file turned off the %1$s switch	O dosya “%1$s” anahtarını kapattı
+That file changed the website in shared links to %1$s	O dosya paylaşılan bağlantılardaki siteyi %1$s olarak değiştirdi
+That file made the save button send links to %1$s	O dosyayla Kaydet düğmesi bağlantıları %1$s uygulamasına gönderiyor
 Videos can't be saved to the folder in that file, so your video folder was kept	Videolar o dosyadaki klasöre kaydedilemiyor, bu yüzden video klasörün korundu
 Views range	Görüntülenme aralığı
 Minimum	Minimum
@@ -1835,6 +1839,7 @@ Use screen lock	Ekran kilidini kullan
 TikTok is locked	TikTok kilitli
 Unlock	Kilidi aç
 TikTok can't lock without a phone screen lock	Telefonda ekran kilidi yok, TikTok kilitlenemez
+Screen lock didn't open. Tap Unlock to try again.	Ekran kilidi açılmadı. Kilidi aç'a dokun.
 Save photo posts as a video	Fotoğraf gönderilerini video olarak kaydet
 Seconds per photo	Fotoğraf başına saniye
 Save photos or a video?	Fotoğraflar mı, video mu kaydedilsin?

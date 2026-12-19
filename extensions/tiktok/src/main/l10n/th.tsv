@@ -816,6 +816,10 @@ Use Save report for this large report	ใช้ 'บันทึกรายง�
 Video player settings	การตั้งค่าโปรแกรมเล่นวิดีโอ
 The network proxy from that file is off. Check its address before you turn it on	พร็อกซีเครือข่ายจากไฟล์ดังกล่าวปิดอยู่ โปรดตรวจสอบที่อยู่พร็อกซีก่อนเปิดใช้งาน
 Your network proxy was kept, since a backup can't change it	พร็อกซีเครือข่ายของคุณถูกเก็บรักษาไว้ เนื่องจากข้อมูลสำรองไม่สามารถเปลี่ยนแปลงได้
+That file turned on a network proxy: %1$s	ไฟล์ดังกล่าวเปิดพร็อกซีเครือข่าย: %1$s
+That file turned off the %1$s switch	ไฟล์ดังกล่าวปิดสวิตช์ %1$s
+That file changed the website in shared links to %1$s	ไฟล์ดังกล่าวเปลี่ยนเว็บไซต์ในลิงก์ที่แชร์เป็น %1$s
+That file made the save button send links to %1$s	ไฟล์ดังกล่าวทำให้ปุ่มบันทึกส่งลิงก์ไปยัง %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	ไม่สามารถบันทึกวิดีโอลงในโฟลเดอร์ในไฟล์ดังกล่าวได้ โฟลเดอร์วิดีโอของคุณจึงถูกเก็บรักษาไว้
 Views range	ช่วงยอดดู
 Minimum	ต่ำสุด
@@ -1838,6 +1842,7 @@ Use screen lock	ใช้การล็อกหน้าจอ
 TikTok is locked	TikTok ถูกล็อกอยู่
 Unlock	ปลดล็อก
 TikTok can't lock without a phone screen lock	TikTok ล็อกไม่ได้ หากโทรศัพท์ไม่มีการล็อกหน้าจอ
+Screen lock didn't open. Tap Unlock to try again.	เปิดการล็อกหน้าจอไม่ได้ แตะปลดล็อกเพื่อลองอีกครั้ง
 Save photo posts as a video	บันทึกโพสต์รูปภาพเป็นวิดีโอ
 Seconds per photo	วินาทีต่อรูปภาพ
 Save photos or a video?	บันทึกรูปภาพหรือวิดีโอ?

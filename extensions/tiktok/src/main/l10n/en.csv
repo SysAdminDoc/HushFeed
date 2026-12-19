@@ -2546,6 +2546,7 @@ Saving video to %1$s,Saving video to %1$s
 Saving video: %1$s,Saving video: %1$s
 Schedule posts,Schedule posts
 Screen,Screen
+Screen lock didn't open. Tap Unlock to try again.,Screen lock didn't open. Tap Unlock to try again.
 Screen recording wasn't allowed,Screen recording wasn't allowed
 Screen time,Screen time
 Scrolling comments on videos,Scrolling comments on videos
@@ -3028,6 +3029,7 @@ That creator is already in the list,That creator is already in the list
 "That creator pattern could stall the feed, so it wasn't added: %1$s","That creator pattern could stall the feed, so it wasn't added: %1$s"
 "That creator pattern is too long, so it wasn't added: %1$s","That creator pattern is too long, so it wasn't added: %1$s"
 That export lists no liked or favorited videos,That export lists no liked or favorited videos
+That file changed the website in shared links to %1$s,That file changed the website in shared links to %1$s
 That file couldn't be read. Try again.,That file couldn't be read. Try again.
 That file has more than %1$s watch-history entries.,That file has more than %1$s watch-history entries.
 That file is larger than %1$s MB. Choose a seen-history file saved by Hushfeed.,That file is larger than %1$s MB. Choose a seen-history file saved by Hushfeed.
@@ -3042,6 +3044,9 @@ That file isn't a font Android can use. Choose a .ttf or .otf file.,That file is
 "That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP.","That file isn't a picture this phone can open. Choose a PNG, JPEG or WebP."
 "That file isn't readable text, so it may have been damaged in transit. Nothing was altered.","That file isn't readable text, so it may have been damaged in transit. Nothing was altered."
 That file lists more than %1$s videos. Nothing was restored.,That file lists more than %1$s videos. Nothing was restored.
+That file made the save button send links to %1$s,That file made the save button send links to %1$s
+That file turned off the %1$s switch,That file turned off the %1$s switch
+That file turned on a network proxy: %1$s,That file turned on a network proxy: %1$s
 "That file was saved by a newer Hushfeed. Update Hushfeed, then try again.","That file was saved by a newer Hushfeed. Update Hushfeed, then try again."
 "That folder name has a character Android doesn't allow. Use letters, numbers, spaces or dashes.","That folder name has a character Android doesn't allow. Use letters, numbers, spaces or dashes."
 That is %1$d minutes today,That is %1$d minutes today

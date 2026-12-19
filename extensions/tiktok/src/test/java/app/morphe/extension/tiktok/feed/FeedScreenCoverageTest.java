@@ -272,6 +272,8 @@ public class FeedScreenCoverageTest {
         put("hide_repost_chip", YES, YES, NONE);
         // The quick comment bar's triggers sit in the same cell's bottom button container (#576).
         put("hide_quick_comment_bar", YES, YES, NONE);
+        // QuickShareButtonTrigger asks the same cell container before mounting the Share with bar.
+        put("hide_quick_share_bar", YES, YES, NONE);
         put("hide_visual_search", YES, YES, NONE);
         // The bar is an opened post's: the detail pager's videos and, on 47.1.4, a photo from
         // search in the main activity. The main feed has the tabs there.

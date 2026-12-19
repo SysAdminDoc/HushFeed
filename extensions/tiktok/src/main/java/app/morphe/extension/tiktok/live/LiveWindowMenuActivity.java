@@ -189,7 +189,7 @@ public final class LiveWindowMenuActivity extends Activity {
     void tap(LiveWindowMenu.Row row) {
         if (!row.enabled) return;
         finish();
-        LiveWindowMenu.act(getApplicationContext(), room, row);
+        LiveWindowMenu.act(row.kind == LiveWindowMenu.MESSAGE ? this : getApplicationContext(), room, row);
     }
 
     private int dp(float value) {

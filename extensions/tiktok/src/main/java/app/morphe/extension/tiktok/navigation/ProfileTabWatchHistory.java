@@ -154,7 +154,7 @@ public final class ProfileTabWatchHistory {
     }
 
     /** Opens [address] through TikTok's router, the way its own rows open their pages. */
-    static void openRoute(Context context, String address) throws ReflectiveOperationException {
+    public static void openRoute(Context context, String address) throws ReflectiveOperationException {
         Class<?> router = Class.forName(ROUTER_CLASS, true, ProfileTabWatchHistory.class.getClassLoader());
         Object route = router.getMethod("buildRoute", Context.class, String.class)
                 .invoke(null, context, address);

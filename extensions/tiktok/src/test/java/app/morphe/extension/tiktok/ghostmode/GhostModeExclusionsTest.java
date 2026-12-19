@@ -256,6 +256,7 @@ public class GhostModeExclusionsTest {
     }
 
     @Test
+    @Config(sdk = {23, 30})
     public void loadFriendsPrefersMutualFriendsFromLocalContactsDb() {
         File file = Utils.getContext().getDatabasePath("db_im_contact-100001");
         file.getParentFile().mkdirs();

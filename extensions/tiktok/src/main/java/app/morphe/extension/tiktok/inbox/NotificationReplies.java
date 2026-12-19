@@ -11,6 +11,8 @@ import android.os.Build;
 import android.service.notification.StatusBarNotification;
 import android.text.TextUtils;
 
+import androidx.annotation.RequiresApi;
+
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.Setting;
 
@@ -68,7 +70,11 @@ public final class NotificationReplies {
         return null;
     }
 
-    /** The same notification without the reply mark: no sound or pop up, gone after a moment. */
+    /**
+     * The same notification without the reply mark: no sound or pop up, gone after a moment.
+     * Only {@link #beforeClear} calls it, on Android 15 and up.
+     */
+    @RequiresApi(26)
     static Notification finished(Context context, Notification replied) {
         Notification update = Notification.Builder.recoverBuilder(context, replied.clone())
                 .setOnlyAlertOnce(true)

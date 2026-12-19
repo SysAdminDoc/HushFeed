@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Browser protection keeps TikTok's controls off outside pages even when the browser is slow to switch pages.
 * Restoring a backup tells you which privacy switches it turned off and where shared links and downloads now go.
 * The network proxy closes idle connections after five minutes. A download in progress keeps its connection.
 * Long filenames keep their extensions and album numbers. Videos leave room for the subtitle language, and downloads reject names that lead outside the folder.

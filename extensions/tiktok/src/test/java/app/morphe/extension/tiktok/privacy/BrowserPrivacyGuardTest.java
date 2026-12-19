@@ -282,6 +282,10 @@ public class BrowserPrivacyGuardTest {
 
         BrowserPrivacyGuard.filterJsInterface(webView, first, "first");
         BrowserPrivacyGuard.filterJsInterface(webView, second, "second");
+        // No page yet, so nothing says these belong to TikTok's: they wait for its first load.
+        assertNull(shadow.getJavascriptInterface("first"));
+        assertNull(shadow.getJavascriptInterface("second"));
+        BrowserPrivacyGuard.loadUrl(webView, "https://inapp.tiktokv.com/activity");
         assertSame(first, shadow.getJavascriptInterface("first"));
         assertSame(second, shadow.getJavascriptInterface("second"));
 
@@ -294,6 +298,136 @@ public class BrowserPrivacyGuardTest {
                 "https://inapp.tiktokv.com/tpp/inapp/pns_product_activity_center/ac/watch_history");
         assertSame(first, shadow.getJavascriptInterface("first"));
         assertSame(second, shadow.getJavascriptInterface("second"));
+    }
+
+    /** A bridge registered before any page waits for one of TikTok's, whatever loads first. */
+    @Test public void aBridgeRegisteredBeforeAnyPageIsWithheldUntilTikTokPageLoads() {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        WebView webView = new WebView(context);
+        ShadowWebView shadow = Shadows.shadowOf(webView);
+        Object bridge = new Object();
+        BrowserPrivacyGuard.filterJsInterface(webView, bridge, "bridge");
+        assertNull("a bridge was handed out before any page was known",
+                shadow.getJavascriptInterface("bridge"));
+
+        // A load nothing saw coming is only corrected for the page after.
+        BrowserPrivacyGuard.onPageStarted(webView, "https://example.com/");
+        assertNull(shadow.getJavascriptInterface("bridge"));
+        BrowserPrivacyGuard.onPageRequested(webView, "https://inapp.tiktokv.com/activity");
+        assertSame(bridge, shadow.getJavascriptInterface("bridge"));
+    }
+
+    /** data:, blob: and file: pages load a document of their own, and none is TikTok's. */
+    @Test public void aLocalPageInTheMainFrameLosesTheBridgeAndAFrameInsideDoesNot() {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        for (String local : new String[] {
+                "data:text/html,<script>bridge.call()</script>",
+                "blob:https://inapp.tiktokv.com/8d3f",
+                "file:///sdcard/Download/page.html",
+                "FILE:///sdcard/Download/page.html",
+                "content://downloads/page.html",
+        }) {
+            WebView webView = new WebView(context);
+            ShadowWebView shadow = Shadows.shadowOf(webView);
+            Object bridge = new Object();
+            BrowserPrivacyGuard.filterJsInterface(webView, bridge, "bridge");
+            BrowserPrivacyGuard.loadUrl(webView, "https://inapp.tiktokv.com/activity");
+
+            BrowserPrivacyGuard.onPageRequested(webView, request(local, false));
+            assertSame(local, bridge, shadow.getJavascriptInterface("bridge"));
+            BrowserPrivacyGuard.onPageRequested(webView, request(local, true));
+            assertNull(local, shadow.getJavascriptInterface("bridge"));
+
+            BrowserPrivacyGuard.loadUrl(webView, "https://inapp.tiktokv.com/activity");
+            BrowserPrivacyGuard.onRequestIntercepted(webView, request(local, true));
+            assertNull(local, shadow.getJavascriptInterface("bridge"));
+        }
+    }
+
+    /**
+     * A busy main thread used to let a page outside TikTok go ahead after 250 ms with the bridges
+     * still on. The request now waits for them to come off.
+     */
+    @Test public void aRequestLeavingTikTokWaitsForTheBridgesToComeOffOnABusyMainThread()
+            throws Exception {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        WebView webView = new WebView(context);
+        ShadowWebView shadow = Shadows.shadowOf(webView);
+        Object bridge = new Object();
+        BrowserPrivacyGuard.filterJsInterface(webView, bridge, "bridge");
+        BrowserPrivacyGuard.loadUrl(webView, "https://inapp.tiktokv.com/checkout");
+        assertSame(bridge, shadow.getJavascriptInterface("bridge"));
+
+        Thread requestThread = new Thread(() -> BrowserPrivacyGuard.onRequestIntercepted(webView,
+                request("https://bank.example/3ds", true)));
+        requestThread.start();
+        // The main looper isn't run here, which is a main thread busy for that long.
+        requestThread.join(800);
+        assertTrue("the request went ahead before the bridges came off", requestThread.isAlive());
+        while (requestThread.isAlive()) {
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            requestThread.join(5);
+        }
+        assertNull(shadow.getJavascriptInterface("bridge"));
+    }
+
+    @Test public void aFirstPartyRequestWaitsForTheControlsToReturn() throws Exception {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        WebView webView = new WebView(context);
+        Object bridge = new Object();
+        BrowserPrivacyGuard.loadUrl(webView, "https://example.com");
+        BrowserPrivacyGuard.filterJsInterface(webView, bridge, "bridge");
+        var page = request("https://inapp.tiktokv.com/activity", true);
+        Thread thread = new Thread(() -> BrowserPrivacyGuard.onRequestIntercepted(webView, page));
+        thread.start();
+        thread.join(600);
+        assertTrue(thread.isAlive());
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        thread.join(2_000);
+        assertFalse(thread.isAlive());
+        assertSame(bridge, Shadows.shadowOf(webView).getJavascriptInterface("bridge"));
+    }
+
+    @Test public void aLateBindingDoesNotTrustThePreviousDocument() {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        WebView webView = new WebView(context);
+        BrowserPrivacyGuard.loadUrl(webView, "https://inapp.tiktokv.com/activity");
+        BrowserPrivacyGuard.onPageRequested(webView, "https://example.com/checkout");
+        BrowserPrivacyGuard.filterJsInterface(webView, new Object(), "late");
+        assertNull(Shadows.shadowOf(webView).getJavascriptInterface("late"));
+    }
+
+    @Test public void abandonedFirstPartyNavigationCannotAttachBridgesToTheNextPage() throws Exception {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        WebView webView = new WebView(context);
+        BrowserPrivacyGuard.loadUrl(webView, "https://example.com");
+        BrowserPrivacyGuard.filterJsInterface(webView, new Object(), "bridge");
+        var next = request("https://inapp.tiktokv.com/activity", true);
+        var cancelled = new java.util.concurrent.FutureTask<>(() -> {
+            Thread.currentThread().interrupt();
+            return BrowserPrivacyGuard.onRequestIntercepted(webView, next);
+        });
+        new Thread(cancelled).start();
+        assertTrue(cancelled.get(2, java.util.concurrent.TimeUnit.SECONDS) != null);
+        BrowserPrivacyGuard.loadUrl(webView, "https://example.com/next");
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(Shadows.shadowOf(webView).getJavascriptInterface("bridge"));
+    }
+
+    @Test public void interruptedNavigationCannotProceedWithAnAttachedBridge() throws Exception {
+        Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+        WebView webView = new WebView(context);
+        BrowserPrivacyGuard.loadUrl(webView, "https://inapp.tiktokv.com/activity");
+        BrowserPrivacyGuard.filterJsInterface(webView, new Object(), "bridge");
+        java.util.concurrent.FutureTask<Object> result = new java.util.concurrent.FutureTask<>(() -> {
+            WebResourceRequest next = request("https://example.com/checkout", true);
+            Thread.currentThread().interrupt();
+            return BrowserPrivacyGuard.onRequestIntercepted(webView, next);
+        });
+        new Thread(result).start();
+        assertTrue(result.get(2, java.util.concurrent.TimeUnit.SECONDS) instanceof android.webkit.WebResourceResponse);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(Shadows.shadowOf(webView).getJavascriptInterface("bridge"));
     }
 
     @Test public void redirectCallbacksChangeTheNextPagePolicy() {

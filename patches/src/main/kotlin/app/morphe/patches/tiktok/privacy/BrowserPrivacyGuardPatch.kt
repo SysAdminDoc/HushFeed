@@ -14,6 +14,8 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.shared.requireLocals
+import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.findMutableMethodOf
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -119,11 +121,24 @@ val browserPrivacyGuardPatch = bytecodePatch(
                 else -> error("unrecognised WebViewClient callback ${callback.method}")
             }
             val secondType = callback.method.parameterTypes[1]
-            mutableClassDefBy(callback.owner).findMutableMethodOf(callback.method).addInstruction(
-                0,
-                "invoke-static/range { p1 .. p2 }, $EXTENSION->$bridge" +
-                    "(${WEB_VIEW}$secondType)V",
-            )
+            val method = mutableClassDefBy(callback.owner).findMutableMethodOf(callback.method)
+            val call = "invoke-static/range { p1 .. p2 }, $EXTENSION->$bridge(${WEB_VIEW}$secondType)"
+            if (callback.method.name == "shouldInterceptRequest") {
+                method.requireLocals("Browser privacy guard", 1)
+                method.addInstructionsWithLabels(
+                    0,
+                    """
+                        ${call}Landroid/webkit/WebResourceResponse;
+                        move-result-object v0
+                        if-eqz v0, :normal_request
+                        return-object v0
+                        :normal_request
+                        nop
+                    """,
+                )
+            } else {
+                method.addInstruction(0, "${call}V")
+            }
         }
         println(
             "[Browser privacy guard] Intercepted ${interfaceSites.size} bridge sites, " +

@@ -9793,6 +9793,12 @@
     "row": "Hide the right column"
    },
    {
+    "key": "invisible_controls_fade_eye",
+    "default": false,
+    "type": "bool",
+    "row": "Fade out the eye"
+   },
+   {
     "key": "hide_feed_caption",
     "default": false,
     "type": "bool",

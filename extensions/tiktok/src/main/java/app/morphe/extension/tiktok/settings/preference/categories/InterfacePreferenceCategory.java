@@ -1113,6 +1113,13 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Fade out the eye",
+                    "When the controls are invisible, the eye fades away after two seconds. "
+                            + "Tap the same spot to bring everything back.",
+                    Settings.INVISIBLE_CONTROLS_FADE_EYE
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Keep the caption in sight",
                     "While the controls are invisible on the main feed, the creator's name, the caption and the music line stay in sight.",
                     Settings.INVISIBLE_CONTROLS_KEEP_CAPTION

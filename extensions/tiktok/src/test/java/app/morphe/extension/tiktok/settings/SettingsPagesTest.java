@@ -686,6 +686,29 @@ public class SettingsPagesTest {
         }
     }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void theEyeFadeRequiresTheButton() throws Exception {
+        boolean before = Settings.INVISIBLE_CONTROLS_BUTTON.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            String key = Settings.INVISIBLE_CONTROLS_FADE_EYE.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.INVISIBLE_CONTROLS_BUTTON.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 180);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(active, page.findPreference(key).isEnabled());
+                UiCapture.save(page.getView(), "eye-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.INVISIBLE_CONTROLS_BUTTON.save(before);
+        }
+    }
+
     private void captureReferencePages(String theme) throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

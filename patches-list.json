@@ -8098,6 +8098,15 @@
           "values": null
         },
         {
+          "key": "invisible_controls_fade_eye",
+          "title": "Default: invisible controls fade eye",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "invisible_controls_keep_caption",
           "title": "Default: invisible controls keep caption",
           "description": null,

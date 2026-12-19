@@ -1757,6 +1757,8 @@ public class Settings extends BaseSettings {
     /** Leaves the caption's frame (the name, the caption and the music line) in sight while they're invisible. */
     public static final BooleanSetting INVISIBLE_CONTROLS_KEEP_CAPTION = new BooleanSetting(
             "invisible_controls_keep_caption", FALSE, false, Setting.parent(INVISIBLE_CONTROLS_BUTTON));
+    public static final BooleanSetting INVISIBLE_CONTROLS_FADE_EYE = new BooleanSetting(
+            "invisible_controls_fade_eye", FALSE, false, Setting.parent(INVISIBLE_CONTROLS_BUTTON));
     /**
      * Lets the video draw down behind TikTok's bottom tab bar and takes the bar's own background
      * away, so the tabs sit over the picture (#145). VideoOverlayHider collapses the spacer under

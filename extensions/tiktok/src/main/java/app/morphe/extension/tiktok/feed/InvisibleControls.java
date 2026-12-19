@@ -8,6 +8,8 @@ import android.app.Activity;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.Gravity;
 import android.view.HapticFeedbackConstants;
 import android.view.View;
@@ -38,8 +40,8 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * sheet and in a video opened from a profile or search, and the controls are back on all of
  * those. Out of Clear display only: that mode already takes the controls away.
  *
- * <p>The button never goes fully invisible itself. While the controls are, it sits at {@link
- * #GHOSTED_ALPHA} so the reader can still find the way back.
+ * <p>The eye stays dim by default. An optional fade hides it after two seconds without
+ * moving its touch target.
  */
 public final class InvisibleControls {
     /** The eye's drawn side. */
@@ -53,6 +55,14 @@ public final class InvisibleControls {
 
     /** The button on the feed, or null. Main thread only. */
     private static WeakReference<View> buttonReference = new WeakReference<>(null);
+    private enum Eye { SHOWN, DIMMED, FADING }
+    private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    private static final Runnable FADE = () -> {
+        View button = buttonReference.get();
+        if (button != null && button.getTag() == Eye.FADING && button.getVisibility() == View.VISIBLE) {
+            button.animate().alpha(0f).setDuration(240).start();
+        }
+    };
 
     private InvisibleControls() {
     }
@@ -83,7 +93,11 @@ public final class InvisibleControls {
             return;
         }
         if (!offered) {
-            if (button != null && button.getVisibility() != View.GONE) button.setVisibility(View.GONE);
+            if (button != null && button.getVisibility() != View.GONE) {
+                stopFade(button);
+                button.setTag(null);
+                button.setVisibility(View.GONE);
+            }
             return;
         }
         View content = activity.findViewById(android.R.id.content);
@@ -138,8 +152,10 @@ public final class InvisibleControls {
     }
 
     private static void show(View button, boolean ghosting) {
-        if (!Boolean.valueOf(ghosting).equals(button.getTag())) {
-            button.setTag(ghosting);
+        Eye state = !ghosting ? Eye.SHOWN : Settings.INVISIBLE_CONTROLS_FADE_EYE.get() ? Eye.FADING : Eye.DIMMED;
+        if (button.getTag() != state) {
+            stopFade(button);
+            button.setTag(state);
             Context context = button.getContext();
             Drawable glyph = new OverlayGlyphDrawable(
                     ghosting ? OverlayGlyphDrawable.Shape.EYE_OFF : OverlayGlyphDrawable.Shape.EYE,
@@ -149,12 +165,27 @@ public final class InvisibleControls {
             button.setContentDescription(L10n.t(context,
                     ghosting ? "Show the controls" : "Make the controls invisible"));
             button.setSelected(ghosting);
+            button.setAlpha(ghosting ? GHOSTED_ALPHA : 1f);
+            if (state == Eye.FADING) {
+                // A detached button can be collected before remove() gets a chance to cancel its timer.
+                MAIN.removeCallbacks(FADE);
+                MAIN.postDelayed(FADE, 2000);
+            }
         }
+        // A layout pass during the delay or animation must not put the eye back.
+        if (state == Eye.FADING) return;
         float alpha = ghosting ? GHOSTED_ALPHA : 1f;
         if (button.getAlpha() != alpha) button.setAlpha(alpha);
     }
 
+    private static void stopFade(View button) {
+        if (button.getTag() != Eye.FADING) return;
+        MAIN.removeCallbacks(FADE);
+        button.animate().cancel();
+    }
+
     private static void remove(View button) {
+        if (button != null) stopFade(button);
         if (button != null && button.getParent() instanceof ViewGroup) {
             ((ViewGroup) button.getParent()).removeView(button);
         }

@@ -1293,6 +1293,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "How wide each edge strip is, as a percent of the screen width.",
                     Settings.SWIPE_LEVELS_STRIP_PERCENT, "%1$s%%"));
         }
+        String[] displayLabels = {"Both", "Only in Clear display", "Only outside Clear display"};
+        String[] displayValues = {"both", "clear", "normal"};
         if (SettingsStatus.doubleTapEnabled) {
             // Long press's actions, which GestureActions runs the same way for both gestures. The
             // speed toggle changes the playing video's speed, so it needs the Playback speed patch's
@@ -1349,6 +1351,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.DOUBLE_TAP_BOTTOM_LEFT_ACTION, tapLabelArray, tapValueArray));
             addPreference(new ChoicePreference(context, "Bottom right double tap",
                     Settings.DOUBLE_TAP_BOTTOM_RIGHT_ACTION, tapLabelArray, tapValueArray));
+            tapLabels.add(0, "Same as feed");
+            tapValues.add(0, "inherit");
+            addPreference(new ChoicePreference(context, "Double tap on profile videos", Settings.DOUBLE_TAP_PROFILE,
+                    tapLabels.toArray(new String[0]), tapValues.toArray(new String[0])));
+            if (SettingsStatus.automaticClearDisplayEnabled) {
+                addPreference(new ChoicePreference(context, "When to use double tap", Settings.DOUBLE_TAP_WHEN,
+                        displayLabels, displayValues));
+            }
         } else if (SettingsStatus.liteDoubleTapEnabled) {
             // TikTok Lite (#631): its own like or nothing. The other actions reach TikTok's
             // classes, which Lite doesn't have, and the same key keeps an exported choice.
@@ -1359,6 +1369,16 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new ChoicePreference(context, "Swipe left", Settings.SWIPE_LEFT_ACTION,
                     new String[]{"TikTok default (open the creator's profile)", "Do nothing", "Open comments", "Save to a collection"},
                     new String[]{"default", "nothing", "comments", "collection"}));
+            addPreference(new ChoicePreference(context, "Swipe left on profile videos", Settings.SWIPE_LEFT_PROFILE,
+                    new String[]{"Same as feed", "TikTok default (open the creator's profile)", "Do nothing",
+                            "Open comments", "Save to a collection"},
+                    new String[]{"inherit", "default", "nothing", "comments", "collection"}));
+            if (SettingsStatus.automaticClearDisplayEnabled) {
+                addPreference(new ChoicePreference(context, "When to use swipe left", Settings.SWIPE_LEFT_WHEN,
+                        displayLabels, displayValues));
+            }
+            addPreference(new TogglePreference(context, "Collections in the corner",
+                    "Show collections in the bottom right when you swipe left.", Settings.COLLECTION_POPUP_CORNER));
         }
         if (SettingsStatus.longPressEnabled) {
             // Double tap's actions and a like, which TikTok's own double tap already does.

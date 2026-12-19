@@ -4492,6 +4492,18 @@
     "row": "Double tap"
    },
    {
+    "key": "double_tap_profile",
+    "default": "inherit",
+    "type": "string",
+    "row": "Double tap on profile videos"
+   },
+   {
+    "key": "double_tap_when",
+    "default": "both",
+    "type": "string",
+    "row": "When to use double tap"
+   },
+   {
     "key": "double_tap_split_zones",
     "default": false,
     "type": "bool",
@@ -18273,6 +18285,24 @@
     "default": "default",
     "type": "string",
     "row": "Swipe left"
+   },
+   {
+    "key": "swipe_left_profile",
+    "default": "inherit",
+    "type": "string",
+    "row": "Swipe left on profile videos"
+   },
+   {
+    "key": "swipe_left_when",
+    "default": "both",
+    "type": "string",
+    "row": "When to use swipe left"
+   },
+   {
+    "key": "collection_popup_corner",
+    "default": false,
+    "type": "bool",
+    "row": "Collections in the corner"
    }
   ],
   "surface": "feed",

@@ -365,6 +365,7 @@ public class Settings extends BaseSettings {
             false, new Setting.Availability() {
                 @Override
                 public boolean isAvailable() {
+                    if (GestureActions.SEEK.equals(DOUBLE_TAP_PROFILE.savedValue())) return true;
                     if (!DOUBLE_TAP_SPLIT_ZONES.savedValue()) {
                         return GestureActions.SEEK.equals(DOUBLE_TAP_ACTION.savedValue());
                     }
@@ -461,6 +462,11 @@ public class Settings extends BaseSettings {
             });
     /** What a left swipe on a feed video does: TikTok's creator profile, nothing, or the comments. */
     public static final StringSetting SWIPE_LEFT_ACTION = new StringSetting("swipe_left_action", "default");
+    public static final StringSetting SWIPE_LEFT_PROFILE = new StringSetting("swipe_left_profile", "inherit");
+    public static final StringSetting SWIPE_LEFT_WHEN = new StringSetting("swipe_left_when", "both");
+    public static final BooleanSetting COLLECTION_POPUP_CORNER = new BooleanSetting("collection_popup_corner", FALSE);
+    public static final StringSetting DOUBLE_TAP_PROFILE = new StringSetting("double_tap_profile", "inherit");
+    public static final StringSetting DOUBLE_TAP_WHEN = new StringSetting("double_tap_when", "both");
     public static final BooleanSetting EDGE_SEEK = new BooleanSetting("edge_seek", FALSE);
     /**
      * A vertical drag along the left edge of a feed video changes the window's brightness and along

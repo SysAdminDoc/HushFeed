@@ -4294,3 +4294,13 @@ Hide LIVE battles	ซ่อนการต่อสู้ใน LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	ข้าม LIVE ที่กำลังต่อสู้กันอยู่ ส่วน LIVE ร่วมกับโฮสต์คนอื่นยังคงแสดงในฟีด
 Fade out the eye	ซ่อนไอคอนรูปตาอัตโนมัติ
 When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	เมื่อซ่อนปุ่มควบคุม ไอคอนรูปตาจะจางหายไปหลังจากสองวินาที แตะที่เดิมเพื่อแสดงทุกอย่างอีกครั้ง
+Same as feed	เหมือนในฟีด
+Double tap on profile videos	แตะสองครั้งบนวิดีโอจากโปรไฟล์
+When to use double tap	เวลาที่ใช้การแตะสองครั้ง
+Swipe left on profile videos	ปัดซ้ายบนวิดีโอจากโปรไฟล์
+When to use swipe left	เวลาที่ใช้การปัดซ้าย
+Both	ทั้งสองโหมด
+Only in Clear display	เฉพาะเมื่อเปิดโหมดหน้าจอโล่ง
+Only outside Clear display	เฉพาะเมื่อปิดโหมดหน้าจอโล่ง
+Collections in the corner	คอลเลกชันที่มุมจอ
+Show collections in the bottom right when you swipe left.	แสดงคอลเลกชันที่มุมขวาล่างเมื่อปัดซ้าย

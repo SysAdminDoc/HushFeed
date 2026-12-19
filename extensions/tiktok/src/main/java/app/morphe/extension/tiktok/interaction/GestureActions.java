@@ -26,6 +26,7 @@ import app.morphe.extension.shared.ResourceIdCache;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
 import app.morphe.extension.tiktok.download.CoverSaver;
@@ -291,11 +292,30 @@ public final class GestureActions {
         return sideDelta(sideOf(event), Settings.DOUBLE_TAP_SEEK_SECONDS.get());
     }
 
+    // Null means keep the feed action, including any per-corner choices. A build
+    // without the Clear display event hook cannot apply a saved display restriction.
+    private static String gestureOverride(String when, String profile) {
+        if (SettingsStatus.automaticClearDisplayEnabled) {
+            boolean clear = RememberClearDisplayPatch.isClearDisplayNow();
+            if (clear ? "normal".equals(when) : "clear".equals(when)) return "default";
+        }
+        if ("inherit".equals(profile)) return null;
+        Activity activity = Utils.getVisibleActivity();
+        if (!FeedVisibility.isDetailPager(activity)) return null;
+        Intent intent = activity.getIntent();
+        String from = intent == null ? null : intent.getStringExtra("video_from");
+        if (!TextUtils.isEmpty(from)) return from.startsWith("from_profile") ? profile : null;
+        String source = enterFromOf(CurrentVideoAuthor.getAweme());
+        return "others_homepage".equals(source) || "personal_homepage".equals(source) ? profile : null;
+    }
+
     /**
      * The double tap choice for a tap at this event: its corner's with Double tap by corner on,
      * the plain choice otherwise or for a tap with no event or window to place it against (#232).
      */
     static String doubleTapAction(MotionEvent event) {
+        String override = gestureOverride(Settings.DOUBLE_TAP_WHEN.get(), Settings.DOUBLE_TAP_PROFILE.get());
+        if (override != null) return override;
         if (event == null || !Settings.DOUBLE_TAP_SPLIT_ZONES.get()) return Settings.DOUBLE_TAP_ACTION.get();
         // The window's size and the event's own x and y, as sideOf places a long press: the
         // listener's touch layer fills the window, and getRawX would be off in a split view.
@@ -324,6 +344,8 @@ public final class GestureActions {
 
     /** Whether a double tap anywhere on the video does nothing, with or without Double tap by corner. */
     static boolean doubleTapDoesNothing() {
+        String override = gestureOverride(Settings.DOUBLE_TAP_WHEN.get(), Settings.DOUBLE_TAP_PROFILE.get());
+        if (override != null) return "nothing".equals(override);
         if (!Settings.DOUBLE_TAP_SPLIT_ZONES.get()) return "nothing".equals(Settings.DOUBLE_TAP_ACTION.get());
         return "nothing".equals(Settings.DOUBLE_TAP_TOP_LEFT_ACTION.get())
                 && "nothing".equals(Settings.DOUBLE_TAP_TOP_RIGHT_ACTION.get())
@@ -1135,6 +1157,8 @@ public final class GestureActions {
      * view's to its end, even once the view runs out of room, so it opens nothing (#445).
      */
     private static WeakReference<View> swipeChild;
+    /** Keep the action from touch down through the last paging check. */
+    private static boolean swipeDefault = true;
 
     /** Each event, at the start of the pager's dispatch: before anything in it asks whether it may page. */
     public static void onMainPagerDispatch(Object pager, MotionEvent event) {
@@ -1145,7 +1169,10 @@ public final class GestureActions {
         swipeDownY = event.getY();
         swipePagingOn = false;
         swipeHeld = false;
-        swipeOpener = swipeOpener(Settings.SWIPE_LEFT_ACTION.get());
+        String action = gestureOverride(Settings.SWIPE_LEFT_WHEN.get(), Settings.SWIPE_LEFT_PROFILE.get());
+        if (action == null) action = Settings.SWIPE_LEFT_ACTION.get();
+        swipeDefault = "default".equals(action);
+        swipeOpener = swipeOpener(action);
         swipeTracking = swipeOpener != null && onFeedPage(pager);
         swipeFired = false;
         swipeChild = null;
@@ -1286,7 +1313,7 @@ public final class GestureActions {
      * swipe back stays TikTok's, and a pager whose pages can't be read pages as usual.
      */
     static boolean allowProfileSwipe(Object pager) {
-        if ("default".equals(Settings.SWIPE_LEFT_ACTION.get())) return true;
+        if (swipeDefault) return true;
         if (towardProfile(pager, swipeLastX - swipeDownX) <= 0) return true;
         return !onFeedPage(pager);
     }
@@ -1463,6 +1490,8 @@ public final class GestureActions {
      */
     static int[] anchorOf(View button, int width, int height) {
         int side = Math.max(1, width / 8);
+        int[] corner = Settings.COLLECTION_POPUP_CORNER.get()
+                ? new int[]{width - side, height - side, width, height} : null;
         View cell = button == null ? null : cellOf(button);
         View favorites = cell == null ? null : laidOut(cell, FAVORITE_POPUP_ANCHOR_IDS);
         if (favorites == null && cell != null) favorites = laidOut(cell, FAVORITE_BUTTON_IDS);
@@ -1487,8 +1516,9 @@ public final class GestureActions {
                         .putInt(layout + "left", relative[0]).putInt(layout + "top", relative[1])
                         .putInt(layout + "right", relative[2]).putInt(layout + "bottom", relative[3]).apply();
             }
-            return place;
+            return corner == null ? place : corner;
         }
+        if (corner != null) return corner;
         boolean clear = RememberClearDisplayPatch.isClearDisplayNow();
         boolean buttonLaidOut = button != null && button.getWidth() > 0 && button.getHeight() > 0;
         if (!clear && favorites == null && buttonLaidOut && showing(button, cell)) return placeOf(button);

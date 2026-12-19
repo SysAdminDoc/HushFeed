@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Feed screen lets you set swipe left and double tap separately for profile videos, pick when each works in Clear display and move collections to the bottom right.
 * Dragging the progress bar back keeps your place in the video without opening collections. Clear display remembers where Favorites was after you restart TikTok.
 * In Feed screen, turn on Fade out the eye to hide the eye two seconds after you hide the controls. Tap the same spot to bring them back.
 * Turn on Hide LIVE battles in Feed filter to skip battles while keeping other co-hosted LIVEs. Creator exceptions still apply.

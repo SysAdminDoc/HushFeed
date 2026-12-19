@@ -296,6 +296,8 @@
     "Double-tap controls": [
       "DOUBLE_TAP_SPLIT_ZONES",
       "DOUBLE_TAP_ACTION",
+      "DOUBLE_TAP_PROFILE",
+      "DOUBLE_TAP_WHEN",
       "DOUBLE_TAP_SEEK_SECONDS",
       "DOUBLE_TAP_TOP_LEFT_ACTION",
       "DOUBLE_TAP_TOP_RIGHT_ACTION",
@@ -1082,7 +1084,10 @@
       "SKIP_PROMO_WORDS"
     ],
     "Swipe-left controls": [
-      "SWIPE_LEFT_ACTION"
+      "SWIPE_LEFT_ACTION",
+      "SWIPE_LEFT_PROFILE",
+      "SWIPE_LEFT_WHEN",
+      "COLLECTION_POPUP_CORNER"
     ],
     "Translate comments": [
       "COMMENT_BATCH_TRANSLATION",

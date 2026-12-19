@@ -709,6 +709,38 @@ public class SettingsPagesTest {
         }
     }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void gestureChoicesOnlyOfferClearDisplayWithTheHook() throws Exception {
+        boolean taps = SettingsStatus.doubleTapEnabled;
+        boolean swipes = SettingsStatus.swipeLeftEnabled;
+        boolean clears = SettingsStatus.automaticClearDisplayEnabled;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.doubleTapEnabled = true;
+            SettingsStatus.swipeLeftEnabled = true;
+            for (boolean active : new boolean[]{true, false}) {
+                SettingsStatus.automaticClearDisplayEnabled = active;
+                TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+                assertNotNull(page.findPreference(Settings.DOUBLE_TAP_PROFILE.key));
+                assertNotNull(page.findPreference(Settings.SWIPE_LEFT_PROFILE.key));
+                assertNotNull(page.findPreference(Settings.COLLECTION_POPUP_CORNER.key));
+                assertEquals(active, page.findPreference(Settings.DOUBLE_TAP_WHEN.key) != null);
+                assertEquals(active, page.findPreference(Settings.SWIPE_LEFT_WHEN.key) != null);
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, Settings.DOUBLE_TAP_PROFILE.key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 90);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                UiCapture.save(page.getView(), "gestures-" + active + ".png", 390, 844);
+            }
+        } finally {
+            SettingsStatus.doubleTapEnabled = taps;
+            SettingsStatus.swipeLeftEnabled = swipes;
+            SettingsStatus.automaticClearDisplayEnabled = clears;
+        }
+    }
+
     private void captureReferencePages(String theme) throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

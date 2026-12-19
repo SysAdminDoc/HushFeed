@@ -3714,3 +3714,13 @@ Hide LIVE battles,隐藏直播对战
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,跳过正在对战的直播，其他连麦直播仍会显示在推荐中.
 Fade out the eye,淡出眼睛图标
 "When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.",隐藏控件两秒后，眼睛图标会渐渐消失。点按原来的位置即可恢复所有控件.
+Same as feed,与推荐流相同
+Double tap on profile videos,双击个人主页中的视频
+When to use double tap,何时使用双击
+Swipe left on profile videos,在个人主页视频上左滑
+When to use swipe left,何时使用左滑
+Both,两种模式
+Only in Clear display,仅在清屏时
+Only outside Clear display,仅在未清屏时
+Collections in the corner,在角落显示收藏夹
+Show collections in the bottom right when you swipe left.,左滑时在右下角显示收藏夹.

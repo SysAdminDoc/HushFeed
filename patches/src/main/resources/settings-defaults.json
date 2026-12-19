@@ -300,6 +300,8 @@
     "Double-tap controls": [
       "double_tap_split_zones",
       "double_tap_action",
+      "double_tap_profile",
+      "double_tap_when",
       "double_tap_seek_seconds",
       "double_tap_top_left_action",
       "double_tap_top_right_action",
@@ -1090,7 +1092,10 @@
       "skip_promo_words"
     ],
     "Swipe-left controls": [
-      "swipe_left_action"
+      "swipe_left_action",
+      "swipe_left_profile",
+      "swipe_left_when",
+      "collection_popup_corner"
     ],
     "Translate comments": [
       "comment_batch_translation",
@@ -1785,6 +1790,12 @@
       "type": "string",
       "default": "favorites"
     },
+    "collection_popup_corner": {
+      "field": "COLLECTION_POPUP_CORNER",
+      "key": "collection_popup_corner",
+      "type": "boolean",
+      "default": false
+    },
     "collection_sheet_search": {
       "field": "COLLECTION_SHEET_SEARCH",
       "key": "collection_sheet_search",
@@ -2175,6 +2186,12 @@
       "type": "string",
       "default": "default"
     },
+    "double_tap_profile": {
+      "field": "DOUBLE_TAP_PROFILE",
+      "key": "double_tap_profile",
+      "type": "string",
+      "default": "inherit"
+    },
     "double_tap_seek_seconds": {
       "field": "DOUBLE_TAP_SEEK_SECONDS",
       "key": "double_tap_seek_seconds",
@@ -2200,6 +2217,12 @@
       "key": "double_tap_top_right_action",
       "type": "string",
       "default": "default"
+    },
+    "double_tap_when": {
+      "field": "DOUBLE_TAP_WHEN",
+      "key": "double_tap_when",
+      "type": "string",
+      "default": "both"
     },
     "down_watermark": {
       "field": "REMOVE_DOWNLOAD_WATERMARK",
@@ -6030,6 +6053,18 @@
       "key": "swipe_left_action",
       "type": "string",
       "default": "default"
+    },
+    "swipe_left_profile": {
+      "field": "SWIPE_LEFT_PROFILE",
+      "key": "swipe_left_profile",
+      "type": "string",
+      "default": "inherit"
+    },
+    "swipe_left_when": {
+      "field": "SWIPE_LEFT_WHEN",
+      "key": "swipe_left_when",
+      "type": "string",
+      "default": "both"
     },
     "swipe_levels": {
       "field": "SWIPE_LEVELS",

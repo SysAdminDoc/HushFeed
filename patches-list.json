@@ -4050,6 +4050,24 @@
           "values": null
         },
         {
+          "key": "double_tap_profile",
+          "title": "Default: double tap profile",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "inherit",
+          "values": null
+        },
+        {
+          "key": "double_tap_when",
+          "title": "Default: double tap when",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "both",
+          "values": null
+        },
+        {
           "key": "double_tap_seek_seconds",
           "title": "Default: double tap seek seconds",
           "description": null,
@@ -14425,6 +14443,33 @@
           "required": false,
           "type": "kotlin.String",
           "default": "default",
+          "values": null
+        },
+        {
+          "key": "swipe_left_profile",
+          "title": "Default: swipe left profile",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "inherit",
+          "values": null
+        },
+        {
+          "key": "swipe_left_when",
+          "title": "Default: swipe left when",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "both",
+          "values": null
+        },
+        {
+          "key": "collection_popup_corner",
+          "title": "Default: collection popup corner",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         }
       ]

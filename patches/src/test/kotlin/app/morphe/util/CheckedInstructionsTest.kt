@@ -4,6 +4,9 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderArrayPayload
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10t
+import com.android.tools.smali.dexlib2.builder.instruction.BuilderInstruction10x
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
@@ -64,6 +67,97 @@ class CheckedInstructionsTest {
         val call = code.first() as RegisterRangeInstruction
         assertEquals("p0 is the last of 20 registers", 19, call.startRegister)
         assertEquals(1, call.registerCount)
+    }
+
+    @Test
+    fun `a replacement checks the full instruction stream before writing`() {
+        val host = method(20)
+        for (code in listOf(
+            "return-void return-void",
+            "const/4 v16, 0x0\nreturn-void",
+            "return-object v20",
+            ".array-data 1\n 0x1t\n.end array-data",
+            ":start return-void\nreturn-void",
+            "iget-object v0, p0, Lapp/Host;->field:Ljava/lang/Object; return-void",
+        )) {
+            assertThrows(PatchException::class.java) { host.replaceInstruction(0, code) }
+            assertEquals(Opcode.RETURN_VOID, host.implementation!!.instructions.single().opcode)
+        }
+        host.replaceInstruction(0, "nop\t# padding")
+        assertEquals(Opcode.NOP, host.implementation!!.instructions.single().opcode)
+    }
+
+    @Test
+    fun `an operand must fit this method even when it fits the opcode`() {
+        assertThrows(PatchException::class.java) { method(4).addInstruction("return-object v4") }
+        assertThrows(PatchException::class.java) { method(4).addInstructions(0, "nop\nconst-wide/16 v3, 0x0") }
+        assertThrows(PatchException::class.java) { method(4).replaceInstruction(0, "const-wide/16 v3, 0x0") }
+        method(4).replaceInstruction(0, "const-wide/16 v2, 0x0")
+    }
+
+    @Test
+    fun `wide sources need two words but a shift distance and an array index need only one`() {
+        val host = method(4)
+        for (code in listOf("return-wide v3", "move-wide v0, v3", "add-long v0, v2, v3", "double-to-int v0, v3")) {
+            assertThrows(code, PatchException::class.java) { host.replaceInstruction(0, code) }
+        }
+        assertThrows(PatchException::class.java) { host.replaceInstruction(0, BuilderArrayPayload(1, listOf(0))) }
+        assertThrows(PatchException::class.java) { host.addInstructions(0, "nop\nreturn-wide v3") }
+        assertEquals(Opcode.RETURN_VOID, host.implementation!!.instructions.single().opcode)
+        host.replaceInstruction(0, "shl-long v0, v2, v3")
+        host.replaceInstruction(0, "aget-wide v0, v2, v3")
+        host.replaceInstruction(0, "int-to-double v0, v3")
+    }
+
+    @Test
+    fun `a rejected insertion is removed even when it widens the next branch`() {
+        val host = method(4)
+        val body = host.implementation!!
+        repeat(128) { body.addInstruction(0, BuilderInstruction10x(Opcode.NOP)) }
+        body.replaceInstruction(128, BuilderInstruction10t(Opcode.GOTO, body.newLabelForIndex(0)))
+        assertThrows(PatchException::class.java) { host.addInstructions(128, "return-wide v3") }
+        assertEquals(129, body.instructions.size)
+        assertTrue(body.instructions.last().opcode in setOf(Opcode.GOTO, Opcode.GOTO_16))
+    }
+
+    @Test
+    fun `widening an earlier branch can remove a padding nop before the rejected hook`() {
+        val host = method(4)
+        val body = host.implementation!!
+        repeat(124) { body.addInstruction(0, BuilderInstruction10x(Opcode.NOP)) }
+        body.replaceInstruction(4, BuilderArrayPayload(1, listOf(0)))
+        body.replaceInstruction(1, BuilderInstruction10t(Opcode.GOTO, body.newLabelForIndex(124)))
+        body.replaceInstruction(124, BuilderInstruction10t(Opcode.GOTO, body.newLabelForIndex(0)))
+        assertEquals(128, body.instructions.last().location.codeAddress)
+        assertThrows(PatchException::class.java) { host.addInstructions(124, "return-wide v3") }
+        assertTrue(body.instructions.none { it.opcode == Opcode.RETURN_WIDE })
+        assertEquals(1, body.instructions.count { it.opcode == Opcode.ARRAY_PAYLOAD })
+    }
+
+    @Test
+    fun `a replacement must keep the whole operation or leave the method alone`() {
+        val host = method(20)
+        val failure = assertThrows(PatchException::class.java) {
+            host.replaceInstruction(0, "iget-object v0, p0, Lapp/Host;->field:Ljava/lang/Object;")
+        }
+        assertTrue(failure.message, failure.message!!.contains("Host;->hook"))
+        assertTrue(failure.message, failure.message!!.contains("20 registers"))
+        assertEquals(listOf(Opcode.RETURN_VOID), host.implementation!!.instructions.map { it.opcode })
+    }
+
+    @Test
+    fun `a single replacement can change a nop and keep a high argument in range form`() {
+        val host = method(20)
+        host.replaceInstruction(0, "nop")
+        assertEquals(Opcode.NOP, host.implementation!!.instructions.single().opcode)
+        host.replaceInstruction(0, "invoke-static { p0 }, Lapp/Hook;->seen(Ljava/lang/Object;)V")
+        val call = host.implementation!!.instructions.single()
+        assertEquals(Opcode.INVOKE_STATIC_RANGE, call.opcode)
+        assertEquals(19, (call as RegisterRangeInstruction).startRegister)
+        assertThrows(PatchException::class.java) {
+            host.replaceInstruction(0, "nop\nreturn-void")
+        }
+        assertEquals(call, host.implementation!!.instructions.single())
     }
 
     /** The guard's message says it kept some other number than the [written] instructions. */
@@ -134,16 +228,16 @@ class CheckedInstructionsTest {
 
     /** Every patch goes through the checked versions; the patcher's own are imported in one place. */
     @Test
-    fun `no patch imports the patcher's unchecked add functions`() {
+    fun `no patch imports unchecked insertion or replacement functions`() {
         val root = listOf("../$SOURCES", SOURCES).map(::File).firstOrNull { it.isDirectory }
         assertTrue("could not find the patch sources from ${File(".").absolutePath}", root != null)
-        val unchecked = Regex("""^import app\.morphe\.patcher\.extensions\.InstructionExtensions\.(addInstruction|addInstructions|addInstructionsWithLabels)\b""", RegexOption.MULTILINE)
+        val unchecked = Regex("""^import app\.morphe\.patcher\.extensions\.InstructionExtensions\.(addInstruction|addInstructions|addInstructionsWithLabels|replaceInstruction)\b""", RegexOption.MULTILINE)
         val offenders = root!!.walkTopDown()
             .filter { it.isFile && it.extension == "kt" && it.name != "CheckedInstructions.kt" }
             .filter { unchecked.containsMatchIn(it.readText()) || "InstructionExtensions.*" in it.readText() }
             .map { it.relativeTo(root).path }
             .toList()
-        assertEquals("patch files importing the unchecked add functions", emptyList<String>(), offenders)
+        assertEquals("patch files importing unchecked insertion or replacement functions", emptyList<String>(), offenders)
     }
 
     private companion object {

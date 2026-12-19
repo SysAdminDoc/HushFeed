@@ -157,8 +157,8 @@ public final class FeatureGateLabStore {
      */
     public static boolean saveRule(String manager, String key, String type, String value, boolean enabled) {
         if (!canWrite()) return false;
-        if (PaidGates.isPaid(key)) {
-            Logger.printInfo(() -> "Refused a Lab rule for a paid gate: " + key);
+        if (PaidGates.isPaidRule(key, type, value)) {
+            Logger.printInfo(() -> "Refused a Lab rule for a paid gate or field: " + key);
             return false;
         }
         SharedPreferences prefs = prefs();
@@ -505,7 +505,8 @@ public final class FeatureGateLabStore {
             String importedType = item.optString("type", "");
             String type = normalizeType(importedType);
             String value = item.optString("value", "");
-            if (PaidGates.isPaid(key)) {
+            // A shared profile can carry a paid switch inside a harmless gate's object too.
+            if (PaidGates.isPaidRule(key, type, value)) {
                 rejected.add(ImportRejection.forKey(
                         ImportRejectionCode.UNSUPPORTED_BOUNDARY, i + 1, key));
                 continue;
@@ -781,6 +782,16 @@ public final class FeatureGateLabStore {
      */
     private static final SettingsJson.Limits STRUCTURED_VALUE_LIMITS =
             new SettingsJson.Limits(32, 16384, 64 * 1024, 4096, 64 * 1024);
+
+    /** A structured value through the same bounded reader, or null when it can't be read. */
+    static JSONObject readStructuredValue(String value) {
+        if (value == null || value.length() > MAX_STRUCTURED_CHARS) return null;
+        try {
+            return SettingsJson.parseObject(value, STRUCTURED_VALUE_LIMITS);
+        } catch (JSONException | java.io.IOException unreadable) {
+            return null;
+        }
+    }
 
     /**
      * How long a string value and a structured value may be, in characters. The two refusals

@@ -160,7 +160,7 @@ public class CreatorExceptionsTest {
         String desc = "";
         List<Object> images;
         List<?> anchors, stickers;
-        Object aigcInfo, mixInfo, music, mPaidContentInfo, commercialVideoInfo;
+        Object aigcInfo, mixInfo, music, mPaidContentInfo, commercialVideoInfo, anchor, microAppInfo;
         long createTime;
         long durationMs = 500;
         Stats stats = new Stats();
@@ -188,6 +188,8 @@ public class CreatorExceptionsTest {
         public String getDesc() { return desc; }
         public String getRegion() { return region; }
         public List<?> getAnchors() { return anchors; }
+        public Object getAnchor() { return anchor; }
+        public Object getMicroAppInfo() { return microAppInfo; }
         public List<?> getInteractStickerStructs() { return stickers; }
         public String getAnchorsExtras() { return null; }
         public Object getContentModel() { return null; }

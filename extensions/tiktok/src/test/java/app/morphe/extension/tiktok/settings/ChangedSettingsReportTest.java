@@ -42,6 +42,17 @@ public class ChangedSettingsReportTest {
         for (Setting<?> setting : kindsOfText()) setting.resetToDefault();
     }
 
+    @Test public void unreadEditsStartOffAndTheChatListStaysOffExports() {
+        Settings.PIN_MORE_CHATS.get();
+        Setting<?> toggle = Setting.getSettingFromPath("unread_count_edits");
+        Setting<?> chats = Setting.getSettingFromPath("unread_count_values");
+        assertTrue("Missing Inbox count switch", toggle != null);
+        assertEquals(Boolean.FALSE, toggle.defaultValue);
+        assertTrue("Missing private chat store", chats != null);
+        assertFalse(chats.includeWithImportExport);
+        assertFalse(ChangedSettingsReport.showsItsValue(chats));
+    }
+
     private static List<Setting<?>> some() {
         return Arrays.<Setting<?>>asList(Settings.HIDE_BOTTOM_SEARCH_BAR, Settings.SHOW_AUTHOR_REGION,
                 Settings.HIDE_BLOCKED_SOUNDS, Settings.FADE_CONTROLS_OPACITY,

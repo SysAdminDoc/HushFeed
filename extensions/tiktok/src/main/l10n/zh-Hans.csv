@@ -3697,3 +3697,11 @@ Date saves by when they were posted,按发布时间标注保存的日期
 "Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.",你保存的照片和视频会带上帖子发布的日期，相册会按那天排序，而不是按你保存的那天.
 Folder per creator,按创作者分文件夹
 "Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.",每位创作者的视频和照片会放进以其命名的文件夹，位于上面的保存位置内。等同于让文件名以 {creator}/ 开头.
+Edit unread count,修改未读消息数
+Press and hold a chat to change its count on this phone. Read receipts stay the same.,长按聊天即可更改这部手机上显示的数量。已读回执不受影响.
+Reset unread counts,重置未读消息数
+Restore the real counts for every chat on this account.,恢复此账号所有聊天的实际未读消息数.
+Enter a number from 0 to 999.,请输入 0 到 999 之间的数字.
+Refresh your Inbox,请刷新收件箱
+200 chats saved. Reset one first.,已有 200 个聊天。请先恢复一个.
+0 to 999,0 到 999

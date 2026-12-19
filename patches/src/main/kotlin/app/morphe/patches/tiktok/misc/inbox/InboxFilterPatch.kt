@@ -69,7 +69,7 @@ val inboxFilterPatch = bytecodePatch(
         "the stories row and the On this day memory and Thoughts in it, the Create a story page at the end of the stories, plus call buttons, sticker suggestions, TikTok's tips and the shortcuts above the message box in chats. Each has its own " +
         "switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles, and the ring around an unseen story can take another color. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
         "Unread and Starred tabs on any account, a way to rebuild message search, room to pin " +
-        "more than 5 chats, the time under each chat message and a way to keep your place in a " +
+        "more than 5 chats, local unread counts, the time under each chat message and a way to keep your place in a " +
         "chat you scrolled up in. Starts off. " +
         "Turn it on in Hushfeed settings > Inbox.",
 ) {
@@ -204,6 +204,14 @@ val inboxFilterPatch = bytecodePatch(
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[$PATCH_NAME] Left out Rebuild message search on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        val unread = try {
+            val info = UnreadInfoFingerprint.method.definingClass
+            prepareUnreadCounts(UnreadRowFingerprint(info).method, UnreadMenuFingerprint.method)
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Edit unread count on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
         // Pin more chats, held the same way by PinMoreChatsAnchorsTest.
@@ -396,6 +404,14 @@ val inboxFilterPatch = bytecodePatch(
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enablePinMoreChats()V",
+            )
+        }
+
+        if (unread != null) {
+            unread()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableUnreadCounts()V",
             )
         }
 

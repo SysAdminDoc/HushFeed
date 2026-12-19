@@ -4561,3 +4561,11 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	مجلد لكل صانع محتوى
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	تُحفظ فيديوهات وصور كل صانع محتوى في مجلد باسمه داخل الوجهات أعلاه. هذا مثل بدء اسم الملف بـ {creator}/.
+Edit unread count	تعديل عدد الرسائل غير المقروءة
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	اضغط مطولًا على محادثة لتغيير العدد على هذا الهاتف. لن تتغير إيصالات القراءة.
+Reset unread counts	إعادة ضبط أعداد الرسائل غير المقروءة
+Restore the real counts for every chat on this account.	استعادة الأعداد الحقيقية لكل محادثات هذا الحساب.
+Enter a number from 0 to 999.	أدخل رقمًا من 0 إلى 999.
+Refresh your Inbox	حدّث صندوق الوارد
+200 chats saved. Reset one first.	بلغت 200 محادثة. أعد إحداها أولًا.
+0 to 999	من 0 إلى 999

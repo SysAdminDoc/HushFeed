@@ -11,10 +11,13 @@ import android.preference.Preference;
 import android.preference.PreferenceScreen;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.preference.ImmediateAction;
 import app.morphe.extension.tiktok.inbox.AutoStreak;
 import app.morphe.extension.tiktok.inbox.InboxKinds;
 import app.morphe.extension.tiktok.inbox.KeepUnsent;
 import app.morphe.extension.tiktok.inbox.NoticeKinds;
+import app.morphe.extension.tiktok.inbox.UnreadCounts;
+import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
@@ -40,6 +43,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
     /** Whether this page has anything on it. The row into it asks the same question. */
     public static boolean isAvailable() {
         return SettingsStatus.inboxFilterEnabled
+                || SettingsStatus.unreadCountsEnabled
                 || SettingsStatus.hideSuggestedAccountsEnabled
                 || SettingsStatus.hideInboxStoriesEnabled
                 || SettingsStatus.inboxOnThisDayEnabled
@@ -113,6 +117,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                         "Lifts the app's limit on pinned chats in the Inbox, usually 5, so you can pin more.",
                         Settings.PIN_MORE_CHATS));
             }
+        }
+        if (SettingsStatus.unreadCountsEnabled) {
+            addPreference(new TogglePreference(context, "Edit unread count",
+                    "Press and hold a chat to change its count on this phone. Read receipts stay the same.",
+                    Settings.UNREAD_COUNT_EDITS));
+            addPreference(new ResetCounts(context));
+        }
+        if (SettingsStatus.inboxFilterEnabled) {
             if (SettingsStatus.messageSearchRebuildEnabled) {
                 addPreference(new RebuildMessageSearchPreference(context));
             }
@@ -596,6 +608,30 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         ));
         addPreference(new SendStreakNowPreference(context, refresh));
         addPreference(new MissedStreakPreference(context));
+    }
+
+    private static final class ResetCounts extends Preference implements ImmediateAction {
+        ResetCounts(Context context) {
+            super(context);
+            setKey("action_reset_unread_counts");
+            setTitle(L10n.t(context, "Reset unread counts"));
+            setSummary(L10n.t(context, "Restore the real counts for every chat on this account."));
+            setOnPreferenceClickListener(row -> {
+                Utils.showToastShort(UnreadCounts.reset()
+                        ? L10n.t(context, "Refresh your Inbox")
+                        : L10n.t(context, "Couldn't save the change. Try again."));
+                return true;
+            });
+        }
+
+        @Override public boolean actsOnTap() {
+            return true;
+        }
+
+        @Override protected void onBindView(android.view.View view) {
+            super.onBindView(view);
+            app.morphe.extension.tiktok.Utils.setTitleAndSummaryColor(view);
+        }
     }
 
     private void addKeepUnsentRows(Context context) {

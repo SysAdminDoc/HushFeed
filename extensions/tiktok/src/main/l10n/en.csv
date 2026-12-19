@@ -156,6 +156,7 @@ source,target
 %1$s: one of %3$s files might not have finished,%1$s: one of %3$s files might not have finished
 "%2$s rules, but the limit is %1$s. Nothing changed.","%2$s rules, but the limit is %1$s. Nothing changed."
 (unsent),(unsent)
+0 to 999,0 to 999
 1 comment or reply loaded,1 comment or reply loaded
 1 field overridden,1 field overridden
 1 field will be overridden when requested,1 field will be overridden when requested
@@ -172,6 +173,7 @@ source,target
 2 seconds,2 seconds
 2 taps a second,2 taps a second
 "2, from Keep playing in the background","2, from Keep playing in the background"
+200 chats saved. Reset one first.,200 chats saved. Reset one first.
 3 seconds,3 seconds
 4 taps a second,4 taps a second
 5 seconds,5 seconds
@@ -893,6 +895,7 @@ Easier comment likes,Easier comment likes
 Edge strip width,Edge strip width
 Edit button on profiles,Edit button on profiles
 Edit on this phone,Edit on this phone
+Edit unread count,Edit unread count
 Effects,Effects
 "Effects ask TikTok's server whether your phone can run them, and some get turned down on older phones. This tells the effects server you have a Galaxy S24 Ultra instead, or the phone you type below. Sign-in and everything else still see your real phone. An effect your phone really can't run may still fail or look wrong.","Effects ask TikTok's server whether your phone can run them, and some get turned down on older phones. This tells the effects server you have a Galaxy S24 Ultra instead, or the phone you type below. Sign-in and everything else still see your real phone. An effect your phone really can't run may still fail or look wrong."
 Empty,Empty
@@ -905,6 +908,7 @@ Enter a JSON object or array,Enter a JSON object or array
 Enter a creator handle or id,Enter a creator handle or id
 Enter a finite number,Enter a finite number
 Enter a number,Enter a number
+Enter a number from 0 to 999.,Enter a number from 0 to 999.
 "Enter a server name or IP address, without http:// or a port number","Enter a server name or IP address, without http:// or a port number"
 Enter a valid structured value,Enter a valid structured value
 Enter a valid two-letter country code,Enter a valid two-letter country code
@@ -2174,6 +2178,7 @@ Preset saved,Preset saved
 Preset saved to %1$s,Preset saved to %1$s
 Preset saved. Turn on overrides to use it.,Preset saved. Turn on overrides to use it.
 Presets,Presets
+Press and hold a chat to change its count on this phone. Read receipts stay the same.,Press and hold a chat to change its count on this phone. Read receipts stay the same.
 Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.,Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.","Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from."
 "Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.","Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down."
@@ -2295,6 +2300,7 @@ Recording what the feed filters keep and hide. Tap to stop and save it in %1$s.,
 "Recording. Use a feature, then come back to stop.","Recording. Use a feature, then come back to stop."
 Recovered recording saved to %1$s,Recovered recording saved to %1$s
 Refresh values,Refresh values
+Refresh your Inbox,Refresh your Inbox
 Refreshing TikTok's current values…,Refreshing TikTok's current values…
 Region,Region
 Region check,Region check
@@ -2376,6 +2382,7 @@ Reset settings,Reset settings
 Reset to TikTok's,Reset to TikTok's
 Reset to TikTok's. Open the profile again.,Reset to TikTok's. Open the profile again.
 Reset to defaults,Reset to defaults
+Reset unread counts,Reset unread counts
 Restart TikTok to apply %1$d changes,Restart TikTok to apply %1$d changes
 Restart TikTok to apply this,Restart TikTok to apply this
 Restart TikTok to apply this change,Restart TikTok to apply this change
@@ -2386,6 +2393,7 @@ Restore failed. Some settings may still be changed.,Restore failed. Some setting
 Restore failed. Some settings may still be changed. Use Undo to put them back.,Restore failed. Some settings may still be changed. Use Undo to put them back.
 Restore seen history from a file,Restore seen history from a file
 Restore settings,Restore settings
+Restore the real counts for every chat on this account.,Restore the real counts for every chat on this account.
 Restoring seen history,Restoring seen history
 Restoring your settings,Restoring your settings
 Resume videos after scrolling,Resume videos after scrolling

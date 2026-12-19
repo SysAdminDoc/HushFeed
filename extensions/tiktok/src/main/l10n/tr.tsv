@@ -4274,3 +4274,11 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	Her içerik üreticisi için klasör
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Her içerik üreticisinin video ve fotoğrafları, yukarıdaki konumların içinde onun adını taşıyan bir klasöre gider. Bu, dosya adını {creator}/ ile başlatmakla aynıdır.
+Edit unread count	Okunmamış mesaj sayısını düzenle
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	Bu telefondaki sayıyı değiştirmek için sohbete basılı tut. Okundu bilgisi değişmez.
+Reset unread counts	Okunmamış mesaj sayılarını sıfırla
+Restore the real counts for every chat on this account.	Bu hesaptaki tüm sohbetlerde gerçek sayıları geri getir.
+Enter a number from 0 to 999.	0 ile 999 arasında bir sayı gir.
+Refresh your Inbox	Gelen kutunu yenile
+200 chats saved. Reset one first.	200 sohbet var. Birini sıfırla.
+0 to 999	0 ile 999 arası

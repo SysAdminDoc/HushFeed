@@ -4487,3 +4487,11 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	Папка для каждого автора
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Видео и фото каждого автора попадают в папку с его именем внутри мест сохранения выше. Это то же самое, что начать имя файла с {creator}/.
+Edit unread count	Изменить число непрочитанных
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	Нажмите и удерживайте чат, чтобы изменить число на этом телефоне. Отметки о прочтении не изменятся.
+Reset unread counts	Сбросить счётчики непрочитанных
+Restore the real counts for every chat on this account.	Вернуть реальные значения для всех чатов этого аккаунта.
+Enter a number from 0 to 999.	Введите число от 0 до 999.
+Refresh your Inbox	Обновите входящие
+200 chats saved. Reset one first.	Уже 200 чатов. Сбросьте один.
+0 to 999	От 0 до 999

@@ -4277,3 +4277,11 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	โฟลเดอร์แยกตามครีเอเตอร์
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	วิดีโอและรูปภาพของครีเอเตอร์แต่ละคนจะอยู่ในโฟลเดอร์ชื่อของเขาภายในปลายทางด้านบน เหมือนกับการขึ้นต้นชื่อไฟล์ด้วย {creator}/
+Edit unread count	แก้ไขจำนวนข้อความที่ยังไม่ได้อ่าน
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	แตะแชทค้างไว้เพื่อเปลี่ยนจำนวนบนโทรศัพท์เครื่องนี้ สถานะการอ่านจะไม่เปลี่ยน
+Reset unread counts	รีเซ็ตจำนวนข้อความที่ยังไม่ได้อ่าน
+Restore the real counts for every chat on this account.	แสดงจำนวนจริงของทุกแชทในบัญชีนี้อีกครั้ง
+Enter a number from 0 to 999.	ป้อนตัวเลขตั้งแต่ 0 ถึง 999
+Refresh your Inbox	รีเฟรชกล่องข้อความ
+200 chats saved. Reset one first.	ครบ 200 แชทแล้ว คืนค่าหนึ่งแชทก่อน
+0 to 999	0 ถึง 999

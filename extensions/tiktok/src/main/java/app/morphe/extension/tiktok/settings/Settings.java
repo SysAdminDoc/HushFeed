@@ -2075,6 +2075,11 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting PIN_MORE_CHATS =
             new BooleanSetting("pin_more_chats", FALSE, true);
+
+    public static final BooleanSetting UNREAD_COUNT_EDITS = new BooleanSetting("unread_count_edits", FALSE);
+    /** Keys include the account and conversation. Never include them in backups or support exports. */
+    public static final StringSetting UNREAD_COUNT_VALUES =
+            new StringSetting("unread_count_values", "", false, false);
     public static final BooleanSetting EXPAND_ACTIVITY_LIST = new BooleanSetting("expand_activity_list", FALSE);
     /** Folds the Likes list's rows into one row per liked comment or video. Read per loaded page. */
     public static final BooleanSetting BUNDLE_ACTIVITY_LIKES = new BooleanSetting("bundle_activity_likes", FALSE);

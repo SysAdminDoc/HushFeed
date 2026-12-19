@@ -4274,3 +4274,11 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	Cartella per creator
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Video e foto di ogni creator finiscono in una cartella con il suo nome, dentro le destinazioni qui sopra. È come iniziare un nome file con {creator}/.
+Edit unread count	Modifica il numero di messaggi non letti
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	Tieni premuta una chat per cambiare il numero su questo telefono. Le conferme di lettura restano invariate.
+Reset unread counts	Ripristina i conteggi dei messaggi non letti
+Restore the real counts for every chat on this account.	Mostra di nuovo i numeri reali per tutte le chat di questo account.
+Enter a number from 0 to 999.	Inserisci un numero da 0 a 999.
+Refresh your Inbox	Aggiorna la posta in arrivo
+200 chats saved. Reset one first.	Hai 200 chat. Ripristinane una.
+0 to 999	Da 0 a 999

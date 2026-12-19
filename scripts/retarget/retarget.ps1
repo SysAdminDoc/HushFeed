@@ -27,7 +27,7 @@
     The tracked tree has to be clean: a second rename over an already renamed tree could move a
     name twice. `git checkout -- .` undoes a pass. The tracer holds about -Heap of memory and
     runs at Idle priority. -ReuseTrace keeps the work folder's propagate.tsv from an earlier run
-    of the same two builds, for a rerun from a reset tree with -Extra. Run this under pwsh 7.
+    of the same builds, seeds and owners, for a rerun from a reset tree with -Extra. Run this under pwsh 7.
 
 .EXAMPLE
     scripts/retarget/retarget.ps1 -OldFixture D:\fixtures\tiktok-4791 -NewFixture D:\fixtures\tiktok-4792
@@ -134,18 +134,19 @@ if ($Seeds) {
     [IO.File]::WriteAllText($seedFile, '')
 }
 
-# Which two APKs and seeds a trace came from, so -ReuseTrace can't pick up another pair's.
+# Which APKs, seeds and owners a trace came from, so -ReuseTrace can't pick up another pair's.
 $stampFile = Join-Path $WorkDir 'propagate.stamp'
 $stamp = @(
     "old $($old.versionName) $($old.versionCode) $((Get-FileHash -LiteralPath $oldApk -Algorithm SHA256).Hash)",
     "new $($new.versionName) $($new.versionCode) $((Get-FileHash -LiteralPath $newApk -Algorithm SHA256).Hash)",
-    "seeds $((Get-FileHash -LiteralPath $seedFile -Algorithm SHA256).Hash)"
+    "seeds $((Get-FileHash -LiteralPath $seedFile -Algorithm SHA256).Hash)",
+    "owners $((Get-FileHash -LiteralPath $owners -Algorithm SHA256).Hash)"
 ) -join "`n"
 if ($ReuseTrace) {
     if (-not (Test-Path -LiteralPath $propagate -PathType Leaf)) { throw "-ReuseTrace: no propagate.tsv in $WorkDir" }
     $traced = if (Test-Path -LiteralPath $stampFile -PathType Leaf) { [IO.File]::ReadAllText($stampFile) } else { '' }
     if ($traced -ne $stamp) {
-        throw "-ReuseTrace: $propagate came from other APKs or seeds (see $stampFile). Run without -ReuseTrace."
+        throw "-ReuseTrace: $propagate came from other APKs, seeds or owners (see $stampFile). Run without -ReuseTrace."
     }
     Write-Host "[retarget] reusing $propagate"
 } else {
@@ -188,3 +189,4 @@ Write-Host "[retarget] Reports: $WorkDir (rename.txt, swap.txt, viewmap.txt, ide
 Write-Host '  (:patches:generatePatchesList then :patches:buildAndroid), and patch the new build with every patch,'
 Write-Host '  past failures (the CLI runs with --continue-on-error):'
 Write-Host "  & `"$verifyAll`" -Apk `"$newApk`" -DesktopJar `"$DesktopJar`" -WorkDir `"$(Join-Path $WorkDir 'verify')`""
+Write-Host "  By hand: BuildDetailsTest's no-longer-declared list gains $($old.versionName) ($($old.versionCode)), the build this pass retired."

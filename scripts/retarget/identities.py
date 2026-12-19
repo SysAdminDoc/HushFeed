@@ -3,11 +3,14 @@
 Gone lines are deleted in place; added lines go after the last recorded line of the same file, or
 at the sorted spot among entries when the file has none. Comment lines stay where they are.
 """
+import io
 import os
 import re
 import sys
+from pathlib import Path
 
-sys.stdout.reconfigure(encoding="utf-8")
+if isinstance(sys.stdout, io.TextIOWrapper):
+    sys.stdout.reconfigure(encoding="utf-8")
 REPO = sys.argv[1]
 WRITE = "--write" in sys.argv
 RECORD = os.path.join(REPO, "patches/src/test/resources/obfuscated-identities.txt")
@@ -23,7 +26,8 @@ SHORT_MEMBER_COMPARED = re.compile(r'name\s*==\s*"([A-Za-z][A-Za-z0-9]{0,2})"', 
 SHORT_RESOURCE = re.compile(r'"(?:[0-9]+(?:\.[0-9]+)+:)?([a-z][0-9][a-z0-9]{1,2}|[a-z]{2}[0-9])"', A)
 RESOURCE_LOOKUP = re.compile(r"_IDS?\b|RESOURCE_NAME|getIdentifier\(|\.resolve\(|IDS\b|viewId\(|idOf\(", A)
 RESOURCE_NAME = re.compile(r'"(?:[0-9]+(?:\.[0-9]+)+:)?([a-z][a-z0-9_]{1,2})"', A)
-REAL_NAMES = {"get", "put", "run", "key", "id", "raw", "mp3", "mp4", "m4a", "m4v", "jpg", "png", "h264", "m10n"}
+# The test's REAL_NAMES, ADD (the sticker store's enum constant) included.
+REAL_NAMES = {"get", "put", "run", "key", "id", "raw", "mp3", "mp4", "m4a", "m4v", "jpg", "png", "h264", "m10n", "ADD"}
 
 
 def identities(line, extension_tree):
@@ -44,21 +48,21 @@ def scan():
         root = os.path.join(REPO, rel)
         for dirpath, _, files in os.walk(root):
             for name in files:
-                if not (name.endswith(".kt") or name.endswith(".java")):
+                if not name.endswith((".kt", ".java")):
                     continue
                 full = os.path.join(dirpath, name)
                 path = os.path.relpath(full, REPO).replace(os.sep, "/")
-                text = open(full, "rb").read().decode("utf-8")
+                text = Path(full).read_text(encoding="utf-8")
                 for raw in re.split(r"\r\n|\n|\r", text):
                     line = raw.strip()
-                    if line.startswith("*") or line.startswith("//") or line.startswith("/*"):
+                    if line.startswith(("*", "//", "/*")):
                         continue
                     for ident in identities(line, ext_tree):
                         found.add(path + "|" + ident)
     return found
 
 
-raw = open(RECORD, "rb").read().decode("utf-8")
+raw = Path(RECORD).read_bytes().decode("utf-8")
 crlf = "\r\n" in raw
 lines = raw.replace("\r\n", "\n").split("\n")
 trailing = lines and lines[-1] == ""
@@ -68,10 +72,10 @@ recorded = {l.strip() for l in lines if l.strip() and not l.strip().startswith("
 found = scan()
 added = sorted(found - recorded)
 gone = sorted(recorded - found)
-print("added %d" % len(added))
+print("added", len(added))
 for a in added:
     print("  + " + a)
-print("gone %d" % len(gone))
+print("gone", len(gone))
 for g in gone:
     print("  - " + g)
 if WRITE and (added or gone):
@@ -88,5 +92,5 @@ if WRITE and (added or gone):
     out = "\n".join(kept) + ("\n" if trailing else "")
     if crlf:
         out = out.replace("\n", "\r\n")
-    open(RECORD, "wb").write(out.encode("utf-8"))
+    Path(RECORD).write_bytes(out.encode("utf-8"))
     print("written")

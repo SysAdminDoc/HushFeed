@@ -37,6 +37,7 @@ import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.WeakHashMap;
 
 /**
  * Blur the video behind the bar (#231). A view's RenderEffect can only blur what the view draws
@@ -330,7 +331,7 @@ final class GlassVideoBlur {
                 || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
         if (painter == null) painter = new Painter();
         float blur = forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get()) : BLUR_DP;
-        List<View> behind = forBar && !capturing && !captureBroken && windowToPill(view, pill, toPill, pillWindow)
+        List<View> behind = forBar && !capturing && windowToPill(view, pill, toPill, pillWindow)
                 ? viewsBehind(view, pillWindow) : null;
         painter.draw(canvas, sample, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
                 behind, toPill);
@@ -339,8 +340,8 @@ final class GlassVideoBlur {
 
     /** True while the views behind a pill are being drawn into it, so a pill in them draws no views of its own. */
     private static boolean capturing;
-    /** True once drawing TikTok's views into a pill failed; the pill then blurs the video alone. */
-    private static boolean captureBroken;
+    /** A detached layer can fail while the next post already has a caption. Main thread only. */
+    private static final WeakHashMap<View, Long> retryAfter = new WeakHashMap<>();
     private final Matrix toPill = new Matrix();
     private final Rect pillWindow = new Rect();
 
@@ -418,28 +419,31 @@ final class GlassVideoBlur {
     static void drawViews(Canvas canvas, List<View> views, Matrix windowToPill) {
         Matrix at = new Matrix();
         for (View view : views) {
-            toWindow(view, at);
-            at.postConcat(windowToPill);
+            Long retry = retryAfter.get(view);
+            if (retry != null && SystemClock.uptimeMillis() < retry) continue;
             int saved = canvas.save();
-            canvas.concat(at);
-            canvas.translate(-view.getScrollX(), -view.getScrollY());
-            view.draw(canvas);
-            canvas.restoreToCount(saved);
+            try {
+                toWindow(view, at);
+                at.postConcat(windowToPill);
+                canvas.concat(at);
+                canvas.translate(-view.getScrollX(), -view.getScrollY());
+                view.draw(canvas);
+                if (retry != null) retryAfter.remove(view);
+            } catch (RuntimeException failure) {
+                retryAfter.put(view, SystemClock.uptimeMillis() + RETRY_MS);
+                if (retry == null) Logger.printException(() -> "Skipping a layer behind the glass bar", failure);
+            } finally {
+                canvas.restoreToCount(saved);
+            }
         }
     }
 
-    /**
-     * {@link #drawViews} for a pill, never twice at once, and never again once TikTok's views
-     * fail to draw there: the pill then blurs the video alone, as it did before (#573).
-     */
+    /** Don't capture another bar recursively while drawing the layers behind this one. */
     static void drawViewsOnce(Canvas canvas, List<View> views, Matrix windowToPill) {
-        if (capturing || captureBroken) return;
+        if (capturing) return;
         capturing = true;
         try {
             drawViews(canvas, views, windowToPill);
-        } catch (RuntimeException failure) {
-            captureBroken = true;
-            Logger.printException(() -> "Could not blur the views behind the bar, the video alone from now", failure);
         } finally {
             capturing = false;
         }
@@ -448,7 +452,7 @@ final class GlassVideoBlur {
     /** Lets a test start with the views drawn again after a failure. */
     static void resetCaptureForTests() {
         capturing = false;
-        captureBroken = false;
+        retryAfter.clear();
     }
 
     /** Starts the loop when it isn't already going. */
@@ -503,6 +507,8 @@ final class GlassVideoBlur {
     private void read(View view, long now) {
         lastRead = now;
         if (source != null && !source.current()) {
+            // TikTok can bind the next post to the same caption view.
+            if (forBar) retryAfter.clear();
             // Another video now: its picture, not the last one's, or none until it's read.
             source = null;
             letGo(view);

@@ -162,6 +162,14 @@ public class GlassVideoBlurTest {
             glass.blur.step(1000);
             assertTrue(glass.blur.hasFrame());
             Video before = video;
+            int[] attempts = {0};
+            View recycled = new View(controller.get()) {
+                @Override public void draw(Canvas canvas) {
+                    if (++attempts[0] == 1) throw new IllegalStateException("previous post was detached");
+                }
+            };
+            Canvas strip = new Canvas(Bitmap.createBitmap(10, 10, Bitmap.Config.ARGB_8888));
+            GlassVideoBlur.drawViewsOnce(strip, List.of(recycled), new android.graphics.Matrix());
 
             Video next = new Video(new Rect(0, 0, WIDTH, 2400));
             next.answer = false;
@@ -171,6 +179,8 @@ public class GlassVideoBlurTest {
             assertFalse("the video before stayed in the pill", glass.blur.hasFrame());
             assertEquals("the video before was read again", 1, before.reads.size());
             assertEquals("the new video wasn't read", 1, next.reads.size());
+            GlassVideoBlur.drawViewsOnce(strip, List.of(recycled), new android.graphics.Matrix());
+            assertEquals("the old post blocked the new caption", 2, attempts[0]);
         }
     }
 
@@ -707,6 +717,46 @@ public class GlassVideoBlurTest {
         @Override public void invalidate() {
             invalidations++;
             super.invalidate();
+        }
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void aFailedLayerCannotDisableTheOtherCaptionsOrTheNextPost() {
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        int[] calls = {0};
+        View broken = new View(activity) {
+            @Override public void draw(Canvas canvas) {
+                calls[0]++;
+                canvas.translate(350, 0);
+                throw new IllegalStateException("detached while being drawn");
+            }
+        };
+        android.widget.TextView caption = new android.widget.TextView(activity);
+        caption.setText("Caption");
+        caption.setTextSize(24);
+        caption.setTextColor(Color.WHITE);
+        caption.measure(View.MeasureSpec.makeMeasureSpec(320, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(96, View.MeasureSpec.EXACTLY));
+        caption.layout(0, 0, 320, 96);
+        Bitmap pixels = Bitmap.createBitmap(320, 96, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(pixels);
+        Bitmap empty = pixels.copy(Bitmap.Config.ARGB_8888, false);
+        try {
+            int saved = canvas.getSaveCount();
+            GlassVideoBlur.drawViewsOnce(canvas, List.of(broken, caption), new android.graphics.Matrix());
+            assertEquals(saved, canvas.getSaveCount());
+            assertFalse("another layer hid the caption", pixels.sameAs(empty));
+            GlassVideoBlur.drawViewsOnce(canvas, List.of(broken), new android.graphics.Matrix());
+            assertEquals("do not retry every frame", 1, calls[0]);
+            pixels.eraseColor(0);
+            GlassVideoBlur.drawViewsOnce(canvas, List.of(caption), new android.graphics.Matrix());
+            assertFalse("the next post was still missing", pixels.sameAs(empty));
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(
+                    java.time.Duration.ofMillis(GlassVideoBlur.RETRY_MS));
+            GlassVideoBlur.drawViewsOnce(canvas, List.of(broken), new android.graphics.Matrix());
+            assertEquals("a recycled layer can draw again", 2, calls[0]);
+        } finally {
+            GlassVideoBlur.resetCaptureForTests();
         }
     }
 

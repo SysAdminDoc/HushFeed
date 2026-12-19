@@ -73,6 +73,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* App lock keeps track of dialogs that open as the lock comes on. On phones that hide the window lock, it checks for dialogs when the screen lays out.
 * Background work sees the current screen when you switch activities.
 * The network report keeps request counts and sizes together when different kinds of requests arrive at once.
 * If several connections through Network proxy fail at once, Hushfeed checks the proxy once for the whole group.

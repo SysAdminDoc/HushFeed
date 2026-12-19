@@ -99,6 +99,11 @@ public final class AppLock {
     /** The window manager whose list of windows tells the lock about each one as it opens. */
     private static WeakReference<Object> watchedWindows = new WeakReference<>(null);
     private static Field windowViews;
+    /** WindowManagerGlobal once found: there's one for the life of the process. */
+    private static Object windowManagerGlobal;
+    /** The lock WindowManagerGlobal changes its list of windows under, once read. */
+    private static Object windowManagerLock;
+    private static boolean windowLockUnreadable;
     private static boolean windowsUnreadable;
     private static boolean windowsUnwatchable;
     /** Leaves the window list alone, as on an Android where it can't be swapped. */
@@ -679,23 +684,49 @@ public final class AppLock {
      * is before that window's first frame. Put in once the lock first comes up, so a reader
      * without App lock never has it. Without it the lock finds them on its own passes instead.
      */
-    @SuppressWarnings("unchecked")
     private static void watchWindows() {
         if (windowsUnwatchable || unwatchedForTests) return;
         try {
             Object global = windowGlobal();
             if (global == null || watchedWindows.get() == global) return;
-            Object views = windowViews.get(global);
-            if (!(views instanceof WatchedWindows)) {
-                if (!(views instanceof ArrayList)) throw new IllegalStateException("not a list: " + views);
-                // Windows open on the main thread, which is where this runs, so none is added
-                // between the copy and the swap.
-                windowViews.set(global, new WatchedWindows((ArrayList<View>) views));
+            Object lock = windowLock(global);
+            if (lock == null) return;
+            // A window added or removed between the copy and the swap would be lost.
+            synchronized (lock) {
+                swapWindows(global);
             }
             watchedWindows = new WeakReference<>(global);
         } catch (Throwable unwatchable) {
             windowsUnwatchable = true;
             Logger.printInfo(() -> "App lock finds TikTok's dialogs as it goes instead: " + unwatchable);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void swapWindows(Object global) throws IllegalAccessException {
+        Object views = windowViews.get(global);
+        if (views instanceof WatchedWindows) return;
+        if (!(views instanceof ArrayList)) throw new IllegalStateException("not a list: " + views);
+        windowViews.set(global, new WatchedWindows((ArrayList<View>) views));
+    }
+
+    /**
+     * Without WindowManagerGlobal's own lock, leave its list alone and check it on layout.
+     */
+    private static Object windowLock(Object global) {
+        Object known = windowManagerLock;
+        if (known != null || windowLockUnreadable) return known;
+        try {
+            Field lock = global.getClass().getDeclaredField("mLock");
+            lock.setAccessible(true);
+            known = lock.get(global);
+            windowManagerLock = known;
+            return known;
+        } catch (Throwable unreadable) {
+            windowLockUnreadable = true;
+            Logger.printDebug(() -> "App lock checks windows on layout because the window lock is unreadable: "
+                    + unreadable);
+            return null;
         }
     }
 
@@ -717,7 +748,10 @@ public final class AppLock {
     private static void tuckAll() {
         if (!locked) return;
         // In the order they opened, so a popup is reached after the dialog it opened on.
-        for (View root : windowRoots()) tuck(root);
+        for (View root : windowRoots()) {
+            // A snapshot taken during a removal on a device without a readable lock can have gaps.
+            if (root != null) tuck(root);
+        }
     }
 
     /** Takes {@code root} off the screen if a covered screen opened it. */
@@ -771,9 +805,14 @@ public final class AppLock {
     private static List<View> windowRoots() {
         try {
             Object global = windowGlobal();
-            Object views = global == null ? null : windowViews.get(global);
-            // A copy: a window opened from another thread changes the live list.
-            if (views instanceof List) return new ArrayList<>((List<View>) views);
+            if (global == null) return Collections.emptyList();
+            Object lock = windowLock(global);
+            if (lock != null) {
+                synchronized (lock) {
+                    return new ArrayList<>((List<View>) windowViews.get(global));
+                }
+            }
+            return new ArrayList<>((List<View>) windowViews.get(global));
         } catch (Throwable unreadable) {
             Logger.printDebug(() -> "App lock can't read TikTok's windows: " + unreadable);
         }
@@ -783,6 +822,8 @@ public final class AppLock {
     /** WindowManagerGlobal, with its list of windows made readable, or null on an Android without them. */
     private static Object windowGlobal() throws ReflectiveOperationException {
         if (windowsUnreadable) return null;
+        Object known = windowManagerGlobal;
+        if (known != null) return known;
         try {
             Class<?> globalClass = Class.forName("android.view.WindowManagerGlobal");
             if (windowViews == null) {
@@ -790,7 +831,10 @@ public final class AppLock {
                 views.setAccessible(true);
                 windowViews = views;
             }
-            return globalClass.getMethod("getInstance").invoke(null);
+            // Looked up once rather than on every pass over the windows.
+            Object global = globalClass.getMethod("getInstance").invoke(null);
+            windowManagerGlobal = global;
+            return global;
         } catch (ReflectiveOperationException | RuntimeException missing) {
             windowsUnreadable = true;
             throw missing;
@@ -852,6 +896,9 @@ public final class AppLock {
         UNSNAPPED.clear();
         TUCKED.clear();
         watchedWindows = new WeakReference<>(null);
+        windowManagerGlobal = null;
+        windowManagerLock = null;
+        windowLockUnreadable = false;
         windowsUnwatchable = false;
         unwatchedForTests = false;
         resumed = new WeakReference<>(null);

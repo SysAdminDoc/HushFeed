@@ -189,6 +189,83 @@ public class AppLockTest {
         }
     }
 
+    /**
+     * The window manager adds and removes windows under its own lock, on whatever thread opens or
+     * closes one. The lock copied that list and put its own in its place without taking that
+     * lock, so a window opened or closed on another thread in between went missing from it.
+     */
+    @Test public void theWindowListIsSwappedOnlyWhileTheWindowManagerLetsGoOfIt() throws Exception {
+        Object global = ReflectionHelpers.callStaticMethod(
+                Class.forName("android.view.WindowManagerGlobal"), "getInstance");
+        // Unwatched, the way a fresh process has it.
+        ArrayList<View> plain = new ArrayList<>(ReflectionHelpers.<List<View>>getField(global, "mViews"));
+        ReflectionHelpers.setField(global, "mViews", plain);
+        Object windowLock = ReflectionHelpers.getField(global, "mLock");
+        Thread main = Thread.currentThread();
+        java.util.concurrent.CountDownLatch held = new java.util.concurrent.CountDownLatch(1);
+        boolean[] swappedUnderTheLock = {false};
+        boolean[] lockWaitedFor = {false};
+        Thread other = new Thread(() -> {
+            synchronized (windowLock) {
+                held.countDown();
+                long until = System.nanoTime() + 10_000_000_000L;
+                while (System.nanoTime() < until) {
+                    if (ReflectionHelpers.getField(global, "mViews") != plain) {
+                        swappedUnderTheLock[0] = true;
+                        return;
+                    }
+                    if (main.getState() == Thread.State.BLOCKED && waitsInWatchWindows(main)) {
+                        lockWaitedFor[0] = true;
+                        return;
+                    }
+                    try {
+                        Thread.sleep(5);
+                    } catch (InterruptedException stopped) {
+                        return;
+                    }
+                }
+            }
+        });
+        other.start();
+        held.await();
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).create().start()) {
+            other.join();
+            assertFalse("the list was swapped while another thread held the window manager's lock",
+                    swappedUnderTheLock[0]);
+            assertTrue("the lock never waited for the window manager's lock", lockWaitedFor[0]);
+            assertTrue(AppLock.isLocked());
+            assertTrue("the list wasn't watched once the lock was free",
+                    ReflectionHelpers.getField(global, "mViews") != plain);
+        }
+    }
+
+    private static boolean waitsInWatchWindows(Thread thread) {
+        for (StackTraceElement frame : thread.getStackTrace()) {
+            if (frame.getMethodName().equals("watchWindows")) return true;
+        }
+        return false;
+    }
+
+    @Test public void anUnreadableWindowLockLeavesTheSystemListInPlaceAndStillFindsDialogs() throws Exception {
+        Object global = ReflectionHelpers.callStaticMethod(
+                Class.forName("android.view.WindowManagerGlobal"), "getInstance");
+        ArrayList<View> plain = new ArrayList<>(ReflectionHelpers.<List<View>>getField(global, "mViews"));
+        ReflectionHelpers.setField(global, "mViews", plain);
+        ReflectionHelpers.setStaticField(AppLock.class, "windowLockUnreadable", true);
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            assertTrue(AppLock.isLocked());
+            assertTrue("the list was replaced without its lock", ReflectionHelpers.getField(global, "mViews") == plain);
+            Dialog dialog = new Dialog(screen.get());
+            dialog.show();
+            // The dialog takes focus even if the host has no layout pending.
+            coverOf(screen.get()).onWindowFocusChanged(false);
+            assertEquals(View.GONE, dialog.getWindow().getDecorView().getVisibility());
+            AppLock.succeeded();
+            assertEquals(View.VISIBLE, dialog.getWindow().getDecorView().getVisibility());
+            dialog.dismiss();
+        }
+    }
+
     /** Where the window list can't be watched, the lock still finds a dialog on its next pass. */
     @Test public void withTheWindowListUnwatchedADialogIsStillFoundOnTheNextPass() {
         AppLock.unwatchedForTests = true;

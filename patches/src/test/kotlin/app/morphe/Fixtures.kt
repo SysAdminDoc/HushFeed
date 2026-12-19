@@ -6,12 +6,15 @@ import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.dexbacked.DexBackedDexFile
 import com.android.tools.smali.dexlib2.iface.MultiDexContainer
 import java.io.File
+import java.io.IOException
 import java.io.OutputStream
 import java.lang.ref.SoftReference
+import java.nio.ByteBuffer
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.zip.ZipFile
 import org.junit.Assert.fail
 import org.junit.Assume.assumeTrue
 
@@ -28,38 +31,85 @@ internal object Fixtures {
     const val VARIABLE = "HUSHFEED_FIXTURE_DIR"
 
     private data class CacheKey(val file: File, val api: Int?, val artVersion: Int?)
-    private data class CacheEntry(
-        val digest: ByteArray,
+    private class CacheEntry(
+        val stamp: Stamp,
         val container: SoftReference<MultiDexContainer<out DexBackedDexFile>>,
     )
+
+    /**
+     * What a cache hit compares instead of the whole file's SHA-256, which cost a full read of a
+     * 490 MB APK on every one of some 600 fixture scans a run makes. The ZIP central directory
+     * lists every entry's CRC and sizes, so changed entry bytes change it even when the file keeps
+     * its size and timestamp; reading it takes milliseconds. A file that isn't a readable ZIP (a
+     * bare dex, a broken copy) is hashed whole, which is cheap at those sizes.
+     */
+    private class Stamp(val length: Long, val modified: Long, val digest: ByteArray) {
+        override fun equals(other: Any?) = other is Stamp && length == other.length &&
+            modified == other.modified && digest.contentEquals(other.digest)
+
+        override fun hashCode() = digest.contentHashCode()
+    }
+
     private val cache = ConcurrentHashMap<CacheKey, CacheEntry>()
     private val decodes = AtomicInteger()
 
     /** The read-only DEX container used by fixture assertions, never a mutable Patcher context. */
     fun dexContainer(apk: File, opcodes: Opcodes? = Opcodes.getDefault()): MultiDexContainer<out DexBackedDexFile> {
         val file = apk.canonicalFile
-        val digest = MessageDigest.getInstance("SHA-256")
-        DigestInputStream(file.inputStream(), digest).use { it.transferTo(OutputStream.nullOutputStream()) }
-        val bytes = digest.digest()
         var result: MultiDexContainer<out DexBackedDexFile>? = null
         cache.compute(CacheKey(file, opcodes?.api, opcodes?.artVersion)) { _, previous ->
+            val stamp = stamp(file)
             val retained = previous?.container?.get()
-            if (retained != null && previous.digest.contentEquals(bytes)) {
+            if (retained != null && previous.stamp == stamp) {
                 result = retained
                 previous
             } else {
                 // One line per decode, so a run's report shows how often the cache held.
                 System.err.println("[fixtures] decoding ${file.name} (decode ${decodes.incrementAndGet()} in this JVM)")
+                val before = sha256(file)
                 val decoded = DexFileFactory.loadDexContainer(file, opcodes)
                 // The pinned ZIP reader is lazy. Read every entry while this content is current.
                 decoded.dexEntryNames.forEach { checkNotNull(decoded.getEntry(it)) }
-                DigestInputStream(file.inputStream(), digest).use { it.transferTo(OutputStream.nullOutputStream()) }
-                check(bytes.contentEquals(digest.digest())) { "Fixture changed while decoding: $file" }
+                check(before.contentEquals(sha256(file)) && stamp == stamp(file)) { "Fixture changed while decoding: $file" }
                 result = decoded
-                CacheEntry(bytes, SoftReference(decoded))
+                CacheEntry(stamp, SoftReference(decoded))
             }
         }
         return checkNotNull(result)
+    }
+
+    private fun sha256(file: File): ByteArray {
+        val digest = MessageDigest.getInstance("SHA-256")
+        DigestInputStream(file.inputStream(), digest).use { it.transferTo(OutputStream.nullOutputStream()) }
+        return digest.digest()
+    }
+
+    private fun stamp(file: File): Stamp {
+        val length = file.length()
+        val modified = file.lastModified()
+        val digest = try {
+            val directory = MessageDigest.getInstance("SHA-256")
+            val metadata = ByteBuffer.allocate(Long.SIZE_BYTES * 3 + Int.SIZE_BYTES)
+            fun field(bytes: ByteArray?) {
+                directory.update(metadata.clear().putInt(bytes?.size ?: -1).flip())
+                if (bytes != null) directory.update(bytes)
+            }
+            ZipFile(file).use { zip ->
+                field(zip.comment?.toByteArray())
+                for (entry in zip.entries()) {
+                    field(entry.name.toByteArray())
+                    field(entry.comment?.toByteArray())
+                    field(entry.extra)
+                    directory.update(metadata.clear()
+                        .putLong(entry.crc).putLong(entry.size).putLong(entry.compressedSize).putInt(entry.method)
+                        .array())
+                }
+            }
+            directory.digest()
+        } catch (_: IOException) {
+            sha256(file)
+        }
+        return Stamp(length, modified, digest)
     }
 
     /** The fixture folder, or a skip when the variable is unset. */

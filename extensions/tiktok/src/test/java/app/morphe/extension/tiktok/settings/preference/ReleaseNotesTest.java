@@ -73,8 +73,16 @@ public class ReleaseNotesTest {
                 .redirectErrorStream(true).start();
         String generated = new String(generator.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertEquals(generated, 0, generator.waitFor());
+        // The standalone compilation needs the same decoder the phone uses for settings text.
+        String decoder = "app/morphe/extension/tiktok/settings/L10nTranslations.class";
+        Path dependency = root.resolve(decoder);
+        Files.createDirectories(dependency.getParent());
+        try (var input = ReleaseNotesTest.class.getResourceAsStream("/" + decoder)) {
+            Files.copy(input, dependency);
+        }
         Process compiler = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "javac").toString(),
-                "-encoding", "UTF-8", "-d", root.toString(), source.toString()).redirectErrorStream(true).start();
+                "-encoding", "UTF-8", "-classpath", root.toString(), "-d", root.toString(), source.toString())
+                .redirectErrorStream(true).start();
         String diagnostics = new String(compiler.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
         assertEquals(diagnostics, 0, compiler.waitFor());
 

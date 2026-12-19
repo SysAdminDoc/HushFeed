@@ -193,6 +193,9 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting ANIMATED_TEXT_COUNTS = new BooleanSetting("animated_text_counts", FALSE);
     /** The language of Hushfeed's settings and messages: TikTok's, or one picked under Hushfeed language (#431). */
     public static final StringSetting HUSHFEED_LANGUAGE = new StringSetting(L10n.PICK_KEY, "tiktok");
+    static {
+        L10n.languageSetting = HUSHFEED_LANGUAGE;
+    }
     /** Hushfeed's notices (a finished save, a block's Undo) under the status bar, not above the tab bar (#545). */
     public static final BooleanSetting NOTICES_AT_TOP = new BooleanSetting("notices_at_top", FALSE);
     /** The video behind Hushfeed's notices blurred into them, on Android 12 and up (#545). */

@@ -13,6 +13,8 @@ of its translations. Every release's notes and nine tables went in once, and the
 older.
 """
 
+import base64
+import gzip
 import re
 from pathlib import Path
 
@@ -135,27 +137,10 @@ def recent(english: str, translated: dict) -> tuple:
             {language: "\n\n".join(sections) + "\n" for language, sections in cut.items() if sections})
 
 
-def builder(notes: str) -> list:
-    """The text as StringBuilder appends of at most 30,000 class-file bytes each."""
-    parts = []
-    start = 0
-    used = 0
-    for index, character in enumerate(notes):
-        if used + width(character) > 30_000:
-            parts.append(notes[start:index])
-            start = index
-            used = 0
-        used += width(character)
-    parts.append(notes[start:])
-    lines = []
-    for part in parts:
-        escaped = "".join(
-            "\\\\" if character == "\\" else '\\"' if character == '"'
-            else f"\\{ord(character):03o}" if ord(character) < 32 or ord(character) == 127
-            else character for character in part
-        )
-        lines.append(f'            .append("{escaped}")')
-    return lines
+def packed(notes: str) -> str:
+    """Match the compressed settings tables, with each constant under the JVM byte limit."""
+    data = base64.b64encode(gzip.compress(notes.encode("utf-8"), mtime=0)).decode("ascii")
+    return ",\n".join(f'            "{data[i:i + 30000]}"' for i in range(0, len(data), 30000))
 
 
 def constant(language: str) -> str:
@@ -174,14 +159,13 @@ def main() -> None:
         " */",
         "package app.morphe.extension.tiktok.settings.preference;",
         "",
+        "import app.morphe.extension.tiktok.settings.L10nTranslations;",
+        "",
         "/** The newest curated release summaries carried inside the app. Run tools/gen-release-notes.py after release edits. */",
         "public final class ReleaseNotesData {",
         "    private ReleaseNotesData() {}",
-        "    public static final String TEXT = new StringBuilder()",
-    ]
-    lines += builder(notes)
-    lines.append("            .toString();")
-    lines += [
+        "    public static final String TEXT = L10nTranslations.unpack(",
+        packed(notes) + ");",
         "",
         "    /** The translated notes for a settings table tag (lower case, as L10n reads it), or null. */",
         "    public static String translated(String tag) {",
@@ -192,13 +176,14 @@ def main() -> None:
         # L10nTranslations reads Indonesian's table for both of Java's codes.
         for tag in [language.lower()] + (["id"] if language == "in" else []):
             lines.append(f'            case "{tag}":')
-        lines.append(f'                return {constant(language)};')
+        lines.append(f'                return {constant(language)}.TEXT;')
     lines += ["            default: return null;", "        }", "    }"]
     for language in sorted(translated):
         lines.append("")
-        lines.append(f"    private static final String {constant(language)} = new StringBuilder()")
-        lines += builder(translated[language])
-        lines.append("            .toString();")
+        lines.append(f"    private static final class {constant(language)} {{")
+        lines.append("        static final String TEXT = L10nTranslations.unpack(")
+        lines.append(packed(translated[language]) + ");")
+        lines.append("    }")
     lines.append("}")
     OUTPUT.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"embedded {bullets(notes)} published summaries from {len(releases(notes))} releases and "

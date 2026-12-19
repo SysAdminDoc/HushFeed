@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* **Tooling:** Compressed settings text and release notes cut the extension from 11,196,968 to 7,641,948 bytes in local tests. The test bundle went from 11,168,191 to 10,630,732 bytes. The first Thai lookup took 5.32 ms in Robolectric. Hushfeed now reuses each language table (#441).
 * Browser protection keeps TikTok's controls off outside pages even when the browser is slow to switch pages.
 * Restoring a backup tells you which privacy switches it turned off and where shared links and downloads now go.
 * The network proxy closes idle connections after five minutes. A download in progress keeps its connection.

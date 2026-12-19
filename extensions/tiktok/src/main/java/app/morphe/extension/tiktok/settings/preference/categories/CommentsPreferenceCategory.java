@@ -290,6 +290,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hold a comment to share",
+                    "Open TikTok's share panel instead of the usual menu. Turn this off to use Block "
+                            + "or Show account country.",
+                    Settings.COMMENT_SHARE_PANEL
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Repost from a comment's menu",
                     "Press and hold a comment to find TikTok's Repost in its menu, on accounts "
                             + "TikTok doesn't offer it to. TikTok can still turn a repost down.",

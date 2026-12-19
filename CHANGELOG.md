@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turn on Hold a comment to share in Comments to get TikTok’s share panel on a long press. Turn it off for the usual menu with Block and Show account country.
 * Message in the LIVE menu opens a private chat with the host. You can open it while watching unseen. Nothing is sent until you send it yourself.
 * Set Comment translation languages in Comments to a list like `am, en`. Tap Translate under a comment or reply to see it in Amharic and English. Tap a language to fold it or Show original to hide both. Leave the list blank to keep the button off.
 * You can set defaults for creator folders, post dates, the Share with bar and the unread count editor when patching. Your chat counts stay on your phone.

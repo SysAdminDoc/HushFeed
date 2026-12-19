@@ -88,11 +88,16 @@ public final class CommentMenuBlock {
     private static final int SHARE_BUTTON_ONLY = 2;
 
     /**
-     * Every App AB int TikTok reads passes here. Only {@link #PANEL_GATE} at 3 is answered, and
-     * only while one of the rows is on. TikTok asks again on every long press.
+     * TikTok asks on every long press. An explicit choice of the share panel takes priority
+     * over the regular menu rows. Otherwise keep those rows available as before.
      */
     public static int panelGate(String key, int value) {
-        if (value != SHARE_PANEL || !PANEL_GATE.equals(key)) return value;
+        if (!PANEL_GATE.equals(key)) return value;
+        if (SettingsStatus.commentToolsEnabled && Settings.COMMENT_SHARE_PANEL.get()) {
+            HookStatus.bound(FAMILY, "share panel");
+            return SHARE_PANEL;
+        }
+        if (value != SHARE_PANEL) return value;
         if (!enabled(Kind.BLOCK) && !enabled(Kind.COUNTRY)) return value;
         HookStatus.bound(FAMILY, "menu kept");
         return SHARE_BUTTON_ONLY;

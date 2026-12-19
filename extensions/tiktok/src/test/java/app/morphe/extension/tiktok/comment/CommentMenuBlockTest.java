@@ -225,6 +225,27 @@ public class CommentMenuBlockTest {
         return found;
     }
 
+    @Test public void sharePanelOnHoldTakesPriorityOnlyWhenSelected() {
+        String key = "comment_share_expose_revamp";
+        Settings.COUNTRY_FROM_COMMENT_MENU.save(true);
+        boolean before = Settings.COMMENT_SHARE_PANEL.get();
+        try {
+            Settings.COMMENT_SHARE_PANEL.save(true);
+            for (int value : new int[]{0, 1, 2, 3}) {
+                assertEquals(3, CommentMenuBlock.panelGate(key, value));
+                assertEquals(3, ShareAnyComment.shareGate(key, CommentMenuBlock.panelGate(key, value)));
+                assertEquals(3, CommentMenuBlock.panelGate(key, ShareAnyComment.shareGate(key, value)));
+            }
+            assertEquals(0, CommentMenuBlock.panelGate("other", 0));
+            assertEquals(1, CommentMenuBlock.panelGate(null, 1));
+            Settings.COMMENT_SHARE_PANEL.save(false);
+            assertEquals(2, CommentMenuBlock.panelGate(key, 3));
+            assertEquals(0, CommentMenuBlock.panelGate(key, 0));
+        } finally {
+            Settings.COMMENT_SHARE_PANEL.save(before);
+        }
+    }
+
     // ---- Show account country (#417) ----------------------------------------------------
 
     /**

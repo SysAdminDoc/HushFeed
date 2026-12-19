@@ -2457,6 +2457,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting SHOW_POLL_RESULTS = new BooleanSetting("show_poll_results", FALSE);
     /** Shares or sends a comment TikTok marks as not shareable, by answering its share block with 0 (#481). */
     public static final BooleanSetting SHARE_ANY_COMMENT = new BooleanSetting("share_any_comment", FALSE);
+    /** Use TikTok's share panel instead of the regular menu when holding a comment. */
+    public static final BooleanSetting COMMENT_SHARE_PANEL = new BooleanSetting("comment_share_panel", FALSE);
     /**
      * Offers Repost in a comment's long-press menu on accounts TikTok left out of its comment
      * repost experiment, by answering both of its App AB keys with 1 (#694). Read once into a lazy

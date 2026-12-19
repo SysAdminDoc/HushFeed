@@ -643,6 +643,26 @@ public class SettingsPagesTest {
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-notnight-mdpi")
     public void compactReferencePagesRenderInLightTheme() throws Exception { captureReferencePages("light"); }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void sharePanelIsAvailableOnlyWithCommentTools() throws Exception {
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            String key = Settings.COMMENT_SHARE_PANEL.key;
+            SettingsStatus.commentToolsEnabled = false;
+            assertNull(attachSection(activity, "COMMENTS").findPreference(key));
+            SettingsStatus.commentToolsEnabled = true;
+            TikTokPreferenceFragment page = attachSection(activity, "COMMENTS");
+            ListView list = page.getView().findViewById(android.R.id.list);
+            int position = positionOf(list, key);
+            assertTrue(position >= 0);
+            list.setSelectionFromTop(position, 120);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(page.findPreference(key).isEnabled());
+            UiCapture.save(page.getView(), "comment-share.png", 390, 844);
+        }
+    }
+
     private void captureReferencePages(String theme) throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

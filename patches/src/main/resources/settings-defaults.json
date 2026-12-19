@@ -213,6 +213,7 @@
       "remember_comments_expanded",
       "keep_video_size_under_comments",
       "share_any_comment",
+      "comment_share_panel",
       "repost_from_comment_menu",
       "larger_comment_like_target"
     ],
@@ -1839,6 +1840,12 @@
     "comment_search_folded": {
       "field": "COMMENT_SEARCH_FOLDED",
       "key": "comment_search_folded",
+      "type": "boolean",
+      "default": false
+    },
+    "comment_share_panel": {
+      "field": "COMMENT_SHARE_PANEL",
+      "key": "comment_share_panel",
       "type": "boolean",
       "default": false
     },

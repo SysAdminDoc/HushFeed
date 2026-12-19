@@ -2938,6 +2938,12 @@
     "row": "Show poll results before voting"
    },
    {
+    "key": "comment_share_panel",
+    "default": false,
+    "type": "bool",
+    "row": "Hold a comment to share"
+   },
+   {
     "key": "comment_export",
     "default": false,
     "type": "bool",

@@ -70,6 +70,7 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* Opening a section or the Lab frees the previous settings screen's views. The page rebuilds them when you go back.
 * With Dark LIVE panels on, a closed panel no longer keeps its room in memory or redraws on every layout. Reopening a page still brings back its dark theme.
 * The comment sorting preset works on TikTok 48.3.2. One retired animation setting kept the whole preset from applying.
 * The Excluded accounts picker under Ghost mode can list friends on Android 6 again. It tried to sort them with a method that arrived in Android 7.

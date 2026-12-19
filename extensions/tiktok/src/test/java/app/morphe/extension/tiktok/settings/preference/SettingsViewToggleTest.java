@@ -433,6 +433,45 @@ public class SettingsViewToggleTest {
         assertTrue(frame.getLayoutParams() instanceof ViewGroup.MarginLayoutParams);
     }
 
+    /**
+     * A page another one opened over (a section, the Lab) waits on the back stack with no view.
+     * It held its old view tree there through the bar, chip and restart slots and the bar's title,
+     * and builds all of them again when it comes back.
+     */
+    @Test public void aPageUnderAnotherLetsGoOfItsOldViewsAndBuildsThemAgain() throws Exception {
+        openHome();
+        View before = page.getView();
+        Object header = read(page, "masterHeader");
+        assertNotNull("the bar has no title to begin with", read(header, "titleView"));
+        Activity activity = owner.get();
+        activity.getFragmentManager().beginTransaction()
+                .replace(android.R.id.content, new android.app.Fragment())
+                .addToBackStack(null)
+                .commit();
+        activity.getFragmentManager().executePendingTransactions();
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(page.getView());
+        for (String slot : new String[] {"barSlot", "chipSlot", "restartSlot"}) {
+            assertNull(slot + " still holds the page's old views", read(page, slot));
+        }
+        assertNull("the bar's title still holds the page's old views", read(header, "titleView"));
+
+        assertTrue(activity.getFragmentManager().popBackStackImmediate());
+        layoutPage();
+        assertNotSame(before, page.getView());
+        assertNotNull("no restart slot after coming back",
+                page.getView().findViewWithTag(TikTokPreferenceFragment.RESTART_SLOT_TAG));
+        assertNotNull("no pinned chips slot after coming back",
+                page.getView().findViewWithTag(TikTokPreferenceFragment.PINNED_CHIPS_TAG));
+        assertNotNull("the bar came back without its title", read(header, "titleView"));
+    }
+
+    private static Object read(Object owner, String name) throws Exception {
+        Field field = owner.getClass().getDeclaredField(name);
+        field.setAccessible(true);
+        return field.get(owner);
+    }
+
     private static void assertNear(String message, int expected, int actual) {
         int distance = Math.abs(Color.red(expected) - Color.red(actual))
                 + Math.abs(Color.green(expected) - Color.green(actual))

@@ -1330,6 +1330,13 @@ public class TikTokPreferenceFragment extends AbstractPreferenceFragment {
             styledAdapter.dispose();
             styledAdapter = null;
         }
+        // A page another one opened over (a section, the Lab) stays on the back stack with no
+        // view, and these held its whole old view tree there until it came back. The rows are
+        // the screen's and stay; the next onCreateView builds the slots and the bar's title again.
+        barSlot = null;
+        chipSlot = null;
+        restartSlot = null;
+        if (masterHeader != null) masterHeader.forgetViews();
         super.onDestroyView();
     }
 

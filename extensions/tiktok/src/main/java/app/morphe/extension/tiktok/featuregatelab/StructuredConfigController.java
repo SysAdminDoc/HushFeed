@@ -195,9 +195,8 @@ final class StructuredConfigController {
     }
 
     private static Object newInstance(Class<?> valueClass) throws Exception {
-        if (hasNoArgumentConstructor(valueClass)) {
-            Constructor<?> constructor = valueClass.getDeclaredConstructor();
-            makeAccessible(constructor);
+        Constructor<?> constructor = noArgumentConstructor(valueClass);
+        if (constructor != null) {
             return constructor.newInstance();
         }
         if (canAllocate(valueClass)) {
@@ -529,13 +528,37 @@ final class StructuredConfigController {
     }
 
     private static boolean hasNoArgumentConstructor(Class<?> valueClass) {
-        try {
-            Constructor<?> constructor = valueClass.getDeclaredConstructor();
-            makeAccessible(constructor);
-            return true;
-        } catch (Throwable ignored) {
-            return false;
+        return noArgumentConstructor(valueClass) != null;
+    }
+
+    /**
+     * Looked up once per class, since gate reads on TikTok's threads asked again on every value.
+     * A class's constructors never change, so "none" is kept as well.
+     */
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Object> constructors =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Object NO_CONSTRUCTOR = new Object();
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, List<Field>> fieldsByClass =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The class's empty constructor, made accessible, or null when it has none this can call. */
+    private static Constructor<?> noArgumentConstructor(Class<?> valueClass) {
+        Object known = constructors.get(valueClass);
+        if (known == null) {
+            try {
+                Constructor<?> constructor = valueClass.getDeclaredConstructor();
+                makeAccessible(constructor);
+                known = constructor;
+            } catch (NoSuchMethodException absent) {
+                known = NO_CONSTRUCTOR;
+            } catch (RuntimeException | LinkageError unavailable) {
+                // Access or class loading may succeed on a later read.
+                return null;
+            }
+            Object raced = constructors.putIfAbsent(valueClass, known);
+            if (raced != null) known = raced;
         }
+        return known instanceof Constructor ? (Constructor<?>) known : null;
     }
 
     private static Field findField(Class<?> valueClass, String name) {
@@ -548,7 +571,10 @@ final class StructuredConfigController {
         return null;
     }
 
+    /** The class's instance fields, superclasses' included, gathered once per class. */
     private static List<Field> instanceFields(Class<?> valueClass) {
+        List<Field> known = fieldsByClass.get(valueClass);
+        if (known != null) return known;
         List<Field> result = new ArrayList<>();
         for (Class<?> owner = valueClass; owner != null && owner != Object.class; owner = owner.getSuperclass()) {
             for (Field field : owner.getDeclaredFields()) {
@@ -557,7 +583,9 @@ final class StructuredConfigController {
                 }
             }
         }
-        return result;
+        known = java.util.Collections.unmodifiableList(result);
+        fieldsByClass.put(valueClass, known);
+        return known;
     }
 
     private static List<String> names(JSONObject object) {

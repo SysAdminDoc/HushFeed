@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The Lab looks up a structured setting's constructor and fields once per class.
 * Writing a diagnostic entry no longer counts every line in the log first.
 * Dark LIVE panels reuse their color sample and look up each type of view's paint fields once.
 * Hushfeed checks the TikTok Lite file before patching. If the file has the right version but a different build, the message tells you which APK to use.

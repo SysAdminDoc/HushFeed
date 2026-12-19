@@ -88,6 +88,39 @@ public class StructuredConfigControllerTest {
                 1, StructuredConfigController.parsesForTests);
     }
 
+    /**
+     * Each gate read on TikTok's threads looked the value class's fields and empty constructor up
+     * again. They're read once per class now, and a value made from the kept constructor is still
+     * a fresh one each time.
+     */
+    @Test public void aClassesFieldsAndConstructorAreLookedUpOnce() throws Exception {
+        List<?> first = instanceFields(Config.class);
+        assertSame("the fields were gathered again", first, instanceFields(Config.class));
+        assertEquals(9, first.size());
+        assertEquals(2, instanceFields(Child.class).size());
+
+        Object one = StructuredConfigController.emptyInstance(Child.class);
+        Object two = StructuredConfigController.emptyInstance(Child.class);
+        assertTrue(one instanceof Child);
+        assertNotSame(one, two);
+        Map<?, ?> kept = org.robolectric.util.ReflectionHelpers.getStaticField(
+                StructuredConfigController.class, "constructors");
+        assertTrue("the constructor wasn't kept", kept.get(Child.class) instanceof java.lang.reflect.Constructor);
+
+        String patch = new JSONObject().put("count", "8").toString();
+        for (int read = 0; read < 3; read++) {
+            StructuredConfigController.ApplyResult result =
+                    StructuredConfigController.apply(Config.class, null, new Config(), patch);
+            assertTrue(result.applied);
+            assertEquals(8, ((Config) result.value).count);
+        }
+    }
+
+    private static List<?> instanceFields(Class<?> type) {
+        return org.robolectric.util.ReflectionHelpers.callStaticMethod(StructuredConfigController.class,
+                "instanceFields", org.robolectric.util.ReflectionHelpers.ClassParameter.from(Class.class, type));
+    }
+
     @Test public void aValueNestedPastTheLimitIsRefusedRatherThanRecursedInto() throws Exception {
         // The guard that looked like it bounded this could never fire: it sat on a method that
         // does not recurse, and its only caller passed zero. What recurses is coerce, through

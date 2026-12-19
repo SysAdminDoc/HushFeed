@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turn on Hide LIVE battles in Feed filter to skip battles while keeping other co-hosted LIVEs. Creator exceptions still apply.
 * If a layer behind the glass bar fails to draw, captions on other layers and later videos can still blur with the video.
 * Turn on Hold a comment to share in Comments to get TikTok’s share panel on a long press. Turn it off for the usual menu with Block and Show account country.
 * Message in the LIVE menu opens a private chat with the host. You can open it while watching unseen. Nothing is sent until you send it yourself.

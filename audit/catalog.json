@@ -5606,6 +5606,12 @@
     "restart": true
    },
    {
+    "key": "live_hide_battles",
+    "default": false,
+    "type": "bool",
+    "row": "Hide LIVE battles"
+   },
+   {
     "key": "hide_live_replays",
     "default": false,
     "type": "bool",

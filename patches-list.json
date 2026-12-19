@@ -5144,6 +5144,15 @@
           "values": null
         },
         {
+          "key": "live_hide_battles",
+          "title": "Default: live hide battles",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "live_hide_gaming",
           "title": "Default: live hide gaming",
           "description": null,

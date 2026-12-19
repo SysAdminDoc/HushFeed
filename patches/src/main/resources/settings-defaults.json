@@ -393,6 +393,7 @@
       "hide_subscriber_only",
       "hide_playable_games",
       "live_feed_filter",
+      "live_hide_battles",
       "live_hide_gaming",
       "live_hide_shopping",
       "live_hide_sponsored",
@@ -4314,6 +4315,12 @@
       "key": "live_hidden_categories",
       "type": "string",
       "default": ""
+    },
+    "live_hide_battles": {
+      "field": "LIVE_HIDE_BATTLES",
+      "key": "live_hide_battles",
+      "type": "boolean",
+      "default": false
     },
     "live_hide_gaming": {
       "field": "LIVE_HIDE_GAMING",

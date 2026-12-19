@@ -355,6 +355,9 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                         + "title. The first room the LIVE button opens isn't filtered. If every "
                         + "room would be hidden, one gets through so the feed keeps loading.",
                 Settings.LIVE_FEED_FILTER));
+        addPreference(new TogglePreference(context, "Hide LIVE battles",
+                "Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.",
+                Settings.LIVE_HIDE_BATTLES));
         addPreference(new TogglePreference(context, "Hide gaming LIVEs",
                 "Hide LIVEs that TikTok tags with a game or a gaming category.",
                 Settings.LIVE_HIDE_GAMING));

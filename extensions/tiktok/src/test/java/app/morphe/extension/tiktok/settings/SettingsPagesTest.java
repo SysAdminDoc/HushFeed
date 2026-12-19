@@ -663,6 +663,29 @@ public class SettingsPagesTest {
         }
     }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void theBattleSwitchFollowsTheLiveFeedFilter() throws Exception {
+        boolean before = Settings.LIVE_FEED_FILTER.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            String key = Settings.LIVE_HIDE_BATTLES.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.LIVE_FEED_FILTER.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "FEED_FILTER");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 166);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(active, page.findPreference(key).isEnabled());
+                UiCapture.save(page.getView(), "battles-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.LIVE_FEED_FILTER.save(before);
+        }
+    }
+
     private void captureReferencePages(String theme) throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

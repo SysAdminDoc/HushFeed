@@ -2174,6 +2174,8 @@ public class Settings extends BaseSettings {
     // The LIVE feed you swipe through (issue #57). Read on every page TikTok sends, so a change
     // reaches the next page without a restart.
     public static final BooleanSetting LIVE_FEED_FILTER = new BooleanSetting("live_feed_filter", FALSE);
+    public static final BooleanSetting LIVE_HIDE_BATTLES =
+            new BooleanSetting("live_hide_battles", FALSE, false, Setting.parent(LIVE_FEED_FILTER));
     public static final BooleanSetting LIVE_HIDE_GAMING =
             new BooleanSetting("live_hide_gaming", FALSE, false, Setting.parent(LIVE_FEED_FILTER));
     public static final BooleanSetting LIVE_HIDE_SHOPPING =

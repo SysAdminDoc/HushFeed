@@ -2677,7 +2677,9 @@ Pick comments from your comment history to delete.,从你的评论记录中挑�
 Removing all comments in %1$d,%1$d 秒后删除所有评论
 Removing the picked comments in %1$d,%1$d 秒后删除所选评论
 Unfollow accounts that don't follow you back,取消关注没有回关你的账号
-"Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.",先检查你的粉丝并告诉你找到多少个，然后逐个取消关注。回关你的账号会保留.
+"Check who doesn't follow you back, then pick who to unfollow.",查看谁没有回关你，再选择要取消关注的账号.
+Pick who to unfollow,选择要取消关注的账号
+Unfollow (%1$d),取消关注 (%1$d)
 Checking who you follow: %1$d,正在检查你关注的人：%1$d
 Checking your followers: %1$d,正在检查你的粉丝：%1$d
 Everyone you follow follows you back,你关注的人都回关了你

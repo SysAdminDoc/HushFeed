@@ -559,11 +559,11 @@ Check for Hushfeed updates,Check for Hushfeed updates
 Check for already-saved videos,Check for already-saved videos
 Check for updates,Check for updates
 Check the brackets and quotes in this JSON,Check the brackets and quotes in this JSON
+"Check who doesn't follow you back, then pick who to unfollow.","Check who doesn't follow you back, then pick who to unfollow."
 Checked: %1$d,Checked: %1$d
 Checking who you follow: %1$d,Checking who you follow: %1$d
 Checking who you follow: %1$d of %2$d,Checking who you follow: %1$d of %2$d
 Checking your followers: %1$d,Checking your followers: %1$d
-"Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.","Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay."
 Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.,Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.
 Choose a backup file. Your current settings are kept for Undo.,Choose a backup file. Your current settings are kept for Undo.
 "Choose a preset file. It's added to your presets, and you see what it changes before anything does.","Choose a preset file. It's added to your presets, and you see what it changes before anything does."
@@ -2150,6 +2150,7 @@ Pick what to leave off the small line with the room ID and your connection. The 
 "Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them.","Pick which notifications never show in your Inbox. Their rows leave the Inbox, the Activity page leaves them out of every list but their own tab, and the Inbox badge stops counting them."
 Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.,Pick which notifications the Inbox badge and the bubble over it don't count. They still show in your Inbox. This applies the next time a count comes in.
 Pick which stories to save,Pick which stories to save
+Pick who to unfollow,Pick who to unfollow
 "Picked %1$s. Save, then tap Pick all for more.","Picked %1$s. Save, then tap Pick all for more."
 Picked videos,Picked videos
 Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.,Picks one message a day for each chat from the lines in Message. Put each message on a line of its own.
@@ -3484,6 +3485,7 @@ Undo forgetting saved videos,Undo forgetting saved videos
 Undo last Lab change,Undo last Lab change
 Undo last restore or reset,Undo last restore or reset
 Undoing the last change,Undoing the last change
+Unfollow (%1$d),Unfollow (%1$d)
 Unfollow accounts that don't follow you back,Unfollow accounts that don't follow you back
 Unfollow this account?,Unfollow this account?
 Unfollowed you: %1$s,Unfollowed you: %1$s

@@ -2752,7 +2752,9 @@ Pick comments from your comment history to delete.	เลือกความ�
 Removing all comments in %1$d	กำลังลบความคิดเห็นทั้งหมดใน %1$d
 Removing the picked comments in %1$d	กำลังลบความคิดเห็นที่เลือกใน %1$d
 Unfollow accounts that don't follow you back	เลิกติดตามบัญชีที่ไม่ได้ติดตามคุณกลับ
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	ตรวจสอบผู้ติดตามของคุณก่อนและบอกจำนวนที่พบ จากนั้นเลิกติดตามทีละบัญชี บัญชีที่ติดตามคุณกลับจะยังอยู่
+Check who doesn't follow you back, then pick who to unfollow.	ดูว่าใครไม่ได้ติดตามคุณกลับ แล้วเลือกคนที่คุณต้องการเลิกติดตาม
+Pick who to unfollow	เลือกคนที่ต้องการเลิกติดตาม
+Unfollow (%1$d)	เลิกติดตาม (%1$d)
 Checking who you follow: %1$d	กำลังตรวจสอบบัญชีที่คุณติดตาม: %1$d
 Checking your followers: %1$d	กำลังตรวจสอบผู้ติดตามของคุณ: %1$d
 Everyone you follow follows you back	ทุกคนที่คุณติดตามติดตามคุณกลับ

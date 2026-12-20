@@ -2749,7 +2749,9 @@ Pick comments from your comment history to delete.	Yorum geçmişinden silinecek
 Removing all comments in %1$d	Yorumlar kaldırılıyor: %1$d
 Removing the picked comments in %1$d	Seçili yorumlar kaldırılıyor: %1$d
 Unfollow accounts that don't follow you back	Sizi geri takip etmeyen hesapları takipten çık
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Önce takipçilerinizi kontrol eder ve kaç tane bulduğunu söyler, sonra onları tek tek takipten çıkar. Sizi geri takip eden hesaplar kalır.
+Check who doesn't follow you back, then pick who to unfollow.	Sizi geri takip etmeyenleri kontrol edin ve kimi takipten çıkaracağınızı seçin.
+Pick who to unfollow	Takipten çıkaracağınız hesapları seçin
+Unfollow (%1$d)	Takipten çıkar (%1$d)
 Checking who you follow: %1$d	Takip ettikleriniz kontrol ediliyor: %1$d
 Checking your followers: %1$d	Takipçileriniz kontrol ediliyor: %1$d
 Everyone you follow follows you back	Takip ettiğiniz herkes sizi geri takip ediyor

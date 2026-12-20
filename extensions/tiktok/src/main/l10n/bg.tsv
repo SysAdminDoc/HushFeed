@@ -2752,7 +2752,9 @@ Pick comments from your comment history to delete.	Избери коментар
 Removing all comments in %1$d	Премахване на всички коментари след %1$d
 Removing the picked comments in %1$d	Премахване на избраните коментари след %1$d
 Unfollow accounts that don't follow you back	Спри да следваш акаунтите, които не те следват
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Първо проверява последователите ти и показва колко такива акаунта има, после спира да ги следва един по един. Акаунтите, които те следват, остават.
+Check who doesn't follow you back, then pick who to unfollow.	Виж кой не те следва и избери кого да спреш да следваш.
+Pick who to unfollow	Избери кого да спреш да следваш
+Unfollow (%1$d)	Спри да следваш (%1$d)
 Checking who you follow: %1$d	Проверка на следваните: %1$d
 Checking your followers: %1$d	Проверка на последователите ти: %1$d
 Everyone you follow follows you back	Всички, които следваш, те следват

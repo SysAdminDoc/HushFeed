@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can now pick who to unfollow after checking who follows you back. Everyone starts unchecked. A retry only includes people you picked.
 * In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.
 * Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
 * Turn on Separate download buttons in Downloads to choose a video with or without the watermark each time you open Share.

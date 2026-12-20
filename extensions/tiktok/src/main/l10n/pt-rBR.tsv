@@ -2749,7 +2749,9 @@ Pick comments from your comment history to delete.	Escolha no seu histórico os 
 Removing all comments in %1$d	Removendo todos os comentários em %1$d
 Removing the picked comments in %1$d	Removendo os comentários escolhidos em %1$d
 Unfollow accounts that don't follow you back	Deixar de seguir contas que não seguem você
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Confere seus seguidores primeiro e diz quantas encontrou, depois deixa de seguir uma por uma. Contas que seguem você continuam.
+Check who doesn't follow you back, then pick who to unfollow.	Veja quem não segue você de volta e escolha quem deixar de seguir.
+Pick who to unfollow	Escolha quem deixar de seguir
+Unfollow (%1$d)	Deixar de seguir (%1$d)
 Checking who you follow: %1$d	Conferindo quem você segue: %1$d
 Checking your followers: %1$d	Conferindo seus seguidores: %1$d
 Everyone you follow follows you back	Todo mundo que você segue também segue você

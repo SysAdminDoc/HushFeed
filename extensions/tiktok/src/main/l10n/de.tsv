@@ -2752,7 +2752,9 @@ Pick comments from your comment history to delete.	Wähle in deinem Kommentarver
 Removing all comments in %1$d	Kommentare werden entfernt in %1$d
 Removing the picked comments in %1$d	Ausgewählte Kommentare werden entfernt in %1$d
 Unfollow accounts that don't follow you back	Konten entfolgen, die dir nicht zurückfolgen
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Prüft zuerst deine Follower und sagt, wie viele es gefunden hat, dann entfolgt es ihnen nacheinander. Konten, die dir zurückfolgen, bleiben.
+Check who doesn't follow you back, then pick who to unfollow.	Sieh nach, wer dir nicht zurückfolgt, und wähle aus, wem du entfolgen möchtest.
+Pick who to unfollow	Konten zum Entfolgen auswählen
+Unfollow (%1$d)	Entfolgen (%1$d)
 Checking who you follow: %1$d	Prüfe, wem du folgst: %1$d
 Checking your followers: %1$d	Prüfe deine Follower: %1$d
 Everyone you follow follows you back	Alle, denen du folgst, folgen dir zurück

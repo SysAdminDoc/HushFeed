@@ -2679,7 +2679,9 @@ Pick comments from your comment history to delete.,Pilih komentar dari riwayat k
 Removing all comments in %1$d,Menghapus semua komentar dalam %1$d
 Removing the picked comments in %1$d,Menghapus komentar terpilih dalam %1$d
 Unfollow accounts that don't follow you back,Berhenti mengikuti akun yang tidak mengikutimu balik
-"Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.","Memeriksa pengikutmu dulu dan memberi tahu berapa yang ditemukan, lalu berhenti mengikuti mereka satu per satu. Akun yang mengikutimu balik tetap diikuti."
+"Check who doesn't follow you back, then pick who to unfollow.","Lihat siapa yang tidak mengikutimu balik, lalu pilih akun yang ingin kamu berhenti ikuti."
+Pick who to unfollow,Pilih akun yang ingin kamu berhenti ikuti
+Unfollow (%1$d),Berhenti mengikuti (%1$d)
 Checking who you follow: %1$d,Memeriksa siapa yang kamu ikuti: %1$d
 Checking your followers: %1$d,Memeriksa pengikutmu: %1$d
 Everyone you follow follows you back,Semua yang kamu ikuti mengikutimu balik

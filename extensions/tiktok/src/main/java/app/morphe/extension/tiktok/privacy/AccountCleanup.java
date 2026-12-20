@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.privacy;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.view.WindowManager;
 
 import java.lang.ref.WeakReference;
 import java.text.DateFormat;
@@ -70,8 +71,7 @@ public final class AccountCleanup {
     }
 
     /**
-     * Checks who you follow against your followers, with a running count and Stop, then counts
-     * down to unfollowing the accounts that don't follow you back, saying how many there are.
+     * Checks who you follow against your followers, then lets you pick who to unfollow.
      */
     public static void startUnfollow(Context context) {
         Utils.runOnMainThreadNowOrLater(() -> begin(context, Kind.NOT_FOLLOWING_BACK, null, null));
@@ -197,7 +197,8 @@ public final class AccountCleanup {
 
     private static void begin(Context context, Kind kind, List<String> picked, List<Comment> pickedComments,
             Again again) {
-        if (SignedInUser.id() == null) {
+        String owner = SignedInUser.id();
+        if (owner == null) {
             SettingsActionBanner.showNotice(context, L10n.t(context, "Sign in to TikTok first"));
             return;
         }
@@ -221,7 +222,7 @@ public final class AccountCleanup {
                 }
                 return;
             }
-            run = new Run(context, kind, picked, pickedComments);
+            run = new Run(context, owner, kind, picked, pickedComments);
             active = run;
         }
         CleanupBox last = lastBox;
@@ -454,6 +455,7 @@ public final class AccountCleanup {
         private final WeakReference<Context> context;
         /** For text once the settings window is gone; never a screen. */
         private final Context application;
+        private final String owner;
         private final Kind kind;
         /** The comments picked from the history, or null for a whole list. */
         private final List<String> picked;
@@ -474,7 +476,7 @@ public final class AccountCleanup {
         private volatile boolean checkHidden;
         /** Stop was tapped during the check. */
         private volatile boolean checkStopped;
-        /** The accounts the check found not following back, id to secure id. */
+        /** The accounts picked from the check, id to secure id. */
         private Map<String, String> unfollow;
         /** Their handles by id, for the log. */
         private Map<String, String> unfollowHandles = Collections.emptyMap();
@@ -487,8 +489,9 @@ public final class AccountCleanup {
         /** What every pause of the run is multiplied by: more than 1 for a second try. */
         private int pace = 1;
 
-        Run(Context context, Kind kind, List<String> picked, List<Comment> pickedComments) {
+        Run(Context context, String owner, Kind kind, List<String> picked, List<Comment> pickedComments) {
             this.context = new WeakReference<>(context);
+            this.owner = owner;
             Context app = context.getApplicationContext();
             this.application = app != null ? app : context;
             this.kind = kind;
@@ -525,6 +528,11 @@ public final class AccountCleanup {
             if (!first && !SettingsActionBanner.showingProgressOf(cancel)) {
                 cancelled = true;
                 finished(this);
+                return;
+            }
+            if (kind == Kind.NOT_FOLLOWING_BACK && (first || seconds == 0) && !owner.equals(SignedInUser.id())) {
+                if (!first) SettingsActionBanner.dismissProgress(cancel);
+                cancel();
                 return;
             }
             if (seconds == 0) {
@@ -638,10 +646,28 @@ public final class AccountCleanup {
             boolean inSight = !checkHidden && SettingsActionBanner.showingProgressOf(stop);
             SettingsActionBanner.dismissProgress(stop);
             if (inSight && found.end == FollowLists.End.DONE && !found.accounts.isEmpty()) {
-                unfollow = found.accounts;
-                unfollowHandles = found.handles;
-                summary = checkSummary(ui(), found, true);
-                tick(COUNTDOWN_SECONDS);
+                if (!owner.equals(SignedInUser.id())) {
+                    cancel();
+                    return;
+                }
+                try {
+                    UnfollowPicker.show(ui(), found, selected -> {
+                        if (selected.isEmpty()) {
+                            finished(this);
+                            return;
+                        }
+                        unfollow = selected;
+                        unfollowHandles = new HashMap<>();
+                        for (String id : selected.keySet()) {
+                            if (found.handles.containsKey(id)) unfollowHandles.put(id, found.handles.get(id));
+                        }
+                        summary = checkSummary(ui(), found, true);
+                        tick(COUNTDOWN_SECONDS);
+                    });
+                } catch (WindowManager.BadTokenException | WindowManager.InvalidDisplayException gone) {
+                    Logger.printException(() -> "Could not open the unfollow list", gone);
+                    finished(this);
+                }
                 return;
             }
             finished(this);
@@ -782,7 +808,10 @@ public final class AccountCleanup {
             }
             Map<String, String> handles = unfollowHandles;
             List<String> carried = summary;
-            shown.retry(() -> retryUnfollow(ui(), left, handles, carried));
+            shown.retry(() -> {
+                if (owner.equals(SignedInUser.id())) retryUnfollow(ui(), left, handles, carried);
+                else notice(ui(), L10n.t(ui(), "Cancelled"));
+            });
         }
     }
 

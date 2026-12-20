@@ -2935,7 +2935,9 @@ Pick comments from your comment history to delete.	Выберите в исто�
 Removing all comments in %1$d	Удаление всех комментариев через %1$d
 Removing the picked comments in %1$d	Удаление выбранных комментариев через %1$d
 Unfollow accounts that don't follow you back	Отписаться от тех, кто не подписан на вас
-Checks your followers first and says how many it found, then unfollows them one after another. Accounts that follow you back stay.	Сначала проверяет ваших подписчиков и сообщает, сколько нашлось, затем отписывается от них по одному. Подписки на тех, кто подписан на вас, остаются.
+Check who doesn't follow you back, then pick who to unfollow.	Проверьте, кто не подписан на вас в ответ, и выберите, от кого отписаться.
+Pick who to unfollow	Выберите, от кого отписаться
+Unfollow (%1$d)	Отписаться (%1$d)
 Checking who you follow: %1$d	Проверка ваших подписок: %1$d
 Checking your followers: %1$d	Проверка ваших подписчиков: %1$d
 Everyone you follow follows you back	Все, на кого вы подписаны, подписаны на вас

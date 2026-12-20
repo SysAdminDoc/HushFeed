@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* When you open replies while signed out, a message tells you if TikTok didn't load any more. Replies already on screen stay there.
 * Keep Watch history and Keep Search history can put the shortcuts back on your profile if TikTok has shown them on this account before.
 * Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
 * Grayscale videos in Playback turns feed and search videos black and white. The controls keep their colors. This can use more battery.

@@ -293,6 +293,7 @@ val commentToolsPatch = bytecodePatch(
                     ?: throw PatchException("Comment tools: missing reply API")
                 CommentReplyPageFingerprint.method.resolveReplyPageSize(api)
             },
+            { GuestReplyTapFingerprint.method.resolveGuestReplies(GuestReplyResultFingerprint.method) },
             {
                 val gate = commentSuggestionGate { classDefByOrNull(it) }
                 mutableClassDefBy(gate.definingClass).findMutableMethodOf(gate).resolveCommentSuggestionGate()

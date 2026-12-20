@@ -42,6 +42,20 @@ public final class SignedInUser {
         }
     }
 
+    /** A failed account lookup is not evidence that the viewer is signed out. */
+    public static boolean confirmedGuest() {
+        String forTests = idForTests;
+        if (forTests != null) return forTests.isEmpty();
+        Lookups found = lookups();
+        if (found == null) return false;
+        try {
+            Object service = found.getService.invoke(found.manager, found.accountClass);
+            return service != null && Boolean.FALSE.equals(found.isLogin.invoke(service));
+        } catch (ReflectiveOperationException | RuntimeException unavailable) {
+            return false;
+        }
+    }
+
     /** The uid, or null when nobody is signed in or the service can't be read on this build. */
     public static String id() {
         String forTests = idForTests;

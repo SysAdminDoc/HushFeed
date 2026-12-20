@@ -460,6 +460,40 @@ public class VideoOverlayHiderTest {
         assertSame(after, parent.getChildAt(0));
     }
 
+    @Test public void rebindingOnlyLikeKeepsTheOldCommentButtonAvailable() {
+        FrameLayout cell = new FrameLayout(RuntimeEnvironment.getApplication());
+        LinearLayout column = new LinearLayout(cell.getContext());
+        cell.addView(column);
+        java.util.Map<FrameLayout, java.util.List<View>> slots = new java.util.HashMap<>();
+        View like = actionSlot(column, 81);
+        View comment = actionSlot(column, 82);
+        BottomVideoActions.collect(slots, cell, like, 80, 0);
+        BottomVideoActions.collect(slots, cell, comment, 80, 0);
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        cell.removeAllViews();
+        cell.addView(column);
+        View nextLike = actionSlot(column, 81);
+        slots.clear();
+        BottomVideoActions.collect(slots, cell, nextLike, 80, 0);
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        assertSame(comment, cell.findViewById(82));
+        slots.clear();
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        assertEquals(2, column.getChildCount());
+        assertSame(nextLike, column.findViewById(81));
+        assertSame(comment, column.findViewById(82));
+    }
+
+    private static View actionSlot(LinearLayout column, int id) {
+        FrameLayout slot = new FrameLayout(column.getContext());
+        slot.setId(80);
+        column.addView(slot);
+        View action = new View(column.getContext());
+        action.setId(id);
+        slot.addView(action);
+        return action;
+    }
+
     private static void sizeCell(View cell) {
         cell.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
                 View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));

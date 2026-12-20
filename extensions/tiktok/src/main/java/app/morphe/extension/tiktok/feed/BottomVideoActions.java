@@ -88,8 +88,10 @@ final class BottomVideoActions extends LinearLayout {
         for (View cell : new ArrayList<>(ROWS.keySet())) {
             if (cell == null || cell.getRootView() != root.getRootView()) continue;
             BottomVideoActions row = ROWS.get(cell).get();
-            if (row == null || row.getParent() != cell) ROWS.remove(cell);
-            else if (!row.matches(targets.get(cell))) row.restore(targets.get(cell));
+            if (row == null) ROWS.remove(cell);
+            else if (row.getParent() != cell || !row.matches(targets.get(cell))) {
+                row.restore(cell, targets.get(cell));
+            }
         }
         for (Map.Entry<FrameLayout, List<View>> entry : targets.entrySet()) {
             FrameLayout cell = entry.getKey();
@@ -143,8 +145,8 @@ final class BottomVideoActions extends LinearLayout {
         return false;
     }
 
-    private void restore(List<View> wanted) {
-        if (!(getParent() instanceof FrameLayout cell)) return;
+    private void restore(View cell, List<View> wanted) {
+        boolean detached = getParent() != cell;
         ROWS.remove(cell);
         // Indexes were taken after the previous removal. Undo in reverse order.
         for (int i = slots.size() - 1; i >= 0; i--) {
@@ -152,6 +154,9 @@ final class BottomVideoActions extends LinearLayout {
             if (slot.view.getParent() != this) continue;
             removeView(slot.view);
             Integer action = ACTIONS.remove(slot.view);
+            // After a partial rebuild, recover only known actions in the surviving column.
+            if (detached && (action == null || action == View.NO_ID
+                    || slot.parent.getRootView() != cell.getRootView())) continue;
             if (action != null && action != View.NO_ID) {
                 if (slot.parent.findViewById(action) != null) continue;
                 // While swapping columns TikTok can keep both parents attached.
@@ -160,6 +165,6 @@ final class BottomVideoActions extends LinearLayout {
             }
             slot.parent.addView(slot.view, Math.min(slot.index, slot.parent.getChildCount()), slot.params);
         }
-        cell.removeView(this);
+        if (getParent() == cell && cell instanceof FrameLayout parent) parent.removeView(this);
     }
 }

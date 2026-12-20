@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Your Favorites hold action works when TikTok reuses the buttons.
 * The feed Save button stays hidden after a video row refreshes.
 * Hiding the bottom right Tako button covers the new fixed layout.
 * Hide Thoughts on profiles covers the 48.3.2 avatar layout.

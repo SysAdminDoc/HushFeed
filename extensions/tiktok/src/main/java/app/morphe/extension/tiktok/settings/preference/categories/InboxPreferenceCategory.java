@@ -54,6 +54,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 || SettingsStatus.inboxThoughtsEnabled
                 || SettingsStatus.storyUploadCardEnabled
                 || SettingsStatus.storyTrayLayoutEnabled
+                || SettingsStatus.followingStoryOrderEnabled
                 || SettingsStatus.storyRingColorEnabled
                 || SettingsStatus.chatDeclutterEnabled
                 || SettingsStatus.expandActivityListEnabled
@@ -298,6 +299,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     new String[]{"TikTok's size", "Small", "Large"},
                     new String[]{"tiktok", "small", "large"})
                     .withNote("The circles in the trays at the top of the Inbox and the Following feed. The names under them keep their size."));
+        }
+        if (SettingsStatus.followingStoryOrderEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Newest stories first in Following",
+                    "Sort the circles by each account's latest story. Your circle and LIVEs stay in place.",
+                    Settings.SHOW_NEWEST_FOLLOWING_STORIES
+            ));
         }
         if (SettingsStatus.storyRingColorEnabled) {
             addPreference(new ChoicePreference(context, "Story ring color", Settings.STORY_RING_COLOR,

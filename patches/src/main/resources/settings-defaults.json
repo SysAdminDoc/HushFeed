@@ -538,6 +538,7 @@
       "hide_inbox_thoughts",
       "hide_story_upload_card",
       "story_tray_shows",
+      "show_newest_following_stories",
       "story_circle_size",
       "story_ring_color",
       "hide_inbox_new_followers",
@@ -5822,6 +5823,12 @@
     "show_message_times": {
       "field": "SHOW_MESSAGE_TIMES",
       "key": "show_message_times",
+      "type": "boolean",
+      "default": false
+    },
+    "show_newest_following_stories": {
+      "field": "SHOW_NEWEST_FOLLOWING_STORIES",
+      "key": "show_newest_following_stories",
       "type": "boolean",
       "default": false
     },

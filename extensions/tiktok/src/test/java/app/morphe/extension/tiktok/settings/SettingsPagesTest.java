@@ -876,6 +876,33 @@ public class SettingsPagesTest {
     }
 
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void followingStoryOrderHasItsOwnInboxSwitch() throws Exception {
+        var setting = Settings.SHOW_NEWEST_FOLLOWING_STORIES;
+        boolean before = setting.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.storyTrayLayoutEnabled = true;
+            SettingsStatus.followingStoryOrderEnabled = false;
+            assertNull(attachSection(activity, "INBOX").findPreference(setting.key));
+            SettingsStatus.followingStoryOrderEnabled = true;
+            for (boolean active : new boolean[]{false, true}) {
+                setting.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "INBOX");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, setting.key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 220);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(active, ((android.preference.SwitchPreference) page.findPreference(setting.key)).isChecked());
+                UiCapture.save(page.getView(), "following-stories-" + active + ".png", 390, 844);
+            }
+        } finally {
+            setting.save(before);
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
     public void storyEndCardsUseOneInboxSwitch() throws Exception {
         boolean enabled = SettingsStatus.storyUploadCardEnabled;
         boolean before = Settings.HIDE_STORY_UPLOAD_CARD.savedValue();

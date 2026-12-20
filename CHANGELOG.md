@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turn on Newest stories first in Following under Inbox to sort story circles by the latest post from each account.
 * Set Replies per tap under Comments to request 20 or 50 replies at a time. TikTok may send fewer.
 * Hold a comment to block its sticker. You can undo a block or edit the list under Comments. The Trending tab and comments with trending stickers have separate switches.
 * See-through bars keep the sides of a wide video in view when TikTok draws it inside a taller player.

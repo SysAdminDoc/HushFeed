@@ -1183,6 +1183,12 @@ public class SettingsStatus {
         storyTrayLayoutEnabled = true;
     }
 
+    public static boolean followingStoryOrderEnabled = false;
+
+    public static void enableFollowingStoryOrder() {
+        followingStoryOrderEnabled = true;
+    }
+
     /** Hide inbox items found the story ring's colors and their resolver on this build and hooked both. */
     public static boolean storyRingColorEnabled = false;
 

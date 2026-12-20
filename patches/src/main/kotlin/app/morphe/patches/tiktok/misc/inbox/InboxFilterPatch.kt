@@ -7,6 +7,7 @@
 package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
@@ -140,6 +141,13 @@ val inboxFilterPatch = bytecodePatch(
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
             println("[$PATCH_NAME] Left out suggested stories in the story viewer on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+        val storyOrder = try {
+            FollowingStoryOrder(FollowingStoryState.method, FollowingStoryPreview.method) { classDefBy(it) }
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out Following story order on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
         // The viewer's own page list, which builds its pages past both of those on 48.3.2 (#449),
@@ -377,6 +385,14 @@ val inboxFilterPatch = bytecodePatch(
             )
         }
 
+        if (storyOrder != null) {
+            mutableClassDefBy(FEED_STORY_LIST_MODEL).methods.add(storyOrder.bridge)
+            storyOrder.install()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFollowingStoryOrder()V",
+            )
+        }
         if (storyRing != null) {
             storyRing.first.recolorStoryRing(PATCH_NAME)
             storyRing.second.passOwnRingColors(PATCH_NAME)

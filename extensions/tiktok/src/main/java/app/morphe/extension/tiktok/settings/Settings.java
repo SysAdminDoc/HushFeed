@@ -2050,6 +2050,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hide_story_upload_card", FALSE);
     /** What the Inbox and Following stories trays show: stories and LIVEs, stories only or LIVEs only (#449). */
     public static final StringSetting STORY_TRAY_SHOWS = new StringSetting("story_tray_shows", "all");
+    /** Sort the story circles above Following by each account's latest story (#738). */
+    public static final BooleanSetting SHOW_NEWEST_FOLLOWING_STORIES =
+            new BooleanSetting("show_newest_following_stories", FALSE);
     /** How big the circles in the Inbox and Following stories trays are: TikTok's, small or large (#449). */
     public static final StringSetting STORY_CIRCLE_SIZE = new StringSetting("story_circle_size", "tiktok");
     /** The ring around an unseen story: TikTok's own or a preset color, read once per start (#449). */

@@ -878,7 +878,8 @@
     ],
     "Play SDR instead of HDR": [
       "PLAY_SDR",
-      "PLAY_SDR_IN_WINDOW"
+      "PLAY_SDR_IN_WINDOW",
+      "GRAYSCALE_VIDEOS"
     ],
     "Playback quality": [
       "PLAYBACK_QUALITY",

@@ -886,7 +886,8 @@
     ],
     "Play SDR instead of HDR": [
       "play_sdr",
-      "play_sdr_in_window"
+      "play_sdr_in_window",
+      "grayscale_videos"
     ],
     "Play original audio": [
       "original_audio"
@@ -3078,6 +3079,12 @@
     "glass_video_blur": {
       "field": "GLASS_VIDEO_BLUR",
       "key": "glass_video_blur",
+      "type": "boolean",
+      "default": false
+    },
+    "grayscale_videos": {
+      "field": "GRAYSCALE_VIDEOS",
+      "key": "grayscale_videos",
       "type": "boolean",
       "default": false
     },

@@ -46,6 +46,8 @@ public class SettingsStatus {
     public static void enableAutoAdvance() { autoAdvanceEnabled = true; }
     public static void enablePlaybackQuality() { playbackQualityEnabled = true; }
     public static boolean sdrPlaybackEnabled;
+    public static boolean videoGrayscaleEnabled;
+    public static void enableVideoGrayscale() { videoGrayscaleEnabled = true; }
     public static void enableSdrPlayback() { sdrPlaybackEnabled = true; }
     public static boolean h264PlaybackEnabled;
     public static void enableH264Playback() { h264PlaybackEnabled = true; }

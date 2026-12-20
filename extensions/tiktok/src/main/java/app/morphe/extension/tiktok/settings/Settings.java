@@ -223,6 +223,8 @@ public class Settings extends BaseSettings {
      * {@link #PLAY_SDR_IN_WINDOW} is on, and TikTok picks the player's view as it starts.
      */
     public static final BooleanSetting PLAY_SDR = new BooleanSetting("play_sdr", FALSE, true);
+    /** The player chooses its video layer at startup. */
+    public static final BooleanSetting GRAYSCALE_VIDEOS = new BooleanSetting("grayscale_videos", FALSE, true);
     /**
      * With Play SDR on Android 13 and later, whether TikTok draws its videos in the window, where
      * Android tone maps an HDR stream that carries no mark (#575). Every video frame then goes

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Grayscale videos in Playback turns feed and search videos black and white. The controls keep their colors. This can use more battery.
 * Remove watermark also works when you save your own unpublished photo draft to this phone. Required marks stay in place.
 * Hide Streak Pet removes its chat shortcuts and floating widget. Streak invitations have a separate switch.
 * Pick all now works in playlists. It selects loaded posts and skips videos already saved when that check is on.

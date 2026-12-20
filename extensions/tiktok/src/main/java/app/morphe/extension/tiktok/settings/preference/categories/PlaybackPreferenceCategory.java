@@ -714,6 +714,12 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                             + "It can still switch to software when needed.",
                     Settings.HARDWARE_DECODE));
         }
+        if (SettingsStatus.videoGrayscaleEnabled) {
+            addPreference(new TogglePreference(context, "Grayscale videos",
+                    "Plays feed and search videos in black and white. The controls keep their colors. "
+                            + "This can use more battery.",
+                    Settings.GRAYSCALE_VIDEOS));
+        }
         if (SettingsStatus.sdrPlaybackEnabled) {
             addPreference(new TogglePreference(context, "Play SDR instead of HDR",
                     "HDR videos light the screen extra bright. This plays the standard (SDR) "

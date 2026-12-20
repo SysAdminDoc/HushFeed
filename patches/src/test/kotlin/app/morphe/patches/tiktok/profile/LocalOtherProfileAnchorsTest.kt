@@ -101,6 +101,22 @@ class LocalOtherProfileAnchorsTest {
             assertNotNull("$version: no single picture background bind", bind)
             val field = bind!!.backgroundImageField()
             assertNotNull("$version: the bind sets no single SmartImageView", field)
+            val code = bind.implementation!!.instructions.toList()
+            val scale = code.indices.single { code[it].getReference<MethodReference>()?.name == "setScaleType" }
+            val matrix = code.indices.single { code[it].getReference<MethodReference>()?.name == "setImageMatrix" }
+            for (call in listOf(scale, matrix)) {
+                val receiver = (code[call] as FiveRegisterInstruction).registerC
+                val source = code.take(call).last {
+                    it.opcode.setsRegister() && (it as? OneRegisterInstruction)?.registerA == receiver
+                }
+                assertEquals(Opcode.IGET_OBJECT, source.opcode)
+                assertEquals("$version: the hook must follow the actual image receiver", field,
+                    source.getReference<FieldReference>())
+            }
+            assertTrue("$version: the bind also clears a different image", code.any {
+                val other = it.getReference<FieldReference>()
+                other?.type == SMART_IMAGE_VIEW && other != field
+            })
             assertTrue("$version: SmartImageView is no ImageView",
                 extendsFramework(classes, SMART_IMAGE_VIEW, setOf("Landroid/widget/ImageView;")))
             // The common info getter the hook calls is BaseUIComponent's, which the component extends.

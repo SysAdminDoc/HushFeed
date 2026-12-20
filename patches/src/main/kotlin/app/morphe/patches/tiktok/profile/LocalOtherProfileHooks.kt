@@ -17,6 +17,7 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
@@ -70,7 +71,8 @@ internal fun ClassDef.backgroundImageBind(): Method? = methods.singleOrNull { me
 
 /**
  * The image view the picture background loads into: the SmartImageView field of its own class
- * read just before the bind sets that view's scale type.
+ * read into the receiver of setScaleType. The crop check on 48.3.2 adds a flag read and a
+ * branch between them, so follow the receiver back to its last write.
  */
 internal fun Method.backgroundImageField(): FieldReference? {
     val instructions = implementation?.instructions?.toList() ?: return null
@@ -79,8 +81,11 @@ internal fun Method.backgroundImageField(): FieldReference? {
             it.definingClass == IMAGE_VIEW && it.name == "setScaleType"
         } == true
     }.mapNotNull { call ->
-        (call - 1 downTo maxOf(0, call - 4)).map { instructions[it] }
-            .firstOrNull { it.opcode == Opcode.IGET_OBJECT }?.getReference<FieldReference>()
+        val receiver = (instructions[call] as? FiveRegisterInstruction)?.registerC ?: return@mapNotNull null
+        val source = (call - 1 downTo 0).firstOrNull {
+            instructions[it].opcode.setsRegister() && (instructions[it] as? OneRegisterInstruction)?.registerA == receiver
+        } ?: return@mapNotNull null
+        instructions[source].takeIf { it.opcode == Opcode.IGET_OBJECT }?.getReference<FieldReference>()
     }.filter { it.definingClass == definingClass && it.type == SMART_IMAGE_VIEW }
         .distinctBy { it.name }
         .singleOrNull()

@@ -96,6 +96,7 @@ public final class SignedInUser {
 
     /** The following count a test stands in with, read while {@link #idForTests} is set. */
     public static volatile int followingCountForTests;
+    public static volatile int followerCountForTests;
 
     /**
      * How many accounts the signed-in account follows, by the number its own profile shows, or
@@ -105,6 +106,13 @@ public final class SignedInUser {
     public static int followingCount() {
         if (idForTests != null) return followingCountForTests > 0 ? followingCountForTests : -1;
         Object value = curUserValue("getFollowingCount");
+        return value instanceof Number && ((Number) value).intValue() > 0 ? ((Number) value).intValue() : -1;
+    }
+
+    /** The matching profile counter for people following you (#663). */
+    public static int followerCount() {
+        if (idForTests != null) return followerCountForTests > 0 ? followerCountForTests : -1;
+        Object value = curUserValue("getFollowerCount");
         return value instanceof Number && ((Number) value).intValue() > 0 ? ((Number) value).intValue() : -1;
     }
 

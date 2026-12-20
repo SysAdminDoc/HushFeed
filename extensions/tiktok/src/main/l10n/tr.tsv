@@ -4408,3 +4408,9 @@ Your sticker replaces the message while sparks are off.	Kıvılcımlar kapalıyk
 Use message instead	Bunun yerine mesajı kullan
 Open your Inbox first to load your chats.	Sohbetlerini yüklemek için önce Gelen Kutusu’nu aç.
 Chat is off while you watch unseen.	Gizlice izlerken sohbet kapalıdır.
+Following: %1$d reported, %2$d scanned.	Takip edilenler: Gösterilen %1$d, kontrol edilen %2$d.
+Following scanned: %1$d	Kontrol edilen takiplerin: %1$d
+Followers: %1$d on your profile, %2$d scanned. %3$d missing.	Takipçiler: Profilinde %1$d, kontrol edilen %2$d. %3$d eksik.
+No one to unfollow in the scanned list.	Kontrol edilen listede takipten çıkarılacak kimse yok.
+Show inactive or restricted accounts (%1$d)	Etkin olmayan veya kısıtlı hesapları göster (%1$d)
+Inactive or restricted (%1$s)	Etkin değil veya kısıtlı (%1$s)

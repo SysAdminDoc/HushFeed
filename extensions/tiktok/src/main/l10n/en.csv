@@ -1047,10 +1047,13 @@ Followed you back: %1$s,Followed you back: %1$s
 Follower count,Follower count
 Followers,Followers
 Followers tab,Followers tab
+"Followers: %1$d on your profile, %2$d scanned. %3$d missing.","Followers: %1$d on your profile, %2$d scanned. %3$d missing."
 Following,Following
 Following count,Following count
 Following list,Following list
+Following scanned: %1$d,Following scanned: %1$d
 Following tab,Following tab
+"Following: %1$d reported, %2$d scanned.","Following: %1$d reported, %2$d scanned."
 Follows you,Follows you
 For Hushfeed's settings and messages. TikTok keeps its own language.,For Hushfeed's settings and messages. TikTok keeps its own language.
 "For OLED screens. After 5 seconds without a touch, the buttons, caption and tabs over the video dim to the level below, and your next touch brings them back. Shift also moves everything on the feed a few pixels every 2 minutes.","For OLED screens. After 5 seconds without a touch, the buttons, caption and tabs over the video dim to the level below, and your next touch brings them back. Shift also moves everything on the feed a few pixels every 2 minutes."
@@ -1522,6 +1525,7 @@ Importing watch history,Importing watch history
 In a chat,In a chat
 "In use: TikTok sees the identity you made here, and it stays the same on every start. Tap to make another one, which wipes TikTok's data again.","In use: TikTok sees the identity you made here, and it stays the same on every start. Tap to make another one, which wipes TikTok's data again."
 "In your own Liked videos, Favorites and Reposts, a tap takes the video off that list instead of opening it.","In your own Liked videos, Favorites and Reposts, a tap takes the video off that list instead of opening it."
+Inactive or restricted (%1$s),Inactive or restricted (%1$s)
 Inbox,Inbox
 Inbox & Messaging,Inbox & Messaging
 Inbox tab name,Inbox tab name
@@ -1931,6 +1935,7 @@ No matching countries. Try a country name or a two-letter code.,No matching coun
 No matching diagnostics found,No matching diagnostics found
 No matching settings,No matching settings
 No more tries that day.,No more tries that day.
+No one to unfollow in the scanned list.,No one to unfollow in the scanned list.
 "No original photos, so TikTok saves it instead","No original photos, so TikTok saves it instead"
 No other app takes shared text,No other app takes shared text
 No picture from this LIVE yet,No picture from this LIVE yet
@@ -2809,6 +2814,7 @@ Show how long a LIVE has been on,Show how long a LIVE has been on
 Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.,Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.
 Show how many videos a profile has,Show how many videos a profile has
 Show how many were filtered,Show how many were filtered
+Show inactive or restricted accounts (%1$d),Show inactive or restricted accounts (%1$d)
 Show inbox filters,Show inbox filters
 Show last report,Show last report
 Show likes,Show likes

@@ -6,11 +6,18 @@ package app.morphe.extension.tiktok.privacy;
 
 import android.app.AlertDialog;
 import android.content.Context;
+import android.graphics.Typeface;
+import android.text.TextUtils;
 import android.widget.ArrayAdapter;
 import android.widget.Button;
+import android.widget.CheckBox;
+import android.widget.LinearLayout;
 import android.widget.ListView;
+import android.widget.TextView;
 
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 import app.morphe.extension.tiktok.profile.FollowLists;
@@ -27,17 +34,46 @@ final class UnfollowPicker {
     }
 
     static void show(Context context, FollowLists.NotFollowingBack found, Result result) {
-        String[] ids = found.accounts.keySet().toArray(new String[0]);
-        String[] labels = new String[ids.length];
-        for (int i = 0; i < ids.length; i++) {
-            String handle = found.handles.get(ids[i]);
-            labels[i] = handle == null || handle.isEmpty() ? ids[i] : "@" + handle;
+        // Append optional rows after the ordinary ones so revealing them never moves a pick.
+        List<String> ids = new ArrayList<>();
+        List<String> labels = new ArrayList<>();
+        List<String> hidden = new ArrayList<>();
+        for (String id : found.accounts.keySet()) {
+            if (found.restricted.contains(id)) {
+                hidden.add(id);
+            } else {
+                ids.add(id);
+                labels.add(label(found, id));
+            }
+        }
+        int visible = ids.size();
+        ids.addAll(hidden);
+        ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_list_item_multiple_choice, labels);
+
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(LinearLayout.VERTICAL);
+        header.addView(SettingsUi.dialogTitle(context, L10n.t(context, "Pick who to unfollow")));
+        int side = SettingsUi.dp(context, 22);
+        List<String> summary = AccountCleanup.checkSummary(context, found, false);
+        if (!summary.isEmpty()) {
+            TextView totals = SettingsUi.text(context, TextUtils.join("\n", summary), SettingsUi.TEXT_BODY_SMALL,
+                    SettingsUi.textSecondary(), Typeface.NORMAL);
+            totals.setTag("hushfeed_unfollow_summary");
+            totals.setPadding(side, 0, side, SettingsUi.dp(context, 8));
+            header.addView(totals);
+        }
+        CheckBox include = new CheckBox(context);
+        if (!hidden.isEmpty()) {
+            include.setTag("hushfeed_unfollow_restricted");
+            include.setText(L10n.f(context, "Show inactive or restricted accounts (%1$d)", hidden.size()));
+            include.setPadding(side, 0, side, 0);
+            header.addView(include);
         }
 
         Map<String, String> picked = new LinkedHashMap<>();
         AlertDialog dialog = new AlertDialog.Builder(context)
-                .setTitle(L10n.t(context, "Pick who to unfollow"))
-                .setAdapter(new ArrayAdapter<>(context, android.R.layout.simple_list_item_multiple_choice, labels), null)
+                .setCustomTitle(header)
+                .setAdapter(adapter, null)
                 .setNegativeButton(L10n.t(context, "Cancel"), null)
                 .setNeutralButton(L10n.t(context, "Pick all"), null)
                 .setPositiveButton(L10n.f(context, "Unfollow (%1$d)", 0), null)
@@ -54,25 +90,43 @@ final class UnfollowPicker {
         list.setChoiceMode(ListView.CHOICE_MODE_MULTIPLE);
         Button all = dialog.getButton(AlertDialog.BUTTON_NEUTRAL);
         Button unfollow = dialog.getButton(AlertDialog.BUTTON_POSITIVE);
-        unfollow.setEnabled(false);
         Runnable refresh = () -> {
             int count = list.getCheckedItemCount();
             unfollow.setEnabled(count > 0);
             unfollow.setText(L10n.f(context, "Unfollow (%1$d)", count));
-            all.setText(count == ids.length ? L10n.t(context, "Clear all") : L10n.t(context, "Pick all"));
+            all.setEnabled(!labels.isEmpty());
+            all.setText(count > 0 && count == labels.size() ? L10n.t(context, "Clear all") : L10n.t(context, "Pick all"));
         };
+        refresh.run();
+        include.setOnCheckedChangeListener((button, checked) -> {
+            if (checked) {
+                for (String id : hidden) {
+                    labels.add(L10n.f(context, "Inactive or restricted (%1$s)", label(found, id)));
+                }
+            } else {
+                for (int i = visible; i < labels.size(); i++) list.setItemChecked(i, false);
+                labels.subList(visible, labels.size()).clear();
+            }
+            adapter.notifyDataSetChanged();
+            refresh.run();
+        });
         list.setOnItemClickListener((parent, row, position, id) -> refresh.run());
         all.setOnClickListener(view -> {
-            boolean check = list.getCheckedItemCount() != ids.length;
-            for (int i = 0; i < ids.length; i++) list.setItemChecked(i, check);
+            boolean check = list.getCheckedItemCount() != labels.size();
+            for (int i = 0; i < labels.size(); i++) list.setItemChecked(i, check);
             refresh.run();
         });
         unfollow.setOnClickListener(view -> {
             if (list.getCheckedItemCount() == 0) return;
-            for (int i = 0; i < ids.length; i++) {
-                if (list.isItemChecked(i)) picked.put(ids[i], found.accounts.get(ids[i]));
+            for (int i = 0; i < labels.size(); i++) {
+                if (list.isItemChecked(i)) picked.put(ids.get(i), found.accounts.get(ids.get(i)));
             }
             dialog.dismiss();
         });
+    }
+
+    private static String label(FollowLists.NotFollowingBack found, String id) {
+        String handle = found.handles.get(id);
+        return handle == null || handle.isEmpty() ? id : "@" + handle;
     }
 }

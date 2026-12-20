@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The unfollow preview shows the difference between your profile counts and the accounts TikTok returned. Inactive accounts stay hidden unless you choose to show them. A stalled follower scan stops before you can select anyone.
 * You can open the player menu while watching a LIVE unseen, even before the host appears. It uses the quality choices and viewer count available for that room. Chat stays off.
 * Choose streak friends shows your recent chats first. You can send a saved sticker instead of text. If the sticker is gone, nothing goes out.
 * Glass sheets can blur photo posts and short videos behind comments. The effect also covers held messages, Inbox menus, message banners and the block prompt. A slider sets the opacity for sheets and the floating bar.

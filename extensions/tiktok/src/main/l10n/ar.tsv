@@ -4695,3 +4695,9 @@ Your sticker replaces the message while sparks are off.	يحل الملصق مح
 Use message instead	استخدام الرسالة بدلًا منه
 Open your Inbox first to load your chats.	افتح صندوق الوارد أولًا لتحميل محادثاتك.
 Chat is off while you watch unseen.	الدردشة غير متاحة أثناء المشاهدة دون أن يراك أحد.
+Following: %1$d reported, %2$d scanned.	تتابع %1$d حسب العدد المعروض. فُحص %2$d.
+Following scanned: %1$d	الحسابات التي تتابعها وفُحصت: %1$d
+Followers: %1$d on your profile, %2$d scanned. %3$d missing.	المتابعون: %1$d في ملفك الشخصي، فُحص %2$d. لم يظهر %3$d.
+No one to unfollow in the scanned list.	لا يوجد حساب لإلغاء متابعته في القائمة المفحوصة.
+Show inactive or restricted accounts (%1$d)	عرض الحسابات غير النشطة أو المقيّدة (%1$d)
+Inactive or restricted (%1$s)	حساب غير نشط أو مقيّد (%1$s)

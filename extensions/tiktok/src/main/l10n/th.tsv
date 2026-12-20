@@ -4411,3 +4411,9 @@ Your sticker replaces the message while sparks are off.	สติกเกอร
 Use message instead	ใช้ข้อความแทน
 Open your Inbox first to load your chats.	เปิดกล่องข้อความก่อนเพื่อโหลดแชท
 Chat is off while you watch unseen.	แชทจะปิดอยู่ขณะที่คุณดูแบบไม่แสดงตัว
+Following: %1$d reported, %2$d scanned.	กำลังติดตาม: แสดง %1$d ตรวจสอบแล้ว %2$d
+Following scanned: %1$d	บัญชีที่ติดตามและตรวจสอบแล้ว: %1$d
+Followers: %1$d on your profile, %2$d scanned. %3$d missing.	ผู้ติดตาม: ในโปรไฟล์ %1$d ตรวจสอบแล้ว %2$d ขาดไป %3$d
+No one to unfollow in the scanned list.	ไม่มีบัญชีให้เลิกติดตามในรายการที่ตรวจสอบแล้ว
+Show inactive or restricted accounts (%1$d)	แสดงบัญชีที่ไม่ได้ใช้งานหรือถูกจำกัด (%1$d)
+Inactive or restricted (%1$s)	ไม่ได้ใช้งานหรือถูกจำกัด (%1$s)

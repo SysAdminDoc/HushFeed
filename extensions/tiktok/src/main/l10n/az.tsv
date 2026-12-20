@@ -4408,3 +4408,9 @@ Your sticker replaces the message while sparks are off.	Qığılcımlar söndür
 Use message instead	Əvəzində mesajdan istifadə et
 Open your Inbox first to load your chats.	Söhbətləri yükləmək üçün əvvəlcə Gələnlər qutusunu aç.
 Chat is off while you watch unseen.	Gizli izləyərkən söhbət bağlıdır.
+Following: %1$d reported, %2$d scanned.	İzlədiklərin: göstərilən %1$d, yoxlanılan %2$d.
+Following scanned: %1$d	Yoxlanılan izlədiklərin: %1$d
+Followers: %1$d on your profile, %2$d scanned. %3$d missing.	İzləyicilər: profilində %1$d, yoxlanılan %2$d. %3$d nəfər siyahıda yoxdur.
+No one to unfollow in the scanned list.	Yoxlanılan siyahıda izləmədən çıxarılacaq hesab yoxdur.
+Show inactive or restricted accounts (%1$d)	Qeyri-aktiv və ya məhdudlaşdırılmış hesabları göstər (%1$d)
+Inactive or restricted (%1$s)	Qeyri-aktiv və ya məhdudlaşdırılıb (%1$s)

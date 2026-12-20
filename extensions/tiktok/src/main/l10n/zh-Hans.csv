@@ -3831,3 +3831,9 @@ Your sticker replaces the message while sparks are off.,关闭发送火花后，
 Use message instead,改用消息
 Open your Inbox first to load your chats.,请先打开收件箱以加载聊天.
 Chat is off while you watch unseen.,隐身观看时无法聊天.
+"Following: %1$d reported, %2$d scanned.",关注数显示为 %1$d，已检查 %2$d 个账号.
+Following scanned: %1$d,已检查的关注账号数：%1$d
+"Followers: %1$d on your profile, %2$d scanned. %3$d missing.",个人主页显示有 %1$d 位粉丝，已检查 %2$d 位，缺少 %3$d 位.
+No one to unfollow in the scanned list.,已检查的列表中没有可取消关注的账号.
+Show inactive or restricted accounts (%1$d),显示不活跃或受限的账号 (%1$d)
+Inactive or restricted (%1$s),不活跃或受限 (%1$s)

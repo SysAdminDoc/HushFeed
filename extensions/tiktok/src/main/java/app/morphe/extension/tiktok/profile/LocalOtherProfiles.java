@@ -397,6 +397,11 @@ public final class LocalOtherProfiles {
         return context != null && LocalProfileCounts.validUid(uid) && file(context, uid, kind).isFile();
     }
 
+    /** A bounded, cropped avatar for a one-time preview. No profile or file is changed. */
+    public static Bitmap prepareAvatar(InputStream in) throws IOException {
+        return prepare(in, Picture.AVATAR).picture;
+    }
+
     /** A picked picture made ready to keep, not kept yet. */
     public static final class Prepared {
         final Bitmap picture;

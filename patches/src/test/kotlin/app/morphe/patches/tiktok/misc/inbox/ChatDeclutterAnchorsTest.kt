@@ -157,6 +157,27 @@ class ChatDeclutterAnchorsTest {
     }
 
     @Test
+    fun `the story hold follows More without changing its tap or either call button`() {
+        Fixtures.forEachDeclared { apk ->
+            val title = classesOf(apk, setOf(TITLE_BAR)).getValue(TITLE_BAR)
+            val bind = MutableMethod(title.methods.single { ChatTitleBarRightBindFingerprint.takes(it, title) })
+            val before = bind.implementation!!.instructions.toList()
+            bind.bindStreakCard()
+            val after = bind.implementation!!.instructions.toList()
+            val index = after.indices.single { after[it].getReference<MethodReference>()?.name == "bindDetails" }
+            val more = after[index - 1] as FiveRegisterInstruction
+            val listener = after[index - 1].getReference<MethodReference>()!!
+            assertEquals(listOf(TUX, "Landroid/view/View\$OnClickListener;"), listener.parameterTypes.map { it.toString() })
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, after[index].opcode)
+            val hook = after[index] as RegisterRangeInstruction
+            assertEquals(more.registerC, hook.startRegister)
+            assertEquals(1, hook.registerCount)
+            assertEquals(CHAT_TITLE_BAR, after[index].getReference<MethodReference>()!!.definingClass)
+            assertEquals(before.map { it.opcode }, after.filterIndexed { i, _ -> i != index }.map { it.opcode })
+        }
+    }
+
+    @Test
     fun `a title bar that does not store two icon views stops the patch`() {
         for (count in listOf(0, 1, 3)) {
             val bind = bind(List(count) { stored(it) })

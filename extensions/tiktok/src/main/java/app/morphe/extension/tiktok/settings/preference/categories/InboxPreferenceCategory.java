@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.inbox.AutoStreak;
 import app.morphe.extension.tiktok.inbox.InboxKinds;
 import app.morphe.extension.tiktok.inbox.KeepUnsent;
 import app.morphe.extension.tiktok.inbox.NoticeKinds;
+import app.morphe.extension.tiktok.inbox.StreakCardEditor;
 import app.morphe.extension.tiktok.inbox.UnreadCounts;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -326,6 +327,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         }
         if (SettingsStatus.chatDeclutterEnabled) {
             addPreference(new SectionHeadingPreference(context, "In a chat"));
+            addPreference(new CreateStreakCard(context));
             addPreference(new TogglePreference(
                     context,
                     "Hide call buttons",
@@ -608,6 +610,25 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
         ));
         addPreference(new SendStreakNowPreference(context, refresh));
         addPreference(new MissedStreakPreference(context));
+    }
+
+    private static final class CreateStreakCard extends Preference implements ImmediateAction {
+        CreateStreakCard(Context context) {
+            super(context);
+            setKey("action_streak_card");
+            setTitle(L10n.t(context, "Create a streak card"));
+            setSummary(L10n.t(context, "Make a video for your gallery. You can also hold More in a private chat to open the editor."));
+            setOnPreferenceClickListener(row -> StreakCardEditor.open(context));
+        }
+
+        @Override public boolean actsOnTap() {
+            return true;
+        }
+
+        @Override protected void onBindView(android.view.View view) {
+            super.onBindView(view);
+            app.morphe.extension.tiktok.Utils.setTitleAndSummaryColor(view);
+        }
     }
 
     private static final class ResetCounts extends Preference implements ImmediateAction {

@@ -775,6 +775,7 @@ Cover saved to %1$s,Cover saved to %1$s
 "Cover the whole window with half the crop of Fill and half the stretch of Stretch, so neither is easy to spot. A video far from the screen's shape keeps TikTok's size.","Cover the whole window with half the crop of Fill and half the stretch of Stretch, so neither is easy to spot. A video far from the screen's shape keeps TikTok's size."
 Cover the whole window without cropping anything. The video gets a little taller or wider to do it. A video far from the screen's shape keeps TikTok's size.,Cover the whole window without cropping anything. The video gets a little taller or wider to do it. A video far from the screen's shape keeps TikTok's size.
 Create,Create
+Create a streak card,Create a streak card
 Creator,Creator
 Creator exceptions,Creator exceptions
 Creators and sounds,Creators and sounds
@@ -810,6 +811,7 @@ Date instead of age,Date instead of age
 Date range,Date range
 Date saves by when they were posted,Date saves by when they were posted
 Day before month,Day before month
+Days as friends,Days as friends
 Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.,Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.
 "Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show."
 "Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible.","Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible."
@@ -1061,6 +1063,8 @@ Free data,Free data
 Free memory early,Free memory early
 Free up space,Free up space
 Freeze TikTok's experiments,Freeze TikTok's experiments
+Friend's handle,Friend's handle
+Friend's photo,Friend's photo
 Friends,Friends
 Friends in the top tabs,Friends in the top tabs
 "Friends moves up to the tabs at the top of the feed, next to Following, and Discover takes its spot in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are.","Friends moves up to the tabs at the top of the feed, next to Following, and Discover takes its spot in the bottom bar, the way TikTok lays it out in some countries. Your region and your feed stay as they are."
@@ -1746,6 +1750,7 @@ Lynx text color,Lynx text color
 "MP3 (.mp3), plays anywhere","MP3 (.mp3), plays anywhere"
 MP3 didn't work. Saving TikTok's own file.,MP3 didn't work. Saving TikTok's own file.
 Make a sticker from a photo,Make a sticker from a photo
+Make a video for your gallery. You can also hold More in a private chat to open the editor.,Make a video for your gallery. You can also hold More in a private chat to open the editor.
 Make it yours.,Make it yours.
 Make sticker,Make sticker
 Make the controls invisible,Make the controls invisible
@@ -1783,6 +1788,7 @@ Message,Message
 Message search isn't on for this account,Message search isn't on for this account
 Message text,Message text
 Message title,Message title
+Messages,Messages
 "Messages, profiles and search still work.","Messages, profiles and search still work."
 Microphone in use,Microphone in use
 Mini dramas,Mini dramas
@@ -2382,6 +2388,7 @@ Removing the picked comments in %1$d,Removing the picked comments in %1$d
 "Reopen Hushfeed settings, then choose the file","Reopen Hushfeed settings, then choose the file"
 Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.
 Replace values when TikTok asks for them,Replace values when TikTok asks for them
+Replay,Replay
 Replay a story from the start when it ends instead of moving to the next one. Tap or swipe to move on.,Replay a story from the start when it ends instead of moving to the next one. Tap or swipe to move on.
 Replay in the background,Replay in the background
 Report a newer phone to effects,Report a newer phone to effects
@@ -2995,6 +3002,8 @@ Story position,Story position
 Story ring color,Story ring color
 Story saved to %1$s,Story saved to %1$s
 Streak,Streak
+Streak Pet,Streak Pet
+Streak days,Streak days
 Stream only,Stream only
 "Stream only saves the room's own video, as before. Screen records what your phone shows while you watch, with the sound the app plays when TikTok has the microphone permission. Android asks you to allow screen recording each time, and shows its own notice while it records. A screen recording looks as sharp as the quality you're watching. Hold the Record button in a LIVE to change it.","Stream only saves the room's own video, as before. Screen records what your phone shows while you watch, with the sound the app plays when TikTok has the microphone permission. Android asks you to allow screen recording each time, and shows its own notice while it records. A screen recording looks as sharp as the quality you're watching. Hold the Record button in a LIVE to change it."
 Stream quality,Stream quality
@@ -3526,6 +3535,7 @@ Use system font,Use system font
 Use the preset for TikTok's servers,Use the preset for TikTok's servers
 Use the preset for the region TikTok reports for your account and its shop too. May affect search.,Use the preset for the region TikTok reports for your account and its shop too. May affect search.
 "Use the split layout on wider screens. Restart TikTok to apply this. If the old layout is still there, unfold again.","Use the split layout on wider screens. Restart TikTok to apply this. If the old layout is still there, unfold again."
+Use the video from your gallery to add it to your Story. Only streak days are required.,Use the video from your gallery to add it to your Story. Only streak days are required.
 "Use this account's TikTok JSON export, up to %1$s MB and %2$s entries. Dates without a time zone use this phone's time zone.","Use this account's TikTok JSON export, up to %1$s MB and %2$s entries. Dates without a time zone use this phone's time zone."
 Use this date format everywhere,Use this date format everywhere
 Use this phone's own IDs,Use this phone's own IDs
@@ -3703,6 +3713,7 @@ Your feed,Your feed
 Your feed. Your rules.,Your feed. Your rules.
 Your filters hid everything TikTok just sent. Most were %1$s.,Your filters hid everything TikTok just sent. Most were %1$s.
 "Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s.","Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s."
+Your handle,Your handle
 "Your handle and TikTok name are on the list already. Add other names people call you, separated by commas.","Your handle and TikTok name are on the list already. Add other names people call you, separated by commas."
 Your icon,Your icon
 Your name came up in a LIVE,Your name came up in a LIVE
@@ -3713,6 +3724,7 @@ Your other app,Your other app
 "Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here.","Your other app is the one set in Send links to another app. With Hushfeed, the hold saves here even when that's set. With Your other app, only the hold sends the link there and every other save stays here."
 "Your own settings point to more than one country. Set them all to the same country, or turn the overrides off.","Your own settings point to more than one country. Set them all to the same country, or turn the overrides off."
 Your phone's share sheet,Your phone's share sheet
+Your photo,Your photo
 Your seen history changed before the import finished. Choose the file again.,Your seen history changed before the import finished. Choose the file again.
 Your settings,Your settings
 Your settings already match this preset,Your settings already match this preset

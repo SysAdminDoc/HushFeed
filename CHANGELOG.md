@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Missed a streak milestone? Hold More in a private chat or open Create a streak card in Inbox settings. Save the animation to your gallery and pick it when you make a Story.
 * Top search results get a second ad check when TikTok adds cards after the page first loads.
 * The host menu can now appear on a LIVE opened unseen from the Inbox even when TikTok leaves the host out of the stream details.
 * Drag the slider in Fade the video controls or type an exact percentage. The controls keep that opacity while you scroll.

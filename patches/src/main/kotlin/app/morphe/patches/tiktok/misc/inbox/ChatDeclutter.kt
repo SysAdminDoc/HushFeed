@@ -182,6 +182,25 @@ internal fun MutableMethod.hideCallButtonsAtBind() {
     }
 }
 
+/** More is the only icon bound here by its typed listener, immediately after its label. */
+internal fun MutableMethod.bindStreakCard() {
+    val code = implementation!!.instructions.toList()
+    val index = code.indices.singleOrNull { index ->
+        val tap = code[index] as? FiveRegisterInstruction ?: return@singleOrNull false
+        if (tap.opcode != Opcode.INVOKE_STATIC || tap.registerCount != 2) return@singleOrNull false
+        val method = tap.getReference<MethodReference>() ?: return@singleOrNull false
+        method.returnType == "V" && method.parameterTypes.map { it.toString() } ==
+            listOf(TUX_ICON_VIEW, "Landroid/view/View\$OnClickListener;") &&
+            code.take(index).takeLast(5).any {
+                it is FiveRegisterInstruction && it.registerC == tap.registerC &&
+                    it.getReference<MethodReference>()?.name == "setContentDescription"
+            }
+    } ?: throw PatchException("Hide inbox items: the chat details button moved.")
+    val icon = (code[index] as FiveRegisterInstruction).registerC
+    addInstruction(index + 1, "invoke-static/range {v$icon .. v$icon}, " +
+        "$CHAT_TITLE_BAR_EXTENSION->bindDetails(Landroid/view/View;)V")
+}
+
 internal const val EXPECTED_CALL_BUTTONS = 2
 
 private const val CHAT_TIPS_EXTENSION = "Lapp/morphe/extension/tiktok/inbox/ChatTips;"

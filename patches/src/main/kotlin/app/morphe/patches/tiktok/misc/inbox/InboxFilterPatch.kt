@@ -285,6 +285,7 @@ val inboxFilterPatch = bytecodePatch(
                 constructor.parameterTypes.map(CharSequence::toString)
         } ?: throw PatchException("Hide inbox items: the chat call button constructor moved.")
         callButtons.hideCallButtonsAtBind()
+        titleBar.bindStreakCard()
         ChatStickerBannerEnabledFingerprint.method.hideInboxWidget("shouldShowChatStickerBanner")
         gestures.skipChatGestures(gestureRegister)
         // TikTok's own notes among a chat's messages, and the shortcuts above its message box (#681).

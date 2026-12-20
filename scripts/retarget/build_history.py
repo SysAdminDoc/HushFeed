@@ -6,11 +6,12 @@ VERSION_NAME = r"[0-9]+\.[0-9]+\.[0-9]+"
 BUILD = re.compile(r"(?<![\d.])\d{2,3}\.\d{1,2}\.\d{1,2}(?!\d|\.\d)")
 COMMENT = re.compile(r"\s*(//|/\*|\*|#|<!--)")
 # R8 also emits short lower-case packages, e.g. Lwq4/m;.
-TOKEN = re.compile(r"(?<!/)L([XY]|[a-z][a-z0-9]{0,2})/([A-Za-z0-9_$]+);|(?<![\w.$/])([XY])\.([0-9A-Za-z_$]+)(?![\w$])")
+# A type can follow primitive arguments but cannot start inside another class.
+TOKEN = re.compile(r"(?<![\w$/-])[ZBSCIJFD]*L([XY]|[a-z][a-z0-9]{0,2})/([A-Za-z0-9_$]+);|(?<![\w.$/])([XY])\.([0-9A-Za-z_$]+)(?![\w$])")
 # Any owner: R8 renames members of classes that keep their names too (Intrinsics;->LJI), and the
 # tracer writes rows for every owner owners.py lists.
 SIGNATURE = r"(\([^)\s]*\)\[*(?:L[^;\s]+;|[VZBSCIJFD](?![\w$]))|:\[*(?:L[^;\s]+;|[ZBSCIJFD](?![\w$])))?"
-ARROW = re.compile(r"(?<!/)(L[A-Za-z0-9_$/]+;)->([A-Za-z0-9_$]+)" + SIGNATURE)
+ARROW = re.compile(r"(?<![\w$/-])(L[A-Za-z0-9_$/]+;)->([A-Za-z0-9_$]+)" + SIGNATURE)
 OBSERVATION = re.compile(r'(?://|/\*|^\s*\*|#|<!--|"notes":).*\b(?:S2[25]|20\d\d-\d\d-\d\d)\b')
 CHANGE = re.compile(r"(?<![\d.])(?:" + VERSION_NAME + r") (added|adds|inlined|dropped|drops|moved|moves|renamed|put|puts|split|merged|changed|stopped|started|"
                     r"introduced|removed|replaced|swapped|brought|gave|took|turned|reshuffled|shifted|reordered|folded|outlined|new)\b"

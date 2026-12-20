@@ -101,6 +101,14 @@ for (owner, name), rows in members.items():
 files = subprocess.run(["git", "-C", str(repo), "ls-files"], check=True, capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
 
 
+def mapped_type(match):
+    """Preserve any primitive parameters that precede a mapped object."""
+    if not match[1]:
+        return match[0]
+    owner = f"L{match[1]}/{match[2]};"
+    return match[0][:-len(owner)] + cmap.get(owner, owner)
+
+
 def tracked_lines():
     """(rel, path, raw, lines) for every file the pass reads."""
     for rel in files:
@@ -235,7 +243,7 @@ for rel, path, raw, lines in tracked_lines():
                 unresolved.append(f"{rel}:{i + 1}: {m.group(0)} (named owner moved)")
                 return m.group(0)
             for old_desc, (_, new_desc, votes, total, new_owner) in rows.items():
-                mapped = TOKEN.sub(lambda t: cmap.get(t[0], t[0]), old_desc)
+                mapped = TOKEN.sub(mapped_type, old_desc)
                 if votes <= 0 or votes != total or new_owner != mapped_owner or mapped != new_desc:
                     unresolved.append(f"{rel}:{i + 1}: {m.group(0)} (check votes, owner and type)")
                     return m.group(0)
@@ -253,7 +261,7 @@ for rel, path, raw, lines in tracked_lines():
                 if m.group(1):
                     unmapped.setdefault(old, []).append(f"{rel}:{i + 1}")
                 return m.group(0)
-            return new if m.group(1) else new[1:-1].replace("/", ".")
+            return mapped_type(m) if m.group(1) else new[1:-1].replace("/", ".")
 
         # A rejected signature must stay intact, including any mapped types inside it.
         parts = []

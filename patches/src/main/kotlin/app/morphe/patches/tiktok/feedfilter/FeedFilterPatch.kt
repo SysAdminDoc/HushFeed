@@ -62,10 +62,48 @@ import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.immutable.reference.ImmutableMethodReference
 
 private const val EXTENSION_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/feedfilter/FeedItemsFilter;"
+
+private const val SEARCH_TOP_FRAGMENT =
+    "Lcom/ss/android/ugc/aweme/search/pages/result/topsearch/core/ui/jedi/SearchJediMixFeedFragment;"
+
+// Top builds a new list out of streamed chunks after setRequestId. Its four delivery
+// paths read that list before handing it to the ad service, so filter at entry (#745).
+internal fun installSearchFilters(
+    request: MutableMethod,
+    fragment: Collection<MutableMethod>,
+    required: Boolean = true,
+) {
+    request.addInstructions(
+        0,
+        "invoke-static/range {p0 .. p0}, $EXTENSION_CLASS_DESCRIPTOR->filterSearchAds(Ljava/lang/Object;)V",
+    )
+    val adPass = fragment.singleOrNull { method ->
+        val code = method.implementation?.instructions ?: return@singleOrNull false
+        code.any { it.getReference<FieldReference>()?.name == "awemeCards" } &&
+            code.any { it.getReference<TypeReference>()?.type?.endsWith("/ISearchAdMainService;") == true }
+    }
+    val arrivals = fragment.filter { method ->
+        adPass != null && method.returnType == "V" && !AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.parameterTypes.map { it.toString() } == listOf(request.definingClass) &&
+            method.implementation?.instructions?.any {
+                it.getReference<MethodReference>()?.toString() == adPass.toString()
+            } == true
+    }
+    if (required && arrivals.size != 4) {
+        throw PatchException("Feed filter: found ${arrivals.size} of the four Top results deliveries.")
+    }
+    for (arrival in arrivals) {
+        arrival.addInstructions(
+            0,
+            "invoke-static/range {p1 .. p1}, $EXTENSION_CLASS_DESCRIPTOR->filterSearchDelivery(Ljava/lang/Object;)V",
+        )
+    }
+}
 private const val PROFILE_DETAIL_PANEL_DESCRIPTOR =
     "Lcom/ss/android/ugc/aweme/detail/panel/ProfileDetailFragmentPanel;"
 private const val FOLLOWING_LATEST_FIRST_CLASS_DESCRIPTOR =
@@ -323,9 +361,10 @@ val feedFilterPatch = bytecodePatch(
 
         // The search grids are not Aweme lists, so their cards are filtered on the parsed
         // response instead, before the forty places that read them get a look.
-        SearchResultRequestIdFingerprint.method.addInstructions(
-            0,
-            "invoke-static/range {p0 .. p0}, $EXTENSION_CLASS_DESCRIPTOR->filterSearchAds(Ljava/lang/Object;)V",
+        installSearchFilters(
+            SearchResultRequestIdFingerprint.method,
+            classDefByOrNull(SEARCH_TOP_FRAGMENT)?.let { mutableClassDefBy(it.type).methods }.orEmpty(),
+            required = packageMetadata.versionName in declaredVersions(),
         )
         // The server-drawn Lynx cards in search, TikTok's Short Drama block among them, are built
         // from a results chunk's patches and never pass through the list above, so each one is

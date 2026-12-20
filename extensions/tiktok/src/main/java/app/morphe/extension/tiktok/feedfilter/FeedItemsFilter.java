@@ -861,22 +861,31 @@ public final class FeedItemsFilter {
      *
      * Called on the parsed response before anything reads its items.
      */
-    @SuppressWarnings({"rawtypes", "unchecked"})
     public static void filterSearchAds(Object searchResult) {
+        filterSearchAds(searchResult, false);
+    }
+
+    /** A streamed Top grid can receive more cards after parsing. Don't count its page twice. */
+    public static void filterSearchDelivery(Object searchResult) {
+        filterSearchAds(searchResult, true);
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    private static void filterSearchAds(Object searchResult, boolean delivery) {
         if (searchResult == null) return;
 
         Object raw = Reflect.readField(searchResult, "mItems");
         if (!(raw instanceof List)) return;
         List items = (List) raw;
         if (items.isEmpty()) return;
-        FeedFilterCounters.sawList(SEARCH_SOURCE, items.size());
-        // Always, like the list count: which shapes a page carried is what a report of a card
-        // that got through needs, whether or not any switch is on.
-        for (Object card : items) FeedFilterCounters.sawKind(SEARCH_SOURCE, searchCardKind(card));
+        if (!delivery) {
+            FeedFilterCounters.sawList(SEARCH_SOURCE, items.size());
+            for (Object card : items) FeedFilterCounters.sawKind(SEARCH_SOURCE, searchCardKind(card));
+        }
         boolean ads = ADS_FILTER.getEnabled();
         boolean shop = Settings.HIDE_SEARCH_SHOP.get();
         if (!ads && !shop) {
-            FeedCapture.noRules(SEARCH_SOURCE);
+            if (!delivery) FeedCapture.noRules(SEARCH_SOURCE);
             return;
         }
 
@@ -898,7 +907,7 @@ public final class FeedItemsFilter {
             }
         }
         if (kept.size() == items.size()) {
-            captureSearchPage(items, items, ads, shop, null);
+            if (!delivery) captureSearchPage(items, items, ads, shop, null);
             return;
         }
         String captureNote = null;

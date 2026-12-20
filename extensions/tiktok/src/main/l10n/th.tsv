@@ -4368,3 +4368,6 @@ Hide the creator's name	ซ่อนชื่อผู้สร้าง
 Hide the name or @username above the caption. The date stays visible.	ซ่อนชื่อหรือ @username เหนือคำบรรยาย โดยยังแสดงวันที่
 Show shared posts separately	แสดงโพสต์ที่แชร์แยกกัน
 Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.	เปิดแชทส่วนตัวอีกครั้งเพื่อดูโพสต์ที่แชร์แยกกัน จะได้รู้ว่าข้อความนั้นตอบกลับโพสต์ไหน
+Translate LIVE chat	แปลแชท LIVE
+Manual only	แปลเองเท่านั้น
+Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	เปิด LIVE อีกครั้งเพื่อใช้การตั้งค่า ในโหมดอัตโนมัติ TikTok จะแปลความคิดเห็นใหม่ในภาษาที่รองรับ คุณยังแปลทีละความคิดเห็นได้

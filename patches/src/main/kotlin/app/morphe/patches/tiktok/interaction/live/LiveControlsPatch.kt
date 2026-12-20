@@ -2936,6 +2936,7 @@ val liveControlsPatch = bytecodePatch(
         classDefForEach { if (it.superclass == LIVE_PUBLIC_SCREEN) chats += it }
         val ownLoads = liveChatLoadsSkippingTheBase(chats, chatLoad)
         chatLoad.hookLiveChatLoad()
+        hookLiveChatTranslation()
         ownLoads.forEach { mutableClassDefBy(it.definingClass).findMutableMethodOf(it).hookLiveChatLoad() }
         // Answers true while its switch is on and the panel's context is in dark mode, so LIVE
         // panels take TikTok's dark LIVE theme in rooms too (#159).

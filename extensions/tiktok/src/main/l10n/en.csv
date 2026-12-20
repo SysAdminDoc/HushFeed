@@ -1781,6 +1781,7 @@ Making your sticker,Making your sticker
 Manage posts,Manage posts
 Manage topics,Manage topics
 Manager,Manager
+Manual only,Manual only
 Mark kept messages,Mark kept messages
 Mark saved videos,Mark saved videos
 Marked as not interested,Marked as not interested
@@ -2411,6 +2412,7 @@ Removing the kept messages,Removing the kept messages
 Removing the picked comments in %1$d,Removing the picked comments in %1$d
 "Reopen Hushfeed settings, then choose the file","Reopen Hushfeed settings, then choose the file"
 "Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.","Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with."
+Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.
 Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.
 Replace values when TikTok asks for them,Replace values when TikTok asks for them
 Replay,Replay
@@ -3447,6 +3449,7 @@ Top right double tap,Top right double tap
 Tracking,Tracking
 "Tracking, device access and links","Tracking, device access and links"
 Translate,Translate
+Translate LIVE chat,Translate LIVE chat
 Translate button in comments,Translate button in comments
 "Translate comments as they load, using TikTok's own translator.","Translate comments as they load, using TikTok's own translator."
 Translate draft,Translate draft

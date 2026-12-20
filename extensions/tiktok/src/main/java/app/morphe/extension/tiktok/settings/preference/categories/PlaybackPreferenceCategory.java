@@ -225,6 +225,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Hides the chat messages that scroll over a LIVE's video. The comment box and "
                             + "the room's buttons stay.",
                     Settings.HIDE_LIVE_CHAT));
+            addPreference(new ChoicePreference(context, "Translate LIVE chat", Settings.LIVE_CHAT_TRANSLATION,
+                    new String[]{"TikTok default", "Automatic", "Manual only"},
+                    new String[]{"default", "always", "never"})
+                    .withNote("Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments "
+                            + "in supported languages. You can still translate individual comments."));
             addPreference(new TogglePreference(context, "Offer full screen in more LIVEs",
                     "TikTok shows its full screen button only in LIVEs streamed from a computer or "
                             + "a shared screen. This shows it in every other LIVE with a wide video.",

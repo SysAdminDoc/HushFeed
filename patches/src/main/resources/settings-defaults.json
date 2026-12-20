@@ -760,6 +760,7 @@
       "offer_live_clear_screen",
       "keep_live_clear_screen",
       "hide_live_chat",
+      "live_chat_translation",
       "offer_live_full_screen",
       "dark_live_panels",
       "live_card_background",
@@ -4428,6 +4429,12 @@
       "key": "live_card_text",
       "type": "string",
       "default": "off"
+    },
+    "live_chat_translation": {
+      "field": "LIVE_CHAT_TRANSLATION",
+      "key": "live_chat_translation",
+      "type": "string",
+      "default": "default"
     },
     "live_feed_countries": {
       "field": "LIVE_FEED_COUNTRIES",

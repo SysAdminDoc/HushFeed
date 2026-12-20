@@ -60,6 +60,38 @@ public class LiveControlsTest {
         Locale.setDefault(savedLocale);
     }
 
+    @Test public void liveTranslationUsesTheViewerChoiceWithoutChangingTheHostOrManualRequests() {
+        try {
+            assertEquals("default", Settings.LIVE_CHAT_TRANSLATION.defaultValue);
+            assertFalse(LiveControls.autoTranslateChat());
+            assertFalse(LiveControls.translateChat(false, false));
+            assertTrue(LiveControls.translateChat(false, true));
+            Settings.LIVE_CHAT_TRANSLATION.save("always");
+            assertTrue(LiveControls.autoTranslateChat());
+            assertTrue(LiveControls.translateChat(false, false));
+            assertFalse(LiveControls.translateChat(true, false));
+            setPaused(true);
+            assertFalse(LiveControls.autoTranslateChat());
+            assertFalse(LiveControls.translateChat(false, false));
+            setPaused(false);
+
+            Settings.LIVE_CHAT_TRANSLATION.save("never");
+            assertFalse(LiveControls.autoTranslateChat());
+            assertFalse(LiveControls.translateChat(false, true));
+            assertTrue(LiveControls.translateChat(true, true));
+            setPaused(true);
+            assertTrue(LiveControls.translateChat(false, true));
+            setPaused(false);
+            SettingsStatus.liveControlsEnabled = false;
+            assertTrue(LiveControls.translateChat(false, true));
+            Settings.LIVE_CHAT_TRANSLATION.save("always");
+            assertFalse(LiveControls.autoTranslateChat());
+            assertFalse(LiveControls.translateChat(false, false));
+        } finally {
+            Settings.LIVE_CHAT_TRANSLATION.resetToDefault();
+        }
+    }
+
     /** A new TikTok process: nothing picked this run. */
     private static void coldStart() {
         ReflectionHelpers.setStaticField(LiveControls.class, "pickThisRun", null);

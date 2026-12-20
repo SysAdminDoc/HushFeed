@@ -3788,3 +3788,6 @@ Hide the creator's name,隐藏创作者名称
 Hide the name or @username above the caption. The date stays visible.,隐藏文案上方的名称或 @username。日期仍然可见.
 Show shared posts separately,分开显示分享的帖子
 "Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.",重新打开私聊后，每个分享的帖子都会单独显示，方便你看出对方回复的是哪个帖子.
+Translate LIVE chat,翻译 LIVE 聊天
+Manual only,仅手动翻译
+Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,重新打开 LIVE 后生效。自动模式会使用 TikTok 翻译支持的语言中的新评论。你仍可手动翻译单条评论.

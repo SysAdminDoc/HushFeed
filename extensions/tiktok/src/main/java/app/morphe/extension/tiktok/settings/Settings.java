@@ -1219,6 +1219,7 @@ public class Settings extends BaseSettings {
      * time the room draws. See LiveChat.
      */
     public static final BooleanSetting HIDE_LIVE_CHAT = new BooleanSetting("hide_live_chat", FALSE);
+    public static final StringSetting LIVE_CHAT_TRANSLATION = new StringSetting("live_chat_translation", "default");
     /**
      * Gives every LIVE room TikTok's full screen button, which it attaches only in LIVE Studio
      * and screen share rooms (#57); the LIVE controls patch. TikTok still shows the button only

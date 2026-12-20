@@ -11,18 +11,16 @@ import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.findFreeRegister
 import app.morphe.util.getReference
-import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 /** The profile header's picture, yours or someone else's. Its real name is kept on 47.1.4. */
 internal const val PROFILE_AVATAR_ASSEM = "Lcom/ss/android/ugc/profile/business/avatar/ProfileAvatarAssem;"
-
-/** The line TikTok logs when it tells the profile picture whether its Thoughts bubble shows. */
-internal const val THOUGHT_VISIBILITY_LOG = "updateStoryNote, isThoughtVisible="
 
 /**
  * The bubble's width setter. The bubble's interface keeps its real member names, and the profile
@@ -50,22 +48,42 @@ internal object ProfileAvatarViewCreatedFingerprint : Fingerprint(
 /**
  * The callback the Thoughts builder calls with whether the bubble shows, handed in by the
  * profile picture's note binding. With true it opens a spacer above the picture, moves the
- * header down and logs the bubble as shown, all of which reads that third argument. Its class is
- * renamed on every build, so it is found by its log line and by holding the profile picture.
+ * header down and logs the bubble as shown. On 48.3.2 several callbacks share one dispatcher.
+ * Its static case takes the lambda, then the original three arguments. Only this case hands
+ * the last Boolean to the avatar's layout method and stores it in the avatar itself.
  */
 internal object ThoughtVisibilityCallbackFingerprint : Fingerprint(
-    name = "invoke",
+    isStatic = true,
     returnType = "Ljava/lang/Object;",
-    parameters = listOf("Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
-    strings = listOf(THOUGHT_VISIBILITY_LOG),
+    parameters = listOf("L", "Ljava/lang/Object;", "Ljava/lang/Object;", "Ljava/lang/Object;"),
     custom = { method, _ -> isThoughtVisibilityCallback(method) },
 )
 
 internal fun isThoughtVisibilityCallback(method: Method): Boolean {
-    if (AccessFlags.STATIC.isSet(method.accessFlags)) return false
-    return method.implementation?.instructions?.any { instruction ->
-        instruction.getReference<FieldReference>()?.type == PROFILE_AVATAR_ASSEM
-    } == true
+    if (!method.name.startsWith("invoke\$") || method.parameterTypes.first().toString() != method.definingClass) return false
+    val body = method.implementation ?: return false
+    val code = body.instructions.toList()
+    val unbox = code.indices.singleOrNull {
+        code[it].getReference<MethodReference>()?.toString() == "Ljava/lang/Boolean;->booleanValue()Z" &&
+            (code[it] as? FiveRegisterInstruction)?.registerC == body.registerCount - 1
+    } ?: return false
+    if (code.getOrNull(unbox + 1)?.opcode != Opcode.MOVE_RESULT) return false
+    val value = (code[unbox + 1] as OneRegisterInstruction).registerA
+    var applied = false
+    for (i in unbox + 2 until code.size) {
+        val instruction = code[i]
+        if (instruction.opcode.setsRegister() && (instruction as? OneRegisterInstruction)?.registerA == value) return false
+        val call = instruction.getReference<MethodReference>()
+        if (call?.definingClass == PROFILE_AVATAR_ASSEM && call.returnType == "V" &&
+            call.parameterTypes.map(CharSequence::toString) == listOf("Z") &&
+            (instruction as? FiveRegisterInstruction)?.registerD == value
+        ) applied = true
+        if (applied && instruction.opcode == Opcode.IPUT_BOOLEAN &&
+            (instruction as TwoRegisterInstruction).registerA == value &&
+            instruction.getReference<FieldReference>()?.definingClass == PROFILE_AVATAR_ASSEM
+        ) return true
+    }
+    return false
 }
 
 /** The bubble's one store in the profile picture's onViewCreated, and a register free after it. */

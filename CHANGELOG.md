@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hide Thoughts on profiles covers the 48.3.2 avatar layout.
 * Local profile backgrounds work with the new crop option on 48.3.2.
 * The camera brightness setting covers the new flash controls on 48.3.2.
 * Clear display no longer brings back a hidden button when TikTok reuses a video row.

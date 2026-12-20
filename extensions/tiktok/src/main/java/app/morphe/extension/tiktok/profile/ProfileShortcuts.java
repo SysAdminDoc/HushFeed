@@ -80,49 +80,68 @@ public final class ProfileShortcuts {
         }
     }
 
-    /** From TikTok's conversion of a profile response, before the header is built. */
     public static void onProfileData(ProfileUser user) {
+        onProfileData(user, null);
+    }
+
+    /** From TikTok's conversion of a profile response, before the header is built. */
+    public static void onProfileData(ProfileUser user, @Nullable Class<?> reader) {
         try {
             if (user == null || user.headerComponents == null) return;
-            filter(user.headerComponents, hiddenKeys(), 0);
+            List<ProfileComponents> rows = new ArrayList<>();
+            collect(user.headerComponents, rows, 0);
+            Set<String> hidden = hiddenKeys();
+            for (ProfileComponents row : rows) {
+                filterRow(row, row.components, hidden, user, rows.size() == 1 ? reader : null);
+            }
         } catch (Throwable error) {
             Logger.printException(() -> "Profile shortcuts: could not read the profile header", error);
         }
     }
 
-    static void filter(ProfileComponents node, Set<String> hidden, int depth) {
+    private static void collect(ProfileComponents node, List<ProfileComponents> rows, int depth) {
         if (node == null || depth > MAX_DEPTH) return;
         List<?> children = node.components;
-        if (children == null || children.isEmpty()) return;
+        if (children == null) return;
         if (ROW.equals(node.componentName)) {
-            filterRow(node, children, hidden);
+            rows.add(node);
             return;
         }
         for (Object child : children) {
-            if (child instanceof ProfileComponents) filter((ProfileComponents) child, hidden, depth + 1);
+            if (child instanceof ProfileComponents) {
+                collect((ProfileComponents) child, rows, depth + 1);
+            }
         }
     }
 
     @SuppressWarnings({"unchecked", "rawtypes"})
-    private static void filterRow(ProfileComponents row, List<?> children, Set<String> hidden) {
+    private static void filterRow(ProfileComponents row, List<?> children, Set<String> hidden,
+                                  ProfileUser user, @Nullable Class<?> reader) {
         List<Shortcut> seen = new ArrayList<>();
-        List kept = new ArrayList<>(children.size());
+        List<ProfileComponents> nativeItems = new ArrayList<>();
+        List<Object> kept = new ArrayList<>(children.size());
         for (Object child : children) {
             if (!(child instanceof ProfileComponents)) {
                 kept.add(child);
                 continue;
             }
-            Shortcut shortcut = read((ProfileComponents) child);
+            ProfileComponents item = (ProfileComponents) child;
+            if (ProfileHistoryShortcuts.restored(item)) continue;
+            nativeItems.add(item);
+            Shortcut shortcut = read(item);
             seen.add(shortcut);
             boolean hide = shortcut.matches(hidden);
             Logger.printDebug(() -> "Profile shortcuts: " + shortcut + (hide ? " hidden" : " kept"));
             if (!hide) kept.add(child);
         }
         ProfileShortcutCatalog.observe(seen);
-        if (kept.size() == children.size()) return;
+        int retained = kept.size();
+        ProfileHistoryShortcuts.keep(user, reader, nativeItems, hidden, kept);
+        if (retained == children.size() && retained == kept.size()) return;
         try {
             // In place first, so anything already holding the row's list sees the change.
-            children.retainAll(kept);
+            children.clear();
+            ((List) children).addAll(kept);
         } catch (UnsupportedOperationException fixed) {
             row.components = kept;
         }
@@ -152,7 +171,7 @@ public final class ProfileShortcuts {
 
     /** TikTok's bizData is a shrunk gson JsonObject; its toString is the JSON text. */
     @Nullable
-    private static String bizDataJson(ProfileComponents component) {
+    static String bizDataJson(ProfileComponents component) {
         try {
             Class<?> owner = component.getClass();
             Field field = bizDataField;

@@ -680,7 +680,7 @@ public final class LocalOtherProfiles {
 
     /** The reader's one static {@code (String, Class) -> Object} method, or null when there isn't exactly one. */
     @Nullable
-    private static java.lang.reflect.Method jsonReader(Class<?> reader) {
+    static java.lang.reflect.Method jsonReader(Class<?> reader) {
         java.lang.reflect.Method known = jsonRead;
         if (known != null && known.getDeclaringClass() == reader) return known;
         java.lang.reflect.Method found = null;

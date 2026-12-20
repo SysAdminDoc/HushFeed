@@ -176,6 +176,9 @@ Series	Serien
 Stickers	Sticker
 # context: Checklist row for the profile tab TikTok calls AI theater, with the account's AI-made videos
 AI theater	KI-Theater
+Keep Watch history on my profile	Wiedergabeverlauf im Profil behalten
+Keep Search history on my profile	Suchverlauf im Profil behalten
+Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.	Behält die Verknüpfung, sobald TikTok sie für dieses Konto zeigt. Ausgeblendete Verknüpfungen bleiben verborgen.
 Hide profile shortcuts by name	Profil-Verknüpfungen nach Namen ausblenden
 Hide the status bar in LIVE rooms	Statusleiste in LIVE-Räumen ausblenden
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.	Wie viel eines Videos du ansiehst, bevor es beim nächsten Mal ausgeblendet wird. Bei null zählt es nach wenigen Sekunden.

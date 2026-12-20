@@ -2612,6 +2612,8 @@ public class Settings extends BaseSettings {
     // the keys picked in the checklist, kept apart so neither rewrites the other; and the ones
     // TikTok has sent to this phone, which the checklist offers.
     public static final StringSetting HIDDEN_PROFILE_SHORTCUTS = new StringSetting("hidden_profile_shortcuts", "");
+    public static final BooleanSetting KEEP_PROFILE_WATCH_HISTORY = new BooleanSetting("keep_profile_watch_history", FALSE, true);
+    public static final BooleanSetting KEEP_PROFILE_SEARCH_HISTORY = new BooleanSetting("keep_profile_search_history", FALSE, true);
     public static final StringSetting PROFILE_SHORTCUT_PICKS = new StringSetting("profile_shortcut_picks", "");
     public static final StringSetting PROFILE_SHORTCUT_CATALOG = new StringSetting("profile_shortcut_catalog", "");
     // Search result tabs: the keys picked to hide, and the tabs TikTok has served on this phone,

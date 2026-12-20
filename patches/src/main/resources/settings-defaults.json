@@ -596,6 +596,8 @@
       "hide_coin_purchases",
       "hide_profile_menu_minis_icons",
       "hidden_profile_shortcuts",
+      "keep_profile_watch_history",
+      "keep_profile_search_history",
       "profile_shortcut_picks",
       "profile_tab_picks",
       "profile_tab_order",
@@ -4476,9 +4478,21 @@
       "type": "boolean",
       "default": false
     },
+    "keep_profile_search_history": {
+      "field": "KEEP_PROFILE_SEARCH_HISTORY",
+      "key": "keep_profile_search_history",
+      "type": "boolean",
+      "default": false
+    },
     "keep_profile_suggested_accounts": {
       "field": "KEEP_PROFILE_SUGGESTED_ACCOUNTS",
       "key": "keep_profile_suggested_accounts",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_profile_watch_history": {
+      "field": "KEEP_PROFILE_WATCH_HISTORY",
+      "key": "keep_profile_watch_history",
       "type": "boolean",
       "default": false
     },

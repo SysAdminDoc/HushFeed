@@ -636,6 +636,18 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
         }
         if (SettingsStatus.profileShortcutsEnabled) {
             addPreference(new ProfileShortcutChecklistPreference(context));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep Watch history on my profile",
+                    "Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.",
+                    Settings.KEEP_PROFILE_WATCH_HISTORY
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep Search history on my profile",
+                    "Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.",
+                    Settings.KEEP_PROFILE_SEARCH_HISTORY
+            ));
             addPreference(new InputTextPreference(
                     context,
                     "Hide profile shortcuts by name",

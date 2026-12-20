@@ -218,6 +218,9 @@ Series	Сериалы
 Stickers	Стикеры
 # context: Checklist row for the profile tab TikTok calls AI theater, with the account's AI-made videos
 AI theater	ИИ-театр
+Keep Watch history on my profile	Оставить историю просмотров в профиле
+Keep Search history on my profile	Оставить историю поиска в профиле
+Keeps this shortcut once TikTok shows it for this account. Hidden shortcuts stay hidden.	Сохраняет ярлык, когда TikTok покажет его для этого аккаунта. Скрытые ярлыки не появятся.
 Hide profile shortcuts by name	Скрыть ярлыки профиля по названию
 Hide the status bar in LIVE rooms	Скрывать строку состояния в LIVE-трансляциях
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.	Какую часть видео нужно посмотреть, чтобы оно в следующий раз считалось просмотренным. При значении «0» оно засчитывается уже через несколько секунд.

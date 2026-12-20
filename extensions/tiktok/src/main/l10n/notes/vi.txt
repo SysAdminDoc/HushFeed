@@ -278,7 +278,112 @@
 
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed hiện chỉ hỗ trợ TikTok phiên bản 47.7.2.
+* Hai bản vá công cụ sáng tạo và P2P bỏ qua APKM 47.7.2.
+* Bạn có thể lưu tin ảnh kèm âm thanh thành một tệp MP4.
+* Bạn có thể bật tùy chọn chuyển video khi xem toàn màn hình.
+* Bạn có thể lưu và tìm lịch sử xem ngay trên điện thoại.
+* Bạn có thể nhấn giữ Dành cho bạn để mở lịch sử xem.
+* Bạn có thể đặt múi giờ riêng, tự động điều chỉnh giờ mùa hè.
+* Ẩn riêng lượt xem tin, lượt xem hồ sơ và trạng thái đang gõ.
+* Bạn có thể ẩn xác nhận đã đọc khi mở cuộc trò chuyện.
+* Phần Cài đặt và Có gì mới đã có tiếng Việt.
+* Bạn có thể bật bộ lọc hộp thư trên mọi tài khoản.
+* Bạn có thể lập lại chỉ mục để tìm tin nhắn cũ trên máy.
+* Chế độ xóa màn hình ẩn nút ghi LIVE mà vẫn tiếp tục ghi.
+* Khi chuyển sang chế độ hình trong hình, LIVE đang xem vẫn được ghi.
+* Bạn có thể sao chép tên hiển thị từ menu chia sẻ hồ sơ.
+* Menu nhấn giữ có thể thêm tùy chọn phát nền từng video.
+* Bạn có thể giữ LIVE của một số tác giả khi ẩn LIVE khác.
+* Tính năng tải nâng cao cho phép thêm nút lưu kéo thả được.
+* Khi đang khóa tốc độ, trượt rồi thả để khóa tốc độ mới.
+* Bạn có thể ẩn thông báo khi đổi, khóa hoặc mở khóa tốc độ.
+* Bạn có thể ẩn Tất cả trong Đang theo dõi và nút Tạo tin.
+* Bạn có thể ẩn riêng số lượt thích và nút không thích bình luận.
+* Bạn có thể đổi màu chữ trên video và thêm nền mờ.
+* Bạn có thể ẩn thanh đăng lại phía trên thanh tiến trình.
+* Cài đặt Hushfeed dùng màu của TikTok và công tắc vuông bo góc.
+* Đầu trang cài đặt chính hiển thị biểu tượng, tên và phiên bản Hushfeed.
+* Danh mục rộng hết màn hình, tên dài tự động xuống dòng.
+* Hộp thoại cài đặt tự ngắt dòng tiêu đề và tránh bàn phím.
+* Cài đặt ghi nhớ cách xem theo danh mục hoặc danh sách chung.
+* Khi hết hạn mức ngày, tiêu đề đổi giữa xanh lơ và đỏ.
+* Bạn có thể nhấn giữ Hộp thư để bật tắt xác nhận đã đọc.
+* Bạn có thể bật menu nhấn giữ gọn cả trong Dành cho bạn.
+* Bộ lọc phim và thẻ cũng ẩn thẻ PineDrama giữa các tập.
+* Ẩn TikTok Shop cũng ẩn thanh tìm sản phẩm dưới một số video.
+* Bạn có thể ẩn cả thông báo chuỗi nổi lẫn tin nhắn về chuỗi.
+* Đổi Trang chủ thành Tìm kiếm để TikTok mở Hộp thư hoặc Hồ sơ.
+* Bạn có thể chỉ hiện thanh tìm kiếm trong thẻ Khám phá.
+* Bạn có thể mở TikTok ở Khám phá nếu có thẻ này bên dưới.
+* Có thể sắp xếp video trên trang âm thanh rồi vuốt theo thứ tự.
+* Khi nhấn giữ, chọn hiển thị tốc độ dạng thanh hoặc mặt đồng hồ.
+* Nhấn giữ và vuốt lên để tăng tốc hoặc vuốt xuống để giảm tốc.
+* Nút chặn trong phòng LIVE sẽ chặn chủ phòng và đưa bạn ra ngoài.
+* LIVE hỗ trợ tự động chạm 2, 4, 6 hoặc 8 lần mỗi giây.
+* Bạn có thể chỉ nghe LIVE nếu âm thanh được phát riêng.
+* Có thể bỏ mọi lượt đăng lại, lượt thích hoặc xóa mục Yêu thích.
+* Hushfeed hiện yêu cầu tối thiểu Morphe Manager 2.4.0 hoặc morphe-desktop 2.0.0.
+* Tắt lối tắt lịch sử xem để nhấn giữ Hồ sơ đổi tài khoản.
+* Bản ghi màn hình LIVE không còn bị cắt khi hình gần như tĩnh.
+* Khi máy bận, bản ghi màn hình LIVE vẫn đủ tiếng và khớp hình.
+* Bảng tin Dành cho bạn không còn đơ khi vuốt sang video kế tiếp.
+* Tùy chọn ẩn chuỗi tin nhắn lại ẩn được nút và lời nhắc.
+* Việc lưu bị gián đoạn lúc đầu không còn ảnh hưởng lần lưu sau.
+* Hết bộ nhớ khi sao chép khiến lưu thất bại nhưng TikTok vẫn chạy.
+* Proxy có mật khẩu nay gửi địa chỉ IPv6 trong ngoặc vuông.
+* Khi không đọc được, Feature Gate Lab ghi lỗi và gợi ý bước sau.
+* Nút xóa tìm kiếm gần đây trong cài đặt dễ nhấn hơn.
+* Nút Xóa mờ đi khi ô tìm kiếm Hộp thư trống.
+* Thông báo giờ xác nhận đã xóa các tệp ghi LIVE.
+* Có thể lưu bản 1080p nếu có, dù TikTok chỉ hiện tối đa 720p.
+* Bạn có thể cho TikTok dùng lại các mã định danh gốc của máy.
+* Bình luận đang nhập trong LIVE tối vẫn rõ dù không dùng nền AMOLED.
+* Nút tim và emoji trên thanh bình luận LIVE tối chuyển sang màu trắng.
+* Tự chuyển video cũng áp dụng khi mở từ hồ sơ hoặc danh sách.
+* Hồ sơ và mục Đã thích chỉ hiện video khi đã xếp xong.
+* Hộp thư không còn nhấp nháy khi mở nếu đã ẩn thanh Tin.
+* Họ tên sau @ trong tiểu sử trở thành một liên kết tìm kiếm.
+* Tìm kiếm @tên trong tiểu sử nay bao gồm cả ngày viết liền.
+* Chặn ai đó bằng nút không thích sẽ ẩn ngay bình luận của họ.
+* Mở bình luận trống cũng tạm dừng video từ hồ sơ hoặc Hoạt động.
+* Có thể ẩn bạn bè trong menu hiện ra khi nhấn giữ bình luận.
+* Chế độ AMOLED chuyển nền và thẻ của hai menu sang màu đen.
+* Thông báo đã lưu video thay thế ngay thông báo đang lưu.
+* Khi bật tùy chọn, nhạc từ ứng dụng khác phát tiếp lúc rời video.
+* Proxy HTTP và SOCKS5 hỗ trợ đăng nhập bằng tên và mật khẩu.
+* Proxy không còn bị báo lỗi chỉ vì một trang web không tải được.
+* Bản dịch mục tốc độ và giới hạn video ngoại tuyến không còn yêu cầu khởi động lại hai lần.
+* TikTok thử kết nối lại proxy khi Android từ chối tạo luồng mới.
+* Hộp thoại Hushfeed đóng cùng màn hình TikTok phía sau.
+* Khi chữ lớn, bạn có thể cuộn bảng che bảng tin tới các nút.
+* Lịch sử tìm kiếm trong cài đặt vẫn còn khi tạm dừng Hushfeed.
+* Công cụ bình luận lại hoạt động với bình luận bằng tiếng của bạn.
+* Hướng dẫn trong README đã trỏ đúng phiên bản TikTok được hỗ trợ.
+* README hướng dẫn cài Hushfeed bằng Morphe Manager 32 bit.
+* Cài đặt ghi rõ TikTok chỉ yêu cầu tần số quét trên vài máy.
+* Để giữ chuỗi, bạn có thể dùng tên kèm emoji trong hộp thư.
+* Thanh dưới trong suốt lại hiển thị video phía sau các thẻ.
+* Ẩn nút cuộn tự động cũng ẩn nhãn ở đầu video.
+* Nhấn giữ hiện tốc độ cả trên video từ tìm kiếm và trò chuyện.
 * Bước kiểm tra toàn ứng dụng chờ Android kiểm tra mã xong và chờ video đứng yên rồi mới đọc màn hình. LIVE luôn chuyển động sẽ được vuốt qua.
+* Sửa lệnh phát hành không còn làm mất hiệu lực kết quả kiểm tra.
+* Chạy lại quy trình phát hành sẽ hoàn tất bước đầu còn dang dở.
+* Nếu danh sách dịch khác bản gốc, mục Có gì mới dùng tiếng Anh.
+* Khi không khớp, NearestMethodsReport liệt kê ba phương thức gần nhất và điểm khác.
+* Hushfeed tìm thêm chín phương thức TikTok nhanh hơn khi áp dụng bản vá.
+* Khi vá TikTok 47.6.3, thời gian tìm phương thức giảm khoảng một giây.
+* Hushfeed tìm thêm bốn phương thức nhanh hơn khi vá TikTok 47.6.3.
+* Kiểm tra đã nhận đúng khi bật tùy chọn ẩn trạng thái đã đọc.
+* Kiểm tra bình luận bật chặn bằng nút không thích mà không nhấn nút.
+* Kiểm tra mục cài đặt chỉ tạm tắt chế độ danh sách.
+* Công cụ bình luận ngừng vá nếu một hàng đọc bình luận trước.
+* Bốn phép kiểm tra đã chỉnh cách chờ và thao tác trên màn hình.
+* Kiểm tra tự chuyển video chọn video thường dài từ 3 đến 40 giây.
+* Kiểm tra lọc từ khóa chờ video có hơn 100 bình luận.
+* Kiểm tra màu nhấn, biểu tượng và tên trên bản vá tương ứng.
+* TikTok 47.6.3 trên Galaxy S22 vượt qua 366 phép thử, còn 15 chưa có kết luận.
+* Nhật ký thay đổi và ghi chú phát hành bỏ tiền tố TikTok.
 
 ## 0.80.0 (2026-11-01)
 

@@ -278,7 +278,112 @@
 
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed artıq yalnız TikTok 47.7.2 versiyasını dəstəkləyir.
+* Yaradıcılıq alətlərinin silinməsi və P2P ötürməsinin bloklanması 47.7.2 APKM paketinə toxunmur.
+* Fotohekayəni səsi ilə birlikdə bir MP4 faylında saxlaya bilərsiniz.
+* Tam ekran rejimində növbəti videolara keçidi aktivləşdirə bilərsiniz.
+* Baxış tarixçənizi yalnız bu telefonda saxlayıb orada axtarış edə bilərsiniz.
+* «Sizin üçün» bölməsini basıb saxlamaqla baxış tarixçəsini aça bilərsiniz.
+* Yay vaxtına avtomatik keçən fərqli saat qurşağı seçə bilərsiniz.
+* Gizli rejimdə hekayə baxışlarını, profil ziyarətlərini və yazı göstəricisini ayrı-ayrılıqda gizlədə bilərsiniz.
+* Söhbətləri açdığınız zaman mesajların oxunduğunu gizlədə bilərsiniz.
+* Parametrlər və yeniliklər bölməsi artıq Vyetnam dilində də mövcuddur.
+* İstənilən hesabda gələnlər qutusunun filtr nişanlarını göstərə bilərsiniz.
+* Köhnə mesajları axtarışda tapmaq üçün telefondakı mesajları yenidən indeksləyə bilərsiniz.
+* Təmiz ekran rejimi canlı yayımın yazısını dayandırmadan qeyd düyməsini gizlədir.
+* Eyni canlı yayımı şəkil içində şəkil rejimində izləyərkən qeyd davam edir.
+* Profilin paylaşım menyusundan görünən adı da kopyalaya bilərsiniz.
+* Uzun basma menyusuna tək videonu fonda oynatmaq seçimi əlavə edə bilərsiniz.
+* Canlı yayımları gizlədərkən seçdiyiniz müəlliflərin yayımlarını lentdə saxlaya bilərsiniz.
+* Təkmil endirmələrlə videolara yerini dəyişə bildiyiniz saxlama düyməsi əlavə edə bilərsiniz.
+* Sürət kilidliyikdə sürüşdürüb barmağınızı buraxanda yeni sürət kilidlənir.
+* Sürəti dəyişəndə, kilidləyəndə və ya kilidi açanda görünən bildirişləri gizlədə bilərsiniz.
+* «İzlənilənlər» bölməsində «Hamısı» düyməsini və hekayə sıralarında «Yarat» dairəsini gizlədə bilərsiniz.
+* Şərhlərdə bəyənmə sayını və bəyənməmə düyməsini ayrı-ayrılıqda gizlədə bilərsiniz.
+* Videodakı mətnin rəngini dəyişə və arxasına yarımşəffaf zolaq əlavə edə bilərsiniz.
+* İrəliləyiş zolağının üstündəki kiçik təkrar paylaşım panelini gizlədə bilərsiniz.
+* Hushfeed parametrlərində artıq TikTok rəngləri və küncləri yuvarlaq kvadrat açarlar var.
+* Əsas parametrlər səhifəsinin yuxarısında Hushfeed nişanı, adı və versiyası görünür.
+* Parametr kateqoriyaları bütün eni tutur, uzun adlar iri şriftdə də yeni sətrə keçir.
+* Parametr pəncərələrində uzun başlıqlar yeni sətrə keçir, klaviatura artıq pəncərəni örtmür.
+* Parametrlər kateqoriyalarla vahid siyahı arasındakı seçiminizi yadda saxlayır.
+* Gündəlik limit bitəndə başlığın rəngi firuzəyi ilə qırmızı arasında dəyişir.
+* Gələnlər qutusunu basıb saxlamaqla oxundu bildirişlərini gizlədə və ya göstərə bilərsiniz.
+* Yığcam uzun basma menyusunu «Sizin üçün» bölməsi daxil olmaqla hər yerdə aktivləşdirə bilərsiniz.
+* Serial və kart filtrləri artıq bölümlər arasındakı PineDrama kartını da gizlədir.
+* TikTok Shop-u gizlədəndə bəzi videoların altındakı məhsul axtarışı zolağı da gizlənir.
+* Mesaj seriyası ilə bağlı açılan bildirişləri və söhbətdəki xəbərdarlıqları gizlədə bilərsiniz.
+* Axtarış Əsas səhifəni əvəz etdikdə TikTok Gələnlər və ya Profil bölməsində açılır.
+* Kəşf et bölməsində yalnız axtarış sətrini saxlaya bilərsiniz.
+* Aşağı paneldə Kəşf et varsa, TikTok həmin bölmədə açıla bilər.
+* Səs səhifəsində yüklənmiş videoları sıralayıb eyni ardıcıllıqla sürüşdürərək izləyə bilərsiniz.
+* Basılı saxlayarkən sürəti göstərmək üçün oval göstərici və ya dairəvi şkala seçin.
+* Basılı saxlayıb yuxarı sürüşdürüncə sürət artır, aşağı sürüşdürüncə azalır, yana sürüşdürüncə sabitlənir.
+* LIVE otağındakı bloklama düyməsi aparıcını bloklayır və sizi otaqdan çıxarır.
+* LIVE otaqlarında saniyədə 2, 4, 6 və ya 8 avtomatik toxunuş seçə bilərsiniz.
+* Ayrı səs axını olan LIVE yayımlarını videonu yükləmədən dinləyə bilərsiniz.
+* İndi bütün təkrar paylaşımları və ya bəyənmələri silə, Seçilmişləri təmizləyə bilərsiniz.
+* Hushfeed üçün ən azı Morphe Manager 2.4.0 və ya morphe-desktop 2.0.0 lazımdır.
+* Baxış tarixçəsi qısayolunu söndürdükdə Profili basılı saxlayaraq yenidən hesab dəyişə bilərsiniz.
+* Görüntü az hərəkət etdikdə LIVE ekran yazıları artıq vaxtından əvvəl bitmir.
+* Telefon yüklənəndə LIVE ekran yazılarında səs artıq kəsilmir və görüntüdən geri qalmır.
+* Sizin üçün lentində sürüşdürəndə əvvəlki videonun səsi davam edərkən görüntü artıq donmur.
+* Mesaj seriyalarını gizlətmək seçimi seriya düymələrini və xatırlatmaları yenidən gizlədir.
+* Yadda saxlama başlanğıcda yarımçıq qalsa da, sonrakı cəhdlər artıq uğurlu olur.
+* Fayl köçürülərkən yaddaş tükənsə, yadda saxlama uğursuz olur, TikTok isə bağlanmır.
+* Parollu proksi vasitəçisi boşluqlu host adlarını rədd edir, IPv6 ünvanlarını kvadrat mötərizədə göndərir.
+* Feature Gate Lab oxuma xətalarını jurnala yazır, ekranda növbəti addımı göstərir.
+* Ayarlardakı son axtarışların silmə düyməsi böyüyüb və ekran oxuyucusu onu düymə kimi tanıyır.
+* Gələnlər bölməsində axtarış sətri boş olanda Təmizlə düyməsi solğun görünür.
+* Bildiriş indi LIVE yazısının fayllarının silindiyini aydın göstərir.
+* TikTok ən çox 720p göstərsə də, mövcud 1080p nüsxəsini saxlamaq mümkündür.
+* İndi TikTok yenidən telefonunuzun öz identifikatorlarından istifadə edə bilər.
+* Tünd LIVE panellərində şərh yazarkən mətn AMOLED mövzusu olmadan da oxunur.
+* LIVE yayımının tünd şərh panelində ürək və emoji düymələri indi ağ görünür.
+* Profildən və ya siyahıdan açılan videolarda avtomatik keçid artıq işləyir.
+* Profil və bəyənmə videoları tam yükləndikdən sonra seçilmiş ardıcıllıqla göstərilir.
+* Hekayələr sətri gizlədiləndə Gələnlər bölməsi açılarkən ekran artıq titrəmir.
+* Bioda @ işarəsindən sonra yazılan ad və soyad vahid axtarış keçidinə çevrilir.
+* Bioda @ işarəsindən sonrakı ada bitişik tarix də indi axtarışa daxil edilir.
+* Bəyənməmə düyməsi ilə blokladığınız şəxsin şərhləri dərhal siyahıdan silinir.
+* Şərhlər boş olsa belə, onları açanda profildən və ya Fəaliyyətdən açılan video dayanır.
+* Dostlar sətrini gizlətmə seçimləri şərhi basılı saxladıqda açılan menyuda da işləyir.
+* Qaranlıq AMOLED mövzusunda şərh və uzun basma menyularının fonu və kartları qaradır.
+* Video tez yadda saxlananda tamamlanma bildirişi dərhal əvvəlki bildirişi əvəz edir.
+* Seçim aktivdirsə, videodan çıxanda digər tətbiqlərdə musiqi yenidən səslənir.
+* HTTP və SOCKS5 proksilərində artıq istifadəçi adı və parolla giriş mümkündür.
+* Bir sayt açılmayanda şəbəkə proksisi artıq nasaz kimi göstərilmir.
+* Tərcümə edilmiş sürət və oflayn video ayarları daha iki dəfə yenidən başlatma istəmir.
+* İcra axını çatışmayanda TikTok parollu proksiyə yenidən qoşulmağa çalışır.
+* Hushfeed dialoqları arxalarındakı TikTok ekranı bağlananda avtomatik bağlanır.
+* Mətn böyük olanda lentin üzərindəki paneli sürüşdürüb düymələrə çatmaq olur.
+* Hushfeed dayandırılanda ayarlardakı son axtarışların siyahısı artıq silinmir.
+* Şərh alətləri yenidən öz dilindəki şərhlərdə və cavablarda da işləyir.
+* README faylındakı quraşdırma təlimatı artıq Hushfeed-in dəstəklədiyi TikTok versiyasını göstərir.
+* README faylında 32 bitlik Morphe Manager ilə quraşdırma izah olunur.
+* Ayarın təsviri TikTok-un hər telefonda yeniləmə tezliyi tələb etmədiyini izah edir.
+* Seriyanı davam etdirmək üçün dostlarını gələnlər qutusundakı emojili adla da tapa bilərsən.
+* Şəffaf alt panel aktiv olanda video yenidən vərəqlərin arxasında görünür.
+* Avtomatik sürüşdürmə düyməsini gizlədəndə videonun yuxarısındakı yazı da gizlənir.
+* Axtarışdan, profildən və söhbətdən açılan videoları basıb saxlayanda sürət göstəricisi görünür.
 * Bütün tətbiq gəzintisi Android-in kod yoxlaması bitənə qədər cihazın rezervasiyasını saxlayır və ekranı oxumazdan əvvəl dayandırılmış videonun sakitləşməsini gözləyir. Heç vaxt dayanmayan LIVE sürüşdürülüb keçilir. Emulyatorda gəzinti zamanı animasiyaları da söndürür ki, animasiyalı avatar halqası ekranın oxunmasına mane olmasın.
+* Buraxılış skriptləri dəyişəndə saxlanmış yamaq yoxlamalarının nəticələri artıq köhnəlmiş sayılmır.
+* Buraxılış prosesi yenidən başladıqda yarımçıq qalmış ilk addımı tamamlayır.
+* Tərcümədəki dəyişikliklər siyahısı orijinalla uyğun gəlməyəndə yeniliklər ingiliscə göstərilir.
+* İmza uyğun gəlməyəndə NearestMethodsReport ən yaxın üç metodu və fərqləri göstərir.
+* Yamaqlar tətbiq olunarkən TikTok-da daha doqquz metod daha tez tapılır.
+* TikTok 47.6.3 versiyasına yamaq tətbiq edərkən metod axtarışı təxminən bir saniyə qısalıb.
+* TikTok 47.6.3 versiyasına yamaq tətbiq edərkən daha dörd metod tez tapılır.
+* Yoxlama oxunma bildirişlərini gizlətmə seçiminin aktiv olduğunu artıq düzgün müəyyən edir.
+* Şərh yoxlaması bəyənməmə düyməsinə toxunmadan müəllifi bloklama seçimini aktivləşdirir.
+* Ayar bölmələrinin yoxlanması zamanı siyahı görünüşü söndürülür, sonra əvvəlki seçim bərpa olunur.
+* Sətir əvvəlki şərhin məlumatlarını oxuyursa, şərh alətləri yamağı tətbiq etmir.
+* Dörd yoxlama indi lazımi məzmunu gözləyir və ya ekrandakı elementləri daha dəqiq seçir.
+* Avtomatik keçid sınağı 3 ilə 40 saniyə arasında davam edən adi video seçir.
+* Açar sözlə şərh filtri sınağı 100-dən çox şərhi olan video gözləyir.
+* Yoxlama vurğu rəngi, tətbiq nişanı və ad seçimlərini uyğun yamaqlı versiyalarda sınayır.
+* Galaxy S22-də TikTok 47.6.3 üçün 366 yoxlama uğurla keçdi, 15-i nəticəsiz qaldı.
+* Dəyişiklik siyahısında və buraxılış qeydlərində hər bənd artıq TikTok adı ilə başlamır.
 
 ## 0.80.0 (2026-11-01)
 

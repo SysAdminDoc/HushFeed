@@ -278,7 +278,112 @@
 
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed kini hanya mendukung TikTok versi 47.7.2.
+* Patch penghapusan alat kreasi dan pemblokiran relai P2P melewati paket APKM 47.7.2.
+* Kini kamu bisa menyimpan cerita foto beserta suaranya dalam satu file MP4.
+* Ada opsi untuk menggeser ke video berikutnya tanpa keluar dari mode layar penuh.
+* Kamu bisa menyimpan riwayat tontonan hanya di ponsel ini dan mencari video di dalamnya.
+* Kamu bisa menekan lama tab Untuk Anda untuk membuka riwayat tontonan.
+* Kamu bisa memilih zona waktu lain dengan penyesuaian waktu musim panas otomatis.
+* Mode hantu bisa menyembunyikan tayangan cerita, kunjungan profil, dan status mengetik secara terpisah.
+* Kamu bisa menyembunyikan tanda sudah dibaca saat membuka obrolan.
+* Pengaturan dan bagian Yang baru kini tersedia dalam bahasa Vietnam.
+* Kamu bisa menampilkan tab filter kotak masuk di akun mana pun.
+* Indeks pesan di ponsel bisa dibuat ulang agar pesan lama muncul dalam pencarian.
+* Mode layar bersih menyembunyikan tombol rekam LIVE tanpa menghentikan rekaman.
+* Rekaman tetap berjalan saat LIVE yang sama diputar dalam mode gambar dalam gambar.
+* Menu berbagi profil kini juga bisa menyalin nama tampilan.
+* Menu tekan lama bisa menampilkan opsi pemutaran di latar belakang untuk satu video.
+* LIVE dari kreator pilihan bisa tetap muncul saat kamu menyembunyikan LIVE lainnya.
+* Unduhan lanjutan memungkinkan kamu menambahkan tombol simpan yang bisa digeser di video.
+* Saat kecepatan terkunci, geser lalu lepaskan untuk mengunci kecepatan baru.
+* Kamu bisa menyembunyikan pemberitahuan saat mengubah, mengunci, atau membuka kunci kecepatan.
+* Kamu bisa menyembunyikan Semua di Mengikuti dan lingkaran Buat di deretan cerita.
+* Kamu bisa menyembunyikan jumlah suka dan tombol tidak suka pada komentar secara terpisah.
+* Kamu bisa mengubah warna teks video dan menambahkan latar belakang semitransparan.
+* Kamu bisa menyembunyikan bilah posting ulang di atas bilah progres.
+* Pengaturan Hushfeed kini memakai warna TikTok dan sakelar persegi dengan sudut membulat.
+* Ikon, nama, dan versi Hushfeed kini muncul di bagian atas halaman utama pengaturan.
+* Kategori pengaturan memenuhi lebar layar dan nama panjang berlanjut ke baris berikutnya.
+* Dialog pengaturan menampilkan judul panjang secara utuh dan tidak lagi tertutup papan ketik.
+* Pengaturan mengingat pilihan tampilanmu antara kategori dan satu daftar lengkap.
+* Saat batas harian tercapai, warna judul berganti antara sian dan merah.
+* Tekan lama Kotak Masuk untuk menyembunyikan atau menampilkan tanda sudah dibaca.
+* Menu ringkas saat tekan lama bisa diaktifkan di mana saja, termasuk Untuk Anda.
+* Filter drama, serial, dan kartu kini juga menyembunyikan kartu PineDrama di antara episode.
+* Menyembunyikan TikTok Shop juga menghilangkan bilah pencarian produk di bawah beberapa video.
+* Kamu bisa menyembunyikan notifikasi pop-up runtunan dan pesannya di obrolan.
+* Jika Beranda diganti dengan Cari, TikTok membuka Kotak Masuk atau Profil.
+* Kini kamu bisa menampilkan hanya bilah pencarian di tab Temukan.
+* TikTok bisa langsung membuka Temukan jika tab itu ada di bilah bawah.
+* Video yang dimuat di halaman suara bisa diurutkan dan digeser sesuai urutan itu.
+* Pilih indikator kecepatan berbentuk kapsul atau dial bundar saat menekan lama.
+* Saat menekan lama, geser ke atas untuk mempercepat atau ke bawah untuk memperlambat.
+* Tombol blokir di LIVE memblokir host dan mengeluarkanmu dari ruang LIVE.
+* Atur ketukan otomatis LIVE ke 2, 4, 6 atau 8 ketukan per detik.
+* Kamu bisa mendengarkan LIVE tanpa mengunduh video jika audionya disiarkan terpisah.
+* Kini kamu bisa menghapus semua postingan ulang atau suka, serta mengosongkan Favorit.
+* Hushfeed kini memerlukan minimal Morphe Manager 2.4.0 atau morphe-desktop 2.0.0.
+* Menonaktifkan pintasan riwayat tontonan mengembalikan pilihan akun saat menekan lama Profil.
+* Rekaman layar LIVE tak lagi terpotong saat gambar hampir tidak bergerak.
+* Audio rekaman layar LIVE tetap sinkron dan utuh saat ponsel sibuk.
+* Feed Untuk Anda tak lagi macet saat digeser dengan audio video sebelumnya masih terdengar.
+* Opsi sembunyikan rentetan pesan kembali menyembunyikan tombol dan pengingatnya.
+* Proses penyimpanan yang terputus di awal tak lagi menghalangi penyimpanan berikutnya.
+* Jika memori habis saat menyalin, penyimpanan gagal tanpa membuat TikTok berhenti.
+* Relai proksi bersandi menolak nama host berspasi dan mengapit alamat IPv6 dengan kurung siku.
+* Saat pembacaan gagal, Feature Gate Lab mencatat detail kesalahan dan menampilkan langkah berikutnya.
+* Tombol hapus pencarian terakhir di pengaturan lebih mudah diketuk dan dikenali pembaca layar.
+* Tombol Hapus meredup saat kolom pencarian Kotak Masuk kosong.
+* Pesan kini menegaskan bahwa file rekaman LIVE telah dihapus.
+* Pilihan simpan 1080p muncul jika tersedia meski TikTok hanya menampilkan hingga 720p.
+* Kamu bisa mengatur TikTok agar kembali menggunakan ID asli ponsel.
+* Teks komentar di panel LIVE gelap kini terbaca meski tanpa tema AMOLED.
+* Tombol hati dan emoji kini berwarna putih di bilah komentar LIVE yang gelap.
+* Fitur lanjut otomatis kini berfungsi untuk video yang dibuka dari profil atau daftar.
+* Kisi profil atau video yang disukai tampil sesuai urutan setelah selesai dimuat.
+* Kotak Masuk tak lagi berkedip saat dibuka dengan bilah Cerita disembunyikan.
+* Nama lengkap setelah @ di bio kini menjadi satu tautan pencarian.
+* Pencarian @nama di bio kini menyertakan tanggal yang menempel pada nama.
+* Memblokir seseorang dengan tombol jempol ke bawah langsung menyembunyikan komentarnya.
+* Video dari profil atau Aktivitas ikut dijeda saat kolom komentar yang kosong dibuka.
+* Opsi sembunyikan teman juga berlaku di menu yang muncul saat komentar ditekan lama.
+* Tema gelap AMOLED menghitamkan kartu dan latar menu komentar dan tekan lama.
+* Jika video cepat tersimpan, pesan selesai langsung menggantikan pemberitahuan proses penyimpanan.
+* Jika opsi ini aktif, musik aplikasi lain berlanjut saat kamu meninggalkan video.
+* Proksi HTTP dan SOCKS5 kini mendukung nama pengguna dan kata sandi.
+* Proksi tak lagi dianggap bermasalah hanya karena satu situs gagal dimuat.
+* Terjemahan pengaturan kecepatan dan batas video offline tak lagi meminta dua kali mulai ulang.
+* TikTok mencoba kembali koneksi proksi jika Android menolak pembuatan thread baru.
+* Dialog Hushfeed ikut tertutup saat TikTok menutup layar di belakangnya.
+* Saat teks diperbesar, gulir panel penutup beranda untuk menjangkau tombol bawah.
+* Riwayat pencarian di pengaturan tetap tersimpan saat Hushfeed dijeda.
+* Alat komentar kembali berfungsi untuk komentar dan balasan dalam bahasamu.
+* Panduan instalasi di README kini mengarah ke versi TikTok yang didukung Hushfeed.
+* README menjelaskan cara memasang Hushfeed dengan Morphe Manager versi 32-bit.
+* Keterangan pengaturan menjelaskan bahwa TikTok hanya meminta laju penyegaran di ponsel tertentu.
+* Fitur penjaga rentetan mengenali nama teman di kotak masuk, termasuk emoji.
+* Bilah bawah transparan kembali menampilkan video di balik tab.
+* Menyembunyikan tombol gulir otomatis juga menyembunyikan labelnya di bagian atas video.
+* Indikator kecepatan saat ditekan lama muncul juga di video dari pencarian, profil, dan obrolan.
 * Penelusuran seluruh aplikasi menahan reservasi perangkat sampai pemeriksaan kode Android selesai, dan menunggu video yang dijeda diam sebelum membaca layar. LIVE yang tidak pernah diam dilewati dengan geser. Di emulator, penelusuran juga mematikan animasi agar cincin avatar yang beranimasi tidak menghalangi pembacaan layar.
+* Perubahan skrip rilis tak lagi membuat hasil audit patch tersimpan dianggap kedaluwarsa.
+* Menjalankan ulang proses rilis kini menuntaskan langkah pertama yang sempat terhenti.
+* Jika daftar perubahan terjemahan berbeda dari aslinya, catatan rilis ditampilkan dalam bahasa Inggris.
+* Saat sidik jari tak cocok, NearestMethodsReport menampilkan tiga metode terdekat beserta perbedaannya.
+* Saat menerapkan patch, Hushfeed menemukan sembilan metode TikTok lainnya lebih cepat.
+* Pencarian metode saat menerapkan patch TikTok 47.6.3 kini sekitar satu detik lebih cepat.
+* Hushfeed menemukan empat metode lainnya lebih cepat saat menerapkan patch TikTok 47.6.3.
+* Audit kini mendeteksi dengan benar saat opsi untuk menyembunyikan status dibaca aktif.
+* Pemeriksaan komentar mengaktifkan pemblokiran lewat tombol tidak suka tanpa menekannya.
+* Pemeriksaan bagian pengaturan menonaktifkan tampilan daftar sementara, lalu memulihkan pilihanmu.
+* Alat komentar membatalkan pemasangan patch jika baris membaca komentar sebelumnya.
+* Empat pemeriksaan kini menunggu konten yang diperlukan atau berinteraksi dengan layar lebih akurat.
+* Pengujian lanjut otomatis memilih video biasa berdurasi 3 hingga 40 detik.
+* Pengujian filter kata kunci menunggu video dengan lebih dari 100 komentar.
+* Audit menguji warna aksen, ikon, dan nama aplikasi pada versi dengan opsi patch terkait.
+* Audit TikTok 47.6.3 di Galaxy S22 mencatat 366 pemeriksaan lulus dan 15 belum pasti.
+* Catatan perubahan dan catatan rilis tak lagi mengawali setiap butir dengan label TikTok.
 
 ## 0.80.0 (2026-11-01)
 

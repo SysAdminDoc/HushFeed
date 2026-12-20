@@ -278,7 +278,112 @@
 
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed ahora solo es compatible con TikTok 47.7.2.
+* Los parches de herramientas de creación y retransmisión P2P omiten el paquete APKM 47.7.2.
+* Puedes guardar cada historia de fotos con sonido en un solo archivo MP4.
+* Ahora puedes activar el paso al siguiente video sin salir de pantalla completa.
+* Puedes guardar tu historial de reproducciones solo en este teléfono y buscar en él.
+* Puedes abrir el historial de reproducciones manteniendo pulsado «Para ti».
+* Puedes elegir otra zona horaria con ajuste automático al horario de verano.
+* El modo fantasma permite ocultar por separado historias vistas, visitas a perfiles y escritura.
+* Puedes ocultar las confirmaciones de lectura al abrir un chat.
+* Los ajustes y las novedades ya están disponibles en vietnamita.
+* Puedes mostrar los filtros de la bandeja de entrada en cualquier cuenta.
+* Puedes volver a indexar los mensajes del teléfono para encontrar los antiguos.
+* Al despejar la pantalla del LIVE desaparece el botón de grabación sin interrumpirla.
+* La grabación continúa si ves el mismo LIVE en modo de imagen en imagen.
+* El menú para compartir perfiles ahora también permite copiar el nombre visible.
+* El menú de pulsación larga permite reproducir un video en segundo plano.
+* Puedes conservar los LIVE de creadores elegidos aunque ocultes los demás.
+* Las descargas avanzadas permiten añadir un botón de guardado que puedes mover.
+* Con la velocidad bloqueada, desliza y suelta para fijar la nueva velocidad.
+* Puedes ocultar los avisos al cambiar, bloquear o desbloquear la velocidad.
+* Puedes ocultar «Todo» en «Siguiendo» y el círculo «Crear» en las historias.
+* Puedes ocultar por separado el número de «Me gusta» y el pulgar abajo.
+* Puedes cambiar el color del texto del video y añadirle un fondo translúcido.
+* Puedes ocultar el aviso de republicación sobre la barra de progreso.
+* Los ajustes de Hushfeed usan colores de TikTok e interruptores cuadrados con esquinas redondeadas.
+* La página principal de ajustes muestra arriba el icono, nombre y versión de Hushfeed.
+* Las categorías ocupan todo el ancho y los nombres largos se leen completos.
+* Los diálogos de ajustes muestran títulos largos completos y quedan por encima del teclado.
+* Los ajustes recuerdan si prefieres ver categorías o una sola lista.
+* Al alcanzar el límite diario, el título alterna entre cian y rojo.
+* Mantén pulsada la bandeja de entrada para activar o desactivar las confirmaciones de lectura.
+* Puedes activar el menú compacto de pulsación larga incluso en «Para ti».
+* Los filtros de series y tarjetas también ocultan la tarjeta de PineDrama entre episodios.
+* Ocultar TikTok Shop también quita la barra de búsqueda de productos bajo algunos videos.
+* Puedes ocultar los avisos emergentes de rachas y sus mensajes en el chat.
+* Si sustituyes Inicio por Buscar, TikTok abre la bandeja de entrada o el perfil.
+* Puedes dejar solo la barra de búsqueda en la pestaña Descubrir.
+* TikTok puede abrirse en Descubrir si la pestaña aparece en la barra inferior.
+* Puedes ordenar los vídeos cargados de un sonido y deslizarlos en ese orden.
+* Al mantener pulsado, elige un indicador de velocidad ovalado o un dial circular.
+* Al mantener pulsado, desliza hacia arriba para acelerar o hacia abajo para ralentizar.
+* Al bloquear al anfitrión de un LIVE, sales de la sala.
+* En LIVE puedes activar 2, 4, 6 u 8 toques automáticos por segundo.
+* Puedes escuchar un LIVE sin descargar vídeo si el audio se transmite por separado.
+* Puedes quitar todas las republicaciones o los Me gusta y vaciar Favoritos.
+* Hushfeed ahora requiere como mínimo Morphe Manager 2.4.0 o morphe-desktop 2.0.0.
+* Sin el atajo del historial, mantener pulsado Perfil permite cambiar de cuenta nuevamente.
+* Las grabaciones de pantalla de LIVE ya no se cortan con imágenes casi estáticas.
+* El audio de las grabaciones de pantalla de LIVE sigue sincronizado incluso bajo carga.
+* Para ti ya no se congela al deslizar mientras sigue sonando el vídeo anterior.
+* Ocultar las rachas de mensajes vuelve a ocultar sus botones y recordatorios.
+* Si se interrumpe un guardado al principio, los siguientes ya funcionan.
+* Si falta memoria al copiar, falla el guardado sin cerrar TikTok.
+* El proxy con contraseña rechaza nombres con espacios y usa corchetes para IPv6.
+* Si falla la lectura, Feature Gate Lab indica cómo proceder y registra los detalles.
+* Es más fácil borrar búsquedas recientes de ajustes y el lector reconoce el botón.
+* El botón Borrar se atenúa cuando el buscador de la bandeja está vacío.
+* El aviso ahora confirma que se borraron los archivos de la grabación LIVE.
+* Al guardar, aparece la copia de 1080p disponible aunque TikTok solo muestre hasta 720p.
+* Ahora puedes hacer que TikTok vuelva a usar los identificadores originales del teléfono.
+* Los comentarios que escribes en paneles LIVE oscuros se leen incluso sin tema AMOLED.
+* Los botones de corazón y emojis aparecen blancos en la barra oscura de LIVE.
+* El avance automático ya funciona en vídeos abiertos desde perfiles o listas.
+* Las cuadrículas ordenadas del perfil y de Me gusta aparecen al terminar la carga.
+* La bandeja de entrada ya no parpadea al abrirse con las historias ocultas.
+* El nombre completo tras @ en la biografía forma un único enlace de búsqueda.
+* La búsqueda de un @nombre en la biografía incluye la fecha pegada al nombre.
+* Al bloquear a alguien con el pulgar hacia abajo, sus comentarios desaparecen al instante.
+* Los vídeos del perfil o de Actividad se pausan incluso al abrir comentarios vacíos.
+* Puedes ocultar amigos también en el menú que aparece al mantener pulsado un comentario.
+* El tema AMOLED deja en negro tarjetas y fondos de los dos menús contextuales.
+* Al guardar un vídeo rápidamente, la confirmación sustituye al aviso de progreso.
+* Con la opción activada, otras aplicaciones reanudan la música al salir del vídeo.
+* Los proxies HTTP y SOCKS5 ya admiten nombre de usuario y contraseña.
+* Si falla una web, el proxy ya no aparece como desconectado.
+* Los ajustes traducidos de velocidad y vídeos sin conexión ya no piden dos reinicios.
+* Si Android deniega otro hilo, TikTok reintenta la conexión al proxy.
+* Los diálogos de Hushfeed se cierran junto con la pantalla de TikTok que cubren.
+* Con texto grande, puedes desplazarte por el panel del feed hasta los botones.
+* Tus búsquedas recientes en ajustes se conservan mientras Hushfeed está en pausa.
+* Las herramientas de comentarios vuelven a funcionar en comentarios y respuestas en tu idioma.
+* Las instrucciones del README ya indican la versión de TikTok compatible con Hushfeed.
+* El README explica cómo instalar Hushfeed con Morphe Manager de 32 bits.
+* El ajuste aclara que TikTok solo solicita una frecuencia de actualización en algunos móviles.
+* Las rachas reconocen a tus amigos por su nombre en mensajes, incluso con emojis.
+* La barra inferior transparente vuelve a mostrar el vídeo detrás de las pestañas.
+* Ocultar el botón de desplazamiento automático también oculta su etiqueta sobre el vídeo.
+* Al mantener pulsado aparece la velocidad también en vídeos de búsquedas, perfiles y chats.
 * El recorrido por toda la app mantiene la reserva del dispositivo hasta que termina la comprobación de código de Android, y espera a que un vídeo en pausa se quede quieto antes de leer la pantalla. Un LIVE que nunca se queda quieto se pasa deslizando. En un emulador también apaga las animaciones durante el recorrido, para que un anillo de avatar animado no impida leer la pantalla.
+* Modificar los scripts de publicación ya no invalida las comprobaciones guardadas de los parches.
+* Al reanudar la publicación, se completa el primer paso si quedó a medias.
+* Si la lista traducida difiere del original, las novedades se muestran en inglés.
+* Si falla la huella, NearestMethodsReport muestra los tres métodos más parecidos y sus diferencias.
+* Al aplicar los parches, Hushfeed localiza más rápido otros nueve métodos de TikTok.
+* La búsqueda de métodos al parchear TikTok 47.6.3 tarda un segundo menos aproximadamente.
+* Al parchear TikTok 47.6.3, Hushfeed encuentra más rápido otros cuatro métodos.
+* La auditoría ya detecta si está activada la opción de ocultar confirmaciones de lectura.
+* La prueba de comentarios activa el bloqueo por voto negativo sin pulsar el botón.
+* La prueba de secciones de ajustes desactiva temporalmente la vista de lista.
+* Las herramientas de comentarios detienen el parcheo si una fila reutiliza el comentario anterior.
+* Cuatro pruebas ajustan los tiempos de espera o las acciones en pantalla.
+* La prueba de avance automático elige vídeos normales de entre 3 y 40 segundos.
+* La prueba del filtro por palabras clave espera vídeos con más de 100 comentarios.
+* La auditoría comprueba color de acento, icono y nombre en versiones con esas opciones.
+* TikTok 47.6.3 en un Galaxy S22 pasó 366 pruebas sin fallos. Quedaron 15 pendientes.
+* El historial y las notas de versión dejan de repetir el prefijo TikTok.
 
 ## 0.80.0 (2026-11-01)
 

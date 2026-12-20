@@ -278,7 +278,112 @@
 
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed unterstützt jetzt nur noch TikTok 47.7.2.
+* Die Patches für Kreativwerkzeuge und P2P-Weiterleitung lassen das APKM-Paket 47.7.2 unverändert.
+* Foto-Storys lassen sich samt Ton als einzelne MP4-Datei speichern.
+* Auf Wunsch kannst du im Vollbild zum nächsten Video wischen.
+* Auf Wunsch speichert dein Handy einen durchsuchbaren Wiedergabeverlauf nur lokal.
+* Auf Wunsch öffnet langes Drücken auf „Für dich“ deinen Wiedergabeverlauf.
+* Du kannst eine eigene Zeitzone mit automatischer Sommerzeitumstellung festlegen.
+* Im Geistermodus kannst du Story-Aufrufe, Profilbesuche und die Tippanzeige einzeln ausblenden.
+* Du kannst Lesebestätigungen in Chats jetzt ausblenden.
+* Einstellungen und Versionshinweise gibt es jetzt auch auf Vietnamesisch.
+* Die Filter im Posteingang lassen sich jetzt für jedes Konto einblenden.
+* Du kannst den Suchindex auf dem Handy neu erstellen, um ältere Nachrichten wiederzufinden.
+* Bei ausgeblendeten LIVE-Bedienelementen verschwindet auch die Aufnahmetaste und die Aufnahme läuft weiter.
+* Die Aufnahme desselben LIVEs läuft im Bild-in-Bild-Modus weiter.
+* Im Teilen-Menü eines Profils kannst du jetzt auch den Anzeigenamen kopieren.
+* Per langem Drücken kannst du einzelne Videos im Hintergrund abspielen.
+* Beim Ausblenden von LIVEs kannst du ausgewählte Creator ausnehmen.
+* Mit erweiterten Downloads kannst du eine verschiebbare Speichertaste auf Videos einblenden.
+* Bei gesperrtem Tempo fixierst du durch Wischen und Loslassen die neue Geschwindigkeit.
+* Du kannst Hinweise beim Ändern, Sperren oder Entsperren der Wiedergabegeschwindigkeit ausblenden.
+* Du kannst „Alle“ unter „Folge ich“ und den Erstellen-Kreis in Story-Reihen ausblenden.
+* Bei Kommentaren kannst du Like-Zahlen und den Daumen nach unten einzeln ausblenden.
+* Du kannst die Textfarbe auf Videos ändern und einen durchscheinenden Hintergrund hinzufügen.
+* Du kannst den Repost-Hinweis über dem Fortschrittsbalken ausblenden.
+* Die Hushfeed-Einstellungen haben jetzt TikTok-Farben und quadratische Schalter mit abgerundeten Ecken.
+* Oben auf der Einstellungsseite siehst du jetzt Symbol, Namen und Version von Hushfeed.
+* Die Kategorien nutzen die volle Breite und lange Namen bleiben auch vergrößert lesbar.
+* Lange Titel in Einstellungsdialogen brechen um und die Tastatur verdeckt den Dialog nicht mehr.
+* Die Einstellungen merken sich deine Wahl zwischen Kategorien und einer einzigen Liste.
+* Beim Erreichen des Tageslimits wechselt die Überschrift zwischen Cyan und Rot.
+* Langes Drücken auf „Posteingang“ kann Lesebestätigungen ein- oder ausschalten.
+* Du kannst das kompakte Langdruckmenü überall aktivieren, auch unter „Für dich“.
+* Serien- und Kartenfilter blenden jetzt auch die PineDrama-Karte zwischen Folgen aus.
+* Wer TikTok Shop ausblendet, sieht auch die Produktsuche unter manchen Videos nicht mehr.
+* Du kannst Streak-Pop-ups und die zugehörigen Hinweise im Chat ausblenden.
+* Ersetzt die Suche die Startseite, öffnet TikTok den Posteingang oder das Profil.
+* Im Tab „Entdecken“ kannst du nur die Suchleiste anzeigen lassen.
+* TikTok kann direkt in „Entdecken“ starten, wenn der Tab unten verfügbar ist.
+* Du kannst geladene Videos auf Soundseiten sortieren und in dieser Reihenfolge durchwischen.
+* Beim Gedrückthalten zeigt wahlweise ein ovales Feld oder ein Rundinstrument die Geschwindigkeit an.
+* Beim Gedrückthalten erhöht Wischen nach oben das Tempo, nach unten sinkt es.
+* In LIVE-Räumen kannst du den Gastgeber blockieren und damit den Raum verlassen.
+* In LIVE-Räumen kannst du 2, 4, 6 oder 8 automatische Berührungen pro Sekunde einstellen.
+* Du kannst LIVEs ohne Video hören, wenn der Ton separat übertragen wird.
+* Du kannst alle Reposts oder Likes entfernen oder deine Favoriten leeren.
+* Hushfeed benötigt jetzt mindestens Morphe Manager 2.4.0 oder morphe-desktop 2.0.0.
+* Ohne Verlaufskürzel öffnet langes Drücken auf „Profil“ wieder die Kontoauswahl.
+* LIVE-Bildschirmaufnahmen brechen bei fast unbewegtem Bild nicht mehr vorzeitig ab.
+* Auch unter Last bleibt der Ton bei LIVE-Bildschirmaufnahmen durchgehend synchron.
+* „Für dich“ friert beim Weiterwischen nicht mehr mit laufendem Ton des vorherigen Videos ein.
+* Die Einstellung zum Ausblenden von Streaks verbirgt wieder deren Schaltflächen und Erinnerungen.
+* Ein früher Speicherabbruch verhindert nicht mehr, dass du weitere Dateien speicherst.
+* Geht beim Kopieren der Arbeitsspeicher aus, scheitert das Speichern, ohne dass TikTok abstürzt.
+* Bei Passwort-Proxys werden Hostnamen mit Leerzeichen abgelehnt und IPv6-Adressen in eckige Klammern gesetzt.
+* Bei Lesefehlern zeigt Feature Gate Lab den nächsten Schritt und protokolliert technische Details.
+* Löschtasten für letzte Suchen in den Einstellungen sind leichter anzutippen und für Screenreader erkennbar.
+* Bei leerem Suchfeld im Posteingang erscheint die Löschtaste abgeblendet.
+* Die Meldung bestätigt jetzt ausdrücklich, dass die Dateien der LIVE-Aufnahme gelöscht wurden.
+* Beim Speichern erscheint verfügbares 1080p auch dann, wenn TikTok nur bis 720p auflistet.
+* Du kannst TikTok wieder die ursprünglichen Gerätekennungen deines Telefons verwenden lassen.
+* Getippte Kommentare bleiben in dunklen LIVE-Bereichen auch ohne AMOLED-Design lesbar.
+* Auf der dunklen LIVE-Kommentarleiste sind die Herz- und Emoji-Tasten jetzt weiß.
+* Auch bei Videos aus Profilen oder Listen startet das nächste Video automatisch.
+* Sortierte Profil- und Like-Raster erscheinen erst nach dem Laden in der endgültigen Reihenfolge.
+* Mit ausgeblendeter Story-Leiste flackert der Posteingang beim Öffnen nicht mehr.
+* Vollständige Namen nach @ in der Bio bilden jetzt einen einzigen Suchlink.
+* Bei @Namen mit angehängtem Datum in der Bio wird das Datum mitgesucht.
+* Blockierst du jemanden per Daumen nach unten, verschwinden dessen Kommentare sofort.
+* Auch leere Kommentare pausieren beim Öffnen Videos aus Profil oder Aktivitäten.
+* Die Freundezeile lässt sich jetzt auch im Menü beim Gedrückthalten eines Kommentars ausblenden.
+* Das dunkle AMOLED-Design färbt Karten und Hintergrund im Kommentar- und Videomenü schwarz.
+* Beim schnellen Speichern eines Videos ersetzt die Bestätigung sofort die Fortschrittsmeldung.
+* Mit aktivierter Option läuft Musik anderer Apps nach Verlassen des Videos weiter.
+* HTTP- und SOCKS5-Proxys funktionieren jetzt auch mit Benutzername und Passwort.
+* Wenn eine Website ausfällt, gilt der Proxy nicht mehr gleich als unerreichbar.
+* Übersetzte Einstellungen für Tempo und Offline-Videolimit verlangen keinen zweiten Neustart mehr.
+* Verweigert Android einen neuen Thread, versucht TikTok die Proxyverbindung erneut.
+* Hushfeed-Dialoge schließen sich zusammen mit der dahinterliegenden TikTok-Ansicht.
+* Bei großer Schrift erreichst du die Schaltflächen über dem Feed durch Scrollen.
+* Deine letzten Suchen in den Einstellungen bleiben erhalten, während Hushfeed pausiert.
+* Die Kommentarwerkzeuge funktionieren wieder bei Kommentaren und Antworten in deiner Sprache.
+* Die Installationsanleitung in der README nennt jetzt die von Hushfeed unterstützte TikTok-Version.
+* Die README erklärt die Installation mit der 32-Bit-Version von Morphe Manager.
+* Die Einstellung erklärt, dass TikTok nur auf manchen Geräten eine Bildwiederholrate anfordert.
+* Für Streaks erkennt Hushfeed Freunde jetzt am Namen im Posteingang, auch mit Emojis.
+* Bei transparenter unterer Leiste siehst du das Video wieder hinter den Tabs.
+* Mit der Taste fürs automatische Scrollen verschwindet auch der Hinweis oben im Video.
+* Beim Gedrückthalten erscheint die Geschwindigkeitsanzeige auch in Videos aus Suche, Profilen und Chats.
 * Der Durchlauf durch die ganze App behält die Gerätereservierung, bis Androids Codeprüfung fertig ist, und wartet, bis ein pausiertes Video ruhig steht, bevor er den Bildschirm liest. Ein LIVE, das nie still steht, wird per Wischen übersprungen. Auf einem Emulator schaltet er während des Durchlaufs außerdem die Animationen aus, damit ein animierter Avatarring das Lesen des Bildschirms nicht blockiert.
+* Geänderte Release-Skripte lassen gespeicherte Ergebnisse der Patch-Prüfung nicht mehr veraltet erscheinen.
+* Beim erneuten Start schließt der Release-Prozess einen unterbrochenen ersten Schritt ab.
+* Weicht die übersetzte Änderungsliste vom Original ab, erscheinen die Neuerungen auf Englisch.
+* Passt ein Fingerabdruck nicht mehr, zeigt NearestMethodsReport die drei ähnlichsten Methoden samt Abweichungen.
+* Beim Patchen findet Hushfeed neun weitere TikTok-Methoden schneller.
+* Beim Patchen von TikTok 47.6.3 dauert die Methodensuche etwa eine Sekunde weniger.
+* Beim Patchen von TikTok 47.6.3 findet Hushfeed vier weitere Methoden schneller.
+* Die Patch-Prüfung erkennt jetzt korrekt, ob das Ausblenden von Lesebestätigungen aktiviert ist.
+* Der Kommentartest aktiviert das Blockieren per Daumen nach unten, ohne darauf zu tippen.
+* Der Test der Einstellungsbereiche deaktiviert vorübergehend die Listenansicht und stellt deine Auswahl wieder her.
+* Die Kommentarwerkzeuge brechen das Patchen ab, wenn eine Zeile den vorherigen Kommentar verwendet.
+* Vier Prüfungen warten gezielter auf Inhalte oder bedienen die Oberfläche zuverlässiger.
+* Der Test des automatischen Wechsels nutzt normale Videos von 3 bis 40 Sekunden.
+* Der Test des Stichwortfilters wartet auf ein Video mit mehr als 100 Kommentaren.
+* Die Prüfung testet Akzentfarbe, App-Symbol und App-Namen an den jeweils passend gepatchten Versionen.
+* TikTok 47.6.3 bestand auf dem Galaxy S22 366 Prüfungen, 15 blieben offen.
+* Im Änderungsprotokoll und in den Versionshinweisen entfällt das wiederholte TikTok-Präfix.
 
 ## 0.80.0 (2026-11-01)
 

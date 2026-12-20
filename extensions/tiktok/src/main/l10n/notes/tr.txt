@@ -278,7 +278,112 @@
 
 ## 0.81.0 (2026-11-05)
 
+* Hushfeed artık yalnızca TikTok 47.7.2 sürümünü destekliyor.
+* Üretim araçlarını kaldırma ve P2P aktarımını engelleme yamaları 47.7.2 APKM paketini değiştirmiyor.
+* Fotoğraflı hikayeleri sesleriyle birlikte tek bir MP4 dosyasına kaydedebilirsiniz.
+* Tam ekrandan çıkmadan sonraki videolara geçme seçeneğini açabilirsiniz.
+* İzleme geçmişinizi yalnızca bu telefonda saklayıp içinde arama yapabilirsiniz.
+* İzleme geçmişinizi açmak için Sizin İçin sekmesine basılı tutabilirsiniz.
+* Yaz saatine otomatik geçen farklı bir saat dilimi belirleyebilirsiniz.
+* Hayalet modunda hikaye görüntülemelerini, profil ziyaretlerini ve yazıyor bilgisini ayrı ayrı gizleyebilirsiniz.
+* Sohbetleri açtığınızda okundu bilgisini artık gizleyebilirsiniz.
+* Ayarlar ve Yenilikler bölümleri artık Vietnamca olarak da sunuluyor.
+* Gelen kutusundaki filtre sekmelerini artık her hesapta gösterebilirsiniz.
+* Eski mesajları bulmak için telefonunuzdaki mesajları yeniden dizine ekleyebilirsiniz.
+* CANLI yayında ekranı temizlemek kayıt düğmesini gizler, kayıt devam eder.
+* Aynı CANLI yayını resim içinde resim modunda izlerken kayıt devam eder.
+* Profilin paylaşım menüsünden artık görünen adı da kopyalayabilirsiniz.
+* Uzun basma menüsüne tek videoyu arka planda oynatma seçeneği ekleyebilirsiniz.
+* Diğer yayınları gizlerken seçtiğiniz içerik üreticilerinin CANLI yayınlarını akışta tutabilirsiniz.
+* Gelişmiş indirmelerle videolara sürükleyebileceğiniz bir kaydetme düğmesi ekleyebilirsiniz.
+* Hız kilitliyken kaydırıp parmağınızı kaldırdığınızda yeni hız kilitlenir.
+* Hızı değiştirirken, kilitlerken veya kilidi açarken çıkan bildirimleri gizleyebilirsiniz.
+* Takip Edilenler'deki Tümü düğmesini ve hikaye sıralarındaki Oluştur dairesini gizleyebilirsiniz.
+* Yorumlardaki beğeni sayısını ve beğenmeme düğmesini ayrı ayrı gizleyebilirsiniz.
+* Videodaki metnin rengini değiştirip arkasına yarı saydam bir şerit ekleyebilirsiniz.
+* İlerleme çubuğunun üzerindeki tekrar paylaşım bildirimini gizleyebilirsiniz.
+* Hushfeed ayarları artık TikTok renklerini ve yuvarlatılmış köşeli kare anahtarları kullanıyor.
+* Ana ayarlar sayfasının üstünde Hushfeed simgesi, adı ve sürümü görünüyor.
+* Ayar kategorileri tüm genişliği kaplıyor, uzun adlar alt satıra geçiyor.
+* Ayar pencerelerinde uzun başlıklar alt satıra geçiyor ve klavye artık pencereyi örtmüyor.
+* Ayarlar, kategoriler ile tek liste arasındaki seçiminizi hatırlıyor.
+* Günlük sınıra ulaştığınızda başlığın rengi camgöbeği ile kırmızı arasında değişiyor.
+* Gelen kutusu sekmesine basılı tutarak okundu bilgisini açıp kapatabilirsiniz.
+* Basılı tuttuğunuzda Sizin İçin dahil her yerde kompakt menüyü açabilirsiniz.
+* Dizi ve kart filtreleri artık bölümler arasındaki PineDrama kartını da gizliyor.
+* TikTok Shop'u gizlediğinizde bazı videoların altındaki ürün arama çubuğu da kayboluyor.
+* Serilerle ilgili açılır bildirimleri ve sohbetteki seri mesajlarını gizleyebilirsiniz.
+* Ana Sayfa yerine Ara'yı seçerseniz TikTok gelen kutusunu veya profili açar.
+* Keşfet sekmesinde yalnızca arama çubuğunu gösterebilirsiniz.
+* Alt çubukta Keşfet sekmesi varsa TikTok doğrudan bu sekmede açılabilir.
+* Ses sayfasında yüklenen videoları sıralayıp aynı sırayla kaydırarak izleyebilirsiniz.
+* Basılı tutarken hız göstergesi olarak oval bir çubuk veya yuvarlak kadran seçebilirsiniz.
+* Basılı tutarken hızlanmak için yukarı, yavaşlamak için aşağı, hızı sabitlemek için yana kaydırın.
+* LIVE odasındaki engelleme düğmesi yayıncıyı engelleyip odayı kapatır.
+* LIVE odalarında saniyede 2, 4, 6 veya 8 otomatik dokunuş seçebilirsiniz.
+* Ses ayrı iletiliyorsa LIVE yayınını videoyu indirmeden dinleyebilirsiniz.
+* Tüm tekrar paylaşımları veya beğenileri kaldırabilir, Favoriler'i temizleyebilirsiniz.
+* Hushfeed artık en az Morphe Manager 2.4.0 veya morphe-desktop 2.0.0 gerektiriyor.
+* İzleme geçmişi kısayolunu kapatınca Profil'e basılı tutarak yeniden hesap değiştirebilirsiniz.
+* Görüntü neredeyse sabitken LIVE ekran kayıtları artık erken kesilmiyor.
+* Telefon yoğunken LIVE ekran kayıtlarında ses artık kesilmiyor veya görüntüden kopmuyor.
+* Sizin İçin akışı kaydırınca önceki videonun sesi çalarken artık donmuyor.
+* Mesaj serilerini gizleme seçeneği, seri düğmelerini ve hatırlatmalarını yeniden gizliyor.
+* Kaydetme işlemi başta yarıda kesilse bile sonraki kayıtlar artık engellenmiyor.
+* Kopyalama sırasında bellek tükenirse kaydetme başarısız oluyor ancak TikTok kapanmıyor.
+* Parolalı proxy aracısı boşluklu sunucu adlarını reddediyor ve IPv6 adreslerini köşeli parantezle gönderiyor.
+* Feature Gate Lab okuma hatalarını günlüğe kaydedip sonraki adımı gösteriyor.
+* Ayarlarda son aramaları silme düğmesine dokunmak kolaylaştı ve ekran okuyucu düğmeyi tanıyor.
+* Gelen kutusundaki arama alanı boşken Temizle düğmesi soluk görünüyor.
+* Bildirim artık LIVE kayıt dosyalarının silindiğini açıkça belirtiyor.
+* TikTok en fazla 720p gösterse bile varsa 1080p sürümünü kaydedebilirsiniz.
+* TikTok'un telefonun kendi kimliklerini tekrar kullanmasını sağlayabilirsiniz.
+* Koyu LIVE panellerinde yazdığınız yorumlar AMOLED teması olmadan da okunabiliyor.
+* Koyu LIVE yorum çubuğundaki kalp ve emoji düğmeleri artık beyaz.
+* Otomatik geçiş artık profilden veya listeden açılan videolarda da çalışıyor.
+* Sıralanan profil veya beğeni videoları yükleme tamamlanınca son sıralarıyla görünüyor.
+* Hikâye çubuğu gizliyken gelen kutusu açılışta artık titremiyor.
+* Biyografide @ sonrasındaki tam ad artık tek bir arama bağlantısına dönüşüyor.
+* Biyografideki @ad araması artık ada bitişik yazılan tarihi de içeriyor.
+* Beğenmeme düğmesiyle engellediğiniz kişinin yorumları artık listeden hemen kayboluyor.
+* Profilden veya Etkinlik'ten açılan videolar, yorum listesi boşken bile yorumları açınca duraklıyor.
+* Arkadaşları gizleme seçenekleri artık yoruma basılı tuttuğunuzda açılan menüde de çalışıyor.
+* Koyu AMOLED temasında yorum ve uzun basma menülerinin kartları ve arka planı siyah.
+* Video hızla kaydedildiğinde tamamlanma bildirimi kaydetme mesajının yerini alıyor.
+* Seçenek açıksa videodan ayrıldığında diğer uygulamalardaki müzik kaldığı yerden devam ediyor.
+* HTTP ve SOCKS5 vekil sunucuları artık kullanıcı adı ve parolayla çalışıyor.
+* Tek bir site açılmadığında çalışan vekil sunucu artık çevrimdışı görünmüyor.
+* Çevrilmiş hız ve çevrimdışı video sınırı ayarları artık iki kez yeniden başlatma istemiyor.
+* Android yeni iş parçacığı vermediğinde TikTok vekil sunucuya yeniden bağlanmayı deniyor.
+* Hushfeed iletişim kutuları arkalarındaki TikTok ekranıyla birlikte kapanıyor.
+* Yazı büyükken akışın üzerindeki paneli kaydırarak alttaki düğmelere erişebilirsin.
+* Hushfeed duraklatıldığında ayarlardaki son aramaların artık silinmiyor.
+* Yorum araçları kendi dilindeki yorumlarda ve yanıtlarda yeniden çalışıyor.
+* README dosyasındaki kurulum yönergeleri artık Hushfeed'in desteklediği TikTok sürümünü gösteriyor.
+* README, 32 bit Morphe Manager ile Hushfeed kurulumunu açıklıyor.
+* Açıklama, TikTok'un yalnızca bazı telefonlarda yenileme hızı istediğini belirtiyor.
+* Seriyi sürdürmek için arkadaşının gelen kutusundaki emojili adını da kullanabilirsin.
+* Şeffaf alt çubuk açıkken video sekmelerin arkasında yeniden görünüyor.
+* Otomatik kaydırma düğmesini gizlediğinde videonun üstündeki etiketi de gizleniyor.
+* Aramadan, profilden veya sohbetten açılan videolarda basılı tutunca hız balonu görünüyor.
 * Tüm uygulama turu, Android'in kod denetimi bitene kadar cihazı ayrılmış tutuyor ve ekranı okumadan önce duraklatılan videonun durulmasını bekliyor. Hiç durmayan bir LIVE kaydırılarak geçiliyor. Emülatörde tur sırasında animasyonları da kapatıyor, böylece hareketli bir avatar halkası ekranın okunmasını engellemiyor.
+* Sürüm betikleri değiştiğinde kayıtlı yama denetimi sonuçları artık eski sayılmıyor.
+* Sürüm süreci yeniden başlatıldığında yarım kalan ilk adım tamamlanıyor.
+* Çevrilen değişiklik listesi aslıyla uyuşmazsa yenilikler İngilizce gösteriliyor.
+* Parmak izi eşleşmezse NearestMethodsReport en yakın üç yöntemi ve farklarını gösteriyor.
+* Yama uygulanırken TikTok'taki dokuz yöntem daha hızlı bulunuyor.
+* TikTok 47.6.3 yamalanırken yöntem araması yaklaşık bir saniye daha kısa sürüyor.
+* TikTok 47.6.3 yamalanırken dört yöntem daha hızlı bulunuyor.
+* Denetim artık okundu bilgisini gizleme seçeneğinin açık olduğunu doğru algılıyor.
+* Yorum testi, beğenmeme düğmesine dokunmadan yorumcuyu engelleme seçeneğini açıyor.
+* Ayar bölümlerinin denetimi liste görünümünü geçici olarak kapatıp önceki seçimini geri yüklüyor.
+* Yorum araçları bir satır önceki yorumu okuyorsa yamalamayı durduruyor.
+* Dört denetim gerekli içeriği bekliyor veya ekrandaki öğelerle daha isabetli etkileşiyor.
+* Otomatik geçiş testi 3 ile 40 saniye arasında süren normal bir video seçiyor.
+* Anahtar kelime filtresi testi 100'den fazla yorumu olan bir video bekliyor.
+* Denetim vurgu rengini, uygulama simgesini ve adını ilgili seçeneklerle yamalanan sürümlerde sınar.
+* Galaxy S22'de TikTok 47.6.3 için 366 denetim geçti, 15'i sonuçsuz kaldı.
+* Değişiklik günlüğü ve sürüm notlarında her madde artık TikTok etiketiyle başlamıyor.
 
 ## 0.80.0 (2026-11-01)
 

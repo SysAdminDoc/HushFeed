@@ -253,12 +253,9 @@ public final class EdgeSwipeLevels {
                     side = Side.NONE;
                     if (enabled()) {
                         side = sideAt(event.getX(), windowWidth(), Settings.SWIPE_LEVELS_STRIP_PERCENT.get());
-                        // On 47.1.4 the comment sheet is drawn into this same window, so a drag
-                        // along its edge reaches here too. Asked once, at the press and only for
-                        // a press inside a strip, so the cost is one lookup per edge touch and a
-                        // gesture never changes its mind midway. A covered feed hands the whole
-                        // drag to TikTok, which scrolls the comments.
-                        if (side != Side.NONE && FeedVisibility.isCommentSheetVisible(activity)) {
+                        // The window callback lives through Search, DMs and other tabs. Decide
+                        // at the press so a screen change never splits a drag between owners.
+                        if (side != Side.NONE && !FeedVisibility.onVideoFeed(activity)) {
                             side = Side.NONE;
                         }
                         if (side != Side.NONE) {

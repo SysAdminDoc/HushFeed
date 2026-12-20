@@ -927,7 +927,8 @@
       "STOP_BENCHMARK_RUNS"
     ],
     "Resume videos after scrolling": [
-      "RESUME_VIDEO_AFTER_SCROLL"
+      "RESUME_VIDEO_AFTER_SCROLL",
+      "DELAY_VIDEO_COVERS"
     ],
     "Sanitize sharing links": [
       "CUSTOM_SHARE_DOMAIN",

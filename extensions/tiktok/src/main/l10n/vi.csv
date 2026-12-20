@@ -3808,3 +3808,5 @@ Show full Activity text,Hiện toàn bộ nội dung trong Hoạt động
 Read long notifications in Activity without opening them.,Đọc thông báo dài trong Hoạt động mà không cần mở từng thông báo.
 Move video buttons to the bottom,Chuyển nút video xuống dưới
 "Put Like, Comments, Save and Share below the caption on the main feed.","Đặt Thích, Bình luận, Lưu và Chia sẻ bên dưới chú thích trên bảng tin chính."
+Delay video covers,Hiện ảnh bìa video muộn hơn
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.,Ngăn ảnh bìa nhấp nháy khi vuốt. Ảnh bìa vẫn hiện nếu video tải chậm.

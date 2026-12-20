@@ -4388,3 +4388,5 @@ Show full Activity text	Vollständigen Text unter Aktivitäten anzeigen
 Read long notifications in Activity without opening them.	Lies lange Benachrichtigungen unter Aktivitäten, ohne sie zu öffnen.
 Move video buttons to the bottom	Videoschaltflächen nach unten verschieben
 Put Like, Comments, Save and Share below the caption on the main feed.	Gefällt mir, Kommentare, Speichern und Teilen stehen im Hauptfeed unter der Beschreibung.
+Delay video covers	Videocover später anzeigen
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Verhindert, dass Videocover beim Wischen kurz aufblitzen. Wenn ein Video länger lädt, siehst du das Cover trotzdem.

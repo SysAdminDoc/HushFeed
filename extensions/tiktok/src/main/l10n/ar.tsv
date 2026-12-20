@@ -4672,3 +4672,5 @@ Show full Activity text	عرض النص الكامل في النشاط
 Read long notifications in Activity without opening them.	اقرأ الإشعارات الطويلة في النشاط دون فتحها.
 Move video buttons to the bottom	نقل أزرار الفيديو إلى الأسفل
 Put Like, Comments, Save and Share below the caption on the main feed.	ضع أزرار الإعجاب والتعليقات والحفظ والمشاركة تحت الوصف في الخلاصة الرئيسية.
+Delay video covers	تأخير ظهور أغلفة الفيديو
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	امنع وميض صور الغلاف عند التمرير. ستظهر إذا استغرق تحميل الفيديو بعض الوقت.

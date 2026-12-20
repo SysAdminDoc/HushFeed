@@ -938,7 +938,8 @@
       "stop_benchmark_runs"
     ],
     "Resume videos after scrolling": [
-      "resume_video_after_scroll"
+      "resume_video_after_scroll",
+      "delay_video_covers"
     ],
     "SIM spoof": [
       "simspoof",
@@ -2162,6 +2163,12 @@
     "default_speed_enabled": {
       "field": "DEFAULT_SPEED_ENABLED",
       "key": "default_speed_enabled",
+      "type": "boolean",
+      "default": false
+    },
+    "delay_video_covers": {
+      "field": "DELAY_VIDEO_COVERS",
+      "key": "delay_video_covers",
       "type": "boolean",
       "default": false
     },

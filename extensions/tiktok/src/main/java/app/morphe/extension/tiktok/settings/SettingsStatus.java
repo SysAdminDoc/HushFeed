@@ -103,6 +103,7 @@ public class SettingsStatus {
     public static boolean originalAudioEnabled = false;
     public static boolean pictureInPictureEnabled = false;
     public static boolean resumeVideoAfterScrollEnabled = false;
+    public static boolean videoCoverDelayEnabled = false;
     public static boolean externalBrowserEnabled = false;
     public static boolean alwaysShowPublishDateEnabled = false;
     public static boolean systemFontEnabled = false;
@@ -617,6 +618,10 @@ public class SettingsStatus {
 
     public static void enableResumeVideoAfterScroll() {
         resumeVideoAfterScrollEnabled = true;
+    }
+
+    public static void enableVideoCoverDelay() {
+        videoCoverDelayEnabled = true;
     }
 
     public static void enableExternalBrowser() {

@@ -4385,3 +4385,5 @@ Show full Activity text	Mostra il testo completo in Attività
 Read long notifications in Activity without opening them.	Leggi le notifiche lunghe in Attività senza aprirle.
 Move video buttons to the bottom	Sposta i pulsanti del video in basso
 Put Like, Comments, Save and Share below the caption on the main feed.	Mostra Mi piace, Commenti, Salva e Condividi sotto la descrizione nel feed principale.
+Delay video covers	Ritarda le copertine dei video
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Evita che le copertine lampeggino mentre scorri. Se il video tarda a caricarsi, vedrai comunque la copertina.

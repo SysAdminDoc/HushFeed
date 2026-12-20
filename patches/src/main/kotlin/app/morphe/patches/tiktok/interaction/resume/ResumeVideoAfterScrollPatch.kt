@@ -5,6 +5,7 @@
 package app.morphe.patches.tiktok.interaction.resume
 
 import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
@@ -107,6 +108,18 @@ val resumeVideoAfterScrollPatch = bytecodePatch(
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableResumeVideoAfterScroll()V",
         )
+
+        val covers = "Lcom/ss/android/ugc/feed/platform/cell/component/cover/VideoCoverComponent"
+        val coverWrites = listOf("$covers;", "${covers}Temp;").mapNotNull { classDefByOrNull(it) }
+            .flatMap { mutableClassDefBy(it).methods }
+            .sumOf { it.watchVideoCovers() }
+        if (coverWrites > 0) {
+            settingsStatus.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableVideoCoverDelay()V",
+            )
+        }
 
         continueGate.addInstructionsWithLabels(
             0,

@@ -4385,3 +4385,5 @@ Show full Activity text	Fəaliyyətdə tam mətni göstər
 Read long notifications in Activity without opening them.	Fəaliyyətdə uzun bildirişləri açmadan oxu.
 Move video buttons to the bottom	Video düymələrini aşağı köçür
 Put Like, Comments, Save and Share below the caption on the main feed.	Əsas lentdə Bəyən, Şərhlər, Yadda saxla və Paylaş düymələrini təsvirin altında göstər.
+Delay video covers	Video üzlüklərini gec göstər
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Sürüşdürərkən üzlük şəkilləri yanıb-sönməsin. Video gec yüklənərsə, üzlük yenə görünəcək.

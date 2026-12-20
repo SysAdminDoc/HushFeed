@@ -39,6 +39,7 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
     /** Whether this page has anything on it. The row into it asks the same question. */
     public static boolean isAvailable() {
         return SettingsStatus.playbackQualityEnabled || SettingsStatus.sdrPlaybackEnabled
+                || SettingsStatus.videoCoverDelayEnabled
                 || SettingsStatus.h264PlaybackEnabled || SettingsStatus.playbackSpeedEnabled
                 || SettingsStatus.autoAdvanceEnabled || SettingsStatus.videoFitEnabled
                 || SettingsStatus.fullScreenHoldEnabled || SettingsStatus.fullScreenNextVideosEnabled
@@ -364,6 +365,11 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "Continue supported videos from where you stopped when you scroll back to them.",
                     Settings.RESUME_VIDEO_AFTER_SCROLL
             ));
+        }
+        if (SettingsStatus.videoCoverDelayEnabled) {
+            addPreference(new TogglePreference(context, "Delay video covers",
+                    "Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.",
+                    Settings.DELAY_VIDEO_COVERS));
         }
         // How the player itself behaves: the bar, the frame, the sound and what happens when you
         // leave. The bar rows were on App and the frame rows under Quality, which they aren't.

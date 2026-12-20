@@ -1399,6 +1399,7 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting LIVE_WINDOW_LINE = new BooleanSetting(
             "live_window_line", FALSE, false, Setting.parent(PICTURE_IN_PICTURE));
+    public static final BooleanSetting DELAY_VIDEO_COVERS = new BooleanSetting("delay_video_covers", FALSE);
     public static final BooleanSetting RESUME_VIDEO_AFTER_SCROLL = new BooleanSetting(
             "resume_video_after_scroll",
             TRUE,

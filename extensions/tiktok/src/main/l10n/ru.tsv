@@ -4598,3 +4598,5 @@ Show full Activity text	Показывать весь текст в раздел
 Read long notifications in Activity without opening them.	Читайте длинные уведомления в разделе «Активность», не открывая их.
 Move video buttons to the bottom	Перенести кнопки видео вниз
 Put Like, Comments, Save and Share below the caption on the main feed.	Показывать лайки, комментарии, сохранение и отправку под описанием в основной ленте.
+Delay video covers	Показывать обложки видео с задержкой
+Stop cover images from flashing as you swipe. They still appear if a video takes a while to load.	Обложки не будут мелькать при пролистывании. Если видео загружается долго, обложка всё же появится.

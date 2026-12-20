@@ -69,6 +69,16 @@ import java.util.WeakHashMap;
  * sits underneath it.
  */
 public final class CommentTools {
+    /** Only the count on a single View replies request. TikTok still handles the cursor and the response. */
+    public static int replyPageSize(int original) {
+        if (original <= 0) return original;
+        switch (Settings.COMMENT_REPLY_PAGE_SIZE.get()) {
+            case "20": return 20;
+            case "50": return 50;
+            default: return original;
+        }
+    }
+
     /** The optional suggested-search banner, not Hushfeed's loaded-comment search box. */
     public static boolean shouldHideCommentSearchSuggestions() {
         HookStatus.bound("comment search suggestions", "comment_top banner factory");

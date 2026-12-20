@@ -2472,6 +2472,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting HIDE_COMMENT_POLLS = new BooleanSetting("hide_comment_polls", FALSE);
     /** Drops the reply TikTok opens under a comment before View replies is tapped (#193). */
     public static final BooleanSetting HIDE_COMMENT_REPLY_PREVIEWS = new BooleanSetting("hide_comment_reply_previews", FALSE);
+    /** The requested page size for View replies, or TikTok's own count. */
+    public static final StringSetting COMMENT_REPLY_PAGE_SIZE = new StringSetting("comment_reply_page_size", "off");
     /** Answers no survey from TikTok's comment survey config, so a comment list carries none. */
     public static final BooleanSetting HIDE_COMMENT_SURVEYS = new BooleanSetting("hide_comment_surveys", FALSE);
     /** Keeps the "Comment refined by AI" box with Post to feed from showing under your comments (#673). */

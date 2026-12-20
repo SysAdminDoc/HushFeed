@@ -173,6 +173,9 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "at full height wins while it's on."));
         }
         if (SettingsStatus.commentToolsEnabled) {
+            addPreference(new ChoicePreference(context, "Replies per tap", Settings.COMMENT_REPLY_PAGE_SIZE,
+                    new String[]{"TikTok default", "20", "50"}, new String[]{"off", "20", "50"})
+                    .withNote("TikTok may show fewer replies."));
             addPreference(new TogglePreference(
                     context,
                     "Easier comment likes",

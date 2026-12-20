@@ -139,7 +139,7 @@ public class ChangedSettingsReportTest {
 
         assertEquals(new TreeSet<>(List.of(
                 "accent_pick", "animated_text", "app_lock_timeout", "bottom_bar_height", "bottom_navigation_tabs", "bottom_shortcut_tab", "burn_in_guard", "caption_background",
-                "caption_clear_display_spot",
+                "caption_clear_display_spot", "comment_reply_page_size",
                 "caption_font_weight", "comment_sheet_height", "count_reset", "daily_comment_limit", "daily_follow_limit", "daily_like_limit", "default_speed",
                 "hourly_comment_limit", "hourly_follow_limit", "hourly_like_limit", "double_tap_action", "double_tap_bottom_left_action",
                 "double_tap_bottom_right_action", "double_tap_profile", "double_tap_when", "double_tap_top_left_action", "double_tap_top_right_action",

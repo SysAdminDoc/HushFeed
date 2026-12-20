@@ -204,6 +204,7 @@
       "hide_spam_comments",
       "hide_comment_polls",
       "hide_comment_reply_previews",
+      "comment_reply_page_size",
       "hide_comment_surveys",
       "hide_comment_to_post_prompt",
       "hide_comment_box_buttons",
@@ -1869,6 +1870,12 @@
       "key": "comment_links",
       "type": "boolean",
       "default": false
+    },
+    "comment_reply_page_size": {
+      "field": "COMMENT_REPLY_PAGE_SIZE",
+      "key": "comment_reply_page_size",
+      "type": "string",
+      "default": "off"
     },
     "comment_search": {
       "field": "COMMENT_SEARCH",

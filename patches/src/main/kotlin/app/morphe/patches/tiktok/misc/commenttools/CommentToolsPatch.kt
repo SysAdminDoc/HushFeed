@@ -289,6 +289,11 @@ val commentToolsPatch = bytecodePatch(
             },
             { CommentSearchHeaderFactoryFingerprint.method.resolveCommentSearchSuggestions() },
             {
+                val api = classDefByOrNull(COMMENT_REPLY_API)
+                    ?: throw PatchException("Comment tools: missing reply API")
+                CommentReplyPageFingerprint.method.resolveReplyPageSize(api)
+            },
+            {
                 val gate = commentSuggestionGate { classDefByOrNull(it) }
                 mutableClassDefBy(gate.definingClass).findMutableMethodOf(gate).resolveCommentSuggestionGate()
             },

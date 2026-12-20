@@ -149,6 +149,21 @@ public final class LiveUnseenRoomBar {
     /** Rooms the log said where their host came from, or that none was found, once each. */
     private static final Set<String> HOST_NOTED = new HashSet<>();
 
+    /** Just the display data for this visit. Don't retain the notice or add it to the host history. */
+    private static InboxHost inboxHost;
+
+    private static final class InboxHost {
+        final String room;
+        final String owner;
+        final Host host;
+
+        InboxHost(String room, String owner, Host host) {
+            this.room = room;
+            this.owner = owner;
+            this.host = host;
+        }
+    }
+
     /**
      * The room's host as the bar and its card show them; 0 followers when the room doesn't say,
      * and no bio when it holds none.
@@ -385,9 +400,52 @@ public final class LiveUnseenRoomBar {
             found = known(key, ownerId);
             source[0] = "the host shown for it before";
         }
+        if (found == null) {
+            Host inbox = inboxHost(key, ownerId);
+            if (inbox != null) return inbox;
+        }
         noteSource(key, found, source[0]);
         if (found != null) know(key, ownerId, found);
         return found;
+    }
+
+    /**
+     * The Inbox copies the room and owner IDs into the enter config, but leaves the name on
+     * the tapped notice's profile user (#744). A recycled row must agree with both IDs.
+     */
+    static void noteInboxHost(String room, Object config, Object notice) {
+        if (room == null || notice == null) return;
+        Object user = Reflect.readField(notice, "user");
+        if (!room.equals(idText(Reflect.readField(user, "roomId")))) return;
+        String owner = idText(Reflect.readField(user, "uid"));
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        if (owner == null || !owner.equals(idText(Reflect.readField(rooms, "userId")))) return;
+        Object info = Reflect.readField(notice, "roomInfo");
+        if (info != null) {
+            String id = idText(LiveRecordChip.roomKey(info));
+            String host = ownerIdOf(info);
+            if ((id != null && !room.equals(id)) || (host != null && !owner.equals(host))) return;
+        }
+        String handle = Reflect.string(user, "getUniqueId", "uniqueId");
+        String name = Reflect.firstNonBlank(Reflect.string(user, "getNickname", "nickname"), handle);
+        if (name == null) return;
+        Object avatar = Reflect.property(user, "getAvatarThumb", "avatarThumb");
+        Object urls = Reflect.property(avatar, "getUrlList", "urlList");
+        String picture = secure(urls instanceof List ? (List<?>) urls : null);
+        Object count = Reflect.property(user, "getFollowerCount", "followerCount");
+        long followers = count instanceof Number ? ((Number) count).longValue() : 0;
+        String bio = Reflect.string(user, "getSignature", "signature");
+        inboxHost = new InboxHost(room, owner, new Host(name, handle, picture, followers, bio));
+    }
+
+    static void forgetInboxHost(String room) {
+        if (room == null || (inboxHost != null && inboxHost.room.equals(room))) inboxHost = null;
+    }
+
+    private static Host inboxHost(String room, String owner) {
+        InboxHost inbox = inboxHost;
+        return inbox != null && inbox.room.equals(room) && (owner == null || inbox.owner.equals(owner))
+                && LiveUnseen.unbuilt(room) ? inbox.host : null;
     }
 
     /** The host's ID as {@code room} has it: its owner's, else the room's own owner_user_id. */
@@ -620,7 +678,10 @@ public final class LiveUnseenRoomBar {
      * for the menu's Copy username and Share (#554). Null when the bar has none.
      */
     public static String knownUsername(Object room) {
-        Host host = known(LiveRecordChip.roomKey(room), ownerIdOf(room));
+        String key = LiveRecordChip.roomKey(room);
+        String ownerId = ownerIdOf(room);
+        Host host = known(key, ownerId);
+        if (host == null) host = inboxHost(key, ownerId);
         return host == null || host.handle == null || host.handle.trim().isEmpty() ? null : host.handle;
     }
 
@@ -963,6 +1024,7 @@ public final class LiveUnseenRoomBar {
     }
 
     static void resetForTests() {
+        forgetInboxHost(null);
         remove();
         pausedOn = new WeakReference<>(null);
         noImageView = false;

@@ -37,12 +37,11 @@ import org.junit.Test
 
 /**
  * A LIVE opened from the Inbox's LIVE row with Watch LIVEs unseen on (#620), held to each declared
- * build: the Inbox's open is found once, and the extension gets the enter config and the handover
- * switch right after the open's first read of it, the read its handover hangs on, and hands the
- * switch back into the same register before the open branches on it.
+ * build: the extension receives the enter config, the handover flag and the tapped notice (#744).
+ * It returns the flag to the same register before the open branches on it.
  */
 class InboxLiveHandoverTest {
-    private val hook = "$LIVE_UNSEEN_INBOX_EXTENSION->handover(Ljava/lang/Object;I)I"
+    private val hook = "$LIVE_UNSEEN_INBOX_EXTENSION->handover(Ljava/lang/Object;ILjava/lang/Object;)I"
 
     @Test
     fun `each declared build has one Inbox LIVE open whose handover hangs on its first switch read`() {
@@ -76,7 +75,7 @@ class InboxLiveHandoverTest {
     }
 
     @Test
-    fun `the switch goes through the extension with the config right after the read`() {
+    fun `the hidden room also receives the Inbox notice that names its host`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val stock = onlyInboxOpen(apk, version)
@@ -90,7 +89,13 @@ class InboxLiveHandoverTest {
             assertEquals(Opcode.INVOKE_STATIC, call.opcode)
             call as FiveRegisterInstruction
             assertEquals(listOf(plan.config, plan.flag), listOf(call.registerC, call.registerD))
-            assertEquals(2, call.registerCount)
+            // The config holds the IDs but not the host name. The tapped notice is p1.
+            val notice = stock.implementation!!.registerCount - 7 + 1
+            val copied = stock.implementation!!.instructions.take(plan.index).single {
+                it.opcode == Opcode.MOVE_OBJECT_FROM16 && (it as TwoRegisterInstruction).registerB == notice
+            } as TwoRegisterInstruction
+            assertEquals(3, call.registerCount)
+            assertEquals("$version: the notice whose user was tapped", copied.registerA, call.registerE)
             val result = code[plan.index + 2]
             assertEquals(Opcode.MOVE_RESULT, result.opcode)
             assertEquals(plan.flag, (result as OneRegisterInstruction).registerA)
@@ -127,13 +132,23 @@ class InboxLiveHandoverTest {
         assertTrue(assertThrows(PatchException::class.java) { planInboxHandover(overwritten) }.message!!
             .contains("writes something else over its config"))
 
+        val lostNotice = inboxOpen(
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 9, 11),
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 3, 13),
+            switchRead(flag = 9, from = 0),
+            ImmutableInstruction10x(Opcode.RETURN_VOID),
+        )
+        assertTrue(assertThrows(PatchException::class.java) { planInboxHandover(lostNotice) }.message!!
+            .contains("writes something else over its notice"))
+
         val fine = inboxOpen(
+            ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 9, 11),
             ImmutableInstruction22x(Opcode.MOVE_OBJECT_FROM16, 3, 13),
             switchRead(flag = 2, from = 0),
             ImmutableInstruction10x(Opcode.RETURN_VOID),
         )
         val plan = planInboxHandover(fine)
-        assertEquals(listOf(1, 2, 3), listOf(plan.index, plan.flag, plan.config))
+        assertEquals(listOf(2, 2, 3, 9), listOf(plan.index, plan.flag, plan.config, plan.notice))
     }
 
     /** A stand-in open of the real shape: 17 registers, the last 7 its parameters (p3 is v13). */

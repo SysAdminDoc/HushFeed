@@ -215,15 +215,16 @@ public final class LiveUnseen {
      * The room on {@code page} left, for any reason but an enter Ghost mode held. When the eye was
      * tapped there and its enter went out, the visit is over and the room is hidden from again
      * the next time it opens (#491). A room the eye was tapped in that hasn't been entered yet
-     * keeps its reveal for that next time. An unreadable page changes nothing.
+     * keeps its reveal for that next time. An unreadable page drops only the Inbox display data.
      */
     static void endVisit(Object page) {
         String room;
         try {
             room = LiveRecordChip.roomKey(LiveRecordChip.roomOf(page));
         } catch (Throwable unreadable) {
-            return;
+            room = null;
         }
+        LiveUnseenRoomBar.forgetInboxHost(room);
         if (room == null) return;
         BUILT.remove(room);
         if (ENTERED.remove(room)) REVEALED.remove(room);
@@ -417,6 +418,7 @@ public final class LiveUnseen {
 
     static void resetForTests() {
         reentry = LiveUnseen::enterAgain;
+        LiveUnseenRoomBar.resetForTests();
         REVEALED.clear();
         ENTERED.clear();
         BUILT.clear();

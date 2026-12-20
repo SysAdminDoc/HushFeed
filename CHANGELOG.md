@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hiding call buttons in a chat works with TikTok 48.3.2's new title bar and leaves Starred in place.
 * You can now pick who to unfollow after checking who follows you back. Everyone starts unchecked. A retry only includes people you picked.
 * In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.
 * Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.

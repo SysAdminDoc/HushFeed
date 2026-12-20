@@ -110,14 +110,21 @@ class ChatDeclutterAnchorsTest {
     }
 
     @Test
-    fun `the title bar stores exactly two call buttons on every build and each is handed over before its store`() {
+    fun `the title bar stores exactly two call buttons in its holder and the starred button stays untouched`() {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val classDef = classesOf(apk, setOf(TITLE_BAR))[TITLE_BAR] ?: error("$version: no title bar")
             val taken = classDef.methods.filter { ChatTitleBarRightBindFingerprint.takes(it, classDef) }
             assertEquals("$version: title bar binds matched", 1, taken.size)
 
-            val bind = MutableMethod(taken.single())
+            val title = MutableMethod(taken.single())
+            // The title itself stores only Starred. It is not a call button.
+            assertEquals(1, title.callButtonStores().size)
+            val constructor = title.callButtonConstructor()
+            val holder = classesOf(apk, setOf(constructor.definingClass)).getValue(constructor.definingClass)
+            assertEquals(2, holder.fields.count { it.type == TUX })
+            assertEquals(2, holder.fields.count { it.type.endsWith("/FeatureResult;") })
+            val bind = MutableMethod(holder.methods.single { it.toString() == constructor.toString() })
             val before = bind.implementation!!.instructions.toList()
             val stores = bind.callButtonStores()
             assertEquals("$version: call button stores", EXPECTED_CALL_BUTTONS, stores.size)

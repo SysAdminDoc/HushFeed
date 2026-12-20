@@ -6,6 +6,7 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.Fingerprint
@@ -276,7 +277,14 @@ val inboxFilterPatch = bytecodePatch(
             "invoke-static {}, " +
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableChatDeclutter()V",
         )
-        ChatTitleBarRightBindFingerprint.method.hideCallButtonsAtBind()
+        val titleBar = ChatTitleBarRightBindFingerprint.method
+        val constructor = titleBar.callButtonConstructor()
+        val holder = mutableClassDefBy(constructor.definingClass)
+        val callButtons = holder.methods.singleOrNull {
+            it.name == constructor.name && it.parameterTypes.map(CharSequence::toString) ==
+                constructor.parameterTypes.map(CharSequence::toString)
+        } ?: throw PatchException("Hide inbox items: the chat call button constructor moved.")
+        callButtons.hideCallButtonsAtBind()
         ChatStickerBannerEnabledFingerprint.method.hideInboxWidget("shouldShowChatStickerBanner")
         gestures.skipChatGestures(gestureRegister)
         // TikTok's own notes among a chat's messages, and the shortcuts above its message box (#681).

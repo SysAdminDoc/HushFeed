@@ -1839,6 +1839,7 @@ Move left,Move left
 Move right,Move right
 "Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this.","Move to the next video when the current one ends. Pauses, open dialogs and screen-time holds stop it. Restart TikTok to apply this."
 Move up,Move up
+Move video buttons to the bottom,Move video buttons to the bottom
 "Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids.","Moves Animated text's colors along the counts under a video's buttons, and along the view counts on profile grids."
 Moves Animated text's colors along the counts under a video's buttons.,Moves Animated text's colors along the counts under a video's buttons.
 Moves Animated text's colors along the text of comments too.,Moves Animated text's colors along the text of comments too.
@@ -2308,6 +2309,7 @@ Pulling down at the top of For You no longer reloads it.,Pulling down at the top
 Purple,Purple
 Put %1$s in %2$s first.,Put %1$s in %2$s first.
 "Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it.","Put Hushfeed's notices, like a finished save or a block's Undo, just under the status bar instead of above the tab bar. Swipe a notice left or right to close it."
+"Put Like, Comments, Save and Share below the caption on the main feed.","Put Like, Comments, Save and Share below the caption on the main feed."
 Put back the settings saved before the last restore or reset.,Put back the settings saved before the last restore or reset.
 Put every setting back to its default straight away. Your current settings are kept for Undo.,Put every setting back to its default straight away. Your current settings are kept for Undo.
 Put the comment search away,Put the comment search away

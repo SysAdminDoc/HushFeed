@@ -669,6 +669,7 @@
       "burn_in_guard_level",
       "hide_share_guide",
       "hide_rail_follow",
+      "bottom_video_actions",
       "hide_rail_like",
       "hide_rail_comments",
       "hide_rail_favourite",
@@ -1709,6 +1710,12 @@
       "key": "bottom_tab_name_shop",
       "type": "string",
       "default": ""
+    },
+    "bottom_video_actions": {
+      "field": "BOTTOM_VIDEO_ACTIONS",
+      "key": "bottom_video_actions",
+      "type": "boolean",
+      "default": false
     },
     "bundle_activity_likes": {
       "field": "BUNDLE_ACTIVITY_LIKES",

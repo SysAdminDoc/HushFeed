@@ -798,7 +798,9 @@ public final class VideoOverlayHider {
             boolean detailBackButton = detailSearchBox && Settings.HIDE_OPENED_VIDEO_BACK.get();
             boolean[] rail = TRAVERSAL.rail;
             updateRailButtonsWanted(rail);
-            boolean anyRail = counts;
+            boolean bottomActions = !detailPager && !actionBar && !carry && !HushfeedPause.isPaused()
+                    && Settings.BOTTOM_VIDEO_ACTIONS.get();
+            boolean anyRail = counts || bottomActions || BottomVideoActions.active();
             for (boolean one : rail) {
                 anyRail |= one;
             }
@@ -984,6 +986,22 @@ public final class VideoOverlayHider {
                     VideoUnderGestureBar.FEED.apply(activity, bottomTabs,
                             seeThroughBar && (FeedVisibility.isOnFeed(activity) || pageUnder));
                     VideoUnderGestureBar.OPENED.apply(activity, openedBar, openedBar != null);
+                    if (bottomActions || BottomVideoActions.active()) {
+                        Map<android.widget.FrameLayout, List<View>> actions = new HashMap<>();
+                        int slotId = bottomActions ? identifier(activity, activity.getPackageName(), RAIL_SLOT_ID) : 0;
+                        if (slotId != 0) {
+                            for (int i = 1; i < rail.length; i++) {
+                                if (i == RAIL_MUSIC_INDEX || rail[i]) continue;
+                                for (View button : selectedViews(found, TRAVERSAL.selected, RAIL_TARGET_START + i)) {
+                                    View cell = cellOf(button, cellId);
+                                    if (cell instanceof android.widget.FrameLayout frame) {
+                                        BottomVideoActions.collect(actions, frame, button, slotId, RAIL_SLOT_DEPTH);
+                                    }
+                                }
+                            }
+                        }
+                        BottomVideoActions.arrange(root, actions, bottomTabs, pillLift, roomAbove);
+                    }
                     // Before the guard, so it measures the caption where this pass leaves it.
                     liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                             roomAbove, raise);
@@ -1912,10 +1930,12 @@ public final class VideoOverlayHider {
                 }
             }
         }
-        if (room > 0 || raise > 0) {
+        if (room > 0 || raise > 0 || BottomVideoActions.active()) {
             for (View layer : roomLayers) {
+                int buttons = BottomVideoActions.active() ? BottomVideoActions.space(cellOf(layer, cellId)) : 0;
+                if (buttons == 0 && room == 0 && raise == 0) continue;
                 Float gained = lifts.get(layer);
-                lifts.put(layer, Math.max(gained == null ? 0f : gained, room) + raise);
+                lifts.put(layer, Math.max(gained == null ? 0f : gained, room) + raise + buttons);
             }
         }
         for (Map.Entry<View, Float> share : pillShares.entrySet()) {

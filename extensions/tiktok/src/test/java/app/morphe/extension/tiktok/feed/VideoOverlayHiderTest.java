@@ -306,6 +306,166 @@ public class VideoOverlayHiderTest {
         }
     }
 
+    @Test public void bottomActionsKeepTheNativeButtonsAndLeaveTheAvatarAlone() {
+        String[] ids = {"view_rootview", "48.3.2:n1g", "48.3.2:gl_", "48.3.2:jwh", "48.3.2:hxa",
+                "48.3.2:gev", "48.3.2:jv0", "48.3.2:xxq", "widget_container"};
+        int base = 0x7f0a0630;
+        for (int i = 0; i < ids.length; i++) VideoOverlayHider.resolveForTests(ids[i], base + i);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout cell = new FrameLayout(activity);
+            cell.setId(base);
+            FrameLayout layer = new FrameLayout(activity);
+            layer.setId(base + 8);
+            cell.addView(layer);
+            LinearLayout column = new LinearLayout(activity);
+            column.setId(base + 1);
+            column.setOrientation(LinearLayout.VERTICAL);
+            layer.addView(column, new FrameLayout.LayoutParams(60, 300, android.view.Gravity.END | android.view.Gravity.BOTTOM));
+            View[] buttons = new View[5];
+            int[] taps = {0};
+            for (int i = 0; i < 5; i++) {
+                FrameLayout slot = new FrameLayout(activity);
+                slot.setId(base + 2);
+                View button = buttons[i] = new View(activity);
+                button.setId(base + 3 + i);
+                button.setOnClickListener(v -> taps[0]++);
+                slot.addView(button, new FrameLayout.LayoutParams(60, 60));
+                column.addView(slot, new LinearLayout.LayoutParams(60, 60));
+            }
+            activity.setContentView(cell);
+            sizeCell(cell);
+            assertFalse(Settings.BOTTOM_VIDEO_ACTIONS.get());
+            Settings.BOTTOM_VIDEO_ACTIONS.save(true);
+            VideoOverlayHider.applyTo(activity);
+            sizeCell(cell);
+            VideoOverlayHider.applyTo(activity);
+            sizeCell(cell);
+            int[] xy = new int[2];
+            int previous = -1;
+            int y = -1;
+            for (int i = 1; i < 5; i++) {
+                buttons[i].getLocationInWindow(xy);
+                assertTrue("separate horizontal tap targets", xy[0] >= previous + 60 || previous == -1);
+                assertEquals("one row", i == 1 ? xy[1] : y, xy[1]);
+                previous = xy[0];
+                y = xy[1];
+            }
+            assertSame(column, buttons[0].getParent().getParent());
+            assertTrue("caption layer has room above the controls", layer.getTranslationY() <= -60);
+            buttons[2].getLocationInWindow(xy);
+            int[] origin = new int[2];
+            cell.getLocationInWindow(origin);
+            assertTrue(xy[1] - origin[1] >= 640 && xy[1] - origin[1] <= 740);
+            for (int action : new int[]{0, 1}) {
+                android.view.MotionEvent touch = android.view.MotionEvent.obtain(1, 2, action,
+                        xy[0] - origin[0] + 20, xy[1] - origin[1] + 20, 0);
+                cell.dispatchTouchEvent(touch);
+                touch.recycle();
+            }
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals("native tap", 1, taps[0]);
+            Settings.HIDE_RAIL_COMMENTS.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.GONE, buttons[2].getVisibility());
+            Settings.BOTTOM_VIDEO_ACTIONS.save(false);
+            Settings.HIDE_RAIL_COMMENTS.save(false);
+            VideoOverlayHider.applyTo(activity);
+            sizeCell(cell);
+            assertEquals(1, cell.getChildCount());
+            assertEquals(5, column.getChildCount());
+            for (int i = 0; i < 5; i++) assertSame(column.getChildAt(i), buttons[i].getParent());
+            assertEquals(0f, layer.getTranslationY(), 0f);
+        } finally {
+            Settings.BOTTOM_VIDEO_ACTIONS.resetToDefault();
+            Settings.HIDE_RAIL_COMMENTS.resetToDefault();
+            for (String name : ids) VideoOverlayHider.resolveForTests(name, 0);
+        }
+    }
+
+    @Test public void aNewLikeButtonReplacesThePreviousBindingInTheSameCell() {
+        FrameLayout cell = new FrameLayout(RuntimeEnvironment.getApplication());
+        LinearLayout column = new LinearLayout(cell.getContext());
+        cell.addView(column);
+        java.util.Map<FrameLayout, java.util.List<View>> slots = new java.util.HashMap<>();
+        View[] likes = new View[2];
+        for (int i = 0; i < 2; i++) {
+            column.removeAllViews();
+            if (i > 0) assertEquals(0, column.getChildCount());
+            FrameLayout slot = new FrameLayout(cell.getContext());
+            slot.setId(62);
+            column.addView(slot);
+            likes[i] = new View(cell.getContext());
+            likes[i].setId(63);
+            slot.addView(likes[i]);
+            slots.clear();
+            BottomVideoActions.collect(slots, cell, likes[i], 62, 3);
+            if (i > 0) BottomVideoActions.collect(slots, cell, likes[0], 62, 3);
+            BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        }
+        assertEquals(1, ((android.view.ViewGroup) likes[1].getParent().getParent()).getChildCount());
+        slots.clear();
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        assertEquals(1, column.getChildCount());
+        assertSame(column, likes[1].getParent().getParent());
+    }
+
+    @Test public void aReplacementInANewColumnWinsWhileTheOldColumnIsStillAttached() {
+        FrameLayout cell = new FrameLayout(RuntimeEnvironment.getApplication());
+        LinearLayout old = new LinearLayout(cell.getContext());
+        LinearLayout fresh = new LinearLayout(cell.getContext());
+        cell.addView(old);
+        cell.addView(fresh);
+        java.util.Map<FrameLayout, java.util.List<View>> slots = new java.util.HashMap<>();
+        for (LinearLayout column : new LinearLayout[]{old, fresh}) {
+            FrameLayout slot = new FrameLayout(cell.getContext());
+            slot.setId(92);
+            column.addView(slot);
+            View like = new View(cell.getContext());
+            like.setId(93);
+            slot.addView(like);
+            slots.clear();
+            BottomVideoActions.collect(slots, cell, like, 92, 3);
+            BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        }
+        assertEquals(0, old.getChildCount());
+        slots.clear();
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        assertEquals(1, fresh.getChildCount());
+    }
+
+    @Test public void rebuiltFeedCellDropsItsDetachedRow() {
+        FrameLayout cell = new FrameLayout(RuntimeEnvironment.getApplication());
+        LinearLayout parent = new LinearLayout(cell.getContext());
+        cell.addView(parent);
+        View before = new View(cell.getContext());
+        parent.addView(before);
+        java.util.Map<FrameLayout, java.util.List<View>> slots = new java.util.HashMap<>();
+        slots.put(cell, java.util.Collections.singletonList(before));
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        View oldRow = (View) before.getParent();
+        cell.removeAllViews();
+        cell.addView(parent);
+        View after = new View(cell.getContext());
+        parent.addView(after);
+        slots.put(cell, java.util.Collections.singletonList(after));
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        assertNotSame(parent, after.getParent());
+        assertNotSame(oldRow, after.getParent());
+        assertSame(cell, after.getParent().getParent());
+        slots.clear();
+        BottomVideoActions.arrange(cell, slots, null, 0, 0);
+        assertEquals(1, parent.getChildCount());
+        assertSame(after, parent.getChildAt(0));
+    }
+
+    private static void sizeCell(View cell) {
+        cell.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(800, View.MeasureSpec.EXACTLY));
+        cell.layout(0, 0, 400, 800);
+    }
+
     @Test
     public void theChosenButtonSizeGrowsTheGlyphAndSurvivesTikToksOwnAnimation() {
         // The rail on the S22 is a column of 180 by 169 slots with a 126 px icon frame and the

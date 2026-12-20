@@ -150,6 +150,9 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the whole column on the right, from the avatar down to the music disc.",
                     Settings.HIDE_FEED_ACTION_BAR
             ));
+            addPreference(new TogglePreference(context, "Move video buttons to the bottom",
+                    "Put Like, Comments, Save and Share below the caption on the main feed.",
+                    Settings.BOTTOM_VIDEO_ACTIONS));
             // Two choices, not four. The right column has no room between its slots, so a
             // glyph grown by more than a quarter lands on the count under it or the button
             // above it (S22, 2026-09-17); 1.5x and 2x were offered before that was measured.

@@ -1119,6 +1119,7 @@ Give the three-dot menu a solid black background.,Give the three-dot menu a soli
 "Gives each video on profile grids rounded corners, on your own profile and on Liked and Favorites too.","Gives each video on profile grids rounded corners, on your own profile and on Liked and Favorites too."
 Glass Stories button on Following,Glass Stories button on Following
 Glass bar motion,Glass bar motion
+Glass feed tabs,Glass feed tabs
 Glass lens on the current tab,Glass lens on the current tab
 Glass opacity,Glass opacity
 Glass sheets and menus,Glass sheets and menus
@@ -2798,6 +2799,7 @@ Show failures on screen,Show failures on screen
 Show follow status,Show follow status
 Show full Activity text,Show full Activity text
 Show gates,Show gates
+"Show glass behind Following, For You and the other tabs at the top of the feed.","Show glass behind Following, For You and the other tabs at the top of the feed."
 Show how long a LIVE has been on,Show how long a LIVE has been on
 Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.,Show how long each video runs under its view count on profile grids. Photo posts and videos TikTok sent no length for show none.
 Show how many videos a profile has,Show how many videos a profile has

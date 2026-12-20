@@ -108,6 +108,37 @@ public class GlassVideoBlurTest {
         Settings.GLASS_VIDEO_BLUR.save(false);
     }
 
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void inboxContentUnderTheBarCanBlurWithoutAPlayerSurface() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            View bar = bar(controller.get());
+            FrameLayout root = (FrameLayout) bar.getParent();
+            View page = new View(controller.get());
+            page.setBackgroundColor(Color.BLUE);
+            root.addView(page, 0);
+            page.layout(0, 0, WIDTH, 2400);
+            Settings.GLASS_VIDEO_BLUR.save(true);
+            Settings.PAGES_UNDER_BOTTOM_BAR.save(true);
+            GlassVideoBlur.finder = view -> null;
+            SeeThroughBottomBar.setBackgroundClear(bar, true, true, true, false, true);
+            SeeThroughBottomBar.GlassBackground glass = (SeeThroughBottomBar.GlassBackground) bar.getBackground();
+            glass.setBounds(0, 0, WIDTH, HEIGHT);
+            Canvas canvas = new Canvas(Bitmap.createBitmap(WIDTH, HEIGHT, Bitmap.Config.ARGB_8888)) {
+                @Override public boolean isHardwareAccelerated() { return true; }
+                @Override public void drawRenderNode(android.graphics.RenderNode node) {}
+            };
+            Rect pill = new Rect(0, 0, WIDTH, HEIGHT);
+            glass.blur.drawBehind(canvas, bar, pill, 60f);
+            assertFalse(glass.blur.hasFrame());
+            assertNotNull("ordinary Android page views can supply the backdrop", glass.blur.drawnBackdrop());
+            Settings.GLASS_VIDEO_BLUR.save(false);
+            glass.blur.drawBehind(canvas, bar, pill, 60f);
+            assertNull(glass.blur.drawnBackdrop());
+        } finally {
+            Settings.PAGES_UNDER_BOTTOM_BAR.resetToDefault();
+        }
+    }
+
     @Test
     public void theSwitchSitsUnderLiquidGlassAndStartsOff() {
         assertEquals("glass_video_blur", Settings.GLASS_VIDEO_BLUR.key);

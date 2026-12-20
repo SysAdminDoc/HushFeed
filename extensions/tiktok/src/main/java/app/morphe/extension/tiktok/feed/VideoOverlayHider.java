@@ -828,7 +828,7 @@ public final class VideoOverlayHider {
             // until TikTok's own background is back. An opened video over the feed keeps it as is.
             storiesGlassNow = StoriesPillGlass.wanted();
             if (caption || music || actionBar || surveys || tabStrip || carry || detailCommentBar || anchor
-                    || skylight || storiesGlassNow || StoriesPillGlass.holdsAny()
+                    || skylight || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
                     || clearControls || detailSearchBox
                     || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled()
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
@@ -2988,6 +2988,9 @@ public final class VideoOverlayHider {
                         // feed, so it fades with the tabs; it was only ever hidden (#84). The
                         // invisible controls take them to 0 as well: the button stays findable.
                         if (target == FOLLOWING_STORY_TARGET) StoriesPillGlass.apply(view, storiesGlassNow);
+                        if (target == TAB_STRIP_TARGET) {
+                            StoriesPillGlass.apply(view, !detailPager && Settings.GLASS_FEED_TABS.get(), Settings.GLASS_FEED_TABS);
+                        }
                         setFaded(view, wanted ? 100 : ghostNow ? 0 : Math.max(NAVIGATION_FADE_FLOOR, fadeLevel));
                         // The bottom bar goes INVISIBLE, never GONE (#456). Taken on a cold start
                         // before its first layout, a gone bar never lays out its tabs, and TikTok

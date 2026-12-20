@@ -628,6 +628,7 @@
       "hide_may_know_tag",
       "hide_pause_icon",
       "hide_following_live_row",
+      "glass_feed_tabs",
       "glass_stories_pill",
       "hide_following_all_button",
       "hide_story_create",
@@ -2970,6 +2971,12 @@
     "glass_edge_light": {
       "field": "GLASS_EDGE_LIGHT",
       "key": "glass_edge_light",
+      "type": "boolean",
+      "default": false
+    },
+    "glass_feed_tabs": {
+      "field": "GLASS_FEED_TABS",
+      "key": "glass_feed_tabs",
       "type": "boolean",
       "default": false
     },

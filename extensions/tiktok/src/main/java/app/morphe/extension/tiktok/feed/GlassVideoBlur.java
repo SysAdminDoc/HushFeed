@@ -327,13 +327,16 @@ final class GlassVideoBlur {
         bar = new WeakReference<>(view);
         watch(view);
         start(view);
-        if (!hasFrame || sample == null || !canvas.isHardwareAccelerated()
-                || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
-        if (painter == null) painter = new Painter();
+        if (!canvas.isHardwareAccelerated() || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
         float blur = forBar ? blurDp(Settings.GLASS_BLUR_STRENGTH.get()) : BLUR_DP;
         List<View> behind = forBar && !capturing && windowToPill(view, pill, toPill, pillWindow)
                 ? viewsBehind(view, pillWindow) : null;
-        painter.draw(canvas, sample, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
+        // Inbox and Profile are ordinary Android views. They can fill the
+        // backdrop by themselves even when no player surface is attached.
+        Bitmap video = hasFrame ? sample : null;
+        if (video == null && (behind == null || behind.isEmpty())) return;
+        if (painter == null) painter = new Painter();
+        painter.draw(canvas, video, pill, radius, blur * density, forBar && GlassRefraction.wanted(), density,
                 behind, toPill);
         drawn = painter.node;
     }
@@ -524,6 +527,9 @@ final class GlassVideoBlur {
                 ? ((android.graphics.drawable.InsetDrawable) background).getDrawable().getBounds()
                 : background.getBounds();
         if (video == null || pill.isEmpty()) {
+            // The page can scroll without invalidating its sibling. Refresh
+            // the render node at the same bounded cadence as a moving feed.
+            if (forBar && drawn != null) view.invalidate();
             note("none", "no video found behind the bar");
             letGo(view);
             return;
@@ -864,7 +870,7 @@ final class GlassVideoBlur {
             RecordingCanvas recording = node.beginRecording(width, height);
             try {
                 box.set(0, 0, width, height);
-                recording.drawBitmap(sample, null, box, paint);
+                if (sample != null) recording.drawBitmap(sample, null, box, paint);
                 if (behind != null && !behind.isEmpty()) {
                     views.setPosition(0, 0, width, height);
                     views.setUseCompositingLayer(true, null);

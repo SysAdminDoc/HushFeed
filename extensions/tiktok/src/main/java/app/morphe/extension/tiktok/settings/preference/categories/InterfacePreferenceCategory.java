@@ -796,6 +796,9 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                         Settings.HIDE_FOLLOWING_LIVE_ROW
                 ));
             }
+            addPreference(new TogglePreference(context, "Glass feed tabs",
+                    "Show glass behind Following, For You and the other tabs at the top of the feed.",
+                    Settings.GLASS_FEED_TABS));
             addPreference(new TogglePreference(
                     context,
                     "Glass Stories button on Following",

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Glass feed tabs adds a glass background behind Following and For You. The floating glass bar can blur Inbox and Profile when the page runs under it.
 * Hold Favorites to go straight to all your collections, or choose how many appear before More. You can put your favorites first and hide Create new collection.
 * Saving a video no longer brings up an empty share sheet when all the suggestions are hidden.
 * You can replace Start recording with Saved collections in the menu you get by holding TikTok's app icon.

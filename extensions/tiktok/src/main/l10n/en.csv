@@ -580,6 +580,7 @@ Choose which feed tabs stay visible. For You always stays.,Choose which feed tab
 "Choose which feed tabs stay visible. If only For You is left, its tab name is hidden.","Choose which feed tabs stay visible. If only For You is left, its tab name is hidden."
 Choose which rows and controls appear,Choose which rows and controls appear
 Circle,Circle
+Classic comment emoji,Classic comment emoji
 Clean up shared links,Clean up shared links
 Clean up your account,Clean up your account
 Clear,Clear
@@ -1426,6 +1427,7 @@ Hold speed on Comment,Hold speed on Comment
 Hold speed on Favorites,Hold speed on Favorites
 Hold speed on Share,Hold speed on Share
 Hold speed slide direction,Hold speed slide direction
+Hold the emoji button while writing a comment to pick a face. Codes like [proud] show as emoji on your phone. Other people may see the code.,Hold the emoji button while writing a comment to pick a face. Codes like [proud] show as emoji on your phone. Other people may see the code.
 Hold the feed after the budget,Hold the feed after the budget
 "Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc.","Hold the music disc at the bottom of the right column still, even where TikTok turns it. This overrides Spin the music disc."
 Home,Home
@@ -3094,6 +3096,7 @@ That backup was written by a newer Hushfeed than this one. Nothing was altered.,
 That creator is already in the list,That creator is already in the list
 "That creator pattern could stall the feed, so it wasn't added: %1$s","That creator pattern could stall the feed, so it wasn't added: %1$s"
 "That creator pattern is too long, so it wasn't added: %1$s","That creator pattern is too long, so it wasn't added: %1$s"
+That emoji won't fit in this comment.,That emoji won't fit in this comment.
 That export lists no liked or favorited videos,That export lists no liked or favorited videos
 That file changed the website in shared links to %1$s,That file changed the website in shared links to %1$s
 That file couldn't be read. Try again.,That file couldn't be read. Try again.

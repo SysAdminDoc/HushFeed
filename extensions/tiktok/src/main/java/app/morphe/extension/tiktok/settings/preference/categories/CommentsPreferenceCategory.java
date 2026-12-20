@@ -209,6 +209,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Classic comment emoji",
+                    "Hold the emoji button while writing a comment to pick a face. Codes like [proud] "
+                            + "show as emoji on your phone. Other people may see the code.",
+                    Settings.COMMENT_BRACKET_EMOJI
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Links in comments open",
                     "A web address someone left in a comment can be tapped instead of copied "
                             + "out by hand. Tapping anywhere else in the comment still does what "

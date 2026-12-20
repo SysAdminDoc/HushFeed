@@ -482,11 +482,12 @@ public final class CommentTools {
         }
         boolean links = Settings.COMMENT_LINKS.get();
         boolean fold = CommentFold.enabled();
+        boolean emoji = BracketEmoji.watches(itemView);
         // The keyword filter judges a comment TikTok shows translated at its bind, and a cell it
         // collapsed gets its size back on a bind once the filter is off.
         boolean judging = TranslatedCommentFilter.active() || TranslatedCommentFilter.anyCollapsed()
                 || StickerFilter.watches(itemView);
-        if (!block && !links && !fold && !CommentSearch.enabled() && !judging) {
+        if (!block && !links && !fold && !emoji && !CommentSearch.enabled() && !judging) {
             CommentSearch.onCellBound(itemView, null);
             return;
         }
@@ -504,9 +505,10 @@ public final class CommentTools {
             // the cell is being bound, and a link cannot be placed on a line that has no
             // width yet. Links go first: the fold no longer carries the whole comment, so
             // Comment links would not find it, and "more" brings the links back with the rest.
-            if (links || fold) {
+            if (links || fold || emoji) {
                 itemView.post(() -> {
                     if (links) CommentLinks.apply(itemView, comment);
+                    if (emoji) BracketEmoji.apply(itemView, comment);
                     if (fold) CommentFold.apply(itemView, comment);
                 });
             }

@@ -192,6 +192,7 @@
       "comment_search",
       "comment_export",
       "comment_search_folded",
+      "comment_bracket_emoji",
       "comment_links",
       "fold_long_comments",
       "fold_long_comments_lines",
@@ -1853,6 +1854,12 @@
       "key": "comment_blocked_users",
       "type": "string",
       "default": ""
+    },
+    "comment_bracket_emoji": {
+      "field": "COMMENT_BRACKET_EMOJI",
+      "key": "comment_bracket_emoji",
+      "type": "boolean",
+      "default": false
     },
     "comment_export": {
       "field": "COMMENT_EXPORT",

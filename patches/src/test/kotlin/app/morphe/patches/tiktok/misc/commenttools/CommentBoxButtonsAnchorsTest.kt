@@ -1,6 +1,7 @@
 package app.morphe.patches.tiktok.misc.commenttools
 
 import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.Fixtures
 import app.morphe.takes
 import com.android.tools.smali.dexlib2.Opcode
@@ -10,6 +11,8 @@ import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -29,14 +32,15 @@ import org.junit.Test
  */
 class CommentBoxButtonsAnchorsTest {
     @Test
-    fun `the photo, @ and gift buttons are three different icon fields, each stored once, on every declared build`() {
+    fun `the photo, @, gift and emoji buttons are four different icon fields, each stored once, on every declared build`() {
         Fixtures.forEachDeclared { apk ->
             val build = Build(apk)
             val setup = build.single(CommentInputViewCreatedFingerprint)
             val bar = build.single(FakeInputViewCreatedFingerprint)
             val fields = commentBoxButtonFields(bar) { build.byType[it] }
+            checkEmojiCalls(setup, fields, build)
             assertEquals(CommentBoxButton.entries.toSet(), fields.keys)
-            assertEquals("two buttons share a field: $fields", 3, fields.values.map { it.name }.toSet().size)
+            assertEquals("two buttons share a field: $fields", 4, fields.values.map { it.name }.toSet().size)
             fields.forEach { (button, field) ->
                 val index = commentBoxButtonStore(setup, field)
                 val store = setup.implementation!!.instructions.elementAt(index)
@@ -50,14 +54,15 @@ class CommentBoxButtonsAnchorsTest {
     }
 
     @Test
-    fun `the row over the keyboard wires and stores its own photo, @ and gift buttons, each once`() {
+    fun `the row over the keyboard wires and stores its own photo, @, gift and emoji buttons, each once`() {
         // 47.4.3's KeyboardIconGroupAssem isn't a BaseInputAssem, so the bar's fields never reached it.
         Fixtures.forEachDeclared { apk ->
             val build = Build(apk)
             val setup = build.single(KeyboardIconGroupViewCreatedFingerprint)
             val fields = commentBoxButtonFields(setup, KEYBOARD_ICON_GROUP_ASSEM) { build.byType[it] }
+            checkEmojiCalls(setup, fields, build)
             assertEquals(CommentBoxButton.entries.toSet(), fields.keys)
-            assertEquals("two buttons share a field: $fields", 3, fields.values.map { it.name }.toSet().size)
+            assertEquals("two buttons share a field: $fields", 4, fields.values.map { it.name }.toSet().size)
             val instructions = setup.implementation!!.instructions.toList()
             fields.forEach { (button, field) ->
                 assertEquals("$button", KEYBOARD_ICON_GROUP_ASSEM, field.definingClass)
@@ -66,7 +71,7 @@ class CommentBoxButtonsAnchorsTest {
                 assertTrue("$button: the stored button isn't one the setup just found by id", before.any { instruction ->
                     ((instruction as? ReferenceInstruction)?.reference as? MethodReference)?.name == "findViewById"
                 })
-                // Each listener carries its own button's mark and none of the others', and none opens the emoji panel.
+                // Each listener carries its own button's mark and none of the others'.
                 // 47.9.3 merges listeners into one class, so the mark is read off the body this one's number reaches.
                 val listener = listenerOf(instructions, field, build)
                 val marks = marksOf(listener)
@@ -74,6 +79,7 @@ class CommentBoxButtonsAnchorsTest {
                     CommentBoxButton.PHOTO -> "photo"
                     CommentBoxButton.MENTION -> "mention"
                     CommentBoxButton.GIFT -> "gift"
+                    CommentBoxButton.EMOJI -> "emoji"
                 }
                 assertEquals("$button: ${listener.map { "${it.definingClass}->${it.name}" }} carries $marks", setOf(own), marks)
             }
@@ -116,6 +122,29 @@ class CommentBoxButtonsAnchorsTest {
         return body!!
     }
 
+    private fun checkEmojiCalls(setup: Method, fields: Map<CommentBoxButton, FieldReference>, build: Build) {
+        val hooked = MutableMethod(setup)
+        hooked.resolveCommentBoxButtons(fields).invoke()
+        val code = hooked.implementation!!.instructions.toList()
+        val calls = code.mapIndexedNotNull { index, instruction ->
+            val call = (instruction as? ReferenceInstruction)?.reference as? MethodReference
+            if (call?.definingClass != BRACKET_EMOJI_CLASS_DESCRIPTOR) return@mapIndexedNotNull null
+            val store = code[index - 1]
+            assertEquals(Opcode.IPUT_OBJECT, store.opcode)
+            assertEquals((store as TwoRegisterInstruction).registerA, (instruction as RegisterRangeInstruction).startRegister)
+            val field = (store as ReferenceInstruction).reference as FieldReference
+            if (call.name == "button") {
+                assertEquals(fields.getValue(CommentBoxButton.EMOJI).name, field.name)
+            } else {
+                val parents = generateSequence(field.type) { build.byType[it]?.superclass }
+                assertTrue("the input isn't an EditText", "Landroid/widget/EditText;" in parents)
+            }
+            call.name
+        }
+        val expected = if (setup.definingClass == BASE_INPUT_ASSEM) listOf("button", "editor") else listOf("button")
+        assertEquals(expected, calls.sorted())
+    }
+
     private fun marksOf(listener: List<Method>): Set<String> {
         val references = listener.flatMap { it.implementation?.instructions ?: emptyList() }
             .mapNotNull { (it as? ReferenceInstruction)?.reference }
@@ -127,7 +156,7 @@ class CommentBoxButtonsAnchorsTest {
             if ("GIFT" in panels || references.any {
                     (it as? FieldReference)?.definingClass == GIFT_VIEW_MODEL || (it as? MethodReference)?.returnType == GIFT_VIEW_MODEL
                 }) add("gift")
-            if ("EMOJI" in panels) add("emoji")
+            if ("EMOJI" in panels || "click_comment_emotion" in strings) add("emoji")
         }
     }
 
@@ -151,7 +180,7 @@ class CommentBoxButtonsAnchorsTest {
                     .first { it.opcode == Opcode.NEW_INSTANCE }
                 build.byType.getValue(((created as ReferenceInstruction).reference as TypeReference).type)
             }
-            val left = listenerClasses.filter { commentBoxButtonOf(it) == null }
+            val left = listenerClasses.filter { commentBoxButtonOf(it) == CommentBoxButton.EMOJI }
             assertEquals("one icon button should stay: ${listenerClasses.map { it.type }}", 1, left.size)
             val opensEmoji = left.single().methods.any { method ->
                 method.implementation?.instructions?.any { instruction ->

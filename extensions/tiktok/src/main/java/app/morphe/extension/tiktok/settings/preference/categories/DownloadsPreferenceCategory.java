@@ -247,6 +247,10 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.DELETE_PICKED_POSTS));
             // The button sits in the share sheet's row of copy buttons, which Copy bio and IDs adds.
             if (SettingsStatus.copyIdsEnabled) {
+                addPreference(new TogglePreference(context, "Archive new posts",
+                        "Tap Watch creator in a profile's share sheet to save new public posts that allow downloads. "
+                                + "TikTok checks while you use the app. This doesn't follow anyone.",
+                        Settings.WATCH_CREATORS));
                 addPreference(new TogglePreference(context, "Save whole profile in the share sheet",
                         "Adds Save whole profile when you share someone's profile. It scrolls their grid at a "
                                 + "person's pace to load posts, then saves the profile picture, the cover, a "

@@ -37,6 +37,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.AccountCountry;
+import app.morphe.extension.tiktok.download.CreatorArchive;
 import app.morphe.extension.tiktok.download.WholeProfileSave;
 import app.morphe.extension.tiktok.profile.FollowStatus;
 import app.morphe.extension.tiktok.profile.LocalOtherProfileEditor;
@@ -400,6 +401,8 @@ public final class CopyIds {
                 targets.add(new Target(LocalOtherProfileEditor.EDIT,
                         (Tap) button -> LocalOtherProfileEditor.openFromSheet(account, handle, button)));
             }
+            CreatorArchive.Button archive = CreatorArchive.button(user);
+            if (archive != null) targets.add(new Target(archive.label(), (Tap) archive::tap));
             if (user != null && WholeProfileSave.enabled()) {
                 targets.add(new Target(SAVE_WHOLE_PROFILE, (Tap) button -> WholeProfileSave.start(user, button)));
             }

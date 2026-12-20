@@ -452,6 +452,8 @@ A bundle patched in beside Hushfeed can hang its own settings off Hushfeed's. Th
 
 Hushfeed has no server of its own and collects nothing. Everything it adds runs inside TikTok on your phone.
 
+With Archive new posts on, choose Watch creator to check a profile for new public posts while TikTok is open. The list stays on this phone. Watching someone here doesn't follow them on TikTok.
+
 Under Downloads, Upload to WebDAV can send a copy of a new gallery video to an HTTPS folder you choose. It uses the username and password you enter for that folder. It retries temporary failures twice. The folder belongs to the TikTok account that set it up.
 
 Locked vault keeps new MP4 saves encrypted on this phone. They skip the gallery and WebDAV. Use your screen lock to export a copy before clearing app data or uninstalling. LIVE recordings still go to the gallery. Both options start off.

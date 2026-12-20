@@ -331,6 +331,7 @@ public class Settings extends BaseSettings {
             Setting.parent(PICK_GRID_VIDEOS));
     /** Save whole profile in a profile's share sheet: picture, cover, details and posts in one folder (#549). */
     public static final BooleanSetting SAVE_WHOLE_PROFILE = new BooleanSetting("save_whole_profile", FALSE);
+    public static final BooleanSetting WATCH_CREATORS = new BooleanSetting("watch_creators", FALSE);
     /** How many posts a whole profile save takes from the top of the grid; 0 saves the profile only. */
     public static final IntegerSetting WHOLE_PROFILE_POSTS = new IntegerSetting("whole_profile_posts", 50, false,
             Setting.parent(SAVE_WHOLE_PROFILE)).withRange(0, 500);

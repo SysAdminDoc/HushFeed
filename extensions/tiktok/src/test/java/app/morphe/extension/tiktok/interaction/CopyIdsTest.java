@@ -103,6 +103,41 @@ public class CopyIdsTest {
         assertTrue(CopyIds.targetsOf(null).isEmpty());
     }
 
+    @Test public void watchCreatorAppearsOnlyForOtherPublicProfilesAndStaysLocal() {
+        boolean oldDownloads = SettingsStatus.advancedDownloadsEnabled;
+        String oldOwner = app.morphe.extension.tiktok.SignedInUser.idForTests;
+        try {
+            SettingsStatus.advancedDownloadsEnabled = true;
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "910";
+            ProfilePackage creator = profile("911", "otter");
+            assertFalse(labels(CopyIds.targetsOf(creator)).contains("Watch creator"));
+            Settings.WATCH_CREATORS.save(true);
+            assertFalse(labels(CopyIds.targetsOf(profile("910", "self"))).contains("Watch creator"));
+            creator.user.isSecret = true;
+            assertFalse(labels(CopyIds.targetsOf(creator)).contains("Watch creator"));
+            creator.user.isSecret = false;
+            List<CopyIds.Target> rows = CopyIds.targetsOf(creator);
+            CopyIds.Target watch = rows.get(rows.size() - 1);
+            assertEquals("Watch creator", watch.label);
+            TextView button = new TextView(activity);
+            watch.tap.run(button);
+            assertEquals("Stop watching", button.getText().toString());
+            assertEquals(0, creator.user.followStatus);
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "912";
+            assertTrue(labels(CopyIds.targetsOf(creator)).contains("Watch creator"));
+            watch.tap.run(button);
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "910";
+            creator.user.isSecret = true;
+            assertTrue(labels(CopyIds.targetsOf(creator)).contains("Stop watching"));
+            watch.tap.run(button);
+            assertFalse(labels(CopyIds.targetsOf(creator)).contains("Stop watching"));
+        } finally {
+            Settings.WATCH_CREATORS.resetToDefault();
+            SettingsStatus.advancedDownloadsEnabled = oldDownloads;
+            app.morphe.extension.tiktok.SignedInUser.idForTests = oldOwner;
+        }
+    }
+
     @Test public void longPressingTheBioCopiesWhatItWasBoundWith() {
         TextView bio = new TextView(activity);
         bio.setText("Exploring the universe... more");

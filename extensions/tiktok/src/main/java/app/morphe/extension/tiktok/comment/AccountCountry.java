@@ -218,10 +218,15 @@ public final class AccountCountry {
     private static Answer find(String uid, String secUid) throws Exception {
         Answer account = parse(fetch(PATH, query(uid, secUid)));
         if (account.outcome == Outcome.FOUND) return account;
+        return either(account, parsePosts(publicPosts(uid, secUid, "0", POSTS), uid));
+    }
+
+    /** A page of the same profile posts used by the country lookup, through the host client. */
+    public static String publicPosts(String uid, String secUid, String cursor, int count) throws Exception {
         Map<String, String> posts = query(uid, secUid);
-        posts.put("max_cursor", "0");
-        posts.put("count", String.valueOf(POSTS));
-        return either(account, parsePosts(fetch(POSTS_PATH, posts), uid));
+        posts.put("max_cursor", cursor);
+        posts.put("count", String.valueOf(count));
+        return fetch(POSTS_PATH, posts);
     }
 
     /** The profile's country, else the videos' one; no country when either reply had none. */

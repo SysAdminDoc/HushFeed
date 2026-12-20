@@ -57,6 +57,7 @@
       "pick_grid_videos",
       "delete_picked_posts",
       "save_whole_profile",
+      "watch_creators",
       "whole_profile_posts",
       "whole_profile_quality",
       "follow_list_export_button",
@@ -6531,6 +6532,12 @@
     "video_length_on_grid": {
       "field": "VIDEO_LENGTH_ON_GRID",
       "key": "video_length_on_grid",
+      "type": "boolean",
+      "default": false
+    },
+    "watch_creators": {
+      "field": "WATCH_CREATORS",
+      "key": "watch_creators",
       "type": "boolean",
       "default": false
     },

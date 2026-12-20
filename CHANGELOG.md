@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Archive new posts can watch up to 20 creators per account. It saves eligible new public posts while TikTok is open and keeps your copies if a post disappears.
 * Uploads to WebDAV can back up new video saves. Locked vault keeps them encrypted on this phone instead. Both start off.
 * Settings pages now keep their controls together. Search and the restart button stay in the same place.
 * Mark notifications as read clears Activity and New followers when you open Inbox. Chats keep their unread counts.

@@ -97,6 +97,9 @@ final class MediaBudget {
 
     static void check(Deadline deadline) throws IOException {
         if (deadline == null) deadline = CURRENT_DEADLINE.get();
+        if (deadline != null && deadline.guard != null && !deadline.guard.active()) {
+            throw new StopException("Archive stopped", StopException.Reason.CANCELLED);
+        }
         if (deadline != null && deadline.expired()) {
             throw new StopException("Media job deadline exceeded", false);
         }
@@ -296,7 +299,11 @@ final class MediaBudget {
         }
     }
 
+    /** A transfer that belongs to a particular local subscription stops when it changes. */
+    interface Guard { boolean active(); }
+
     static final class Deadline {
+        Guard guard;
         private long endNanos;
         private long ceilingNanos;
         private final Clock clock;

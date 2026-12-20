@@ -78,7 +78,7 @@ final class SaveRecords {
     private static final Set<String> KINDS = new HashSet<>(Arrays.asList(
             "video", "original photos", "story", "sound", "original-sound", "profile picture",
             "sticker", "comment live photo", "photo video", "video frame", BatchSave.LABEL,
-            WholeProfileSave.LABEL));
+            WholeProfileSave.LABEL, CreatorArchive.KEY));
     static final String OTHER = "other";
 
     private static final Object LOCK = new Object();

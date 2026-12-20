@@ -157,7 +157,7 @@ public final class FeedPresets {
                 Settings.SIMSPOOF_MCCMNC, Settings.SIMSPOOF_OP_NAME, Settings.SIM_SPOOF_PRESETS,
                 Settings.SIM_SPOOF_FEED_REAL, Settings.SIM_SPOOF_KEEP_NETWORK,
                 Settings.REGION_SPOOF, Settings.REGION_STORE_SPOOF, Settings.REGION_REQUEST_SPOOF,
-                Settings.NETWORK_PROXY, Settings.NETWORK_PROXY_TYPE, Settings.NETWORK_PROXY_HOST,
+                Settings.DISABLE_QUIC, Settings.NETWORK_PROXY, Settings.NETWORK_PROXY_TYPE, Settings.NETWORK_PROXY_HOST,
                 Settings.NETWORK_PROXY_PORT, Settings.NETWORK_PROXY_USER, Settings.NETWORK_PROXY_PASSWORD,
                 Settings.SCHEDULE_POSTS, Settings.LIVE_AUTO_TAP, Settings.LIVE_AUTO_TAP_RATE,
         };

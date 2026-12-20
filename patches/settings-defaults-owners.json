@@ -828,7 +828,8 @@
       "NETWORK_PROXY_HOST",
       "NETWORK_PROXY_PORT",
       "NETWORK_PROXY_USER",
-      "NETWORK_PROXY_PASSWORD"
+      "NETWORK_PROXY_PASSWORD",
+      "DISABLE_QUIC"
     ],
     "Not interested button": [
       "NOT_INTERESTED_BUTTON",

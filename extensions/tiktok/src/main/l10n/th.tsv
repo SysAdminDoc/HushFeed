@@ -4421,3 +4421,5 @@ Show inactive or restricted accounts (%1$d)	แสดงบัญชีที่
 Inactive or restricted (%1$s)	ไม่ได้ใช้งานหรือถูกจำกัด (%1$s)
 Allow hardware decoding at startup	อนุญาตให้ถอดรหัสด้วยฮาร์ดแวร์เมื่อเปิดแอป
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	ให้ TikTok ใช้ตัวถอดรหัสวิดีโอของโทรศัพท์ตั้งแต่วิดีโอแรก และยังเปลี่ยนไปใช้ซอฟต์แวร์ได้เมื่อจำเป็น
+Disable QUIC	ปิด QUIC
+Asks TikTok to use TCP. Works with or without a proxy.	ขอให้ TikTok ใช้ TCP ใช้ได้ทั้งเมื่อเปิดและปิดพร็อกซี

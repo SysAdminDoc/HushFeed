@@ -75,6 +75,25 @@ public final class NetworkProxy {
     public static final String TYPE_HTTP = "http";
     public static final String TYPE_SOCKS5 = "socks5";
 
+    /** A transport choice, independent of the proxy and its credentials. */
+    public static boolean disableQuic() {
+        return SettingsStatus.networkProxyEnabled && Utils.getContext() != null && Settings.DISABLE_QUIC.get();
+    }
+
+    public static boolean allowQuic(int original) {
+        return original != 0 && !disableQuic();
+    }
+
+    public static int quicLoader(int original) {
+        return disableQuic() ? 0 : original;
+    }
+
+    /** Both LIVE protocol selectors recognize tls and h2q. Keep every other choice intact. */
+    @Nullable
+    public static String liveProtocol(@Nullable String original) {
+        return "h2q".equals(original) && disableQuic() ? "tls" : original;
+    }
+
     /** TTNet's key for the proxy its Cronet engine starts with. */
     static final String TTNET_PROXY_KEY = "ttnet_proxy";
 

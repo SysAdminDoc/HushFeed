@@ -423,6 +423,7 @@ As patched,As patched
 Ask for the quality on each save,Ask for the quality on each save
 "Ask for the unlock your phone uses, like a fingerprint or a PIN, when TikTok starts and when you come back to it. A link you open from another app still goes to its video once you unlock. While this is on, TikTok's preview in recent apps stays blank. Needs a screen lock on the phone.","Ask for the unlock your phone uses, like a fingerprint or a PIN, when TikTok starts and when you come back to it. A link you open from another app still goes to its video once you unlock. While this is on, TikTok's preview in recent apps stays blank. Needs a screen lock on the phone."
 Asks TikTok to clear its caches when its memory nears the point where Android closes the main screen and the feed starts over.,Asks TikTok to clear its caches when its memory nears the point where Android closes the main screen and the feed starts over.
+Asks TikTok to use TCP. Works with or without a proxy.,Asks TikTok to use TCP. Works with or without a proxy.
 At midnight,At midnight
 "At the same quality, Automatic saves H.264, which nearly every player opens. HEVC is often sharper, but some older players and TVs can't play it.","At the same quality, Automatic saves H.264, which nearly every player opens. HEVC is often sharper, but some older players and TVs can't play it."
 Attention,Attention
@@ -860,6 +861,7 @@ Dim when idle,Dim when idle
 Dim when idle and shift,Dim when idle and shift
 Direct messages,Direct messages
 Disable,Disable
+Disable QUIC,Disable QUIC
 Disabled,Disabled
 Discard edits,Discard edits
 Discover,Discover

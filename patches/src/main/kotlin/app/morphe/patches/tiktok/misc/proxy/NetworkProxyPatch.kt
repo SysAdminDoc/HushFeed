@@ -25,7 +25,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
-private const val EXTENSION = "Lapp/morphe/extension/tiktok/network/NetworkProxy;"
+internal const val NETWORK_PROXY = "Lapp/morphe/extension/tiktok/network/NetworkProxy;"
 
 /** The framework call the host application's attachBaseContext makes, which the install follows. */
 internal const val FRAMEWORK_ATTACH = "Landroid/app/Application;->attachBaseContext(Landroid/content/Context;)V"
@@ -124,8 +124,8 @@ val networkProxyPatch = bytecodePatch(
     description = "Sends TikTok's feed, search and comments through a proxy server you set " +
         "up. Videos and LIVEs still load directly, and so do Hushfeed's own saves and short-link " +
         "lookups. HTTP and SOCKS5 both work, with or without a password. Other apps aren't " +
-        "affected. Starts off. Turn it on in Hushfeed settings > " +
-        "Region, then restart TikTok.",
+        "affected. You can also turn off QUIC without a proxy. Both switches start off. " +
+        "Choose them in Hushfeed settings > Region, then restart TikTok.",
 ) {
     category("Settings")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -144,24 +144,30 @@ val networkProxyPatch = bytecodePatch(
         }
         val host = HostApplicationAttachBaseContextFingerprint.method
         val installAt = proxyInstallIndex(host)
+        val status = SettingsStatusLoadFingerprint.method
+        hookQuic(
+            engine, VideoLoaderFingerprint.method, LiveProtocolFingerprint.method,
+            LivePreloadFingerprint.method, WebSocketTransportFingerprint.method,
+        )
 
-        SettingsStatusLoadFingerprint.method.addInstruction(
+        status.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableNetworkProxy()V",
         )
         // A range invoke, so the parameter register's number never has to fit a 4-bit operand.
         host.addInstruction(
             installAt,
-            "invoke-static/range { p1 .. p1 }, $EXTENSION->install(Landroid/content/Context;)V",
+            "invoke-static/range { p1 .. p1 }, $NETWORK_PROXY->install(Landroid/content/Context;)V",
         )
         // The config TikTok is about to parse comes back with the proxy in its ttnet_proxy
         // field, and TikTok's own code hands that to the engine builder.
-        val resultIndex = reads.single()
+        // The engine's two QUIC calls can precede the config read.
+        val resultIndex = ttnetConfigReads(engine).single()
         val register = engine.getInstruction<OneRegisterInstruction>(resultIndex).registerA
         engine.addInstructions(
             resultIndex + 1,
             """
-                invoke-static/range { v$register .. v$register }, $EXTENSION->ttnetConfig(Ljava/lang/String;)Ljava/lang/String;
+                invoke-static/range { v$register .. v$register }, $NETWORK_PROXY->ttnetConfig(Ljava/lang/String;)Ljava/lang/String;
                 move-result-object v$register
             """,
         )

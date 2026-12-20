@@ -4418,3 +4418,5 @@ Show inactive or restricted accounts (%1$d)	Etkin olmayan veya kısıtlı hesapl
 Inactive or restricted (%1$s)	Etkin değil veya kısıtlı (%1$s)
 Allow hardware decoding at startup	Başlangıçta donanımla kod çözmeye izin ver
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok ilk videodan itibaren telefonunun video kod çözücüsünü kullanabilir. Gerektiğinde yazılımla kod çözmeye geçebilir.
+Disable QUIC	QUIC'i devre dışı bırak
+Asks TikTok to use TCP. Works with or without a proxy.	TikTok'tan TCP kullanmasını ister. Proxy olsa da olmasa da çalışır.

@@ -4705,3 +4705,5 @@ Show inactive or restricted accounts (%1$d)	عرض الحسابات غير ال�
 Inactive or restricted (%1$s)	حساب غير نشط أو مقيّد (%1$s)
 Allow hardware decoding at startup	السماح بفك الترميز بالأجهزة عند بدء التشغيل
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	يتيح لـ TikTok استخدام وحدة فك ترميز الفيديو في هاتفك من أول فيديو. ويمكنه الرجوع إلى فك الترميز بالبرامج عند الحاجة.
+Disable QUIC	تعطيل QUIC
+Asks TikTok to use TCP. Works with or without a proxy.	يطلب من TikTok استخدام TCP. يعمل هذا الخيار مع الوكيل أو بدونه.

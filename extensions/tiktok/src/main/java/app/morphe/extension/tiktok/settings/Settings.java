@@ -2735,6 +2735,7 @@ public class Settings extends BaseSettings {
     // carrier region and init-region header as it starts, so a restart.
     public static final BooleanSetting SIM_SPOOF_KEEP_NETWORK =
             new BooleanSetting("simspoof_keep_network", FALSE, true, Setting.parent(SIM_SPOOF));
+    public static final BooleanSetting DISABLE_QUIC = new BooleanSetting("disable_quic", FALSE, true);
     // Network proxy. Off by default, and every value is read once as TikTok starts, before its
     // network stack is built, so each one takes a restart. The user name and password stay out
     // of backups: a backup file is easy to pass around.

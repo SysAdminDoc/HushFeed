@@ -51,7 +51,7 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
 
     /**
      * The proxy TikTok's own traffic goes through. Every row is read once as TikTok starts, so
-     * each says a restart applies it, and each greys under the switch.
+     * each says a restart applies it. The QUIC switch works even without a proxy.
      */
     private void addProxyRows(Context context) {
         addPreference(new SectionHeadingPreference(context, "Network proxy"));
@@ -90,6 +90,12 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
                 "Proxy password", "Optional, used with the user name. It isn't shown, logged or put in a backup.",
                 Settings.NETWORK_PROXY_PASSWORD
         ).withSecret());
+        addPreference(new TogglePreference(
+                context,
+                "Disable QUIC",
+                "Asks TikTok to use TCP. Works with or without a proxy.",
+                Settings.DISABLE_QUIC
+        ));
     }
 
     private void addRegionRows(Context context) {

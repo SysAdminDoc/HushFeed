@@ -4418,3 +4418,5 @@ Show inactive or restricted accounts (%1$d)	Mostra gli account inattivi o con re
 Inactive or restricted (%1$s)	Inattivo o con restrizioni (%1$s)
 Allow hardware decoding at startup	Consenti la decodifica hardware all'avvio
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok può usare il decodificatore del telefono fin dal primo video e passare alla decodifica software se necessario.
+Disable QUIC	Disattiva QUIC
+Asks TikTok to use TCP. Works with or without a proxy.	Chiede a TikTok di usare TCP. Funziona con o senza proxy.

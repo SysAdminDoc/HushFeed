@@ -4631,3 +4631,5 @@ Show inactive or restricted accounts (%1$d)	Показать неактивны�
 Inactive or restricted (%1$s)	Неактивный или ограниченный аккаунт (%1$s)
 Allow hardware decoding at startup	Разрешить аппаратное декодирование при запуске
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok сможет использовать видеодекодер телефона с первого ролика и при необходимости переключаться на программное декодирование.
+Disable QUIC	Отключить QUIC
+Asks TikTok to use TCP. Works with or without a proxy.	Просит TikTok использовать TCP. Работает с прокси и без него.

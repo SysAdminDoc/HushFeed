@@ -843,7 +843,8 @@
       "network_proxy_host",
       "network_proxy_port",
       "network_proxy_user",
-      "network_proxy_password"
+      "network_proxy_password",
+      "disable_quic"
     ],
     "Not interested button": [
       "not_interested_button",
@@ -2225,6 +2226,12 @@
     "disable_long_press_repost": {
       "field": "DISABLE_LONG_PRESS_REPOST",
       "key": "disable_long_press_repost",
+      "type": "boolean",
+      "default": false
+    },
+    "disable_quic": {
+      "field": "DISABLE_QUIC",
+      "key": "disable_quic",
       "type": "boolean",
       "default": false
     },

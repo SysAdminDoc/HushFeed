@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Disable QUIC is available under Region. It leaves your proxy settings alone.
 * Long settings page names wrap when you use large text.
 * Offline videos can play again after you reach the end on 48.3.2.
 * LIVE Audio only handles both ways a room can load its stream. Clear screen also follows the new room layout.

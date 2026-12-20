@@ -3841,3 +3841,5 @@ Show inactive or restricted accounts (%1$d),Hiện tài khoản không hoạt đ
 Inactive or restricted (%1$s),Không hoạt động hoặc bị hạn chế (%1$s)
 Allow hardware decoding at startup,Cho phép giải mã bằng phần cứng khi khởi động
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok có thể dùng bộ giải mã video của điện thoại ngay từ video đầu tiên và chuyển sang giải mã bằng phần mềm khi cần.
+Disable QUIC,Tắt QUIC
+Asks TikTok to use TCP. Works with or without a proxy.,Yêu cầu TikTok dùng TCP. Hoạt động cả khi có và không có proxy.

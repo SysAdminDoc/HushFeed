@@ -2788,7 +2788,7 @@ public final class VideoOverlayHider {
     }
 
     /** The feed cell {@code view} sits in, or null outside one or without the cell's id. */
-    private static View cellOf(View view, int cellId) {
+    static View cellOf(View view, int cellId) {
         if (cellId == 0) return null;
         android.view.ViewParent parent = view.getParent();
         while (parent instanceof View) {
@@ -3651,7 +3651,7 @@ public final class VideoOverlayHider {
     }
 
     /** TikTok's Clear display, live or carried across a swipe, whatever Pause says. */
-    private static boolean clearOn() {
+    static boolean clearOn() {
         return RememberClearDisplayPatch.isClearDisplayNow() || RememberClearDisplayPatch.isCarryingClear();
     }
 
@@ -3706,7 +3706,8 @@ public final class VideoOverlayHider {
                     for (int i = 0; i < group.getChildCount(); i++) pending.add(group.getChildAt(i));
                 }
             }
-            ClearDisplayShownControls.note(event, columns, frames);
+            ClearDisplayShownControls.note(event, columns, frames,
+                    identifier(activity, activity.getPackageName(), CELL_ROOT_ID));
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not note the controls Clear display takes away", ex);
         }

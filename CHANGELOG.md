@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turning off Allow Duet and Stitch restores the original settings even on posts TikTok copied or refreshed.
 * Swiping up to a LIVE or a photo post no longer lets a speed gesture change the previous video.
 * Restore checks the time zone before changing any settings. The Time zone row now tells you when to restart.
 * TalkBack starts on the tab you chose when TikTok opens, so Inbox comes before Add people.

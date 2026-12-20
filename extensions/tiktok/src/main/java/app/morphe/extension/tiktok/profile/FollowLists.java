@@ -263,7 +263,9 @@ public final class FollowLists {
                 boolean restricted = flag(user.opt("user_canceled")) || flag(user.opt("user_inactive"))
                         || flag(user.opt("is_geo_blocked_profile")) || flag(user.opt("show_user_ban_dialog"));
                 String uid = user.isNull("uid") ? "" : user.optString("uid", "");
-                if (restricted && uid.isEmpty()) uid = user.optString("user_id", "");
+                if (restricted && (uid.isEmpty() || "0".equals(uid) || "null".equals(uid))) {
+                    uid = user.optString("user_id", "");
+                }
                 if (uid.isEmpty() || "0".equals(uid) || "null".equals(uid)) continue;
                 if (restricted && !uid.matches("[1-9][0-9]{0,19}")) continue;
                 accounts.add(new Account(uid, user.optString("unique_id", ""), user.optString("nickname", ""),

@@ -435,7 +435,7 @@ public class FollowListsTest {
                 .put(user("6", 2, 1).put("user_canceled", true))
                 .put(user("7", 1, 0).put("user_inactive", true))
                 .put(new JSONObject().put("user_inactive", true).put("follow_status", 1))
-                .put(new JSONObject().put("user_inactive", true).put("follow_status", 1).put("user_id", 8))
+                .put(new JSONObject().put("user_inactive", true).put("follow_status", 1).put("uid", 0).put("user_id", 8))
                 .put(new JSONObject().put("user_canceled", true).put("follow_status", 1).put("user_id", "0"))
                 .put(new JSONObject().put("user_canceled", true).put("follow_status", 1).put("uid", JSONObject.NULL));
         FollowLists.sourceForTests = pages(new JSONObject().put("total", 18).put("followings", users).toString(),

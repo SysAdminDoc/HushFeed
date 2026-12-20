@@ -36,6 +36,33 @@ public class DownloadsPatchTest {
         Settings.DOWNLOAD_VIDEO_PATH.save(DownloadDestination.DEFAULT_PATH);
         Settings.DOWNLOAD_PHOTO_PATH.save(DownloadDestination.DEFAULT_PATH);
         Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+        Settings.SKIP_POST_DOWNLOAD_SHARE_SHEET.resetToDefault();
+        Settings.HIDE_SHARE_CONTACTS.resetToDefault();
+        Settings.HIDE_SHARE_CHANNELS.resetToDefault();
+        Settings.KEEP_SHARE_REPOST.resetToDefault();
+    }
+
+    @Test public void emptyPostSaveSheetStaysClosedWhenBothRowsWereFilteredOut() {
+        Settings.HIDE_SHARE_CONTACTS.save(true);
+        Settings.HIDE_SHARE_CHANNELS.save(true);
+        Settings.KEEP_SHARE_REPOST.save(false);
+        boolean contacts = app.morphe.extension.tiktok.share.ShareModelFilter.contacts(true);
+        List<?> channels = app.morphe.extension.tiktok.share.ShareModelFilter.channels(
+                Collections.singletonList(new Object()));
+        assertFalse(contacts);
+        assertTrue(channels.isEmpty());
+        assertTrue(DownloadsPatch.skipPostDownloadShareSheet(contacts, false, channels));
+    }
+
+    @Test public void postSaveSheetNeedsAtLeastOneVisibleRowUnlessExplicitlySkipped() {
+        List<String> apps = Collections.singletonList("app");
+        assertTrue(DownloadsPatch.skipPostDownloadShareSheet(false, true, apps));
+        assertTrue(DownloadsPatch.skipPostDownloadShareSheet(false, false, null));
+        assertFalse(DownloadsPatch.skipPostDownloadShareSheet(false, false, apps));
+        assertFalse(DownloadsPatch.skipPostDownloadShareSheet(true, true, apps));
+        assertFalse(DownloadsPatch.skipPostDownloadShareSheet(true, false, Collections.emptyList()));
+        Settings.SKIP_POST_DOWNLOAD_SHARE_SHEET.save(true);
+        assertTrue(DownloadsPatch.skipPostDownloadShareSheet(true, false, apps));
     }
 
     /**

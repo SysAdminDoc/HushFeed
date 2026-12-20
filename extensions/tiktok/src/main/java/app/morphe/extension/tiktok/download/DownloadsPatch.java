@@ -182,9 +182,11 @@ public class DownloadsPatch {
         return null;
     }
 
-    /** True to leave TikTok's post-save Share to sheet unbuilt; the save and its notice are untouched. */
-    public static boolean skipPostDownloadShareSheet() {
-        return Settings.SKIP_POST_DOWNLOAD_SHARE_SHEET.get();
+    /** The post-save sheet has only contacts and channels. Read the snapshot after row filtering. */
+    public static boolean skipPostDownloadShareSheet(boolean contacts, boolean hideChannels, List<?> channels) {
+        if (app.morphe.extension.shared.settings.Setting.isPaused()) return false;
+        return Settings.SKIP_POST_DOWNLOAD_SHARE_SHEET.get()
+                || (!contacts && (hideChannels || channels == null || channels.isEmpty()));
     }
 
     public static void patchVideoObject(Video video) {

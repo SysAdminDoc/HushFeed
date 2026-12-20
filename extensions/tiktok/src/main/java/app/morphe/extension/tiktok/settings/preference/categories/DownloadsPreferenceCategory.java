@@ -334,6 +334,9 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new ChoicePreference(context, "Animated sticker format", Settings.DOWNLOAD_STICKER_FORMAT,
                     new String[]{"Video (MP4)", "GIF", "WebP, exactly as TikTok sent it"},
                     new String[]{"mp4", "gif", "webp"}));
+            addPreference(new TogglePreference(context, "Save chat media",
+                    "Hold a photo, video or voice message to save it. Disappearing messages stay private.",
+                    Settings.DM_MEDIA_SAVE));
             addPreference(new TogglePreference(context, "Save box for chat stickers",
                     "Tapping a sticker someone sent you in a chat opens a box with Save media. "
                             + "Holding one of TikTok's own stickers in a chat puts Save media in its menu too. Turn "

@@ -324,6 +324,7 @@
       "download_unmetered_only",
       "download_sticker_format",
       "dm_sticker_save_box",
+      "dm_media_save",
       "save_new_saved_stickers",
       "download_video_path",
       "download_photo_path",
@@ -2245,6 +2246,12 @@
     "discover_search_bar_only": {
       "field": "DISCOVER_SEARCH_BAR_ONLY",
       "key": "discover_search_bar_only",
+      "type": "boolean",
+      "default": false
+    },
+    "dm_media_save": {
+      "field": "DM_MEDIA_SAVE",
+      "key": "dm_media_save",
       "type": "boolean",
       "default": false
     },

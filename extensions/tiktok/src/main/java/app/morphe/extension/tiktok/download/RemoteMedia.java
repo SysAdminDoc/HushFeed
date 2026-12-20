@@ -149,7 +149,7 @@ final class RemoteMedia {
         }
     }
 
-    private static String extensionFor(Kind kind, byte[] header) {
+    static String extensionFor(Kind kind, byte[] header) {
         switch (kind) {
             case IMAGE:
                 return imageExtension(header);

@@ -485,10 +485,33 @@ internal fun MutableMethod.addDmStickerMenuHook(menu: DmStickerMenu) {
     )
 }
 
+/** The ordinary message actions shared by photo, video and voice messages. */
+internal object DmMediaActions : Fingerprint(
+    returnType = DM_MENU_LIST,
+    parameters = listOf("L", "Z"),
+    strings = listOf("ai_positive_reverse", "ai_negative_reverse"),
+)
+
+internal fun MutableMethod.addDmMediaHook() {
+    val body = implementation ?: throw PatchException("Downloads: no chat actions body")
+    val message = body.registerCount - 2
+    val rows = body.instructions.withIndex().single { it.value.opcode == Opcode.RETURN_OBJECT }
+    val result = (rows.value as OneRegisterInstruction).registerA
+    if (message !in 1..15 || result >= message - 1 || AccessFlags.STATIC.isSet(accessFlags)) {
+        throw PatchException("Downloads: chat actions no longer return a separate list")
+    }
+    addInstructionsAtControlFlowLabel(
+        rows.index,
+        "invoke-static {v$result, p1, p0}, Lapp/morphe/extension/tiktok/download/DmMedia;->addRow(Ljava/util/List;Ljava/lang/Object;Ljava/lang/Object;)V",
+    )
+}
+
 internal fun hookDmStickerMenu() {
+    val actions = DmMediaActions.method
     val rows = DmStickerMenuRowsFingerprint.method
     val menu = dmStickerMenu(rows, DmStickerMenuRowsFingerprint.classDef) { classDefByOrNull(it) }
     mutableClassDefBy(SAVER).swapDmStickerMenuStubs(menu)
+    actions.addDmMediaHook()
     rows.addDmStickerMenuHook(menu)
     val picker = DmStickerMenuPickerFingerprint.method
     picker.addDmStickerOtherRowsHooks(dmStickerOtherRows(picker, DmStickerMenuRowsFingerprint.classDef.type, menu.builderType))

@@ -2415,6 +2415,7 @@ public class Settings extends BaseSettings {
      * post is prepared, so no restart.
      */
     public static final BooleanSetting ALWAYS_UPLOAD_HD = new BooleanSetting("always_upload_hd", FALSE);
+    public static final BooleanSetting PRESERVE_UPLOAD_FPS = new BooleanSetting("preserve_upload_fps", FALSE);
     /**
      * Has the post page offer TikTok's own Schedule row on an account that isn't a shop creator;
      * the Schedule posts patch (D#364). The page asks each time it builds the row, so no restart.

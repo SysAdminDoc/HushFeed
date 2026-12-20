@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* In Posting, Keep the original frame rate on upload lets your phone encode up to 120 fps. TikTok may still lower it after upload.
 * To translate LIVE comments as they arrive, set Translate LIVE chat to Automatic in Playback and reopen the room. Manual only turns off automatic translation. TikTok still decides which languages it supports.
 * Text and the progress bar stay above the floating tabs as you swipe between videos.
 * Caption above comments now handles photo titles too. The title and translation button move with the description so they don't leave a gap on the feed.

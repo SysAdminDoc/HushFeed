@@ -700,6 +700,12 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "A clip TikTok doesn't count as high quality posts as before.",
                     Settings.ALWAYS_UPLOAD_HD
             ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Keep the original frame rate on upload",
+                    "Keep up to 120 fps on supported phones. TikTok may still lower it after upload.",
+                    Settings.PRESERVE_UPLOAD_FPS
+            ));
         }
         if (SettingsStatus.schedulePostsEnabled) {
             addPreference(new TogglePreference(

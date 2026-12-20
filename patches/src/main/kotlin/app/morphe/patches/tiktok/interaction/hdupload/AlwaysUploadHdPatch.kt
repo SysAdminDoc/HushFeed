@@ -24,7 +24,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
-private const val EXTENSION = "Lapp/morphe/extension/tiktok/upload/HdUpload;"
+internal const val EXTENSION = "Lapp/morphe/extension/tiktok/upload/HdUpload;"
 
 /** The Keva repository TikTok keeps the post page's choices in. */
 internal const val PUBLISH_REPO = "TOOLS_PUBLISH_REPO_NAME"
@@ -83,7 +83,8 @@ val alwaysUploadHdPatch = bytecodePatch(
     name = "Always upload in HD",
     description = "Posts every video you upload in HD, as if you'd turned on TikTok's own HD " +
         "upload setting each time. Videos TikTok doesn't count as high quality post as usual. " +
-        "Starts off. Turn it on in Hushfeed settings > App.",
+        "You can also keep the original frame rate up to 120 fps on supported phones. " +
+        "Both switches start off in Hushfeed settings > App.",
 ) {
     category("Interaction")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -105,6 +106,11 @@ val alwaysUploadHdPatch = bytecodePatch(
             .map { it to hdChoiceReads(it) }
             .filter { (_, reads) -> reads.isNotEmpty() }
 
+        val hookImport = ImportRateFingerprint.method.prepareRateHook(importing = true)
+        val hookPublish = PublishRateFingerprint.method.prepareRateHook(importing = false)
+
+        hookImport()
+        hookPublish()
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableHdUpload()V",

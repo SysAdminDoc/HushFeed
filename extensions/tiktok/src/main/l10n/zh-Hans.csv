@@ -3791,3 +3791,5 @@ Show shared posts separately,分开显示分享的帖子
 Translate LIVE chat,翻译 LIVE 聊天
 Manual only,仅手动翻译
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,重新打开 LIVE 后生效。自动模式会使用 TikTok 翻译支持的语言中的新评论。你仍可手动翻译单条评论.
+Keep the original frame rate on upload,上传时保留原始帧率
+Keep up to 120 fps on supported phones. TikTok may still lower it after upload.,在支持的手机上最高可保留 120 帧/秒。上传后 TikTok 仍可能降低帧率.

@@ -109,7 +109,8 @@
       "grid_position_controls"
     ],
     "Always upload in HD": [
-      "always_upload_hd"
+      "always_upload_hd",
+      "preserve_upload_fps"
     ],
     "App lock": [
       "app_lock",
@@ -5171,6 +5172,12 @@
     "prefer_h264": {
       "field": "PREFER_H264",
       "key": "prefer_h264",
+      "type": "boolean",
+      "default": false
+    },
+    "preserve_upload_fps": {
+      "field": "PRESERVE_UPLOAD_FPS",
+      "key": "preserve_upload_fps",
       "type": "boolean",
       "default": false
     },

@@ -12,12 +12,14 @@ import app.morphe.patches.tiktok.interaction.downloads.boundPostField
 import app.morphe.patches.tiktok.interaction.downloads.gridPickProblem
 import app.morphe.patches.tiktok.interaction.downloads.hookGridPickFromField
 import app.morphe.patches.tiktok.interaction.engagement.ProfileGridHolderBindFingerprint
+import app.morphe.patches.tiktok.privacy.REPOST_LIST_CELL
 import app.morphe.takes
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.MethodImplementation
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -25,6 +27,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -60,6 +63,27 @@ class GridCornersAnchorsTest {
             val itemView = classes.getValue(VIEW_HOLDER).fields.singleOrNull { it.name == "itemView" && it.type == "Landroid/view/View;" }
             assertNotNull("$version: ViewHolder has no itemView", itemView)
             assertTrue("$version: itemView isn't public", AccessFlags.PUBLIC.isSet(itemView!!.accessFlags))
+
+            // Reposts wraps the video in a PowerList row, bypassing the normal grid bind (#729).
+            val cell = classes.getValue(REPOST_LIST_CELL)
+            val repost = cell.methods.single { RepostGridBindFingerprint.takes(it, cell) }
+            assertFalse(ProfileGridHolderBindFingerprint.takes(repost, cell))
+            val hooked = MutableMethod(repost)
+            hooked.hookGridCorners(repost) { classes[it]?.superclass }
+            val code = hooked.implementation!!.instructions.toList()
+            val holder = code[0] as TwoRegisterInstruction
+            assertEquals(Opcode.MOVE_OBJECT_FROM16, holder.opcode)
+            assertEquals(hooked.implementation!!.registerCount - 2, holder.registerB)
+            val read = code[1] as TwoRegisterInstruction
+            assertEquals(Opcode.IGET_OBJECT, read.opcode)
+            assertEquals(holder.registerA, read.registerB)
+            assertEquals(itemView, (read as ReferenceInstruction).reference as FieldReference)
+            val call = code[2] as FiveRegisterInstruction
+            assertEquals(Opcode.INVOKE_STATIC, call.opcode)
+            assertEquals(read.registerA, call.registerC)
+            assertEquals("${GRID_CORNERS_CLASS_DESCRIPTOR}->cell(Landroid/view/View;)V",
+                (call as ReferenceInstruction).reference.toString())
+            assertEquals(describe(repost.implementation!!.instructions.first()), describe(code[3]))
         }
     }
 

@@ -4,12 +4,14 @@
  */
 package app.morphe.patches.tiktok.interaction.publishdate
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.interaction.downloads.GRID_AWEME
 import app.morphe.patches.tiktok.interaction.downloads.VIEW_HOLDER
 import app.morphe.patches.tiktok.interaction.downloads.gridHolderProblem
 import app.morphe.patches.tiktok.interaction.downloads.gridPickProblem
+import app.morphe.patches.tiktok.privacy.REPOST_LIST_CELL
 import app.morphe.util.addInstructions
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
@@ -20,16 +22,19 @@ import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
 internal const val GRID_CORNERS_CLASS_DESCRIPTOR = "Lapp/morphe/extension/tiktok/feed/GridCorners;"
 
+/** Reposts uses a PowerList cell whose argument wraps the post (#729). */
+internal object RepostGridBindFingerprint : Fingerprint(
+    definingClass = REPOST_LIST_CELL,
+    name = "onBindItemView",
+    returnType = "V",
+)
+
 /**
- * Hands a profile grid cell's root view to Round the corners on profile grids (#487) as the
- * cell's holder binds its next post. The bind is ProfileGridHolderBindFingerprint's, which every
- * profile, Liked and Favorites cell runs through, and the spot is the top of it, where the grid
- * picker reads the same view. [original] is the bind before any patch touched it, held to the
- * picker's shape: an instance bind of a RecyclerView.ViewHolder with locals to spare. The view
- * goes through a local, so it works whatever register `this` sits in.
+ * Both the profile grid and Reposts bind a RecyclerView.ViewHolder. Rounding needs only its
+ * root view, regardless of the row type. Hooks that also read the post check for it separately.
  */
 internal fun MutableMethod.hookGridCorners(original: Method, superclassOf: (String) -> String?) {
-    original.gridPickProblem(superclassOf)?.let { throw PatchException("Always show publish date: $it.") }
+    original.gridHolderProblem(superclassOf)?.let { throw PatchException("Always show publish date: $it.") }
     addInstructions(
         0,
         """

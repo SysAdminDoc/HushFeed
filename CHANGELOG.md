@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The Reposts tab now follows your profile grid corner and spacing settings.
 * The card above a chat uses your local follower and following counts. An opened greeting card shows the sender's name as you saved it.
 * On TikTok 48.3.2 the comment sheet uses your chosen height even when TikTok has already saved its own measurement.
 * Turn on Newest stories first in Following under Inbox to sort story circles by the latest post from each account.

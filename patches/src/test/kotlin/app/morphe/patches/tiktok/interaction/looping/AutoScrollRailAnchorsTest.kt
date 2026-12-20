@@ -108,14 +108,26 @@ class AutoScrollRailAnchorsTest {
                 }
             }
             assertEquals("$version: default auto scroll reads ${gates.map { "${it.first.definingClass}->${it.first.name}" }}", 1, gates.size)
-            val (gate, services) = gates.single()
-            assertTrue("$version: the tablet service implements no interface", services.isNotEmpty())
+            val (flag, _) = gates.single()
             val methods = button
             assertNotNull("$version: the tablet Auto scroll button is gone", methods)
+            val gate = tabletDefaultRead(methods!!.single { it.name == "onViewCreated" })
+            val services = setOf(gate.definingClass)
+            // The fingerprint reads the real tablet experiment. Prove the method the button
+            // calls on its service is exactly the one that returns this experiment's result.
+            val bridges = container.dexEntryNames.asSequence().flatMap { entry ->
+                container.getEntry(entry)!!.dexFile.classes.asSequence()
+            }.filter { gate.definingClass in it.interfaces }.flatMap { it.methods.asSequence() }.filter { method ->
+                method.name == gate.name && method.parameterTypes.isEmpty() && method.returnType == "Z" &&
+                    method.implementation?.instructions?.any {
+                        it.getReference<MethodReference>() == flag
+                    } == true
+            }.toList()
+            assertEquals("$version: tablet experiment implementations", 1, bridges.size)
 
             var hooked = 0
             var seen = 0
-            for (native in methods!!) {
+            for (native in methods) {
                 if (native.implementation == null) continue
                 val before = native.implementation!!.instructions.toList()
                 val patched = MutableMethod(native)

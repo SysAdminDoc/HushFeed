@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The tablet Auto scroll button respects your setting on 48.3.2.
 * Holding a profile picture opens the save menu on your profile and other profiles on 48.3.2.
 * Languages you excluded from automatic translation stay excluded on 48.3.2.
 * On TikTok 48.3.2, hiding the Know the facts banner works again.

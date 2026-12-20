@@ -7,6 +7,7 @@
 package app.morphe.patches.tiktok.interaction.looping
 
 import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.classDefForEach
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.fieldAccess
@@ -48,7 +49,7 @@ private const val RIGHT_COLUMN = "Lcom/ss/android/ugc/feed/platform/cell/interac
 private const val RAIL_SWITCH = "Lcom/ss/android/ugc/feed/platform/panel/autoscroll/AutoScrollSwitchAssem;"
 internal const val INDICATOR_BASE = "Lcom/ss/android/ugc/feed/platform/panel/autoscroll/BaseAutoScrollUIComponent;"
 internal const val TABLET_BUTTON = "Lcom/ss/android/ugc/feed/platform/panel/autoscroll/TabletDefaultAutoScrollComponent;"
-private const val TABLET_DEFAULT_KEY = "ITabletAutoScroll.isDefaultAutoScroll"
+private const val TABLET_DEFAULT_KEY = "tablet_fyp_auto_scroll"
 private const val LAZY = "LAZY"
 private const val IMMEDIATE = "IMMEDIATE"
 private const val SEARCH_FLAG = "search_auto_scroll"
@@ -203,8 +204,23 @@ internal fun MutableMethod.answerRailGate(gate: Method): Int {
     return reads.size
 }
 
-// The tablet service's default auto scroll read, found by the trace label it loads first. The
-// interface the button calls it through is one the defining class implements.
+// 48.3.2 dropped the service's trace label. In onViewCreated the same interface binds
+// the button's text and icon, then answers whether to show it. Other methods of the button
+// ask the same interface an unrelated boolean as well.
+internal fun tabletDefaultRead(created: Method): MethodReference {
+    val calls = created.implementation?.instructions?.mapNotNull {
+        if (it.opcode == Opcode.INVOKE_INTERFACE) it.getReference<MethodReference>() else null
+    }.orEmpty()
+    val binder = calls.singleOrNull {
+        it.returnType == "V" && it.parameterTypes.takeLast(2).map(CharSequence::toString) == listOf(
+            "Lcom/bytedance/tux/input/TuxTextView;", "Lcom/bytedance/tux/icon/TuxIconView;",
+        )
+    } ?: throw PatchException("Auto advance: missing tablet button binder.")
+    return calls.singleOrNull {
+        it.definingClass == binder.definingClass && it.returnType == "Z" && it.parameterTypes.isEmpty()
+    } ?: throw PatchException("Auto advance: missing tablet button visibility read.")
+}
+
 internal object TabletDefaultGate : Fingerprint(
     returnType = "Z",
     parameters = emptyList(),
@@ -547,11 +563,21 @@ val autoAdvancePatch = bytecodePatch(
         // shows or hides on the tablet's default auto scroll read rather than on the feed gate.
         // The button's own reads go through the same hide switch; the read's other callers keep
         // their answer (#234).
-        val tabletGate = TabletDefaultGate.originalMethod
-        val tabletServices = TabletDefaultGate.originalClassDef.interfaces
-        val tabletReads = mutableClassDefBy(TABLET_BUTTON).methods
-            .sumOf { it.answerTabletGate(tabletGate.name, tabletServices) }
-        check(tabletReads > 0) {
+        val buttons = mutableClassDefBy(TABLET_BUTTON).methods
+        val tabletGate = tabletDefaultRead(buttons.single { it.name == "onViewCreated" })
+        val experiment = TabletDefaultGate.originalMethod
+        var implementations = 0
+        classDefForEach { owner ->
+            if (tabletGate.definingClass in owner.interfaces && owner.methods.any { method ->
+                    method.name == tabletGate.name && method.parameterTypes.isEmpty() && method.returnType == "Z" &&
+                        method.implementation?.instructions?.any {
+                            it.getReference<MethodReference>() == experiment
+                        } == true
+                }) implementations++
+        }
+        check(implementations == 1) { "Auto advance: expected one tablet service reading $TABLET_DEFAULT_KEY." }
+        val tabletReads = buttons.sumOf { it.answerTabletGate(tabletGate.name, setOf(tabletGate.definingClass)) }
+        check(tabletReads >= 3) {
             "Auto advance: the tablet Auto scroll button no longer reads the default auto scroll answer."
         }
 

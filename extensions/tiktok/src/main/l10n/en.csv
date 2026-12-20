@@ -3156,7 +3156,7 @@ That backup was written by a newer Hushfeed than this one. Nothing was altered.,
 That creator is already in the list,That creator is already in the list
 "That creator pattern could stall the feed, so it wasn't added: %1$s","That creator pattern could stall the feed, so it wasn't added: %1$s"
 "That creator pattern is too long, so it wasn't added: %1$s","That creator pattern is too long, so it wasn't added: %1$s"
-That emoji won't fit in this comment.,That emoji won't fit in this comment.
+That emoji won't fit in this comment,That emoji won't fit in this comment
 That export lists no liked or favorited videos,That export lists no liked or favorited videos
 That file changed the website in shared links to %1$s,That file changed the website in shared links to %1$s
 That file couldn't be read. Try again.,That file couldn't be read. Try again.

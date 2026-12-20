@@ -182,7 +182,7 @@ public final class BracketEmoji {
             if (java.util.Arrays.equals(text.getFilters(), guarded)) text.setFilters(original);
         }
         if (rejected[0]) {
-            Utils.showToastShort(L10n.t("That emoji won't fit in this comment."));
+            Utils.showToastShort(L10n.t("That emoji won't fit in this comment"));
             return;
         }
         input.setSelection(Math.min(text.length(), start + token.length()));

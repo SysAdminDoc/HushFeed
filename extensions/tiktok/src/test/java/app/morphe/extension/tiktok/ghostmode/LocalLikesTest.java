@@ -240,6 +240,63 @@ public class LocalLikesTest {
         assertEquals(0, LocalLikes.userDigg(new Video(VIDEO), 0));
     }
 
+    /** A fresh Aweme. TikTok's place page copies its own like flag into it during binding. */
+    private static final class FreshVideo extends Video {
+        public int userDigg;
+
+        FreshVideo(String aid) {
+            super(aid);
+        }
+    }
+
+    @Test public void bindingAnUnlikedCopyDoesNotTakeBackAKeptLike() {
+        LocalLikes.answer(like(VIDEO, 1), "chain");
+        FreshVideo fresh = new FreshVideo(VIDEO);
+        // PoiUgcItem.hydrateDiggableAweme writes its server flag without an unlike request.
+        LocalLikes.setUserDigg(fresh, 0);
+        assertEquals(1, LocalLikes.userDigg(fresh, 0));
+        assertEquals(VIDEO, LocalLikes.entries().get(0).aid);
+        restart();
+        assertEquals(1, LocalLikes.userDigg(new Video(VIDEO), 0));
+    }
+
+    @Test public void aModelResetWithoutAnUnlikeRequestDoesNotDeleteTheLike() {
+        LocalLikes.answer(like(VIDEO, 1), "chain");
+        FreshVideo video = new FreshVideo(VIDEO);
+        assertEquals(1, LocalLikes.userDigg(video, 0));
+        LocalLikes.setUserDigg(video, 0);
+        assertEquals(0, LocalLikes.userDigg(video, 0));
+        LocalLikes.nowForTests = NOW + 10_000;
+        assertEquals(1, LocalLikes.userDigg(new Video(VIDEO), 0));
+        assertEquals(VIDEO, LocalLikes.entries().get(0).aid);
+        restart();
+        assertEquals(1, LocalLikes.userDigg(new Video(VIDEO), 0));
+    }
+
+    @Test public void aKeptLikeOnAReloadedVideoCanStillBeTakenBack() {
+        LocalLikes.answer(like(VIDEO, 1), "chain");
+        restart();
+        FreshVideo video = new FreshVideo(VIDEO);
+        assertEquals(1, LocalLikes.userDigg(video, 0));
+        LocalLikes.setUserDigg(video, 0);
+        assertEquals(0, LocalLikes.userDigg(video, 0));
+        assertTrue(LocalLikes.answer(like(VIDEO, 0), "chain") instanceof Raw);
+        restart();
+        assertEquals(0, LocalLikes.userDigg(new Video(VIDEO), 0));
+        assertTrue(LocalLikes.entries().isEmpty());
+    }
+
+    @Test public void withLocalLikesOffAStaleHeartDoesNotOverrideAFreshVideo() {
+        Settings.GHOST_LOCAL_LIKES.save(false);
+        Video feed = new Video(VIDEO);
+        LocalLikes.setUserDigg(feed, 1);
+        assertNull(LocalLikes.answer(like(VIDEO, 1), "chain"));
+        assertEquals(1, LocalLikes.userDigg(feed, 1));
+        assertEquals(0, LocalLikes.userDigg(new Video(VIDEO), 0));
+        assertEquals(1, LocalLikes.userDigg(new Video(VIDEO), 1));
+        assertTrue(LocalLikes.entries().isEmpty());
+    }
+
     @Test public void takingAKeptLikeBackUnlikesItOnThePhone() {
         LocalLikes.answer(like(VIDEO, 1), "chain");
         LocalLikes.setUserDigg(new Video(VIDEO), 0);

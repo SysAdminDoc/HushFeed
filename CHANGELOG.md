@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* With Keep likes on this phone on, loading a fresh copy of a video no longer erases your local like.
 * The unfollow preview shows the difference between your profile counts and the accounts TikTok returned. Inactive accounts stay hidden unless you choose to show them. A stalled follower scan stops before you can select anyone.
 * You can open the player menu while watching a LIVE unseen, even before the host appears. It uses the quality choices and viewer count available for that room. Chat stays off.
 * Choose streak friends shows your recent chats first. You can send a saved sticker instead of text. If the sticker is gone, nothing goes out.

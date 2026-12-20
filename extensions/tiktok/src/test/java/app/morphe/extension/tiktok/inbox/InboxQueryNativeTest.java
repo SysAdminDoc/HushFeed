@@ -386,6 +386,63 @@ public class InboxQueryNativeTest {
         assertNull(InboxQueryOwners.ownerForTests(surface.list));
     }
 
+    @Test public void returningFromNewFollowersRestoresSearchWithoutAnotherNotificationBind() {
+        Surface surface = new Surface(false);
+        for (boolean filtered : new boolean[]{false, true}) {
+            InboxQueryOwners.Owner old = surface.owner();
+            if (filtered) {
+                assertTrue(InboxQueryNative.query(old, "alpha", MATCH));
+                surface.diff.accept(0);
+                assertIdentity(surface.state.published, surface.alpha);
+            }
+            surface.root.removeView(surface.outer);
+            assertNull(surface.owner());
+            assertEquals(LoadedInboxQuery.Phase.CLOSED, old.query.phase());
+            surface.root.addView(surface.outer);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertNotNull(surface.owner());
+            assertNotSame(old, surface.owner());
+            assertTrue(surface.owner().current());
+            assertEquals(LoadedInboxQuery.Phase.IDLE, surface.owner().query.phase());
+            assertTrue(InboxFilter.allowLoadedRequest(surface.vm));
+            assertEquals(2, surface.outer.getChildCount());
+            if (filtered) assertIdentity(surface.state.published, surface.alpha, surface.beta);
+        }
+    }
+
+    @Test public void aCachedListMovedToAnotherRootDoesNotGetTheOldSearchBar() {
+        Surface surface = new Surface(false);
+        surface.root.removeView(surface.outer);
+        FrameLayout another = new FrameLayout(activity);
+        activity.setContentView(another);
+        another.addView(surface.outer);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(surface.owner());
+        assertEquals(1, surface.outer.getChildCount());
+
+        another.removeView(surface.outer);
+        activity.setContentView(surface.root);
+        surface.root.addView(surface.outer);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull(surface.owner());
+        assertTrue(surface.owner().current());
+        assertEquals(2, surface.outer.getChildCount());
+    }
+
+    @Test public void rapidTabChangesDoNotLoseTheOnlyChanceToReattach() {
+        Surface surface = new Surface(false);
+        surface.root.removeView(surface.outer);
+        surface.root.addView(surface.outer);
+        surface.root.removeView(surface.outer);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNull(surface.owner());
+        surface.root.addView(surface.outer);
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        assertNotNull(surface.owner());
+        assertTrue(surface.owner().current());
+        assertEquals(2, surface.outer.getChildCount());
+    }
+
     @Test public void aNativePublisherFailureOnClearRestoresActivityAndAllowsPagingAgain() {
         HookStatus.clear();
         Surface surface = new Surface(false);

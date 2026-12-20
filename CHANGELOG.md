@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Activity search stays available when you switch to New followers and back.
 * If TikTok can't clear an Activity search, you can still refresh and load more notifications.
 * Turning off Allow Duet and Stitch restores the original settings even on posts TikTok copied or refreshed.
 * Swiping up to a LIVE or a photo post no longer lets a speed gesture change the previous video.

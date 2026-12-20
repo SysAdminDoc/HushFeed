@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Exit clear display stays available if you tap it while two landscape videos overlap.
 * Picking a classic emoji leaves any spaces the comment editor adds after it.
 * Turn on Show shared posts separately in Inbox and reopen the chat to see which video each reply goes with.
 * Feed screen can hide the creator's name or @username without hiding the caption or date.

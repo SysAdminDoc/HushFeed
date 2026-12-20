@@ -150,6 +150,12 @@ public final class LandscapeControls {
             layout.topMargin += height;
             actions.setLayoutParams(layout);
             exit.setOnClickListener(v -> {
+                Activity activity = viewer(v.getContext());
+                if (activity == null) return;
+                List<View> pagers = new ArrayList<>();
+                FullScreenNextVideos.findPagers(activity.findViewById(android.R.id.content), pagers);
+                // Two pages can overlap for a frame. Keep Exit available until one wins.
+                if (pagers.size() > 1) return;
                 Settings.FULL_SCREEN_CLEAR.save(false);
                 restore(v.getContext());
                 layout.topMargin -= height;

@@ -165,6 +165,15 @@ public class LandscapeControlsTest {
         LandscapeControls.controls(current, first, "controls", "show");
         LandscapeControls.controls(next, second, "controls", "show");
         LandscapeControls.menu(panel);
+        VerticalViewPager leaving = new VerticalViewPager(viewer);
+        leaving.adapter = new Adapter();
+        leaving.current = 0;
+        window.addView(leaving);
+        show(viewer, window);
+        assertTrue(panel.getChildAt(1).performClick());
+        assertTrue("Exit is still available during a page change", Settings.FULL_SCREEN_CLEAR.get());
+        assertEquals(2, panel.getChildCount());
+        window.removeView(leaving);
         assertEquals(0, current.model.restores);
         assertTrue(panel.getChildAt(1).performClick());
         assertEquals(1, current.model.restores);

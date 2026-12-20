@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ShortcutInfo;
 import android.content.pm.ShortcutManager;
+import android.net.Uri;
 import android.preference.PreferenceActivity;
 import android.preference.PreferenceScreen;
 
@@ -24,6 +25,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.json.JSONArray;
+import org.junit.Rule;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -43,6 +46,83 @@ public class LauncherShortcutsTest {
         @Override public void onCreate(android.os.Bundle state) {
             setTheme(android.R.style.Theme_Material_NoActionBar);
             super.onCreate(state);
+        }
+    }
+
+    private static ShortcutInfo recording(Context context) {
+        return new ShortcutInfo.Builder(context, "SHOOTING")
+                .setShortLabel("Grabar")
+                .setRank(1)
+                .setIntent(new Intent(Intent.ACTION_VIEW, Uri.parse(
+                        "aweme://shortcut/proxy?SHORTCUT_ID=SHOOTING&SHORTCUT_ROUTE_ACTION=shoot"))
+                        .setPackage(context.getPackageName()))
+                .build();
+    }
+
+    @Test public void theRecordingSlotAloneOpensTheStandaloneCollectionsList() throws Exception {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            var context = controller.get();
+            Utils.setContext(context);
+            ShortcutInfo other = shortcut(context, "NOTIFICATION");
+            ShortcutInfo record = recording(context);
+            List<ShortcutInfo> original = Arrays.asList(other, record);
+            Settings.LAUNCHER_SAVED_COLLECTIONS.save(true);
+            List<?> menu = LauncherShortcuts.publish(original);
+            assertEquals(2, menu.size());
+            assertSame(other, menu.get(0));
+            ShortcutInfo collections = (ShortcutInfo) menu.get(1);
+            assertEquals("hushfeed_saved_collections", collections.getId());
+            assertEquals(1, collections.getRank());
+            assertEquals("Saved collections", collections.getShortLabel().toString());
+            Intent target = collections.getIntent();
+            assertEquals(Intent.ACTION_VIEW, target.getAction());
+            assertEquals(context.getPackageName(), target.getPackage());
+            Uri proxy = target.getData();
+            assertEquals("shortcut", proxy.getHost());
+            assertEquals("/proxy", proxy.getPath());
+            assertEquals("SHORTCUT_NEED_LOGIN_YES", proxy.getQueryParameter("SHORTCUT_NEED_LOGIN"));
+            assertEquals("", proxy.getQueryParameter("SHORTCUT_ROUTE_ACTION"));
+            assertEquals(collections.getId(), proxy.getQueryParameter("SHORTCUT_ID"));
+            JSONArray routes = new JSONArray(Uri.decode(proxy.getQueryParameter("shortcutRouteUrl")));
+            assertEquals(1, routes.length());
+            assertEquals("//favorite/videos/collections/all", routes.getString(0));
+            assertSame(record, original.get(1));
+            assertSame(menu, LauncherShortcuts.publish(menu));
+            Settings.HIDE_LAUNCHER_SHORTCUTS.save(true);
+            assertTrue(LauncherShortcuts.publish(original).isEmpty());
+        } finally {
+            Settings.HIDE_LAUNCHER_SHORTCUTS.save(false);
+            Settings.LAUNCHER_SHORTCUTS_REMOVED.save(false);
+            Settings.LAUNCHER_SAVED_COLLECTIONS.save(false);
+        }
+    }
+
+    @Test @Config(shadows = RebuildBridge.class)
+    public void anExistingLauncherMenuSwapsThatEntryAndAsksForItBackOnce() {
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            var context = controller.get();
+            Utils.setContext(context);
+            RebuildBridge.asks = 0;
+            RebuildBridge.throwOnAsk = false;
+            ShortcutManager manager = context.getSystemService(ShortcutManager.class);
+            manager.setDynamicShortcuts(Arrays.asList(shortcut(context, "NOTIFICATION"), recording(context)));
+            Settings.LAUNCHER_SAVED_COLLECTIONS.save(true);
+            Settings.LAUNCHER_SHORTCUTS_REMOVED.save(false);
+            LauncherShortcuts.apply(context);
+            assertEquals(2, manager.getDynamicShortcuts().size());
+            assertTrue(manager.getDynamicShortcuts().stream().anyMatch(s -> s.getId().equals("hushfeed_saved_collections")));
+            assertTrue(manager.getDynamicShortcuts().stream().anyMatch(s -> s.getId().equals("NOTIFICATION")));
+            LauncherShortcuts.apply(context);
+            assertEquals(0, RebuildBridge.asks);
+            Settings.LAUNCHER_SAVED_COLLECTIONS.save(false);
+            LauncherShortcuts.apply(context);
+            LauncherShortcuts.apply(context);
+            assertEquals(1, RebuildBridge.asks);
+            assertEquals(1, manager.getDynamicShortcuts().size());
+            assertEquals("NOTIFICATION", manager.getDynamicShortcuts().get(0).getId());
+        } finally {
+            Settings.LAUNCHER_SHORTCUTS_REMOVED.save(false);
+            Settings.LAUNCHER_SAVED_COLLECTIONS.save(false);
         }
     }
 
@@ -106,6 +186,7 @@ public class LauncherShortcutsTest {
             PreferenceScreen screen = activity.getPreferenceManager().createPreferenceScreen(activity);
             new ExtensionPreferenceCategory(activity, screen);
             assertNotNull(screen.findPreference("hide_launcher_shortcuts"));
+            assertNotNull(screen.findPreference("launcher_saved_collections"));
         } finally {
             SettingsStatus.launcherShortcutsEnabled = false;
         }
@@ -314,6 +395,7 @@ public class LauncherShortcutsTest {
             PreferenceScreen screen = activity.getPreferenceManager().createPreferenceScreen(activity);
             new ExtensionPreferenceCategory(activity, screen);
             assertNull(screen.findPreference("hide_launcher_shortcuts"));
+            assertNull(screen.findPreference("launcher_saved_collections"));
         }
     }
 }

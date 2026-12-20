@@ -562,6 +562,8 @@ public class Settings extends BaseSettings {
             "background_replay", FALSE, false, Setting.parent(BACKGROUND_PLAY));
     public static final BooleanSetting HIDE_LAUNCHER_SHORTCUTS =
             new BooleanSetting("hide_launcher_shortcuts", FALSE);
+    public static final BooleanSetting LAUNCHER_SAVED_COLLECTIONS =
+            new BooleanSetting("launcher_saved_collections", FALSE, true);
     /**
      * Leaves the Hushfeed row out of Settings and privacy (#264), but only while a long press on
      * For You or Home opens the page (#244). Pause brings the row back, since a paused setting

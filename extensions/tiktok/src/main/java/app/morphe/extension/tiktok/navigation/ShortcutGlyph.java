@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.navigation;
 
 import android.content.Context;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
@@ -21,7 +22,21 @@ import app.morphe.extension.tiktok.settings.preference.SettingsUi;
  * takes from the tab beside it: a clock for Watch history, a bell for Activity center, a bookmark
  * for Favorites and a gear for Settings and privacy.
  */
-final class ShortcutGlyph extends Drawable {
+public final class ShortcutGlyph extends Drawable {
+    /** The same bookmark on a solid background so it works on any launcher's menu. */
+    public static Bitmap collectionsIcon(Context context) {
+        ShortcutGlyph mark = new ShortcutGlyph(context, Kind.BOOKMARK, 0xFFFFFFFF);
+        int side = mark.getIntrinsicWidth();
+        Bitmap image = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888);
+        Canvas canvas = new Canvas(image);
+        Paint circle = new Paint(Paint.ANTI_ALIAS_FLAG);
+        circle.setColor(0xFF161823);
+        canvas.drawCircle(side / 2f, side / 2f, side / 2f, circle);
+        mark.setBounds(0, 0, side, side);
+        mark.draw(canvas);
+        return image;
+    }
+
     enum Kind { CLOCK, BELL, BOOKMARK, GEAR }
 
     private final Kind kind;

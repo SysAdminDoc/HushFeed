@@ -610,7 +610,8 @@
       "keep_profile_suggested_accounts"
     ],
     "Hide the launcher shortcuts": [
-      "hide_launcher_shortcuts"
+      "hide_launcher_shortcuts",
+      "launcher_saved_collections"
     ],
     "Hide video overlays": [
       "swipe_levels",
@@ -4389,6 +4390,12 @@
     "larger_comment_like_target": {
       "field": "LARGER_COMMENT_LIKE_TARGET",
       "key": "larger_comment_like_target",
+      "type": "boolean",
+      "default": false
+    },
+    "launcher_saved_collections": {
+      "field": "LAUNCHER_SAVED_COLLECTIONS",
+      "key": "launcher_saved_collections",
       "type": "boolean",
       "default": false
     },

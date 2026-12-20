@@ -840,6 +840,10 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "stays where you put it.",
                     Settings.HIDE_LAUNCHER_SHORTCUTS
             ));
+            addPreference(new TogglePreference(context, "Saved collections on the app icon",
+                    "Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut "
+                            + "to open all your collections. Hidden shortcuts stay hidden.",
+                    Settings.LAUNCHER_SAVED_COLLECTIONS));
         }
         addPreference(new TogglePreference(
                 context,

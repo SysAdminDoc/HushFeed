@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can replace Start recording with Saved collections in the menu you get by holding TikTok's app icon.
 * Turn on Delay video covers in Playback to avoid a flash of the cover as you swipe. If playback takes a while, the cover appears after 1.2 seconds.
 * Pause on comments takes effect again when you return from a profile to an open comment photo and its replies.
 * Move video buttons to the bottom puts Like, Comments, Save and Share in a row below the caption on the main feed.

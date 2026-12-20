@@ -600,7 +600,8 @@
       "KEEP_PROFILE_SUGGESTED_ACCOUNTS"
     ],
     "Hide the launcher shortcuts": [
-      "HIDE_LAUNCHER_SHORTCUTS"
+      "HIDE_LAUNCHER_SHORTCUTS",
+      "LAUNCHER_SAVED_COLLECTIONS"
     ],
     "Hide TikTok's sticker sets": [
       "HIDE_TIKTOK_STICKER_SETS"

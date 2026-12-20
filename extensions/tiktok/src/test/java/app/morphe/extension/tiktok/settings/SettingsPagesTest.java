@@ -820,6 +820,34 @@ public class SettingsPagesTest {
     }
 
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void storyEndCardsUseOneInboxSwitch() throws Exception {
+        boolean enabled = SettingsStatus.storyUploadCardEnabled;
+        boolean before = Settings.HIDE_STORY_UPLOAD_CARD.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.storyUploadCardEnabled = true;
+            String key = Settings.HIDE_STORY_UPLOAD_CARD.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.HIDE_STORY_UPLOAD_CARD.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "INBOX");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 220);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertTrue(page.findPreference(key).isEnabled());
+                assertEquals(active, app.morphe.extension.tiktok.inbox.InboxFilter.dropStoryUploadCard("homepage_follow"));
+                assertEquals(active, app.morphe.extension.tiktok.inbox.InboxFilter.dropStoryUploadCard(new Object()));
+                UiCapture.save(page.getView(), "story-end-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.HIDE_STORY_UPLOAD_CARD.save(before);
+            SettingsStatus.storyUploadCardEnabled = enabled;
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
     public void musicCanPlayWithOrWithoutTheVideoSound() throws Exception {
         boolean enabled = SettingsStatus.feedMuteEnabled;
         boolean before = Settings.MIX_AUDIO.savedValue();

@@ -3962,7 +3962,7 @@ TikTok's own sticker sets stop showing in the sticker panel in comments and chat
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	Hikaye oluştur sayfasını gizle
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	Hikayeleri tam ekranda kaydırırken TikTok'un son hikayeden sonra ekleyebildiği, senden hikaye paylaşmanı isteyen sayfa. Bunu uygulamak için TikTok'u yeniden başlat.
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.	Son hikâyeden sonra hikâye paylaşma veya yakın arkadaş ekleme önerilerini gizle. Değişikliği uygulamak için TikTok'u yeniden başlat.
 # context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
 Ask before Not interested, Unfollow and Block	İlgilenmiyorum, takibi bırakma ve engellemeden önce sor
 # context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow

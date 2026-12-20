@@ -284,7 +284,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             addPreference(new TogglePreference(
                     context,
                     "Hide the Create a story page",
-                    "The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.",
+                    "Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.",
                     Settings.HIDE_STORY_UPLOAD_CARD
             ));
         }

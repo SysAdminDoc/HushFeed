@@ -2045,7 +2045,7 @@ public class Settings extends BaseSettings {
     /** Thoughts circles in the Inbox's stories tray, the note bubbles accounts post (#449). */
     public static final BooleanSetting HIDE_INBOX_THOUGHTS =
             new BooleanSetting("hide_inbox_thoughts", FALSE);
-    /** The "Create a story" page the full-screen story viewer adds after the last story (#449). */
+    /** The upload and close friends prompts after the last full-screen story (#449). */
     public static final BooleanSetting HIDE_STORY_UPLOAD_CARD =
             new BooleanSetting("hide_story_upload_card", FALSE);
     /** What the Inbox and Following stories trays show: stories and LIVEs, stories only or LIVEs only (#449). */

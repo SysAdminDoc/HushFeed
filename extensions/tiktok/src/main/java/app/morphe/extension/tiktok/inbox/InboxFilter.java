@@ -377,12 +377,10 @@ public final class InboxFilter {
     }
 
     /**
-     * Called as TikTok is about to keep the "Create a story" card the server sends with the story
-     * feed, the page the full-screen viewer adds after the last story (#449). True leaves it
-     * unkept, the state TikTok is in when the server sends none, so the viewer never adds the
-     * page. A card already kept this session stays until TikTok restarts.
+     * The server's upload card is kept until restart. The viewer builds the close friends
+     * prompt locally on each pass. Neither belongs to the list of actual stories (#449).
      */
-    public static boolean dropStoryUploadCard(Object card) {
+    public static boolean dropStoryUploadCard(Object cardOrSource) {
         try {
             boolean drop = Settings.HIDE_STORY_UPLOAD_CARD.get();
             HookStatus.bound("create a story page", drop ? "card dropped" : "card kept");

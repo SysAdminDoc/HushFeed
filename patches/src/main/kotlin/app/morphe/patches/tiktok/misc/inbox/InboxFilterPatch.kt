@@ -66,8 +66,8 @@ internal fun MutableMethod.installInboxLayoutFilter() {
 val inboxFilterPatch = bytecodePatch(
     name = "Hide inbox items",
     description = "Lets you hide Inbox rows you don't use, like message requests, TikTok Shop, " +
-        "the stories row and the On this day memory and Thoughts in it, the Create a story page at the end of the stories, plus call buttons, sticker suggestions, TikTok's tips and the shortcuts above the message box in chats. Each has its own " +
-        "switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles, and the ring around an unseen story can take another color. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
+        "the stories row and the On this day memory and Thoughts in it, call buttons, sticker suggestions, TikTok's tips and the shortcuts above the message box in chats. One switch hides both Create a story and Add close friends " +
+        "after the last story. Notifications you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles, and the ring around an unseen story can take another color. Also offers search in loaded Activity notifications and TikTok's Main, Requests, " +
         "Unread and Starred tabs on any account, a way to rebuild message search, room to pin " +
         "more than 5 chats, local unread counts, the time under each chat message and a way to keep your place in a " +
         "chat you scrolled up in. Starts off. " +
@@ -164,11 +164,11 @@ val inboxFilterPatch = bytecodePatch(
             println("[$PATCH_NAME] Left out the Thoughts switch on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
-        val uploadCard = try {
-            StoryUploadCardFingerprint.method
+        val storyCards = try {
+            listOf(StoryUploadCardFingerprint.method, StoryCloseFriendsCardFingerprint.method)
         } catch (problem: Exception) {
             if (packageMetadata.versionName in declaredVersions()) throw problem
-            println("[$PATCH_NAME] Left out the Create a story page switch on ${packageMetadata.versionName}: ${problem.message}")
+            println("[$PATCH_NAME] Left out the story end card switch on ${packageMetadata.versionName}: ${problem.message}")
             null
         }
         // The LIVE circles in the Following feed's tray, for Stories tray shows and Story circle
@@ -350,8 +350,8 @@ val inboxFilterPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxThoughts()V",
             )
         }
-        if (uploadCard != null) {
-            uploadCard.dropStoryUploadCard(PATCH_NAME)
+        if (storyCards != null) {
+            storyCards.forEach { it.dropStoryUploadCard(PATCH_NAME) }
             SettingsStatusLoadFingerprint.method.addInstruction(
                 0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryUploadCard()V",

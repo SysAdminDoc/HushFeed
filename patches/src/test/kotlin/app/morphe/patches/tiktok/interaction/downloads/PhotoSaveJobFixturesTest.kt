@@ -31,6 +31,44 @@ import org.junit.Test
  */
 class PhotoSaveJobFixturesTest {
     @Test
+    fun `the watermark choice reaches both the cover and the numbered image`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val matches = container.dexEntryNames.flatMap { entry ->
+                val dex = container.getEntry(entry)!!.dexFile
+                if (dex.stringReferences.none { it.string == "vvic" }) emptyList()
+                else dex.classes.flatMap { owner -> owner.methods.filter { PhotoWatermarkFingerprint.takes(it, owner) } }
+            }
+            val method = MutableMethod(matches.single()).apply { selectPhotoWatermark() }
+            val body = method.implementation!!
+            val code = body.instructions
+            val index = code.indices.single { code[it].getReference<MethodReference>()?.name == "stillImage" }
+            val call = code[index] as FiveRegisterInstruction
+            assertEquals(Opcode.INVOKE_STATIC, call.opcode)
+            val cover = code.indexOfFirst { it.getReference<MethodReference>()?.name == "getImagePostCover" }
+            assertEquals((code[cover + 1] as OneRegisterInstruction).registerA, call.registerC)
+            assertTrue(code.any { it.opcode == Opcode.CHECK_CAST &&
+                it.getReference<TypeReference>()?.type?.endsWith("/PhotoModeImageUrlModel;") == true &&
+                (it as OneRegisterInstruction).registerA == call.registerC })
+            assertEquals(body.registerCount - 4, call.registerD)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, code[index + 1].opcode)
+            val result = (code[index + 1] as OneRegisterInstruction).registerA
+            assertEquals("Lcom/ss/android/ugc/aweme/base/model/UrlModel;", code[index + 2].getReference<TypeReference>()!!.type)
+            assertEquals(result, (code[index + 3] as OneRegisterInstruction).registerA)
+            // The video path still reads the clip and jumps past the still selection.
+            val clip = code.indices.single { code[it].getReference<MethodReference>()?.name == "livePhotoVideo" }
+            assertEquals(Opcode.INVOKE_STATIC, code[clip].opcode)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, code[clip + 1].opcode)
+            assertEquals("videoModel", code[clip - 2].getReference<FieldReference>()?.name)
+            assertEquals((code[clip - 2] as OneRegisterInstruction).registerA,
+                (code[clip] as FiveRegisterInstruction).registerC)
+            assertTrue(clip < index && code.subList(clip, index).any {
+                it.opcode == Opcode.GOTO || it.opcode == Opcode.GOTO_16
+            })
+        }
+    }
+
+    @Test
     fun `every fixture has exactly one photo save job`() {
         for (apk in Fixtures.apks()) {
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())

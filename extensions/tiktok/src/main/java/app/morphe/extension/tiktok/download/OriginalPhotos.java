@@ -15,6 +15,7 @@ import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.L10n;
+import com.ss.android.ugc.aweme.base.model.UrlModel;
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -592,6 +593,36 @@ public final class OriginalPhotos {
         return List.copyOf(copy);
     }
 
+    public static UrlModel livePhotoVideo(Object video) {
+        if (!DownloadsPatch.shouldRemoveWatermark()
+                && !app.morphe.extension.shared.settings.HushfeedPause.isPaused()) {
+            Object stamped = VideoDownloads.stampedAddress(video);
+            if (stamped instanceof UrlModel && !VideoDownloads.urls(stamped).isEmpty()) return (UrlModel) stamped;
+        }
+        return (UrlModel) Reflect.property(video, "getDownloadNoWatermarkAddr", "downloadNoWatermarkAddr");
+    }
+
+    /** Called in TikTok's still branch, after it has ruled out a motion clip. */
+    public static Object stillImage(Object photo, Object post) {
+        if (!DownloadsPatch.shouldRemoveWatermark()
+                && !app.morphe.extension.shared.settings.HushfeedPause.isPaused()) {
+            Object marked = markedPhoto(photo, post);
+            if (marked != null) return marked;
+        }
+        return Reflect.readField(photo, "displayImageNoWatermark");
+    }
+
+    private static Object markedPhoto(Object photo, Object post) {
+        String viewer = SignedInUser.id();
+        Object author = Reflect.property(post, "getAuthor", "author");
+        if (viewer != null && viewer.equals(Reflect.string(author, "getUid", "uid"))) {
+            Object owner = Reflect.property(photo, "getOwnerWatermarkImage", "ownerWatermarkImage");
+            if (!VideoDownloads.urls(owner).isEmpty()) return owner;
+        }
+        Object shared = Reflect.property(photo, "getUserWatermarkImage", "userWatermarkImage");
+        return VideoDownloads.urls(shared).isEmpty() ? null : shared;
+    }
+
     static List<List<String>> sources(Object aweme) {
         return sources(aweme, null);
     }
@@ -605,7 +636,15 @@ public final class OriginalPhotos {
         Object raw = Reflect.property(info, "getImageList", "imageList");
         if (!(raw instanceof List<?>)) return Collections.emptyList();
         List<List<String>> result = new ArrayList<>();
+        boolean clean = DownloadsPatch.shouldRemoveWatermark();
         for (Object photo : (List<?>) raw) {
+            if (!clean) {
+                List<String> marked = VideoDownloads.urls(markedPhoto(photo, aweme));
+                if (!marked.isEmpty()) {
+                    result.add(saveOrder(marked));
+                    continue;
+                }
+            }
             List<String> candidates = addresses(photo, "getDisplayImageNoWatermark", "displayImageNoWatermark");
             int at = result.size();
             if (candidates.isEmpty() && clips != null && at < clips.size() && !clips.get(at).isEmpty()) {

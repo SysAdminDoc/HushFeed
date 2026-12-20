@@ -383,24 +383,21 @@ public final class StoryDownloads {
     }
 
     /**
-     * Where a story's video is fetched from, best first, and whether that's TikTok's watermarked
-     * copy. The clean address comes first: Remove watermark fills it from the copy the player
-     * streams when TikTok sent none. Then that streamed copy, which carries no watermark either.
-     * TikTok's download address is the stamped copy, so a story falls back to it only when it has
-     * nothing else, and the notice says so. A feed video keeps {@link VideoDownloads#sourceUrls}'
-     * order, where the download address is the full file and the streamed one can be smaller.
+     * When a mark was requested, use it directly. Otherwise prefer a clean download, then
+     * playback. Only a fallback to a marked file needs the watermarked-copy warning.
      */
     static VideoSource videoSource(Object video) {
+        List<String> stamped = VideoDownloads.urls(VideoDownloads.stampedAddress(video));
+        if (!DownloadsPatch.shouldRemoveWatermark() && !stamped.isEmpty()) return new VideoSource(stamped, false);
         List<String> clean = VideoDownloads.urls(
                 Reflect.property(video, "getDownloadNoWatermarkAddr", "downloadNoWatermarkAddr"));
         if (!clean.isEmpty()) return new VideoSource(clean, false);
         List<String> streamed = VideoDownloads.urls(Reflect.property(video, "getPlayAddr", "playAddr"));
         if (!streamed.isEmpty()) return new VideoSource(streamed, false);
-        List<String> stamped = VideoDownloads.urls(Reflect.property(video, "getDownloadAddr", "downloadAddr"));
         return stamped.isEmpty() ? VideoSource.NONE : new VideoSource(stamped, true);
     }
 
-    /** A story video's addresses and whether they are TikTok's watermarked copy. */
+    /** A story video's addresses and whether to warn about a watermarked fallback. */
     static final class VideoSource {
         static final VideoSource NONE = new VideoSource(Collections.<String>emptyList(), false);
 

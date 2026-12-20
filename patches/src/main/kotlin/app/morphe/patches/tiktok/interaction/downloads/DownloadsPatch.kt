@@ -41,6 +41,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -237,6 +238,8 @@ val downloadsPatch = bytecodePatch(
                 return v0
             """,
         )
+
+        PhotoWatermarkFingerprint.method.selectPhotoWatermark()
 
         // The Share to sheet after a save made by TikTok's own downloader. Required where
         // PostDownloadShareSheetAnchorsTest holds the show method, left out with a note anywhere
@@ -646,4 +649,34 @@ val downloadsPatch = bytecodePatch(
             }
         }
     }
+}
+
+/** Select a matching address in each branch. TikTok still chooses whether to save a still or a clip. */
+internal fun MutableMethod.selectPhotoWatermark() {
+    val body = implementation!!
+    val code = body.instructions
+    val clip = code.indices.single { code[it].getReference<MethodReference>()?.name == "getDownloadNoWatermarkAddr" }
+    val getter = code[clip] as FiveRegisterInstruction
+    check(getter.opcode == Opcode.INVOKE_VIRTUAL && getter.registerCount == 1)
+    replaceInstruction(
+        clip,
+        "invoke-static { v${getter.registerC} }, Lapp/morphe/extension/tiktok/download/OriginalPhotos;->livePhotoVideo(Ljava/lang/Object;)Lcom/ss/android/ugc/aweme/base/model/UrlModel;",
+    )
+    val index = code.indices.single { code[it].getReference<FieldReference>()?.name == "displayImageNoWatermark" }
+    val read = code[index] as TwoRegisterInstruction
+    check(read.opcode == Opcode.IGET_OBJECT)
+    val type = read.getReference<FieldReference>()!!.type
+    val post = body.registerCount - 4
+    check(post in 0..15)
+    replaceInstruction(
+        index,
+        "invoke-static { v${read.registerB}, v$post }, Lapp/morphe/extension/tiktok/download/OriginalPhotos;->stillImage(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+    )
+    addInstructions(
+        index + 1,
+        """
+            move-result-object v${read.registerA}
+            check-cast v${read.registerA}, $type
+        """,
+    )
 }

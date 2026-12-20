@@ -299,3 +299,12 @@ internal object PostDownloadShareSheetFingerprint : Fingerprint(
     returnType = "V",
     strings = listOf("after_video_saved_share_to_nscreen"),
 )
+
+internal object PhotoWatermarkFingerprint : Fingerprint(
+    returnType = "Ljava/lang/String;",
+    parameters = listOf("Lcom/ss/android/ugc/aweme/feed/model/Aweme;", "I", "L", "Z"),
+    strings = listOf("vvic"),
+    custom = { method, _ ->
+        method.implementation?.instructions?.any { it.getReference<FieldReference>()?.name == "userWatermarkImage" } == true
+    },
+)

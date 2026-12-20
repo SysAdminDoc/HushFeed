@@ -84,6 +84,7 @@ public final class QualitySelector {
     }
 
     public static UrlModel download(Object video) {
+        if (!DownloadsPatch.shouldRemoveWatermark()) return null;
         String mode = Settings.DOWNLOAD_VIDEO_QUALITY.get();
         if ("auto".equals(mode)) return null;
         // Separate DASH tracks need the full download path and muxer, not a video-only URL.

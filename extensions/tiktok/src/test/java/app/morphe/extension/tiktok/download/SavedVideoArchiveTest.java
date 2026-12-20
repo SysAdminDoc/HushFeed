@@ -818,6 +818,39 @@ public class SavedVideoArchiveTest {
         public AdvancedDownloadsTest.VideoData getVideo() { return video; }
     }
 
+    /** {@link QualityPost} with TikTok's stamped copy beside the clean one. */
+    public static final class StampedQualityPost extends DownloadDetailsTest.Post {
+        public final AdvancedDownloadsTest.VideoData video = new AdvancedDownloadsTest.VideoData(List.of(
+                new AdvancedDownloadsTest.Gear("normal_1080_0", 400, "https://8.8.8.8/1080.mp4"),
+                new AdvancedDownloadsTest.Gear("normal_720_0", 200, "https://8.8.8.8/720.mp4")));
+        StampedQualityPost(String id) {
+            super("alice", id);
+            video.downloadNoWatermarkAddr = new AdvancedDownloadsTest.Address("https://8.8.8.8/clean.mp4", 5000);
+            video.downloadAddr = new AdvancedDownloadsTest.Address("https://8.8.8.8/stamped.mp4", 6000);
+        }
+        public AdvancedDownloadsTest.VideoData getVideo() { return video; }
+    }
+
+    /** #716: with Remove watermark off a chosen quality saves TikTok's watermarked copy, not a clean rendition. */
+    @Test public void aChosenQualityKeepsTheWatermarkTheSwitchAsksFor() throws Exception {
+        boolean watermark = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        Settings.DOWNLOAD_DETAILS.save(false);
+        Settings.DOWNLOAD_VIDEO_QUALITY.save("highest");
+        try {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertTrue(VideoDownloads.start(new StampedQualityPost("128"), owner.get()));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4"), fetched);
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertTrue(VideoDownloads.start(new StampedQualityPost("129"), owner.get()));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4", "/1080.mp4"), fetched);
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(watermark);
+        }
+    }
+
     /** A post whose video model offers no address Hushfeed can fetch. */
     public static final class BarePost extends DownloadDetailsTest.Post {
         BarePost() { super("alice", "124"); }

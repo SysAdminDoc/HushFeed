@@ -3793,3 +3793,12 @@ Manual only,Chỉ dịch thủ công
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,"Mở lại LIVE để áp dụng. Ở chế độ tự động, TikTok dịch các bình luận mới bằng ngôn ngữ được hỗ trợ. Bạn vẫn có thể dịch từng bình luận."
 Keep the original frame rate on upload,Giữ tốc độ khung hình gốc khi tải lên
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.,Giữ tối đa 120 khung hình/giây trên điện thoại hỗ trợ. TikTok vẫn có thể giảm tốc độ khung hình sau khi tải lên.
+Profile text size,Cỡ chữ trên hồ sơ
+"Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.","Dùng 0 cho cỡ chữ thông thường hoặc chọn từ %1$d đến %2$d cho tiểu sử, các con số và thông tin dưới @username."
+Hide profile counts or tabs,Ẩn số liệu hoặc thẻ trên hồ sơ
+Hide just the number to keep the list available. Hiding a tab removes its number too.,Chỉ ẩn con số để vẫn mở được danh sách. Nếu ẩn thẻ thì con số cũng biến mất.
+Follower count,Số người theo dõi
+Following count,Số tài khoản đang theo dõi
+Followers tab,Thẻ Người theo dõi
+Following tab,Thẻ Đang theo dõi
+"Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.","Hiện quốc gia dưới @username. Nếu TikTok chỉ cho biết nơi đăng video, bạn sẽ thấy địa điểm đó. Bạn cũng có thể kiểm tra trong menu chia sẻ."

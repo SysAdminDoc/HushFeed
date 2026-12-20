@@ -38,6 +38,8 @@ import org.robolectric.annotation.Config;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.feed.AuthorRegion;
+import app.morphe.extension.tiktok.interaction.CopyIds;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -108,6 +110,95 @@ public class FollowStatusTest {
         FollowStatus.statWordPx = previousStatWord;
         SignedInUser.idForTests = null;
         if (owner != null) owner.close();
+    }
+
+    @Test public void profileTextSizeAppliesToTheBioJoinMonthAndEvenALateVideoCount() {
+        Settings.SHOW_JOIN_DATE.save(true);
+        Settings.SHOW_PROFILE_VIDEO_COUNT.save(true);
+        Settings.PROFILE_DETAILS_TEXT_SIZE.save(23);
+        try {
+            LinearLayout header = column();
+            TextView handle = text(header, "@nasa");
+            TextView bio = text(header, "Exploring the universe");
+            float original = bio.getTextSize();
+            CommonInfo account = info(JANUARY_2020, "nasa", 0, 0);
+            account.userStaticsInfo.awemeCount = 23;
+            FollowStatus.onHeaderText(handle, account);
+            CopyIds.onBio(bio, bio.getText().toString());
+            idle();
+            TextView details = (TextView) header.getChildAt(1);
+            float px = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 23, activity.getResources().getDisplayMetrics());
+            assertEquals(px, bio.getTextSize(), 0.1f);
+            assertEquals(px, details.getTextSize(), 0.1f);
+            assertTrue(details.getText().toString().contains("2020"));
+            FollowStatus.resizeCount(details, 9);
+            Spanned shown = (Spanned) details.getText();
+            assertEquals(Math.round(px), shown.getSpans(0, shown.length(), AbsoluteSizeSpan.class)[0].getSize());
+            Settings.PROFILE_DETAILS_TEXT_SIZE.save(0);
+            CopyIds.onBio(bio, bio.getText().toString());
+            idle();
+            assertEquals(original, bio.getTextSize(), 0.1f);
+        } finally {
+            Settings.PROFILE_DETAILS_TEXT_SIZE.save(0);
+        }
+    }
+
+    @Test public void countryCanAppearByItselfAndNeverCarriesOverToAnotherAccount() {
+        boolean copy = SettingsStatus.copyIdsEnabled;
+        SettingsStatus.copyIdsEnabled = true;
+        Settings.SHOW_FOLLOW_STATUS.save(false);
+        Settings.COUNTRY_ON_PROFILES.save(true);
+        try {
+            LinearLayout header = column();
+            TextView handle = text(header, "@nasa");
+            AuthorRegion.rememberSeen("717081", null, "US");
+            FollowStatus.onHeaderText(handle, info("717081", "nasa", 0, 0));
+            idle();
+            TextView details = (TextView) header.getChildAt(1);
+            assertTrue(details != null && details.getText().toString().contains("United States"));
+            handle.setText("@someone");
+            FollowStatus.onHeaderText(handle, info("717082", "someone", 0, 0));
+            idle();
+            assertEquals(View.GONE, details.getVisibility());
+        } finally {
+            Settings.COUNTRY_ON_PROFILES.save(false);
+            SettingsStatus.copyIdsEnabled = copy;
+        }
+    }
+
+    @Test public void followerAndFollowingNumbersAndTabsAreIndependentEvenWithoutLocalEdits() {
+        LinearLayout followers = column();
+        TextView number = text(followers, "42");
+        TextView word = text(followers, "Followers");
+        Settings.HIDE_FOLLOWERS_COUNT.save(true);
+        Settings.HIDE_FOLLOWING_TAB.save(true);
+        try {
+            LocalProfileCounts.styleCount(number, "relation_info_follower");
+            assertEquals(View.INVISIBLE, number.getVisibility());
+            assertEquals(View.VISIBLE, word.getVisibility());
+            assertEquals(View.VISIBLE, followers.getVisibility());
+            LocalProfileCounts.styleCount(number, "relation_info_following");
+            assertEquals(View.GONE, followers.getVisibility());
+            LocalProfileCounts.styleCount(number, "relation_info_like");
+            assertEquals(View.VISIBLE, followers.getVisibility());
+            assertEquals(View.VISIBLE, number.getVisibility());
+            Settings.HIDE_FOLLOWERS_TAB.save(true);
+            Settings.HIDE_FOLLOWING_TAB.save(false);
+            Settings.HIDE_FOLLOWING_COUNT.save(true);
+            LocalProfileCounts.styleCount(number, "relation_info_follower");
+            assertEquals(View.GONE, followers.getVisibility());
+            LocalProfileCounts.styleCount(number, "relation_info_following");
+            assertEquals(View.VISIBLE, followers.getVisibility());
+            assertEquals(View.INVISIBLE, number.getVisibility());
+            number.setVisibility(View.GONE);
+            LocalProfileCounts.styleCount(number, null);
+            assertEquals("Keep TikTok's own hidden state", View.GONE, number.getVisibility());
+        } finally {
+            Settings.HIDE_FOLLOWERS_COUNT.save(false);
+            Settings.HIDE_FOLLOWING_COUNT.save(false);
+            Settings.HIDE_FOLLOWERS_TAB.save(false);
+            Settings.HIDE_FOLLOWING_TAB.save(false);
+        }
     }
 
     @Test public void theRelationNumbersPickTheLabel() {

@@ -4373,3 +4373,12 @@ Manual only	Само ръчно
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	Отвори отново LIVE за прилагане на настройката. В автоматичен режим TikTok превежда новите коментари на поддържаните езици. Можеш да превеждаш и отделни коментари.
 Keep the original frame rate on upload	Запазване на оригиналната кадрова честота при качване
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.	Запазва до 120 кадъра в секунда на съвместими телефони. TikTok може да намали честотата след качването.
+Profile text size	Размер на текста в профила
+Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.	Въведете 0 за обичайния размер или от %1$d до %2$d за описанието, броячите и данните под @username.
+Hide profile counts or tabs	Скриване на броячи или раздели в профила
+Hide just the number to keep the list available. Hiding a tab removes its number too.	Скрийте само броя, за да запазите достъпа до списъка. Ако скриете раздела, скривате и броя.
+Follower count	Брой последователи
+Following count	Брой следвани
+Followers tab	Раздел „Последователи“
+Following tab	Раздел „Следвани“
+Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Показва държавата под @username. Ако TikTok посочи само откъде е публикувано видеото, ще видите това място. Можете да проверите и в менюто за споделяне.

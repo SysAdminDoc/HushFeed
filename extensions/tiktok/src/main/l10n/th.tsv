@@ -4373,3 +4373,12 @@ Manual only	แปลเองเท่านั้น
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	เปิด LIVE อีกครั้งเพื่อใช้การตั้งค่า ในโหมดอัตโนมัติ TikTok จะแปลความคิดเห็นใหม่ในภาษาที่รองรับ คุณยังแปลทีละความคิดเห็นได้
 Keep the original frame rate on upload	คงอัตราเฟรมเดิมเมื่ออัปโหลด
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.	คงอัตราเฟรมสูงสุด 120 fps บนโทรศัพท์ที่รองรับ TikTok อาจลดอัตราเฟรมหลังอัปโหลด
+Profile text size	ขนาดข้อความในโปรไฟล์
+Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.	ใช้ 0 สำหรับขนาดปกติ หรือเลือกตั้งแต่ %1$d ถึง %2$d สำหรับประวัติย่อ ตัวเลข และรายละเอียดใต้ @username
+Hide profile counts or tabs	ซ่อนตัวเลขหรือแท็บในโปรไฟล์
+Hide just the number to keep the list available. Hiding a tab removes its number too.	ซ่อนเฉพาะตัวเลขเพื่อให้ยังเปิดรายชื่อได้ หากซ่อนแท็บ ตัวเลขจะหายไปด้วย
+Follower count	จำนวนผู้ติดตาม
+Following count	จำนวนบัญชีที่ติดตาม
+Followers tab	แท็บผู้ติดตาม
+Following tab	แท็บกำลังติดตาม
+Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	แสดงประเทศใต้ @username หาก TikTok ระบุเฉพาะสถานที่โพสต์วิดีโอ คุณจะเห็นสถานที่นั้นแทน ตรวจสอบได้จากเมนูแชร์ด้วย

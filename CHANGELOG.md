@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Change the size of profile text and hide Followers or Following counts without losing the lists. You can hide those entries entirely too. Profile headers show the country when available, and hidden Reposts and Stickers tabs stay hidden.
 * In Posting, Keep the original frame rate on upload lets your phone encode up to 120 fps. TikTok may still lower it after upload.
 * To translate LIVE comments as they arrive, set Translate LIVE chat to Automatic in Playback and reopen the room. Manual only turns off automatic translation. TikTok still decides which languages it supports.
 * Text and the progress bar stay above the floating tabs as you swipe between videos.

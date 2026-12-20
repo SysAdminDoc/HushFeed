@@ -1031,6 +1031,11 @@
       "show_follow_status",
       "show_join_date",
       "show_profile_video_count",
+      "profile_details_text_size",
+      "hide_followers_count",
+      "hide_following_count",
+      "hide_followers_tab",
+      "hide_following_tab",
       "show_profile_changes",
       "yellow_private_lists",
       "local_profile_counts",
@@ -3305,15 +3310,39 @@
       "type": "boolean",
       "default": false
     },
+    "hide_followers_count": {
+      "field": "HIDE_FOLLOWERS_COUNT",
+      "key": "hide_followers_count",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_followers_tab": {
+      "field": "HIDE_FOLLOWERS_TAB",
+      "key": "hide_followers_tab",
+      "type": "boolean",
+      "default": false
+    },
     "hide_following_all_button": {
       "field": "HIDE_FOLLOWING_ALL_BUTTON",
       "key": "hide_following_all_button",
       "type": "boolean",
       "default": false
     },
+    "hide_following_count": {
+      "field": "HIDE_FOLLOWING_COUNT",
+      "key": "hide_following_count",
+      "type": "boolean",
+      "default": false
+    },
     "hide_following_live_row": {
       "field": "HIDE_FOLLOWING_LIVE_ROW",
       "key": "hide_following_live_row",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_following_tab": {
+      "field": "HIDE_FOLLOWING_TAB",
+      "key": "hide_following_tab",
       "type": "boolean",
       "default": false
     },
@@ -5186,6 +5215,14 @@
       "key": "profile_background",
       "type": "boolean",
       "default": false
+    },
+    "profile_details_text_size": {
+      "field": "PROFILE_DETAILS_TEXT_SIZE",
+      "key": "profile_details_text_size",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 48
     },
     "profile_grid_sort": {
       "field": "PROFILE_GRID_SORT",

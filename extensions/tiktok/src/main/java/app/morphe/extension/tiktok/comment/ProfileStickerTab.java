@@ -6,6 +6,7 @@ package app.morphe.extension.tiktok.comment;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.settings.HushfeedPause;
+import app.morphe.extension.tiktok.profile.ProfileTabs;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 
 import java.util.Collections;
@@ -43,6 +44,7 @@ public final class ProfileStickerTab {
     /** Whether the profile gets its Stickers tab, given TikTok's {@code owned} answer (non-zero is yes). */
     public static boolean show(int owned, Object user) {
         try {
+            if (ProfileTabs.hidesStickers()) return false;
             Object uid = user == null ? null : Reflect.property(user, "getUid", "uid");
             if (uid instanceof String) OWNED.put((String) uid, owned != 0);
         } catch (Throwable error) {

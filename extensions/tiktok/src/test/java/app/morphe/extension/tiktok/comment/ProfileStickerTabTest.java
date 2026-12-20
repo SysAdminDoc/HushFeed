@@ -7,6 +7,8 @@ package app.morphe.extension.tiktok.comment;
 import static org.junit.Assert.*;
 
 import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 
 import org.junit.After;
@@ -25,6 +27,21 @@ public class ProfileStickerTabTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         ProfileStickerTab.forgetForTests();
+    }
+
+    @Test public void anExplicitlyHiddenTabWinsOverBothTheOwnedAndRestoredStickerSets() {
+        boolean enabled = SettingsStatus.profileTabsEnabled;
+        SettingsStatus.profileTabsEnabled = true;
+        Settings.PROFILE_TAB_PICKS.save("repost, sticker");
+        try {
+            assertFalse(ProfileStickerTab.show(1, profile(null)));
+            assertFalse(ProfileStickerTab.show(0, profile(Boolean.TRUE)));
+            PausedProcess.set(true);
+            assertTrue(ProfileStickerTab.show(1, profile(null)));
+        } finally {
+            SettingsStatus.profileTabsEnabled = enabled;
+            Settings.PROFILE_TAB_PICKS.save("");
+        }
     }
 
     @Test public void anOwnedSetKeepsTheTab() {

@@ -4373,3 +4373,12 @@ Manual only	Nur manuell
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	Öffne das LIVE erneut, um die Einstellung anzuwenden. Im Automatikmodus übersetzt TikTok neue Kommentare in unterstützten Sprachen. Du kannst weiterhin einzelne Kommentare übersetzen.
 Keep the original frame rate on upload	Originalbildrate beim Hochladen beibehalten
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.	Behält auf unterstützten Handys bis zu 120 Bilder pro Sekunde bei. TikTok kann die Bildrate nach dem Hochladen senken.
+Profile text size	Textgröße im Profil
+Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.	0 behält die gewohnte Größe bei. Für die Bio, die Zahlen und die Angaben unter @username kannst du %1$d bis %2$d wählen.
+Hide profile counts or tabs	Zahlen oder Tabs im Profil ausblenden
+Hide just the number to keep the list available. Hiding a tab removes its number too.	Blende nur die Zahl aus, um die Liste weiter öffnen zu können. Wenn du den Tab ausblendest, verschwindet auch die Zahl.
+Follower count	Anzahl der Follower
+Following count	Anzahl der gefolgten Konten
+Followers tab	Tab „Follower“
+Following tab	Tab „Folge ich“
+Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Zeigt das Land unter @username an. Wenn TikTok nur angibt, von wo aus die Videos gepostet wurden, siehst du diesen Ort. Du kannst auch im Teilen-Menü nachsehen.

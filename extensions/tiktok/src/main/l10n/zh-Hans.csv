@@ -3793,3 +3793,12 @@ Manual only,仅手动翻译
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,重新打开 LIVE 后生效。自动模式会使用 TikTok 翻译支持的语言中的新评论。你仍可手动翻译单条评论.
 Keep the original frame rate on upload,上传时保留原始帧率
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.,在支持的手机上最高可保留 120 帧/秒。上传后 TikTok 仍可能降低帧率.
+Profile text size,个人主页文字大小
+"Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.",输入 0 使用默认大小，或输入 %1$d 到 %2$d 之间的数字，调整简介、各项计数和 @username 下方信息的文字大小.
+Hide profile counts or tabs,隐藏个人主页的计数或标签页
+Hide just the number to keep the list available. Hiding a tab removes its number too.,只隐藏数字时仍能打开列表。隐藏标签页也会隐藏对应的数字.
+Follower count,粉丝数
+Following count,关注数
+Followers tab,粉丝标签页
+Following tab,关注标签页
+"Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.",在 @username 下方显示国家或地区。如果 TikTok 只提供视频发布地点，就会显示该地点。你也可以在分享菜单中查看.

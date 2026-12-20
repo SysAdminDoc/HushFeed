@@ -4370,3 +4370,12 @@ Manual only	Yalnız əl ilə
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.	Tətbiq etmək üçün LIVE yayımını yenidən açın. Avtomatik rejimdə TikTok yeni şərhləri dəstəklənən dillərdə tərcümə edir. Ayrı-ayrı şərhləri yenə də tərcümə edə bilərsiniz.
 Keep the original frame rate on upload	Yükləmə zamanı ilkin kadr tezliyini saxla
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.	Uyğun telefonlarda saniyədə 120 kadradək saxla. TikTok yükləmədən sonra kadr tezliyini azalda bilər.
+Profile text size	Profil mətninin ölçüsü
+Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.	Adi ölçü üçün 0, bio, saylar və @username altındakı məlumatlar üçün %1$d ilə %2$d arasında dəyər seçin.
+Hide profile counts or tabs	Profildəki sayları və ya bölmələri gizlət
+Hide just the number to keep the list available. Hiding a tab removes its number too.	Siyahını aça bilmək üçün yalnız sayı gizlədin. Bölməni gizlədəndə sayı da gizlənir.
+Follower count	İzləyicilərin sayı
+Following count	İzlənilənlərin sayı
+Followers tab	İzləyicilər bölməsi
+Following tab	İzlənilənlər bölməsi
+Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Ölkəni @username altında göstər. TikTok yalnız paylaşım yerini bildirirsə, onun əvəzinə həmin yeri görəcəksiniz. Paylaşım menyusundan da yoxlaya bilərsiniz.

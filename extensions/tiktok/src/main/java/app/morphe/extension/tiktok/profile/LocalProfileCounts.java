@@ -4,6 +4,8 @@
  */
 package app.morphe.extension.tiktok.profile;
 
+import android.view.View;
+import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
@@ -63,6 +65,41 @@ public final class LocalProfileCounts {
     public static boolean enabled() {
         return SettingsStatus.followStatusEnabled && (Settings.LOCAL_PROFILE_COUNTS.get()
                 && validUid(SignedInUser.id()) || LocalOtherProfiles.enabled());
+    }
+
+    private static final Map<View, Integer> HIDDEN = new WeakHashMap<>();
+
+    /** From both header layouts, including binds where the local number editor is off. */
+    public static void styleCount(@Nullable TextView count, @Nullable String component) {
+        try {
+            if (count == null) return;
+            Metric metric = SettingsStatus.followStatusEnabled ? Metric.from(component) : null;
+            boolean hideTab = metric == Metric.FOLLOWERS ? Settings.HIDE_FOLLOWERS_TAB.get()
+                    : metric == Metric.FOLLOWING && Settings.HIDE_FOLLOWING_TAB.get();
+            boolean hideNumber = metric == Metric.FOLLOWERS ? Settings.HIDE_FOLLOWERS_COUNT.get()
+                    : metric == Metric.FOLLOWING && Settings.HIDE_FOLLOWING_COUNT.get();
+            TextView word = FollowStatus.statWord(count);
+            ViewGroup cell = count.getParent() instanceof ViewGroup ? (ViewGroup) count.getParent() : null;
+            // Only collapse the whole cell when it owns exactly this number and its caption.
+            boolean collapse = hideTab && word != null && cell != null && cell.getChildCount() == 2;
+            visibility(cell, collapse, View.GONE);
+            visibility(word, hideTab && !collapse, View.GONE);
+            visibility(count, !collapse && (hideTab || hideNumber), hideTab ? View.GONE : View.INVISIBLE);
+            FollowStatus.sizeDetail(count);
+            if (word != null) FollowStatus.sizeDetail(word);
+        } catch (Throwable error) {
+            Logger.printException(() -> "Could not style a profile count", error);
+        }
+    }
+
+    private static void visibility(@Nullable View view, boolean hidden, int mode) {
+        if (view == null) return;
+        Integer previous = HIDDEN.remove(view);
+        if (previous != null && view.getVisibility() == previous) view.setVisibility(View.VISIBLE);
+        if (hidden && view.getVisibility() == View.VISIBLE) {
+            HIDDEN.put(view, mode);
+            view.setVisibility(mode);
+        }
     }
 
     private static final class Parsed {

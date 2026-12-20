@@ -3795,3 +3795,12 @@ Manual only,Hanya manual
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,"Buka kembali LIVE untuk menerapkan perubahan. Dalam mode otomatis, TikTok menerjemahkan komentar baru dalam bahasa yang didukung. Kamu tetap bisa menerjemahkan komentar satu per satu."
 Keep the original frame rate on upload,Pertahankan laju bingkai asli saat mengunggah
 Keep up to 120 fps on supported phones. TikTok may still lower it after upload.,Pertahankan hingga 120 fps di ponsel yang mendukungnya. TikTok masih bisa menurunkannya setelah video diunggah.
+Profile text size,Ukuran teks profil
+"Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.","Gunakan 0 untuk ukuran biasa atau %1$d hingga %2$d untuk bio, angka, dan detail di bawah @username."
+Hide profile counts or tabs,Sembunyikan angka atau tab profil
+Hide just the number to keep the list available. Hiding a tab removes its number too.,"Sembunyikan angkanya saja agar daftar tetap bisa dibuka. Jika tab disembunyikan, angkanya juga ikut hilang."
+Follower count,Jumlah pengikut
+Following count,Jumlah akun yang diikuti
+Followers tab,Tab Pengikut
+Following tab,Tab Mengikuti
+"Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.","Tampilkan negara di bawah @username. Jika TikTok hanya memberi tahu lokasi postingan, lokasi itulah yang akan terlihat. Anda juga bisa memeriksanya di menu bagikan."

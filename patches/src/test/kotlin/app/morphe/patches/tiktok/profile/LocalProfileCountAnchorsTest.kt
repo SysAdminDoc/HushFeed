@@ -166,7 +166,13 @@ class LocalProfileCountAnchorsTest {
                 val legacy = bridge.definingClass == RELATION_COMPONENT
                 val code = bridge.implementation!!.instructions.toList()
                 val enabled = code.indexOfFirst { it.getReference<MethodReference>()?.name == "enabled" }
-                assertEquals(if (legacy) 1 else 2, enabled)
+                val style = code.indexOfFirst { it.getReference<MethodReference>()?.name == "styleCount" }
+                assertTrue("tab visibility is independent of the local edit switch", style in 1 until enabled)
+                val styling = code[style] as FiveRegisterInstruction
+                assertEquals("$LOCAL_COUNTS->styleCount($TEXT_VIEW$STRING)V", code[style].getReference<MethodReference>().toString())
+                assertEquals(bridge.implementation!!.registerCount - 1 - (if (legacy) 1 else 0), styling.registerC)
+                assertEquals(4, styling.registerD)
+                assertEquals(style + 1, enabled)
                 assertEquals(LOCAL_COUNTS, code[enabled].getReference<MethodReference>()!!.definingClass)
                 if (!legacy) assertEquals(found.formatter.toString(), code[0].getReference<MethodReference>().toString())
                 // Off for both switches, the newer layout goes straight to the native text too.

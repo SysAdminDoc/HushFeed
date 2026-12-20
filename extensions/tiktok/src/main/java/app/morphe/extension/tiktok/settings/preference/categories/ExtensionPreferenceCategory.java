@@ -12,6 +12,7 @@ import android.preference.PreferenceScreen;
 import java.util.ArrayList;
 import java.util.List;
 
+import app.morphe.extension.tiktok.feed.FeedTextSize;
 import app.morphe.extension.tiktok.foldable.FoldableSplitView;
 import app.morphe.extension.tiktok.misc.EffectDeviceSpoof;
 import app.morphe.extension.tiktok.privacy.StoreIdentity;
@@ -25,6 +26,7 @@ import app.morphe.extension.tiktok.settings.preference.ColorPickPreference;
 import app.morphe.extension.tiktok.settings.preference.CustomBadgePreference;
 import app.morphe.extension.tiktok.settings.preference.FollowHistoryPreference;
 import app.morphe.extension.tiktok.settings.preference.FollowListExportPreference;
+import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.OwnVideoStatsPreference;
 import app.morphe.extension.tiktok.settings.preference.ImportedFontPreference;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
@@ -455,6 +457,20 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Under the @username on a profile, yours included, show how many videos it "
                             + "has, as TikTok counts them.",
                     Settings.SHOW_PROFILE_VIDEO_COUNT));
+            NumberInputPreference details = new NumberInputPreference(context, "Profile text size",
+                    L10n.f(context, "Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.",
+                            FeedTextSize.MIN_TEXT_SIZE, FeedTextSize.MAX_TEXT_SIZE),
+                    Settings.PROFILE_DETAILS_TEXT_SIZE, "%1$s point", "%1$s points") {
+                @Override protected int clamp(int value) { return FeedTextSize.clampSize(value); }
+            };
+            details.zeroMeans("TikTok's size");
+            addPreference(details);
+            addPreference(new SwitchListPreference(context, "profile_counts_hidden", "Hide profile counts or tabs",
+                    "Hide just the number to keep the list available. Hiding a tab removes its number too.",
+                    List.of(new SwitchListPreference.Item(L10n.t(context, "Follower count"), Settings.HIDE_FOLLOWERS_COUNT),
+                            new SwitchListPreference.Item(L10n.t(context, "Following count"), Settings.HIDE_FOLLOWING_COUNT),
+                            new SwitchListPreference.Item(L10n.t(context, "Followers tab"), Settings.HIDE_FOLLOWERS_TAB),
+                            new SwitchListPreference.Item(L10n.t(context, "Following tab"), Settings.HIDE_FOLLOWING_TAB))));
             addPreference(new TogglePreference(context, "Show what changed since your last visit",
                     "Under the @username on a profile, show how its followers, following, likes "
                             + "and videos changed since you last opened it. The counts are kept on "
@@ -558,7 +574,10 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             addPreference(new TogglePreference(
                     context,
                     "Account country on profiles",
-                    "A profile's share sheet gets an Account country button. It asks TikTok where "
+                    SettingsStatus.followStatusEnabled
+                            ? "Show the country under the @username. If TikTok only gives a posting location, "
+                                    + "you'll see that instead. You can also check in the share sheet."
+                            : "A profile's share sheet gets an Account country button. It asks TikTok where "
                             + "that account is based, or where its latest videos were posted from.",
                     Settings.COUNTRY_ON_PROFILES
             ));

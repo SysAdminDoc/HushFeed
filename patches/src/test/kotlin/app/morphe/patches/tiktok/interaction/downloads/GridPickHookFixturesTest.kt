@@ -5,6 +5,9 @@
 package app.morphe.patches.tiktok.interaction.downloads
 
 import app.morphe.Fixtures
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import app.morphe.patches.tiktok.interaction.engagement.ProfileGridHolderBindFingerprint
 import app.morphe.takes
 import com.android.tools.smali.dexlib2.Opcode
@@ -28,6 +31,57 @@ import org.junit.Test
  * without the post first, or a holder that isn't a ViewHolder.
  */
 class GridPickHookFixturesTest {
+    @Test
+    fun `the playlist uses a loaded PowerList and a separate sheet with high holder registers`() {
+        Fixtures.forEachDeclared { apk ->
+            val cell = "Lcom/ss/android/ugc/aweme/mix/mixdetail/viewholder/MixFeedCell;"
+            val dialog = "Lcom/ss/android/ugc/aweme/mix/mixdetail/MixVideosDialog;"
+            val base = "Lcom/bytedance/ies/powerlist/PowerCell;"
+            val names = setOf(cell, dialog, base, "LX/0jcw;", "LX/02zJ;",
+                "Lcom/bytedance/tux/sheet/BaseSheet;", "Lcom/bytedance/tux/sheet/sheet/TuxSheet;")
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val classes = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
+                .filter { it.type in names }.associateBy { it.type }
+            assertEquals("Landroidx/appcompat/app/AppCompatDialogFragment;",
+                classes.getValue("Lcom/bytedance/tux/sheet/BaseSheet;").superclass)
+            assertEquals("Lcom/bytedance/tux/sheet/BaseSheet;",
+                classes.getValue("Lcom/bytedance/tux/sheet/sheet/TuxSheet;").superclass)
+            val sheet = classes.getValue(dialog)
+            assertEquals(true, sheet.methods.any { method ->
+                val calls = method.implementation?.instructions?.toList().orEmpty()
+                calls.any { it.opcode == Opcode.CONST_CLASS && it.getReference<TypeReference>()?.type == cell } &&
+                    calls.any { it.getReference<MethodReference>()?.returnType == "LX/02zJ;" }
+            })
+            val list = classes.getValue("LX/02zJ;")
+            assertEquals("Landroidx/recyclerview/widget/RecyclerView;", list.superclass)
+            val items = list.methods.single { it.name == "getListItems" && it.parameterTypes.isEmpty() }
+            assertEquals("Ljava/util/List;", items.returnType)
+            assertEquals(listOf(Opcode.IGET_OBJECT, Opcode.IGET_OBJECT, Opcode.RETURN_OBJECT),
+                items.implementation!!.instructions.map { it.opcode })
+            val row = classes.getValue("LX/0jcw;")
+            assertEquals("LL", row.fields.single { it.type == GRID_AWEME }.name)
+            val holder = classes.getValue(cell)
+            val bind = MutableMethod(holder.methods.single { PlaylistRowFingerprint.takes(it, holder) })
+            val before = bind.implementation!!.instructions
+            assertEquals(19, bind.implementation!!.registerCount)
+            assertEquals(row.type, before.elementAt(1).getReference<TypeReference>()?.type)
+            assertEquals(true, before.any {
+                it.getReference<FieldReference>()?.let { field ->
+                    field.definingClass == row.type && field.name == "LL" && field.type == GRID_AWEME
+                } == true
+            })
+            bind.hookPlaylistPick { classes[it]?.superclass }
+            val injected = bind.implementation!!.instructions.take(4)
+            assertEquals(listOf(Opcode.MOVE_OBJECT_FROM16, Opcode.IGET_OBJECT, Opcode.MOVE_OBJECT_FROM16,
+                Opcode.INVOKE_STATIC), injected.map { it.opcode })
+            assertEquals(17, (injected[0] as TwoRegisterInstruction).registerB)
+            assertEquals("itemView", injected[1].getReference<FieldReference>()?.name)
+            assertEquals(18, (injected[2] as TwoRegisterInstruction).registerB)
+            assertEquals("bindPlaylist", injected[3].getReference<MethodReference>()?.name)
+        }
+    }
+
     @Test
     fun `the grid holder bind takes the picker hook on every declared build`() {
         Fixtures.forEachDeclared { apk ->

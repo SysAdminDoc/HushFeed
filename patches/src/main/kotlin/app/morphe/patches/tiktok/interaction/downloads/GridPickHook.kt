@@ -21,6 +21,28 @@ internal const val GRID_AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val COLLECTION_CONTENT_ASSEM =
     "Lcom/ss/android/ugc/aweme/favorites/business/collection/assem/CollectionContentAssem;"
 
+/** The playlist dialog registers this PowerCell in its own list. Its parameter wraps the post. */
+internal object PlaylistRowFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/mix/mixdetail/viewholder/MixFeedCell;",
+    name = "onBindItemView",
+    parameters = listOf("LX/08TR;"),
+    returnType = "V",
+)
+
+/** 48.3.2 uses v17 and v18 for the holder and row. Move both low before iget and invoke. */
+internal fun MutableMethod.hookPlaylistPick(superclassOf: (String) -> String?) {
+    gridHolderProblem(superclassOf)?.let { throw PatchException("Advanced downloads: $it.") }
+    addInstructions(
+        0,
+        """
+            move-object/from16 v0, p0
+            iget-object v0, v0, $VIEW_HOLDER->itemView:Landroid/view/View;
+            move-object/from16 v1, p1
+            invoke-static { v0, v1 }, $GRID_PICKER->bindPlaylist(Landroid/view/View;Ljava/lang/Object;)V
+        """,
+    )
+}
+
 /** How far up the holder's superclasses RecyclerView.ViewHolder is looked for. */
 private const val HOLDER_DEPTH = 8
 

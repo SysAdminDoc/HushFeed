@@ -235,10 +235,10 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "so you can send it straight to WhatsApp, Telegram or any other app. "
                             + "Picked videos saved together get the usual notice.",
                     Settings.SHARE_AFTER_SAVE));
-            addPreference(new TogglePreference(context, "Pick videos to save from profile grids",
-                    L10n.f(context, "Puts a circle on each video in a profile, Liked or Favorites "
-                            + "grid. Pick up to %1$s, then tap Save to save them one after another, "
-                            + "with a count and Cancel.", String.valueOf(GridPicker.MAX_PROFILE_PICKED)),
+            addPreference(new TogglePreference(context, "Pick posts to save from grids and playlists",
+                    L10n.f(context, "Tap a circle in a playlist or a profile, Liked or Favorites grid. "
+                            + "Pick all selects up to %1$s loaded posts. Tap Save to see progress or cancel.",
+                            String.valueOf(GridPicker.MAX_PROFILE_PICKED)),
                     Settings.PICK_GRID_VIDEOS));
             addPreference(new TogglePreference(context, "Delete your picked posts",
                     "Adds a trash button to the picking bar while every picked post is your own. It counts "

@@ -444,6 +444,8 @@ val advancedDownloadsPatch = bytecodePatch(
         ProfileGridHolderBindFingerprint.method.hookGridPick { classDefByOrNull(it)?.superclass }
         // A Favorites collection folder draws its posts with a holder of its own.
         CollectionGridHolderBindFingerprint.method.hookGridPickFromField { classDefByOrNull(it)?.superclass }
+        val playlist = if (declared) PlaylistRowFingerprint.method else PlaylistRowFingerprint.methodOrNull
+        playlist?.hookPlaylistPick { classDefByOrNull(it)?.superclass }
         // Export on someone's Followers and Following lists, read from the rows TikTok loaded (#549).
         hookFollowListExport()
 

@@ -43,7 +43,7 @@ import java.util.WeakHashMap;
 
 /**
  * Picking several videos on a profile, Liked or Favorites grid, or in a Favorites collection
- * folder, and saving them in one run (#27).
+ * folder or a playlist sheet, and saving them in one run (#27).
  *
  * <p>Each grid's cell holder hands every bind to {@link #bind}: the cell's root view and the post
  * TikTok is about to draw in it. RecyclerView recycles cells, so the same view shows one post and
@@ -95,12 +95,20 @@ public final class GridPicker {
     private static WeakReference<View> barDelete = new WeakReference<>(null);
     /** The cell picked from last, whose list Pick all reads. */
     private static WeakReference<View> lastCell = new WeakReference<>(null);
+    /** The sheet can outlive the first row picked and covers a grid in another window. */
+    private static final Map<View, Boolean> PLAYLIST_ROWS = new WeakHashMap<>();
+    private static WeakReference<View> playlist = new WeakReference<>(null);
     /** For the tests: what was handed to a save run. Null starts a real one. */
     static volatile List<List<Object>> runsForTests;
     /** For the tests, beside {@link #runsForTests}: whether each run joins its photo posts. */
     static volatile List<Boolean> joinsForTests;
 
     private GridPicker() {
+    }
+
+    /** MixFeedCell binds a wrapped post in a RelativeLayout. Use the same layer as a collection. */
+    public static void bindPlaylist(View cell, Object row) {
+        bind(cell, row, true);
     }
 
     static boolean enabled() {
@@ -112,14 +120,20 @@ public final class GridPicker {
      * this runs inside TikTok's RecyclerView bind.
      */
     public static void bind(View cell, Object item) {
+        bind(cell, item, false);
+    }
+
+    private static void bind(View cell, Object item, boolean mix) {
         try {
             if (!(cell instanceof ViewGroup)) return;
+            PLAYLIST_ROWS.remove(cell);
             if (!enabled()) {
                 BOUND.remove(cell);
                 strip((ViewGroup) cell);
                 if (!PICKED.isEmpty()) clear();
                 return;
             }
+            if (mix) item = postIn(item);
             String id = pickableId(item);
             if (id == null) {
                 // A story cell, an ad or anything without an id: no circle, and a tap on it is
@@ -128,6 +142,7 @@ public final class GridPicker {
                 strip((ViewGroup) cell);
                 return;
             }
+            if (mix) PLAYLIST_ROWS.put(cell, true);
             BOUND.put(cell, item);
             show(cell, host((ViewGroup) cell), id);
         } catch (Throwable failure) {
@@ -227,6 +242,12 @@ public final class GridPicker {
 
     private static void render(View cell, TextView circle, View cover, boolean picked) {
         Context context = cell.getContext();
+        View list = playlist.get();
+        // RecyclerView may bind a row before attaching it. A sheet must never intercept
+        // a tap on the profile grid behind it, even when both show the same post.
+        boolean active = !PICKED.isEmpty() && PLAYLIST_ROWS.containsKey(cell) == (list != null)
+                && (list == null || cell.getParent() == null || recyclerOf(cell) == list);
+        picked &= active;
         GradientDrawable dot = new GradientDrawable();
         dot.setShape(GradientDrawable.OVAL);
         dot.setColor(picked ? SettingsUi.OVERLAY_ACCENT : Color.argb(80, 0, 0, 0));
@@ -236,8 +257,7 @@ public final class GridPicker {
         circle.setText(picked ? "✓" : "");
         circle.setSelected(picked);
         circle.setVisibility(View.VISIBLE);
-        // While anything is picked a tap anywhere on a cell picks it; otherwise the cell is TikTok's.
-        cover.setVisibility(PICKED.isEmpty() ? View.GONE : View.VISIBLE);
+        cover.setVisibility(active ? View.VISIBLE : View.GONE);
         cover.setBackgroundColor(picked ? Color.argb(70, 0, 0, 0) : Color.TRANSPARENT);
     }
 
@@ -259,11 +279,18 @@ public final class GridPicker {
                     if (bound instanceof ViewGroup) strip((ViewGroup) bound);
                 }
                 BOUND.clear();
+                PLAYLIST_ROWS.clear();
                 return;
             }
             Object item = BOUND.get(cell);
             String id = pickableId(item);
             if (id == null) return;
+            View list = PLAYLIST_ROWS.containsKey(cell) ? recyclerOf(cell) : null;
+            if (PLAYLIST_ROWS.containsKey(cell) && list == null) return;
+            if (list != playlist.get()) {
+                clear();
+                playlist = new WeakReference<>(list);
+            }
             lastCell = new WeakReference<>(cell);
             if (PICKED.containsKey(id)) {
                 PICKED.remove(id);
@@ -308,6 +335,10 @@ public final class GridPicker {
      * video or one per post (#430); Cancel there keeps the picks.
      */
     static void saveAll(Context context) {
+        if (!enabled()) {
+            clear();
+            return;
+        }
         List<Object> posts = new ArrayList<>(PICKED.values());
         if (!posts.isEmpty() && context instanceof Activity && SlideshowVideo.enabled()
                 && BatchSave.joinableCount(posts) >= 2) {
@@ -357,7 +388,8 @@ public final class GridPicker {
      */
     static void pickAll() {
         try {
-            View cell = lastCell.get();
+            View cell = playlist.get();
+            if (cell == null) cell = lastCell.get();
             if (cell == null || !enabled()) return;
             List<?> posts = listOf(cell);
             if (posts == null) return;
@@ -438,18 +470,26 @@ public final class GridPicker {
     /**
      * The rows the cell's list holds: its RecyclerView's adapter's {@code getData()}, the list the
      * profile, Liked and Favorites grids draw from (X/0Of2 on 47.1.4), and a Favorites collection
-     * folder's (X/10J1, whose rows wrap their posts; see {@link #postIn}). Null when there is no
-     * such list.
+     * folder's (X/10J1, whose rows wrap their posts; see {@link #postIn}). A playlist's
+     * PowerAdapter has no getData. Its PowerList returns the loaded rows directly, without
+     * asking the view model for a page. Keep reading that list when the first pick scrolls away.
      */
     static List<?> listOf(View cell) {
-        Object data = Reflect.invoke(adapterOf(cell), "getData");
+        View list = cell == playlist.get() ? cell : recyclerOf(cell);
+        Object data = PLAYLIST_ROWS.containsKey(cell) || (list != null && list == playlist.get())
+                ? Reflect.invoke(list, "getListItems")
+                : Reflect.invoke(Reflect.invoke(list, "getAdapter"), "getData");
         return data instanceof List ? (List<?>) data : null;
     }
 
     /** The adapter of the grid a cell sits in, or null. */
     public static Object adapterOf(View cell) {
+        return Reflect.invoke(recyclerOf(cell), "getAdapter");
+    }
+
+    private static View recyclerOf(View cell) {
         for (android.view.ViewParent parent = cell.getParent(); parent instanceof View; parent = parent.getParent()) {
-            if (isRecyclerView(parent.getClass())) return Reflect.invoke(parent, "getAdapter");
+            if (isRecyclerView(parent.getClass())) return (View) parent;
         }
         return null;
     }
@@ -465,7 +505,10 @@ public final class GridPicker {
         Activity activity = activityOf(cell);
         if (activity == null) return;
         View shown = bar.get();
-        ViewGroup content = activity.findViewById(android.R.id.content);
+        View list = playlist.get();
+        // TuxSheet is a DialogFragment. A bar on the activity would be under its window.
+        ViewGroup content = list == null ? activity.findViewById(android.R.id.content)
+                : list.getRootView().findViewById(android.R.id.content);
         if (content == null) return;
         if (shown != null && shown.getParent() != content) {
             // Picked on another screen than the bar's: the bar follows the picking.
@@ -473,7 +516,7 @@ public final class GridPicker {
             shown = null;
         }
         if (shown == null) {
-            shown = newBar(activity, content);
+            shown = newBar(activity, list != null);
             content.addView(shown, BlockAuthorOverlay.bannerParams(activity, content));
             bar = new WeakReference<>(shown);
         }
@@ -488,7 +531,8 @@ public final class GridPicker {
         // Only offered where the list can be read, so the button never does nothing.
         if (pickAll != null) pickAll.setVisibility(listOf(cell) != null ? View.VISIBLE : View.GONE);
         View delete = barDelete.get();
-        if (delete != null) delete.setVisibility(PostDelete.offered(PICKED.values()) ? View.VISIBLE : View.GONE);
+        if (delete != null) delete.setVisibility(list == null && PostDelete.offered(PICKED.values())
+                ? View.VISIBLE : View.GONE);
     }
 
     /**
@@ -497,14 +541,14 @@ public final class GridPicker {
      */
     static void deleteAll(Activity activity) {
         List<Object> posts = new ArrayList<>(PICKED.values());
-        if (!PostDelete.offered(posts)) return;
+        if (playlist.get() != null || !PostDelete.offered(posts)) return;
         List<String> ids = new ArrayList<>(PICKED.keySet());
         View cell = lastCell.get();
         clear();
         PostDelete.start(activity, cell, ids);
     }
 
-    private static View newBar(Activity activity, ViewGroup content) {
+    private static View newBar(Activity activity, boolean sheet) {
         LinearLayout row = new LinearLayout(activity);
         row.setTag(BAR_TAG);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -555,7 +599,15 @@ public final class GridPicker {
 
             @Override public void onViewDetachedFromWindow(View view) {
                 if (bar.get() != view) return;
-                if (activity.isFinishing() || activity.isDestroyed()) {
+                if (sheet || activity.isFinishing() || activity.isDestroyed()) {
+                    if (sheet) {
+                        playlist.clear();
+                        // Dialog.dismiss() may keep its old decor for the next show.
+                        view.setVisibility(View.GONE);
+                        Utils.runOnMainThread(() -> {
+                            if (view.getParent() instanceof ViewGroup) ((ViewGroup) view.getParent()).removeView(view);
+                        });
+                    }
                     PICKED.clear();
                     bar = new WeakReference<>(null);
                     refresh();
@@ -584,6 +636,7 @@ public final class GridPicker {
     }
 
     private static void hideBar() {
+        playlist.clear();
         View shown = bar.get();
         bar = new WeakReference<>(null);
         barLabel = new WeakReference<>(null);
@@ -609,6 +662,7 @@ public final class GridPicker {
     static void resetForTests() {
         PICKED.clear();
         BOUND.clear();
+        PLAYLIST_ROWS.clear();
         hideBar();
         lastCell = new WeakReference<>(null);
         runsForTests = null;

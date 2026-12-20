@@ -1320,7 +1320,7 @@ Pick the actions to remove from the share sheet. Names you typed by hand that Ti
 Pick the buttons to take off the column. The rest stay where they are.,选择按钮以取下该列。其余的人留在原地.
 "Pick the popups to stop. The list holds the ones TikTok has tried to show on this phone, so a popup appears here after its first showing. CAPTCHA, verification, sign-in, age, ban and legal consent screens are never listed or blocked.",选择弹出窗口以停止。该列表包含 TikTok 尝试在此手机上显示的内容，因此在首次显示后，此处会出现一个弹出窗口。验证码、验证、登录、年龄、禁令和法律同意屏幕永远不会列出或阻止.
 "Pick the shortcuts to remove from the row under a profile's bio, such as TikTok Studio or Your orders. Restart TikTok to apply this.",选择要从个人资料简介下的行中删除的快捷方式，例如 TikTok Studio 或你的订单。重新启动 TikTok 以应用此操作.
-Pick videos to save from profile grids,从个人资料网格中选择要保存的视频
+Pick posts to save from grids and playlists,从网格和播放列表中选择要保存的帖子
 Pick what to leave off the small line with the room ID and your connection. The rest stays on it.,选择要从显示直播间 ID 和你的连接的那行小字里去掉的内容。其余的保留.
 "Picked %1$s. Save, then tap Pick all for more.",已选 %1$s 个，请先保存，再点“选择全部”继续.
 Picked videos,精选视频
@@ -1390,7 +1390,7 @@ Pulling down at the top of For You no longer reloads it.,在“为你”顶部�
 Put %1$s in %2$s first.,首先将 %1$s 放入 %2$s 中.
 Put back the settings saved before the last restore or reset.,恢复上次恢复或重置之前保存的设置.
 Put every setting back to its default straight away. Your current settings are kept for Undo.,立即将所有设置恢复为默认值。你当前的设置将保留以供撤消.
-"Puts a circle on each video in a profile, Liked or Favorites grid. Pick up to %1$s, then tap Save to save them one after another, with a count and Cancel.",在个人资料、喜欢的或收藏夹网格中的每个视频上放置一个圆圈。选择 %1$s，然后点击“保存”将它们依次保存，并计数并取消.
+"Tap a circle in a playlist or a profile, Liked or Favorites grid. Pick all selects up to %1$s loaded posts. Tap Save to see progress or cancel.",点按播放列表或个人主页、喜欢、收藏网格中的圆圈。全选可选中最多 %1$s 条已加载的帖子。点按保存即可查看进度或取消.
 "Puts a save button in the sheet a story's Share button opens. It saves the story you're watching, and holding a story still pauses it.",在故事的共享按钮打开的工作表中放置一个保存按钮。它会保存你正在观看的故事，并且保留故事仍然会暂停它.
 "Puts a ✓ by videos and photo posts you saved with Hushfeed, on profile grids and next to the time in the feed. Works only while Check for already-saved videos is on.",在你使用 Hushfeed 保存的视频和照片帖子旁边、个人资料网格上以及信息流中的时间旁边打上 ✓。仅当检查已保存的视频处于打开状态时才有效.
 "Puts your time zone after the time to the second, like EDT.",将你的时区置于时间之后，如 EDT.

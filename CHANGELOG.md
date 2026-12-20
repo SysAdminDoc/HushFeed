@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Drag the slider in Fade the video controls or type an exact percentage. The controls keep that opacity while you scroll.
 * Hiding call buttons in a chat works with TikTok 48.3.2's new title bar and leaves Starred in place.
 * You can now pick who to unfollow after checking who follows you back. Everyone starts unchecked. A retry only includes people you picked.
 * In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.

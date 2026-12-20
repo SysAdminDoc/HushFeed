@@ -9,9 +9,11 @@ import android.preference.Preference;
 import android.preference.PreferenceGroup;
 import android.graphics.drawable.Drawable;
 import android.view.View;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.CheckedTextView;
 import android.widget.EditText;
 import android.widget.ListView;
+import android.widget.SeekBar;
 import android.widget.TextView;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Utils;
@@ -683,6 +685,60 @@ public class SettingsPagesTest {
             }
         } finally {
             Settings.LIVE_FEED_FILTER.save(before);
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void videoControlsFadeSliderAndNumberShareOneSavedValue() throws Exception {
+        var opacity = Settings.FADE_CONTROLS_OPACITY;
+        int before = opacity.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            opacity.save(40);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            var row = (android.preference.EditTextPreference) page.findPreference(opacity.key);
+            ListView list = page.getView().findViewById(android.R.id.list);
+            int position = positionOf(list, opacity.key);
+            assertTrue(position >= 0);
+            list.setSelection(position);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(list.performItemClick(list.getChildAt(position - list.getFirstVisiblePosition()),
+                    position, list.getAdapter().getItemId(position)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            var dialog = (android.app.AlertDialog) row.getDialog();
+            View decor = dialog.getWindow().getDecorView();
+            View control = viewWithContentDescription(decor, row.getTitle().toString());
+            assertTrue("Fade the video controls needs a labeled slider", control instanceof SeekBar);
+            SeekBar slider = (SeekBar) control;
+            assertEquals(100, slider.getMax());
+            assertEquals(40, slider.getProgress());
+            UiCapture.save(decor, "fade-video-controls.png", 390, 844);
+
+            EditText field = row.getEditText();
+            field.setText("63");
+            assertEquals(63, slider.getProgress());
+            dialog.getButton(android.app.AlertDialog.BUTTON_NEGATIVE).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(40, opacity.savedValue().intValue());
+
+            assertTrue(list.performItemClick(list.getChildAt(position - list.getFirstVisiblePosition()),
+                    position, list.getAdapter().getItemId(position)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            dialog = (android.app.AlertDialog) row.getDialog();
+            slider = (SeekBar) viewWithContentDescription(dialog.getWindow().getDecorView(), row.getTitle().toString());
+            assertEquals(40, slider.getProgress());
+            Bundle move = new Bundle();
+            move.putFloat(AccessibilityNodeInfo.ACTION_ARGUMENT_PROGRESS_VALUE, 25f);
+            assertTrue(slider.performAccessibilityAction(
+                    AccessibilityNodeInfo.AccessibilityAction.ACTION_SET_PROGRESS.getId(), move));
+            assertEquals("25", field.getText().toString());
+            assertEquals(40, opacity.savedValue().intValue());
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(25, opacity.savedValue().intValue());
+        } finally {
+            opacity.save(before);
         }
     }
 

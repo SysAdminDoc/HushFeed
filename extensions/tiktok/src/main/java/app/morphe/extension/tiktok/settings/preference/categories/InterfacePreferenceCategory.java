@@ -1093,7 +1093,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Fade the video controls",
                     "Fade the buttons, caption and tabs over the video to this level instead of hiding them. 100 leaves them as TikTok draws them. Faded controls still take taps. At 0 the buttons and caption are hidden, and the tabs stay at 10.",
                     Settings.FADE_CONTROLS_OPACITY, "%1$s%%"
-            ));
+            ).withSlider());
             addPreference(new NumberInputPreference(
                     context,
                     "Fade the name, date and caption",

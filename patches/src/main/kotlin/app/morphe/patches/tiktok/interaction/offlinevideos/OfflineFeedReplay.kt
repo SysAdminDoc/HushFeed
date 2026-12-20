@@ -36,10 +36,13 @@ internal val OFFLINE_UNWATCHED_QUERY = listOf("I", "J", "J", "Ljava/lang/String;
  * hand over a single saved video: the server's `offline_cache_self_keep_count`, boxed.
  */
 internal object OfflineSelfKeepCountFingerprint : Fingerprint(
-    name = "invoke",
     returnType = "Ljava/lang/Object;",
-    parameters = listOf(),
     filters = listOf(string("offline_cache_self_keep_count")),
+    // 48.3.2 shares the invoke dispatcher. Its static branches each take that lambda.
+    custom = { method, owner ->
+        (method.name == "invoke" && method.parameterTypes.isEmpty()) ||
+            (method.name.startsWith("invoke\$") && method.parameterTypes.singleOrNull()?.toString() == owner.type)
+    },
 )
 
 /** Room's shared statement that marks every saved video unwatched again, by its query. */

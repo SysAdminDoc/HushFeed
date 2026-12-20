@@ -6,11 +6,15 @@ package app.morphe.extension.tiktok.navigation;
 
 import android.text.TextUtils;
 import android.view.View;
+import android.view.ViewParent;
 import android.view.ViewTreeObserver;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeInfo;
 import android.widget.TextView;
 
 import androidx.annotation.Nullable;
 
+import java.lang.ref.WeakReference;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -35,7 +39,7 @@ public final class BottomTabLabels {
     /** Each icon view's tab tag, kept only as long as TikTok keeps the view. */
     private static final Map<View, String> TAGS = new WeakHashMap<>();
     /** The name views already held, so a second report adds no second check. */
-    private static final Map<TextView, Boolean> HELD = new WeakHashMap<>();
+    private static final Map<TextView, WeakReference<View>> HELD = new WeakHashMap<>();
 
     private BottomTabLabels() { }
 
@@ -53,7 +57,7 @@ public final class BottomTabLabels {
         HookStatus.bound(FAMILY, "tab name");
         if (label == null) return;
         synchronized (HELD) {
-            if (HELD.put(label, Boolean.TRUE) != null) return;
+            if (HELD.put(label, new WeakReference<>(icon)) != null) return;
         }
         String tag;
         synchronized (TAGS) {
@@ -82,6 +86,47 @@ public final class BottomTabLabels {
             }
         }
         return false;
+    }
+
+    /**
+     * The first button in Inbox is Add people. Its title can speak an account handle.
+     * Use the selected tab's own visible name instead, once the start cover has come off.
+     */
+    static void focusStartTab(View window, String key) {
+        AccessibilityManager manager = window.getContext().getSystemService(AccessibilityManager.class);
+        if (manager == null || !manager.isTouchExplorationEnabled()) return;
+        TextView selected = null;
+        synchronized (HELD) {
+            for (Map.Entry<TextView, WeakReference<View>> entry : HELD.entrySet()) {
+                TextView label = entry.getKey();
+                View icon = entry.getValue().get();
+                if (label == null || icon == null || !icon.isSelected() || !icon.isAttachedToWindow()
+                        || icon.getRootView() != window || label.getRootView() != window
+                        || !visible(icon) || !visible(label) || !label.isImportantForAccessibility()
+                        || TextUtils.isEmpty(label.getText()) || !label.getGlobalVisibleRect(new android.graphics.Rect())) continue;
+                synchronized (TAGS) {
+                    if (!key.equals(BottomNavigationTabOptions.normalizeRuntimeTag(TAGS.get(icon)))) continue;
+                }
+                selected = label;
+                break;
+            }
+        }
+        if (selected != null && !selected.isAccessibilityFocused()) {
+            selected.performAccessibilityAction(AccessibilityNodeInfo.ACTION_ACCESSIBILITY_FOCUS, null);
+        }
+    }
+
+    private static boolean visible(View view) {
+        if (!view.isShown()) return false;
+        for (View current = view; ; ) {
+            if (current.getAlpha() <= 0f) return false;
+            android.graphics.Rect clip = current.getClipBounds();
+            if (clip != null && (clip.isEmpty()
+                    || !clip.intersects(0, 0, current.getWidth(), current.getHeight()))) return false;
+            ViewParent parent = current.getParent();
+            if (!(parent instanceof View)) return true;
+            current = (View) parent;
+        }
     }
 
     /** The name a tab should show, or an empty string to keep TikTok's. */

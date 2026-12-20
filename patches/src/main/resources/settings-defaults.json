@@ -570,6 +570,12 @@
       "separate_chat_posts",
       "hide_chat_tips",
       "hide_chat_action_bar",
+      "hide_chat_camera",
+      "hide_chat_gallery",
+      "hide_chat_emoji",
+      "hide_chat_voice",
+      "hide_chat_try_effect",
+      "hide_chat_reactions",
       "turn_off_chat_double_tap",
       "turn_off_chat_swipe_reply",
       "hide_inbox_custom_titles",
@@ -3167,6 +3173,30 @@
       "type": "boolean",
       "default": false
     },
+    "hide_chat_camera": {
+      "field": "HIDE_CHAT_CAMERA",
+      "key": "hide_chat_camera",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_emoji": {
+      "field": "HIDE_CHAT_EMOJI",
+      "key": "hide_chat_emoji",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_gallery": {
+      "field": "HIDE_CHAT_GALLERY",
+      "key": "hide_chat_gallery",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_reactions": {
+      "field": "HIDE_CHAT_REACTIONS",
+      "key": "hide_chat_reactions",
+      "type": "boolean",
+      "default": false
+    },
     "hide_chat_sticker_banner": {
       "field": "HIDE_CHAT_STICKER_BANNER",
       "key": "hide_chat_sticker_banner",
@@ -3176,6 +3206,18 @@
     "hide_chat_tips": {
       "field": "HIDE_CHAT_TIPS",
       "key": "hide_chat_tips",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_try_effect": {
+      "field": "HIDE_CHAT_TRY_EFFECT",
+      "key": "hide_chat_try_effect",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_chat_voice": {
+      "field": "HIDE_CHAT_VOICE",
+      "key": "hide_chat_voice",
       "type": "boolean",
       "default": false
     },

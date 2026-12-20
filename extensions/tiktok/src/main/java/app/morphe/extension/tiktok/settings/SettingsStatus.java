@@ -196,6 +196,7 @@ public class SettingsStatus {
     public static boolean hideSuggestedAccountsEnabled = false;
     public static boolean hideInboxStoriesEnabled = false;
     public static boolean chatDeclutterEnabled = false;
+    public static boolean chatComposerEnabled = false;
     public static boolean expandActivityListEnabled = false;
     public static boolean fullActivityTextEnabled = false;
     public static boolean bundleActivityLikesEnabled = false;
@@ -782,6 +783,10 @@ public class SettingsStatus {
 
     public static void enableChatDeclutter() {
         chatDeclutterEnabled = true;
+    }
+
+    public static void enableChatComposer() {
+        chatComposerEnabled = true;
     }
 
     public static void enableExpandActivityList() {

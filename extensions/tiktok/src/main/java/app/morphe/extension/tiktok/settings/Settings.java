@@ -2146,6 +2146,18 @@ public class Settings extends BaseSettings {
     /** The row of shortcuts above a chat's message box (#681). See ChatActionBar. */
     public static final BooleanSetting HIDE_CHAT_ACTION_BAR =
             new BooleanSetting("hide_chat_action_bar", FALSE);
+    public static final BooleanSetting HIDE_CHAT_CAMERA =
+            new BooleanSetting("hide_chat_camera", FALSE);
+    public static final BooleanSetting HIDE_CHAT_GALLERY =
+            new BooleanSetting("hide_chat_gallery", FALSE);
+    public static final BooleanSetting HIDE_CHAT_EMOJI =
+            new BooleanSetting("hide_chat_emoji", FALSE);
+    public static final BooleanSetting HIDE_CHAT_VOICE =
+            new BooleanSetting("hide_chat_voice", FALSE);
+    public static final BooleanSetting HIDE_CHAT_TRY_EFFECT =
+            new BooleanSetting("hide_chat_try_effect", FALSE);
+    public static final BooleanSetting HIDE_CHAT_REACTIONS =
+            new BooleanSetting("hide_chat_reactions", FALSE);
     /** A message's double tap and sideways swipe in a chat, read at each gesture. */
     public static final BooleanSetting TURN_OFF_CHAT_DOUBLE_TAP =
             new BooleanSetting("turn_off_chat_double_tap", FALSE);

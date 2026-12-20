@@ -378,6 +378,44 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "work as before.",
                     Settings.HIDE_CHAT_ACTION_BAR
             ));
+            if (SettingsStatus.chatComposerEnabled) {
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the camera button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_CAMERA
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the gallery button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_GALLERY
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the emoji button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_EMOJI
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the voice message button",
+                        "Reopen the chat to update the message box.",
+                        Settings.HIDE_CHAT_VOICE
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide Try effect",
+                        "Shared posts stay visible.",
+                        Settings.HIDE_CHAT_TRY_EFFECT
+                ));
+                addPreference(new TogglePreference(
+                        context,
+                        "Hide the reaction tray",
+                        "Long press a message to see the menu without the row of emoji.",
+                        Settings.HIDE_CHAT_REACTIONS
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Turn off double tap to react",

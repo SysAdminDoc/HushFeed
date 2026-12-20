@@ -103,6 +103,15 @@ val inboxFilterPatch = bytecodePatch(
         val stackedPosts = ChatPostStackFingerprint.method
         val gestures = ChatMessageGestureFingerprint.method
         val gestureRegister = chatGestureRegister(gestures)
+        val composer = try {
+            TryEffectButtonFingerprint.method
+            ComposerRoleFingerprint.method
+            composerControls.map { it to it.method }
+        } catch (problem: PatchException) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out the chat input switches on ${packageMetadata.versionName}: ${problem.message}")
+            emptyList()
+        }
         val notificationBinds = listOf(InboxNotificationNormalBind.method, InboxNotificationPayloadBind.method)
         val notificationVm = InboxNotificationVmGetter.method
         val activityPage = NotificationPageHandlerFingerprint.method
@@ -324,6 +333,13 @@ val inboxFilterPatch = bytecodePatch(
         // TikTok's own notes among a chat's messages, and the shortcuts above its message box (#681).
         ChatTipInsertFingerprint.method.hideChatTips()
         ChatActionBarViewCreatedFingerprint.method.hideChatActionBar()
+        if (composer.isNotEmpty()) {
+            composer.forEach { (control, method) -> method.bindComposerControl(control) }
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableChatComposer()V",
+            )
+        }
 
         // The group chat prompt at the top of the Inbox. Returning before the update leaves the
         // banner at the INIT state it is built with, which shows nothing.

@@ -295,7 +295,7 @@ public final class Probe extends Instrumentation {
                         Log.i(TAG, "ok feed\n" + feedReport());
                         break;
                     case "inbox-query":
-                        Log.i(TAG, "ok inbox-query\n" + InboxQuerySnapshot.read(loader));
+                        logLong("ok inbox-query\n", InboxQuerySnapshot.read(loader));
                         break;
                     case "ad-evidence":
                         // Technical booleans only. Never emit the video id, creator, visible

@@ -386,6 +386,32 @@ public class InboxQueryNativeTest {
         assertNull(InboxQueryOwners.ownerForTests(surface.list));
     }
 
+    @Test public void aNativePublisherFailureOnClearRestoresActivityAndAllowsPagingAgain() {
+        HookStatus.clear();
+        Surface surface = new Surface(false);
+        assertTrue(InboxQueryNative.query(surface.owner(), "alpha", MATCH));
+        surface.diff.accept(0);
+        assertIdentity(surface.state.published, surface.alpha);
+        assertFalse(InboxFilter.allowLoadedRequest(surface.vm));
+        assertFalse(InboxFilter.allowLoadedRefresh(surface.spring, true));
+
+        ViewGroup bar = (ViewGroup) surface.outer.getChildAt(1);
+        EditText editor = (EditText) bar.getChildAt(0);
+        editor.setText("alpha");
+        surface.state.rejectNextPublication = true;
+        measureSearchBar(surface, bar);
+        assertTrue(bar.getChildAt(1).isEnabled());
+        assertTrue(bar.getChildAt(1).performClick());
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200));
+
+        assertSearchEnded(surface, "search query");
+        assertTrue(InboxFilter.allowLoadedRefresh(surface.spring, true));
+        assertTrue(InboxFilter.allowLoadedRequest(surface.vm));
+        assertTrue(InboxFilter.allowLoadedRequest(surface.adapter.LLJL));
+        assertIdentity(surface.state.LJ, surface.alpha, surface.beta);
+        assertNull(bar.getParent());
+    }
+
     @Test public void aReaderThatThrowsWhileTypingHandsTheListBackAndRemovesTheBarUntilRestart() {
         HookStatus.clear();
         Surface surface = new Surface(false);
@@ -792,10 +818,14 @@ public class InboxQueryNativeTest {
         public final ReentrantLock LJFF = new ReentrantLock();
         Surface surface;
         List<?> published;
-        boolean first, second;
+        boolean first, second, rejectNextPublication;
         Runnable completion;
         int mask;
         public static void LIZ(NativeState state, List<?> models, boolean first, boolean second, Runnable completion, int mask) {
+            if (state.rejectNextPublication) {
+                state.rejectNextPublication = false;
+                throw new IllegalStateException("native publication failed");
+            }
             List<?> projected = InboxFilter.onLoadedPublication(state, models, first, second, completion, mask);
             state.published = projected; state.first = first; state.second = second; state.completion = completion; state.mask = mask;
             Object metadata = new Object();

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* If TikTok can't clear an Activity search, you can still refresh and load more notifications.
 * Turning off Allow Duet and Stitch restores the original settings even on posts TikTok copied or refreshed.
 * Swiping up to a LIVE or a photo post no longer lets a speed gesture change the previous video.
 * Restore checks the time zone before changing any settings. The Time zone row now tells you when to restart.

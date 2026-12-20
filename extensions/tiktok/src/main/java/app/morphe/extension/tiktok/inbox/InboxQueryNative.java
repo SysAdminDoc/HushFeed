@@ -363,8 +363,9 @@ final class InboxQueryNative {
                         publication.firstFlag, publication.secondFlag, publication.completion, publication.mask);
                 return true;
             } catch (ReflectiveOperationException failure) {
-                Logger.printException(() -> "Could not publish the loaded Inbox query", failure);
-                return false;
+                // The phase changed before the call. Without a diff, no callback can resume paging.
+                // Let the enclosing controls or ownership guard hand the list back to TikTok.
+                throw new IllegalStateException("Could not publish the loaded Inbox query", failure);
             } finally { EMITTING.remove(); }
         }
     }

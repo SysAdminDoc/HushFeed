@@ -112,16 +112,17 @@ final class InboxQuerySnapshot {
         Object query = required(owner, "query");
         Object root = required(fragment, "mView");
         if (!(root instanceof View)) throw new SchemaFailure("fragment view missing");
-        Object lazy = required(stub, "LLJLIL");
+        // Read the 48.3.2 caches directly. Calling native getters can initialize lazy state.
+        Object lazy = required(stub, "LLJLILLLLZIIL");
         if (!"X.02m8".equals(lazy.getClass().getName())) throw new SchemaFailure("native state cache schema changed");
-        Object cachedState = required(lazy, "LLJJIJIIJIL");
+        Object cachedState = required(lazy, "LLJJJIL");
         boolean closed = bool(owner, "closed"), attached = list.isAttachedToWindow();
-        boolean fragmentList = required(fragment, "LLJJJIL") == list;
-        boolean fragmentContainer = required(fragment, "LLJJJJ") == container;
-        boolean listAdapter = required(list, "mAdapter") == adapter;
-        boolean nativeStub = required(adapter, "LLJJL") == stub;
-        boolean nativeState = bool(adapter, "LLJL") && cachedState == state;
-        boolean stubAdapter = required(stub, "LLJJIJIL") == adapter;
+        boolean fragmentList = required(fragment, "LLJJJJ") == list;
+        boolean fragmentContainer = required(fragment, "LLJJJJJIL") == container;
+        boolean listAdapter = required(list, "mAdapter") == adapter && required(list, "LL") == adapter;
+        boolean nativeStub = required(adapter, "LLJJJIL") == stub;
+        boolean nativeState = bool(adapter, "LLJJJJJIL") && cachedState == state;
+        boolean stubAdapter = required(stub, "LL") == adapter;
         boolean inRoot = inside(list, (View) root);
         row.put("closed", closed);
         row.put("attached", attached);
@@ -153,7 +154,7 @@ final class InboxQuerySnapshot {
         row.put("nativeBacking", rows(required(state, "LJ")));
         row.put("queryBasis", rows(required(query, "basis")));
         row.put("queryRendered", rows(required(query, "rendered")));
-        Object diff = required(adapter, "LLLIIII");
+        Object diff = required(adapter, "LLLFFI");
         InboxRenderedModels.Result displayed = InboxRenderedModels.read(adapter);
         row.put("nativeRendered", rows(displayed.models));
         row.put("differCached", rows(displayed.differCached));
@@ -161,7 +162,7 @@ final class InboxQuerySnapshot {
         row.put("nativeStubCount", displayed.stubCount);
         row.put("nativeLoadingPhase", displayed.loadingPhase);
         row.put("nativeLoadingRow", displayed.loadingRow);
-        row.put("nativeGeneration", integer(diff, "LJIIJ"));
+        row.put("nativeGeneration", integer(diff, "LJI"));
         row.put("acceptedNativeGeneration", integer(surface, "nativeGeneration"));
         row.put("committed", publication(value(query, "committed")));
         row.put("latest", publication(value(surface, "latest")));
@@ -183,7 +184,7 @@ final class InboxQuerySnapshot {
             row.put("editorTextLength", ((TextView) editor).length());
         } else if (editor != null) throw new SchemaFailure("editor without bar");
         Object spring = list.getParent();
-        if (spring == null || required(fragment, "LLJJIJIIJIL") != spring) throw new SchemaFailure("native spring ownership missing");
+        if (spring == null || required(fragment, "LLJJJIL") != spring) throw new SchemaFailure("native spring ownership missing");
         row.put("springClass", spring.getClass().getName());
         JSONObject refresh = new JSONObject();
         // R8 renames the refresh flags every build, so record every boolean the native layout declares.

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* LIVE Audio only handles both ways a room can load its stream. Clear screen also follows the new room layout.
 * The tablet Auto scroll button respects your setting on 48.3.2.
 * Holding a profile picture opens the save menu on your profile and other profiles on 48.3.2.
 * Languages you excluded from automatic translation stay excluded on 48.3.2.

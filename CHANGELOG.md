@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Live Photos in stories save their motion as MP4s. Regular photos in the same story stay photos.
 * At the same resolution, Highest prefers the higher frame rate for playback and downloads. The quality picker distinguishes 1080p60 from 1080p30.
 * In Share sheet settings, rearrange or hide actions separately for Share and the long-press menu. Set an opening size for each or open it at full height.
 * Hide Join this hashtag separately from Jam Sound and Use sound. The sound page switch now handles buttons without an accessibility label.

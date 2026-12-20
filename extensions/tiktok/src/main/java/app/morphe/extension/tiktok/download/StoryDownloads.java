@@ -307,7 +307,8 @@ public final class StoryDownloads {
         if (VideoDownloads.startStoryBest(aweme, context)) return true;
         if (VideoDownloads.start(aweme, context, false)) return true;
 
-        List<List<String>> photos = OriginalPhotos.sources(aweme);
+        List<List<String>> clips = snapshot(SlideshowVideo.clips(aweme));
+        List<List<String>> photos = OriginalPhotos.sources(aweme, clips);
         // Saved as photos a story loses its sound, so the switch for photo posts makes a video of it too.
         if (!photos.isEmpty() && SlideshowVideo.enabled() && !OriginalPhotos.anyChosenIsLive(aweme, null)) {
             return SlideshowVideo.saveStory(aweme);
@@ -365,7 +366,7 @@ public final class StoryDownloads {
                 if (photoSnapshot.isEmpty()) {
                     saveVideo(app, videoName, path, videoSnapshot, capturedAudioName, stamped, time);
                 } else {
-                    savePhotos(app, photoNames, path, photoSnapshot, progress, time);
+                    savePhotos(app, photoNames, path, photoSnapshot, clips, progress, time);
                 }
             } catch (PlayableVideo.Refused refusal) {
                 Logger.printInfo(() -> "The story was left out: " + refusal.getMessage());
@@ -453,7 +454,7 @@ public final class StoryDownloads {
     }
 
     private static void savePhotos(Context app, List<String> names, String path, List<List<String>> photos,
-            SaveProgress progress, long time) {
+            List<List<String>> clips, SaveProgress progress, long time) {
         List<File> temporary = new ArrayList<>();
         // The banner's Open lands on the newest photo, which is where the gallery puts the rest.
         MediaFileWriter.Saved[] last = {null};
@@ -464,14 +465,18 @@ public final class StoryDownloads {
             // for duplicates.
             SaveProgress.Outcome outcome = progress.run(index -> {
                 MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);
+                String base = names.get(index);
+                base = base.substring(0, base.lastIndexOf('.') + 1);
+                if (index < clips.size() && !clips.get(index).isEmpty()) {
+                    last[0] = BatchSave.saveLiveClip(app, base + "mp4", clips.get(index), path, time);
+                    return;
+                }
                 File temp = MediaCache.createTempFile(app, "story-photo-", ".tmp");
                 temporary.add(temp);
                 String extension = PhotoToJpeg.convert(app, temp,
                         RemoteMedia.fetch(photos.get(index), temp, RemoteMedia.Kind.IMAGE));
                 String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
-                String named = names.get(index);
-                String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-                last[0] = MediaDates.publish(app, temp, name, mime, path, false, time);
+                last[0] = MediaDates.publish(app, temp, base + extension, mime, path, false, time);
             });
             if (outcome.saved == 0 && outcome.cancelled == 0) {
                 Utils.showToastLong(L10n.f("Saved %1$s of %2$s photos before the story failed",

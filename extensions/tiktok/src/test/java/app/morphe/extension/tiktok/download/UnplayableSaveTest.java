@@ -111,6 +111,43 @@ public class UnplayableSaveTest {
         }
     }
 
+    @Test public void aStoryLivePhotoSavesTheMovingPartEvenWithoutAStill() throws Exception {
+        byte[] clip = Mp4Fixture.playable();
+        served.put(VIDEO_URL, clip);
+        var motion = new AdvancedDownloadsTest.VideoData(List.of());
+        motion.playAddr = new AdvancedDownloadsTest.Address(VIDEO_URL, clip.length);
+        var story = new AdvancedDownloadsTest.PhotoPost("story-motion",
+                List.of(new AdvancedDownloadsTest.Photo((String) null).clip(motion)));
+        assertTrue(StoryDownloads.saveSingle(RuntimeEnvironment.getApplication(), story));
+        settle();
+        List<File> files = added();
+        assertEquals(List.of(VIDEO_URL), asked);
+        assertEquals(1, files.size());
+        assertTrue(files.get(0).getName().endsWith(".mp4"));
+        assertArrayEquals(clip, Files.readAllBytes(files.get(0).toPath()));
+    }
+
+    @Test public void mixedStorySavesTheStillAndTheClipInOrder() throws Exception {
+        String imageUrl = "https://p16.tiktokcdn.com/story/still";
+        android.graphics.Bitmap image = android.graphics.Bitmap.createBitmap(4, 4, android.graphics.Bitmap.Config.ARGB_8888);
+        java.io.ByteArrayOutputStream bytes = new java.io.ByteArrayOutputStream();
+        assertTrue(image.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, bytes));
+        served.put(imageUrl, bytes.toByteArray());
+        byte[] clip = Mp4Fixture.playable();
+        served.put(VIDEO_URL, clip);
+        var motion = new AdvancedDownloadsTest.VideoData(List.of());
+        motion.downloadNoWatermarkAddr = new AdvancedDownloadsTest.Address(VIDEO_URL, clip.length);
+        var story = new AdvancedDownloadsTest.PhotoPost("story-mixed", List.of(
+                new AdvancedDownloadsTest.Photo(imageUrl).live(), new AdvancedDownloadsTest.Photo(imageUrl).clip(motion)));
+        assertTrue(StoryDownloads.saveSingle(RuntimeEnvironment.getApplication(), story));
+        settle();
+        List<File> files = added();
+        assertEquals(List.of(imageUrl, VIDEO_URL), asked);
+        assertEquals(2, files.size());
+        File moving = files.stream().filter(f -> f.getName().endsWith(".mp4")).findFirst().orElseThrow();
+        assertArrayEquals(clip, Files.readAllBytes(moving.toPath()));
+    }
+
     @Test public void anOrdinaryVideoIsStillSavedAsItCame() throws Exception {
         byte[] movie = Mp4Fixture.playable();
         served.put(VIDEO_URL, movie);

@@ -634,6 +634,14 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.SHOW_ENGAGEMENT_RATE
             ));
         }
+        if (SettingsStatus.feedTextSizeEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the creator's name",
+                    "Hide the name or @username above the caption. The date stays visible.",
+                    Settings.HIDE_FEED_AUTHOR
+            ));
+        }
         if (SettingsStatus.videoOverlaysEnabled || SettingsStatus.liteFeedOverlaysEnabled) {
             addPreference(new TogglePreference(
                     context,

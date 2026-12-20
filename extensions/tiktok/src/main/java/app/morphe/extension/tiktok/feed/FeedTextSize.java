@@ -70,6 +70,7 @@ public final class FeedTextSize {
         float requestedPx;
         /** The post date beside the name: sized with it, never rebinds the row itself. */
         boolean date;
+        boolean hiddenName;
         ColorStateList nativeColors;
         int writtenColor;
         final FeedTextStyle.Band band = new FeedTextStyle.Band();
@@ -199,9 +200,8 @@ public final class FeedTextSize {
     /** The post date follows the author size. Its text, spans and visibility stay TikTok's. */
     private static void dateBound(Object owner, TextView date) {
         if (date == null) return;
-        authorBound(date);
+        bindText(date, true);
         AuthorSize state = AUTHORS.get(date);
-        state.date = true;
         state.owner = new WeakReference<>(owner);
         state.requestedPx = authorPixels(date);
     }
@@ -219,6 +219,10 @@ public final class FeedTextSize {
 
     /** Called after the owning native author bind. Text, spans and tap listeners stay untouched. */
     public static void authorBound(View view) {
+        bindText(view, false);
+    }
+
+    private static void bindText(View view, boolean date) {
         if (!(view instanceof TextView)) return;
         TextView text = (TextView) view;
         AuthorSize state = AUTHORS.get(text);
@@ -226,6 +230,7 @@ public final class FeedTextSize {
             state = new AuthorSize(text.getTextSize());
             AUTHORS.put(text, state);
         }
+        state.date = date;
         apply(text, state);
         applyStyle(text, state);
     }
@@ -248,6 +253,14 @@ public final class FeedTextSize {
     }
 
     private static void applyStyle(TextView text, AuthorSize state) {
+        if (!state.date && Settings.HIDE_FEED_AUTHOR.get()) {
+            if (text.getVisibility() == View.VISIBLE) {
+                state.hiddenName = true;
+                text.setVisibility(View.GONE);
+            }
+        } else {
+            restoreName(text, state);
+        }
         int color = FeedTextStyle.color();
         if (color == 0) {
             restoreColor(text, state);
@@ -262,7 +275,13 @@ public final class FeedTextSize {
         state.band.apply(text);
     }
 
+    private static void restoreName(TextView text, AuthorSize state) {
+        if (state.hiddenName && text.getVisibility() == View.GONE) text.setVisibility(View.VISIBLE);
+        state.hiddenName = false;
+    }
+
     private static void restoreStyle(TextView text, AuthorSize state) {
+        restoreName(text, state);
         restoreColor(text, state);
         state.band.restore(text);
     }

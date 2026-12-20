@@ -454,6 +454,7 @@
     ],
     "Feed text sizes": [
       "feed_description_text_size",
+      "hide_feed_author",
       "feed_author_text_size",
       "feed_text_color",
       "feed_text_backdrop"
@@ -3232,6 +3233,12 @@
     "hide_feed_action_bar": {
       "field": "HIDE_FEED_ACTION_BAR",
       "key": "hide_feed_action_bar",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_feed_author": {
+      "field": "HIDE_FEED_AUTHOR",
+      "key": "hide_feed_author",
       "type": "boolean",
       "default": false
     },

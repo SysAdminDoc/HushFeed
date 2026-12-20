@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Feed screen can hide the creator's name or @username without hiding the caption or date.
 * Open Share on a photo post and tap Make sticker to use the photo you're looking at.
 * A drag that TikTok accepts just above the progress bar no longer opens Collections or comments.
 * Playback adds a Full screen button for vertical videos. In landscape you can start with Clear display, make the menu black or choose a collection after saving. Leave Clear display from the three dots.

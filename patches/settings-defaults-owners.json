@@ -450,6 +450,7 @@
     ],
     "Feed text sizes": [
       "FEED_DESCRIPTION_TEXT_SIZE",
+      "HIDE_FEED_AUTHOR",
       "FEED_AUTHOR_TEXT_SIZE",
       "FEED_TEXT_COLOR",
       "FEED_TEXT_BACKDROP"

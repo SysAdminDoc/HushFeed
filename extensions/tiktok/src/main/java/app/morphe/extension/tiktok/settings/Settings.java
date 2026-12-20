@@ -1994,12 +1994,11 @@ public class Settings extends BaseSettings {
             false, THREE_LETTER_CODES);
     /** The country and the post time on a line of their own under the caption, off the creator's row (#410). */
     public static final BooleanSetting COUNTRY_DATE_UNDER_CAPTION = new BooleanSetting("country_date_under_caption", FALSE);
-    /** That line's own text size in points; 0 keeps the size of the post time it carries (#500). */
-    public static final IntegerSetting COUNTRY_DATE_TEXT_SIZE = new IntegerSetting("country_date_text_size", 0,
-            Setting.parent(COUNTRY_DATE_UNDER_CAPTION)).withRange(0, 48);
-    /** How solid that line is drawn, as a percentage of the name's color (#500). */
-    public static final IntegerSetting COUNTRY_DATE_OPACITY = new IntegerSetting("country_date_opacity", 100,
-            Setting.parent(COUNTRY_DATE_UNDER_CAPTION)).withRange(10, 100);
+    /** Country and date style on the creator row, on search cards or under the caption. */
+    public static final IntegerSetting COUNTRY_DATE_TEXT_SIZE =
+            new IntegerSetting("country_date_text_size", 0).withRange(0, 48);
+    public static final IntegerSetting COUNTRY_DATE_OPACITY =
+            new IntegerSetting("country_date_opacity", 100).withRange(10, 100);
     /** A dark shadow under that line's letters, so it reads on a bright video (#500). */
     public static final BooleanSetting COUNTRY_DATE_SHADOW = new BooleanSetting("country_date_shadow", FALSE,
             Setting.parent(COUNTRY_DATE_UNDER_CAPTION));

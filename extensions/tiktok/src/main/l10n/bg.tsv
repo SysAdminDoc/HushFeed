@@ -3278,10 +3278,10 @@ Promo words	Рекламни думи
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	Разделяй думите или фразите със запетаи, например казино, промо код. Главните букви нямат значение, а "a" & "b" или "a" !& "b" работят както при „Блокирани думи в описанията“.
 Skipped a promo line	Пропусната е рекламна реплика
 Country and date text size	Размер на текста за държава и дата
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	Използвай 0, за да съвпада с размера на датата на публикуване, или от %1$d до %2$d. Променя размера само на реда под описанието и запазва мащабирането на шрифта на Android.
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	Въведете 0 за обичайния размер или от %1$d до %2$d за държавата и датата до името или под описанието.
 Post date's size	Размерът на датата на публикуване
 Country and date opacity	Плътност на държавата и датата
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	Колко плътно се изобразява редът под описанието, от 10 до 100. По-ниската стойност пропуска повече от видеото.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	Изберете от 10 до 100 за държавата и датата. При по-ниски стойности видеото се вижда по-добре през текста.
 Shadow under the country and date	Сянка под държавата и датата
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	Добавя тъмна сянка под буквите на реда, за да се чете лесно на светли видеа.
 Tap brings the controls back	Докосването връща контролите

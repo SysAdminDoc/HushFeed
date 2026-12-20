@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Country and date text size and opacity now work beside the name too. Search and stories use the details TikTok supplies for that post.
 * The edge strips leave swipes in Search, messages and other pages alone.
 * Glass feed tabs adds a glass background behind Following and For You. The floating glass bar can blur Inbox and Profile when the page runs under it.
 * Hold Favorites to go straight to all your collections, or choose how many appear before More. You can put your favorites first and hide Create new collection.

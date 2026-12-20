@@ -55,7 +55,8 @@ class DatesEverywhereAnchorsTest {
         assertEquals(Opcode.INVOKE_STATIC, instruction.opcode)
         assertEquals(
             "Lapp/morphe/extension/tiktok/publishdate/AlwaysShowPublishDatePatch;->$name" +
-                "(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;",
+                "(Ljava/lang/String;Ljava/lang/Object;)" +
+                (if (name == "searchCardDate") "Ljava/lang/CharSequence;" else "Ljava/lang/String;"),
             instruction.getReference<MethodReference>().toString(),
         )
         val call = instruction as FiveRegisterInstruction

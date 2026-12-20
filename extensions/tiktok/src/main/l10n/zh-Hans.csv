@@ -3093,10 +3093,10 @@ Promo words,推广词
 "Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and ""a"" & ""b"" or ""a"" !& ""b"" work as they do for Blocked caption words.","用逗号分隔词语或短语，例如 casino, promo code。不区分大小写，""a"" & ""b"" 或 ""a"" !& ""b"" 的用法与“屏蔽的标题文字”相同."
 Skipped a promo line,已跳过一行推广内容
 Country and date text size,国家和日期文字大小
-"Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.",设为 0 则与发布日期大小相同，或设为 %1$d 到 %2$d。只调整说明文字下方那一行，并保留 Android 的字体缩放.
+"Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.",输入 0 使用默认大小，或输入 %1$d 到 %2$d 之间的数字，调整名称旁或文案下方国家或地区和日期的文字大小.
 Post date's size,发布日期大小
 Country and date opacity,国家和日期不透明度
-"How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.",说明文字下方那一行的不透明程度，从 10 到 100。数值越低，视频透出越多.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.,为国家或地区和日期选择 10 到 100 之间的数值。数值越低，文字后面的视频越清晰.
 Shadow under the country and date,国家和日期下方的阴影
 Draws a dark shadow under the line's letters so it stays readable on bright videos.,在这一行文字下方绘制深色阴影，让它在明亮的视频上也清晰可读.
 Tap brings the controls back,点按恢复控件

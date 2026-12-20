@@ -3093,10 +3093,10 @@ Promo words,Từ quảng cáo
 "Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and ""a"" & ""b"" or ""a"" !& ""b"" work as they do for Blocked caption words.","Phân tách các từ hoặc cụm từ bằng dấu phẩy, như casino, promo code. Chữ hoa không quan trọng, và ""a"" & ""b"" hoặc ""a"" !& ""b"" hoạt động như trong Từ khóa tiêu đề bị chặn."
 Skipped a promo line,Đã bỏ qua dòng quảng cáo
 Country and date text size,Cỡ chữ quốc gia và ngày
-"Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.","Dùng 0 để bằng cỡ ngày đăng, hoặc từ %1$d đến %2$d. Chỉ đổi cỡ dòng dưới chú thích và giữ tỷ lệ phông chữ của Android."
+"Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.",Dùng 0 cho cỡ chữ thông thường hoặc chọn từ %1$d đến %2$d cho quốc gia và ngày bên cạnh tên hoặc dưới chú thích.
 Post date's size,Cỡ ngày đăng
 Country and date opacity,Độ đục của quốc gia và ngày
-"How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.","Mức đậm của dòng dưới chú thích, từ 10 đến 100. Giá trị thấp hơn cho thấy nhiều video phía sau hơn."
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.,Chọn từ 10 đến 100 cho quốc gia và ngày. Giá trị càng thấp thì video phía sau chữ càng rõ.
 Shadow under the country and date,Bóng dưới quốc gia và ngày
 Draws a dark shadow under the line's letters so it stays readable on bright videos.,Vẽ bóng tối dưới chữ của dòng để dễ đọc trên video sáng.
 Tap brings the controls back,Chạm để hiện lại điều khiển

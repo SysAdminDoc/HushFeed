@@ -3275,10 +3275,10 @@ Promo words	Tanıtım kelimeleri
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	Kelimeleri veya ifadeleri virgülle ayırın, örneğin casino, promo code. Büyük harf fark etmez, "a" & "b" veya "a" !& "b" de Engellenen açıklama kelimelerindeki gibi çalışır.
 Skipped a promo line	Tanıtım satırı atlandı
 Country and date text size	Ülke ve tarih yazı boyutu
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	Gönderi tarihinin boyutuna uymak için 0 ya da %1$d ile %2$d arası kullan. Yalnızca açıklamanın altındaki satırı boyutlandırır ve Android'in yazı tipi ölçeğini korur.
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	Normal boyut için 0, adın yanında veya açıklamanın altındaki ülke ve tarih için %1$d ile %2$d arasında bir değer kullan.
 Post date's size	Gönderi tarihinin boyutu
 Country and date opacity	Ülke ve tarih opaklığı
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	Açıklamanın altındaki satırın ne kadar dolgun çizildiği, 10 ile 100 arası. Düşük değer videonun daha fazla görünmesini sağlar.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	Ülke ve tarih için 10 ile 100 arasında bir değer seç. Düşük değerlerde yazının arkasındaki video daha iyi görünür.
 Shadow under the country and date	Ülke ve tarihin altında gölge
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	Satırın harflerinin altına koyu bir gölge çizer, böylece parlak videolarda okunabilir kalır.
 Tap brings the controls back	Dokunmak kontrolleri geri getirir

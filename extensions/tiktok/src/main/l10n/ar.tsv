@@ -3546,10 +3546,10 @@ Promo words	كلمات الترويج
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	افصل الكلمات أو العبارات بفواصل، مثل casino, promo code. لا تهم الأحرف الكبيرة، و"a" & "b" أو "a" !& "b" تعمل كما تعمل في كلمات الوصف المحظورة.
 Skipped a promo line	تم تخطي سطر ترويجي
 Country and date text size	حجم نص البلد والتاريخ
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	استخدم 0 ليطابق حجم تاريخ المنشور، أو من %1$d إلى %2$d. يغيّر حجم السطر تحت الوصف فقط ويحافظ على تكبير الخط في Android.
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	استخدم 0 للحجم المعتاد أو قيمة من %1$d إلى %2$d للبلد والتاريخ بجانب الاسم أو تحت الوصف.
 Post date's size	حجم تاريخ المنشور
 Country and date opacity	عتامة البلد والتاريخ
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	مدى وضوح السطر تحت الوصف، من 10 إلى 100. القيمة الأقل تُظهر المزيد من الفيديو خلفه.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	اختر قيمة من 10 إلى 100 للبلد والتاريخ. تُظهر القيم الأقل مساحة أكبر من الفيديو خلف النص.
 Shadow under the country and date	ظل تحت البلد والتاريخ
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	يرسم ظلا داكنا تحت حروف السطر ليبقى مقروءا على مقاطع الفيديو الساطعة.
 Tap brings the controls back	النقر يعيد عناصر التحكم

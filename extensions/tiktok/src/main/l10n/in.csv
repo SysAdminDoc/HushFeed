@@ -3095,10 +3095,10 @@ Promo words,Kata promosi
 "Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and ""a"" & ""b"" or ""a"" !& ""b"" work as they do for Blocked caption words.","Pisahkan kata atau frasa dengan koma, seperti casino, promo code. Huruf besar tidak berpengaruh, dan ""a"" & ""b"" atau ""a"" !& ""b"" berfungsi sama seperti di Kata yang diblokir di keterangan."
 Skipped a promo line,Baris promosi dilewati
 Country and date text size,Ukuran teks negara dan tanggal
-"Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.","Gunakan 0 agar sama dengan ukuran tanggal postingan, atau %1$d sampai %2$d. Hanya mengubah ukuran baris di bawah keterangan dan tetap mengikuti skala font Android."
+"Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.",Gunakan 0 untuk ukuran biasa atau %1$d hingga %2$d untuk negara dan tanggal di samping nama atau di bawah keterangan.
 Post date's size,Ukuran tanggal postingan
 Country and date opacity,Opasitas negara dan tanggal
-"How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.","Seberapa pekat baris di bawah keterangan digambar, dari 10 sampai 100. Nilai lebih rendah membuat video lebih terlihat."
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.,Pilih 10 hingga 100 untuk negara dan tanggal. Nilai yang lebih rendah membuat video di balik teks lebih terlihat.
 Shadow under the country and date,Bayangan di bawah negara dan tanggal
 Draws a dark shadow under the line's letters so it stays readable on bright videos.,Menggambar bayangan gelap di bawah huruf baris agar tetap terbaca di video yang terang.
 Tap brings the controls back,Ketuk untuk memunculkan kontrol

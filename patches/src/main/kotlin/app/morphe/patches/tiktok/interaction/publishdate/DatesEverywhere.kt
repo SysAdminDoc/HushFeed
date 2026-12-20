@@ -156,7 +156,7 @@ internal fun MutableMethod.hookSearchCardDate() {
     val call = callThroughLocals(
         EVERYWHERE,
         "invoke-static",
-        "$DATES_EXTENSION->searchCardDate(${STRING_TYPE}Ljava/lang/Object;)$STRING_TYPE",
+        "$DATES_EXTENSION->searchCardDate(${STRING_TYPE}Ljava/lang/Object;)$CHAR_SEQUENCE_TYPE",
         false,
         objectIn("v${site.textRegister}"),
         objectIn("v${site.awemeRegister}"),

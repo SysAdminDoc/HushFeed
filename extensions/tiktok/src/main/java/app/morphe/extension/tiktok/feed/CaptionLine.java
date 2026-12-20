@@ -336,7 +336,7 @@ public final class CaptionLine {
      * post's row keeps the name in a group of its own with the Photo label, so the post time is
      * the first one found going up from the name, never past the name's cell.
      */
-    private static TextView postTimeBeside(TextView name) {
+    static TextView postTimeBeside(TextView name) {
         int id = AuthorRegion.postTimeId();
         View cell = GestureActions.cellOf(name);
         ViewParent parent = name.getParent();

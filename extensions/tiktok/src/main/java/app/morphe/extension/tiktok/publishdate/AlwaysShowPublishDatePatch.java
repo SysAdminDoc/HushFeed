@@ -25,6 +25,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.download.SavedVideoMark;
 import app.morphe.extension.tiktok.download.StoryShareSave;
+import app.morphe.extension.tiktok.feed.AuthorRegion;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 
@@ -229,15 +230,30 @@ public final class AlwaysShowPublishDatePatch {
         }
     }
 
+    /** Use the bound video's own posting time when TikTok skipped the time label. */
+    public static String missingDate(Context context, Object item, boolean story) {
+        if (!SettingsStatus.alwaysShowPublishDateEnabled || !Settings.ALWAYS_SHOW_PUBLISH_DATE.get()) return null;
+        long now = System.currentTimeMillis();
+        long seconds = postedAt(item, now);
+        if (seconds <= 0) return null;
+        if (story) return storyTime(context, seconds, now);
+        return postTime(shortDate(context, seconds, now), item);
+    }
+
     /**
      * Called where a search result card has its date ready ("2d ago", "10-12"), with the card's
      * video (#536). Returns the date rows' text for it while Use this date format everywhere is
      * on, else TikTok's.
      */
-    public static String searchCardDate(String original, Object aweme) {
-        if (!everywhere() || original == null) return original;
+    public static CharSequence searchCardDate(String original, Object aweme) {
         try {
-            return dateRows(original, aweme);
+            String date = everywhere() && original != null ? dateRows(original, aweme) : original;
+            Context context = Utils.getContext();
+            if (context != null && (date == null || date.trim().isEmpty())) {
+                date = missingDate(context, aweme, false);
+                if (date == null) date = original;
+            }
+            return AuthorRegion.searchLabel(context, date, aweme);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not write a search card's date", ex);
             return original;

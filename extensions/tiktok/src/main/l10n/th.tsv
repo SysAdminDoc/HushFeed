@@ -3278,10 +3278,10 @@ Promo words	คำโปรโมต
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	คั่นคำหรือวลีด้วยเครื่องหมายจุลภาค เช่น casino, promo code ตัวพิมพ์ใหญ่ไม่มีผล และ "a" & "b" หรือ "a" !& "b" ใช้ได้เหมือนใน คำที่ถูกบล็อกในคำบรรยาย
 Skipped a promo line	ข้ามบรรทัดโปรโมตแล้ว
 Country and date text size	ขนาดข้อความประเทศและวันที่
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	ใช้ 0 เพื่อให้เท่ากับขนาดวันที่โพสต์ หรือ %1$d ถึง %2$d ปรับขนาดเฉพาะบรรทัดใต้คำบรรยาย และยังคงการปรับขนาดแบบอักษรของ Android
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	ใช้ 0 สำหรับขนาดปกติ หรือเลือก %1$d ถึง %2$d สำหรับประเทศและวันที่ข้างชื่อหรือใต้คำบรรยาย
 Post date's size	ขนาดวันที่โพสต์
 Country and date opacity	ความทึบของประเทศและวันที่
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	ความทึบของบรรทัดใต้คำบรรยาย ตั้งแต่ 10 ถึง 100 ค่าต่ำจะมองเห็นวิดีโอผ่านได้มากขึ้น
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	เลือก 10 ถึง 100 สำหรับประเทศและวันที่ ค่ายิ่งต่ำจะยิ่งเห็นวิดีโอด้านหลังข้อความชัดขึ้น
 Shadow under the country and date	เงาใต้ประเทศและวันที่
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	วาดเงาสีเข้มใต้ตัวอักษรของบรรทัด เพื่อให้อ่านได้ชัดบนวิดีโอที่สว่าง
 Tap brings the controls back	แตะเพื่อแสดงตัวควบคุมอีกครั้ง

@@ -597,7 +597,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.COUNTRY_DATE_UNDER_CAPTION
             ));
             NumberInputPreference countryDateSize = new NumberInputPreference(context, "Country and date text size",
-                    L10n.f(context, "Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.",
+                    L10n.f(context, "Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.",
                             FeedTextSize.MIN_TEXT_SIZE, FeedTextSize.MAX_TEXT_SIZE),
                     Settings.COUNTRY_DATE_TEXT_SIZE, "%1$s point", "%1$s points") {
                 @Override protected int clamp(int value) { return FeedTextSize.clampSize(value); }
@@ -607,7 +607,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new NumberInputPreference(
                     context,
                     "Country and date opacity",
-                    "How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.",
+                    "Choose 10 to 100 for the country and date. Lower values let more of the video show through.",
                     Settings.COUNTRY_DATE_OPACITY, "%1$s%%"
             ));
             addPreference(new TogglePreference(

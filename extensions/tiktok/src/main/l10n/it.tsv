@@ -3275,10 +3275,10 @@ Promo words	Parole promozionali
 Separate words or phrases with commas, like casino, promo code. Capital letters don't matter, and "a" & "b" or "a" !& "b" work as they do for Blocked caption words.	Separa parole o frasi con virgole, come casino, promo code. Le maiuscole non contano, e "a" & "b" o "a" !& "b" funzionano come in Parole bloccate nelle descrizioni.
 Skipped a promo line	Riga promozionale saltata
 Country and date text size	Dimensione del testo di paese e data
-Use 0 to match the post date's size, or %1$d to %2$d. Sizes only the line under the caption and keeps Android's font scaling.	Usa 0 per avere la stessa dimensione della data del post, oppure da %1$d a %2$d. Cambia solo la riga sotto la didascalia e mantiene il ridimensionamento dei caratteri di Android.
+Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.	Usa 0 per la dimensione abituale o da %1$d a %2$d per il paese e la data accanto al nome o sotto la descrizione.
 Post date's size	Dimensione della data del post
 Country and date opacity	Opacità di paese e data
-How solid the line under the caption is drawn, from 10 to 100. Lower lets more of the video show through.	Quanto è piena la riga sotto la didascalia, da 10 a 100. Un valore più basso lascia vedere di più il video.
+Choose 10 to 100 for the country and date. Lower values let more of the video show through.	Scegli da 10 a 100 per il paese e la data. Con valori più bassi si vede meglio il video dietro il testo.
 Shadow under the country and date	Ombra sotto paese e data
 Draws a dark shadow under the line's letters so it stays readable on bright videos.	Disegna un'ombra scura sotto le lettere della riga, così resta leggibile sui video chiari.
 Tap brings the controls back	Un tocco riporta i controlli

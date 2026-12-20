@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Share goes back to its original state when two swipes overlap in Clear display.
 * Translate comments works from both the regular header and the comment management screen on 48.3.2.
 * Turn on Thoughts recognizes the separate creation and viewing options on 48.3.2.
 * The Share panel patch can run alongside the other 48.3.2 patches.

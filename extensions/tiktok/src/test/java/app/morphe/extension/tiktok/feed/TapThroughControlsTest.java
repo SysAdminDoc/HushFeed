@@ -422,7 +422,7 @@ public class TapThroughControlsTest {
             VideoOverlayHider.install(activity);
             Shadows.shadowOf(Looper.getMainLooper()).idle();
             Settings.FADE_CONTROLS_OPACITY.save(50);
-            for (String route : new String[]{"offscreen", "next clear", "detach"}) {
+            for (String route : new String[]{"offscreen", "next clear", "detach", "early clear", "early clear then detach"}) {
                 share.setVisibility(View.VISIBLE);
                 share.setAlpha(1f);
                 reply.setVisibility(View.VISIBLE);
@@ -438,13 +438,17 @@ public class TapThroughControlsTest {
                 assertEquals(View.VISIBLE, share.getVisibility());
                 assertEquals(1f, share.getAlpha(), 0f);
                 assertEquals(View.VISIBLE, reply.getVisibility());
-                cell.setTranslationY(-cell.getHeight() / 2f);
+                // A new clear can arrive mid-swipe. Going up leaves the old rail's top
+                // outside the scan, going down includes it in both snapshots.
+                boolean recaptured = route.equals("early clear then detach");
+                cell.setTranslationY(cell.getHeight() * (recaptured ? 0.5f : -0.5f));
+                if (route.startsWith("early clear")) clear(true);
                 frameDrawn();
                 assertEquals("a partial swipe keeps the controls", View.VISIBLE, share.getVisibility());
                 // The next bind updates Reply but leaves the unavailable Share button alone.
                 reply.setVisibility(View.INVISIBLE);
                 reply.setAlpha(0.4f);
-                if (route.equals("detach")) {
+                if (route.equals("detach") || recaptured) {
                     pager.removeView(cell);
                     pager.addView(cell);
                 } else {

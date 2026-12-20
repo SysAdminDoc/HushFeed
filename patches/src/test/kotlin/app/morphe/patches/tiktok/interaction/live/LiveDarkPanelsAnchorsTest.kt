@@ -8,6 +8,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.takes
 import app.morphe.util.addInstructionsWithLabels
+import app.morphe.util.literalReads
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
@@ -475,14 +476,12 @@ class LiveDarkPanelsAnchorsTest {
             val bind = found.single()
             val calls = badgeTileCalls(bind)!!
             if ("48.3.2" in apk.name) {
-                // On 48.2.3 X.16fM.LJIJI(BadgeStruct)V gave the tile its own method again, as
-                // 48.0.4 to 48.1.3 had it (48.0.2 and 48.2.1 inlined it into the user bind,
-                // LJJIIZI(User)Z): its tile is a lazy field cast to View, and each background it
-                // picks (a border around the server's art, a server color, or a border alone)
-                // goes on in a call of its own.
+                // 48.3.2 inlines the tile into the user bind again. The three branches
+                // paint the same lazy View. Another background belongs to a different View.
                 assertEquals("${apk.name}: the badge module", "LX/10U7;", bind.definingClass)
-                assertEquals("${apk.name}: the badge bind", "LJIJI", bind.name)
-                assertEquals("${apk.name}: the badge bind takes the badge", listOf(LIVE_BADGE), bind.parameterTypes.map { it.toString() })
+                assertEquals("${apk.name}: the badge bind", "LJJIIZI", bind.name)
+                assertEquals("${apk.name}: the badge bind takes the user", listOf(LIVE_USER), bind.parameterTypes.map { it.toString() })
+                assertEquals("${apk.name}: the user bind returns a boolean", "Z", bind.returnType)
                 assertEquals("${apk.name}: one background call per path", 3, calls.size)
             }
 
@@ -492,6 +491,22 @@ class LiveDarkPanelsAnchorsTest {
             val hooked = MutableMethod(bind)
             hookBadgeTiles(hooked)
             val code = hooked.implementation!!.instructions.toList()
+            if ("48.3.2" in apk.name) {
+                val backgrounds = original.indices.filter {
+                    val ref = (original[it] as? ReferenceInstruction)?.reference as? MethodReference
+                    ref?.definingClass == "Landroid/view/View;" && ref.name == "setBackground"
+                }
+                assertEquals("${apk.name}: only the tile", backgrounds.filter {
+                    (original[it] as FiveRegisterInstruction).registerC == 10
+                }, calls)
+                val other = backgrounds.single { it !in calls }
+                val before = original[other] as FiveRegisterInstruction
+                val after = code[other] as FiveRegisterInstruction
+                assertEquals("${apk.name}: the other view", 8, before.registerC)
+                assertEquals(before.registerCount, after.registerCount)
+                assertEquals(listOf(before.registerC, before.registerD), listOf(after.registerC, after.registerD))
+                assertEquals((before as ReferenceInstruction).reference, (after as ReferenceInstruction).reference)
+            }
             assertEquals("${apk.name}: nothing moves", original.size, code.size)
             calls.forEach { at ->
                 val before = original[at] as FiveRegisterInstruction
@@ -1031,11 +1046,16 @@ class LiveDarkPanelsAnchorsTest {
                 listOf(target.definingClass, target.name, target.parameterTypes.map(CharSequence::toString)))
             assertEquals(listOf(2, 0, 1), (back as FiveRegisterInstruction).let { listOf(it.registerCount, it.registerC, it.registerD) })
             if ("48.3.2" in apk.name) {
-                // X.0KYJ.LIZ applies style/vv or style/vx (48.1.3's uz and v1), which set
-                // attr/c9_ (0x7f060f90) to #ff000000 and #fff5f5f5, the two colors the DM tip's
-                // text took on 48.0.4 (dex and aapt2 dump, 2026-12-12).
-                val literals = colorTheme.implementation!!.instructions.mapNotNull { (it as? NarrowLiteralInstruction)?.narrowLiteral }
-                assertTrue("${apk.name}: vv and vx", literals.containsAll(listOf(0x7f120301, 0x7f120303)))
+                // 48.3.2 applies style/vv or style/vx. They set attr/c9_ (0x7f060f8f)
+                // to #ff000000 and #fff5f5f5 respectively (aapt2 dump, 2026-12-19).
+                val instructions = colorTheme.implementation!!.instructions.toList()
+                val apply = instructions.indices.single { appliesStyle(instructions[it]) }
+                val style = (instructions[apply] as FiveRegisterInstruction).registerD
+                for (id in listOf(0x7f120300, 0x7f120302)) {
+                    val load = instructions.indices.single { (instructions[it] as? NarrowLiteralInstruction)?.narrowLiteral == id }
+                    assertEquals("${apk.name}: style register", style, (instructions[load] as OneRegisterInstruction).registerA)
+                    assertEquals("${apk.name}: style reaches applyStyle", listOf(apply), colorTheme.literalReads(load))
+                }
             }
         }
         assertThrows(PatchException::class.java) {

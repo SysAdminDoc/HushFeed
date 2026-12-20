@@ -133,6 +133,8 @@ public class NotificationControlsTest {
             new InboxPreferenceCategory(activity, screen);
             assertNotNull(screen.findPreference("hide_follower_notifications"));
             assertNotNull(screen.findPreference("hide_message_streaks"));
+            assertNotNull(screen.findPreference("hide_streak_pet"));
+            assertNotNull(screen.findPreference("hide_streak_popups"));
         } finally {
             SettingsStatus.notificationControlsEnabled = false;
         }

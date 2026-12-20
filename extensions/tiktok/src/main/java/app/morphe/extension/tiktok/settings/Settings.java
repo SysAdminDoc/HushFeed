@@ -646,6 +646,8 @@ public class Settings extends BaseSettings {
             new BooleanSetting("block_suggested_video_notifications", TRUE);
     public static final BooleanSetting HIDE_MESSAGE_STREAKS =
             new BooleanSetting("hide_message_streaks", FALSE);
+    public static final BooleanSetting HIDE_STREAK_PET =
+            new BooleanSetting("hide_streak_pet", FALSE);
     /** Streak pop-ups, the in-app streak alert and the streak message TikTok drops into a chat. */
     public static final BooleanSetting HIDE_STREAK_POPUPS =
             new BooleanSetting("hide_streak_popups", FALSE);

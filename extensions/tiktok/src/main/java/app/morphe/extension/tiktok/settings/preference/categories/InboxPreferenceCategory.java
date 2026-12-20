@@ -494,6 +494,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hide Streak Pet",
+                    "Hide the pet and its shortcuts on this device when you open a chat.",
+                    Settings.HIDE_STREAK_PET
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide streak pop-ups",
                     "Stop the streak alerts that slide in over TikTok, the Streak Pet "
                             + "invite in your Inbox, and the streak messages and tips it "

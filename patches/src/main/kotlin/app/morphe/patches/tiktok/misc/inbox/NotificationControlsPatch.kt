@@ -186,6 +186,9 @@ val notificationControlsPatch = bytecodePatch(
             "return-void",
         )
         DmCommonBannerUpdateFingerprint.method.dismissStreakBanners("Notification controls")
+        PetWidgetFingerprint.method.hidePetWidget()
+        PetActionFingerprint.method.hidePetAction()
+        PetPageFingerprint.method.filterPetShortcut()
 
         // Swipe alerts away sideways (#577): required where InAppAlertSwipeAnchorsTest holds the
         // banner frame, left out with a note on any other build so the rest still applies.

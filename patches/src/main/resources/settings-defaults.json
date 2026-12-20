@@ -868,6 +868,7 @@
       "hide_follower_notifications",
       "turn_off_push_notifications",
       "hide_message_streaks",
+      "hide_streak_pet",
       "hide_streak_popups",
       "swipe_in_app_alerts_away"
     ],
@@ -4137,6 +4138,12 @@
     "hide_story_upload_card": {
       "field": "HIDE_STORY_UPLOAD_CARD",
       "key": "hide_story_upload_card",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_streak_pet": {
+      "field": "HIDE_STREAK_PET",
+      "key": "hide_streak_pet",
       "type": "boolean",
       "default": false
     },

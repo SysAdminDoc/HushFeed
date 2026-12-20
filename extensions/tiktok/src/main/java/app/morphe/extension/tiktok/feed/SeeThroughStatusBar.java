@@ -25,6 +25,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.WeakHashMap;
 
+import app.morphe.extension.tiktok.download.PlayerLayers;
 import app.morphe.extension.tiktok.interaction.VideoFit;
 
 /**
@@ -469,7 +470,17 @@ public final class SeeThroughStatusBar {
 
     /** {@link #fillScale(int, View, boolean)} for a surface TikTok centered by its layout. */
     static float fillScale(int playerHeight, View surface) {
-        return fillScale(playerHeight, surface, false);
+        float scale = fillScale(playerHeight, surface, false);
+        if (scale > 1f && surface instanceof SurfaceView && widePicture((SurfaceView) surface)) return 1f;
+        return scale;
+    }
+
+    /** TikTok can fit a wide picture inside a portrait surface. Growing the surface cuts off both sides (#737). */
+    private static boolean widePicture(SurfaceView surface) {
+        PlayerLayers.Layer layer = PlayerLayers.under(surface);
+        if (layer != null) return layer.height > 0 && layer.width >= layer.height;
+        Rect frame = surface.getHolder().getSurfaceFrame();
+        return frame != null && frame.height() > 0 && frame.width() >= frame.height();
     }
 
     /**

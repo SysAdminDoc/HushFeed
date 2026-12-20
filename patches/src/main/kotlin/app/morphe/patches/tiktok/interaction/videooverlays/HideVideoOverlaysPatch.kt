@@ -18,6 +18,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.authorregion.DetailActivityOnCreateFingerprint
+import app.morphe.patches.tiktok.interaction.gesture.playerLayerPatch
 import app.morphe.patches.tiktok.misc.absettings.hookAppAbIntBoundary
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
@@ -68,7 +69,7 @@ val hideVideoOverlaysPatch = bytecodePatch(
         "suggestion under a video. Starts off. Turn it on in Hushfeed settings > Feed screen.",
 ) {
     category("Feed")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, playerLayerPatch)
 
     compatibleWith(*AppCompatibilities.tiktokAndLite())
 

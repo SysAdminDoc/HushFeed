@@ -166,7 +166,11 @@ public final class BracketEmoji {
         InputFilter[] original = text.getFilters();
         InputFilter[] guarded = java.util.Arrays.copyOf(original, original.length + 1);
         boolean[] rejected = {false};
+        boolean[] checked = {false};
         guarded[original.length] = (source, from, to, dest, dstart, dend) -> {
+            // A watcher can make its own edit before replace() returns.
+            if (checked[0]) return null;
+            checked[0] = true;
             if (token.contentEquals(source.subSequence(from, to))) return null;
             rejected[0] = true;
             return dest.subSequence(dstart, dend);

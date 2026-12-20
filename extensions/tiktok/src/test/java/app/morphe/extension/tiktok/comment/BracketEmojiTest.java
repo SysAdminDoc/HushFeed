@@ -169,6 +169,30 @@ public class BracketEmojiTest {
         assertEquals(1, calls[0]);
     }
 
+    @Test public void theComposerCanEditTextAfterAnEmojiHasBeenInserted() {
+        enabled.save(true);
+        EditText editor = new EditText(root.getContext());
+        View button = new View(root.getContext());
+        root.addView(editor);
+        root.addView(button);
+        editor.requestFocus();
+        BracketEmoji.editor(editor);
+        BracketEmoji.button(button);
+        editor.addTextChangedListener(new android.text.TextWatcher() {
+            boolean added;
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+            @Override public void afterTextChanged(android.text.Editable text) {
+                if (!added) {
+                    added = true;
+                    text.append(" ");
+                }
+            }
+        });
+        pick(button, "[proud]");
+        assertEquals("[proud] ", editor.getText().toString());
+    }
+
     public static class LocalPack {
         String path;
         public boolean installed() { return path != null; }

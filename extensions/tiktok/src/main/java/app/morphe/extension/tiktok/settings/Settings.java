@@ -2458,6 +2458,10 @@ public class Settings extends BaseSettings {
     public static final IntegerSetting FOLD_LONG_COMMENTS_LINES = new IntegerSetting(
             "fold_long_comments_lines", 4, false, Setting.parent(FOLD_LONG_COMMENTS)).withRange(1, 20);
     public static final BooleanSetting HIDE_COMMENT_MEDIA = new BooleanSetting("hide_comment_media", FALSE);
+    public static final BooleanSetting BLOCK_STICKER_FROM_COMMENT = new BooleanSetting("block_sticker_from_comment", FALSE);
+    public static final StringSetting BLOCKED_STICKER_IDS = new StringSetting("blocked_sticker_ids", "");
+    public static final BooleanSetting HIDE_TRENDING_STICKER_TAB = new BooleanSetting("hide_trending_sticker_tab", FALSE);
+    public static final BooleanSetting HIDE_TRENDING_STICKER_COMMENTS = new BooleanSetting("hide_trending_sticker_comments", FALSE);
     /**
      * Drops comments carrying a voice recording with something to play (a vid or a local file),
      * whatever media type TikTok gives them, so a picture comment with a recording goes too.

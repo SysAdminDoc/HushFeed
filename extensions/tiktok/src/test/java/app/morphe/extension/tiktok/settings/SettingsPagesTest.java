@@ -955,6 +955,33 @@ public class SettingsPagesTest {
         }
     }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void stickerFiltersAreTogetherInCommentTools() throws Exception {
+        boolean enabled = SettingsStatus.commentToolsEnabled;
+        String[] keys = {"block_sticker_from_comment", "blocked_sticker_ids",
+                "hide_trending_sticker_tab", "hide_trending_sticker_comments"};
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.commentToolsEnabled = false;
+            TikTokPreferenceFragment without = attachSection(activity, "COMMENTS");
+            for (String key : keys) assertNull(without.findPreference(key));
+            SettingsStatus.commentToolsEnabled = true;
+            TikTokPreferenceFragment page = attachSection(activity, "COMMENTS");
+            ListView list = page.getView().findViewById(android.R.id.list);
+            for (String key : keys) assertNotNull(key, page.findPreference(key));
+            list.setSelectionFromTop(positionOf(list, keys[0]), 80);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            for (String key : keys) {
+                int index = positionOf(list, key);
+                assertNotNull(key, list.getChildAt(index - list.getFirstVisiblePosition()));
+            }
+            UiCapture.save(page.getView(), "comment-stickers.png", 390, 844);
+        } finally {
+            SettingsStatus.commentToolsEnabled = enabled;
+        }
+    }
+
     private void captureReferencePages(String theme) throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

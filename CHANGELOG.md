@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hold a comment to block its sticker. You can undo a block or edit the list under Comments. The Trending tab and comments with trending stickers have separate switches.
 * See-through bars keep the sides of a wide video in view when TikTok draws it inside a taller player.
 * Missed a streak milestone? Hold More in a private chat or open Create a streak card in Inbox settings. Save the animation to your gallery and pick it when you make a Story.
 * Top search results get a second ad check when TikTok adds cards after the page first loads.

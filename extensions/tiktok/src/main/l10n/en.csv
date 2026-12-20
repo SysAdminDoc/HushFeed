@@ -484,6 +484,7 @@ Block new bottom tabs,Block new bottom tabs
 Block new feed tabs,Block new feed tabs
 Block popups,Block popups
 Block sound,Block sound
+Block stickers from comments,Block stickers from comments
 Block suggested video notifications,Block suggested video notifications
 Block the advertising ID,Block the advertising ID
 "Block the creator in one tap. Once TikTok confirms, skip to the next video. A small Unblock button appears at the top left for two seconds. You can also unblock later in TikTok's Privacy > Blocked accounts.","Block the creator in one tap. Once TikTok confirms, skip to the next video. A small Unblock button appears at the top left for two seconds. You can also unblock later in TikTok's Privacy > Blocked accounts."
@@ -491,6 +492,7 @@ Block this commenter,Block this commenter
 Block this creator,Block this creator
 Block this creator?,Block this creator?
 Block this sound,Block this sound
+Block this sticker,Block this sticker
 Blocked,Blocked
 Blocked %1$s,Blocked %1$s
 Blocked %1$s. Unblock,Blocked %1$s. Unblock
@@ -502,6 +504,7 @@ Blocked creators,Blocked creators
 Blocked sound ids,Blocked sound ids
 Blocked sound names,Blocked sound names
 Blocked sounds,Blocked sounds
+Blocked sticker IDs,Blocked sticker IDs
 Blocking,Blocking
 Blue,Blue
 Blur behind notices,Blur behind notices
@@ -1186,10 +1189,12 @@ Hide comment popup ads,Hide comment popup ads
 Hide comment surveys,Hide comment surveys
 Hide comment typing suggestions,Hide comment typing suggestions
 Hide comments,Hide comments
+Hide comments and replies with stickers TikTok marks as trending or loads in Trending. Your own stay.,Hide comments and replies with stickers TikTok marks as trending or loads in Trending. Your own stay.
 Hide comments made of a voice recording instead of words.,Hide comments made of a voice recording instead of words.
 Hide comments made of an image or a sticker instead of words.,Hide comments made of an image or a sticker instead of words.
 "Hide comments that contain any of the words below, or that come from the accounts below.","Hide comments that contain any of the words below, or that come from the accounts below."
 "Hide comments that send you to a profile, a bio link, a website or a messenger, or offer free followers. Your own comments stay, and so do the creator's and the ones they pinned or liked.","Hide comments that send you to a profile, a bio link, a website or a messenger, or offer free followers. Your own comments stay, and so do the creator's and the ones they pinned or liked."
+Hide comments with trending stickers,Hide comments with trending stickers
 Hide controls after each video starts. Tap to restore them.,Hide controls after each video starts. Tap to restore them.
 Hide conversations,Hide conversations
 Hide effect and template tags,Hide effect and template tags
@@ -1299,6 +1304,7 @@ Hide the Tako bubble,Hide the Tako bubble
 Hide the Tako chat,Hide the Tako chat
 "Hide the Thoughts bubble TikTok shows above a profile picture, and the prompt to share one on your own profile. Restart TikTok to apply this.","Hide the Thoughts bubble TikTok shows above a profile picture, and the prompt to share one on your own profile. Restart TikTok to apply this."
 Hide the TikTok Minis icons in the profile menu,Hide the TikTok Minis icons in the profile menu
+Hide the Trending stickers tab,Hide the Trending stickers tab
 Hide the Widget circle,Hide the Widget circle
 Hide the actions row of the share sheet.,Hide the actions row of the share sheet.
 Hide the add people icon,Hide the add people icon
@@ -2212,6 +2218,7 @@ Preset saved to %1$s,Preset saved to %1$s
 Preset saved. Turn on overrides to use it.,Preset saved. Turn on overrides to use it.
 Presets,Presets
 Press and hold a chat to change its count on this phone. Read receipts stay the same.,Press and hold a chat to change its count on this phone. Read receipts stay the same.
+Press and hold a comment to block its sticker. Other comments by that person stay.,Press and hold a comment to block its sticker. Other comments by that person stay.
 Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.,Press and hold a comment to find Block this commenter in its menu. Their comments leave the list right away and an undo banner follows.
 "Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from.","Press and hold a comment to find Show account country in its menu. It asks TikTok where that account is based, or where its latest videos were posted from."
 "Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down.","Press and hold a comment to find TikTok's Repost in its menu, on accounts TikTok doesn't offer it to. TikTok can still turn a repost down."
@@ -2345,11 +2352,13 @@ Remembered %1$s,Remembered %1$s
 Remind me every,Remind me every
 Remove,Remove
 Remove %1$s,Remove %1$s
+Remove Trending from the sticker panel in comments and chats.,Remove Trending from the sticker panel in comments and chats.
 Remove all comments,Remove all comments
 Remove all likes,Remove all likes
 Remove all notifications,Remove all notifications
 Remove all overrides,Remove all overrides
 Remove all reposts,Remove all reposts
+Remove an ID to unblock a sticker. Separate IDs with commas.,Remove an ID to unblock a sticker. Separate IDs with commas.
 Remove feed ads,Remove feed ads
 "Remove feed ads, creator commission posts, paid partnerships, and branded content.","Remove feed ads, creator commission posts, paid partnerships, and branded content."
 Remove rings in comments,Remove rings in comments
@@ -2918,8 +2927,10 @@ Stay on the video in full screen,Stay on the video in full screen
 Staying on a video,Staying on a video
 Sticker,Sticker
 Sticker added to Saved,Sticker added to Saved
+Sticker blocked,Sticker blocked
 Sticker destination,Sticker destination
 Sticker saved to %1$s,Sticker saved to %1$s
+Sticker unblocked,Sticker unblocked
 Stickers,Stickers
 "Stickers can't be saved to the folder in that file, so your sticker folder was kept","Stickers can't be saved to the folder in that file, so your sticker folder was kept"
 Stickers: %1$s,Stickers: %1$s

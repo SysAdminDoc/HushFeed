@@ -37,8 +37,8 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Block this commenter (#169) and Show account country (#417) in the menu a long press on a
- * comment opens.
+ * Block this commenter (#169), Show account country (#417) and Block this sticker (#640)
+ * in the menu a long press on a comment opens.
  *
  * <p>TikTok builds that menu as a list of action rows and hands the finished list to the panel's
  * adapter in one place, which the patch routes through {@link #items}. The owned rows are built
@@ -54,6 +54,7 @@ public final class CommentMenuBlock {
     static final String KEY = "block_user";
     /** The country row's key. TikTok has no row of its own for this. */
     static final String COUNTRY_KEY = "hushfeed_account_country";
+    static final String STICKER_KEY = "hushfeed_block_sticker";
     static final String FAMILY = "comment menu block";
     private static final String COMMENT = "com.ss.android.ugc.aweme.comment.model.Comment";
     private static final String DELETE_VM =
@@ -98,16 +99,21 @@ public final class CommentMenuBlock {
             return SHARE_PANEL;
         }
         if (value != SHARE_PANEL) return value;
-        if (!enabled(Kind.BLOCK) && !enabled(Kind.COUNTRY)) return value;
+        if (!anyEnabled()) return value;
         HookStatus.bound(FAMILY, "menu kept");
         return SHARE_BUTTON_ONLY;
     }
 
     /** The owned rows, in the order they follow Report. */
-    enum Kind { BLOCK, COUNTRY }
+    enum Kind { BLOCK, STICKER, COUNTRY }
+
+    private static boolean anyEnabled() {
+        return enabled(Kind.BLOCK) || enabled(Kind.STICKER) || enabled(Kind.COUNTRY);
+    }
 
     private static boolean enabled(Kind kind) {
         if (!SettingsStatus.commentToolsEnabled) return false;
+        if (kind == Kind.STICKER) return Settings.BLOCK_STICKER_FROM_COMMENT.get();
         return kind == Kind.BLOCK ? Settings.BLOCK_FROM_COMMENT_MENU.get()
                 : Settings.COUNTRY_FROM_COMMENT_MENU.get();
     }
@@ -141,7 +147,7 @@ public final class CommentMenuBlock {
                 if (built == null) row.add(item);
                 else built.retired = true;
             }
-            if (enabled(Kind.BLOCK) || enabled(Kind.COUNTRY)) {
+            if (anyEnabled()) {
                 if (build(panel, row) > 0) HookStatus.bound(FAMILY, "menu row");
             }
             return sameRow(items, row) ? items : row;
@@ -172,8 +178,13 @@ public final class CommentMenuBlock {
         String account = uid(SignedInUser.id());
         // Signed out, no readable commenter, or your own comment: no row.
         if (uid == null || account == null || account.equals(uid)) return 0;
-        List<Kind> kinds = new ArrayList<>(2);
-        for (Kind kind : Kind.values()) if (enabled(kind)) kinds.add(kind);
+        String sticker = enabled(Kind.STICKER) ? StickerFilter.id(comment) : null;
+        List<Kind> kinds = new ArrayList<>(3);
+        for (Kind kind : Kind.values()) {
+            if (!enabled(kind)) continue;
+            if (kind == Kind.STICKER && (sticker == null || StickerFilter.blocked(sticker))) continue;
+            kinds.add(kind);
+        }
         if (kinds.isEmpty()) return 0;
 
         Object template = row.get(report);
@@ -193,11 +204,13 @@ public final class CommentMenuBlock {
             Kind kind = kinds.get(i);
             // Only the last owned row closes the group, and only when Report did.
             Object style = shape.newStyle(reportStyle, i == kinds.size() - 1 ? corners & BOTTOM : 0);
-            int own = kind == Kind.BLOCK ? icon : globe();
+            int own = kind == Kind.COUNTRY ? globe() : icon;
             Integer glyph = own != 0 ? Integer.valueOf(own) : fallback;
-            String label = kind == Kind.BLOCK ? L10n.t("Block this commenter") : L10n.t("Show account country");
-            Built built = new Built(kind, panel, comment, user, author, account);
-            Object owned = shape.constructor.newInstance(kind == Kind.BLOCK ? KEY : COUNTRY_KEY, glyph,
+            String key = kind == Kind.BLOCK ? KEY : kind == Kind.STICKER ? STICKER_KEY : COUNTRY_KEY;
+            String label = kind == Kind.BLOCK ? L10n.t("Block this commenter")
+                    : kind == Kind.STICKER ? L10n.t("Block this sticker") : L10n.t("Show account country");
+            Built built = new Built(kind, panel, comment, user, author, account, sticker);
+            Object owned = shape.constructor.newInstance(key, glyph,
                     label, clickFor(shape, built), style, null);
             built.row = new WeakReference<>(owned);
             remember(built);
@@ -220,6 +233,7 @@ public final class CommentMenuBlock {
                         case "invoke":
                             if (arguments == null || arguments.length == 0) {
                                 if (built.kind == Kind.BLOCK) click(built);
+                                else if (built.kind == Kind.STICKER) blockSticker(built);
                                 else lookUp(built);
                             }
                             return null;
@@ -228,7 +242,8 @@ public final class CommentMenuBlock {
                         case "equals":
                             return arguments != null && arguments.length == 1 && proxy == arguments[0];
                         case "toString":
-                            return built.kind == Kind.BLOCK ? "Block this commenter" : "Show account country";
+                            return built.kind == Kind.BLOCK ? "Block this commenter"
+                                    : built.kind == Kind.STICKER ? "Block this sticker" : "Show account country";
                         default:
                             return null;
                     }
@@ -427,16 +442,18 @@ public final class CommentMenuBlock {
         final Object user;
         final VideoAuthor author;
         final String account;
+        final String sticker;
         WeakReference<Object> row = new WeakReference<>(null);
         volatile boolean retired;
 
-        Built(Kind kind, Object panel, Object comment, Object user, VideoAuthor author, String account) {
+        Built(Kind kind, Object panel, Object comment, Object user, VideoAuthor author, String account, String sticker) {
             this.kind = kind;
             this.panel = new WeakReference<>(panel);
             this.comment = new WeakReference<>(comment);
             this.user = user;
             this.author = author;
             this.account = account;
+            this.sticker = sticker;
         }
     }
 
@@ -492,6 +509,34 @@ public final class CommentMenuBlock {
         return panel;
     }
 
+    /** Changes only the local sticker list. Never post TikTok's user-blocked event for this row. */
+    private static void blockSticker(Built built) {
+        Object panel = stillFor(built);
+        String id = built.sticker;
+        if (panel == null || id == null || !id.equals(StickerFilter.id(built.comment.get()))
+                || StickerFilter.blocked(id)) return;
+        built.retired = true;
+        Activity owner = Utils.getVisibleActivity();
+        dismiss(panel);
+        if (!StickerFilter.change(id, true)) return;
+        String account = built.account;
+        AtomicBoolean undone = new AtomicBoolean();
+        showUndo(owner, L10n.t("Sticker blocked"), () -> {
+            if (account.equals(SignedInUser.id()) && undone.compareAndSet(false, true)
+                    && StickerFilter.change(id, false)) notice(L10n.t("Sticker unblocked"));
+        });
+    }
+
+    private static void showUndo(Activity owner, String message, Runnable undo) {
+        Feedback stand = feedbackForTests;
+        if (stand != null) stand.undo(message, undo);
+        else {
+            ViewGroup root = owner == null || owner.isFinishing() || owner.isDestroyed()
+                    ? null : owner.findViewById(android.R.id.content);
+            BlockAuthorOverlay.showUndoBanner(root, message, undo);
+        }
+    }
+
     /** The country row's tap: closes the menu and asks TikTok where the account is based. */
     private static void lookUp(Built built) {
         try {
@@ -538,15 +583,7 @@ public final class CommentMenuBlock {
                                 Utils.getContext(), outcome, built.author.label()));
                     });
                 };
-                String message = L10n.f("Blocked %1$s", built.author.label());
-                Feedback stand = feedbackForTests;
-                if (stand != null) stand.undo(message, undo);
-                else {
-                    Activity owner = from.get();
-                    ViewGroup root = owner == null || owner.isFinishing() || owner.isDestroyed()
-                            ? null : owner.findViewById(android.R.id.content);
-                    BlockAuthorOverlay.showUndoBanner(root, message, undo);
-                }
+                showUndo(from.get(), L10n.f("Blocked %1$s", built.author.label()), undo);
             };
             // Ask before (#639) asks first; a Cancel sends nothing.
             AskBefore.askFirst("Block this creator?", () -> request(built, false, blocked));

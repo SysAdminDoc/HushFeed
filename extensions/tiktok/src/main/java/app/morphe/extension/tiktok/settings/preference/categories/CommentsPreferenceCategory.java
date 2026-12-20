@@ -415,6 +415,30 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Block stickers from comments",
+                    "Press and hold a comment to block its sticker. Other comments by that person stay.",
+                    Settings.BLOCK_STICKER_FROM_COMMENT
+            ));
+            addPreference(new InputTextPreference(
+                    context,
+                    "Blocked sticker IDs",
+                    "Remove an ID to unblock a sticker. Separate IDs with commas.",
+                    Settings.BLOCKED_STICKER_IDS
+            ).withNameKeyboard());
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide the Trending stickers tab",
+                    "Remove Trending from the sticker panel in comments and chats.",
+                    Settings.HIDE_TRENDING_STICKER_TAB
+            ));
+            addPreference(new TogglePreference(
+                    context,
+                    "Hide comments with trending stickers",
+                    "Hide comments and replies with stickers TikTok marks as trending or loads in Trending. Your own stay.",
+                    Settings.HIDE_TRENDING_STICKER_COMMENTS
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide voice comments",
                     "Hide comments made of a voice recording instead of words.",
                     Settings.HIDE_VOICE_COMMENTS

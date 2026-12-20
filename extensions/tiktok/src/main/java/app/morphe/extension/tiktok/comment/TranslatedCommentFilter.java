@@ -100,7 +100,7 @@ public final class TranslatedCommentFilter {
      */
     public static void onCellBound(View itemView, Object comment) {
         if (itemView == null || comment == null) return;
-        if (!active() && !anyCollapsed()) return;
+        if (!active() && !anyCollapsed() && !StickerFilter.watches(itemView)) return;
         try {
             String cid = Reflect.string(comment, "getCid", "cid");
             synchronized (LOCK) {
@@ -117,7 +117,8 @@ public final class TranslatedCommentFilter {
                     CELL_COMMENT.remove(itemView);
                 }
             }
-            if (active() && translated(comment) && blocked(comment)) {
+            // One owner of the row's size, even when both filters hide the same comment.
+            if (StickerFilter.onCellBound(itemView, comment) || (active() && translated(comment) && blocked(comment))) {
                 collapse(itemView);
             } else {
                 restore(itemView);

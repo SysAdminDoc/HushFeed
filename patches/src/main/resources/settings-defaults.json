@@ -196,6 +196,10 @@
       "fold_long_comments",
       "fold_long_comments_lines",
       "hide_comment_media",
+      "block_sticker_from_comment",
+      "blocked_sticker_ids",
+      "hide_trending_sticker_tab",
+      "hide_trending_sticker_comments",
       "hide_voice_comments",
       "hide_spam_comments",
       "hide_comment_polls",
@@ -1568,6 +1572,12 @@
       "type": "string",
       "default": ""
     },
+    "block_sticker_from_comment": {
+      "field": "BLOCK_STICKER_FROM_COMMENT",
+      "key": "block_sticker_from_comment",
+      "type": "boolean",
+      "default": false
+    },
     "block_suggested_video_notifications": {
       "field": "BLOCK_SUGGESTED_VIDEO_NOTIFICATIONS",
       "key": "block_suggested_video_notifications",
@@ -1601,6 +1611,12 @@
     "blocked_sound_names": {
       "field": "BLOCKED_SOUND_NAMES",
       "key": "blocked_sound_names",
+      "type": "string",
+      "default": ""
+    },
+    "blocked_sticker_ids": {
+      "field": "BLOCKED_STICKER_IDS",
+      "key": "blocked_sticker_ids",
       "type": "string",
       "default": ""
     },
@@ -3935,6 +3951,18 @@
     "hide_tiktok_sticker_sets": {
       "field": "HIDE_TIKTOK_STICKER_SETS",
       "key": "hide_tiktok_sticker_sets",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_trending_sticker_comments": {
+      "field": "HIDE_TRENDING_STICKER_COMMENTS",
+      "key": "hide_trending_sticker_comments",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_trending_sticker_tab": {
+      "field": "HIDE_TRENDING_STICKER_TAB",
+      "key": "hide_trending_sticker_tab",
       "type": "boolean",
       "default": false
     },

@@ -55,9 +55,11 @@ public class OfflineWatchedDeleteTest {
         Object watched;
         Object unwatched;
         boolean consumed;
+        boolean playsDuringQuery;
         final List<List<?>> deleted = new ArrayList<>();
 
         @Override public Object watchedAids() {
+            if (playsDuringQuery) consumed = true;
             return watched;
         }
 
@@ -114,6 +116,16 @@ public class OfflineWatchedDeleteTest {
         FakeHost host = install();
         host.watched = Arrays.asList("7301");
         host.consumed = true;
+        assertEquals(0, OfflineWatchedDelete.deleteWatched());
+        assertTrue(host.deleted.isEmpty());
+        assertReported();
+    }
+
+    @Test
+    public void aVideoThatStartsPlayingDuringTheWatchedQueryKeepsItsFile() {
+        FakeHost host = install();
+        host.watched = Arrays.asList("7301", "7302");
+        host.playsDuringQuery = true;
         assertEquals(0, OfflineWatchedDelete.deleteWatched());
         assertTrue(host.deleted.isEmpty());
         assertReported();

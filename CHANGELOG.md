@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Delete watched offline videos keeps the video you started while cleanup was running.
 * Disable QUIC is available under Region. It leaves your proxy settings alone.
 * Long settings page names wrap when you use large text.
 * Offline videos can play again after you reach the end on 48.3.2.

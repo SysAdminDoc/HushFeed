@@ -86,6 +86,12 @@ public final class OfflineWatchedDelete {
                 HookStatus.bound(FAMILY, "nothing watched");
                 return 0;
             }
+            // Room can finish after the user opens an offline video. TikTok checks again
+            // here before removing any file, even when playback was idle at the start.
+            if (consumedThisSession()) {
+                HookStatus.bound(FAMILY, "skipped while playing offline");
+                return 0;
+            }
             deleteNow((List<?>) aids);
             HookStatus.bound(FAMILY, "deleted watched");
             Logger.printDebug(() -> "Deleted " + count + " watched offline videos");

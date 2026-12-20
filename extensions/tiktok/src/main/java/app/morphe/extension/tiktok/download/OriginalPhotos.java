@@ -29,6 +29,21 @@ public final class OriginalPhotos {
     private static final Set<String> ACTIVE = Collections.newSetFromMap(new ConcurrentHashMap<String, Boolean>());
     private OriginalPhotos() {}
 
+    public static boolean separateDownloads(Object post) {
+        return SettingsStatus.advancedDownloadsEnabled && Settings.DOWNLOAD_WATERMARK_BUTTONS.get()
+                && post != null && Reflect.property(post, "getVideo", "video") != null
+                && Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo") == null
+                && PlayableVideo.marked(post) == null;
+    }
+
+    public static void saveFromShare(Object post, Context context, boolean marked) {
+        if (PlayableVideo.refusedUpFront(post) || !separateDownloads(post)) return;
+        if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, post);
+        if (!VideoDownloads.startPicked(post, context, marked ? VideoDownloads.WATERMARKED : VideoDownloads.CLEAN)) {
+            Utils.showToastShort(L10n.t("Couldn't save this one. Try again."));
+        }
+    }
+
     public static boolean start(Object aweme, Context context) {
         // A post TikTok marks subscriber-only or DRM-sourced would come down as a file that
         // doesn't play (#544), here, in another app or in TikTok's own save, so none of them runs.

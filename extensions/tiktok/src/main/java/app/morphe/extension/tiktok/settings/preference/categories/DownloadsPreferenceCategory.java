@@ -185,6 +185,9 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
         if (SettingsStatus.advancedDownloadsEnabled) {
             addPreference(new SectionHeadingPreference(context, "Video"));
             addPreference(saveButtonPointer(context));
+            addPreference(new TogglePreference(context, "Separate download buttons",
+                    "Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.",
+                    Settings.DOWNLOAD_WATERMARK_BUTTONS));
             addPreference(new ChoicePreference(context, "Video download quality", Settings.DOWNLOAD_VIDEO_QUALITY,
                     new String[]{"Automatic", "Highest", "Lowest", "1080p", "720p", "540p", "480p", "360p"},
                     new String[]{"auto", "highest", "lowest", "1080", "720", "540", "480", "360"}));

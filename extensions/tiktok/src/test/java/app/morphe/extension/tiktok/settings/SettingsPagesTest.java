@@ -742,6 +742,32 @@ public class SettingsPagesTest {
     }
 
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void watermarkChoicesCanBeTurnedOnAndOff() throws Exception {
+        boolean enabled = SettingsStatus.advancedDownloadsEnabled;
+        boolean before = Settings.DOWNLOAD_WATERMARK_BUTTONS.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.advancedDownloadsEnabled = true;
+            String key = Settings.DOWNLOAD_WATERMARK_BUTTONS.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.DOWNLOAD_WATERMARK_BUTTONS.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "DOWNLOADS");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 220);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertTrue(page.findPreference(key).isEnabled());
+                UiCapture.save(page.getView(), "watermark-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.DOWNLOAD_WATERMARK_BUTTONS.save(before);
+            SettingsStatus.advancedDownloadsEnabled = enabled;
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
     public void menuChoicesStaySeparate() throws Exception {
         boolean enabled = SettingsStatus.shareSheetEnabled;
         boolean before = Settings.LONG_PRESS_FULL_HEIGHT.savedValue();

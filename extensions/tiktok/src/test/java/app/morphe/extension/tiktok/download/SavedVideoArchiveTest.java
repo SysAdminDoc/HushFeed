@@ -851,6 +851,39 @@ public class SavedVideoArchiveTest {
         }
     }
 
+    @Test public void cleanChoiceCanTakeAPlaybackRenditionWhenOnlyTheMarkedDownloadExists() throws Exception {
+        StampedQualityPost post = new StampedQualityPost("638");
+        post.video.downloadNoWatermarkAddr = null;
+        assertTrue(VideoDownloads.startPicked(post, owner.get(), VideoDownloads.CLEAN));
+        awaitJobs();
+        assertEquals(List.of("/1080.mp4"), fetched);
+    }
+
+    @Test public void theTwoShareChoicesOverrideTheDefaultForOneSaveOnly() throws Exception {
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        try {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertTrue(VideoDownloads.startPicked(new StampedQualityPost("631"), owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4"), fetched);
+            assertTrue(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertTrue(VideoDownloads.startPicked(new StampedQualityPost("632"), owner.get(), VideoDownloads.CLEAN));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4", "/clean.mp4"), fetched);
+            assertFalse(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+
+            StampedQualityPost missing = new StampedQualityPost("633");
+            missing.video.downloadAddr = null;
+            assertTrue(VideoDownloads.startPicked(missing, owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(2, fetched.size());
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
     /** A post whose video model offers no address Hushfeed can fetch. */
     public static final class BarePost extends DownloadDetailsTest.Post {
         BarePost() { super("alice", "124"); }

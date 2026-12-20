@@ -4318,3 +4318,7 @@ Open Share at full height	เปิดเมนูแชร์เต็มคว
 Long-press actions in view	ตัวเลือกที่เห็นเมื่อกดค้าง
 Share actions in view	ตัวเลือกที่เห็นเมื่อแชร์
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	เลือกจำนวนตัวเลือกที่จะแสดงตอนเปิด ตั้งเป็นศูนย์เพื่อใช้เค้าโครงของ TikTok การเปิดเต็มความสูงมีผลก่อน
+Separate download buttons	แยกปุ่มดาวน์โหลด
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	แทนที่ปุ่มดาวน์โหลดในเมนูแชร์ด้วยสองตัวเลือกสำหรับวิดีโอนี้ การตั้งค่าลายน้ำจะเหมือนเดิม
+Download with watermark	ดาวน์โหลดพร้อมลายน้ำ
+Download without watermark	ดาวน์โหลดแบบไม่มีลายน้ำ

@@ -158,6 +158,7 @@ public final class Sketches {
         // Sharing and saving.
         toggle("allow_duet_and_stitch", PageSketches::allowDuetAndStitch);
         toggle("allow_add_to_story", PageSketches::allowAddToStory);
+        toggle("download_watermark_buttons", PageSketches::downloadButtons);
         toggle("save_cover_button", PageSketches::saveCoverButton);
         toggle("download_progress", FeedSketches::downloadProgress);
         toggle("down_watermark", PageSketches::removeWatermark);

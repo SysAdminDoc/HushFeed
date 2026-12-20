@@ -24,6 +24,7 @@
       "download_video_quality",
       "download_video_codec",
       "download_ask_quality",
+      "download_watermark_buttons",
       "download_original_photos",
       "keep_photos_as_sent",
       "download_photos_as_video",
@@ -2388,6 +2389,12 @@
       "key": "download_video_quality",
       "type": "string",
       "default": "auto"
+    },
+    "download_watermark_buttons": {
+      "field": "DOWNLOAD_WATERMARK_BUTTONS",
+      "key": "download_watermark_buttons",
+      "type": "boolean",
+      "default": false
     },
     "download_watermark_fallback": {
       "field": "DOWNLOAD_WATERMARK_FALLBACK",

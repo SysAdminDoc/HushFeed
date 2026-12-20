@@ -347,6 +347,12 @@ public class AdvancedDownloadsTest {
     }
 
     /** TikTok's Video with its download address getters hooked: each answers the picked rendition. */
+    @Test public void noMarkedFileIsBetterThanPassingOffAPlaybackGearAsMarked() {
+        HookedVideo video = new HookedVideo();
+        video.picked = new Address("https://example.com/high", 9000);
+        assertNull(VideoDownloads.stampedAddress(video));
+    }
+
     public static final class HookedVideo {
         public Address downloadAddr, downloadNoWatermarkAddr, picked;
         public Address getDownloadAddr() { return picked; }

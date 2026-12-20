@@ -427,6 +427,15 @@
           "values": null
         },
         {
+          "key": "download_watermark_buttons",
+          "title": "Default: download watermark buttons",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "download_original_photos",
           "title": "Default: download original photos",
           "description": null,

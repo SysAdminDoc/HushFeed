@@ -11,6 +11,8 @@ import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
+import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutable
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.interaction.downloads.addShareActionToSnapshot
 import app.morphe.patches.tiktok.interaction.downloads.snapshotActionFields
@@ -26,6 +28,7 @@ import app.morphe.util.getReference
 import app.morphe.util.readOnly
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -394,8 +397,21 @@ internal fun Method.withOwnedShareBody(action: ClassDef): MutableMethod {
     }
 }
 
+/** Keep the native save with its two replacements even when a binder copies the row. */
+internal fun MutableClass.keepOriginalDownload() {
+    val name = "hushfeedOriginalDownload"
+    check(fields.none { it.name == name })
+    val original = ImmutableField(
+        type, name, OBJECT, AccessFlags.PUBLIC.value or AccessFlags.TRANSIENT.value, null, null, null,
+    ).toMutable()
+    // The patcher caches its filtered field sets independently once read.
+    fields.add(original)
+    instanceFields.add(original)
+}
+
 internal fun hookOwnedShareActions() {
     val action = NativeReportActionFingerprint.classDef
+    mutableClassDefBy(action.type).keepOriginalDownload()
     val helperReference = action.reportLabelHelper()
     val helper = mutableClassDefBy(helperReference.definingClass).methods.single {
         it.name == helperReference.name && it.returnType == helperReference.returnType &&

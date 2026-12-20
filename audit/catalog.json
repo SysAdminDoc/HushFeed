@@ -408,6 +408,12 @@
     "row": "Ask for the quality on each save"
    },
    {
+    "key": "download_watermark_buttons",
+    "default": false,
+    "type": "bool",
+    "row": "Separate download buttons"
+   },
+   {
     "key": "download_original_photos",
     "default": false,
     "type": "bool",

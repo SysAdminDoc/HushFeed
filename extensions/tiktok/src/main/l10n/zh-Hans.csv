@@ -3738,3 +3738,7 @@ Open Share at full height,以完整高度打开分享菜单
 Long-press actions in view,长按时显示的操作数
 Share actions in view,分享时显示的操作数
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.,选择首次显示的操作数量。设为零可保留 TikTok 的布局。完整高度设置优先.
+Separate download buttons,分开显示下载按钮
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,将分享菜单中的下载按钮换成此视频的两个下载选项。原有的水印设置保持不变.
+Download with watermark,下载带水印视频
+Download without watermark,下载无水印视频

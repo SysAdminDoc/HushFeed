@@ -33,7 +33,7 @@ import java.util.List;
  */
 public final class ShareSaveSound {
     static final String KEY = "hushfeed_save_sound";
-    private static final String[] AFTER_KEYS = {ShareSaveCover.KEY, "save"};
+    private static final String[] AFTER_KEYS = {ShareSaveCover.KEY, ShareSaveCover.CLEAN, "save"};
     private static final String FAMILY = "sound saves";
     private static final String POST_PACKAGE = "com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage";
     private static final List<Built> BUILT = new ArrayList<>();

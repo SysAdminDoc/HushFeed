@@ -10268,6 +10268,15 @@
           "values": null
         },
         {
+          "key": "mix_audio",
+          "title": "Default: mix audio",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "video_button_size",
           "title": "Default: video button size",
           "description": null,

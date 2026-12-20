@@ -806,6 +806,7 @@
       "feed_mute_button",
       "feed_mute_button_position",
       "focus_waits_for_video",
+      "mix_audio",
       "video_button_size",
       "video_buttons_over_rail"
     ],
@@ -4676,6 +4677,12 @@
       "default": 0,
       "minimum": 0,
       "maximum": 86400
+    },
+    "mix_audio": {
+      "field": "MIX_AUDIO",
+      "key": "mix_audio",
+      "type": "boolean",
+      "default": false
     },
     "morphe_capture_java_crashes": {
       "field": "CAPTURE_JAVA_CRASHES",

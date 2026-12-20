@@ -12601,6 +12601,12 @@
     "default": false,
     "type": "bool",
     "row": "Show the mute button on videos"
+   },
+   {
+    "key": "mix_audio",
+    "default": false,
+    "type": "bool",
+    "row": "Keep music playing alongside TikTok"
    }
   ],
   "surface": "feed",

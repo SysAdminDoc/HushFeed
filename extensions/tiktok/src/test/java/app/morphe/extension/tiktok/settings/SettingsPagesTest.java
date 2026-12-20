@@ -742,6 +742,32 @@ public class SettingsPagesTest {
     }
 
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void musicCanPlayWithOrWithoutTheVideoSound() throws Exception {
+        boolean enabled = SettingsStatus.feedMuteEnabled;
+        boolean before = Settings.MIX_AUDIO.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.feedMuteEnabled = true;
+            String key = Settings.MIX_AUDIO.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.MIX_AUDIO.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "PLAYBACK");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 220);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertTrue(page.findPreference(key).isEnabled());
+                UiCapture.save(page.getView(), "mix-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.MIX_AUDIO.save(before);
+            SettingsStatus.feedMuteEnabled = enabled;
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
     public void ownLikeCountsRequireHidingCommentLikes() throws Exception {
         boolean enabled = SettingsStatus.commentToolsEnabled;
         boolean before = Settings.HIDE_COMMENT_LIKE_COUNT.savedValue();

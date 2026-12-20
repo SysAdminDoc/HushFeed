@@ -338,26 +338,7 @@ val feedFilterPatch = bytecodePatch(
             "invoke-static {}, $EXTENSION_CLASS_DESCRIPTOR->midAdInstalled()V",
         )
 
-        // Issue #2 as it stood on 0.40.0. A creator's video pager asks a commerce endpoint of
-        // its own for ads and splices the answer between the creator's videos, so those ads are
-        // in none of the lists above and the mid-roll splice never sees them either. TikTok first
-        // asks itself whether this profile should get ads; that answer is filtered at every
-        // return, and a no means the request is never sent.
-        ProfileAdEligibilityFingerprint.method.apply {
-            findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN }.forEach { index ->
-                val register = getInstruction<OneRegisterInstruction>(index).registerA
-                addInstructionsAtControlFlowLabel(
-                    index,
-                    """
-                        invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->allowProfileAdRequest(Z)Z
-                        move-result v$register
-                    """,
-                )
-            }
-        }
-        // And every read of the response's ad list, wherever it is (the request, the coroutine
-        // that inserts the ads, the ad measurement), for a request that gets out some other way.
-        filterProfileAdResponseReads()
+        filterProfileAdRequests(ProfileAdResponseReadFingerprint(PROFILE_AD_RESPONSE_DESCRIPTOR))
 
         // The search grids are not Aweme lists, so their cards are filtered on the parsed
         // response instead, before the forty places that read them get a look.
@@ -1413,6 +1394,34 @@ internal fun selectRecUserCardInsertion(
 }
 
 /**
+ * The profile pager fetches ads separately and inserts them after it gets the posts (#2, #668).
+ * TikTok and Lite share the same eligibility check but use different response classes.
+ */
+internal fun filterProfileAdRequests(reader: ProfileAdResponseReadFingerprint) {
+    ProfileAdEligibilityFingerprint.method.filterProfileAdDecision()
+    val matches = reader.matchAllOrNull()
+        ?.filterNot { it.originalClassDef.type.startsWith("Lapp/morphe/extension/") }
+        .orEmpty()
+    if (matches.isEmpty()) {
+        throw PatchException("Feed filter: nothing reads awemeList of ${reader.response} any more.")
+    }
+    matches.forEach { it.method.filterProfileAdReads(reader.response) }
+}
+
+internal fun MutableMethod.filterProfileAdDecision() {
+    findInstructionIndicesReversedOrThrow { opcode == Opcode.RETURN }.forEach { index ->
+        val register = getInstruction<OneRegisterInstruction>(index).registerA
+        addInstructionsAtControlFlowLabel(
+            index,
+            """
+                invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->allowProfileAdRequest(Z)Z
+                move-result v$register
+            """,
+        )
+    }
+}
+
+/**
  * Every read of the profile ad response's `awemeList`, answered by the extension instead.
  *
  * <p>The field keeps its real name because gson fills it, and the three methods reading it on
@@ -1421,37 +1430,26 @@ internal fun selectRecUserCardInsertion(
  * hook goes after the read, on the fall-through, and a branch into the next instruction keeps
  * its target: the register holds the list only on the path that read it.
  */
-internal fun filterProfileAdResponseReads() {
-    val matches = ProfileAdResponseReadFingerprint.matchAllOrNull()
-        ?.filterNot { it.originalClassDef.type.startsWith("Lapp/morphe/extension/") }
-        .orEmpty()
-    if (matches.isEmpty()) {
-        throw PatchException(
-            "Feed filter: nothing reads awemeList of $PROFILE_AD_RESPONSE_DESCRIPTOR any more.",
-        )
-    }
-    matches.forEach { match ->
-        val reader = match.method
-        reader.implementation!!.instructions.withIndex()
-            .filter { it.value.readsProfileAdList() }
-            .map { it.index }
-            .asReversed()
-            .forEach { index ->
-                val register = reader.getInstruction<TwoRegisterInstruction>(index).registerA
-                reader.addInstructions(
-                    index + 1,
-                    """
-                        invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->filterProfileAdResponse(Ljava/util/List;)Ljava/util/List;
-                        move-result-object v$register
-                    """,
-                )
-            }
-    }
+internal fun MutableMethod.filterProfileAdReads(response: String) {
+    implementation!!.instructions.withIndex()
+        .filter { it.value.readsProfileAdList(response) }
+        .map { it.index }
+        .asReversed()
+        .forEach { index ->
+            val register = getInstruction<TwoRegisterInstruction>(index).registerA
+            addInstructions(
+                index + 1,
+                """
+                    invoke-static/range {v$register .. v$register}, $EXTENSION_CLASS_DESCRIPTOR->filterProfileAdResponse(Ljava/util/List;)Ljava/util/List;
+                    move-result-object v$register
+                """,
+            )
+        }
 }
 
-private fun Instruction.readsProfileAdList(): Boolean =
+private fun Instruction.readsProfileAdList(response: String): Boolean =
     opcode == Opcode.IGET_OBJECT && getReference<FieldReference>()?.let { field ->
-        field.definingClass == PROFILE_AD_RESPONSE_DESCRIPTOR &&
+        field.definingClass == response &&
             field.name == "awemeList" &&
             field.type == "Ljava/util/List;"
     } == true

@@ -18,6 +18,10 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 /** TikTok Lite's For You response (#48): its own FeedItemList, beside TikTok's feed.model one. */
 internal const val LITE_FEED_ITEM_LIST_CLASS = "Lcom/ss/android/ugc/aweme/main/homepage/fragment/data/model/FeedItemList;"
 
+internal val liteProfileAdReader = ProfileAdResponseReadFingerprint(
+    "Lcom/ss/android/ugc/aweme/ad/profile/CommerceProfileAdResponse;",
+)
+
 internal object LiteFeedItemListGetItemsFingerprint : Fingerprint(
     definingClass = LITE_FEED_ITEM_LIST_CLASS,
     name = "getItems",
@@ -67,6 +71,9 @@ internal fun filterLiteFeed() {
             )
         }
     }
+    // #668: the profile pager gets its Sponsored inserts separately. Keep the original
+    // grid and the posts a reader opened intact, including likes and private posts.
+    filterProfileAdRequests(liteProfileAdReader)
     SettingsStatusLoadFingerprint.method.addInstruction(
         0,
         "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFeedFilter()V",

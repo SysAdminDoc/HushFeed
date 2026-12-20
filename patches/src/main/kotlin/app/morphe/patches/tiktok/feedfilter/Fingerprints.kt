@@ -1526,10 +1526,10 @@ internal object RecUserCardSurfaceFingerprint : Fingerprint(
     strings = listOf("friend_recommend_card"),
 )
 
-internal object ProfileAdResponseReadFingerprint : Fingerprint(
+internal class ProfileAdResponseReadFingerprint(val response: String) : Fingerprint(
     filters = listOf(
         fieldAccess(
-            definingClass = PROFILE_AD_RESPONSE_DESCRIPTOR,
+            definingClass = response,
             name = "awemeList",
             type = "Ljava/util/List;",
         ),

@@ -68,6 +68,11 @@ public class AdvancedDownloadsTest {
         public final int bitRate;
         public final UrlModel playAddr;
         public String videoExtra;
+        public String fps;
+        public long getFps() {
+            try { return Long.parseLong(fps); }
+            catch (NumberFormatException ignored) { return 0; }
+        }
         /** TikTok's codec code: 0 H.264, 1 ByteVC1 (HEVC), 2 ByteVC2. */
         public int isBytevc1;
         public Gear(String name, int rate, String url) { gearName = name; bitRate = rate; playAddr = new Address(url, rate * 10L); }
@@ -201,6 +206,40 @@ public class AdvancedDownloadsTest {
             setTheme(android.R.style.Theme_Material_NoActionBar);
             super.onCreate(state);
         }
+    }
+
+    @Test public void preferMoreFramesAtTheSameHeightWithoutOverridingExplicitCodecChoices() {
+        Gear slow = new Gear("normal_1080_0", 800, "https://example.com/normal");
+        slow.fps = "30";
+        Gear fast = new Gear("normal_1080_1", 500, "https://example.com/fast").codec(1);
+        fast.fps = "60";
+        Gear small = new Gear("normal_720_0", 200, "https://example.com/small");
+        small.fps = "120";
+        List<Gear> input = List.of(slow, small, fast);
+        assertSame(fast, QualitySelector.chooseForFile(input, "highest"));
+        assertSame(fast, QualitySelector.chooseForFile(input, "1080"));
+        assertSame(fast, QualitySelector.choose(input, "highest"));
+        assertSame(small, QualitySelector.chooseForFile(input, "720"));
+        assertSame(small, QualitySelector.chooseForFile(input, "lowest"));
+        Settings.DOWNLOAD_VIDEO_CODEC.save("h264");
+        assertSame(slow, QualitySelector.chooseForFile(input, "1080"));
+        Settings.DOWNLOAD_VIDEO_CODEC.save("hevc");
+        fast.fps = "24";
+        assertSame(fast, QualitySelector.chooseForFile(input, "1080"));
+        Settings.DOWNLOAD_VIDEO_CODEC.save("auto");
+        fast.fps = "broken";
+        assertSame(slow, QualitySelector.chooseForFile(input, "1080"));
+    }
+
+    @Test public void fractionalVideoFrameRatesSurviveAnIntegerGetter() {
+        Gear slow = new Gear("normal_1080_0", 600, "https://example.com/normal");
+        slow.fps = "29.97";
+        Gear fast = new Gear("normal_1080_0", 400, "https://example.com/fast");
+        fast.fps = "59.94";
+        assertSame(fast, QualitySelector.chooseForFile(List.of(slow, fast), "highest"));
+        assertSame(fast, QualitySelector.chooseForFile(List.of(fast, slow), "highest"));
+        slow.fps = "Infinity";
+        assertSame(fast, QualitySelector.chooseForFile(List.of(fast, slow), "highest"));
     }
 
     @Test public void qualityUsesValidVideoGearsAndKeepsDownloadSeparateFromPlayback() {

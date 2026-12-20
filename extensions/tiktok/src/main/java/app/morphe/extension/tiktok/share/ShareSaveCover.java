@@ -76,8 +76,9 @@ public final class ShareSaveCover {
         List<Object> row = new ArrayList<>(actions.size() + 2);
         Built reusable = null;
         Built marked = null, clean = null;
+        Object post = null;
         try {
-            Object post = post(sharePackage);
+            post = post(sharePackage);
             boolean split = split(post);
             boolean eligible = CoverSaver.buttonEnabled() && post != null && CoverSaver.hasCover(post);
             if (eligible) ShareActionCatalog.observe(Collections.singletonList(new CatalogEntry()), ShareSurface.VIDEO);
@@ -143,14 +144,24 @@ public final class ShareSaveCover {
             }
             return sameRow(actions, row) ? actions : row;
         } catch (Throwable failure) {
+            // The first pass may have stopped midway. Rebuild from the input, keeping
+            // only this post's Download even when every other action was discarded.
+            row.clear();
+            Object original = null;
+            int slot = -1;
             for (Object item : actions) {
                 Built built = find(item);
-                if (built != null) built.retired = true;
+                if (built == null) {
+                    if (!anotherPostsSave(item, post)) row.add(item);
+                } else {
+                    if (original == null && !KEY.equals(built.key) && built.matches(sharePackage, post)) {
+                        original = Reflect.readField(item, ORIGINAL);
+                        slot = row.size();
+                    }
+                    built.retired = true;
+                }
             }
-            for (Iterator<Object> each = row.iterator(); each.hasNext();) {
-                if (owns(each.next())) each.remove();
-            }
-            if (row.isEmpty()) for (Object item : actions) if (!owns(item)) row.add(item);
+            if (original != null && saveIndex(row) < 0) row.add(slot, original);
             HookStatus.threw(FAMILY, "share sheet button", failure);
             Logger.printException(() -> "Could not add Save cover to the share sheet", failure);
             return sameRow(actions, row) ? actions : row;

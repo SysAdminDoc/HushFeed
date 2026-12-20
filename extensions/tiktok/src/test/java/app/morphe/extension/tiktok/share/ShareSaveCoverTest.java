@@ -211,6 +211,24 @@ public class ShareSaveCoverTest {
                 nativeSave, ((Action) copy.get(1)).hushfeedOriginalDownload);
     }
 
+    @Test public void aCoverFailureCannotBringBackThePreviousVideosDownload() {
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        AwemeSharePackage first = sheet("225");
+        AwemeSharePackage next = sheet("226");
+        Object save = new Action("save");
+        List<?> pair = ShareSaveCover.actions(first, List.of(save));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        List<?> restored = ShareSaveCover.actions(first, pair);
+        assertSame(save, restored.get(0));
+        Settings.SAVE_COVER_BUTTON.save(true);
+        ShareSaveCover.nativeForTests = (activity, post) -> { throw new IllegalStateException("binder"); };
+        assertTrue(ShareSaveCover.actions(next, restored).isEmpty());
+        assertSame(save, ShareSaveCover.actions(first, restored).get(0));
+        List<Object> fresh = row();
+        assertEquals(fresh, ShareSaveCover.actions(next, fresh));
+    }
+
     @Test public void separateDownloadsRespectHiddenSaveAndDoNotInventSave() {
         AwemeSharePackage sheet = sheet("205");
         Settings.SAVE_COVER_BUTTON.save(false);

@@ -21,7 +21,14 @@ import re
 import subprocess
 import sys
 
-from build_history import VERSION_NAME, declared_lite, is_history
+from build_history import (
+    ARROW,
+    TOKEN,
+    VERSION_NAME,
+    declared_lite,
+    is_history,
+    wrapped_history,
+)
 
 sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
 REQUIRED = ("old", "new", "old-code", "new-code")
@@ -128,11 +135,16 @@ for rel in files:
         continue
     out = []
     dirty = False
-    for i, line in enumerate(text.split("\n"), 1):
+    lines = text.split("\n")
+    for i, line in enumerate(lines, 1):
         if not any(pattern.search(line) for pattern, _ in PAIRS):
             out.append(line)
             continue
-        if is_history(line, rel, OLD, NEW, LITE):
+        # A remaining build label next to an obfuscated name was not vouched
+        # for by rename.py. Do not undo that decision in the literal pass.
+        if (is_history(line, rel, OLD, NEW, LITE)
+                or wrapped_history(lines, i - 1, OLD, NEW, LITE, rel)
+                or OLD in line and (TOKEN.search(line) or ARROW.search(line))):
             history.append(f"{rel}:{i}: {line.strip()[:170]}")
             out.append(line)
             continue

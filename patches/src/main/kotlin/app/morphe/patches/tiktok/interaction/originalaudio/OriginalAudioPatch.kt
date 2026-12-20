@@ -84,8 +84,8 @@ internal const val PLAY_MODEL = "Lcom/ss/android/ugc/playerkit/simapicommon/mode
 internal const val PLAY_MODEL_LABEL = "awemeToVideoUrlModel"
 
 /**
- * TikTok's converter from a post to the model playing and preloading both start from (X.07rs.LJFF
- * on 48.2.3). A post's line in the diagnostics comes from here (#463).
+ * TikTok's converter from a post to the model playing and preloading both start from (X.07U9.LJFF
+ * on 48.0.4). A post's line in the diagnostics comes from here (#463).
  */
 internal object PlayModelFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -180,8 +180,8 @@ internal const val CLA_COMBINE_SETTINGS = "Lcom/ss/android/ugc/aweme/setting/ser
 private val isStatic: (Method, ClassDef) -> Boolean = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) }
 
 /**
- * Where TikTok stores the viewer's auto dubbing preference on the phone (X.06wB.LJIILIIL on
- * 48.2.3), with the state's number (#463).
+ * Where TikTok stores the viewer's auto dubbing preference on the phone (X.06wT.LJIILIIL on
+ * 48.0.4), with the state's number (#463).
  */
 internal object AutoDubbingStoreFingerprint : Fingerprint(
     returnType = "V",

@@ -475,7 +475,7 @@ class LiveDarkPanelsAnchorsTest {
             val bind = found.single()
             val calls = badgeTileCalls(bind)!!
             if ("48.3.2" in apk.name) {
-                // X.10U7.LJIJI(BadgeStruct)V, the badge's tile in a method of its own again, as
+                // On 48.2.3 X.16fM.LJIJI(BadgeStruct)V gave the tile its own method again, as
                 // 48.0.4 to 48.1.3 had it (48.0.2 and 48.2.1 inlined it into the user bind,
                 // LJJIIZI(User)Z): its tile is a lazy field cast to View, and each background it
                 // picks (a border around the server's art, a server color, or a border alone)
@@ -975,8 +975,8 @@ class LiveDarkPanelsAnchorsTest {
                 assertEquals("${apk.name}: ${helper.name}", emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(hooked))
             }
             if ("48.3.2" in apk.name) {
-                // The room's six color scheme styles, style/aac to style/aai: setTheme applies
-                // four itself and hands the room to X.04kC.LIZ(Context) for style/aah and
+                // On 48.2.1 setTheme applied six color scheme styles, style/aac to style/aai.
+                // It used X.052E.LIZ(Context) on 48.2.1 for style/aah and
                 // style/aai (48.1.3 applied all six in setTheme; dex and aapt2 dump, 2026-12-12).
                 assertEquals("${apk.name}: setTheme's styles", 4, setTheme.implementation!!.instructions.count { appliesStyle(it) })
                 val helpers = roomThemeHelpers(setTheme)

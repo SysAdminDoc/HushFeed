@@ -18,7 +18,14 @@ import re
 import subprocess
 import sys
 
-from build_history import declared_lite, is_history
+from build_history import (
+    ARROW,
+    SIGNATURE,
+    TOKEN,
+    declared_lite,
+    is_history,
+    wrapped_history,
+)
 
 sys.stdout.reconfigure(encoding="utf-8")  # type: ignore[attr-defined]
 args = [a for a in sys.argv[1:] if not a.startswith("--")]
@@ -78,10 +85,9 @@ if "extra" in opts:
 SKIP_PREFIX = ("l10n/", "CHANGELOG", "concepts/assets/", "audit/results/", "scripts/retarget/")
 EXT = (".kt", ".kts", ".java", ".json", ".txt", ".py", ".ps1", ".md", ".smali", ".xml")
 OLD_WHOLE = re.compile(r"(?<![\d.])" + re.escape(OLD_BUILD) + r"(?!\d|\.\d)")
-TOKEN = re.compile(r"L([XY])/([A-Za-z0-9_$]+);|(?<![\w.$/])([XY])\.([0-9A-Za-z_$]{2,})(?![\w$])")
-# Any owner: R8 renames members of classes that keep their names too (Intrinsics;->LJI), and the
-# tracer writes rows for every owner owners.py lists.
-ARROW = re.compile(r"(L[A-Za-z0-9_$/]+;)->([A-Za-z0-9_$]+)(\([^)\s]*\)\[*(?:L[^;\s]+;|[VZBSCIJFD])|:\[*(?:L[^;\s]+;|[ZBSCIJFD]))?")
+# Dotted names in source notes rarely include a full DEX descriptor. Only
+# rename a member there when every overload agrees.
+MEMBER = re.compile(ARROW.pattern + r"|(?<![\w.$/])([XY])\.([0-9A-Za-z_$]+)\.([0-9A-Za-z_$]+)" + SIGNATURE)
 QUOTED = re.compile(r'"([A-Za-z0-9_$]{1,24})"')
 # A resource id written as a whole literal: 0x7f0a2047, never part of 0x7f0a20471 or a name.
 RESID = re.compile(r"(?<![0-9A-Za-z_])0[xX]7[fF][0-9a-fA-F]{6}(?![0-9A-Za-z_])")
@@ -171,6 +177,7 @@ history, review, unmapped, unresolved, quoted, per_file = [], [], {}, [], [], {}
 member_hits = 0
 for rel, path, raw, lines in tracked_lines():
     crlf = b"\r\n" in raw
+    source = lines.copy()
     text = "\n".join(lines)
     owners_here = {f"L{m.group(1)}/{m.group(2)};" for m in TOKEN.finditer(text) if m.group(1)}
     owners_here |= {owner for owner in changed_names if not owner.startswith(("LX/", "LY/")) and owner in text}
@@ -187,16 +194,25 @@ for rel, path, raw, lines in tracked_lines():
             pinned_id = any(int(m.group(0), 16) in id_map for m in ids_in(line))
             if not named_member and not pinned_id:
                 continue
-        if is_history(line, rel, OLD_BUILD, NEW_BUILD, LITE):
+        if is_history(line, rel, OLD_BUILD, NEW_BUILD, LITE) or wrapped_history(
+                source, i, OLD_BUILD, NEW_BUILD, LITE, rel):
             history.append(f"{rel}:{i + 1}: {line.strip()[:150]}")
             continue
 
+        # A version label attests to every reference on the line. The swap pass
+        # leaves such labels to this pass, which has the actual mapping.
+        before = len(unresolved)
+        complete = all((f"L{m[1]}/{m[2]};" if m[1] else f"L{m[3]}/{m[4]};") in cmap
+                       for m in TOKEN.finditer(line))
+        complete = complete and all((m[1], m[2]) in members for m in ARROW.finditer(line))
+
         def arrow(m, rel=rel, i=i, line=line):
             global member_hits
-            owner, name, desc = m.group(1), m.group(2), m.group(3)
+            dotted = m[4] is not None
+            owner, name, desc = (f"L{m[4]}/{m[5]};", m[6], m[7]) if dotted else (m[1], m[2], m[3])
             rows = members.get((owner, name))
             if not rows:
-                if not owner.startswith(("LX/", "LY/")) and re.fullmatch(r"L[IJLZF]{1,19}|[A-Za-z][A-Za-z0-9]{0,2}", name):
+                if dotted or not owner.startswith(("LX/", "LY/")) and re.fullmatch(r"L[IJLZF]{1,19}|[A-Za-z][A-Za-z0-9]{0,2}", name):
                     unresolved.append(f"{rel}:{i + 1}: {m.group(0)} (no member row)")
                 return m.group(0)
             if desc:
@@ -226,6 +242,8 @@ for rel, path, raw, lines in tracked_lines():
             new_name = names.pop()
             if new_name != name:
                 member_hits += 1
+            if dotted:
+                return f"{m[4]}.{m[5]}.{new_name}{desc or ''}"
             return f"{owner}->{new_name}{desc or ''}"
 
         def sub(m, rel=rel, i=i):
@@ -240,7 +258,7 @@ for rel, path, raw, lines in tracked_lines():
         # A rejected signature must stay intact, including any mapped types inside it.
         parts = []
         start = 0
-        for match in ARROW.finditer(line):
+        for match in MEMBER.finditer(line):
             parts.append(TOKEN.sub(sub, line[start:match.start()]))
             count = len(unresolved)
             value = arrow(match)
@@ -261,7 +279,7 @@ for rel, path, raw, lines in tracked_lines():
         comment = COMMENT.search(out)
         end = comment.start() if comment else len(out)
         out = RESID.sub(resid, out[:end]) + out[end:]
-        if OLD_WHOLE.search(line):
+        if OLD_WHOLE.search(line) and complete and len(unresolved) == before:
             out = OLD_WHOLE.sub(NEW_BUILD, out)
             review.append(f"{rel}:{i + 1}: {line.strip()[:150]}")
         if out != line:

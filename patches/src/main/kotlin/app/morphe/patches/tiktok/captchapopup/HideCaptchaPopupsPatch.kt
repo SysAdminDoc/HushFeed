@@ -22,7 +22,7 @@ import app.morphe.patches.tiktok.shared.valueIn
  * Every entry point below is named by a class and a method TikTok wrote. What was written here
  * as well is the callback each one hands the request to, and that class is renamed by every
  * build: the browsing callback was `LX/13fZ;` on 46.2.3 and is `LX/12ib;` on 46.8.3, the LIVE one
- * `LX/1IWl;` and `LX/12hD;`, the Turing one `LX/0ybJ;` and `LX/0tTc;`. Its own method names have
+ * `LX/1Cc3;` and `LX/19Kc;`, the Turing one `LX/13eU;` and `LX/12jk;`. Its own method names have
  * not moved, so the type comes off the match and only the method name stays written down, checked
  * against the class before anything is assembled against it.
  */

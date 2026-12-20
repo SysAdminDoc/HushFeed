@@ -92,7 +92,7 @@ class InboxQueryOwnerFixturesTest {
         Fixtures.forEachDeclared { apk ->
             val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
             // 47.5.3 renamed the PowerList classes (47.4.3 LX/09Mx; LX/09MC; LX/09LW; LX/09Nj;
-            // LX/05CK; LX/1Z5a; and BX for the recycler getter). The member names come from the
+            // LX/09Ni; LX/0NaB; and BX for the recycler getter). The member names come from the
             // extension itself: the 47.4.3 retarget left them on 47.1.4 and search went quiet.
             val names = extensionNames()
             val stub = dex.classOf(STUB)

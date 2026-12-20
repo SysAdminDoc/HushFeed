@@ -8,10 +8,11 @@ import re
 import subprocess
 import sys
 
+from build_history import TOKEN
+
 repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 EXT = (".kt", ".kts", ".java", ".json", ".txt", ".py", ".ps1", ".md", ".smali", ".xml")
 SKIP_PREFIX = ("l10n/", "CHANGELOG", "concepts/assets/", "audit/results/")
-TOKEN = re.compile(r"L([XY])/([A-Za-z0-9_$]+);|(?<![\w.$/])([XY])\.([0-9A-Za-z_$]{2,})(?![\w$])")
 # A named class, then an R8 member name: LIZ, LJJIJLIJ, or one to three characters (F72, xd2, Ti).
 NAMED_OWNER = re.compile(r"(?<![\w/$])(L[a-z][A-Za-z0-9_$]*/[A-Za-z0-9_$/]+;)->(?:L[IJLZF]{1,19}|[A-Za-z][A-Za-z0-9]{0,2})[(:]")
 # The class constant and the member literal can be on separate lines.

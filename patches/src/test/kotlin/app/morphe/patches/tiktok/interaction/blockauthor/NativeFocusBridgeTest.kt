@@ -149,7 +149,7 @@ class NativeFocusBridgeTest {
     @Test
     fun `the registers and the wrapper are read off the host call rather than assumed`() {
         // A newer build renames the wrapper and lays the arguments out in other registers. The
-        // first version of this bridge asserted v3, v2, v1, v0 and the name LX/0TIe;->j4, which
+        // first version of this bridge asserted v3, v2, v1, v0 and the name LX/0UUp;->j4, which
         // is the 46.2.3 build written into the patch. Everything here differs from that.
         val method = nativeOwnerMethod("anything", 8, """
             iget-object v7, p0, LX/1Ps0;->LIZ:$audio

@@ -104,8 +104,8 @@ internal data class BattleFlag(val index: Int, val register: Int)
 private fun Method.code() = implementation?.instructions?.toList() ?: emptyList()
 
 /**
- * The type of the (capped, threshold) class the rule method builds with a (ZJ)V constructor. 48.2.3
- * builds it in a static helper the rule hands the rule to (X.0o0f.LJIIJ), so when the rule builds
+ * The type of the (capped, threshold) class the rule method builds with a (ZJ)V constructor. 48.2.1
+ * builds it in a static helper the rule hands the rule to (X.1ADx.LJIIJ), so when the rule builds
  * none itself, the static calls it makes with the rule as their first argument are read instead.
  */
 internal fun battleScoreCapType(rule: Method, resolve: (MethodReference) -> Method? = { null }): String {

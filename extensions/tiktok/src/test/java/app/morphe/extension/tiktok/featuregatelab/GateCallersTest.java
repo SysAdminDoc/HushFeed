@@ -15,8 +15,8 @@ import org.junit.Test;
  *
  * <ul>
  *   <li>app AB class: X.0BYX on 46.2.3, X.02y4 on 47.0.3, X.02yB on 47.1.3;</li>
- *   <li>settings cache: X.0F5Z, X.05Pb, X.0Fex;</li>
- *   <li>the wrapper the getter with a default hands the cache: X.0GZu, X.06Ga, X.0Dx5;</li>
+ *   <li>settings cache: X.0Bb9, X.02ww, X.02x7;</li>
+ *   <li>the wrapper the getter with a default hands the cache: X.0BZ5, X.03jr, X.03gg;</li>
  *   <li>the boolean getter's lambda: X.0C45, X.0A6Z, X.03sm.</li>
  * </ul>
  *

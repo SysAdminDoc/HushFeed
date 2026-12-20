@@ -291,6 +291,37 @@ public class SettingsBackupTest {
         assertEquals("the changes made after the restore were lost", 33, (int) Settings.MAX_VIDEO_SECONDS.get());
     }
 
+    @Test public void badImportedZoneLeavesSettingsAndThePreviousUndoAlone() throws Exception {
+        Settings.MAX_VIDEO_SECONDS.save(42);
+        SettingsBackup.reset(Utils.getContext());
+        String baseline = SettingsBackup.create(false);
+        for (String name : new String[]{"America/Typo", "GMT+05:30"}) {
+            JSONObject file = new JSONObject(baseline);
+            file.getJSONObject("settings").put(Settings.REGION_SPOOF.key, true)
+                    .put(Settings.SIM_SPOOF_TIME_ZONE.key, name);
+            assertEquals(SettingsBackup.Reason.VALUE, reasonFor(file.toString()));
+            assertEquals(baseline, SettingsBackup.create(false));
+        }
+        SettingsBackup.undo(Utils.getContext());
+        assertEquals(42, (int) Settings.MAX_VIDEO_SECONDS.get());
+    }
+
+    @Test public void restoreAcceptsNamedAndAutomaticZonesAndCanUndoALegacyValue() throws Exception {
+        Settings.SIM_SPOOF_TIME_ZONE.save("Legacy/Missing");
+        JSONObject file = new JSONObject(SettingsBackup.create(false));
+        file.getJSONObject("settings").put(Settings.SIM_SPOOF_TIME_ZONE.key, "America/New_York");
+        SettingsBackup.restore(Utils.getContext(), file.toString(), true);
+        assertEquals("America/New_York", Settings.SIM_SPOOF_TIME_ZONE.get());
+        SettingsBackup.undo(Utils.getContext());
+        assertEquals("Legacy/Missing", Settings.SIM_SPOOF_TIME_ZONE.get());
+        file.getJSONObject("settings").put(Settings.SIM_SPOOF_TIME_ZONE.key, "");
+        SettingsBackup.restore(Utils.getContext(), file.toString(), true);
+        assertEquals("", Settings.SIM_SPOOF_TIME_ZONE.get());
+        file.getJSONObject("settings").put(Settings.SIM_SPOOF_TIME_ZONE.key, "  ");
+        SettingsBackup.restore(Utils.getContext(), file.toString(), true);
+        assertTrue(Settings.SIM_SPOOF_TIME_ZONE.get().trim().isEmpty());
+    }
+
     @Test public void malformedLateValuesNeverPartiallyApplyOrReplaceUndo() throws Exception {
         Settings.MAX_VIDEO_SECONDS.save(42);
         SettingsBackup.reset(Utils.getContext());

@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.feedfilter.FeedRuleLimits;
 import app.morphe.extension.shared.settings.SettingsJson;
 import app.morphe.extension.tiktok.featuregatelab.FeatureGateLabStore;
 import app.morphe.extension.tiktok.download.DownloadDestination;
+import app.morphe.extension.tiktok.spoof.region.RegionSpoof;
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.IOException;
@@ -779,6 +780,12 @@ public final class SettingsBackup {
             keys.remove(setting.key);
             if (values.has(setting.key)) {
                 Object converted = convert(setting.defaultValue, values.get(setting.key), setting.key);
+                if (pickedFile && setting == Settings.SIM_SPOOF_TIME_ZONE) {
+                    String zone = (String) converted;
+                    if (!zone.trim().isEmpty() && !RegionSpoof.validTimeZone(zone)) {
+                        throw new RejectedBackup(Reason.VALUE, "Invalid value for " + setting.key);
+                    }
+                }
                 if (holdRuleLists && feedRuleProblem(setting, converted) != null) {
                     throw new RejectedBackup(Reason.RULE_LIST,
                             "Feed rule list exceeds its storage limit");

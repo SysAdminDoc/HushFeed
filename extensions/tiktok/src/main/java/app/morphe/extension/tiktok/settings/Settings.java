@@ -2736,7 +2736,7 @@ public class Settings extends BaseSettings {
     // The same two switches as the store row, and the row names the one to turn on the same way.
     public static final StringSetting SIM_SPOOF_TIME_ZONE = new StringSetting(
             "simspoof_time_zone",
-            "",
+            "", true,
             new Setting.Availability() {
                 @Override public boolean isAvailable() {
                     return SIM_SPOOF.savedValue() && REGION_SPOOF.savedValue();

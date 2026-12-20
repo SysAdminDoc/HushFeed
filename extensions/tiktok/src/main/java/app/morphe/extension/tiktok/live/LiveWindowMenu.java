@@ -71,6 +71,9 @@ final class LiveWindowMenu {
     static final int FOLLOW = 14;
     static final int MESSAGE = 15;
     static final int COPY_ROOM = 16;
+    static final int START_LOG = 17;
+    static final int SAVE_LOG = 18;
+    static final int DISCARD_LOG = 19;
 
     /** The hosts followed from this menu since TikTok started, by id: the room's own model still says no. */
     private static final Set<String> FOLLOWED = Collections.synchronizedSet(new HashSet<>());
@@ -241,6 +244,7 @@ final class LiveWindowMenu {
         for (Row row : rows(room, state, canSwitch, playing, page)) {
             if (row.kind != LIVE_PREVIOUS) rows.add(row);
         }
+        LiveChatLog.menu(rows, LiveRecordChip.roomKey(room));
         return rows;
     }
 
@@ -622,6 +626,11 @@ final class LiveWindowMenu {
         if (row == null || !row.enabled) return;
         if ((row.kind == FOLLOW || row.kind == MESSAGE) && LiveUnseen.unbuilt(LiveRecordChip.roomKey(room))) return;
         switch (row.kind) {
+            case START_LOG:
+            case SAVE_LOG:
+            case DISCARD_LOG:
+                LiveChatLog.act(context, room, row);
+                break;
             case QUALITY:
                 switchQuality(room, row.value, row.label);
                 break;

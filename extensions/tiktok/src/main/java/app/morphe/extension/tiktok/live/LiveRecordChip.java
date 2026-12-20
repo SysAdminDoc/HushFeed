@@ -272,6 +272,7 @@ public final class LiveRecordChip {
         application.registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityPaused(Activity paused) {
                 if (paused == host.get()) {
+                    LiveChatLog.clear();
                     hostResumed = false;
                     pipReturnUntil = 0;
                     removeChip();
@@ -1042,6 +1043,7 @@ public final class LiveRecordChip {
 
     /** Makes {@code fragment} the page the button belongs to; a recording of another page stops. */
     private static void follow(Object fragment) {
+        LiveChatLog.roomChanged(roomKey(roomOf(fragment)));
         Object previous = page.get();
         if (previous != null && previous != fragment) {
             LiveRecorder running = recorder;

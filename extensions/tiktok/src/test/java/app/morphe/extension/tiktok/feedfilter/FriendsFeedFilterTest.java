@@ -220,6 +220,22 @@ public class FriendsFeedFilterTest {
         Host(String username) { this.username = username; }
     }
 
+    @Test public void aHiddenLiveHostLosesTheRoomCardEvenWhenTheFeedShowsOtherLives() {
+        Settings.HIDE_LIVE.save(false);
+        Settings.LIVE_HIDDEN_CREATORS.save("@first");
+        try {
+            Entry hidden = Entry.live();
+            hidden.roomStruct = new RoomCell(new Host("first"));
+            Entry kept = Entry.live();
+            kept.roomStruct = new RoomCell(new Host("second"));
+            Response response = new Response(hidden, kept);
+            FeedItemsFilter.filterFriendsFeed(response);
+            assertEquals(List.of(kept), response.friendFeedData);
+        } finally {
+            Settings.LIVE_HIDDEN_CREATORS.resetToDefault();
+        }
+    }
+
     /** #305: a creator on the keep list keeps their LIVE card with Hide LIVE videos on. */
     @Test public void aLiveCardFromAKeptCreatorStaysOnTheFriendsTab() {
         Settings.REMOVE_ADS.save(false);

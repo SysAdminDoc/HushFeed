@@ -315,6 +315,7 @@ final class FeedFilterFeedback {
     private static String reasonLabel(String reason) {
         if ("AdsFilter".equals(reason)) return "Ads";
         if ("LiveFilter".equals(reason)) return "LIVE videos";
+        if ("HiddenLiveHostFilter".equals(reason)) return "Hide LIVEs from these creators";
         if ("StoryFilter".equals(reason)) return "Stories";
         if ("ImageVideoFilter".equals(reason)) return "Photo and image posts";
         if ("ShopFilter".equals(reason)) return "Shop posts";

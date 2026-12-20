@@ -146,6 +146,24 @@ public class LiveFeedFilterTest {
     }
 
     @Test
+    public void aLocalRoomBlockWorksWithoutBroadFiltersAndNeverBecomesTheAllHiddenFallback() {
+        Settings.LIVE_FEED_FILTER.save(false);
+        Settings.LIVE_HIDDEN_CREATORS.save("@first");
+        try {
+            List<Object> rooms = page(room("first"), gaming("second"));
+            Settings.LIVE_HIDE_GAMING.save(true);
+            assertEquals(List.of("second"), handles(LiveFeedFilter.filter(rooms)));
+            assertEquals(List.of("second"), handles(LiveFeedFilter.filter(rooms, "following_window_live_cell_refresh")));
+            for (int i = 0; i < 9; i++) assertTrue(LiveFeedFilter.filter(page(room("first"))).isEmpty());
+            app.morphe.extension.shared.settings.PausedProcess.set(true);
+            assertSame(rooms, LiveFeedFilter.filter(rooms));
+        } finally {
+            app.morphe.extension.shared.settings.PausedProcess.set(false);
+            Settings.LIVE_HIDDEN_CREATORS.resetToDefault();
+        }
+    }
+
+    @Test
     public void aPageComesBackAsItWasWhenNothingIsHidden() {
         List<Object> items = page(gaming("a"), room("b"));
         assertSame(items, LiveFeedFilter.filter(items));

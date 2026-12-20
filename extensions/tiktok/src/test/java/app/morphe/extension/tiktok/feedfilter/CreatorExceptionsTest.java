@@ -323,7 +323,7 @@ public class CreatorExceptionsTest {
         return new StringSetting[]{
                 Settings.BLOCKED_CAPTION_WORDS, Settings.BLOCKED_CREATORS, Settings.LOCAL_HIDDEN_CREATORS,
                 Settings.CREATOR_FILTER_EXCEPTIONS, Settings.BLOCKED_SOUND_IDS, Settings.BLOCKED_SOUND_NAMES,
-                Settings.CAPTION_LANGUAGES, Settings.LIVE_KEPT_CREATORS,
+                Settings.CAPTION_LANGUAGES, Settings.LIVE_KEPT_CREATORS, Settings.LIVE_HIDDEN_CREATORS,
         };
     }
 
@@ -461,6 +461,33 @@ public class CreatorExceptionsTest {
     public static final class OwnedRoom {
         public final Object owner;
         OwnedRoom(String username) { owner = new RoomOwner(username); }
+    }
+
+    @Test public void aHiddenLiveHostOnlyLosesTheirRoomsAndTheListIsAHardRule() {
+        Settings.HIDE_LIVE.save(false);
+        Settings.CREATOR_FILTER_EXCEPTIONS.save("host");
+        Settings.LIVE_KEPT_CREATORS.save("host");
+        Item post = live("post", "host");
+        post.liveId = 0;
+        Item replay = live("replay", "host");
+        replay.liveReplay = true;
+        Settings.LIVE_HIDDEN_CREATORS.save("@HOST, byid-uid");
+        assertEquals(List.of("post", "other", "replay"), survivors(page(
+                post, live("blocked", "host"), live("other", "someone"), live("id", "byid"), replay,
+                new RoomOnlyItem("room", new OwnedRoom("host")))));
+        assertEquals("", Settings.BLOCKED_CREATORS.get());
+        assertEquals("", Settings.LOCAL_HIDDEN_CREATORS.get());
+    }
+
+    @Test public void changingOnlyTheLiveHostListRescansAnExistingPage() {
+        Settings.HIDE_LIVE.save(false);
+        Settings.LIVE_HIDDEN_CREATORS.save("other");
+        FeedItemList page = page(live("room", "host"), new Item("post"));
+        FeedItemsFilter.filter(page);
+        assertEquals(2, page.items.size());
+        Settings.LIVE_HIDDEN_CREATORS.save("@host");
+        FeedItemsFilter.filter(page);
+        assertEquals(1, page.items.size());
     }
 
     /** #305: Hide LIVE videos stays on, and the LIVEs of the creators on the list stay in the feed. */

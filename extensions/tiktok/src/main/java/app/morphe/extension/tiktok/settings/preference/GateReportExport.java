@@ -14,6 +14,9 @@ import android.os.Environment;
 import android.provider.MediaStore;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.preference.LogBufferManager;
+import app.morphe.extension.tiktok.SignedInUser;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -21,10 +24,9 @@ import java.io.OutputStream;
 import java.io.OutputStreamWriter;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.atomic.AtomicBoolean;
-import app.morphe.extension.shared.settings.preference.LogBufferManager;
 import app.morphe.extension.tiktok.settings.L10n;
 
-final class GateReportExport {
+public final class GateReportExport {
     static final int MAX_CLIPBOARD_CHARS = 60000;
 
     static boolean copy(Context context, String report) {
@@ -95,6 +97,23 @@ final class GateReportExport {
      * through here too, so both files land in the same place.
      */
     static String write(Context context, String report, String name, String mimeType) throws IOException {
+        return write(context, report, name, mimeType, null);
+    }
+
+    public static String writeLiveChat(Context context, String report, String owner) throws IOException {
+        if (owner == null || report.isEmpty()) throw new IOException("Missing chat");
+        String name = "Hushfeed-LIVE-" + LogBufferManager.fileTimestamp() + ".txt";
+        return write(context, report, name, "text/plain", owner);
+    }
+
+    private static void checkOwner(String owner) throws IOException {
+        if (owner != null && (Setting.isPaused() || !owner.equals(SignedInUser.id()))) {
+            throw new IOException("Chat owner changed");
+        }
+    }
+
+    private static String write(Context context, String report, String name, String mimeType, String owner) throws IOException {
+        checkOwner(owner);
         if (Build.VERSION.SDK_INT >= 29) {
             var resolver = context.getContentResolver();
             ContentValues values = new ContentValues();
@@ -106,6 +125,7 @@ final class GateReportExport {
             if (uri == null) throw new IOException("Could not create report");
             try {
                 writeText(resolver.openOutputStream(uri, "w"), report);
+                checkOwner(owner);
                 values.clear();
                 values.put(MediaStore.MediaColumns.IS_PENDING, 0);
                 if (resolver.update(uri, values, null, null) != 1) throw new IOException("Could not publish report");
@@ -124,7 +144,10 @@ final class GateReportExport {
         for (int copy = 2; file.exists(); copy++) {
             file = new File(directory, stem + "-" + copy + extension);
         }
-        try { writeText(new FileOutputStream(file), report); }
+        try {
+            writeText(new FileOutputStream(file), report);
+            checkOwner(owner);
+        }
         catch (IOException | RuntimeException error) {
             if (!file.delete()) error.addSuppressed(new IOException("Could not remove incomplete report"));
             throw error;

@@ -92,6 +92,25 @@ public class LiveControlsTest {
         }
     }
 
+    @Test public void aLiveTranslationChoiceDoesNotReadOrWriteCommentAndCaptionExclusions() {
+        String excluded = Settings.DONT_AUTO_TRANSLATE_LANGUAGES.get();
+        try {
+            Settings.DONT_AUTO_TRANSLATE_LANGUAGES.save("es,fr");
+            Settings.LIVE_CHAT_TRANSLATION.save("never");
+            assertFalse(LiveControls.translateChat(false, true));
+            assertTrue(LiveControls.translateChat(true, true));
+            Settings.LIVE_CHAT_TRANSLATION.save("always");
+            assertTrue(LiveControls.translateChat(false, false));
+            Settings.LIVE_CHAT_TRANSLATION.resetToDefault();
+            assertTrue(LiveControls.translateChat(false, true));
+            assertFalse(LiveControls.translateChat(false, false));
+            assertEquals("es,fr", Settings.DONT_AUTO_TRANSLATE_LANGUAGES.get());
+        } finally {
+            Settings.LIVE_CHAT_TRANSLATION.resetToDefault();
+            Settings.DONT_AUTO_TRANSLATE_LANGUAGES.save(excluded);
+        }
+    }
+
     /** A new TikTok process: nothing picked this run. */
     private static void coldStart() {
         ReflectionHelpers.setStaticField(LiveControls.class, "pickThisRun", null);

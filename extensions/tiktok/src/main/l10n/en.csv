@@ -870,6 +870,7 @@ Direct messages,Direct messages
 Disable,Disable
 Disable QUIC,Disable QUIC
 Disabled,Disabled
+Discard chat log,Discard chat log
 Discard edits,Discard edits
 Discover,Discover
 Discover in the bottom bar,Discover in the bottom bar
@@ -1186,6 +1187,7 @@ Hide LIVE replays,Hide LIVE replays
 Hide LIVE videos,Hide LIVE videos
 Hide LIVE videos from the feed.,Hide LIVE videos from the feed.
 Hide LIVEs from accounts you don't follow,Hide LIVEs from accounts you don't follow
+Hide LIVEs from these creators,Hide LIVEs from these creators
 Hide LIVEs hosted by verified accounts.,Hide LIVEs hosted by verified accounts.
 Hide LIVEs that TikTok labels as a paid partnership or promotional content.,Hide LIVEs that TikTok labels as a paid partnership or promotional content.
 Hide LIVEs that TikTok tags with a game or a gaming category.,Hide LIVEs that TikTok tags with a game or a gaming category.
@@ -1425,6 +1427,7 @@ Hide the track name beside the caption.,Hide the track name beside the caption.
 Hide the unread badges on the bottom tabs,Hide the unread badges on the bottom tabs
 Hide the voice message button,Hide the voice message button
 "Hide the whole column on the right, from the avatar down to the music disc.","Hide the whole column on the right, from the avatar down to the music disc."
+Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.,Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.
 Hide this creator on this phone,Hide this creator on this phone
 Hide tips on your profile,Hide tips on your profile
 Hide typing,Hide typing
@@ -2567,6 +2570,7 @@ Save as video,Save as video
 Save box for chat stickers,Save box for chat stickers
 Save build details,Save build details
 Save cancelled. Nothing was saved.,Save cancelled. Nothing was saved.
+Save chat log,Save chat log
 Save chat media,Save chat media
 Save color,Save color
 Save comments to Favorites,Save comments to Favorites
@@ -2596,6 +2600,7 @@ Save subtitles beside videos,Save subtitles beside videos
 Save the cover as well,Save the cover as well
 Save the feed capture,Save the feed capture
 Save the frame on screen as a photo,Save the frame on screen as a photo
+Save the log before leaving this LIVE,Save the log before leaving this LIVE
 Save the original sound,Save the original sound
 Save the photo posts as one video?,Save the photo posts as one video?
 Save the sound as well,Save the sound as well
@@ -3013,6 +3018,7 @@ Split the Activity page,Split the Activity page
 "Stack the buttons above TikTok's own on the right, starting over the avatar. They follow the column instead of staying where you dragged them.","Stack the buttons above TikTok's own on the right, starting over the avatar. They follow the column instead of staying where you dragged them."
 Standard,Standard
 Start LIVEs at,Start LIVEs at
+Start chat log,Start chat log
 Start each new video at your default. A manual choice lasts until the video changes.,Start each new video at your default. A manual choice lasts until the video changes.
 Start feature gate recording,Start feature gate recording
 Start recording,Start recording
@@ -3634,6 +3640,7 @@ Unsent messages,Unsent messages
 Up and down,Up and down
 "Up to %1$d speeds from %2$s to %3$s, separated by commas. Example: 0.5, 1, 1.5, 2, 2.5, 3. Leave empty for TikTok's list. Restart TikTok to apply this.","Up to %1$d speeds from %2$s to %3$s, separated by commas. Example: 0.5, 1, 1.5, 2, 2.5, 3. Leave empty for TikTok's list. Restart TikTok to apply this."
 Up to %1$s,Up to %1$s
+"Up to 2,000 visible messages without sender names.","Up to 2,000 visible messages without sender names."
 Upcoming LIVE events,Upcoming LIVE events
 Update,Update
 Update now,Update now

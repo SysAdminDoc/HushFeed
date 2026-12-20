@@ -11,6 +11,17 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 public class LiveFilter implements IFilter {
     private static final int AWEME_TYPE_LIVE = 101;
 
+    /** A room-only block, independent of hiding all LIVEs and of the general creator list. */
+    static final class HiddenLiveHostFilter implements IFilter {
+        @Override public boolean getEnabled() {
+            return !CreatorExceptions.hiddenLiveNames().isEmpty();
+        }
+
+        @Override public boolean getFiltered(Aweme item) {
+            return isLive(item) && !item.isLiveReplay() && CreatorExceptions.hidesLiveHost(item);
+        }
+    }
+
     @Override
     public boolean getEnabled() {
         return Settings.HIDE_LIVE.get();

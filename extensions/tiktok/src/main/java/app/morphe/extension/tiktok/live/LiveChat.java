@@ -57,7 +57,8 @@ public final class LiveChat {
     }
 
     /** Keeps one chat view hidden while it's attached to a window. */
-    static final class Watch implements ViewTreeObserver.OnPreDrawListener, View.OnAttachStateChangeListener {
+    static final class Watch implements ViewTreeObserver.OnPreDrawListener, ViewTreeObserver.OnDrawListener,
+            View.OnAttachStateChangeListener {
         private final WeakReference<View> chat;
         @Nullable private ViewTreeObserver observer;
         /** Whether the view is invisible because of the switch, so turning it off shows it again. */
@@ -71,12 +72,16 @@ public final class LiveChat {
             stop();
             observer = view.getViewTreeObserver();
             observer.addOnPreDrawListener(this);
+            observer.addOnDrawListener(this);
         }
 
         private void stop() {
             ViewTreeObserver old = observer;
             observer = null;
-            if (old != null && old.isAlive()) old.removeOnPreDrawListener(this);
+            if (old != null && old.isAlive()) {
+                old.removeOnPreDrawListener(this);
+                old.removeOnDrawListener(this);
+            }
         }
 
         void apply(View view) {
@@ -106,6 +111,12 @@ public final class LiveChat {
             // The frame goes ahead: the view is already invisible for it, and holding frames back
             // while something sets it visible every frame would freeze the room.
             return true;
+        }
+
+        @Override public void onDraw() {
+            // A later pre-draw listener can still cancel the whole frame.
+            View view = chat.get();
+            if (view != null) LiveChatLog.onDraw(view);
         }
 
         @Override public void onViewAttachedToWindow(View view) {

@@ -101,6 +101,11 @@ public class FeedFilterPreferenceCategory extends ConditionalPreferenceCategory 
                 .withCheck(CreatorExceptions::entryProblem)
                 .withNote(CreatorExceptions::conflictNote)
                 .withNameKeyboard());
+        addPreference(new InputTextPreference(context, "Hide LIVEs from these creators",
+                "Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.",
+                Settings.LIVE_HIDDEN_CREATORS)
+                .withCheck(CreatorExceptions::entryProblem)
+                .withNameKeyboard());
         addPreference(new TogglePreference(context, "Hide LIVE replays", "Hide recorded LIVE broadcasts from the feed.", Settings.HIDE_LIVE_REPLAYS));
         addPreference(new TogglePreference(
                 context,

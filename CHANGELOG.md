@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can hide LIVE previews by creator and start a chat log for one room. Save it before leaving to keep up to 2,000 displayed messages without sender names.
 * You can hide individual chat shortcuts without changing how you type or send a message.
 * Archive new posts can watch up to 20 creators per account. It saves eligible new public posts while TikTok is open and keeps your copies if a post disappears.
 * Uploads to WebDAV can back up new video saves. Locked vault keeps them encrypted on this phone instead. Both start off.

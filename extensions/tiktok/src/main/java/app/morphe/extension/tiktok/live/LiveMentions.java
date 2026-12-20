@@ -116,8 +116,10 @@ public final class LiveMentions {
     /** Called with each message as TikTok's LIVE message manager starts dispatching it. */
     public static void onMessage(Object message) {
         try {
-            if (message == null || !enabled()) return;
+            if (message == null) return;
             String type = message.getClass().getName();
+            if (CHAT_MESSAGE.equals(type)) LiveChatLog.offered(message);
+            if (!enabled()) return;
             if (CHAT_MESSAGE.equals(type)) {
                 chat(message);
             } else if (CAPTION_MESSAGE.equals(type)) {
@@ -422,7 +424,7 @@ public final class LiveMentions {
         return asString(Reflect.readField(user, "idStr"));
     }
 
-    private static String userName(Object user) {
+    static String userName(Object user) {
         if (user == null) return null;
         return Reflect.firstNonBlank(asString(Reflect.readField(user, "nickName")),
                 asString(Reflect.readField(user, "displayId")));

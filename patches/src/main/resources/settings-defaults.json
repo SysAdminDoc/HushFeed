@@ -359,6 +359,7 @@
       "local_hidden_creators",
       "creator_filter_exceptions",
       "live_kept_creators",
+      "live_hidden_creators",
       "region_only_from",
       "caption_languages",
       "region_never_from",
@@ -4632,6 +4633,12 @@
     "live_hidden_categories": {
       "field": "LIVE_HIDDEN_CATEGORIES",
       "key": "live_hidden_categories",
+      "type": "string",
+      "default": ""
+    },
+    "live_hidden_creators": {
+      "field": "LIVE_HIDDEN_CREATORS",
+      "key": "live_hidden_creators",
       "type": "string",
       "default": ""
     },

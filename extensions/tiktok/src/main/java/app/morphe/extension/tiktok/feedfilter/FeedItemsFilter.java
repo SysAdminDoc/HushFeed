@@ -44,6 +44,7 @@ public final class FeedItemsFilter {
 
     private static final AdsFilter ADS_FILTER = new AdsFilter();
     private static final LiveFilter LIVE_FILTER = new LiveFilter();
+    private static final IFilter HIDDEN_LIVE_HOSTS = new LiveFilter.HiddenLiveHostFilter();
     private static final LocationBadgeFilter LOCATION_FILTER = new LocationBadgeFilter();
     private static final SeenVideoFilter SEEN_FILTER = new SeenVideoFilter();
     private static final ContentMarkerFilters.SubscriberOnlyFilter SUBSCRIBER_ONLY_FILTER =
@@ -51,6 +52,7 @@ public final class FeedItemsFilter {
     private static final List<IFilter> CONTENT_FILTERS = List.of(
         ADS_FILTER,
         LIVE_FILTER,
+        HIDDEN_LIVE_HOSTS,
         new StoryFilter(),
         new ImageVideoFilter(),
         new ShopFilter(),
@@ -1197,6 +1199,7 @@ public final class FeedItemsFilter {
     private static String friendsFeedReason(Object entry, List<IFilter> activeFilters, boolean hideLive) {
         if (entry == null) return null;
         Object room = Reflect.readField(entry, "roomStruct");
+        if (room != null && CreatorExceptions.hidesLiveCard(room)) return "HiddenLiveHostFilter";
         if (hideLive && room != null && !CreatorExceptions.keepsLiveCard(room)) return "LiveFilter";
         // A Friends card for a LIVE carries its room and no video, so the Shop switch looks at
         // the room itself for a LIVE that is selling (#46).
@@ -1334,8 +1337,7 @@ public final class FeedItemsFilter {
             || "middle_insert_when_video_lagging".equals(source);
         // A fresh insert is left to TikTok, except a LIVE it slots into a page already on screen
         // (#277, after #175 and #210). A link's video arrives in the response, never here.
-        List<IFilter> freshInsertFilters = activeContentFilters.contains(LIVE_FILTER)
-            ? List.of(LIVE_FILTER) : List.of();
+        List<IFilter> freshInsertFilters = getActiveFilters(List.of(LIVE_FILTER, HIDDEN_LIVE_HOSTS));
         FeedCapture.Batch capture = FeedCapture.batch(route, items.size());
         if (capture != null) capture.rules(activeContentFilters, activeRangeFilters);
         ArrayList kept = null;
@@ -2444,6 +2446,11 @@ public final class FeedItemsFilter {
         if (!liveKeep.isEmpty()) {
             if (builder.length() > 0) builder.append('|');
             builder.append(liveKeep);
+        }
+        String liveHidden = CreatorExceptions.liveHiddenToken();
+        if (!liveHidden.isEmpty()) {
+            if (builder.length() > 0) builder.append('|');
+            builder.append(liveHidden);
         }
         return builder.toString();
     }

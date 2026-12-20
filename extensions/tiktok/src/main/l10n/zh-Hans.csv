@@ -3885,3 +3885,10 @@ Hide the reaction tray,隐藏表情回应栏
 Reopen the chat to update the message box.,重新打开聊天即可更新消息输入框.
 Shared posts stay visible.,分享的帖子仍会显示.
 Long press a message to see the menu without the row of emoji.,长按消息时，菜单中不再显示表情栏.
+Hide LIVEs from these creators,隐藏这些创作者的 LIVE
+Hide their rooms in feed posts and LIVE lists on this phone. Separate handles or user IDs with commas.,在这部手机的信息流和 LIVE 列表中隐藏他们的直播间. 用逗号分隔用户名或用户 ID.
+Start chat log,开始记录聊天
+Save the log before leaving this LIVE,离开本场 LIVE 前请保存聊天记录
+Save chat log,保存聊天记录
+"Up to 2,000 visible messages without sender names.","最多保存 2,000 条可见消息，不含发送者姓名."
+Discard chat log,舍弃聊天记录

@@ -38,6 +38,18 @@ class SwipeLeftAnchorsTest {
                 container.getEntry(entry)!!.dexFile.classes.forEach { classes.putIfAbsent(it.type, it) }
             }
 
+            val (mask, at) = classes.getValue(SEEK_MASK).methods.mapNotNull { method ->
+                method.seekDownSite()?.let { method to it }
+            }.single()
+            val ops = mask.implementation!!.instructions.toList()
+            assertEquals(Opcode.IPUT_BOOLEAN, ops[at - 1].opcode)
+            val offsets = ops.runningFold(0) { address, op -> address + op.codeUnits }
+            val branches = ops.withIndex().mapNotNull { (i, op) ->
+                (op as? OffsetInstruction)?.let { offsets[i] + it.codeOffset }
+            }
+            assertTrue("both seek hit tests reach the same flag", offsets[at - 1] in branches)
+            assertTrue("no other path joins after the flag", offsets[at] !in branches)
+
             val valves = classes.values.filter { classDef -> classDef.methods.any { it.name == "setPagingMainValve" } }
             assertEquals("classes declaring setPagingMainValve", 1, valves.size)
             val base = valves.single()

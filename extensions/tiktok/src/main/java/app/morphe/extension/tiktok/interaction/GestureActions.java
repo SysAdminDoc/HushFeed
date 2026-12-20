@@ -1140,6 +1140,7 @@ public final class GestureActions {
     static final String SWIPE_FAMILY = "swipe left";
 
     private static boolean swipeBound;
+    private static long swipeDownTime;
     private static float swipeDownX;
     private static float swipeDownY;
     /** Where the gesture is now, for the direction {@link #allowProfileSwipe} holds. */
@@ -1166,6 +1167,7 @@ public final class GestureActions {
         if (event == null) return;
         swipeLastX = event.getX();
         if (event.getActionMasked() != MotionEvent.ACTION_DOWN) return;
+        swipeDownTime = event.getDownTime();
         swipeDownX = event.getX();
         swipeDownY = event.getY();
         swipePagingOn = false;
@@ -1183,6 +1185,14 @@ public final class GestureActions {
             if (taker != null && !FEED_PAGER.equals(taker.getClass().getName())) swipeChild = new WeakReference<>(taker);
         }
         if (swipeTracking && swipeOpener == swipeCollectionOpener) noteFavoritesPlace();
+    }
+
+    /** TikTok extends its seek target above the visible bar, including in Clear display (#445). */
+    public static void onSeekBarDown(MotionEvent event) {
+        if (swipeTracking && event != null && event.getActionMasked() == MotionEvent.ACTION_DOWN
+                && event.getDownTime() == swipeDownTime) {
+            swipeTracking = false;
+        }
     }
 
     /** Map a touch into the child's coordinates the same way ViewGroup delivers it. */

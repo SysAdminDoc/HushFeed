@@ -140,6 +140,33 @@ public class SwipeLeftTest {
         assertEquals(0, opened);
     }
 
+    @Test public void thePlayerCanAcceptADragAboveTheBarWithoutTriggeringASwipe() {
+        Settings.SWIPE_LEFT_ACTION.save("collection");
+        android.widget.SeekBar seek = new android.widget.SeekBar(pager.getContext());
+        pager.addView(seek);
+        pager.layout(0, 0, 1080, 2200);
+        seek.layout(0, 2020, 1080, 2110);
+        long start = SystemClock.uptimeMillis();
+        MotionEvent down = handle(MotionEvent.ACTION_DOWN, start, 900, 2000, false);
+        GestureActions.onSeekBarDown(down);
+        down.recycle();
+        handle(MotionEvent.ACTION_MOVE, start, 210, 2000, false).recycle();
+        handle(MotionEvent.ACTION_UP, start, 150, 2000, true).recycle();
+        assertEquals(0, collected);
+        swipe(900, 2000, 200, 2000);
+        assertEquals(1, collected);
+
+        Settings.SWIPE_LEFT_ACTION.save("comments");
+        down = handle(MotionEvent.ACTION_DOWN, start, 900, 1995, false);
+        GestureActions.onSeekBarDown(down);
+        down.recycle();
+        handle(MotionEvent.ACTION_MOVE, start, 190, 1995, false).recycle();
+        handle(MotionEvent.ACTION_UP, start, 120, 1995, true).recycle();
+        assertEquals(0, opened);
+        swipe(900, 1250, 200, 1250);
+        assertEquals(1, opened);
+    }
+
     static final class Clear {
         public final boolean LIZ;
         public final int LIZIZ = 0;

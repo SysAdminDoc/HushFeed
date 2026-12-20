@@ -2173,6 +2173,7 @@ public class Settings extends BaseSettings {
      * commas. Read at each row bind and Activity page load. See InboxKinds.
      */
     public static final StringSetting INBOX_HIDDEN_KINDS = new StringSetting("inbox_hidden_kinds", "");
+    public static final BooleanSetting INBOX_AUTO_READ = new BooleanSetting("inbox_auto_read", FALSE);
     // Feed filter additions. The list based ones are read live, so a sound blocked from
     // the player takes effect on the next feed page without a restart.
     public static final BooleanSetting HIDE_BLOCKED_SOUNDS = new BooleanSetting("hide_blocked_sounds", TRUE);

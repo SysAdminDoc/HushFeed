@@ -4723,3 +4723,5 @@ Matches (%1$s)	النتائج المطابقة (%1$s)
 Open TikTok's list to unblock one account at a time.	افتح قائمة TikTok لإلغاء حظر حساب واحد في كل مرة.
 Save chat media	حفظ وسائط الدردشة
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	اضغط مطولاً على صورة أو فيديو أو رسالة صوتية لحفظها. تبقى الرسائل المؤقتة خاصة.
+Mark notifications as read	تمييز الإشعارات كمقروءة
+Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	عند فتح صندوق الوارد يتم تمييز النشاط والمتابعين الجدد كمقروءين. لا يتغير عدد الرسائل غير المقروءة في الدردشات.

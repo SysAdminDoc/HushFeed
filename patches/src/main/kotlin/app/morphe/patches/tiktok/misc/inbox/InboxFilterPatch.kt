@@ -24,6 +24,22 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
+internal const val INBOX_NOTICES_FRAGMENT = "Lcom/ss/android/ugc/aweme/inbox/v2/InboxFragmentV2;"
+
+internal object InboxNodeShown : Fingerprint(
+    definingClass = INBOX_NOTICES_FRAGMENT,
+    name = "onNodeShow",
+    parameters = listOf("Landroid/os/Bundle;"),
+    returnType = "V",
+)
+
+internal object InboxResumed : Fingerprint(
+    definingClass = INBOX_NOTICES_FRAGMENT,
+    name = "onResume",
+    parameters = emptyList(),
+    returnType = "V",
+)
+
 private object InboxRowBindingFingerprint : Fingerprint(
     returnType = "V",
     parameters = listOf("I", "Ljava/lang/Object;"),
@@ -83,6 +99,7 @@ val inboxFilterPatch = bytecodePatch(
     execute {
         // Found and checked before anything is written: a patch that fails part way keeps
         // what it already wrote.
+        val inboxOpens = listOf(InboxNodeShown.method, InboxResumed.method)
         val stackedPosts = ChatPostStackFingerprint.method
         val gestures = ChatMessageGestureFingerprint.method
         val gestureRegister = chatGestureRegister(gestures)
@@ -277,6 +294,12 @@ val inboxFilterPatch = bytecodePatch(
                 "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableInboxFilter()V",
         )
 
+        inboxOpens.forEach { method ->
+            method.addInstruction(
+                0,
+                "invoke-static/range {p0 .. p0}, Lapp/morphe/extension/tiktok/inbox/AutoReadNotices;->opened(Ljava/lang/Object;)V",
+            )
+        }
         MainActivityOnCreateFingerprint.method.installInboxLayoutFilter()
 
         // The chat screen's switches. Each hook passes TikTok's own answer through while its

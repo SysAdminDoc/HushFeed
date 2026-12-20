@@ -107,6 +107,9 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                     Settings.BADGE_HIDDEN_KINDS, NoticeKinds.BADGE_KINDS));
         }
         if (SettingsStatus.inboxFilterEnabled) {
+            addPreference(new TogglePreference(context, "Mark notifications as read",
+                    "Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.",
+                    Settings.INBOX_AUTO_READ));
             addPreference(new TogglePreference(context, "Search loaded activity",
                     "Search Activity notifications already loaded on this screen. Loading more pauses while you search.",
                     Settings.INBOX_LOADED_SEARCH));

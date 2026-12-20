@@ -4439,3 +4439,5 @@ Matches (%1$s)	Съвпадения (%1$s)
 Open TikTok's list to unblock one account at a time.	Отвори списъка на TikTok, за да отблокираш акаунтите един по един.
 Save chat media	Запазване на медия от чатове
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	Задръжте върху снимка, видео или гласово съобщение, за да го запазите. Изчезващите съобщения остават поверителни.
+Mark notifications as read	Отбелязване на известията като прочетени
+Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	При отваряне на входящите „Активност“ и „Нови последователи“ се отбелязват като прочетени. Броят на непрочетените съобщения в чатовете не се променя.

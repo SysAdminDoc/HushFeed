@@ -573,6 +573,7 @@
       "turn_off_chat_swipe_reply",
       "hide_inbox_custom_titles",
       "inbox_hidden_kinds",
+      "inbox_auto_read",
       "show_inbox_filters",
       "pin_more_chats",
       "unread_count_edits",
@@ -4276,6 +4277,12 @@
     "imported_font": {
       "field": "IMPORTED_FONT",
       "key": "imported_font",
+      "type": "boolean",
+      "default": false
+    },
+    "inbox_auto_read": {
+      "field": "INBOX_AUTO_READ",
+      "key": "inbox_auto_read",
       "type": "boolean",
       "default": false
     },

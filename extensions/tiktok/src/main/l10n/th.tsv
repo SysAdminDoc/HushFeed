@@ -4439,3 +4439,5 @@ Matches (%1$s)	ผลลัพธ์ที่ตรงกัน (%1$s)
 Open TikTok's list to unblock one account at a time.	เปิดรายการของ TikTok เพื่อเลิกบล็อกทีละบัญชี
 Save chat media	บันทึกสื่อในแชท
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	กดรูป วิดีโอ หรือข้อความเสียงค้างไว้เพื่อบันทึก ข้อความที่หายไปเองจะยังคงเป็นส่วนตัว
+Mark notifications as read	ทำเครื่องหมายการแจ้งเตือนว่าอ่านแล้ว
+Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	เมื่อเปิดกล่องข้อความ ระบบจะทำเครื่องหมายกิจกรรมและผู้ติดตามใหม่ว่าอ่านแล้ว จำนวนข้อความที่ยังไม่ได้อ่านในแชทจะไม่เปลี่ยน

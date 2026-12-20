@@ -4436,3 +4436,5 @@ Matches (%1$s)	Eşleşmeler (%1$s)
 Open TikTok's list to unblock one account at a time.	Hesapların engelini tek tek kaldırmak için TikTok listesini aç.
 Save chat media	Sohbet medyasını kaydet
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	Fotoğrafı, videoyu veya sesli mesajı kaydetmek için üzerine basılı tut. Kaybolan mesajlar gizli kalır.
+Mark notifications as read	Bildirimleri okundu olarak işaretle
+Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	Gelen kutusunu açtığında Etkinlik ve Yeni takipçiler okundu olarak işaretlenir. Sohbetlerdeki okunmamış mesaj sayısı değişmez.

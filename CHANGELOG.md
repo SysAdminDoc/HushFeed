@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turn on Also filter it to keep your choices from TikTok’s Not interested sheet. Tap Submit to add the selected creator, song or hashtags to your local filters.
 * One press on Share also copies the link on stories and highlights. Press again right away to open the sheet. If the copy fails, the sheet opens on the first press.
 * On a photo with music, choosing Save video keeps the song even with Download original photos on. Save photo still gives you the image.
 * Live Photos in stories save their motion as MP4s. Regular photos in the same story stay photos.

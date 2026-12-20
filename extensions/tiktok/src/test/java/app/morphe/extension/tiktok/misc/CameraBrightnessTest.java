@@ -68,6 +68,17 @@ public class CameraBrightnessTest {
         assertFalse(CameraBrightness.keepScreenBrightness());
     }
 
+    @Test public void theWindowCoordinatorKeepsTheFlashButOnlyRaisesBrightnessWhenAllowed() {
+        assertFalse(CameraBrightness.allowFlashBrightness(0));
+        assertTrue(CameraBrightness.allowFlashBrightness(1));
+        Settings.KEEP_CAMERA_BRIGHTNESS.save(true);
+        assertFalse(CameraBrightness.allowFlashBrightness(1));
+        assertFalse(CameraBrightness.allowFlashBrightness(0));
+        PausedProcess.set(true);
+        assertTrue(CameraBrightness.allowFlashBrightness(1));
+        assertFalse(CameraBrightness.allowFlashBrightness(0));
+    }
+
     @Test public void offTheFrontFlashStoresFullBrightness() {
         WindowManager.LayoutParams params = new WindowManager.LayoutParams();
         params.screenBrightness = 0.3f;

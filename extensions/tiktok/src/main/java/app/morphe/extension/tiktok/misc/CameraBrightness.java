@@ -35,6 +35,11 @@ public final class CameraBrightness {
     private CameraBrightness() {
     }
 
+    /** The window coordinator still handles the flash when full brightness isn't requested. */
+    public static boolean allowFlashBrightness(int requested) {
+        return requested != 0 && !switchedOn();
+    }
+
     /** Injection point, first thing in both of TikTok's brightness boost starts. Never throws. */
     public static boolean keepScreenBrightness() {
         if (!switchedOn()) return false;

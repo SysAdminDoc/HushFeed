@@ -20,11 +20,14 @@ import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.guardAtEntry
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val PATCH = "Keep the screen's brightness in the camera"
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/misc/CameraBrightness;"
@@ -96,8 +99,8 @@ internal object FillLightFullBrightnessFingerprint : Fingerprint(
 )
 
 /**
- * The record screen's front flash (`LX/1Usk;->LLLLLLL()V`), another scene. Its first instruction
- * reads its own "already raised" flag, which tells it from the fill light above.
+ * The front flash first reads its own "already raised" flag. The fill light first reads its
+ * config. On 48.3.2 a branch to the window coordinator precedes the front flash's own flag.
  */
 internal object FrontFlashSceneFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.FINAL),
@@ -105,9 +108,10 @@ internal object FrontFlashSceneFingerprint : Fingerprint(
     parameters = listOf(),
     filters = listOf(fieldAccess(definingClass = SCENE, name = "mActivity")) + savesThenRaises(),
     custom = { method, _ ->
-        val first = method.implementation?.instructions?.firstOrNull()
-        first != null && first.opcode == Opcode.IGET_BOOLEAN &&
-            first.getReference<FieldReference>()?.definingClass == method.definingClass
+        val code = method.implementation?.instructions?.toList().orEmpty()
+        val flag = code.firstOrNull { it.opcode == Opcode.IGET_BOOLEAN }?.getReference<FieldReference>()
+        flag?.definingClass == method.definingClass &&
+            code.any { it.opcode == Opcode.IPUT_BOOLEAN && it.getReference<FieldReference>() == flag }
     },
 )
 
@@ -168,7 +172,8 @@ internal val flashFingerprints: List<Fingerprint>
  * five-register invoke always fits.
  */
 internal fun MutableMethod.keepFlashBrightness(patch: String) {
-    val stores = implementation!!.instructions.withIndex().filter { (_, instruction) ->
+    val code = implementation!!.instructions
+    val stores = code.withIndex().filter { (_, instruction) ->
         instruction.opcode == Opcode.IPUT && instruction.getReference<FieldReference>()?.let {
             it.definingClass == LAYOUT_PARAMS && it.name == SCREEN_BRIGHTNESS
         } == true
@@ -178,11 +183,28 @@ internal fun MutableMethod.keepFlashBrightness(patch: String) {
     }
     val (index, store) = stores.single()
     store as TwoRegisterInstruction
+    // Both recorder scenes can also hand the activity and a brightness flag to a coordinator.
+    // Keep that call and its window bookkeeping, and filter only the flag before the return.
+    val coordinator = if (code.any { it.getReference<FieldReference>()?.definingClass == SCENE }) {
+        (0 until index).singleOrNull { i ->
+            val call = code[i].getReference<MethodReference>()
+            code[i].opcode == Opcode.INVOKE_STATIC && call?.returnType == "V" &&
+                call.parameterTypes.map(CharSequence::toString) == listOf("Landroid/app/Activity;", "Z") &&
+                code[i + 1].opcode == Opcode.RETURN_VOID
+        } ?: throw PatchException("$patch: $definingClass->$name has no single flash coordinator.")
+    } else null
     replaceInstruction(
         index,
         "invoke-static { v${store.registerB}, v${store.registerA} }, " +
             "$EXTENSION->setFlashBrightness(${LAYOUT_PARAMS}F)V",
     )
+    if (coordinator != null) {
+        val flag = (code[coordinator] as FiveRegisterInstruction).registerD
+        addInstructions(coordinator, """
+            invoke-static { v$flag }, $EXTENSION->allowFlashBrightness(I)Z
+            move-result v$flag
+        """)
+    }
 }
 
 @Suppress("unused")

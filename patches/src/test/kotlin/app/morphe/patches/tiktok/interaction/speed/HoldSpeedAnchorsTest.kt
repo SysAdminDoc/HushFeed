@@ -153,6 +153,16 @@ class HoldSpeedAnchorsTest {
             }
             assertEquals("speed menu classes: ${menu.map { it.type }}", 1, menu.size)
             val menuClass = menu.single()
+            val selection = app.values.single { type ->
+                type.methods.any {
+                    it.parameterTypes == listOf("F", aweme, "Ljava/lang/String;", "Ljava/lang/String;") &&
+                        it.returnType == "V" && strings(it).containsAll(
+                            listOf("swipe_up_lock_persist", "click_share_button", "long_press"),
+                        )
+                }
+            }
+            assertEquals("only the menu's selected speed", 1,
+                menuClass.methods.sumOf { it.menuSpeedComparisons(selection.type).size })
             val floatFields = menuClass.fields.filter { it.type == "F" }
             assertEquals("one float speed field: ${floatFields.map { it.name }}", 1, floatFields.size)
             val speedField = floatFields.single()

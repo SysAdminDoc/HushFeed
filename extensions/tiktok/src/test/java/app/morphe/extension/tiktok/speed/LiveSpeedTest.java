@@ -281,6 +281,33 @@ public class LiveSpeedTest {
     }
 
     @Test
+    public void menuReflectsRememberedSpeedBeforeProgressAndAfterSwiping() {
+        Settings.DEFAULT_SPEED_ENABLED.save(false);
+        Settings.REMEMBERED_SPEED.save(1.25f);
+        assertEquals("cold start", 1.25f, PlaybackSpeedPatch.menuSpeed(1f), 0f);
+        playing("a");
+        playing("b");
+        assertEquals("next video", 1.25f, PlaybackSpeedPatch.menuSpeed(1f), 0f);
+        assertEquals("a native choice wins", 1.5f, PlaybackSpeedPatch.menuSpeed(1.5f), 0f);
+        Settings.REMEMBER_SPEED.save(false);
+        assertEquals(1f, PlaybackSpeedPatch.menuSpeed(1f), 0f);
+    }
+
+    @Test
+    public void menuShowsTheCurrentDragWithoutChangingTheSavedSpeed() {
+        playing("a");
+        assertTrue(PlaybackSpeedPatch.setLiveSpeed(2.5f));
+        assertEquals(2.5f, PlaybackSpeedPatch.menuSpeed(1f), 0f);
+        assertEquals(1f, Settings.REMEMBERED_SPEED.get(), 0f);
+        ReflectionHelpers.setStaticField(Setting.class, "pausedForProcess", true);
+        try {
+            assertEquals(1f, PlaybackSpeedPatch.menuSpeed(1f), 0f);
+        } finally {
+            ReflectionHelpers.setStaticField(Setting.class, "pausedForProcess", false);
+        }
+    }
+
+    @Test
     public void theHoldKeepsTheDefaultSpeedTheVideoStartedAt() {
         playing("a");
 

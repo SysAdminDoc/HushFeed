@@ -2621,7 +2621,7 @@ Glass opacity	شفافية الزجاج
 Most see-through	الأكثر شفافية
 More see-through	أكثر شفافية
 Frosted	مصنفر
-How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.	كم يظهر من الفيديو عبر الحبة الزجاجية في الخلاصة الرئيسية. الأكثر شفافية يُظهر الأكثر، والمصنفر يُظهر الأقل.
+Choose how much shows through glass sheets and the bottom bar.	اختر مدى شفافية اللوحات الزجاجية والشريط السفلي.
 On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	في الخلاصة الرئيسية، توجد فقاعة زجاجية بارزة خلف التبويب الذي أنت فيه وتنزلق إلى التبويب التالي الذي تختاره. يعمل مع أي شريط سفلي، مع مظهر الزجاج السائل أو بدونه.
 Slide across the tabs	التمرير عبر التبويبات
 On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	في الخلاصة الرئيسية، مرر إصبعك على التبويبات وستتبعه العدسة. اترك إصبعك وسيفتح هذا التبويب. النقرات والضغط المطول يعملان كما في السابق. يتطلب عدسة زجاجية على التبويب الحالي.
@@ -3703,7 +3703,7 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 # context: Settings toggle title: draws TikTok's comment, share and long-press sheets, the profile's side menu and Hushfeed's dialogs as see-through frosted glass
 Glass sheets and menus	لوحات وقوائم زجاجية
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
-Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	يعرض لوحة التعليقات ولوحة المشاركة وقائمة الضغط المطوّل على الفيديو والقائمة الجانبية للملف الشخصي ونوافذ Hushfeed نفسها كزجاج بلونها الخاص، مع حافة رفيعة فاتحة. على Android 12 والأحدث يصبح ما خلفها ضبابيًا. شفافية الزجاج وزوايا الحبة تحددان مدى كثافتها واستدارتها. تبقى لوحات غرفة LIVE الخاصة كما هي.
+Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.	استخدم المظهر الزجاجي للوحات وقوائم الضغط المطوّل وتنبيهات الرسائل وتحذيرات الحظر. يمكن تمويه الخلفية على Android 12 والإصدارات الأحدث. تبقى لوحات LIVE كما هي.
 # context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
 Local edits on other profiles	تعديلات محلية على الملفات الأخرى
 # context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows

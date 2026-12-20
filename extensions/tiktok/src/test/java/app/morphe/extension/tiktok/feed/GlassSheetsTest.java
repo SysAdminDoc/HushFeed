@@ -29,6 +29,7 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
+import android.widget.PopupWindow;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -334,6 +335,89 @@ public class GlassSheetsTest {
         dialog.show();
         idle();
         return dialog;
+    }
+
+    @Test public void photoBlurFollowsTheCurrentSlideAndForgetsRecycledHolders() {
+        Settings.GLASS_SHEETS.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            FrameLayout root = new FrameLayout(activity);
+            View page = new View(activity);
+            View next = new View(activity);
+            View panel = new View(activity);
+            root.addView(page);
+            root.addView(next);
+            root.addView(panel);
+            activity.setContentView(root);
+            settle(root);
+            next.setTranslationX(root.getWidth());
+            Bitmap one = Bitmap.createBitmap(60, 60, Bitmap.Config.ARGB_8888);
+            Bitmap two = Bitmap.createBitmap(60, 80, Bitmap.Config.ARGB_8888);
+            GlassSheets.photoBound(page, one);
+            GlassSheets.photoBound(next, two);
+            assertSame(one, GlassSheets.activePhoto(panel));
+            page.setTranslationX(-root.getWidth());
+            next.setTranslationX(0);
+            assertSame(two, GlassSheets.activePhoto(panel));
+            GlassSheets.photoBound(next, null);
+            assertNull(GlassSheets.activePhoto(panel));
+            GlassSheets.photoBound(next, one);
+            one.recycle();
+            assertNull(GlassSheets.activePhoto(panel));
+            GlassSheets.photoBound(next, two);
+            root.removeView(next);
+            assertNull(GlassSheets.activePhoto(panel));
+        }
+    }
+
+    @Test public void heldMessageAndInboxPopupBlurOnlyTheActivityBelowThem() {
+        Settings.GLASS_SHEETS.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            View content = activity.findViewById(android.R.id.content);
+            content.setTag("inbox");
+            View body = block(activity, "menu", 320, 200, Color.BLACK);
+            PopupWindow popup = new PopupWindow(body, 320, 200);
+            popup.showAtLocation(content, Gravity.CENTER, 0, 0);
+            GlassSheets.popupShown(popup);
+            settle(body);
+            assertTrue(body.getBackground() instanceof GlassSheets.GlassColor);
+            assertTrue(backdrop.calls.toString(), backdrop.calls.contains("view inbox on"));
+            GlassSheets.popupShown(popup);
+            popup.dismiss();
+            idle();
+            assertEquals(List.of("view inbox on", "view inbox off"), backdrop.calls);
+        }
+    }
+
+    @Test public void messageBannerAndInlineLongPressUseTheirOwnSurfaces() {
+        Settings.GLASS_SHEETS.save(true);
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            FrameLayout root = new FrameLayout(activity);
+            View chat = block(activity, "conversation", 360, 480, Color.WHITE);
+            root.addView(chat, new FrameLayout.LayoutParams(-1, -1));
+            View menu = block(activity, "actions", 300, 180, Color.BLACK);
+            root.addView(menu, new FrameLayout.LayoutParams(300, 180));
+            View banner = block(activity, "notification", 300, 72, Color.BLACK);
+            GlassSheets.notificationCreated(banner);
+            root.addView(banner, new FrameLayout.LayoutParams(300, 72));
+            activity.setContentView(root);
+            settle(root);
+            assertTrue(banner.getBackground() instanceof GlassSheets.GlassColor);
+            assertFalse(chat.getBackground() instanceof GlassSheets.GlassColor);
+            assertTrue("the notification blurred the entire chat", backdrop.calls.isEmpty());
+            GlassSheets.messageMenuShown(menu);
+            settle(root);
+            root.getViewTreeObserver().dispatchOnPreDraw();
+            assertTrue(menu.getBackground() instanceof GlassSheets.GlassColor);
+            assertTrue(backdrop.calls.toString(), backdrop.calls.contains("view conversation on"));
+            root.removeView(menu);
+            assertTrue(backdrop.calls.toString(), backdrop.calls.contains("view conversation off"));
+            Settings.GLASS_SHEETS.save(false);
+            settle(root);
+            assertFalse(banner.getBackground() instanceof GlassSheets.GlassColor);
+        }
     }
 
     @Test public void aTuxSheetBecomesGlassOverABlurredScreen() {

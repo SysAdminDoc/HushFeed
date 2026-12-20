@@ -8,6 +8,10 @@ import app.morphe.Fixtures
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
+import app.morphe.util.addInstructions
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
+import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -32,6 +36,41 @@ private const val DEFAULT_COMMENT_PAGE =
  * and the rest of each body as it was.
  */
 class GlassSheetsAnchorsTest {
+    @Test
+    fun glassFollowsNativeInboxAndMessagePopupsAndBlockingWarnings() {
+        val popup = sample(
+            """
+                invoke-interface {v2}, LX/Menu;->show()V
+                invoke-virtual {v5, v6, v2, v2, v2}, LX/Popup;->showAtLocation(Landroid/view/View;III)V
+                return-void
+            """,
+        )
+        assertEquals(2, popup.hookMessagePopup())
+        val code = popup.implementation!!.instructions
+        assertCall("Inbox", code[1], "popupShown", listOf("Ljava/lang/Object;"), 2, 1)
+        assertCall("chat", code[3], "popupShown", listOf("Ljava/lang/Object;"), 5, 1)
+        val alert = sample(
+            """
+                invoke-virtual {v1}, LX/Wrap;->get()Landroid/app/Dialog;
+                move-result-object v0
+                invoke-static {v0}, LX/Show;->show(Landroid/app/Dialog;)V
+                sget-object v0, Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;->instance:Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;
+                invoke-static {v1}, Lcom/ss/android/ugc/aweme/PopupMonitorServiceImpl;->track(LX/Wrap;)V
+                return-void
+            """,
+        )
+        assertEquals(1, alert.hookAlertDialog())
+        assertCall("warning", alert.implementation!!.instructions[3], "tuxSheetShown",
+            listOf("Landroid/app/Dialog;"), 0, 1)
+    }
+
+    private fun sample(body: String): MutableMethod = MutableMethod(
+        ImmutableMethod(
+            "LX/Wrap;", "action", emptyList(), "V", AccessFlags.PUBLIC.value,
+            null, null, ImmutableMethodImplementation(8, emptyList(), null, null),
+        ),
+    ).apply { addInstructions(body) }
+
     private val wanted = setOf(TUX_BASE_SHEET, COMMENT_PAGE_BASE, DEFAULT_COMMENT_PAGE, SIDEBAR_MENU_PAGE, PROFILE_PAGE_MENU)
 
     @Test

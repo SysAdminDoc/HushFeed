@@ -1188,8 +1188,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             ));
             addPreference(new ChoicePreference(context, "Glass opacity", Settings.GLASS_OPACITY,
                     new String[]{"Most see-through", "More see-through", "Standard", "Frosted"},
-                    new String[]{"clear", "light", "standard", "frosted"})
-                    .withNote("How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least."));
+                    new String[]{"clear", "light", "standard", "frosted"}).withSlider()
+                    .withNote("Choose how much shows through glass sheets and the bottom bar."));
             addPreference(new TogglePreference(
                     context,
                     "Glass lens on the current tab",
@@ -1249,7 +1249,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Glass sheets and menus",
-                    "Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.",
+                    "Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.",
                     Settings.GLASS_SHEETS
             ));
             addPreference(new TogglePreference(

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Glass sheets can blur photo posts and short videos behind comments. The effect also covers held messages, Inbox menus, message banners and the block prompt. A slider sets the opacity for sheets and the floating bar.
 * Country and date text size and opacity now work beside the name too. Search and stories use the details TikTok supplies for that post.
 * The edge strips leave swipes in Search, messages and other pages alone.
 * Glass feed tabs adds a glass background behind Following and For You. The floating glass bar can blur Inbox and Profile when the page runs under it.

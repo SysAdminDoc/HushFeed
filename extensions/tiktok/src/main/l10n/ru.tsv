@@ -2558,7 +2558,7 @@ Glass opacity	Прозрачность стекла
 Most see-through	Самое прозрачное
 More see-through	Прозрачнее
 Frosted	Матовое
-How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.	Сколько видео видно сквозь стеклянную плашку в основной ленте. «Самое прозрачное» показывает больше всего, «Матовое» меньше всего.
+Choose how much shows through glass sheets and the bottom bar.	Выберите прозрачность стеклянных панелей и нижней панели.
 On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	В основной ленте за открытой вкладкой лежит выпуклый стеклянный пузырь, и он переезжает к следующей вкладке, которую вы выберете. Работает с любой нижней панелью, включён «Эффект жидкого стекла» или нет.
 Slide across the tabs	Скольжение по вкладкам
 On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	В основной ленте проведите пальцем по вкладкам, и линза последует за ним. Отпустите, и откроется эта вкладка. Нажатия и долгие нажатия работают как раньше. Нужна «Стеклянная линза на текущей вкладке».
@@ -3633,7 +3633,7 @@ Blur the video behind Hushfeed's notices so they look like frosted glass. Needs 
 # context: Settings toggle title: draws TikTok's comment, share and long-press sheets, the profile's side menu and Hushfeed's dialogs as see-through frosted glass
 Glass sheets and menus	Стеклянные панели и меню
 # context: Settings toggle summary for Glass sheets and menus; Glass opacity and Pill corners are the names of two rows just above it, LIVE stays as written
-Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.	Показывает панель комментариев, панель «Поделиться», меню долгого нажатия на видео, боковое меню профиля и собственные окна Hushfeed как стекло их собственного цвета с тонкой светлой каймой. На Android 12 и новее то, что за ними, размывается. Прозрачность стекла и Углы плашки задают, насколько они плотные и скруглённые. Собственные панели LIVE-эфира остаются как есть.
+Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.	Добавьте эффект стекла для панелей, меню при долгом нажатии, уведомлений о сообщениях и предупреждений о блокировке. Начиная с Android 12 можно размывать фон. Панели LIVE не изменятся.
 # context: Settings toggle title under Show follow status: edit counts and pictures of someone else's profile, shown only on this phone
 Local edits on other profiles	Локальные правки чужих профилей
 # context: Settings toggle summary for Local edits on other profiles; Edit on this phone and Use TikTok's are button labels and must match their own rows

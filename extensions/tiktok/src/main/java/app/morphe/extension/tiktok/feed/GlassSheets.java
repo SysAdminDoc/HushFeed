@@ -11,6 +11,7 @@ import android.content.Context;
 import android.content.ContextWrapper;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.LinearGradient;
@@ -34,6 +35,7 @@ import android.view.ViewParent;
 import android.view.ViewTreeObserver;
 import android.view.Window;
 import android.view.WindowManager;
+import android.widget.PopupWindow;
 import androidx.annotation.Nullable;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -103,6 +105,7 @@ public final class GlassSheets {
     private static boolean hooksChecked, missingNoted;
 
     private static final Map<View, Sheet> SHEETS = new WeakHashMap<>();
+    private static final Map<View, WeakReference<Bitmap>> PHOTOS = new WeakHashMap<>();
     private static final Map<Object, Menu> MENUS = new WeakHashMap<>();
     /** The blur under each window's decor that asked for one, by that decor. */
     private static final Map<View, Behind> BEHINDS = new WeakHashMap<>();
@@ -176,6 +179,7 @@ public final class GlassSheets {
         tuxHooked = commentHooked = sidebarHooked = pageMenuHooked = false;
         hooksChecked = missingNoted = false;
         SHEETS.clear();
+        PHOTOS.clear();
         MENUS.clear();
         // A decor from an earlier test still holds its Behind as a listener: it must do nothing now.
         for (Behind behind : new ArrayList<>(BEHINDS.values())) {
@@ -189,6 +193,71 @@ public final class GlassSheets {
     }
 
     // Hook entry points.
+
+    /** The feed photo holder also binds offscreen slides. Retain neither the page nor its image. */
+    public static void photoBound(@Nullable View page, @Nullable Bitmap image) {
+        if (page == null) return;
+        if (image == null || !Settings.GLASS_SHEETS.get()) PHOTOS.remove(page);
+        else PHOTOS.put(page, new WeakReference<>(image));
+        for (Sheet sheet : SHEETS.values()) {
+            if (sheet.videoBlur && sheet.glass != null) sheet.glass.invalidateSelf();
+        }
+    }
+
+    /** Never show another window's photo or the next slide that the pager has preloaded. */
+    @Nullable
+    static Bitmap activePhoto(View panel) {
+        View window = panel.getRootView();
+        Bitmap found = null;
+        for (Map.Entry<View, WeakReference<Bitmap>> entry : PHOTOS.entrySet()) {
+            View page = entry.getKey();
+            Bitmap photo = entry.getValue().get();
+            if (page == null || photo == null || photo.isRecycled() || !page.isAttachedToWindow()
+                    || page.getRootView() != window || !page.isShown() || page.getAlpha() == 0f
+                    || !onScreen(page)) continue;
+            // During a swipe avoid guessing between two equally visible slides.
+            if (found != null) return null;
+            found = photo;
+        }
+        return found;
+    }
+
+    /** Inbox uses a TUX tooltip and chat a moving popup. Neither has a Dialog window. */
+    public static void popupShown(@Nullable Object popup) {
+        if (!(popup instanceof PopupWindow)) return;
+        View content = ((PopupWindow) popup).getContentView();
+        if (content == null) return;
+        try {
+            Sheet sheet = track(content, "message popup", null, false);
+            Activity activity = activityOf(content.getContext());
+            if (activity == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) return;
+            View under = activity.findViewById(android.R.id.content);
+            if (under == null || under.getRootView() == content.getRootView()) return;
+            sheet.behind = behindOf(content, sheet.kind);
+            sheet.behind.want(activity, under, PAGE_BLUR_DP * density(content));
+            backdropBlurred(sheet, sheet.behind.on);
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FAMILY, "message popup", failure);
+        }
+    }
+
+    /** Chat also puts the actions directly over its own list on some layouts. */
+    public static void messageMenuShown(@Nullable View view) {
+        if (view == null) return;
+        try {
+            Menu menu = menu(view);
+            menu.attach(view, track(view, "message menu", null, false));
+            menu.shown = true;
+            syncPage(menu);
+        } catch (RuntimeException failure) {
+            HookStatus.threw(FAMILY, "message menu", failure);
+        }
+    }
+
+    /** Only the in-app banner gets glass. An alert must leave the conversation below readable. */
+    public static void notificationCreated(@Nullable View banner) {
+        if (banner != null) track(banner, "message notification", null, false);
+    }
 
     /** From BaseSheet.onStart, with the dialog it just read (null before it has one). */
     public static void tuxSheetShown(@Nullable Dialog dialog) {
@@ -521,6 +590,7 @@ public final class GlassSheets {
         if (sheet.face.showing()) clearFills(sheet, root, surface);
         else giveFillsBack(sheet);
         if (sheet.window != null) blurWindow(sheet);
+        else if (sheet.behind != null) backdropBlurred(sheet, sheet.behind.on);
     }
 
     private static void dress(Sheet sheet, View surface) {
@@ -532,6 +602,9 @@ public final class GlassSheets {
         face.backdropBlurred = sheet.windowBlurred || sheet.pageBlurred;
         Drawable glass = original instanceof ColorDrawable ? new GlassColor(face) : new GlassGradient(face);
         if (sheet.videoBlur) face.blur = new GlassVideoBlur(density, glass, Settings.GLASS_SHEETS, false);
+        if ("message notification".equals(sheet.kind)) {
+            face.blur = new GlassVideoBlur(density, glass, Settings.GLASS_SHEETS, false).withBackdropViews();
+        }
         face.blurDetail = sheet.kind + " blur";
         sheet.original = original;
         sheet.glass = glass;
@@ -830,13 +903,16 @@ public final class GlassSheets {
          * context: the content's own is the decor's context, not the activity, from Android 7 on.
          */
         void want(Window window, View under, float radius) {
+            want(activityOf(window.getContext()), under, radius);
+        }
+
+        void want(@Nullable Activity owner, View under, float radius) {
             View held = content.get();
             if (held != null && held != under) {
                 // The window moved over another activity's content.
                 off();
             }
             content = new WeakReference<>(under);
-            Activity owner = activityOf(window.getContext());
             activity = new WeakReference<>(owner);
             if (owner != null) watchLifecycle(owner);
             this.radius = radius;

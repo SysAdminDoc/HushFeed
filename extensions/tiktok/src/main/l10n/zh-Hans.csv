@@ -1717,7 +1717,7 @@ Glass opacity,玻璃不透明度
 Most see-through,最透明
 More see-through,更透明
 Frosted,磨砂
-How much of the video shows through the glass pill on the main feed. Most see-through shows the most and Frosted the least.,在主信息流上透过玻璃药丸能看到多少视频。最透明露出的最多，磨砂最少.
+Choose how much shows through glass sheets and the bottom bar.,选择玻璃面板和底栏的透明度.
 "On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.",在主信息流上，一个凸起的玻璃气泡位于你所在的选项卡后面，并滑到你选择的下一个选项卡。适用于任何底部栏，无论是否开启液态玻璃外观.
 Slide across the tabs,在选项卡上滑动
 "On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.",在主信息流上，手指沿选项卡滑动，透镜会跟着手指移动。松开手指就会打开那个选项卡。点按和长按照常使用。需要当前选项卡上的玻璃透镜.
@@ -3198,7 +3198,7 @@ Show notices at the top,在顶部显示通知
 Blur behind notices,模糊通知后面的视频
 Blur the video behind Hushfeed's notices so they look like frosted glass. Needs Android 12 and up. Away from a video they keep the plain dark look.,模糊 Hushfeed 通知后面的视频，让它们看起来像磨砂玻璃。需要 Android 12 及以上版本。不在视频上时，它们保持普通的深色外观.
 Glass sheets and menus,玻璃面板和菜单
-"Draws the comment sheet, the share sheet, a video's long-press menu, the profile's side menu and Hushfeed's own windows as glass in their own color, with a thin bright edge. On Android 12 and up what's behind them is blurred. Glass opacity and Pill corners set how solid and how round they are. A LIVE room's own panels stay as they are.",把评论面板、分享面板、视频长按菜单、个人主页侧边菜单以及 Hushfeed 自己的窗口显示为各自颜色的玻璃，并带有一圈细细的亮边。在 Android 12 及以上版本，它们后面的内容会被模糊。玻璃不透明度和药丸圆角决定它们有多不透明、有多圆。LIVE 直播间自己的面板保持原样.
+"Use glass for sheets, long-press menus, message alerts and block warnings. Android 12 and up can blur the background. LIVE panels stay as they are.",为面板、长按菜单、消息通知和拉黑提示启用玻璃效果。Android 12 及更高版本可模糊背景。LIVE 直播面板保持原样.
 Local edits on other profiles,在别人的主页上做本机修改
 "Adds an Edit on this phone button under the @username on someone else's profile. Set their follower, following and likes counts, and pick a profile picture and a cover for them. The cover shows as a banner at the top of their profile, even if they never set one. It's all kept on this phone, nothing is sent to TikTok, and Use TikTok's in the editor puts a profile back.",在别人主页的 @用户名 下方加一个“在本机编辑”按钮。可以设置对方的粉丝、关注和获赞数，并为该账号挑选头像和封面。封面会作为横幅显示在对方主页顶部，即使对方从未设置过。所有内容都只保存在这部手机上，不会发送给 TikTok，编辑器里的“用 TikTok 的”可以让这个主页恢复原样.
 Edit on this phone,在本机编辑

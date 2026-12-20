@@ -259,6 +259,7 @@ val hideVideoOverlaysPatch = bytecodePatch(
         // The extension reads the switch as each sheet lays out, so it needs no restart. The
         // markers run before checkHooks, which reports the hooks this build didn't take.
         glassSheets.forEach { it.apply() }
+        hookAdditionalGlass(InlineMessageMenuFingerprint.methodOrNull) { mutableClassDefByOrNull(it) }
         status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->checkHooks()V")
         glassSheets.forEach { status.addInstruction(0, "invoke-static {}, $GLASS_SHEETS_EXTENSION->${it.marker}()V") }
         // The regional Report button above the creator's avatar (issue #21). Answering false is

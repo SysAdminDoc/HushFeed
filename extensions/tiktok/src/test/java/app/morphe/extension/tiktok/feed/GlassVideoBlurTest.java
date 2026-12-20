@@ -48,6 +48,25 @@ public class GlassVideoBlurTest {
     private static final int WIDTH = 1080;
     private static final int HEIGHT = 150;
 
+    @Test public void commentsCanBlurThePostEvenWhenThePictureIsAboveTheSheet() {
+        Rect sheet = new Rect(0, 800, 1080, 2400);
+        Rect player = new Rect(0, 0, 1080, 2400);
+        for (int height : new int[]{1080, 1440, 608}) {
+            assertNull("the bar must still skip the black band",
+                    GlassVideoBlur.sourceRect(sheet, player, 1080, height));
+            Rect sample = GlassVideoBlur.sourceRect(sheet, player, 1080, height, true);
+            assertNotNull("no picture for height " + height, sample);
+            assertTrue(new Rect(0, 0, 1080, height).contains(sample));
+            assertEquals(sheet.width() / (float) sheet.height(), sample.width() / (float) sample.height(), .002f);
+            assertEquals(540, sample.centerX(), 1f);
+        }
+        Rect small = new Rect(200, 0, 880, 760);
+        assertNotNull(GlassVideoBlur.sourceRect(sheet, small, 1080, 1080, true));
+        assertEquals(GlassVideoBlur.sourceRect(sheet, player, 1080, 2400),
+                GlassVideoBlur.sourceRect(sheet, player, 1080, 2400, true));
+        assertNull(GlassVideoBlur.sourceRect(sheet, player, 0, 1080, true));
+    }
+
     /** A video that records what it is asked to read. */
     private static final class Video implements GlassVideoBlur.Source {
         final Rect bounds;

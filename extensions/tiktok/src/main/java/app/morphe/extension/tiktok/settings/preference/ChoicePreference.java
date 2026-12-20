@@ -8,6 +8,9 @@ package app.morphe.extension.tiktok.settings.preference;
 
 import app.morphe.extension.tiktok.settings.L10n;
 import android.content.Context;
+import android.content.res.ColorStateList;
+import android.widget.ListView;
+import android.widget.SeekBar;
 import android.preference.ListPreference;
 import android.view.View;
 import app.morphe.extension.shared.settings.StringSetting;
@@ -55,6 +58,52 @@ public final class ChoicePreference extends ListPreference {
         this.note = L10n.t(getContext(), note);
         showValue();
         return this;
+    }
+
+    private boolean slider;
+
+    /** A second way to pick one of the existing, ordered values, using the same preference key. */
+    public ChoicePreference withSlider() {
+        slider = true;
+        return this;
+    }
+
+    @Override protected void onPrepareDialogBuilder(android.app.AlertDialog.Builder builder) {
+        super.onPrepareDialogBuilder(builder);
+        if (!slider) return;
+        SeekBar bar = new SeekBar(getContext());
+        bar.setMax(getEntryValues().length - 1);
+        bar.setProgress(Math.max(0, findIndexOfValue(getValue())));
+        bar.setContentDescription(getTitle());
+        ColorStateList tint = ColorStateList.valueOf(SettingsUi.accent());
+        bar.setProgressTintList(tint);
+        bar.setThumbTintList(tint);
+        bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            private boolean dragging;
+
+            @Override public void onStartTrackingTouch(SeekBar bar) { dragging = true; }
+
+            @Override public void onProgressChanged(SeekBar bar, int index, boolean fromUser) {
+                if (!fromUser || getDialog() == null) return;
+                ListView list = ((android.app.AlertDialog) getDialog()).getListView();
+                list.setItemChecked(index, true);
+                list.smoothScrollToPosition(index);
+                if (!dragging) choose(index);
+            }
+
+            @Override public void onStopTrackingTouch(SeekBar bar) {
+                dragging = false;
+                choose(bar.getProgress());
+            }
+
+            private void choose(int index) {
+                if (getDialog() == null) return;
+                ListView list = ((android.app.AlertDialog) getDialog()).getListView();
+                list.performItemClick(list.getChildAt(index - list.getFirstVisiblePosition()), index,
+                        list.getItemIdAtPosition(index));
+            }
+        });
+        builder.setView(bar);
     }
 
     /** Opens the list of choices, for a search that found this row by one of its labels. */

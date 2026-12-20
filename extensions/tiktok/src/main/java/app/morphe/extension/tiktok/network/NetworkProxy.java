@@ -36,6 +36,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Pattern;
 
 /**
@@ -163,8 +164,12 @@ public final class NetworkProxy {
     private static volatile boolean installed;
     /** Whether a problem was told and the proxy hasn't answered since. */
     private static final AtomicBoolean reported = new AtomicBoolean();
-    /** When the last check started, on {@link SystemClock#elapsedRealtime()}. */
-    private static volatile long checkedAt;
+    /**
+     * When the last check started, on {@link SystemClock#elapsedRealtime()}, or -1 before the
+     * first. A check is claimed by moving it, so of a burst of failed connections on OkHttp's
+     * threads only one starts a probe.
+     */
+    private static final AtomicLong checkedAt = new AtomicLong(-1);
     private static volatile boolean following;
     /** The relay in front of a proxy with a password, once something has asked for it. */
     @Nullable private static ProxyRelay relay;
@@ -363,7 +368,11 @@ public final class NetworkProxy {
 
     /** Asks the proxy whether it answers, off the main thread, and says so if it doesn't. */
     static void check(Config config) {
-        checkedAt = SystemClock.elapsedRealtime();
+        checkedAt.set(SystemClock.elapsedRealtime());
+        probeInBackground(config);
+    }
+
+    private static void probeInBackground(Config config) {
         checker.execute(() -> {
             Probe found = probe(config, PROBE_TIMEOUT_MS);
             for (int retry = 1; retry < PROBE_TRIES && found == Probe.UNREACHABLE; retry++) {
@@ -380,8 +389,12 @@ public final class NetworkProxy {
      */
     static void confirm(Config config) {
         if (!Utils.isMainProcess()) return;
-        if (checkedAt != 0 && SystemClock.elapsedRealtime() - checkedAt < CONFIRM_AFTER_MS) return;
-        check(config);
+        long now = SystemClock.elapsedRealtime();
+        long last = checkedAt.get();
+        if (last >= 0 && now - last < CONFIRM_AFTER_MS) return;
+        // Failures come in bursts on several threads at once: the one that moves the time runs
+        // the check, and the rest see it already started.
+        if (checkedAt.compareAndSet(last, now)) probeInBackground(config);
     }
 
     /**
@@ -399,7 +412,11 @@ public final class NetworkProxy {
         following = true;
         ((Application) application).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityResumed(Activity resumed) {
-                if (SystemClock.elapsedRealtime() - checkedAt >= RECHECK_AFTER_MS) check(config);
+                long now = SystemClock.elapsedRealtime();
+                long last = checkedAt.get();
+                if (now - last >= RECHECK_AFTER_MS && checkedAt.compareAndSet(last, now)) {
+                    probeInBackground(config);
+                }
             }
 
             @Override public void onActivityCreated(Activity created, Bundle state) { }
@@ -546,7 +563,7 @@ public final class NetworkProxy {
         if (relay != null) relay.close();
         relay = null;
         reported.set(false);
-        checkedAt = 0;
+        checkedAt.set(-1);
         following = false;
         checker = OWN_THREAD;
     }

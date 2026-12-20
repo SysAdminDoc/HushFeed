@@ -84,6 +84,7 @@ public final class QualitySelector {
     }
 
     public static UrlModel download(Object video) {
+        if (!DownloadsPatch.shouldRemoveWatermark()) return null;
         String mode = Settings.DOWNLOAD_VIDEO_QUALITY.get();
         if ("auto".equals(mode)) return null;
         // Separate DASH tracks need the full download path and muxer, not a video-only URL.
@@ -208,8 +209,12 @@ public final class QualitySelector {
             if ((a <= target) != (b <= target)) return a <= target;
             if (a != b) return a <= target ? a > b : a < b;
         }
-        // At the same height, the codec the setting puts first. A file is only ever H.264 (0) or
-        // HEVC (1) here, since ByteVC2 never gets this far.
+        // An explicit codec preference still wins. Automatic prefers the smoother picture
+        // ahead of the codec and bitrate. Lowest keeps its low-bandwidth tie breakers.
+        if (a == b && !lowest && (file != FileCodec.HEVC_FIRST || codec(candidate) == codec(current))) {
+            int frames = Double.compare(frameRate(candidate), frameRate(current));
+            if (frames != 0) return frames > 0;
+        }
         if (file != null && a == b && codec(candidate) != codec(current)) {
             return file == FileCodec.HEVC_FIRST
                 ? codec(candidate) > codec(current)
@@ -221,11 +226,32 @@ public final class QualitySelector {
         return lowest ? compare < 0 : compare > 0;
     }
 
+    /** BitRate.getFps parses its string as a long, so read the field too for 29.97 or 59.94. */
+    static double frameRate(Object gear) {
+        long whole = number(gear, "getFps", "fps");
+        if (whole > 0) return whole;
+        Object raw = Reflect.readField(gear, "fps");
+        if (raw == null) return 0;
+        try {
+            double rate = Double.parseDouble(raw.toString());
+            return rate > 0 && rate < Double.POSITIVE_INFINITY ? rate : 0;
+        } catch (NumberFormatException ignored) {
+            return 0;
+        }
+    }
+
+    static String picture(String resolution, Object gear, boolean known) {
+        double fps = frameRate(gear);
+        if (fps == 0) return resolution;
+        String value = fps == (long) fps ? Long.toString((long) fps) : Double.toString(fps);
+        return known ? resolution + value : resolution + " " + value + " fps";
+    }
+
     /** A gear the way a report names it: its gear name and the height it plays at. */
     public static String describe(Object gear) {
         String name = Reflect.string(gear, "getGearName", "gearName");
         int height = height(gear);
-        return (name == null || name.isEmpty() ? "unnamed" : name) + (height > 0 ? " " + height + "p" : "");
+        return (name == null || name.isEmpty() ? "unnamed" : name) + (height > 0 ? " " + picture(height + "p", gear, true) : "");
     }
 
     /** A gear's bitrate in the unit TikTok gives it, or 0 when it doesn't say. */

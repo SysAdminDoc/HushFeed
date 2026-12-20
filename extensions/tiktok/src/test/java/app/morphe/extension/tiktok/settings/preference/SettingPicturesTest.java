@@ -263,6 +263,21 @@ public class SettingPicturesTest {
     }
 
     /** A row with no picture: its sheet is the title and the text, as before. */
+    @Test public void theShareDownloadChoiceShowsItsBeforeAndAfter() throws Exception {
+        Activity host = activity();
+        for (String key : new String[]{"download_watermark_buttons", "hide_feed_follow_button", "hide_feed_save_button"}) {
+            AlertDialog sheet = RowMarks.show(host, "Share and feed buttons", DESCRIPTION, key);
+            try {
+                View pair = RowMarks.picture(sheet);
+                assertNotNull(key, pair);
+                assertTrue(pair instanceof PicturePair);
+                app.morphe.extension.tiktok.UiCapture.save(pair, key + ".png", 342, 300);
+            } finally {
+                sheet.dismiss();
+            }
+        }
+    }
+
     @Test public void aRowWithNoPictureIsAsBefore() {
         Activity activity = activity();
         assertFalse(SettingPictures.has("hide_vpn"));

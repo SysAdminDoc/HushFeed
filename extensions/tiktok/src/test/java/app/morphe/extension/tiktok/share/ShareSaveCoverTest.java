@@ -69,6 +69,8 @@ public class ShareSaveCoverTest {
 
     public static final class Action {
         private final String originalKey;
+        public Aweme boundPost;
+        public Object hushfeedOriginalDownload;
         Action(String key) { originalKey = key; }
         public String key() {
             String owned = OwnedShareActions.key(this);
@@ -98,7 +100,9 @@ public class ShareSaveCoverTest {
         ShareSaveCover.nativeForTests = null;
         ShareSaveCover.saverForTests = null;
         ((List<?>) ReflectionHelpers.getStaticField(ShareSaveCover.class, "BUILT")).clear();
+        ((List<?>) ReflectionHelpers.getStaticField(ShareSaveCover.class, "ORIGINALS")).clear();
         Settings.SAVE_COVER_BUTTON.resetToDefault();
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.resetToDefault();
         Settings.DOWNLOAD_COVER.resetToDefault();
         Settings.HIDE_SHARE_ACTIONS.save(false);
         Settings.SHARE_HIDDEN_ITEMS.save("");
@@ -113,6 +117,135 @@ public class ShareSaveCoverTest {
     }
 
     private static AwemeSharePackage sheet(String id) { return new AwemeSharePackage(new Post(id, true)); }
+
+    @Test public void separateDownloadsReplaceSaveOnlyForThisVideoAndRestoreItWhenOff() {
+        AwemeSharePackage sheet = sheet("201");
+        Settings.SAVE_COVER_BUTTON.save(false);
+        List<Object> original = row();
+        assertFalse(Settings.DOWNLOAD_WATERMARK_BUTTONS.defaultValue);
+        assertSame(original, ShareSaveCover.actions(sheet, original));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        List<?> both = ShareSaveCover.actions(sheet, original);
+        assertEquals(4, both.size());
+        assertSame(original.get(0), both.get(0));
+        assertSame(original.get(2), both.get(3));
+        assertFalse(both.contains(original.get(1)));
+        Object marked = both.get(1), clean = both.get(2);
+        assertNotEquals(OwnedShareActions.key(marked), OwnedShareActions.key(clean));
+        assertEquals("Download with watermark", OwnedShareActions.label(marked));
+        assertEquals("Download without watermark", OwnedShareActions.label(clean));
+        assertNotNull(ShareSaveCover.icon(marked));
+        assertNotNull(ShareSaveCover.icon(clean));
+        assertSame(both, ShareSaveCover.actions(sheet, both));
+        Settings.SAVE_COVER_BUTTON.save(true);
+        List<?> cover = ShareSaveCover.actions(sheet, both);
+        assertEquals(5, cover.size());
+        assertEquals("Save cover", OwnedShareActions.label(cover.get(3)));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        assertSame(original.get(1), ShareSaveCover.actions(sheet, cover).get(1));
+        assertTrue(ShareSaveCover.click(marked, activity, sheet));
+        assertTrue(ShareSaveCover.click(clean, activity, sheet("202")));
+        assertTrue(saved.isEmpty());
+    }
+
+    @Test public void aReboundRowUsesTheFreshNativeActionAndNeverCarriesAnotherPostsSave() {
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        AwemeSharePackage first = sheet("216");
+        AwemeSharePackage next = sheet("217");
+        List<Object> nativeRow = row();
+        List<?> pair = ShareSaveCover.actions(first, nativeRow);
+        List<Object> refreshed = new ArrayList<>(pair);
+        Action fresh = new Action("save");
+        refreshed.add(1, fresh);
+        List<?> rebuilt = ShareSaveCover.actions(first, refreshed);
+        assertEquals("only one pair, even if TikTok supplied a new Download", 4, rebuilt.size());
+        assertFalse(rebuilt.contains(fresh));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        assertSame(fresh, ShareSaveCover.actions(first, rebuilt).get(1));
+
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        pair = ShareSaveCover.actions(first, nativeRow);
+        List<Object> rebound = new ArrayList<>(pair);
+        List<Object> second = row();
+        rebound.add(1, second.get(1));
+        List<?> other = ShareSaveCover.actions(next, rebound);
+        assertEquals(4, other.size());
+        assertNotSame(pair.get(1), other.get(1));
+        assertTrue(ShareSaveCover.click(pair.get(1), activity, first));
+        assertTrue(ShareSaveCover.click(pair.get(2), activity, next));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        assertSame(second.get(1), ShareSaveCover.actions(next, other).get(1));
+        assertFalse(ShareSaveCover.actions(next, pair).contains(nativeRow.get(1)));
+        assertTrue(saved.isEmpty());
+    }
+
+    @Test public void restoredDownloadWithoutAPublicPostFieldCannotMigrateAcrossPosts() {
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        AwemeSharePackage first = sheet("221");
+        List<Object> nativeRow = row();
+        List<?> split = ShareSaveCover.actions(first, nativeRow);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        List<?> restored = new ArrayList<>(ShareSaveCover.actions(first, split));
+        assertEquals(nativeRow, restored);
+        assertFalse(ShareSaveCover.actions(sheet("222"), restored).contains(nativeRow.get(1)));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        assertEquals(2, ShareSaveCover.actions(sheet("223"), restored).size());
+    }
+
+    @Test public void aRestoredActionStaysWithItsPostWhenTheMenuCopiesTheRow() {
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        AwemeSharePackage first = sheet("218");
+        AwemeSharePackage next = sheet("219");
+        List<Object> nativeRow = row();
+        Action nativeSave = (Action) nativeRow.get(1);
+        nativeSave.boundPost = (Aweme) first.aweme;
+        List<?> copy = new ArrayList<>(ShareSaveCover.actions(first, nativeRow));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        List<?> restored = ShareSaveCover.actions(first, copy);
+        assertSame(nativeSave, restored.get(1));
+        assertFalse(ShareSaveCover.actions(next, restored).contains(nativeSave));
+        assertSame("the carrier keeps the original alive when the row is copied",
+                nativeSave, ((Action) copy.get(1)).hushfeedOriginalDownload);
+    }
+
+    @Test public void aCoverFailureCannotBringBackThePreviousVideosDownload() {
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        AwemeSharePackage first = sheet("225");
+        AwemeSharePackage next = sheet("226");
+        Object save = new Action("save");
+        List<?> pair = ShareSaveCover.actions(first, List.of(save));
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(false);
+        List<?> restored = ShareSaveCover.actions(first, pair);
+        assertSame(save, restored.get(0));
+        Settings.SAVE_COVER_BUTTON.save(true);
+        ShareSaveCover.nativeForTests = (activity, post) -> { throw new IllegalStateException("binder"); };
+        assertTrue(ShareSaveCover.actions(next, restored).isEmpty());
+        assertSame(save, ShareSaveCover.actions(first, restored).get(0));
+        List<Object> fresh = row();
+        assertEquals(fresh, ShareSaveCover.actions(next, fresh));
+    }
+
+    @Test public void separateDownloadsRespectHiddenSaveAndDoNotInventSave() {
+        AwemeSharePackage sheet = sheet("205");
+        Settings.SAVE_COVER_BUTTON.save(false);
+        Settings.DOWNLOAD_WATERMARK_BUTTONS.save(true);
+        List<Object> original = row();
+        List<Object> none = List.of(original.get(0));
+        assertSame(none, ShareSaveCover.actions(sheet, none));
+        List<?> both = ShareSaveCover.actions(sheet, original);
+        assertEquals(4, both.size());
+        SettingsStatus.shareSheetEnabled = true;
+        Settings.SHARE_HIDDEN_ITEMS.save("save");
+        assertSame(original, ShareSaveCover.actions(sheet, original));
+        assertEquals(original, ShareSaveCover.actions(sheet, both));
+        Settings.SHARE_HIDDEN_ITEMS.save("");
+        PausedProcess.set(true);
+        assertSame(original, ShareSaveCover.actions(sheet, original));
+    }
 
     @Test public void goesRightAfterDownloadOnceAndKeepsTheNativeRowAsItWas() {
         assertFalse(Settings.SAVE_COVER_BUTTON.defaultValue);

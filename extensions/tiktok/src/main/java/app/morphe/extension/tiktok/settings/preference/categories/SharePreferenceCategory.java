@@ -12,6 +12,7 @@ import android.preference.PreferenceScreen;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.InputTextPreference;
+import app.morphe.extension.tiktok.settings.preference.NumberInputPreference;
 import app.morphe.extension.tiktok.settings.preference.ShareActionChecklistPreference;
 import app.morphe.extension.tiktok.settings.preference.ShareAppPickerPreference;
 import app.morphe.extension.tiktok.settings.preference.TogglePreference;
@@ -73,6 +74,17 @@ public final class SharePreferenceCategory extends ConditionalPreferenceCategory
                             + "Send separately stays.",
                     Settings.HIDE_SHARE_NEW_GROUP
             ));
+            addPreference(new ShareActionChecklistPreference(context, true));
+            addPreference(new TogglePreference(context, "Open the long-press menu at full height", null,
+                    Settings.LONG_PRESS_FULL_HEIGHT));
+            addPreference(new NumberInputPreference(context, "Long-press actions in view",
+                    "Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.",
+                    Settings.LONG_PRESS_VISIBLE_ACTIONS, "").zeroMeans("Default"));
+            addPreference(new ShareActionChecklistPreference(context, false));
+            addPreference(new TogglePreference(context, "Open Share at full height", null, Settings.SHARE_FULL_HEIGHT));
+            addPreference(new NumberInputPreference(context, "Share actions in view",
+                    "Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.",
+                    Settings.SHARE_VISIBLE_ACTIONS, "").zeroMeans("Default"));
             addPreference(new ShareActionChecklistPreference(context));
             addPreference(new ShareActionChecklistPreference(context, ShareSurface.PROFILE));
             addPreference(new ShareActionChecklistPreference(context, ShareSurface.LIVE));

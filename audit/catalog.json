@@ -408,6 +408,12 @@
     "row": "Ask for the quality on each save"
    },
    {
+    "key": "download_watermark_buttons",
+    "default": false,
+    "type": "bool",
+    "row": "Separate download buttons"
+   },
+   {
     "key": "download_original_photos",
     "default": false,
     "type": "bool",
@@ -484,6 +490,18 @@
     "default": false,
     "type": "bool",
     "row": "Pick videos to save from profile grids"
+   },
+   {
+    "key": "save_folder_per_creator",
+    "default": false,
+    "type": "bool",
+    "row": "Folder per creator"
+   },
+   {
+    "key": "date_saves_by_post_time",
+    "default": false,
+    "type": "bool",
+    "row": "Date saves by when they were posted"
    }
   ],
   "surface": "downloads",
@@ -2926,6 +2944,12 @@
     "row": "Show poll results before voting"
    },
    {
+    "key": "comment_share_panel",
+    "default": false,
+    "type": "bool",
+    "row": "Hold a comment to share"
+   },
+   {
     "key": "comment_export",
     "default": false,
     "type": "bool",
@@ -2961,6 +2985,13 @@
     "default": false,
     "type": "bool",
     "row": "Hide like counts on comments",
+    "restart": true
+   },
+   {
+    "key": "keep_own_comment_like_count",
+    "default": false,
+    "type": "bool",
+    "row": "Keep counts on my comments",
     "restart": true
    },
    {
@@ -4090,7 +4121,7 @@
      },
      {
       "probe": "report",
-      "expect": "target_version: 48\\.2\\.3"
+      "expect": "target_version: 48\\.3\\.2"
      }
     ],
     "auto": true
@@ -4474,6 +4505,18 @@
     "row": "Double tap"
    },
    {
+    "key": "double_tap_profile",
+    "default": "inherit",
+    "type": "string",
+    "row": "Double tap on profile videos"
+   },
+   {
+    "key": "double_tap_when",
+    "default": "both",
+    "type": "string",
+    "row": "When to use double tap"
+   },
+   {
     "key": "double_tap_split_zones",
     "default": false,
     "type": "bool",
@@ -4592,6 +4635,18 @@
     "default": "{creator}_{date}_{video_id}_{index}",
     "type": "string",
     "row": "Photo filename"
+   },
+   {
+    "key": "save_folder_per_creator",
+    "default": false,
+    "type": "bool",
+    "row": "Folder per creator"
+   },
+   {
+    "key": "date_saves_by_post_time",
+    "default": false,
+    "type": "bool",
+    "row": "Date saves by when they were posted"
    },
    {
     "key": "download_watermark_fallback",
@@ -5089,7 +5144,7 @@
     "auto": true
    }
   ],
-  "notes": "Seen on 2026-12-02 (TikTok 48.2.3, Android 16 emulator): the test account recorded and posted a voice comment, and a signed-out TikTok on a second emulator, with Allow voice comments off, opened the comments and played it through. Recording needs the microphone, so the audit only checks that the gate is consulted and (by eye) that the entry shows. The patch answers at the top of TikTok's lazy gate, so with the switch on TikTok's own settings read never runs: the gate checks are an A/B on that read (read=true with the switch off, read=false with it on), each after a restart so the lazy value is fresh. The test account already gets the mic with the switch off (seen 2026-10-16 in the focused box's tool row), so on it the shot proves the entry still builds and the gate check is what shows the switch is asked. audio_comment_publish is read lazily when the comment box's tool row is built, so the gate check focuses Add comment before reading the record (2026-10-16)."
+  "notes": "Seen on 2026-12-02 (TikTok 48.0.4, Android 16 emulator): the test account recorded and posted a voice comment, and a signed-out TikTok on a second emulator, with Allow voice comments off, opened the comments and played it through. Recording needs the microphone, so the audit only checks that the gate is consulted and (by eye) that the entry shows. The patch answers at the top of TikTok's lazy gate, so with the switch on TikTok's own settings read never runs: the gate checks are an A/B on that read (read=true with the switch off, read=false with it on), each after a restart so the lazy value is fresh. The test account already gets the mic with the switch off (seen 2026-10-16 in the focused box's tool row), so on it the shot proves the entry still builds and the gate check is what shows the switch is asked. audio_comment_publish is read lazily when the comment box's tool row is built, so the gate check focuses Add comment before reading the record (2026-10-16)."
  },
  {
   "name": "Expand activity list",
@@ -5430,7 +5485,7 @@
   "checks": [
    {
     "id": "record-and-report",
-    "what": "A recording starts, TikTok's gate reads during a few feed swipes are captured, and the report names the 48.2.3 target with at least one gate.",
+    "what": "A recording starts, TikTok's gate reads during a few feed swipes are captured, and the report names the 48.3.2 target with at least one gate.",
     "steps": [
      {
       "open": "feed"
@@ -5468,7 +5523,7 @@
       "extras": {
        "op": "stop"
       },
-      "expect": "\\\"target\\\": \\\"TikTok 48\\.2\\.3\\\"[\\s\\S]*\\\"gate_count\\\": [1-9]"
+      "expect": "\\\"target\\\": \\\"TikTok 48\\.3\\.2\\\"[\\s\\S]*\\\"gate_count\\\": [1-9]"
      }
     ],
     "auto": true
@@ -5574,6 +5629,12 @@
     "type": "bool",
     "row": "Hide LIVE videos",
     "restart": true
+   },
+   {
+    "key": "live_hide_battles",
+    "default": false,
+    "type": "bool",
+    "row": "Hide LIVE battles"
    },
    {
     "key": "hide_live_replays",
@@ -8637,6 +8698,12 @@
     "row": "Pin more chats"
    },
    {
+    "key": "unread_count_edits",
+    "default": false,
+    "type": "bool",
+    "row": "Edit unread count"
+   },
+   {
     "key": "show_message_times",
     "default": false,
     "type": "bool",
@@ -9399,6 +9466,12 @@
     "default": false,
     "type": "bool",
     "row": "Hide sound page buttons"
+   },
+   {
+    "key": "hide_hashtag_button",
+    "default": false,
+    "type": "bool",
+    "row": "Hide Join this hashtag"
    }
   ],
   "surface": "other",
@@ -9765,6 +9838,12 @@
     "row": "Hide the right column"
    },
    {
+    "key": "invisible_controls_fade_eye",
+    "default": false,
+    "type": "bool",
+    "row": "Fade out the eye"
+   },
+   {
     "key": "hide_feed_caption",
     "default": false,
     "type": "bool",
@@ -9917,6 +9996,12 @@
     "default": false,
     "type": "bool",
     "row": "See-through bottom bar"
+   },
+   {
+    "key": "hide_quick_share_bar",
+    "default": false,
+    "type": "bool",
+    "row": "Hide the Share with bar"
    }
   ],
   "surface": "feed",
@@ -10553,7 +10638,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1200"
       },
@@ -10616,7 +10701,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1200"
       },
@@ -10938,7 +11023,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1500"
       },
@@ -12184,7 +12269,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1500"
       },
@@ -12542,6 +12627,12 @@
     "default": false,
     "type": "bool",
     "row": "Show the mute button on videos"
+   },
+   {
+    "key": "mix_audio",
+    "default": false,
+    "type": "bool",
+    "row": "Keep music playing alongside TikTok"
    }
   ],
   "surface": "feed",
@@ -13226,7 +13317,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1500"
       },
@@ -13593,7 +13684,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1000"
       },
@@ -13622,7 +13713,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "1000"
       },
@@ -14467,7 +14558,7 @@
    },
    {
     "id": "core-files-emptied",
-    "what": "The C2PA library, the log monitor and the card scanner device list named by the strip are zero-length in the APK.",
+    "what": "The C2PA library and the log monitor named by the strip are zero-length in the APK.",
     "steps": [
      {
       "apk": "entry-empty",
@@ -14476,10 +14567,6 @@
      {
       "apk": "entry-empty",
       "path": "lib/arm64-v8a/libartlog_monitor.so"
-     },
-     {
-      "apk": "entry-empty",
-      "path": "assets/microblink/blinkcard/device_list.json"
      }
     ],
     "auto": true
@@ -14500,7 +14587,7 @@
     "auto": true
    }
   ],
-  "notes": "The strip empties 18 reviewed files on the universal APK (microblink models, the C2PA libraries, libartlog_monitor for both ABIs); the split-bundle profile lacks libtt_c2pa_sdk_d.so, so the debug twin is not asserted. libbytemonitor and libprofiler stay on purpose (other libraries list them in DT_NEEDED and an empty one kills TikTok at the Create tab). The card scanner and content credential screens are reached from payment and from a creator's content credential page; neither is exercised."
+  "notes": "The strip empties 6 reviewed files on the 48.3.2 universal APK (the C2PA libraries and libartlog_monitor for both ABIs; 48.3.2 ships no Microblink card scanner files, where 48.2.3 had 13); the split-bundle profile lacks libtt_c2pa_sdk_d.so, so the debug twin is not asserted. libbytemonitor and libprofiler stay on purpose (other libraries list them in DT_NEEDED and an empty one kills TikTok at the Create tab). The card scanner and content credential screens are reached from payment and from a creator's content credential page; neither is exercised."
  },
  {
   "name": "Remove creation tools",
@@ -14566,7 +14653,7 @@
     "auto": true
    }
   ],
-  "notes": "The strip empties the effect and VE SDK plugin libraries for both ABIs; 48.2.3's split bundle carries both libraries for arm64-v8a only, so there the strip empties those two. The face model (#285: face effects and Retouch lost the face), libEffectCreatorJni (#285: All effects closed TikTok) and the camera feature dex (libdex_*.so) stay on purpose. On the S22 2026-11-08 with the plugins empty, the camera, Retouch, a face effect, All effects, effect search, the Create tab and the editor all worked and TikTok never tried to load either plugin. The camera walk is not scripted: it uses the camera, and a crash dialog on the audit phone costs a restart."
+  "notes": "The strip empties the effect and VE SDK plugin libraries for both ABIs; 48.3.2's split bundle carries both libraries for arm64-v8a only, so there the strip empties those two. The face model (#285: face effects and Retouch lost the face), libEffectCreatorJni (#285: All effects closed TikTok) and the camera feature dex (libdex_*.so) stay on purpose. On the S22 2026-11-08 with the plugins empty, the camera, Retouch, a face effect, All effects, effect search, the Create tab and the editor all worked and TikTok never tried to load either plugin. The camera walk is not scripted: it uses the camera, and a crash dialog on the audit phone costs a restart."
  },
  {
   "name": "Remove unused language packs",
@@ -14946,7 +15033,7 @@
      {
       "probe": "playerspeed",
       "extras": {
-       "holder": "X.03Pu",
+       "holder": "X.03DU",
        "getter": "LJIJI",
        "gap": "300"
       },
@@ -15599,6 +15686,42 @@
     "default": false,
     "type": "bool",
     "row": "Hide video actions"
+   },
+   {
+    "key": "share_action_layout",
+    "default": "",
+    "type": "string",
+    "row": "Actions on Share"
+   },
+   {
+    "key": "long_press_action_layout",
+    "default": "",
+    "type": "string",
+    "row": "Long-press menu actions"
+   },
+   {
+    "key": "share_full_height",
+    "default": false,
+    "type": "bool",
+    "row": "Open Share at full height"
+   },
+   {
+    "key": "long_press_full_height",
+    "default": false,
+    "type": "bool",
+    "row": "Open the long-press menu at full height"
+   },
+   {
+    "key": "share_visible_actions",
+    "default": 0,
+    "type": "int",
+    "row": "Share actions in view"
+   },
+   {
+    "key": "long_press_visible_actions",
+    "default": 0,
+    "type": "int",
+    "row": "Long-press actions in view"
    },
    {
     "key": "share_added_apps",
@@ -16400,7 +16523,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0G6u",
+       "class": "X.0Eha",
        "method": "LIZIZ",
        "count": "123456"
       },
@@ -16409,7 +16532,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0O6E",
+       "class": "X.0YBz",
        "method": "LIZ",
        "count": "123456"
       },
@@ -16423,7 +16546,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0G6u",
+       "class": "X.0Eha",
        "method": "LIZIZ",
        "count": "123456"
       },
@@ -16432,7 +16555,7 @@
      {
       "probe": "countformat",
       "extras": {
-       "class": "X.0O6E",
+       "class": "X.0YBz",
        "method": "LIZ",
        "count": "123456"
       },
@@ -18237,6 +18360,24 @@
     "default": "default",
     "type": "string",
     "row": "Swipe left"
+   },
+   {
+    "key": "swipe_left_profile",
+    "default": "inherit",
+    "type": "string",
+    "row": "Swipe left on profile videos"
+   },
+   {
+    "key": "swipe_left_when",
+    "default": "both",
+    "type": "string",
+    "row": "When to use swipe left"
+   },
+   {
+    "key": "collection_popup_corner",
+    "default": false,
+    "type": "bool",
+    "row": "Collections in the corner"
    }
   ],
   "surface": "feed",
@@ -18548,6 +18689,71 @@
    }
   ],
   "notes": "Translation only has work to do when the comments on screen are in another language than the target: with a phone in English and an all-English comment list the translator reads the page and ignores it ('loaded.batch ignored items=' lines), which still satisfies the first check's loaded.batch alternative but proves less. translate_into is left blank so TikTok's own target is used. #143: the server sets feed_translation_reverse=1 and/or pure_feed_reverse per account. The first takes See translation off descriptions, captions, photo titles and stickers (every CLATranslatabilityServiceImpl check on 47.1.4) and hides the Language page rows. The second only hides the rows there. Bring back TikTok's translation answers both on the Language page and the first one everywhere (a restart is needed for videos, since TikTok keeps the first answer for the process)."
+ },
+ {
+  "name": "Translate one comment",
+  "category": "Comments",
+  "default": true,
+  "kind": "runtime",
+  "source": [
+   "patches/src/main/kotlin/app/morphe/patches/tiktok/misc/translation/CommentLanguagesPatch.kt",
+   "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/translation/CommentLanguages.java"
+  ],
+  "settings": [
+   {
+    "key": "comment_translation_languages",
+    "default": "",
+    "type": "string",
+    "row": "Comment translation languages"
+   }
+  ],
+  "surface": "comments",
+  "checks": [
+   {
+    "id": "registered",
+    "what": "The patch registers the language list.",
+    "steps": [
+     {
+      "probe": "report",
+      "expect": "registered_switches:[^\\n]*\\bcommentLanguages\\b"
+     }
+    ],
+    "auto": true
+   },
+   {
+    "id": "two-languages",
+    "what": "Review: tap Translate on one comment, then on one reply. Each shows English and Spanish below the original. Fold one language, use Show original and scroll. Other comments stay unchanged.",
+    "steps": [
+     {
+      "set": {
+       "comment_translation_languages": "en, es"
+      }
+     },
+     {
+      "open": "feed"
+     },
+     {
+      "probe": "videoinfo",
+      "expect": "likes=over1000",
+      "retrySwipe": 8,
+      "precondition": true
+     },
+     {
+      "probe": "comments",
+      "expect": "openComments\\([^)]*\\)=true",
+      "waitMs": 2500
+     },
+     {
+      "shot": "language-rows",
+      "review": "Each text comment and reply has Translate. Each tap shows English and Spanish below just that comment. Fold one and use Show original."
+     },
+     {
+      "back": true
+     }
+    ]
+   }
+  ],
+  "notes": "Choose text comments in another language. Only an explicit tap starts a translation."
  },
  {
   "name": "Trust user certificates",
@@ -19108,7 +19314,7 @@
     "auto": true
    }
   ],
-  "notes": "Issue #476, inxomnyaa's pull request. TikTok's Text size page (Settings and privacy > Accessibility, DynamicFontSizeFragment) keeps a mode from 0 to 3 under dynamic_font_mode, and X.046l's LIZ()F and LIZJ()F turn it into the factor its density rewrites scale the whole interface by, 1.0 for mode 0. With the switch on the slider (X.1VgZ) gets three positions below mode 0, smaller_text_size_level keeps the one confirmed (factors 0.93, 0.87 and 0.8) and TikTok still stores mode 0. The switch has a row; the level has none, the slider writes it. Check on a phone: switch on, restart, open Text size, confirm the leftmost stop, restart, and everything is smaller than at TikTok's smallest; switch off and restart, and TikTok's smallest is back."
+  "notes": "Issue #476, inxomnyaa's pull request. TikTok's Text size page (Settings and privacy > Accessibility, DynamicFontSizeFragment) keeps a mode from 0 to 3 under dynamic_font_mode, and X.03k7's LIZ()F and LIZJ()F turn it into the factor its density rewrites scale the whole interface by, 1.0 for mode 0. With the switch on the slider (X.1L2Q) gets three positions below mode 0, smaller_text_size_level keeps the one confirmed (factors 0.93, 0.87 and 0.8) and TikTok still stores mode 0. The switch has a row; the level has none, the slider writes it. Check on a phone: switch on, restart, open Text size, confirm the leftmost stop, restart, and everything is smaller than at TikTok's smallest; switch off and restart, and TikTok's smallest is back."
  },
  {
   "name": "UI scale",
@@ -19147,6 +19353,6 @@
     "auto": true
    }
   ],
-  "notes": "Issue #477, inxomnyaa's pull request. TikTok's two density rewrites in X.046l, LIZLLL(Context) at startup (from TuxInitTask) and LJFF(Activity) for each activity, read the text size factor from LIZ()F and divide the screen width by it. UiScale multiplies that factor by ui_scale_percent / 100 right after the read, so 80 makes the whole interface a fifth smaller; 100 changes nothing. It composes with Smaller text sizes, which answers the factor itself. Check on a phone: set UI size to 80, restart, and the feed's buttons and text are smaller; set 100 and restart, and they're back."
+  "notes": "Issue #477, inxomnyaa's pull request. TikTok's two density rewrites in X.03k7, LIZLLL(Context) at startup (from TuxInitTask) and LJFF(Activity) for each activity, read the text size factor from LIZ()F and divide the screen width by it. UiScale multiplies that factor by ui_scale_percent / 100 right after the read, so 80 makes the whole interface a fifth smaller; 100 changes nothing. It composes with Smaller text sizes, which answers the factor itself. Check on a phone: set UI size to 80, restart, and the feed's buttons and text are smaller; set 100 and restart, and they're back."
  }
 ]

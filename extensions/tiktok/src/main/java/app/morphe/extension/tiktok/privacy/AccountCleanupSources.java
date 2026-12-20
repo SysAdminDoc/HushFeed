@@ -69,7 +69,7 @@ public final class AccountCleanupSources {
     static final String NOTICE_DELETE = "/aweme/v1/notice/del/";
     /**
      * The notice group the Activity page's "All activity" list asks for: every kind of
-     * notification in one list (48.2.3 X.0Bhu.LIZJ, also {@code NoticeKinds}' default group).
+     * notification in one list (48.3.2 X.0BmY.LIZJ, also {@code NoticeKinds}' default group).
      */
     static final int ALL_ACTIVITY_GROUP = 602;
 

@@ -7,7 +7,6 @@ package app.morphe.extension.tiktok.interaction;
 import android.app.Activity;
 import android.app.Application;
 import android.content.Context;
-import android.graphics.Matrix;
 import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.Bundle;
@@ -224,15 +223,8 @@ public final class Haptics {
         for (int index = group.getChildCount() - 1; index >= 0; index--) {
             View child = group.getChildAt(index);
             if (child == null) continue;
-            // As ViewGroup hands a touch to a child: its scroll and position, then its transform.
-            float[] point = {x + group.getScrollX() - child.getLeft(), y + group.getScrollY() - child.getTop()};
-            Matrix matrix = child.getMatrix();
-            if (!matrix.isIdentity()) {
-                Matrix inverse = new Matrix();
-                if (!matrix.invert(inverse)) continue;
-                inverse.mapPoints(point);
-            }
-            quietUnder(child, point[0], point[1]);
+            float[] point = new float[2];
+            if (GestureActions.pointInChild(group, child, x, y, point)) quietUnder(child, point[0], point[1]);
         }
     }
 

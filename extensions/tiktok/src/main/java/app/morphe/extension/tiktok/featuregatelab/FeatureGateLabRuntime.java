@@ -696,8 +696,8 @@ public final class FeatureGateLabRuntime {
      *
      * <p>Nothing but the Lab's own screen used to load the catalogue, so on a fresh launch this
      * check could not refuse anything until that screen was opened, which is the case it exists
-     * for. Reaching it with nothing cached now asks for the catalogue in the background and takes
-     * the rule as it stands this once; every later read has something to check against. The load
+     * for. With nothing cached, ask for the catalogue in the background and leave the host's
+     * value alone until a later read can check the rule against the known type. The load
      * is asked for only where a rule of this shape exists, so a phone with no AB rules saved
      * never pays for it, and only once per process either way.
      */
@@ -724,7 +724,7 @@ public final class FeatureGateLabRuntime {
                     }
                 });
             }
-            return rule;
+            return null;
         }
         String catalogType = catalogTypes.get(key);
         if (catalogType == null) {
@@ -859,6 +859,11 @@ public final class FeatureGateLabRuntime {
                 ? FeatureGateLabStore.rules() : Collections.<FeatureGateLabStore.Rule>emptyList()) {
             if (rule.enabled && FeatureGateLabStore.supportsOverride(rule.manager, rule.type)
                     && !PaidGates.isPaid(rule.key)) {
+                String paidField = PaidGates.namesPaidField(rule.type, rule.value);
+                if (paidField != null) {
+                    refuse(rule, FeatureGateFailure.of(FeatureGateFailure.Reason.UNSUPPORTED_FIELD, paidField));
+                    continue;
+                }
                 active.put(identity(rule.manager, rule.key, rule.type), rule);
             }
         }

@@ -106,6 +106,38 @@ public class QualityChoiceTest {
         return labels;
     }
 
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    @Config(sdk = 29, qualifiers = "en-w390dp-h844dp-night-mdpi")
+    @Test public void bothFrameRatesAreAvailableEvenWhenSizesMatch() throws Exception {
+        Gear slow = new Gear("normal_1080_0", 400, "https://example.com/30");
+        slow.fps = "30";
+        Gear fast = new Gear("normal_1080_0", 400, "https://example.com/60");
+        fast.fps = "60";
+        VideoPost post = new VideoPost("3", slow, fast);
+        List<QualityChoice.Option> options = QualityChoice.options(post.video, activity);
+        assertEquals(3, options.size());
+        assertSame(fast, options.get(1).pick);
+        assertTrue(options.get(1).label.contains("60"));
+        assertSame(slow, options.get(2).pick);
+        assertTrue(options.get(2).label.contains("30"));
+        assertTrue(QualityChoice.offer(post, activity));
+        idle();
+        AlertDialog choice = ShadowAlertDialog.getLatestAlertDialog();
+        assertTrue(choice.isShowing());
+        app.morphe.extension.tiktok.UiCapture.save(choice.getWindow().getDecorView(), "frame-rates.png", 390, 520);
+    }
+
+    @Test public void missingResolutionDoesNotMergeDifferentFrameRates() {
+        Gear slow = new Gear("unknown", 400, "https://example.com/30");
+        slow.fps = "30";
+        Gear fast = new Gear("unknown", 400, "https://example.com/60");
+        fast.fps = "60";
+        List<QualityChoice.Option> options = QualityChoice.options(new VideoPost("6", slow, fast).video, activity);
+        assertEquals(3, options.size());
+        assertTrue(options.get(1).label.contains("60"));
+        assertTrue(options.get(2).label.contains("30"));
+    }
+
     @Test public void theChoiceListsAutomaticThenWhatASaveCanPublish() {
         VideoPost post = new VideoPost("1", MID_TWIN, BVC2, FULL_HEVC, UNSIZED, NO_ADDRESS, MID, FULL);
         List<QualityChoice.Option> options = QualityChoice.options(post.video, activity);

@@ -99,14 +99,22 @@ internal object StoryUploadCardFingerprint : Fingerprint(
     strings = listOf("guide_upload_card step=metadata_received insert_index="),
 )
 
+/** The viewer also inserts a local "Add close friends" card, independent of the upload card. */
+internal object StoryCloseFriendsCardFingerprint : Fingerprint(
+    returnType = "Z",
+    parameters = listOf("Ljava/lang/String;", "Ljava/util/List;", "Z"),
+    strings = listOf("story_immersive_inner_circle_guide_card_aid"),
+    custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
+)
+
 /**
- * Leaves the server's "Create a story" card unstored when the extension says so, the state TikTok
- * is in for an account the server sent no card, so the viewer never adds the page.
+ * Both static methods take an object first (the upload card or the viewer's entry point).
+ * The keeper can leave immediately. The local inserter must report that it added nothing.
  */
 internal fun MutableMethod.dropStoryUploadCard(patch: String) = guardAtEntry(
     patch,
     "invoke-static/range {p0 .. p0}, $INBOX_FILTER->dropStoryUploadCard(Ljava/lang/Object;)Z",
-    "return-void",
+    if (returnType == "Z") "const/4 v0, 0x0\nreturn v0" else "return-void",
 )
 
 /**
@@ -186,7 +194,7 @@ internal object InboxStoryListFingerprint : Fingerprint(
 )
 
 /**
- * The full-screen story viewer's own page list (#449). On 48.2.3 it builds its pages from the
+ * The full-screen story viewer's own page list (#449). On 48.3.2 it builds its pages from the
  * items its model holds by itself for most of the ways it opens, past both hooks above, so a
  * story whose circle the tray hid was still a page to swipe to. It's the viewer's one method that
  * answers a list from nothing and reads the model's items, whatever TikTok names it.

@@ -175,6 +175,7 @@ public class SettingsStatus {
     public static boolean inboxFilterTabsEnabled = false;
     public static boolean messageSearchRebuildEnabled = false;
     public static boolean pinMoreChatsEnabled = false;
+    public static boolean unreadCountsEnabled = false;
     public static boolean messageTimesEnabled = false;
     public static boolean keepChatPlaceEnabled = false;
     public static boolean activityLogEnabled = false;
@@ -315,6 +316,12 @@ public class SettingsStatus {
 
     public static void enableExitWithOneBack() {
         exitWithOneBackEnabled = true;
+    }
+
+    public static boolean commentLanguagesEnabled = false;
+
+    public static void enableCommentLanguages() {
+        commentLanguagesEnabled = true;
     }
 
     public static void enableCommentTranslation() {
@@ -844,6 +851,10 @@ public class SettingsStatus {
     /** The cap on pinned chats in the Inbox was found and hooked (#385). */
     public static void enablePinMoreChats() {
         pinMoreChatsEnabled = true;
+    }
+
+    public static void enableUnreadCounts() {
+        unreadCountsEnabled = true;
     }
 
     /** Both chat message row slots were found and hooked, for Show message times. */

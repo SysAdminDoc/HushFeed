@@ -39,20 +39,31 @@ public final class NotificationControls {
             PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_ALLOWED, PushDeliveryReport.Family.UNKNOWN);
             return false;
         }
+        // The channel names the push's family for the report whichever switch decides (#699).
+        String channel = channelOf(message);
+        PushDeliveryReport.Family family = PushDeliveryReport.family(channel);
         if (PushShutoff.isOn()) {
-            PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_PUSH_OFF, PushDeliveryReport.Family.UNKNOWN);
+            PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_PUSH_OFF, family);
             return true;
         }
         if (!Settings.HIDE_FOLLOWER_NOTIFICATIONS.get()) {
-            PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_ALLOWED, PushDeliveryReport.Family.UNKNOWN);
+            PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_ALLOWED, family);
             return false;
         }
-        Object extra = Reflect.property(message, "getExtra", "extra");
-        String channel = Reflect.string(extra, "getNotificationChannelId", "notificationChannelId");
         boolean drop = FOLLOWER_CHANNEL.equals(channel);
         PushDeliveryReport.record(drop ? PushDeliveryReport.Stage.HANDLER_FOLLOWER
-                : PushDeliveryReport.Stage.HANDLER_ALLOWED, PushDeliveryReport.family(channel));
+                : PushDeliveryReport.Stage.HANDLER_ALLOWED, family);
         return drop;
+    }
+
+    /** The push's channel, or null. Reading it never costs TikTok the push. */
+    private static String channelOf(Object message) {
+        try {
+            Object extra = Reflect.property(message, "getExtra", "extra");
+            return Reflect.string(extra, "getNotificationChannelId", "notificationChannelId");
+        } catch (RuntimeException | LinkageError failure) {
+            return null;
+        }
     }
 
     /** True when the streak button and its reminder should not be offered. */

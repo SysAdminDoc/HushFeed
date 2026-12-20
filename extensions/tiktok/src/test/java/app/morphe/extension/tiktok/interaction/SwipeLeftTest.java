@@ -13,8 +13,12 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.widget.FrameLayout;
 
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch;
+import com.ss.android.ugc.aweme.detail.ui.DetailActivity;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import org.junit.After;
 import org.junit.Before;
@@ -107,6 +111,92 @@ public class SwipeLeftTest {
         GestureActions.ANCHOR_IDS.clear();
         GestureActions.forgetFavoritesPlaceForTests();
         Settings.SWIPE_LEFT_ACTION.resetToDefault();
+        Settings.SWIPE_LEFT_PROFILE.resetToDefault();
+        Settings.SWIPE_LEFT_WHEN.resetToDefault();
+        Settings.DOUBLE_TAP_PROFILE.resetToDefault();
+        Settings.DOUBLE_TAP_WHEN.resetToDefault();
+        Settings.COLLECTION_POPUP_CORNER.resetToDefault();
+    }
+
+    @Test public void draggingTheProgressBarIsNeverAPageSwipe() {
+        Settings.SWIPE_LEFT_ACTION.save("collection");
+        android.widget.SeekBar seek = new android.widget.SeekBar(pager.getContext());
+        pager.addView(seek);
+        pager.layout(0, 0, 1080, 2200);
+        seek.layout(0, 2020, 1080, 2110);
+        swipe(900, 2060, 400, 2050, 100, 2030);
+        assertEquals(0, collected);
+        seek.setScaleY(2f);
+        swipe(900, 1990, 200, 1995);
+        assertEquals(0, collected);
+        seek.setScaleY(1f);
+        seek.setTranslationY(-200f);
+        swipe(900, 1850, 200, 1855);
+        assertEquals(0, collected);
+        swipe(900, 1300, 200, 1310);
+        assertEquals(1, collected);
+        Settings.SWIPE_LEFT_ACTION.save("comments");
+        swipe(900, 1850, 200, 1855);
+        assertEquals(0, opened);
+    }
+
+    static final class Clear {
+        public final boolean LIZ;
+        public final int LIZIZ = 0;
+        Clear(boolean value) { LIZ = value; }
+    }
+
+    @Test public void aProfileVideoCanUseDifferentGesturesAndRespectClearDisplay() {
+        boolean previous = SettingsStatus.automaticClearDisplayEnabled;
+        SettingsStatus.automaticClearDisplayEnabled = true;
+        Settings.SWIPE_LEFT_ACTION.save("comments");
+        Settings.SWIPE_LEFT_PROFILE.save("collection");
+        Settings.DOUBLE_TAP_PROFILE.save("nothing");
+        Settings.SWIPE_LEFT_WHEN.save("clear");
+        Settings.DOUBLE_TAP_WHEN.save("normal");
+        try (var controller = Robolectric.buildActivity(DetailActivity.class,
+                new android.content.Intent().putExtra("video_from", "from_profile_other")).setup().visible()) {
+            Utils.setActivity(controller.get());
+            pager = new Pager(controller.get());
+            pager.page = 0;
+            pager.pages = 2;
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(false));
+            swipe(900, 1100, 300, 1100);
+            assertEquals(0, opened + collected);
+            assertTrue(GestureActions.pagingEnabled(pager, true));
+            assertEquals("nothing", GestureActions.doubleTapAction(null));
+            assertEquals(0, GestureActions.feedDoubleTapTimeout(300));
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(true));
+            swipe(900, 1100, 300, 1100);
+            assertEquals(1, collected);
+            assertEquals("default", GestureActions.doubleTapAction(null));
+            assertEquals(300, GestureActions.feedDoubleTapTimeout(300));
+            controller.get().getIntent().putExtra("video_from", "from_search_mix");
+            swipe(900, 1100, 300, 1100);
+            assertEquals(1, opened);
+            assertEquals(1, collected);
+            Settings.SWIPE_LEFT_WHEN.save("normal");
+            swipe(900, 1100, 300, 1100);
+            assertEquals(1, opened);
+            SettingsStatus.automaticClearDisplayEnabled = false;
+            swipe(900, 1100, 300, 1100);
+            assertEquals(2, opened);
+        } finally {
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(false));
+            Utils.setActivity(null);
+            SettingsStatus.automaticClearDisplayEnabled = previous;
+        }
+    }
+
+    @Test public void clearOnFirstLaunchUsesTheRailEvenWithoutAMeasurement() {
+        try {
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(true));
+            int[] anchor = GestureActions.anchorOf(null, 1080, 2340);
+            assertTrue(anchor[1] > 1170 && anchor[3] < 2000);
+            assertEquals(1080, anchor[2]);
+        } finally {
+            RememberClearDisplayPatch.rememberClearDisplayEvent(new Clear(false));
+        }
     }
 
     @Test public void tiktoksDefaultPagesAsItAlwaysDid() {
@@ -333,18 +423,18 @@ public class SwipeLeftTest {
         feed.getLocationInWindow(origin);
         int x = origin[0];
         int y = origin[1];
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.3:jqp", 0x7f0a2c7c);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jtw", 0x7f0a2c7c);
         assertArrayEquals(new int[]{x + 950, y + 1460, x + 1080, y + 1590},
                 GestureActions.anchorOf(comments, 1080, 2340));
         GestureActions.ANCHOR_IDS.clear();
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.3:jqp", 0);
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.3:jrt", 0x7f0a2c7c);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jtw", 0);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jv0", 0x7f0a2c7c);
         assertArrayEquals("the Favorites button when its popup anchor is missing",
                 new int[]{x + 950, y + 1460, x + 1080, y + 1590},
                 GestureActions.anchorOf(comments, 1080, 2340));
         GestureActions.ANCHOR_IDS.clear();
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.3:jqp", 0);
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.3:jrt", 0);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jtw", 0);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jv0", 0);
         assertArrayEquals("the comment button", new int[]{x + 950, y + 1300, x + 1080, y + 1430},
                 GestureActions.anchorOf(comments, 1080, 2340));
         assertArrayEquals("the right edge halfway down", new int[]{945, 1103, 1080, 1237},
@@ -358,6 +448,18 @@ public class SwipeLeftTest {
      * hidden, and a screen of another size goes back to measuring.
      */
     @Test public void inClearDisplayThePopupSitsWhereFavoritesShowed() {
+        checkRail(false, false);
+    }
+
+    @Test public void inClearDisplayAnotherLayoutHasItsOwnPosition() {
+        checkRail(true, false);
+    }
+
+    @Test public void inClearDisplayLeavingCornerModeUsesTheLatestRail() {
+        checkRail(false, true);
+    }
+
+    private void checkRail(boolean rotate, boolean cornerMode) {
         GestureActions.forgetFavoritesPlaceForTests();
         Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
         Context context = activity;
@@ -394,9 +496,27 @@ public class SwipeLeftTest {
         feed.getLocationInWindow(origin);
         int x = origin[0];
         int y = origin[1];
-        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.2.3:jqp", 0x7f0a2c7c);
+        GestureActions.ANCHOR_IDS.putForTests(context.getPackageName(), "48.3.2:jtw", 0x7f0a2c7c);
         int[] shown = {x + 950, y + 1460, x + 1080, y + 1590};
         assertArrayEquals("with the rail showing", shown, GestureActions.anchorOf(comments, 1080, 2340));
+        if (rotate) {
+            rail.layout(2210, 400, 2340, 1000);
+            favorites.layout(0, 260, 130, 390);
+            assertArrayEquals(new int[]{x + 2210, y + 660, x + 2340, y + 790},
+                    GestureActions.anchorOf(comments, 2340, 1080));
+        }
+        if (cornerMode) {
+            Settings.COLLECTION_POPUP_CORNER.save(true);
+            rail.layout(950, 1300, 1080, 1900);
+            favorites.layout(0, 260, 130, 390);
+            int[] lower = GestureActions.anchorOf(comments, 1080, 2340);
+            assertEquals(2340, lower[3]);
+            Settings.COLLECTION_POPUP_CORNER.save(false);
+            shown[1] += 100;
+            shown[3] += 100;
+        }
+        // A process restart loses the last frame's in-memory position.
+        GestureActions.forgetFavoritesPlaceForTests();
 
         // Clear display: faded out, then hidden, and what holds it moves while it's hidden.
         rail.setAlpha(0f);
@@ -409,6 +529,11 @@ public class SwipeLeftTest {
         feed.scrollTo(0, 2340);
         assertArrayEquals("the next cell, laid out with the rail hidden", shown,
                 GestureActions.anchorOf(nextComments, 1080, 2340));
+        Settings.COLLECTION_POPUP_CORNER.save(true);
+        int[] corner = GestureActions.anchorOf(nextComments, 1080, 2340);
+        assertTrue("the corner is below the normal rail", corner[1] > shown[3]);
+        assertEquals(1080, corner[2]);
+        Settings.COLLECTION_POPUP_CORNER.save(false);
         assertArrayEquals("a screen of another size measures again",
                 new int[]{945, 1103, 1080, 1237}, GestureActions.anchorOf(nextComments, 1080, 2340 + 1));
         GestureActions.forgetFavoritesPlaceForTests();

@@ -66,6 +66,55 @@ public class LogBufferManagerExportTest {
         }
     }
 
+    /**
+     * Every logged line checked the buffer's bound with the deque's size(), which walks every
+     * event it holds. The count kept beside it has to follow each add and remove, clear and
+     * undo included, or the bound drifts.
+     */
+    @Test public void theBuffersCountFollowsEveryAddRemoveClearAndUndo() {
+        app.morphe.extension.shared.Utils.setContext(RuntimeEnvironment.getApplication());
+        app.morphe.extension.shared.settings.BaseSettings.DEBUG_LOG_FILTERS.save("all");
+        LogBufferManager.clearLogBuffer();
+        try {
+            assertEquals(0, keptCount());
+            for (int index = 0; index < 30; index++) {
+                LogBufferManager.appendEvent(app.morphe.extension.shared.diagnostics.DiagnosticCategory.OTHER,
+                        "Fixture", "INFO", "line " + index);
+            }
+            assertEquals(30, heldEvents());
+            assertEquals(heldEvents(), keptCount());
+            LogBufferManager.clearLogBuffer();
+            assertEquals(0, keptCount());
+            LogBufferManager.appendEvent(app.morphe.extension.shared.diagnostics.DiagnosticCategory.OTHER,
+                    "Fixture", "INFO", "after the clear");
+            assertEquals(LogBufferManager.UndoResult.RESTORED, LogBufferManager.undoClear());
+            assertEquals(31, heldEvents());
+            assertEquals(heldEvents(), keptCount());
+            StringBuilder big = new StringBuilder();
+            while (big.length() < 60_000) big.append("filler ");
+            for (int index = 0; index < 6; index++) {
+                LogBufferManager.appendEvent(app.morphe.extension.shared.diagnostics.DiagnosticCategory.OTHER,
+                        "Fixture", "INFO", big.toString());
+            }
+            assertTrue("the size bound dropped old events", heldEvents() < 37);
+            assertEquals(heldEvents(), keptCount());
+        } finally {
+            LogBufferManager.clearLogBuffer();
+            app.morphe.extension.shared.settings.BaseSettings.DEBUG_LOG_FILTERS.resetToDefault();
+        }
+    }
+
+    private static int keptCount() {
+        return org.robolectric.util.ReflectionHelpers.<Integer>getStaticField(
+                LogBufferManager.class, "logBufferCount");
+    }
+
+    private static int heldEvents() {
+        java.util.Collection<?> events = org.robolectric.util.ReflectionHelpers.getStaticField(
+                LogBufferManager.class, "logBuffer");
+        return events.size();
+    }
+
     @Test public void sectionsThatFitWithoutTheEventsStayWholeWithinTheLimit() {
         // Between the length of the sections around the events and that plus the note, no event
         // fits. The report still has to fit, or the quick copy cuts off its first lines.

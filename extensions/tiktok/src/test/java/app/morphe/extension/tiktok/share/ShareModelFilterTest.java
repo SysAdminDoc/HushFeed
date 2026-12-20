@@ -32,10 +32,118 @@ public class ShareModelFilterTest {
         public final String itemType;
         Package(String itemType) { this.itemType = itemType; }
     }
+    private static class Post {
+        public String itemType = "aweme";
+        public final android.os.Bundle extras = new android.os.Bundle();
+
+        Post(String source) {
+            extras.putString("panel_source", source);
+        }
+    }
+
+    @Test public void postMenusOrderAndHideIndependentlyWithoutLosingUnknownActions() {
+        Post share = new Post("click_share_button");
+        Post press = new Post("long_press");
+        Object report = new Item("report"), save = new Item("download"), odd = new Object();
+        Object copy = new Item("copy_link"), again = new Item("save");
+        List<?> input = List.of(report, save, copy, odd, again);
+        assertSame(input, ShareModelFilter.menuActions(share, input));
+        Settings.SHARE_ACTION_LAYOUT.save("+copy\n!save\n+report");
+        Settings.LONG_PRESS_ACTION_LAYOUT.save("+save\n!copy\n+report");
+        assertEquals(List.of(copy, report, odd), ShareModelFilter.menuActions(share, input));
+        assertEquals(List.of(save, again, report, odd), ShareModelFilter.menuActions(press, input));
+        press.itemType = "aweme_photo";
+        assertEquals(List.of(save, again, report, odd), ShareModelFilter.menuActions(press, input));
+        for (String type : List.of("comment", "live", "user", "story_highlight")) {
+            press.itemType = type;
+            assertSame(input, ShareModelFilter.menuActions(press, input));
+        }
+        assertEquals(5, input.size());
+    }
+
+    @Test public void recyclingAHiddenChoiceDoesNotResetTheChosenWidthOnEveryDraw() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        android.widget.FrameLayout row = new android.widget.FrameLayout(context);
+        android.view.View cell = new android.view.View(context);
+        row.addView(cell, 130, 100);
+        row.layout(0, 0, 1000, 240);
+        ShareSheetTools.setCellHidden(cell, true);
+        ShareSheetTools.setCellHidden(cell, false);
+        Settings.SHARE_VISIBLE_ACTIONS.save(4);
+        ShareSheetTools.actionBar(new Post("click_share_button"), row);
+        ShareSheetTools.sizeActions(row);
+        ShareSheetTools.setCellHidden(cell, false);
+        assertEquals("the next label pass must leave a visible cell alone", 250, cell.getLayoutParams().width);
+    }
+
+    @Test public void aShortVerticalBarIsNeverNarrowedAndTheMaximumFitsOnASmallScreen() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        android.widget.FrameLayout row = new android.widget.FrameLayout(context);
+        android.view.View cell = new android.view.View(context);
+        row.addView(cell, 390, 62);
+        row.layout(0, 0, 390, 240);
+        Settings.SHARE_VISIBLE_ACTIONS.save(12);
+        ShareSheetTools.actionBar(new Post("click_share_button"), row);
+        ShareSheetTools.actionOrientation(row, 1);
+        ShareSheetTools.sizeActions(row);
+        assertEquals(390, cell.getLayoutParams().width);
+        ShareSheetTools.actionOrientation(row, 0);
+        ShareSheetTools.sizeActions(row);
+        assertEquals(32, cell.getLayoutParams().width);
+    }
+
+    @Test public void horizontalCellsFitTheChosenCountAndRecoverOnReuse() {
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        android.widget.FrameLayout bar = new android.widget.FrameLayout(context);
+        android.widget.FrameLayout row = new android.widget.FrameLayout(context);
+        bar.addView(row);
+        android.view.View cell = new android.view.View(context);
+        row.addView(cell, 130, 100);
+        row.setPadding(20, 0, 20, 0);
+        row.layout(0, 0, 1040, 240);
+        Settings.SHARE_VISIBLE_ACTIONS.save(4);
+        ShareSheetTools.actionBar(new Post("click_share_button"), bar);
+        ShareSheetTools.sizeActions(row);
+        assertEquals(250, cell.getLayoutParams().width);
+        ShareSheetTools.actionBar(new Post("long_press"), bar);
+        ShareSheetTools.sizeActions(row);
+        assertEquals(130, cell.getLayoutParams().width);
+    }
+
+    @Test public void postMenusSizeOnlyTheRequestedSheetAndKeepEveryActionReachable() {
+        Post share = new Post("click_share_button");
+        Post press = new Post("long_press");
+        android.content.Context context = org.robolectric.RuntimeEnvironment.getApplication();
+        List<?> values = List.of(new Item("report"), new Item("save"), new Item("copy"));
+        assertEquals(0f, ShareModelFilter.initialRatio(share, context), 0f);
+        Settings.SHARE_VISIBLE_ACTIONS.save(2);
+        Settings.LONG_PRESS_VISIBLE_ACTIONS.save(3);
+        assertEquals(2, ShareModelFilter.visibleActions(share));
+        assertEquals(3, ShareModelFilter.visibleActions(press));
+        assertSame(values, ShareModelFilter.menuActions(share, values));
+        float part = ShareModelFilter.initialRatio(press, context);
+        assertTrue(part > 0 && part < 1);
+        Settings.SHARE_FULL_HEIGHT.save(true);
+        assertEquals(1f, ShareModelFilter.initialRatio(share, context), 0f);
+        assertEquals(part, ShareModelFilter.initialRatio(press, context), 0f);
+        Settings.LONG_PRESS_FULL_HEIGHT.save(true);
+        assertEquals(1f, ShareModelFilter.initialRatio(press, context), 0f);
+        assertEquals(0, ShareModelFilter.visibleActions(press));
+        share.itemType = "live";
+        assertEquals(0f, ShareModelFilter.initialRatio(share, context), 0f);
+        assertEquals(0, ShareModelFilter.visibleActions(share));
+    }
+
     // Every case here writes a Setting. Run this class first in a sandbox and all three
     // failed, because Setting's static initialiser needs a context and only @After set one.
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
     @After public void reset() {
+        Settings.SHARE_ACTION_LAYOUT.resetToDefault();
+        Settings.LONG_PRESS_ACTION_LAYOUT.resetToDefault();
+        Settings.SHARE_FULL_HEIGHT.resetToDefault();
+        Settings.LONG_PRESS_FULL_HEIGHT.resetToDefault();
+        Settings.SHARE_VISIBLE_ACTIONS.resetToDefault();
+        Settings.LONG_PRESS_VISIBLE_ACTIONS.resetToDefault();
         Settings.SHARE_HIDDEN_ITEMS.save("");
         Settings.HIDE_SHARE_CHANNELS.save(false);
         Settings.KEEP_SHARE_REPOST.save(false);

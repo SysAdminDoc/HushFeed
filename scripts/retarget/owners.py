@@ -1,14 +1,23 @@
-"""owners.py <repo> <out> : every LX/LY class a tracked code file names (Lx/y; or dotted X.name), for Propagate's member rows."""
+"""owners.py <repo> <out> : every class whose members the tracked code names by an R8 name, for Propagate's member rows.
+
+That is every LX/LY class a tracked code file names (Lx/y; or dotted X.name), and every other class the
+code calls an obfuscated-looking member on (Lkotlin/jvm/internal/Intrinsics;->LJI(, InputFieldVM;->F72(),
+since R8 renames members of classes that keep their own names too."""
 import pathlib
 import re
 import subprocess
 import sys
 
+from build_history import TOKEN
+
 repo, out = pathlib.Path(sys.argv[1]), pathlib.Path(sys.argv[2])
 EXT = (".kt", ".kts", ".java", ".json", ".txt", ".py", ".ps1", ".md", ".smali", ".xml")
 SKIP_PREFIX = ("l10n/", "CHANGELOG", "concepts/assets/", "audit/results/")
-TOKEN = re.compile(r"L([XY])/([A-Za-z0-9_$]+);|(?<![\w.$/])([XY])\.([0-9A-Za-z_$]{2,})(?![\w$])")
-files = subprocess.run(["git", "-C", str(repo), "ls-files"], capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
+# A named class, then an R8 member name: LIZ, LJJIJLIJ, or one to three characters (F72, xd2, Ti).
+NAMED_OWNER = re.compile(r"(?<![\w/$])(L[a-z][A-Za-z0-9_$]*/[A-Za-z0-9_$/]+;)->(?:L[IJLZF]{1,19}|[A-Za-z][A-Za-z0-9]{0,2})[(:]")
+# The class constant and the member literal can be on separate lines.
+APP_OWNER = re.compile(r'"(Lcom/(?:ss/android|bytedance)/[A-Za-z0-9_$/]+;)"')
+files = subprocess.run(["git", "-C", str(repo), "ls-files"], check=True, capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
 names = set()
 for rel in files:
     if not rel.endswith(EXT) or rel.startswith(SKIP_PREFIX):
@@ -19,5 +28,8 @@ for rel in files:
         continue
     for m in TOKEN.finditer(text):
         names.add(f"L{m.group(1)}/{m.group(2)};" if m.group(1) else f"L{m.group(3)}/{m.group(4)};")
+    names.update(m.group(1) for m in NAMED_OWNER.finditer(text))
+    if rel.endswith((".kt", ".java")):
+        names.update(APP_OWNER.findall(text))
 out.write_text("\n".join(sorted(names)) + "\n", encoding="utf-8", newline="\n")
 print(f"{len(names)} owners -> {out}")

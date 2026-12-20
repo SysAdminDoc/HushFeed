@@ -2,6 +2,7 @@ package app.morphe.patches.shared.compat
 
 import app.morphe.Fixtures
 import app.morphe.patches.tiktok.misc.diagnostics.TARGET_BUILD_ANCHORS
+import app.morphe.patches.tiktok.misc.diagnostics.checkTargetBuild
 import app.morphe.patches.tiktok.misc.diagnostics.missingTargetAnchors
 import app.morphe.patches.tiktok.misc.diagnostics.targetBuildAnchors
 import app.morphe.patches.tiktok.misc.extension.LITE_APPLICATION_CLASS
@@ -227,9 +228,14 @@ class TikTokLiteFixtureTest {
     }
 
     @Test
-    fun `Lite skips the target build guard, whose TikTok anchors it never has`() {
+    fun `Lite passes the target build guard on its own anchors, never TikTok's`() {
+        // TikTok's anchors mean nothing in Lite's separate compile.
         assertEquals(TARGET_BUILD_ANCHORS, missingTargetAnchors({ classes[it] }))
-        assertEquals(emptyList<String>(), targetBuildAnchors(AppCompatibilities.TIKTOK_LITE_PACKAGE))
+        val lite = targetBuildAnchors(AppCompatibilities.TIKTOK_LITE_PACKAGE)
+        // Every method the Lite patches call by its obfuscated name is one, and Lite 47.8.2 has them all.
+        assertEquals(LITE_OPENED_LIST_BUILDERS.size, lite.size)
+        assertEquals(emptyList<String>(), missingTargetAnchors(lite) { classes[it] })
+        checkTargetBuild(AppCompatibilities.tiktokLite().targets.single().version, lite) { classes[it] }
         assertEquals(TARGET_BUILD_ANCHORS, targetBuildAnchors(AppCompatibilities.TIKTOK_PACKAGE))
     }
 }

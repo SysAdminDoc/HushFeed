@@ -286,6 +286,84 @@ public class AlsoFilterTest {
         public String getDesc() { return caption; }
     }
 
+    public static final class FeedbackPost extends Aweme {
+        public final Object addedSoundMusicInfo = new Object() {
+            public String getMid() { return "7200001"; }
+        };
+        @Override public String getAid() { return "8001"; }
+        public Person getAuthor() { return new Person(); }
+        public Song getMusic() { return new Song(); }
+        @Override public String getDesc() { return "#First #second #THIRD #fourth #fifth"; }
+    }
+
+    private static org.json.JSONObject selection(String reasons, String tags) throws Exception {
+        return new org.json.JSONObject().put("group_id", "8001").put("author_id", "7001")
+                .put("reason_id", reasons).put("hashtag_name", tags).put("status", 1);
+    }
+
+    private static FeedbackPost openFeedback() {
+        SettingsStatus.notInterestedEnabled = true;
+        SettingsStatus.feedFilterEnabled = true;
+        Settings.NOT_INTERESTED_ALSO_FILTER.save(true);
+        FeedbackPost post = new FeedbackPost();
+        AlsoFilter.feedbackPost(post);
+        return post;
+    }
+
+    @Test public void submitAddsTheSelectedCreatorTrackAndTagsExactlyOnce() throws Exception {
+        FeedbackPost post = openFeedback();
+        Settings.BLOCKED_CAPTION_WORDS.save("before");
+        org.json.JSONObject params = selection("1,2,4,5", "#second,FOURTH,second,fifth");
+        AlsoFilter.feedback("dislike_reason_submit", params);
+        idle();
+        assertEquals("@cat.daily", Settings.BLOCKED_CREATORS.get());
+        assertEquals("7200001", Settings.BLOCKED_SOUND_IDS.get());
+        assertTrue(new app.morphe.extension.tiktok.feedfilter.SoundFilter().getFiltered(post));
+        assertEquals("before, #second, #fourth, #fifth", Settings.BLOCKED_CAPTION_WORDS.get());
+        AlsoFilter.feedbackPost(post);
+        AlsoFilter.feedback("dislike_reason_submit", params);
+        idle();
+        assertEquals("before, #second, #fourth, #fifth", Settings.BLOCKED_CAPTION_WORDS.get());
+        assertEquals("@cat.daily", Settings.BLOCKED_CREATORS.get());
+        assertEquals("7200001", Settings.BLOCKED_SOUND_IDS.get());
+    }
+
+    @Test public void aTagOnlySubmitIgnoresUnselectedIdentifiersAndUnrelatedWords() throws Exception {
+        FeedbackPost post = openFeedback();
+        AlsoFilter.feedback("dislike_reason_submit", selection("4,5", "first,notOnThisPost,*,+cats"));
+        idle();
+        assertEquals("#First", Settings.BLOCKED_CAPTION_WORDS.get());
+        assertEquals("", Settings.BLOCKED_CREATORS.get());
+        assertEquals("", Settings.BLOCKED_SOUND_IDS.get());
+        assertFalse(new app.morphe.extension.tiktok.feedfilter.SoundFilter().getFiltered(post));
+    }
+
+    @Test public void theSameSheetCanStayOpenThroughALongPause() throws Exception {
+        FeedbackPost post = openFeedback();
+        Shadows.shadowOf(android.os.Looper.getMainLooper()).idleFor(Duration.ofMinutes(6));
+        AlsoFilter.feedback("dislike_reason_submit", selection("2", ""));
+        idle();
+        assertEquals("", Settings.BLOCKED_CREATORS.get());
+        assertEquals("7200001", Settings.BLOCKED_SOUND_IDS.get());
+        assertTrue(new app.morphe.extension.tiktok.feedfilter.SoundFilter().getFiltered(post));
+    }
+
+    @Test public void wrongPostCancellationAndDisabledFilteringNeverWriteRules() throws Exception {
+        FeedbackPost post = openFeedback();
+        org.json.JSONObject chosen = selection("1,2,4", "first");
+        AlsoFilter.feedback("dislike_reason_panel_show", chosen);
+        AlsoFilter.feedback("dislike_reason_submit", selection("1,2,4", "first").put("group_id", "8002"));
+        AlsoFilter.feedback("dislike_reason_submit", selection("1,2,4", "first").put("author_id", "7002"));
+        AlsoFilter.feedback("dislike_reason_submit", selection("3,5", "first"));
+        AlsoFilter.feedbackPost(post);
+        Settings.NOT_INTERESTED_ALSO_FILTER.save(false);
+        AlsoFilter.feedback("dislike_reason_submit", chosen);
+        idle();
+        assertEquals("", Settings.BLOCKED_CAPTION_WORDS.get());
+        assertEquals("", Settings.BLOCKED_CREATORS.get());
+        assertEquals("", Settings.BLOCKED_SOUND_IDS.get());
+    }
+
     private static List<String> items(AlertDialog dialog) {
         ListAdapter list = dialog.getListView().getAdapter();
         List<String> out = new ArrayList<>();

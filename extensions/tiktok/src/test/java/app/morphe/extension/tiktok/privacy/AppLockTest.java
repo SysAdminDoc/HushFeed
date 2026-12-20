@@ -189,6 +189,83 @@ public class AppLockTest {
         }
     }
 
+    /**
+     * The window manager adds and removes windows under its own lock, on whatever thread opens or
+     * closes one. The lock copied that list and put its own in its place without taking that
+     * lock, so a window opened or closed on another thread in between went missing from it.
+     */
+    @Test public void theWindowListIsSwappedOnlyWhileTheWindowManagerLetsGoOfIt() throws Exception {
+        Object global = ReflectionHelpers.callStaticMethod(
+                Class.forName("android.view.WindowManagerGlobal"), "getInstance");
+        // Unwatched, the way a fresh process has it.
+        ArrayList<View> plain = new ArrayList<>(ReflectionHelpers.<List<View>>getField(global, "mViews"));
+        ReflectionHelpers.setField(global, "mViews", plain);
+        Object windowLock = ReflectionHelpers.getField(global, "mLock");
+        Thread main = Thread.currentThread();
+        java.util.concurrent.CountDownLatch held = new java.util.concurrent.CountDownLatch(1);
+        boolean[] swappedUnderTheLock = {false};
+        boolean[] lockWaitedFor = {false};
+        Thread other = new Thread(() -> {
+            synchronized (windowLock) {
+                held.countDown();
+                long until = System.nanoTime() + 10_000_000_000L;
+                while (System.nanoTime() < until) {
+                    if (ReflectionHelpers.getField(global, "mViews") != plain) {
+                        swappedUnderTheLock[0] = true;
+                        return;
+                    }
+                    if (main.getState() == Thread.State.BLOCKED && waitsInWatchWindows(main)) {
+                        lockWaitedFor[0] = true;
+                        return;
+                    }
+                    try {
+                        Thread.sleep(5);
+                    } catch (InterruptedException stopped) {
+                        return;
+                    }
+                }
+            }
+        });
+        other.start();
+        held.await();
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).create().start()) {
+            other.join();
+            assertFalse("the list was swapped while another thread held the window manager's lock",
+                    swappedUnderTheLock[0]);
+            assertTrue("the lock never waited for the window manager's lock", lockWaitedFor[0]);
+            assertTrue(AppLock.isLocked());
+            assertTrue("the list wasn't watched once the lock was free",
+                    ReflectionHelpers.getField(global, "mViews") != plain);
+        }
+    }
+
+    private static boolean waitsInWatchWindows(Thread thread) {
+        for (StackTraceElement frame : thread.getStackTrace()) {
+            if (frame.getMethodName().equals("watchWindows")) return true;
+        }
+        return false;
+    }
+
+    @Test public void anUnreadableWindowLockLeavesTheSystemListInPlaceAndStillFindsDialogs() throws Exception {
+        Object global = ReflectionHelpers.callStaticMethod(
+                Class.forName("android.view.WindowManagerGlobal"), "getInstance");
+        ArrayList<View> plain = new ArrayList<>(ReflectionHelpers.<List<View>>getField(global, "mViews"));
+        ReflectionHelpers.setField(global, "mViews", plain);
+        ReflectionHelpers.setStaticField(AppLock.class, "windowLockUnreadable", true);
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            assertTrue(AppLock.isLocked());
+            assertTrue("the list was replaced without its lock", ReflectionHelpers.getField(global, "mViews") == plain);
+            Dialog dialog = new Dialog(screen.get());
+            dialog.show();
+            // The dialog takes focus even if the host has no layout pending.
+            coverOf(screen.get()).onWindowFocusChanged(false);
+            assertEquals(View.GONE, dialog.getWindow().getDecorView().getVisibility());
+            AppLock.succeeded();
+            assertEquals(View.VISIBLE, dialog.getWindow().getDecorView().getVisibility());
+            dialog.dismiss();
+        }
+    }
+
     /** Where the window list can't be watched, the lock still finds a dialog on its next pass. */
     @Test public void withTheWindowListUnwatchedADialogIsStillFoundOnTheNextPass() {
         AppLock.unwatchedForTests = true;
@@ -617,6 +694,121 @@ public class AppLockTest {
             assertNull("confirming the screen lock left the cover up", coverOf(activity));
             assertNull("the request stayed behind after its answer",
                     activity.getFragmentManager().findFragmentByTag(AppLock.CREDENTIAL_TAG));
+        }
+    }
+
+    /**
+     * A confirm screen that won't open on a phone that has a screen lock is no reason to let
+     * anyone in. It used to be: every failure to start it took the cover down.
+     */
+    @Config(sdk = 27)
+    @Test public void aConfirmScreenThatWontOpenKeepsTikTokCoveredAndUnlockAsksAgain() {
+        AppLock.askerForTests = null;
+        Shadows.shadowOf(application).checkActivities(true);
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNotNull("a confirm screen that wouldn't open let the reader in", coverOf(activity));
+            assertTrue(AppLock.isLocked());
+            assertEquals(L10n.t("Screen lock didn't open. Tap Unlock to try again."),
+                    ShadowToast.getTextOfLatestToast());
+            assertNull("the failed request stayed behind",
+                    activity.getFragmentManager().findFragmentByTag(AppLock.CREDENTIAL_TAG));
+
+            Shadows.shadowOf(application).checkActivities(false);
+            assertTrue(unlockOf(coverOf(activity)).performClick());
+            idle();
+            Fragment again = activity.getFragmentManager().findFragmentByTag(AppLock.CREDENTIAL_TAG);
+            assertNotNull("Unlock did not ask again", again);
+            again.onActivityResult(AppLock.CredentialRequest.REQUEST, Activity.RESULT_OK, null);
+            idle();
+            assertNull("confirming the screen lock left the cover up", coverOf(activity));
+        } finally {
+            Shadows.shadowOf(application).checkActivities(false);
+        }
+    }
+
+    /**
+     * Home from a video or LIVE that carries on in a small window pauses TikTok's screen but
+     * never stops it, so the return to the whole app is checked against the delay at its resume.
+     */
+    @Test public void aReturnFromThePictureInPictureWindowPastTheDelayLocksAgain() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            AppLock.succeeded();
+            asked.clear();
+
+            activity.enterPictureInPictureMode();
+            screen.pause();
+            idleFor(Duration.ofMinutes(4).toMillis());
+            leavePictureInPicture(activity);
+            screen.resume();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNull("a return inside five minutes was covered", coverOf(activity));
+            assertTrue("a return inside five minutes was asked", asked.isEmpty());
+
+            activity.enterPictureInPictureMode();
+            screen.pause();
+            idleFor(Duration.ofMinutes(5).toMillis() + 1_000);
+            leavePictureInPicture(activity);
+            screen.resume();
+            assertNotNull("a return from the small window past five minutes was not covered",
+                    coverOf(activity));
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertEquals(List.of(activity), asked);
+        }
+    }
+
+    /** Split screen keeps TikTok on the screen, so working in the other half isn't leaving it. */
+    @Test public void splitScreenIsNotLeaving() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            AppLock.succeeded();
+            asked.clear();
+
+            Shadows.shadowOf(activity).setInMultiWindowMode(true);
+            screen.pause();
+            idleFor(Duration.ofMinutes(10).toMillis());
+            screen.resume();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            assertNull(coverOf(activity));
+            assertTrue(asked.isEmpty());
+        }
+    }
+
+    private static void leavePictureInPicture(Activity activity) {
+        ReflectionHelpers.setField(Shadows.shadowOf(activity), "isInPictureInPictureMode", false);
+    }
+
+    @Test public void aMissingKeyguardServiceIsNotAnUnlockedPhone() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            android.content.Context unknown = new android.content.ContextWrapper(screen.get()) {
+                @Override public Object getSystemService(String name) {
+                    if (KEYGUARD_SERVICE.equals(name)) return null;
+                    return super.getSystemService(name);
+                }
+            };
+            ReflectionHelpers.callStaticMethod(AppLock.class, "couldNotAsk",
+                    ReflectionHelpers.ClassParameter.from(Context.class, unknown));
+            assertTrue(AppLock.isLocked());
+            assertNotNull(coverOf(screen.get()));
+        }
+    }
+
+    @Test public void aPipEntryAfterPauseAlsoCountsTowardTheDelay() {
+        try (ActivityController<Screen> screen = Robolectric.buildActivity(Screen.class).setup()) {
+            Activity activity = screen.get();
+            idleFor(AppLock.ASK_DELAY_MS + 50);
+            AppLock.succeeded();
+            screen.pause();
+            activity.enterPictureInPictureMode();
+            app.morphe.extension.tiktok.playback.PictureInPicture.onModeChanged(activity, true);
+            idleFor(Duration.ofMinutes(5).toMillis() + 1_000);
+            leavePictureInPicture(activity);
+            screen.resume();
+            assertNotNull(coverOf(activity));
         }
     }
 

@@ -8,6 +8,7 @@ import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.numberOfParameterRegisters
+import java.util.concurrent.atomic.AtomicInteger
 
 /** How much of the frame an argument takes, and how it has to be copied. */
 internal enum class Width(val move: String, val registers: Int) {
@@ -155,8 +156,31 @@ internal fun MutableMethod.requireLocals(patch: String, count: Int) {
     }
 }
 
+/** A consecutive run of parameter words needs no scratch even above v15. */
+internal fun MutableMethod.parameterInvoke(opcode: String, first: Int, last: Int): String {
+    val frame = implementation ?: throw PatchException("$definingClass->$name has no implementation")
+    val parameters = numberOfParameterRegisters
+    val locals = frame.registerCount - parameters
+    if (frame.registerCount !in 0..65535 || locals < 0 || first !in 0..last || last >= parameters || last - first >= 255) {
+        throw PatchException("$definingClass->$name: p$first .. p$last cannot be passed from $parameters parameter words")
+    }
+    return if (locals + last <= HIGHEST_35C_REGISTER && last - first < 5) {
+        "$opcode {${(first..last).joinToString(", ") { "p$it" }}}"
+    } else {
+        "$opcode/range {p$first .. p$last}"
+    }
+}
+
+/** An instance-field access names its registers in four bits. */
+internal fun MutableMethod.requireLowRegisters(patch: String) {
+    val body = implementation ?: throw PatchException("$patch: $definingClass->$name has no implementation")
+    if (body.registerCount > 16) {
+        throw PatchException("$patch: $definingClass->$name has ${body.registerCount} registers, expected at most 16")
+    }
+}
+
 /** Labels for the guard below, unique across one patching run so two guards in one method cannot clash. */
-private var guardLabels = 0
+private val guardLabels = AtomicInteger()
 
 /**
  * Puts a question in front of the method. [call] is an invoke that answers `Z`; when it answers
@@ -167,7 +191,7 @@ private var guardLabels = 0
  */
 internal fun MutableMethod.guardAtEntry(patch: String, call: String, returnSmali: String) {
     requireLocals(patch, 1)
-    val through = "morphe_guard_through_${guardLabels++}"
+    val through = "morphe_guard_through_${guardLabels.getAndIncrement()}"
     addInstructionsWithLabels(
         0,
         """

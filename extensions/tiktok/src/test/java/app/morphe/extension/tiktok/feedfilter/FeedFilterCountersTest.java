@@ -25,6 +25,8 @@ import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /**
  * The per-route counters that let an ad report name the route that delivered the ad.
@@ -361,5 +363,28 @@ public class FeedFilterCountersTest {
         assertFalse("a cached ad is still refused", FeedItemsFilter.shouldKeepPlayLagCache(video(true)));
         assertEquals("a cached retry isn't a new removal", 0, FeedFilterCounters.sessionRemoved());
         FeedFilterCounters.resetSessionForTests();
+    }
+
+    /**
+     * The filter probe's log line reads the list's count after the lock is let go. It was handed
+     * the shared record, so a second filter call on the same list, on another thread, changed the
+     * count and the earlier sample under a line that was already being written.
+     */
+    @Test public void aProbeLineKeepsTheCountItWasHandedWhenItsListIsSeenAgain() {
+        Object first = seenList(4242, "first");
+        Object second = seenList(4242, "second");
+        assertEquals(1, ReflectionHelpers.<Integer>getField(first, "seenCount").intValue());
+        assertEquals("none", ReflectionHelpers.getField(first, "previousBeforeSample"));
+        assertEquals(2, ReflectionHelpers.<Integer>getField(second, "seenCount").intValue());
+        assertEquals("first", ReflectionHelpers.getField(second, "previousBeforeSample"));
+    }
+
+    private static Object seenList(int listId, String before) {
+        return ReflectionHelpers.callStaticMethod(FeedItemsFilter.class, "updateSeenList",
+                ClassParameter.from(int.class, listId),
+                ClassParameter.from(String.class, before),
+                ClassParameter.from(String.class, before + " kept"),
+                ClassParameter.from(int.class, 3),
+                ClassParameter.from(int.class, 2));
     }
 }

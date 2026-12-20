@@ -4,7 +4,7 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
-import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
@@ -15,16 +15,25 @@ import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.util.addInstruction
+import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.getReference
 import app.morphe.util.releaseResourceTable
+import app.morphe.util.RegisterLiveness
+import com.android.tools.smali.dexlib2.AccessFlags
+import com.android.tools.smali.dexlib2.util.MethodUtil
 import com.android.tools.smali.dexlib2.Opcode
-import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.w3c.dom.Element
 
 private const val AUTO_STREAK = "Lapp/morphe/extension/tiktok/inbox/AutoStreak;"
@@ -108,121 +117,208 @@ internal fun readyLookupIn(method: Method): Result<ReadyLookup> {
     return Result.success(ReadyLookup(core, business, chat, sender))
 }
 
-internal const val ACTION_BAR_LIGHT_INTERACTION =
-    "Lcom/ss/android/ugc/aweme/im/actionbar/common/viewmodel/SocialActionBarLightInteractionViewModel;"
 internal const val LIGHT_INTERACTION_SERVICE =
     "Lcom/ss/android/ugc/aweme/im/lightinteract/api/platform/service/ILightInteractionPlatformService;"
 
 /**
- * A chat's action bar button press. The streak button sends its spark from here (#626), naming it
- * spark_v1 when the button's config names nothing better. The class kept its name.
+ * The chat's own spark send (#626): the streak quick action in a chat, which takes TikTok's
+ * SPARK_V1 light interaction and hands it, with the spark tracking, to the light interaction
+ * service's message send. The action bar press that names spark_v1 only notes the tap for the
+ * bar and sends nothing. TikTok keeps more than one such quick action. They make the same send.
  */
-internal object SparkButtonClickFingerprint : Fingerprint(
-    definingClass = ACTION_BAR_LIGHT_INTERACTION,
+internal object ChatSparkSendFingerprint : Fingerprint(
     returnType = "V",
-    strings = listOf("spark_v1"),
+    strings = listOf("message_from", "spark"),
+    custom = { method, _ -> lightInteractionSendIn(method).isSuccess },
 )
 
 /**
- * The calls the button makes to send a light interaction: the service it sends on, the clock
- * that says whether to stamp it with the phone's time or the server's, the two kinds it names
- * (a chat, and a press of its action bar) and the send itself.
+ * The calls the chat's spark makes: the static that hands over TikTok's light interaction
+ * service, and the service's message send. The send takes the name, the chat, the person, the
+ * message's extras, the tracking, five things the chat leaves empty, a send listener and one more
+ * empty one.
  */
 internal class LightInteractionSend(
     val service: MethodReference,
-    val spi: MethodReference,
-    val clock: MethodReference,
-    val serverClock: MethodReference,
-    val serverTime: MethodReference,
-    val kind: FieldReference,
-    val action: FieldReference,
     val send: MethodReference,
-)
+) {
+    /** The send listener's type, which TikTok calls as the send goes, or fails. */
+    val listener: String get() = send.parameterTypes[9].toString()
+}
 
-/** The send in the button's press, or a message saying which part is missing. */
-internal fun lightInteractionSendIn(click: Method, classOf: (String) -> ClassDef?): Result<LightInteractionSend> {
+/** The spark send in a chat's quick action, or a message saying which part is missing. */
+internal fun lightInteractionSendIn(method: Method): Result<LightInteractionSend> {
     fun missing(what: String) = Result.failure<LightInteractionSend>(IllegalStateException(what))
-    val instructions = click.implementation?.instructions?.toList() ?: return missing("the press has no body")
-    fun calls(vararg opcodes: Opcode) =
-        instructions.filter { it.opcode in opcodes }.mapNotNull { it.getReference<MethodReference>() }
-    val interfaceCalls = calls(Opcode.INVOKE_INTERFACE, Opcode.INVOKE_INTERFACE_RANGE)
-    val staticCalls = calls(Opcode.INVOKE_STATIC, Opcode.INVOKE_STATIC_RANGE)
-    val sends = interfaceCalls.filter { call ->
-        val parameters = call.parameterTypes.map { it.toString() }
-        call.returnType == "V" && parameters.size == 5 && parameters[0] == "Ljava/lang/String;" &&
-            parameters[3] == "Ljava/lang/String;" && parameters[4] == "J"
-    }.distinctBy { it.toString() }
-    if (sends.size != 1) return missing("${sends.size} light interaction sends")
-    val send = sends.single()
-    val reads = instructions.filter { it.opcode == Opcode.SGET_OBJECT }.mapNotNull { it.getReference<FieldReference>() }
-    val kind = reads.firstOrNull { it.name == "CONVERSATION" && it.type == send.parameterTypes[1].toString() }
-        ?: return missing("no CONVERSATION kind")
-    val action = reads.firstOrNull { it.name == "ACTION_BAR_CLICK" && it.type == send.parameterTypes[2].toString() }
-        ?: return missing("no ACTION_BAR_CLICK kind")
-    val spi = staticCalls.firstOrNull {
-        it.name == "pluggableSpiForReal" && it.parameterTypes.map(CharSequence::toString) == listOf("Ljava/lang/Class;")
-    } ?: return missing("no pluggableSpiForReal")
-    val clock = interfaceCalls.firstOrNull { it.name == "useLocalTime" && it.returnType == "Z" && it.parameterTypes.isEmpty() }
-        ?: return missing("no useLocalTime")
-    val serverTime = interfaceCalls.firstOrNull { it.name == "getServerTime" && it.returnType == "I" && it.parameterTypes.isEmpty() }
-        ?: return missing("no getServerTime")
-    val serverClock = staticCalls.firstOrNull { it.parameterTypes.isEmpty() && it.returnType == serverTime.definingClass }
-        ?: return missing("nothing hands over the server clock")
-    // The press asks its own getter for the service, which asks the service's companion.
-    val getter = calls(Opcode.INVOKE_VIRTUAL).firstOrNull {
-        it.definingClass == click.definingClass && it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE
-    } ?: return missing("no service getter")
-    val service = classOf(getter.definingClass)?.methods
-        ?.firstOrNull { it.name == getter.name && it.parameterTypes.isEmpty() && it.returnType == getter.returnType }
-        ?.implementation?.instructions
-        ?.filter { it.opcode == Opcode.INVOKE_STATIC }
-        ?.mapNotNull { it.getReference<MethodReference>() }
-        ?.firstOrNull { it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE }
-        ?: return missing("the service getter asks nothing for the service")
-    return Result.success(LightInteractionSend(service, spi, clock, serverClock, serverTime, kind, action, send))
+    val instructions = method.implementation?.instructions?.toList() ?: return missing("the send has no body")
+    if (instructions.none { it.opcode == Opcode.SGET_OBJECT && it.getReference<FieldReference>()?.name == "SPARK_V1" }) {
+        return missing("no SPARK_V1 read")
+    }
+    val sends = instructions
+        .filter { it.opcode == Opcode.INVOKE_INTERFACE || it.opcode == Opcode.INVOKE_INTERFACE_RANGE }
+        .mapNotNull { it.getReference<MethodReference>() }
+        .filter { call ->
+            val parameters = call.parameterTypes.map { it.toString() }
+            call.definingClass == LIGHT_INTERACTION_SERVICE && call.returnType == "V" && parameters.size == 11 &&
+                parameters.subList(0, 3).all { it == "Ljava/lang/String;" } &&
+                parameters[3] == "Ljava/util/Map;" && parameters[4] == "Ljava/util/Map;" &&
+                parameters[9].startsWith("L")
+        }.distinctBy { it.toString() }
+    if (sends.size != 1) return missing("${sends.size} light interaction message sends")
+    val service = instructions.filter { it.opcode == Opcode.INVOKE_STATIC }
+        .mapNotNull { it.getReference<MethodReference>() }
+        .firstOrNull { it.parameterTypes.isEmpty() && it.returnType == LIGHT_INTERACTION_SERVICE }
+        ?: return missing("nothing hands over the light interaction service")
+    return Result.success(LightInteractionSend(service, sends.single()))
 }
 
 /**
- * The button's send as the body of the extension's `sendLightInteraction` stub, a static
- * (Object, String, Object, Object, String, long) that answers whether it sent. The stub's
- * parameters sit in the order the send takes them, so the copy ends in one range call over them,
- * and before that they hold its working values. The stamp is in seconds, from the phone's clock
- * when the service says so and from TikTok's server clock otherwise, as the button does.
+ * The chat's spark send as the body of the extension's `sendLightInteraction` stub, a static
+ * (Object, String, String, String, Map, Map, Object x6) that answers whether it sent. After the
+ * service the stub's parameters sit in the order the send takes them, so the copy ends in one
+ * range call over them. The five the chat leaves empty, and the last, are cleared to null so each
+ * passes as the type the send names, and the listener is cast to TikTok's.
  */
 internal fun LightInteractionSend.bridge() = """
     invoke-static {}, $service
     move-result-object p0
     if-eqz p0, :no_service
-    const-class p2, $LIGHT_INTERACTION_SERVICE
-    invoke-static {p2}, $spi
-    move-result-object p2
-    if-eqz p2, :server_time
-    check-cast p2, ${clock.definingClass}
-    invoke-interface {p2}, $clock
-    move-result p2
-    if-eqz p2, :server_time
-    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
-    move-result-wide p5
-    const-wide/16 p2, 0x3e8
-    div-long/2addr p5, p2
-    goto :send
-    :server_time
-    invoke-static {}, $serverClock
-    move-result-object p2
-    invoke-interface {p2}, $serverTime
-    move-result p2
-    int-to-long p5, p2
-    :send
-    check-cast p0, ${send.definingClass}
-    sget-object p2, $kind
-    sget-object p3, $action
-    invoke-interface/range {p0 .. p6}, $send
+    const/16 p6, 0x0
+    const/16 p7, 0x0
+    const/16 p8, 0x0
+    const/16 p9, 0x0
+    const/16 p11, 0x0
+    check-cast p10, $listener
+    invoke-interface/range {p0 .. p11}, $send
     const/4 p0, 0x1
     return p0
     :no_service
     const/4 p0, 0x0
     return p0
 """
+
+/**
+ * Where the quick reply's send ends (#626): the call to the chat sender and the register the
+ * result lands in, the comparison with the suspended marker right after, and the register that
+ * holds the chat id. A send that suspended comes back at the top of the method, where the chat id
+ * is read back and the result goes through a throw-on-failure check: that check and its
+ * registers too.
+ */
+internal class QuickReplyAnswer(
+    val sendIndex: Int,
+    val result: Int,
+    val suspended: Int,
+    val scratch: Int,
+    val resumeIndex: Int,
+    val resumedResult: Int,
+    val resumedScratch: Int,
+)
+
+/** The quick reply's send end, or a message saying which part is missing. */
+internal fun quickReplyAnswerIn(method: Method, lookup: ReadyLookup): Result<QuickReplyAnswer> {
+    fun missing(what: String) = Result.failure<QuickReplyAnswer>(IllegalStateException(what))
+    val instructions = method.implementation?.instructions?.toList() ?: return missing("the send has no body")
+    val sends = instructions.withIndex().filter { (_, instruction) ->
+        (instruction.opcode == Opcode.INVOKE_INTERFACE || instruction.opcode == Opcode.INVOKE_INTERFACE_RANGE) &&
+            instruction.getReference<MethodReference>()?.let {
+                it.definingClass == lookup.sender.returnType && it.returnType == "Ljava/lang/Object;"
+            } == true
+    }
+    if (sends.size != 1) return missing("${sends.size} suspending sends on the chat sender")
+    val sendIndex = sends.single().index
+    val moved = instructions.getOrNull(sendIndex + 1)
+    if (moved?.opcode != Opcode.MOVE_RESULT_OBJECT) return missing("the send's result isn't kept")
+    val result = (moved as OneRegisterInstruction).registerA
+    val compare = instructions.getOrNull(sendIndex + 2) as? TwoRegisterInstruction
+    if (compare == null || instructions[sendIndex + 2].opcode != Opcode.IF_NE || compare.registerA != result) {
+        return missing("the send's result isn't compared with the suspended marker")
+    }
+    val savedIndex = (sendIndex - 1 downTo maxOf(0, sendIndex - 8)).firstOrNull {
+        instructions[it].opcode == Opcode.IPUT_OBJECT &&
+            instructions[it].getReference<FieldReference>()?.type == "Ljava/lang/Object;"
+    } ?: return missing("the chat id isn't kept across the send")
+    val saved = instructions[savedIndex]
+    val field = saved.getReference<FieldReference>()!!
+    val kept = (saved as TwoRegisterInstruction).registerA
+    // The chat id's register still holds it after the send, so nothing between may write it.
+    val overwritten = instructions.subList(savedIndex + 1, sendIndex + 2).any {
+        it is OneRegisterInstruction && (
+            it.opcode.setsRegister() && it.registerA == kept ||
+                it.opcode.setsWideRegister() && it.registerA + 1 == kept
+            )
+    }
+    if (overwritten || kept == result) return missing("the chat id's register is reused before the send ends")
+    val reads = instructions.withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.IGET_OBJECT && instruction.getReference<FieldReference>()?.let {
+            it.definingClass == field.definingClass && it.name == field.name
+        } == true
+    }
+    if (reads.size != 1) return missing("${reads.size} reads of the kept chat id")
+    val readIndex = reads.single().index
+    val resumedConversation = (reads.single().value as TwoRegisterInstruction).registerA
+    val cast = instructions.getOrNull(readIndex + 1)
+        ?: return missing("the method ends at the chat id's read")
+    if (cast.opcode != Opcode.CHECK_CAST || (cast as OneRegisterInstruction).registerA != resumedConversation ||
+        cast.getReference<TypeReference>()?.type != "Ljava/lang/String;"
+    ) return missing("the resumed chat id isn't read as text")
+    val check = instructions.getOrNull(readIndex + 2)
+        ?: return missing("the method ends at the chat id's cast")
+    val checked = check.getReference<MethodReference>()
+    if (check.opcode != Opcode.INVOKE_STATIC || checked == null ||
+        checked.parameterTypes.map(CharSequence::toString) != listOf("Ljava/lang/Object;") || checked.returnType != "V"
+    ) return missing("the resumed result isn't checked")
+    val resumedResult = (check as FiveRegisterInstruction).registerC
+    if (AccessFlags.STATIC.isSet(method.accessFlags)) return missing("no receiver instance")
+    val receiver = method.implementation!!.registerCount - MethodUtil.getParameterRegisterCount(method)
+    if (instructions.any {
+            it is OneRegisterInstruction && (it.opcode.setsRegister() && it.registerA == receiver ||
+                it.opcode.setsWideRegister() && it.registerA + 1 == receiver)
+        }) return missing("the receiver register is overwritten")
+    val live = RegisterLiveness.of(method)
+    fun scratchAt(index: Int): Int? {
+        val used = live.liveInto(index)
+        return (0 until minOf(16, receiver)).firstOrNull { it !in used }
+    }
+    val scratch = scratchAt(sendIndex + 2) ?: return missing("no scratch register after sending")
+    val resumedScratch = scratchAt(readIndex + 2) ?: return missing("no scratch register after resuming")
+    val registers = listOf(result, compare.registerB, resumedResult)
+    if (registers.any { it > 15 }) return missing("a register past v15: $registers")
+    return Result.success(
+        QuickReplyAnswer(sendIndex, result, compare.registerB, scratch, readIndex + 2, resumedResult, resumedScratch),
+    )
+}
+
+/** Hands the extension what the quick reply's send returned, as it returns and as it resumes. */
+internal fun QuickReplyAnswer.hookInto(method: MutableMethod) {
+    val answered = "$AUTO_STREAK->quickReplyAnswered(Ljava/lang/Object;Ljava/lang/Object;)V"
+    val atSend = {
+        method.addInstructionsWithLabels(
+            sendIndex + 2,
+            """
+                if-eq v$result, v$suspended, :morphe_streak_suspended
+                move-object/from16 v$scratch, p0
+                invoke-static {v$scratch, v$result}, $answered
+            """,
+            ExternalLabel("morphe_streak_suspended", method.getInstruction(sendIndex + 2)),
+        )
+    }
+    val atResume = {
+        method.addInstructions(
+            resumeIndex,
+            """
+                move-object/from16 v$resumedScratch, p0
+                invoke-static {v$resumedScratch, v$resumedResult}, $answered
+            """,
+        )
+    }
+    // The later spot first, so the earlier index still holds.
+    if (resumeIndex > sendIndex) {
+        atResume()
+        atSend()
+    } else {
+        atSend()
+        atResume()
+    }
+}
 
 private fun Element.child(tag: String, attributes: Map<String, String>): Element {
     val element = ownerDocument.createElement(tag)
@@ -318,15 +414,33 @@ val autoStreakPatch = bytecodePatch(
             """,
         )
 
-        // Send a spark instead (#626): the streak button's own send, copied into the stub. What
-        // the stub did before this is left behind as unreachable code.
-        val spark = lightInteractionSendIn(SparkButtonClickFingerprint.method) { classDefByOrNull(it) }.getOrElse {
-            throw PatchException("Keep a streak going: the chat's spark button changed, ${it.message}.")
+        // A streak message counts as sent only once TikTok's send says so (#626): the quick
+        // reply hands the extension what its send returned.
+        quickReplyAnswerIn(QuickReplySendFingerprint.method, lookup).getOrElse {
+            throw PatchException("Keep a streak going: the quick reply's send changed, ${it.message}.")
+        }.hookInto(QuickReplySendFingerprint.method)
+
+        // Send a spark instead (#626): the chat's own spark send, copied into the stub, with
+        // TikTok's send listener type for the extension to answer to. What the stubs did before
+        // this is left behind as unreachable code.
+        val spark = lightInteractionSendIn(ChatSparkSendFingerprint.method).getOrElse {
+            throw PatchException("Keep a streak going: the chat's spark changed, ${it.message}.")
         }
-        val sendStub = mutableClassDefBy(MESSENGER).methods.singleOrNull {
-            it.name == "sendLightInteraction" && it.returnType == "Z"
+        val messenger = mutableClassDefBy(MESSENGER)
+        val sendStub = messenger.methods.singleOrNull {
+            it.name == "sendLightInteraction" && it.returnType == "Z" && it.parameterTypes.size == 12
         } ?: throw PatchException("Keep a streak going: the extension has no sendLightInteraction to fill in.")
         sendStub.addInstructionsWithLabels(0, spark.bridge())
+        val listenerStub = messenger.methods.singleOrNull {
+            it.name == "sparkListenerType" && it.returnType == "Ljava/lang/Class;" && it.parameterTypes.isEmpty()
+        } ?: throw PatchException("Keep a streak going: the extension has no sparkListenerType to fill in.")
+        // Reuse the stub's Class return and its own verified destination.
+        val listenerBody = listenerStub.implementation?.instructions
+            ?: throw PatchException("Keep a streak going: missing spark listener body.")
+        val result = listenerBody.indices.singleOrNull { listenerBody[it].opcode == Opcode.RETURN_OBJECT }
+            ?: throw PatchException("Keep a streak going: expected a single listener return.")
+        val register = (listenerBody[result] as OneRegisterInstruction).registerA
+        listenerStub.addInstructionsAtControlFlowLabel(result, "const-class v$register, ${spark.listener}")
 
         // Opening TikTok puts back an alarm a reboot or a force stop cleared, and sends a
         // message the alarm missed.

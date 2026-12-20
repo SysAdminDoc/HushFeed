@@ -2,6 +2,7 @@ package app.morphe.extension.tiktok.featuregatelab;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
@@ -24,7 +25,7 @@ import org.robolectric.annotation.Config;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 28)
 public class PaidGatesTest {
-    /** Gates TikTok 48.2.3 registers that open or skip something it sells. */
+    /** Gates TikTok 48.3.2 registers that open or skip something it sells. */
     private static final String[] PAID = {
             "drama_is_drama_subscribing_local_override_enabled",
             "short_drama_skip_paywall_info_price",
@@ -69,6 +70,89 @@ public class PaidGatesTest {
                 assertFalse(preset.id + " holds paid gate " + key, PaidGates.isPaid(key));
             }
         }
+    }
+
+    /** Server keys glue words together and number them; the old split read these as free. */
+    @Test public void gluedAndNumberedPaidWordsAreKnownAndLookalikesAreNot() {
+        String[] paid = {
+                "vip2_entry_enabled", "live_vip3", "adfree_banner", "enable_subonly_video",
+                "paidcontent_entry", "fansclub_panel", "gifting_sound_feedback",
+                "pipo_ttpay_extra_config", "showPaywall2", "ecom_checkout_paypal_display_name",
+                "upgrade_to_premiumplan", "superfans_badge", "freetrial_popup",
+        };
+        for (String key : paid) assertTrue(key, PaidGates.isPaid(key));
+        String[] free = {
+                "payload_cache_size", "ec_pdp_lynx_unsubscribe_fix", "miniapp_preload",
+                "downloadfree_cache", "download_free_space", "thaiquota_fix",
+                "4130_app_init_preload_opt", FREE_KEY,
+        };
+        for (String key : free) assertFalse(key, PaidGates.isPaid(key));
+        // Digits still belong to the one word that needs them.
+        assertTrue(PaidGates.isPaid("m10n_entry"));
+    }
+
+    @Test public void aStructuredValueNamingAPaidFieldIsNeverApplied() throws Exception {
+        String free = "{\"count\":2}";
+        String paidTop = "{\"count\":2,\"isVip\":true}";
+        String paidNested = "{\"inner\":{\"level\":1,\"adFree\":true}}";
+
+        // Never offered in the field picker.
+        JSONArray fields = StructuredConfigController.actionableFields(PaidConfig.class.getName());
+        assertTrue(fields.toString(), fields.toString().contains("count"));
+        assertTrue(fields.toString(), fields.toString().contains("inner"));
+        assertFalse(fields.toString(), fields.toString().contains("isVip"));
+
+        // Never applied, at the top or one level down, and TikTok's value is left alone.
+        PaidConfig tikTok = new PaidConfig();
+        assertTrue(StructuredConfigController.apply(PaidConfig.class, null, tikTok, free).applied);
+        for (String[] refused : new String[][]{{paidTop, "isVip"}, {paidNested, "adFree"}}) {
+            StructuredConfigController.ApplyResult result =
+                    StructuredConfigController.apply(PaidConfig.class, null, tikTok, refused[0]);
+            assertFalse(refused[0], result.applied);
+            assertSame(tikTok, result.value);
+            assertEquals(FeatureGateFailure.Reason.UNSUPPORTED_FIELD, result.error.reason);
+            assertEquals(refused[1], result.error.detail);
+        }
+        assertFalse(tikTok.isVip);
+        assertFalse(tikTok.inner.adFree);
+
+        // A stored rule on a free gate (a backup from before this check) reaches the gate read
+        // and is refused there, with the reason the Lab shows.
+        FeatureGateLabStore.replaceSettings(List.of(
+                rule("free_config", "OBJECT", paidNested)), true, true);
+        assertSame(tikTok, FeatureGateLabRuntime.overrideAbObject(
+                "free_config", PaidConfig.class, tikTok));
+        FeatureGateFailure failure = FeatureGateLabRuntime.structuredFailure(
+                FeatureGateLabStore.MANAGER_ABMOCK, "free_config", "OBJECT");
+        assertEquals(FeatureGateFailure.Reason.UNSUPPORTED_FIELD, failure.reason);
+        assertFalse(FeatureGateLabRuntime.isTriggered(
+                FeatureGateLabStore.MANAGER_ABMOCK, "free_config", "OBJECT"));
+
+        // Refused on save and on a shared profile's import.
+        FeatureGateLabStore.resetAllLabData();
+        assertFalse(FeatureGateLabStore.saveRule("abmock", "free_config", "OBJECT", paidTop, true));
+        assertTrue(FeatureGateLabStore.rules().isEmpty());
+        assertTrue(FeatureGateLabStore.saveRule("abmock", "free_config", "OBJECT", free, true));
+        JSONObject profile = new JSONObject().put("schema", 1)
+                .put("tiktok_version", FeatureGateLabStore.targetVersion())
+                .put("rules", new JSONArray().put(backupRule("free_config", "OBJECT", paidNested)));
+        FeatureGateLabStore.ImportReview review = FeatureGateLabStore.reviewProfile(
+                profile.toString(), Collections.emptyMap());
+        assertTrue(review.accepted.isEmpty());
+        assertEquals(FeatureGateLabStore.ImportRejectionCode.UNSUPPORTED_BOUNDARY,
+                review.rejected.get(0).code);
+    }
+
+    /** A config object a harmless gate parses into, with paid switches at two depths. */
+    static final class PaidConfig {
+        Integer count = 1;
+        boolean isVip;
+        Inner inner = new Inner();
+    }
+
+    static final class Inner {
+        Integer level = 0;
+        boolean adFree;
     }
 
     @Test public void aPaidGateCantBeSaved() {

@@ -11,6 +11,8 @@ import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
+import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
+import app.morphe.patcher.util.proxy.mutableTypes.MutableField.Companion.toMutable
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.interaction.downloads.addShareActionToSnapshot
 import app.morphe.patches.tiktok.interaction.downloads.snapshotActionFields
@@ -26,6 +28,7 @@ import app.morphe.util.getReference
 import app.morphe.util.readOnly
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.immutable.ImmutableField
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
@@ -56,7 +59,7 @@ private const val TEXT = "Landroid/widget/TextView;"
 private const val TUX_ICON = "Lcom/bytedance/tux/icon/TuxIconView;"
 private const val RESOURCES = "Landroid/content/res/Resources;"
 private val CLICK_PARAMETERS = listOf(CONTEXT, BASE_PACKAGE)
-/** 48.2.3's action interface takes the package first. */
+/** 48.3.2's action interface takes the package first. */
 private val PACKAGE_FIRST_CLICK_PARAMETERS = listOf(BASE_PACKAGE, CONTEXT)
 
 private fun Method.clickParameters(): List<String>? = parameterTypes.map(CharSequence::toString)
@@ -64,7 +67,7 @@ private fun Method.clickParameters(): List<String>? = parameterTypes.map(CharSeq
 
 /**
  * The Report carrier's full constructor: (Aweme, panel, String, String, Activity, Fragment), and on
- * 48.2.3 a trailing boolean the story panel sets (Kotlin's default bridge passes false).
+ * 48.3.2 a trailing boolean the story panel sets (Kotlin's default bridge passes false).
  */
 internal fun Method.isReportActionConstructor(): Boolean {
     val parameters = parameterTypes.map(CharSequence::toString)
@@ -372,7 +375,7 @@ internal fun Method.withOwnedShareBody(action: ClassDef): MutableMethod {
     val constructor = action.methods.single { it.isReportActionConstructor() }
     check(AccessFlags.STATIC.isSet(accessFlags) && returnType == OBJECT &&
         parameterTypes.map(CharSequence::toString) == listOf(ACTIVITY, OBJECT)) { "$BLOCK: invalid native factory" }
-    // 48.2.3's trailing story panel flag goes in false, as TikTok's own default bridge passes it.
+    // 48.3.2's trailing story panel flag goes in false, as TikTok's own default bridge passes it.
     val last = constructor.parameterTypes.size
     return cloneMutable(additionalRegisters = last + 1).apply {
         addInstructions(
@@ -394,8 +397,21 @@ internal fun Method.withOwnedShareBody(action: ClassDef): MutableMethod {
     }
 }
 
+/** Keep the native save with its two replacements even when a binder copies the row. */
+internal fun MutableClass.keepOriginalDownload() {
+    val name = "hushfeedOriginalDownload"
+    check(fields.none { it.name == name })
+    val original = ImmutableField(
+        type, name, OBJECT, AccessFlags.PUBLIC.value or AccessFlags.TRANSIENT.value, null, null, null,
+    ).toMutable()
+    // The patcher caches its filtered field sets independently once read.
+    fields.add(original)
+    instanceFields.add(original)
+}
+
 internal fun hookOwnedShareActions() {
     val action = NativeReportActionFingerprint.classDef
+    mutableClassDefBy(action.type).keepOriginalDownload()
     val helperReference = action.reportLabelHelper()
     val helper = mutableClassDefBy(helperReference.definingClass).methods.single {
         it.name == helperReference.name && it.returnType == helperReference.returnType &&

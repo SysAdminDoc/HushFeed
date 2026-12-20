@@ -62,11 +62,22 @@ class DefaultSelectionPolicyTest {
         val root = File("src/main/kotlin").takeIf { it.isDirectory } ?: File("patches/src/main/kotlin")
         assertTrue("could not find the patch sources from ${File(".").absolutePath}", root.isDirectory)
         val header = Regex(
-            """(?<![\w.])(?:bytecodePatch|resourcePatch|patch)\(\s*\n(?:\s*//[^\n]*\n)*\s*name = "([^"]+)",(.*?)\n\) \{""",
+            """(?<![\w.])(?:bytecodePatch|resourcePatch|patch)\(\s*\n(?:\s*//[^\n]*\n)*\s*name = ("[^"\n]+"|\w+),(.*?)\n\) \{""",
             RegexOption.DOT_MATCHES_ALL,
         )
+        val constant = Regex("""(?m)^(?:private\s+|internal\s+|public\s+)?const\s+val\s+(\w+)\s*(?::\s*String\s*)?=\s*"([^"\n]+)"[ \t]*(?:/\*(?:[^*\r\n]|\*(?!/))*\*/[ \t]*)*(?:;|//[^\n]*|\r?$)""")
         val declared = root.walkTopDown().filter { it.extension == "kt" }
-            .flatMap { file -> header.findAll(file.readText()).map { it.groupValues[1] to it.groupValues[2] } }
+            .flatMap { file ->
+                val source = file.readText()
+                header.findAll(source).map { match ->
+                    val (expression, rest) = match.destructured
+                    val name = if (expression.startsWith('"')) expression.removeSurrounding("\"") else {
+                        constant.findAll(source).singleOrNull { it.groupValues[1] == expression }?.groupValues?.get(2)
+                            ?: error("Cannot resolve patch name $expression in $file")
+                    }
+                    name to rest
+                }
+            }
             .toList()
         assertEquals("every shipped patch is found among the declarations",
             shippedPatches().map { it.get("name").asString }.sorted(), declared.map { it.first }.sorted())

@@ -198,12 +198,12 @@ class RuntimeViewIdAnchorsTest {
     /** Each group handed another group's id on each declared build, by that build's name for it. */
     @Test
     fun `semantic owners reject an unrelated id for every group that needs one`() {
-        val actions = "share/ShareSheetTools.java|ACTIONS_LIST_IDS|48.2.3:bri"
-        val dislike = "comment/CommentTools.java|DISLIKE_BUTTON_IDS|48.2.3:lih"
-        val dislikeIcon = "comment/CommentTools.java|DISLIKE_ICON_IDS|48.2.3:o12"
-        val captionText = "captions/CaptionStyle.java|TEXT_IDS|48.2.3:f8_"
+        val actions = "share/ShareSheetTools.java|ACTIONS_LIST_IDS|48.3.2:bxc"
+        val dislike = "comment/CommentTools.java|DISLIKE_BUTTON_IDS|48.3.2:llh"
+        val dislikeIcon = "comment/CommentTools.java|DISLIKE_ICON_IDS|48.3.2:o4j"
+        val captionText = "captions/CaptionStyle.java|TEXT_IDS|48.3.2:fd2"
         val wrongNames = mapOf(
-            "48.2.3" to mapOf(actions to "k2g", dislike to "a6b", dislikeIcon to "a6b", captionText to "k2g"),
+            "48.3.2" to mapOf(actions to "k2g", dislike to "a6b", dislikeIcon to "a6b", captionText to "k2g"),
         )
         assertEquals(Fixtures.declaredVersions().toSet(), wrongNames.keys)
         for ((version, wrong) in wrongNames) {
@@ -345,7 +345,7 @@ class RuntimeViewIdAnchorsTest {
 
         /**
          * As [On], with the view's type this type or any class under it. For a view whose own
-         * class has an R8 name: BaseInboxFragment casts its list to X.0KcZ on 48.2.3, which
+         * class has an R8 name: BaseInboxFragment casts its list to X.0Kny on 48.3.2, which
          * extends RecyclerView, and an at: tell there counted the header first (#679).
          */
         data class Under(val type: String, val ordinal: Int?) : Tell
@@ -1142,7 +1142,7 @@ class RuntimeViewIdAnchorsTest {
         val METHOD_NAME = Regex("""[A-Za-z_$][A-Za-z0-9_$]*""")
         /** A type in a tell: a dotted class name, or a bare framework tag such as LinearLayout. */
         val TYPE_NAME = Regex("""[A-Za-z_$][A-Za-z0-9_$]*(\.[A-Za-z_$][A-Za-z0-9_$]*)*""")
-        /** R8's names, new on every build: `X.07cg`. A tell that carries one is a tell that dies with the build. */
+        /** R8's names, new on every build: `X.07Sj`. A tell that carries one is a tell that dies with the build. */
         val OBFUSCATED = Regex("""(?:.*\.)?X\.[0-9A-Za-z_$]{3,6}""")
 
         /** An owner written `layout:<class>`: the class loads a layout that sets the id. */

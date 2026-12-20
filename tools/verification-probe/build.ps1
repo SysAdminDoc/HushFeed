@@ -130,15 +130,6 @@ function Initialize-ProbeOutputDirectory {
     return $absolute
 }
 
-function Resolve-Adb {
-    $onPath = Get-Command adb -ErrorAction SilentlyContinue
-    if ($onPath) { return $onPath.Source }
-    $found = Get-ChildItem (Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages') -Recurse `
-        -Filter 'adb.exe' -ErrorAction SilentlyContinue | Select-Object -First 1
-    if ($found) { return $found.FullName }
-    throw 'No adb found.'
-}
-
 if ($Uninstall) {
     if (-not $Serial) { throw '-Uninstall needs -Serial.' }
     $deviceLease = $null

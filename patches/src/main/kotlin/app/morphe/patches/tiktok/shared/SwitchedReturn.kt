@@ -15,9 +15,10 @@ import app.morphe.util.cloneMutableAndPreserveParameters
 import app.morphe.util.numberOfParameterRegisters
 import app.morphe.util.numberOfParameterRegistersLogical
 import com.android.tools.smali.dexlib2.iface.Method
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Labels for the cloned form below, unique across one patching run. */
-private var switchedReturnLabels = 0
+private val switchedReturnLabels = AtomicInteger()
 
 /**
  * The switched form of `returnEarly()`: the method returns at once when [switch], a static `()Z`
@@ -99,7 +100,7 @@ private fun MutableMethod.returnWhenOn(patch: String, switch: String, answer: (r
         cloneMutableAndPreserveParameters()
     }
     val at = numberOfParameterRegistersLogical
-    val through = "morphe_switched_through_${switchedReturnLabels++}"
+    val through = "morphe_switched_through_${switchedReturnLabels.getAndIncrement()}"
     guarded.addInstructionsWithLabels(
         at,
         """

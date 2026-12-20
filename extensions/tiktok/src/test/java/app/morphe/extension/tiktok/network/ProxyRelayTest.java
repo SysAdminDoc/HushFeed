@@ -365,6 +365,66 @@ public class ProxyRelayTest {
         throw new AssertionError("start() returned a relay nothing accepts on");
     }
 
+    /**
+     * Another app on the phone can reach the port, and a tunnel it opened and left quiet kept its
+     * two threads and a connection slot until TikTok closed. A tunnel in use stays open past the
+     * limit, and one nothing moves through closes, both ends, and gives its slot back.
+     */
+    @Test public void aTunnelNothingMovesThroughClosesAndOneInUseStaysOpen() throws Exception {
+        CountDownLatch ended = new CountDownLatch(1);
+        ServerSocket proxy = echoingHttpProxy(ended);
+        relay = ProxyRelay.start(config("http", proxy, USER, PASSWORD), Thread::start, 400);
+
+        Socket client = askForSite(SITE, 443);
+        assertEquals(0, answerTo(client));
+        long busyUntil = System.currentTimeMillis() + 1200;
+        while (System.currentTimeMillis() < busyUntil) {
+            assertEchoes(client);
+            Thread.sleep(100);
+        }
+        assertEchoes(client);
+
+        long quietFrom = System.currentTimeMillis();
+        assertEquals("a quiet tunnel was left open", -1, readOrEnd(client));
+        long closedAfter = System.currentTimeMillis() - quietFrom;
+        // The proxy here gives up on its own after TIMEOUT_MS, so a close that late isn't the relay's.
+        assertTrue("closed after " + closedAfter + " ms", closedAfter < TIMEOUT_MS / 2);
+        assertTrue("the proxy's side of the tunnel was left open",
+                ended.await(TIMEOUT_MS / 3, TimeUnit.MILLISECONDS));
+        awaitOpenConnections(0);
+    }
+
+    @Test public void shuttingDownTheIdleMonitorAlsoClosesItsTunnels() throws Exception {
+        CountDownLatch ended = new CountDownLatch(1);
+        ServerSocket proxy = echoingHttpProxy(ended);
+        relay = ProxyRelay.start(config("http", proxy, USER, PASSWORD));
+        Socket client = askForSite(SITE, 443);
+        assertEquals(0, answerTo(client));
+        assertEchoes(client);
+        relay.close();
+        assertTrue(ended.await(TIMEOUT_MS / 3, TimeUnit.MILLISECONDS));
+        awaitOpenConnections(0);
+    }
+
+    /** So many at once, and the next is hung up on until one ends: a flood can't take every thread. */
+    @Test public void connectionsPastTheCapAreHungUpOnUntilOneEnds() throws Exception {
+        relay = ProxyRelay.start(NetworkProxy.parse("http", "proxy.example.com", "8080", USER, PASSWORD));
+        List<Socket> held = new ArrayList<>();
+        for (int index = 0; index < ProxyRelay.MAX_CONNECTIONS; index++) held.add(open());
+        awaitOpenConnections(ProxyRelay.MAX_CONNECTIONS);
+
+        assertEquals("a connection past the cap is hung up on", -1, readOrEnd(open()));
+        awaitOpenConnections(ProxyRelay.MAX_CONNECTIONS);
+
+        held.get(0).close();
+        awaitOpenConnections(ProxyRelay.MAX_CONNECTIONS - 1);
+        Socket next = open();
+        next.getOutputStream().write(new byte[]{5, 1, 0});
+        next.getOutputStream().flush();
+        assertArrayEquals("a slot that came free is served", new byte[]{5, 0},
+                readExactly(next.getInputStream(), 2));
+    }
+
     // -- Helpers --------------------------------------------------------------------------------
 
     /** Answers every CONNECT and echoes the tunnel. {@code ended} counts down when one ends in a clean close. */

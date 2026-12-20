@@ -138,7 +138,7 @@ public final class LiveMenuSheet {
             LiveMenuSheet sheet = new LiveMenuSheet(activity, rows, row -> {
                 if (!row.enabled) return;
                 dialog.dismiss();
-                LiveWindowMenu.act(app, room, row);
+                LiveWindowMenu.act(row.kind == LiveWindowMenu.MESSAGE ? activity : app, room, row);
             }, dialog::dismiss);
             dialog.setTitle(L10n.t("Hushfeed menu"));
             dialog.setContentView(sheet.screen);

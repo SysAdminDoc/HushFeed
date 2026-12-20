@@ -87,12 +87,12 @@ class OriginalAudioStubsTest {
     }
 
     private companion object {
-        // TikTok 48.2.3's names, which OriginalAudioAnchorsTest finds on each declared build.
+        // TikTok 48.3.2's names, which OriginalAudioAnchorsTest finds on each declared build.
         val STATE_READ = ImmutableMethod(
-            "LX/06xG;", "LIZIZ", emptyList(), "LX/072H;", AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null, null,
+            "LX/06wB;", "LIZIZ", emptyList(), "LX/06xC;", AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null, null,
         )
         val SERVICE_GETTER = ImmutableMethod(
-            "LX/077e;", "LIZ", emptyList(), CAPTION_KEVA_SERVICE, AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null, null,
+            "LX/06yA;", "LIZ", emptyList(), CAPTION_KEVA_SERVICE, AccessFlags.PUBLIC.value or AccessFlags.STATIC.value, null, null, null,
         )
         const val SETTER = "LJIILL"
     }

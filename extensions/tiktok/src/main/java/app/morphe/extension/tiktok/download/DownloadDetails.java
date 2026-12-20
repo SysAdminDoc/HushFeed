@@ -151,7 +151,7 @@ final class DownloadDetails {
             }
             int dot = video.name.lastIndexOf('.');
             String stem = dot > 0 ? video.name.substring(0, dot) : video.name;
-            MediaFileWriter.publish(context, temporary, stem + extension(), mime(), path, false);
+            MediaFileWriter.publish(context, temporary, MediaFileWriter.fitName(stem, extension()), mime(), path, false);
         } finally {
             if (!MediaCache.delete(temporary)) Logger.printInfo(() -> "Could not remove the details temporary file");
         }

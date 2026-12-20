@@ -79,7 +79,7 @@ public class SettingsStatusStartupTest {
             ByteArrayOutputStream errors = new ByteArrayOutputStream();
             int result = (Integer) Class.forName("javax.tools.Tool")
                     .getMethod("run", InputStream.class, OutputStream.class, OutputStream.class, String[].class)
-                    .invoke(compiler, null, errors, errors, new String[]{"-encoding", "UTF-8", "--release", "11",
+                    .invoke(compiler, null, errors, errors, new String[]{"-encoding", "UTF-8", "--release", "17",
                             "-d", classes.toString(), javaFile.toString()});
             assertEquals(errors.toString(StandardCharsets.UTF_8.name()), 0, result);
 

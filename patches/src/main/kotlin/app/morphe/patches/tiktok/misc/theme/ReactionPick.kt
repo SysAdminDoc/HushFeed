@@ -5,7 +5,7 @@
 package app.morphe.patches.tiktok.misc.theme
 
 import app.morphe.patcher.Fingerprint
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.util.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -206,7 +206,7 @@ internal fun reactionPickFacts(versionName: String?, like: String, save: String,
         "likeFiles" to paths(likeFiles),
         "saveIcons" to icons(saveFiles),
         "saveFiles" to paths(saveFiles),
-        "followIcons" to accentIcons(versionName).map { "drawable/$it" },
+        "followIcons" to accentIcons(versionName).map { "drawable/${it.name}" },
         "badges" to accentBadges(versionName).map { "drawable/$it" },
     ).joinToString(";") { (key, values) -> key + "=" + values.joinToString(",") }
 }

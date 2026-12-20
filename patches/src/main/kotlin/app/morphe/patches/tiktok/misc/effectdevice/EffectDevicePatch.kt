@@ -34,8 +34,8 @@ private const val MODEL_CONFIGURATION_BUILDER = "Lcom/ss/android/ugc/effectmanag
  * a phone it won't serve) and DownloadableModelConfig (the effect models). Each build reads
  * `Build.MODEL` and hands it straight to the builder's setter. Two methods do that on 47.9.3.
  * 47.6.3 had a third, DefaultResourceProvider's effect manager creator (`LX/0mdO;->LJIJJLI()`,
- * which read the model for both configs); 47.7.3 dropped that class, and the comment image
- * effect manager that took its place (`LX/10mG;->LIZ()`) gets its config from
+ * which read the model for both configs); 47.7.2 dropped that class, and the comment image
+ * effect manager that took its place (`LX/16Or;->LIZ()`) gets its config from
  * createEffectConfigurationBuilder through IEffectPlatformFactory.create, which is already swapped.
  * EffectDeviceAnchorsTest holds every method that calls either setter to these two.
  */

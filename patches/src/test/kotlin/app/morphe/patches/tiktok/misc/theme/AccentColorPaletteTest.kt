@@ -32,16 +32,17 @@ class AccentColorPaletteTest {
             val table = FixtureResourceTable(apk)
             val named = tokenTable(apk)
             val tokens = ACCENT_TOKENS.getValue(version)
+            val green = THEME_GREEN.getValue(version)
             val accentAttrs = mutableSetOf<String>()
             for ((token, palette) in tokens) {
                 val attr = table.attrNames[named[token] ?: error("$version: the token table has no $token")]
                     ?: error("$version: $token's attr isn't in the resource table")
                 accentAttrs += attr
-                // Through 48.1.3 a few themes sent UIShapePrimary and UITextPrimaryDisplay to their own green (ea, el on 48.2.1).
+                // A few themes send UIShapePrimary to a green of their own (ea through 48.1.3).
                 assertEquals(
                     "$version: what the themes point $token ($attr) at",
                     setOf("?attr/${palette.first}", "?attr/${palette.second}"),
-                    table.styleValues(attr).toSet() - "?attr/el",
+                    table.styleValues(attr).toSet() - "?attr/$green",
                 )
             }
 
@@ -62,12 +63,14 @@ class AccentColorPaletteTest {
             }.toSet()
             assertEquals("$version: attrs that point at an accent token", accentAttrs, pointing)
 
-            // Warnings keep their red, and el keeps its green.
+            // Warnings keep their red, and the green keeps its green.
             val danger = table.attrNames.getValue(named.getValue("UIShapeDanger"))
             val dangerTokens = table.styleValues(danger).map { it.removePrefix("?attr/") }.toSet()
             assertTrue("$version: UIShapeDanger points at $dangerTokens", dangerTokens.isNotEmpty())
             assertTrue("$version: a danger token is recolored", dangerTokens.none { it in recolored })
-            assertTrue("$version: el is recolored", "el" !in recolored)
+            assertTrue("$version: $green is recolored", green !in recolored)
+            val greens = table.styleValues(green).flatMap { table.styleValues(it.removePrefix("?attr/")) }
+            assertTrue("$version: $green holds $greens", greens.isNotEmpty() && greens.all { it.equals("#ff00aa5b", ignoreCase = true) })
         }
     }
 
@@ -77,13 +80,12 @@ class AccentColorPaletteTest {
             val version = Fixtures.versionOf(apk)
             val table = FixtureResourceTable(apk)
             val avatarLiterals = classLiterals(apk, "Lcom/ss/android/ugc/aweme/feed/assem/avatar/FeedAvatarDefaultAssem;")
-            for (name in accentIcons(version)) {
+            for (icon in accentIcons(version)) {
+                val name = icon.name
                 val id = table.drawableIds[name] ?: error("$version: no drawable $name")
                 assertTrue("$version: the feed avatar never sets $name", id in avatarLiterals)
-                val paths = table.drawableFiles[name].orEmpty()
-                assertTrue("$version: $name's files are $paths", paths.isNotEmpty() && paths.all { it.endsWith(".png") })
                 ZipFile(apk).use { zip ->
-                    for (path in paths) {
+                    for (path in iconPixelFiles(table, zip, icon, version)) {
                         val original = zip.getInputStream(zip.getEntry(path)).use { it.readBytes() }
                         val recolored = recolorRedPalette(original, "#2D7FF9") ?: error("$version: $path has no red palette")
                         assertEquals("$version: $path changes size", original.size, recolored.size)
@@ -155,7 +157,8 @@ class AccentColorPaletteTest {
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
             val table = FixtureResourceTable(apk)
-            for (name in accentIcons(version)) {
+            for (icon in accentIcons(version)) {
+                val name = icon.name
                 // The layers come back as a layer list, which a Drawable loader takes and BitmapFactory doesn't.
                 val id = table.drawableIds[name] ?: error("$version: no drawable $name")
                 val decoders = methodsLoading(apk, id).filter { method ->
@@ -165,7 +168,7 @@ class AccentColorPaletteTest {
                 }
                 assertTrue("$version: $name is decoded as a bitmap by $decoders", decoders.isEmpty())
                 ZipFile(apk).use { zip ->
-                    for (path in table.drawableFiles[name].orEmpty()) {
+                    for (path in iconPixelFiles(table, zip, icon, version)) {
                         val original = zip.getInputStream(zip.getEntry(path)).use { it.readBytes() }
                         val (white, red) = splitRedPalette(original) ?: error("$version: $path didn't split")
                         val expected = ImageIO.read(ByteArrayInputStream(recolorRedPalette(original, "#2D7FF9")!!))
@@ -201,6 +204,39 @@ class AccentColorPaletteTest {
         assertTrue(xml, "android:src=\"@drawable/$tint\" android:tint=\"@color/hushfeed_accent_fe2c55\"" in xml)
         assertTrue(xml, xml.indexOf(white) < xml.indexOf(tint))
         assertEquals("@color/hushfeed_accent_fe2c55", wallpaperReference(TIKTOK_ACCENT))
+    }
+
+    /**
+     * The palette PNGs [icon]'s recolor starts from, one per file of the icon: the icon's own when
+     * they are PNGs, otherwise [AccentIcon.pixels]'s, each the size of the icon's picture in the same
+     * place. The JDK reads no WebP, so a lossless WebP's size comes from its VP8L header; that its
+     * pixels are the PNG's was read with an image library (48.3.2's `bwg` and `eho`, 2026-12-18).
+     */
+    private fun iconPixelFiles(table: FixtureResourceTable, zip: ZipFile, icon: AccentIcon, version: String): List<String> {
+        val own = table.drawableFiles[icon.name].orEmpty()
+        assertTrue("$version: ${icon.name} has no files", own.isNotEmpty())
+        if (icon.pixels == icon.name) {
+            assertTrue("$version: ${icon.name}'s files are $own", own.all { it.endsWith(".png") })
+            return own
+        }
+        val pixels = table.drawableFiles[icon.pixels].orEmpty()
+        assertEquals("$version: ${icon.pixels}'s files beside ${icon.name}'s $own", own.size, pixels.size)
+        for ((picture, png) in own.zip(pixels)) {
+            assertTrue("$version: ${icon.pixels}'s file is $png", png.endsWith(".png"))
+            val webp = zip.getInputStream(zip.getEntry(picture)).use { it.readBytes() }
+            val image = ImageIO.read(ByteArrayInputStream(zip.getInputStream(zip.getEntry(png)).use { it.readBytes() }))
+            assertEquals("$version: $picture's size against $png", image.width to image.height, losslessWebpSize(webp))
+        }
+        return pixels
+    }
+
+    /** A lossless WebP's width and height from its VP8L header, or null when [webp] isn't one. */
+    private fun losslessWebpSize(webp: ByteArray): Pair<Int, Int>? {
+        if (webp.size < 25 || String(webp, 0, 4, Charsets.US_ASCII) != "RIFF") return null
+        if (String(webp, 8, 8, Charsets.US_ASCII) != "WEBPVP8L" || webp[20].toInt() and 0xff != 0x2f) return null
+        val bits = (webp[21].toInt() and 0xff) or ((webp[22].toInt() and 0xff) shl 8) or
+            ((webp[23].toInt() and 0xff) shl 16) or ((webp[24].toInt() and 0xff) shl 24)
+        return ((bits and 0x3fff) + 1) to ((bits ushr 14 and 0x3fff) + 1)
     }
 
     /** The resource ids a compiled XML file's values point at: each Res_value of type reference. */
@@ -266,5 +302,8 @@ class AccentColorPaletteTest {
     private companion object {
         /** The bottom bar's drawable loader, which builds the tab badges in code. */
         const val PRE_DRAWABLE_INFLATE = "Lcom/ss/android/ugc/aweme/homepage/ui/inflate/PreDrawableInflate;"
+
+        /** Per build, the attr some themes point UIShapePrimary at instead: a green that stays. */
+        val THEME_GREEN = mapOf("48.3.2" to "em")
     }
 }

@@ -332,7 +332,7 @@ public final class SpotifyWebLogin {
 
     /**
      * Gives the page and its client straight to the WebView's own provider. TikTok wraps every
-     * WebView's provider in a proxy ({@code WebViewHooker} on 48.2.3) whose delegates send a page
+     * WebView's provider in a proxy ({@code WebViewHooker} on 48.3.2) whose delegates send a page
      * from another site to a Custom Tab, so Spotify's sign-in left this dialog for the browser,
      * twice, and the dialog stayed black (#569). The proxy keeps the provider it wraps in a field.
      * False when the WebView isn't wrapped that way, and the caller loads the page as usual.

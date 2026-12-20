@@ -818,6 +818,72 @@ public class SavedVideoArchiveTest {
         public AdvancedDownloadsTest.VideoData getVideo() { return video; }
     }
 
+    /** {@link QualityPost} with TikTok's stamped copy beside the clean one. */
+    public static final class StampedQualityPost extends DownloadDetailsTest.Post {
+        public final AdvancedDownloadsTest.VideoData video = new AdvancedDownloadsTest.VideoData(List.of(
+                new AdvancedDownloadsTest.Gear("normal_1080_0", 400, "https://8.8.8.8/1080.mp4"),
+                new AdvancedDownloadsTest.Gear("normal_720_0", 200, "https://8.8.8.8/720.mp4")));
+        StampedQualityPost(String id) {
+            super("alice", id);
+            video.downloadNoWatermarkAddr = new AdvancedDownloadsTest.Address("https://8.8.8.8/clean.mp4", 5000);
+            video.downloadAddr = new AdvancedDownloadsTest.Address("https://8.8.8.8/stamped.mp4", 6000);
+        }
+        public AdvancedDownloadsTest.VideoData getVideo() { return video; }
+    }
+
+    /** #716: with Remove watermark off a chosen quality saves TikTok's watermarked copy, not a clean rendition. */
+    @Test public void aChosenQualityKeepsTheWatermarkTheSwitchAsksFor() throws Exception {
+        boolean watermark = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        Settings.DOWNLOAD_DETAILS.save(false);
+        Settings.DOWNLOAD_VIDEO_QUALITY.save("highest");
+        try {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertTrue(VideoDownloads.start(new StampedQualityPost("128"), owner.get()));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4"), fetched);
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertTrue(VideoDownloads.start(new StampedQualityPost("129"), owner.get()));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4", "/1080.mp4"), fetched);
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(watermark);
+        }
+    }
+
+    @Test public void cleanChoiceCanTakeAPlaybackRenditionWhenOnlyTheMarkedDownloadExists() throws Exception {
+        StampedQualityPost post = new StampedQualityPost("638");
+        post.video.downloadNoWatermarkAddr = null;
+        assertTrue(VideoDownloads.startPicked(post, owner.get(), VideoDownloads.CLEAN));
+        awaitJobs();
+        assertEquals(List.of("/1080.mp4"), fetched);
+    }
+
+    @Test public void theTwoShareChoicesOverrideTheDefaultForOneSaveOnly() throws Exception {
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        try {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertTrue(VideoDownloads.startPicked(new StampedQualityPost("631"), owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4"), fetched);
+            assertTrue(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertTrue(VideoDownloads.startPicked(new StampedQualityPost("632"), owner.get(), VideoDownloads.CLEAN));
+            awaitJobs();
+            assertEquals(List.of("/stamped.mp4", "/clean.mp4"), fetched);
+            assertFalse(Settings.REMOVE_DOWNLOAD_WATERMARK.get());
+
+            StampedQualityPost missing = new StampedQualityPost("633");
+            missing.video.downloadAddr = null;
+            assertTrue(VideoDownloads.startPicked(missing, owner.get(), VideoDownloads.WATERMARKED));
+            awaitJobs();
+            assertEquals(2, fetched.size());
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
     /** A post whose video model offers no address Hushfeed can fetch. */
     public static final class BarePost extends DownloadDetailsTest.Post {
         BarePost() { super("alice", "124"); }

@@ -600,6 +600,7 @@ final class PageSketches {
     static final int DUET = 1;
     static final int STORY = 1 << 1;
     static final int COVER = 1 << 2;
+    static final int DOWNLOADS = 1 << 3;
 
     /** The share sheet over a video, its actions in a row: [shown] extras, [changed] ones in the accent. */
     static void share(Phone p, int shown, int changed) {
@@ -613,7 +614,8 @@ final class PageSketches {
         // The actions: Report and Download first, then whatever the setting adds.
         float x = 10;
         x = action(p, x, top + 38, p.line);
-        x = action(p, x, top + 38, p.line);
+        x = action(p, x, top + 38, color(p, changed, DOWNLOADS, p.line));
+        if ((shown & DOWNLOADS) != 0) x = action(p, x, top + 38, color(p, changed, DOWNLOADS, p.line));
         if ((shown & COVER) != 0) x = action(p, x, top + 38, color(p, changed, COVER, p.line));
         if ((shown & STORY) != 0) x = action(p, x, top + 38, color(p, changed, STORY, p.line));
         if ((shown & DUET) != 0) {
@@ -637,6 +639,10 @@ final class PageSketches {
 
     static void allowAddToStory(Phone p, boolean on) {
         share(p, on ? STORY : 0, STORY);
+    }
+
+    static void downloadButtons(Phone p, boolean on) {
+        share(p, on ? DOWNLOADS : 0, DOWNLOADS);
     }
 
     static void saveCoverButton(Phone p, boolean on) {

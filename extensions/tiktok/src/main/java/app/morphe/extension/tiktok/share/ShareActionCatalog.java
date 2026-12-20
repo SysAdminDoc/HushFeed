@@ -51,12 +51,7 @@ public final class ShareActionCatalog {
         LinkedHashMap<String, String> seen = readSurfaces();
         boolean changed = false;
         for (Object item : items) {
-            String rawKey = Reflect.firstNonBlank(
-                    Reflect.string(item, "getKey", "key"),
-                    Reflect.string(item, "key", "key")
-            );
-            if (rawKey == null) continue;
-            String key = canonical(rawKey);
+            String key = keyOf(item);
             if (key.isEmpty()) continue;
             String label = label(item, key);
             if (!catalog.containsKey(key)) {
@@ -95,6 +90,11 @@ public final class ShareActionCatalog {
             if (entry.seenOn(surface)) result.add(entry);
         }
         return result;
+    }
+
+    static String keyOf(Object item) {
+        return canonical(Reflect.firstNonBlank(
+                Reflect.string(item, "getKey", "key"), Reflect.string(item, "key", "key")));
     }
 
     public static String canonical(String value) {

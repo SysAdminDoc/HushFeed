@@ -7,6 +7,7 @@ package app.morphe.patches.tiktok.interaction.sharesheet
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.interaction.gesture.VIDEO_SHARE_ASSEM
@@ -19,6 +20,7 @@ import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
@@ -152,6 +154,60 @@ internal fun hookShareButtonTap(classDefByOrNull: (String) -> ClassDef?) {
         )
     }
     ShareButtonViewCreatedFingerprint.method.bindShareLabels { classDefByOrNull(it).isAccessibilityDelegateCompat() }
+    for (type in STORY_SHARE_COMPONENTS) {
+        val created = mutableClassDefBy(type).methods.single { it.name == "onViewCreated" &&
+            it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;") }
+        created.hookStoryShare { mutableClassDefBy(it).methods }
+        created.bindShareLabels { classDefByOrNull(it).isAccessibilityDelegateCompat() }
+    }
+}
+
+internal val STORY_SHARE_COMPONENTS = listOf("StoryShareComponent", "StoryHighlightsShareComponent").map {
+    "Lcom/ss/android/ugc/aweme/story/feed/immersive/component/$it;"
+}
+
+/**
+ * On stories the component hands its button to a separate click listener. Its callback reads
+ * the current VideoItemParams from that component before asking it for the Aweme. Borrow the
+ * register about to receive getAweme's result for the view and then the answer.
+ */
+internal fun MutableMethod.hookStoryShare(methods: (String) -> Iterable<MutableMethod>) {
+    val site = clickListenerSites().single()
+    val init = getInstruction(site.index - 1)
+    val constructor = init.getReference<MethodReference>()
+    check(init.opcode == Opcode.INVOKE_DIRECT && constructor?.name == "<init>" &&
+        (init as FiveRegisterInstruction).registerC == site.listener) {
+        "Share sheet tools: missing story button listener constructor on $definingClass"
+    }
+    val listener = constructor!!.definingClass
+    val click = methods(listener).single { method ->
+        AccessFlags.STATIC.isSet(method.accessFlags) && method.returnType == "V" &&
+            method.parameterTypes.map(CharSequence::toString) == listOf(listener, "Landroid/view/View;") &&
+            method.implementation?.instructions?.any {
+                it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == definingClass
+            } == true
+    }
+    val code = click.implementation!!.instructions
+    val cast = code.indexOfFirst { it.opcode == Opcode.CHECK_CAST &&
+        it.getReference<TypeReference>()?.type == VIDEO_ITEM_PARAMS }
+    check(cast >= 0 && code[cast + 1].opcode == Opcode.INVOKE_VIRTUAL &&
+        code[cast + 1].getReference<MethodReference>()?.name == "getAweme" &&
+        code[cast + 2].opcode == Opcode.MOVE_RESULT_OBJECT)
+    val item = (code[cast] as OneRegisterInstruction).registerA
+    val result = (code[cast + 2] as OneRegisterInstruction).registerA
+    check((code[cast + 1] as FiveRegisterInstruction).registerC == item &&
+        item != result && result < 16 && result < click.implementation!!.registerCount - 2)
+    click.addInstructionsWithLabels(
+        cast + 1,
+        """
+            move-object/from16 v$result, p1
+            invoke-static { v$result, v$item }, $SHARE_BUTTON_TAP->onTap(Landroid/view/View;Ljava/lang/Object;)Z
+            move-result v$result
+            if-eqz v$result, :story_sheet
+            return-void
+        """,
+        ExternalLabel("story_sheet", code[cast + 1]),
+    )
 }
 
 /** onViewCreated: label each view right after the assem listens to it and after each ViewCompat delegate set. */

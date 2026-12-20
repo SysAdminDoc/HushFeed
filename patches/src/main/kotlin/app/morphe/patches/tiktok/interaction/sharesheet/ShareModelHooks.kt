@@ -10,6 +10,7 @@ import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.methodCall
 import app.morphe.util.addInstructions
+import app.morphe.util.getReference
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.shared.requireLocals
@@ -65,6 +66,8 @@ private object ShareRecipientBinderFingerprint : Fingerprint(
 )
 
 internal fun hookShareModel() {
+    PostActionRowFingerprint.method.arrangePostActions()
+    PostSheetFingerprint.method.sizePostSheet()
     val method = ShareSnapshotFingerprint.method
     val builder = method.parameterTypes.single().toString()
     val packages = mutableClassDefBy(builder).fields
@@ -189,4 +192,76 @@ private fun Method.referencesMethod(
     reference.definingClass == owner && reference.name == name &&
         reference.parameterTypes.map(CharSequence::toString) == parameters &&
         reference.returnType == result
+}
+
+// 48.3.2. Check the row read and the handoff to TuxSheet before using the local registers.
+private const val SNAPSHOT = "LX/0wwZ;"
+private const val SHEET = "Lcom/bytedance/tux/sheet/sheet/TuxSheet;"
+private const val POST_MENU = "Lapp/morphe/extension/tiktok/share/ShareModelFilter;"
+
+internal object PostActionRowFingerprint : Fingerprint(
+    definingClass = "LX/0x0d;",
+    parameters = listOf(SNAPSHOT, "LX/0x0f;", "Landroid/content/Context;", "LX/1HgX;"),
+    returnType = "V",
+)
+
+internal object PostSheetFingerprint : Fingerprint(
+    parameters = listOf("Landroid/app/Activity;", SNAPSHOT, "Landroid/os/Bundle;"),
+    returnType = SHEET,
+    strings = listOf("SKELETON_SHARE_FRAGMENT"),
+)
+
+internal fun MutableMethod.arrangePostActions() {
+    val code = implementation!!.instructions.toList()
+    val actions = "$SNAPSHOT->LJFF:Ljava/util/List;"
+    val read = code.indexOfFirst { it.opcode == Opcode.IGET_OBJECT && it.getReference<FieldReference>()?.toString() == actions }
+    check(read > 0 && (code[read] as TwoRegisterInstruction).let { it.registerA == 1 && it.registerB == 4 } &&
+        code[read + 1].opcode == Opcode.IPUT_OBJECT && (code[read + 1] as TwoRegisterInstruction).registerB == 5 &&
+        code[read + 2].opcode == Opcode.IGET_OBJECT && (code[read + 2] as TwoRegisterInstruction).registerA == 0 &&
+        code[read + 4].getReference<MethodReference>()?.name == "setData") {
+        "Share actions: expected the finished action row followed by the adapter load"
+    }
+    // v0 is overwritten by the adapter lookup. v1 is the list bound to the bar and adapter.
+    addInstructions(read + 1, """
+        iget-object v0, v4, $SNAPSHOT->LJIJJ:$BASE_SHARE_PACKAGE
+        invoke-static {v0, v5}, $SHARE_TOOLS->actionBar(Ljava/lang/Object;Landroid/view/View;)V
+        invoke-static {v0, v1}, $POST_MENU->menuActions(Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;
+        move-result-object v1
+    """)
+}
+
+internal fun MutableMethod.sizePostSheet() {
+    val code = implementation!!.instructions.toList()
+    val store = code.indices.single { i ->
+        code[i].opcode == Opcode.IPUT_OBJECT && code[i].getReference<FieldReference>()?.let {
+            it.type == SHEET && it.definingClass.endsWith("/SkeletonSharePanelFragment;")
+        } == true
+    }
+    val load = code[store - 1] as TwoRegisterInstruction
+    check(implementation!!.registerCount == 20 && code[store - 1].opcode == Opcode.IGET_OBJECT &&
+        load.registerA == 1 && load.registerB == 5 &&
+        code[store - 1].getReference<FieldReference>()?.toString() == "LX/0Kw0;->LIZ:$SHEET" &&
+        code.any { it.getReference<MethodReference>()?.toString() == "LX/0Kw0;->LJIIL(I)V" }) {
+        "Share actions: the native sheet builder changed"
+    }
+    // The common handoff follows both the compact and expanded paths. v0 and v1 are
+    // overwritten here. v2 is no longer live. Keep the original builder for a zero ratio.
+    addInstructionsAtControlFlowLabel(store - 1, """
+        move-object/from16 v0, p2
+        iget-object v0, v0, $SNAPSHOT->LJIJJ:$BASE_SHARE_PACKAGE
+        move-object/from16 v1, p1
+        invoke-static {v0, v1}, $POST_MENU->initialRatio(Ljava/lang/Object;Landroid/content/Context;)F
+        move-result v2
+        const/4 v0, 0x0
+        cmpl-float v0, v2, v0
+        if-lez v0, :native_size
+        const/4 v0, 0x3
+        invoke-virtual {v5, v0}, LX/0Kw0;->LJIIL(I)V
+        invoke-static {v2}, Ljava/lang/Float;->valueOf(F)Ljava/lang/Float;
+        move-result-object v2
+        iget-object v1, v5, LX/0Kw0;->LIZ:$SHEET
+        iput-object v2, v1, $SHEET->LLLL:Ljava/lang/Float;
+        :native_size
+        nop
+    """)
 }

@@ -822,6 +822,10 @@ Use Save report for this large report	ใช้ 'บันทึกรายง�
 Video player settings	การตั้งค่าโปรแกรมเล่นวิดีโอ
 The network proxy from that file is off. Check its address before you turn it on	พร็อกซีเครือข่ายจากไฟล์ดังกล่าวปิดอยู่ โปรดตรวจสอบที่อยู่พร็อกซีก่อนเปิดใช้งาน
 Your network proxy was kept, since a backup can't change it	พร็อกซีเครือข่ายของคุณถูกเก็บรักษาไว้ เนื่องจากข้อมูลสำรองไม่สามารถเปลี่ยนแปลงได้
+That file turned on a network proxy: %1$s	ไฟล์ดังกล่าวเปิดพร็อกซีเครือข่าย: %1$s
+That file turned off the %1$s switch	ไฟล์ดังกล่าวปิดสวิตช์ %1$s
+That file changed the website in shared links to %1$s	ไฟล์ดังกล่าวเปลี่ยนเว็บไซต์ในลิงก์ที่แชร์เป็น %1$s
+That file made the save button send links to %1$s	ไฟล์ดังกล่าวทำให้ปุ่มบันทึกส่งลิงก์ไปยัง %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	ไม่สามารถบันทึกวิดีโอลงในโฟลเดอร์ในไฟล์ดังกล่าวได้ โฟลเดอร์วิดีโอของคุณจึงถูกเก็บรักษาไว้
 Views range	ช่วงยอดดู
 Minimum	ต่ำสุด
@@ -1843,6 +1847,7 @@ Use screen lock	ใช้การล็อกหน้าจอ
 TikTok is locked	TikTok ถูกล็อกอยู่
 Unlock	ปลดล็อก
 TikTok can't lock without a phone screen lock	TikTok ล็อกไม่ได้ หากโทรศัพท์ไม่มีการล็อกหน้าจอ
+Screen lock didn't open. Tap Unlock to try again.	เปิดการล็อกหน้าจอไม่ได้ แตะปลดล็อกเพื่อลองอีกครั้ง
 Save photo posts as a video	บันทึกโพสต์รูปภาพเป็นวิดีโอ
 Seconds per photo	วินาทีต่อรูปภาพ
 Save photos or a video?	บันทึกรูปภาพหรือวิดีโอ?
@@ -2225,29 +2230,8 @@ Translated message	ข้อความที่แปลแล้ว
 Show original	แสดงต้นฉบับ
 Show translation	แสดงคำแปล
 Couldn't translate this message. Try again.	ไม่สามารถแปลข้อความนี้ได้ โปรดลองอีกครั้ง
-Saved posts	โพสต์ที่บันทึกไว้
 Blocked accounts	บัญชีที่ถูกบล็อก
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	นี่คือโพสต์ที่บันทึกไว้โดยบัญชีที่คุณเข้าสู่ระบบ หมวดหมู่อื่นๆ ในรายการโปรดจะไม่รวมอยู่ในนี้
-Read-only list. Accounts won't be opened or unblocked.	รายการสำหรับดูอย่างเดียว บัญชีจะไม่ถูกเปิดหรือปลดบล็อก
 Load more	โหลดเพิ่มเติม
-%1$s items loaded	โหลดแล้ว %1$s รายการ
-TikTok's total: %1$s. Filtered accounts: %2$s.	จำนวนทั้งหมดของ TikTok: %1$s บัญชีที่ถูกกรอง: %2$s
-Your account changed. Close this list and open it again.	บัญชีของคุณมีการเปลี่ยนแปลง โปรดปิดรายการนี้แล้วเปิดใหม่อีกครั้ง
-Loading cancelled. The list is incomplete.	ยกเลิกการโหลดแล้ว รายการยังไม่สมบูรณ์
-Loading page %1$s…	กำลังโหลดหน้า %1$s…
-TikTok reports no more items in this list.	TikTok รายงานว่าไม่มีรายการเพิ่มเติมในรายการนี้
-More items are available.	มีรายการเพิ่มเติม
-Sign in to view this list	เข้าสู่ระบบเพื่อดูรายการนี้
-This list isn't available on this TikTok build.	รายการนี้ไม่พร้อมใช้งานในบิลด์ TikTok นี้
-Couldn't read this list. Close it and try again.	ไม่สามารถอ่านรายการนี้ได้ โปรดปิดแล้วลองอีกครั้ง
-TikTok refused this request (%1$s).	TikTok ปฏิเสธคำขอนี้ (%1$s)
-The request timed out. The list may be incomplete.	คำขอหมดเวลา รายการอาจไม่สมบูรณ์
-The list stopped making progress. Results are incomplete.	รายการหยุดการดำเนินการ ผลลัพธ์ยังไม่สมบูรณ์
-The list reached its limit. More items may remain.	รายการถึงขีดจำกัดแล้ว อาจยังมีรายการเพิ่มเติมหลงเหลืออยู่
-The list changed while loading. Results are incomplete.	รายการมีการเปลี่ยนแปลงขณะโหลด ผลลัพธ์ยังไม่สมบูรณ์
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok รายงานว่ามีบัญชีที่ถูกกรองเพิ่มเติม รายการนี้ยังไม่สมบูรณ์
-Saved post	โพสต์ที่บันทึกไว้
-Blocked account	บัญชีที่ถูกบล็อก
 Use an imported font	ใช้แบบอักษรที่นำเข้า
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	แสดงข้อความของ TikTok ด้วยไฟล์แบบอักษรที่คุณนำเข้าด้านล่างนี้ หากเปิดใช้งานทั้งคู่ ตัวเลือกนี้จะมีความสำคัญเหนือกว่า "ใช้ฟอนต์ของระบบ" หากไฟล์ถูกลบหรือไม่สามารถอ่านได้ ข้อความจะกลับไปแสดงผลตามตัวเลือก "ใช้ฟอนต์ของระบบ"
 Import a font file	นำเข้าไฟล์แบบอักษร
@@ -2720,7 +2704,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	TikTok จะเปลี่ยนกลับไปใช้ ID ของโทรศัพท์เครื่องนี้หลังจากรีสตาร์ท แตะอีกครั้งเพื่อยกเลิก
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	ในโพสต์ที่มีรูปภาพเดียว "ดาวน์โหลดวิดีโอ" จะสร้างไฟล์ MP4 พร้อมเสียงของโพสต์โดยไม่มีโลโก้ TikTok หรือการ์ดปิดท้าย ในโพสต์ที่มีหลายรูปภาพ "ดาวน์โหลด" จะถามว่าคุณต้องการรูปภาพต้นฉบับหรือวิดีโอเดียว สตอรี่ที่เป็นรูปภาพจะบันทึกเป็นวิดีโอด้วยเช่นกัน
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	ระยะเวลาที่แต่ละรูปภาพจะแสดงบนหน้าจอในวิดีโอที่สร้างจากโพสต์รูปภาพ โพสต์ที่มีรูปภาพเดียวจะยาวเท่ากับเสียงของโพสต์นั้น วิดีโอของสตอรี่จะเล่นตามความยาวของสตอรี่นั้น
-Stop loading	หยุดโหลด
 Recording files deleted	ลบไฟล์บันทึกแล้ว
 Hide story views	ซ่อนการดูสตอรี่
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	คุณจะไม่ปรากฏในรายชื่อผู้ดูของสตอรี่ที่คุณรับชม ต้องเปิดใช้งานโหมด Ghost
@@ -3987,7 +3970,7 @@ TikTok's own sticker sets stop showing in the sticker panel in comments and chat
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	ซ่อนหน้าสร้างสตอรี่
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	หน้าที่ชวนให้คุณโพสต์สตอรี่ ซึ่ง TikTok อาจเพิ่มไว้หลังสตอรี่สุดท้ายเมื่อคุณปัดดูสตอรี่แบบเต็มหน้าจอ รีสตาร์ท TikTok เพื่อนำการเปลี่ยนแปลงนี้ไปใช้
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.	ซ่อนคำชวนให้โพสต์สตอรี่หรือเพิ่มเพื่อนสนิทหลังสตอรี่สุดท้าย ปิดแล้วเปิด TikTok อีกครั้งเพื่อใช้การเปลี่ยนแปลง
 # context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
 Ask before Not interested, Unfollow and Block	ถามก่อนไม่สนใจ เลิกติดตาม และบล็อก
 # context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
@@ -4299,3 +4282,48 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	โฟลเดอร์แยกตามครีเอเตอร์
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	วิดีโอและรูปภาพของครีเอเตอร์แต่ละคนจะอยู่ในโฟลเดอร์ชื่อของเขาภายในปลายทางด้านบน เหมือนกับการขึ้นต้นชื่อไฟล์ด้วย {creator}/
+Edit unread count	แก้ไขจำนวนข้อความที่ยังไม่ได้อ่าน
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	แตะแชทค้างไว้เพื่อเปลี่ยนจำนวนบนโทรศัพท์เครื่องนี้ สถานะการอ่านจะไม่เปลี่ยน
+Reset unread counts	รีเซ็ตจำนวนข้อความที่ยังไม่ได้อ่าน
+Restore the real counts for every chat on this account.	แสดงจำนวนจริงของทุกแชทในบัญชีนี้อีกครั้ง
+Enter a number from 0 to 999.	ป้อนตัวเลขตั้งแต่ 0 ถึง 999
+Refresh your Inbox	รีเฟรชกล่องข้อความ
+200 chats saved. Reset one first.	ครบ 200 แชทแล้ว คืนค่าหนึ่งแชทก่อน
+0 to 999	0 ถึง 999
+Comment translation languages	ภาษาสำหรับแปลความคิดเห็น
+Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	ใส่รหัสภาษา เช่น am, en แตะแปลใต้ความคิดเห็นหรือคำตอบเพื่อดูคำแปลแต่ละภาษา เว้นว่างไว้เพื่อปิด
+Translate	แปล
+Hold a comment to share	แตะความคิดเห็นค้างไว้เพื่อแชร์
+Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	เปิดแผงแชร์ของ TikTok แทนเมนูปกติ ปิดตัวเลือกนี้เพื่อบล็อกหรือดูประเทศของบัญชี
+Hide LIVE battles	ซ่อนการต่อสู้ใน LIVE
+Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	ข้าม LIVE ที่กำลังต่อสู้กันอยู่ ส่วน LIVE ร่วมกับโฮสต์คนอื่นยังคงแสดงในฟีด
+Fade out the eye	ซ่อนไอคอนรูปตาอัตโนมัติ
+When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	เมื่อซ่อนปุ่มควบคุม ไอคอนรูปตาจะจางหายไปหลังจากสองวินาที แตะที่เดิมเพื่อแสดงทุกอย่างอีกครั้ง
+Same as feed	เหมือนในฟีด
+Double tap on profile videos	แตะสองครั้งบนวิดีโอจากโปรไฟล์
+When to use double tap	เวลาที่ใช้การแตะสองครั้ง
+Swipe left on profile videos	ปัดซ้ายบนวิดีโอจากโปรไฟล์
+When to use swipe left	เวลาที่ใช้การปัดซ้าย
+Both	ทั้งสองโหมด
+Only in Clear display	เฉพาะเมื่อเปิดโหมดหน้าจอโล่ง
+Only outside Clear display	เฉพาะเมื่อปิดโหมดหน้าจอโล่ง
+Collections in the corner	คอลเลกชันที่มุมจอ
+Show collections in the bottom right when you swipe left.	แสดงคอลเลกชันที่มุมขวาล่างเมื่อปัดซ้าย
+Keep counts on my comments	แสดงยอดถูกใจในความคิดเห็นของฉัน
+Show likes on your own comments and replies.	แสดงยอดถูกใจในความคิดเห็นและการตอบกลับของคุณเอง
+Keep music playing alongside TikTok	เล่นเพลงไปพร้อมกับ TikTok
+Let other apps keep playing even when a video has sound. This takes priority over waiting for a video to start.	ให้แอปอื่นเล่นต่อแม้วิดีโอจะมีเสียง การตั้งค่านี้มีผลก่อนตัวเลือกที่รอให้วิดีโอเริ่มเล่น
+Hide Join this hashtag	ซ่อนปุ่มเข้าร่วมแฮชแท็กนี้
+Hide the button for posting a video on hashtag pages.	ซ่อนปุ่มโพสต์วิดีโอในหน้าแฮชแท็ก
+Long-press menu actions	ตัวเลือกเมื่อกดค้าง
+Actions on Share	ตัวเลือกในเมนูแชร์
+Check actions to hide them. Use the arrows to change their order.	ทำเครื่องหมายที่ตัวเลือกเพื่อซ่อน ใช้ลูกศรเพื่อจัดลำดับ
+Open the long-press menu at full height	เปิดเมนูกดค้างเต็มความสูง
+Open Share at full height	เปิดเมนูแชร์เต็มความสูง
+Long-press actions in view	ตัวเลือกที่เห็นเมื่อกดค้าง
+Share actions in view	ตัวเลือกที่เห็นเมื่อแชร์
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	เลือกจำนวนตัวเลือกที่จะแสดงตอนเปิด ตั้งเป็นศูนย์เพื่อใช้เค้าโครงของ TikTok การเปิดเต็มความสูงมีผลก่อน
+Separate download buttons	แยกปุ่มดาวน์โหลด
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	แทนที่ปุ่มดาวน์โหลดในเมนูแชร์ด้วยสองตัวเลือกสำหรับวิดีโอนี้ การตั้งค่าลายน้ำจะเหมือนเดิม
+Download with watermark	ดาวน์โหลดพร้อมลายน้ำ
+Download without watermark	ดาวน์โหลดแบบไม่มีลายน้ำ

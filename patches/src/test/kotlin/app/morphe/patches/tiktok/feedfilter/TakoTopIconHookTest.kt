@@ -24,17 +24,17 @@ import org.junit.Test
  */
 class TakoTopIconHookTest {
     private val stock = """
-        invoke-super {p0}, LX/03e4;->onCreate()V
-        invoke-static {}, LX/03Kk;->LIZJ()LX/03Kk;
+        invoke-super {p0}, LX/03LN;->onCreate()V
+        invoke-static {}, LX/035Q;->LIZLLL()LX/035Q;
         move-result-object v2
-        iget-object v0, p0, $TAKO_TOP_ICON_ASSEM->LL:LX/02zH;
-        invoke-interface {v0}, LX/02zH;->getValue()Ljava/lang/Object;
+        iget-object v0, p0, $TAKO_TOP_ICON_ASSEM->LL:LX/02m7;
+        invoke-interface {v0}, LX/02m7;->getValue()Ljava/lang/Object;
         move-result-object v1
         if-nez v1, :add
         invoke-virtual {v2}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
         return-void
         :add
-        iget-object v0, v2, LX/03Kk;->LJFF:Ljava/util/concurrent/ConcurrentLinkedDeque;
+        iget-object v0, v2, LX/035Q;->LJFF:Ljava/util/concurrent/ConcurrentLinkedDeque;
         invoke-virtual {v0, v1}, Ljava/util/concurrent/ConcurrentLinkedDeque;->add(Ljava/lang/Object;)Z
         return-void
     """
@@ -43,6 +43,7 @@ class TakoTopIconHookTest {
     fun `the switch is asked right after the super call and false runs the stock body`() {
         val method = onCreate(4, stock)
         val before = method.implementation!!.instructions.map { it.opcode }
+        val lookup = (method.implementation!!.instructions.toList()[1] as ReferenceInstruction).reference as MethodReference
 
         method.hideTakoTopIconAfterSuper(required = true)
 
@@ -63,7 +64,8 @@ class TakoTopIconHookTest {
         val target = offsets.indexOf(offsets[3] + branch.codeOffset)
         assertEquals("false lands on the stock second instruction", 5, target)
         assertEquals(Opcode.INVOKE_STATIC, code[target].opcode)
-        assertEquals("LIZJ", ((code[target] as ReferenceInstruction).reference as MethodReference).name)
+        assertEquals("false keeps the original config lookup", lookup,
+            (code[target] as ReferenceInstruction).reference as MethodReference)
         // Everything after the guard is the stock body, in order.
         assertEquals(before.drop(1), code.drop(5).map { it.opcode })
     }
@@ -71,9 +73,9 @@ class TakoTopIconHookTest {
     @Test
     fun `a build whose onCreate no longer opens with the super call goes without the hook`() {
         val body = """
-            invoke-static {}, LX/03Kk;->LIZJ()LX/03Kk;
+            invoke-static {}, LX/035Q;->LIZLLL()LX/035Q;
             move-result-object v0
-            invoke-super {p0}, LX/03e4;->onCreate()V
+            invoke-super {p0}, LX/03LN;->onCreate()V
             return-void
         """
         val refused = assertThrows(PatchException::class.java) {
@@ -86,7 +88,7 @@ class TakoTopIconHookTest {
     @Test
     fun `a build with no local for the answer goes without the hook`() {
         val body = """
-            invoke-super {p0}, LX/03e4;->onCreate()V
+            invoke-super {p0}, LX/03LN;->onCreate()V
             return-void
         """
         val refused = assertThrows(PatchException::class.java) {
@@ -94,6 +96,20 @@ class TakoTopIconHookTest {
         }
         assertTrue(refused.message, refused.message!!.contains("has no local for the answer"))
         assertLeftAlone(onCreate(1, body))
+    }
+
+    @Test
+    fun `a local read immediately after the super call must survive`() {
+        val body = """
+            invoke-super {p0}, LX/03LN;->onCreate()V
+            invoke-static {v0}, LX/035Q;->use(I)V
+            return-void
+        """
+        val refused = assertThrows(PatchException::class.java) {
+            onCreate(2, body).hideTakoTopIconAfterSuper(required = true)
+        }
+        assertTrue(refused.message, refused.message!!.contains("v0"))
+        assertLeftAlone(onCreate(2, body))
     }
 
     /** A forced build: the method comes back exactly as it went in. */

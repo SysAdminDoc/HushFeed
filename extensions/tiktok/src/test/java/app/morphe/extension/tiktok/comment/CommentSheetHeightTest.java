@@ -81,7 +81,7 @@ public class CommentSheetHeightTest {
         assertEquals("a mode of 0 never asks for the height, so it becomes one that does",
                 1, CommentSheetHeight.heightMode(0));
         assertEquals(1, CommentSheetHeight.heightMode(-3));
-        // 48.2.3 opens the tall sheet only at exactly 1.
+        // 48.3.2 opens the tall sheet only at exactly 1.
         for (int mode = 1; mode <= 5; mode++) {
             assertEquals(1, CommentSheetHeight.heightMode(mode));
         }
@@ -95,7 +95,7 @@ public class CommentSheetHeightTest {
     }
 
     /**
-     * The S22 on 48.2.3: with the switch on, the sheet's top went up to the status bar while the
+     * The S22 on 48.2.1: with the switch on, the sheet's top went up to the status bar while the
      * list kept a fixed 430 dp and the comment box sat over a blank strip, since the panel fills
      * with the list only under its header anchor flag. Sized here, the flag reads set.
      */

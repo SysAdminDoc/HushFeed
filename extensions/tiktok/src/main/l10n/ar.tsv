@@ -902,6 +902,10 @@ Use Save report for this large report	استخدم «حفظ التقرير» ل�
 Video player settings	إعدادات مشغل الفيديو
 The network proxy from that file is off. Check its address before you turn it on	وكيل الشبكة من ذلك الملف متوقف. تحقق من عنوانه قبل تشغيله
 Your network proxy was kept, since a backup can't change it	تم الإبقاء على وكيل الشبكة لديك، لأن النسخة الاحتياطية لا يمكنها تغييره
+That file turned on a network proxy: %1$s	شغّل ذلك الملف وكيل شبكة: %1$s
+That file turned off the %1$s switch	أوقف ذلك الملف مفتاح «%1$s»
+That file changed the website in shared links to %1$s	غيّر ذلك الملف الموقع في الروابط المشاركة إلى %1$s
+That file made the save button send links to %1$s	جعل ذلك الملف زر الحفظ يرسل الروابط إلى %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	تعذر حفظ الفيديوهات في المجلد الموجود في ذلك الملف، لذلك تم الإبقاء على مجلد الفيديو الخاص بك
 Views range	نطاق المشاهدات
 Minimum	الحد الأدنى
@@ -2027,6 +2031,7 @@ Use screen lock	استخدام قفل الشاشة
 TikTok is locked	TikTok مقفل
 Unlock	إلغاء القفل
 TikTok can't lock without a phone screen lock	لا يمكن قفل TikTok بدون قفل شاشة الهاتف
+Screen lock didn't open. Tap Unlock to try again.	لم يُفتح قفل الشاشة. اضغط «إلغاء القفل».
 Save photo posts as a video	حفظ منشورات الصور كفيديو
 Seconds per photo	ثوان لكل صورة
 Save photos or a video?	حفظ الصور أم فيديو؟
@@ -2453,29 +2458,8 @@ Translated message	الرسالة المترجمة
 Show original	إظهار الأصل
 Show translation	عرض الترجمة
 Couldn't translate this message. Try again.	تعذرت ترجمة هذه الرسالة. حاول مرة أخرى.
-Saved posts	المنشورات المحفوظة
 Blocked accounts	الحسابات المحظورة
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	هذه منشورات حفظها حسابك المسجل دخوله. لا تدرج فئات المفضلات الأخرى.
-Read-only list. Accounts won't be opened or unblocked.	قائمة للقراءة فقط. لن يتم فتح الحسابات أو إلغاء حظرها.
 Load more	تحميل المزيد
-%1$s items loaded	%1$s عنصر تم تحميله
-TikTok's total: %1$s. Filtered accounts: %2$s.	إجمالي TikTok: %1$s. الحسابات المُصفّاة: %2$s.
-Your account changed. Close this list and open it again.	تغير حسابك. أغلق هذه القائمة وافتحها مرة أخرى.
-Loading cancelled. The list is incomplete.	تم إلغاء التحميل. القائمة غير مكتملة.
-Loading page %1$s…	جارٍ تحميل الصفحة %1$s…
-TikTok reports no more items in this list.	يفيد TikTok بعدم وجود عناصر أخرى في هذه القائمة.
-More items are available.	توجد عناصر إضافية.
-Sign in to view this list	سجل الدخول لعرض هذه القائمة
-This list isn't available on this TikTok build.	هذه القائمة غير متاحة في هذا الإصدار من TikTok.
-Couldn't read this list. Close it and try again.	تعذرت قراءة هذه القائمة. أغلقها وحاول مرة أخرى.
-TikTok refused this request (%1$s).	رفض TikTok هذا الطلب (%1$s).
-The request timed out. The list may be incomplete.	انتهت مهلة الطلب. قد تكون القائمة غير مكتملة.
-The list stopped making progress. Results are incomplete.	توقفت القائمة عن التقدم. النتائج غير مكتملة.
-The list reached its limit. More items may remain.	بلغت القائمة حدها الأقصى. قد تبقى عناصر أخرى.
-The list changed while loading. Results are incomplete.	تغيرت القائمة أثناء التحميل. النتائج غير مكتملة.
-TikTok reports additional filtered accounts. This list is incomplete.	يبلغ TikTok عن حسابات إضافية تمت تصفيتها. هذه القائمة غير مكتملة.
-Saved post	منشور محفوظ
-Blocked account	حساب محظور
 Use an imported font	استخدام خط مستورد
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	يعرض نص TikTok بخط الملف الذي تستورده أدناه. عند تفعيل كليهما، يتفوق هذا الخيار على استخدام خط النظام. إذا حذف الملف أو تعذرت قراءته، يعود النص إلى ما يعرضه استخدام خط النظام.
 Import a font file	استيراد ملف خط
@@ -2968,7 +2952,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	يعود TikTok إلى معرفات هذا الهاتف بعد إعادة التشغيل. اضغط مرة أخرى للإلغاء.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	في منشور بصورة واحدة، زر «تنزيل الفيديو» ينشئ ملف MP4 مع صوت المنشور وبدون شعار TikTok أو بطاقة النهاية. في منشور يضم عدة صور، يسأل «تنزيل» إن كنت تريد النسخ الأصلية أو فيديو واحد. قصة الصور تُحفظ كفيديو أيضًا.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	مدة بقاء كل صورة على الشاشة في فيديو مصنوع من منشور صور. يستمر فيديو المنشور ذي الصورة الواحدة بطول صوته. يعمل فيديو القصة بنفس مدة القصة.
-Stop loading	أوقف التحميل
 Recording files deleted	تم حذف ملفات التسجيل
 Hide story views	إخفاء مشاهدات القصة
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	لن تظهر في قائمة مشاهدي القصص التي تشاهدها. يتطلب تفعيل وضع الشبح.
@@ -4271,7 +4254,7 @@ TikTok's own sticker sets stop showing in the sticker panel in comments and chat
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	إخفاء صفحة «إنشاء قصة»
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	الصفحة التي تطلب منك نشر قصة، والتي قد يضيفها TikTok بعد آخر قصة عندما تتصفح القصص بملء الشاشة. أعد تشغيل TikTok لتطبيق هذا.
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.	أخفِ اقتراح نشر قصة أو إضافة أصدقاء مقربين بعد آخر قصة. أعد تشغيل TikTok لتطبيق التغيير.
 # context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
 Ask before Not interested, Unfollow and Block	السؤال قبل «غير مهتم» وإلغاء المتابعة والحظر
 # context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
@@ -4583,3 +4566,48 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	مجلد لكل صانع محتوى
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	تُحفظ فيديوهات وصور كل صانع محتوى في مجلد باسمه داخل الوجهات أعلاه. هذا مثل بدء اسم الملف بـ {creator}/.
+Edit unread count	تعديل عدد الرسائل غير المقروءة
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	اضغط مطولًا على محادثة لتغيير العدد على هذا الهاتف. لن تتغير إيصالات القراءة.
+Reset unread counts	إعادة ضبط أعداد الرسائل غير المقروءة
+Restore the real counts for every chat on this account.	استعادة الأعداد الحقيقية لكل محادثات هذا الحساب.
+Enter a number from 0 to 999.	أدخل رقمًا من 0 إلى 999.
+Refresh your Inbox	حدّث صندوق الوارد
+200 chats saved. Reset one first.	بلغت 200 محادثة. أعد إحداها أولًا.
+0 to 999	من 0 إلى 999
+Comment translation languages	لغات ترجمة التعليقات
+Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	أدخل رموزًا مثل am, en. اضغط على ترجمة أسفل تعليق أو رد لرؤية كل لغة. اترك الحقل فارغًا لإيقاف الميزة.
+Translate	ترجمة
+Hold a comment to share	اضغط مطولاً على تعليق لمشاركته
+Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	افتح لوحة المشاركة في TikTok بدلاً من القائمة المعتادة. عطّل هذا الخيار لاستخدام الحظر أو إظهار بلد الحساب.
+Hide LIVE battles	إخفاء معارك LIVE
+Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	تخطَّ بثوث LIVE التي تجري فيها معركة. تبقى البثوث المشتركة الأخرى في الموجز.
+Fade out the eye	إخفاء العين تدريجيًا
+When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	عندما تختفي عناصر التحكم، تتلاشى العين بعد ثانيتين. اضغط على المكان نفسه لإظهار كل شيء مجددًا.
+Same as feed	مثل الخلاصة
+Double tap on profile videos	النقر مرتين على فيديوهات الملف الشخصي
+When to use double tap	متى يُستخدم النقر مرتين
+Swipe left on profile videos	السحب لليسار على فيديوهات الملف الشخصي
+When to use swipe left	متى يُستخدم السحب لليسار
+Both	كلاهما
+Only in Clear display	في وضع العرض الصافي فقط
+Only outside Clear display	خارج وضع العرض الصافي فقط
+Collections in the corner	المجموعات في الزاوية
+Show collections in the bottom right when you swipe left.	عرض المجموعات أسفل اليمين عند السحب لليسار.
+Keep counts on my comments	إبقاء الأعداد على تعليقاتي
+Show likes on your own comments and replies.	عرض عدد الإعجابات على تعليقاتك وردودك.
+Keep music playing alongside TikTok	متابعة تشغيل الموسيقى مع TikTok
+Let other apps keep playing even when a video has sound. This takes priority over waiting for a video to start.	اسمح للتطبيقات الأخرى بمواصلة التشغيل حتى مع صوت الفيديو. لهذا الخيار أولوية على انتظار بدء الفيديو.
+Hide Join this hashtag	إخفاء زر المشاركة في الهاشتاج
+Hide the button for posting a video on hashtag pages.	إخفاء زر نشر فيديو في صفحات الهاشتاج.
+Long-press menu actions	إجراءات قائمة الضغط المطوّل
+Actions on Share	إجراءات المشاركة
+Check actions to hide them. Use the arrows to change their order.	حدّد الإجراءات لإخفائها. استخدم الأسهم لتغيير ترتيبها.
+Open the long-press menu at full height	فتح قائمة الضغط المطوّل بارتفاع الشاشة
+Open Share at full height	فتح المشاركة بارتفاع الشاشة
+Long-press actions in view	الإجراءات الظاهرة عند الضغط المطوّل
+Share actions in view	إجراءات المشاركة الظاهرة
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	اختر عدد الإجراءات التي تظهر أولاً. يحافظ الصفر على ترتيب TikTok. للارتفاع الكامل الأولوية.
+Separate download buttons	زرا تنزيل منفصلان
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	استبدل زر التنزيل في قائمة المشاركة بخيارين لهذا الفيديو. يبقى إعداد العلامة المائية كما هو.
+Download with watermark	تنزيل بعلامة مائية
+Download without watermark	تنزيل بلا علامة مائية

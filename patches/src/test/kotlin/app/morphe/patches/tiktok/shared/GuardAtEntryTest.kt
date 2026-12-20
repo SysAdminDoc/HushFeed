@@ -67,6 +67,28 @@ class GuardAtEntryTest {
         assertEquals(1, method.implementation!!.instructions.count())
     }
 
+    @Test
+    fun `a four bit operand can name v15 but cannot name v16`() {
+        method(16, listOf("I")).requireLowRegisters("Test")
+        val refused = assertThrows(PatchException::class.java) {
+            method(17, listOf("I")).requireLowRegisters("Test")
+        }
+        assertTrue(refused.message, refused.message.orEmpty().contains("17 registers"))
+    }
+
+    @Test
+    fun `parameter calls keep the short form or use a range without staging`() {
+        val low = method(16, listOf("I"))
+        val high = method(18, listOf("I"))
+        assertEquals("invoke-static {p0, p1}", low.parameterInvoke("invoke-static", 0, 1))
+        assertEquals("invoke-static/range {p0 .. p1}", high.parameterInvoke("invoke-static", 0, 1))
+        assertEquals("invoke-virtual/range {p1 .. p1}", high.parameterInvoke("invoke-virtual", 1, 1))
+        assertThrows(PatchException::class.java) { low.parameterInvoke("invoke-static", 0, 2) }
+        assertThrows(PatchException::class.java) { high.parameterInvoke("invoke-static", 1, 0) }
+        assertThrows(PatchException::class.java) { method(65536, listOf("I")).parameterInvoke("invoke-static", 0, 1) }
+        assertThrows(PatchException::class.java) { method(1, listOf("I")).parameterInvoke("invoke-static", 0, 1) }
+    }
+
     private fun method(registers: Int, parameters: List<String>) = MutableMethod(
         ImmutableMethod(
             "Lfixture/Host;",

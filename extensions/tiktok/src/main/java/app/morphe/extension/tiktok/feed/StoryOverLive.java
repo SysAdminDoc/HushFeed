@@ -44,7 +44,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  * <p>The enum and the story state are renamed every build, so both are found by what they hold:
  * the enum constants keep their names, and the state's opener is its one field that is a
  * View.OnClickListener. The state machine is the view model's getter whose type keeps its
- * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.2.3) the field,
+ * candidates in ConcurrentHashMaps, or on a build with that getter inlined (48.3.2) the field,
  * a Kotlin Lazy, it read. The candidate lists are the map whose values are lists.
  */
 public final class StoryOverLive {
@@ -185,7 +185,7 @@ public final class StoryOverLive {
         for (Field field : instanceFields(machine.getClass())) {
             Object value = field.get(machine);
             if (!(value instanceof ConcurrentHashMap)) continue;
-            // TikTok edits the lists under this map's lock (X.0Kil), so they're read under it too.
+            // TikTok edits the lists under this map's lock (X.0NYe), so they're read under it too.
             List<Object> candidates = new ArrayList<>();
             synchronized (value) {
                 for (Object list : ((ConcurrentHashMap<?, ?>) value).values()) {

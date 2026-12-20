@@ -59,6 +59,7 @@ public final class LiveFeedFilter {
     static final String SPONSORED = "sponsored";
     static final String VERIFIED = "verified creator";
     static final String GAMING = "gaming";
+    static final String BATTLE = "battle";
     static final String CATEGORY = "hidden category";
     static final String VIEWERS = "viewers";
     static final String FOLLOWERS = "followers";
@@ -228,6 +229,7 @@ public final class LiveFeedFilter {
         if (rules.anySubjective() && CreatorExceptions.excepted(who)) return null;
         if (rules.verified && room.verified()) return VERIFIED;
         if (rules.gaming && room.gaming) return GAMING;
+        if (rules.battles && room.battle) return BATTLE;
         if (!rules.categories.isEmpty() && KeywordRules.anyMatches(rules.categories, room.categoryText())) return CATEGORY;
         // A count TikTok didn't send keeps the room: an unknown is not a small number.
         if (room.viewers >= 0 && (room.viewers < rules.minViewers || room.viewers > rules.maxViewers)) return VIEWERS;
@@ -246,6 +248,7 @@ public final class LiveFeedFilter {
                 + ", minutes live " + (room.minutesLive < 0 ? "unknown" : String.valueOf(room.minutesLive))
                 + ", verified " + (room.verifiedBy == null ? "no" : "by " + room.verifiedBy)
                 + ", gaming " + room.gaming + ", shopping " + room.shopping + ", sponsored " + room.sponsored
+                + ", battle " + room.battle
                 + ", categories " + room.categories + ", title " + (room.title == null ? "none" : '"' + room.title + '"'));
     }
 
@@ -257,6 +260,7 @@ public final class LiveFeedFilter {
         boolean sponsored;
         boolean verified;
         boolean gaming;
+        boolean battles;
         List<KeywordRules.Rule> categories = new ArrayList<>();
         long minViewers;
         long maxViewers = Long.MAX_VALUE;
@@ -276,6 +280,7 @@ public final class LiveFeedFilter {
             rules.sponsored = Settings.LIVE_HIDE_SPONSORED.get();
             rules.verified = Settings.LIVE_HIDE_VERIFIED.get();
             rules.gaming = Settings.LIVE_HIDE_GAMING.get();
+            rules.battles = Settings.LIVE_HIDE_BATTLES.get();
             // Parsed here rather than cached: the cache holds one list, the caption words above.
             String categories = Settings.LIVE_HIDDEN_CATEGORIES.get();
             if (!categories.trim().isEmpty()) rules.categories = KeywordRules.parse(categories);
@@ -300,7 +305,7 @@ public final class LiveFeedFilter {
         }
 
         boolean anySubjective() {
-            return verified || gaming || !categories.isEmpty()
+            return verified || gaming || battles || !categories.isEmpty()
                     || minViewers > 0 || maxViewers != Long.MAX_VALUE
                     || minFollowers > 0 || maxFollowers != Long.MAX_VALUE
                     || minMinutes > 0 || maxMinutes != Long.MAX_VALUE;
@@ -327,6 +332,7 @@ public final class LiveFeedFilter {
         @Nullable String title;
         final List<String> categories = new ArrayList<>();
         boolean gaming;
+        boolean battle;
         boolean shopping;
         boolean sponsored;
         /** Whole minutes since the room started, or -1 when neither its start time nor its ID says. */
@@ -390,6 +396,25 @@ public final class LiveFeedFilter {
             live.gaming = number(room, "isGame") > 0 || tagged || gameCategoryTitle != null
                     || number(detail, "gameTagId") > 0
                     || number(hashtag, "id") == GAMING_HASHTAG_ID || "Gaming".equalsIgnoreCase(hashtagTitle);
+
+            // TikTok labels a linked room manual_pk only with a rival, a battle ID and
+            // one of these two statuses. Ordinary co-hosts and multi-guest rooms share the link.
+            Object link = Reflect.readField(room, "linkMicInfoGson");
+            if (number(link, "channelId") > 0 && number(link, "rivalAnchorId") > 0) {
+                Object battle = Reflect.readField(link, "battleInfo");
+                Object setting = Reflect.readField(battle, "setting");
+                long status = number(setting, "status");
+                long start = number(setting, "startTimeMs");
+                long end = number(setting, "endTimeMs");
+                // Some live matches carry only a start and a duration, including overtime.
+                // With no clock fields at all, use the room's own live status.
+                long duration = number(setting, "duration");
+                boolean expired = (end > 0 && end <= nowMs)
+                        || (start > 0 && duration > 0 && (nowMs - start) / 1000 - duration
+                        >= Math.max(0, number(setting, "extraDurationSecond")));
+                live.battle = number(battle, "battleId") > 0 && (status == 1 || status == 3)
+                        && start <= nowMs && !expired;
+            }
 
             Object commerce = Reflect.readField(room, "commerceStruct");
             Object shopTags = Reflect.readField(room, "ecommerceRoomTags");

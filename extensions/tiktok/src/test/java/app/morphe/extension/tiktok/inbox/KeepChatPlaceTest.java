@@ -8,6 +8,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import android.preference.Preference;
@@ -32,9 +33,9 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * Keep your place in chats (#503). The patch hands each yes from TikTok's "move to the newest
- * message" decider to {@link KeepChatPlace#scrollToNewest} with the chat list's layout manager and
- * the event behind the change. The fakes here have the members it reads off TikTok's objects on
+ * Keep your place in chats (#503). The patch hands each answer from TikTok's "move to the newest
+ * message" decider to {@link KeepChatPlace#scrollDecision} with the chat list's layout manager and
+ * the event behind the change, which weighs a yes through {@link KeepChatPlace#scrollToNewest}. The fakes here have the members it reads off TikTok's objects on
  * 47.9.3: the layout manager's {@code findFirstVisibleItemPosition()}, each event's
  * {@code getName()}, and the send event's message with its {@code getReferenceInfo()}.
  */
@@ -69,6 +70,23 @@ public class KeepChatPlaceTest {
     }
 
     @Test
+    public void theDecisionTikTokAnswersPassesThroughOrBecomesNull() {
+        // 48.3.2's decider answers a decision object, null for no move. The hook takes this answer.
+        Object decision = new Object();
+        assertSame("off, TikTok's decision stands", decision,
+                KeepChatPlace.scrollDecision(decision, SCROLLED_UP, event("OnQueryMessageEvent")));
+        assertNull("and its no", KeepChatPlace.scrollDecision(null, SCROLLED_UP, event("OnQueryMessageEvent")));
+
+        Settings.KEEP_CHAT_PLACE.save(true);
+        assertNull("on, scrolled up, a query keeps the place",
+                KeepChatPlace.scrollDecision(decision, SCROLLED_UP, event("OnQueryMessageEvent")));
+        assertSame("at the newest message TikTok moves", decision,
+                KeepChatPlace.scrollDecision(decision, AT_NEWEST, event("OnQueryMessageEvent")));
+        assertNull("a no is never turned into a move",
+                KeepChatPlace.scrollDecision(null, AT_NEWEST, event("OnGetMessageEvent")));
+    }
+
+    @Test
     public void comingBackToAChatScrolledUpKeepsThePlace() {
         Settings.KEEP_CHAT_PLACE.save(true);
         assertFalse(KeepChatPlace.scrollToNewest(YES, SCROLLED_UP, event("OnQueryMessageEvent")));
@@ -86,6 +104,11 @@ public class KeepChatPlaceTest {
                 KeepChatPlace.scrollToNewest(YES, SCROLLED_UP, new SendEvent(new Message(new Object()))));
         assertTrue("a plain message goes to the bottom like before",
                 KeepChatPlace.scrollToNewest(YES, SCROLLED_UP, new SendEvent(new Message(null))));
+        Object decision = new Object();
+        assertNull("a reply keeps the position",
+                KeepChatPlace.scrollDecision(decision, SCROLLED_UP, new SendEvent(new Message(new Object()))));
+        assertSame("a plain send keeps TikTok's decision", decision,
+                KeepChatPlace.scrollDecision(decision, SCROLLED_UP, new SendEvent(new Message(null))));
         assertTrue(KeepChatPlace.isReply(new SendEvent(new Message(new Object()))));
         assertFalse(KeepChatPlace.isReply(new SendEvent(new Message(null))));
         assertFalse("a send event with no message", KeepChatPlace.isReply(new SendEvent(null)));

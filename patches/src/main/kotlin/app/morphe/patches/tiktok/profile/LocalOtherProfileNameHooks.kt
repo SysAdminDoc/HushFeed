@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.profile
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
@@ -16,6 +17,7 @@ import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
 import app.morphe.util.numberOfParameterRegisters
+import app.morphe.util.readsAfter
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
@@ -26,6 +28,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val NAMES_EXTENSION = "Lapp/morphe/extension/tiktok/profile/LocalOtherProfileNames;"
 private const val NAMES_FEATURE = "Local edits on other profiles"
@@ -64,7 +67,7 @@ internal fun Method.freeLocalsAt(index: Int, taken: Set<Int>): List<Int> {
 
 // ---- the @username under a profile's name ----
 
-/** AccountUserNameProtocol's bind (48.2.3 [PROTOCOL_BIND]): takes nothing, answers whether it drew, and sets the @username. */
+/** AccountUserNameProtocol's bind (48.3.2 [PROTOCOL_BIND]): takes nothing, answers whether it drew, and sets the @username. */
 internal fun ClassDef.profileUsernameBind(): Method? = methods.singleOrNull {
     it.name == PROTOCOL_BIND && it.parameterTypes.isEmpty() && it.returnType == "Z" && it.implementation != null
 }
@@ -156,7 +159,7 @@ internal fun MutableMethod.addProfileNameHook(commonInfo: Method) {
 
 // ---- the name at the top of someone else's profile and in its top bar ----
 
-/** The 48.2.3 header protocol that draws someone else's name; the renderers above draw only your own. */
+/** The 48.3.2 header protocol that draws someone else's name; the renderers above draw only your own. */
 internal const val OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/nickname/ProfileInfoOtherNicknameProtocol;"
 /** Its top bar twin, which draws that name once the header scrolls away. */
 internal const val NAVBAR_OTHER_NICKNAME_OWNER = "Lcom/ss/android/ugc/profile/business/ur/ProfileNavbarOtherNicknameProtocol;"
@@ -220,7 +223,7 @@ internal fun MutableMethod.addOtherProfileNameHook(site: OtherProfileNameSite, c
 internal class InboxNameSite(val method: Method, val index: Int, val item: Int, val view: Int, val name: Int)
 
 /**
- * ChatListIMBaseVH's name bind (48.2.3 `J6`): the one method that asks its item for getName,
+ * ChatListIMBaseVH's name bind (48.3.2 `c7`): the one method that asks its item for getName,
  * takes the answer and sets it on the row's name view with one static call.
  */
 internal fun ClassDef.inboxNameSite(): InboxNameSite? = methods.mapNotNull { method ->
@@ -257,9 +260,92 @@ internal fun MutableMethod.addInboxNameHook(site: InboxNameSite) {
     )
 }
 
+// ---- the card above the first message and the blocked-account notice ----
+
+private const val CONTACT = "Lcom/ss/android/ugc/aweme/im/common/model/BaseContact;"
+private const val CARD = "Lcom/ss/android/ugc/aweme/im/sdk/chat/ui/viewholder/template/profileitem/ProfileReusedUISlot;"
+
+internal class ChatNameSite(val index: Int, val view: Int, val user: Int, val text: Int, val notice: Boolean)
+
+/** The text the notice formats with the Report link, before TikTok constructs its spans. */
+internal fun Method.noticeNameSite(): ChatNameSite? {
+    val code = implementation?.instructions?.toList() ?: return null
+    val get = code.indices.singleOrNull { code[it].callsName("$CONTACT->getNickName()$NAME_STRING") } ?: return null
+    val user = code[get].argumentRegisters().singleOrNull() ?: return null
+    val moved = code.getOrNull(get + 1) ?: return null
+    if (moved.opcode != Opcode.MOVE_RESULT_OBJECT || get + 2 >= code.size || jumpedTo(get + 2)) return null
+    val text = (moved as OneRegisterInstruction).registerA
+    if (text > 15 || text == user || code.none {
+            it.callsName("Landroid/content/Context;->getString(I[Ljava/lang/Object;)$NAME_STRING")
+        }) return null
+    val temp = freeLocalsAt(get + 2, setOf(user, text)).firstOrNull() ?: return null
+    return ChatNameSite(get + 2, temp, user, text, true)
+}
+
+private object BlockedNotice : Fingerprint(
+    parameters = listOf("Landroid/app/Activity;", IM_USER, "Lcom/ss/android/ugc/aweme/im/chatroom/api/model/SessionInfo;"),
+    returnType = "Ljava/lang/CharSequence;",
+    custom = { method, _ -> method.noticeNameSite() != null },
+)
+
+/** Both the initial card and its observer merge a friend name and a fallback at the title. */
+internal fun Method.cardNameSite(): ChatNameSite? {
+    val code = implementation?.instructions?.toList() ?: return null
+    if (code.none { it.opcode == Opcode.CHECK_CAST && it.getReference<TypeReference>()?.type == CARD }) return null
+    val get = code.indices.singleOrNull { code[it].callsName("$CONTACT->getDisplayName()$NAME_STRING") } ?: return null
+    val user = code[get].argumentRegisters().singleOrNull() ?: return null
+    val set = (get + 1 until code.size).firstOrNull { code[it].callsName(SET_TEXT) } ?: return null
+    val (view, text) = code[set].argumentRegisters().takeIf { it.size == 2 } ?: return null
+    if (user == view || user == text) return null
+    val bind = (0 until get).lastOrNull {
+        val insn = code[it]
+        insn is OneRegisterInstruction && insn.registerA == user && (
+            insn.opcode == Opcode.IGET_OBJECT && insn.getReference<FieldReference>()?.type == IM_USER ||
+                insn.opcode == Opcode.CHECK_CAST && insn.getReference<TypeReference>()?.type == IM_USER
+            )
+    } ?: return null
+    // The title can also come from a friend-name update that skipped the getter.
+    // Require the same user on every route to setText, and never change a later read.
+    if (readsAfter(set, text).isNotEmpty()) return null
+    val flow = ControlFlow.of(this)
+    val pending = ArrayDeque<Pair<Int, Boolean>>()
+    val seen = mutableSetOf<Pair<Int, Boolean>>()
+    pending += 0 to false
+    while (pending.isNotEmpty()) {
+        val step = pending.removeFirst()
+        if (!seen.add(step)) continue
+        val (at, bound) = step
+        if (at == set && !bound) return null
+        val insn = code[at]
+        val overwritten = insn is OneRegisterInstruction && insn.opcode.setsRegister() &&
+            (insn.registerA == user || insn.opcode.setsWideRegister() && insn.registerA + 1 == user)
+        flow.normal[at].forEach { pending += it to (at == bind || bound && !overwritten) }
+        flow.exceptional[at].forEach { pending += it to bound }
+    }
+    return ChatNameSite(set, view, user, text, false)
+}
+
+private class ChatCardBinding(prefix: String, count: Int, result: String) : Fingerprint(
+    parameters = listOf("L") + List(count - 1) { "Ljava/lang/Object;" },
+    returnType = result,
+    custom = { method, _ -> method.name.startsWith(prefix) && method.cardNameSite() != null },
+)
+
+internal fun MutableMethod.addChatNameHook(site: ChatNameSite) {
+    val before = if (site.notice) "const/4 v${site.view}, 0x0" else ""
+    addInstructionsAtControlFlowLabel(
+        site.index,
+        """
+            $before
+            invoke-static { v${site.view}, v${site.user}, v${site.text} }, $NAMES_EXTENSION->chatTitle($NAME_HOOK_PARAMETERS)$NAME_STRING
+            move-result-object v${site.text}
+        """,
+    )
+}
+
 // ---- the chat's title ----
 
-/** The chat title bar's bind of the other person (48.2.3 `pu`): its one method handed an IMUser. */
+/** The chat title bar's bind of the other person (48.3.2 `Ku`): its one method handed an IMUser. */
 internal fun ClassDef.chatTitleBind(): Method? = methods.singleOrNull {
     !AccessFlags.STATIC.isSet(it.accessFlags) && it.returnType == "V" && it.implementation != null &&
         it.parameterTypes.map(CharSequence::toString) == listOf(IM_USER)
@@ -323,6 +409,15 @@ internal fun hookLocalOtherProfileNames() {
     val inbox = classDefBy(CHAT_LIST_ROW).inboxNameSite()
         ?: throw PatchException("$NAMES_FEATURE: the Inbox row no longer sets its item's name in one place.")
     mutableClassDefBy(CHAT_LIST_ROW).findMutableMethodOf(inbox.method).addInboxNameHook(inbox)
+
+    val notice = BlockedNotice.matchAllOrNull().orEmpty().singleOrNull()?.originalMethod
+        ?: throw PatchException("$NAMES_FEATURE: missing a unique blocked notice formatter.")
+    mutableClassDefBy(notice.definingClass).findMutableMethodOf(notice).addChatNameHook(notice.noticeNameSite()!!)
+    for (binding in listOf(ChatCardBinding("onChanged$", 2, "V"), ChatCardBinding("invoke$", 3, "Ljava/lang/Object;"))) {
+        val bind = binding.matchAllOrNull().orEmpty().singleOrNull()?.originalMethod
+            ?: throw PatchException("$NAMES_FEATURE: missing a unique chat profile card name.")
+        mutableClassDefBy(bind.definingClass).findMutableMethodOf(bind).addChatNameHook(bind.cardNameSite()!!)
+    }
 
     val titleBind = classDefBy(CHAT_TITLE_BAR).chatTitleBind()
         ?: throw PatchException("$NAMES_FEATURE: the chat title bar has no single IMUser bind.")

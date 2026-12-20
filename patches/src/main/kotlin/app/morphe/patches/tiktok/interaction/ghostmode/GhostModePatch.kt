@@ -12,6 +12,7 @@ import app.morphe.patcher.patch.classDefByOrNull
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
 import app.morphe.util.addInstruction
+import app.morphe.patches.tiktok.shared.parameterInvoke
 import app.morphe.util.addInstructions
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -200,7 +201,7 @@ internal const val LIVE_FEED_EXTRA = "Lcom/bytedance/android/live/base/model/fee
  * source, a time and its log fields, and it builds the first room's enter config. Its caller then
  * reads the first room's host for the follow status it passes along, so the list's rooms carry
  * their hosts, while the room page they open names none until its enter is answered. Static, and
- * the only method of that shape loading its live_square and related_live_tag log keys on 48.2.3.
+ * the only method of that shape loading its live_square and related_live_tag log keys on 48.3.2.
  */
 internal object LiveListEnterFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -228,7 +229,7 @@ internal const val INBOX_HANDOVER_SWITCH = "enableInbox"
  * row's view and when it was shown. Before it opens the room it reads whether TikTok's player
  * handover experiment covers the Inbox, and with it on it plays the room's stream in a player of
  * the Inbox's own and hands that player to the room page. Its log key for a player host that
- * couldn't be set up is only here on 48.2.3.
+ * couldn't be set up is only here on 48.3.2.
  */
 internal object InboxLiveOpenFingerprint : Fingerprint(
     accessFlags = listOf(AccessFlags.PUBLIC, AccessFlags.STATIC),
@@ -570,7 +571,7 @@ internal fun MutableMethod.readKeptLikes() {
 
 /** Hands each like and unlike TikTok sets on a video to the extension, before it's set. */
 internal fun MutableMethod.noteLikeChanges() {
-    addInstructions(0, "invoke-static {p0, p1}, $LOCAL_LIKES_EXTENSION->setUserDigg(Ljava/lang/Object;I)V")
+    addInstructions(0, "${parameterInvoke("invoke-static", 0, 1)}, $LOCAL_LIKES_EXTENSION->setUserDigg(Ljava/lang/Object;I)V")
 }
 
 internal const val KEPT_LIKES_TAB_EXTENSION = "Lapp/morphe/extension/tiktok/ghostmode/KeptLikesTab;"

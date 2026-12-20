@@ -145,6 +145,7 @@ public class SoundPageButtonsTest {
         if (controller != null) controller.pause().stop().destroy();
         SettingsStatus.hideSoundPageButtonsEnabled = patchWas;
         Settings.HIDE_SOUND_PAGE_BUTTONS.resetToDefault();
+        Settings.HIDE_HASHTAG_BUTTON.resetToDefault();
     }
 
     private SoundPage open() {
@@ -157,6 +158,62 @@ public class SoundPageButtonsTest {
 
     private static void idle() {
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(300));
+    }
+
+    @Test public void hashtagLayoutCanSwapTheJoinIconForAnotherBoxWithTheSameId() {
+        Settings.HIDE_HASHTAG_BUTTON.save(true);
+        controller = Robolectric.buildActivity(SoundPage.class).setup().visible();
+        SoundPage page = controller.get();
+        FrameLayout root = (FrameLayout) page.jam.getParent();
+        int shoot = View.generateViewId();
+        View first = new FrameLayout(page);
+        first.setId(shoot);
+        first.setVisibility(View.GONE);
+        root.addView(first);
+        RelativeLayout second = new RelativeLayout(page);
+        root.addView(second);
+        FrameLayout join = new FrameLayout(page);
+        join.setId(shoot);
+        join.addView(new TextView(page));
+        second.addView(join);
+        page.inList.setId(shoot);
+        idle();
+        SoundPageButtons.watch(page, true, shoot, 0);
+        idle();
+        assertEquals(View.GONE, join.getVisibility());
+        assertEquals(View.VISIBLE, page.jam.getVisibility());
+        assertEquals(View.VISIBLE, page.inList.getVisibility());
+        join.setVisibility(View.VISIBLE);
+        idle();
+        assertEquals(View.GONE, join.getVisibility());
+        Settings.HIDE_HASHTAG_BUTTON.save(false);
+        SoundPageButtons.watch(page, true, shoot, 0);
+        idle();
+        assertEquals(View.VISIBLE, join.getVisibility());
+        assertEquals("the old layout stays hidden", View.GONE, first.getVisibility());
+    }
+
+    @Test public void musicCreationButtonsNeedNoAccessibilityRoleAndLeaveShareToEditAlone() {
+        controller = Robolectric.buildActivity(SoundPage.class).setup().visible();
+        SoundPage page = controller.get();
+        int jam = View.generateViewId();
+        int shoot = View.generateViewId();
+        View plainJam = new View(page);
+        plainJam.setId(jam);
+        ((ViewGroup) page.jam.getParent()).addView(plainJam, new FrameLayout.LayoutParams(300, 80, Gravity.BOTTOM));
+        page.useBox.setId(shoot);
+        page.use.setAccessibilityDelegate(null);
+        idle();
+        SoundPageButtons.watch(page, false, shoot, jam);
+        idle();
+        assertEquals(View.GONE, plainJam.getVisibility());
+        assertEquals(View.GONE, page.useBox.getVisibility());
+        assertEquals("a different bottom action stays", View.VISIBLE, page.jam.getVisibility());
+        Settings.HIDE_SOUND_PAGE_BUTTONS.save(false);
+        SoundPageButtons.watch(page, false, shoot, jam);
+        idle();
+        assertEquals(View.VISIBLE, plainJam.getVisibility());
+        assertEquals(View.VISIBLE, page.useBox.getVisibility());
     }
 
     @Test public void hidesJamSoundAndUseSoundByTheirOwnBoxes() {
@@ -179,6 +236,16 @@ public class SoundPageButtonsTest {
 
         assertEquals(View.GONE, page.jam.getVisibility());
         assertEquals(View.GONE, page.useBox.getVisibility());
+    }
+
+    @Test public void turningOffBeforeTheLastSearchRestoresTheButtonsWithoutAnotherResume() {
+        SoundPage page = open();
+        SoundPageButtons.onResume(page);
+        page.getWindow().getDecorView().getViewTreeObserver().dispatchOnGlobalLayout();
+        Settings.HIDE_SOUND_PAGE_BUTTONS.save(false);
+        idle();
+        assertEquals(View.VISIBLE, page.jam.getVisibility());
+        assertEquals(View.VISIBLE, page.useBox.getVisibility());
     }
 
     @Test public void switchingItOffShowsThemAsTheyWere() {

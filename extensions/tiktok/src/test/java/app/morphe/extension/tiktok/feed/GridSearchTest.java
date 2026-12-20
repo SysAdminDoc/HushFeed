@@ -318,7 +318,7 @@ public class GridSearchTest {
     }
 
     /**
-     * A collection on 48.2.3 (#672): its rows wrap their video and its header row wraps none. A
+     * A collection on 48.3.2 (#672): its rows wrap their video and its header row wraps none. A
      * search reads each row's video, keeps the header above the results and counts videos only.
      */
     @Test public void aCollectionsRowsAreSearchedByTheirVideosAndItsHeaderStays() {
@@ -970,7 +970,7 @@ public class GridSearchTest {
     }
 
     /**
-     * A collection's Add posts picker on 48.2.3 (#671) holds the folder's grid in a layout with its
+     * A collection's Add posts picker on 48.3.2 (#671) holds the folder's grid in a layout with its
      * title above it, in a plain frame. The chips go in that frame over the grid's top, so a search
      * narrows what the picker offers to tick.
      */

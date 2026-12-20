@@ -162,6 +162,21 @@ internal fun Method.supporterScoreField(formatterClass: String): FieldReference?
     }
 }
 
+// Install the row hook once for the feed patch, LIVE controls, or both together (#552).
+internal val supporterScoresPatch = bytecodePatch {
+    dependsOn(sharedExtensionPatch)
+    execute {
+        val declaredBuild = packageMetadata.versionName in declaredVersions()
+        val coinFormatter = if (declaredBuild) LiveCountDisplayFingerprint.method else LiveCountDisplayFingerprint.methodOrNull
+        val scoreText = if (declaredBuild) SupporterScoreTextFingerprint.method else SupporterScoreTextFingerprint.methodOrNull
+        val scoreField = coinFormatter?.let { scoreText?.supporterScoreField(it.definingClass) }
+        if (declaredBuild && scoreField == null) {
+            throw PatchException("LIVE supporter scores: the supporters list's score text reads no score")
+        }
+        if (scoreText != null && scoreField != null) scoreText.hookSupporterScoreText(scoreField)
+    }
+}
+
 @Suppress("unused")
 val showExactCountsPatch = bytecodePatch(
     name = "Show exact counts",
@@ -170,7 +185,7 @@ val showExactCountsPatch = bytecodePatch(
     default = true,
 ) {
     category("Feed")
-    dependsOn(settingsPatch, sharedExtensionPatch)
+    dependsOn(settingsPatch, sharedExtensionPatch, supporterScoresPatch)
     compatibleWith(*AppCompatibilities.tiktok())
 
     execute {
@@ -202,16 +217,9 @@ val showExactCountsPatch = bytecodePatch(
         if (declaredBuild && liveFormatters.size !in LIVE_COUNT_FORMATTERS) {
             throw PatchException("Show exact counts: ${liveFormatters.size} LIVE count formatters")
         }
-        val scoreText = if (declaredBuild) SupporterScoreTextFingerprint.method else SupporterScoreTextFingerprint.methodOrNull
-        val scoreField = coinFormatter?.let { scoreText?.supporterScoreField(it.definingClass) }
-        if (declaredBuild && scoreField == null) {
-            throw PatchException("Show exact counts: the supporters list's score text reads no score")
-        }
-
         (formatters.map { it.method } + compactFormatters.map { it.method } + liveFormatters).forEach {
             it.hookCountFormatter()
         }
-        if (scoreText != null && scoreField != null) scoreText.hookSupporterScoreText(scoreField)
     }
 }
 

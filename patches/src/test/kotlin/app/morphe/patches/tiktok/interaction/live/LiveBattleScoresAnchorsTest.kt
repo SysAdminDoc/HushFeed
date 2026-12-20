@@ -93,7 +93,7 @@ class LiveBattleScoresAnchorsTest {
                 setters.map { "${it.definingClass}->${it.name}" })
 
             val rule = only(classes, BattleHighScoreRuleFingerprint, version)
-            // 48.2.3 builds the cap in a static helper the rule calls.
+            // 48.3.2 builds the cap in a static helper the rule calls.
             val capType = battleScoreCapType(rule) { call ->
                 byType[call.definingClass]?.methods?.firstOrNull {
                     it.name == call.name && it.returnType == call.returnType &&
@@ -137,7 +137,7 @@ class LiveBattleScoresAnchorsTest {
                     method.implementation?.instructions?.any { instruction ->
                         instruction.opcode == Opcode.CONST_STRING &&
                             (instruction as ReferenceInstruction).reference.toString() == "1M+"
-                    } == true && method.parameterTypes.map(CharSequence::toString).firstOrNull() == "J"
+                    } == true && method.parameterTypes.any { it.toString() == "J" }
                 }
             }
             assertEquals("$version: score writers with 1M+: ${writers.map { "${it.definingClass}->${it.name}" }}",

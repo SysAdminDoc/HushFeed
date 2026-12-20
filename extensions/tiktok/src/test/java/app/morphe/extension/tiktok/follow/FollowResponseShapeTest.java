@@ -22,7 +22,7 @@ import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowLog;
 
 /**
- * The answer to a follow or like as TikTok 48.2.3 hands it over (#579). Its parsed response
+ * The answer to a follow or like as TikTok 48.3.2 hands it over (#579). Its parsed response
  * keeps the HTTP status only in the raw response it holds, and its own LIZ and LIZJ are
  * two-argument factories, so a read of LIZ() and LIZJ() on it found nothing and every follow
  * TikTok accepted was reported as response_not_success.
@@ -75,6 +75,20 @@ public class FollowResponseShapeTest {
         assertTrue(line, line.contains("outcome=server_accept"));
     }
 
+    @Test public void acceptedBodyOnHttpFailureIsNotAnAcceptedLike() {
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(LIKE),
+                SsResponse.LIZJ("{\"status_code\":0}", new RawResponse(503)));
+        String line = only("like response");
+        assertTrue(line, line.contains("outcome=http_failure"));
+    }
+
+    @Test public void aLikeWithAnUnreadableAnswerStaysUnknown() {
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(LIKE),
+                SsResponse.LIZJ("{}", new RawResponse(200)));
+        String line = only("like response");
+        assertTrue(line, line.contains("outcome=unknown"));
+    }
+
     @Test public void theOlderShapeWithItsOwnGettersIsStillRead() {
         FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(FOLLOW),
                 new FollowProfileReadbackTest.ParsedResponse(new FollowProfileReadbackTest.FollowStatus()));
@@ -93,7 +107,7 @@ public class FollowResponseShapeTest {
         return lines.get(0);
     }
 
-    /** 48.2.3's raw response (X.06uT): the status in int field LIZIZ, LIZJ() its 200 to 299 check. */
+    /** 48.3.2's raw response (X.06M2): the status in int field LIZIZ, LIZJ() its 200 to 299 check. */
     public static final class RawResponse {
         public final String LIZ = "url";
         public final int LIZIZ;
@@ -109,7 +123,7 @@ public class FollowResponseShapeTest {
     }
 
     /**
-     * 48.2.3's parsed response (X.06GO): the raw response in LIZ, the body in LIZIZ, LIZIZ() its
+     * 48.3.2's parsed response (X.06KN): the raw response in LIZ, the body in LIZIZ, LIZIZ() its
      * success check, and LIZ and LIZJ static factories that each take two arguments.
      */
     public static final class SsResponse {

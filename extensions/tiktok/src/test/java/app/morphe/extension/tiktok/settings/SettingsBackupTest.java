@@ -1536,6 +1536,94 @@ public class SettingsBackupTest {
         }
     }
 
+    /**
+     * A backup someone shared restores like your own, privacy switches and link settings
+     * included, and it used to say only "Settings restored". The banner now names each privacy
+     * switch it turned off and the website or app it sent links to.
+     */
+    @Test public void aRestoreNamesThePrivacySwitchesItTurnedOffAndWhereLinksGoNow() throws Exception {
+        try (var owner = Robolectric.buildActivity(
+                app.morphe.extension.tiktok.captions.CaptionToolsTest.CaptionActivity.class)
+                .setup().visible()) {
+            var activity = owner.get();
+            Utils.setContext(activity);
+            activity.findViewById(android.R.id.content).setTag(app.morphe.extension.tiktok.settings.preference.SettingsActionBanner.CONTENT_ROOT_TAG);
+            Settings.CUSTOM_SHARE_DOMAIN.save("links.example.com");
+            Settings.EXTERNAL_DOWNLOADER_PACKAGE.save("com.example.grabber");
+            Settings.BLOCK_LOCATION.save(false);
+            String theirs = SettingsBackup.create(false);
+            Settings.APP_LOCK.save(true);
+            Settings.BLOCK_WEBVIEW_JS_INTERFACES.save(true);
+            Settings.BLOCK_LOCATION.save(true);
+            Settings.CUSTOM_SHARE_DOMAIN.save("");
+            Settings.EXTERNAL_DOWNLOADER_PACKAGE.save("");
+            Uri uri = app.morphe.extension.tiktok.DocumentExportProvider.register(activity)
+                    .contents(theirs.getBytes(StandardCharsets.UTF_8)).uri;
+
+            var fragment = new TikTokPreferenceFragment();
+            Bundle arguments = new Bundle();
+            arguments.putString("morphe_settings_section", "BACKUP");
+            fragment.setArguments(arguments);
+            activity.getFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, fragment).commit();
+            activity.getFragmentManager().executePendingTransactions();
+
+            var run = SettingsBackupPreference.class.getDeclaredMethod(
+                    "run", TikTokPreferenceFragment.class, int.class, Uri.class);
+            run.setAccessible(true);
+            run.invoke(null, fragment, 7312, uri);
+            Utils.awaitBackgroundTasksForTests();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+
+            // Restored as the file has them: this says what happened, it doesn't hold anything back.
+            assertFalse(Settings.APP_LOCK.get());
+            assertFalse(Settings.BLOCK_WEBVIEW_JS_INTERFACES.get());
+            assertEquals("links.example.com", Settings.CUSTOM_SHARE_DOMAIN.get());
+            View banner = activity.getWindow().getDecorView().findViewWithTag("hushfeed_settings_action_banner");
+            assertNotNull("the outcome didn't reach the settings banner", banner);
+            TextView message = banner.findViewWithTag("hushfeed_settings_action_message");
+            assertEquals("That file turned off the Lock TikTok switch. "
+                    + "That file turned off the Protect external pages in TikTok's browser switch. "
+                    + "That file turned off the Block location switch. "
+                    + "That file changed the website in shared links to " + L10n.isolate("links.example.com") + ". "
+                    + "That file made the save button send links to " + L10n.isolate("com.example.grabber") + ". "
+                    + "Settings restored. Restart TikTok to apply all changes.", String.valueOf(message.getText()));
+
+            // The same file again says nothing more: nothing it carries changes anything now.
+            assertEquals(java.util.List.of(), SettingsBackup.changesWorthSaying(theirs));
+            // Clearing a custom route also changes where the next shared link goes.
+            Settings.CUSTOM_SHARE_DOMAIN.save("");
+            String own = SettingsBackup.create(false);
+            Settings.CUSTOM_SHARE_DOMAIN.save("links.example.com");
+            assertEquals(java.util.List.of("Swap the website in shared links: Default"),
+                    SettingsBackup.changesWorthSaying(own));
+        }
+    }
+
+    /** A file can't turn the proxy on today, but if a restore ever does, it names the server. */
+    @Test public void aRestoreAlsoNamesRoutesThatGoBackToDefault() {
+        Settings.CUSTOM_SHARE_DOMAIN.save("links.example.com");
+        Settings.EXTERNAL_DOWNLOADER_PACKAGE.save("org.example.downloader");
+        Map<Setting<?>, Object> updates = new LinkedHashMap<>();
+        updates.put(Settings.CUSTOM_SHARE_DOMAIN, "");
+        updates.put(Settings.EXTERNAL_DOWNLOADER_PACKAGE, "");
+        assertEquals(java.util.List.of("Swap the website in shared links: Default",
+                "Send links to another app: Default"), SettingsBackup.worthSaying(updates));
+    }
+
+    @Test public void aProxyARestoreTurnsOnIsNamed() {
+        Map<Setting<?>, Object> updates = new LinkedHashMap<>();
+        updates.put(Settings.NETWORK_PROXY, true);
+        updates.put(Settings.NETWORK_PROXY_HOST, " proxy.example.com ");
+        assertEquals(java.util.List.of("That file turned on a network proxy: " + L10n.isolate("proxy.example.com")),
+                SettingsBackup.worthSaying(updates));
+        Settings.NETWORK_PROXY.save(true);
+        assertEquals("already on here", java.util.List.of(), SettingsBackup.worthSaying(updates));
+        updates.put(Settings.NETWORK_PROXY, false);
+        assertEquals(java.util.List.of("That file turned off the Network proxy switch"),
+                SettingsBackup.worthSaying(updates));
+    }
+
     private static void waitFor(String message) throws Exception {
         Utils.awaitBackgroundTasksForTests();
         Shadows.shadowOf(Looper.getMainLooper()).idle();

@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.download.ExternalDownloader;
 import app.morphe.extension.tiktok.download.OriginalPhotos;
+import app.morphe.extension.tiktok.navigation.ProfileTabWatchHistory;
 import app.morphe.extension.tiktok.playback.PictureInPicture;
 import app.morphe.extension.tiktok.privacy.HostFollow;
 import app.morphe.extension.tiktok.settings.L10n;
@@ -67,6 +68,7 @@ final class LiveWindowMenu {
     static final int MUTE = 13;
     /** Follow the room's host, who the reader doesn't follow yet (#413, #554). */
     static final int FOLLOW = 14;
+    static final int MESSAGE = 15;
 
     /** The hosts followed from this menu since TikTok started, by id: the room's own model still says no. */
     private static final Set<String> FOLLOWED = Collections.synchronizedSet(new HashSet<>());
@@ -152,7 +154,7 @@ final class LiveWindowMenu {
      * stays there once another quality is picked, in a room that played on Auto or whose quality
      * list offers it, and a tap goes back to it (#554). Then Record (only while the room
      * can be recorded from its stream), Mute or Unmute (only while the player says whether its
-     * sound is off), Follow (only for a host you don't follow, see {@link #followable}), Copy
+     * sound is off), Follow (only for a host you don't follow, see {@link #followable}), Message, Copy
      * username and Share (only when the room's host is
      * known), Previous LIVE while the window's buttons left it to the menu, and last the
      * recording quality, the setting's own choices with the saved one marked.
@@ -186,6 +188,8 @@ final class LiveWindowMenu {
             rows.add(new Row(MUTE, muted ? L10n.t("Unmute") : L10n.t("Mute"), null, null, false, true));
         }
         if (followable(room)) rows.add(new Row(FOLLOW, L10n.t("Follow"), null, null, false, true));
+        String recipient = messageRecipient(room);
+        if (recipient != null) rows.add(new Row(MESSAGE, L10n.t("Message"), null, recipient, false, true));
         String username = LivePipRecord.hostUsername(room);
         if (username != null && !username.isEmpty()) {
             rows.add(new Row(COPY, L10n.t("Copy username"), "@" + username, username, false, true));
@@ -605,6 +609,17 @@ final class LiveWindowMenu {
             case FOLLOW:
                 follow(room);
                 break;
+            case MESSAGE:
+                if (row.value != null && row.value.equals(messageRecipient(room))) {
+                    try {
+                        ProfileTabWatchHistory.openRoute(context, "aweme://chat/message?uid=" + row.value);
+                        break;
+                    } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+                        Logger.printInfo(() -> "LIVE menu: TikTok could not open the chat");
+                    }
+                }
+                Utils.showToastShort(L10n.f("%1$s (%2$s)", L10n.t("Message"), L10n.t("Unavailable")));
+                break;
             case COPY:
                 copy(context, row.value);
                 break;
@@ -672,6 +687,14 @@ final class LiveWindowMenu {
         if (ids[0].equals(SignedInUser.id())) return false;
         Boolean canFollow = canFollowForTests;
         return canFollow != null ? canFollow : HostFollow.available();
+    }
+
+    /** A private chat uses the host's user id. Opening it doesn't enter the LIVE or send anything. */
+    private static String messageRecipient(Object room) {
+        String[] ids = hostIds(room == null ? null : Reflect.readField(room, "owner"));
+        if (ids == null || !ids[0].matches("[1-9][0-9]{0,19}")) return null;
+        String viewer = SignedInUser.id();
+        return viewer == null || viewer.equals(ids[0]) ? null : ids[0];
     }
 
     /** The host's id and secure id (null when the model has none), or null when it names no id. */

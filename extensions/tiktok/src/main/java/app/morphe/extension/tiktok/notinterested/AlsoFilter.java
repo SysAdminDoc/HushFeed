@@ -72,6 +72,60 @@ public final class AlsoFilter {
 
     private AlsoFilter() {}
 
+    private static java.lang.ref.WeakReference<Object> panel;
+
+    /** The post TikTok supplied to its feedback panel, which may have scrolled away by Submit. */
+    public static synchronized void feedbackPost(Object video) {
+        panel = enabled() && video != null ? new java.lang.ref.WeakReference<>(video) : null;
+    }
+
+    /** Both versions of the native feedback sheet emit this on Submit, never on dismissal. */
+    public static void feedback(String event, org.json.JSONObject params) {
+        if (!"dislike_reason_submit".equals(event) || params == null) return;
+        try {
+            Object video;
+            synchronized (AlsoFilter.class) {
+                if (panel == null || (video = panel.get()) == null || !enabled()) return;
+                if (!params.optString("group_id").equals(Reflect.string(video, "getAid", "aid"))) return;
+                Object author = Reflect.property(video, "getAuthor", "author");
+                if (!params.optString("author_id").equals(Reflect.string(author, "getUid", "uid"))) return;
+                panel = null;
+            }
+            // TikTok reuses the params object. Only take the choices. Author and sound
+            // metadata by themselves don't mean that either box was checked.
+            String reasons = params.optString("reason_id");
+            String tags = params.optString("hashtag_name");
+            Utils.runOnMainThread(() -> applyFeedback(video, reasons, tags));
+        } catch (RuntimeException | LinkageError error) {
+            Logger.printException(() -> "Could not read the Not interested selection", error);
+        }
+    }
+
+    private static void applyFeedback(Object video, String reasons, String tags) {
+        if (!enabled()) return;
+        // The panel sends one-based objective reasons. 3 is a product or other link,
+        // 5 and 6 describe other feedback. No reason is inferred from the order of rows.
+        List<String> selected = SoundIdentity.entries(reasons);
+        Object author = selected.contains("1") ? Reflect.property(video, "getAuthor", "author") : null;
+        Object music = selected.contains("2") ? Reflect.readField(video, "addedSoundMusicInfo") : null;
+        Set<String> wanted = new HashSet<>();
+        if (selected.contains("4")) {
+            for (String tag : SoundIdentity.entries(tags)) {
+                wanted.add(KeywordRules.fold(tag.startsWith("#") ? tag : "#" + tag));
+            }
+        }
+        // Only take values from this post. Keep the # and never accept filter syntax
+        // from the sheet. A user can select more tags than fit in the quick chooser.
+        for (Choice choice : choices(Reflect.string(author, "getUniqueId", "uniqueId"),
+                Reflect.string(author, "getUid", "uid"), music == null ? null : SoundIdentity.idOf(music),
+                null, wanted.isEmpty() ? null : Reflect.string(video, "getDesc", "desc"), true)) {
+            if (choice.kind == Kind.HASHTAG && !wanted.contains(KeywordRules.fold(choice.entry))) continue;
+            if (choice.kind == Kind.CREATOR && !choice.entry.matches("@?[a-zA-Z0-9_.]+")) continue;
+            if (choice.kind == Kind.SOUND_ID && !choice.entry.matches("[1-9][0-9]*")) continue;
+            if (!listed(choice, setting(choice.kind).get())) add(choice);
+        }
+    }
+
     public static boolean enabled() {
         return SettingsStatus.notInterestedEnabled && SettingsStatus.feedFilterEnabled
                 && Settings.NOT_INTERESTED_ALSO_FILTER.get();

@@ -131,6 +131,34 @@ class ShareButtonTapAnchorsTest {
         }
     }
 
+    @Test fun `story and highlight taps use the current page and can resume the native click`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk)
+            fun methods(type: String): List<MutableMethod> {
+                val owner = container.dexEntryNames.asSequence()
+                    .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
+                    .first { it.type == type }
+                return owner.methods.map { MutableMethod(it) }
+            }
+            for (type in STORY_SHARE_COMPONENTS) {
+                val created = methods(type).single { it.name == "onViewCreated" }
+                lateinit var listeners: List<MutableMethod>
+                created.hookStoryShare { methods(it).also { all -> listeners = all } }
+                val code = listeners.mapNotNull { it.implementation?.instructions }.single { body ->
+                    body.any { it.getReference<MethodReference>()?.definingClass == SHARE_BUTTON_TAP }
+                }
+                val tap = code.indexOfFirst { it.getReference<MethodReference>()?.name == "onTap" }
+                val call = code[tap] as FiveRegisterInstruction
+                assertEquals(VIDEO_ITEM_PARAMS, code[tap - 2].getReference<TypeReference>()!!.type)
+                assertEquals((code[tap - 2] as OneRegisterInstruction).registerA, call.registerD)
+                assertEquals(Opcode.IF_EQZ, code[tap + 2].opcode)
+                assertEquals(Opcode.RETURN_VOID, code[tap + 3].opcode)
+                assertEquals("getAweme", code[tap + 4].getReference<MethodReference>()!!.name)
+                assertEquals(call.registerC, (code[tap + 5] as OneRegisterInstruction).registerA)
+            }
+        }
+    }
+
     /** The resource id a view register was found by, reading back from the call at [index]. */
     private fun idOf(code: List<Instruction>, index: Int, register: Int): Int? {
         var at = index - 1

@@ -121,7 +121,7 @@ public class PushDeliveryReportTest {
     @Test public void unsupportedNativeProfileCannotReadAsGlobalQualification() {
         PushDeliveryReport.nativeProfileUnsupported();
         assertTrue(text().contains("unsupported package/version"));
-        assertFalse(text().contains("global 48.2.3 installed"));
+        assertFalse(text().contains("global 48.3.2 installed"));
         assertFalse(text().contains("NATIVE_UPLOAD_ACCEPTED UNKNOWN"));
     }
 
@@ -176,6 +176,52 @@ public class PushDeliveryReportTest {
 
     @Test public void aReportWithNothingKeptSaysSo() {
         assertTrue(text(), text().contains("\nSuggested pushes kept across restarts: none yet\n"));
+        assertTrue(text(), text().contains("\nLIVE pushes kept across restarts: none yet\n"));
+    }
+
+    /**
+     * #699: a report exported the day after a missed LIVE alert has to say whether the alert ever
+     * reached the phone and what became of it. It goes in at TikTok's push handler and Android's
+     * notify the way a real one does, with no switch that would read the channel for other reasons.
+     */
+    @Test public void aLivePushThatArrivedAndPostedIsStillInTheReportAfterARestart() {
+        assertFalse(NotificationControls.shouldDropPush(new NotificationControlsTest.Push("live_push")));
+        SuggestedVideoPushBlock.notify(manager, 84, notification("live_push_associated_4"));
+        assertEquals(1, Shadows.shadowOf(manager).getAllNotifications().size());
+        assertTrue(text(), text().contains("HANDLER_ALLOWED LIVE 1"));
+
+        PushDeliveryReport.resetForTests(); // a new process: every count held in memory is gone
+        String after = text();
+        assertFalse(after, after.contains("HANDLER_ALLOWED LIVE"));
+        assertTrue(after, after.matches("(?s).*\nLIVE pushes since " + STAMP + ": arrived 1 \\(last " + STAMP
+                + "\\), posted 1 \\(last " + STAMP + "\\), dropped 0\n.*"));
+        assertTrue(after, after.contains("\nSuggested pushes kept across restarts: none yet\n"));
+        assertFalse(after.contains("associated_4"));
+        assertFalse(after.contains("private-"));
+    }
+
+    @Test public void aLivePushTurnOffPushNotificationsStoppedIsKeptAsDropped() {
+        Settings.TURN_OFF_PUSH_NOTIFICATIONS.save(true);
+        assertTrue(NotificationControls.shouldDropPush(new NotificationControlsTest.Push("live_push")));
+        SuggestedVideoPushBlock.notify(manager, 85, notification("live_push_associated_4"));
+        assertEquals(0, Shadows.shadowOf(manager).getAllNotifications().size());
+
+        PushDeliveryReport.resetForTests();
+        String after = text();
+        assertTrue(after, after.matches("(?s).*\nLIVE pushes since " + STAMP + ": arrived 1 \\(last " + STAMP
+                + "\\), posted 0, dropped 2 \\(last " + STAMP + "\\)\n.*"));
+    }
+
+    @Test public void aLiveNotifyThatThrowsIsKeptAsFailedAndOtherFamiliesStayOut() {
+        assertThrows(NullPointerException.class,
+                () -> SuggestedVideoPushBlock.notify(null, 86, notification("live_push_associated_4")));
+        assertFalse(NotificationControls.shouldDropPush(new NotificationControlsTest.Push("im_push")));
+        SuggestedVideoPushBlock.notify(manager, 87, notification("im_push_associated_4"));
+
+        PushDeliveryReport.resetForTests();
+        String after = text();
+        assertTrue(after, after.matches("(?s).*\nLIVE pushes since " + STAMP
+                + ": arrived 0, posted 0, dropped 0, failed 1 \\(last " + STAMP + "\\)\n.*"));
     }
 
     @Test public void genuineChannelFamiliesPassWhileSuggestionAndFollowerPoliciesStayEnabled() {
@@ -502,4 +548,13 @@ public class PushDeliveryReportTest {
             for (Class<?> parameter : method.getParameterTypes()) assertEquals(boolean.class, parameter);
         }
     }
+
+    @Test public void anEarlierTimestampCannotMoveTheLastLiveArrivalBeforeTheFirst() {
+        var store = context.getSharedPreferences(PushDeliveryReport.PREFS_NAME, Context.MODE_PRIVATE);
+        long first = System.currentTimeMillis() + 60_000L;
+        store.edit().putLong("live_since", first).putLong("live_arrived_last", first).apply();
+        assertFalse(NotificationControls.shouldDropPush(new NotificationControlsTest.Push("live_push")));
+        assertEquals(first, store.getLong("live_arrived_last", 0));
+    }
+
 }

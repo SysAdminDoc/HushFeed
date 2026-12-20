@@ -47,7 +47,7 @@ import app.morphe.extension.tiktok.settings.Settings;
  *
  * <p>Someone else's story usually comes with its like count empty. For one of those the story's
  * post is read once from {@link #DETAIL_PATH}, the one-post GET TikTok opens a shared link with
- * (DetailApi$IDetailApi.queryAweme in 48.2.3), and its {@code statistics.digg_count} is shown.
+ * (DetailApi$IDetailApi.queryAweme in 48.3.2), and its {@code statistics.digg_count} is shown.
  * That GET carries only the post id and where the request came from. A story view is a separate
  * request TikTok makes itself: the story view report POST ({@code /tiktok/story/view/report/v1})
  * and the play report on {@code /aweme/v1/aweme/stats/}, the two Ghost mode holds back (#39).
@@ -315,6 +315,29 @@ public final class StoryLikeCount {
             setIncludeFontPadding(false);
             setShadowLayer(SHADOW_RADIUS, 0, SHADOW_DY, SHADOW_COLOR);
             setVisibility(GONE);
+        }
+
+        @Override
+        protected void onMeasure(int widthSpec, int heightSpec) {
+            // The fixed story slot leaves about 12dp under the heart. Fit the entire
+            // number in that space, including grouping marks and the font's descent.
+            float size = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, 12, getResources().getDisplayMetrics());
+            float current = getTextSize();
+            if (current > 0 && length() > 0) {
+                if (MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED) {
+                    int room = MeasureSpec.getSize(widthSpec) - getCompoundPaddingLeft() - getCompoundPaddingRight();
+                    float width = getPaint().measureText(getText().toString());
+                    if (room > 0 && width > 0) size = Math.min(size, current * (room - 1) / width);
+                }
+                if (MeasureSpec.getMode(heightSpec) != MeasureSpec.UNSPECIFIED) {
+                    int room = MeasureSpec.getSize(heightSpec) - getCompoundPaddingTop() - getCompoundPaddingBottom();
+                    float height = getPaint().descent() - getPaint().ascent();
+                    if (room > 0 && height > 0) size = Math.min(size, current * (room - 1) / height);
+                }
+            }
+            size = Math.max(1f, (float) Math.floor(size));
+            if (current != size) setTextSize(TypedValue.COMPLEX_UNIT_PX, size);
+            super.onMeasure(widthSpec, heightSpec);
         }
 
         /** Centered under the heart, as wide as its frame, pulled up to just under the icon. */

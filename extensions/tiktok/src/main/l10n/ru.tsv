@@ -880,6 +880,10 @@ Use Save report for this large report	Для этого большого отч�
 Video player settings	Настройки видеоплеера
 The network proxy from that file is off. Check its address before you turn it on	Сетевой прокси из этого файла выключен. Проверьте его адрес, прежде чем включать
 Your network proxy was kept, since a backup can't change it	Ваш сетевой прокси сохранён, так как резервная копия не может его менять
+That file turned on a network proxy: %1$s	Этот файл включил сетевой прокси: %1$s
+That file turned off the %1$s switch	Этот файл выключил переключатель «%1$s»
+That file changed the website in shared links to %1$s	Этот файл заменил сайт в отправляемых ссылках на %1$s
+That file made the save button send links to %1$s	После этого файла кнопка сохранения отправляет ссылки в %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	Видео нельзя сохранить в папку из этого файла, поэтому ваша папка для видео осталась прежней
 Views range	Диапазон просмотров
 Minimum	Минимум
@@ -1978,6 +1982,7 @@ Use screen lock	Использовать блокировку экрана
 TikTok is locked	TikTok заблокирован
 Unlock	Разблокировать
 TikTok can't lock without a phone screen lock	Без блокировки экрана TikTok не заблокируется
+Screen lock didn't open. Tap Unlock to try again.	Блокировка не открылась. Нажмите «Разблокировать».
 Save photo posts as a video	Сохранять фотопубликации как видео
 Seconds per photo	Секунд на фото
 Save photos or a video?	Сохранить фото или видео?
@@ -2393,29 +2398,8 @@ Translated message	Переведённое сообщение
 Show original	Показать оригинал
 Show translation	Показать перевод
 Couldn't translate this message. Try again.	Сообщение не переведено. Повторите.
-Saved posts	Сохранённые публикации
 Blocked accounts	Заблокированные аккаунты
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Это публикации, сохранённые вашим аккаунтом, в который выполнен вход. Другие категории Избранного не включены.
-Read-only list. Accounts won't be opened or unblocked.	Список только для просмотра. Аккаунты не открываются и не разблокируются.
 Load more	Загрузить ещё
-%1$s items loaded	Загружено элементов: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	Всего по данным TikTok: %1$s. Отфильтровано аккаунтов: %2$s.
-Your account changed. Close this list and open it again.	Аккаунт изменился. Закройте этот список и откройте его снова.
-Loading cancelled. The list is incomplete.	Загрузка отменена. Список неполный.
-Loading page %1$s…	Загрузка страницы %1$s…
-TikTok reports no more items in this list.	По данным TikTok, в этом списке больше нет элементов.
-More items are available.	Доступны ещё элементы.
-Sign in to view this list	Войдите, чтобы посмотреть этот список
-This list isn't available on this TikTok build.	Этот список недоступен в этой версии TikTok.
-Couldn't read this list. Close it and try again.	Не удалось прочитать этот список. Закройте его и повторите попытку.
-TikTok refused this request (%1$s).	TikTok отклонил этот запрос (%1$s).
-The request timed out. The list may be incomplete.	Время ожидания запроса истекло. Список может быть неполным.
-The list stopped making progress. Results are incomplete.	Загрузка списка перестала продвигаться. Результаты неполные.
-The list reached its limit. More items may remain.	Список достиг предела. Могут остаться ещё элементы.
-The list changed while loading. Results are incomplete.	Список изменился во время загрузки. Результаты неполные.
-TikTok reports additional filtered accounts. This list is incomplete.	По данным TikTok, есть ещё отфильтрованные аккаунты. Этот список неполный.
-Saved post	Сохранённая публикация
-Blocked account	Заблокированный аккаунт
 Use an imported font	Использовать импортированный шрифт
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	Показывает текст TikTok шрифтом из файла, который вы импортируете ниже. Если включены оба переключателя, этот важнее, чем Использовать системный шрифт. Если файл удалён или не читается, текст снова выглядит так, как его показывает Использовать системный шрифт.
 Import a font file	Импортировать файл шрифта
@@ -2903,7 +2887,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	После перезапуска TikTok вернётся к ID этого телефона. Нажмите ещё раз, чтобы отменить.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	В посте с одним фото «Скачать видео» делает MP4 со звуком поста, без логотипа TikTok и заключительной заставки. В посте с несколькими фото «Скачать» спрашивает, нужны ли оригиналы или одно видео. Фотоистория тоже сохраняется как видео.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Сколько каждое фото остаётся на экране в видео из фотопубликации. Публикация с одним фото длится столько же, сколько её звук. Видео из истории длится столько же, сколько сама история.
-Stop loading	Остановить загрузку
 Recording files deleted	Файлы записи удалены
 Hide story views	Скрыть просмотры историй
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Вас не будет в списке зрителей историй, которые вы смотрите. Нужен включённый режим призрака.
@@ -4197,7 +4180,7 @@ TikTok's own sticker sets stop showing in the sticker panel in comments and chat
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	Скрывать страницу «Создать историю»
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	Страница с предложением опубликовать историю, которую TikTok может добавить после последней истории, когда вы листаете истории в полноэкранном режиме. Перезапустите TikTok, чтобы это применить.
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.	Скрыть предложения опубликовать историю или добавить близких друзей после последней истории. Перезапустите TikTok, чтобы применить изменение.
 # context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
 Ask before Not interested, Unfollow and Block	Спрашивать перед «Не интересно», отпиской и блокировкой
 # context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
@@ -4509,3 +4492,48 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	Папка для каждого автора
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Видео и фото каждого автора попадают в папку с его именем внутри мест сохранения выше. Это то же самое, что начать имя файла с {creator}/.
+Edit unread count	Изменить число непрочитанных
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	Нажмите и удерживайте чат, чтобы изменить число на этом телефоне. Отметки о прочтении не изменятся.
+Reset unread counts	Сбросить счётчики непрочитанных
+Restore the real counts for every chat on this account.	Вернуть реальные значения для всех чатов этого аккаунта.
+Enter a number from 0 to 999.	Введите число от 0 до 999.
+Refresh your Inbox	Обновите входящие
+200 chats saved. Reset one first.	Уже 200 чатов. Сбросьте один.
+0 to 999	От 0 до 999
+Comment translation languages	Языки перевода комментариев
+Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Введите коды языков, например am, en. Нажмите «Перевести» под комментарием или ответом, чтобы увидеть перевод на каждом языке. Оставьте поле пустым для отключения.
+Translate	Перевести
+Hold a comment to share	Удерживайте комментарий, чтобы поделиться
+Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Вместо обычного меню откроется панель «Поделиться» в TikTok. Отключите эту настройку, чтобы заблокировать автора или узнать страну аккаунта.
+Hide LIVE battles	Скрывать битвы в LIVE
+Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Пропускать эфиры, в которых идёт битва. Остальные совместные эфиры останутся в ленте.
+Fade out the eye	Плавно скрывать глаз
+When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	Когда элементы управления скрыты, глаз исчезает через две секунды. Нажмите на то же место, чтобы вернуть всё на экран.
+Same as feed	Как в ленте
+Double tap on profile videos	Двойное касание видео из профиля
+When to use double tap	Когда работает двойное касание
+Swipe left on profile videos	Смахивание влево на видео из профиля
+When to use swipe left	Когда работает смахивание влево
+Both	В обоих режимах
+Only in Clear display	Только на чистом экране
+Only outside Clear display	Только вне режима чистого экрана
+Collections in the corner	Коллекции в углу
+Show collections in the bottom right when you swipe left.	Показывать коллекции справа внизу при смахивании влево.
+Keep counts on my comments	Оставить счётчики у моих комментариев
+Show likes on your own comments and replies.	Показывать лайки под своими комментариями и ответами.
+Keep music playing alongside TikTok	Слушать музыку вместе с TikTok
+Let other apps keep playing even when a video has sound. This takes priority over waiting for a video to start.	Другие приложения продолжат играть даже при включённом звуке видео. Эта настройка важнее ожидания начала видео.
+Hide Join this hashtag	Скрыть кнопку участия в хештеге
+Hide the button for posting a video on hashtag pages.	Скрывать кнопку публикации видео на страницах хештегов.
+Long-press menu actions	Действия при долгом нажатии
+Actions on Share	Действия в меню «Поделиться»
+Check actions to hide them. Use the arrows to change their order.	Отметьте действия, чтобы скрыть их. Стрелками можно менять порядок.
+Open the long-press menu at full height	Открывать меню долгого нажатия на всю высоту
+Open Share at full height	Открывать меню «Поделиться» на всю высоту
+Long-press actions in view	Видимые действия при долгом нажатии
+Share actions in view	Видимые действия в меню «Поделиться»
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Выберите, сколько действий показать сначала. Ноль сохраняет разметку TikTok. Приоритет у режима на всю высоту.
+Separate download buttons	Отдельные кнопки скачивания
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Вместо кнопки «Скачать» в меню «Поделиться» появятся два варианта для этого видео. Настройка водяного знака не изменится.
+Download with watermark	Скачать с водяным знаком
+Download without watermark	Скачать без водяного знака

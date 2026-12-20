@@ -263,7 +263,7 @@ internal fun stickerCreatorBridges(
                 return-object v0
             """,
         ),
-        // The save takes the canvas text (and on 48.2.3 one more String) between the create source
+        // The save takes the canvas text (and on 48.3.2 one more String) between the create source
         // and the continuation, so the API object, the seven arguments, a null for each String and
         // the continuation are copied into one range of locals ahead of the stub's eight arguments.
         stickerBridge(
@@ -389,7 +389,7 @@ internal fun MutableMethod.keepProfileStickerTab() {
 /**
  * The Stickers tab's page on a profile, the no-argument method onViewCreated hands the work to, which
  * picks TikTok's curated set page or the sticker sets pager. It's the one that asks for the curated
- * page, by the (uid, view model key, is self) call that returns a Fragment. Gone on 48.2.3, along
+ * page, by the (uid, view model key, is self) call that returns a Fragment. Gone on 48.3.2, along
  * with every call to a curated set page of that shape.
  */
 internal object ProfileStickerPageFingerprint : Fingerprint(
@@ -489,7 +489,7 @@ val createStickersPatch = bytecodePatch(
         mutableClassDefBy(STICKER_CREATOR).swapStickerStubs(calls)
         FavouriteStickerPageFingerprint.method.addStickerCreatorButton()
         ProfileStickerTabFingerprint.method.keepProfileStickerTab()
-        // 48.2.3 has no curated set page (nor this page) left to choose between.
+        // 48.3.2 has no curated set page (nor this page) left to choose between.
         ProfileStickerPageFingerprint.methodOrNull?.keepProfileStickerPage()
         addOwnedShareAction(SHARE_MAKE_STICKER)
         registerForBuildDetails("enableStickerCreator")

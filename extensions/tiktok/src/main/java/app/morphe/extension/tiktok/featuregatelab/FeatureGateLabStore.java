@@ -157,8 +157,8 @@ public final class FeatureGateLabStore {
      */
     public static boolean saveRule(String manager, String key, String type, String value, boolean enabled) {
         if (!canWrite()) return false;
-        if (PaidGates.isPaid(key)) {
-            Logger.printInfo(() -> "Refused a Lab rule for a paid gate: " + key);
+        if (PaidGates.isPaidRule(key, type, value)) {
+            Logger.printInfo(() -> "Refused a Lab rule for a paid gate or field: " + key);
             return false;
         }
         SharedPreferences prefs = prefs();
@@ -505,7 +505,8 @@ public final class FeatureGateLabStore {
             String importedType = item.optString("type", "");
             String type = normalizeType(importedType);
             String value = item.optString("value", "");
-            if (PaidGates.isPaid(key)) {
+            // A shared profile can carry a paid switch inside a harmless gate's object too.
+            if (PaidGates.isPaidRule(key, type, value)) {
                 rejected.add(ImportRejection.forKey(
                         ImportRejectionCode.UNSUPPORTED_BOUNDARY, i + 1, key));
                 continue;
@@ -631,8 +632,7 @@ public final class FeatureGateLabStore {
             new Preset("comment_favorites", "Save comments to Favorites", CATALOG_BUILDS,
                     "add_comments_to_favorites:INT:3", "enable_favorite_long_click:INT:2"),
             new Preset("comment_dislike", "Comment sort and dislike styles", CATALOG_BUILDS,
-                    "comment_sort_opt_style:INT:1", "comment_hate_opt:INT:1",
-                    "tt_comment_hate_animation_opt:INT:2"),
+                    "comment_sort_opt_style:INT:1", "comment_hate_opt:INT:1"),
             new Preset("messages", "Message bubble colors, Inbox archive and sharing to more chats", CATALOG_BUILDS,
                     "dm_customize_message_bubble:INT:1", "inbox_bb_archive_enable:INT:1",
                     "im_contacts_multi_select_limit:INT:999"),
@@ -782,6 +782,16 @@ public final class FeatureGateLabStore {
      */
     private static final SettingsJson.Limits STRUCTURED_VALUE_LIMITS =
             new SettingsJson.Limits(32, 16384, 64 * 1024, 4096, 64 * 1024);
+
+    /** A structured value through the same bounded reader, or null when it can't be read. */
+    static JSONObject readStructuredValue(String value) {
+        if (value == null || value.length() > MAX_STRUCTURED_CHARS) return null;
+        try {
+            return SettingsJson.parseObject(value, STRUCTURED_VALUE_LIMITS);
+        } catch (JSONException | java.io.IOException unreadable) {
+            return null;
+        }
+    }
 
     /**
      * How long a string value and a structured value may be, in characters. The two refusals

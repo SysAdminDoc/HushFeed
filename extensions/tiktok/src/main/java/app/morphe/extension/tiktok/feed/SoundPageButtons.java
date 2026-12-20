@@ -28,15 +28,8 @@ import java.util.Map;
 import java.util.WeakHashMap;
 
 /**
- * Hides Jam Sound and Use sound, the two buttons that float at the bottom of a sound's page (the
- * page the spinning record on a video opens), #535.
- *
- * <p>The patch calls {@link #onResume(Activity)} from the page's own onResume
- * ({@code MusicDetailActivity}). Their view ids are renamed in every TikTok build and their labels
- * are in the viewer's language, so they're found by what they are: buttons in the lower part of
- * the page that aren't in its list of videos or the header's row of buttons. What's hidden is each
- * button's own tappable box, so Use sound's icon goes with it. TikTok may show them again once the
- * sound loads, so a layout listener hides them again, and switching it off shows them as they were.
+ * Hides the creation actions on sound and hashtag pages. The hashtag page can replace
+ * its original icon with another instance of the same layout while the page is open.
  */
 public final class SoundPageButtons {
     /** A button whose top edge is below this share of the page's height is a bottom button. */
@@ -56,27 +49,44 @@ public final class SoundPageButtons {
                 && !Setting.isPaused();
     }
 
-    /** Called at the start of the sound page's onResume, on the main thread. */
     public static void onResume(Activity activity) {
+        resume(activity, false);
+    }
+
+    public static void onHashtagResume(Activity activity) {
+        resume(activity, true);
+    }
+
+    private static void resume(Activity activity, boolean hashtag) {
+        if (activity == null) return;
         try {
-            if (activity == null) return;
-            Watcher watcher = WATCHERS.get(activity);
-            if (!enabled()) {
-                if (watcher != null) {
-                    WATCHERS.remove(activity);
-                    watcher.stop();
-                }
-                return;
-            }
-            if (watcher == null) {
-                watcher = new Watcher(activity);
-                WATCHERS.put(activity, watcher);
-                watcher.listen();
-            }
-            watcher.hide();
-        } catch (Throwable error) {
-            Logger.printException(() -> "Hide sound page buttons failed", error);
+            // In 48.3.2 both pages use the same shoot container, even for the icon-only layout.
+            String pkg = activity.getPackageName();
+            int shoot = activity.getResources().getIdentifier("z2b", "id", pkg);
+            int jam = hashtag ? 0 : activity.getResources().getIdentifier("vbc", "id", pkg);
+            watch(activity, hashtag, shoot, jam);
+        } catch (RuntimeException | LinkageError error) {
+            Logger.printException(() -> "Could not hide the creation buttons", error);
         }
+    }
+
+    static void watch(Activity activity, boolean hashtag, int shootId, int jamId) {
+        Watcher watcher = WATCHERS.get(activity);
+        if (!enabled(hashtag)) {
+            if (watcher != null) watcher.stop();
+            return;
+        }
+        if (watcher == null) {
+            watcher = new Watcher(activity, hashtag, shootId, jamId);
+            WATCHERS.put(activity, watcher);
+            watcher.listen();
+        }
+        watcher.hide();
+    }
+
+    private static boolean enabled(boolean hashtag) {
+        return hashtag ? SettingsStatus.hideSoundPageButtonsEnabled && Settings.HIDE_HASHTAG_BUTTON.get()
+                && !Setting.isPaused() : enabled();
     }
 
     /** One page's buttons: hides them, keeps them hidden, and puts them back when it stops. */
@@ -84,10 +94,17 @@ public final class SoundPageButtons {
         private final WeakReference<Activity> page;
         /** Each box this hid and the visibility it had before. */
         private final Map<View, Integer> hidden = new WeakHashMap<>();
+        private final boolean hashtag;
+        private final int shootId;
+        private final int jamId;
+        private final Runnable search = this::hide;
         private long lastSearch;
         private boolean listening;
 
-        Watcher(Activity activity) {
+        Watcher(Activity activity, boolean hashtag, int shootId, int jamId) {
+            this.hashtag = hashtag;
+            this.shootId = shootId;
+            this.jamId = jamId;
             page = new WeakReference<>(activity);
         }
 
@@ -101,6 +118,8 @@ public final class SoundPageButtons {
         void stop() {
             Activity activity = page.get();
             if (activity != null && listening) {
+                WATCHERS.remove(activity);
+                activity.getWindow().getDecorView().removeCallbacks(search);
                 ViewTreeObserver observer = activity.getWindow().getDecorView().getViewTreeObserver();
                 if (observer.isAlive()) observer.removeOnGlobalLayoutListener(this);
             }
@@ -114,15 +133,21 @@ public final class SoundPageButtons {
         @Override
         public void onGlobalLayout() {
             try {
-                if (!enabled()) return;
+                if (!enabled(hashtag)) {
+                    stop();
+                    return;
+                }
                 // A box TikTok showed again goes straight back, without a search.
                 for (View box : new ArrayList<>(hidden.keySet())) {
                     if (box.getVisibility() != View.GONE) box.setVisibility(View.GONE);
                 }
-                long now = SystemClock.uptimeMillis();
-                if (now - lastSearch < SEARCH_GAP_MS) return;
-                lastSearch = now;
-                hide();
+                Activity activity = page.get();
+                if (activity == null) return;
+                View root = activity.getWindow().getDecorView();
+                root.removeCallbacks(search);
+                long delay = SEARCH_GAP_MS - (SystemClock.uptimeMillis() - lastSearch);
+                if (delay > 0) root.postDelayed(search, delay);
+                else hide();
             } catch (Throwable error) {
                 Logger.printException(() -> "Hide sound page buttons failed", error);
             }
@@ -130,11 +155,23 @@ public final class SoundPageButtons {
 
         void hide() {
             Activity activity = page.get();
-            if (activity == null || activity.isFinishing() || !enabled()) return;
+            if (activity == null || activity.isFinishing() || !listening) return;
+            if (!enabled(hashtag)) {
+                stop();
+                return;
+            }
+            lastSearch = SystemClock.uptimeMillis();
             View content = activity.findViewById(android.R.id.content);
             if (content == null || content.getHeight() <= 0) return;
             int count = 0;
-            for (View box : bottomButtons(content)) {
+            List<View> boxes = new ArrayList<>();
+            if (shootId != 0 || jamId != 0) {
+                collectActions(content, shootId, jamId, boxes);
+            } else if (!hashtag) {
+                // Older sound pages exposed both buttons to accessibility.
+                boxes = bottomButtons(content);
+            }
+            for (View box : boxes) {
                 if (hidden.containsKey(box)) continue;
                 hidden.put(box, box.getVisibility());
                 box.setVisibility(View.GONE);
@@ -143,6 +180,19 @@ public final class SoundPageButtons {
             if (count > 0) {
                 int hiddenNow = count;
                 Logger.printDebug(() -> "Sound page: hid " + hiddenNow + " bottom button(s)");
+            }
+        }
+    }
+
+    /** A hidden copy may precede the active one, so findViewById would miss the visible button. */
+    private static void collectActions(View view, int shootId, int jamId, List<View> boxes) {
+        if (view.getVisibility() != View.VISIBLE || isHushfeeds(view) || scrollsItsContent(view)) return;
+        int id = view.getId();
+        if ((shootId != 0 && id == shootId) || (jamId != 0 && id == jamId)) {
+            boxes.add(view);
+        } else if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                collectActions(group.getChildAt(i), shootId, jamId, boxes);
             }
         }
     }

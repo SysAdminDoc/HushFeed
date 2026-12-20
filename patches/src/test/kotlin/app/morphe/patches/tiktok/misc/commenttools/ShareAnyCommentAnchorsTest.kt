@@ -107,8 +107,8 @@ class ShareAnyCommentAnchorsTest {
     @Test
     fun `past its gate the chat check refuses only an under-16 account, a story and the comment's own state`() {
         // #667: with the gate answered 1 and the block answered 0, these are all that stand
-        // between a comment and its send to chat row (48.2.3 `LX/1BiY;->LIZ`: Under16Feature,
-        // the story check `LX/080l;->LJJIFFI`, the gate twice, getStatus and the block). A build
+        // between a comment and its send to chat row (48.3.2 `LX/0vho;->LIZ`: Under16Feature,
+        // the story check `LX/07o3;->LJJIFFI`, the gate twice, getStatus and the block). A build
         // that adds another yes/no or number ask to the check shows up here by name.
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)
@@ -165,7 +165,7 @@ class ShareAnyCommentAnchorsTest {
 
     /**
      * #667: the box beside a comment's heart is one control. Behind comment_share_expose_revamp at
-     * 1 or more its tap shares, and the long-press panel gets a Dislike row in exchange (48.2.3
+     * 1 or more its tap shares, and the long-press panel gets a Dislike row in exchange (48.3.2
      * `CommentLongPressRepository.LIZJ` builds it only then), so Share any comment's 1 puts Share
      * back without taking Dislike away. Below 1 the same tap dislikes and the panel has no row.
      */

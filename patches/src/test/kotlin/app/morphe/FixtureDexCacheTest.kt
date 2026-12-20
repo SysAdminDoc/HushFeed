@@ -59,6 +59,19 @@ class FixtureDexCacheTest {
     }
 
     @Test
+    fun `same length archive comment replacement is still a new fixture`() {
+        val entries = mapOf("classes.dex" to dex())
+        val file = apk(entries, comment = "a")
+        val stamp = file.lastModified()
+        val old = Fixtures.dexContainer(file)
+        val size = file.length()
+        apk(entries, file, "b")
+        assertEquals(size, file.length())
+        assertTrue(file.setLastModified(stamp))
+        assertNotSame(old, Fixtures.dexContainer(file))
+    }
+
+    @Test
     fun `opcode configurations do not share incompatible containers`() {
         val file = apk(mapOf("classes.dex" to dex()))
         val first = Fixtures.dexContainer(file, Opcodes.forApi(20))
@@ -171,8 +184,9 @@ class FixtureDexCacheTest {
         }
     }
 
-    private fun apk(entries: Map<String, ByteArray>, file: File = temporary.newFile()): File {
+    private fun apk(entries: Map<String, ByteArray>, file: File = temporary.newFile(), comment: String = ""): File {
         ZipOutputStream(file.outputStream()).use { zip ->
+            zip.setComment(comment)
             for ((name, bytes) in entries) {
                 val entry = ZipEntry(name).apply {
                     method = ZipEntry.STORED

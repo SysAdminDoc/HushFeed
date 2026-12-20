@@ -520,6 +520,15 @@ public final class AutoStreak {
         });
     }
 
+    /** Both the direct quick reply and its suspended continuation retain this receiver. */
+    public static void quickReplyAnswered(Object receiver, Object result) {
+        try {
+            StreakMessenger.quickReplyAnswered(receiver, result);
+        } catch (RuntimeException | LinkageError unreadable) {
+            Logger.printException(() -> "Auto streak: TikTok's answer unreadable", unreadable);
+        }
+    }
+
     /** From {@link AutoStreakReceiver}: an alarm, a reboot, an update or a clock change. */
     static void onReceive(Context context, Intent intent, BroadcastReceiver.PendingResult pending) {
         final Context app = context.getApplicationContext();
@@ -771,19 +780,26 @@ public final class AutoStreak {
                     ready = true;
                 }
                 String conversation = target.conversationId;
+                StreakMessenger.Waiter waiter = new StreakMessenger.Waiter(deadline - StreakMessenger.settleMillis);
                 try {
                     long left = deadline - SystemClock.elapsedRealtime() - StreakMessenger.settleMillis;
                     StreakMessenger.BeforeDispatch before =
                             () -> beginDispatch(self, handle, conversation, today, count, manual, deadline);
                     long wait = Math.min(StreakMessenger.handOffMillis, left);
                     if (Settings.AUTO_STREAK_SPARK.get()) {
-                        StreakMessenger.spark(conversation, before, wait);
+                        StreakMessenger.spark(conversation, StreakMessenger.peerOf(self, conversation), before, wait, waiter);
                     } else {
-                        StreakMessenger.deliver(context, conversation, message(handle, today), before, wait);
+                        StreakMessenger.deliver(context, conversation, message(handle, today), before, wait, waiter);
                     }
                     recordResult(self, handle, Result.DISPATCHED, false);
                     handed = true;
-                    Logger.printInfo(() -> "Auto streak: handed to TikTok for " + StreakMessenger.labelOf(handle));
+                    Logger.printInfo(() -> "Auto streak: TikTok sent it for " + StreakMessenger.labelOf(handle));
+                } catch (StreakMessenger.Refused refused) {
+                    // TikTok said it didn't go, so nothing went: the chat is free for the next try.
+                    completeDispatch(self, today, conversation, Result.FAILED);
+                    logMiss(handle, Result.FAILED, count ? state().record(self, handle).triesOn(today) : 0);
+                    if (failure == Result.NONE) failure = Result.FAILED;
+                    Logger.printException(() -> "Auto streak: " + refused.getMessage(), refused);
                 } catch (Cancelled cancelled) {
                     if (cancelled.result != Result.NONE) {
                         recordResult(self, handle, cancelled.result, count && !cancelled.counted);
@@ -793,6 +809,20 @@ public final class AutoStreak {
                 } catch (StreakMessenger.UnconfirmedDispatch uncertain) {
                     uncertainDispatch = true;
                     recordResult(self, handle, Result.UNCONFIRMED, false);
+                    waiter.onLateAnswer(answer -> {
+                        if (answer == StreakMessenger.Answer.RETRYING) return;
+                        Result result = answer == StreakMessenger.Answer.SENT ? Result.DISPATCHED : Result.FAILED;
+                        if (completeDispatch(self, today, conversation, result) && result == Result.FAILED) {
+                            // A late refusal changes only the retry time. Re-enabling the feature
+                            // here would treat a restored schedule as newly activated.
+                            Utils.runOnBackgroundThread(() -> {
+                                AlarmManager alarms = (AlarmManager) context.getSystemService(Context.ALARM_SERVICE);
+                                if (alarms != null && Settings.AUTO_STREAK.get()) {
+                                    schedule(alarms, context, nextAlarm(state(), now(), times()));
+                                }
+                            });
+                        }
+                    });
                     failure = Result.UNCONFIRMED;
                     Logger.printException(() -> "Auto streak: native dispatch outcome is unknown", uncertain);
                 } catch (Exception rejected) {
@@ -873,6 +903,32 @@ public final class AutoStreak {
             save(state); // Failure retains the durable reservation and still sends nothing.
             throw new Cancelled(current == null ? Result.SIGNED_OUT : Result.OTHER_ACCOUNT, count);
         }
+    }
+
+    /** A refusal frees this reservation and any renamed handle sharing it. Silence never does. */
+    private static synchronized boolean completeDispatch(String account, String day, String conversation, Result outcome) {
+        State state = state();
+        boolean changed = false;
+        List<String> reserved = new ArrayList<>(Arrays.asList(state.sentTo.split(",")));
+        String prefix = account + ":";
+        for (Map.Entry<String, RecipientState> entry : state.recipients.entrySet()) {
+            RecipientState record = entry.getValue();
+            if (!entry.getKey().startsWith(prefix) || !conversation.equals(record.conversation)
+                    || !day.equals(record.dispatchDay)
+                    || (record.result != Result.UNCONFIRMED && record.result != Result.DISPATCHING)) continue;
+            record.note(day, outcome, false);
+            changed = true;
+            if (outcome == Result.FAILED) {
+                record.dispatchDay = "";
+                if (account.equals(state.owner) && day.equals(state.sentDay)) {
+                    reserved.remove(entry.getKey().substring(prefix.length()));
+                }
+            }
+        }
+        if (!changed) return false;
+        state.sentTo = TextUtils.join(",", reserved);
+        if (state.sentTo.isEmpty()) state.sentDay = "";
+        return save(state);
     }
 
     private static synchronized void recordResult(String account, String handle, Result result, boolean count) {
@@ -1112,7 +1168,7 @@ public final class AutoStreak {
                         : record.result + ", attempts today=" + record.triesOn(day(now))
                         + ", dispatch reserved today=" + day(now).equals(record.dispatchDay)) + own);
             }
-            lines.add("Delivery: not confirmed by the quick-reply dispatch");
+            lines.add("Delivery: DISPATCHED once TikTok's send says it went, UNCONFIRMED when it never answered");
             // The chats stay out: a missed try is its time, why and which of the day's tries.
             JSONArray kept = missed();
             lines.add("Missed tries kept: " + kept.length());

@@ -746,6 +746,10 @@ public final class SlideshowVideo {
      * download last: it's drawn again into the photos' video, so a logo would go with it.
      */
     static List<String> clipSources(Object video) {
+        if (!DownloadsPatch.shouldRemoveWatermark()) {
+            List<String> marked = VideoDownloads.urls(VideoDownloads.stampedAddress(video));
+            if (!marked.isEmpty()) return marked;
+        }
         List<String> sources = new ArrayList<>();
         for (String[] field : new String[][]{{"getDownloadNoWatermarkAddr", "downloadNoWatermarkAddr"},
                 {"getPlayAddr", "playAddr"}, {"getDownloadAddr", "downloadAddr"}}) {

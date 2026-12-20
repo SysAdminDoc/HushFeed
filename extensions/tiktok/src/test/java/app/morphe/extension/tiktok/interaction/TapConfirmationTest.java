@@ -260,7 +260,7 @@ public class TapConfirmationTest {
     }
 
     /**
-     * #642: on 48.2.3 a hold on Like has TikTok like the video and repost it at once. With the
+     * #642: on 48.3.2 a hold on Like has TikTok like the video and repost it at once. With the
      * switch on, the first hold is stopped and arms the heart, a second hold on the same heart and
      * video reposts, and a tap on the bar's Repost doesn't stand in for that second hold.
      */

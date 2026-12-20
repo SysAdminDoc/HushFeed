@@ -105,6 +105,20 @@ public class FollowAnswersReportTest {
         assertTrue(report, report.contains("likes since TikTok started: 0 accepted, 1 refused"));
     }
 
+    @Test public void anUnreadableLikeIsNotEvidenceOfAcceptanceOrRefusal() {
+        for (String body : new String[]{null, "{}", "{\"status_code\":\"n/a\"}", "{\"status_code\":\"NaN\"}"}) {
+            FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(LIKE),
+                    FollowResponseShapeTest.SsResponse.LIZJ(body, new FollowResponseShapeTest.RawResponse(200)));
+            String report = report();
+            assertTrue(report, report.contains("likes since TikTok started: 0 accepted, 0 refused"));
+            assertTrue(report, report.contains("unconfirmed"));
+        }
+        FollowDiagnostics.logParsedResponse(new FollowProfileReadbackTest.Request(LIKE),
+                FollowResponseShapeTest.SsResponse.LIZJ("{\"status_code\":0}", new FollowResponseShapeTest.RawResponse(200)));
+        String report = report();
+        assertTrue(report, report.contains("likes since TikTok started: 1 accepted, 0 refused"));
+    }
+
     @Test public void aSignInCodeTikTokTurnedDownStaysInTheReport() {
         signIn(SEND_CODE, "{\"data\":{\"captcha\":\"\",\"desc_url\":\"\",\"description\":\""
                 + MAX_ATTEMPTS + "\",\"error_code\":7},\"message\":\"error\"}");

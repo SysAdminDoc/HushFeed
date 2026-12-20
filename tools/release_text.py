@@ -4,7 +4,7 @@
   py -3.13 tools/release_text.py github-notes --version 0.70.0 --intro FILE --out FILE
   py -3.13 tools/release_text.py guide [--date 2026-10-09]
   py -3.13 tools/release_text.py index --version 0.70.0 --created 2026-10-09T17:03:42
-        --readme-summary FILE --bundle-summary FILE --device-line TEXT [--apk 48.2.3=PATH] [--fixture-dirs DIR;DIR]
+        --readme-summary FILE --bundle-summary FILE --device-line TEXT [--apk 48.3.2=PATH] [--fixture-dirs DIR;DIR]
 
 scripts/release/release.ps1 runs them in order; they can also run alone. Text that doesn't line up
 gets fixed where it can be and a warning where it can't, since wording never holds a release back.
@@ -229,6 +229,14 @@ def global_count() -> int:
     return sum(1 for patch in catalog_patches()
                if not patch.get("compatibility")
                or any(app.get("packageName", TIKTOK) == TIKTOK for app in patch["compatibility"]))
+
+
+def simple_mode_count() -> int:
+    """How many of global TikTok's patches Simple mode in Morphe Manager selects (`use` true)."""
+    return sum(1 for patch in catalog_patches()
+               if patch.get("use")
+               and (not patch.get("compatibility")
+                    or any(app.get("packageName", TIKTOK) == TIKTOK for app in patch["compatibility"])))
 
 
 def spoken(items: list[str]) -> str:
@@ -509,6 +517,13 @@ def index(args) -> None:
     swap(edits, readme, r"^The main branch contains \d+ patches, .*$",
          f"The main branch contains {count} patches, the same set as v{args.version}.")
     swap(edits, readme, r"shows all \d+ Hushfeed patches", f"shows all {count} Hushfeed patches")
+    # The counts that used to be hand-written and drifted (151, 158 and 141 beside a 163-patch bundle).
+    simple = simple_mode_count()
+    swap(edits, readme, r"\[Browse all \d+ patches\]", f"[Browse all {count} patches]")
+    swap(edits, readme, r"selects \d+ of the \d+ Hushfeed patches for TikTok\. The other \d+ need",
+         f"selects {simple} of the {on_tiktok} Hushfeed patches for TikTok. The other {on_tiktok - simple} need")
+    swap(edits, readme, r"selects \d+ of the \d+ patches for TikTok\. (.*?)The other \d+ stay out",
+         f"selects {simple} of the {on_tiktok} patches for TikTok. \\1The other {on_tiktok - simple} stay out")
     swap(edits, ROOT / ".github/ISSUE_TEMPLATE/bug_report.yml",
          r"placeholder: Version \d+\.\d+\.\d+ for TikTok \d+\.\d+\.\d+(?!\.?\d)",
          f"placeholder: Version {args.version} for TikTok {targets[-1]}")

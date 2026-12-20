@@ -69,7 +69,7 @@ public class ShortcutBottomTabTest {
         content.addView(bar, new FrameLayout.LayoutParams(-1, 138, Gravity.BOTTOM));
         activity.setContentView(content);
         fillBar();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.2.3:q3z", HOME_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", HOME_ID);
     }
 
     private void fillBar() {
@@ -91,7 +91,7 @@ public class ShortcutBottomTabTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         HomeTabSettingsShortcut.resetForTests();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.2.3:q3z", 0);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", 0);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", false);
         Settings.BOTTOM_SHORTCUT_TAB.resetToDefault();
         Settings.SEARCH_BOTTOM_TAB.resetToDefault();

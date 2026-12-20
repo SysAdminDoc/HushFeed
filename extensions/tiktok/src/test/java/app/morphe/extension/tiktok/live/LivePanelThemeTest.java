@@ -424,6 +424,22 @@ public class LivePanelThemeTest {
         ReflectionHelpers.callStaticMethod(Setting.class, "setPausedForProcess", ClassParameter.from(boolean.class, false));
     }
 
+    @Test public void aPanelStillInTheRoomCanRecreateItsReleasedThemeForANewPage() {
+        Settings.DARK_LIVE_PANELS.save(true);
+        ShareDialog admin = dialog();
+        LayoutInflater tiktok = LayoutInflater.from(dark);
+        LivePanelTheme.darkLivePanel(admin, tiktok);
+        java.util.Map<Object, java.lang.ref.WeakReference<Context>> panels =
+                ReflectionHelpers.getStaticField(LivePanelTheme.class, "DARK_PANELS");
+        panels.get(admin).clear();
+        LayoutInflater day = LayoutInflater.from(light);
+        assertSame(day, LivePanelTheme.darkLivePanel(page(admin), day));
+        LayoutInflater list = LivePanelTheme.darkLivePanel(page(admin), tiktok);
+        assertNotSame(tiktok, list);
+        assertEquals(textColor(new ContextThemeWrapper(dark, OVERLAY)), textColor(list.getContext()));
+        assertSame(list.getContext(), LivePanelTheme.darkLivePanel(page(admin), tiktok).getContext());
+    }
+
     /** A LIVE page with its view, the way the moderator settings' lists sit under the panel. */
     public static final class ManageList extends LiveThemeAwareFragment {
     }
@@ -1601,7 +1617,7 @@ public class LivePanelThemeTest {
 
     /**
      * A rounded row that paints its own fill from gradient colors and has no background, the way
-     * the daily ranking's rows are built on 48.2.3 (#159).
+     * the daily ranking's rows are built on 48.3.2 (#159).
      */
     public static final class GradientRow extends FrameLayout {
         int[] colors;
@@ -1911,7 +1927,7 @@ public class LivePanelThemeTest {
     }
 
     /**
-     * #362 (48.2.3): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
+     * #362 (48.3.2): the "Block these keywords from your LIVEs?" prompt's sheet fills from the
      * dark theme, but the page in it draws its title, the line under it, the keyword chips and
      * the footer in fixed #161823 inks, and each chip sits on TikTok's white at 12%.
      */
@@ -2090,6 +2106,134 @@ public class LivePanelThemeTest {
         ReflectionHelpers.callInstanceMethod(root.getViewTreeObserver(), "dispatchOnGlobalLayout");
         assertEquals("the sheet goes black, not gray", LivePanelTheme.SHEET_FILL, white.getColor().getDefaultColor());
         assertEquals(LivePanelTheme.DARK_FILL, ((ColorDrawable) row.getBackground()).getColor());
+    }
+
+    /**
+     * A panel with no dialog of its own is watched through its view, which sits in the room's
+     * window. Its listeners leave that window's observer with the view, so the room's later
+     * layouts no longer run its fill walk or hold it, and they come back if the view does.
+     */
+    @Test public void aPanelsListenersLeaveTheRoomsWindowWithItsView() {
+        Activity room = Robolectric.buildActivity(Activity.class).setup().visible().get();
+        ViewGroup content = room.findViewById(android.R.id.content);
+        FrameLayout root = new FrameLayout(dark);
+        FrameLayout sheet = new FrameLayout(dark);
+        GradientDrawable white = new GradientDrawable();
+        white.setColor(Color.WHITE);
+        sheet.setBackground(white);
+        root.addView(sheet, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 200));
+        content.addView(root);
+        shadowOf(Looper.getMainLooper()).idle();
+        MultiLiveGuestUserInfoDialog guest = new MultiLiveGuestUserInfoDialog();
+        guest.overlay = OVERLAY;
+        guest.view = root;
+        Settings.DARK_LIVE_PANELS.save(true);
+
+        LivePanelTheme.darkLivePanel(guest, LayoutInflater.from(dark));
+        assertEquals("the sheet goes black", LivePanelTheme.SHEET_FILL, white.getColor().getDefaultColor());
+
+        content.removeView(root);
+        shadowOf(Looper.getMainLooper()).idle();
+        white.setColor(Color.WHITE);
+        content.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertEquals("the room's layouts still ran the closed panel's fill walk", Color.WHITE,
+                white.getColor().getDefaultColor());
+
+        content.addView(root);
+        shadowOf(Looper.getMainLooper()).idle();
+        content.getViewTreeObserver().dispatchOnGlobalLayout();
+        assertEquals("the panel's view came back unwatched", LivePanelTheme.SHEET_FILL,
+                white.getColor().getDefaultColor());
+    }
+
+    /** A context that holds the panel, as a room's activity does through its fragment manager. */
+    private static final class RoomHoldingPanel extends android.content.ContextWrapper {
+        @SuppressWarnings({"unused", "FieldCanBeLocal"})
+        private final Object panel;
+
+        RoomHoldingPanel(Context base, Object panel) {
+            super(base);
+            this.panel = panel;
+        }
+    }
+
+    /**
+     * The dark context a panel inflates through wraps the room's activity, which reaches the
+     * panel. Held strongly beside the panel's weak key it kept the panel, and the whole room, for
+     * the life of the process.
+     */
+    @Test public void aDarkenedPanelIsLetGoOnceOnlyItsRoomHoldsIt() {
+        Settings.DARK_LIVE_PANELS.save(true);
+        java.lang.ref.WeakReference<Object> panel = darkenPanelItsRoomHolds();
+        // The tries settle makes for a panel with no views yet.
+        shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(1));
+        for (int attempt = 0; attempt < 20 && panel.get() != null; attempt++) {
+            System.gc();
+            System.runFinalization();
+        }
+        assertNull("the dark context kept its own panel alive", panel.get());
+    }
+
+    private java.lang.ref.WeakReference<Object> darkenPanelItsRoomHolds() {
+        ShareDialog panel = dialog();
+        LayoutInflater tiktok = LayoutInflater.from(dark).cloneInContext(new RoomHoldingPanel(dark, panel));
+        assertNotSame("the panel wasn't darkened", tiktok, LivePanelTheme.darkLivePanel(panel, tiktok));
+        return new java.lang.ref.WeakReference<>(panel);
+    }
+
+    /** A strip view's own paints are looked up once for its class, and a static one is left out. */
+    @Test public void aStripsPaintFieldsAreReadOncePerClass() {
+        java.lang.reflect.Field[] paints = paintFields(StripView.class);
+        assertEquals(3, paints.length);
+        assertSame("the class's fields were read again", paints, paintFields(StripView.class));
+        assertEquals("a static paint was counted", 0, paintFields(SharedPaintView.class).length);
+    }
+
+    private static java.lang.reflect.Field[] paintFields(Class<?> type) {
+        return ReflectionHelpers.callStaticMethod(LivePanelTheme.class, "paintFields",
+                ClassParameter.from(Class.class, type));
+    }
+
+    static final class SharedPaintView extends View {
+        static final Paint SHARED = new Paint();
+
+        SharedPaintView(Context context) {
+            super(context);
+        }
+    }
+
+    /**
+     * The shape check reads a background's color through one pixel the main thread reuses: each
+     * read starts clear and from the canvas's own origin, whatever the read before it drew or moved.
+     */
+    @Test @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void eachShapeReadStartsFromAClearUnmovedPixel() {
+        assertEquals(Color.RED, drawnColor(new ColorDrawable(Color.RED)));
+        assertEquals("the last read's color showed through", Color.TRANSPARENT,
+                drawnColor(new ColorDrawable(Color.TRANSPARENT)));
+        int[] density = new int[1];
+        Drawable moving = new ColorDrawable(Color.TRANSPARENT) {
+            @Override public void draw(android.graphics.Canvas canvas) {
+                density[0] = canvas.getDensity();
+                canvas.setDensity(density[0] + 1);
+                canvas.translate(1000, 1000);
+            }
+        };
+        drawnColor(moving);
+        drawnColor(new ColorDrawable(Color.TRANSPARENT) {
+            @Override public void draw(android.graphics.Canvas canvas) {
+                assertEquals("the last read changed the density", density[0], canvas.getDensity());
+            }
+        });
+        assertEquals("the last read moved the canvas", Color.RED, drawnColor(new ColorDrawable(Color.RED)));
+    }
+
+    private static int drawnColor(Drawable drawable) {
+        Integer color = ReflectionHelpers.callStaticMethod(LivePanelTheme.class, "drawnColor",
+                ClassParameter.from(Drawable.class, drawable), ClassParameter.from(int.class, 10),
+                ClassParameter.from(int.class, 10));
+        assertNotNull(color);
+        return color;
     }
 
     /**

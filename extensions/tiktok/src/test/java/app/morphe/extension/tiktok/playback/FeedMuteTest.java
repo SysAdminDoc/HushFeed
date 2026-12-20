@@ -114,6 +114,7 @@ public class FeedMuteTest {
         Settings.FEED_MUTED.resetToDefault();
         Settings.FEED_MUTE_BUTTON.resetToDefault();
         Settings.FOCUS_WAITS_FOR_VIDEO.resetToDefault();
+        Settings.MIX_AUDIO.resetToDefault();
         SettingsStatus.feedMuteEnabled = wasEnabled;
         feed.pause().stop().destroy();
     }
@@ -687,6 +688,44 @@ public class FeedMuteTest {
         assertEquals("A sound", lastFor("A"));
         other.pause().stop().destroy();
         feed.start().resume();
+    }
+
+    @Test public void mixAudioLeavesMusicPlayingOnResumeAndDuringAnAudibleVideo() {
+        Settings.MIX_AUDIO.save(true);
+        assertTrue(FeedMute.holdPageFocus("launch"));
+        assertTrue(FeedMute.holdSessionFocus("session"));
+        FeedMute.onControllerPlay(new Controller(feed.get()), video("801"));
+        idleMain();
+        assertFalse(FeedMute.isMuted());
+        assertTrue(FeedMute.isHoldingFocus());
+        assertTrue(FeedMute.holdPageFocus("settings"));
+        assertTrue(FeedMute.holdSessionFocus("next video"));
+        assertTrue(FeedMute.Report.INSTANCE.lines().contains("Audio focus requests turned down: 4"));
+        PausedProcess.set(true);
+        try {
+            assertFalse(FeedMute.holdPageFocus("paused"));
+            assertFalse(FeedMute.isHoldingFocus());
+        } finally {
+            PausedProcess.set(false);
+        }
+        assertEquals(List.of(), calls);
+        Settings.MIX_AUDIO.save(false);
+        assertFalse(FeedMute.holdPageFocus("next page"));
+        assertFalse(FeedMute.isHoldingFocus());
+    }
+
+    @Test public void mixingTakesPriorityOverAnAlreadyWaitingRequest() {
+        Settings.FOCUS_WAITS_FOR_VIDEO.save(true);
+        assertTrue(FeedMute.holdPageFocus("page"));
+        assertTrue(FeedMute.holdSessionFocus("session"));
+        Settings.MIX_AUDIO.save(true);
+        FeedMute.onVideoPlaying();
+        idleMain();
+        assertEquals(List.of(), calls);
+        assertTrue(FeedMute.holdSessionFocus("again"));
+        SettingsStatus.feedMuteEnabled = false;
+        assertFalse(FeedMute.holdSessionFocus("absent"));
+        assertFalse(FeedMute.isHoldingFocus());
     }
 
     /**

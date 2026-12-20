@@ -25,6 +25,10 @@ public final class DownloadDestination {
     }
 
     public static String validate(String path, Kind kind) {
+        if (path != null && hasUnsafeCharacter(path)) {
+            throw new IllegalArgumentException(
+                    L10n.t("That folder name has a character Android doesn't allow. Use letters, numbers, spaces or dashes."));
+        }
         String normalized = normalize(path);
         String[] segments = normalized.split("/");
         for (String segment : segments) {
@@ -49,8 +53,42 @@ public final class DownloadDestination {
         try {
             return validate(path, kind);
         } catch (IllegalArgumentException ignored) {
-            return DEFAULT_PATH;
+            try {
+                // A folder saved before these characters were refused keeps saving, with an
+                // underscore for each, rather than going to DCIM/TikTok without a word.
+                return validate(replaceUnsafeCharacters(path), kind);
+            } catch (IllegalArgumentException unusable) {
+                return DEFAULT_PATH;
+            }
         }
+    }
+
+    /**
+     * Characters no folder may hold: control characters, which a pasted or restored path can
+     * carry, and the ones FAT storage refuses, which Android's media store and a computer copying
+     * the files off the phone refuse too.
+     */
+    private static final String UNSAFE = ":*?\"<>|";
+
+    static boolean isUnsafe(char c) {
+        return c < 0x20 || c == 0x7F || UNSAFE.indexOf(c) >= 0;
+    }
+
+    private static boolean hasUnsafeCharacter(String segment) {
+        for (int index = 0; index < segment.length(); index++) {
+            if (isUnsafe(segment.charAt(index))) return true;
+        }
+        return false;
+    }
+
+    private static String replaceUnsafeCharacters(String path) {
+        if (path == null) return null;
+        StringBuilder safe = new StringBuilder(path.length());
+        for (int index = 0; index < path.length(); index++) {
+            char c = path.charAt(index);
+            safe.append(isUnsafe(c) ? '_' : c);
+        }
+        return safe.toString();
     }
 
     /** The folders each kind may go under, as Android names them. */

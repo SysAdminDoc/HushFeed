@@ -84,6 +84,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+. (Join-Path $root 'scripts/common.ps1')
 . (Join-Path $PSScriptRoot 'evidence.ps1')
 . (Join-Path $root 'scripts/device-lease.ps1')
 . (Join-Path $root 'tools/verification-probe/profile.ps1')
@@ -106,9 +107,10 @@ if (($ApplyVerdicts -or $ValidateResults) -and $Results) {
     Import-AuditCatalog $CatalogPackage
 }
 
-# Words on a control that reaches other people. A tap whose target starts with one of these is
-# refused. "Following" is on the list because on someone else's profile that button unfollows.
-$outwardWords = '^(follow|follows|following|followers|follow back|unfollow|add(?! comment)|add friend|message|send|post|repost|share to|duet|stitch|go live|buy|subscribe|request|join|like|liked|reply|gift|vote|invite|block|report)\b'
+# Words on a control that reaches other people or changes settings in one tap (common.ps1's list,
+# which the walk shares). A tap whose target starts with one of these is refused. "Following" is
+# added here because on someone else's profile that button unfollows.
+$outwardWords = "(?i)^\W*(following|$OutwardActionWords)\b"
 
 function Write-Summary {
     param($Run)
@@ -261,16 +263,6 @@ if ($Validate) {
 if (-not $Apk -or -not (Test-Path -LiteralPath $Apk -PathType Leaf)) { throw 'Pass -Apk with the patched APK under test.' }
 $Apk = (Resolve-Path -LiteralPath $Apk).Path
 
-function Resolve-AuditAdb {
-    if ($Adb) { return $Adb }
-    if ($env:HUSHFEED_ADB) { return $env:HUSHFEED_ADB }
-    $onPath = Get-Command adb -ErrorAction SilentlyContinue
-    if ($onPath) { return $onPath.Source }
-    $sdkAdb = Join-Path $env:LOCALAPPDATA 'Android\Sdk\platform-tools\adb.exe'
-    if (Test-Path -LiteralPath $sdkAdb) { return $sdkAdb }
-    throw 'No adb found. Pass -Adb or set HUSHFEED_ADB.'
-}
-
 # Only a record step needs it, so a missing ffmpeg fails that step and nothing else.
 function Resolve-AuditFfmpeg {
     if ($Ffmpeg) { return $Ffmpeg }
@@ -286,19 +278,7 @@ function Resolve-AuditFfmpeg {
     return $null
 }
 
-function Resolve-AuditAapt2 {
-    if ($Aapt2) { return $Aapt2 }
-    if ($env:HUSHFEED_AAPT2) { return $env:HUSHFEED_AAPT2 }
-    $sdk = if ($env:ANDROID_HOME) { $env:ANDROID_HOME } else { Join-Path $env:LOCALAPPDATA 'Android\Sdk' }
-    # Newest by version number: as text, 9.0.0 sorts above 37.0.0.
-    $tools = Get-ChildItem (Join-Path $sdk 'build-tools') -Directory -ErrorAction SilentlyContinue |
-        Where-Object { $_.Name -match '^\d+(\.\d+)*$' -and (Test-Path (Join-Path $_.FullName 'aapt2.exe')) } |
-        Sort-Object { [version]$_.Name } -Descending | Select-Object -First 1
-    if (-not $tools) { throw 'No aapt2 found. Pass -Aapt2 or set HUSHFEED_AAPT2.' }
-    return Join-Path $tools.FullName 'aapt2.exe'
-}
-
-$aapt2Exe = Resolve-AuditAapt2
+$aapt2Exe = Resolve-Aapt2 -Explicit $Aapt2 -Root $root
 # What the APK is, read once.
 $badging = & $aapt2Exe dump badging $Apk 2>$null
 $apkPackage = if ("$badging" -match "package: name='([^']+)'") { $Matches[1] } else { '' }
@@ -402,7 +382,7 @@ if ($deviceUp) {
     if (-not $Serial) { throw 'Pass -Serial (or set HUSHFEED_DEVICE_SERIAL), or -NoDevice for the APK checks only.' }
     if (-not $LeaseDir) { throw 'Device checks require -LeaseDir or HUSHFEED_DEVICE_LEASE_DIR for the shared device pool.' }
     if (-not $ChatIdentity) { throw 'Device checks require -ChatIdentity or HUSHFEED_CHAT_IDENTITY.' }
-    $adbExe = Resolve-AuditAdb
+    $adbExe = Resolve-Adb -Explicit $Adb
 }
 $auditLease = $null
 function Grant-AuditLease {
@@ -1157,11 +1137,15 @@ function Invoke-Check($Entry, $Check, [hashtable]$Originals, [ref]$Restarted, $B
     return $result
 }
 
+$auditBuildHash = [string](Get-AuditHash $auditBuild)
 $run = [ordered]@{
     app = [ordered]@{ package = $package; version = $versionName; versionCode = $versionCode }
     apk = [ordered]@{ file = (Split-Path -Leaf $Apk); sha256 = (Get-FileHash -LiteralPath $Apk -Algorithm SHA256).Hash.ToLowerInvariant() }
     runner = [ordered]@{ commit = "$(git -C $root rev-parse HEAD 2>$null)"; catalog = (Get-FileHash -LiteralPath $Catalog -Algorithm SHA256).Hash.ToLowerInvariant() }
     build = $auditBuild
+    # Every build a check here ran on, once, by the hash each check names (buildSha256). A part
+    # rerun carries older checks, which can name an older build.
+    builds = [ordered]@{ $auditBuildHash = $auditBuild }
     device = $null
     startedUtc = [DateTime]::UtcNow.ToString('o')
     finishedUtc = $null
@@ -1191,17 +1175,23 @@ if ($Only -and (Test-Path -LiteralPath $Results)) {
         foreach ($keptCheck in $kept.checks) {
             $keptCheck.evidence = @($keptCheck.evidence | ForEach-Object { ConvertTo-LeafName $_ })
             foreach ($shot in $keptCheck.review) { $shot.shot = ConvertTo-LeafName $shot.shot }
+            $keptBuild = [string]$keptCheck.buildSha256
+            if ($keptBuild -and -not $run.builds.Contains($keptBuild) -and $null -ne $previous.builds) {
+                $run.builds[$keptBuild] = $previous.builds.$keptBuild
+            }
         }
     }
     $run.patches = @($run.patches | Where-Object { @($_.checks).Count -gt 0 })
     $run.startedUtc = $previous.startedUtc
     $run.hooks = $previous.hooks
 }
-function Save-Results {
+# -Partial is the save after each patch: it leaves the qualification for the last save, since
+# working it out hashes every stored check's evidence again.
+function Save-Results([switch]$Partial) {
     $run.patches = @($run.patches | Sort-Object { if ($catalogOrder.ContainsKey([string]$_.name)) { $catalogOrder[[string]$_.name] } else { 9999 } })
     $run.finishedUtc = [DateTime]::UtcNow.ToString('o')
     [void](Write-Summary $run)
-    $run.qualification = Get-AuditResultValidation $allCatalogEntries $run $OutDir $root
+    $run.qualification = if ($Partial) { $null } else { Get-AuditResultValidation $allCatalogEntries $run $OutDir $root }
     $run | ConvertTo-Json -Depth 12 | Set-Content -LiteralPath $Results -Encoding utf8
 }
 
@@ -1263,7 +1253,7 @@ try {
             $checkResult.definitionHash = Get-AuditDefinitionHash $entry $check
             $checkResult.apkSha256 = $run.apk.sha256
             $checkResult.installedApkSha256 = $installedApkHash
-            $checkResult.build = $run.build
+            $checkResult.buildSha256 = $auditBuildHash
             try { Set-AuditCheckReceipt $checkResult $OutDir } catch {
                 $checkResult.status = 'error'
                 $checkResult.failures += "evidence receipt: $($_.Exception.Message)"
@@ -1287,7 +1277,7 @@ try {
         $run.patches = @($run.patches) + [pscustomobject][ordered]@{ name = $entry.name; category = $entry.category; kind = $entry.kind
             ranUtc = [DateTime]::UtcNow.ToString('o'); apkSha256 = $run.apk.sha256; evidence = $run.evidence; checks = $checks }
         # Written after every patch, so a run cut short still leaves what it found.
-        Save-Results
+        Save-Results -Partial
     }
     if ($deviceUp) {
         # Every family of lookups the run woke up, and the ones that found nothing. A miss here is

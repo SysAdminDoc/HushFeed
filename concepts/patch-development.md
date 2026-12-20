@@ -25,7 +25,7 @@ Keep every Unreleased bullet under a `###` group. The release cutter preserves t
 | APK signer SHA-256 | 9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba |
 | Extension minimum Android API | 23 |
 
-Global TikTok is the target. PineDrama has its own repo, [HushPine](https://github.com/SysAdminDoc/HushPine). TikTok Lite and regional package variants aren't patch targets.
+Global TikTok is the target. Since v0.84.0 TikTok Lite (`com.zhiliaoapp.musically.go`) is a second one for the patches that declare it through `tiktokAndLite()` or `tiktokLite()`. Lite is its own compile, so a TikTok hook never carries over to it by itself. PineDrama has its own repo, [HushPine](https://github.com/SysAdminDoc/HushPine). Regional package variants aren't patch targets.
 
 The target identity is centralized in [AppCompatibilities.kt](../patches/src/main/kotlin/app/morphe/patches/shared/compat/AppCompatibilities.kt). Patch definitions normally use that compatibility object instead of copying package names, signer hashes, or version codes into each patch. The README's [Supported target](../README.md#supported-target) section is the user-facing version record, and its install steps keep naming the build the published release patches, since that's what people install. When the target moves, update AppCompatibilities.kt from the reviewed APK and add one line under Supported target in the form ``- Next release: TikTok X.Y.Z, [on APKMirror](link) since YYYY-MM-DD (version code ...), SHA-256 `...`.`` The release's index step moves the install steps onto that build and drops the line.
 
@@ -69,7 +69,7 @@ The delivered bundle contains classes.dex, extensions/tiktok.mpe, and extensions
 | :extensions:shared | Shared runtime extension payload |
 | :extensions:shared:library | Shared settings, utility, and diagnostic code used by extensions and tests |
 
-The Morphe Gradle plugin and the default extension namespace are configured in settings.gradle.kts. The current plugin pin is 1.3.4. The version catalog pins patcher 2.0.0 and the README holds the Manager floor at 2.0.0 (morphe-desktop 1.19.0 is the first CLI on it). Keep those pins compatible because Manager refuses a bundle built for a newer patcher. The TikTok extension compiles for Java 11 with API 23 as its floor. The shared library compiles for Java 17, also with API 23 as its floor. Module build files declare which payload name each extension produces. The stub modules let source compile against host types; they are not a substitute for checking the real APK.
+The Morphe Gradle plugin and the default extension namespace are configured in settings.gradle.kts. The settings plugin (`software.morphe.patches`, from the Gradle Plugin Portal) is pinned there, the patcher in `gradle/libs.versions.toml`, and the README's install steps name the Morphe Manager floor. Keep those pins compatible because Manager refuses a bundle built for a newer patcher. The TikTok extension compiles for Java 11 with API 23 as its floor. The shared library compiles for Java 17, also with API 23 as its floor. Module build files declare which payload name each extension produces. The stub modules let source compile against host types; they are not a substitute for checking the real APK.
 
 ## Where to look first
 

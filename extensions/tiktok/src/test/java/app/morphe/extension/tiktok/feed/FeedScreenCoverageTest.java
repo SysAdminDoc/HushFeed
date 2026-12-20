@@ -272,6 +272,8 @@ public class FeedScreenCoverageTest {
         put("hide_repost_chip", YES, YES, NONE);
         // The quick comment bar's triggers sit in the same cell's bottom button container (#576).
         put("hide_quick_comment_bar", YES, YES, NONE);
+        // QuickShareButtonTrigger asks the same cell container before mounting the Share with bar.
+        put("hide_quick_share_bar", YES, YES, NONE);
         put("hide_visual_search", YES, YES, NONE);
         // The bar is an opened post's: the detail pager's videos and, on 47.1.4, a photo from
         // search in the main activity. The main feed has the tabs there.
@@ -582,14 +584,14 @@ public class FeedScreenCoverageTest {
         int cellId = 0x7f0a1c01;
         Map<String, Integer> ids = new LinkedHashMap<>();
         ids.put("desc", 0x7f0a1c02);
-        ids.put("48.2.3:pml", 0x7f0a1c03);
-        ids.put("48.2.3:mxp", 0x7f0a1c04);
-        ids.put("48.2.3:grp", 0x7f0a1c05);
+        ids.put("48.3.2:pq2", 0x7f0a1c03);
+        ids.put("48.3.2:n1g", 0x7f0a1c04);
+        ids.put("48.3.2:gwf", 0x7f0a1c05);
         Map<BooleanSetting, String> switches = new LinkedHashMap<>();
         switches.put(Settings.HIDE_FEED_CAPTION, "desc");
-        switches.put(Settings.HIDE_FEED_MUSIC, "48.2.3:pml");
-        switches.put(Settings.HIDE_FEED_ACTION_BAR, "48.2.3:mxp");
-        switches.put(Settings.HIDE_FEED_SURVEYS, "48.2.3:grp");
+        switches.put(Settings.HIDE_FEED_MUSIC, "48.3.2:pq2");
+        switches.put(Settings.HIDE_FEED_ACTION_BAR, "48.3.2:n1g");
+        switches.put(Settings.HIDE_FEED_SURVEYS, "48.3.2:gwf");
         for (BooleanSetting setting : switches.keySet()) {
             Coverage coverage = TABLE.get(setting.key);
             assertNotNull(setting.key, coverage);

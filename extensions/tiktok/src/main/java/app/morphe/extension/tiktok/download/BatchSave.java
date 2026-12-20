@@ -393,7 +393,8 @@ final class BatchSave {
                 throw new IOException("Live Photo " + (i + 1) + " has no downloadable video address");
             }
             if (!clip.isEmpty()) {
-                last[0] = saveLiveClip(app, post, clip, i, path, time);
+                String name = DownloadFilenameFormatter.formatOriginalPhotoName(post, i + 1, "mp4");
+                last[0] = saveLiveClip(app, name, clip, path, time);
             } else {
                 if (photos.get(i).isEmpty()) throw new IOException("Original photo " + (i + 1) + " isn't available");
                 File temp = MediaCache.createTempFile(app, "original-photo-", ".tmp");
@@ -417,13 +418,12 @@ final class BatchSave {
      * A Live Photo's moving part (or a video item of a photo post), saved as its own MP4 under the
      * photo's numbered name, the way TikTok's own save of that photo takes the video over the still.
      */
-    private static MediaFileWriter.Saved saveLiveClip(Context app, Object post, List<String> clip, int index,
+    static MediaFileWriter.Saved saveLiveClip(Context app, String name, List<String> clip,
             String path, long time) throws IOException {
         File temp = MediaCache.createTempFile(app, "original-live-photo-", ".mp4");
         try {
             RemoteMedia.fetch(clip, temp, RemoteMedia.Kind.VIDEO);
             PlayableVideo.check(temp);
-            String name = DownloadFilenameFormatter.formatOriginalPhotoName(post, index + 1, "mp4");
             return MediaDates.publish(app, temp, name, "video/mp4", path, true, time);
         } finally {
             if (!MediaCache.delete(temp)) Logger.printInfo(() -> "Could not remove a run's Live Photo temporary file");

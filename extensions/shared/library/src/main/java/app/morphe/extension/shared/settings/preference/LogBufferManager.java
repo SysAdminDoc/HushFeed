@@ -96,6 +96,12 @@ public final class LogBufferManager {
     private static final AtomicInteger logBufferCharSize = new AtomicInteger();
     private static final Object CRASH_FILE_LOCK = new Object();
     private static final Object CLEAR_UNDO_LOCK = new Object();
+    /**
+     * How many events {@link #logBuffer} holds, kept under {@link #CLEAR_UNDO_LOCK} beside every
+     * add and remove. The deque's own size() walks all of it, up to ten thousand nodes on every
+     * logged line once the buffer is full.
+     */
+    private static int logBufferCount;
     private static final AtomicBoolean FILE_EXPORT_RUNNING = new AtomicBoolean();
     /** One quick copy at a time: a second tap while one builds would race it to the clipboard. */
     private static final AtomicBoolean COPY_RUNNING = new AtomicBoolean();
@@ -163,11 +169,13 @@ public final class LogBufferManager {
         int eventSize = event.format().length();
         synchronized (CLEAR_UNDO_LOCK) {
             logBuffer.addLast(event);
+            logBufferCount++;
             int newSize = logBufferCharSize.addAndGet(eventSize);
 
-            while (newSize > BUFFER_MAX_CHARS || logBuffer.size() > BUFFER_MAX_SIZE) {
+            while (newSize > BUFFER_MAX_CHARS || logBufferCount > BUFFER_MAX_SIZE) {
                 DiagnosticEvent removed = logBuffer.pollFirst();
                 if (removed == null) return;
+                logBufferCount--;
                 newSize = logBufferCharSize.addAndGet(-removed.format().length());
             }
         }
@@ -884,7 +892,9 @@ public final class LogBufferManager {
     private static void clearLogBufferData() {
         while (!logBuffer.isEmpty()) {
             DiagnosticEvent removed = logBuffer.pollFirst();
-            if (removed != null) logBufferCharSize.addAndGet(-removed.format().length());
+            if (removed == null) continue;
+            logBufferCount--;
+            logBufferCharSize.addAndGet(-removed.format().length());
         }
     }
 
@@ -894,11 +904,13 @@ public final class LogBufferManager {
         for (int index = saved.size() - 1; index >= 0; index--) {
             DiagnosticEvent event = saved.get(index);
             logBuffer.addFirst(event);
+            logBufferCount++;
             logBufferCharSize.addAndGet(event.format().length());
         }
-        while (logBufferCharSize.get() > BUFFER_MAX_CHARS || logBuffer.size() > BUFFER_MAX_SIZE) {
+        while (logBufferCharSize.get() > BUFFER_MAX_CHARS || logBufferCount > BUFFER_MAX_SIZE) {
             DiagnosticEvent removed = logBuffer.pollFirst();
             if (removed == null) break;
+            logBufferCount--;
             logBufferCharSize.addAndGet(-removed.format().length());
         }
     }

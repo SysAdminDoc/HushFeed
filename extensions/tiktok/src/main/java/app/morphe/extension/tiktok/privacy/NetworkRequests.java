@@ -48,8 +48,21 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
     private static volatile boolean installed;
     private static volatile boolean warned;
     private static volatile boolean bound;
-    private static volatile Field requestField;
-    private static volatile Class<?> requestFieldOwner;
+    /**
+     * The call class and its request field, as one value. Kept as two, a second call class on
+     * another thread could pair one class with the other's field between the two writes.
+     */
+    private static volatile CallField requestField;
+
+    private static final class CallField {
+        final Class<?> owner;
+        final Field field;
+
+        CallField(Class<?> owner, Field field) {
+            this.owner = owner;
+            this.field = field;
+        }
+    }
 
     private NetworkRequests() {
     }
@@ -195,21 +208,19 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
     private static Object request(Object call) throws ReflectiveOperationException {
         if (call == null) return null;
         Class<?> type = call.getClass();
-        Field field = requestField;
-        if (field == null || requestFieldOwner != type) {
-            field = null;
-            for (Class<?> c = type; c != null && field == null; c = c.getSuperclass()) {
-                try {
-                    field = c.getDeclaredField("originalRequest");
-                } catch (NoSuchFieldException notHere) {
-                    // up the chain
-                }
+        CallField known = requestField;
+        if (known != null && known.owner == type) return known.field.get(call);
+        Field field = null;
+        for (Class<?> c = type; c != null && field == null; c = c.getSuperclass()) {
+            try {
+                field = c.getDeclaredField("originalRequest");
+            } catch (NoSuchFieldException notHere) {
+                // up the chain
             }
-            if (field == null) throw new NoSuchFieldException("originalRequest on " + type.getName());
-            field.setAccessible(true);
-            requestField = field;
-            requestFieldOwner = type;
         }
+        if (field == null) throw new NoSuchFieldException("originalRequest on " + type.getName());
+        field.setAccessible(true);
+        requestField = new CallField(type, field);
         return field.get(call);
     }
 
@@ -238,6 +249,8 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
         private final List<Field> strings = new ArrayList<>();
         private final Field bodyField;
         private volatile Field urlField;
+        private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Method> BODY_LENGTHS =
+                new java.util.concurrent.ConcurrentHashMap<>();
 
         RequestReader(Class<?> type) {
             this.type = type;
@@ -281,11 +294,22 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
             else if (getHost == null) body = null;
             else return -1;
             if (body == null) return 0;
-            // The body is some implementation of TypedOutput, not always a public class.
-            Method length = body.getClass().getMethod("length");
-            length.setAccessible(true);
-            Object value = length.invoke(body);
+            Object value = lengthOf(body.getClass()).invoke(body);
             return value instanceof Number ? ((Number) value).longValue() : -1;
+        }
+
+        /**
+         * The body class's length(), looked up once per class rather than on every request. The
+         * body is some implementation of TypedOutput, not always a public class. A class with no
+         * length() isn't kept, so its NoSuchMethodException still reaches onCall every time.
+         */
+        private Method lengthOf(Class<?> bodyType) throws NoSuchMethodException {
+            Method known = BODY_LENGTHS.get(bodyType);
+            if (known != null) return known;
+            Method length = bodyType.getMethod("length");
+            length.setAccessible(true);
+            Method raced = BODY_LENGTHS.putIfAbsent(bodyType, length);
+            return raced == null ? length : raced;
         }
 
         private String url(Object request) throws IllegalAccessException {
@@ -375,5 +399,7 @@ public final class NetworkRequests implements LogBufferManager.ReportSection {
         warned = false;
         bound = false;
         reader = null;
+        RequestReader.BODY_LENGTHS.clear();
+        requestField = null;
     }
 }

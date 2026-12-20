@@ -13,7 +13,9 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.blockauthor.OverlayGlyphDrawable;
 import app.morphe.extension.tiktok.download.CoverSaver;
+import app.morphe.extension.tiktok.download.OriginalPhotos;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
@@ -34,19 +36,30 @@ import java.util.List;
 public final class ShareSaveCover {
     static final String KEY = "hushfeed_save_cover";
     private static final String SAVE_KEY = "save";
+    private static final String MARKED = "hushfeed_save_marked";
+    static final String CLEAN = "hushfeed_save_clean";
     private static final String FAMILY = "cover saves";
     private static final String POST_PACKAGE = "com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage";
     private static final List<Built> BUILT = new ArrayList<>();
+    private static final List<Built> ORIGINALS = new ArrayList<>();
 
     private ShareSaveCover() {}
+
+    private static final String ORIGINAL = "hushfeedOriginalDownload";
 
     private static final class Built {
         final WeakReference<Object> action;
         final WeakReference<Object> sharePackage;
         final WeakReference<Object> aweme;
+        final String key;
         volatile boolean retired;
 
         Built(Object action, Object sharePackage, Object aweme) {
+            this(action, sharePackage, aweme, KEY);
+        }
+
+        Built(Object action, Object sharePackage, Object aweme, String key) {
+            this.key = key;
             this.action = new WeakReference<>(action);
             this.sharePackage = new WeakReference<>(sharePackage);
             this.aweme = new WeakReference<>(aweme);
@@ -60,19 +73,36 @@ public final class ShareSaveCover {
     /** Finished native row. Stale owned actions come out even when off or on another surface. */
     public static List<?> actions(Object sharePackage, List<?> actions) {
         if (actions == null) return null;
-        List<Object> row = new ArrayList<>(actions.size() + 1);
+        List<Object> row = new ArrayList<>(actions.size() + 2);
         Built reusable = null;
+        Built marked = null, clean = null;
+        Object post = null;
         try {
-            Object post = CoverSaver.buttonEnabled() ? post(sharePackage) : null;
-            boolean eligible = post != null && CoverSaver.hasCover(post);
+            post = post(sharePackage);
+            boolean split = split(post);
+            boolean eligible = CoverSaver.buttonEnabled() && post != null && CoverSaver.hasCover(post);
             if (eligible) ShareActionCatalog.observe(Collections.singletonList(new CatalogEntry()), ShareSurface.VIDEO);
             eligible &= !hidden();
+            int slot = -1;
+            Object previous = null;
             for (Object item : actions) {
                 Built built = find(item);
-                if (built == null) row.add(item);
-                else if (eligible && reusable == null && built.matches(sharePackage, post)) reusable = built;
+                if (built == null) {
+                    if (!anotherPostsSave(item, post)) row.add(item);
+                } else if (!KEY.equals(built.key)) {
+                    if (built.matches(sharePackage, post)) {
+                        if (slot < 0) {
+                            slot = row.size();
+                            previous = Reflect.readField(item, ORIGINAL);
+                        }
+                        if (MARKED.equals(built.key)) marked = built;
+                        else clean = built;
+                    } else built.retired = true;
+                } else if (eligible && reusable == null && built.matches(sharePackage, post)) reusable = built;
                 else if (built != reusable) built.retired = true;
             }
+            // A new native action wins even if it came after the old pair.
+            if (previous != null && saveIndex(row) < 0) row.add(slot, previous);
             if (eligible) {
                 Object action = reusable == null ? null : reusable.action.get();
                 if (action == null) {
@@ -87,14 +117,51 @@ public final class ShareSaveCover {
                     HookStatus.bound(FAMILY, "share sheet button");
                 }
             } else if (reusable != null) reusable.retired = true;
+            int index = split ? saveIndex(row) : -1;
+            if (index >= 0) {
+                Object original = row.get(index);
+                Object with = marked == null ? null : marked.action.get();
+                Object without = clean == null ? null : clean.action.get();
+                Activity activity = Utils.getVisibleActivity();
+                if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
+                    if (with == null) with = newAction(activity, post);
+                    if (without == null) without = newAction(activity, post);
+                    if (with != null && without != null && with != without) {
+                        // The native action holds the Activity. Its replacements own it, not
+                        // the static registry, which would keep an entire screen alive.
+                        with.getClass().getField(ORIGINAL).set(with, original);
+                        without.getClass().getField(ORIGINAL).set(without, original);
+                        rememberOriginal(original, sharePackage, post);
+                        if (marked == null) remember(new Built(with, sharePackage, post, MARKED));
+                        if (clean == null) remember(new Built(without, sharePackage, post, CLEAN));
+                        row.set(index, with);
+                        row.add(index + 1, without);
+                    }
+                }
+            } else {
+                if (marked != null) marked.retired = true;
+                if (clean != null) clean.retired = true;
+            }
             return sameRow(actions, row) ? actions : row;
         } catch (Throwable failure) {
+            // The first pass may have stopped midway. Rebuild from the input, keeping
+            // only this post's Download even when every other action was discarded.
+            row.clear();
+            Object original = null;
+            int slot = -1;
             for (Object item : actions) {
                 Built built = find(item);
-                if (built != null) built.retired = true;
+                if (built == null) {
+                    if (!anotherPostsSave(item, post)) row.add(item);
+                } else {
+                    if (original == null && !KEY.equals(built.key) && built.matches(sharePackage, post)) {
+                        original = Reflect.readField(item, ORIGINAL);
+                        slot = row.size();
+                    }
+                    built.retired = true;
+                }
             }
-            row.clear();
-            for (Object item : actions) if (!owns(item)) row.add(item);
+            if (original != null && saveIndex(row) < 0) row.add(slot, original);
             HookStatus.threw(FAMILY, "share sheet button", failure);
             Logger.printException(() -> "Could not add Save cover to the share sheet", failure);
             return sameRow(actions, row) ? actions : row;
@@ -107,12 +174,32 @@ public final class ShareSaveCover {
         return true;
     }
 
+    /** The native carrier can hide its post. Remember only actions we actually replaced. */
+    private static synchronized void rememberOriginal(Object action, Object sharePackage, Object post) {
+        if (find(ORIGINALS, action) == null) ORIGINALS.add(new Built(action, sharePackage, post, SAVE_KEY));
+    }
+
+    private static boolean anotherPostsSave(Object item, Object post) {
+        Built original = find(ORIGINALS, item);
+        return original != null && (post == null || original.aweme.get() != post);
+    }
+
     /** Download's place in the row, or -1 so the button leads the row where Download is missing. */
     private static int saveIndex(List<?> row) {
         for (int i = 0; i < row.size(); i++) {
             if (SAVE_KEY.equals(Reflect.string(row.get(i), "key", "key"))) return i;
         }
         return -1;
+    }
+
+    private static boolean split(Object post) {
+        if (!OriginalPhotos.separateDownloads(post)) return false;
+        if (!SettingsStatus.shareSheetEnabled) return true;
+        if (Settings.HIDE_SHARE_ACTIONS.get()) return false;
+        for (String entry : ShareModelFilter.hiddenItems().split("[,\n]")) {
+            if (SAVE_KEY.equals(ShareActionCatalog.canonical(entry))) return false;
+        }
+        return true;
     }
 
     private static boolean hidden() {
@@ -133,9 +220,11 @@ public final class ShareSaveCover {
         return aweme instanceof Aweme ? aweme : null;
     }
 
-    private static synchronized Built find(Object action) {
+    private static Built find(Object action) { return find(BUILT, action); }
+
+    private static synchronized Built find(List<Built> registry, Object action) {
         Built found = null;
-        for (Iterator<Built> each = BUILT.iterator(); each.hasNext();) {
+        for (Iterator<Built> each = registry.iterator(); each.hasNext();) {
             Built built = each.next();
             Object held = built.action.get();
             if (held == null) each.remove();
@@ -150,21 +239,36 @@ public final class ShareSaveCover {
     }
 
     public static boolean owns(Object action) { return action != null && find(action) != null; }
-    public static String key(Object action) { return owns(action) ? KEY : null; }
-    public static String label(Object action) { return owns(action) ? L10n.t("Save cover") : null; }
+    public static String key(Object action) {
+        Built built = find(action);
+        return built == null ? null : built.key;
+    }
+
+    public static String label(Object action) {
+        String key = key(action);
+        if (key == null) return null;
+        if (MARKED.equals(key)) return L10n.t("Download with watermark");
+        if (CLEAN.equals(key)) return L10n.t("Download without watermark");
+        return L10n.t("Save cover");
+    }
+
+    private static NativeShareIcon.Glyph glyph(Object action) {
+        return KEY.equals(key(action)) ? CoverGlyphDrawable::new :
+                (color, stroke) -> new OverlayGlyphDrawable(OverlayGlyphDrawable.Shape.DOWNLOAD, color, stroke);
+    }
 
     /** Called after the native drawable store on every bind, including already-attached cells. */
     public static Drawable icon(Object action) {
         if (!owns(action)) return null;
         Context context = Utils.getVisibleActivity();
         if (context == null) context = Utils.getContext();
-        return new CoverGlyphDrawable(SettingsUi.textPrimaryOn(SettingsUi.isDarkContext(context)),
+        return glyph(action).make(SettingsUi.textPrimaryOn(SettingsUi.isDarkContext(context)),
                 SettingsUi.dp(context, 2));
     }
 
     public static void bindIcon(Object action, ImageView image) {
         if (!owns(action)) return;
-        Drawable icon = NativeShareIcon.restyle(image.getDrawable(), CoverGlyphDrawable::new);
+        Drawable icon = NativeShareIcon.restyle(image.getDrawable(), glyph(action));
         if (icon == null) icon = icon(action);
         if (icon != null) image.setImageDrawable(icon);
     }
@@ -175,8 +279,13 @@ public final class ShareSaveCover {
         if (built == null) return false;
         try {
             Object post = post(sharePackage);
-            if (!CoverSaver.buttonEnabled() || hidden() || !built.matches(sharePackage, post)) return true;
+            if (!built.matches(sharePackage, post)) return true;
             Context from = context instanceof Activity ? context : Utils.getVisibleActivity();
+            if (!KEY.equals(built.key)) {
+                if (split(post)) OriginalPhotos.saveFromShare(post, from, MARKED.equals(built.key));
+                return true;
+            }
+            if (!CoverSaver.buttonEnabled() || hidden()) return true;
             Saver stand = saverForTests;
             if (stand != null) stand.save(from, post);
             else CoverSaver.save(from, post);

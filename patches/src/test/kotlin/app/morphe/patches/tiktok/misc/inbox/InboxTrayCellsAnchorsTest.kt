@@ -21,6 +21,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -285,6 +286,47 @@ class InboxTrayCellsAnchorsTest {
         }
     }
 
+    @Test
+    fun `the close friends prompt returns false before inserting its fake story only when hidden`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val methods = container.dexEntryNames.asSequence()
+                .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
+                .flatMap { owner -> owner.methods.asSequence().filter { method ->
+                    StoryCloseFriendsCardFingerprint.takes(method, owner)
+                } }
+            val native = methods.single()
+            val stock = native.implementation!!.instructions.toList()
+            assertTrue(stock.any {
+                it.getReference<StringReference>()?.string == "story_immersive_inner_circle_guide_card_aid"
+            })
+            val actions = stock.mapNotNull { it.getReference<MethodReference>()?.name }
+            assertTrue(actions.containsAll(listOf("setStoryFakeAweme", "setFakeAid", "add")))
+
+            val patched = MutableMethod(native).apply { dropStoryUploadCard("Hide inbox items") }
+            val after = patched.implementation!!.instructions.toList()
+            val target = after[0].getReference<MethodReference>()!!
+            assertEquals(FILTER, target.definingClass)
+            assertEquals("dropStoryUploadCard", target.name)
+            assertEquals(listOf("Ljava/lang/Object;"), target.parameterTypes.map(CharSequence::toString))
+            assertEquals("Z", target.returnType)
+            assertEquals(Opcode.INVOKE_STATIC_RANGE, after[0].opcode)
+            val source = after[0] as RegisterRangeInstruction
+            assertEquals(native.implementation!!.registerCount - 3, source.startRegister)
+            assertEquals(1, source.registerCount)
+            assertEquals(Opcode.MOVE_RESULT, after[1].opcode)
+            assertEquals(Opcode.IF_EQZ, after[2].opcode)
+            assertEquals("a hidden card reports no insertion", Opcode.CONST_4, after[3].opcode)
+            assertEquals(0, (after[3] as NarrowLiteralInstruction).narrowLiteral)
+            assertEquals(Opcode.RETURN, after[4].opcode)
+            assertEquals((after[3] as OneRegisterInstruction).registerA, (after[4] as OneRegisterInstruction).registerA)
+            assertEquals(5, (after[2] as BuilderOffsetInstruction).target.location.index)
+            assertEquals(Opcode.NOP, after[5].opcode)
+            assertEquals(stock.map { it.opcode }, after.drop(6).map { it.opcode })
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(patched))
+        }
+    }
+
     /**
      * #449: the "Create a story" page after the last story comes from a card the server sends with
      * the story feed, which TikTok keeps per signed-in account before the viewer reads it. The
@@ -354,7 +396,7 @@ class InboxTrayCellsAnchorsTest {
     }
 
     /**
-     * #449: on 48.2.3 the full-screen viewer builds its own pages from the items its model holds,
+     * #449: on 48.3.2 the full-screen viewer builds its own pages from the items its model holds,
      * past the mapping and the model's list, so a story whose circle the tray hid was still a page
      * to swipe to. That page list is found by what it does, the viewer goes to the extension as it
      * starts, and each list it returns goes through the extension's filter the same way. The
@@ -485,7 +527,7 @@ class InboxTrayCellsAnchorsTest {
                 method.reportTrayLiveBind("Hide inbox items")
                 val after = method.implementation!!.instructions.filter { it.opcode != Opcode.NOP }
                 // A bind whose frame is too big for a plain call to name the cell (one of them on
-                // 48.2.3) copies it into a local first, which nothing holds yet at the top.
+                // 48.3.2) copies it into a local first, which nothing holds yet at the top.
                 val call = after.indexOfFirst { it.opcode == Opcode.INVOKE_STATIC }
                 assertTrue("$version: $type's call comes first, after at most one copy", call in 0..1)
                 assertEquals("$version: $type's bind follows untouched",

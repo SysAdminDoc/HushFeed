@@ -359,7 +359,7 @@ public class StoryLikeCountTest {
      * like slot is a fixed 48dp around the 44dp heart frame, whose 28dp icon is centered, so the
      * count only had the frame's last few pixels, and its pre-draw listener took the place of
      * TextView's own, which a scrolling one-line text needs to come into view. Here the slot is
-     * laid out the way 48.2.3 lays it out, and the count has to put white pixels under the icon,
+     * laid out the way 48.3.2 lays it out, and the count has to put white pixels under the icon,
      * inside the slot.
      */
     @Test public void theCountDrawsUnderTheIconInsideTheStorysFixedSlot() {
@@ -424,6 +424,65 @@ public class StoryLikeCountTest {
         assertEquals(StoryLikeCount.Label.SHADOW_RADIUS, label.getShadowRadius(), 0f);
         assertEquals(StoryLikeCount.Label.SHADOW_DY, label.getShadowDy(), 0f);
         assertEquals(Gravity.TOP, label.getGravity() & Gravity.VERTICAL_GRAVITY_MASK);
+    }
+
+    @Test public void anExactStoryCountFitsItsSlotEvenWithLargeText() throws Exception {
+        Settings.STORY_LIKE_COUNT.save(true);
+        boolean exact = Settings.SHOW_EXACT_COUNTS.savedValue();
+        Settings.SHOW_EXACT_COUNTS.save(true);
+        try {
+            Activity activity = controller.get();
+            int width = 132;
+            int height = 144;
+            heart.addView(new View(activity), new FrameLayout.LayoutParams(84, 84, Gravity.CENTER));
+            column.setBackgroundColor(Color.BLACK);
+            StoryLikeCount.onBound(button, new VideoItemParams(new Story(new Stats(1_234_567))));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            TextView label = column.findViewWithTag(StoryLikeCount.TAG);
+            assertNotNull(label);
+            label.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX, 60);
+            column.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            column.layout(0, 0, width, height);
+            assertEquals("1,234,567", label.getText().toString());
+            assertTrue(label.getPaint().measureText(label.getText().toString()) <= label.getWidth());
+            assertTrue(label.getBaseline() + label.getPaint().getFontMetricsInt().descent <= label.getHeight());
+            assertEquals(label.length(), label.getLayout().getLineEnd(0));
+            app.morphe.extension.tiktok.UiCapture.save(column, "story-exact.png", width, height);
+
+            StoryLikeCount.onBound(button, new VideoItemParams(new Story(new Stats(179))));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            column.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            column.layout(0, 0, width, height);
+            assertEquals("179", label.getText().toString());
+            assertTrue(label.getBaseline() + label.getPaint().getFontMetricsInt().descent <= label.getHeight());
+            app.morphe.extension.tiktok.UiCapture.save(column, "story-short.png", width, height);
+        } finally {
+            Settings.SHOW_EXACT_COUNTS.save(exact);
+        }
+    }
+
+    @Test public void anAttachedCountCanGrowBetweenFrames() {
+        Settings.STORY_LIKE_COUNT.save(true);
+        boolean exact = Settings.SHOW_EXACT_COUNTS.savedValue();
+        Settings.SHOW_EXACT_COUNTS.save(true);
+        try {
+            column.setLayoutParams(new FrameLayout.LayoutParams(60, 144));
+            heart.setLayoutParams(new LinearLayout.LayoutParams(60, 100));
+            Story story = new Story(new Stats(7));
+            StoryLikeCount.onBound(button, new VideoItemParams(story));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            TextView label = column.findViewWithTag(StoryLikeCount.TAG);
+            assertEquals("7", label.getText().toString());
+            story.stats.likes = 1_234_567;
+            frame();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals("1,234,567", label.getText().toString());
+            assertTrue(label.getPaint().measureText(label.getText().toString()) <= label.getWidth());
+        } finally {
+            Settings.SHOW_EXACT_COUNTS.save(exact);
+        }
     }
 
     @Test public void theGapUnderTheIconComesFromTheFrameAndIconSizes() {

@@ -167,6 +167,39 @@ public class NetworkRequestsTest {
         }
     }
 
+    /**
+     * Each request's body length was looked up by name on every call, and the call class and its
+     * field were kept as two values another thread could pair wrongly. Two call classes and two
+     * body classes in turn each keep reading their own, and the length lookup is kept per class.
+     */
+    @Test public void callAndBodyClassesInTurnAreEachReadWithTheirOwn() {
+        java.util.Map<Class<?>, java.lang.reflect.Method> lengths =
+                org.robolectric.util.ReflectionHelpers.getStaticField(NetworkRequests.RequestReader.class, "BODY_LENGTHS");
+        java.lang.reflect.Method first = null;
+        for (int round = 0; round < 3; round++) {
+            NetworkRequests.onCall(new Call(new Request("api16-normal-c-useast1a.tiktokv.com", new Body(10))));
+            if (round == 0) first = lengths.get(Body.class);
+            assertNotNull(first);
+            assertSame(first, lengths.get(Body.class));
+            // One fewer, so the two lines never tie and come out in a fixed order.
+            if (round == 2) break;
+            NetworkRequests.onCall(new RetryCall(new ChunkRequest("log16-normal-c-useast1a.tiktokv.com",
+                    new ChunkBody(4))));
+        }
+        assertEquals(List.of(HEADER,
+                        "tiktokv.com api: 3 requests, 30 B sent",
+                        "tiktokv.com log: 2 requests, 8 B sent"),
+                NetworkRequests.sectionForTests().lines());
+        Object reader = org.robolectric.util.ReflectionHelpers.getStaticField(NetworkRequests.class, "reader");
+        assertSame(Body.class, first.getDeclaringClass());
+        assertSame(ChunkBody.class, lengths.get(ChunkBody.class).getDeclaringClass());
+        NetworkRequests.onCall(new Call(new Request("api16-normal-c-useast1a.tiktokv.com", new Body(7))));
+        Object sameReader = org.robolectric.util.ReflectionHelpers.getStaticField(NetworkRequests.class, "reader");
+        assertSame(reader, sameReader);
+        assertSame(first, lengths.get(Body.class));
+        assertTrue(NetworkRequests.sectionForTests().lines().contains("tiktokv.com api: 4 requests, 37 B sent"));
+    }
+
     @Test public void nothingCountedSaysNothing() {
         assertTrue(NetworkRequests.sectionForTests().lines().isEmpty());
     }
@@ -275,6 +308,46 @@ public class NetworkRequestsTest {
         private final long length;
 
         Body(long length) {
+            this.length = length;
+        }
+
+        public long length() {
+            return length;
+        }
+    }
+
+    /** A second call class, the way a retry or a stream call keeps its own request field. */
+    private static final class RetryCall {
+        final Object originalRequest;
+
+        RetryCall(Object request) {
+            this.originalRequest = request;
+        }
+    }
+
+    private static final class ChunkRequest {
+        private final String host;
+        private final ChunkBody body;
+
+        ChunkRequest(String host, ChunkBody body) {
+            this.host = host;
+            this.body = body;
+        }
+
+        public String getHost() {
+            return host;
+        }
+
+        public ChunkBody getBody() {
+            return body;
+        }
+    }
+
+    /** A second TypedOutput. */
+    private static final class ChunkBody {
+        private final long length;
+
+        ChunkBody(long length) {
             this.length = length;
         }
 

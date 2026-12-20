@@ -30,8 +30,8 @@ final class HookBindings {
             }
             bindings.put(name, names);
         }
-        requireMember(bindings, "captions", "48.2.3:f8_");
-        requireMember(bindings, "captions", "48.2.3:f83");
+        requireMember(bindings, "captions", "48.3.2:fd2");
+        requireMember(bindings, "captions", "48.3.2:fcv");
         requireMember(bindings, "main feed", "FeedItemList.getItems");
         return "captions=" + bindings.get("captions") + "; main feed=" + bindings.get("main feed");
     }

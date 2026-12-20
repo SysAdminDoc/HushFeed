@@ -82,7 +82,7 @@ internal const val PHOTO_COMMENT_DIGG_ASSEM = "Lcom/ss/android/ugc/aweme/comment
  * off the item the photo post's like component is bound to, before anything else happens. 48.1.3
  * folded the component's handler into one of TikTok's generated click listeners, a static method
  * that casts the listener's captured object to the component (LY/ACListenerS130S0100000_35_I1;
- * onClick$19 then, LY/ACListenerS111S0100000_32_I1; onClick$38 on 48.2.3), and dropped the second
+ * onClick$19 then, LY/ACListenerS120S0100000_26_I1; onClick$46 on 48.3.2), and dropped the second
  * version (CommentInnerDiggAssemV2) 48.0.4 still had.
  */
 internal object PhotoCommentLikeClickFingerprint : Fingerprint(

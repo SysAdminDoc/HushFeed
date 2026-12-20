@@ -207,9 +207,7 @@ public class FeatureGateLabBoundaryTest {
     @Test
     public void aKeyTheCatalogueHasNeverHeardOfKeepsTikTokValue() throws Exception {
         // With a loaded catalogue that does not carry the key there is nothing to check the type
-        // against, so the rule is refused and the host keeps the value it had. Until the Lab's
-        // screen loads a catalogue there is nothing to consult and the rule applies, which is
-        // what withNoCatalogueLoadedTheRuleStillApplies pins.
+        // against, so the rule is refused and the host keeps the value it had.
         publishCatalog(abEntry("known_gate", "INT"));
         FeatureGateLabStore.saveRule(FeatureGateLabStore.MANAGER_ABMOCK, "stranger_gate",
                 "INT", "3", true);
@@ -221,14 +219,16 @@ public class FeatureGateLabBoundaryTest {
     }
 
     @Test
-    public void withNoCatalogueLoadedTheRuleStillApplies() {
-        // The Lab's screen is what loads the catalogue, so on a process where it has never been
-        // opened there is nothing to consult and the fallback works as it always did.
+    public void anUntypedReadWaitsForTheCatalogue() throws Exception {
         FeatureGateLabStore.saveRule(FeatureGateLabStore.MANAGER_ABMOCK, "early_gate",
                 "INT", "5", true);
         FeatureGateLabStore.setMasterEnabled(true);
 
         assertNull("the test started with a catalogue loaded", FeatureGateCatalog.cachedSnapshot());
+        assertNull(FeatureGateLabRuntime.overrideRawAbValue("early_gate", null, false));
+        assertFalse(FeatureGateLabRuntime.isTriggered(FeatureGateLabStore.MANAGER_ABMOCK, "early_gate", "INT"));
+        FeatureGateCatalog.awaitForTests();
+        publishCatalog(abEntry("early_gate", "INT"));
         assertEquals(5, FeatureGateLabRuntime.overrideRawAbValue("early_gate", null, false));
     }
 
@@ -242,9 +242,7 @@ public class FeatureGateLabBoundaryTest {
         FeatureGateLabStore.setMasterEnabled(true);
         assertNull("the test started with a catalogue loaded", FeatureGateCatalog.cachedSnapshot());
 
-        // This one read still has nothing to check against, and applies the rule as it always did.
-        assertEquals("not a number",
-                FeatureGateLabRuntime.overrideRawAbValue("stranger_gate", null, false));
+        assertNull(FeatureGateLabRuntime.overrideRawAbValue("stranger_gate", null, false));
 
         FeatureGateCatalog.awaitForTests();
         Map<String, String> loaded = FeatureGateCatalog.cachedAbTypes();

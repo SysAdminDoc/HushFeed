@@ -272,6 +272,7 @@ public final class FeedMute {
     /** Asks again for the focus TikTok last held for the feed. Main thread. */
     private static void requestHeldFocus() {
         focusOwed = false;
+        if (mixAudio()) return;
         Object session = lastSessionHelper.get();
         if (session != null) requestSessionFocus(session);
         Context context = Utils.getContext();
@@ -427,14 +428,16 @@ public final class FeedMute {
         synchronized (OWED) {
             if (videoPlayed) return;
             videoPlayed = true;
-            session = owedSession.get();
-            page = owedPage.get();
+            boolean mixing = mixAudio();
+            session = mixing ? null : owedSession.get();
+            page = mixing ? null : owedPage.get();
             owedSession = new WeakReference<>(null);
             owedPage = new WeakReference<>(null);
             if (session != null) grantedSession = new WeakReference<>(session);
             if (page != null) grantedPage = new WeakReference<>(page);
         }
         Utils.runOnMainThread(() -> {
+            if (mixAudio()) return;
             // Through TikTok's own requests, so a muted feed still turns them down below.
             if (session != null) requestSessionFocus(session);
             Context context = Utils.getContext();
@@ -660,8 +663,17 @@ public final class FeedMute {
         return holdBack("page focus held back");
     }
 
+    private static boolean mixAudio() {
+        return SettingsStatus.feedMuteEnabled && Settings.MIX_AUDIO.get();
+    }
+
     /** Keeps a request for when a video plays, if none has since TikTok came to the front. */
     private static boolean waitForVideo(Object helper, boolean page) {
+        if (mixAudio()) {
+            FOCUS_HELD.incrementAndGet();
+            HookStatus.bound(HOOK_FAMILY, "other audio kept playing");
+            return true;
+        }
         synchronized (OWED) {
             if (videoPlayed || !Settings.FOCUS_WAITS_FOR_VIDEO.get()) {
                 // Switched off while one waited: TikTok's next request goes through as it is.
@@ -691,7 +703,7 @@ public final class FeedMute {
      * while it waits for a video only the hold's resume brings it.
      */
     public static boolean isHoldingFocus() {
-        return (feedInFront && lastPlayFeed && isMuted()) || owedPage.get() != null;
+        return mixAudio() || (feedInFront && lastPlayFeed && isMuted()) || owedPage.get() != null;
     }
 
     private static List<Object> keys(WeakHashMap<Object, ?> map) {
@@ -720,6 +732,7 @@ public final class FeedMute {
             // The saved choice, like the line above: Pause reads every switch as off, which would
             // report a button the reader never turned off.
             lines.add("Mute button on the feed: " + (Settings.FEED_MUTE_BUTTON.savedValue() ? "shown" : "turned off"));
+            if (Settings.MIX_AUDIO.savedValue()) lines.add("Keep music playing alongside TikTok: on");
             lines.add("Other apps play until a video starts: " + (Settings.FOCUS_WAITS_FOR_VIDEO.savedValue() ? "on" : "off"));
             // One player plays many videos, so this counts players, not videos.
             lines.add("Feed players muted since TikTok started: " + SILENCED.get());

@@ -24,44 +24,44 @@ import org.junit.Test
  *
  * <p>The comment panel's shapes and the Tux sheet behind the share sheet fill with one theme
  * attribute: the comment page sets drawable af4 or af9 on its container, whose solid is
- * ?attr/a2o, and the Tux sheet reads TuxSheet's tux_sheetBackgroundColor, which its style points
- * at ?attr/a2o as well. The dark themes send a2o to the palette token aj0, a dark literal
- * (#1E1E1E on the S22, 2026-09-23), and the light ones to ayc, white. The names are the build's
+ * ?attr/a2p, and the Tux sheet reads TuxSheet's tux_sheetBackgroundColor, which its style points
+ * at ?attr/a2p as well. The dark themes send a2p to the palette token aj1, a dark literal
+ * (#1E1E1E on the S22, 2026-09-23), and the light ones to ayd, white. The names are the build's
  * own: 46.x reached the same sheets through agk and c3, which 47.x keeps as unrelated tokens.
- * a2o is what TikTok's own token table calls UISheetFlat1, the fill of its sheets, panels, modals
+ * a2p is what TikTok's own token table calls UISheetFlat1, the fill of its sheets, panels, modals
  * and text cells as well, so all of those go black with it.
  */
 class AmoledSheetTokensTest {
     @Test
-    fun `each declared build fills both sheets through a2o, which the dark themes send to aj0`() {
+    fun `each declared build fills both sheets through a2p, which the dark themes send to aj1`() {
         Fixtures.forEachDeclared { apk ->
             val table = FixtureResourceTable(apk)
 
             val sheetAttr = styleableAttr(apk, "TuxSheet", "TuxSheet__tux_sheetBackgroundColor")
-            assertEquals("the Tux sheet background attribute", "b84", table.attrNames[sheetAttr])
-            val sheetValues = table.styleValues("b84").toSet()
-            assertTrue("b84 reaches a2o in a Tux sheet style: $sheetValues", "?attr/a2o" in sheetValues)
+            assertEquals("the Tux sheet background attribute", "b85", table.attrNames[sheetAttr])
+            val sheetValues = table.styleValues("b85").toSet()
+            assertTrue("b85 reaches a2p in a Tux sheet style: $sheetValues", "?attr/a2p" in sheetValues)
 
             // The comment page's two container shapes were traced on 47.0.3 (af4 and af9).
             // Drawable names move with every build and nothing here reads which ones the
             // declared build's page sets.
 
-            val a2o = table.styleValues("a2o")
-            assertEquals("what the themes point a2o at: $a2o", setOf("?attr/aj0", "?attr/ayc"), a2o.toSet())
-            val dark = table.styleValues("aj0")
-            val light = table.styleValues("ayc")
-            assertTrue("aj0 is a dark opaque literal wherever it is set: $dark", dark.isNotEmpty() && dark.all(::isDarkOpaqueLiteral))
-            assertTrue("ayc is light wherever it is set: $light", light.isNotEmpty() && light.none(::isDarkOpaqueLiteral))
-            assertTrue("the patch rewrites aj0", "aj0" in surfaceStyleItems(Fixtures.versionOf(apk)))
+            val a2p = table.styleValues("a2p")
+            assertEquals("what the themes point a2p at: $a2p", setOf("?attr/aj1", "?attr/ayd"), a2p.toSet())
+            val dark = table.styleValues("aj1")
+            val light = table.styleValues("ayd")
+            assertTrue("aj1 is a dark opaque literal wherever it is set: $dark", dark.isNotEmpty() && dark.all(::isDarkOpaqueLiteral))
+            assertTrue("ayd is light wherever it is set: $light", light.isNotEmpty() && light.none(::isDarkOpaqueLiteral))
+            assertTrue("the patch rewrites aj1", "aj1" in surfaceStyleItems(Fixtures.versionOf(apk)))
         }
     }
 
     /**
      * The feed's long-press panel and Inbox > Activity stayed gray under AMOLED (Facebook report,
      * 2026-10-12; #1E1E1E and #121212 on the S22). LongPressAwemeFragment fills with
-     * UISheetGrouped1 (a2u), which the dark themes send to aj6 and the light ones to ayi, and its
-     * cards are UISheetGrouped2 (a2w, aj8), which stayed gray through 0.80.0 (#312). The notification
-     * page's container and its rows fill with BGPrimary (cb), a literal of its own in every theme.
+     * UISheetGrouped1 (a2v), which the dark themes send to aj7 and the light ones to ayj, and its
+     * cards are UISheetGrouped2 (a2x, aj9), which stayed gray through 0.80.0 (#312). The notification
+     * page's container and its rows fill with BGPrimary (cc), a literal of its own in every theme.
      */
     @Test
     fun `the long-press panel and the Activity page fill with tokens the patch rewrites`() {
@@ -71,36 +71,36 @@ class AmoledSheetTokensTest {
 
             assertTrue(
                 "LongPressAwemeFragment fills with UISheetGrouped1",
-                loadsConstant(apk, "Lcom/ss/android/ugc/profile/business/ur/longpress/LongPressAwemeFragment;", "onCreateView", idOf("a2u")),
+                loadsConstant(apk, "Lcom/ss/android/ugc/profile/business/ur/longpress/LongPressAwemeFragment;", "onCreateView", idOf("a2v")),
             )
-            assertEquals("what the themes point a2u at", setOf("?attr/aj6", "?attr/ayi"), table.styleValues("a2u").toSet())
-            val grouped = table.styleValues("aj6")
-            assertTrue("aj6 is a dark opaque literal wherever it is set: $grouped", grouped.isNotEmpty() && grouped.all(::isDarkOpaqueLiteral))
-            assertTrue("ayi stays light", table.styleValues("ayi").none(::isDarkOpaqueLiteral))
-            assertEquals("the panel's cards", setOf("?attr/aj8", "?attr/ayk"), table.styleValues("a2w").toSet())
-            val cards = table.styleValues("aj8")
-            assertTrue("aj8 is a dark opaque literal wherever it is set: $cards", cards.isNotEmpty() && cards.all(::isDarkOpaqueLiteral))
-            assertTrue("ayk stays light", table.styleValues("ayk").none(::isDarkOpaqueLiteral))
-            assertTrue("the patch rewrites the cards", "aj8" in surfaceStyleItems(Fixtures.versionOf(apk)))
+            assertEquals("what the themes point a2v at", setOf("?attr/aj7", "?attr/ayj"), table.styleValues("a2v").toSet())
+            val grouped = table.styleValues("aj7")
+            assertTrue("aj7 is a dark opaque literal wherever it is set: $grouped", grouped.isNotEmpty() && grouped.all(::isDarkOpaqueLiteral))
+            assertTrue("ayj stays light", table.styleValues("ayj").none(::isDarkOpaqueLiteral))
+            assertEquals("the panel's cards", setOf("?attr/aj9", "?attr/ayl"), table.styleValues("a2x").toSet())
+            val cards = table.styleValues("aj9")
+            assertTrue("aj9 is a dark opaque literal wherever it is set: $cards", cards.isNotEmpty() && cards.all(::isDarkOpaqueLiteral))
+            assertTrue("ayl stays light", table.styleValues("ayl").none(::isDarkOpaqueLiteral))
+            assertTrue("the patch rewrites the cards", "aj9" in surfaceStyleItems(Fixtures.versionOf(apk)))
 
             assertTrue(
                 "the notification page's container fills with BGPrimary",
-                loadsConstant(apk, "Lcom/by/andInflater/awemenotice_fragment_navigation_container;", "LIZ", idOf("cb")),
+                loadsConstant(apk, "Lcom/by/andInflater/awemenotice_fragment_navigation_container;", "LIZ", idOf("cc")),
             )
-            val primary = table.styleValues("cb")
-            assertTrue("cb is a literal in every theme: $primary", primary.none { it.startsWith("?") })
-            assertTrue("cb is dark in a dark theme: $primary", primary.any(::isDarkOpaqueLiteral))
-            assertTrue("cb is light in a light theme: $primary", !primary.all(::isDarkOpaqueLiteral))
-            assertTrue("the patch rewrites aj6 and cb", surfaceStyleItems(Fixtures.versionOf(apk)).containsAll(setOf("aj6", "cb")))
+            val primary = table.styleValues("cc")
+            assertTrue("cc is a literal in every theme: $primary", primary.none { it.startsWith("?") })
+            assertTrue("cc is dark in a dark theme: $primary", primary.any(::isDarkOpaqueLiteral))
+            assertTrue("cc is light in a light theme: $primary", !primary.all(::isDarkOpaqueLiteral))
+            assertTrue("the patch rewrites aj7 and cc", surfaceStyleItems(Fixtures.versionOf(apk)).containsAll(setOf("aj7", "cc")))
         }
     }
 
     /**
      * TikTok's own settings pages stayed stock under AMOLED (#152): Settings and privacy is
      * UIPageGrouped1, already black in TikTok's dark mode, and its cards were #1E1E1E on the S22.
-     * A TuxCell (the settings row) fills with UIPageGrouped2 (a11) unless it sits on a sheet,
-     * where it takes UISheetGrouped2 (a2w) like the long-press panel's cards. The dark themes send
-     * a11 to ahc and the light ones to awp.
+     * A TuxCell (the settings row) fills with UIPageGrouped2 (a12) unless it sits on a sheet,
+     * where it takes UISheetGrouped2 (a2x) like the long-press panel's cards. The dark themes send
+     * a12 to ahd and the light ones to awq.
      */
     @Test
     fun `settings rows off a sheet fill with UIPageGrouped2, which the patch rewrites`() {
@@ -109,24 +109,24 @@ class AmoledSheetTokensTest {
             val idOf = { name: String -> table.attrNames.entries.single { it.value == name }.key }
 
             val cell = "Lcom/ss/android/ugc/aweme/cell/TuxCell;"
-            assertTrue("a TuxCell fills with UIPageGrouped2", loadsConstant(apk, cell, null, idOf("a11")))
-            assertTrue("a TuxCell on a sheet fills with UISheetGrouped2", loadsConstant(apk, cell, null, idOf("a2w")))
-            assertEquals("what the themes point a11 at", setOf("?attr/ahc", "?attr/awp"), table.styleValues("a11").toSet())
-            val dark = table.styleValues("ahc")
-            assertTrue("ahc is a dark opaque literal wherever it is set: $dark", dark.isNotEmpty() && dark.all(::isDarkOpaqueLiteral))
-            assertTrue("awp stays light", table.styleValues("awp").none(::isDarkOpaqueLiteral))
-            assertTrue("the patch rewrites ahc", "ahc" in surfaceStyleItems(Fixtures.versionOf(apk)))
-            assertTrue("a sheet's cards go black with it", "aj8" in surfaceStyleItems(Fixtures.versionOf(apk)))
+            assertTrue("a TuxCell fills with UIPageGrouped2", loadsConstant(apk, cell, null, idOf("a12")))
+            assertTrue("a TuxCell on a sheet fills with UISheetGrouped2", loadsConstant(apk, cell, null, idOf("a2x")))
+            assertEquals("what the themes point a12 at", setOf("?attr/ahd", "?attr/awq"), table.styleValues("a12").toSet())
+            val dark = table.styleValues("ahd")
+            assertTrue("ahd is a dark opaque literal wherever it is set: $dark", dark.isNotEmpty() && dark.all(::isDarkOpaqueLiteral))
+            assertTrue("awq stays light", table.styleValues("awq").none(::isDarkOpaqueLiteral))
+            assertTrue("the patch rewrites ahd", "ahd" in surfaceStyleItems(Fixtures.versionOf(apk)))
+            assertTrue("a sheet's cards go black with it", "aj9" in surfaceStyleItems(Fixtures.versionOf(apk)))
         }
     }
 
     /**
-     * Inbox, profiles and TikTok's other full pages fill with UIPageFlat1 (a0t) or
-     * UIPageGrouped1 (a0z), named so by TikTok's own token table (a profile's background
+     * Inbox, profiles and TikTok's other full pages fill with UIPageFlat1 (a0u) or
+     * UIPageGrouped1 (a10), named so by TikTok's own token table (a profile's background
      * component and Inbox's activity and followers pages load them by id). The dark themes send them to
-     * ah5 and aha, #000000 in three themes and #101316 in the tinted one, so a picked color
-     * left those pages black until the patch rewrote them too (#348). Their raised forms (ah6,
-     * ahb) and UIPageFlat2 (a0v, ah7) go with them.
+     * ah6 and ahb, #000000 in three themes and #101316 in the tinted one, so a picked color
+     * left those pages black until the patch rewrote them too (#348). Their raised forms (ah7,
+     * ahc) and UIPageFlat2 (a0w, ah8) go with them.
      */
     @Test
     fun `the pages fill with tokens the patch rewrites, so a picked color reaches them`() {
@@ -136,18 +136,18 @@ class AmoledSheetTokensTest {
             val rewritten = surfaceStyleItems(Fixtures.versionOf(apk))
 
             val profile = "Lcom/ss/android/ugc/profile/platform/business/background/ProfileBackgroundComponent;"
-            assertTrue("a profile's background fills with UIPageFlat1", loadsConstant(apk, profile, null, idOf("a0t")))
+            assertTrue("a profile's background fills with UIPageFlat1", loadsConstant(apk, profile, null, idOf("a0u")))
             val activity = "Lcom/ss/android/ugc/aweme/notification/aggnotice/AggregateNoticeFragment;"
-            assertTrue("Inbox's activity pages fill with UIPageFlat1", loadsConstant(apk, activity, "onViewCreated", idOf("a0t")))
+            assertTrue("Inbox's activity pages fill with UIPageFlat1", loadsConstant(apk, activity, "onViewCreated", idOf("a0u")))
             val followers = "Lcom/ss/android/ugc/aweme/inbox/followerv2/InboxFollowerFragmentV2;"
-            assertTrue("Inbox's followers page fills with UIPageGrouped1", loadsConstant(apk, followers, "onViewCreated", idOf("a0z")))
+            assertTrue("Inbox's followers page fills with UIPageGrouped1", loadsConstant(apk, followers, "onViewCreated", idOf("a10")))
 
             val pages = mapOf(
-                "a0t" to ("ah5" to "awh"),
                 "a0u" to ("ah6" to "awi"),
                 "a0v" to ("ah7" to "awj"),
-                "a0z" to ("aha" to "awn"),
+                "a0w" to ("ah8" to "awk"),
                 "a10" to ("ahb" to "awo"),
+                "a11" to ("ahc" to "awp"),
             )
             for ((token, values) in pages) {
                 val (dark, light) = values
@@ -157,7 +157,7 @@ class AmoledSheetTokensTest {
                 assertTrue("$light stays light", table.styleValues(light).none(::isDarkOpaqueLiteral))
                 assertTrue("the patch rewrites $dark", dark in rewritten)
             }
-            assertTrue("a dark theme's page is pure black before patching", "#ff000000" in table.styleValues("ah5"))
+            assertTrue("a dark theme's page is pure black before patching", "#ff000000" in table.styleValues("ah6"))
         }
     }
 
@@ -165,7 +165,7 @@ class AmoledSheetTokensTest {
      * The snackbar after Not interested ("You'll see fewer posts like this") is a TuxToast, and the
      * comments' sort menu a TuxTooltip popover (CommentPowerListAssem builds it). Both stayed
      * #3A3A3A under AMOLED (#368): TuxToast's background and the popover's both point at
-     * UISheetFlat3 (a2s), which the dark themes send to aj4 and the light ones to ayg. aj4 is
+     * UISheetFlat3 (a2t), which the dark themes send to aj5 and the light ones to ayh. aj5 is
      * #484848 or a tinted #363A41 in the other dark palettes, over the 0x40 gate, so it's a raised
      * item the patch takes up to its own ceiling.
      */
@@ -176,28 +176,28 @@ class AmoledSheetTokensTest {
             val version = Fixtures.versionOf(apk)
 
             val toast = table.attrNames.getValue(styleableAttr(apk, "TuxToast", "TuxToast__tux_toastBackgroundColor"))
-            assertTrue("a toast's background is UISheetFlat3: ${table.styleValues(toast)}", "?attr/a2s" in table.styleValues(toast))
+            assertTrue("a toast's background is UISheetFlat3: ${table.styleValues(toast)}", "?attr/a2t" in table.styleValues(toast))
             val popover = table.attrNames.getValue(styleableAttr(apk, "TuxTooltip", "TuxTooltip__tux_tooltipPopoverBgColor"))
-            assertTrue("a popover's background is UISheetFlat3: ${table.styleValues(popover)}", "?attr/a2s" in table.styleValues(popover))
+            assertTrue("a popover's background is UISheetFlat3: ${table.styleValues(popover)}", "?attr/a2t" in table.styleValues(popover))
 
-            assertEquals("what the themes point a2s at", setOf("?attr/aj4", "?attr/ayg"), table.styleValues("a2s").toSet())
-            val dark = table.styleValues("aj4")
+            assertEquals("what the themes point a2t at", setOf("?attr/aj5", "?attr/ayh"), table.styleValues("a2t").toSet())
+            val dark = table.styleValues("aj5")
             assertTrue(
-                "aj4 is a dark opaque literal under the raised ceiling wherever it is set: $dark",
+                "aj5 is a dark opaque literal under the raised ceiling wherever it is set: $dark",
                 dark.isNotEmpty() && dark.all { isOpaqueLiteralUnder(it, RAISED_SURFACE_CEILING) },
             )
-            assertTrue("one palette's aj4 is over the plain gate, so it needs the raised one: $dark", !dark.all(::isDarkOpaqueLiteral))
-            assertTrue("ayg stays light", table.styleValues("ayg").none { isOpaqueLiteralUnder(it, RAISED_SURFACE_CEILING) })
-            assertTrue("the patch rewrites aj4", "aj4" in surfaceStyleItems(version))
-            assertTrue("aj4 takes the raised ceiling", "aj4" in RAISED_STYLE_ITEMS.getValue(version))
+            assertTrue("one palette's aj5 is over the plain gate, so it needs the raised one: $dark", !dark.all(::isDarkOpaqueLiteral))
+            assertTrue("ayh stays light", table.styleValues("ayh").none { isOpaqueLiteralUnder(it, RAISED_SURFACE_CEILING) })
+            assertTrue("the patch rewrites aj5", "aj5" in surfaceStyleItems(version))
+            assertTrue("aj5 takes the raised ceiling", "aj5" in RAISED_STYLE_ITEMS.getValue(version))
         }
     }
 
     /**
      * The X at the top right of the comments sat on a gray circle on the black sheet (#371).
      * CommentPageActionBarAssem sets an oval shape on the X when TikTok draws round header buttons,
-     * and the oval's only fill is UISheetFlat2 (a2q), which the dark themes send to aj2 and the light
-     * ones to aye. aj2 is #2C2C2C, #3A3A3A, #2D3138 or #262A2E by palette, all under the plain gate.
+     * and the oval's only fill is UISheetFlat2 (a2r), which the dark themes send to aj3 and the light
+     * ones to ayf. aj3 is #2C2C2C, #3A3A3A, #2D3138 or #262A2E by palette, all under the plain gate.
      */
     @Test
     fun `the comments' close button sits on UISheetFlat2, which the patch rewrites`() {
@@ -215,15 +215,15 @@ class AmoledSheetTokensTest {
                 for (path in paths) {
                     val xml = zip.getInputStream(zip.getEntry(path)).use { it.readBytes() }
                     val attrs = attributeIds(xml).map { table.attrNames[it] ?: Integer.toHexString(it) }.toSet()
-                    assertEquals("$version: $path fills with", setOf("a2q"), attrs)
+                    assertEquals("$version: $path fills with", setOf("a2r"), attrs)
                 }
             }
 
-            assertEquals("what the themes point a2q at", setOf("?attr/aj2", "?attr/aye"), table.styleValues("a2q").toSet())
-            val dark = table.styleValues("aj2")
-            assertTrue("aj2 is a dark opaque literal wherever it is set: $dark", dark.isNotEmpty() && dark.all(::isDarkOpaqueLiteral))
-            assertTrue("aye stays light", table.styleValues("aye").none(::isDarkOpaqueLiteral))
-            assertTrue("the patch rewrites aj2", "aj2" in surfaceStyleItems(version))
+            assertEquals("what the themes point a2r at", setOf("?attr/aj3", "?attr/ayf"), table.styleValues("a2r").toSet())
+            val dark = table.styleValues("aj3")
+            assertTrue("aj3 is a dark opaque literal wherever it is set: $dark", dark.isNotEmpty() && dark.all(::isDarkOpaqueLiteral))
+            assertTrue("ayf stays light", table.styleValues("ayf").none(::isDarkOpaqueLiteral))
+            assertTrue("the patch rewrites aj3", "aj3" in surfaceStyleItems(version))
         }
     }
 
@@ -280,6 +280,6 @@ class AmoledSheetTokensTest {
 
     private companion object {
         /** The oval behind the comments' close X, per build: drawable names move with every build. */
-        val CLOSE_BUTTON_OVAL = mapOf("48.2.3" to "ak2")
+        val CLOSE_BUTTON_OVAL = mapOf("48.3.2" to "akd")
     }
 }

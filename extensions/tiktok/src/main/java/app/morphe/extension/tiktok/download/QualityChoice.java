@@ -96,7 +96,7 @@ final class QualityChoice {
     }
 
     /**
-     * Automatic first, then the playable renditions tallest first, H.264 before HEVC at a height,
+     * Automatic first, then the playable renditions tallest first, then frame rate and codec,
      * the larger before the smaller. Two that would read the same are offered once. An H.264 or
      * HEVC address the video carries on its own is offered too when it's taller than every
      * playable gear (#240). What was offered and what was left out goes to the report
@@ -155,13 +155,15 @@ final class QualityChoice {
         // Not Comparator.comparingInt, which arrived at API 24.
         Collections.sort(gears, (a, b) -> {
             int compare = Integer.compare(QualitySelector.heightOf(b), QualitySelector.heightOf(a));
+            if (compare == 0) compare = Double.compare(QualitySelector.frameRate(b), QualitySelector.frameRate(a));
             if (compare == 0) compare = Integer.compare(QualitySelector.codec(a), QualitySelector.codec(b));
             return compare != 0 ? compare : Long.compare(QualitySelector.size(b), QualitySelector.size(a));
         });
         Set<String> seen = new HashSet<>();
         for (Object gear : gears) {
             int height = QualitySelector.heightOf(gear);
-            String shape = (height > 0 ? height + "p" : L10n.t("Unknown resolution"))
+            String shape = QualitySelector.picture(
+                    height > 0 ? height + "p" : L10n.t("Unknown resolution"), gear, height > 0)
                     + (QualitySelector.codec(gear) == 1 ? " HEVC" : " H.264");
             String label = sized(shape, QualitySelector.size(gear), context);
             boolean offered = seen.add(label);

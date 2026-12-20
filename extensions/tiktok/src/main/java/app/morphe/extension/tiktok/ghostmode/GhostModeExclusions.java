@@ -122,6 +122,16 @@ public final class GhostModeExclusions {
         @Nullable Identity find(Context context, String selfUid, String peerUid);
     }
 
+    /**
+     * The picker's order: by nickname, or by handle for a friend without one, ignoring case.
+     * Written out rather than Comparator.comparing, which Android 6 doesn't have.
+     */
+    private static final Comparator<Friend> BY_NAME = (a, b) -> sortName(a).compareTo(sortName(b));
+
+    private static String sortName(Friend friend) {
+        return (friend.nickname.isEmpty() ? friend.entryValue() : friend.nickname).toLowerCase(Locale.ROOT);
+    }
+
     /** One friend from TikTok's local contacts database, for the settings picker. */
     public static final class Friend {
         public final String uid;
@@ -818,8 +828,7 @@ public final class GhostModeExclusions {
             }
         }
         List<Friend> merged = new ArrayList<>(byUid.values());
-        Collections.sort(merged, Comparator.comparing(
-                f -> (f.nickname.isEmpty() ? f.entryValue() : f.nickname).toLowerCase(Locale.ROOT)));
+        Collections.sort(merged, BY_NAME);
         return merged;
     }
 
@@ -907,8 +916,7 @@ public final class GhostModeExclusions {
                 }
             }
             List<Friend> result = new ArrayList<>(mutuals.isEmpty() ? all.values() : mutuals.values());
-            Collections.sort(result, Comparator.comparing(
-                    f -> (f.nickname.isEmpty() ? f.entryValue() : f.nickname).toLowerCase(Locale.ROOT)));
+            Collections.sort(result, BY_NAME);
             return result;
         } catch (RuntimeException unreadable) {
             Logger.printDebug(() -> "Ghost mode exclusions: friends list unreadable");

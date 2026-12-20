@@ -307,7 +307,8 @@ public final class StoryDownloads {
         if (VideoDownloads.startStoryBest(aweme, context)) return true;
         if (VideoDownloads.start(aweme, context, false)) return true;
 
-        List<List<String>> photos = OriginalPhotos.sources(aweme);
+        List<List<String>> clips = snapshot(SlideshowVideo.clips(aweme));
+        List<List<String>> photos = OriginalPhotos.sources(aweme, clips);
         // Saved as photos a story loses its sound, so the switch for photo posts makes a video of it too.
         if (!photos.isEmpty() && SlideshowVideo.enabled() && !OriginalPhotos.anyChosenIsLive(aweme, null)) {
             return SlideshowVideo.saveStory(aweme);
@@ -365,7 +366,7 @@ public final class StoryDownloads {
                 if (photoSnapshot.isEmpty()) {
                     saveVideo(app, videoName, path, videoSnapshot, capturedAudioName, stamped, time);
                 } else {
-                    savePhotos(app, photoNames, path, photoSnapshot, progress, time);
+                    savePhotos(app, photoNames, path, photoSnapshot, clips, progress, time);
                 }
             } catch (PlayableVideo.Refused refusal) {
                 Logger.printInfo(() -> "The story was left out: " + refusal.getMessage());
@@ -382,24 +383,21 @@ public final class StoryDownloads {
     }
 
     /**
-     * Where a story's video is fetched from, best first, and whether that's TikTok's watermarked
-     * copy. The clean address comes first: Remove watermark fills it from the copy the player
-     * streams when TikTok sent none. Then that streamed copy, which carries no watermark either.
-     * TikTok's download address is the stamped copy, so a story falls back to it only when it has
-     * nothing else, and the notice says so. A feed video keeps {@link VideoDownloads#sourceUrls}'
-     * order, where the download address is the full file and the streamed one can be smaller.
+     * When a mark was requested, use it directly. Otherwise prefer a clean download, then
+     * playback. Only a fallback to a marked file needs the watermarked-copy warning.
      */
     static VideoSource videoSource(Object video) {
+        List<String> stamped = VideoDownloads.urls(VideoDownloads.stampedAddress(video));
+        if (!DownloadsPatch.shouldRemoveWatermark() && !stamped.isEmpty()) return new VideoSource(stamped, false);
         List<String> clean = VideoDownloads.urls(
                 Reflect.property(video, "getDownloadNoWatermarkAddr", "downloadNoWatermarkAddr"));
         if (!clean.isEmpty()) return new VideoSource(clean, false);
         List<String> streamed = VideoDownloads.urls(Reflect.property(video, "getPlayAddr", "playAddr"));
         if (!streamed.isEmpty()) return new VideoSource(streamed, false);
-        List<String> stamped = VideoDownloads.urls(Reflect.property(video, "getDownloadAddr", "downloadAddr"));
         return stamped.isEmpty() ? VideoSource.NONE : new VideoSource(stamped, true);
     }
 
-    /** A story video's addresses and whether they are TikTok's watermarked copy. */
+    /** A story video's addresses and whether to warn about a watermarked fallback. */
     static final class VideoSource {
         static final VideoSource NONE = new VideoSource(Collections.<String>emptyList(), false);
 
@@ -453,7 +451,7 @@ public final class StoryDownloads {
     }
 
     private static void savePhotos(Context app, List<String> names, String path, List<List<String>> photos,
-            SaveProgress progress, long time) {
+            List<List<String>> clips, SaveProgress progress, long time) {
         List<File> temporary = new ArrayList<>();
         // The banner's Open lands on the newest photo, which is where the gallery puts the rest.
         MediaFileWriter.Saved[] last = {null};
@@ -464,14 +462,18 @@ public final class StoryDownloads {
             // for duplicates.
             SaveProgress.Outcome outcome = progress.run(index -> {
                 MediaBudget.checkDiskSpace(app.getCacheDir(), -1L);
+                String base = names.get(index);
+                base = base.substring(0, base.lastIndexOf('.') + 1);
+                if (index < clips.size() && !clips.get(index).isEmpty()) {
+                    last[0] = BatchSave.saveLiveClip(app, base + "mp4", clips.get(index), path, time);
+                    return;
+                }
                 File temp = MediaCache.createTempFile(app, "story-photo-", ".tmp");
                 temporary.add(temp);
                 String extension = PhotoToJpeg.convert(app, temp,
                         RemoteMedia.fetch(photos.get(index), temp, RemoteMedia.Kind.IMAGE));
                 String mime = "jpg".equals(extension) ? "image/jpeg" : "image/" + extension;
-                String named = names.get(index);
-                String name = named.substring(0, named.lastIndexOf('.') + 1) + extension;
-                last[0] = MediaDates.publish(app, temp, name, mime, path, false, time);
+                last[0] = MediaDates.publish(app, temp, base + extension, mime, path, false, time);
             });
             if (outcome.saved == 0 && outcome.cancelled == 0) {
                 Utils.showToastLong(L10n.f("Saved %1$s of %2$s photos before the story failed",

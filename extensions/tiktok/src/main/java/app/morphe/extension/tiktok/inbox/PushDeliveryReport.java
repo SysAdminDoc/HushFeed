@@ -51,14 +51,19 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         SUGGESTED_STORE }
 
     /**
-     * Suggested pushes dropped and posted, kept across restarts. Every other count here lives and
-     * dies with the process, so a suggested push dropped before a restart left nothing to read.
-     * Counts and times only, nothing from the notification.
+     * Suggested pushes dropped and posted, and LIVE pushes that reached TikTok's push handler,
+     * posted or dropped, kept across restarts. Every other count here lives and dies with the
+     * process, so a push from before a restart left nothing to read (#699: a report exported the
+     * day after a missed LIVE alert couldn't say whether the alert ever came). Counts and times
+     * only, nothing from the notification. The suggested keys keep their first names.
      */
     public static final String PREFS_NAME = "hushfeed_suggested_pushes";
     /** The report's own bound. Past it the last times still move, so the line stays current. */
     private static final int SUGGESTED_LIMIT = 255;
     private static final Object SUGGESTED_LOCK = new Object();
+    /** Where the LIVE counts sit in the same store. */
+    private static final String LIVE_KEYS = "live_";
+    private static final String[] LIVE_COUNTS = { "arrived", "posted", "dropped", "failed" };
 
     interface Observer {
         Context context();
@@ -82,7 +87,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
     private static volatile boolean truncated, firstObservationComplete;
     private static volatile ReadinessState contextReadiness = ReadinessState.UNOBSERVED;
     private static volatile ReadinessState captureReadiness = ReadinessState.UNOBSERVED;
-    // 0 means no native profile was installed, 1 is the verified global 48.2.3 profile, 2 unsupported.
+    // 0 means no native profile was installed, 1 is the verified global 48.3.2 profile, 2 unsupported.
     private static volatile int nativeProfile;
 
     private PushDeliveryReport() {}
@@ -91,7 +96,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         nativeProfile = 1;
         install();
         try {
-            HookStatus.bound("Push delivery diagnostics", "global 48.2.3 native anchors");
+            HookStatus.bound("Push delivery diagnostics", "global 48.3.2 native anchors");
             HookStatus.runsWhilePaused("Push delivery diagnostics");
         } catch (RuntimeException | LinkageError failure) { unavailable(Problem.PROFILE_REGISTRATION); }
     }
@@ -140,6 +145,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
                 && (stage == Stage.NOTIFY_SUGGESTED || stage == Stage.NOTIFY_RETURNED)) {
             keepSuggested(stage == Stage.NOTIFY_SUGGESTED);
         }
+        if (family == Family.LIVE) keepLive(stage);
         install();
         if (FIRST.compareAndSet(false, true)) {
             try { contextReadiness = observer.context() != null ? ReadinessState.READY : ReadinessState.NOT_READY; }
@@ -160,19 +166,41 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         return context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE);
     }
 
-    /** Never throws into notify: a store that fails costs the line, not the push. */
     private static void keepSuggested(boolean dropped) {
+        keep("", dropped ? "dropped" : "posted");
+    }
+
+    /**
+     * A LIVE push that reached TikTok's push handler arrived, whatever happened next. One Android
+     * took was posted, one Turn off push notifications stopped at either end was dropped, and one
+     * whose notify threw failed. Attempts and the Android snapshot stay current-process only.
+     */
+    private static void keepLive(Stage stage) {
+        switch (stage) {
+            case HANDLER_ALLOWED: keep(LIVE_KEYS, "arrived"); break;
+            case HANDLER_PUSH_OFF: keep(LIVE_KEYS, "arrived", "dropped"); break;
+            case NOTIFY_PUSH_OFF: keep(LIVE_KEYS, "dropped"); break;
+            case NOTIFY_RETURNED: keep(LIVE_KEYS, "posted"); break;
+            case NOTIFY_DID_NOT_RETURN: keep(LIVE_KEYS, "failed"); break;
+            default: break;
+        }
+    }
+
+    /** Never throws into notify: a store that fails costs the line, not the push. */
+    private static void keep(String prefix, String... counts) {
         try {
             Context context = observer.context();
             if (context == null) return;
-            String count = dropped ? "dropped" : "posted";
-            long now = System.currentTimeMillis();
             synchronized (SUGGESTED_LOCK) {
+                long now = System.currentTimeMillis();
                 SharedPreferences store = suggestedStore(context);
-                SharedPreferences.Editor editor = store.edit()
-                        .putInt(count, Math.min(SUGGESTED_LIMIT, store.getInt(count, 0) + 1))
-                        .putLong(count + "_last", now);
-                if (!store.contains("since")) editor.putLong("since", now);
+                SharedPreferences.Editor editor = store.edit();
+                for (String count : counts) {
+                    String last = prefix + count + "_last";
+                    editor.putInt(prefix + count, Math.min(SUGGESTED_LIMIT, store.getInt(prefix + count, 0) + 1))
+                            .putLong(last, Math.max(now, store.getLong(last, 0)));
+                }
+                if (!store.contains(prefix + "since")) editor.putLong(prefix + "since", now);
                 editor.apply();
             }
         } catch (RuntimeException | LinkageError failure) {
@@ -190,6 +218,25 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         line.append(", posted ").append(posted);
         if (posted > 0) line.append(" (last ").append(time(store.getLong("posted_last", 0))).append(')');
         if (dropped >= SUGGESTED_LIMIT || posted >= SUGGESTED_LIMIT) line.append(", capped at ").append(SUGGESTED_LIMIT);
+        return line.toString();
+    }
+
+    /** Failed shows only once one has; the other three always do, zero included. */
+    private static String liveLine(Context context) {
+        SharedPreferences store = suggestedStore(context);
+        if (!store.contains(LIVE_KEYS + "since")) return "LIVE pushes kept across restarts: none yet";
+        StringBuilder line = new StringBuilder("LIVE pushes since ")
+                .append(time(store.getLong(LIVE_KEYS + "since", 0))).append(':');
+        boolean capped = false, first = true;
+        for (String count : LIVE_COUNTS) {
+            int value = store.getInt(LIVE_KEYS + count, 0);
+            if (value == 0 && count.equals("failed")) continue;
+            line.append(first ? " " : ", ").append(count).append(' ').append(value);
+            if (value > 0) line.append(" (last ").append(time(store.getLong(LIVE_KEYS + count + "_last", 0))).append(')');
+            capped |= value >= SUGGESTED_LIMIT;
+            first = false;
+        }
+        if (capped) line.append(", capped at ").append(SUGGESTED_LIMIT);
         return line.toString();
     }
 
@@ -303,8 +350,8 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
 
     private static List<String> renderLines() {
         List<String> lines = new ArrayList<>();
-        lines.add("Current process only, except the suggested push line. Zero means unobserved, not failure. No server delivery is inferred.");
-        lines.add("Native registration anchors: " + (nativeProfile == 1 ? "global 48.2.3 installed"
+        lines.add("Current process only, except the suggested and LIVE push lines. Zero means unobserved, not failure. No server delivery is inferred.");
+        lines.add("Native registration anchors: " + (nativeProfile == 1 ? "global 48.3.2 installed"
                 : nativeProfile == 2 ? "unsupported package/version" : "not installed"));
         lines.add("Native upload counters include all transports. Tokens and messages are not correlated.");
         lines.add("Android snapshots cover timed-capture attempts only. None means unobserved.");
@@ -322,7 +369,10 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         } } catch (RuntimeException | LinkageError failure) { unavailable(Problem.EXPORT_SWITCHES); }
         try {
             Context context = observer.context();
-            if (context != null) lines.add(suggestedLine(context));
+            if (context != null) {
+                lines.add(suggestedLine(context));
+                lines.add(liveLine(context));
+            }
         } catch (RuntimeException | LinkageError failure) { unavailable(Problem.SUGGESTED_STORE); }
         lines.add(firstObservationComplete ? "First observation: context=" + contextReadiness + " capture=" + captureReadiness
                 : "First observation: " + (FIRST.get() ? "readiness unobserved" : "unobserved"));

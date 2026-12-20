@@ -50,6 +50,9 @@ __pycache__/
 # Local copy of upstream ReVanced sources (do not commit)
 revanced-patches/
 
+# Scratch output (tools/verification-probe/record-markers.ps1 writes work/marker-corpus)
+work/
+
 # Local working notes
 CLAUDE.md
 CODEX_CHANGELOG.md

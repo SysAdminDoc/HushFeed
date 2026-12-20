@@ -31,6 +31,44 @@ import org.junit.Test
  */
 class PhotoSaveJobFixturesTest {
     @Test
+    fun `the watermark choice reaches both the cover and the numbered image`() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val matches = container.dexEntryNames.flatMap { entry ->
+                val dex = container.getEntry(entry)!!.dexFile
+                if (dex.stringReferences.none { it.string == "vvic" }) emptyList()
+                else dex.classes.flatMap { owner -> owner.methods.filter { PhotoWatermarkFingerprint.takes(it, owner) } }
+            }
+            val method = MutableMethod(matches.single()).apply { selectPhotoWatermark() }
+            val body = method.implementation!!
+            val code = body.instructions
+            val index = code.indices.single { code[it].getReference<MethodReference>()?.name == "stillImage" }
+            val call = code[index] as FiveRegisterInstruction
+            assertEquals(Opcode.INVOKE_STATIC, call.opcode)
+            val cover = code.indexOfFirst { it.getReference<MethodReference>()?.name == "getImagePostCover" }
+            assertEquals((code[cover + 1] as OneRegisterInstruction).registerA, call.registerC)
+            assertTrue(code.any { it.opcode == Opcode.CHECK_CAST &&
+                it.getReference<TypeReference>()?.type?.endsWith("/PhotoModeImageUrlModel;") == true &&
+                (it as OneRegisterInstruction).registerA == call.registerC })
+            assertEquals(body.registerCount - 4, call.registerD)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, code[index + 1].opcode)
+            val result = (code[index + 1] as OneRegisterInstruction).registerA
+            assertEquals("Lcom/ss/android/ugc/aweme/base/model/UrlModel;", code[index + 2].getReference<TypeReference>()!!.type)
+            assertEquals(result, (code[index + 3] as OneRegisterInstruction).registerA)
+            // The video path still reads the clip and jumps past the still selection.
+            val clip = code.indices.single { code[it].getReference<MethodReference>()?.name == "livePhotoVideo" }
+            assertEquals(Opcode.INVOKE_STATIC, code[clip].opcode)
+            assertEquals(Opcode.MOVE_RESULT_OBJECT, code[clip + 1].opcode)
+            assertEquals("videoModel", code[clip - 2].getReference<FieldReference>()?.name)
+            assertEquals((code[clip - 2] as OneRegisterInstruction).registerA,
+                (code[clip] as FiveRegisterInstruction).registerC)
+            assertTrue(clip < index && code.subList(clip, index).any {
+                it.opcode == Opcode.GOTO || it.opcode == Opcode.GOTO_16
+            })
+        }
+    }
+
+    @Test
     fun `every fixture has exactly one photo save job`() {
         for (apk in Fixtures.apks()) {
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
@@ -54,9 +92,9 @@ class PhotoSaveJobFixturesTest {
     /** The image job above does not see Download video's separate native conversion entry. */
     @Test
     fun `each declared conversion is intercepted before native state with only the Aweme argument`() {
-        val owners = mapOf("48.2.3" to "LX/0CfD;")
+        val owners = mapOf("48.3.2" to "LX/0CMf;")
         // The method-id entry call's name is the build's own (47.0.3 obfuscated it), although its owner/proto hold.
-        val frameEntries = mapOf("48.2.3" to "push")
+        val frameEntries = mapOf("48.3.2" to "push")
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val matches = container.dexEntryNames.asSequence().flatMap { entry ->
@@ -134,7 +172,7 @@ class PhotoSaveJobFixturesTest {
      */
     @Test
     fun `each declared photo save job hands every argument to the extension first`() {
-        val owners = mapOf("48.2.3" to "LX/0C6R;")
+        val owners = mapOf("48.3.2" to "LX/0BrY;")
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
@@ -195,7 +233,7 @@ class PhotoSaveJobFixturesTest {
     /** #197: what TikTok's photo save copied to the gallery reaches the extension before each return. */
     @Test
     fun `each declared gallery copy is reported before every return`() {
-        val owners = mapOf("48.2.3" to "LX/0bi6;")
+        val owners = mapOf("48.3.2" to "LX/0QGq;")
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val matches = container.dexEntryNames.asSequence().flatMap { entry ->

@@ -2,6 +2,7 @@ package app.morphe.extension.tiktok.blockauthor;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNull;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import app.morphe.extension.shared.diagnostics.HookStatus;
@@ -114,6 +115,59 @@ public class ReflectMissingMemberTest {
 
         assertEquals("An expected miss was reported: " + Reflect.missingMembers(),
                 0, Reflect.missingMembers().size());
+    }
+
+    /** Two public methods by one name, told apart by their parameter. */
+    public static final class Overloads {
+        public String pick(int index) { return "index"; }
+        public String pick(String name) { return "name"; }
+        public String pick(KnownCard card) { return "card"; }
+    }
+
+    @Test public void aParameterLoadedByAnotherLoaderIsNotTheCachedParameter() throws Exception {
+        String name = KnownCard.class.getName();
+        Class<?> other;
+        try (java.io.InputStream stream = KnownCard.class.getResourceAsStream("/" + name.replace('.', '/') + ".class")) {
+            byte[] bytes = stream.readAllBytes();
+            other = new ClassLoader(KnownCard.class.getClassLoader()) {
+                Class<?> copy() {
+                    return defineClass(name, bytes, 0, bytes.length);
+                }
+            }.copy();
+        }
+        assertTrue(KnownCard.class != other);
+        java.lang.reflect.Method pick = Reflect.requiredMethod(Overloads.class, "pick", "cards", KnownCard.class);
+        assertEquals("card", pick.invoke(new Overloads(), new KnownCard()));
+        assertNull(Reflect.requiredMethod(Overloads.class, "pick", "cards", other));
+        assertSame(pick, Reflect.requiredMethod(Overloads.class, "pick", "cards", KnownCard.class));
+    }
+
+    /**
+     * Grids, gestures and gates ask for the same class and public method on every use. Each
+     * find is kept, overloads apart, and every ask still tells the report the hook is bound.
+     */
+    @Test public void aRequiredClassAndMethodAreLookedUpOnceAndStillCountEveryTime() throws Exception {
+        java.lang.reflect.Method first = Reflect.requiredMethod(KnownCard.class, "isAdOrContainAd", "cards");
+        assertSame("the method was looked up again", first,
+                Reflect.requiredMethod(KnownCard.class, "isAdOrContainAd", "cards"));
+        assertSame(QuietCard.class,
+                Reflect.requiredMethod(QuietCard.class, "isAdOrContainAd", "cards").getDeclaringClass());
+        assertEquals("index", Reflect.requiredMethod(Overloads.class, "pick", "cards", int.class)
+                .invoke(new Overloads(), 1));
+        assertEquals("name", Reflect.requiredMethod(Overloads.class, "pick", "cards", String.class)
+                .invoke(new Overloads(), "x"));
+        assertSame(KnownCard.class, Reflect.requiredClass(KnownCard.class.getName(), "cards"));
+        assertNull("no name is a miss, not a crash", Reflect.requiredClass(null, "cards"));
+
+        clearRegistry();
+        assertSame(first, Reflect.requiredMethod(KnownCard.class, "isAdOrContainAd", "cards"));
+        assertSame(KnownCard.class, Reflect.requiredClass(KnownCard.class.getName(), "cards"));
+        assertEquals("a kept find didn't count as bound: " + HookStatus.report(),
+                1, HookStatus.report().size());
+
+        assertNull(Reflect.requiredMethod(RenamedCard.class, "isAdOrContainAd", "cards"));
+        assertNull(Reflect.requiredClass("app.morphe.extension.tiktok.blockauthor.NotThere", "cards"));
+        assertEquals(HookStatus.missing("cards").toString(), 2, HookStatus.missing("cards").size());
     }
 
     private static void clearRegistry() {

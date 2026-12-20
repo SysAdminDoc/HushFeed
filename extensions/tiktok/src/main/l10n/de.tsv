@@ -820,6 +820,10 @@ Use Save report for this large report	Nutze für diesen großen Bericht „Beric
 Video player settings	Einstellungen des Videoplayers
 The network proxy from that file is off. Check its address before you turn it on	Der Netzwerk-Proxy aus dieser Datei ist aus. Prüfe seine Adresse, bevor du ihn einschaltest
 Your network proxy was kept, since a backup can't change it	Dein Netzwerk-Proxy wurde behalten, weil eine Sicherung ihn nicht ändern kann
+That file turned on a network proxy: %1$s	Diese Datei hat einen Netzwerk-Proxy eingeschaltet: %1$s
+That file turned off the %1$s switch	Diese Datei hat den Schalter „%1$s“ ausgeschaltet
+That file changed the website in shared links to %1$s	Diese Datei hat die Website in geteilten Links auf %1$s geändert
+That file made the save button send links to %1$s	Durch diese Datei schickt die Speichern-Schaltfläche Links an %1$s
 Videos can't be saved to the folder in that file, so your video folder was kept	Im Ordner aus dieser Datei lassen sich keine Videos speichern, deshalb wurde dein Videoordner beibehalten
 Views range	Spanne der Aufrufe
 Minimum	Minimum
@@ -1843,6 +1847,7 @@ Use screen lock	Displaysperre verwenden
 TikTok is locked	TikTok ist gesperrt
 Unlock	Entsperren
 TikTok can't lock without a phone screen lock	TikTok lässt sich ohne Displaysperre nicht sperren
+Screen lock didn't open. Tap Unlock to try again.	Displaysperre ging nicht auf. Tippe auf „Entsperren“.
 Save photo posts as a video	Fotobeiträge als Video speichern
 Seconds per photo	Sekunden pro Foto
 Save photos or a video?	Fotos oder ein Video speichern?
@@ -2225,29 +2230,8 @@ Translated message	Übersetzte Nachricht
 Show original	Original anzeigen
 Show translation	Übersetzung anzeigen
 Couldn't translate this message. Try again.	Nachricht nicht übersetzt. Versuch es erneut.
-Saved posts	Gespeicherte Beiträge
 Blocked accounts	Blockierte Konten
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Das sind Beiträge, die dein angemeldetes Konto gespeichert hat. Andere Favoriten-Kategorien sind nicht enthalten.
-Read-only list. Accounts won't be opened or unblocked.	Nur zum Ansehen. Konten werden weder geöffnet noch entblockt.
 Load more	Mehr laden
-%1$s items loaded	Geladene Einträge: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	Gesamtzahl laut TikTok: %1$s. Gefilterte Konten: %2$s.
-Your account changed. Close this list and open it again.	Dein Konto hat sich geändert. Schließe diese Liste und öffne sie erneut.
-Loading cancelled. The list is incomplete.	Laden abgebrochen. Die Liste ist unvollständig.
-Loading page %1$s…	Seite %1$s wird geladen…
-TikTok reports no more items in this list.	Laut TikTok gibt es keine weiteren Einträge in dieser Liste.
-More items are available.	Es gibt weitere Einträge.
-Sign in to view this list	Melde dich an, um diese Liste zu sehen
-This list isn't available on this TikTok build.	Diese Liste ist in dieser TikTok-Version nicht verfügbar.
-Couldn't read this list. Close it and try again.	Diese Liste konnte nicht gelesen werden. Schließe sie und versuche es erneut.
-TikTok refused this request (%1$s).	TikTok hat diese Anfrage abgelehnt (%1$s).
-The request timed out. The list may be incomplete.	Die Anfrage hat zu lange gedauert. Die Liste ist eventuell unvollständig.
-The list stopped making progress. Results are incomplete.	Die Liste kommt nicht mehr voran. Die Ergebnisse sind unvollständig.
-The list reached its limit. More items may remain.	Die Liste hat ihre Obergrenze erreicht. Es kann weitere Einträge geben.
-The list changed while loading. Results are incomplete.	Die Liste hat sich beim Laden geändert. Die Ergebnisse sind unvollständig.
-TikTok reports additional filtered accounts. This list is incomplete.	Laut TikTok gibt es weitere gefilterte Konten. Diese Liste ist unvollständig.
-Saved post	Gespeicherter Beitrag
-Blocked account	Blockiertes Konto
 Use an imported font	Importierte Schrift verwenden
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	Zeigt den Text von TikTok in der Schriftdatei, die du unten importierst. Sind beide an, hat diese Einstellung Vorrang vor Systemschrift verwenden. Wird die Datei entfernt oder kann sie nicht gelesen werden, sieht der Text wieder so aus, wie Systemschrift verwenden ihn zeigt.
 Import a font file	Schriftdatei importieren
@@ -2720,7 +2704,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	TikTok kehrt nach dem Neustart zu den IDs dieses Telefons zurück. Tippe erneut, um abzubrechen.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	Bei einem Beitrag mit einem Foto erstellt „Video herunterladen“ ein MP4 mit dem Ton des Beitrags, ohne TikTok-Logo und Endkarte. Bei mehreren Fotos fragt „Herunterladen“, ob du die Originale oder ein Video möchtest. Eine Foto-Story wird ebenfalls als Video gespeichert.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Wie lange jedes Foto in einem Video aus einem Fotobeitrag zu sehen ist. Ein Beitrag mit nur einem Foto läuft so lange wie sein Ton. Das Video einer Story läuft so lange wie die Story.
-Stop loading	Laden stoppen
 Recording files deleted	Aufnahmedateien gelöscht
 Hide story views	Story-Aufrufe verbergen
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Du erscheinst nicht in der Zuschauerliste der Storys, die du ansiehst. Dafür muss der Geistermodus an sein.
@@ -3987,7 +3970,7 @@ TikTok's own sticker sets stop showing in the sticker panel in comments and chat
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	Seite „Story erstellen“ ausblenden
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	Die Seite, die dich zum Posten einer Story auffordert und die TikTok nach der letzten Story anhängen kann, wenn du die Storys im Vollbild durchwischst. TikTok neu starten, damit das gilt.
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.	Blendet nach der letzten Story die Aufforderungen aus, eine Story zu posten oder enge Freunde hinzuzufügen. Starte TikTok dafür neu.
 # context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
 Ask before Not interested, Unfollow and Block	Vor „Kein Interesse“, Entfolgen und Blockieren nachfragen
 # context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
@@ -4299,3 +4282,48 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	Ordner pro Ersteller
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Videos und Fotos jedes Erstellers landen in einem Ordner mit seinem Namen in den Zielen oben. Das ist dasselbe, wie einen Dateinamen mit {creator}/ zu beginnen.
+Edit unread count	Anzahl ungelesener Nachrichten ändern
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	Halte einen Chat gedrückt, um die Zahl auf diesem Handy zu ändern. Lesebestätigungen bleiben unverändert.
+Reset unread counts	Ungelesene Nachrichten zurücksetzen
+Restore the real counts for every chat on this account.	Zeigt für alle Chats dieses Kontos wieder die tatsächliche Anzahl an.
+Enter a number from 0 to 999.	Gib eine Zahl von 0 bis 999 ein.
+Refresh your Inbox	Aktualisiere den Posteingang
+200 chats saved. Reset one first.	200 Chats. Setze erst einen zurück.
+0 to 999	0 bis 999
+Comment translation languages	Sprachen für Kommentarübersetzungen
+Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	Gib Sprachcodes wie am, en ein. Tippe unter einem Kommentar oder einer Antwort auf Übersetzen, um jede Sprache zu sehen. Zum Ausschalten leer lassen.
+Translate	Übersetzen
+Hold a comment to share	Kommentar zum Teilen gedrückt halten
+Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Öffnet TikToks Teilen-Menü. Schalte die Option aus, um jemanden zu blockieren oder das Land des Kontos anzuzeigen.
+Hide LIVE battles	LIVE-Matches ausblenden
+Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Überspringe LIVEs mit einem laufenden Match. Andere gemeinsame LIVEs bleiben im Feed.
+Fade out the eye	Auge ausblenden
+When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	Wenn die Bedienelemente unsichtbar sind, verschwindet das Auge nach zwei Sekunden. Tippe auf dieselbe Stelle, um alles wieder einzublenden.
+Same as feed	Wie im Feed
+Double tap on profile videos	Doppeltippen auf Profilvideos
+When to use double tap	Wann Doppeltippen gilt
+Swipe left on profile videos	Auf Profilvideos nach links wischen
+When to use swipe left	Wann nach links wischen gilt
+Both	Beide
+Only in Clear display	Nur bei freier Sicht
+Only outside Clear display	Nur ohne freie Sicht
+Collections in the corner	Sammlungen in der Ecke
+Show collections in the bottom right when you swipe left.	Zeige beim Wischen nach links die Sammlungen unten rechts an.
+Keep counts on my comments	Anzahl bei meinen Kommentaren zeigen
+Show likes on your own comments and replies.	Zeige die Likes für deine eigenen Kommentare und Antworten.
+Keep music playing alongside TikTok	Musik neben TikTok weiterlaufen lassen
+Let other apps keep playing even when a video has sound. This takes priority over waiting for a video to start.	Andere Apps spielen weiter, auch wenn das Video Ton hat. Das hat Vorrang vor dem Warten auf den Videostart.
+Hide Join this hashtag	Bei diesem Hashtag mitmachen ausblenden
+Hide the button for posting a video on hashtag pages.	Blende die Schaltfläche zum Posten eines Videos auf Hashtag-Seiten aus.
+Long-press menu actions	Aktionen bei langem Drücken
+Actions on Share	Aktionen beim Teilen
+Check actions to hide them. Use the arrows to change their order.	Markiere Aktionen zum Ausblenden. Ändere ihre Reihenfolge mit den Pfeilen.
+Open the long-press menu at full height	Menü bei langem Drücken in voller Höhe öffnen
+Open Share at full height	Teilen in voller Höhe öffnen
+Long-press actions in view	Sichtbare Aktionen bei langem Drücken
+Share actions in view	Sichtbare Aktionen beim Teilen
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Wähle, wie viele Aktionen zuerst sichtbar sind. Null behält TikToks Layout bei. Volle Höhe hat Vorrang.
+Separate download buttons	Getrennte Download-Schaltflächen
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Im Teilen-Menü stehen für dieses Video zwei Optionen statt Download. Deine Einstellung für das Wasserzeichen bleibt gleich.
+Download with watermark	Mit Wasserzeichen laden
+Download without watermark	Ohne Wasserzeichen laden

@@ -22,7 +22,7 @@ import java.util.WeakHashMap;
  * beside it. With the switch on, that slot wraps its line instead, the way TikTok's own branches
  * for a line with a tag in front leave it, so the name runs on until it ends or the column does.
  *
- * <p>The line is the slot's content view (48.2.3's {@code pml}, the root of the assem's layout),
+ * <p>The line is the slot's content view (48.3.2's {@code pq2}, the root of the assem's layout),
  * so the slot is the line's parent; the line itself is looked at too, for a build that sizes the
  * content view instead. TikTok writes the width again on every bind, so every overlay pass looks
  * again. With the switch off, each slot gets back the width TikTok last gave it.

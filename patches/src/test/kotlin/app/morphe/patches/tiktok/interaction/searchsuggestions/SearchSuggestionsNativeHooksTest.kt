@@ -23,8 +23,8 @@ import org.junit.Test
 class SearchSuggestionsNativeHooksTest {
     @Test
     fun `both native first-screen branches pass their actual result through the hook`() {
-        val method = method("LX/0KIX;", "LIZ", emptyList(), "Z", 3, true, """
-            sget v2, LX/0KIX;->LIZIZ:I
+        val method = method("LX/0wHU;", "LIZ", emptyList(), "Z", 3, true, """
+            sget v2, LX/0wHU;->LIZIZ:I
             const/4 v1, 0x1
             if-eq v2, v1, :result
             const/4 v0, 0x2
@@ -50,11 +50,11 @@ class SearchSuggestionsNativeHooksTest {
 
     @Test
     fun `initial parameter hook receives the original key and object without losing native work`() {
-        val method = method("LX/0FuB;", "LIZ", listOf("Ljava/lang/String;"), "Ljava/lang/Object;", 3, true, """
-            invoke-static {}, LX/09wj;->LJ()LX/09wj;
+        val method = method("LX/0FwE;", "LIZ", listOf("Ljava/lang/String;"), "Ljava/lang/Object;", 3, true, """
+            invoke-static {}, LX/09Ks;->LJ()LX/09Ks;
             move-result-object v1
             const/4 v0, 0x0
-            invoke-virtual {v1, p0, v0}, LX/09wj;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
+            invoke-virtual {v1, p0, v0}, LX/09Ks;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
             move-result-object v0
             return-object v0
         """)
@@ -83,23 +83,23 @@ class SearchSuggestionsNativeHooksTest {
      */
     @Test
     fun `search page address passes through the Popular LIVE note on every return`() {
-        val method = method("LX/0E2H;", "LIZ", emptyList(), "Ljava/lang/String;", 3, true, """
-            sget v2, LX/0E2H;->LIZIZ:I
+        val method = method("LX/0D0W;", "LIZ", emptyList(), "Ljava/lang/String;", 3, true, """
+            sget v2, LX/0D0W;->LIZIZ:I
             const/4 v1, 0x1
             if-eq v2, v1, :cached
-            invoke-static {}, LX/09wj;->LJ()LX/09wj;
+            invoke-static {}, LX/09Ks;->LJ()LX/09Ks;
             move-result-object v1
             const-string v2, "search_intermediate_schema"
             const/4 v0, 0x0
-            invoke-virtual {v1, v2, v0}, LX/09wj;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
+            invoke-virtual {v1, v2, v0}, LX/09Ks;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
             move-result-object v0
             return-object v0
             :cached
-            invoke-static {}, LX/09wj;->LJ()LX/09wj;
+            invoke-static {}, LX/09Ks;->LJ()LX/09Ks;
             move-result-object v1
             const-string v2, "search_intermediate_schema"
             const/4 v0, 0x0
-            invoke-virtual {v1, v2, v0}, LX/09wj;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
+            invoke-virtual {v1, v2, v0}, LX/09Ks;->LJIIJJI(Ljava/lang/String;Z)Ljava/lang/Object;
             move-result-object v0
             return-object v0
         """)
@@ -130,11 +130,11 @@ class SearchSuggestionsNativeHooksTest {
             "Lcom/ss/android/ugc/aweme/search/middle/DynamicSingleIntermediateFragmentNew;", "GS",
             listOf("Lcom/ss/android/ugc/aweme/search/middle/SearchStartViewModel;", "Ljava/lang/Boolean;"),
             "V", 21, false, """
-                invoke-static {}, LX/0FkY;->LJIIIZ()LX/0FkY;
+                invoke-static {}, LX/0EJi;->LJIIIZ()LX/0EJi;
                 move-result-object v8
                 const/16 v0, 0x7c00
                 const-string v1, "show_suggest_search_words"
-                invoke-virtual {v8, v0, v13, v1, v5}, LX/0FkY;->LJIIJJI(IILjava/lang/String;Z)I
+                invoke-virtual {v8, v0, v13, v1, v5}, LX/0EJi;->LJIIJJI(IILjava/lang/String;Z)I
                 move-result v0
                 invoke-virtual {v2, v1, v0}, Lorg/json/JSONObject;->put(Ljava/lang/String;I)Lorg/json/JSONObject;
                 const-string v1, "is_lynx_request_suggest"
@@ -216,9 +216,9 @@ class SearchSuggestionsNativeHooksTest {
                     pending = when (target.definingClass) {
                         "Lapp/morphe/extension/tiktok/search/SearchSuggestions;",
                         "Lapp/morphe/extension/tiktok/search/SearchPopularLive;" -> filter(target.name, args)
-                        "LX/09wj;", "LX/0FkY;" -> if (target.name == "LJIIJJI") {
+                        "LX/09Ks;", "LX/0EJi;" -> if (target.name == "LJIIJJI") {
                             assertEquals(1, ++nativeReads)
-                            assertEquals(if (target.definingClass == "LX/09wj;") initial[2]
+                            assertEquals(if (target.definingClass == "LX/09Ks;") initial[2]
                                 else "show_suggest_search_words", args[args.size - 2])
                             nativeValue
                         } else Any()

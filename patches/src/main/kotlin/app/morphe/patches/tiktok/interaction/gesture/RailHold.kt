@@ -10,7 +10,7 @@ import app.morphe.patcher.string
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.util.replaceInstruction
 import app.morphe.patcher.methodCall
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -365,7 +365,7 @@ internal fun likeHitTest(lookup: (String) -> ClassDef?): Method {
 /**
  * The index of the move of the hit test's first answer, its own class's static yes-or-no call that
  * takes nothing: whether a hold on Like does anything on this account (VideoDiggAssem.du on
- * 48.2.3, the held-Like repost's gates). Its long press asks the same call. Refused when the call
+ * 48.3.2, the held-Like repost's gates). Its long press asks the same call. Refused when the call
  * isn't the hit test's first, or a jump lands right after it, where the hook goes.
  */
 internal fun Method.likeHoldGateAnswer(): Int {

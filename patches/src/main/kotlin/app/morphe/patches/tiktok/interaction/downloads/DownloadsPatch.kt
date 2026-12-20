@@ -14,7 +14,7 @@ import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.removeInstructions
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.util.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -41,6 +41,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
@@ -238,6 +239,8 @@ val downloadsPatch = bytecodePatch(
             """,
         )
 
+        PhotoWatermarkFingerprint.method.selectPhotoWatermark()
+
         // The Share to sheet after a save made by TikTok's own downloader. Required where
         // PostDownloadShareSheetAnchorsTest holds the show method, left out with a note anywhere
         // else. Leaving at its entry means the sheet is never built and For You's auto scroll is
@@ -297,7 +300,7 @@ val downloadsPatch = bytecodePatch(
             // x register and x then written back as a literal zero, which is only the same
             // drawing because of what this build happens to do: on 46.2.3 the host translates
             // the canvas first and passes one register holding zero as both x and y
-            // (const/4 v0 at 201, drawBitmap {v6, v3, v0, v0, v5} at 202 of LX/0apa;->LIZ).
+            // (const/4 v0 at 201, drawBitmap {v6, v3, v0, v0, v5} at 202 of LX/0owv;->LIZ).
             // A build that draws at a computed x would have had the watermark moved to the
             // left edge for everyone who keeps it, which is the default.
             val flagReg = findFreeRegister(
@@ -646,4 +649,34 @@ val downloadsPatch = bytecodePatch(
             }
         }
     }
+}
+
+/** Select a matching address in each branch. TikTok still chooses whether to save a still or a clip. */
+internal fun MutableMethod.selectPhotoWatermark() {
+    val body = implementation!!
+    val code = body.instructions
+    val clip = code.indices.single { code[it].getReference<MethodReference>()?.name == "getDownloadNoWatermarkAddr" }
+    val getter = code[clip] as FiveRegisterInstruction
+    check(getter.opcode == Opcode.INVOKE_VIRTUAL && getter.registerCount == 1)
+    replaceInstruction(
+        clip,
+        "invoke-static { v${getter.registerC} }, Lapp/morphe/extension/tiktok/download/OriginalPhotos;->livePhotoVideo(Ljava/lang/Object;)Lcom/ss/android/ugc/aweme/base/model/UrlModel;",
+    )
+    val index = code.indices.single { code[it].getReference<FieldReference>()?.name == "displayImageNoWatermark" }
+    val read = code[index] as TwoRegisterInstruction
+    check(read.opcode == Opcode.IGET_OBJECT)
+    val type = read.getReference<FieldReference>()!!.type
+    val post = body.registerCount - 4
+    check(post in 0..15)
+    replaceInstruction(
+        index,
+        "invoke-static { v${read.registerB}, v$post }, Lapp/morphe/extension/tiktok/download/OriginalPhotos;->stillImage(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+    )
+    addInstructions(
+        index + 1,
+        """
+            move-result-object v${read.registerA}
+            check-cast v${read.registerA}, $type
+        """,
+    )
 }

@@ -6,7 +6,7 @@ package app.morphe.patches.tiktok.misc.foldable
 
 import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
-import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction
+import app.morphe.util.replaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -74,7 +74,7 @@ internal val COMMENT_PHOTO_OVERRIDE_REQUESTS = 1..2
  * that skip it and ask the superclass themselves. Up to 47.9.3 the override asks for portrait
  * whatever it's handed, and create, resume and a configuration change ask the superclass
  * directly. On 48.0.2 the override hands on what it's asked when TikTok's own tablet service
- * (`LX/0FAo;->ti()`) lets the screen turn and asks for portrait otherwise, and those three go
+ * (`LX/03op;->qi()`) lets the screen turn and asks for portrait otherwise, and those three go
  * through one helper (`LLLLZLLIL`) that asks for portrait under the same test.
  */
 internal fun <M : Method> commentPhotoRequests(methods: Iterable<M>): CommentPhotoRequests<M> {

@@ -47,8 +47,8 @@ public class CommentControlOwnershipTest {
         ShadowToast.reset();
         Object cache = ReflectionHelpers.getStaticField(CommentTools.class, "RESOURCE_IDS");
         Map<String, Integer> ids = ReflectionHelpers.getField(cache, "ids");
-        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.2.3:lih", 0x7f000201);
-        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.2.3:o12", 0x7f000202);
+        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.3.2:llh", 0x7f000201);
+        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.3.2:o4j", 0x7f000202);
         ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":jlk", 0x7f000101);
         ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":m3b", 0x7f000102);
     }
@@ -127,7 +127,7 @@ public class CommentControlOwnershipTest {
     @Test public void theShareArrowInTheThumbsDownsBoxDrawsTheBlockSymbolToo() {
         Map<String, Integer> ids = ReflectionHelpers.getField(
                 ReflectionHelpers.getStaticField(CommentTools.class, "RESOURCE_IDS"), "ids");
-        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.2.3:nwz", 0x7f000203);
+        ids.put(RuntimeEnvironment.getApplication().getPackageName() + ":48.3.2:o0h", 0x7f000203);
         Cell cell = new Cell();
         ImageView arrow = new ImageView(cell.itemView.getContext());
         arrow.setId(0x7f000203);
@@ -177,6 +177,37 @@ public class CommentControlOwnershipTest {
         android.graphics.Paint paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
         assertEquals("the symbol wasn't drawn in the row's own secondary grey",
                 Integer.toHexString(grey), Integer.toHexString(paint.getColor()));
+    }
+
+    @Test public void shortRowsAndReboundRowsKeepTheSecondaryBlockColour() {
+        Settings.BLOCK_FROM_COMMENT.save(true);
+        Cell cell = new Cell();
+        CommentTools.setDislikeTouchListener(cell.nativeRow.button, cell.nativeRow);
+        TextView primary = text("a comment", Color.WHITE);
+        TextView secondary = text("3h", 0xFF8A8B91);
+        cell.itemView.addView(primary);
+        cell.itemView.addView(secondary);
+        bind(cell);
+        android.graphics.Paint paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
+        assertEquals(0xFF8A8B91, paint.getColor());
+        primary.setTextColor(Color.BLACK);
+        secondary.setTextColor(0xFF65666D);
+        bind(cell);
+        paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
+        assertEquals(0xFF65666D, paint.getColor());
+    }
+
+    @Test public void extraLabelsNeverOverruleTheCommentTimestamp() {
+        Settings.BLOCK_FROM_COMMENT.save(true);
+        Cell cell = new Cell();
+        TextView timestamp = text("1h", 0xFF8A8B91);
+        cell.itemView.addView(text("name", 0xFF65666D));
+        cell.itemView.addView(text("translation", 0xFF65666D));
+        cell.itemView.addView(timestamp);
+        CommenterDetails.onCommentTime(new CommentRowControlsTest.Comment(), timestamp);
+        bind(cell);
+        android.graphics.Paint paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
+        assertEquals(timestamp.getCurrentTextColor(), paint.getColor());
     }
 
     private static TextView text(String value, int colour) {

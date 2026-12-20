@@ -53,12 +53,12 @@ import org.robolectric.annotation.Config;
 public class InvisibleControlsTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
 
-    private static final String[] NAMES = {"view_rootview", "48.2.3:mxp", "48.2.3:dcc",
-            "videomusiccoverblock", "48.2.3:mxd", "48.2.3:wdu", "48.2.3:q47"};
+    private static final String[] NAMES = {"view_rootview", "48.3.2:n1g", "48.3.2:dis",
+            "videomusiccoverblock", "48.3.2:n15", "48.3.2:wi2", "48.3.2:q7i"};
     private static final int[] IDS = {0x7f0a1101, 0x7f0a1102, 0x7f0a1103,
             0x7f0a1104, 0x7f0a1105, 0x7f0a1106, 0x7f0a1107};
     private static final int HOME_ID = 0x7f0a1108;
-    private static final String HOME_NAME = "48.2.3:q3z";
+    private static final String HOME_NAME = "48.3.2:q7a";
 
     private boolean overlays;
     private ActivityController<Activity> controller;
@@ -93,6 +93,7 @@ public class InvisibleControlsTest {
         Settings.INVISIBLE_CONTROLS_BUTTON.save(false);
         Settings.INVISIBLE_CONTROLS_ON.save(false);
         Settings.INVISIBLE_CONTROLS_KEEP_CAPTION.save(false);
+        Settings.INVISIBLE_CONTROLS_FADE_EYE.save(false);
         Settings.FADE_CONTROLS_OPACITY.save(100);
         Settings.FADE_CAPTION_OPACITY.save(100);
         Settings.BURN_IN_GUARD.resetToDefault();
@@ -225,6 +226,82 @@ public class InvisibleControlsTest {
         assertEquals("a smaller tap area than the other buttons over the feed",
                 SettingsUi.dp(activity, 48), button.getWidth());
         assertEquals(button.getWidth(), button.getHeight());
+    }
+
+    @Test
+    public void aFadedEyeTakesATapEvenAsTheFeedKeepsRedrawing() {
+        Settings.INVISIBLE_CONTROLS_BUTTON.save(true);
+        Settings.INVISIBLE_CONTROLS_FADE_EYE.save(true);
+        pass();
+        idle();
+        View eye = InvisibleControls.buttonForTests();
+        tap(eye);
+        assertGhosted(controls());
+        assertEquals(InvisibleControls.GHOSTED_ALPHA, eye.getAlpha(), 0f);
+        for (int i = 0; i < 8; i++) {
+            Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(500));
+            pass();
+        }
+        assertEquals(0f, eye.getAlpha(), 0f);
+        assertTrue(eye.isClickable() && eye.isShown());
+        tap(eye);
+        assertStock(controls());
+        assertEquals(1f, eye.getAlpha(), 0f);
+    }
+
+    @Test
+    public void aDetachedEyesDeadlineCannotFadeItsReplacement() {
+        replaceDuringFade(false);
+    }
+
+    @Test
+    public void aCollectedEyesDeadlineCannotFadeItsReplacement() {
+        replaceDuringFade(true);
+    }
+
+    private void replaceDuringFade(boolean collected) {
+        Settings.INVISIBLE_CONTROLS_BUTTON.save(true);
+        Settings.INVISIBLE_CONTROLS_ON.save(true);
+        Settings.INVISIBLE_CONTROLS_FADE_EYE.save(true);
+        pass();
+        idle();
+        View first = InvisibleControls.buttonForTests();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(1750));
+        ((ViewGroup) first.getParent()).removeView(first);
+        if (collected) {
+            java.lang.ref.Reference<?> reference = org.robolectric.util.ReflectionHelpers
+                    .getStaticField(InvisibleControls.class, "buttonReference");
+            reference.clear();
+        }
+        pass();
+        idle();
+        View replacement = InvisibleControls.buttonForTests();
+        assertTrue(replacement != first);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofMillis(750));
+        assertEquals(InvisibleControls.GHOSTED_ALPHA, replacement.getAlpha(), 0f);
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(2));
+        assertEquals(0f, replacement.getAlpha(), 0f);
+    }
+
+    @Test
+    public void leavingTheFeedOrTurningFadeOffCancelsTheEyeTimer() {
+        Settings.INVISIBLE_CONTROLS_BUTTON.save(true);
+        Settings.INVISIBLE_CONTROLS_ON.save(true);
+        Settings.INVISIBLE_CONTROLS_FADE_EYE.save(true);
+        pass();
+        idle();
+        View eye = InvisibleControls.buttonForTests();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+        assertEquals(0f, eye.getAlpha(), 0f);
+        InvisibleControls.apply(activity, true, false, false);
+        InvisibleControls.apply(activity, true, true, true);
+        assertEquals(InvisibleControls.GHOSTED_ALPHA, eye.getAlpha(), 0f);
+        Settings.INVISIBLE_CONTROLS_FADE_EYE.save(false);
+        pass();
+        Shadows.shadowOf(Looper.getMainLooper()).idleFor(java.time.Duration.ofSeconds(4));
+        assertEquals(InvisibleControls.GHOSTED_ALPHA, eye.getAlpha(), 0f);
+        tap(eye);
+        assertStock(controls());
     }
 
     @Test

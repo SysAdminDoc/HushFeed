@@ -38,7 +38,7 @@
 .EXAMPLE
     scripts/verify-injected-registers.ps1 -FromDevice -Serial $env:HUSHFEED_DEVICE_SERIAL
 
-    The clean APK defaults to the 48.2.3 vendor build in the folder HUSHFEED_FIXTURE_DIR names.
+    The clean APK defaults to the 48.3.2 vendor build in the folder HUSHFEED_FIXTURE_DIR names.
 
     The phones are shared, so the pull and the device verifier each run under the device lease
     (scripts/device-lease.ps1) on -Serial, taken right before and released right after, and the
@@ -64,8 +64,9 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-# The vendor 48.2.3 build main targets, which is the only clean side this comparison means.
-$CleanApkSha256 = 'cd28260148eb0aeba1a6fdc98f5274101932f3e3e934bf138545f4d2556e254d'
+# The vendor 48.3.2 build main targets, which is the only clean side this comparison means.
+$CleanApkSha256 = '685178040a8ae0eff5c4da48e1de05274acd4ab0d8c8f4dfb4b00b91d7b441c0'
+. (Join-Path $PSScriptRoot 'common.ps1')
 . (Join-Path $PSScriptRoot 'Resolve-Java.ps1')
 . (Join-Path $PSScriptRoot 'device-lease.ps1')
 . (Join-Path $PSScriptRoot 'injected-register-contracts.ps1')
@@ -79,21 +80,8 @@ if (-not $DesktopJar -or -not (Test-Path -LiteralPath $DesktopJar -PathType Leaf
     throw 'No Morphe desktop CLI. Pass -DesktopJar or set HUSHFEED_DESKTOP_JAR.'
 }
 
-function Resolve-Adb {
-    param([string]$Explicit)
-    if ($Explicit) { return $Explicit }
-    if ($env:HUSHFEED_ADB) { return $env:HUSHFEED_ADB }
-    $onPath = Get-Command adb -ErrorAction SilentlyContinue
-    if ($onPath) { return $onPath.Source }
-    $winget = Join-Path $env:LOCALAPPDATA 'Microsoft\WinGet\Packages'
-    $found = Get-ChildItem $winget -Recurse -Filter 'adb.exe' -ErrorAction SilentlyContinue |
-        Select-Object -First 1
-    if ($found) { return $found.FullName }
-    throw 'No adb found. Pass -Adb or set HUSHFEED_ADB.'
-}
-
 if (-not $CleanApk -and $env:HUSHFEED_FIXTURE_DIR) {
-    $fixture = Get-ChildItem -LiteralPath $env:HUSHFEED_FIXTURE_DIR -Filter '*48.2.3*.apk' -File -ErrorAction SilentlyContinue |
+    $fixture = Get-ChildItem -LiteralPath $env:HUSHFEED_FIXTURE_DIR -Filter 'com.zhiliaoapp.musically_48.3.2-2024803020*.apk' -File -ErrorAction SilentlyContinue |
         Select-Object -First 1
     if ($fixture) { $CleanApk = $fixture.FullName }
 }
@@ -106,7 +94,7 @@ if (-not $CleanApk -or -not (Test-Path -LiteralPath $CleanApk -PathType Leaf)) {
 # report differences, and the run passes while comparing nothing against a clean baseline.
 $cleanHash = (Get-FileHash -LiteralPath $CleanApk -Algorithm SHA256).Hash.ToLowerInvariant()
 if ($cleanHash -ne $CleanApkSha256) {
-    throw "The clean APK at $CleanApk hashes to $cleanHash, not the vendor 48.2.3 build ($CleanApkSha256)."
+    throw "The clean APK at $CleanApk hashes to $cleanHash, not the vendor 48.3.2 build ($CleanApkSha256)."
 }
 
 $work = Join-Path ([System.IO.Path]::GetTempPath()) ("hushfeed-regs-" + [guid]::NewGuid().ToString('N').Substring(0, 8))

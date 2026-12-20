@@ -7,6 +7,7 @@ import java.util.Locale;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -61,6 +62,50 @@ public class ExactCountsTest {
         assertEquals("7", ExactCounts.supporterScore(7L));
         Locale.setDefault(Locale.GERMANY);
         assertEquals("1.234.567", ExactCounts.supporterScore(1_234_567L));
+    }
+
+    @Test public void battleScoresAloneShowTheSupportersOwnScoreWithoutChangingFeedCounts() {
+        boolean controls = SettingsStatus.liveControlsEnabled;
+        boolean counts = SettingsStatus.exactCountsEnabled;
+        boolean scores = Settings.SHOW_EXACT_BATTLE_SCORES.savedValue();
+        try {
+            SettingsStatus.liveControlsEnabled = true;
+            Settings.SHOW_EXACT_BATTLE_SCORES.save(true);
+            Settings.SHOW_EXACT_COUNTS.save(false);
+            Locale.setDefault(Locale.US);
+            for (boolean installed : new boolean[]{false, true}) {
+                SettingsStatus.exactCountsEnabled = installed;
+                assertEquals("1,234,567", ExactCounts.supporterScore(1_234_567L));
+                assertEquals("1,000,000", ExactCounts.supporterScore(1_000_000L));
+                assertEquals("3,000,000,000", ExactCounts.supporterScore(3_000_000_000L));
+                assertNull(ExactCounts.supporterScore(0));
+                assertNull(ExactCounts.supporterScore(-1));
+                assertNull(ExactCounts.format(1_234_567L));
+            }
+            SettingsStatus.liveControlsEnabled = false;
+            assertNull(ExactCounts.supporterScore(1_234_567L));
+        } finally {
+            SettingsStatus.liveControlsEnabled = controls;
+            SettingsStatus.exactCountsEnabled = counts;
+            Settings.SHOW_EXACT_BATTLE_SCORES.save(scores);
+        }
+    }
+
+    @Test public void anImportedCountChoiceDoesNotEnableScoresInALiveOnlyBuild() {
+        boolean controls = SettingsStatus.liveControlsEnabled;
+        boolean counts = SettingsStatus.exactCountsEnabled;
+        boolean scores = Settings.SHOW_EXACT_BATTLE_SCORES.savedValue();
+        try {
+            SettingsStatus.liveControlsEnabled = true;
+            SettingsStatus.exactCountsEnabled = false;
+            Settings.SHOW_EXACT_COUNTS.save(true);
+            Settings.SHOW_EXACT_BATTLE_SCORES.save(false);
+            assertNull(ExactCounts.supporterScore(1_234_567L));
+        } finally {
+            SettingsStatus.liveControlsEnabled = controls;
+            SettingsStatus.exactCountsEnabled = counts;
+            Settings.SHOW_EXACT_BATTLE_SCORES.save(scores);
+        }
     }
 
     @Test public void aRowWithNoScoreOrTheSwitchOffKeepsTikToksText() {

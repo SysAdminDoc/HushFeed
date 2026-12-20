@@ -68,6 +68,11 @@ public class AdvancedDownloadsTest {
         public final int bitRate;
         public final UrlModel playAddr;
         public String videoExtra;
+        public String fps;
+        public long getFps() {
+            try { return Long.parseLong(fps); }
+            catch (NumberFormatException ignored) { return 0; }
+        }
         /** TikTok's codec code: 0 H.264, 1 ByteVC1 (HEVC), 2 ByteVC2. */
         public int isBytevc1;
         public Gear(String name, int rate, String url) { gearName = name; bitRate = rate; playAddr = new Address(url, rate * 10L); }
@@ -126,6 +131,8 @@ public class AdvancedDownloadsTest {
         public LivePhoto livePhotoStruct;
         /** The copy TikTok draws on screen, which a save falls back to (#464). */
         public Address displayImage;
+        public Address ownerWatermarkImage;
+        public Address userWatermarkImage;
         Photo(String url) { displayImageNoWatermark = new Address(url, 100); }
         Photo(Address source) { displayImageNoWatermark = source; }
         Photo live() { livePhotoStruct = new LivePhoto(); return this; }
@@ -188,8 +195,60 @@ public class AdvancedDownloadsTest {
         public final Info photoModeImageInfo;
         Post(List<Photo> photos) { photoModeImageInfo = new Info(photos); }
     }
+
+    @Test public void motionKeepsItsOwnMarkedClipInNativeAndMixedSaves() {
+        VideoData video = new VideoData(List.of());
+        video.downloadNoWatermarkAddr = new Address("https://example.com/clean.mp4", 10);
+        video.downloadAddr = new Address("https://example.com/marked.mp4", 12);
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        try {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertSame(video.downloadAddr, OriginalPhotos.livePhotoVideo(video));
+            assertEquals(List.of("https://example.com/marked.mp4"), SlideshowVideo.clipSources(video));
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertSame(video.downloadNoWatermarkAddr, OriginalPhotos.livePhotoVideo(video));
+            assertEquals("https://example.com/clean.mp4", SlideshowVideo.clipSources(video).get(0));
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            video.downloadAddr = null;
+            assertSame(video.downloadNoWatermarkAddr, OriginalPhotos.livePhotoVideo(video));
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
+    @Test public void markedPhotosUseTheAvailableCopyForThisViewer() {
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        String viewer = app.morphe.extension.tiktok.SignedInUser.idForTests;
+        Photo photo = new Photo("https://example.com/display");
+        PhotoPost post = new PhotoPost("124", List.of(photo));
+        post.author = new Object() { public String getUid() { return "88"; } };
+        try {
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "77";
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertSame(photo.displayImageNoWatermark, OriginalPhotos.stillImage(photo, post));
+            photo.ownerWatermarkImage = new Address("https://example.com/owner", 10);
+            assertSame(photo.displayImageNoWatermark, OriginalPhotos.stillImage(photo, post));
+            photo.userWatermarkImage = new Address("https://example.com/viewer", 10);
+            assertSame(photo.userWatermarkImage, OriginalPhotos.stillImage(photo, post));
+            assertEquals(List.of(List.of("https://example.com/viewer")), OriginalPhotos.sources(post));
+            app.morphe.extension.tiktok.SignedInUser.idForTests = "88";
+            assertEquals(List.of(List.of("https://example.com/owner")), OriginalPhotos.sources(post));
+            assertSame(photo.ownerWatermarkImage, OriginalPhotos.stillImage(photo, post));
+            photo.ownerWatermarkImage = null;
+            assertSame(photo.userWatermarkImage, OriginalPhotos.stillImage(photo, post));
+            assertEquals(List.of(List.of("https://example.com/viewer")), OriginalPhotos.sources(post));
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertSame(photo.displayImageNoWatermark, OriginalPhotos.stillImage(photo, post));
+            assertEquals(List.of(List.of("https://example.com/display")), OriginalPhotos.sources(post));
+        } finally {
+            app.morphe.extension.tiktok.SignedInUser.idForTests = viewer;
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
+    }
+
     /** A photo post with an id, which is what a save is keyed on. */
     public static final class PhotoPost {
+        public Object author;
         public final Info photoModeImageInfo;
         public VideoData video;
         private final String aid;
@@ -201,6 +260,40 @@ public class AdvancedDownloadsTest {
             setTheme(android.R.style.Theme_Material_NoActionBar);
             super.onCreate(state);
         }
+    }
+
+    @Test public void preferMoreFramesAtTheSameHeightWithoutOverridingExplicitCodecChoices() {
+        Gear slow = new Gear("normal_1080_0", 800, "https://example.com/normal");
+        slow.fps = "30";
+        Gear fast = new Gear("normal_1080_1", 500, "https://example.com/fast").codec(1);
+        fast.fps = "60";
+        Gear small = new Gear("normal_720_0", 200, "https://example.com/small");
+        small.fps = "120";
+        List<Gear> input = List.of(slow, small, fast);
+        assertSame(fast, QualitySelector.chooseForFile(input, "highest"));
+        assertSame(fast, QualitySelector.chooseForFile(input, "1080"));
+        assertSame(fast, QualitySelector.choose(input, "highest"));
+        assertSame(small, QualitySelector.chooseForFile(input, "720"));
+        assertSame(small, QualitySelector.chooseForFile(input, "lowest"));
+        Settings.DOWNLOAD_VIDEO_CODEC.save("h264");
+        assertSame(slow, QualitySelector.chooseForFile(input, "1080"));
+        Settings.DOWNLOAD_VIDEO_CODEC.save("hevc");
+        fast.fps = "24";
+        assertSame(fast, QualitySelector.chooseForFile(input, "1080"));
+        Settings.DOWNLOAD_VIDEO_CODEC.save("auto");
+        fast.fps = "broken";
+        assertSame(slow, QualitySelector.chooseForFile(input, "1080"));
+    }
+
+    @Test public void fractionalVideoFrameRatesSurviveAnIntegerGetter() {
+        Gear slow = new Gear("normal_1080_0", 600, "https://example.com/normal");
+        slow.fps = "29.97";
+        Gear fast = new Gear("normal_1080_0", 400, "https://example.com/fast");
+        fast.fps = "59.94";
+        assertSame(fast, QualitySelector.chooseForFile(List.of(slow, fast), "highest"));
+        assertSame(fast, QualitySelector.chooseForFile(List.of(fast, slow), "highest"));
+        slow.fps = "Infinity";
+        assertSame(fast, QualitySelector.chooseForFile(List.of(fast, slow), "highest"));
     }
 
     @Test public void qualityUsesValidVideoGearsAndKeepsDownloadSeparateFromPlayback() {
@@ -220,6 +313,70 @@ public class AdvancedDownloadsTest {
         Settings.DOWNLOAD_VIDEO_QUALITY.save("highest");
         assertSame(high.playAddr, QualitySelector.download(new VideoData(gears)));
         assertEquals(4, gears.size());
+    }
+
+    /**
+     * #716: every rendition is a clean copy, so with Remove watermark off a chosen quality leaves
+     * TikTok's own download addresses and Download's pick alone, and TikTok's stamped file is saved.
+     */
+    @Test public void aChosenQualityKeepsTheWatermarkTheSwitchAsksFor() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        Gear high = new Gear("normal_1080_0", 400, "https://example.com/high");
+        VideoData video = new VideoData(List.of(high, new Gear("normal_720_0", 200, "https://example.com/mid")));
+        video.downloadAddr = new Address("https://example.com/stamped", 6000);
+        try {
+            Settings.DOWNLOAD_VIDEO_QUALITY.save("highest");
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertNull(QualitySelector.download(video));
+            assertNull(VideoDownloads.selectedGear(video, "highest", false));
+            assertNull("captions don't swap the stamped copy either", VideoDownloads.selectedGear(video, "auto", true));
+            assertEquals(List.of("https://example.com/stamped"), BatchSave.source(video, "highest", false).video);
+            assertNull(VideoDownloads.storyGear(video));
+            assertNull(VideoDownloads.storyBest(video));
+            assertEquals(List.of("https://example.com/stamped"), StoryDownloads.videoSource(video).urls);
+            assertFalse("intentional watermarks aren't fallback saves", StoryDownloads.videoSource(video).stamped);
+
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertSame(high.playAddr, QualitySelector.download(video));
+            assertSame(high, VideoDownloads.selectedGear(video, "highest", false));
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+            Settings.DOWNLOAD_VIDEO_QUALITY.resetToDefault();
+        }
+    }
+
+    /** TikTok's Video with its download address getters hooked: each answers the picked rendition. */
+    @Test public void noMarkedFileIsBetterThanPassingOffAPlaybackGearAsMarked() {
+        HookedVideo video = new HookedVideo();
+        video.picked = new Address("https://example.com/high", 9000);
+        assertNull(VideoDownloads.stampedAddress(video));
+    }
+
+    public static final class HookedVideo {
+        public Address downloadAddr, downloadNoWatermarkAddr, picked;
+        public Address getDownloadAddr() { return picked; }
+        public Address getDownloadNoWatermarkAddr() { return picked; }
+    }
+
+    /**
+     * #716: the stamped copy is read from TikTok's field. The getter answers the chosen quality,
+     * so Fall back to the watermarked copy fetched that same rendition again, or nothing at all.
+     */
+    @Test public void theStampedCopyIsReadPastTheQualityAnswer() {
+        boolean before = Settings.REMOVE_DOWNLOAD_WATERMARK.get();
+        HookedVideo video = new HookedVideo();
+        video.downloadAddr = new Address("https://example.com/stamped", 6000);
+        video.picked = new Address("https://example.com/high", 9000);
+        try {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+            assertEquals(List.of("https://example.com/stamped"),
+                    VideoDownloads.stampedFallbackUrls(video, List.of("https://example.com/high")));
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+            assertEquals(List.of("https://example.com/stamped"), VideoDownloads.automaticUrls(video));
+        } finally {
+            Settings.REMOVE_DOWNLOAD_WATERMARK.save(before);
+        }
     }
 
     /**
@@ -881,6 +1038,102 @@ public class AdvancedDownloadsTest {
         assertEquals("dancer_2.jpg", second.getName());
         assertEquals("dancer_3.jpg", third.getName());
         assertTrue("the name was handed out without taking it", first.isFile() && second.isFile());
+    }
+
+    /**
+     * Below Android 10 the save goes straight to disk, so the name is all that keeps it in the
+     * download folder. A name with a folder in it (a dot-dot step, a slash, a control character)
+     * used to be created wherever it pointed; now it's refused and nothing is written.
+     */
+    @Test public void aNameThatLeavesTheDownloadFolderIsRefused() throws Exception {
+        File parent = temporary.newFolder("hushfeed-escape");
+        File folder = new File(parent, "Downloads");
+        assertTrue(folder.mkdirs());
+
+        for (String name : new String[] {"../escape.mp4", "..", ".", "", "sub/inner.mp4", "no?.mp4", "song:1.mp3",
+                "back\\slash.mp4", "null" + (char) 0 + ".mp4", "line" + (char) 10 + ".mp4"}) {
+            try {
+                File claimed = MediaFileWriter.claim(folder, name);
+                fail("claimed " + claimed + " for " + name);
+            } catch (IOException expected) {
+                // Refused before anything touched the disk.
+            }
+        }
+        assertFalse("a file was made outside the download folder", new File(parent, "escape.mp4").exists());
+        assertArrayEquals(new String[0], folder.list());
+
+        // Ordinary names, dots and spaces inside included, still save where they should.
+        assertEquals("my clip..v2.mp4", MediaFileWriter.claim(folder, "my clip..v2.mp4").getName());
+        assertEquals(".hidden-ish.mp4", MediaFileWriter.claim(folder, ".hidden-ish.mp4").getName());
+        assertTrue(MediaFileWriter.isPlainName("dancer_1.jpg"));
+        assertFalse(MediaFileWriter.isPlainName(null));
+    }
+
+    /**
+     * Linux filesystems take 255 bytes per name, so a longer one failed the whole save. It's cut
+     * in its stem, on a whole character, with room left for a collision number, and the
+     * extension stays.
+     */
+    @Test public void aCollisionNeverCutsTheExtensionOrExceedsTheLimit() throws Exception {
+        File folder = temporary.newFolder("collision");
+        String name = "a." + "x".repeat(238);
+        File original = MediaFileWriter.claim(folder, name);
+        assertEquals(name, original.getName());
+        try {
+            MediaFileWriter.claim(folder, name);
+            fail("a second name cannot fit the number as well as the extension");
+        } catch (IOException expected) {
+            assertArrayEquals(new String[] {name}, folder.list());
+        }
+    }
+
+    @Test public void aLongNameIsCutToFitWithItsExtension() {
+        StringBuilder ascii = new StringBuilder();
+        for (int index = 0; index < 300; index++) ascii.append('a');
+        String fitted = MediaFileWriter.fitName(ascii + ".mp4");
+        assertEquals(MediaFileWriter.MAX_NAME_BYTES, fitted.getBytes(StandardCharsets.UTF_8).length);
+        assertTrue(fitted, fitted.endsWith("a.mp4"));
+
+        // Three bytes each, so the cut lands on a character boundary short of the budget.
+        StringBuilder wide = new StringBuilder();
+        for (int index = 0; index < 200; index++) wide.append((char) 0x4E2D);
+        String subtitle = MediaFileWriter.fitName(wide.toString(), ".en.srt");
+        int bytes = subtitle.getBytes(StandardCharsets.UTF_8).length;
+        assertTrue(subtitle + " is " + bytes + " bytes", bytes <= MediaFileWriter.MAX_NAME_BYTES);
+        assertEquals(77 + ".en.srt".length(), subtitle.length());
+        assertTrue(subtitle.endsWith(".en.srt"));
+
+        // A pair of surrogates is never split.
+        StringBuilder emoji = new StringBuilder();
+        for (int index = 0; index < 100; index++) emoji.appendCodePoint(0x1F600);
+        String cut = MediaFileWriter.fitName(emoji + ".jpg");
+        assertFalse(Character.isHighSurrogate(cut.charAt(cut.length() - ".jpg".length() - 1)));
+        assertEquals(cut.length() - ".jpg".length(), cut.codePointCount(0, cut.length() - ".jpg".length()) * 2);
+
+        // Short names don't change.
+        assertEquals("clip.mp4", MediaFileWriter.fitName("clip.mp4"));
+        assertNull(MediaFileWriter.fitName("file." + "a".repeat(240)));
+        String album = "界".repeat(79);
+        String first = MediaFileWriter.fitName(album + "_1.jpg");
+        String second = MediaFileWriter.fitName(album + "_2.jpg");
+        assertTrue(first.endsWith("_1.jpg"));
+        assertTrue(second.endsWith("_2.jpg"));
+        assertTrue(second.getBytes(StandardCharsets.UTF_8).length <= MediaFileWriter.MAX_NAME_BYTES);
+        assertEquals(".nomedia", MediaFileWriter.fitName(".nomedia"));
+    }
+
+    /** With no folder named, a save below Android 10 lands in storage's root, not a crash. */
+    @Test public void aSaveWithNoFolderLandsInStoragesOwnFolder() throws Exception {
+        File source = temporary.newFile("no-folder-source.bin");
+        Files.write(source.toPath(), new byte[] {4, 5, 6});
+        String name = MediaFileWriter.publish(RuntimeEnvironment.getApplication(), source,
+                "no-folder-test.bin", "application/octet-stream", null, false);
+        File saved = new File(Environment.getExternalStorageDirectory(), name);
+        try {
+            assertArrayEquals(new byte[] {4, 5, 6}, Files.readAllBytes(saved.toPath()));
+        } finally {
+            assertTrue(saved.delete());
+        }
     }
 
     /** Two photos of one post reach distinct names without anything probing a folder. */

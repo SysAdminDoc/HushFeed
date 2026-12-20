@@ -53,7 +53,7 @@ public class HomeTabSettingsShortcutTest {
         Utils.setContext(activity);
         PausedProcess.set(false);
         home = addHomeTab(activity);
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.2.3:q3z", HOME_ID);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", HOME_ID);
     }
 
     private View addHomeTab(Activity into) {
@@ -71,7 +71,7 @@ public class HomeTabSettingsShortcutTest {
     @After public void tearDown() {
         PausedProcess.set(false);
         HomeTabSettingsShortcut.resetForTests();
-        FeedVisibility.resolveForTests(activity.getPackageName(), "48.2.3:q3z", 0);
+        FeedVisibility.resolveForTests(activity.getPackageName(), "48.3.2:q7a", 0);
         ReflectionHelpers.setStaticField(SettingsStatus.class, "feedNavigationEnabled", false);
         Settings.HOME_TAB_OPENS_SETTINGS.resetToDefault();
         owner.pause().stop().destroy();

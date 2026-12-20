@@ -110,20 +110,24 @@ public class DexDiff {
         return allowlist;
     }
 
-    private static Set<String> dexEntries(File apk) throws Exception {
+    /**
+     * Every DEX file of an APK by its entry name. The container reads an entry out of the zip
+     * again on each getEntry, so each APK is read once here and both passes share the result.
+     */
+    private static Map<String, DexFile> dexFiles(File apk) throws Exception {
         MultiDexContainer<? extends DexFile> container =
                 DexFileFactory.loadDexContainer(apk, Opcodes.getDefault());
-        return new TreeSet<>(container.getDexEntryNames());
+        Map<String, DexFile> out = new LinkedHashMap<>();
+        for (String entry : container.getDexEntryNames()) out.put(entry, container.getEntry(entry).getDexFile());
+        return out;
     }
 
     /** Signature -> "registerCount:bodyHash", for every method of an APK. */
-    private static Map<String, String> fingerprintAll(File apk) throws Exception {
+    private static Map<String, String> fingerprintAll(Map<String, DexFile> apk) throws Exception {
         Map<String, String> out = new HashMap<>(1 << 20);
-        MultiDexContainer<? extends DexFile> container =
-                DexFileFactory.loadDexContainer(apk, Opcodes.getDefault());
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
-        for (String entry : container.getDexEntryNames()) {
-            for (ClassDef cd : container.getEntry(entry).getDexFile().getClasses()) {
+        for (DexFile dex : apk.values()) {
+            for (ClassDef cd : dex.getClasses()) {
                 for (Method m : cd.getMethods()) {
                     MethodImplementation impl = m.getImplementation();
                     StringBuilder body = new StringBuilder();
@@ -148,13 +152,11 @@ public class DexDiff {
      * Signature -> rendered body, for the named methods only. Each one's type problems go in
      * {@code types}, or null for a method the type check couldn't read.
      */
-    private static Map<String, List<String>> bodiesOf(File apk, Set<String> wanted,
-                                                      Map<String, List<String>> types) throws Exception {
+    private static Map<String, List<String>> bodiesOf(Map<String, DexFile> apk, Set<String> wanted,
+                                                      Map<String, List<String>> types) {
         Map<String, List<String>> out = new LinkedHashMap<>();
-        MultiDexContainer<? extends DexFile> container =
-                DexFileFactory.loadDexContainer(apk, Opcodes.getDefault());
-        for (String entry : container.getDexEntryNames()) {
-            for (ClassDef cd : container.getEntry(entry).getDexFile().getClasses()) {
+        for (DexFile dex : apk.values()) {
+            for (ClassDef cd : dex.getClasses()) {
                 for (Method m : cd.getMethods()) {
                     String s = sig(cd, m);
                     if (!wanted.contains(s)) continue;
@@ -258,12 +260,14 @@ public class DexDiff {
         RemovalAllowlist allowlist = readRemovalAllowlist(allowlistFile);
 
         System.out.println("[diff] fingerprinting clean " + clean.getName());
-        Map<String, String> before = fingerprintAll(clean);
-        Set<String> beforeDexEntries = dexEntries(clean);
+        Map<String, DexFile> cleanDex = dexFiles(clean);
+        Map<String, String> before = fingerprintAll(cleanDex);
+        Set<String> beforeDexEntries = new TreeSet<>(cleanDex.keySet());
         System.out.println("[diff] " + before.size() + " methods");
         System.out.println("[diff] fingerprinting patched " + patched.getName());
-        Map<String, String> after = fingerprintAll(patched);
-        Set<String> afterDexEntries = dexEntries(patched);
+        Map<String, DexFile> patchedDex = dexFiles(patched);
+        Map<String, String> after = fingerprintAll(patchedDex);
+        Set<String> afterDexEntries = new TreeSet<>(patchedDex.keySet());
         System.out.println("[diff] " + after.size() + " methods");
 
         Set<String> changed = new TreeSet<>();
@@ -338,8 +342,8 @@ public class DexDiff {
         wanted.addAll(hostAdded);
         Map<String, List<String>> beforeTypes = new HashMap<>();
         Map<String, List<String>> afterTypes = new HashMap<>();
-        Map<String, List<String>> beforeBodies = bodiesOf(clean, changed, beforeTypes);
-        Map<String, List<String>> afterBodies = bodiesOf(patched, wanted, afterTypes);
+        Map<String, List<String>> beforeBodies = bodiesOf(cleanDex, changed, beforeTypes);
+        Map<String, List<String>> afterBodies = bodiesOf(patchedDex, wanted, afterTypes);
 
         PrintWriter report = new PrintWriter(args[2], "UTF-8");
         try {

@@ -8,6 +8,12 @@ package app.morphe.patches.tiktok.interaction.notinterested
 
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -22,6 +28,48 @@ import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/notinterested/NotInterested;"
+
+private const val FILTER = "Lapp/morphe/extension/tiktok/notinterested/AlsoFilter;"
+
+internal object FeedbackSheet : Fingerprint(
+    strings = listOf("pns_wtv_share_feedback_url"), returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Lcom/ss/android/ugc/aweme/feed/model/Aweme;",
+        "Ljava/lang/String;", "Ljava/lang/String;", "Lkotlin/jvm/functions/Function0;"),
+)
+
+internal object FeedbackSheetFromToast : Fingerprint(
+    strings = listOf("not_interested_bottomwindow", "m_dislike_with_reason"), returnType = "V",
+    parameters = listOf("Landroid/content/Context;", "Lcom/ss/android/ugc/aweme/feed/model/Aweme;",
+        "Ljava/lang/String;", "Ljava/lang/String;", "Ljava/lang/String;"),
+)
+
+internal val feedbackBridges = listOf(
+    "Lcom/ss/android/ugc/aweme/bullet/bridge/framework/SendLogV3Method;" to "sendLogV3",
+    "Lcom/ss/android/ugc/aweme/fe/method/SendLogV3Method;" to "handle",
+)
+
+/** Remember the post where the panel stores it, including the preload from a toast. */
+internal fun MutableMethod.bindFeedbackPost() {
+    val site = implementation!!.instructions.withIndex().single { (_, insn) ->
+        insn.opcode == Opcode.SPUT_OBJECT &&
+            insn.getReference<FieldReference>()?.type == "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+    }
+    val post = (site.value as OneRegisterInstruction).registerA
+    addInstruction(site.index + 1, "invoke-static/range { v$post .. v$post }, $FILTER->feedbackPost(Ljava/lang/Object;)V")
+}
+
+/** Read the Submit event before the native bridge drains the parameters. Preserve its dispatch. */
+internal fun MutableMethod.bindFeedbackSubmit() {
+    val code = implementation!!.instructions
+    val name = code.indexOfFirst { it.getReference<MethodReference>()?.name == "optString" } + 1
+    val args = code.indexOfFirst { it.getReference<MethodReference>()?.name == "optJSONObject" } + 1
+    check(name > 0 && args > name && code[name].opcode == Opcode.MOVE_RESULT_OBJECT &&
+        code[args].opcode == Opcode.MOVE_RESULT_OBJECT)
+    val event = (code[name] as OneRegisterInstruction).registerA
+    val params = (code[args] as OneRegisterInstruction).registerA
+    check(event != params && event < 16 && params < 16)
+    addInstruction(args + 1, "invoke-static {v$event, v$params}, $FILTER->feedback(Ljava/lang/String;Lorg/json/JSONObject;)V")
+}
 
 private object DislikeRequestFactoryFingerprint : Fingerprint(
     strings = listOf("dislike_reason_id", "music_id", "author_id", "commit_type"),
@@ -40,6 +88,11 @@ val notInterestedPatch = bytecodePatch(
     dependsOn(settingsPatch, sharedExtensionPatch, blockAuthorPatch)
     compatibleWith(*AppCompatibilities.tiktok())
     execute {
+        FeedbackSheet.method.bindFeedbackPost()
+        FeedbackSheetFromToast.method.bindFeedbackPost()
+        for ((owner, name) in feedbackBridges) {
+            mutableClassDefBy(owner).methods.single { it.name == name }.bindFeedbackSubmit()
+        }
         val factory = mutableClassDefBy(DislikeRequestFactoryFingerprint.method.definingClass)
         val service = factory.fields.filter { it.accessFlags and AccessFlags.STATIC.value != 0 }
             .singleOrPatchException("Not interested: dislike request service field")

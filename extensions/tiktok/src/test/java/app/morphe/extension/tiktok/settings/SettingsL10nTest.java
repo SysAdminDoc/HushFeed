@@ -77,6 +77,53 @@ public class SettingsL10nTest {
             "Hushfeed's switches are paused. Your settings stay saved. Changes made when you patched, like the app's name or icon, stay."
     };
 
+    @Test public void concurrentFirstLookupsShareOneCompleteTable() throws Exception {
+        var pool = java.util.concurrent.Executors.newFixedThreadPool(4);
+        var start = new java.util.concurrent.CountDownLatch(1);
+        try {
+            java.util.List<java.util.concurrent.Future<Map<String, String>>> results = new java.util.ArrayList<>();
+            for (int index = 0; index < 4; index++) {
+                results.add(pool.submit(() -> {
+                    start.await();
+                    return L10nTranslations.of("th");
+                }));
+            }
+            start.countDown();
+            Map<String, String> thai = results.get(0).get();
+            assertTrue(thai.containsKey("Settings theme"));
+            for (var answer : results) org.junit.Assert.assertSame(thai, answer.get());
+            org.junit.Assert.assertSame(INDONESIAN, L10nTranslations.of("id"));
+            org.junit.Assert.assertThrows(UnsupportedOperationException.class, () -> thai.clear());
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test public void repeatedLabelsUseTheLivePickWithoutOpeningTheFileAgain() throws Exception {
+        var context = new android.content.ContextWrapper(org.robolectric.RuntimeEnvironment.getApplication()) {
+            int reads;
+            @Override public android.content.SharedPreferences getSharedPreferences(String name, int mode) {
+                if (name.equals(app.morphe.extension.shared.settings.Setting.PREFERENCES_NAME)) reads++;
+                return super.getSharedPreferences(name, mode);
+            }
+        };
+        String previous = Settings.HUSHFEED_LANGUAGE.savedValue();
+        try {
+            Settings.HUSHFEED_LANGUAGE.save("de");
+            assertEquals("Design der Einstellungen", L10n.t(context, "Settings theme"));
+            int before = context.reads;
+            for (int i = 0; i < 10; i++) assertEquals("de", L10n.tableTag(context));
+            assertEquals(before, context.reads);
+            app.morphe.extension.shared.settings.Setting.saveAll(
+                    java.util.Map.of(Settings.HUSHFEED_LANGUAGE, "zh-hans"));
+            assertEquals("设置主题", L10n.t(context, "Settings theme"));
+            Settings.HUSHFEED_LANGUAGE.save("de");
+            assertEquals("Design der Einstellungen", L10n.t(context, "Settings theme"));
+        } finally {
+            Settings.HUSHFEED_LANGUAGE.save(previous);
+        }
+    }
+
     @Before
     public void clearStatusBeforeMountingSettings() throws Exception {
         setEveryStatus(false);

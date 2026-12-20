@@ -38,7 +38,8 @@ final class StructuredConfigController {
             return result;
         }
         for (Field field : instanceFields(requestedClass)) {
-            if (isEditable(field)) {
+            // A paid switch inside a harmless gate's object is never offered (PaidGates).
+            if (isEditable(field) && !PaidGates.isPaid(field.getName())) {
                 result.put(field.getName());
             }
         }
@@ -122,7 +123,14 @@ final class StructuredConfigController {
         }
 
         try {
-            JSONObject patch = parsed(patchText);
+            Parsed parsedPatch = parsed(patchText);
+            if (parsedPatch.paidField != null) {
+                // Whatever the gate is called, a value that names a paid field at any depth is
+                // never applied: a stored rule, a restored backup or an imported one alike.
+                return ApplyResult.failure(returnedValue, FeatureGateFailure.of(
+                        FeatureGateFailure.Reason.UNSUPPORTED_FIELD, parsedPatch.paidField));
+            }
+            JSONObject patch = parsedPatch.patch;
             if (requestedClass.isArray()) {
                 if (!patch.has(ROOT_VALUE)) {
                     return ApplyResult.failure(returnedValue,
@@ -195,9 +203,8 @@ final class StructuredConfigController {
     }
 
     private static Object newInstance(Class<?> valueClass) throws Exception {
-        if (hasNoArgumentConstructor(valueClass)) {
-            Constructor<?> constructor = valueClass.getDeclaredConstructor();
-            makeAccessible(constructor);
+        Constructor<?> constructor = noArgumentConstructor(valueClass);
+        if (constructor != null) {
             return constructor.newInstance();
         }
         if (canAllocate(valueClass)) {
@@ -265,24 +272,35 @@ final class StructuredConfigController {
      * concurrent map, so sharing one across those threads is safe. The cache is keyed by the
      * text, so a rule that changes parses again on its next read and the old entry falls out.
      */
-    private static final java.util.concurrent.ConcurrentHashMap<String, JSONObject> parsedPatches =
+    private static final java.util.concurrent.ConcurrentHashMap<String, Parsed> parsedPatches =
             new java.util.concurrent.ConcurrentHashMap<>();
 
     /** Bounds the cache, which is keyed by text and would otherwise hold every value ever saved. */
     private static final int MAX_PARSED_PATCHES = 32;
 
-    private static JSONObject parsed(String patchText) throws org.json.JSONException {
-        JSONObject cached = parsedPatches.get(patchText);
+    /** A parsed value and the first paid field it names, both worked out once per text. */
+    private static final class Parsed {
+        final JSONObject patch;
+        final String paidField;
+
+        Parsed(JSONObject patch) {
+            this.patch = patch;
+            this.paidField = PaidGates.namesPaidField(patch);
+        }
+    }
+
+    private static Parsed parsed(String patchText) throws org.json.JSONException {
+        Parsed cached = parsedPatches.get(patchText);
         if (cached != null) {
             return cached;
         }
-        JSONObject patch = new JSONObject(patchText);
+        Parsed parsed = new Parsed(new JSONObject(patchText));
         parsesForTests++;
         if (parsedPatches.size() >= MAX_PARSED_PATCHES) {
             parsedPatches.clear();
         }
-        parsedPatches.put(patchText, patch);
-        return patch;
+        parsedPatches.put(patchText, parsed);
+        return parsed;
     }
 
     /** How many stored values were actually parsed, so a test can show the cache holds. */
@@ -529,13 +547,37 @@ final class StructuredConfigController {
     }
 
     private static boolean hasNoArgumentConstructor(Class<?> valueClass) {
-        try {
-            Constructor<?> constructor = valueClass.getDeclaredConstructor();
-            makeAccessible(constructor);
-            return true;
-        } catch (Throwable ignored) {
-            return false;
+        return noArgumentConstructor(valueClass) != null;
+    }
+
+    /**
+     * Looked up once per class, since gate reads on TikTok's threads asked again on every value.
+     * A class's constructors never change, so "none" is kept as well.
+     */
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, Object> constructors =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Object NO_CONSTRUCTOR = new Object();
+    private static final java.util.concurrent.ConcurrentHashMap<Class<?>, List<Field>> fieldsByClass =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The class's empty constructor, made accessible, or null when it has none this can call. */
+    private static Constructor<?> noArgumentConstructor(Class<?> valueClass) {
+        Object known = constructors.get(valueClass);
+        if (known == null) {
+            try {
+                Constructor<?> constructor = valueClass.getDeclaredConstructor();
+                makeAccessible(constructor);
+                known = constructor;
+            } catch (NoSuchMethodException absent) {
+                known = NO_CONSTRUCTOR;
+            } catch (RuntimeException | LinkageError unavailable) {
+                // Access or class loading may succeed on a later read.
+                return null;
+            }
+            Object raced = constructors.putIfAbsent(valueClass, known);
+            if (raced != null) known = raced;
         }
+        return known instanceof Constructor ? (Constructor<?>) known : null;
     }
 
     private static Field findField(Class<?> valueClass, String name) {
@@ -548,7 +590,10 @@ final class StructuredConfigController {
         return null;
     }
 
+    /** The class's instance fields, superclasses' included, gathered once per class. */
     private static List<Field> instanceFields(Class<?> valueClass) {
+        List<Field> known = fieldsByClass.get(valueClass);
+        if (known != null) return known;
         List<Field> result = new ArrayList<>();
         for (Class<?> owner = valueClass; owner != null && owner != Object.class; owner = owner.getSuperclass()) {
             for (Field field : owner.getDeclaredFields()) {
@@ -557,7 +602,9 @@ final class StructuredConfigController {
                 }
             }
         }
-        return result;
+        known = java.util.Collections.unmodifiableList(result);
+        fieldsByClass.put(valueClass, known);
+        return known;
     }
 
     private static List<String> names(JSONObject object) {

@@ -69,8 +69,8 @@ public final class LivePanelTheme {
     /** The base of every themed LIVE fragment: sheet pages, the room's own and the ranking's pages. */
     static final String THEMED_FRAGMENT = "com.bytedance.android.live.design.resource.theme.LiveThemeAwareFragment";
     /**
-     * The daily ranking. Its sheet is a fixed white rounded shape it sets on its root itself (dtp,
-     * dto, dtn and dtq on 48.2.3, solid #FFFFFF or a theme color), so it was left stock light until
+     * The daily ranking. Its sheet is a fixed white rounded shape it sets on its root itself (dt0,
+     * dsz, dsy and dt1 on 48.3.2, solid #FFFFFF or a theme color), so it was left stock light until
      * #159 came back for it (2026-12-12). It's a dark panel now: the white sheet goes black like
      * the guest panel's, found by its width, and its pages and lists take its dark context.
      */
@@ -106,8 +106,13 @@ public final class LivePanelTheme {
     private static final Map<Activity, Resources.Theme> LIGHT_SCREENS = Collections.synchronizedMap(new WeakHashMap<>());
     /** Set once a panel has been darkened, so until then no fragment walks up its parents for one. */
     static volatile boolean panelSeen;
-    /** Each darkened panel with the dark context its views inflated through. */
-    private static final Map<Object, Context> DARK_PANELS = Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * Each darkened panel with the dark context its views inflated through. The context is held
+     * weakly: it wraps the room's activity, which reaches the panel through its fragment manager,
+     * so a strong one kept its own key alive, and with it a closed room's whole activity. The
+     * panel's inflater and views hold the context for as long as the panel has them.
+     */
+    private static final Map<Object, WeakReference<Context>> DARK_PANELS = Collections.synchronizedMap(new WeakHashMap<>());
     /** The Compose views of LIVE pages under a darkened panel, which take the dark palette. */
     private static final Map<View, Boolean> DARK_COMPOSE = Collections.synchronizedMap(new WeakHashMap<>());
     /** The name of the Dark constant of TikTok's Compose palette modes (X.0hLJ on 48.0.2: Auto, Light, Dark). */
@@ -291,7 +296,7 @@ public final class LivePanelTheme {
             settle(panel);
             // The panel's dark overlay keeps TikTok's grays while AMOLED dark mode is off (#372).
             Context dark = new AmoledThemeWrapper(context, overlay);
-            DARK_PANELS.put(panel, dark);
+            DARK_PANELS.put(panel, new WeakReference<>(dark));
             panelSeen = true;
             return inflater.cloneInContext(dark);
         } catch (Throwable failure) {
@@ -335,45 +340,93 @@ public final class LivePanelTheme {
             if ((window == null && !fills) || WATCHED.put(root, Boolean.TRUE) != null) {
                 return;
             }
-            View watched = root;
-            Window under = window;
-            // The text and icons on a swapped fill, found again on each layout.
-            List<View> ink = new ArrayList<>();
-            ViewTreeObserver observer = watched.getViewTreeObserver();
+            PanelWatch watch = new PanelWatch(panel, root, window, fills);
             if (fills) {
-                darkPanelFills(panel, watched, ink);
-                observer.addOnGlobalLayoutListener(new ViewTreeObserver.OnGlobalLayoutListener() {
-                    @Override
-                    public void onGlobalLayout() {
-                        try {
-                            darkPanelFills(panel, watched, ink);
-                        } catch (Throwable failure) {
-                            Logger.printException(() -> "Could not darken a LIVE panel's fills", failure);
-                        }
-                    }
-                });
+                darkPanelFills(panel, root, watch.ink);
             }
-            observer.addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-                @Override
-                public boolean onPreDraw() {
-                    try {
-                        if (under != null) {
-                            darkNavigationBar(under);
-                        }
-                        for (View view : ink) {
-                            lightInk(view);
-                        }
-                    } catch (Throwable failure) {
-                        if (!frameFailureLogged) {
-                            frameFailureLogged = true;
-                            Logger.printException(() -> "Could not keep a LIVE panel dark", failure);
-                        }
-                    }
-                    return true;
-                }
-            });
+            watch.listen(root.getViewTreeObserver());
+            root.addOnAttachStateChangeListener(watch);
         } catch (Throwable failure) {
             Logger.printException(() -> "Could not settle a LIVE panel", failure);
+        }
+    }
+
+    /**
+     * A settled panel's listeners: its fills swapped on each layout, and its navigation bar and
+     * ink checked before each frame. They follow the root in and out of its window. A panel with
+     * no dialog of its own is watched through its view, which sits in the room's window, so the
+     * listeners stayed on that window's observer for the room's whole life after the panel went,
+     * running the fill walk on every layout and holding the panel and its views.
+     */
+    private static final class PanelWatch implements View.OnAttachStateChangeListener,
+            ViewTreeObserver.OnGlobalLayoutListener, ViewTreeObserver.OnPreDrawListener {
+        private final Object panel;
+        private final View root;
+        private final Window under;
+        private final boolean fills;
+        /** The text and icons on a swapped fill, found again on each layout. */
+        final List<View> ink = new ArrayList<>();
+
+        PanelWatch(Object panel, View root, Window under, boolean fills) {
+            this.panel = panel;
+            this.root = root;
+            this.under = under;
+            this.fills = fills;
+        }
+
+        void listen(ViewTreeObserver observer) {
+            // Taken off first: listeners added before the root was attached move to the window's
+            // observer with it, and the attach that moved them comes here too.
+            stop(observer);
+            if (fills) {
+                observer.addOnGlobalLayoutListener(this);
+            }
+            observer.addOnPreDrawListener(this);
+        }
+
+        private void stop(ViewTreeObserver observer) {
+            if (observer.isAlive()) {
+                observer.removeOnGlobalLayoutListener(this);
+                observer.removeOnPreDrawListener(this);
+            }
+        }
+
+        @Override
+        public void onViewAttachedToWindow(View view) {
+            listen(view.getViewTreeObserver());
+        }
+
+        @Override
+        public void onViewDetachedFromWindow(View view) {
+            // Still the window's observer here: the view lets go of its window after this call.
+            stop(view.getViewTreeObserver());
+        }
+
+        @Override
+        public void onGlobalLayout() {
+            try {
+                darkPanelFills(panel, root, ink);
+            } catch (Throwable failure) {
+                Logger.printException(() -> "Could not darken a LIVE panel's fills", failure);
+            }
+        }
+
+        @Override
+        public boolean onPreDraw() {
+            try {
+                if (under != null) {
+                    darkNavigationBar(under);
+                }
+                for (View view : ink) {
+                    lightInk(view);
+                }
+            } catch (Throwable failure) {
+                if (!frameFailureLogged) {
+                    frameFailureLogged = true;
+                    Logger.printException(() -> "Could not keep a LIVE panel dark", failure);
+                }
+            }
+            return true;
         }
     }
 
@@ -769,15 +822,38 @@ public final class LivePanelTheme {
             drawable.setBounds(0, 0, width, height);
             bounds = drawable.getBounds();
         }
-        Bitmap pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+        if (Looper.myLooper() != Looper.getMainLooper()) {
+            Bitmap pixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            try {
+                return drawnPixel(drawable, bounds, pixel, new Canvas(pixel));
+            } finally {
+                pixel.recycle();
+            }
+        }
+        // The layout passes that ask run on the main thread, a few times a frame, so they share one.
+        if (mainPixel == null) {
+            mainPixel = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888);
+            mainCanvas = new Canvas(mainPixel);
+        }
+        return drawnPixel(drawable, bounds, mainPixel, mainCanvas);
+    }
+
+    /** The main thread's pixel for {@link #drawnColor}, made on its first use. */
+    private static Bitmap mainPixel;
+    private static Canvas mainCanvas;
+
+    private static int drawnPixel(Drawable drawable, Rect bounds, Bitmap pixel, Canvas canvas) {
+        pixel.eraseColor(Color.TRANSPARENT);
+        int density = canvas.getDensity();
+        int saved = canvas.save();
         try {
-            Canvas canvas = new Canvas(pixel);
             canvas.translate(-bounds.exactCenterX(), -bounds.exactCenterY());
             drawable.draw(canvas);
-            return pixel.getPixel(0, 0);
         } finally {
-            pixel.recycle();
+            canvas.restoreToCount(saved);
+            if (canvas.getDensity() != density) canvas.setDensity(density);
         }
+        return pixel.getPixel(0, 0);
     }
 
     /**
@@ -890,10 +966,7 @@ public final class LivePanelTheme {
         }
         boolean changed = false;
         boolean dark = false;
-        for (Field field : type.getDeclaredFields()) {
-            if (field.getType() != Paint.class || Modifier.isStatic(field.getModifiers())) {
-                continue;
-            }
+        for (Field field : paintFields(type)) {
             try {
                 field.setAccessible(true);
                 Paint paint = (Paint) field.get(view);
@@ -917,6 +990,27 @@ public final class LivePanelTheme {
             view.invalidate();
         }
         return dark;
+    }
+
+    /**
+     * Each view class's own Paint fields, read once: the fill walk asks for every plain view of a
+     * panel on each layout, and every getDeclaredFields() call copies the class's whole field list.
+     */
+    private static final Map<Class<?>, Field[]> PAINT_FIELDS = new ConcurrentHashMap<>();
+
+    static Field[] paintFields(Class<?> type) {
+        Field[] fields = PAINT_FIELDS.get(type);
+        if (fields == null) {
+            List<Field> paints = new ArrayList<>();
+            for (Field field : type.getDeclaredFields()) {
+                if (field.getType() == Paint.class && !Modifier.isStatic(field.getModifiers())) {
+                    paints.add(field);
+                }
+            }
+            fields = paints.toArray(new Field[0]);
+            PAINT_FIELDS.put(type, fields);
+        }
+        return fields;
     }
 
     /**
@@ -955,7 +1049,7 @@ public final class LivePanelTheme {
         if (view.getVisibility() != View.VISIBLE || KEEP_LIGHT.containsKey(view) || depth > MAX_TREE_DEPTH) {
             return;
         }
-        if (area != null && !Rect.intersects(area, treeRect(view))) {
+        if (area != null && !meets(area, view)) {
             return;
         }
         Drawable background = view.getBackground();
@@ -1001,6 +1095,26 @@ public final class LivePanelTheme {
      * every view cover every other.
      */
     private static Rect treeRect(View view) {
+        long origin = treeOrigin(view);
+        int x = (int) (origin >> 32);
+        int y = (int) origin;
+        return new Rect(x, y, x + view.getWidth(), y + view.getHeight());
+    }
+
+    /**
+     * Whether the view's {@link #treeRect} meets {@code area}, as {@link Rect#intersects} answers,
+     * without a Rect for each view the ink walk passes.
+     */
+    private static boolean meets(Rect area, View view) {
+        long origin = treeOrigin(view);
+        int x = (int) (origin >> 32);
+        int y = (int) origin;
+        return area.left < x + view.getWidth() && x < area.right
+                && area.top < y + view.getHeight() && y < area.bottom;
+    }
+
+    /** The view's left in its tree in the high half, its top in the low half. */
+    private static long treeOrigin(View view) {
         float left = 0;
         float top = 0;
         View current = view;
@@ -1014,9 +1128,7 @@ public final class LivePanelTheme {
             left -= current.getScrollX();
             top -= current.getScrollY();
         }
-        int x = Math.round(left);
-        int y = Math.round(top);
-        return new Rect(x, y, x + view.getWidth(), y + view.getHeight());
+        return ((long) Math.round(left) << 32) | (Math.round(top) & 0xFFFFFFFFL);
     }
 
     /**
@@ -1435,8 +1547,17 @@ public final class LivePanelTheme {
                 return null;
             }
             if (kind == PANEL) {
-                Context dark = DARK_PANELS.get(current);
-                return dark != null && LiveControls.darkLivePanels(context) ? dark : null;
+                WeakReference<Context> held = DARK_PANELS.get(current);
+                if (held == null || !LiveControls.darkLivePanels(context)) return null;
+                Context dark = held.get();
+                if (dark == null) {
+                    // A fragment can outlive its old view tree. Rebuild its theme for the new page.
+                    int overlay = themeOverlay(current, context);
+                    if (overlay == 0) return null;
+                    dark = new AmoledThemeWrapper(context, overlay);
+                    DARK_PANELS.put(current, new WeakReference<>(dark));
+                }
+                return dark;
             }
             current = Reflect.invoke(current, "getParentFragment");
         }

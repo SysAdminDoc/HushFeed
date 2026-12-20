@@ -29,6 +29,8 @@ import android.widget.ScrollView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.BaseSettings;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.UiCapture;
+import com.bytedance.router.SmartRouter;
 import app.morphe.extension.tiktok.blockauthor.CurrentVideoAuthor;
 import app.morphe.extension.tiktok.privacy.HostFollow;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -1109,6 +1111,49 @@ public class LiveWindowMenuTest {
             ReflectionHelpers.setStaticField(HostFollow.class, "executorForTests", null);
             SignedInUser.idForTests = null;
         }
+    }
+
+    @Test @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    public void messageOpensOnlyTheCurrentHostsPrivateChat() throws Exception {
+        SmartRouter.OPENED.clear();
+        String before = SignedInUser.idForTests;
+        try {
+            SignedInUser.idForTests = "1234";
+            assertTrue(LiveMenuSheet.showOver(activity, room));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            View root = LiveMenuSheet.shownForTests().getWindow().getDecorView();
+            LiveWindowMenu.Row message = message();
+            assertNotNull(message);
+            assertTrue(SmartRouter.OPENED.isEmpty());
+            UiCapture.save(root, "live-message.png", 410, 1000);
+            tagged(root, message.kind).performClick();
+            assertEquals(List.of("aweme://chat/message?uid=7000000001"), SmartRouter.OPENED);
+            SmartRouter.OPENED.clear();
+            room.owner = new User(7_000_000_002L, "Another Host");
+            LiveWindowMenu.act(activity, room, message);
+            assertTrue("the host changed while the sheet was open", SmartRouter.OPENED.isEmpty());
+            room.owner = null;
+            assertNull(message());
+            room.owner = new User(1234, "My own LIVE");
+            assertNull(message());
+            assertTrue(LiveMenuSheet.showOver(activity, room));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            UiCapture.save(LiveMenuSheet.shownForTests().getWindow().getDecorView(), "live-self.png", 410, 1000);
+            SignedInUser.idForTests = "";
+            assertNull(message());
+            assertTrue(SmartRouter.OPENED.isEmpty());
+        } finally {
+            SignedInUser.idForTests = before;
+            SmartRouter.OPENED.clear();
+            LiveMenuSheet.dismiss();
+        }
+    }
+
+    private LiveWindowMenu.Row message() {
+        for (LiveWindowMenu.Row row : LiveWindowMenu.screenRows(room, LivePipRecord.RECORD, true, "hd")) {
+            if ("Message".equals(row.label)) return row;
+        }
+        return null;
     }
 
     private boolean offersFollow() {

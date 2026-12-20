@@ -57,7 +57,7 @@ public final class FeatureControls {
 
     /**
      * Runs right after TikTok sets the quick reaction row's visibility. It hides the row itself
-     * instead of changing the value TikTok passes in: 48.2.3 reuses that register's 0 as a false
+     * instead of changing the value TikTok passes in: 48.3.2 reuses that register's 0 as a false
      * it passes on to a boolean method, and ART rejects the whole class when an int lands there.
      */
     public static void hideQuickCommentReactionRow(View row) {

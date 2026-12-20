@@ -99,6 +99,11 @@ public final class AppLock {
     /** The window manager whose list of windows tells the lock about each one as it opens. */
     private static WeakReference<Object> watchedWindows = new WeakReference<>(null);
     private static Field windowViews;
+    /** WindowManagerGlobal once found: there's one for the life of the process. */
+    private static Object windowManagerGlobal;
+    /** The lock WindowManagerGlobal changes its list of windows under, once read. */
+    private static Object windowManagerLock;
+    private static boolean windowLockUnreadable;
     private static boolean windowsUnreadable;
     private static boolean windowsUnwatchable;
     /** Leaves the window list alone, as on an Android where it can't be swapped. */
@@ -107,6 +112,11 @@ public final class AppLock {
     /** A new process has been away, which is how a cold start counts. */
     private static boolean away = true;
     private static long leftAt = NEVER;
+    /**
+     * When TikTok went into a picture-in-picture window. That pauses its screen but never stops
+     * it, so a return from it is seen at the resume rather than the start.
+     */
+    private static long pipAt = NEVER;
     private static boolean locked;
     private static Asking asking = Asking.NONE;
     /** The reader closed the prompt. The panel's button asks again; nothing else does. */
@@ -236,6 +246,15 @@ public final class AppLock {
     private static void onResumed(Activity activity) {
         if (!inMainProcess()) return;
         resumed = new WeakReference<>(activity);
+        // Back from the small window to the whole app: the same check as a start after leaving.
+        // Split screen isn't leaving, since TikTok stays on the screen the whole time.
+        if (pipAt != NEVER && !inPictureInPicture(activity)) {
+            long since = pipAt;
+            pipAt = NEVER;
+            if (enabled() && !locked && SystemClock.elapsedRealtime() - since >= timeoutMillis()) {
+                lock(activity);
+            }
+        }
         if (locked) keepCovered(activity);
         showInRecentsAgain(activity);
         syncRecentsScreenshot(activity, enabled());
@@ -262,23 +281,40 @@ public final class AppLock {
     private static void onPaused(Activity activity) {
         if (!inMainProcess()) return;
         if (resumed.get() == activity) resumed = new WeakReference<>(null);
+        // Home from a video or a LIVE that goes on in a small window. The screen stays started,
+        // so the stop that marks TikTok as left never comes while the window is up.
+        if (inPictureInPicture(activity)) onPictureInPictureEntered();
         hideFromRecents(activity);
+    }
+
+    /** Android can report the window only after onPause, without ever stopping the activity. */
+    public static void onPictureInPictureEntered() {
+        if (pipAt == NEVER && inMainProcess() && enabled() && !locked) {
+            pipAt = SystemClock.elapsedRealtime();
+        }
+    }
+
+    private static boolean inPictureInPicture(Activity activity) {
+        return Build.VERSION.SDK_INT >= 24 && activity.isInPictureInPictureMode();
     }
 
     private static void onStopped(Activity activity) {
         if (!inMainProcess()) return;
         STARTED.remove(activity);
         // A rotation stops the screen and starts its replacement, and the confirm screen stops
-        // TikTok while it asks. Neither is TikTok being left.
+        // TikTok while it asks. Neither is TikTok being left. Asking only happens while locked,
+        // and the cover stays up through a return, so a Home press then needs nothing here.
         if (!STARTED.isEmpty() || activity.isChangingConfigurations() || asking != Asking.NONE) return;
         away = true;
-        leftAt = SystemClock.elapsedRealtime();
+        // Closing the small window ends a time away that began when it opened.
+        leftAt = pipAt != NEVER ? pipAt : SystemClock.elapsedRealtime();
+        pipAt = NEVER;
         declined = false;
         systemCancels = 0;
     }
 
     private static void lock(Activity activity) {
-        if (!deviceSecure(activity)) {
+        if (noScreenLock(activity)) {
             tellNoScreenLock();
             return;
         }
@@ -312,7 +348,7 @@ public final class AppLock {
     static void ask(Activity activity) {
         MAIN.removeCallbacks(ASK);
         if (!locked || asking != Asking.NONE || activity == null || activity.isFinishing()) return;
-        if (!deviceSecure(activity)) {
+        if (noScreenLock(activity)) {
             letInWithoutScreenLock();
             return;
         }
@@ -338,15 +374,21 @@ public final class AppLock {
     }
 
     private static void askForCredential(Activity activity) {
-        KeyguardManager keyguard = (KeyguardManager) activity.getSystemService(Context.KEYGUARD_SERVICE);
-        String title = L10n.t(activity, "Unlock TikTok");
-        Intent intent = keyguard == null ? null : keyguard.createConfirmDeviceCredentialIntent(title, null);
-        if (intent == null) {
-            letInWithoutScreenLock();
+        Intent intent;
+        try {
+            KeyguardManager keyguard = (KeyguardManager) activity.getSystemService(Context.KEYGUARD_SERVICE);
+            intent = keyguard == null ? null
+                    : keyguard.createConfirmDeviceCredentialIntent(L10n.t(activity, "Unlock TikTok"), null);
+        } catch (RuntimeException unavailable) {
+            Logger.printInfo(() -> "App lock couldn't request confirmation: " + unavailable);
+            couldNotAsk(activity);
             return;
         }
         FragmentManager fragments = activity.getFragmentManager();
-        if (fragments == null || fragments.isDestroyed()) return;
+        if (intent == null || fragments == null || fragments.isDestroyed()) {
+            couldNotAsk(activity);
+            return;
+        }
         asking = Asking.CREDENTIAL;
         CredentialRequest request = new CredentialRequest();
         Bundle arguments = new Bundle();
@@ -385,7 +427,7 @@ public final class AppLock {
                 }
                 return;
             case BiometricPrompt.BIOMETRIC_ERROR_NO_DEVICE_CREDENTIAL:
-                letInWithoutScreenLock();
+                couldNotAsk(activity);
                 return;
             case BiometricPrompt.BIOMETRIC_ERROR_HW_UNAVAILABLE:
             case BiometricPrompt.BIOMETRIC_ERROR_LOCKOUT:
@@ -411,15 +453,35 @@ public final class AppLock {
         tellNoScreenLock();
     }
 
+    /**
+     * Neither the prompt nor the confirm screen could ask. Only a phone with no screen lock is
+     * let in for that; any other failure keeps the cover up, and its Unlock button asks again.
+     */
+    static void couldNotAsk(Context context) {
+        asking = Asking.NONE;
+        Context asker = context != null ? context : Utils.getContext();
+        if (asker != null && noScreenLock(asker)) {
+            letInWithoutScreenLock();
+            return;
+        }
+        declined = true;
+        Utils.showToastLong(L10n.t("Screen lock didn't open. Tap Unlock to try again."));
+    }
+
     private static void tellNoScreenLock() {
         if (toldNoScreenLock) return;
         toldNoScreenLock = true;
         Utils.showToastLong(L10n.t("TikTok can't lock without a phone screen lock"));
     }
 
-    private static boolean deviceSecure(Context context) {
-        KeyguardManager keyguard = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
-        return keyguard != null && keyguard.isDeviceSecure();
+    private static boolean noScreenLock(Context context) {
+        try {
+            KeyguardManager keyguard = (KeyguardManager) context.getSystemService(Context.KEYGUARD_SERVICE);
+            return keyguard != null && !keyguard.isDeviceSecure();
+        } catch (RuntimeException unavailable) {
+            Logger.printInfo(() -> "App lock couldn't check the phone's screen lock: " + unavailable);
+            return false;
+        }
     }
 
     /** Kept apart so no API 28 type is loaded on an older phone. */
@@ -481,9 +543,11 @@ public final class AppLock {
                 if (intent == null) throw new IllegalStateException("no confirm intent");
                 startActivityForResult(intent, REQUEST);
             } catch (RuntimeException unavailable) {
+                Activity owner = getActivity();
                 leave();
                 Logger.printInfo(() -> "App lock has no confirm screen to ask with: " + unavailable);
-                guard(AppLock::letInWithoutScreenLock);
+                // Lets in only a phone with no screen lock. Anything else keeps TikTok covered.
+                guard(() -> couldNotAsk(owner));
             }
         }
 
@@ -679,23 +743,49 @@ public final class AppLock {
      * is before that window's first frame. Put in once the lock first comes up, so a reader
      * without App lock never has it. Without it the lock finds them on its own passes instead.
      */
-    @SuppressWarnings("unchecked")
     private static void watchWindows() {
         if (windowsUnwatchable || unwatchedForTests) return;
         try {
             Object global = windowGlobal();
             if (global == null || watchedWindows.get() == global) return;
-            Object views = windowViews.get(global);
-            if (!(views instanceof WatchedWindows)) {
-                if (!(views instanceof ArrayList)) throw new IllegalStateException("not a list: " + views);
-                // Windows open on the main thread, which is where this runs, so none is added
-                // between the copy and the swap.
-                windowViews.set(global, new WatchedWindows((ArrayList<View>) views));
+            Object lock = windowLock(global);
+            if (lock == null) return;
+            // A window added or removed between the copy and the swap would be lost.
+            synchronized (lock) {
+                swapWindows(global);
             }
             watchedWindows = new WeakReference<>(global);
         } catch (Throwable unwatchable) {
             windowsUnwatchable = true;
             Logger.printInfo(() -> "App lock finds TikTok's dialogs as it goes instead: " + unwatchable);
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void swapWindows(Object global) throws IllegalAccessException {
+        Object views = windowViews.get(global);
+        if (views instanceof WatchedWindows) return;
+        if (!(views instanceof ArrayList)) throw new IllegalStateException("not a list: " + views);
+        windowViews.set(global, new WatchedWindows((ArrayList<View>) views));
+    }
+
+    /**
+     * Without WindowManagerGlobal's own lock, leave its list alone and check it on layout.
+     */
+    private static Object windowLock(Object global) {
+        Object known = windowManagerLock;
+        if (known != null || windowLockUnreadable) return known;
+        try {
+            Field lock = global.getClass().getDeclaredField("mLock");
+            lock.setAccessible(true);
+            known = lock.get(global);
+            windowManagerLock = known;
+            return known;
+        } catch (Throwable unreadable) {
+            windowLockUnreadable = true;
+            Logger.printDebug(() -> "App lock checks windows on layout because the window lock is unreadable: "
+                    + unreadable);
+            return null;
         }
     }
 
@@ -717,7 +807,10 @@ public final class AppLock {
     private static void tuckAll() {
         if (!locked) return;
         // In the order they opened, so a popup is reached after the dialog it opened on.
-        for (View root : windowRoots()) tuck(root);
+        for (View root : windowRoots()) {
+            // A snapshot taken during a removal on a device without a readable lock can have gaps.
+            if (root != null) tuck(root);
+        }
     }
 
     /** Takes {@code root} off the screen if a covered screen opened it. */
@@ -771,9 +864,14 @@ public final class AppLock {
     private static List<View> windowRoots() {
         try {
             Object global = windowGlobal();
-            Object views = global == null ? null : windowViews.get(global);
-            // A copy: a window opened from another thread changes the live list.
-            if (views instanceof List) return new ArrayList<>((List<View>) views);
+            if (global == null) return Collections.emptyList();
+            Object lock = windowLock(global);
+            if (lock != null) {
+                synchronized (lock) {
+                    return new ArrayList<>((List<View>) windowViews.get(global));
+                }
+            }
+            return new ArrayList<>((List<View>) windowViews.get(global));
         } catch (Throwable unreadable) {
             Logger.printDebug(() -> "App lock can't read TikTok's windows: " + unreadable);
         }
@@ -783,6 +881,8 @@ public final class AppLock {
     /** WindowManagerGlobal, with its list of windows made readable, or null on an Android without them. */
     private static Object windowGlobal() throws ReflectiveOperationException {
         if (windowsUnreadable) return null;
+        Object known = windowManagerGlobal;
+        if (known != null) return known;
         try {
             Class<?> globalClass = Class.forName("android.view.WindowManagerGlobal");
             if (windowViews == null) {
@@ -790,7 +890,10 @@ public final class AppLock {
                 views.setAccessible(true);
                 windowViews = views;
             }
-            return globalClass.getMethod("getInstance").invoke(null);
+            // Looked up once rather than on every pass over the windows.
+            Object global = globalClass.getMethod("getInstance").invoke(null);
+            windowManagerGlobal = global;
+            return global;
         } catch (ReflectiveOperationException | RuntimeException missing) {
             windowsUnreadable = true;
             throw missing;
@@ -852,11 +955,15 @@ public final class AppLock {
         UNSNAPPED.clear();
         TUCKED.clear();
         watchedWindows = new WeakReference<>(null);
+        windowManagerGlobal = null;
+        windowManagerLock = null;
+        windowLockUnreadable = false;
         windowsUnwatchable = false;
         unwatchedForTests = false;
         resumed = new WeakReference<>(null);
         away = true;
         leftAt = NEVER;
+        pipAt = NEVER;
         locked = false;
         asking = Asking.NONE;
         declined = false;

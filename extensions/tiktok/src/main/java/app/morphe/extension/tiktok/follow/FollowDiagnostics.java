@@ -398,18 +398,19 @@ public final class FollowDiagnostics {
             if (refused && !"0".equals(type) && namesALikeOnScreen(path)) {
                 warnAboutRefusedLikeOnce(verdict);
             }
-            TikTokAnswers.INSTANCE.like(path, type, verdict, responseCode(response), refused);
+            String httpCode = responseCode(response);
+            TikTokAnswers.INSTANCE.like(path, type, verdict, httpCode, refused);
             if (!reserveNetworkEvent()) return;
 
             String line = "[Morphe TikTok FollowProbe] like response"
                     + " path=" + path
                     + " type=" + type
                     + " responseSuccess=" + responseSuccess(response)
-                    + " responseCode=" + responseCode(response)
+                    + " responseCode=" + httpCode
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " riskCheck=" + (suppressed == null ? "none" : safeShort(suppressed))
-                    + " outcome=" + (refused ? "refused" : "server_accept");
+                    + " outcome=" + verdict.outcome(httpCode);
             Logger.printDebug(() -> line);
         } catch (Throwable throwable) {
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] like response read failed: " + throwable);
@@ -516,7 +517,7 @@ public final class FollowDiagnostics {
                     + " status_code=" + verdict.statusCode
                     + " status_msg=" + safeShort(verdict.statusMsg)
                     + " riskCheck=" + (suppressed == null ? "none" : safeShort(suppressed))
-                    + " outcome=" + (refused ? "refused" : "server_accept");
+                    + " outcome=" + verdict.outcome(responseCode(response));
             Logger.printDebug(() -> line);
         } catch (Throwable throwable) {
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] comment response read failed: " + throwable);
@@ -559,7 +560,7 @@ public final class FollowDiagnostics {
 
     /**
      * A failure by the first class up its chain that kept its name: TikTok's own network errors
-     * are renamed by R8 (X.0b50), and the Java or Cronet class they extend says what went wrong.
+     * are renamed by R8 (X.0Sni), and the Java or Cronet class they extend says what went wrong.
      */
     static String failureName(Throwable throwable) {
         if (throwable == null) return "no error given";
@@ -605,7 +606,7 @@ public final class FollowDiagnostics {
                     + " route=" + liveRoute(fullPath)
                     + " bodyClass=" + className(body)
                     + " bodyFieldNames=" + describeFieldNames(body)
-                    + " outcome=" + (FollowVerdict.isRefusalCode(verdict.statusCode) ? "refused" : "server_accept");
+                    + " outcome=" + verdict.outcome(httpCode);
             Logger.printDebug(() -> line);
         } catch (Throwable throwable) {
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] live comment response read failed: " + throwable);
@@ -640,7 +641,7 @@ public final class FollowDiagnostics {
                     + " enteredHash=" + roomHash(lastEnteredRoom)
                     + " route=" + liveRoute(fullPath)
                     + " bodyFieldNames=" + describeFieldNames(body)
-                    + " outcome=" + (refused ? "refused" : "server_accept");
+                    + " outcome=" + verdict.outcome(responseCode(response));
             Logger.printDebug(() -> line);
         } catch (Throwable throwable) {
             Logger.printDebug(() -> "[Morphe TikTok FollowProbe] live like response read failed: " + throwable);

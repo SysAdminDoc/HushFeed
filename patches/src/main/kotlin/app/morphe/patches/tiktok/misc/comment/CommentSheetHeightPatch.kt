@@ -90,7 +90,7 @@ internal object CommentPanelSizeFingerprint : Fingerprint(
 
 private val PANEL_SIZE_PARAMETERS = setOf(listOf("I", "Z"), listOf("Landroid/content/res/Configuration;"))
 
-/** Every method of the panel's class with [CommentPanelSizeFingerprint]'s shape: 48.2.3 has three. */
+/** Every method of the panel's class with [CommentPanelSizeFingerprint]'s shape: 48.3.2 has three. */
 internal fun <M : Method> commentPanels(methods: Iterable<M>): List<M> = methods.filter { method ->
     method.returnType == "V" && method.parameterTypes.map(CharSequence::toString) in PANEL_SIZE_PARAMETERS &&
         method.implementation?.instructions?.any {
@@ -193,7 +193,7 @@ private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private fun MethodReference.isStaticFlagCall() = parameterTypes.isEmpty() && returnType == "Z"
 
 /**
- * The header anchor flag [panel] tests after the mode (TikTok 48.2.3): the panel takes its fill
+ * The header anchor flag [panel] tests after the mode (TikTok 48.3.2): the panel takes its fill
  * branch, where the list fills the panel by weight and the panel gets the height asked for, only
  * when this flag is set, or when TikTok's expand button experiment (a static `()Z`) answers yes for
  * a sheet that isn't the title panel. Otherwise the list keeps a fixed 430 dp and the panel wraps
@@ -235,7 +235,7 @@ internal fun panelSizingFields(sizing: Method): Pair<FieldReference, FieldRefere
 }
 
 /**
- * The sheet's bind of a video (`fZ(LX/0Bnh;Aweme)V` on 48.2.3): it calls its super first, and under
+ * The sheet's bind of a video (`fZ(LX/0BW9;Aweme)V` on 48.3.2): it calls its super first, and under
  * TikTok's expand button experiment it runs the `(IZ)V` panel sizing again. TikTok sizes the panel
  * when the sheet's video changes, so without that experiment a height switched on in settings only
  * showed after a restart. Null when the class has no single such method.
@@ -257,7 +257,7 @@ internal fun Instruction.panelSizingCall(sizing: Method): MethodReference? =
  * Swaps each panel height [writes] puts on a view's layout params for the extension's answer,
  * last first so the earlier indexes still hold. The second sizing pass writes its share over the
  * full height and the input check shrinks it again later on (#261), so their writes get it, and so
- * do the panel sizing's own (48.2.3).
+ * do the panel sizing's own (48.3.2).
  */
 internal fun MutableMethod.keepPanelHeight(writes: List<Triple<Int, Int, Int>>) {
     if (writes.isEmpty()) throw PatchException("$PATCH: $definingClass->$name writes no panel height")
@@ -277,7 +277,7 @@ internal fun MutableMethod.keepPanelHeight(writes: List<Triple<Int, Int, Int>>) 
 
 /**
  * Hooks one panel sizing method that reads the sheet mode at [modeRead]. The panel only asks for
- * the tall height when the mode is above 0 (exactly 1 on 48.2.3), so the mode is lifted while the
+ * the tall height when the mode is above 0 (exactly 1 on 48.3.2), so the mode is lifted while the
  * sheet is sized here; the register is the method's own scratch, written again before anything
  * else reads it. 48.2.1 also fills the panel with the list only when the header anchor flag is set
  * or the account has TikTok's expand button. Without either the list kept a fixed 430 dp and the
@@ -378,9 +378,9 @@ val commentSheetHeightPatch = bytecodePatch(
             """,
         )
 
-        // The panel only asks for that height when the mode is above 0 (exactly 1 on 48.2.3), so
+        // The panel only asks for that height when the mode is above 0 (exactly 1 on 48.3.2), so
         // the mode it reads is lifted while the switch is on. The register is the panel method's
-        // own scratch, written again before anything else reads it. 48.2.3 sizes the panel in both
+        // own scratch, written again before anything else reads it. 48.3.2 sizes the panel in both
         // shapes, nw0(IZ)V and nZ(Configuration)V, each reading the mode, so every one that reads
         // it is lifted (its large-screen rZ(Configuration)V reads none and stays as it is).
         val panelClass = CommentPanelSizeFingerprint.classDef

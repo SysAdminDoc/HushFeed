@@ -51,7 +51,6 @@ Turned off %1$d overrides. Check them for TikTok %2$s.,已关闭 %1$d 个覆盖�
 "%1$s isn't a language code. Use two letters, like en, es or de.",%1$s 不是语言代码。使用两个字母，例如 en、es 或 de.
 %1$s isn't in this Lab catalog.,%1$s 不在该实验室目录中.
 %1$s isn't installed or doesn't take links,%1$s 未安装或未获取链接
-%1$s items loaded,%1$s 物品已加载
 %1$s left,%1$s 左
 %1$s millisecond,%1$s 毫秒
 %1$s milliseconds,%1$s 毫秒
@@ -297,7 +296,6 @@ Unblock sound,取消阻止声音
 Blocked,被阻止
 Blocked %1$s,已屏蔽 %1$s
 Blocked %1$s. Unblock,已阻止 %1$s。解锁
-Blocked account,账号被冻结
 Blocked accounts,账号被冻结
 Blocked and hidden creators,被屏蔽和隐藏的创作者
 Blocked caption words,屏蔽的标题文字
@@ -445,7 +443,6 @@ Couldn't put the saved videos back. Try again.,无法恢复保存的视频。再
 Proxy %1$s is down. Turn it off if TikTok won't load.,代理 %1$s 无法连接。TikTok 无法加载时请关闭代理.
 Couldn't read TikTok's current values. Refresh values from the menu to try again.,无法读取 TikTok 的当前值。从菜单中刷新值以重试.
 Couldn't read that file. Choose it again.,无法读取该文件。再选择一次.
-Couldn't read this list. Close it and try again.,无法阅读此列表。关闭它并重试.
 Can't tell who wrote this. Block them on their profile.,无法识别评论者，请在其主页拉黑.
 Layout not recorded. Try again from Diagnostics.,未记录布局，请从“诊断”重试.
 Couldn't remove the imported font. Try again.,无法删除导入的字体。再试一次.
@@ -1051,9 +1048,7 @@ Load more,加载更多
 Loaded current values. Loading all known gates…,加载当前值。正在加载所有已知的门…
 Still reading loaded values. Try again soon.,仍在读取已加载的值，请稍后重试.
 Loaded-value file export failed,加载值文件导出失败
-Loading cancelled. The list is incomplete.,加载已取消。该列表不完整.
 Loading gates…,装载门…
-Loading page %1$s…,正在加载页面%1$s…
 Loading the gate list and TikTok's current values…,正在加载门列表和 TikTok 的当前值…
 Local profile counts,本地档案计数
 Local verified badge,本地验证徽章
@@ -1110,7 +1105,6 @@ Mini dramas,迷你剧
 Minimum,最低
 Minimum video length,最小视频长度
 More hashtags per post,每个帖子有更多主题标签
-More items are available.,还有更多商品可供选择.
 More opens the comments,更多打开评论
 More options,更多选择
 "More than %1$d comments were loaded, so the rest aren't in the file.",已加载超过 %1$d 注释，因此其余注释不在文件中.
@@ -1411,7 +1405,6 @@ Putting the settings back to their defaults,将设置恢复为默认值
 Quality,品质
 "Quality, files, subtitles and hand-off",质量、文件、字幕和交接
 "Quality, speed and auto-advance",质量、速度和自动推进
-Read-only list. Accounts won't be opened or unblocked.,只读列表。账号不会被开设或解锁.
 Reading,阅读
 Reading the font file,读取字体文件
 Reading the seen-history file,读取查看的历史文件
@@ -1545,8 +1538,6 @@ Saved %1$s videos,已保存 %1$s 视频
 Saved 1 seen video to the file,已将 1 个看过的视频保存到文件中
 Saved one original photo,保存了一张原始照片
 Saved one video,已保存一个视频
-Saved post,已保存的帖子
-Saved posts,已保存的帖子
 Saved the photos as a video in %1$s,将照片另存为 %1$s 中的视频
 "Saved to %1$s, but without sound",已保存到 %1$s，但没有声音
 Saved videos forgotten. The files are still there.,已保存的视频被遗忘。文件还在那里.
@@ -1780,7 +1771,6 @@ Shows Add to Story in the share sheet and on stories even when the creator turne
 Sign in to TikTok before importing watch history.,导入观看历史记录之前，请登录 TikTok.
 Sign in to TikTok before saving or restoring seen history.,在保存或恢复查看的历史记录之前，请登录 TikTok.
 Sign in to edit your own profile counts,登录以编辑你自己的个人资料计数
-Sign in to view this list,登录查看此列表
 Sign in without a passkey,无需密码即可登录
 Skip TikTok's setup screens,跳过 TikTok 的设置屏幕
 Skip content warnings,跳过内容警告
@@ -2015,9 +2005,6 @@ The frame couldn't be saved. Try again.,无法保存该帧。再试一次.
 The last feed capture wasn't saved. Tap to try again.,上次的信息流捕获未保存。点击重试.
 The last one is still waiting to start,最后一期还在等待开始
 The last report is still being saved,最新报告仍在保存中
-The list changed while loading. Results are incomplete.,加载时列表发生变化。结果不完整.
-The list reached its limit. More items may remain.,该列表已达到极限。可能会留下更多物品.
-The list stopped making progress. Results are incomplete.,该清单停止取得进展。结果不完整.
 Couldn't save the live photo's clip. Try again.,无法保存实时照片的片段，请重试.
 Couldn't read that file. Try again.,无法读取该文件，请重试.
 The message didn't go through. It tries again at %1$s.,消息没有传出去。它在 %1$s 再次尝试.
@@ -2042,7 +2029,6 @@ Size limit reached. Recording saved to %1$s,已达大小上限，录制已保存
 2 GB reached. Recording goes on in a new video.,已达 2 GB，录制将在新视频中继续.
 Recording goes on in a new video,录制将在新视频中继续
 The report couldn't be saved. Try again.,无法保存报告。再试一次.
-The request timed out. The list may be incomplete.,请求超时。该列表可能不完整.
 The row of story avatars across the top of the Inbox goes. Stories still play from the feed and from profiles.,收件箱顶部的一排故事头像出现了。故事仍然通过信息流和个人资料播放.
 The saved-video choice couldn't open. Try again.,无法打开已保存的视频选项。再试一次.
 The saved-video choice is still open,保存视频的选择仍然开放
@@ -2072,7 +2058,6 @@ There isn't enough room on the phone to record,手机空间不足，无法录音
 There was nothing to put back,没有什么可以放回去的
 There were no saved videos to forget,没有可忘记的已保存视频
 There's no video on screen to save a frame from,屏幕上没有视频可保存帧
-These are posts saved by your signed-in account. Other Favorites categories aren't included.,这些是你登录账号保存的帖子。不包括其他收藏夹类别.
 These loaded values are for a different TikTok version,这些加载的值适用于不同的 TikTok 版本
 These notes are in English.,这些注释是英文的.
 This LIVE's stream can't be saved,无法保存此 LIVE 的流
@@ -2087,7 +2072,6 @@ This original sound isn't on YouTube Music,此原声不在 YouTube Music 上
 "This key touches account safety. Forcing it can change login, region, payment or security checks.",这个键涉及账号安全。强制设置它可能会改变登录、地区、付款或安全检查.
 "This line opens a rule and doesn't finish it: %1$s. Write two phrases as ""a"" & ""b"" for both, or ""a"" !& ""b"" for the first without the second.",此行打开一条规则但未完成它：%1$s。将两个短语写为“a”和“b”，或者将第一个短语写为“a”！&“b”，而没有第二个.
 This list is too long to preview here. Saving still follows the usual limit.,此列表太长，无法在此处预览。储蓄仍遵循通常的限额.
-This list isn't available on this TikTok build.,此列表在此 TikTok 版本上不可用.
 "This phone has no file picker, so there's no way to choose a file here",这款手机没有文件选择器，因此无法在此处选择文件
 No folder picker here. Type the folder in the row.,此处没有文件夹选择器，请在该行中输入文件夹.
 Preset doesn't match the gates. Nothing changed.,预设与开关不匹配，未做任何更改.
@@ -2130,6 +2114,7 @@ TikTok gets no location from your phone. The Region settings change your country
 "TikTok hasn't loaded this setting yet. Open the part of the app that uses it, then come back.",TikTok 尚未加载此设置。打开使用它的应用程序部分，然后返回.
 TikTok is locked,TikTok 已锁定
 TikTok can't lock without a phone screen lock,手机没有锁屏，TikTok 无法锁定
+Screen lock didn't open. Tap Unlock to try again.,无法打开锁屏。点击“解锁”重试.
 "TikTok lets you pick a LIVE's quality only in some rooms. This adds Video quality to the menu in most of the others, and the next room opens at the quality you picked last.",TikTok 允许你仅在某些房间中选择 LIVE 的品质。这会将视频质量添加到大多数其他房间的菜单中，并且下一个房间会以你上次选择的质量打开.
 "TikTok may have taken this message. Delivery isn't confirmed, so it won't be retried today.",TikTok 可能已收到此消息。交货尚未确认，因此今天不会重试.
 Only a watermarked copy existed. Saved to %1$s,只有带水印的副本，已保存到 %1$s
@@ -2139,14 +2124,11 @@ TikTok refused the follow with code %1$s,TikTok 拒绝了关注，代码 %1$s
 "Follow refused, code %1$s. Maybe a hidden CAPTCHA.",关注被拒绝，代码 %1$s。可能是隐藏的 CAPTCHA.
 TikTok refused the follow: %1$s,TikTok 拒绝了关注：%1$s
 Follow refused (%1$s). Maybe a hidden CAPTCHA.,关注被拒绝（%1$s）。可能是隐藏的 CAPTCHA.
-TikTok refused this request (%1$s).,TikTok 拒绝了此请求 (%1$s).
 "TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.",TikTok 在设定的时间（有时仅两天）后删除保存用于离线观看的视频，无论观看与否。启用此功能后，它们会一直保留，直到你在 TikTok 的离线视频设置中删除它们为止。当你的手机空间不足时，TikTok 仍然可以清除观看的内容.
 Delete watched offline videos,删除已看过的离线视频
 "Each time TikTok starts, deletes the offline videos you've already watched, so the next download fills their places with new ones. A video counts as watched once it's been on screen.",每次 TikTok 启动时，删除你已看过的离线视频，让下一次下载用新视频填补它们的位置。视频只要在屏幕上出现过，就算已看过.
 1 unwatched offline video left,还剩 1 个未看的离线视频
 %1$d unwatched offline videos left,还剩 %1$d 个未看的离线视频
-TikTok reports additional filtered accounts. This list is incomplete.,TikTok 报告其他已过滤的账号。此列表不完整.
-TikTok reports no more items in this list.,TikTok 报告此列表中不再有任何项目.
 TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.,TikTok 看到的是一个空的联系人列表，而不是你的。查找你可能认识的朋友和人无法再使用你的联系人.
 "TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work.",TikTok 看到的是一个空的应用程序列表，而不是手机上的应用程序。检查一个特定的应用程序，例如当 TikTok 打开你点击的应用程序时，仍然有效.
 TikTok slips the videos it saved for offline viewing back into For You when it can't load enough new ones. This takes them all out. Your offline list stays as it is.,当 TikTok 无法加载足够的新视频时，会将其保存的供离线观看的视频滑回到“For You”中。这会将他们全部带走。你的离线列表保持原样.
@@ -2161,7 +2143,6 @@ TikTok's messages didn't start in time. It tries again at %1$s.,TikTok 的消息
 TikTok's own name,TikTok 自己的名字
 TikTok's own value,TikTok 自身的值
 TikTok's size,TikTok 的大小
-TikTok's total: %1$s. Filtered accounts: %2$s.,TikTok 总计：%1$s。过滤的账号：%2$s.
 Timed logging stopped,定时记录已停止
 Times you can open the feed anyway,你无论如何都可以打开信息流的次数
 Today can't start over while Wait a day to loosen the budget is on. The day starts over at %1$s.,当“等待一天放松预算”开始时，今天无法重新开始。这一天从 %1$s 开始.
@@ -2342,13 +2323,16 @@ You can pick up to %1$s at a time,你一次最多可以领取 %1$s
 YouTube Music didn't open. Open it yourself to search.,YouTube Music 未打开。请自行打开后搜索.
 YouTube Music isn't installed,未安装 YouTube 音乐
 Your TikTok account changed. Choose the file again for this account.,你的 TikTok 账号已更改。再次为此账号选择文件.
-Your account changed. Close this list and open it again.,你的账号已更改。关闭此列表并再次打开它.
 Your account changed. Open the count editor again.,你的账号已更改。再次打开计数编辑器.
 Your feed,你的信息流
 Your feed. Your rules.,你的信息流。你的规则.
 Your filters hid everything TikTok just sent. Most were %1$s.,你的过滤器隐藏了刚刚发送的所有内容 TikTok。大多数是%1$s.
 "Your filters hid everything TikTok sent, %1$d times in a row. Most were %2$s.",你的过滤器连续 %1$d 次隐藏了 TikTok 发送的所有内容。大多数是%2$s.
 "Your network proxy was kept, since a backup can't change it",你的网络代理已保留，因为备份无法更改它
+That file turned on a network proxy: %1$s,该文件开启了网络代理：%1$s
+That file turned off the %1$s switch,该文件关闭了“%1$s”开关
+That file changed the website in shared links to %1$s,该文件将共享链接中的网站改为 %1$s
+That file made the save button send links to %1$s,该文件让保存按钮把链接发送到 %1$s
 "Your operator's name, like T-Mobile.",你的运营商名称，例如 T-Mobile.
 "Your operator's numeric code, like 310260.",你的运营商的数字代码，例如 310260.
 Your seen history changed before the import finished. Choose the file again.,在导入完成之前，你看到的历史记录发生了变化。再次选择该文件.
@@ -2646,7 +2630,6 @@ Use this phone's own IDs,使用这部手机自己的 ID
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.,重启后 TikTok 会换回这部手机的 ID. 再次点按可取消.
 "On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.",在一张照片帖子中，下载视频会生成带有帖子声音的 MP4，但没有 TikTok 徽标或结束卡。在包含多张照片的帖子中，“下载”会询问你是否想要原件或一个视频。照片故事也会保存为视频.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.,由照片帖子制作的视频中每张照片在屏幕上停留的时间。只有一张照片的帖子，视频时长与其声音相同。故事的视频时长与故事相同.
-Stop loading,停止加载
 Recording files deleted,录制文件已删除
 Hide story views,隐藏故事观看
 You stay off the viewer list of stories you watch. Needs Ghost mode on.,你不会出现在你观看的故事的观看者列表中。需要开启幽灵模式.
@@ -3505,7 +3488,7 @@ Hide the email prompt,隐藏邮件提示
 Hide TikTok's sticker sets,隐藏 TikTok 的贴纸集
 "TikTok's own sticker sets stop showing in the sticker panel in comments and chats, the ones it adds for you and any from its sticker store. Sets you made stay.",TikTok 自己的贴纸集不再显示在评论和聊天的贴纸面板中，包括它为你添加的和贴纸商店里的。你创建的贴纸集会保留.
 Hide the Create a story page,隐藏“创建故事”页面
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.,全屏浏览故事时，TikTok 可能会在最后一个故事之后添加一个邀请你发布故事的页面。重新启动 TikTok 以应用此操作.
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.,隐藏最后一条快拍后发布快拍或添加密友的提示。重启 TikTok 后生效.
 "Ask before Not interested, Unfollow and Block",在“不感兴趣”、取消关注和阻止前先询问
 "A short sheet asks if you're sure before Not interested, unfollowing or blocking goes through. Cancel sends nothing. It covers Hushfeed's Not interested and Block buttons, Not interested in TikTok's share and long press menu, and the Following button TikTok shows for accounts you follow.",在“不感兴趣”、取消关注或阻止生效前，会弹出一个简短的窗口询问你是否确定。点“取消”则不会发送任何内容。适用于 Hushfeed 的“不感兴趣”和“阻止”按钮、TikTok 分享和长按菜单中的“不感兴趣”，以及 TikTok 为你关注的账号显示的“已关注”按钮.
 Not interested in this video?,对这个视频不感兴趣?
@@ -3719,3 +3702,48 @@ Date saves by when they were posted,按发布时间标注保存的日期
 "Photos and videos you save carry the date the post went up, so your gallery sorts them by that day instead of the day you saved them.",你保存的照片和视频会带上帖子发布的日期，相册会按那天排序，而不是按你保存的那天.
 Folder per creator,按创作者分文件夹
 "Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.",每位创作者的视频和照片会放进以其命名的文件夹，位于上面的保存位置内。等同于让文件名以 {creator}/ 开头.
+Edit unread count,修改未读消息数
+Press and hold a chat to change its count on this phone. Read receipts stay the same.,长按聊天即可更改这部手机上显示的数量。已读回执不受影响.
+Reset unread counts,重置未读消息数
+Restore the real counts for every chat on this account.,恢复此账号所有聊天的实际未读消息数.
+Enter a number from 0 to 999.,请输入 0 到 999 之间的数字.
+Refresh your Inbox,请刷新收件箱
+200 chats saved. Reset one first.,已有 200 个聊天。请先恢复一个.
+0 to 999,0 到 999
+Comment translation languages,评论翻译语言
+"Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.","输入语言代码，如 am, en。点按评论或回复下方的翻译，即可查看每种语言的译文。留空可关闭此功能."
+Translate,翻译
+Hold a comment to share,长按评论即可分享
+Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,打开 TikTok 分享面板，替代常用菜单。关闭此选项即可屏蔽用户或查看账号所在国家或地区.
+Hide LIVE battles,隐藏直播对战
+Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,跳过正在对战的直播，其他连麦直播仍会显示在推荐中.
+Fade out the eye,淡出眼睛图标
+"When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.",隐藏控件两秒后，眼睛图标会渐渐消失。点按原来的位置即可恢复所有控件.
+Same as feed,与推荐流相同
+Double tap on profile videos,双击个人主页中的视频
+When to use double tap,何时使用双击
+Swipe left on profile videos,在个人主页视频上左滑
+When to use swipe left,何时使用左滑
+Both,两种模式
+Only in Clear display,仅在清屏时
+Only outside Clear display,仅在未清屏时
+Collections in the corner,在角落显示收藏夹
+Show collections in the bottom right when you swipe left.,左滑时在右下角显示收藏夹.
+Keep counts on my comments,保留自己评论的点赞数
+Show likes on your own comments and replies.,显示自己评论和回复的点赞数.
+Keep music playing alongside TikTok,使用 TikTok 时继续播放音乐
+Let other apps keep playing even when a video has sound. This takes priority over waiting for a video to start.,即使视频有声音，也让其他应用继续播放。此设置优先于等待视频开始播放.
+Hide Join this hashtag,隐藏参与此话题按钮
+Hide the button for posting a video on hashtag pages.,隐藏话题页面上的视频发布按钮.
+Long-press menu actions,长按菜单操作
+Actions on Share,分享菜单操作
+Check actions to hide them. Use the arrows to change their order.,勾选要隐藏的操作。使用箭头调整顺序.
+Open the long-press menu at full height,以完整高度打开长按菜单
+Open Share at full height,以完整高度打开分享菜单
+Long-press actions in view,长按时显示的操作数
+Share actions in view,分享时显示的操作数
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.,选择首次显示的操作数量。设为零可保留 TikTok 的布局。完整高度设置优先.
+Separate download buttons,分开显示下载按钮
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.,将分享菜单中的下载按钮换成此视频的两个下载选项。原有的水印设置保持不变.
+Download with watermark,下载带水印视频
+Download without watermark,下载无水印视频

@@ -30,13 +30,20 @@ public class SoundFilter implements IFilter {
 
     @Override
     public boolean getFiltered(Aweme item) {
+        String blockedIds = Settings.BLOCKED_SOUND_IDS.get();
+        if (!isBlank(blockedIds)) {
+            // The Not interested sheet identifies the added song, even when the post
+            // has its own original soundtrack under getMusic().
+            Object added = Reflect.readField(item, "addedSoundMusicInfo");
+            if (added != null && SoundIdentity.containsEntry(blockedIds, SoundIdentity.idOf(added))) return true;
+        }
         Object music = Reflect.property(item, "getMusic", "music");
         if (music == null) {
             return false;
         }
 
         String id = SoundIdentity.idOf(music);
-        if (id != null && SoundIdentity.containsEntry(Settings.BLOCKED_SOUND_IDS.get(), id)) {
+        if (id != null && SoundIdentity.containsEntry(blockedIds, id)) {
             return true;
         }
 

@@ -93,6 +93,15 @@ public final class SettingsHeaderPreference extends Preference {
     }
 
     /**
+     * Lets go of the bar's title once the page's views are gone. The preference outlives them on a
+     * page another one opened over, and its title holds the whole old page through its parents;
+     * the bar built for the page's next view finds its own.
+     */
+    void forgetViews() {
+        titleView = null;
+    }
+
+    /**
      * The bar's title: [searchTitle] while a search is typed, else the page's name, which it
      * leaves off while the header below shows that name. Hidden rather than gone, so the bar keeps
      * its height and the rows don't jump.

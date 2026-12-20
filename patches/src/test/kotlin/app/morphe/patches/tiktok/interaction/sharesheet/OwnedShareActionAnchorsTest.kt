@@ -104,7 +104,7 @@ class OwnedShareActionAnchorsTest {
             val call = code[0].getReference<MethodReference>()!!
             val registers = code[0] as RegisterRangeInstruction
             assertEquals(OWNED_SHARE_ACTIONS, call.definingClass)
-            // 48.2.3's click takes the package first, so its hook hands them on in that order.
+            // 48.3.2's click takes the package first, so its hook hands them on in that order.
             val packageFirst = original.parameterTypes.first().toString() == BASE
             assertEquals(if (packageFirst) "clickPackageFirst" else "click", call.name)
             assertEquals(
@@ -285,6 +285,14 @@ class OwnedShareActionAnchorsTest {
                 "Ljava/lang/Object;", AccessFlags.STATIC.value, null, null,
                 ImmutableMethodImplementation(3, emptyList(), null, null),
             )).apply { addInstructions(0, "const/4 v0, 0x0\nreturn-object v0") }
+            val carrier = app.morphe.patcher.util.proxy.mutableTypes.MutableClass(found.action)
+            val existing = carrier.instanceFields
+            carrier.keepOriginalDownload()
+            val download = carrier.fields.single { it.name == "hushfeedOriginalDownload" }
+            assertSame(download, existing.single { it.name == download.name })
+            assertEquals("Ljava/lang/Object;", download.type)
+            assertTrue(AccessFlags.PUBLIC.isSet(download.accessFlags))
+            assertTrue(!AccessFlags.STATIC.isSet(download.accessFlags))
             val factory = stub.withOwnedShareBody(found.action)
             val code = factory.implementation!!.instructions.toList()
             val total = factory.implementation!!.registerCount

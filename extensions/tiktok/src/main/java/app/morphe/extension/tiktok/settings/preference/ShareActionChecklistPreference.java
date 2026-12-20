@@ -23,12 +23,15 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.StringSetting;
+import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.share.ShareActionCatalog;
 import app.morphe.extension.tiktok.share.ShareModelFilter;
 import app.morphe.extension.tiktok.share.ShareSurface;
 import app.morphe.extension.tiktok.settings.L10n;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -45,6 +48,8 @@ import java.util.Set;
 @SuppressWarnings("deprecation")
 public final class ShareActionChecklistPreference extends DialogPreference {
     private final ShareSurface surface;
+    private StringSetting layout;
+    private boolean reordered;
     private final List<ShareActionCatalog.Entry> catalog = new ArrayList<>();
     private final Set<String> selected = new LinkedHashSet<>();
     private LinearLayout rows;
@@ -57,6 +62,14 @@ public final class ShareActionChecklistPreference extends DialogPreference {
 
     public ShareActionChecklistPreference(Context context) {
         this(context, ShareSurface.VIDEO);
+    }
+
+    public ShareActionChecklistPreference(Context context, boolean longPress) {
+        this(context, ShareSurface.VIDEO);
+        layout = longPress ? Settings.LONG_PRESS_ACTION_LAYOUT : Settings.SHARE_ACTION_LAYOUT;
+        setKey(layout.key);
+        setTitle(longPress ? "Long-press menu actions" : "Actions on Share");
+        setSummary("Check actions to hide them. Use the arrows to change their order.");
     }
 
     public ShareActionChecklistPreference(Context context, ShareSurface surface) {
@@ -96,9 +109,23 @@ public final class ShareActionChecklistPreference extends DialogPreference {
         Context context = getContext();
         catalog.clear();
         catalog.addAll(ShareActionCatalog.entries(surface));
-        originalHidden = ShareModelFilter.savedHiddenItems(surface);
         selected.clear();
-        selected.addAll(selectedKeys(originalHidden));
+        if (layout == null) {
+            originalHidden = ShareModelFilter.savedHiddenItems(surface);
+            selected.addAll(selectedKeys(originalHidden));
+        } else {
+            originalHidden = layout.savedValue();
+            List<String> order = new ArrayList<>();
+            reordered = originalHidden.startsWith("@ordered\n");
+            for (String line : originalHidden.split("\n")) {
+                if (line.length() < 2) continue;
+                if (line.startsWith("!")) selected.add(line.substring(1));
+                else if (line.startsWith("+")) reordered = true;
+                else continue;
+                order.add(line.substring(1));
+            }
+            if (reordered) sortBy(order);
+        }
 
         LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -177,8 +204,19 @@ public final class ShareActionChecklistPreference extends DialogPreference {
                 if (checked) selected.add(entry.key);
                 else selected.remove(entry.key);
             });
-            rows.addView(check, new LinearLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            if (layout != null) {
+                LinearLayout line = new LinearLayout(getContext());
+                line.setGravity(android.view.Gravity.CENTER_VERTICAL);
+                line.addView(check, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
+                int index = catalog.indexOf(entry);
+                line.addView(arrow(entry, index, -1, normalized.isEmpty()));
+                line.addView(arrow(entry, index, 1, normalized.isEmpty()));
+                rows.addView(line, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            } else {
+                rows.addView(check, new LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+            }
 
             TextView identifier = SettingsUi.text(getContext(), entry.key, SettingsUi.TEXT_CAPTION,
                     SettingsUi.textSecondary(), Typeface.NORMAL);
@@ -195,6 +233,35 @@ public final class ShareActionChecklistPreference extends DialogPreference {
         if (shown == 0) {
             addState("No share actions match this search", "Try a different word or clear the search.");
         }
+    }
+
+    private void sortBy(List<String> order) {
+        Collections.sort(catalog, (a, b) -> {
+            int left = order.indexOf(a.key);
+            int right = order.indexOf(b.key);
+            return Integer.compare(left < 0 ? order.size() : left, right < 0 ? order.size() : right);
+        });
+    }
+
+    private TextView arrow(ShareActionCatalog.Entry entry, int index, int step, boolean canMove) {
+        TextView button = SettingsUi.moveButton(getContext(), entry.label, step);
+        String tag = "share_move_" + entry.key + (step < 0 ? "_up" : "_down");
+        button.setTag(tag);
+        int to = index + step;
+        button.setEnabled(canMove && to >= 0 && to < catalog.size());
+        button.setOnClickListener(view -> {
+            if (!view.isEnabled() || !search.isEnabled()) return;
+            Collections.swap(catalog, index, to);
+            reordered = true;
+            renderRows("");
+            View again = rows.findViewWithTag(tag);
+            if (again != null && again.isEnabled()) again.requestFocus();
+        });
+        return button;
+    }
+
+    private StringSetting destination() {
+        return layout == null ? ShareModelFilter.hiddenSetting(surface) : layout;
     }
 
     private void addState(String title, String summary) {
@@ -217,6 +284,7 @@ public final class ShareActionChecklistPreference extends DialogPreference {
         builder.setPositiveButton(L10n.t(getContext(), "Save"), (dialog, which)
                 -> onClick(dialog, DialogInterface.BUTTON_POSITIVE));
         builder.setNegativeButton(L10n.t(getContext(), "Cancel"), null);
+        if (layout != null) builder.setNeutralButton(L10n.t(getContext(), "Reset"), null);
     }
 
     @Override
@@ -233,17 +301,39 @@ public final class ShareActionChecklistPreference extends DialogPreference {
         if (draft != null) {
             selected.clear();
             selected.addAll(DialogDraft.picks(draft));
+            if (layout != null && draft.getBoolean("menu_reset")) {
+                originalHidden = "";
+                reordered = false;
+                catalog.clear();
+                catalog.addAll(ShareActionCatalog.entries(surface));
+            }
+            ArrayList<String> order = draft.getStringArrayList("menu_order");
+            if (layout != null && order != null) {
+                sortBy(order);
+                reordered = true;
+            }
             search.setText(DialogDraft.query(draft));
             renderRows(DialogDraft.query(draft));
         }
         SettingsUi.styleFramedDialog(getDialog());
         AlertDialog dialog = (AlertDialog) getDialog();
+        if (layout != null) {
+            dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setOnClickListener(view -> {
+                selected.clear();
+                originalHidden = "";
+                reordered = false;
+                catalog.clear();
+                catalog.addAll(ShareActionCatalog.entries(surface));
+                search.setText("");
+                renderRows("");
+            });
+        }
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
             if (!view.isEnabled()) return;
             String hidden = buildHidden();
             setChoicesEnabled(dialog, false);
             boolean accepted = Utils.runOnBackgroundThread(() -> {
-                boolean saved = ShareModelFilter.hiddenSetting(surface).save(hidden);
+                boolean saved = destination().save(hidden);
                 Utils.runOnMainThread(() -> {
                     if (saved) notifyChanged();
                     if (getDialog() != dialog || !dialog.isShowing()) {
@@ -271,7 +361,14 @@ public final class ShareActionChecklistPreference extends DialogPreference {
     protected Parcelable onSaveInstanceState() {
         Parcelable superState = super.onSaveInstanceState();
         if (!DialogDraft.open(getDialog()) || search == null) return superState;
-        return new DialogDraft(superState, DialogDraft.ofPicks(selected, search.getText()));
+        Bundle draft = DialogDraft.ofPicks(selected, search.getText());
+        if (layout != null && originalHidden.isEmpty()) draft.putBoolean("menu_reset", true);
+        if (layout != null && reordered) {
+            ArrayList<String> order = new ArrayList<>();
+            for (ShareActionCatalog.Entry entry : catalog) order.add(entry.key);
+            draft.putStringArrayList("menu_order", order);
+        }
+        return new DialogDraft(superState, draft);
     }
 
     @Override
@@ -292,9 +389,12 @@ public final class ShareActionChecklistPreference extends DialogPreference {
     private void setChoicesEnabled(AlertDialog dialog, boolean enabled) {
         dialog.getButton(AlertDialog.BUTTON_POSITIVE).setEnabled(enabled);
         dialog.getButton(AlertDialog.BUTTON_NEGATIVE).setEnabled(enabled);
+        if (layout != null) dialog.getButton(AlertDialog.BUTTON_NEUTRAL).setEnabled(enabled);
         search.setEnabled(enabled);
         for (int index = 0; index < rows.getChildCount(); index++) {
-            rows.getChildAt(index).setEnabled(enabled);
+            View row = rows.getChildAt(index);
+            row.setEnabled(enabled);
+            if (layout != null && row instanceof LinearLayout line) line.getChildAt(0).setEnabled(enabled);
         }
     }
 
@@ -303,7 +403,7 @@ public final class ShareActionChecklistPreference extends DialogPreference {
     }
 
     private boolean saveSelection() {
-        if (ShareModelFilter.hiddenSetting(surface).save(buildHidden())) {
+        if (destination().save(buildHidden())) {
             notifyChanged();
             return true;
         }
@@ -326,6 +426,21 @@ public final class ShareActionChecklistPreference extends DialogPreference {
     }
 
     private String buildHidden() {
+        if (layout != null) {
+            List<String> lines = new ArrayList<>();
+            Set<String> known = new HashSet<>();
+            for (ShareActionCatalog.Entry entry : catalog) {
+                known.add(entry.key);
+                if (selected.contains(entry.key)) lines.add("!" + entry.key);
+                else if (reordered) lines.add("+" + entry.key);
+            }
+            for (String line : originalHidden.split("\n")) {
+                if ((line.startsWith("!") || line.startsWith("+")) && line.length() > 1
+                        && !known.contains(line.substring(1))) lines.add(line);
+            }
+            if (reordered && !lines.isEmpty() && lines.size() == selected.size()) lines.add(0, "@ordered");
+            return String.join("\n", lines);
+        }
         Set<String> known = new HashSet<>();
         for (ShareActionCatalog.Entry entry : catalog) {
             known.add(entry.key);

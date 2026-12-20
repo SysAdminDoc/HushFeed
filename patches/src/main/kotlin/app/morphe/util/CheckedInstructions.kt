@@ -9,11 +9,14 @@ package app.morphe.util
 import app.morphe.patcher.extensions.InstructionExtensions.addInstruction as patcherAddInstruction
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructions as patcherAddInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.addInstructionsWithLabels as patcherAddInstructionsWithLabels
+import app.morphe.patcher.extensions.InstructionExtensions.replaceInstruction as patcherReplaceInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patcher.util.smali.toInstructions
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.builder.BuilderInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.PayloadInstruction
 
 /*
  * The patcher's inline smali, checked.
@@ -31,39 +34,102 @@ import com.android.tools.smali.dexlib2.builder.BuilderInstruction
  */
 
 fun MutableMethod.addInstruction(index: Int, smali: String) =
-    keepsEvery(smali) { patcherAddInstruction(index, smali) }
+    keepsEvery(smali, index) { patcherAddInstruction(index, smali) }
 
 fun MutableMethod.addInstruction(smali: String) =
-    keepsEvery(smali) { patcherAddInstruction(smali) }
+    keepsEvery(smali, implementation!!.instructions.size) { patcherAddInstruction(smali) }
 
 fun MutableMethod.addInstructions(index: Int, smali: String) =
-    keepsEvery(smali) { patcherAddInstructions(index, smali) }
+    keepsEvery(smali, index) { patcherAddInstructions(index, smali) }
 
 fun MutableMethod.addInstructions(smali: String) =
-    keepsEvery(smali) { patcherAddInstructions(0, smali) }
+    keepsEvery(smali, 0) { patcherAddInstructions(0, smali) }
 
 fun MutableMethod.addInstructionsWithLabels(index: Int, smali: String, vararg externalLabels: ExternalLabel) =
-    keepsEvery(smali) { patcherAddInstructionsWithLabels(index, smali, *externalLabels) }
+    keepsEvery(smali, index) { patcherAddInstructionsWithLabels(index, smali, *externalLabels) }
 
 fun MutableMethod.addInstructionsWithLabels(smali: String, vararg externalLabels: ExternalLabel) =
-    keepsEvery(smali) { patcherAddInstructionsWithLabels(0, smali, *externalLabels) }
+    keepsEvery(smali, 0) { patcherAddInstructionsWithLabels(0, smali, *externalLabels) }
 
-// Built instructions go in as they are; there is nothing to compile and nothing to drop.
+/** Compile the full stream first: the single-instruction API can silently take just its first opcode. */
+fun MutableMethod.replaceInstruction(index: Int, smali: String) {
+    fun refused() = PatchException(
+        "$definingClass->$name: expected one replacement at $index with ${implementation!!.registerCount} registers: $smali",
+    )
+    val written = try {
+        smaliInstructionCount(smali, countNops = true)
+    } catch (_: PatchException) {
+        throw refused()
+    }
+    if (written != 1) throw refused()
+    val replacement = try {
+        smali.toInstructions(this).singleOrNull()
+    } catch (_: IllegalStateException) {
+        // Patcher can turn an invoke with high arguments into a range call. Let the checked
+        // plural API try it on a copy, so a required staging move never changes the host.
+        if (!smali.trimStart().startsWith("invoke-")) throw refused()
+        val trial = cloneMutable()
+        val code = trial.implementation!!.instructions
+        val size = code.size
+        trial.addInstructions(index, smali)
+        if (code.size != size + 1) throw refused()
+        code[index]
+    } ?: throw refused()
+    replaceInstruction(index, replacement)
+}
+
+/** A register can fit the opcode and still be outside this method's frame. */
+private fun MutableMethod.checked(instruction: BuilderInstruction): BuilderInstruction {
+    val size = implementation!!.registerCount
+    val registers = instruction.namedRegisters()
+    if (size !in 0..65535 || registers.withIndex().any { (position, register) ->
+            register !in 0 until size || (register == size - 1 && instruction.opcode.wideWord(position))
+        }
+    ) {
+        throw PatchException("$definingClass->$name: ${instruction.opcode} uses $registers with only $size registers")
+    }
+    return instruction
+}
+
+// Invokes already list both words. Field owners, array indices and shift distances are single words.
+private fun Opcode.wideWord(position: Int): Boolean = when (this) {
+    Opcode.RETURN_WIDE, Opcode.APUT_WIDE, Opcode.SPUT_WIDE, Opcode.IPUT_WIDE,
+    Opcode.SPUT_WIDE_VOLATILE, Opcode.IPUT_WIDE_VOLATILE, Opcode.IPUT_WIDE_QUICK -> position == 0
+    Opcode.CMPL_DOUBLE, Opcode.CMPG_DOUBLE, Opcode.CMP_LONG -> position > 0
+    Opcode.DOUBLE_TO_FLOAT, Opcode.DOUBLE_TO_INT, Opcode.LONG_TO_FLOAT, Opcode.LONG_TO_INT -> position == 1
+    Opcode.INT_TO_DOUBLE, Opcode.INT_TO_LONG, Opcode.FLOAT_TO_LONG, Opcode.FLOAT_TO_DOUBLE,
+    Opcode.AGET_WIDE, Opcode.IGET_WIDE, Opcode.IGET_WIDE_VOLATILE, Opcode.IGET_WIDE_QUICK,
+    Opcode.SHL_LONG_2ADDR, Opcode.SHR_LONG_2ADDR, Opcode.USHR_LONG_2ADDR -> position == 0
+    Opcode.SHL_LONG, Opcode.SHR_LONG, Opcode.USHR_LONG -> position < 2
+    else -> setsWideRegister()
+}
+
+fun MutableMethod.replaceInstruction(index: Int, instruction: BuilderInstruction) {
+    if (instruction is PayloadInstruction) {
+        throw PatchException("$definingClass->$name: cannot replace instruction $index with a payload table")
+    }
+    patcherReplaceInstruction(index, checked(instruction))
+}
+
 fun MutableMethod.addInstruction(index: Int, instruction: BuilderInstruction) =
-    patcherAddInstruction(index, instruction)
+    patcherAddInstruction(index, checked(instruction))
 
 fun MutableMethod.addInstruction(instruction: BuilderInstruction) =
-    patcherAddInstruction(instruction)
+    patcherAddInstruction(checked(instruction))
 
 fun MutableMethod.addInstructions(index: Int, instructions: List<BuilderInstruction>) =
-    patcherAddInstructions(index, instructions)
+    patcherAddInstructions(index, instructions.onEach { checked(it) })
 
 fun MutableMethod.addInstructions(instructions: List<BuilderInstruction>) =
-    patcherAddInstructions(instructions)
+    patcherAddInstructions(instructions.onEach { checked(it) })
 
-private inline fun MutableMethod.keepsEvery(smali: String, add: () -> Unit) {
+private inline fun MutableMethod.keepsEvery(smali: String, index: Int, add: () -> Unit) {
     val written = smaliInstructionCount(smali)
     val before = countedInstructions()
+    val body = implementation!!
+    // A nearby goto can widen on insertion. Its location stays the same even when the instruction changes.
+    val previous = body.instructions.getOrNull(index - 1)?.location
+    val next = body.instructions.getOrNull(index)?.location
     // When the compiler leaves out every instruction, the patcher asks the empty result for its
     // first one instead of saying why.
     val kept = try {
@@ -79,6 +145,24 @@ private inline fun MutableMethod.keepsEvery(smali: String, add: () -> Unit) {
                 "with ${implementation!!.registerCount} registers here) is the usual cause: " +
                 smali.trim().lines().joinToString(" | ") { it.trim() },
         )
+    }
+    val code = implementation!!.instructions
+    var remaining = kept
+    // Branch widening can also realign a payload earlier in the method.
+    val first = previous?.let { it.index + 1 } ?: 0
+    var at = first
+    while (remaining > 0 && at < code.size) {
+        val instruction = code[at++]
+        if (instruction.opcode == Opcode.NOP) continue
+        try {
+            checked(instruction)
+        } catch (failure: PatchException) {
+            // A rejected optional hook must not leave its out-of-frame instruction in the host.
+            val end = next?.index ?: code.size
+            for (i in end - 1 downTo first) body.removeInstruction(i)
+            throw failure
+        }
+        remaining--
     }
 }
 
@@ -96,12 +180,12 @@ private fun MutableMethod.countedInstructions() = implementation!!.instructions.
  * one instruction of its own, which no patch here writes, so one is refused rather than counted
  * wrong.
  */
-internal fun smaliInstructionCount(smali: String): Int {
+internal fun smaliInstructionCount(smali: String, countNops: Boolean = false): Int {
     var count = 0
     for (raw in smali.lines()) {
         val line = raw.trim()
         if (line.isEmpty() || line.startsWith("#") || line.startsWith(":")) continue
-        if (line == "nop" || line.startsWith("nop ") || line.startsWith("nop#")) continue
+        if (!countNops && (line == "nop" || line.startsWith("nop ") || line.startsWith("nop#"))) continue
         if (line.startsWith(".")) {
             if (PAYLOADS.any { line.startsWith(it) }) {
                 throw PatchException("Inline smali with a payload table can't be counted: $line")

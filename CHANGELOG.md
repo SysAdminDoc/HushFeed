@@ -44,7 +44,61 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
-* Hushfeed moves to TikTok 48.2.3, and only that one. 48.2.1 isn't supported anymore. Get the 48.2.3 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
+* In Inbox, `Hide the Create a story page` now hides the Add close friends prompt too. Restart TikTok after changing it.
+* Updating the TikTok target keeps older build notes intact. If a name still needs checking, its version label stays put.
+* Turn on Separate download buttons in Downloads to choose a video with or without the watermark each time you open Share.
+* Turning off Remove watermark now keeps TikTok’s watermarked copy when you save photos or videos, even with a video quality selected.
+* Turn on Also filter it to keep your choices from TikTok’s Not interested sheet. Tap Submit to add the selected creator, song or hashtags to your local filters.
+* One press on Share also copies the link on stories and highlights. Press again right away to open the sheet. If the copy fails, the sheet opens on the first press.
+* On a photo with music, choosing Save video keeps the song even with Download original photos on. Save photo still gives you the image.
+* Live Photos in stories save their motion as MP4s. Regular photos in the same story stay photos.
+* At the same resolution, Highest prefers the higher frame rate for playback and downloads. The quality picker distinguishes 1080p60 from 1080p30.
+* In Share sheet settings, rearrange or hide actions separately for Share and the long-press menu. Set an opening size for each or open it at full height.
+* Hide Join this hashtag separately from Jam Sound and Use sound. The sound page switch now handles buttons without an accessibility label.
+* Turn on Keep music playing alongside TikTok under Playback to hear your music even while a video has sound.
+* The speed menu shows your saved playback speed after a swipe or restart.
+* The block icon on short comments keeps the same shade as the time beside it.
+* Hide like counts on comments takes effect before the first frame. Turn on Keep counts on my comments to see likes on your own comments and replies.
+* Long like counts on stories now fit under the heart, including when Show exact counts is on.
+* Show exact LIVE battle scores now works on the supporters list even with Show exact counts off. Rows with no score keep the text TikTok sends.
+* LIVE controls now finds the co-host score on TikTok 48.3.2.
+* Feed screen lets you set swipe left and double tap separately for profile videos, pick when each works in Clear display and move collections to the bottom right.
+* Dragging the progress bar back keeps your place in the video without opening collections. Clear display remembers where Favorites was after you restart TikTok.
+* In Feed screen, turn on Fade out the eye to hide the eye two seconds after you hide the controls. Tap the same spot to bring them back.
+* Turn on Hide LIVE battles in Feed filter to skip battles while keeping other co-hosted LIVEs. Creator exceptions still apply.
+* If a layer behind the glass bar fails to draw, captions on other layers and later videos can still blur with the video.
+* Turn on Hold a comment to share in Comments to get TikTok’s share panel on a long press. Turn it off for the usual menu with Block and Show account country.
+* Message in the LIVE menu opens a private chat with the host. You can open it while watching unseen. Nothing is sent until you send it yourself.
+* Set Comment translation languages in Comments to a list like `am, en`. Tap Translate under a comment or reply to see it in Amharic and English. Tap a language to fold it or Show original to hide both. Leave the list blank to keep the button off.
+* You can set defaults for creator folders, post dates, the Share with bar and the unread count editor when patching. Your chat counts stay on your phone.
+* Names you set with Edit on this phone also appear on the card above a chat and in the notice when you’ve blocked that account.
+* Not interested now tells TikTok which creator and feed the video came from, even if you opened the same video in two places.
+* Auto streak and Send it now wait for TikTok to confirm a message or spark. You can try again if TikTok refuses it. A send with no answer stays unconfirmed so it won’t go out twice.
+* The diagnostic report keeps LIVE alert counts after TikTok restarts. It shows how many arrived, how many were dropped and whether Android was asked to post them. Notification text stays private.
+* Hide playable games also catches Minis posts that use a single link or a game card. Other mini apps stay in the feed.
+* The diagnostic report separates failed likes from those TikTok accepted. A reply with no readable status counts as unconfirmed. The same check covers LIVE chat.
+* Turn on **Edit unread count** in Inbox, then press and hold a chat to set its count on this phone. The number stays through refreshes and restarts. **Reset unread counts** brings back the real counts for this account. Read receipts stay the same.
+* The feed, LIVE and settings patches check which values TikTok still needs before reusing a register.
+* If a patch needs a register that TikTok's method doesn't have, the error now names the method and shows its register count.
+* **Tooling:** Compressed settings text and release notes cut the extension from 11,196,968 to 7,641,948 bytes in local tests. The test bundle went from 11,168,191 to 10,630,732 bytes. The first Thai lookup took 5.32 ms in Robolectric. Hushfeed now reuses each language table (#441).
+* Browser protection keeps TikTok's controls off outside pages even when the browser is slow to switch pages.
+* Restoring a backup tells you which privacy switches it turned off and where shared links and downloads now go.
+* The network proxy closes idle connections after five minutes. A download in progress keeps its connection.
+* Long filenames keep their extensions and album numbers. Videos leave room for the subtitle language, and downloads reject names that lead outside the folder.
+* If Android can't open the screen lock, TikTok stays covered. Tap Unlock to try again. Time spent in picture-in-picture now counts toward the lock delay.
+* The Feature Gate Lab waits for a known type before applying a saved rule. It also checks fields inside a rule for paid features.
+* The extension no longer carries an unused account management screen or its translations.
+* The register check reads each DEX entry once per APK.
+* Resuming a release after a code change reruns the affected tests and device checks. A timed-out device lease stays in place until its holder checks it.
+* The app walk and audit share the list of buttons they leave alone. An audit stores each build once and can still open older reports.
+* Repeated patch checks reuse the same decoded APK without reading the whole file again for every lookup.
+* Device checks now look for the same TikTok build as the patches. Two report checks still expected the previous version.
+* Grid controls and gestures reuse the methods they find instead of looking them up on every use.
+* The Lab looks up a structured setting's constructor and fields once per class.
+* Writing a diagnostic entry no longer counts every line in the log first.
+* Dark LIVE panels reuse their color sample and look up each type of view's paint fields once.
+* Hushfeed checks the TikTok Lite file before patching. If the file has the right version but a different build, the message tells you which APK to use.
+* Hushfeed moves to TikTok 48.3.2, and only that one. 48.2.1 isn't supported anymore. Get the 48.3.2 bundle or APK from APKMirror and patch it with your usual signing key so your login and settings come along.
 * `Pick videos to save from profile grids` takes up to 5,000 posts in one run now, where it stopped at 50. `Pick all` picks that many of the posts TikTok has loaded, so scroll down to load more before you tap it again. Picking stories or drama episodes still stops at 50. pbzin sent it in a pull request (#702).
 * A Live Photo in a photo post you save from a grid, or with a whole profile save, comes out as its own MP4 next to the other photos, the way a single save does. Only its still picture was kept before. When its video can't be found, the post counts as skipped instead of going out as a still. pbzin sent it in a pull request (#701).
 * `Hide playable games` also hides videos that link to a TikTok Minis game, the ones with a game's icon and name over the caption. Marking them Not interested didn't stop them (#697).
@@ -69,6 +123,16 @@ Every Hushfeed release, newest first.
 
 ### Bug Fixes
 
+* App lock keeps track of dialogs that open as the lock comes on. On phones that hide the window lock, it checks for dialogs when the screen lays out.
+* Background work sees the current screen when you switch activities.
+* The network report keeps request counts and sizes together when different kinds of requests arrive at once.
+* If several connections through Network proxy fail at once, Hushfeed checks the proxy once for the whole group.
+* When a download finishes, the next save waiting for Wi-Fi can take its place even if another thread just added it to the queue.
+* The feed filter log shows the count for the pass that wrote the entry, even when another pass starts on the same list.
+* Opening a section or the Lab frees the previous settings screen's views. The page rebuilds them when you go back.
+* With Dark LIVE panels on, a closed panel no longer keeps its room in memory or redraws on every layout. Reopening a page still brings back its dark theme.
+* The comment sorting preset works on TikTok 48.3.2. One retired animation setting kept the whole preset from applying.
+* The Excluded accounts picker under Ghost mode can list friends on Android 6 again. It tried to sort them with a method that arrived in Android 7.
 * With the floating bottom bar on, the playlist, search and shop bars under a video's caption don't sit on the progress bar anymore. The pill takes the progress bar up, and the caption went up less than that, or not at all on the Following tab, so the bar along its bottom ran into the line. The caption now goes up as far as the progress bar and keeps TikTok's usual gap over it (#680).
 * Hushfeed's settings draw a lot less while they sit open. The colors drifting through the page titles kept the screen drawing about 60 frames a second even when nothing else moved. Between the white sweeps that drift now draws half as often, and it looks the same.
 * With `Best quality for Offline videos` on, the `Offline videos limit` row's storage estimate counts the bigger files it saves. It used to read as if every video were saved in TikTok's lighter quality, so it came out low. It scales TikTok's own 2 MB a video by how much sharper your recent saves were than what TikTok would have picked (#563).
@@ -125,6 +189,9 @@ Every Hushfeed release, newest first.
 
 ### Build
 
+* **Tooling:** Updating TikTok now moves the build number in diagnostics and the bundle description even when the same line names TikTok Lite. The update also checks resource IDs against both builds and flags uncertain method changes for review.
+
+* **Tooling:** a release's index step writes the README's other patch counts from `patches-list.json` too: the Browse link, and how many patches Simple mode picks for TikTok and how many wait for Expert mode. They were typed by hand and had drifted to 151, 158 and 141 against a 163-patch bundle.
 * **Tooling:** dependency verification knows the Linux aapt2 jar and the kotlinx-coroutines-bom 1.8.0 pom, so the project builds on Linux. pbzin found both, and their hashes match the ones Google's Maven and Maven Central publish (#701, #702).
 * **Tooling:** each unit test run empties its temporary folder first. The test JVMs left about 140 unpacked class files there every run, and once 145,000 had piled up, Morphe's settings plugin spent over fifteen minutes walking them before a build could even start.
 * **Tooling:** the bundle is built with Morphe's patches plugin 2.3.1. It's the fix for building with Gradle's configuration cache on, which we sent upstream, and `:patches:jar` and `:patches:buildAndroid` now pass with `--configuration-cache`. It brings the same Android Gradle plugin and Kotlin as 2.3.0, so the bundle comes out the same.

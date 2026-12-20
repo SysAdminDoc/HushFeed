@@ -839,6 +839,10 @@ Use Save report for this large report	Bu böyük hesabat üçün Hesabatı saxla
 Video player settings	Video pleyer ayarları
 The network proxy from that file is off. Check its address before you turn it on	Həmin fayldan gələn şəbəkə proksisi söndürülüb. Onu açmazdan əvvəl ünvanını yoxlayın
 Your network proxy was kept, since a backup can't change it	Şəbəkə proksiniz saxlanıldı, çünki ehtiyat nüsxə onu dəyişə bilməz
+That file turned on a network proxy: %1$s	Həmin fayl şəbəkə proksisini açdı: %1$s
+That file turned off the %1$s switch	Həmin fayl «%1$s» açarını söndürdü
+That file changed the website in shared links to %1$s	Həmin fayl paylaşılan linklərdəki saytı %1$s ilə əvəz etdi
+That file made the save button send links to %1$s	Həmin fayldan sonra Saxla düyməsi linkləri %1$s tətbiqinə göndərir
 Videos can't be saved to the folder in that file, so your video folder was kept	Videolar həmin fayldakı qovluğa saxlanıla bilmir, ona görə video qovluğunuz saxlanıldı
 Views range	Baxış aralığı
 Minimum	Minimum
@@ -1840,6 +1844,7 @@ Use screen lock	Ekran kilidindən istifadə edin
 TikTok is locked	TikTok kilidlidir
 Unlock	Kilidi açın
 TikTok can't lock without a phone screen lock	Ekran kilidi yoxdur, TikTok kilidlənə bilməz
+Screen lock didn't open. Tap Unlock to try again.	Ekran kilidi açılmadı. «Kilidi açın»-a toxunun.
 Save photo posts as a video	Foto paylaşımlarını video kimi saxla
 Seconds per photo	Hər foto üçün saniyə
 Save photos or a video?	Fotolar, yoxsa video saxlanılsın?
@@ -2222,29 +2227,8 @@ Translated message	Tərcümə edilmiş mesaj
 Show original	Orijinalı göstər
 Show translation	Tərcüməni göstər
 Couldn't translate this message. Try again.	Mesaj tərcümə olunmadı. Yenidən cəhd edin.
-Saved posts	Yadda saxlanmış paylaşımlar
 Blocked accounts	Bloklanmış hesablar
-These are posts saved by your signed-in account. Other Favorites categories aren't included.	Bunlar daxil olduğunuz hesabın yadda saxladığı paylaşımlardır. Digər Favoritlər kateqoriyaları daxil deyil.
-Read-only list. Accounts won't be opened or unblocked.	Yalnız oxumaq üçün siyahı. Hesablar açılmır və blokdan çıxarılmır.
 Load more	Daha çox yükləyin
-%1$s items loaded	Yüklənmiş elementlər: %1$s
-TikTok's total: %1$s. Filtered accounts: %2$s.	TikTok-a görə cəmi: %1$s. Süzgəclənmiş hesablar: %2$s.
-Your account changed. Close this list and open it again.	Hesabınız dəyişdi. Bu siyahını bağlayıb yenidən açın.
-Loading cancelled. The list is incomplete.	Yükləmə ləğv edildi. Siyahı natamamdır.
-Loading page %1$s…	%1$s səhifəsi yüklənir…
-TikTok reports no more items in this list.	TikTok bu siyahıda başqa element olmadığını bildirir.
-More items are available.	Daha çox element var.
-Sign in to view this list	Bu siyahını görmək üçün daxil olun
-This list isn't available on this TikTok build.	Bu siyahı bu TikTok buildində əlçatan deyil.
-Couldn't read this list. Close it and try again.	Bu siyahını oxumaq alınmadı. Onu bağlayıb yenidən cəhd edin.
-TikTok refused this request (%1$s).	TikTok bu sorğunu rədd etdi (%1$s).
-The request timed out. The list may be incomplete.	Sorğunun vaxtı bitdi. Siyahı natamam ola bilər.
-The list stopped making progress. Results are incomplete.	Siyahı irəliləməyi dayandırdı. Nəticələr natamamdır.
-The list reached its limit. More items may remain.	Siyahı limitinə çatdı. Başqa elementlər qala bilər.
-The list changed while loading. Results are incomplete.	Siyahı yüklənərkən dəyişdi. Nəticələr natamamdır.
-TikTok reports additional filtered accounts. This list is incomplete.	TikTok əlavə süzgəclənmiş hesablar olduğunu bildirir. Bu siyahı natamamdır.
-Saved post	Yadda saxlanmış paylaşım
-Blocked account	Bloklanmış hesab
 Use an imported font	İdxal edilmiş şriftdən istifadə edin
 Shows TikTok's text in the font file you import below. While both are on, this one wins over Use system font. If the file is removed or can't be read, the text goes back to what Use system font shows.	TikTok mətnini aşağıda idxal etdiyiniz şrift faylı ilə göstərir. Hər ikisi açıq olduqda bu ayar Sistem şriftindən istifadə edin ayarından üstündür. Fayl silinərsə və ya oxuna bilməzsə, mətn Sistem şriftindən istifadə edin ayarının göstərdiyi kimi olur.
 Import a font file	Şrift faylını idxal edin
@@ -2717,7 +2701,6 @@ Wipes TikTok's data once, on the next start, and goes back to this phone's real 
 TikTok goes back to this phone's IDs after the restart. Tap again to cancel.	Yenidən başladıqdan sonra TikTok bu telefonun ID-lərinə qayıdır. Ləğv etmək üçün yenidən toxunun.
 On a one-photo post, Download video makes an MP4 with the post's sound and no TikTok logo or end card. On a post with several photos, Download asks if you want the originals or one video. A photo story saves as a video too.	Tək fotolu yazıda Download video yazının səsi ilə, TikTok loqosu və son kart olmadan MP4 hazırlayır. Bir neçə fotolu yazıda Download orijinalları, yoxsa tək video istədiyinizi soruşur. Foto hekayə də video kimi saxlanılır.
 How long each photo stays on screen in a video made from a photo post. A post with just one photo runs as long as its sound. A story's video runs as long as the story does.	Foto paylaşımından hazırlanan videoda hər fotonun ekranda nə qədər qalması. Tək fotolu paylaşımın videosu səsi qədər davam edir. Hekayənin videosu hekayənin özü qədər davam edir.
-Stop loading	Yükləməni dayandır
 Recording files deleted	Qeyd faylları silindi
 Hide story views	Hekayə baxışlarını gizlət
 You stay off the viewer list of stories you watch. Needs Ghost mode on.	Baxdığınız hekayələrin baxış siyahısında görünməyəcəksiniz. Xəyal rejimi açıq olmalıdır.
@@ -3984,7 +3967,7 @@ TikTok's own sticker sets stop showing in the sticker panel in comments and chat
 # context: Inbox page: switch that hides the full-page prompt to post your own story that TikTok can add after the last story in the full-screen story viewer (#449). Not the Create circle in the tray; follow the existing 'Hide the Create circle in story rows' wording for Create
 Hide the Create a story page	«Hekayə yarat» səhifəsini gizlədin
 # context: Inbox page: note under 'Hide the Create a story page' (#449). The last sentence matches the existing 'Restart TikTok to apply this' entry
-The page asking you to post a story that TikTok can add after the last story when you swipe through them full screen. Restart TikTok to apply this.	Hekayələri tam ekranda sürüşdürəndə TikTok-un sonuncu hekayədən sonra əlavə edə bildiyi, sizdən hekayə paylaşmağı istəyən səhifə. Tətbiq etmək üçün TikTok-u yenidən başladın.
+Hide prompts to post a story or add close friends after the last story. Restart TikTok to apply this.	Son hekayədən sonra hekayə paylaşmaq və ya yaxın dost əlavə etmək təkliflərini gizlət. Tətbiq etmək üçün TikTok-u yenidən başlat.
 # context: Feed screen page, Gestures section: one switch that shows a short are-you-sure sheet before Not interested, an unfollow or a block goes through (#639). Not interested follows the existing 'Not interested in this video' wording; Block follows 'Block this creator'
 Ask before Not interested, Unfollow and Block	«Maraqlı deyil», izləmədən çıxma və bloklamadan əvvəl soruş
 # context: Feed screen page: note under 'Ask before Not interested, Unfollow and Block' (#639). Cancel is the sheet's existing 'Cancel' button; Following is TikTok's own label on the follow button for an account you follow
@@ -4296,3 +4279,48 @@ Photos and videos you save carry the date the post went up, so your gallery sort
 Folder per creator	Hər yaradıcı üçün qovluq
 # context: Summary of the row above; keep {creator}/ exactly as written
 Each creator's videos and photos go in a folder named after them, inside the destinations above. It's the same as starting a filename with {creator}/.	Hər yaradıcının video və şəkilləri yuxarıdakı yerlərin içində onun adını daşıyan qovluğa düşür. Bu, fayl adını {creator}/ ilə başlatmaqla eynidir.
+Edit unread count	Oxunmamış mesaj sayını dəyiş
+Press and hold a chat to change its count on this phone. Read receipts stay the same.	Bu telefonda mesaj sayını dəyişmək üçün söhbəti basıb saxlayın. Oxunma bildirişləri dəyişmir.
+Reset unread counts	Oxunmamış mesaj saylarını sıfırla
+Restore the real counts for every chat on this account.	Bu hesabın bütün söhbətlərində əsl sayları bərpa edin.
+Enter a number from 0 to 999.	0 ilə 999 arasında rəqəm daxil edin.
+Refresh your Inbox	Gələnlər qutusunu yenilə
+200 chats saved. Reset one first.	200 söhbət var. Birini sıfırla.
+0 to 999	0 ilə 999 arası
+Comment translation languages	Şərhlərin tərcümə dilləri
+Enter codes like am, en. Tap Translate under a comment or reply to see each language. Leave blank to turn it off.	am, en kimi kodlar daxil edin. Hər dili görmək üçün şərhin və ya cavabın altında Tərcümə et seçin. Söndürmək üçün boş saxlayın.
+Translate	Tərcümə et
+Hold a comment to share	Paylaşmaq üçün şərhi basıb saxlayın
+Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.	Adi menyu əvəzinə TikTok paylaşım panelini açın. Bloklamaq və ya hesabın ölkəsini görmək üçün bunu söndürün.
+Hide LIVE battles	LIVE döyüşlərini gizlət
+Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Döyüş gedən LIVE yayımlarını keçin. Digər birgə yayımlar lentdə qalır.
+Fade out the eye	Göz işarəsini tədricən gizlət
+When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	İdarəetmə düymələri görünməyəndə göz işarəsi iki saniyədən sonra yox olur. Hamısını geri qaytarmaq üçün eyni yerə toxunun.
+Same as feed	Lentdəki kimi
+Double tap on profile videos	Profil videolarına iki dəfə toxunma
+When to use double tap	İki dəfə toxunma nə vaxt işləsin
+Swipe left on profile videos	Profil videolarında sola sürüşdürmə
+When to use swipe left	Sola sürüşdürmə nə vaxt işləsin
+Both	Hər ikisi
+Only in Clear display	Yalnız təmiz ekranda
+Only outside Clear display	Yalnız təmiz ekran bağlı olduqda
+Collections in the corner	Küncdə kolleksiyalar
+Show collections in the bottom right when you swipe left.	Sola sürüşdürəndə kolleksiyaları sağ aşağı küncdə göstər.
+Keep counts on my comments	Şərhlərimdə sayları saxla
+Show likes on your own comments and replies.	Şərhlərinizdə və cavablarınızda bəyənmə sayını göstərin.
+Keep music playing alongside TikTok	TikTok ilə yanaşı musiqi də səslənsin
+Let other apps keep playing even when a video has sound. This takes priority over waiting for a video to start.	Videonun səsi açıq olsa da digər tətbiqlər oxutmağa davam etsin. Bu seçim videonun başlamasını gözləməkdən üstündür.
+Hide Join this hashtag	Həştəqə qoşul düyməsini gizlət
+Hide the button for posting a video on hashtag pages.	Həştəq səhifələrində video paylaşmaq düyməsini gizlət.
+Long-press menu actions	Uzun basma menyusunun əməliyyatları
+Actions on Share	Paylaşma əməliyyatları
+Check actions to hide them. Use the arrows to change their order.	Gizlətmək üçün əməliyyatları işarələyin. Sıranı oxlarla dəyişin.
+Open the long-press menu at full height	Uzun basma menyusunu tam hündürlükdə aç
+Open Share at full height	Paylaşmanı tam hündürlükdə aç
+Long-press actions in view	Uzun basanda görünən əməliyyatlar
+Share actions in view	Görünən paylaşma əməliyyatları
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.	Əvvəlcə neçə əməliyyatın görünəcəyini seçin. Sıfır TikTok düzümünü saxlayır. Tam hündürlük üstün tutulur.
+Separate download buttons	Ayrı endirmə düymələri
+Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.	Paylaş menyusunda Endir düyməsini bu video üçün iki seçimlə əvəz edin. Su nişanı ayarınız dəyişmir.
+Download with watermark	Su nişanı ilə endir
+Download without watermark	Su nişanı olmadan endir

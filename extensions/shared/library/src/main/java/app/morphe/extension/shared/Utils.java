@@ -75,7 +75,7 @@ import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.shared.ui.Dim;
 
 public class Utils {
-    private static WeakReference<Activity> activityRef = new WeakReference<>(null);
+    private static volatile WeakReference<Activity> activityRef = new WeakReference<>(null);
 
     @SuppressLint("StaticFieldLeak")
     static volatile Context context;
@@ -360,25 +360,6 @@ public class Utils {
                 return;
             }
         }
-    }
-
-    /**
-     * Simulates a delay by doing meaningless calculations.
-     * Used for debugging to verify UI timeout logic.
-     */
-    @SuppressWarnings("UnusedReturnValue")
-    public static long doNothingForDuration(long amountOfTimeToWaste) {
-        final long timeCalculationStarted = System.currentTimeMillis();
-        Logger.printDebug(() -> "Artificially creating delay of: " + amountOfTimeToWaste + "ms");
-
-        long meaninglessValue = 0;
-        while (System.currentTimeMillis() - timeCalculationStarted < amountOfTimeToWaste) {
-            // Could do a thread sleep, but that will trigger an exception if the thread is interrupted.
-            meaninglessValue += Long.numberOfLeadingZeros((long) Math.exp(Math.random()));
-        }
-        // Return the value, otherwise the compiler or VM might optimize and remove the meaningless time wasting work,
-        // leaving an empty loop that hammers on the System.currentTimeMillis native call.
-        return meaninglessValue;
     }
 
     public static boolean containsAny(String value, String... targets) {

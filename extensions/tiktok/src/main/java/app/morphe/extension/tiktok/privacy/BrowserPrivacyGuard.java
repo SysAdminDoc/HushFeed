@@ -12,6 +12,7 @@ import android.view.View;
 import android.webkit.WebBackForwardList;
 import android.webkit.WebHistoryItem;
 import android.webkit.WebResourceRequest;
+import android.webkit.WebResourceResponse;
 import android.webkit.WebView;
 
 import app.morphe.extension.shared.Logger;
@@ -19,6 +20,7 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.follow.VerifyTraffic;
 import app.morphe.extension.tiktok.settings.Settings;
 
+import java.io.ByteArrayInputStream;
 import java.lang.ref.WeakReference;
 import java.util.LinkedHashMap;
 import java.util.Locale;
@@ -26,6 +28,7 @@ import java.util.Map;
 import java.util.WeakHashMap;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Keeps TikTok's JavaScript bridges on its own pages and off external browser pages.
@@ -82,8 +85,14 @@ public final class BrowserPrivacyGuard {
             "/obj/tiktok_web_login_static_eu/oec-captcha-ttweb/",
     };
 
-    /** How long a request thread waits for the decision to reach the WebView's own thread. */
-    private static final long DECISION_WAIT_MS = 250;
+    /** Bound the wait for the WebView thread to settle this document's interface policy. */
+    private static final long BRIDGE_CHANGE_WAIT_MS = 5_000;
+
+    /**
+     * Schemes that load a document of their own in the WebView, unlike another app's scheme
+     * (aweme://, intent:), which never leaves the page. None of them is TikTok's own page.
+     */
+    private static final String[] DOCUMENT_SCHEMES = {"data", "blob", "file", "filesystem", "content"};
 
     public static void filterJsInterface(WebView webView, Object object, String name) {
         if (object == null || name == null) {
@@ -92,12 +101,9 @@ public final class BrowserPrivacyGuard {
         }
 
         BridgeState state = stateFor(webView);
-        boolean enabled = isEnabled();
-        String currentUrl = webView.getUrl();
-        boolean allowed = !enabled || (currentUrl == null
-                ? state.bridgesAllowed()
-                : isTrustedAppPage(currentUrl));
-        state.setBridgesAllowed(webView, allowed);
+        // getUrl() can still point at the last document after the next navigation was approved.
+        if (!isEnabled()) state.setBridgesAllowed(webView, true);
+        else if (!state.pageKnown) state.setBridgesAllowed(webView, isTrustedAppPage(webView.getUrl()));
         state.bind(webView, name, object);
     }
 
@@ -180,11 +186,16 @@ public final class BrowserPrivacyGuard {
         prepareForPage(webView, url);
     }
 
-    /** Runs before a request-form WebViewClient navigation continues. */
+    /**
+     * Runs before a request-form WebViewClient navigation continues. This form says whether the
+     * page is the main frame, so a data:, blob: or file: page there is decided as well: it loads
+     * a document of its own, and it is not TikTok's. The string form can't tell a frame inside
+     * the page from the page, so it leaves those to the next callback.
+     */
     public static void onPageRequested(WebView webView, WebResourceRequest request) {
         if (request == null || !request.isForMainFrame()) return;
         String url = request.getUrl() == null ? null : request.getUrl().toString();
-        if (!isWebUrl(url)) return;
+        if (!isWebUrl(url) && !isDocumentUrl(url)) return;
         prepareForPage(webView, url);
     }
 
@@ -193,32 +204,54 @@ public final class BrowserPrivacyGuard {
      * background threads. A navigation that fetches its page passes through here first, form
      * posts and history steps included, which {@code shouldOverrideUrlLoading} never sees, and the
      * address is Chromium's own reading of the URL. The decision is handed to the WebView's
-     * thread, and the request waits for it, briefly.
+     * thread. A change must reach that thread before the document loads, even if TikTok's
+     * own page is waiting for the interfaces to come back.
      */
-    public static void onRequestIntercepted(WebView webView, WebResourceRequest request) {
-        if (webView == null || request == null || !request.isForMainFrame()) return;
-        if (!isEnabled()) return;
+    public static WebResourceResponse onRequestIntercepted(WebView webView, WebResourceRequest request) {
+        if (webView == null || request == null || !request.isForMainFrame()) return null;
+        if (!isEnabled()) return null;
         String url = request.getUrl() == null ? null : request.getUrl().toString();
-        if (!isWebUrl(url)) return;
+        if (!isWebUrl(url) && !isDocumentUrl(url)) return null;
 
         Looper looper = Build.VERSION.SDK_INT >= 28 ? webView.getWebViewLooper() : null;
         if (looper == null) looper = Looper.getMainLooper();
         if (looper == Looper.myLooper()) {
             prepareForPage(webView, url);
-            return;
+            return null;
         }
+        boolean trusted = isTrustedAppPage(url);
+        Handler handler = new Handler(looper);
         CountDownLatch decided = new CountDownLatch(1);
-        new Handler(looper).post(() -> {
+        AtomicBoolean abandoned = new AtomicBoolean();
+        Runnable prepare = () -> {
             try {
-                prepareForPage(webView, url);
+                if (!trusted || !abandoned.get()) prepareForPage(webView, url);
             } finally {
                 decided.countDown();
             }
-        });
+        };
         try {
-            decided.await(DECISION_WAIT_MS, TimeUnit.MILLISECONDS);
+            if (handler.post(prepare) && decided.await(BRIDGE_CHANGE_WAIT_MS, TimeUnit.MILLISECONDS)
+                    && !needsBridgeChange(webView, trusted)) return null;
         } catch (InterruptedException interrupted) {
             Thread.currentThread().interrupt();
+        }
+        // A late removal still protects the current page. A late grant would expose it.
+        if (trusted) {
+            abandoned.set(true);
+            handler.removeCallbacks(prepare);
+        }
+        // Don't give Chromium a document with the previous page's interfaces.
+        Logger.printInfo(() -> "Browser privacy guard withheld a page while the WebView was busy");
+        return new WebResourceResponse("text/plain", "UTF-8", new ByteArrayInputStream(new byte[0]));
+    }
+
+    /** Read from a request thread, so don't create a state or touch the view here. */
+    private static boolean needsBridgeChange(WebView webView, boolean trusted) {
+        synchronized (STATES) {
+            WeakReference<BridgeState> reference = STATES.get(webView);
+            BridgeState state = reference == null ? null : reference.get();
+            return state != null && state.needsChange(trusted);
         }
     }
 
@@ -321,6 +354,17 @@ public final class BrowserPrivacyGuard {
         return "https".equalsIgnoreCase(scheme) || "http".equalsIgnoreCase(scheme);
     }
 
+    private static boolean isDocumentUrl(String url) {
+        if (url == null) return false;
+        int colon = url.indexOf(':');
+        if (colon <= 0) return false;
+        String scheme = url.substring(0, colon);
+        for (String document : DOCUMENT_SCHEMES) {
+            if (document.equalsIgnoreCase(scheme)) return true;
+        }
+        return false;
+    }
+
     private static boolean isScriptUrl(String url) {
         if (url == null) return false;
         int colon = url.indexOf(':');
@@ -358,10 +402,18 @@ public final class BrowserPrivacyGuard {
 
     private static final class BridgeState implements View.OnAttachStateChangeListener {
         private final Map<String, Object> interfaces = new LinkedHashMap<>();
-        private boolean bridgesAllowed = true;
+        /**
+         * Withheld until a page is known. TikTok registers its bridges before its WebView has a
+         * URL, and its own first load comes through one of the calls above, which decides for
+         * that page before its document exists. With the switch off every registration is
+         * allowed outright, so this default never reaches a WebView then.
+         */
+        private boolean bridgesAllowed;
 
-        synchronized boolean bridgesAllowed() {
-            return bridgesAllowed;
+        private boolean pageKnown;
+
+        synchronized boolean needsChange(boolean trusted) {
+            return bridgesAllowed != trusted && !interfaces.isEmpty();
         }
 
         synchronized void bind(WebView webView, String name, Object object) {
@@ -371,8 +423,8 @@ public final class BrowserPrivacyGuard {
         }
 
         synchronized boolean setBridgesAllowed(WebView webView, boolean allowed) {
+            pageKnown = true;
             if (bridgesAllowed == allowed) return false;
-            bridgesAllowed = allowed;
             for (Map.Entry<String, Object> binding : interfaces.entrySet()) {
                 if (allowed) {
                     webView.addJavascriptInterface(binding.getValue(), binding.getKey());
@@ -380,6 +432,7 @@ public final class BrowserPrivacyGuard {
                     webView.removeJavascriptInterface(binding.getKey());
                 }
             }
+            bridgesAllowed = allowed;
             return true;
         }
 

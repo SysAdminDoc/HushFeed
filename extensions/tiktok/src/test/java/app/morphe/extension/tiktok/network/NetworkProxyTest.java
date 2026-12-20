@@ -507,6 +507,44 @@ public class NetworkProxyTest {
         assertTrue(ShadowToast.getTextOfLatestToast(), ShadowToast.getTextOfLatestToast().contains("127.0.0.1:" + port));
     }
 
+    /**
+     * OkHttp reports failed connections on its own threads, often several at the same moment.
+     * Each read the time of the last check before any of them wrote it, so one outage could set
+     * off a probe thread per failure.
+     */
+    @Test public void failuresOnManyThreadsAtOnceStartOneCheck() throws Exception {
+        NetworkProxy.Config config = NetworkProxy.parse("socks5", "127.0.0.1", "1080", "", "");
+        NetworkProxy.Selector selector = new NetworkProxy.Selector(config, config, null);
+        URI uri = new URI("https://log16-normal.example.test/");
+        InetSocketAddress address = InetSocketAddress.createUnresolved("127.0.0.1", 1080);
+        int threads = 8;
+        for (int round = 0; round < 40; round++) {
+            NetworkProxy.resetForTests();
+            java.util.concurrent.atomic.AtomicInteger checks = new java.util.concurrent.atomic.AtomicInteger();
+            NetworkProxy.checker = task -> checks.incrementAndGet();
+            java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(threads);
+            java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+            java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(threads);
+            for (int thread = 0; thread < threads; thread++) {
+                new Thread(() -> {
+                    try {
+                        ready.countDown();
+                        go.await();
+                        selector.connectFailed(uri, address, new IOException());
+                    } catch (InterruptedException stopped) {
+                        Thread.currentThread().interrupt();
+                    } finally {
+                        done.countDown();
+                    }
+                }).start();
+            }
+            ready.await();
+            go.countDown();
+            assertTrue("the burst finished", done.await(10, java.util.concurrent.TimeUnit.SECONDS));
+            assertEquals("round " + round + ": one burst, one check", 1, checks.get());
+        }
+    }
+
     @Test public void aFailureSomewhereElseIsntAboutTheProxy() throws Exception {
         NetworkProxy.Config config = NetworkProxy.parse("socks5", "127.0.0.1", "1080", "", "");
         int[] checks = {0};

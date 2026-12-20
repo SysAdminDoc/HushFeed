@@ -14,6 +14,7 @@ import android.os.LocaleList;
 
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
+import app.morphe.extension.shared.settings.StringSetting;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -36,14 +37,14 @@ import java.util.Map;
 public final class L10n {
     /** A set of language tags and the answer they came to, so neither can go stale alone. */
     private static final class Table {
-        final String key;
+        final Object key;
         final Map<String, String> translations;
         /** The language the text is shown in: the table's, or English when there is none. */
         final Locale shown;
         /** The table's tag as looked up ("pt-rbr"), or null for English. */
         final String tag;
 
-        Table(String key, Map<String, String> translations, Locale shown, String tag) {
+        Table(Object key, Map<String, String> translations, Locale shown, String tag) {
             this.key = key;
             this.translations = translations;
             this.shown = shown;
@@ -51,6 +52,9 @@ public final class L10n {
         }
     }
 
+    // Settings publishes this only after the pick has loaded. Its volatile saved value also
+    // follows a bulk restore, reset and failed-write rollback without a preference listener.
+    static volatile StringSetting languageSetting;
     private static volatile Table cached;
 
     private L10n() {
@@ -69,7 +73,7 @@ public final class L10n {
         if (english == null || english.isEmpty()) {
             return english;
         }
-        Map<String, String> translations = tableFor(tags(context)).translations;
+        Map<String, String> translations = tableFor(context).translations;
         if (translations == null) {
             return english;
         }
@@ -82,17 +86,17 @@ public final class L10n {
      * language with no table, where every label is English already.
      */
     public static boolean isTranslated(Context context) {
-        return tableFor(tags(context)).translations != null;
+        return tableFor(context).translations != null;
     }
 
     /** The tag of the table the settings are shown from ("de", "pt-rbr"), or null for English. */
     public static String tableTag(Context context) {
-        return tableFor(tags(context)).tag;
+        return tableFor(context).tag;
     }
 
     /** The language the settings are shown in: the table's, or English. */
     public static Locale shownLocale(Context context) {
-        return tableFor(tags(context)).shown;
+        return tableFor(context).shown;
     }
 
     /** {@link String#format} over the translated form of {@code english}. */
@@ -130,7 +134,7 @@ public final class L10n {
      * so the one form simply leaves the count unused.
      */
     public static String quantity(Context context, long count, String one, String other, Object... args) {
-        Table table = tableFor(tags(context));
+        Table table = tableFor(context);
         String category = pluralCategory(table.shown, count);
         String row = pluralRow(category, count, one, other, table.translations);
         return format(row, oneForm(category, count) ? one : other, args);
@@ -174,7 +178,7 @@ public final class L10n {
      * table reads English, by English rules.
      */
     static String pluralCategory(Context context, long count) {
-        return pluralCategory(tableFor(tags(context)).shown, count);
+        return pluralCategory(tableFor(context).shown, count);
     }
 
     /** The plural category {@code locale}'s language gives {@code count}. */
@@ -245,13 +249,38 @@ public final class L10n {
      * picked under Hushfeed language comes ahead of all of them (#431).
      */
     static List<String> tags(Context context) {
+        return tagsFor(selection(context));
+    }
+
+    /** The saved tag, or Android's immutable LocaleList (a single Locale on Android 6). */
+    private static Object selection(Context context) {
         String picked = pickedLanguage(context);
-        if (picked != null) {
-            return Collections.singletonList(picked);
+        if (picked != null) return picked;
+        try {
+            Resources resources = context == null ? null : context.getResources();
+            if (resources != null) {
+                Configuration configuration = resources.getConfiguration();
+                if (Build.VERSION.SDK_INT >= 24) {
+                    LocaleList list = configuration.getLocales();
+                    if (!list.isEmpty()) return list;
+                } else if (configuration.locale != null) {
+                    return configuration.locale;
+                }
+            }
+        } catch (RuntimeException unavailable) {
+            // A context without resources still has the default locale.
         }
+        return Locale.getDefault();
+    }
+
+    private static List<String> tagsFor(Object key) {
+        if (key instanceof String) return Collections.singletonList((String) key);
         List<String> tags = new ArrayList<>(4);
         List<String> seenLanguages = new ArrayList<>(4);
-        for (Locale locale : locales(context)) {
+        int count = Build.VERSION.SDK_INT >= 24 && key instanceof LocaleList ? ((LocaleList) key).size() : 1;
+        for (int index = 0; index < count; index++) {
+            Locale locale = Build.VERSION.SDK_INT >= 24 && key instanceof LocaleList
+                    ? ((LocaleList) key).get(index) : (Locale) key;
             String language = locale.getLanguage().toLowerCase(Locale.ROOT);
             if (language.isEmpty() || seenLanguages.contains(language)) {
                 continue;
@@ -297,17 +326,19 @@ public final class L10n {
     /**
      * The language picked under Hushfeed language, as a table tag or "en", or null to follow
      * TikTok's. A value no build offers, from a hand-edited backup, follows TikTok too. Read
-     * straight from the settings file through the context: strings are asked for before the
+     * from the settings file only during startup, since strings are asked for before the
      * settings load, and a settings class that fails to load stays broken for the whole run.
      */
     static String pickedLanguage(Context context) {
         if (context == null) {
             return null;
         }
+        StringSetting setting = languageSetting;
         String picked;
         try {
-            picked = context.getSharedPreferences(Setting.PREFERENCES_NAME, Context.MODE_PRIVATE)
-                    .getString(PICK_KEY, null);
+            picked = setting != null ? setting.savedValue()
+                    : context.getSharedPreferences(Setting.PREFERENCES_NAME, Context.MODE_PRIVATE)
+                            .getString(PICK_KEY, null);
         } catch (RuntimeException notReadable) {
             return null;
         }
@@ -319,43 +350,13 @@ public final class L10n {
         return null;
     }
 
-    /** The languages the phone is set to, or the default when there is no context to ask. */
-    private static List<Locale> locales(Context context) {
-        try {
-            Resources resources = context == null ? null : context.getResources();
-            if (resources != null) {
-                Configuration configuration = resources.getConfiguration();
-                if (Build.VERSION.SDK_INT >= 24) {
-                    LocaleList list = configuration.getLocales();
-                    List<Locale> found = new ArrayList<>(list.size());
-                    for (int index = 0; index < list.size(); index++) {
-                        found.add(list.get(index));
-                    }
-                    if (!found.isEmpty()) {
-                        return found;
-                    }
-                } else if (configuration.locale != null) {
-                    return Collections.singletonList(configuration.locale);
-                }
-            }
-        } catch (Throwable ignored) {
-            // No context yet, or none with resources: the default locale still answers.
-        }
-        return Collections.singletonList(Locale.getDefault());
-    }
-
     /**
      * The first tag with a table, remembered until the phone's languages change. English ends
      * the search: it is the text itself, so a phone that lists it ahead of German reads English,
      * as TikTok does, rather than the first language further down with a table.
      */
-    private static Table tableFor(List<String> tags) {
-        StringBuilder builder = new StringBuilder();
-        for (String tag : tags) {
-            builder.append(tag).append(',');
-        }
-        String key = builder.toString();
-
+    private static Table tableFor(Context context) {
+        Object key = selection(context);
         Table table = cached;
         if (table != null && key.equals(table.key)) {
             return table;
@@ -364,7 +365,7 @@ public final class L10n {
         Map<String, String> found = null;
         Locale shown = Locale.ENGLISH;
         String foundTag = null;
-        for (String tag : tags) {
+        for (String tag : tagsFor(key)) {
             if (tag.equals("en") || tag.startsWith("en-r")) {
                 break;
             }

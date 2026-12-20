@@ -42,6 +42,19 @@ private const val AWEME = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
 private const val VIEW = "Landroid/view/View;"
 private const val BASE_SHARE_PACKAGE = "Lcom/ss/android/ugc/aweme/share/base/model/BaseSharePackage;"
 
+/** Only the speed menu's check mark. Keep the player's per-video getter intact. */
+internal fun Method.menuSpeedComparisons(owner: String): List<Int> {
+    val code = implementation?.instructions?.toList() ?: return emptyList()
+    return code.indices.filter { i ->
+        if (i < 2 || code[i].opcode != Opcode.CMPG_FLOAT || code[i - 1].opcode != Opcode.MOVE_RESULT ||
+            code[i - 2].opcode != Opcode.INVOKE_STATIC
+        ) return@filter false
+        val getter = code[i - 2].getReference<MethodReference>() ?: return@filter false
+        getter.definingClass == owner && getter.parameterTypes == listOf(AWEME) && getter.returnType == "F" &&
+            (code[i - 1] as OneRegisterInstruction).registerA == (code[i] as ThreeRegisterInstruction).registerC
+    }
+}
+
 /**
  * The no-argument PlayerController getter the first-frame body reads the video from. The class
  * has three public no-argument Aweme getters on every declared build and the body calls one of
@@ -432,6 +445,15 @@ val playbackSpeedPatch = bytecodePatch(
 
         // Resolve the menu's lazy Float-list factory from its own constructor references.
         val menuClass = mutableClassDefBy(PlaybackSpeedMenuFingerprint.method.definingClass)
+        val (mark, compare) = menuClass.methods.flatMap { method ->
+            method.menuSpeedComparisons(selection.definingClass).map { method to it }
+        }.singleOrPatchException("Playback speed: selected speed in the menu")
+        val selected = (mark.implementationOrPatchException("Playback speed").instructions.elementAt(compare)
+            as ThreeRegisterInstruction).registerC
+        mark.addInstructionsAtControlFlowLabel(compare, """
+            invoke-static/range {v$selected .. v$selected}, $EXTENSION->menuSpeed(F)F
+            move-result v$selected
+        """)
         val factoryOwners = menuClass.methods.filter { it.name == "<init>" }.flatMap { method ->
             method.implementationOrPatchException("Playback speed").instructions
                 .mapNotNull { it.getReference<MethodReference>() }

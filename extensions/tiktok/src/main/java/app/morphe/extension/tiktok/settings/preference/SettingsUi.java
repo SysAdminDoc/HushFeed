@@ -1685,6 +1685,17 @@ public final class SettingsUi {
         button.setPaddingRelative(dp(context, 16), dp(context, 12), dp(context, 16), dp(context, 12));
     }
 
+    /** Move controls show a direction and speak the translated action together with the row. */
+    static TextView moveButton(Context context, String label, int step) {
+        boolean up = step < 0;
+        String glyph = up ? "↑" : "↓";
+        String action = L10n.t(context, up ? "Move up" : "Move down");
+        TextView button = text(context, glyph, TEXT_TITLE, textPrimary(), Typeface.NORMAL);
+        styleTextAction(button, false);
+        button.setContentDescription(L10n.f(context, "%1$s: %2$s", action, label));
+        return button;
+    }
+
     /**
      * A dialog's flat action, which is a TextView with a click listener.
      *

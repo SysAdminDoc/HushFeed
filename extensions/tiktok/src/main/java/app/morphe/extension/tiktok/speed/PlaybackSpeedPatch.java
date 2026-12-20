@@ -662,6 +662,18 @@ public final class PlaybackSpeedPatch {
         }
     }
 
+    /** The menu can open before the first progress event, when only the saved speed is known. */
+    public static float menuSpeed(float nativeSpeed) {
+        if (Float.compare(nativeSpeed, 1f) != 0 || Setting.isPaused()) return nativeSpeed;
+        try {
+            float playing = liveStartSpeed();
+            return isValidSpeed(playing) ? playing : getPlaybackSpeed();
+        } catch (RuntimeException | LinkageError error) {
+            Logger.printException(() -> "Could not read the speed for the menu", error);
+            return nativeSpeed;
+        }
+    }
+
     public static float preserveTransitionSpeed(float requestedSpeed) {
         synchronized (PlaybackSpeedPatch.class) {
             // The live bridge brought TikTok's own speed state to a dragged speed, and TikTok carries

@@ -30,6 +30,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
     public static boolean isAvailable() {
         return SettingsStatus.commentToolsEnabled
                 || SettingsStatus.commentTranslationEnabled
+                || SettingsStatus.commentLanguagesEnabled
                 || SettingsStatus.doNotAutoTranslateEnabled
                 || SettingsStatus.videoAutoTranslateEnabled
                 || SettingsStatus.translateIntoEnabled
@@ -55,6 +56,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
     @Override
     public void addPreferences(Context context) {
         boolean reading = SettingsStatus.commentTranslationEnabled
+                || SettingsStatus.commentLanguagesEnabled
                 || SettingsStatus.doNotAutoTranslateEnabled
                 || SettingsStatus.videoAutoTranslateEnabled
                 || SettingsStatus.translateIntoEnabled
@@ -76,6 +78,16 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Translate comments as they load, using TikTok's own translator.",
                     Settings.COMMENT_BATCH_TRANSLATION
             ));
+        }
+        if (SettingsStatus.commentLanguagesEnabled) {
+            addPreference(new InputTextPreference(
+                    context,
+                    "Comment translation languages",
+                    "Enter codes like am, en. Tap Translate under a comment or reply to see each language. "
+                            + "Leave blank to turn it off.",
+                    Settings.COMMENT_TRANSLATION_LANGUAGES)
+                    .withCheck(app.morphe.extension.tiktok.translation.CommentLanguages::problem)
+                    .withNameKeyboard());
         }
         if (SettingsStatus.doNotAutoTranslateEnabled) {
             addPreference(new InputTextPreference(
@@ -278,6 +290,13 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Hold a comment to share",
+                    "Open TikTok's share panel instead of the usual menu. Turn this off to use Block "
+                            + "or Show account country.",
+                    Settings.COMMENT_SHARE_PANEL
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Repost from a comment's menu",
                     "Press and hold a comment to find TikTok's Repost in its menu, on accounts "
                             + "TikTok doesn't offer it to. TikTok can still turn a repost down.",
@@ -453,6 +472,8 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Hide the number beside the heart on each comment. The heart still works.",
                     Settings.HIDE_COMMENT_LIKE_COUNT
             ));
+            addPreference(new TogglePreference(context, "Keep counts on my comments",
+                    "Show likes on your own comments and replies.", Settings.KEEP_OWN_COMMENT_LIKE_COUNT));
             addPreference(new TogglePreference(
                     context,
                     "Hide the heart on comments",

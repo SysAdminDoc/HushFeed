@@ -80,9 +80,9 @@ public class SeekbarTimeRoomTest {
         SettingsStatus.videoOverlaysEnabled = false;
         VideoOverlayHider.resolveForTests("view_rootview", 0);
         VideoOverlayHider.resolveForTests("widget_container", 0);
-        VideoOverlayHider.resolveForTests("48.2.3:e8j", 0);
+        VideoOverlayHider.resolveForTests("48.3.2:ee8", 0);
         VideoOverlayHider.resolveForTests("viewpager_container", 0);
-        VideoOverlayHider.resolveForTests("48.2.3:q47", 0);
+        VideoOverlayHider.resolveForTests("48.3.2:q7i", 0);
     }
 
     /** TikTok's pager in short: the cells stacked a page apart and scrolled to the current one. */
@@ -409,9 +409,9 @@ public class SeekbarTimeRoomTest {
      */
     @Test
     public void withSeeThroughBottomBarTheLayerTakesTheLargerLift() {
-        VideoOverlayHider.resolveForTests("48.2.3:e8j", STRIP_ID);
+        VideoOverlayHider.resolveForTests("48.3.2:ee8", STRIP_ID);
         VideoOverlayHider.resolveForTests("viewpager_container", COLUMN_ID);
-        VideoOverlayHider.resolveForTests("48.2.3:q47", TABS_ID);
+        VideoOverlayHider.resolveForTests("48.3.2:q7i", TABS_ID);
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         Settings.SEEKBAR_TIME.save(true);
         Settings.SEEKBAR_TIME_PLACEMENT.save("above");
@@ -458,9 +458,9 @@ public class SeekbarTimeRoomTest {
      */
     @Test
     public void aStripTikTokShowsAgainOnASwipeLeavesTheLayerLiftedAfterOnePass() {
-        VideoOverlayHider.resolveForTests("48.2.3:e8j", STRIP_ID);
+        VideoOverlayHider.resolveForTests("48.3.2:ee8", STRIP_ID);
         VideoOverlayHider.resolveForTests("viewpager_container", COLUMN_ID);
-        VideoOverlayHider.resolveForTests("48.2.3:q47", TABS_ID);
+        VideoOverlayHider.resolveForTests("48.3.2:q7i", TABS_ID);
         Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
         try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = controller.get();

@@ -31,11 +31,11 @@ class FeedTextFixturesTest {
     @Test
     fun `all declared hosts resolve native owners and safely size before line breaking`() {
         val expected = mapOf(
-            "48.2.3" to Triple("LX/09BG;", "LX/08Lw;", 0x7f0a2047 to 0x7f0a8875),
+            "48.3.2" to Triple("LX/08pu;", "LX/08CP;", 0x7f0a2017 to 0x7f0a8835),
         )
         // The instruction after each of the factory's two calls to the builder's font input. 47.7.3
         // had them at 86 and 276, 48.0.4 at 84 and 274, 48.1.3 at 98 and 295. 48.0.2's LJLLLL calls 08LG.LJII at 83 and 273.
-        val sizeInputIndexes = mapOf("48.2.3" to listOf(87, 285))
+        val sizeInputIndexes = mapOf("48.3.2" to listOf(87, 285))
         assertEquals(Fixtures.declaredVersions().toSet(), expected.keys)
         Fixtures.forEachDeclared { apk ->
             val version = Fixtures.versionOf(apk)

@@ -173,7 +173,7 @@ val accentColorPatch = resourcePatch(
         if (recolor) {
             // This build's accent tokens, or a refusal: a name carried over from another build is a guess.
             val tokens = accentTokens(packageMetadata.versionName)
-            val iconNames = accentIcons(packageMetadata.versionName)
+            val redIcons = accentIcons(packageMetadata.versionName)
             decode("res/values*/styles.xml")
             val files = resourceFile("res").listFiles().orEmpty()
                 .filter { it.isDirectory && it.name.startsWith("values") }
@@ -186,17 +186,16 @@ val accentColorPatch = resourcePatch(
             // Icons with the red drawn in, each recolored in memory first for the same reason. A picture
             // can't take a color the phone picks later, so with the wallpaper choice each one splits into
             // a white layer and a red one the phone tints.
-            decode(*iconNames.map { "res/drawable*/$it.png" }.toTypedArray())
+            decode(*redIcons.flatMap(::accentIconPatterns).toTypedArray())
             val drawables = resourceFile("res").listFiles().orEmpty().filter { it.isDirectory && it.name.startsWith("drawable") }
-            val pictures = iconNames.map { name ->
-                name to drawables.map { it.resolve("$name.png") }.filter { it.isFile }
-                    .ifEmpty { throw PatchException(missingAccentIconRefusal(name)) }
+            val pictures = redIcons.map { icon ->
+                icon.name to (accentIconFiles(drawables, icon) ?: throw PatchException(missingAccentIconRefusal(icon.name)))
             }
             val icons = if (wallpaper) emptyList() else pictures.flatMap { (name, files) ->
-                files.map { it to (recolorRedPalette(it.readBytes(), target) ?: throw PatchException(missingAccentIconRefusal(name))) }
+                files.map { (picture, png) -> picture to (recolorRedPalette(png, target) ?: throw PatchException(missingAccentIconRefusal(name))) }
             }
             val layers = if (!wallpaper) emptyList() else pictures.flatMap { (name, files) ->
-                files.map { Triple(name, it, splitRedPalette(it.readBytes()) ?: throw PatchException(missingAccentIconRefusal(name))) }
+                files.map { (picture, png) -> Triple(name, picture, splitRedPalette(png) ?: throw PatchException(missingAccentIconRefusal(name))) }
             }
             // The unread dots and counts fill with a color that much else shares, warnings among
             // them, so each badge's own fill takes the accent instead (#192). Read first, like the rest.
@@ -257,22 +256,23 @@ val accentColorPatch = resourcePatch(
 
 /**
  * The accent tokens per build, by the name TikTok's TUX token table gives each (the method that
- * returns an attr id per token name maps "UIShapePrimary" to attr a1g on 48.2.3): its dark palette
+ * returns an attr id per token name maps "UIShapePrimary" to attr a1h on 48.3.2): its dark palette
  * literal, then its light one. The semantic attrs point at `?attr/<dark>` in the dark themes and
- * `?attr/<light>` in the light ones. Through 48.1.3 a few themes sent UIShapePrimary and
- * UITextPrimaryDisplay to `?attr/ea`, a green of their own that stays; 48.2.3 has none. UIShapeDanger is red too and isn't listed:
- * warnings keep it. Every name moves a place or three from one build to the next.
+ * `?attr/<light>` in the light ones. A few themes send UIShapePrimary to a green of their own that
+ * stays (`?attr/ea` through 48.1.3, `?attr/em` on 48.3.2). UIShapeDanger is red too and isn't listed:
+ * warnings keep it. Every name moves a place or three from one build to the next (48.3.2 moved
+ * each of these one name on from 48.2.3's, `ahs` to `aht` and so on, at the same attr ids).
  * AccentColorPaletteTest holds each declared build's fixture to its entry here.
  */
 internal val ACCENT_TOKENS: Map<String, Map<String, Pair<String, String>>> = linkedMapOf(
-    "48.2.3" to linkedMapOf(
-        "UIShapePrimary" to ("ahs" to "ax5"),
-        "UIShapePrimary2" to ("aht" to "ax6"),
-        "UIShapePrimary3" to ("ahu" to "ax7"),
-        "UIShapePrimary4" to ("ahv" to "ax8"),
-        "UIShapePrimary5" to ("ahw" to "ax9"),
-        "UITextPrimary" to ("ajk" to "ayx"),
-        "UITextPrimaryDisplay" to ("ajl" to "ayy"),
+    "48.3.2" to linkedMapOf(
+        "UIShapePrimary" to ("aht" to "ax6"),
+        "UIShapePrimary2" to ("ahu" to "ax7"),
+        "UIShapePrimary3" to ("ahv" to "ax8"),
+        "UIShapePrimary4" to ("ahw" to "ax9"),
+        "UIShapePrimary5" to ("ahx" to "ax_"),
+        "UITextPrimary" to ("ajl" to "ayy"),
+        "UITextPrimaryDisplay" to ("ajm" to "ayz"),
     ),
 )
 
@@ -292,19 +292,52 @@ internal fun unreadAccentRefusal(versionName: String?): String {
 }
 
 /**
- * Drawables with TikTok's red drawn into their pixels, per build, which the palette rewrite can't
- * reach. On 48.2.3 `bw_` is the follow plus under each feed avatar (FeedAvatarDefaultAssem sets it
- * as an icon res, or as a TuxIcon behind a flag) and on a DM's profile card (#84). Each is a
- * palette PNG of TikTok's red, white and the blends between them, so only its palette changes.
- * AccentColorPaletteTest holds each declared build's fixture to its entry here.
+ * A drawable with TikTok's red drawn into its pixels: [name] is the drawable TikTok loads, and
+ * [pixels] the palette PNG drawable whose file in the same folder holds those pixels, the drawable
+ * itself unless TikTok ships it in a format only an image library could recolor.
  */
-internal val ACCENT_ICONS: Map<String, List<String>> = linkedMapOf(
-    "48.2.3" to listOf("bw_"),
+internal class AccentIcon(val name: String, val pixels: String = name)
+
+/**
+ * Drawables with TikTok's red drawn into their pixels, per build, which the palette rewrite can't
+ * reach. On 48.3.2 `bwg` is the follow plus under each feed avatar (FeedAvatarDefaultAssem sets it
+ * as an icon res, or as a TuxIcon behind a flag) and on a DM's profile card (#84). The recolor
+ * changes only a palette PNG's palette (TikTok's red, white and the blends between them). 48.3.2
+ * ships `bwg` as a lossless WebP instead (48.2.3's `bw_` was a palette PNG), so its pixels come
+ * from `eho`, a palette PNG beside it with the very same pixels (48.2.3's `bw_` file byte for
+ * byte), and the recolored PNG goes into `bwg`'s file. Android reads a picture by its bytes, not
+ * its file name. AccentColorPaletteTest holds each declared build's fixture to its entry here.
+ */
+internal val ACCENT_ICONS: Map<String, List<AccentIcon>> = linkedMapOf(
+    "48.3.2" to listOf(AccentIcon("bwg", pixels = "eho")),
 )
 
 /** The drawables to recolor on this build, or a refusal. */
-internal fun accentIcons(versionName: String?): List<String> =
+internal fun accentIcons(versionName: String?): List<AccentIcon> =
     versionName?.let { ACCENT_ICONS[it] } ?: throw PatchException(unreadAccentRefusal(versionName))
+
+/** The picture file types an [AccentIcon] can have, PNG first. */
+private val ACCENT_ICON_TYPES = listOf("png", "webp")
+
+/** The decode patterns that bring an [AccentIcon]'s files and its pixels' files out. */
+internal fun accentIconPatterns(icon: AccentIcon): List<String> =
+    (ACCENT_ICON_TYPES.map { "res/drawable*/${icon.name}.$it" } + "res/drawable*/${icon.pixels}.png").distinct()
+
+/**
+ * Each picture file of [icon] in [folders], with the palette PNG its recolor starts from: the file
+ * itself, or [AccentIcon.pixels]'s PNG in the same folder. Null when no folder holds the icon, or
+ * one that does holds no such PNG.
+ */
+internal fun accentIconFiles(folders: List<File>, icon: AccentIcon): List<Pair<File, ByteArray>>? {
+    val pictures = folders.mapNotNull { folder ->
+        ACCENT_ICON_TYPES.map { folder.resolve("${icon.name}.$it") }.firstOrNull { it.isFile }
+    }
+    if (pictures.isEmpty()) return null
+    return pictures.map { picture ->
+        val png = picture.resolveSibling("${icon.pixels}.png").takeIf { it.isFile } ?: return null
+        picture to png.readBytes()
+    }
+}
 
 internal fun missingAccentIconRefusal(name: String): String =
     "Accent color: this TikTok has no red follow plus picture where the patch looked ($name), so its " +
@@ -313,14 +346,14 @@ internal fun missingAccentIconRefusal(name: String): String =
 /**
  * The unread badges per build: shape drawables filled with TikTok's red through a color that many
  * other views use, warnings among them, so the palette rewrite can't reach them and the color itself
- * can't change. On 48.2.3 `bxu` is the count pill the bottom bar puts on the Inbox tab (the tab
- * logic builds it in code and loads it through PreDrawableInflate) and `bz0` is the plain dot on a
+ * can't change. On 48.3.2 `by1` is the count pill the bottom bar puts on the Inbox tab (the tab
+ * logic builds it in code and loads it through PreDrawableInflate) and `bz7` is the plain dot on a
  * tab or beside a list row. The LIVE bubble over the Inbox tab reads UIShapePrimary, so without
  * these it took the accent while the count under it stayed red (#192). AccentColorPaletteTest holds
  * each declared build's fixture to its entry here.
  */
 internal val ACCENT_BADGES: Map<String, List<String>> = linkedMapOf(
-    "48.2.3" to listOf("bxu", "bz0"),
+    "48.3.2" to listOf("by1", "bz7"),
 )
 
 /** The badge drawables to recolor on this build, or a refusal. */

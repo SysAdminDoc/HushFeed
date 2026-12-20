@@ -156,7 +156,27 @@ internal fun MutableMethod.notifyPanelBound() {
     }
 }
 
+/** Each action layout creates its own LinearLayoutManager after finding the row. */
+internal fun MutableMethod.bindActionOrientation() {
+    val code = implementation!!.instructions.toList()
+    val orientations = code.withIndex().filter { (_, instruction) ->
+        instruction.opcode == Opcode.INVOKE_DIRECT &&
+            instruction.getReference<MethodReference>()?.toString() ==
+                "Landroidx/recyclerview/widget/LinearLayoutManager;-><init>(Landroid/content/Context;IZ)V"
+    }
+    val self = (code.first() as com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction).registerA
+    check(code.first().opcode == Opcode.MOVE_OBJECT_FROM16 && self == 4 && orientations.size == 2) {
+        "Share actions: expected both layout managers on the native action bar"
+    }
+    orientations.asReversed().forEach { (index, instruction) ->
+        val axis = (instruction as FiveRegisterInstruction).registerE
+        addInstruction(index + 1, "invoke-static {v$self, v$axis}, $TOOLS->actionOrientation(Landroid/view/View;I)V")
+    }
+}
+
 internal fun hookSharePanel() {
     val method = resolveSharePanel(classDefByStrings(PANEL_MARKER))
-    mutableClassDefBy(method.definingClass).findMutableMethodOf(method).notifyPanelBound()
+    val panel = mutableClassDefBy(method.definingClass).findMutableMethodOf(method)
+    panel.notifyPanelBound()
+    panel.bindActionOrientation()
 }

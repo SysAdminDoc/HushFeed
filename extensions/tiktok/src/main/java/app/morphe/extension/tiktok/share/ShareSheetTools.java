@@ -73,6 +73,61 @@ public final class ShareSheetTools {
     /** Original layout width of each cell this class has shrunk, so it can be restored. */
     private static final WeakHashMap<View, Integer> ORIGINAL_WIDTHS = new WeakHashMap<>();
 
+    private static final WeakHashMap<View, Integer> ACTION_COUNTS = new WeakHashMap<>();
+    private static final WeakHashMap<View, Integer> ACTION_WIDTHS = new WeakHashMap<>();
+
+    /** Bind the choice to the actual bar. Another sheet can open before this one finishes drawing. */
+    public static void actionBar(Object pkg, View bar) {
+        try {
+            int count = ShareModelFilter.visibleActions(pkg);
+            if (count == 0) ACTION_COUNTS.remove(bar);
+            else ACTION_COUNTS.put(bar, count);
+        } catch (RuntimeException | LinkageError error) {
+            ACTION_COUNTS.remove(bar);
+            Logger.printException(() -> "Could not size the action row", error);
+        }
+    }
+
+    private static final WeakHashMap<View, Boolean> VERTICAL_BARS = new WeakHashMap<>();
+
+    /** Even an unscrollable list can be vertical. Use TikTok's layout manager axis. */
+    public static void actionOrientation(View bar, int orientation) {
+        if (orientation == 1) VERTICAL_BARS.put(bar, Boolean.TRUE);
+        else VERTICAL_BARS.remove(bar);
+    }
+
+    static void sizeActions(View actions) {
+        if (ACTION_COUNTS.isEmpty() && ACTION_WIDTHS.isEmpty()) return;
+        if (!(actions instanceof ViewGroup row) || row.getWidth() <= 0) return;
+        Integer count = null;
+        for (View at = row; at != null && count == null; ) {
+            if (VERTICAL_BARS.containsKey(at)) break;
+            count = ACTION_COUNTS.get(at);
+            at = at.getParent() instanceof View ? (View) at.getParent() : null;
+        }
+        int width = row.getWidth() - row.getPaddingLeft() - row.getPaddingRight();
+        for (int i = 0; i < row.getChildCount(); i++) {
+            View cell = row.getChildAt(i);
+            if (cell.getVisibility() != View.VISIBLE) continue;
+            ViewGroup.LayoutParams params = cell.getLayoutParams();
+            if (params == null) continue;
+            int target;
+            if (count == null || width <= 0) {
+                Integer original = ACTION_WIDTHS.remove(cell);
+                if (original == null) continue;
+                target = original;
+            } else {
+                if (!ACTION_WIDTHS.containsKey(cell)) ACTION_WIDTHS.put(cell, params.width);
+                int margins = params instanceof ViewGroup.MarginLayoutParams m ? m.leftMargin + m.rightMargin : 0;
+                target = Math.max(1, width / count - margins);
+            }
+            if (params.width != target) {
+                params.width = target;
+                cell.setLayoutParams(params);
+            }
+        }
+    }
+
     /** Children of the Send to frame hidden here because the frame also holds a row that stays. */
     private static final WeakHashMap<View, Boolean> HIDDEN_SECTION_CHILDREN = new WeakHashMap<>();
 
@@ -248,6 +303,7 @@ public final class ShareSheetTools {
         if (!hideContacts) hideByLabel("contacts", contacts, hidden);
         hideByLabel("channels", channels, hidden);
         hideByLabel("actions", actions, hidden);
+        sizeActions(actions);
     }
 
     /**
@@ -404,14 +460,15 @@ public final class ShareSheetTools {
         Integer original = ORIGINAL_WIDTHS.get(cell);
         if (hidden) {
             if (original == null) {
-                ORIGINAL_WIDTHS.put(cell, params.width);
+                Integer nativeWidth = ACTION_WIDTHS.get(cell);
+                ORIGINAL_WIDTHS.put(cell, nativeWidth != null ? nativeWidth : params.width);
             }
             if (cell.getVisibility() != View.GONE || params.width != 0) {
                 cell.setVisibility(View.GONE);
                 params.width = 0;
                 cell.setLayoutParams(params);
             }
-        } else if (original != null) {
+        } else if (original != null && (cell.getVisibility() != View.VISIBLE || !ACTION_WIDTHS.containsKey(cell))) {
             if (cell.getVisibility() != View.VISIBLE || params.width != original) {
                 cell.setVisibility(View.VISIBLE);
                 params.width = original;

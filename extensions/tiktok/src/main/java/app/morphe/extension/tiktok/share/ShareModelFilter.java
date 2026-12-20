@@ -6,6 +6,10 @@
  */
 package app.morphe.extension.tiktok.share;
 
+import android.content.Context;
+import android.os.Bundle;
+import android.util.DisplayMetrics;
+
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
@@ -15,7 +19,10 @@ import app.morphe.extension.tiktok.feedfilter.PromoteOffers;
 import app.morphe.extension.tiktok.settings.Settings;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -51,6 +58,70 @@ public final class ShareModelFilter {
     private static volatile boolean ownPost;
 
     private ShareModelFilter() {}
+
+    /** Only post packages have these two layouts. A comment also uses ShareSurface.VIDEO. */
+    private static Boolean longPress(Object pkg) {
+        if (!ShareSurface.isPost(Reflect.string(pkg, "getItemType", "itemType"))) return null;
+        Object extras = Reflect.readField(pkg, "extras");
+        return extras instanceof Bundle && "long_press".equals(((Bundle) extras).getString("panel_source"));
+    }
+
+    /** Runs at the adapter, after TikTok sorts the list and Hushfeed adds its own actions. */
+    public static List<?> menuActions(Object pkg, List<?> items) {
+        if (items == null || items.isEmpty()) return items;
+        try {
+            Boolean press = longPress(pkg);
+            if (press == null) return items;
+            String value = (press ? Settings.LONG_PRESS_ACTION_LAYOUT : Settings.SHARE_ACTION_LAYOUT).get();
+            if (value.isEmpty()) return items;
+            Map<String, Integer> order = new HashMap<>();
+            Set<String> hidden = new HashSet<>();
+            for (String line : value.split("\n")) {
+                if (line.length() < 2) continue;
+                String key = line.substring(1);
+                if (line.startsWith("!")) hidden.add(key);
+                else if (line.startsWith("+") && !order.containsKey(key)) order.put(key, order.size());
+            }
+            List<Object> kept = new ArrayList<>();
+            Map<Object, Integer> ranks = new java.util.IdentityHashMap<>();
+            for (Object action : items) {
+                String key = ShareActionCatalog.keyOf(action);
+                if (hidden.contains(key)) continue;
+                kept.add(action);
+                ranks.put(action, order.containsKey(key) ? order.get(key) : order.size());
+            }
+            // Stable for duplicates and for actions the user hasn't seen yet.
+            Collections.sort(kept, (a, b) -> Integer.compare(ranks.get(a), ranks.get(b)));
+            return kept;
+        } catch (RuntimeException | LinkageError error) {
+            Logger.printException(() -> "Could not arrange the post actions", error);
+            return items;
+        }
+    }
+
+    /** Zero keeps the native size. Horizontal rows fit their cells to the available width. */
+    public static int visibleActions(Object pkg) {
+        Boolean press = longPress(pkg);
+        if (press == null || (press ? Settings.LONG_PRESS_FULL_HEIGHT : Settings.SHARE_FULL_HEIGHT).get()) return 0;
+        return (press ? Settings.LONG_PRESS_VISIBLE_ACTIONS : Settings.SHARE_VISIBLE_ACTIONS).get();
+    }
+
+    public static float initialRatio(Object pkg, Context context) {
+        try {
+            Boolean press = longPress(pkg);
+            if (press == null) return 0f;
+            if ((press ? Settings.LONG_PRESS_FULL_HEIGHT : Settings.SHARE_FULL_HEIGHT).get()) return 1f;
+            int count = Settings.LONG_PRESS_VISIBLE_ACTIONS.get();
+            if (!press || count == 0 || context == null) return 0f;
+            DisplayMetrics screen = context.getResources().getDisplayMetrics();
+            if (screen.heightPixels <= 0) return 0f;
+            // The long-press header includes the Share row and the drag handle.
+            return Math.min(1f, (124 + 52 * count) * screen.density / screen.heightPixels);
+        } catch (RuntimeException | LinkageError error) {
+            Logger.printException(() -> "Could not size the post menu", error);
+            return 0f;
+        }
+    }
 
     /** Called with the {@code BaseSharePackage} the share model is being built from. */
     public static void surface(Object sharePackage) {

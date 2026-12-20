@@ -270,6 +270,7 @@ Account facts on profiles,Account facts on profiles
 Account region,Account region
 Accounts in a list export,Accounts in a list export
 Accounts to unfollow: %1$d. Starting in %2$d,Accounts to unfollow: %1$d. Starting in %2$d
+Actions on Share,Actions on Share
 Activity,Activity
 Activity center,Activity center
 Activity center (PIA),Activity center (PIA)
@@ -553,6 +554,7 @@ Capture the feed,Capture the feed
 "Capturing. Find the problem, then come back to stop.","Capturing. Find the problem, then come back to stop."
 Changes in Hushfeed %1$s,Changes in Hushfeed %1$s
 Changes to %1$s at %2$s,Changes to %1$s at %2$s
+Check actions to hide them. Use the arrows to change their order.,Check actions to hide them. Use the arrows to change their order.
 Check for Hushfeed updates,Check for Hushfeed updates
 Check for already-saved videos,Check for already-saved videos
 Check for updates,Check for updates
@@ -567,6 +569,7 @@ Choose a backup file. Your current settings are kept for Undo.,Choose a backup f
 "Choose a preset file. It's added to your presets, and you see what it changes before anything does.","Choose a preset file. It's added to your presets, and you see what it changes before anything does."
 Choose a subfolder under %1$s.,Choose a subfolder under %1$s.
 Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.,Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.
+Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.,Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.
 Choose the file again after this run to save the other %1$s,Choose the file again after this run to save the other %1$s
 Choose what reaches your feed,Choose what reaches your feed
 Choose which bottom tabs stay visible.,Choose which bottom tabs stay visible.
@@ -1725,6 +1728,8 @@ Long-press Profile for Activity center,Long-press Profile for Activity center
 Long-press Profile for Watch history,Long-press Profile for Watch history
 Long-press Profile to switch accounts,Long-press Profile to switch accounts
 "Long-press a bio to copy it. A profile's share sheet gets buttons that copy its username and user ID, and a video's share sheet one that copies the video ID. On a LIVE profile card, long-press the name, username or bio to copy it, or tap the copy mark by the username.","Long-press a bio to copy it. A profile's share sheet gets buttons that copy its username and user ID, and a video's share sheet one that copies the video ID. On a LIVE profile card, long-press the name, username or bio to copy it, or tap the copy mark by the username."
+Long-press actions in view,Long-press actions in view
+Long-press menu actions,Long-press menu actions
 Long-press menu on every post,Long-press menu on every post
 Longest first,Longest first
 Look,Look
@@ -2018,6 +2023,7 @@ Only videos posted before %1$s,Only videos posted before %1$s
 Only videos that fill the screen go under the bars,Only videos that fill the screen go under the bars
 Open,Open
 Open Hushfeed settings,Open Hushfeed settings
+Open Share at full height,Open Share at full height
 Open TikTok on,Open TikTok on
 Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.
 "Open a share sheet once, then return here to choose its actions.","Open a share sheet once, then return here to choose its actions."
@@ -2038,6 +2044,7 @@ Open the feed anyway,Open the feed anyway
 "Open the feed anyway, the last time today","Open the feed anyway, the last time today"
 Open the feed once so Hushfeed can see which bottom tabs TikTok loaded.,Open the feed once so Hushfeed can see which bottom tabs TikTok loaded.
 Open the feed once so Hushfeed can see which tabs TikTok loaded.,Open the feed once so Hushfeed can see which tabs TikTok loaded.
+Open the long-press menu at full height,Open the long-press menu at full height
 Open the profile again and try once more,Open the profile again and try once more
 Open the search page,Open the search page
 Open the story again and try once more,Open the story again and try once more
@@ -2668,6 +2675,7 @@ Shadow under the country and date,Shadow under the country and date
 Shake to report,Shake to report
 Share,Share
 Share a comment or send it in a chat even when TikTok says it can't be shared.,Share a comment or send it in a chat even when TikTok says it can't be shared.
+Share actions in view,Share actions in view
 Share any comment,Share any comment
 Share in a LIVE's small window,Share in a LIVE's small window
 Share profile,Share profile

@@ -15668,6 +15668,42 @@
     "row": "Hide video actions"
    },
    {
+    "key": "share_action_layout",
+    "default": "",
+    "type": "string",
+    "row": "Actions on Share"
+   },
+   {
+    "key": "long_press_action_layout",
+    "default": "",
+    "type": "string",
+    "row": "Long-press menu actions"
+   },
+   {
+    "key": "share_full_height",
+    "default": false,
+    "type": "bool",
+    "row": "Open Share at full height"
+   },
+   {
+    "key": "long_press_full_height",
+    "default": false,
+    "type": "bool",
+    "row": "Open the long-press menu at full height"
+   },
+   {
+    "key": "share_visible_actions",
+    "default": 0,
+    "type": "int",
+    "row": "Share actions in view"
+   },
+   {
+    "key": "long_press_visible_actions",
+    "default": 0,
+    "type": "int",
+    "row": "Long-press actions in view"
+   },
+   {
     "key": "share_added_apps",
     "default": "",
     "type": "string",

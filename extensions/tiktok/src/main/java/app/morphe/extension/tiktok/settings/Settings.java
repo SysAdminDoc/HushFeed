@@ -827,6 +827,14 @@ public class Settings extends BaseSettings {
     /** TikTok's Not interested action (key dislike) leaves the share sheet's actions row (#580). */
     public static final BooleanSetting HIDE_SHARE_NOT_INTERESTED = new BooleanSetting("hide_share_not_interested", FALSE);
     public static final BooleanSetting SHARE_BLOCK_AUTHOR = new BooleanSetting("share_block_author", FALSE);
+    public static final StringSetting SHARE_ACTION_LAYOUT = new StringSetting("share_action_layout", "");
+    public static final StringSetting LONG_PRESS_ACTION_LAYOUT = new StringSetting("long_press_action_layout", "");
+    public static final BooleanSetting SHARE_FULL_HEIGHT = new BooleanSetting("share_full_height", FALSE);
+    public static final BooleanSetting LONG_PRESS_FULL_HEIGHT = new BooleanSetting("long_press_full_height", FALSE);
+    public static final IntegerSetting SHARE_VISIBLE_ACTIONS =
+            new IntegerSetting("share_visible_actions", 0).withRange(0, 12);
+    public static final IntegerSetting LONG_PRESS_VISIBLE_ACTIONS =
+            new IntegerSetting("long_press_visible_actions", 0).withRange(0, 12);
     public static final BooleanSetting REMOVE_ADS = new BooleanSetting("remove_ads", TRUE, true);
     public static final BooleanSetting HIDE_LIVE = new BooleanSetting("hide_live", FALSE, true);
     public static final BooleanSetting HIDE_SHOP = new BooleanSetting("hide_shop", FALSE, true);

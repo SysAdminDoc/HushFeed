@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* In Share sheet settings, rearrange or hide actions separately for Share and the long-press menu. Set an opening size for each or open it at full height.
 * Hide Join this hashtag separately from Jam Sound and Use sound. The sound page switch now handles buttons without an accessibility label.
 * Turn on Keep music playing alongside TikTok under Playback to hear your music even while a video has sound.
 * The speed menu shows your saved playback speed after a swipe or restart.

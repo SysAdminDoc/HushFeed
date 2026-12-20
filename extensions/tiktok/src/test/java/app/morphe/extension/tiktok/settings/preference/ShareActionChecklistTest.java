@@ -37,6 +37,84 @@ public class ShareActionChecklistTest {
         Settings.SHARE_HIDDEN_ITEMS_LIVE.save(Settings.SHARE_HIDDEN_ITEMS_FOLLOW_VIDEO);
     }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    @org.robolectric.annotation.GraphicsMode(org.robolectric.annotation.GraphicsMode.Mode.NATIVE)
+    public void menuActionsCanMoveAndHideWithoutAffectingOtherSheets() throws Exception {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            Settings.SHARE_ACTION_CATALOG.save("report\tReport\tv\nsave\tSave video\tv\ncopy\tCopy link\tv");
+            ShareActionChecklistPreference preference = new ShareActionChecklistPreference(activity, true);
+            View view = preference.onCreateDialogView();
+            View up = view.findViewWithTag("share_move_save_up");
+            assertNotNull(up);
+            up.performClick();
+            findCheckBox(view, "share_action_copy").performClick();
+            preference.onDialogClosed(true);
+            assertEquals("+save\n+report\n!copy", Settings.LONG_PRESS_ACTION_LAYOUT.get());
+            assertEquals("", Settings.SHARE_ACTION_LAYOUT.get());
+            assertEquals("", Settings.SHARE_HIDDEN_ITEMS.get());
+            View next = preference.onCreateDialogView();
+            assertFalse(next.findViewWithTag("share_move_save_up").isEnabled());
+            assertTrue(findCheckBox(next, "share_action_copy").isChecked());
+            app.morphe.extension.tiktok.UiCapture.save(next, "longpress-menu.png", 360, 628);
+            View other = new ShareActionChecklistPreference(activity, false).onCreateDialogView();
+            assertFalse(findCheckBox(other, "share_action_copy").isChecked());
+            app.morphe.extension.tiktok.UiCapture.save(other, "share-menu.png", 360, 628);
+        } finally {
+            Settings.LONG_PRESS_ACTION_LAYOUT.resetToDefault();
+            Settings.SHARE_ACTION_LAYOUT.resetToDefault();
+        }
+    }
+
+    @Test public void hidingEveryActionKeepsTheirOrderForLater() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            Settings.SHARE_ACTION_CATALOG.save("report\tReport\tv\nsave\tSave video\tv");
+            var preference = new ShareActionChecklistPreference(activity, false);
+            View view = preference.onCreateDialogView();
+            view.findViewWithTag("share_move_save_up").performClick();
+            findCheckBox(view, "share_action_save").performClick();
+            findCheckBox(view, "share_action_report").performClick();
+            preference.onDialogClosed(true);
+            View next = preference.onCreateDialogView();
+            assertFalse(next.findViewWithTag("share_move_save_up").isEnabled());
+            assertTrue(findCheckBox(next, "share_action_report").isChecked());
+        } finally {
+            Settings.SHARE_ACTION_LAYOUT.resetToDefault();
+        }
+    }
+
+    @Test public void resettingThenRotatingDoesNotRestoreTheOldOrder() {
+        try (var owner = Robolectric.buildActivity(
+                app.morphe.extension.tiktok.settings.SettingsPagesTest.PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            Settings.SHARE_ACTION_CATALOG.save("report\tReport\tv\nsave\tSave video\tv");
+            Settings.SHARE_ACTION_LAYOUT.save("+save\n!report");
+            var fragment = new ActionRowChevronTest.HostFragment();
+            activity.getFragmentManager().beginTransaction().replace(android.R.id.content, fragment).commit();
+            activity.getFragmentManager().executePendingTransactions();
+            var screen = fragment.getPreferenceManager().createPreferenceScreen(activity);
+            fragment.setPreferenceScreen(screen);
+            var row = new ShareActionChecklistPreference(activity, false);
+            screen.addPreference(row);
+            row.showDialog(null);
+            var dialog = (android.app.AlertDialog) row.getDialog();
+            dialog.getButton(android.app.AlertDialog.BUTTON_NEUTRAL).performClick();
+            android.os.Parcelable draft = row.onSaveInstanceState();
+            dialog.dismiss();
+            row.onRestoreInstanceState(draft);
+            View body = row.getDialog().getWindow().getDecorView();
+            assertFalse(body.findViewWithTag("share_move_report_up").isEnabled());
+            assertFalse(findCheckBox(body, "share_action_report").isChecked());
+            row.getDialog().dismiss();
+        } finally {
+            Settings.SHARE_ACTION_LAYOUT.resetToDefault();
+        }
+    }
+
     @Test public void theProfileChecklistStartsFromTheVideoListAndSavesItsOwn() {
         try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
             Activity activity = owner.get();

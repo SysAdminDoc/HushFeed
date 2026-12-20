@@ -12731,6 +12731,60 @@
           "values": null
         },
         {
+          "key": "share_action_layout",
+          "title": "Default: share action layout",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "long_press_action_layout",
+          "title": "Default: long press action layout",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "share_full_height",
+          "title": "Default: share full height",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "long_press_full_height",
+          "title": "Default: long press full height",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "share_visible_actions",
+          "title": "Default: share visible actions",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
+          "key": "long_press_visible_actions",
+          "title": "Default: long press visible actions",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
           "key": "hide_share_not_interested",
           "title": "Default: hide share not interested",
           "description": null,

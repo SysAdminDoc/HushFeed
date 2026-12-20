@@ -56,7 +56,8 @@ final class UnfollowPicker {
         int side = SettingsUi.dp(context, 22);
         List<String> summary = AccountCleanup.checkSummary(context, found, false);
         if (!summary.isEmpty()) {
-            TextView totals = SettingsUi.text(context, TextUtils.join("\n", summary), SettingsUi.TEXT_BODY_SMALL,
+            String counts = TextUtils.join("\n", summary);
+            TextView totals = SettingsUi.text(context, counts, SettingsUi.TEXT_BODY_SMALL,
                     SettingsUi.textSecondary(), Typeface.NORMAL);
             totals.setTag("hushfeed_unfollow_summary");
             totals.setPadding(side, 0, side, SettingsUi.dp(context, 8));

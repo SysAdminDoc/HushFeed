@@ -4409,7 +4409,9 @@ Saved sticker	สติกเกอร์ที่บันทึกไว้
 Choose a saved sticker for your streaks.	เลือกสติกเกอร์ที่บันทึกไว้สำหรับสตรีก
 Your sticker replaces the message while sparks are off.	สติกเกอร์จะแทนที่ข้อความเมื่อปิดประกายไฟ
 Use message instead	ใช้ข้อความแทน
-Open your Inbox first to load your chats.	เปิดกล่องข้อความก่อนเพื่อโหลดแชท
+Open your Inbox first	เปิดกล่องข้อความก่อน
+Couldn't load the list. Try again.	โหลดรายการไม่ได้ ลองอีกครั้ง
+Sticker %1$d	สติกเกอร์ %1$d
 Chat is off while you watch unseen.	แชทจะปิดอยู่ขณะที่คุณดูแบบไม่แสดงตัว
 Following: %1$d reported, %2$d scanned.	กำลังติดตาม: แสดง %1$d ตรวจสอบแล้ว %2$d
 Following scanned: %1$d	บัญชีที่ติดตามและตรวจสอบแล้ว: %1$d

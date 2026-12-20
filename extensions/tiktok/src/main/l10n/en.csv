@@ -712,6 +712,7 @@ Couldn't get the country. Try again.,Couldn't get the country. Try again.
 Couldn't import watch history. Your saved history is unchanged.,Couldn't import watch history. Your saved history is unchanged.
 Couldn't list your apps. Tap here to try again.,Couldn't list your apps. Tap here to try again.
 Couldn't load the episodes. Try again.,Couldn't load the episodes. Try again.
+Couldn't load the list. Try again.,Couldn't load the list. Try again.
 Couldn't load your comments. Try again.,Couldn't load your comments. Try again.
 Couldn't make the sticker. Try again.,Couldn't make the sticker. Try again.
 Couldn't make the video. Try again.,Couldn't make the video. Try again.
@@ -2105,7 +2106,7 @@ Open the long-press menu at full height,Open the long-press menu at full height
 Open the profile again and try once more,Open the profile again and try once more
 Open the search page,Open the search page
 Open the story again and try once more,Open the story again and try once more
-Open your Inbox first to load your chats.,Open your Inbox first to load your chats.
+Open your Inbox first,Open your Inbox first
 "Open your profile once, then return here to choose its shortcuts.","Open your profile once, then return here to choose its shortcuts."
 Opening TikTok or your messages no longer pauses music from another app. TikTok takes the sound while a video plays and gives it back when you leave the video.,Opening TikTok or your messages no longer pauses music from another app. TikTok takes the sound while a video plays and gives it back when you leave the video.
 "Opens Android's share sheet with the file as soon as a video is saved, video stories included, so you can send it straight to WhatsApp, Telegram or any other app. Picked videos saved together get the usual notice.","Opens Android's share sheet with the file as soon as a video is saved, video stories included, so you can send it straight to WhatsApp, Telegram or any other app. Picked videos saved together get the usual notice."
@@ -2990,6 +2991,7 @@ Startup message,Startup message
 Stay on the video in full screen,Stay on the video in full screen
 Staying on a video,Staying on a video
 Sticker,Sticker
+Sticker %1$d,Sticker %1$d
 Sticker added to Saved,Sticker added to Saved
 Sticker blocked,Sticker blocked
 Sticker destination,Sticker destination

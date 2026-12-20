@@ -4693,7 +4693,9 @@ Saved sticker	ملصق محفوظ
 Choose a saved sticker for your streaks.	اختر ملصقًا محفوظًا لسلاسل المحادثات.
 Your sticker replaces the message while sparks are off.	يحل الملصق محل الرسالة عند إيقاف الشرارات.
 Use message instead	استخدام الرسالة بدلًا منه
-Open your Inbox first to load your chats.	افتح صندوق الوارد أولًا لتحميل محادثاتك.
+Open your Inbox first	افتح صندوق الوارد أولًا
+Couldn't load the list. Try again.	تعذر تحميل القائمة. حاول مرة أخرى.
+Sticker %1$d	الملصق %1$d
 Chat is off while you watch unseen.	الدردشة غير متاحة أثناء المشاهدة دون أن يراك أحد.
 Following: %1$d reported, %2$d scanned.	تتابع %1$d حسب العدد المعروض. فُحص %2$d.
 Following scanned: %1$d	الحسابات التي تتابعها وفُحصت: %1$d

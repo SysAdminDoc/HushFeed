@@ -3831,7 +3831,9 @@ Saved sticker,Stiker tersimpan
 Choose a saved sticker for your streaks.,Pilih stiker tersimpan untuk streak kamu.
 Your sticker replaces the message while sparks are off.,Stiker menggantikan pesan saat percikan dinonaktifkan.
 Use message instead,Gunakan pesan saja
-Open your Inbox first to load your chats.,Buka Kotak Masuk dulu untuk memuat obrolan.
+Open your Inbox first,Buka Kotak Masuk dulu
+Couldn't load the list. Try again.,Daftar gagal dimuat. Coba lagi.
+Sticker %1$d,Stiker %1$d
 Chat is off while you watch unseen.,Obrolan dinonaktifkan saat kamu menonton tanpa terlihat.
 "Following: %1$d reported, %2$d scanned.","Mengikuti: %1$d ditampilkan, %2$d diperiksa."
 Following scanned: %1$d,Akun yang kamu ikuti dan sudah diperiksa: %1$d

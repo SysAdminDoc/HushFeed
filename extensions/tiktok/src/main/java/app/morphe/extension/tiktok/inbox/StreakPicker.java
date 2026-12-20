@@ -147,7 +147,7 @@ public final class StreakPicker extends Preference implements ImmediateAction {
     private void unavailable(AlertDialog dialog) {
         if (!dialog.isShowing()) return;
         dialog.dismiss();
-        Utils.showToastShort(L10n.t(getContext(), "Try again, or go back to TikTok."));
+        Utils.showToastShort(L10n.t(getContext(), "Couldn't load the list. Try again."));
     }
 
     private void chooseFriends(String account, AlertDialog dialog, LinearLayout body,
@@ -155,7 +155,7 @@ public final class StreakPicker extends Preference implements ImmediateAction {
         Context context = getContext();
         if (contacts.isEmpty()) {
             dialog.dismiss();
-            Utils.showToastShort(L10n.t(context, "Open your Inbox first to load your chats."));
+            Utils.showToastShort(L10n.t(context, "Open your Inbox first"));
             return;
         }
         String before = Settings.AUTO_STREAK_RECIPIENT.get();
@@ -243,7 +243,7 @@ public final class StreakPicker extends Preference implements ImmediateAction {
                 ImageView image = recycled instanceof ImageView ? (ImageView) recycled : new ImageView(getContext());
                 SavedStickerSaves.Item item = saved.get(index);
                 image.setTag(item);
-                image.setContentDescription(getTitle() + " " + (index + 1));
+                image.setContentDescription(L10n.f(getContext(), "Sticker %1$d", index + 1));
                 Bitmap cached = images.get(item.key);
                 if (cached == null) image.setImageDrawable(null);
                 else image.setImageBitmap(cached);

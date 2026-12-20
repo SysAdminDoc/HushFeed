@@ -473,6 +473,7 @@ Bigger progress bar handle,Bigger progress bar handle
 Bio copied,Bio copied
 Black,Black
 Black background,Black background
+Black landscape menu,Black landscape menu
 Black on white,Black on white
 Block clipboard reads,Block clipboard reads
 Block contact list access,Block contact list access
@@ -569,6 +570,7 @@ Checking who you follow: %1$d of %2$d,Checking who you follow: %1$d of %2$d
 Checking your followers: %1$d,Checking your followers: %1$d
 Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.,Choose %1$d to %2$d videos. Values outside this range use the nearest valid limit. Restart TikTok to apply this.
 Choose a backup file. Your current settings are kept for Undo.,Choose a backup file. Your current settings are kept for Undo.
+Choose a collection in landscape,Choose a collection in landscape
 "Choose a preset file. It's added to your presets, and you see what it changes before anything does.","Choose a preset file. It's added to your presets, and you see what it changes before anything does."
 Choose a subfolder under %1$s.,Choose a subfolder under %1$s.
 Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.,Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.
@@ -591,6 +593,7 @@ Clear all suggested accounts,Clear all suggested accounts
 Clear diagnostic data,Clear diagnostic data
 Clear display,Clear display
 Clear display delay,Clear display delay
+Clear display in landscape,Clear display in landscape
 Clear display isn't available for this video,Clear display isn't available for this video
 "Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing.","Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing."
 Clear kept messages,Clear kept messages
@@ -947,6 +950,7 @@ Every line is hidden. Clear some boxes under Hide lines in Account facts in Hush
 Everyone you follow follows you back,Everyone you follow follows you back
 Everything,Everything
 Excluded accounts,Excluded accounts
+Exit clear display,Exit clear display
 Exit with one Back,Exit with one Back
 Expand activity list,Expand activity list
 Expanded,Expanded
@@ -1083,6 +1087,7 @@ Full link copied,Full link copied
 Full long-press menu in search results,Full long-press menu in search results
 Full long-press menu on a creator's videos,Full long-press menu on a creator's videos
 Full report saved to %1$s,Full report saved to %1$s
+Full screen button on vertical videos,Full screen button on vertical videos
 "Full screen opens with just your video on most pages, so there's nothing to swipe to. This brings the videos after it along.","Full screen opens with just your video on most pages, so there's nothing to swipe to. This brings the videos after it along."
 Full tick,Full tick
 Full-width progress bar,Full-width progress bar
@@ -1104,6 +1109,7 @@ Gifter points for the next level,Gifter points for the next level
 Gifter points in total,Gifter points in total
 "Give each commenter's name a color of its own, the same one every time you see that account, so a long thread is easier to follow.","Give each commenter's name a color of its own, the same one every time you see that account, so a long thread is easier to follow."
 Give each quarter of the video its own double tap choice. The Double tap row above is used while this is off.,Give each quarter of the video its own double tap choice. The Double tap row above is used while this is off.
+Give the three-dot menu a solid black background.,Give the three-dot menu a solid black background.
 "Gives each video on profile grids rounded corners, on your own profile and on Liked and Favorites too.","Gives each video on profile grids rounded corners, on your own profile and on Liked and Favorites too."
 Glass Stories button on Following,Glass Stories button on Following
 Glass bar motion,Glass bar motion
@@ -1197,6 +1203,7 @@ Hide comments made of an image or a sticker instead of words.,Hide comments made
 "Hide comments that send you to a profile, a bio link, a website or a messenger, or offer free followers. Your own comments stay, and so do the creator's and the ones they pinned or liked.","Hide comments that send you to a profile, a bio link, a website or a messenger, or offer free followers. Your own comments stay, and so do the creator's and the ones they pinned or liked."
 Hide comments with trending stickers,Hide comments with trending stickers
 Hide controls after each video starts. Tap to restore them.,Hide controls after each video starts. Tap to restore them.
+Hide controls right away. Tap the video and use the three-dot menu to turn this off.,Hide controls right away. Tap the video and use the three-dot menu to turn this off.
 Hide conversations,Hide conversations
 Hide effect and template tags,Hide effect and template tags
 Hide every direct message conversation. Leaves the Inbox empty apart from whatever else is still turned on.,Hide every direct message conversation. Leaves the Inbox empty apart from whatever else is still turned on.
@@ -1616,6 +1623,7 @@ Lab data reset,Lab data reset
 Lab data reset with no undo,Lab data reset with no undo
 Lab overrides reset,Lab overrides reset
 Lab settings put back,Lab settings put back
+Landscape,Landscape
 Language,Language
 Large,Large
 Larger (1.25x),Larger (1.25x)
@@ -2045,6 +2053,7 @@ Open Share at full height,Open Share at full height
 Open TikTok on,Open TikTok on
 Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.
 "Open a share sheet once, then return here to choose its actions.","Open a share sheet once, then return here to choose its actions."
+"Open a vertical video in landscape. On For You, swipe up for wide videos.","Open a vertical video in landscape. On For You, swipe up for wide videos."
 Open and close TikTok's screens without their slide. Swipes inside a screen still follow your finger.,Open and close TikTok's screens without their slide. Swipes inside a screen still follow your finger.
 Open comments,Open comments
 Open external links directly,Open external links directly
@@ -2132,6 +2141,7 @@ Photos and stickers,Photos and stickers
 "Photos can't be saved to the folder in that file, so your photo folder was kept","Photos can't be saved to the folder in that file, so your photo folder was kept"
 Pick a .ttf or .otf file of up to %1$s MB.,Pick a .ttf or .otf file of up to %1$s MB.
 Pick a built-in font,Pick a built-in font
+Pick a collection when you add a video to Favorites.,Pick a collection when you add a video to Favorites.
 Pick a cover,Pick a cover
 Pick a day,Pick a day
 "Pick a folder on internal storage, not an SD card","Pick a folder on internal storage, not an SD card"

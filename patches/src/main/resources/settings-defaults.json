@@ -722,7 +722,11 @@
       "keep_app_language"
     ],
     "Keep the next videos in full screen": [
-      "full_screen_next_videos"
+      "full_screen_next_videos",
+      "full_screen_button",
+      "full_screen_clear",
+      "full_screen_collections",
+      "full_screen_black_menu"
     ],
     "Keep the screen's brightness in the camera": [
       "keep_camera_brightness"
@@ -2798,6 +2802,30 @@
     "friends_top_tab": {
       "field": "FRIENDS_TOP_TAB",
       "key": "friends_top_tab",
+      "type": "boolean",
+      "default": false
+    },
+    "full_screen_black_menu": {
+      "field": "FULL_SCREEN_BLACK_MENU",
+      "key": "full_screen_black_menu",
+      "type": "boolean",
+      "default": false
+    },
+    "full_screen_button": {
+      "field": "FULL_SCREEN_BUTTON",
+      "key": "full_screen_button",
+      "type": "boolean",
+      "default": false
+    },
+    "full_screen_clear": {
+      "field": "FULL_SCREEN_CLEAR",
+      "key": "full_screen_clear",
+      "type": "boolean",
+      "default": false
+    },
+    "full_screen_collections": {
+      "field": "FULL_SCREEN_COLLECTIONS",
+      "key": "full_screen_collections",
       "type": "boolean",
       "default": false
     },

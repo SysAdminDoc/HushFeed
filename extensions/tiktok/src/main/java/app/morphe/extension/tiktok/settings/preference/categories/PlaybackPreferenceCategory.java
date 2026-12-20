@@ -89,10 +89,23 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.AUTO_ADVANCE_SEARCH));
         }
         if (SettingsStatus.fullScreenNextVideosEnabled) {
+            addPreference(new SectionHeadingPreference(context, "Landscape"));
             addPreference(new TogglePreference(context, "Keep the next videos in full screen",
                     "Full screen opens with just your video on most pages, so there's nothing to "
                             + "swipe to. This brings the videos after it along.",
                     Settings.FULL_SCREEN_NEXT_VIDEOS));
+            addPreference(new TogglePreference(context, "Full screen button on vertical videos",
+                    "Open a vertical video in landscape. On For You, swipe up for wide videos.",
+                    Settings.FULL_SCREEN_BUTTON));
+            addPreference(new TogglePreference(context, "Clear display in landscape",
+                    "Hide controls right away. Tap the video and use the three-dot menu to turn this off.",
+                    Settings.FULL_SCREEN_CLEAR));
+            addPreference(new TogglePreference(context, "Choose a collection in landscape",
+                    "Pick a collection when you add a video to Favorites.",
+                    Settings.FULL_SCREEN_COLLECTIONS));
+            addPreference(new TogglePreference(context, "Black landscape menu",
+                    "Give the three-dot menu a solid black background.",
+                    Settings.FULL_SCREEN_BLACK_MENU));
         }
         // None of these is auto-advance, and under its heading they read as parts of it: each keeps
         // you on the video you're on, paused behind the comments, held or stopped at its end, or

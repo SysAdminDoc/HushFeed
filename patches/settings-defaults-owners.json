@@ -1057,7 +1057,11 @@
       "SKIP_UPDATE_CHECKS"
     ],
     "Keep the next videos in full screen": [
-      "FULL_SCREEN_NEXT_VIDEOS"
+      "FULL_SCREEN_NEXT_VIDEOS",
+      "FULL_SCREEN_BUTTON",
+      "FULL_SCREEN_CLEAR",
+      "FULL_SCREEN_COLLECTIONS",
+      "FULL_SCREEN_BLACK_MENU"
     ],
     "Split activity list": [
       "SPLIT_ACTIVITY_LIST"

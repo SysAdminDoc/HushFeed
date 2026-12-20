@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Playback adds a Full screen button for vertical videos. In landscape you can start with Clear display, make the menu black or choose a collection after saving. Leave Clear display from the three dots.
 * Turn on Classic comment emoji in Comments and hold the smiley to pick from 46 faces. Codes like [proud] appear as emoji on your phone. Other people may see the code.
 * The Reposts tab now follows your profile grid corner and spacing settings.
 * The card above a chat uses your local follower and following counts. An opened greeting card shows the sender's name as you saved it.

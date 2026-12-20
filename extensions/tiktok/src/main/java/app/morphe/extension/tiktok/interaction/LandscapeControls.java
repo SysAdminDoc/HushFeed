@@ -1,0 +1,211 @@
+/*
+ * Copyright 2026 Hushfeed contributors
+ * https://github.com/SysAdminDoc/hushfeed
+ */
+package app.morphe.extension.tiktok.interaction;
+
+import android.app.Activity;
+import android.content.Context;
+import android.content.ContextWrapper;
+import android.graphics.Color;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.FrameLayout;
+import android.widget.TextView;
+
+import com.ss.android.ugc.aweme.feed.model.Aweme;
+
+import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.WeakHashMap;
+
+import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
+
+/** Controls for TikTok's landscape viewer (#732). A rotated feed is still the ordinary feed. */
+public final class LandscapeControls {
+    private static final String FAMILY = "full screen next videos";
+    private static final String VIEWER = "com.ss.android.ugc.aweme.feed.landscape.LandscapeFeedActivity";
+
+    /** Only the two Full screen button checks. The recommendation filter still requires wide videos. */
+    public static boolean offer(boolean stock, Object post) {
+        if (stock) return true;
+        try {
+            return Settings.FULL_SCREEN_BUTTON.get() && post instanceof Aweme clip
+                    && clip.getAwemeType() == 0 && !clip.isAd() && !clip.isSoftAd()
+                    && !clip.getIsTikTokStory() && clip.getLiveId() <= 0
+                    && clip.getAid() != null && !clip.getAid().isEmpty()
+                    && portrait(Reflect.invoke(clip, "getVideo"));
+        } catch (RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "full screen button", failure);
+            return false;
+        }
+    }
+
+    private static boolean portrait(Object video) {
+        Object width = Reflect.invoke(video, "getWidth");
+        Object height = Reflect.invoke(video, "getHeight");
+        return width instanceof Integer w && height instanceof Integer h && w > 0 && h > w;
+    }
+
+    public static boolean showTitle(boolean stock) {
+        return stock && !Settings.FULL_SCREEN_CLEAR.get();
+    }
+
+    // A cell owns its view. Keep both weakly and read the post at click time after any reuse.
+    private static final Map<View, Controls> CELLS = new WeakHashMap<>();
+
+    private static final class Controls {
+        final WeakReference<Object> cell;
+        final String model;
+        final String show;
+
+        Controls(Object cell, String model, String show) {
+            this.cell = new WeakReference<>(cell);
+            this.model = model;
+            this.show = show;
+        }
+    }
+
+    public static void controls(Object cell, View view, String model, String show) {
+        CELLS.put(view, new Controls(cell, model, show));
+    }
+
+    private static void restore(Context context) {
+        try {
+            Activity activity = viewer(context);
+            if (activity == null) return;
+            Aweme current = currentPost(activity);
+            if (current == null || current.getAid() == null || current.getAid().isEmpty()) return;
+            // The viewer loses focus while the menu is open. Match the attached cell by window
+            // and post, even when all its controls are currently hidden.
+            View root = activity.getWindow().getDecorView();
+            for (Map.Entry<View, Controls> entry : CELLS.entrySet()) {
+                View view = entry.getKey();
+                if (!view.isAttachedToWindow() || view.getRootView() != root) continue;
+                Controls controls = entry.getValue();
+                Object cell = controls.cell.get();
+                Object item = Reflect.invoke(cell, "getItem");
+                Object post = Reflect.invoke(item, "getAweme");
+                if (!(post instanceof Aweme clip) || !current.getAid().equals(clip.getAid())) continue;
+                Object model = Reflect.required(cell, controls.model, FAMILY);
+                if (model == null) continue;
+                Method show = Reflect.requiredMethod(model.getClass(), controls.show, FAMILY);
+                if (show != null) show.invoke(model);
+                return;
+            }
+        } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "restore landscape controls", failure);
+        }
+    }
+
+    private static Activity viewer(Context context) {
+        Activity activity = Utils.getVisibleActivity();
+        if (activity == null || activity.isFinishing() || activity.isDestroyed()) return null;
+        while (context instanceof ContextWrapper wrapper && context != activity) {
+            Context next = wrapper.getBaseContext();
+            if (next == context) return null;
+            context = next;
+        }
+        if (activity != context) return null;
+        for (Class<?> type = activity.getClass(); type != null; type = type.getSuperclass()) {
+            if (VIEWER.equals(type.getName())) return activity;
+        }
+        return null;
+    }
+
+    /** Both native layouts attach a scrolling list inside a FrameLayout. Leave that list intact. */
+    public static void menu(View panel) {
+        try {
+            if (!(panel instanceof FrameLayout bar) || viewer(bar.getContext()) == null) return;
+            if (Settings.FULL_SCREEN_BLACK_MENU.get()) {
+                bar.setBackgroundColor(Color.BLACK);
+                // TikTok tags the share fragment itself. Its dialog also covers the playing video.
+                for (View parent = bar; parent.getParent() instanceof View next; parent = next) {
+                    if ("SKELETON_SHARE_FRAGMENT_ROOT_VIEW".equals(next.getTag())) {
+                        next.setBackgroundColor(Color.BLACK);
+                        break;
+                    }
+                }
+            }
+            if (!Settings.FULL_SCREEN_CLEAR.get() || bar.getChildCount() == 0) return;
+            for (int i = 0; i < bar.getChildCount(); i++) {
+                if (bar.getChildAt(i) instanceof ExitButton) return;
+            }
+            View actions = bar.getChildAt(0);
+            FrameLayout.LayoutParams layout = (FrameLayout.LayoutParams) actions.getLayoutParams();
+            ExitButton exit = new ExitButton(bar.getContext());
+            exit.setText(L10n.t("Exit clear display"));
+            exit.setTextColor(Color.WHITE);
+            exit.setGravity(Gravity.CENTER);
+            exit.setBackgroundColor(Color.BLACK);
+            exit.setFocusable(true);
+            int height = Math.round(48 * bar.getResources().getDisplayMetrics().density);
+            layout.topMargin += height;
+            actions.setLayoutParams(layout);
+            exit.setOnClickListener(v -> {
+                Settings.FULL_SCREEN_CLEAR.save(false);
+                restore(v.getContext());
+                layout.topMargin -= height;
+                actions.setLayoutParams(layout);
+                bar.removeView(exit);
+            });
+            bar.addView(exit, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, height));
+        } catch (RuntimeException | LinkageError failure) {
+            HookStatus.threw(FAMILY, "landscape menu", failure);
+        }
+    }
+
+    private static final class ExitButton extends TextView {
+        ExitButton(Context context) { super(context); }
+    }
+
+    /** The completion callback passes the original post ID. A late reply must never open a
+     * collection picker on the next video, or on another activity after the viewer closed. */
+    static Object savedPost(Context context, Object id) throws ReflectiveOperationException {
+        if (!Settings.FULL_SCREEN_COLLECTIONS.get() || !(id instanceof String aid) || aid.isEmpty()) return null;
+        Activity activity = viewer(context);
+        if (activity == null) return null;
+        Aweme current = currentPost(activity);
+        return current != null && aid.equals(current.getAid()) ? current : null;
+    }
+
+    private static Aweme currentPost(Activity activity) throws ReflectiveOperationException {
+        List<View> pagers = new ArrayList<>();
+        FullScreenNextVideos.findPagers(activity.findViewById(android.R.id.content), pagers);
+        // During a transition both pagers can still report a matching, visible video.
+        if (pagers.size() != 1) return null;
+        View pager = pagers.get(0);
+        Object adapter = Reflect.invoke(pager, "getAdapter");
+        Object index = Reflect.invoke(pager, "getCurrentItem");
+        if (adapter == null || !(index instanceof Integer)) return null;
+        Method item = adapter.getClass().getMethod("getItem", int.class);
+        item.setAccessible(true);
+        Object post = item.invoke(adapter, index);
+        return post instanceof Aweme clip ? clip : null;
+    }
+
+    public static void saved(Context context, Object id) {
+        if (!Settings.FULL_SCREEN_COLLECTIONS.get()) return;
+        Utils.runOnMainThreadNowOrLater(() -> {
+            try {
+                Object post = savedPost(context, id);
+                Activity activity = viewer(context);
+                if (post != null && activity != null
+                        && !GestureActions.openCollections(activity, post, "landscape_mode", null)) {
+                    Utils.showToastShort(L10n.t("Collections aren't available for this video"));
+                }
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError failure) {
+                HookStatus.threw(FAMILY, "landscape collections", failure);
+            }
+        });
+    }
+
+    private LandscapeControls() {}
+}

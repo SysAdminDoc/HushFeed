@@ -707,7 +707,8 @@
       "AUTO_STREAK_MESSAGE",
       "AUTO_STREAK_MIX",
       "AUTO_STREAK_BUILT_IN",
-      "AUTO_STREAK_SPARK"
+      "AUTO_STREAK_SPARK",
+      "AUTO_STREAK_STICKER"
     ],
     "Keep playing in the background": [
       "BACKGROUND_PLAY",

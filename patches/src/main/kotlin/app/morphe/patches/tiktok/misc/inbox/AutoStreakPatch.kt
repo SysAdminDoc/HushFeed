@@ -6,6 +6,12 @@ package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.patch.classDefBy
+import app.morphe.patches.tiktok.interaction.downloads.SAVED_STICKER_SAVES
+import app.morphe.patches.tiktok.interaction.downloads.savedStickerRead
+import app.morphe.patches.tiktok.interaction.downloads.swapSavedStickerStubs
+import app.morphe.patches.tiktok.misc.comment.STICKER_API
+import app.morphe.patches.tiktok.misc.comment.StickerApiGetterFingerprint
 import app.morphe.patcher.patch.document
 import app.morphe.patcher.patch.patch
 import app.morphe.patcher.Fingerprint
@@ -431,6 +437,18 @@ val autoStreakPatch = bytecodePatch(
             it.name == "sendLightInteraction" && it.returnType == "Z" && it.parameterTypes.size == 12
         } ?: throw PatchException("Keep a streak going: the extension has no sendLightInteraction to fill in.")
         sendStub.addInstructionsWithLabels(0, spark.bridge())
+
+        // The Saved list reader also works in a build without the Downloads patch.
+        val savedRead = savedStickerRead(StickerApiGetterFingerprint.originalMethod, classDefBy(STICKER_API))
+        val sticker = stickerBridge(StreakStickerFingerprint.method, spark.listener) { origin ->
+            classDefBy(origin).fields.any { it.name == "FAVOURITE_TAB_FAVOURITES" && it.type == origin }
+        }
+        val stickerStub = messenger.methods.singleOrNull {
+            it.name == "sendSavedSticker" && it.returnType == "Z" && it.parameterTypes.size == 14
+        } ?: throw PatchException("Keep a streak going: missing sticker dispatch stub.")
+        mutableClassDefBy(SAVED_STICKER_SAVES).swapSavedStickerStubs(savedRead)
+        stickerStub.addInstructionsWithLabels(0, sticker)
+
         val listenerStub = messenger.methods.singleOrNull {
             it.name == "sparkListenerType" && it.returnType == "Ljava/lang/Class;" && it.parameterTypes.isEmpty()
         } ?: throw PatchException("Keep a streak going: the extension has no sparkListenerType to fill in.")

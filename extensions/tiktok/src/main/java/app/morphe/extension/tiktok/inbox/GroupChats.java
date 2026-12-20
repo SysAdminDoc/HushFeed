@@ -89,8 +89,11 @@ public final class GroupChats {
                 found = new Methods(conversation.getClass());
                 methods = found;
             }
-            if (!Boolean.TRUE.equals(found.isGroup.invoke(conversation))) return;
             Object id = found.id.invoke(conversation);
+            if (!Boolean.TRUE.equals(found.isGroup.invoke(conversation))) {
+                if (id instanceof String) StreakContacts.seen(self, (String) id, conversation);
+                return;
+            }
             Object core = found.core.invoke(conversation);
             if (!(id instanceof String) || ((String) id).isEmpty() || core == null) return;
             Method getName = nameMethod(found, core);

@@ -86,17 +86,57 @@ public final class SavedStickerSaves {
     static volatile Saver saverForTests;
 
     /** One saved sticker: the key it's remembered by, and what to download. */
-    static final class Item {
-        final String key;
+    public static final class Item {
+        public final String key;
         final StickerGallerySaver.StickerAsset asset;
 
         Item(String key, StickerGallerySaver.StickerAsset asset) {
             this.key = key;
             this.asset = asset;
         }
+
+        /** Uses the same bounded image fetch as other remote previews. */
+        public android.graphics.Bitmap preview(Context context) throws java.io.IOException {
+            android.graphics.Bitmap bitmap = ProfilePictureViewer.load(context, asset.urls);
+            int longest = Math.max(bitmap.getWidth(), bitmap.getHeight());
+            if (longest <= 192) return bitmap;
+            android.graphics.Bitmap small = android.graphics.Bitmap.createScaledBitmap(bitmap,
+                    Math.max(1, 192 * bitmap.getWidth() / longest),
+                    Math.max(1, 192 * bitmap.getHeight() / longest), true);
+            if (small != bitmap) bitmap.recycle();
+            return small;
+        }
     }
 
     private SavedStickerSaves() {
+    }
+
+    /** Keep only a stable ID in settings. A signed media address can expire between days. */
+    public static Object streakSticker(String key) throws InterruptedException {
+        if (key == null || !(key.startsWith("id ") || key.startsWith("third "))) return null;
+        Object[] chosen = new Object[1];
+        readPages(reader(), MAX_PAGES, page -> {
+            for (Object sticker : page) {
+                Item item = item(sticker);
+                if (item != null && key.equals(item.key)) {
+                    chosen[0] = sticker;
+                    return false;
+                }
+            }
+            return true;
+        });
+        return chosen[0];
+    }
+
+    /** Fetch this account's Saved list, without creating gallery files. */
+    public static List<Item> streakChoices() throws InterruptedException {
+        List<Object> all = readAll(reader());
+        if (all == null) return null;
+        List<Item> choices = items(all);
+        for (int i = choices.size() - 1; i >= 0; i--) {
+            if (choices.get(i).key.startsWith("url ")) choices.remove(i);
+        }
+        return choices;
     }
 
     /** Whether the patch put the read in, so the rows can do what they say. */

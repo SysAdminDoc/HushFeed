@@ -719,6 +719,8 @@ public class Settings extends BaseSettings {
     /** Sends TikTok's own spark, the streak button's send in a chat, in place of the message (#626). */
     public static final BooleanSetting AUTO_STREAK_SPARK = new BooleanSetting(
             "auto_streak_spark", FALSE, false, Setting.parent(AUTO_STREAK));
+    public static final StringSetting AUTO_STREAK_STICKER = new StringSetting(
+            "auto_streak_sticker", "", false, Setting.parent(AUTO_STREAK));
     /**
      * The streak's tries that didn't go through, newest first, for its Missed messages row (#637).
      * Kept out of backups like the state below: it is one phone's history.

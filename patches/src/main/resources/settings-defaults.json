@@ -711,7 +711,8 @@
       "auto_streak_message",
       "auto_streak_mix",
       "auto_streak_built_in",
-      "auto_streak_spark"
+      "auto_streak_spark",
+      "auto_streak_sticker"
     ],
     "Keep playing in the background": [
       "background_play",
@@ -1469,6 +1470,12 @@
       "key": "auto_streak_spark",
       "type": "boolean",
       "default": false
+    },
+    "auto_streak_sticker": {
+      "field": "AUTO_STREAK_STICKER",
+      "key": "auto_streak_sticker",
+      "type": "string",
+      "default": ""
     },
     "automatic_clear_display": {
       "field": "AUTOMATIC_CLEAR_DISPLAY",

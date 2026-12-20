@@ -507,6 +507,42 @@ final class StreakMessenger {
 
     static volatile LightInteraction lightInteractionForTests;
 
+    interface SavedSticker {
+        Object find(String key) throws InterruptedException;
+        boolean send(String conversation, Object sticker, Listener listener);
+    }
+
+    static volatile SavedSticker stickerForTests;
+
+    static Object findSticker(String key) throws InterruptedException {
+        SavedSticker fake = stickerForTests;
+        return fake != null ? fake.find(key)
+                : app.morphe.extension.tiktok.download.SavedStickerSaves.streakSticker(key);
+    }
+
+    /** Sticker and spark use the same IM send listener. A queued sticker isn't a confirmed send. */
+    static void sticker(Context context, String chat, Object item, BeforeDispatch before,
+                        long waitMillis, Waiter waiter) throws Exception {
+        if (item == null || waitMillis <= 0) throw new IllegalStateException("Saved sticker unavailable");
+        SavedSticker fake = stickerForTests;
+        Object listener = fake == null ? sparkListener(waiter) : null;
+        if (fake == null && listener == null) throw new IllegalStateException("Missing sticker listener");
+        handOff(before, waitMillis, () -> fake != null
+                ? fake.send(chat, item, waiter::heard)
+                : sendSavedSticker(null, context, listener, null, null, item, null, null,
+                null, chat, null, null, null, null));
+        waiter.await("the sticker");
+    }
+
+    /** Parameters line up with the chat service so the patch can use one range call. */
+    @SuppressWarnings("unused")
+    static boolean sendSavedSticker(Object service, Context context, Object listener, Object reference,
+                                    Object origin, Object item, Object style, Object attachment,
+                                    Object header, String chat, Object extras, Object tracking,
+                                    Object bytes, Object flag) {
+        return false;
+    }
+
     /**
      * Sends TikTok's spark into a chat the way the streak button in the chat does (#626), on the
      * main thread like the button, with the same check before it as a message, and waits for

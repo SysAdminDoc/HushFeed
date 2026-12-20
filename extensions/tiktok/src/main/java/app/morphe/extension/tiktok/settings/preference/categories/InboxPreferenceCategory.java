@@ -17,6 +17,7 @@ import app.morphe.extension.tiktok.inbox.InboxKinds;
 import app.morphe.extension.tiktok.inbox.KeepUnsent;
 import app.morphe.extension.tiktok.inbox.NoticeKinds;
 import app.morphe.extension.tiktok.inbox.StreakCardEditor;
+import app.morphe.extension.tiktok.inbox.StreakPicker;
 import app.morphe.extension.tiktok.inbox.UnreadCounts;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -560,6 +561,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             return true;
         });
         addPreference(who);
+        addPreference(new StreakPicker(context, who, refresh));
 
         // A moved time makes one already past today wait for tomorrow.
         Preference.OnPreferenceChangeListener timeMoved = (preference, value) -> {
@@ -623,12 +625,14 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                 "Adds a few short emoji messages that come with Hushfeed to the ones it picks from.",
                 Settings.AUTO_STREAK_BUILT_IN
         ));
-        addPreference(new TogglePreference(
+        TogglePreference spark = new TogglePreference(
                 context,
                 "Send a spark instead",
                 "Sends TikTok's own spark, the one the streak button in a chat sends, in place of the message.",
                 Settings.AUTO_STREAK_SPARK
-        ));
+        );
+        addPreference(spark);
+        addPreference(new StreakPicker(context, spark));
         addPreference(new SendStreakNowPreference(context, refresh));
         addPreference(new MissedStreakPreference(context));
     }

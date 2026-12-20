@@ -146,11 +146,13 @@ class AutoStreakAnchorsTest {
             val version = Fixtures.versionOf(apk)
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val sends = ArrayList<LightInteractionSend>()
+            val stickers = ArrayList<Method>()
             val classes = HashMap<String, ClassDef>()
             for (entry in container.dexEntryNames) {
                 for (classDef in container.getEntry(entry)!!.dexFile.classes) {
                     classes.putIfAbsent(classDef.type, classDef)
                     for (method in classDef.methods) {
+                        if (StreakStickerFingerprint.takes(method, classDef)) stickers += method
                         if (!ChatSparkSendFingerprint.takes(method, classDef)) continue
                         sends += lightInteractionSendIn(method).getOrElse { throw AssertionError("$version: ${it.message}") }
                     }
@@ -184,6 +186,27 @@ class AutoStreakAnchorsTest {
             val sendCall = stub.implementation!!.instructions.single { it.opcode == Opcode.INVOKE_INTERFACE_RANGE }
             assertEquals("$version: the send gets the stub's parameters", 1, (sendCall as RegisterRangeInstruction).startRegister)
             assertEquals(12, sendCall.registerCount)
+
+            val sticker = stickers.single()
+            val body = stickerBridge(sticker, spark.listener) { origin ->
+                classes[origin]?.fields?.any { it.name == "FAVOURITE_TAB_FAVOURITES" && it.type == origin } == true
+            }
+            assertTrue(body.contains("FAVOURITE_TAB_FAVOURITES"))
+            val signature = MutableList(14) { "Ljava/lang/Object;" }
+            signature[1] = "Landroid/content/Context;"
+            signature[9] = "Ljava/lang/String;"
+            val bridge = MutableMethod(ImmutableMethod(
+                MESSENGER_STUB, "sendSavedSticker", signature.map { ImmutableMethodParameter(it, null, null) },
+                "Z", AccessFlags.STATIC.value, null, null,
+                ImmutableMethodImplementation(15, emptyList(), null, null),
+            )).apply { addInstructionsWithLabels(0, body) }
+            assertEquals(emptyList<BridgeTypeFlow.Problem>(), BridgeTypeFlow.check(bridge))
+            val dispatch = bridge.implementation!!.instructions.single { it.opcode == Opcode.INVOKE_INTERFACE_RANGE }
+            assertEquals(14, (dispatch as RegisterRangeInstruction).registerCount)
+            assertEquals(1, dispatch.startRegister)
+            val method = (dispatch as ReferenceInstruction).reference as MethodReference
+            assertEquals(spark.listener, method.parameterTypes[1].toString())
+            assertEquals(STICKER_ITEM, method.parameterTypes[4].toString())
         }
     }
 

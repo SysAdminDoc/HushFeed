@@ -67,6 +67,18 @@ public class SettingsHeadingSemanticsTest {
             assertTrue(backButton.performClick());
             assertTrue(back[0]);
 
+            SettingsMenuPreference menu = new SettingsMenuPreference(activity, "Comments", "",
+                    SettingsMenuPreference.Icon.COMMENTS, row -> true);
+            menu.setHero(true);
+            menu.setSelectable(false);
+            View hero = menu.getView(null, null);
+            TextView name = hero.findViewById(android.R.id.title);
+            assertTrue("the open category has no heading", isHeading(hero) || isHeading(name));
+            menu.setHero(false);
+            menu.setSelectable(true);
+            View link = menu.getView(hero, null);
+            assertFalse("a reused link kept its heading", isHeading(link) || isHeading(name));
+
             for (boolean home : new boolean[]{false, true}) {
                 SectionHeadingPreference section = home
                         ? SectionHeadingPreference.compact(activity, "Playback")

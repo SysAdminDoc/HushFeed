@@ -146,6 +146,49 @@ public class SettingPicturesTest {
         return -1;
     }
 
+    @Test public void directRouteHelpInDark() throws Exception {
+        captureDirectRouteHelp("dark");
+    }
+
+    @Test @Config(qualifiers = "w480dp-h960dp-notnight-mdpi")
+    public void directRouteHelpInLight() throws Exception {
+        captureDirectRouteHelp("light");
+    }
+
+    private void captureDirectRouteHelp(String theme) throws Exception {
+        Activity host = activity();
+        routeHelp(host, theme, "REGION", Settings.NETWORK_PROXY.key, "region-proxy");
+        routeHelp(host, theme, "PRIVACY", Settings.EXPAND_SHORT_SHARE_LINKS.key, "privacy-full-link");
+    }
+
+    private void routeHelp(Activity host, String theme, String section, String key, String file) throws Exception {
+        TikTokPreferenceFragment page = attach(host, section);
+        ListView list = page.getView().findViewById(android.R.id.list);
+        int position = positionOf(list, key);
+        assertTrue(key, position >= 0);
+        TwoStatePreference toggle = (TwoStatePreference) list.getItemAtPosition(position);
+        boolean checked = toggle.isChecked();
+        TextView title = rendered(list, position).findViewById(android.R.id.title);
+        assertTrue(key, badged(title));
+        String path = "pages/" + theme + "/" + file;
+        app.morphe.extension.tiktok.UiCapture.save(page.getView(), path + ".png");
+        assertTrue(key, press(title, title.getWidth() - 2));
+        Shadows.shadowOf(Looper.getMainLooper()).idle();
+        AlertDialog sheet = ShadowAlertDialog.getLatestAlertDialog();
+        assertNotNull(key, sheet);
+        try {
+            assertTrue(sheet.isShowing());
+            assertEquals("Opening help changed the switch", checked, toggle.isChecked());
+            TextView message = sheet.findViewById(android.R.id.message);
+            assertNotNull(message);
+            assertTrue(message.isShown() && message.length() > 0);
+            app.morphe.extension.tiktok.UiCapture.save(sheet.getWindow().getDecorView(), path + "-help.png");
+        } finally {
+            sheet.dismiss();
+            ShadowAlertDialog.reset();
+        }
+    }
+
     private static boolean press(TextView title, float x) {
         long now = SystemClock.uptimeMillis();
         float y = title.getHeight() / 2f;

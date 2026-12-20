@@ -182,10 +182,39 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         return menuIcon == Icon.ABOUT;
     }
 
+    /** Use the available list width, including after resizing a split-screen window. */
+    private static final class MenuRow extends LinearLayout {
+        TextView pageTitle;
+
+        MenuRow(Context context) {
+            super(context);
+        }
+
+        @Override protected void onMeasure(int widthSpec, int heightSpec) {
+            if (pageTitle != null) {
+                int tile = SettingsUi.dp(getContext(), CategoryTiles.HERO_TILE_DP);
+                int gap = SettingsUi.dp(getContext(), 12);
+                int width = MeasureSpec.getSize(widthSpec) - getPaddingLeft() - getPaddingRight();
+                boolean stack = MeasureSpec.getMode(widthSpec) != MeasureSpec.UNSPECIFIED
+                        && android.text.Layout.getDesiredWidth(pageTitle.getText(), pageTitle.getPaint())
+                                + tile + gap > width;
+                setOrientation(stack ? VERTICAL : HORIZONTAL);
+                View frame = findViewById(android.R.id.icon_frame);
+                int end = stack ? 0 : gap;
+                if (frame.getPaddingEnd() != end) frame.setPaddingRelative(0, 0, end, 0);
+                LayoutParams room = (LayoutParams) frame.getLayoutParams();
+                room.width = tile + end;
+                room.height = tile;
+                room.bottomMargin = stack ? SettingsUi.dp(getContext(), 4) : 0;
+            }
+            super.onMeasure(widthSpec, heightSpec);
+        }
+    }
+
     @Override
     protected View onCreateView(ViewGroup parent) {
         Context context = getContext();
-        LinearLayout row = new LinearLayout(context);
+        MenuRow row = new MenuRow(context);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setMinimumHeight(SettingsUi.dp(context, compact ? 52 : 80));
@@ -263,8 +292,8 @@ public final class SettingsMenuPreference extends PreferenceGroup {
 
     /**
      * The head of an open page: a 44 dp tile in the category's colour with the glyph 10 dp in, and
-     * the name at 22 sp in bold on one line beside it, both centred on the page, 6 dp of air over
-     * and 8 under. A screen reader hears it as the page's heading. Follows HushGram's PageHero.
+     * the name at 22 sp in bold beside it, or below when it needs the full width. A screen
+     * reader hears it as the page's heading.
      */
     private void bindHero(View view) {
         Context context = getContext();
@@ -275,18 +304,8 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         view.setPaddingRelative(side, SettingsUi.dp(context, 6), side, SettingsUi.dp(context, 8));
         view.setMinimumHeight(SettingsUi.dp(context, 64));
         int size = SettingsUi.dp(context, CategoryTiles.HERO_TILE_DP);
-        int gap = SettingsUi.dp(context, 12);
         View frame = view.findViewById(android.R.id.icon_frame);
-        if (frame != null) {
-            frame.setVisibility(View.VISIBLE);
-            frame.setPaddingRelative(0, 0, gap, 0);
-            ViewGroup.LayoutParams room = frame.getLayoutParams();
-            if (room != null) {
-                room.width = size + gap;
-                room.height = size;
-                frame.setLayoutParams(room);
-            }
-        }
+        if (frame != null) frame.setVisibility(View.VISIBLE);
         ImageView icon = view.findViewById(android.R.id.icon);
         if (icon != null) {
             ViewGroup.LayoutParams params = icon.getLayoutParams();
@@ -308,9 +327,12 @@ public final class SettingsMenuPreference extends PreferenceGroup {
             title.setTextColor(colors.title);
             title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 22);
             title.setTypeface(Typeface.create("sans-serif", Typeface.BOLD));
-            title.setSingleLine(true);
-            title.setMaxLines(1);
-            title.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            title.setSingleLine(false);
+            title.setEllipsize(null);
+            title.setGravity(Gravity.CENTER);
+            title.setHyphenationFrequency(android.text.Layout.HYPHENATION_FREQUENCY_NONE);
+            if (view instanceof MenuRow) ((MenuRow) view).pageTitle = title;
+            if (Build.VERSION.SDK_INT < 28) SettingsUi.markHeading(title);
             if (title.getParent() instanceof View) {
                 View labels = (View) title.getParent();
                 ViewGroup.LayoutParams room = labels.getLayoutParams();
@@ -341,6 +363,18 @@ public final class SettingsMenuPreference extends PreferenceGroup {
         View labels = (View) title.getParent();
         ViewGroup.LayoutParams room = labels.getLayoutParams();
         if (room instanceof LinearLayout.LayoutParams && ((LinearLayout.LayoutParams) room).weight == 0) {
+            if (view instanceof MenuRow) {
+                MenuRow row = (MenuRow) view;
+                row.pageTitle = null;
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                View frame = row.findViewById(android.R.id.icon_frame);
+                LinearLayout.LayoutParams tile = (LinearLayout.LayoutParams) frame.getLayoutParams();
+                tile.bottomMargin = 0;
+                tile.height = SettingsUi.dp(getContext(), 24);
+            }
+            title.setGravity(Gravity.START | Gravity.CENTER_VERTICAL);
+            title.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 16);
+            if (Build.VERSION.SDK_INT < 28) title.setAccessibilityDelegate(null);
             LinearLayout.LayoutParams fill = (LinearLayout.LayoutParams) room;
             fill.width = 0;
             fill.weight = 1;

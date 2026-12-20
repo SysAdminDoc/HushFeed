@@ -2124,6 +2124,9 @@ public class Settings extends BaseSettings {
             new BooleanSetting("hide_chat_call_buttons", FALSE);
     public static final BooleanSetting HIDE_CHAT_STICKER_BANNER =
             new BooleanSetting("hide_chat_sticker_banner", FALSE);
+    /** Leave shared videos as individual messages when a private chat opens (#727). */
+    public static final BooleanSetting SEPARATE_CHAT_POSTS =
+            new BooleanSetting("separate_chat_posts", FALSE);
     /** TikTok's own notes among a chat's messages (#681). See ChatTips. */
     public static final BooleanSetting HIDE_CHAT_TIPS =
             new BooleanSetting("hide_chat_tips", FALSE);

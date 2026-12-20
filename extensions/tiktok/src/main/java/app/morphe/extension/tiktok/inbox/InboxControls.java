@@ -23,6 +23,11 @@ public final class InboxControls {
         return !Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS.get();
     }
 
+    /** Leave TikTok's normal chat list and animator in place when stacks are off. */
+    public static boolean shouldStackChatPosts() {
+        return !Settings.SEPARATE_CHAT_POSTS.get();
+    }
+
     /** Answers the sticker suggestion banner's enable check in a chat. */
     public static boolean shouldShowChatStickerBanner() {
         return !Settings.HIDE_CHAT_STICKER_BANNER.get();

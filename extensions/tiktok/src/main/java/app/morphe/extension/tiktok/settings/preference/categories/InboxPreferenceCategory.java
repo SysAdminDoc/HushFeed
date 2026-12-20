@@ -353,6 +353,12 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
             ));
             addPreference(new TogglePreference(
                     context,
+                    "Show shared posts separately",
+                    "Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.",
+                    Settings.SEPARATE_CHAT_POSTS
+            ));
+            addPreference(new TogglePreference(
+                    context,
                     "Hide chat tips",
                     "TikTok's own notes in a chat stop showing, like a new emoji game, how to "
                             + "unlock a Streak or turning on message notifications. Messages "

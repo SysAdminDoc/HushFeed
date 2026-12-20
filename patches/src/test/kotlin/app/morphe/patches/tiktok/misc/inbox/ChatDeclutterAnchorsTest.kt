@@ -96,6 +96,43 @@ class ChatDeclutterAnchorsTest {
     }
 
     @Test
+    fun `the stack gate controls only the chat list and its animation with native behavior behind the switch`() {
+        Fixtures.forEachDeclared { apk ->
+            val gate = allClasses(apk).flatMap { type ->
+                type.methods.filter { ChatPostStackFingerprint.takes(it, type) }
+            }.single()
+            val callers = mutableListOf<Method>()
+            val container = Fixtures.dexContainer(apk)
+            for (entry in container.dexEntryNames) {
+                val dex = container.getEntry(entry)!!.dexFile
+                if (dex.stringReferences.none { it.string == gate.definingClass }) continue
+                for (type in dex.classes) for (method in type.methods) {
+                    val code = method.implementation?.instructions ?: continue
+                    if (code.none { it.getReference<MethodReference>() == gate }) continue
+                    val ops = code.toList()
+                    val at = ops.indices.single { ops[it].getReference<MethodReference>() == gate }
+                    assertTrue(ops.take(at).any {
+                        it.getReference<StringReference>()?.string == "im_stacked_display_for_public_shared_videos"
+                    })
+                    assertEquals(Opcode.MOVE_RESULT, ops[at + 1].opcode)
+                    assertEquals(Opcode.IF_EQZ, ops[at + 2].opcode)
+                    callers += method
+                }
+            }
+            assertEquals(2, callers.size)
+            val gated = MutableMethod(gate)
+            gated.hideInboxWidget("shouldStackChatPosts")
+            val code = gated.implementation!!.instructions.toList()
+            val call = code.first().getReference<MethodReference>()!!
+            assertEquals(CONTROLS, call.definingClass)
+            assertEquals("shouldStackChatPosts", call.name)
+            assertEquals(Opcode.IF_NEZ, code[2].opcode)
+            assertEquals(Opcode.RETURN, code[3].opcode)
+            assertEquals(gate.implementation!!.instructions.map { it.opcode }, code.drop(4).map { it.opcode })
+        }
+    }
+
+    @Test
     fun `each protocol constant is registered by exactly one message list protocol on every build`() {
         val constants = gates.map { it.second }
         Fixtures.forEachDeclared { apk ->

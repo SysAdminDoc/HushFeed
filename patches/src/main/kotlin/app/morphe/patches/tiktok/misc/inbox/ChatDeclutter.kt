@@ -7,6 +7,7 @@
 package app.morphe.patches.tiktok.misc.inbox
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.methodCall
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
@@ -40,6 +41,23 @@ internal object ChatTitleBarRightBindFingerprint : Fingerprint(
     name = "onViewCreated",
     returnType = "V",
     parameters = listOf("Landroid/view/View;"),
+)
+
+private const val CHAT_SESSION = "Lcom/ss/android/ugc/aweme/im/chatroom/api/model/SessionInfo;"
+
+/**
+ * The shared test after im_stacked_display_for_public_shared_videos in both the message list
+ * builder and its animator. A no keeps the original rows without editing a message (#727).
+ */
+internal object ChatPostStackFingerprint : Fingerprint(
+    isStatic = true,
+    returnType = "Z",
+    parameters = listOf(CHAT_SESSION),
+    filters = listOf(
+        methodCall(definingClass = CHAT_SESSION, name = "isSingleChat"),
+        methodCall(definingClass = CHAT_SESSION, name = "isReportPage"),
+        methodCall(definingClass = CHAT_SESSION, name = "isPreviewMode"),
+    ),
 )
 
 internal const val MESSAGE_LIST_PROTOCOL = "Lcom/ss/android/ugc/aweme/im/messagelist/api/cell/IMMessageListProtocol;"

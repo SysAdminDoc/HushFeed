@@ -561,6 +561,7 @@
       "hide_inbox_email_banner",
       "hide_chat_call_buttons",
       "hide_chat_sticker_banner",
+      "separate_chat_posts",
       "hide_chat_tips",
       "hide_chat_action_bar",
       "turn_off_chat_double_tap",
@@ -5601,6 +5602,12 @@
       "default": 30,
       "minimum": 0,
       "maximum": 3650
+    },
+    "separate_chat_posts": {
+      "field": "SEPARATE_CHAT_POSTS",
+      "key": "separate_chat_posts",
+      "type": "boolean",
+      "default": false
     },
     "session_budget_cue": {
       "field": "SESSION_BUDGET_CUE",

@@ -4363,3 +4363,5 @@ Give the three-dot menu a solid black background.	Üç noktalı menüde düz siy
 Exit clear display	Temiz ekrandan çık
 Hide the creator's name	İçerik üreticisinin adını gizle
 Hide the name or @username above the caption. The date stays visible.	Açıklamanın üzerindeki adı veya @username bilgisini gizler. Tarih görünür kalır.
+Show shared posts separately	Paylaşılan gönderileri ayrı göster
+Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.	Her gönderiyi ayrı görmek ve yanıtın hangi gönderiye ait olduğunu anlamak için özel sohbeti yeniden aç.

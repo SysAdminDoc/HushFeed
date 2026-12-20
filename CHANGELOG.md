@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turn on Show shared posts separately in Inbox and reopen the chat to see which video each reply goes with.
 * Feed screen can hide the creator's name or @username without hiding the caption or date.
 * Open Share on a photo post and tap Make sticker to use the photo you're looking at.
 * A drag that TikTok accepts just above the progress bar no longer opens Collections or comments.

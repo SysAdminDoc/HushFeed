@@ -33,7 +33,7 @@ import org.junit.Test
 private const val CAUTION = "Lcom/ss/android/ugc/aweme/feed/assem/caution/"
 private const val SLOT = "${CAUTION}VideoTopCautionAssem;"
 private const val TRIGGER = "${CAUTION}VideoTopCautionTrigger;"
-private const val SERVICE = "Lcom/ss/android/ugc/aweme/compliance/api/services/share/IShareWarningInfoService;"
+private const val SERVICE = "Lcom/ss/android/ugc/tiktok/tns/mixed/business/api/services/share/IShareWarningInfoService;"
 private const val CONTROLS = "Lapp/morphe/extension/tiktok/feed/SensitiveWarnings;"
 private const val UPLOAD_STRUCT = "Lcom/ss/android/ugc/aweme/shortvideo/AVUploadMiscInfoStruct;"
 

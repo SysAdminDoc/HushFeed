@@ -5,6 +5,7 @@
 package app.morphe.patches.tiktok.misc.translation
 
 import app.morphe.Fixtures
+import app.morphe.takes
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
@@ -37,13 +38,20 @@ class DoNotAutoTranslateAnchorsTest {
             val version = Fixtures.versionOf(apk)
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val reads = mutableListOf<Triple<String, Int, Int>>()
+            val getter = container.dexEntryNames.map { container.getEntry(it)!!.dexFile }
+                .filter { dex -> dex.stringReferences.any { it.string == "key_selected_do_not_translate_language_codes" } }
+                .flatMap { dex -> dex.classes.flatMap { c -> c.methods.filter { SelectedLanguagesFingerprint.takes(it, c) } } }
+                .single()
+            assertTrue(getter.implementation!!.instructions.any {
+                it.getReference<MethodReference>()?.name == "getStringArray"
+            })
             var found = false
             for (entry in container.dexEntryNames) {
                 for (classDef in container.getEntry(entry)!!.dexFile.classes) {
                     if (classDef.type != TRANSLATION_SERVICE) continue
                     found = true
                     for (method in classDef.methods) {
-                        val results = method.doNotTranslateReads()
+                        val results = method.doNotTranslateReads(getter)
                         if (results.isEmpty()) continue
                         val before = method.implementation!!.instructions.toList()
                         for (resultIndex in results) {
@@ -93,12 +101,12 @@ class DoNotAutoTranslateAnchorsTest {
             ImmutableMethodImplementation(
                 1,
                 listOf(
-                    ImmutableInstruction35c(Opcode.INVOKE_VIRTUAL, 1, 0, 0, 0, 0, 0, getter),
+                    ImmutableInstruction35c(Opcode.INVOKE_STATIC, 0, 0, 0, 0, 0, 0, getter),
                     ImmutableInstruction10x(Opcode.RETURN_VOID),
                 ),
                 null, null,
             ),
         )
-        assertThrows(PatchException::class.java) { broken.doNotTranslateReads() }
+        assertThrows(PatchException::class.java) { broken.doNotTranslateReads(getter) }
     }
 }

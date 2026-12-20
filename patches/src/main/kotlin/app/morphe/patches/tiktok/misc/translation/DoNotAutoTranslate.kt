@@ -4,11 +4,13 @@
  */
 package app.morphe.patches.tiktok.misc.translation
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.addInstructions
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
@@ -19,30 +21,29 @@ private const val PATCH_NAME = "Translate comments"
 /** The service every automatic translation decision goes through. The name survives obfuscation. */
 internal const val TRANSLATION_SERVICE = "Lcom/ss/android/ugc/aweme/translation/service/TranslationServiceImpl;"
 
-/** How many times that service reads TikTok's Don't translate list on 47.1.4: six decisions and one accessor. */
+/** How many times that service reads TikTok's Don't translate list on 48.3.2: six decisions and one accessor. */
 internal const val DO_NOT_TRANSLATE_READS = 7
 
-private const val DO_NOT_TRANSLATE_GETTER = "getSelectedDoNotTranslateLanguageCodes"
+internal object SelectedLanguagesFingerprint : Fingerprint(
+    parameters = emptyList(),
+    returnType = "[Ljava/lang/String;",
+    strings = listOf("key_selected_do_not_translate_language_codes"),
+    custom = { method, _ -> AccessFlags.STATIC.isSet(method.accessFlags) },
+)
 
 private const val DO_NOT_AUTO_TRANSLATE = "Lapp/morphe/extension/tiktok/translation/DoNotAutoTranslate;"
 
 /**
  * The index of the move-result-object after each read of TikTok's Don't translate list in
- * [method]. The getter is found by name and shape, a no-argument call returning String[], and
- * not by the R8 name of the class it is called on. A read that isn't followed by the move that
+ * this method. Match the selected-language reader, leaving the default list and writes alone. A read that isn't followed by the move that
  * takes its result stops the patch: the hook would otherwise land between the two.
  */
-internal fun Method.doNotTranslateReads(): List<Int> {
+internal fun Method.doNotTranslateReads(getter: MethodReference): List<Int> {
     val instructions = implementation?.instructions?.toList() ?: return emptyList()
     val results = mutableListOf<Int>()
     instructions.forEachIndexed { index, instruction ->
-        if (instruction.opcode != Opcode.INVOKE_VIRTUAL) return@forEachIndexed
-        val call = instruction.getReference<MethodReference>() ?: return@forEachIndexed
-        if (call.name != DO_NOT_TRANSLATE_GETTER || call.returnType != "[Ljava/lang/String;" ||
-            call.parameterTypes.isNotEmpty()
-        ) {
-            return@forEachIndexed
-        }
+        if (instruction.opcode != Opcode.INVOKE_STATIC ||
+            instruction.getReference<MethodReference>() != getter) return@forEachIndexed
         val move = instructions.getOrNull(index + 1)
         if (move == null || move.opcode != Opcode.MOVE_RESULT_OBJECT) {
             throw PatchException("$PATCH_NAME: the read of the Don't translate list in $definingClass->$name isn't followed by its result.")
@@ -63,7 +64,8 @@ internal fun Method.doNotTranslateReads(): List<Int> {
  */
 internal fun hookDoNotAutoTranslate() {
     val service = mutableClassDefBy(TRANSLATION_SERVICE)
-    val sites = service.methods.map { it to it.doNotTranslateReads() }.filter { it.second.isNotEmpty() }
+    val getter = SelectedLanguagesFingerprint.method
+    val sites = service.methods.map { it to it.doNotTranslateReads(getter) }.filter { it.second.isNotEmpty() }
     val total = sites.sumOf { it.second.size }
     if (total != DO_NOT_TRANSLATE_READS) {
         throw PatchException(

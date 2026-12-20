@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Languages you excluded from automatic translation stay excluded on 48.3.2.
 * On TikTok 48.3.2, hiding the Know the facts banner works again.
 * With see-through bars on, recommendation controls and shop or drama titles stay clear of the tabs. Tall LIVE previews reach behind the bar.
 * Replies per tap uses the digits of your settings language.

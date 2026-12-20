@@ -44,6 +44,7 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
     /** Whether this page has anything on it. The row into it asks the same question. */
     public static boolean isAvailable() {
         return SettingsStatus.inboxFilterEnabled
+                || SettingsStatus.fullActivityTextEnabled
                 || SettingsStatus.unreadCountsEnabled
                 || SettingsStatus.hideSuggestedAccountsEnabled
                 || SettingsStatus.hideInboxStoriesEnabled
@@ -474,6 +475,11 @@ public final class InboxPreferenceCategory extends ConditionalPreferenceCategory
                             + "View all button.",
                     Settings.EXPAND_ACTIVITY_LIST
             ));
+        }
+        if (SettingsStatus.fullActivityTextEnabled) {
+            addPreference(new TogglePreference(context, "Show full Activity text",
+                    "Read long notifications in Activity without opening them.",
+                    Settings.FULL_ACTIVITY_TEXT));
         }
         if (SettingsStatus.bundleActivityLikesEnabled) {
             addPreference(new TogglePreference(

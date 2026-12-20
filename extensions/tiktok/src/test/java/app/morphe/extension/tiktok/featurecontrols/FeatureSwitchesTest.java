@@ -7,6 +7,7 @@ import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.view.View;
+import android.widget.TextView;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
@@ -41,7 +42,7 @@ public class FeatureSwitchesTest {
         for (var setting : new app.morphe.extension.shared.settings.BooleanSetting[]{
                 Settings.GHOST_MODE, Settings.DISABLE_ANALYTICS,
                 Settings.HIDE_INBOX_SUGGESTED_ACCOUNTS, Settings.HIDE_INBOX_STORIES,
-                Settings.EXPAND_ACTIVITY_LIST, Settings.HIDE_HOMEPAGE_COIN,
+                Settings.EXPAND_ACTIVITY_LIST, Settings.FULL_ACTIVITY_TEXT, Settings.HIDE_HOMEPAGE_COIN,
                 Settings.HIDE_PROFILE_REWARDS_SHORTCUT,
                 Settings.HIDE_FEED_FOLLOW_BUTTON, Settings.HIDE_FEED_SAVE_BUTTON,
                 Settings.HIDE_LIVE_ENTRANCE, Settings.HIDE_FEED_SEARCH_BUTTON,
@@ -71,6 +72,26 @@ public class FeatureSwitchesTest {
 
         Settings.DISABLE_ANALYTICS.save(true);
         assertTrue(DisableTelemetryPatch.isTelemetryDisabled());
+    }
+
+    @Test public void fullActivityTextLiftsBothLimitsAndRestoresRecycledRows() {
+        TextView body = new TextView(RuntimeEnvironment.getApplication());
+        body.setMaxLines(2);
+        InboxControls.prepareActivityText(body);
+        assertEquals(2, body.getMaxLines());
+        assertEquals(6, InboxControls.activityLineLimit(6));
+
+        Settings.FULL_ACTIVITY_TEXT.save(true);
+        InboxControls.prepareActivityText(body);
+        InboxControls.prepareActivityText(body);
+        assertEquals(Integer.MAX_VALUE, body.getMaxLines());
+        assertEquals(Integer.MAX_VALUE, InboxControls.activityLineLimit(6));
+        assertTrue(InboxControls.shouldCollapseActivityList(true));
+
+        PausedProcess.set(true);
+        InboxControls.prepareActivityText(body);
+        assertEquals(2, body.getMaxLines());
+        assertEquals(6, InboxControls.activityLineLimit(6));
     }
 
     @Test public void nativeInboxControlsFollowTheirSwitches() {

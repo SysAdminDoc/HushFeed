@@ -913,6 +913,7 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COMMUNITY_BOTTOM_TAB = new BooleanSetting("community_bottom_tab", FALSE, true);
     /** The red count on Inbox and the dot on Profile, the pull that reopens the app. */
     public static final BooleanSetting HIDE_TAB_BADGES = new BooleanSetting("hide_tab_badges", FALSE, true);
+    public static final BooleanSetting HIDE_INBOX_BUBBLE = new BooleanSetting("hide_inbox_bubble", FALSE);
     /**
      * Kinds of notification left out of the Inbox count, its dot and the bubble over Inbox
      * (#558), as NoticeKinds keys ("live, other"). Empty counts every kind, as TikTok does. Read
@@ -2112,6 +2113,7 @@ public class Settings extends BaseSettings {
     public static final StringSetting UNREAD_COUNT_VALUES =
             new StringSetting("unread_count_values", "", false, false);
     public static final BooleanSetting EXPAND_ACTIVITY_LIST = new BooleanSetting("expand_activity_list", FALSE);
+    public static final BooleanSetting FULL_ACTIVITY_TEXT = new BooleanSetting("full_activity_text", FALSE);
     /** Folds the Likes list's rows into one row per liked comment or video. Read per loaded page. */
     public static final BooleanSetting BUNDLE_ACTIVITY_LIKES = new BooleanSetting("bundle_activity_likes", FALSE);
     /** Shows the Activity page as comments on top and likes below. Read when the page opens. */

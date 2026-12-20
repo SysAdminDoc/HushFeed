@@ -3802,3 +3802,7 @@ Following count,关注数
 Followers tab,粉丝标签页
 Following tab,关注标签页
 "Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.",在 @username 下方显示国家或地区。如果 TikTok 只提供视频发布地点，就会显示该地点。你也可以在分享菜单中查看.
+Hide the floating Inbox count,隐藏收件箱上方的悬浮计数
+Hide the bubble above Inbox and keep the count on the tab.,隐藏收件箱上方的气泡，保留标签上的数字.
+Show full Activity text,显示动态全文
+Read long notifications in Activity without opening them.,无需打开长通知，即可在动态中阅读全文.

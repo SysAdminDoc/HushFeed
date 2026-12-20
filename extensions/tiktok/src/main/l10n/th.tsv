@@ -4382,3 +4382,7 @@ Following count	จำนวนบัญชีที่ติดตาม
 Followers tab	แท็บผู้ติดตาม
 Following tab	แท็บกำลังติดตาม
 Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	แสดงประเทศใต้ @username หาก TikTok ระบุเฉพาะสถานที่โพสต์วิดีโอ คุณจะเห็นสถานที่นั้นแทน ตรวจสอบได้จากเมนูแชร์ด้วย
+Hide the floating Inbox count	ซ่อนตัวเลขลอยเหนือกล่องข้อความ
+Hide the bubble above Inbox and keep the count on the tab.	ซ่อนฟองแจ้งเตือนเหนือกล่องข้อความ แต่ยังแสดงจำนวนบนแท็บ
+Show full Activity text	แสดงข้อความทั้งหมดในกิจกรรม
+Read long notifications in Activity without opening them.	อ่านการแจ้งเตือนยาว ๆ ในกิจกรรมได้โดยไม่ต้องเปิดดู

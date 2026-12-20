@@ -345,7 +345,8 @@
       "enable_voice_comments"
     ],
     "Expand activity list": [
-      "expand_activity_list"
+      "expand_activity_list",
+      "full_activity_text"
     ],
     "Feed filter": [
       "blocked_caption_words",
@@ -429,6 +430,7 @@
       "bottom_tab_icon_style",
       "bottom_bar_height",
       "hide_tab_badges",
+      "hide_inbox_bubble",
       "badge_hidden_kinds",
       "hide_bottom_tab_labels",
       "bottom_tab_name_home",
@@ -2814,6 +2816,12 @@
       "type": "boolean",
       "default": false
     },
+    "full_activity_text": {
+      "field": "FULL_ACTIVITY_TEXT",
+      "key": "full_activity_text",
+      "type": "boolean",
+      "default": false
+    },
     "full_screen_black_menu": {
       "field": "FULL_SCREEN_BLACK_MENU",
       "key": "full_screen_black_menu",
@@ -3403,6 +3411,12 @@
     "hide_inbox_archive": {
       "field": "HIDE_INBOX_ARCHIVE",
       "key": "hide_inbox_archive",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_inbox_bubble": {
+      "field": "HIDE_INBOX_BUBBLE",
+      "key": "hide_inbox_bubble",
       "type": "boolean",
       "default": false
     },

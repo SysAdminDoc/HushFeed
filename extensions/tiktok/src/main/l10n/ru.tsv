@@ -4592,3 +4592,7 @@ Following count	Число подписок
 Followers tab	Вкладка «Подписчики»
 Following tab	Вкладка «Подписки»
 Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Показывает страну под @username. Если TikTok сообщает только место публикации видео, вы увидите это место. Страну также можно узнать в меню «Поделиться».
+Hide the floating Inbox count	Скрыть всплывающий счётчик над входящими
+Hide the bubble above Inbox and keep the count on the tab.	Скрыть всплывающий счётчик над вкладкой «Входящие» и оставить число на самой вкладке.
+Show full Activity text	Показывать весь текст в разделе «Активность»
+Read long notifications in Activity without opening them.	Читайте длинные уведомления в разделе «Активность», не открывая их.

@@ -196,6 +196,7 @@ public class SettingsStatus {
     public static boolean hideInboxStoriesEnabled = false;
     public static boolean chatDeclutterEnabled = false;
     public static boolean expandActivityListEnabled = false;
+    public static boolean fullActivityTextEnabled = false;
     public static boolean bundleActivityLikesEnabled = false;
     public static boolean splitActivityListEnabled = false;
     public static boolean commentToolsEnabled = false;
@@ -774,6 +775,10 @@ public class SettingsStatus {
 
     public static void enableExpandActivityList() {
         expandActivityListEnabled = true;
+    }
+
+    public static void enableFullActivityText() {
+        fullActivityTextEnabled = true;
     }
 
     public static void enableBundleActivityLikes() {

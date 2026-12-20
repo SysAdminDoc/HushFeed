@@ -36,6 +36,7 @@ public class TabBadgesTest {
 
     @After public void tearDown() {
         Settings.HIDE_TAB_BADGES.resetToDefault();
+        Settings.HIDE_INBOX_BUBBLE.resetToDefault();
         Settings.BADGE_HIDDEN_KINDS.resetToDefault();
         Settings.INBOX_HIDDEN_KINDS.resetToDefault();
         PausedProcess.set(false);
@@ -181,6 +182,19 @@ public class TabBadgesTest {
         assertTrue(TabBadges.hideInboxBubble());
         PausedProcess.set(true);
         assertFalse("Pause kept the bubble down", TabBadges.hideInboxBubble());
+    }
+
+    @Test public void hideOnlyTheFloatingCountOnLaunchAndSubsequentUpdates() {
+        Map<Integer, Object>[] maps = maps();
+        Settings.HIDE_INBOX_BUBBLE.save(true);
+        assertTrue(TabBadges.hideInboxBubble());
+        assertEquals(View.VISIBLE, TabBadges.countDotVisibility(View.VISIBLE));
+        assertEquals(View.VISIBLE, TabBadges.tabDotVisibility(View.VISIBLE));
+        assertEquals(6, TabBadges.badgeNum(maps[0], maps[1], 6));
+        assertEquals(2, TabBadges.badgeDot(maps[0], maps[1], 2));
+        assertTrue(TabBadges.hideInboxBubble());
+        PausedProcess.set(true);
+        assertFalse(TabBadges.hideInboxBubble());
     }
 
     @Test public void theExportNamesTheFamilyOnceItWasReached() {

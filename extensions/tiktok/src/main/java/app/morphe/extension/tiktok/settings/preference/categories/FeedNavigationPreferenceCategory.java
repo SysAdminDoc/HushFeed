@@ -225,6 +225,9 @@ public class FeedNavigationPreferenceCategory extends ConditionalPreferenceCateg
                         + "The inbox itself still shows what came in.",
                 Settings.HIDE_TAB_BADGES
         ));
+        addPreference(new TogglePreference(context, "Hide the floating Inbox count",
+                "Hide the bubble above Inbox and keep the count on the tab.",
+                Settings.HIDE_INBOX_BUBBLE));
         // Left out on a build where the getter for TikTok's icon experiment wasn't found.
         if (SettingsStatus.bottomTabIconsEnabled) {
             addPreference(new ChoicePreference(context, "Bottom bar icons", Settings.BOTTOM_TAB_ICON_STYLE,

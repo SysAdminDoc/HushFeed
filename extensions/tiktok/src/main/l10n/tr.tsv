@@ -4379,3 +4379,7 @@ Following count	Takip edilen hesap sayısı
 Followers tab	Takipçiler sekmesi
 Following tab	Takip edilenler sekmesi
 Show the country under the @username. If TikTok only gives a posting location, you'll see that instead. You can also check in the share sheet.	Ülkeyi @username altında göster. TikTok yalnızca videoların nereden paylaşıldığını bildirirse o yeri görürsün. Paylaşım menüsünden de kontrol edebilirsin.
+Hide the floating Inbox count	Gelen Kutusu üzerindeki sayacı gizle
+Hide the bubble above Inbox and keep the count on the tab.	Gelen Kutusu üzerindeki balonu gizle, sekmedeki sayı kalsın.
+Show full Activity text	Etkinlik bölümünde metnin tamamını göster
+Read long notifications in Activity without opening them.	Etkinlik bölümündeki uzun bildirimleri açmadan oku.

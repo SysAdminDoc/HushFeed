@@ -432,7 +432,7 @@ public final class LiveControls {
      * True while a LIVE battle's scores should show whole past the server's high score cap
      * (#495). Paused, the switch answers off.
      */
-    static boolean exactBattleScores() {
+    public static boolean exactBattleScores() {
         return SettingsStatus.liveControlsEnabled && Settings.SHOW_EXACT_BATTLE_SCORES.get();
     }
 

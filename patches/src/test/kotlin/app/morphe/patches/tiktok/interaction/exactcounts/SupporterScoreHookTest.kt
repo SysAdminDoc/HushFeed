@@ -14,6 +14,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodImplementation
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethodParameter
+import app.morphe.patches.tiktok.interaction.live.liveControlsPatch
+import org.junit.Assert.assertTrue
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -25,6 +27,14 @@ import org.junit.Test
  * instead. The hook reads the same score first and returns it whole when ExactCounts gives one.
  */
 class SupporterScoreHookTest {
+    @Test
+    fun `either switch installs the same row hook without enabling the other patch`() {
+        assertTrue(supporterScoresPatch in liveControlsPatch.dependencies)
+        assertTrue(supporterScoresPatch in showExactCountsPatch.dependencies)
+        assertTrue(showExactCountsPatch !in liveControlsPatch.dependencies)
+        assertTrue(liveControlsPatch !in showExactCountsPatch.dependencies)
+    }
+
     private val row = "LX/1086;"
     private val formatter = "LX/1Jg0;"
 

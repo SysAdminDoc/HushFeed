@@ -347,6 +347,7 @@ After 5 minutes,After 5 minutes
 After the view count,After the view count
 "After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on.","After you tap Not interested, offer to skip the video's creator, sound or hashtags from now on."
 All,All
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.,All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.
 All available languages,All available languages
 All events,All events
 All loaded items are picked or saved. Scroll for more.,All loaded items are picked or saved. Scroll for more.
@@ -698,6 +699,7 @@ Couldn't add the older seen videos. Try again.,Couldn't add the older seen video
 Couldn't change the Lab settings. Try again.,Couldn't change the Lab settings. Try again.
 Couldn't change the icon. Try again.,Couldn't change the icon. Try again.
 Couldn't change the quality. Reopen the LIVE.,Couldn't change the quality. Reopen the LIVE.
+Couldn't change the seen history limit. Try again.,Couldn't change the seen history limit. Try again.
 Couldn't change the sound. Reopen the LIVE.,Couldn't change the sound. Reopen the LIVE.
 Couldn't check who follows you back. Try again.,Couldn't check who follows you back. Try again.
 Couldn't clear seen videos. Try again.,Couldn't clear seen videos. Try again.
@@ -829,6 +831,7 @@ Date range,Date range
 Date saves by when they were posted,Date saves by when they were posted
 Day before month,Day before month
 Days as friends,Days as friends
+Days to remember a video. Zero removes the age limit.,Days to remember a video. Zero removes the age limit.
 Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.,Days to remember a video. Zero removes the age limit. History keeps at most %1$s videos.
 "Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show.","Days. Zero keeps every account. Hides posts from accounts made more recently, like the brand new ones content farms post from. The age comes from the account's ID, and Creator exceptions still show."
 "Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible.","Days. Zero keeps every age. Posts without a usable timestamp, including future posts, stay visible."
@@ -1657,6 +1660,7 @@ Landscape,Landscape
 Language,Language
 Large,Large
 Larger (1.25x),Larger (1.25x)
+Larger limits need more app memory.,Larger limits need more app memory.
 Last change put back. Restart TikTok to apply all changes.,Last change put back. Restart TikTok to apply all changes.
 Last change put back. The Feature Gate Lab rules were for another TikTok version and were left out. Restart TikTok to apply all changes.,Last change put back. The Feature Gate Lab rules were for another TikTok version and were left out. Restart TikTok to apply all changes.
 Last original value,Last original value
@@ -2701,6 +2705,8 @@ Seek bar on video stories,Seek bar on video stories
 Seek by,Seek by
 Seek from the edges,Seek from the edges
 Seen,Seen
+Seen history is full. Lower a limit.,Seen history is full. Lower a limit.
+Seen history limit (experimental),Seen history limit (experimental)
 Seen this session,Seen this session
 Seen videos,Seen videos
 Seen videos cleared. You can undo until TikTok closes.,Seen videos cleared. You can undo until TikTok closes.

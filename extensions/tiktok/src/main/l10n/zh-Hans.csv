@@ -3845,3 +3845,9 @@ Disable QUIC,停用 QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,让 TikTok 使用 TCP。无论是否使用代理都能生效.
 Feed videos to preload,预加载的视频数量
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,选择提前加载接下来的几个视频（1 到 20）。输入 0 即可使用 TikTok 的默认设置。加载的视频越多，消耗的流量越多。重启 TikTok 后生效.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.,所有账号合计最多保留 %1$s 个视频。调低上限会移除此账号较早的观看记录，可以立即撤销.
+Couldn't change the seen history limit. Try again.,无法更改观看记录上限，请重试.
+Days to remember a video. Zero removes the age limit.,记住视频的天数。设为零可取消时间限制.
+Seen history is full. Lower a limit.,记录已满。请调低上限.
+Seen history limit (experimental),观看记录上限（实验功能）
+Larger limits need more app memory.,提高上限需要更多应用内存.

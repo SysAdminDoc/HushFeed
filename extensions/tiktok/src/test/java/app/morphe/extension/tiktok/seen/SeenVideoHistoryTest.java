@@ -571,6 +571,211 @@ public class SeenVideoHistoryTest {
         }
     }
 
+    private static SeenVideoHistory.CapacityResult resize(int limit) throws Exception {
+        AtomicReference<SeenVideoHistory.CapacityResult> result = new AtomicReference<>();
+        SeenVideoHistory.setCapacity(SeenVideoHistory.captureImportTarget(), limit, result::set);
+        drain();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        return java.util.Objects.requireNonNull(result.get());
+    }
+
+    @Test public void largerRetainedLimitsStayWithOneAccountAndShrinkingCanBeUndone() throws Exception {
+        int before = SeenVideoHistory.qualifiedCap;
+        SeenVideoHistory.qualifiedCap = 100_000;
+        try {
+            assertEquals(10_000, SeenVideoHistory.capacity());
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(50_000).status);
+            long now = System.currentTimeMillis();
+            Map<String, Long> batch = new java.util.HashMap<>();
+            for (int i = 0; i < 10_003; i++) batch.put(String.valueOf(7_000_000L + i), now - 60_000 + i);
+            assertEquals(10_003, importAndWait(SeenVideoHistory.captureImportTarget(), records(batch)).imported);
+            assertEquals(10_003, SeenVideoHistory.size());
+            SignedInUser.idForTests = "other";
+            SeenVideoHistory.size();
+            drain();
+            assertEquals(10_000, SeenVideoHistory.capacity());
+            assertFalse(SeenVideoHistory.shouldHide("7000000"));
+            SignedInUser.idForTests = ME;
+            SeenVideoHistory.size();
+            drain();
+            assertEquals(50_000, SeenVideoHistory.capacity());
+            assertTrue(SeenVideoHistory.shouldHide("7000000"));
+            SeenVideoHistory.CapacityResult reduction = resize(10_000);
+            assertEquals(3, reduction.pruned);
+            assertEquals(10_000, persistedIds().size());
+            assertFalse(SeenVideoHistory.shouldHide("7000002"));
+            assertTrue(SeenVideoHistory.shouldHide("7000003"));
+            SeenVideoHistory.onPlayProgressChange("8000000", 5000, 10000);
+            AtomicReference<SeenVideoHistory.ImportResult> restored = new AtomicReference<>();
+            reduction.undo(restored::set);
+            drain();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            drain();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertNotNull(restored.get());
+            assertEquals(SeenVideoHistory.ImportStatus.IMPORTED, restored.get().status);
+            assertEquals(3, restored.get().imported);
+            assertEquals(50_000, SeenVideoHistory.capacity());
+            resetLoadedMemory();
+            SeenVideoHistory.size();
+            drain();
+            assertTrue(SeenVideoHistory.shouldHide("7000000"));
+            assertTrue(SeenVideoHistory.shouldHide("8000000"));
+            assertEquals(persistedIds().size(), SeenVideoHistory.size());
+        } finally {
+            SignedInUser.idForTests = ME;
+            resize(10_000);
+            SeenVideoHistory.qualifiedCap = before;
+        }
+    }
+
+    @Test public void aLimitChoiceCannotMoveToAnAccountThatSignsInDuringTheListener() throws Exception {
+        int before = SeenVideoHistory.qualifiedCap;
+        SeenVideoHistory.qualifiedCap = 100_000;
+        try {
+            var choice = new app.morphe.extension.tiktok.settings.preference.SeenCapacityPreference(
+                    RuntimeEnvironment.getApplication());
+            drain();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertTrue(choice.isEnabled());
+            // Change accounts between entering the listener and dispatching the resize.
+            Object selection = new Object() {
+                @Override public String toString() {
+                    SignedInUser.idForTests = "incoming";
+                    return "50000";
+                }
+            };
+            assertFalse(choice.getOnPreferenceChangeListener().onPreferenceChange(choice, selection));
+            drain();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals(10_000, SeenCapacity.selected(database(), "incoming"));
+            assertEquals(10_000, SeenCapacity.selected(database(), ME));
+        } finally {
+            SignedInUser.idForTests = "incoming";
+            resize(10_000);
+            SignedInUser.idForTests = ME;
+            resize(10_000);
+            SeenVideoHistory.qualifiedCap = before;
+        }
+    }
+
+    private static void seedSightings(String prefix, int count, long newest) throws Exception {
+        database().execSQL("INSERT INTO seen_videos(account,aid,last_seen_ms) "
+                        + "WITH RECURSIVE ids(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM ids WHERE n<?) "
+                        + "SELECT ?, ? || n, ? - n FROM ids",
+                new Object[]{count, ME, prefix, newest});
+    }
+
+    @Test public void aMarkQueuedDuringTheImportThatFillsTheLimitAlsoTrimsDisk() throws Exception {
+        long now = System.currentTimeMillis();
+        seedSightings("old-", 9_999, now - 60_000);
+        AtomicInteger writes = (AtomicInteger) field("writesSincePrune");
+        int before = writes.getAndSet(0);
+        SeenVideoHistory.RowWriter original = SeenVideoHistory.rowWriter;
+        try {
+            SeenVideoHistory.rowWriter = (db, values) -> {
+                SeenVideoHistory.onPlayProgressChange("during-import", 5000, 10000);
+                return original.insert(db, values);
+            };
+            assertEquals(1, importAndWait(SeenVideoHistory.captureImportTarget(),
+                    records(Map.of("imported", now - 1_000))).imported);
+            drain();
+            assertEquals(10_000, SeenVideoHistory.size());
+            Set<String> saved = persistedIds();
+            assertEquals(10_000, saved.size());
+            assertTrue(saved.contains("during-import"));
+            assertTrue(saved.contains("imported"));
+            assertFalse(saved.contains("old-9999"));
+        } finally {
+            SeenVideoHistory.rowWriter = original;
+            writes.set(before);
+        }
+    }
+
+    @Test public void undoOfAnOlderReductionNeverShrinksANewerLargerHistory() throws Exception {
+        int before = SeenVideoHistory.qualifiedCap;
+        SeenVideoHistory.qualifiedCap = 100_000;
+        try {
+            long now = System.currentTimeMillis();
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(50_000).status);
+            seedSightings("old-", 10_001, now - 60_000);
+            SeenVideoHistory.CapacityResult reduction = resize(10_000);
+            assertEquals(1, reduction.pruned);
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(100_000).status);
+            seedSightings("new-", 40_001, now - 1_000);
+            Set<String> kept = persistedIds();
+            assertEquals(50_001, kept.size());
+            AtomicReference<SeenVideoHistory.ImportResult> answer = new AtomicReference<>();
+            reduction.undo(answer::set);
+            drain();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertNotNull(answer.get());
+            assertEquals(SeenVideoHistory.ImportStatus.IMPORTED, answer.get().status);
+            assertEquals(1, answer.get().imported);
+            assertEquals(100_000, SeenVideoHistory.capacity());
+            assertEquals(100_000, SeenCapacity.selected(database(), ME));
+            assertTrue(persistedIds().containsAll(kept));
+        } finally {
+            resize(10_000);
+            SeenVideoHistory.qualifiedCap = before;
+        }
+    }
+
+    @Test public void smallerHeapsKeepAnExistingLimitWithoutOfferingAnIncrease() throws Exception {
+        int before = SeenVideoHistory.qualifiedCap;
+        try {
+            assertEquals(10_000, SeenVideoHistory.forHeap(191L << 20));
+            assertEquals(100_000, SeenVideoHistory.forHeap(192L << 20));
+            SeenVideoHistory.qualifiedCap = 100_000;
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(50_000).status);
+            SeenVideoHistory.qualifiedCap = 10_000;
+            resetLoadedMemory();
+            SeenVideoHistory.size();
+            drain();
+            assertEquals(50_000, SeenVideoHistory.capacity());
+            var choice = new app.morphe.extension.tiktok.settings.preference.SeenCapacityPreference(
+                    RuntimeEnvironment.getApplication());
+            drain();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertArrayEquals(new CharSequence[]{"10000", "50000"}, choice.getEntryValues());
+            assertEquals("50000", choice.getValue());
+            assertEquals(SeenVideoHistory.CapacityStatus.FAILED, resize(100_000).status);
+            assertEquals(50_000, SeenVideoHistory.capacity());
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(10_000).status);
+            assertEquals(SeenVideoHistory.CapacityStatus.FAILED, resize(50_000).status);
+        } finally {
+            SeenVideoHistory.qualifiedCap = before;
+            resize(10_000);
+        }
+    }
+
+    @Test public void largerReservationsNeverPruneAnotherAccount() throws Exception {
+        int before = SeenVideoHistory.qualifiedCap;
+        SeenVideoHistory.qualifiedCap = 100_000;
+        try {
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(100_000).status);
+            SeenVideoHistory.onPlayProgressChange("42", 5000, 10000);
+            drain();
+            SignedInUser.idForTests = "second";
+            assertEquals(SeenVideoHistory.CapacityStatus.CHANGED, resize(50_000).status);
+            SignedInUser.idForTests = "third";
+            assertEquals(SeenVideoHistory.CapacityStatus.NO_SPACE, resize(100_000).status);
+            assertEquals(10_000, SeenVideoHistory.capacity());
+            SignedInUser.idForTests = ME;
+            SeenVideoHistory.size();
+            drain();
+            assertEquals(100_000, SeenVideoHistory.capacity());
+            assertTrue(SeenVideoHistory.shouldHide("42"));
+            assertEquals(Set.of("42"), persistedIds());
+        } finally {
+            SignedInUser.idForTests = "second";
+            resize(10_000);
+            SignedInUser.idForTests = ME;
+            resize(10_000);
+            SeenVideoHistory.qualifiedCap = before;
+        }
+    }
+
     @Test public void historyHasAHardLimitEvenWithoutAgeRetention() throws Exception {
         Settings.SEEN_VIDEO_RETENTION_DAYS.save(0);
         SQLiteDatabase db = database();

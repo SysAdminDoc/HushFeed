@@ -4425,3 +4425,9 @@ Disable QUIC	ปิด QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	ขอให้ TikTok ใช้ TCP ใช้ได้ทั้งเมื่อเปิดและปิดพร็อกซี
 Feed videos to preload	จำนวนวิดีโอในฟีดที่โหลดล่วงหน้า
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	เลือกจำนวนวิดีโอถัดไปที่จะโหลดล่วงหน้า (1 ถึง 20) ใช้ 0 เพื่อใช้ค่าเริ่มต้นของ TikTok ยิ่งโหลดวิดีโอมากก็ยิ่งใช้เน็ตมาก ปิดแล้วเปิด TikTok อีกครั้งเพื่อใช้การตั้งค่านี้
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.	ทุกบัญชีใช้ขีดจำกัดร่วมกันที่ %1$s วิดีโอ เมื่อลดขีดจำกัด วิดีโอเก่าจะถูกนำออกจากประวัติของบัญชีนี้ คุณเลิกทำได้ทันที
+Couldn't change the seen history limit. Try again.	เปลี่ยนขีดจำกัดประวัติการดูไม่ได้ ลองอีกครั้ง
+Days to remember a video. Zero removes the age limit.	จำนวนวันที่จดจำวิดีโอ ตั้งเป็นศูนย์เพื่อไม่จำกัดเวลา
+Seen history is full. Lower a limit.	ประวัติเต็ม ลดขีดจำกัด
+Seen history limit (experimental)	ขีดจำกัดประวัติการดู (ทดลอง)
+Larger limits need more app memory.	หากต้องการเพิ่มขีดจำกัด แอปต้องใช้หน่วยความจำมากขึ้น

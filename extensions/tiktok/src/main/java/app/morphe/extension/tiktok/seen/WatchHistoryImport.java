@@ -30,6 +30,8 @@ import org.json.JSONObject;
 
 /** Reads reviewed watch-history fields only. No link is opened or resolved over the network. */
 public final class WatchHistoryImport {
+    /** Per TikTok export file, independent of how much history an account retains. */
+    public static final int MAX_ROWS = 10_000;
     public static final int MAX_BYTES = 2 * 1024 * 1024;
     private static final SettingsJson.Limits JSON_LIMITS =
             new SettingsJson.Limits(24, 100_000, 64 * 1024, 100_000, MAX_BYTES);
@@ -114,7 +116,7 @@ public final class WatchHistoryImport {
         JSONObject history = activity == null ? null : activity.optJSONObject("Watch History");
         JSONArray list = history == null ? null : history.optJSONArray("VideoList");
         if (list == null) throw new Rejected(Reason.UNSUPPORTED);
-        if (list.length() > SeenVideoHistory.MAX_RECORDS) throw new Rejected(Reason.TOO_MANY);
+        if (list.length() > MAX_ROWS) throw new Rejected(Reason.TOO_MANY);
         SimpleDateFormat format = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US);
         format.setLenient(false);
         format.setTimeZone((TimeZone) timeZone.clone());

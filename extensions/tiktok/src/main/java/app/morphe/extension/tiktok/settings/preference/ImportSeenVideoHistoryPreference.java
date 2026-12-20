@@ -217,17 +217,32 @@ public final class ImportSeenVideoHistoryPreference extends Preference {
         if (outcome.status == SeenVideoHistory.ImportStatus.ACCOUNT_CHANGED) return L10n.t(context, ACCOUNT_CHANGED);
         if (outcome.status == SeenVideoHistory.ImportStatus.SUPERSEDED) return L10n.t(context,
                 "Your seen history changed before the import finished. Choose the file again.");
+        if (outcome.status == SeenVideoHistory.ImportStatus.NO_SPACE) return L10n.t(context,
+                "Seen history is full. Lower a limit.");
         if (outcome.status == SeenVideoHistory.ImportStatus.FAILED) return L10n.t(context,
                 "Couldn't import watch history. Your saved history is unchanged.");
-        String added = L10n.quantity(context, outcome.imported,
-                "%1$s watched video added.", "%1$s watched videos added.",
-                NumberFormat.getInstance().format(outcome.imported));
+        NumberFormat numbers = NumberFormat.getInstance();
+        int inserted = outcome.imported - outcome.refreshed;
+        String added = L10n.quantity(context, inserted,
+                "%1$s watched video added.", "%1$s watched videos added.", numbers.format(inserted));
         String skipped = L10n.quantity(context, outcome.skipped,
-                "%1$s entry skipped.", "%1$s entries skipped.",
-                NumberFormat.getInstance().format(outcome.skipped));
+                "%1$s entry skipped.", "%1$s entries skipped.", numbers.format(outcome.skipped));
+        if (outcome.refreshed > 0) {
+            added += " " + L10n.quantity(context, outcome.refreshed,
+                    "%1$s video was already recorded.", "%1$s videos were already recorded.",
+                    numbers.format(outcome.refreshed));
+        }
         String explanation = L10n.f(context,
                 "Skipped entries are invalid, expired, already recorded, or older than the newest %1$s videos.",
-                NumberFormat.getInstance().format(SeenVideoHistory.MAX_RECORDS));
+                numbers.format(outcome.capacity));
+        if (outcome.capped > 0) {
+            explanation += " " + L10n.quantity(context, outcome.capped,
+                    "%1$s video didn't fit in the newest %2$s.", "%1$s videos didn't fit in the newest %2$s.",
+                    numbers.format(outcome.capped), numbers.format(outcome.capacity));
+        }
+        if (outcome.displaced > 0) {
+            explanation += " " + SeenHistoryFilePreference.prunedMessage(context, outcome.displaced, numbers.format(outcome.capacity), numbers);
+        }
         String recovery = outcome.undoRetired ? " " + L10n.t(context,
                 "Importing new history ended Undo for the earlier clear. You can clear the imported history.") : "";
         String account = target.isCurrentAccount() ? "" : " " + L10n.t(context,
@@ -243,7 +258,7 @@ public final class ImportSeenVideoHistoryPreference extends Preference {
                     "That file is larger than %1$s MB. Choose a smaller watch-history export.",
                     NumberFormat.getInstance().format(WatchHistoryImport.MAX_BYTES / (1024 * 1024)));
             case TOO_MANY: return L10n.f(context, "That file has more than %1$s watch-history entries.",
-                    NumberFormat.getInstance().format(SeenVideoHistory.MAX_RECORDS));
+                    NumberFormat.getInstance().format(WatchHistoryImport.MAX_ROWS));
             case UNSUPPORTED: return L10n.t(context, "That JSON file doesn't contain the supported TikTok watch history.");
             case DAMAGED: return L10n.t(context, "That watch-history file is damaged. Nothing was imported.");
             default: return L10n.t(context, "Couldn't read that file. Choose it again.");
@@ -277,7 +292,7 @@ public final class ImportSeenVideoHistoryPreference extends Preference {
                         "Waiting for the file app to let go of the last file. Restart TikTok if it doesn't.")
                 : signedIn ? L10n.f(getContext(), SUMMARY,
                         NumberFormat.getInstance().format(WatchHistoryImport.MAX_BYTES / (1024 * 1024)),
-                        NumberFormat.getInstance().format(SeenVideoHistory.MAX_RECORDS))
+                        NumberFormat.getInstance().format(WatchHistoryImport.MAX_ROWS))
                 : L10n.t(getContext(), SIGN_IN));
     }
 

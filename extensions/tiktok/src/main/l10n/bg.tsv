@@ -4425,3 +4425,9 @@ Disable QUIC	Изключване на QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Задава на TikTok да използва TCP. Работи със или без прокси.
 Feed videos to preload	Предварително зареждане на видеа в емисията
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Избери колко от следващите видеа да се заредят предварително (от 1 до 20). Въведи 0 за настройката по подразбиране на TikTok. Повече видеа изразходват повече данни. Рестартирай TikTok, за да приложиш промяната.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.	Всички акаунти споделят лимит от %1$s видеоклипа. По-нисък лимит премахва по-старите видеоклипове от този акаунт. Можеш да отмениш промяната веднага.
+Couldn't change the seen history limit. Try again.	Лимитът на историята не бе променен. Опитай пак.
+Days to remember a video. Zero removes the age limit.	Колко дни да се помни видеоклипът. Нула премахва ограничението по време.
+Seen history is full. Lower a limit.	Пълен списък. Намали лимита.
+Seen history limit (experimental)	Лимит на историята на гледане (експериментално)
+Larger limits need more app memory.	По-високите лимити изискват повече памет за приложението.

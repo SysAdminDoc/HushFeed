@@ -75,7 +75,7 @@ public final class SeenVideoHistory {
         void onComplete(int added);
     }
 
-    public enum ImportStatus { IMPORTED, ACCOUNT_CHANGED, SUPERSEDED, FAILED }
+    public enum ImportStatus { IMPORTED, ACCOUNT_CHANGED, SUPERSEDED, NO_SPACE, FAILED }
 
     /** The account and history generation that opened the picker, never the account at write time. */
     public static final class ImportTarget {
@@ -115,14 +115,16 @@ public final class SeenVideoHistory {
          * later. A report that says what was added counts these as already there.
          */
         public final int refreshed;
+        /** The destination account's actual retention limit at commit time. */
+        public final int capacity;
 
         private ImportResult(ImportStatus status, int imported, int skipped) {
-            this(status, imported, skipped, false, 0, 0, 0, 0, 0, 0);
+            this(status, imported, skipped, false, 0, 0, 0, 0, 0, 0, MAX_RECORDS);
         }
 
         private ImportResult(ImportStatus status, int imported, int skipped, boolean undoRetired,
                              int alreadyRecorded, int expired, int future, int capped, int displaced,
-                             int refreshed) {
+                             int refreshed, int capacity) {
             this.status = status;
             this.imported = imported;
             this.skipped = skipped;
@@ -133,12 +135,13 @@ public final class SeenVideoHistory {
             this.capped = capped;
             this.displaced = displaced;
             this.refreshed = refreshed;
+            this.capacity = capacity;
         }
     }
 
     /** One account's history as the history worker had it at one moment. */
     public static final class Snapshot {
-        /** Video id to when it was last seen: retention applied, newest {@link #MAX_RECORDS} at most. */
+        /** Video id to its last sighting, with the account's age and count limits applied. */
         public final Map<String, Long> videos;
         public final long takenAt;
 
@@ -191,12 +194,28 @@ public final class SeenVideoHistory {
     private static final long MIN_MARK_MS = 1_000L;
     private static final long MAX_MARK_MS = 5_000L;
     private static final int MARK_PERCENT = 10;
-    /** How many videos each account's record keeps; the settings row formats this number in. */
+    public static final int TOTAL_CAPACITY = SeenCapacity.TOTAL;
+    /** Per-account default. Larger choices are stored with the account's history. */
     public static final int MAX_RECORDS = 10_000;
+
+    /** The smallest app heap tested at 50k and 100k. Never apply this limit to an existing database. */
+    static int forHeap(long bytes) { return bytes >= (192L << 20) ? 100_000 : MAX_RECORDS; }
+    static int qualifiedCap = forHeap(Runtime.getRuntime().maxMemory());
+    private static volatile int activeCap = MAX_RECORDS;
+    private static volatile boolean capacityWarning;
+
+    public static int qualifiedCapacity() { return qualifiedCap; }
+
+    public static int capacity() {
+        account();
+        ensureLoaded();
+        return activeCap;
+    }
+
     private static final Object HISTORY_LOCK = new Object();
     private static int generation;
 
-    private static final ConcurrentHashMap<String, Long> SEEN = new ConcurrentHashMap<>();
+    private static volatile ConcurrentHashMap<String, Long> SEEN = new ConcurrentHashMap<>();
     /** Lines up the oldest rows of {@link #SEEN} for eviction at the cap. Guarded by {@link #HISTORY_LOCK}. */
     private static final SeenEviction EVICTION = new SeenEviction();
     private static final String IO_THREAD = "Morphe-SeenVideoHistory";
@@ -278,9 +297,11 @@ public final class SeenVideoHistory {
         if (account.equals(partition)) return account;
         synchronized (HISTORY_LOCK) {
             if (!account.equals(partition)) {
-                partition = account;
                 generation++;
-                SEEN.clear();
+                SEEN = new ConcurrentHashMap<>();
+                activeCap = MAX_RECORDS;
+                capacityWarning = false;
+                partition = account;
                 EVICTION.drop();
                 LOAD_STARTED.set(false);
                 callbackAid = null;
@@ -410,11 +431,13 @@ public final class SeenVideoHistory {
         String account = account();
         synchronized (HISTORY_LOCK) {
             final int clearGeneration = ++generation;
-            Map<String, Long> before = new HashMap<>(SEEN);
+            // Keep the previous map for failure recovery without copying it on the UI thread.
+            Map<String, Long> before = SEEN;
             Map<String, Long> previousUndo = undo;
             String previousUndoAccount = undoAccount;
             boolean previousOffer = undoOffered && previousUndo != null;
-            SEEN.clear();
+            SEEN = new ConcurrentHashMap<>();
+            EVICTION.drop();
             callbackAid = null;
             callbackAidMarked = false;
             keptAid = null;
@@ -451,7 +474,7 @@ public final class SeenVideoHistory {
                             for (Map.Entry<String, Long> row : retained.entrySet()) {
                                 mergeSeen(row.getKey(), row.getValue());
                             }
-                            EVICTION.trim(SEEN, MAX_RECORDS);
+                            EVICTION.trim(SEEN, activeCap);
                             LOAD_STARTED.set(false);
                             undo = previousUndo;
                             undoAccount = previousUndoAccount;
@@ -586,8 +609,10 @@ public final class SeenVideoHistory {
                         while (iterator.hasNext()) {
                             if (iterator.next().getValue() < cutoff) iterator.remove();
                         }
-                        trimMemory(rows);
                         SQLiteDatabase writable = getDatabase().getWritableDatabase();
+                        int limit = SeenCapacity.reserve(writable, account);
+                        if (limit == 0) throw new IllegalStateException("No room for seen-history Undo");
+                        trimMemory(rows, limit);
                         writable.beginTransaction();
                         boolean committed = false;
                         try {
@@ -623,16 +648,12 @@ public final class SeenVideoHistory {
                                 }
                                 rows.put(row.getKey(), row.getValue());
                             }
-                            trimMemory(rows);
+                            trimMemory(rows, limit);
                             if (cutoff != Long.MIN_VALUE) {
                                 writable.delete(TABLE, COLUMN_ACCOUNT + " = ? AND " + COLUMN_LAST_SEEN + " < ?",
                                         new String[]{account, String.valueOf(cutoff)});
                             }
-                            writable.execSQL("DELETE FROM " + TABLE + " WHERE " + COLUMN_ACCOUNT + " = ? AND "
-                                    + COLUMN_AID + " NOT IN (SELECT " + COLUMN_AID + " FROM " + TABLE + " WHERE "
-                                    + COLUMN_ACCOUNT + " = ? ORDER BY " + COLUMN_LAST_SEEN + " DESC, "
-                                    + COLUMN_AID + " ASC LIMIT " + MAX_RECORDS + ")",
-                                    new Object[]{account, account});
+                            SeenCapacity.trim(writable, account, limit);
                             synchronized (HISTORY_LOCK) {
                                 account();
                                 if (generation == undoGeneration && undo == copy) {
@@ -652,7 +673,8 @@ public final class SeenVideoHistory {
                                 for (Map.Entry<String, Long> row : rows.entrySet()) {
                                     mergeSeen(row.getKey(), row.getValue());
                                 }
-                                EVICTION.trim(SEEN, MAX_RECORDS);
+                                activeCap = limit;
+                                EVICTION.trim(SEEN, limit);
                                 // Later sightings are separate writes, not part of this commit.
                                 for (String id : copy.keySet()) if (rows.containsKey(id)) retained++;
                                 undo = null;
@@ -700,6 +722,98 @@ public final class SeenVideoHistory {
         account();
         ensureLoaded();
         return SEEN.size();
+    }
+
+    public enum CapacityStatus { CHANGED, NO_SPACE, FAILED }
+    public interface CapacityCallback { void complete(CapacityResult result); }
+
+    /** A reduction retains just its removed records for the settings banner's Undo. */
+    public static final class CapacityResult {
+        public final CapacityStatus status;
+        public final int pruned;
+        private final ImportTarget target;
+        private final int previous;
+        private final Map<String, Long> removed;
+
+        private CapacityResult(CapacityStatus status, ImportTarget target, int previous, Map<String, Long> removed) {
+            this.status = status;
+            this.target = target;
+            this.previous = previous;
+            this.removed = removed;
+            this.pruned = removed == null ? 0 : removed.size();
+        }
+
+        public void undo(ImportCallback callback) {
+            if (pruned == 0) {
+                notifyImport(callback, new ImportResult(ImportStatus.FAILED, 0, 0));
+                return;
+            }
+            // Capacity and sightings come back in a single transaction. Newer sightings win.
+            IO.execute(() -> importOnWorker(target, new WatchHistoryImport.Records(removed, 0, pruned),
+                    callback, previous));
+        }
+    }
+
+    public static void afterCapacityLoaded(Runnable ready) {
+        capacity();
+        IO.execute(() -> Utils.runOnMainThread(ready));
+    }
+
+    public static void setCapacity(ImportTarget target, int limit, CapacityCallback callback) {
+        IO.execute(() -> {
+            CapacityResult result;
+            try {
+                result = resize(target, limit);
+            } catch (ImportStopped stale) {
+                result = new CapacityResult(CapacityStatus.FAILED, target, 0, null);
+            } catch (RuntimeException failure) {
+                Logger.printException(() -> "Seen history limit change failed", failure);
+                result = new CapacityResult(CapacityStatus.FAILED, target, 0, null);
+            }
+            CapacityResult answer = result;
+            Utils.runOnMainThread(() -> callback.complete(answer));
+        });
+    }
+
+    private static CapacityResult resize(ImportTarget target, int limit) throws ImportStopped {
+        requireImportTarget(target);
+        if (limit != MAX_RECORDS && limit != 50_000 && limit != 100_000) {
+            return new CapacityResult(CapacityStatus.FAILED, target, 0, null);
+        }
+        SQLiteDatabase db = getDatabase().getWritableDatabase();
+        int previous;
+        Map<String, Long> removed = null;
+        db.beginTransaction();
+        try {
+            previous = SeenCapacity.selected(db, target.account);
+            // A smaller heap can keep or reduce an existing limit, but cannot raise it.
+            if (limit > previous && limit > qualifiedCap) {
+                return new CapacityResult(CapacityStatus.FAILED, target, previous, null);
+            }
+            if (!SeenCapacity.assign(db, target.account, limit)) {
+                return new CapacityResult(CapacityStatus.NO_SPACE, target, previous, null);
+            }
+            if (limit < previous) {
+                removed = SeenCapacity.beyond(db, target.account, limit);
+                SeenCapacity.trim(db, target.account, limit);
+            }
+            requireImportTarget(target);
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
+        }
+        synchronized (HISTORY_LOCK) {
+            if (importTargetStatus(target) == ImportStatus.IMPORTED) {
+                activeCap = limit;
+                capacityWarning = false;
+                if (removed != null) {
+                    for (Map.Entry<String, Long> row : removed.entrySet()) SEEN.remove(row.getKey(), row.getValue());
+                    EVICTION.drop();
+                    EVICTION.trim(SEEN, limit);
+                }
+            }
+        }
+        return new CapacityResult(CapacityStatus.CHANGED, target, previous, removed);
     }
 
     /** Null while signed out. Capture this before the file picker can change the foreground account. */
@@ -754,7 +868,7 @@ public final class SeenVideoHistory {
                 new String[]{COLUMN_AID, COLUMN_LAST_SEEN},
                 selection, selectionArgs, null, null,
                 COLUMN_LAST_SEEN + " DESC, " + COLUMN_AID + " ASC",
-                String.valueOf(MAX_RECORDS))) {
+                String.valueOf(SeenCapacity.selected(getDatabase().getReadableDatabase(), account)))) {
             int aidColumn = cursor.getColumnIndexOrThrow(COLUMN_AID);
             int seenColumn = cursor.getColumnIndexOrThrow(COLUMN_LAST_SEEN);
             while (cursor.moveToNext()) {
@@ -769,7 +883,7 @@ public final class SeenVideoHistory {
     public static void importHistory(ImportTarget target, WatchHistoryImport.Records records,
                                      ImportCallback callback) {
         try {
-            IO.execute(() -> importOnWorker(target, records, callback));
+            IO.execute(() -> importOnWorker(target, records, callback, 0));
         } catch (java.util.concurrent.RejectedExecutionException failure) {
             Logger.printException(() -> "Seen video history could not queue the import", failure);
             notifyImport(callback, new ImportResult(ImportStatus.FAILED, 0, 0));
@@ -795,10 +909,10 @@ public final class SeenVideoHistory {
     }
 
     private static void importOnWorker(ImportTarget target, WatchHistoryImport.Records records,
-                                       ImportCallback callback) {
+                                       ImportCallback callback, int restoreCapacity) {
         try {
             requireImportTarget(target);
-            if (records == null || records.videos.size() > MAX_RECORDS) {
+            if (records == null || records.videos.size() > SeenHistoryFile.MAX_ROWS) {
                 throw new IllegalArgumentException("Invalid seen-history import batch");
             }
             long now = System.currentTimeMillis();
@@ -811,8 +925,19 @@ public final class SeenVideoHistory {
             int expired = 0;
             int future = 0;
             SQLiteDatabase writable = getDatabase().getWritableDatabase();
+            int limit;
             writable.beginTransaction();
             try {
+                if (restoreCapacity > 0) {
+                    // Undo restores the removed rows. Never shrink a newer, larger selection
+                    // or evict sightings made since that choice.
+                    int selected = SeenCapacity.selected(writable, target.account);
+                    limit = selected >= restoreCapacity ? selected
+                            : SeenCapacity.assign(writable, target.account, restoreCapacity) ? restoreCapacity : 0;
+                } else {
+                    limit = SeenCapacity.reserve(writable, target.account);
+                }
+                if (limit == 0) throw new ImportStopped(ImportStatus.NO_SPACE);
                 before = readAll(target.account);
                 for (Map.Entry<String, Long> row : records.videos.entrySet()) {
                     long imported = row.getValue();
@@ -843,11 +968,7 @@ public final class SeenVideoHistory {
                     writable.delete(TABLE, COLUMN_ACCOUNT + " = ? AND " + COLUMN_LAST_SEEN + " < ?",
                             new String[]{target.account, String.valueOf(cutoff)});
                 }
-                writable.execSQL("DELETE FROM " + TABLE + " WHERE " + COLUMN_ACCOUNT + " = ? AND "
-                        + COLUMN_AID + " NOT IN (SELECT " + COLUMN_AID + " FROM " + TABLE + " WHERE "
-                        + COLUMN_ACCOUNT + " = ? ORDER BY " + COLUMN_LAST_SEEN + " DESC, "
-                        + COLUMN_AID + " ASC LIMIT " + MAX_RECORDS + ")",
-                        new Object[]{target.account, target.account});
+                SeenCapacity.trim(writable, target.account, limit);
                 after = readAll(target.account);
                 try (Cursor count = writable.rawQuery("SELECT COUNT(*) FROM " + TABLE + " WHERE "
                         + COLUMN_ACCOUNT + " = ?", new String[]{UNOWNED})) {
@@ -880,7 +1001,8 @@ public final class SeenVideoHistory {
                         if (!after.containsKey(row.getKey())) SEEN.remove(row.getKey(), row.getValue());
                     }
                     for (Map.Entry<String, Long> row : after.entrySet()) mergeSeen(row.getKey(), row.getValue());
-                    EVICTION.trim(SEEN, MAX_RECORDS);
+                    activeCap = limit;
+                    EVICTION.trim(SEEN, limit);
                     unowned = unownedCount;
                     LOAD_STARTED.set(true);
                     // Restoring an older clear on top of a full imported history can prune every
@@ -895,7 +1017,7 @@ public final class SeenVideoHistory {
             }
             notifyImport(callback, new ImportResult(ImportStatus.IMPORTED, imported,
                     records.skipped + records.videos.size() - imported, undoRetired,
-                    alreadyRecorded, expired, future, changed.size() - imported, displaced, refreshed));
+                    alreadyRecorded, expired, future, changed.size() - imported, displaced, refreshed, limit));
         } catch (ImportStopped stopped) {
             notifyImport(callback, new ImportResult(stopped.status, 0, 0));
         } catch (Exception failure) {
@@ -949,17 +1071,24 @@ public final class SeenVideoHistory {
                             + COLUMN_AID + ", " + COLUMN_LAST_SEEN + ") SELECT ?, " + COLUMN_AID + ", "
                             + COLUMN_LAST_SEEN + " FROM " + TABLE + " WHERE " + COLUMN_ACCOUNT + " = ''", args);
                     writable.delete(TABLE, COLUMN_ACCOUNT + " = ?", new String[]{UNOWNED});
+                    int limit = SeenCapacity.reserve(writable, account);
+                    if (limit == 0) throw new IllegalStateException("No room to adopt older sightings");
+                    SeenCapacity.trim(writable, account, limit);
                     writable.setTransactionSuccessful();
                 } finally {
                     writable.endTransaction();
                 }
-                added = rows.size();
+                int limit = SeenCapacity.selected(writable, account);
+                Map<String, Long> kept = readNewest(account, retentionCutoff(System.currentTimeMillis()));
+                added = 0;
+                for (String aid : rows.keySet()) if (kept.containsKey(aid)) added++;
                 synchronized (HISTORY_LOCK) {
                     unowned = 0;
                     // Memory takes them only while it still holds the account that asked.
                     if (generation == adoptGeneration && account.equals(partition)) {
-                        for (Map.Entry<String, Long> row : rows.entrySet()) mergeSeen(row.getKey(), row.getValue());
-                        EVICTION.trim(SEEN, MAX_RECORDS);
+                        activeCap = limit;
+                        for (Map.Entry<String, Long> row : kept.entrySet()) mergeSeen(row.getKey(), row.getValue());
+                        EVICTION.trim(SEEN, limit);
                     }
                 }
                 pruneDatabase(account, System.currentTimeMillis());
@@ -992,13 +1121,37 @@ public final class SeenVideoHistory {
                 ensureLoaded();
                 SEEN.put(aid, nowMs);
                 EVICTION.added(nowMs);
-                EVICTION.trim(SEEN, MAX_RECORDS);
             }
+            final boolean atLimit = SEEN.size() >= activeCap;
             IO.execute(() -> {
                 try {
+                    SQLiteDatabase db = getDatabase().getWritableDatabase();
+                    int limit = SeenCapacity.reserve(db, account);
+                    boolean full;
+                    synchronized (HISTORY_LOCK) {
+                        // An import ahead of this queued mark can fill disk and trim memory
+                        // (including the mark) to exactly the cap before the insert below.
+                        full = atLimit || !account.equals(partition) || SEEN.size() >= limit;
+                        if (account.equals(partition)) {
+                            if (limit == 0) {
+                                SEEN.remove(aid, nowMs);
+                                if (!capacityWarning) {
+                                    capacityWarning = true;
+                                    Utils.showToastShort(app.morphe.extension.tiktok.settings.L10n.t(
+                                            "Seen history is full. Lower a limit."));
+                                }
+                            } else {
+                                activeCap = limit;
+                                capacityWarning = false;
+                                // Line up evictions on the history worker, never on the player callback.
+                                EVICTION.trim(SEEN, limit);
+                            }
+                        }
+                    }
+                    if (limit == 0) return;
                     // Undo can commit a newer sighting before this older queued write runs.
                     // Conditional INSERT works on the API 23 SQLite without requiring UPSERT.
-                    getDatabase().getWritableDatabase().execSQL(
+                    db.execSQL(
                             "INSERT OR REPLACE INTO " + TABLE + " (" + COLUMN_ACCOUNT + ", "
                                     + COLUMN_AID + ", " + COLUMN_LAST_SEEN + ") SELECT ?, ?, ?"
                                     + " WHERE NOT EXISTS (SELECT 1 FROM " + TABLE + " WHERE "
@@ -1007,6 +1160,8 @@ public final class SeenVideoHistory {
                             new Object[]{account, aid, nowMs, account, aid, nowMs});
                     if (pruneIsDue()) {
                         pruneDatabase(account, nowMs);
+                    } else if (full) {
+                        SeenCapacity.trim(db, account, limit);
                     }
                 } catch (Throwable throwable) {
                     Logger.printException(() -> "Seen video history write failed", throwable);
@@ -1028,6 +1183,10 @@ public final class SeenVideoHistory {
                 long cutoff = retentionCutoff(nowMs);
                 try {
                     SQLiteDatabase readable = getDatabase().getReadableDatabase();
+                    int limit = SeenCapacity.selected(readable, account);
+                    synchronized (HISTORY_LOCK) {
+                        if (generation == loadGeneration) activeCap = limit;
+                    }
                     String selection = COLUMN_ACCOUNT + " = ?"
                             + (cutoff == Long.MIN_VALUE ? "" : " AND " + COLUMN_LAST_SEEN + " >= ?");
                     String[] selectionArgs = cutoff == Long.MIN_VALUE
@@ -1041,7 +1200,7 @@ public final class SeenVideoHistory {
                             null,
                             null,
                             COLUMN_LAST_SEEN + " DESC, " + COLUMN_AID + " ASC",
-                            String.valueOf(MAX_RECORDS)
+                            String.valueOf(limit)
                     )) {
                         int aidColumn = cursor.getColumnIndexOrThrow(COLUMN_AID);
                         int seenColumn = cursor.getColumnIndexOrThrow(COLUMN_LAST_SEEN);
@@ -1061,7 +1220,7 @@ public final class SeenVideoHistory {
                     // would line up again for every one. Memory runs over the cap only by the
                     // videos watched while this loaded, and one trim at the end takes those off.
                     synchronized (HISTORY_LOCK) {
-                        if (generation == loadGeneration) EVICTION.trim(SEEN, MAX_RECORDS);
+                        if (generation == loadGeneration) EVICTION.trim(SEEN, limit);
                     }
                     pruneDatabase(account, nowMs);
                     try (Cursor count = readable.rawQuery("SELECT COUNT(*) FROM " + TABLE + " WHERE "
@@ -1084,7 +1243,7 @@ public final class SeenVideoHistory {
 
     /**
      * The age limit holds every account's rows and the unowned ones; the size cap holds the
-     * account being written, since each account keeps up to {@link #MAX_RECORDS} of its own.
+     * account being written, since each account chooses its own limit.
      */
     private static void pruneDatabase(String account, long nowMs) {
         long cutoff = retentionCutoff(nowMs);
@@ -1096,11 +1255,8 @@ public final class SeenVideoHistory {
                         new String[]{String.valueOf(cutoff)}
                 );
             }
-            getDatabase().getWritableDatabase().execSQL(
-                    "DELETE FROM " + TABLE + " WHERE " + COLUMN_ACCOUNT + " = ? AND " + COLUMN_AID
-                            + " NOT IN (SELECT " + COLUMN_AID + " FROM " + TABLE + " WHERE "
-                            + COLUMN_ACCOUNT + " = ? ORDER BY " + COLUMN_LAST_SEEN + " DESC, " + COLUMN_AID + " ASC LIMIT "
-                            + MAX_RECORDS + ")", new Object[]{account, account});
+            SQLiteDatabase db = getDatabase().getWritableDatabase();
+            SeenCapacity.trim(db, account, SeenCapacity.selected(db, account));
         } catch (Throwable throwable) {
             Logger.printException(() -> "Seen video history prune failed", throwable);
         }
@@ -1114,8 +1270,8 @@ public final class SeenVideoHistory {
         }
     }
 
-    private static void trimMemory(Map<String, Long> rows) {
-        int excess = rows.size() - MAX_RECORDS;
+    private static void trimMemory(Map<String, Long> rows, int limit) {
+        int excess = rows.size() - limit;
         if (excess <= 0) return;
         // One ordinary sighting needs one scan. Bulk merges sort once, not once per eviction.
         // Memory's own record goes through EVICTION instead; this trims a copy being built.
@@ -1227,6 +1383,12 @@ public final class SeenVideoHistory {
     static class Database extends SQLiteOpenHelper {
         Database(Context context) {
             super(context, DATABASE_NAME, null, DATABASE_VERSION);
+        }
+
+        @Override
+        public void onOpen(SQLiteDatabase db) {
+            super.onOpen(db);
+            if (!db.isReadOnly()) SeenCapacity.prepare(db);
         }
 
         @Override

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Seen history can keep 50,000 or 100,000 videos per account on supported devices. The default stays at 10,000.
 * Choose how many upcoming feed videos to preload, up to 20. Leave it at zero to use TikTok's choice.
 * Delete watched offline videos keeps the video you started while cleanup was running.
 * Disable QUIC is available under Region. It leaves your proxy settings alone.

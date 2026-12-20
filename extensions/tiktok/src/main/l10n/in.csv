@@ -3847,3 +3847,9 @@ Disable QUIC,Nonaktifkan QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,Meminta TikTok menggunakan TCP. Bisa dipakai dengan atau tanpa proksi.
 Feed videos to preload,Video beranda yang dimuat lebih awal
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,"Pilih berapa video berikutnya yang akan dimuat lebih awal (1 hingga 20). Gunakan 0 untuk pengaturan bawaan TikTok. Makin banyak video, makin banyak data yang digunakan. Mulai ulang TikTok untuk menerapkan perubahan."
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.,Semua akun berbagi batas %1$s video. Batas yang lebih rendah menghapus video lama dari riwayat akun ini. Kamu bisa langsung mengurungkannya.
+Couldn't change the seen history limit. Try again.,Batas riwayat tontonan tidak dapat diubah. Coba lagi.
+Days to remember a video. Zero removes the age limit.,Jumlah hari untuk mengingat video. Nol menghapus batas waktu.
+Seen history is full. Lower a limit.,Riwayat penuh. Kurangi batas.
+Seen history limit (experimental),Batas riwayat tontonan (eksperimental)
+Larger limits need more app memory.,Batas yang lebih tinggi memerlukan lebih banyak memori aplikasi.

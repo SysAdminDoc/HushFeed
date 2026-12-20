@@ -3845,3 +3845,9 @@ Disable QUIC,Tắt QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,Yêu cầu TikTok dùng TCP. Hoạt động cả khi có và không có proxy.
 Feed videos to preload,Video trên bảng tin cần tải trước
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,Chọn số video tiếp theo cần tải trước (từ 1 đến 20). Nhập 0 để dùng mặc định của TikTok. Tải trước càng nhiều video thì càng tốn dữ liệu. Khởi động lại TikTok để áp dụng thay đổi.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.,Tất cả tài khoản dùng chung giới hạn %1$s video. Giảm giới hạn sẽ xóa video cũ khỏi lịch sử của tài khoản này. Bạn có thể hoàn tác ngay.
+Couldn't change the seen history limit. Try again.,Không thể đổi giới hạn lịch sử xem. Hãy thử lại.
+Days to remember a video. Zero removes the age limit.,Số ngày ghi nhớ video. Đặt bằng 0 để bỏ giới hạn thời gian.
+Seen history is full. Lower a limit.,Đã đầy. Hạ giới hạn.
+Seen history limit (experimental),Giới hạn lịch sử xem (thử nghiệm)
+Larger limits need more app memory.,Giới hạn cao hơn cần nhiều bộ nhớ ứng dụng hơn.

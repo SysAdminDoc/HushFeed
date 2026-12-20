@@ -297,15 +297,24 @@ public final class SeenHistoryFilePreference extends Preference {
         }
     }
 
+    static String prunedMessage(Context context, int count, String newest, NumberFormat numbers) {
+        return L10n.quantity(context, count,
+                "%1$s older seen video was dropped to keep the newest %2$s.",
+                "%1$s older seen videos were dropped to keep the newest %2$s.",
+                numbers.format(count), newest);
+    }
+
     static String outcomeMessage(Context context, SeenHistoryFile.Contents contents,
             SeenVideoHistory.ImportResult outcome) {
         if (outcome.status == SeenVideoHistory.ImportStatus.ACCOUNT_CHANGED) return L10n.t(context, ACCOUNT_CHANGED);
         if (outcome.status == SeenVideoHistory.ImportStatus.SUPERSEDED) return L10n.t(context,
                 "Your seen history changed before the import finished. Choose the file again.");
+        if (outcome.status == SeenVideoHistory.ImportStatus.NO_SPACE) return L10n.t(context,
+                "Seen history is full. Lower a limit.");
         if (outcome.status == SeenVideoHistory.ImportStatus.FAILED) return L10n.t(context,
                 "Couldn't restore seen history. Your saved history is unchanged.");
         NumberFormat numbers = NumberFormat.getInstance();
-        String newest = numbers.format(SeenVideoHistory.MAX_RECORDS);
+        String newest = numbers.format(outcome.capacity);
         // A video whose date the file moved later was already there, so it isn't one added. A
         // repeat in the file isn't a video at all, so it's left out of both.
         int already = outcome.alreadyRecorded + outcome.refreshed;
@@ -325,10 +334,7 @@ public final class SeenHistoryFilePreference extends Preference {
         if (outcome.capped > 0) notes.append(' ').append(L10n.quantity(context, outcome.capped,
                 "%1$s video didn't fit in the newest %2$s.", "%1$s videos didn't fit in the newest %2$s.",
                 numbers.format(outcome.capped), newest));
-        if (outcome.displaced > 0) notes.append(' ').append(L10n.quantity(context, outcome.displaced,
-                "%1$s older seen video was dropped to keep the newest %2$s.",
-                "%1$s older seen videos were dropped to keep the newest %2$s.",
-                numbers.format(outcome.displaced), newest));
+        if (outcome.displaced > 0) notes.append(' ').append(prunedMessage(context, outcome.displaced, newest, numbers));
         if (outcome.undoRetired) notes.append(' ').append(L10n.t(context,
                 "Importing new history ended Undo for the earlier clear. You can clear the imported history."));
         String addedText = numbers.format(added);

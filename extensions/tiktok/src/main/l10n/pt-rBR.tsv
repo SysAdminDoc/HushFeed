@@ -4422,3 +4422,9 @@ Disable QUIC	Desativar QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Pede ao TikTok que use TCP. Funciona com ou sem proxy.
 Feed videos to preload	Vídeos do feed para pré-carregar
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Escolha quantos dos próximos vídeos pré-carregar (de 1 a 20). Use 0 para manter o padrão do TikTok. Quanto mais vídeos, maior o consumo de dados. Reinicie o TikTok para aplicar a mudança.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.	Todas as contas compartilham um limite de %1$s vídeos. Reduzir o limite remove os vídeos mais antigos do histórico desta conta. Você pode desfazer na hora.
+Couldn't change the seen history limit. Try again.	Não foi possível alterar o limite do histórico. Tente de novo.
+Days to remember a video. Zero removes the age limit.	Dias para lembrar um vídeo. Zero remove o limite de tempo.
+Seen history is full. Lower a limit.	Histórico cheio. Reduza o limite.
+Seen history limit (experimental)	Limite do histórico de vídeos vistos (experimental)
+Larger limits need more app memory.	Limites maiores exigem mais memória para o aplicativo.

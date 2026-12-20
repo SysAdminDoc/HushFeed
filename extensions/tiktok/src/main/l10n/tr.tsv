@@ -4422,3 +4422,9 @@ Disable QUIC	QUIC'i devre dışı bırak
 Asks TikTok to use TCP. Works with or without a proxy.	TikTok'tan TCP kullanmasını ister. Proxy olsa da olmasa da çalışır.
 Feed videos to preload	Akışta önceden yüklenecek videolar
 Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Sıradaki videolardan kaçının önceden yükleneceğini seç (1 ile 20 arasında). TikTok’un varsayılan ayarı için 0 gir. Daha fazla video daha çok veri harcar. Değişikliği uygulamak için TikTok’u yeniden başlat.
+All accounts share a limit of %1$s videos. A lower limit removes older videos from this account. You can undo right away.	Tüm hesaplar toplam %1$s videoluk sınırı paylaşır. Sınırı düşürmek eski videoları bu hesabın geçmişinden kaldırır. Değişikliği hemen geri alabilirsin.
+Couldn't change the seen history limit. Try again.	İzleme geçmişi sınırı değiştirilemedi. Tekrar dene.
+Days to remember a video. Zero removes the age limit.	Videonun kaç gün hatırlanacağı. Sıfır, süre sınırını kaldırır.
+Seen history is full. Lower a limit.	Geçmiş dolu. Sınırı azalt.
+Seen history limit (experimental)	İzleme geçmişi sınırı (deneysel)
+Larger limits need more app memory.	Daha yüksek sınırlar için uygulamaya daha fazla bellek gerekir.

@@ -71,7 +71,7 @@ public final class StreakPicker extends Preference implements ImmediateAction {
             setSummary(L10n.t(context, "Pick from your message contacts, recent chats first."));
         } else {
             setTitle(L10n.t(context, "Saved sticker"));
-            stickerSummary();
+            refreshStickerSummary();
         }
         setOnPreferenceClickListener(preference -> {
             open();
@@ -86,7 +86,8 @@ public final class StreakPicker extends Preference implements ImmediateAction {
         SettingsUi.styleTitleAndSummary(view);
     }
 
-    private void stickerSummary() {
+    public void refreshStickerSummary() {
+        if (who != null) return;
         setSummary(Settings.AUTO_STREAK_STICKER.get().isEmpty()
                 ? L10n.t(getContext(), "Choose a saved sticker for your streaks.")
                 : L10n.t(getContext(), "Your sticker replaces the message while sparks are off."));
@@ -225,7 +226,7 @@ public final class StreakPicker extends Preference implements ImmediateAction {
             return;
         }
         if (Settings.AUTO_STREAK_SPARK.get() && Settings.AUTO_STREAK_SPARK.save(false)) spark.setChecked(false);
-        stickerSummary();
+        refreshStickerSummary();
     }
 
     private void chooseSticker(String account, AlertDialog dialog, LinearLayout body, List<SavedStickerSaves.Item> saved) {

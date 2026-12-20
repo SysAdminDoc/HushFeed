@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Restoring a backup updates the saved sticker shown in Inbox. Opening Inbox or Share sheet no longer interrupts TalkBack with a settings error.
 * You can find Grayscale videos in Playback and search even if you install it on its own.
 * Activity search stays available when you switch to New followers and back.
 * If TikTok can't clear an Activity search, you can still refresh and load more notifications.

@@ -19,6 +19,7 @@ import app.morphe.extension.shared.settings.preference.AbstractPreferenceFragmen
 import app.morphe.extension.tiktok.blockauthor.BlockAuthorOverlay;
 import app.morphe.extension.tiktok.captions.CaptionTools;
 import app.morphe.extension.tiktok.comment.CommentSearch;
+import app.morphe.extension.tiktok.inbox.StreakPicker;
 import app.morphe.extension.tiktok.playback.FeedMute;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -94,7 +95,11 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
             } else {
                 Setting.privateSetValueFromString(setting, tabSelectionPref.getValue());
             }
-        } else {
+        } else if (pref instanceof StreakPicker picker) {
+            picker.refreshStickerSummary();
+        } else if (!(pref instanceof ShareActionChecklistPreference)) {
+            // The action lists read the saved layout when opened and commit it themselves.
+            // A page refresh must not replace an open dialog's draft.
             super.syncSettingWithPreference(pref, setting, applySettingToPreference);
         }
         if (!applySettingToPreference
@@ -163,6 +168,9 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
         }
         if (pref instanceof TabSelectionPreference) {
             return defaultValue.equals(((TabSelectionPreference) pref).getValue());
+        }
+        if (pref instanceof StreakPicker || pref instanceof ShareActionChecklistPreference) {
+            return setting.isSetToDefault();
         }
         return super.prefIsSetToDefault(pref, setting);
     }

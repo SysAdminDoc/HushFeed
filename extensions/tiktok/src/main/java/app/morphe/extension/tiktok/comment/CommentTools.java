@@ -6,6 +6,7 @@
  */
 package app.morphe.extension.tiktok.comment;
 
+import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -977,10 +978,9 @@ public final class CommentTools {
     private static void drawBlockGlyph(View cell, View icon, boolean blocked) {
         if (!(icon instanceof ImageView)) return;
         ImageView image = (ImageView) icon;
-        if (!(image.getDrawable() instanceof BlockGlyphDrawable)) {
-            image.setImageDrawable(new BlockGlyphDrawable(
-                    glyphColour(cell, image.getContext()), SettingsUi.dp(image.getContext(), 2)));
-        }
+        // Re-read the bound row's colours. The icon may still belong to the previous comment.
+        image.setImageDrawable(new BlockGlyphDrawable(
+                glyphColour(cell, image.getContext()), SettingsUi.dp(image.getContext(), 2)));
         if (blocked) {
             image.setColorFilter(BLOCKED_TINT, PorterDuff.Mode.SRC_IN);
         } else {
@@ -1018,6 +1018,7 @@ public final class CommentTools {
             if (view instanceof android.widget.TextView) {
                 android.widget.TextView text = (android.widget.TextView) view;
                 if (text.getText() != null && text.getText().length() > 0) {
+                    if (CommenterDetails.isBoundTime(text)) return text.getCurrentTextColor();
                     Integer colour = text.getCurrentTextColor();
                     Integer seen = counts.get(colour);
                     counts.put(colour, seen == null ? 1 : seen + 1);
@@ -1027,12 +1028,21 @@ public final class CommentTools {
                 for (int i = 0; i < group.getChildCount(); i++) pending.add(group.getChildAt(i));
             }
         }
+        // A short comment can have as much primary text as metadata, and a reply or
+        // translation can add more. Prefer the neutral secondary text over either.
         Integer best = null;
         int bestCount = 0;
+        boolean hasSecondary = false;
         for (java.util.Map.Entry<Integer, Integer> entry : counts.entrySet()) {
-            if (entry.getValue() > bestCount) {
-                best = entry.getKey();
+            int colour = entry.getKey();
+            int high = Math.max(Color.red(colour), Math.max(Color.green(colour), Color.blue(colour)));
+            int low = Math.min(Color.red(colour), Math.min(Color.green(colour), Color.blue(colour)));
+            boolean secondary = high - low <= 24 && (low > 60 && high < 200
+                    || Color.alpha(colour) >= 96 && Color.alpha(colour) < 200);
+            if (secondary != hasSecondary ? secondary : entry.getValue() > bestCount) {
+                best = colour;
                 bestCount = entry.getValue();
+                hasSecondary = secondary;
             }
         }
         return best;

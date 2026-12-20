@@ -92,6 +92,10 @@ public final class CommenterDetails {
     /** Per time view: the comment it was last bound to, for the same reason. */
     private static final Map<TextView, Object> TIMES = new WeakHashMap<>();
 
+    static boolean isBoundTime(TextView text) {
+        return TIMES.containsKey(text);
+    }
+
     /**
      * The name setter's swap, waiting for the color hook at the end of the same call, which is
      * the first to know the view. Both run on the main thread inside one setter call.

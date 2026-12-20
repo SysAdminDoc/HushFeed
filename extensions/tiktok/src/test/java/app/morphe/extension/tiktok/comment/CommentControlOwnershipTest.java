@@ -179,6 +179,37 @@ public class CommentControlOwnershipTest {
                 Integer.toHexString(grey), Integer.toHexString(paint.getColor()));
     }
 
+    @Test public void shortRowsAndReboundRowsKeepTheSecondaryBlockColour() {
+        Settings.BLOCK_FROM_COMMENT.save(true);
+        Cell cell = new Cell();
+        CommentTools.setDislikeTouchListener(cell.nativeRow.button, cell.nativeRow);
+        TextView primary = text("a comment", Color.WHITE);
+        TextView secondary = text("3h", 0xFF8A8B91);
+        cell.itemView.addView(primary);
+        cell.itemView.addView(secondary);
+        bind(cell);
+        android.graphics.Paint paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
+        assertEquals(0xFF8A8B91, paint.getColor());
+        primary.setTextColor(Color.BLACK);
+        secondary.setTextColor(0xFF65666D);
+        bind(cell);
+        paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
+        assertEquals(0xFF65666D, paint.getColor());
+    }
+
+    @Test public void extraLabelsNeverOverruleTheCommentTimestamp() {
+        Settings.BLOCK_FROM_COMMENT.save(true);
+        Cell cell = new Cell();
+        TextView timestamp = text("1h", 0xFF8A8B91);
+        cell.itemView.addView(text("name", 0xFF65666D));
+        cell.itemView.addView(text("translation", 0xFF65666D));
+        cell.itemView.addView(timestamp);
+        CommenterDetails.onCommentTime(new CommentRowControlsTest.Comment(), timestamp);
+        bind(cell);
+        android.graphics.Paint paint = ReflectionHelpers.getField(cell.nativeRow.icon.getDrawable(), "paint");
+        assertEquals(timestamp.getCurrentTextColor(), paint.getColor());
+    }
+
     private static TextView text(String value, int colour) {
         TextView view = new TextView(RuntimeEnvironment.getApplication());
         view.setText(value);

@@ -16,6 +16,7 @@ import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.preference.AccountCleanupPreference;
+import app.morphe.extension.tiktok.settings.preference.BlockedAccountsPreference;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
 import app.morphe.extension.tiktok.settings.preference.CleanupRangePreference;
 import app.morphe.extension.tiktok.settings.preference.CommentPickerPreference;
@@ -390,6 +391,7 @@ public final class PrivacyPreferenceCategory extends ConditionalPreferenceCatego
             // The Activity page's notifications, deleted one at a time (#622).
             addPreference(new AccountCleanupPreference(context, Kind.NOTIFICATIONS));
             addPreference(new AccountCleanupPreference(context, Kind.NOT_FOLLOWING_BACK));
+            addPreference(new BlockedAccountsPreference(context));
         }
     }
 }

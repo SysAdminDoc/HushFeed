@@ -4715,3 +4715,9 @@ Days to remember a video. Zero removes the age limit.	عدد أيام الاحت
 Seen history is full. Lower a limit.	السجل ممتلئ. خفّض الحد.
 Seen history limit (experimental)	حد سجل المشاهدة (تجريبي)
 Larger limits need more app memory.	تتطلب الحدود الأعلى ذاكرة أكبر للتطبيق.
+Search your followers	البحث في متابعيك
+Search up to %1$s followers on this phone by name or @username.	ابحث في ما يصل إلى %1$s متابع على هذا الهاتف بالاسم أو باسم المستخدم مع @.
+Search stopped at %1$s followers.	توقف البحث عند %1$s متابع.
+TikTok returned fewer followers than it counted.	عرض TikTok متابعين أقل من العدد الذي أحصاه.
+Matches (%1$s)	النتائج المطابقة (%1$s)
+Open TikTok's list to unblock one account at a time.	افتح قائمة TikTok لإلغاء حظر حساب واحد في كل مرة.

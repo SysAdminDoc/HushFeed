@@ -164,6 +164,13 @@ public final class FollowLists {
             return nickname;
         }
 
+        public boolean matches(String query) {
+            String term = query.trim().toLowerCase(Locale.ROOT);
+            if (term.startsWith("@")) return handle.toLowerCase(Locale.ROOT).contains(term.substring(1));
+            return term.isEmpty() || handle.toLowerCase(Locale.ROOT).contains(term)
+                    || nickname.toLowerCase(Locale.ROOT).contains(term);
+        }
+
         public String secUid() {
             return secUid;
         }
@@ -187,6 +194,7 @@ public final class FollowLists {
         final boolean more;
         final long minTime;
         @Nullable final String pageToken;
+        final int offset;
         /** TikTok's own count of the whole list ({@code total}), or -1 when the reply gave none. */
         final int total;
 
@@ -195,11 +203,16 @@ public final class FollowLists {
         }
 
         Page(List<Account> accounts, boolean more, long minTime, @Nullable String pageToken, int total) {
+            this(accounts, more, minTime, pageToken, total, -1);
+        }
+
+        Page(List<Account> accounts, boolean more, long minTime, @Nullable String pageToken, int total, int offset) {
             this.accounts = accounts;
             this.more = more;
             this.minTime = minTime;
             this.pageToken = pageToken;
             this.total = total;
+            this.offset = offset;
         }
     }
 
@@ -276,7 +289,7 @@ public final class FollowLists {
         String token = root.optString("next_page_token", "");
         int total = root.optInt("total", -1);
         return new Page(accounts, flag(root.opt("has_more")), root.optLong("min_time", 0),
-                token.isEmpty() ? null : token, total > 0 ? total : -1);
+                token.isEmpty() ? null : token, total > 0 ? total : -1, root.optInt("offset", -1));
     }
 
     private static boolean flag(Object value) {
@@ -294,15 +307,25 @@ public final class FollowLists {
     public static Result read(Kind kind, AtomicBoolean stopped, @Nullable Progress progress,
             @Nullable PageListener onPage) {
         String uid = SignedInUser.id();
-        String secUid = SignedInUser.secId();
         if (uid == null) return new Result(Collections.emptyList(), End.SIGNED_OUT);
-        Source forTests = sourceForTests;
-        long gap = gapForTests >= 0 ? gapForTests : PAGE_GAP_MS;
-        Result result = read(kind, uid, secUid, forTests != null ? forTests : AccountCountry::fetch, gap, stopped,
-                progress, onPage);
-        // Keep a follow history (#689) notes every read of your own lists, whoever asked for it.
+        Result result = readOwn(kind, uid, stopped, progress, onPage);
         FollowHistory.readEnded(kind, uid, result);
         return result;
+    }
+
+    /** A temporary list for local searches. No query leaves the dialog and no history is written. */
+    public static Result readFollowersForSearch(String owner, AtomicBoolean stopped, PageListener onPage) {
+        return readOwn(Kind.FOLLOWERS, owner, stopped, null, onPage);
+    }
+
+    private static Result readOwn(Kind kind, String uid, AtomicBoolean stopped, @Nullable Progress progress,
+            @Nullable PageListener onPage) {
+        if (!uid.equals(SignedInUser.id())) return new Result(Collections.emptyList(), End.STOPPED);
+        String secUid = SignedInUser.secId();
+        Source forTests = sourceForTests;
+        long gap = gapForTests >= 0 ? gapForTests : PAGE_GAP_MS;
+        return read(kind, uid, secUid, forTests != null ? forTests : AccountCountry::fetch, gap, stopped,
+                progress, onPage);
     }
 
     static Result read(Kind kind, String uid, @Nullable String secUid, Source source, long gap,
@@ -316,6 +339,7 @@ public final class FollowLists {
         Set<String> seen = new HashSet<>();
         long maxTime = System.currentTimeMillis() / 1000L;
         String token = null;
+        int offset = 0;
         boolean first = true;
         int idle = 0;
         int total = -1;
@@ -328,20 +352,21 @@ public final class FollowLists {
                     Thread.currentThread().interrupt();
                     return new Result(accounts, End.STOPPED, total);
                 }
-                if (stopped.get()) return new Result(accounts, End.STOPPED, total);
+                if (stopped.get() || !uid.equals(SignedInUser.id())) return new Result(accounts, End.STOPPED, total);
             }
             Map<String, String> query = new LinkedHashMap<>();
             query.put("user_id", uid);
             if (secUid != null && !secUid.isEmpty()) query.put("sec_user_id", secUid);
             query.put("count", String.valueOf(PAGE));
             query.put("max_time", String.valueOf(maxTime));
-            query.put("offset", String.valueOf(accounts.size()));
+            query.put("offset", String.valueOf(offset));
             query.put("source_type", "1");
             query.put("address_book_access", "2");
             if (token != null) query.put("page_token", token);
             Page page;
             try {
                 String json = source.get(pathOf(kind), query);
+                if (stopped.get() || !uid.equals(SignedInUser.id())) return new Result(accounts, End.STOPPED, total);
                 if (json == null) throw new JSONException("no reply");
                 if (first) logShape(kind, json);
                 page = parse(json, kind);
@@ -368,7 +393,9 @@ public final class FollowLists {
             if (stopped.get() || !uid.equals(SignedInUser.id())) return new Result(accounts, End.STOPPED, total);
             if (!page.more) return new Result(accounts, End.DONE, total);
             long nextTime = page.minTime > 0 ? page.minTime : maxTime;
-            boolean moved = nextTime != maxTime || !java.util.Objects.equals(page.pageToken, token);
+            // TikTok's offset can include rows it omitted or sent twice. Older replies only gave a time.
+            int nextOffset = page.offset >= 0 ? page.offset : offset + (accounts.size() - before);
+            boolean moved = nextTime != maxTime || nextOffset != offset || !java.util.Objects.equals(page.pageToken, token);
             // A page of nobody new ends the run when it points back at itself, or the third
             // time in a row: TikTok leaves out accounts it hides, so one empty page can be real.
             idle = accounts.size() == before ? idle + 1 : 0;
@@ -376,6 +403,7 @@ public final class FollowLists {
             // accounts missing from this partial read as gone.
             if (idle > 0 && (!moved || idle >= 3)) return new Result(accounts, End.FAILED, total);
             maxTime = nextTime;
+            offset = nextOffset;
             token = page.pageToken;
         }
     }

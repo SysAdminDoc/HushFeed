@@ -5,18 +5,24 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patches.tiktok.profile.RELATION_USER_CELL
 import app.morphe.patches.tiktok.profile.RelationCellBindFingerprint
 import app.morphe.takes
+import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Field
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OffsetInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.SwitchPayload
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
+import com.android.tools.smali.dexlib2.iface.value.StringEncodedValue
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -149,6 +155,69 @@ class FollowListExportAnchorsTest {
                 }
                 assertTrue("$label never reads ${flag.definingClass}->${flag.name} beside its hasMore log", logsIt)
             }
+        }
+    }
+
+    @Test
+    fun `the blocklist route leaves Unblock to the native row and its two account ids`() {
+        Fixtures.forEachDeclared { apk ->
+            val build = Build(apk)
+            val mapping = build.byType.getValue("Lcom/bytedance/router/mapping/SmartRouter\$\$Mapping;")
+            val routes = mapping.methods.single { it.name == "init" }.implementation!!.instructions.toList()
+            val route = routes.indices.single { routes[it].getReference<StringReference>()?.string == "aweme://blocklist" }
+            assertEquals("com.ss.android.ugc.aweme.setting.page.privacy.BlackListPage",
+                routes[route + 1].getReference<StringReference>()?.string)
+            assertEquals("put", routes[route + 2].getReference<MethodReference>()?.name)
+            val holder = build.byType.getValue("Lcom/ss/android/ugc/aweme/setting/adapter/BlackHolder;")
+            assertTrue(holder.methods.single { it.name == "onClick" }.implementation!!.instructions.any {
+                it.getReference<MethodReference>()?.name == "showUnblockDialog"
+            })
+            val body = holder.methods.single { it.name == "doBlock" }.implementation!!.instructions.toList()
+            val request = body.single {
+                val method = it.getReference<MethodReference>()
+                method?.name == "<init>" && method.parameterTypes.joinToString("") == "Ljava/lang/String;Ljava/lang/String;II"
+            } as FiveRegisterInstruction
+            for ((getter, arg) in listOf("getUid" to request.registerD, "getSecUid" to request.registerE)) {
+                val call = body.indexOfFirst { it.getReference<MethodReference>()?.name == getter }
+                val field = body[call - 1].getReference<FieldReference>()!!
+                assertEquals(holder.type, field.definingClass)
+                assertEquals("mUser", field.name)
+                assertEquals(USER, field.type)
+                assertEquals((body[call - 1] as TwoRegisterInstruction).registerA,
+                    (body[call] as FiveRegisterInstruction).registerC)
+                assertEquals(arg, (body[call + 1] as OneRegisterInstruction).registerA)
+            }
+        }
+    }
+
+    @Test
+    fun `the follower list has its own paged contract and relation search sends a server query`() {
+        Fixtures.forEachDeclared { apk ->
+            val build = Build(apk)
+            fun Method.query() = parameters.map { parameter ->
+                parameter.annotations.flatMap { it.elements }.mapNotNull { (it.value as? StringEncodedValue)?.value }.single()
+            }
+            val list = build.byType.getValue("Lcom/ss/android/ugc/aweme/profile/api/FollowRelationApi;").methods.single {
+                it.annotations.flatMap { annotation -> annotation.elements }.any { element ->
+                    (element.value as? StringEncodedValue)?.value == "/aweme/v1/user/follower/list/"
+                }
+            }
+            assertEquals(listOf("user_id", "sec_user_id", "max_time", "count", "offset", "source_type",
+                "address_book_access", "page_token", "target_user_ids"), list.query())
+            val model = "Lcom/ss/android/ugc/profile/business/ur/following/vm/RelationSearchVM;"
+            val api = "Lcom/ss/android/ugc/profile/business/ur/following/repository/RelationSearchApi;"
+            val search = build.byType.getValue(api).methods.single { it.name == "queryRelationSearchList" }
+            assertEquals(listOf("search_scene", "to_uid", "search_string", "fuzzy_search", "partial_matching",
+                "school_id", "mention_type"), search.query())
+            val refresh = build.byType.values.asSequence().filter { cls -> cls.fields.any { it.type == model } }
+                .flatMap { it.methods.asSequence() }.filter { it.name == "onRefresh" }.single { caller ->
+                    caller.implementation?.instructions?.any {
+                        it.getReference<MethodReference>() == search
+                    } == true
+                }
+            val scene = refresh.implementation!!.instructions.mapNotNull { it.getReference<MethodReference>() }
+                .single { it.name == "getValue" && it.returnType == "I" }.definingClass
+            assertTrue(build.byType.getValue(scene).fields.any { it.name == "FOLLOWER" && it.type == scene })
         }
     }
 

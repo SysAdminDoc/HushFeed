@@ -1822,6 +1822,7 @@ Match TikTok,Match TikTok
 Match locale and timezone to country,Match locale and timezone to country
 Match region fields in requests,Match region fields in requests
 Match text stickers too,Match text stickers too
+Matches (%1$s),Matches (%1$s)
 Matches the rule: %1$s,Matches the rule: %1$s
 Material You,Material You
 Maximum,Maximum
@@ -2089,6 +2090,7 @@ Open,Open
 Open Hushfeed settings,Open Hushfeed settings
 Open Share at full height,Open Share at full height
 Open TikTok on,Open TikTok on
+Open TikTok's list to unblock one account at a time.,Open TikTok's list to unblock one account at a time.
 Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.,Open TikTok's share panel instead of the usual menu. Turn this off to use Block or Show account country.
 "Open a share sheet once, then return here to choose its actions.","Open a share sheet once, then return here to choose its actions."
 "Open a vertical video in landscape. On For You, swipe up for wide videos.","Open a vertical video in landscape. On For You, swipe up for wide videos."
@@ -2688,8 +2690,11 @@ Search is unavailable on this screen,Search is unavailable on this screen
 Search loaded activity,Search loaded activity
 Search settings,Search settings
 Search share actions,Search share actions
+Search stopped at %1$s followers.,Search stopped at %1$s followers.
 Search these comments,Search these comments
+Search up to %1$s followers on this phone by name or @username.,Search up to %1$s followers on this phone by name or @username.
 Search within comments,Search within comments
+Search your followers,Search your followers
 SecUID,SecUID
 Seconds per photo,Seconds per photo
 "Seconds. Zero keeps every length. If everything the feed just sent would be filtered out, the video closest to your limit is kept so the feed isn't empty.","Seconds. Zero keeps every length. If everything the feed just sent would be filtered out, the video closest to your limit is kept so the feed isn't empty."
@@ -3438,6 +3443,7 @@ TikTok refused to list your comments,TikTok refused to list your comments
 TikTok refused. %1$d removed.,TikTok refused. %1$d removed.
 TikTok refused. %1$d unfollowed.,TikTok refused. %1$d unfollowed.
 "TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space.","TikTok removes videos saved for offline viewing after a set time, sometimes only two days, watched or not. With this on they stay until you delete them in TikTok's Offline videos settings. TikTok can still clear watched ones when your phone is low on space."
+TikTok returned fewer followers than it counted.,TikTok returned fewer followers than it counted.
 TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.,TikTok sees an empty contact list instead of yours. Find Friends and People you may know can no longer use your contacts.
 "TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work.","TikTok sees an empty list of apps instead of the apps on your phone. Checks for one specific app, such as when TikTok opens an app you tap, still work."
 TikTok showed no posts to save,TikTok showed no posts to save

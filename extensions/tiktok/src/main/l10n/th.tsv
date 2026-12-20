@@ -4431,3 +4431,9 @@ Days to remember a video. Zero removes the age limit.	จำนวนวัน�
 Seen history is full. Lower a limit.	ประวัติเต็ม ลดขีดจำกัด
 Seen history limit (experimental)	ขีดจำกัดประวัติการดู (ทดลอง)
 Larger limits need more app memory.	หากต้องการเพิ่มขีดจำกัด แอปต้องใช้หน่วยความจำมากขึ้น
+Search your followers	ค้นหาผู้ติดตามของคุณ
+Search up to %1$s followers on this phone by name or @username.	ค้นหาจากชื่อหรือ @ชื่อผู้ใช้ในผู้ติดตามสูงสุด %1$s คนบนโทรศัพท์เครื่องนี้
+Search stopped at %1$s followers.	การค้นหาหยุดเมื่อถึงผู้ติดตาม %1$s คน
+TikTok returned fewer followers than it counted.	TikTok แสดงผู้ติดตามน้อยกว่าจำนวนที่นับได้
+Matches (%1$s)	ผลลัพธ์ที่ตรงกัน (%1$s)
+Open TikTok's list to unblock one account at a time.	เปิดรายการของ TikTok เพื่อเลิกบล็อกทีละบัญชี

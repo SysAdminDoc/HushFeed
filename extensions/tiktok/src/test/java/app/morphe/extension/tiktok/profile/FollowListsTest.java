@@ -142,6 +142,72 @@ public class FollowListsTest {
         assertEquals("next", asked.get(2).get("page_token"));
     }
 
+    @Test public void searchFollowsTheReturnedOffsetEvenWithOverlapsAndKeepsTheWholeCursor() throws JSONException {
+        String first = new JSONObject(page("followers", true, 300, "a", "1", "2")).put("offset", 25).toString();
+        String second = new JSONObject(page("followers", true, 200, "b", "2")).put("offset", 41).toString();
+        Result result = read(Kind.FOLLOWERS, pages(first, second, page("followers", false, 0, null, "3")));
+        assertEquals(End.DONE, result.end);
+        assertEquals(Arrays.asList("1", "2", "3"), uids(result));
+        assertEquals("25", asked.get(1).get("offset"));
+        assertEquals("41", asked.get(2).get("offset"));
+        assertEquals("200", asked.get(2).get("max_time"));
+        assertEquals("b", asked.get(2).get("page_token"));
+        assertEquals("100", asked.get(2).get("user_id"));
+        assertEquals("MS4wown", asked.get(2).get("sec_user_id"));
+    }
+
+    @Test public void searchFindsAnAccountAfterFiveThousandWithoutSendingAQueryToServerSearch() {
+        SignedInUser.secIdForTests = "secure";
+        FollowLists.gapForTests = 0;
+        List<Account> shown = new ArrayList<>();
+        FollowLists.sourceForTests = (path, query) -> {
+            assertEquals(FollowLists.FOLLOWERS_PATH, path);
+            assertEquals("100", query.get("user_id"));
+            assertEquals("secure", query.get("sec_user_id"));
+            assertFalse(query.containsKey("search_string"));
+            int offset = Integer.parseInt(query.get("offset"));
+            assertTrue(offset <= 5000);
+            if (offset > 0) assertEquals("token" + offset, query.get("page_token"));
+            String[] ids = new String[Math.min(FollowLists.PAGE, 5001 - offset)];
+            for (int i = 0; i < ids.length; i++) ids[i] = Integer.toString(offset + i + 1);
+            return page("followers", offset < 5000, 6000 - offset, "token" + (offset + ids.length), ids);
+        };
+        try {
+            Result result = FollowLists.readFollowersForSearch("100", new AtomicBoolean(), shown::addAll);
+            assertEquals(End.DONE, result.end);
+            assertEquals(5001, shown.size());
+            assertTrue(shown.get(5000).matches("@USER5001"));
+            assertTrue(shown.get(5000).matches(" name 5001 "));
+            assertFalse(shown.get(5000).matches("@name 5001"));
+            assertFalse(shown.get(0).matches("MS4w1"));
+        } finally {
+            FollowLists.sourceForTests = null;
+            FollowLists.gapForTests = -1;
+            SignedInUser.secIdForTests = null;
+        }
+    }
+
+    @Test public void aSwitchedAccountNeverReceivesOrStartsTheOtherAccountsSearch() {
+        List<Account> shown = new ArrayList<>();
+        List<String> owners = new ArrayList<>();
+        FollowLists.sourceForTests = (path, query) -> {
+            owners.add(query.get("user_id"));
+            SignedInUser.idForTests = "101";
+            return page("followers", false, 0, null, "1");
+        };
+        try {
+            for (int i = 0; i < 2; i++) {
+                Result result = FollowLists.readFollowersForSearch("100", new AtomicBoolean(), shown::addAll);
+                assertEquals(End.STOPPED, result.end);
+                assertTrue(result.accounts.isEmpty());
+            }
+            assertTrue(shown.isEmpty());
+            assertEquals(List.of("100"), owners);
+        } finally {
+            FollowLists.sourceForTests = null;
+        }
+    }
+
     @Test public void theFollowingListIsReadFromItsOwnPath() throws JSONException {
         Result result = read(Kind.FOLLOWING, pages(page("followings", false, 0, null, "7")));
         assertEquals(Arrays.asList("7"), uids(result));

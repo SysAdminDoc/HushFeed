@@ -4641,3 +4641,9 @@ Days to remember a video. Zero removes the age limit.	Сколько дней п
 Seen history is full. Lower a limit.	История полна. Снизьте лимит.
 Seen history limit (experimental)	Лимит истории просмотров (экспериментальная функция)
 Larger limits need more app memory.	Для увеличения лимита приложению нужно больше оперативной памяти.
+Search your followers	Поиск среди подписчиков
+Search up to %1$s followers on this phone by name or @username.	Ищите по имени или @нику среди подписчиков на этом телефоне. Лимит поиска составляет %1$s.
+Search stopped at %1$s followers.	Поиск остановился на отметке в %1$s подписчиков.
+TikTok returned fewer followers than it counted.	TikTok показал меньше подписчиков, чем насчитал.
+Matches (%1$s)	Совпадения (%1$s)
+Open TikTok's list to unblock one account at a time.	Откройте список TikTok, чтобы разблокировать аккаунты по одному.

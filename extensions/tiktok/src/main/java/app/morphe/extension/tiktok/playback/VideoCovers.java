@@ -27,20 +27,25 @@ public final class VideoCovers {
             if (!pending.get(cover).shown && cover.getAlpha() != 0f) cover.setAlpha(0f);
             return;
         }
-        Pending previous = pending.remove(cover);
-        if (previous != null) {
-            cover.removeCallbacks(previous);
-            previous.restore(cover);
-        }
-        if (cover.getVisibility() != View.VISIBLE || !Settings.DELAY_VIDEO_COVERS.get()
+        cancel(cover);
+        if (!cover.isAttachedToWindow() || cover.getVisibility() != View.VISIBLE || !Settings.DELAY_VIDEO_COVERS.get()
                 || cover.getAlpha() == 0f) return;
         Pending show = new Pending(cover);
         pending.put(cover, show);
+        cover.addOnAttachStateChangeListener(show);
         cover.setAlpha(0f);
         if (!cover.postDelayed(show, WAIT_MS)) show.run();
     }
 
-    private static final class Pending implements Runnable {
+    private static void cancel(View cover) {
+        Pending previous = pending.remove(cover);
+        if (previous == null) return;
+        cover.removeOnAttachStateChangeListener(previous);
+        cover.removeCallbacks(previous);
+        previous.restore(cover);
+    }
+
+    private static final class Pending implements Runnable, View.OnAttachStateChangeListener {
         private final WeakReference<View> reference;
         private final float alpha;
         private boolean shown;
@@ -48,6 +53,11 @@ public final class VideoCovers {
         Pending(View cover) {
             reference = new WeakReference<>(cover);
             alpha = cover.getAlpha();
+        }
+
+        @Override public void onViewAttachedToWindow(View view) { }
+        @Override public void onViewDetachedFromWindow(View view) {
+            if (pending.get(view) == this) cancel(view);
         }
 
         @Override public void run() {

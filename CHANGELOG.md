@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Returning to a video that stalled off screen brings its cover back.
 * Remove feed ads now covers sponsored videos added to profile lists in TikTok Lite.
 * With Keep likes on this phone on, loading a fresh copy of a video no longer erases your local like.
 * The unfollow preview shows the difference between your profile counts and the accounts TikTok returned. Inactive accounts stay hidden unless you choose to show them. A stalled follower scan stops before you can select anyone.

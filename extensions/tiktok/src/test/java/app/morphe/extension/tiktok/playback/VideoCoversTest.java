@@ -72,6 +72,34 @@ public class VideoCoversTest {
         }
     }
 
+    @Test public void detachRestoresTheFallbackAndForgetsThePreviousDeadline() {
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            ImageView cover = new ImageView(activity);
+            cover.setAlpha(.6f);
+            Settings.DELAY_VIDEO_COVERS.save(true);
+            VideoCovers.onVisibility(cover);
+            assertEquals("no delay can run off screen", .6f, cover.getAlpha(), .001f);
+            activity.setContentView(cover);
+            VideoCovers.onVisibility(cover);
+            assertEquals(0f, cover.getAlpha(), .001f);
+            waitFor(700);
+            activity.setContentView(new View(activity));
+            assertEquals(.6f, cover.getAlpha(), .001f);
+            activity.setContentView(cover);
+            VideoCovers.onVisibility(cover);
+            waitFor(700);
+            assertEquals(0f, cover.getAlpha(), .001f);
+            waitFor(600);
+            assertEquals(.6f, cover.getAlpha(), .001f);
+            activity.setContentView(new View(activity));
+            activity.setContentView(cover);
+            VideoCovers.onVisibility(cover);
+            assertEquals(0f, cover.getAlpha(), .001f);
+        }
+    }
+
     private static void waitFor(long ms) {
         Shadows.shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms));
     }

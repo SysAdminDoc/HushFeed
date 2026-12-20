@@ -2982,6 +2982,13 @@
     "restart": true
    },
    {
+    "key": "keep_own_comment_like_count",
+    "default": false,
+    "type": "bool",
+    "row": "Keep counts on my comments",
+    "restart": true
+   },
+   {
     "key": "hide_comment_dislike",
     "default": false,
     "type": "bool",

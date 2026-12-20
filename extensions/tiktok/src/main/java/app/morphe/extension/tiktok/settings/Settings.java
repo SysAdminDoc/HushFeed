@@ -2427,6 +2427,8 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting COUNTRY_FROM_COMMENT_MENU = new BooleanSetting("country_from_comment_menu", FALSE);
     /** Takes the number beside the heart off each comment (#317). A row isn't handed it back until a restart. */
     public static final BooleanSetting HIDE_COMMENT_LIKE_COUNT = new BooleanSetting("hide_comment_like_count", FALSE, true);
+    public static final BooleanSetting KEEP_OWN_COMMENT_LIKE_COUNT = new BooleanSetting("keep_own_comment_like_count",
+            FALSE, true, Setting.parent(HIDE_COMMENT_LIKE_COUNT));
     /** Takes the thumbs down off each comment (#314), unless Block from comment has taken it over. */
     public static final BooleanSetting HIDE_COMMENT_DISLIKE = new BooleanSetting("hide_comment_dislike", FALSE, true);
     /** Takes the commenter's picture off each comment and reply, the name and text moving into its place (#352). */

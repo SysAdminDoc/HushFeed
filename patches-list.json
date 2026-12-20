@@ -2481,6 +2481,15 @@
           "values": null
         },
         {
+          "key": "keep_own_comment_like_count",
+          "title": "Default: keep own comment like count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_comment_dislike",
           "title": "Default: hide comment dislike",
           "description": null,

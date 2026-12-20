@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hide like counts on comments takes effect before the first frame. Turn on Keep counts on my comments to see likes on your own comments and replies.
 * Long like counts on stories now fit under the heart, including when Show exact counts is on.
 * Show exact LIVE battle scores now works on the supporters list even with Show exact counts off. Rows with no score keep the text TikTok sends.
 * LIVE controls now finds the co-host score on TikTok 48.3.2.

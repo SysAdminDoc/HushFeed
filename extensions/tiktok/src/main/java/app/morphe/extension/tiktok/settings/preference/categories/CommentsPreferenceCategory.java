@@ -472,6 +472,8 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                     "Hide the number beside the heart on each comment. The heart still works.",
                     Settings.HIDE_COMMENT_LIKE_COUNT
             ));
+            addPreference(new TogglePreference(context, "Keep counts on my comments",
+                    "Show likes on your own comments and replies.", Settings.KEEP_OWN_COMMENT_LIKE_COUNT));
             addPreference(new TogglePreference(
                     context,
                     "Hide the heart on comments",

@@ -90,6 +90,69 @@ public class CommentRowControlsTest {
         Shadows.shadowOf(Looper.getMainLooper()).idle();
     }
 
+    @Test public void hiddenCountsAreGoneAtBindBeforeAnyPostedTaskRuns() {
+        Settings.HIDE_COMMENT_LIKE_COUNT.save(true);
+        CommentTools.registerCommentCell(row, new Manager());
+        assertEquals(View.GONE, count.getVisibility());
+        count.setVisibility(View.VISIBLE);
+        layOut();
+        assertEquals(View.GONE, count.getVisibility());
+    }
+
+    @Test public void ownCountsFollowTheNewAuthorBeforeOldPostedCallbacksRun() {
+        String previous = CommentTools.signedInUserIdForTests;
+        Settings.HIDE_COMMENT_LIKE_COUNT.save(true);
+        Settings.KEEP_OWN_COMMENT_LIKE_COUNT.save(true);
+        try {
+            CommentTools.signedInUserIdForTests = "312";
+            Comment own = new Comment();
+            own.getUser().uid = "312";
+            CommentTools.registerCommentCell(row, new Manager());
+            assertEquals(View.GONE, count.getVisibility());
+            CommentTools.registerCommentCell(row, own);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(View.VISIBLE, count.getVisibility());
+            CommentTools.signedInUserIdForTests = "";
+            CommentTools.registerCommentCell(row, own);
+            assertEquals(View.GONE, count.getVisibility());
+            CommentTools.signedInUserIdForTests = "200";
+            bind();
+            layOut();
+            assertEquals(View.VISIBLE, count.getVisibility());
+            count.setVisibility(View.GONE);
+            CommentTools.registerCommentCell(row, own);
+            bind();
+            assertEquals("a count already gone belongs to TikTok", View.GONE, count.getVisibility());
+        } finally {
+            Settings.KEEP_OWN_COMMENT_LIKE_COUNT.resetToDefault();
+            CommentTools.signedInUserIdForTests = previous;
+        }
+    }
+
+    @Test public void aNativeZeroCountOnMyNextCommentStaysGone() {
+        String previous = CommentTools.signedInUserIdForTests;
+        Settings.HIDE_COMMENT_LIKE_COUNT.save(true);
+        Settings.KEEP_OWN_COMMENT_LIKE_COUNT.save(true);
+        try {
+            CommentTools.signedInUserIdForTests = "123";
+            bind();
+            assertEquals(View.GONE, count.getVisibility());
+            CommentTools.signedInUserIdForTests = "200";
+            Comment own = new Comment();
+            own.diggCount = 0;
+            count.setVisibility(View.GONE);
+            CommentTools.registerCommentCell(row, own);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(View.GONE, count.getVisibility());
+            count.setVisibility(View.VISIBLE);
+            layOut();
+            assertEquals(View.VISIBLE, count.getVisibility());
+        } finally {
+            Settings.KEEP_OWN_COMMENT_LIKE_COUNT.resetToDefault();
+            CommentTools.signedInUserIdForTests = previous;
+        }
+    }
+
     @Test public void bothStayWithTheSwitchesOff() {
         bind();
         assertEquals(View.VISIBLE, count.getVisibility());
@@ -328,6 +391,7 @@ public class CommentRowControlsTest {
     @SuppressWarnings("unused")
     public static final class Comment {
         private final User user = new User();
+        public long diggCount = 179;
 
         Comment() {
             user.uid = "200";

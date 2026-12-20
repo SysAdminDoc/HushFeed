@@ -184,6 +184,7 @@
       "block_from_comment_menu",
       "country_from_comment_menu",
       "hide_comment_like_count",
+      "keep_own_comment_like_count",
       "hide_comment_dislike",
       "hide_comment_avatars",
       "hide_comment_like_button",
@@ -4169,6 +4170,12 @@
     "keep_offline_videos": {
       "field": "KEEP_OFFLINE_VIDEOS",
       "key": "keep_offline_videos",
+      "type": "boolean",
+      "default": false
+    },
+    "keep_own_comment_like_count": {
+      "field": "KEEP_OWN_COMMENT_LIKE_COUNT",
+      "key": "keep_own_comment_like_count",
       "type": "boolean",
       "default": false
     },

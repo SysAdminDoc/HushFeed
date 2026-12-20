@@ -339,26 +339,41 @@ public final class CommentTools {
 
     /** Rows already holding their controls hidden, so a rebound row doesn't add a second listener. */
     private static final Set<View> HELD_ROWS = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Set<View> OWN_COUNT_ROWS = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final WeakHashMap<View, Integer> HIDDEN_COUNTS = new WeakHashMap<>();
 
     private CommentTools() {
     }
 
-    /**
-     * Takes the like count, the heart and the thumbs down off a row (#314, #317, #622). Posted because TikTok writes
-     * both during the same bind. Thumbs down blocks the commenter keeps its button whatever the
-     * other switch says, since that's the button it blocks with.
-     */
-    private static void hideRowControls(View itemView) {
-        if (!hidesLikeCount() && !hidesLikeButton() && !hidesThumbsDown() && !hidesAvatars()) return;
-        itemView.post(() -> {
-            hideControlsNow(itemView);
-            if (HELD_ROWS.add(itemView)) {
-                itemView.addOnLayoutChangeListener(
-                        (row, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
-                            if (hideControlsNow(row)) layOutAgain(row);
-                        });
+    /** Hide the count before the first frame, including on a detached or recycled row. */
+    private static void hideRowControls(View itemView, Object manager) {
+        OWN_COUNT_ROWS.remove(itemView);
+        if (hidesLikeCount() && Settings.KEEP_OWN_COMMENT_LIKE_COUNT.get()) {
+            try {
+                Object comment = findComment(manager);
+                if (comment != null && isOwnComment(comment, signedInUserId())) {
+                    OWN_COUNT_ROWS.add(itemView);
+                    // TikTok hides zero counts. Never restore the previous author's count over that.
+                    Object likes = Reflect.property(comment, "getDiggCount", "diggCount");
+                    if (!(likes instanceof Number) || ((Number) likes).longValue() <= 0) {
+                        HIDDEN_COUNTS.remove(commentControl(itemView, LIKE_COUNT_IDS));
+                    }
+                }
+            } catch (IllegalAccessException | RuntimeException failure) {
+                Logger.printException(() -> "Could not identify my comment", failure);
             }
-        });
+        }
+        if (!hidesLikeCount() && !hidesLikeButton() && !hidesThumbsDown() && !hidesAvatars()
+                && !HELD_ROWS.contains(itemView)) return;
+        hideControlsNow(itemView);
+        if (HELD_ROWS.add(itemView)) {
+            itemView.addOnLayoutChangeListener(
+                    (row, left, top, right, bottom, oldLeft, oldTop, oldRight, oldBottom) -> {
+                        if (hideControlsNow(row)) layOutAgain(row);
+                    });
+        }
+        // A binder can still write its native state. Use the current binding on both passes.
+        itemView.post(() -> hideControlsNow(itemView));
     }
 
     /**
@@ -368,7 +383,20 @@ public final class CommentTools {
      * this puts it back before that frame draws, whichever place wrote it. True when one went.
      */
     private static boolean hideControlsNow(View itemView) {
-        boolean hid = hidesLikeCount() && hideControl(commentControl(itemView, LIKE_COUNT_IDS));
+        boolean hid = false;
+        View count = commentControl(itemView, LIKE_COUNT_IDS);
+        if (count != null) {
+            if (hidesLikeCount() && !OWN_COUNT_ROWS.contains(itemView)) {
+                if (count.getVisibility() != View.GONE) HIDDEN_COUNTS.put(count, count.getVisibility());
+                hid = hideControl(count);
+            } else {
+                Integer original = HIDDEN_COUNTS.remove(count);
+                if (original != null && count.getVisibility() == View.GONE) {
+                    count.setVisibility(original);
+                    hid = true;
+                }
+            }
+        }
         hid = (hidesLikeButton() && hideControl(commentControl(itemView, LIKE_BUTTON_IDS))) || hid;
         hid = (hidesAvatars() && hideControl(commentControl(itemView, AVATAR_IDS))) || hid;
         return (hidesThumbsDown() && hideControl(commentControl(itemView, DISLIKE_BUTTON_IDS))) || hid;
@@ -425,10 +453,7 @@ public final class CommentTools {
         // and this is the only callback that says so.
         app.morphe.extension.tiktok.playback.PausePlayback.onCommentCellBound(itemView);
         CommentLikeTouchTarget.onCellBound(itemView);
-        // Here as well as in the posted pass: the picture changes the row's height, so it goes
-        // before the row's first layout instead of a frame after it.
-        if (hidesAvatars()) hideControl(commentControl(itemView, AVATAR_IDS));
-        hideRowControls(itemView);
+        hideRowControls(itemView, manager);
         if (AnimatedText.offered(Settings.ANIMATED_TEXT_COMMENTS)) animateCommentText(itemView, manager);
 
         boolean block = Settings.BLOCK_FROM_COMMENT.get();

@@ -741,6 +741,32 @@ public class SettingsPagesTest {
         }
     }
 
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void ownLikeCountsRequireHidingCommentLikes() throws Exception {
+        boolean enabled = SettingsStatus.commentToolsEnabled;
+        boolean before = Settings.HIDE_COMMENT_LIKE_COUNT.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.commentToolsEnabled = true;
+            String key = Settings.KEEP_OWN_COMMENT_LIKE_COUNT.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.HIDE_COMMENT_LIKE_COUNT.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "COMMENTS");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 200);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertEquals(active, page.findPreference(key).isEnabled());
+                UiCapture.save(page.getView(), "own-likes-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.HIDE_COMMENT_LIKE_COUNT.save(before);
+            SettingsStatus.commentToolsEnabled = enabled;
+        }
+    }
+
     private void captureReferencePages(String theme) throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

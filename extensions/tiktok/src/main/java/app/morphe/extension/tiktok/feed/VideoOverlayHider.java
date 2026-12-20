@@ -348,7 +348,7 @@ public final class VideoOverlayHider {
         reapplyScale();
         reapplyFade();
         refill();
-        return true;
+        return settleCaptions();
     };
     /** The row under each rail button holding its count, without the button itself. */
     private static final String[] LIKE_COUNT_ROW_IDS = {"48.3.2:hxc"};
@@ -833,7 +833,7 @@ public final class VideoOverlayHider {
                     || anyRail || animatedCounts || !HIDDEN_HERE.isEmpty() || !FADED_HERE.isEmpty() || !WIDGETS_LIFTED.isEmpty()
                     || !MUSIC_WRAPPERS_SQUEEZED.isEmpty() || wideMusic || MusicLineWidth.holdsAny()
                     || !SEEK_BARS_LIFTED.isEmpty()
-                    || !LIVE_CAPTIONS_LIFTED.isEmpty()
+                    || !LIVE_CAPTIONS_LIFTED.isEmpty() || !CAPTION_LABELS.isEmpty()
                     || fadeLevel != 100 || anchorLevel != 100 || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
                     || !CAPTIONS_LIFTED.isEmpty() || !DISCS_LIFTED.isEmpty() || !RAILS_LIFTED.isEmpty()
                     || touchScale != 1f || scaledLastPass || roomAbove > 0 || raise > 0) {
@@ -841,6 +841,11 @@ public final class VideoOverlayHider {
                 int[] ids = TRAVERSAL.ids;
                 boolean[] hidden = TRAVERSAL.hidden;
                 boolean[] wanted = TRAVERSAL.wanted;
+                if (!caption && !carryHides) {
+                    CAPTION_LABELS.clear();
+                    captionLayoutChanged = false;
+                    captionRetries = 0;
+                }
                 wanted[CAPTION_TARGET] = caption || carryHides;
                 wanted[MUSIC_TARGET] = music || carryHides;
                 wanted[ACTION_BAR_TARGET] = actionBar;
@@ -1142,6 +1147,7 @@ public final class VideoOverlayHider {
         }
         View watched = rescaleRoot.get();
         if (touchScale != 1f || !FADED_TO.isEmpty() || !FADED_HERE.isEmpty()
+                || !CAPTION_LABELS.isEmpty()
                 || ClearDisplayShownControls.anyKept() || SeeThroughStatusBar.anyFilled()) {
             if (watched != root && root != null) {
                 if (watched != null && watched.getViewTreeObserver().isAlive()) {
@@ -2323,13 +2329,16 @@ public final class VideoOverlayHider {
      * holds something else, a translate button TikTok added, comes back.
      */
     static void hideCaptionFrame(View caption, boolean hidden) {
-        View frame = hidden && HIDDEN_HERE.containsKey(caption) ? captionFrame(caption) : null;
+        if (hidden) CAPTION_LABELS.put(caption, Boolean.TRUE);
+        else CAPTION_LABELS.remove(caption);
+        View frame = hidden ? captionFrame(caption) : null;
         if (!CAPTION_FRAMES.isEmpty()) {
             for (android.view.ViewParent parent = caption.getParent(); parent instanceof View; parent = parent.getParent()) {
                 if (parent != frame && CAPTION_FRAMES.remove(parent) != null) setHidden((View) parent, false);
             }
         }
         if (frame == null) return;
+        if (frame.getVisibility() == View.VISIBLE && frame.getHeight() > 0) captionLayoutChanged = true;
         setHidden(frame, true);
         if (HIDDEN_HERE.containsKey(frame)) CAPTION_FRAMES.put(frame, Boolean.TRUE);
     }
@@ -2337,10 +2346,16 @@ public final class VideoOverlayHider {
     private static View captionFrame(View caption) {
         int cellId = RESOURCE_IDS.resolve(caption.getResources(), caption.getContext().getPackageName(),
                 CELL_ROOT_ID, false);
-        View frame = null;
-        View child = caption;
-        android.view.ViewParent parent = caption.getParent();
-        for (int depth = 0; depth < CAPTION_FRAME_DEPTH && parent instanceof ViewGroup; depth++) {
+        // common_feed_layout_video_desc has a title beside desc, a toggle margin in the
+        // column, and the translation controls in the same fixed-height box (#719). A photo
+        // can have a title alone, with desc already GONE. Take that box as a unit. Never
+        // follow a generic title up to the creator's name or an unrelated translation row.
+        View frame = captionBox(caption);
+        if (frame == null && !HIDDEN_HERE.containsKey(caption)) return null;
+        View child = frame == null ? caption : frame;
+        android.view.ViewParent parent = child.getParent();
+        for (int depth = frame == null ? 0 : 3;
+                depth < CAPTION_FRAME_DEPTH && parent instanceof ViewGroup; depth++) {
             ViewGroup group = (ViewGroup) parent;
             if (cellId != 0 && group.getId() == cellId) break;
             if (!onlyShows(group, child)) break;
@@ -2349,6 +2364,54 @@ public final class VideoOverlayHider {
             parent = group.getParent();
         }
         return frame != null && frame.getParent() instanceof ViewGroup ? frame : null;
+    }
+
+    private static View captionBox(View caption) {
+        if (!(caption.getParent() instanceof ViewGroup block)
+                || !(block.getParent() instanceof ViewGroup column)
+                || !(column.getParent() instanceof android.widget.FrameLayout box)) return null;
+        Context context = caption.getContext();
+        String pkg = context.getPackageName();
+        int title = RESOURCE_IDS.resolve(context.getResources(), pkg, "title", false);
+        int margin = RESOURCE_IDS.resolve(context.getResources(), pkg, "toggle_margin", false);
+        int translate = RESOURCE_IDS.resolve(context.getResources(), pkg, "translate_button_container", false);
+        if (title == 0 || margin == 0 || translate == 0) return null;
+        View label = block.findViewById(title);
+        View spacer = column.findViewById(margin);
+        return label != null && label.getParent() == block && spacer != null && spacer.getParent() == column
+                && box.findViewById(translate) != null ? box : null;
+    }
+
+    // A bind can put the label and its frame back between global layout and draw. Only
+    // revisit those targets, and allow one new measure before showing the creator's row.
+    private static final Map<View, Boolean> CAPTION_LABELS = new WeakHashMap<>();
+    private static boolean captionLayoutChanged;
+    private static int captionRetries;
+
+    private static boolean settleCaptions() {
+        if (CAPTION_LABELS.isEmpty()) return true;
+        boolean changed = captionLayoutChanged;
+        captionLayoutChanged = false;
+        for (View caption : CAPTION_LABELS.keySet()) {
+            if (caption != null && caption.isAttachedToWindow() && caption.getVisibility() != View.GONE) {
+                setHidden(caption, true);
+                changed = true;
+            }
+        }
+        for (View frame : CAPTION_FRAMES.keySet()) {
+            if (frame != null && frame.isAttachedToWindow() && frame.getVisibility() != View.GONE) {
+                setHidden(frame, true);
+                changed = true;
+            }
+        }
+        // A photo title can bind after the description. Give both layouts a chance to
+        // settle, but never prevent drawing indefinitely if another listener fights us.
+        if (changed && captionRetries < 2) {
+            captionRetries++;
+            return false;
+        }
+        captionRetries = 0;
+        return true;
     }
 
     /** Caption frames hideCaptionFrame took away, so only those come back with the caption. */

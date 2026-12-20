@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Choose how many upcoming feed videos to preload, up to 20. Leave it at zero to use TikTok's choice.
 * Delete watched offline videos keeps the video you started while cleanup was running.
 * Disable QUIC is available under Region. It leaves your proxy settings alone.
 * Long settings page names wrap when you use large text.

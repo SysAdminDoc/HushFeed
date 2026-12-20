@@ -439,6 +439,12 @@ public class SettingsStatus {
         offlineFeedReplayEnabled = true;
     }
 
+    public static boolean feedPrefetchEnabled = false;
+
+    public static void enableFeedPrefetch() {
+        feedPrefetchEnabled = true;
+    }
+
     public static void enableSimSpoof() {
         simSpoofEnabled = true;
     }

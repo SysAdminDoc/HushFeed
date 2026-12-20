@@ -580,6 +580,7 @@ Choose a saved sticker for your streaks.,Choose a saved sticker for your streaks
 Choose a subfolder under %1$s.,Choose a subfolder under %1$s.
 Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.,Choose counts for this signed-in account. Leave a field empty to use TikTok's count. Zero shows zero. Choices stay on this phone.
 Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.,Choose how many actions to show at first. Zero keeps TikTok's layout. Full height takes priority.
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.
 Choose how much shows through glass sheets and the bottom bar.,Choose how much shows through glass sheets and the bottom bar.
 Choose streak friends,Choose streak friends
 Choose the file again after this run to save the other %1$s,Choose the file again after this run to save the other %1$s
@@ -1006,6 +1007,7 @@ Feed filter,Feed filter
 Feed screen,Feed screen
 Feed tabs,Feed tabs
 Feed tabs to keep,Feed tabs to keep
+Feed videos to preload,Feed videos to preload
 Festival honors,Festival honors
 "Field %1$s can't be changed on this build. Take it out of the override, or reset the override.","Field %1$s can't be changed on this build. Take it out of the override, or reset the override."
 Field edits were discarded,Field edits were discarded

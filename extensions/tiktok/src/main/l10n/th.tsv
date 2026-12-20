@@ -4423,3 +4423,5 @@ Allow hardware decoding at startup	อนุญาตให้ถอดรหั
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	ให้ TikTok ใช้ตัวถอดรหัสวิดีโอของโทรศัพท์ตั้งแต่วิดีโอแรก และยังเปลี่ยนไปใช้ซอฟต์แวร์ได้เมื่อจำเป็น
 Disable QUIC	ปิด QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	ขอให้ TikTok ใช้ TCP ใช้ได้ทั้งเมื่อเปิดและปิดพร็อกซี
+Feed videos to preload	จำนวนวิดีโอในฟีดที่โหลดล่วงหน้า
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	เลือกจำนวนวิดีโอถัดไปที่จะโหลดล่วงหน้า (1 ถึง 20) ใช้ 0 เพื่อใช้ค่าเริ่มต้นของ TikTok ยิ่งโหลดวิดีโอมากก็ยิ่งใช้เน็ตมาก ปิดแล้วเปิด TikTok อีกครั้งเพื่อใช้การตั้งค่านี้

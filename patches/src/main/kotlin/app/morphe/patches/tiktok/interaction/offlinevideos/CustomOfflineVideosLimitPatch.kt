@@ -258,6 +258,18 @@ val customOfflineVideosLimitPatch = bytecodePatch(
             null
         }
 
+        val prefetch = try {
+            prepareFeedPrefetch(
+                FeedStrategyFingerprint.method,
+                FeedPlayerTasksFingerprint.method,
+                FeedRequestFingerprint.method,
+            )
+        } catch (problem: Exception) {
+            if (packageMetadata.versionName in declaredVersions()) throw problem
+            println("[$PATCH_NAME] Left out feed preloading on ${packageMetadata.versionName}: ${problem.message}")
+            null
+        }
+
         settingsStatus.addInstruction(
             0,
             "invoke-static {}, " +
@@ -352,6 +364,15 @@ val customOfflineVideosLimitPatch = bytecodePatch(
                 0,
                 "invoke-static {}, " +
                     "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableOfflineBestQuality()V",
+            )
+        }
+
+        prefetch?.let { install ->
+            install()
+            settingsStatus.addInstruction(
+                0,
+                "invoke-static {}, " +
+                    "Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableFeedPrefetch()V",
             )
         }
 

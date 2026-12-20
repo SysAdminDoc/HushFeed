@@ -3845,3 +3845,5 @@ Allow hardware decoding at startup,Izinkan dekode perangkat keras saat aplikasi 
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok bisa menggunakan dekoder video ponselmu sejak video pertama dan beralih ke perangkat lunak jika perlu.
 Disable QUIC,Nonaktifkan QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,Meminta TikTok menggunakan TCP. Bisa dipakai dengan atau tanpa proksi.
+Feed videos to preload,Video beranda yang dimuat lebih awal
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,"Pilih berapa video berikutnya yang akan dimuat lebih awal (1 hingga 20). Gunakan 0 untuk pengaturan bawaan TikTok. Makin banyak video, makin banyak data yang digunakan. Mulai ulang TikTok untuk menerapkan perubahan."

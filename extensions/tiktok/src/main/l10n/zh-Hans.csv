@@ -3843,3 +3843,5 @@ Allow hardware decoding at startup,启动时允许硬件解码
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok 可从第一个视频开始使用手机的硬件解码器，必要时仍可切换到软件解码.
 Disable QUIC,停用 QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,让 TikTok 使用 TCP。无论是否使用代理都能生效.
+Feed videos to preload,预加载的视频数量
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,选择提前加载接下来的几个视频（1 到 20）。输入 0 即可使用 TikTok 的默认设置。加载的视频越多，消耗的流量越多。重启 TikTok 后生效.

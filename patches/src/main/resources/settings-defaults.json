@@ -275,6 +275,7 @@
     "Custom offline videos limit": [
       "custom_offline_videos",
       "custom_offline_video_limit",
+      "feed_prefetch_count",
       "delete_watched_offline_videos",
       "keep_offline_videos",
       "offline_best_quality",
@@ -2678,6 +2679,14 @@
       "key": "feed_navigation_tabs",
       "type": "string",
       "default": "HOT,EXPLORE,FOLLOWING,MALL,NEARBY,FRIENDS,LIVE,POPULAR,STEM,SERIES"
+    },
+    "feed_prefetch_count": {
+      "field": "FEED_PREFETCH_COUNT",
+      "key": "feed_prefetch_count",
+      "type": "integer",
+      "default": 0,
+      "minimum": 0,
+      "maximum": 20
     },
     "feed_text_backdrop": {
       "field": "FEED_TEXT_BACKDROP",

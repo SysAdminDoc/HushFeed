@@ -4420,3 +4420,5 @@ Allow hardware decoding at startup	Başlangıçta donanımla kod çözmeye izin 
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok ilk videodan itibaren telefonunun video kod çözücüsünü kullanabilir. Gerektiğinde yazılımla kod çözmeye geçebilir.
 Disable QUIC	QUIC'i devre dışı bırak
 Asks TikTok to use TCP. Works with or without a proxy.	TikTok'tan TCP kullanmasını ister. Proxy olsa da olmasa da çalışır.
+Feed videos to preload	Akışta önceden yüklenecek videolar
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Sıradaki videolardan kaçının önceden yükleneceğini seç (1 ile 20 arasında). TikTok’un varsayılan ayarı için 0 gir. Daha fazla video daha çok veri harcar. Değişikliği uygulamak için TikTok’u yeniden başlat.

@@ -3843,3 +3843,5 @@ Allow hardware decoding at startup,Cho phép giải mã bằng phần cứng khi
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok có thể dùng bộ giải mã video của điện thoại ngay từ video đầu tiên và chuyển sang giải mã bằng phần mềm khi cần.
 Disable QUIC,Tắt QUIC
 Asks TikTok to use TCP. Works with or without a proxy.,Yêu cầu TikTok dùng TCP. Hoạt động cả khi có và không có proxy.
+Feed videos to preload,Video trên bảng tin cần tải trước
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.,Chọn số video tiếp theo cần tải trước (từ 1 đến 20). Nhập 0 để dùng mặc định của TikTok. Tải trước càng nhiều video thì càng tốn dữ liệu. Khởi động lại TikTok để áp dụng thay đổi.

@@ -401,6 +401,15 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
         }
         if (SettingsStatus.customOfflineVideosEnabled) {
             addPreference(new SectionHeadingPreference(context, "Offline videos"));
+            if (SettingsStatus.feedPrefetchEnabled) {
+                addPreference(new NumberInputPreference(
+                        context,
+                        "Feed videos to preload",
+                        "Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. "
+                                + "Higher counts use more data. Restart TikTok to apply this.",
+                        Settings.FEED_PREFETCH_COUNT
+                ));
+            }
             addPreference(new TogglePreference(
                     context,
                     "Use your own offline videos limit",

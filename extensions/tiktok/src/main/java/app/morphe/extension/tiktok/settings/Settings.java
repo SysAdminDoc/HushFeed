@@ -1054,6 +1054,7 @@ public class Settings extends BaseSettings {
             "comment_{date}_{media_id}"
     );
     public static final BooleanSetting REMOVE_DOWNLOAD_WATERMARK = new BooleanSetting("down_watermark", TRUE);
+    public static final IntegerSetting FEED_PREFETCH_COUNT = new IntegerSetting("feed_prefetch_count", 0, true).withRange(0, 20);
     public static final BooleanSetting CUSTOM_OFFLINE_VIDEOS = new BooleanSetting("custom_offline_videos", FALSE, true);
     public static final IntegerSetting CUSTOM_OFFLINE_VIDEO_LIMIT = new IntegerSetting(
             "custom_offline_video_limit",

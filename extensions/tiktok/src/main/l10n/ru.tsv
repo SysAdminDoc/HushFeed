@@ -4633,3 +4633,5 @@ Allow hardware decoding at startup	Разрешить аппаратное де�
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok сможет использовать видеодекодер телефона с первого ролика и при необходимости переключаться на программное декодирование.
 Disable QUIC	Отключить QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Просит TikTok использовать TCP. Работает с прокси и без него.
+Feed videos to preload	Предзагрузка видео в ленте
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Выберите, сколько следующих видео загружать заранее (от 1 до 20). Значение 0 сохраняет настройку TikTok по умолчанию. Чем больше видео, тем выше расход трафика. Перезапустите TikTok, чтобы применить изменение.

@@ -4420,3 +4420,5 @@ Allow hardware decoding at startup	Permitir decodificação por hardware ao inic
 Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	O TikTok pode usar o decodificador do celular desde o primeiro vídeo e mudar para a decodificação por software se necessário.
 Disable QUIC	Desativar QUIC
 Asks TikTok to use TCP. Works with or without a proxy.	Pede ao TikTok que use TCP. Funciona com ou sem proxy.
+Feed videos to preload	Vídeos do feed para pré-carregar
+Choose how many upcoming videos to preload (1 to 20). Use 0 for TikTok's default. Higher counts use more data. Restart TikTok to apply this.	Escolha quantos dos próximos vídeos pré-carregar (de 1 a 20). Use 0 para manter o padrão do TikTok. Quanto mais vídeos, maior o consumo de dados. Reinicie o TikTok para aplicar a mudança.

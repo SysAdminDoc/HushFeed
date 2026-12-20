@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Settings pages now keep their controls together. Search and the restart button stay in the same place.
 * Mark notifications as read clears Activity and New followers when you open Inbox. Chats keep their unread counts.
 * Turn on Save chat media under Downloads, then hold a photo, video or voice message to save it. Disappearing messages stay out of the menu.
 * Search your followers checks up to 10,000 names and handles. Blocked accounts opens TikTok's list so you can unblock one person at a time.

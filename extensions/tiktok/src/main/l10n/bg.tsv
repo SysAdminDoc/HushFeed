@@ -4393,3 +4393,11 @@ Stop cover images from flashing as you swipe. They still appear if a video takes
 Saved collections	Запазени колекции
 Saved collections on the app icon	Запазени колекции от иконата на приложението
 Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.	Заменя „Начало на запис“ със „Запазени колекции“. Задръжте иконата на TikTok и докоснете прекия път, за да отворите всичките си колекции. Скритите преки пътища остават скрити.
+Open all collections directly	Директно отваряне на всички колекции
+Hold Favorites to open the full list without tapping More.	Задръж върху Любими за пълния списък, без да натискаш Още.
+Quick collection count	Брой колекции в краткия списък
+How many collections to show before More.	Колко колекции да се показват преди Още.
+Collection order	Ред на колекциите
+Separate names with | to show them first in both lists. Other collections keep their order.	Раздели имената с |, за да се показват първи и в двата списъка. Останалите колекции запазват реда си.
+Hide Create new collection	Скриване на Създаване на нова колекция
+Remove the create button from the full list.	Премахва бутона за създаване от пълния списък.

@@ -4393,3 +4393,11 @@ Stop cover images from flashing as you swipe. They still appear if a video takes
 Saved collections	คอลเลกชันที่บันทึกไว้
 Saved collections on the app icon	คอลเลกชันที่บันทึกไว้บนไอคอนแอป
 Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.	แทนที่เริ่มบันทึกด้วยคอลเลกชันที่บันทึกไว้ กดไอคอน TikTok ค้างไว้แล้วแตะทางลัดเพื่อเปิดคอลเลกชันทั้งหมด ทางลัดที่ซ่อนไว้จะยังคงซ่อนอยู่
+Open all collections directly	เปิดคอลเลกชันทั้งหมดโดยตรง
+Hold Favorites to open the full list without tapping More.	กดรายการโปรดค้างไว้เพื่อเปิดรายการทั้งหมดโดยไม่ต้องแตะเพิ่มเติม
+Quick collection count	จำนวนคอลเลกชันในรายการด่วน
+How many collections to show before More.	จำนวนคอลเลกชันที่แสดงก่อนปุ่มเพิ่มเติม
+Collection order	ลำดับคอลเลกชัน
+Separate names with | to show them first in both lists. Other collections keep their order.	คั่นชื่อด้วย | เพื่อให้ขึ้นก่อนในทั้งสองรายการ คอลเลกชันอื่นจะเรียงตามเดิม
+Hide Create new collection	ซ่อนปุ่มสร้างคอลเลกชันใหม่
+Remove the create button from the full list.	นำปุ่มสร้างออกจากรายการทั้งหมด

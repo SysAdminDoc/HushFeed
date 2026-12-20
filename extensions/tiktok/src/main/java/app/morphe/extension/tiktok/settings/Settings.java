@@ -2377,6 +2377,11 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting DARK_QUICK_FAVORITES = new BooleanSetting("dark_quick_favorites", TRUE);
     /** A search field at the top of the Add to collection sheet (#623). */
     public static final BooleanSetting COLLECTION_SHEET_SEARCH = new BooleanSetting("collection_sheet_search", FALSE);
+    public static final BooleanSetting OPEN_ALL_COLLECTIONS = new BooleanSetting("open_all_collections", FALSE);
+    public static final BooleanSetting HIDE_CREATE_COLLECTION = new BooleanSetting("hide_create_collection", FALSE);
+    public static final IntegerSetting QUICK_COLLECTION_COUNT =
+            new IntegerSetting("quick_collection_count", 3).withRange(1, 8);
+    public static final StringSetting COLLECTION_ORDER = new StringSetting("collection_order", "");
     /** The Following and For You names above the feed; the pager under them keeps swiping (issue #32). */
     public static final BooleanSetting HIDE_FEED_TAB_STRIP = new BooleanSetting("hide_feed_tab_strip", FALSE);
     public static final BooleanSetting HIDE_FEED_SEARCH_BUTTON =

@@ -60,7 +60,7 @@ public final class CollectionSheetSearch {
     /** Called as the sheet's view is set up, with its root. */
     public static void sheet(View root) {
         try {
-            boolean on = Settings.COLLECTION_SHEET_SEARCH.get();
+            boolean on = Settings.COLLECTION_SHEET_SEARCH.get() || CollectionPicker.customizeSheet();
             HookStatus.bound(FAMILY, on ? "sheet watched" : "left");
             if (!on || root == null) return;
             Watcher watcher = new Watcher(root);
@@ -87,8 +87,11 @@ public final class CollectionSheetSearch {
     static String nameOf(Object row) {
         if (row == null) return null;
         try {
-            Field detail = detailField(row.getClass());
-            Object collection = detail == null ? null : detail.get(row);
+            Object collection = row;
+            if (!row.getClass().getSimpleName().equals(COLLECTION_DETAIL)) {
+                Field detail = detailField(row.getClass());
+                collection = detail == null ? null : detail.get(row);
+            }
             if (collection == null) return null;
             Field name = nameField(collection.getClass());
             Object value = name == null ? null : name.get(collection);
@@ -96,6 +99,22 @@ public final class CollectionSheetSearch {
         } catch (Throwable ex) {
             return null;
         }
+    }
+
+    /** The chooser adapter binds type zero to Create, type two to a collection. */
+    static boolean isCreate(Object row) {
+        if (row == null || detailField(row.getClass()) == null) return false;
+        try {
+            for (Field field : row.getClass().getDeclaredFields()) {
+                if (field.getType() == int.class && !java.lang.reflect.Modifier.isStatic(field.getModifiers())) {
+                    field.setAccessible(true);
+                    return field.getInt(row) == 0;
+                }
+            }
+        } catch (IllegalAccessException failure) {
+            HookStatus.threw(FAMILY, "create tile", failure);
+        }
+        return false;
     }
 
     static List<Object> narrow(List<?> rows, String query) {
@@ -212,8 +231,10 @@ public final class CollectionSheetSearch {
             if (adapter == null) return false;
             invoke(adapter, "getData");
             list = found;
-            addField((ViewGroup) found.getParent());
-            HookStatus.bound(FAMILY, "field added");
+            if (Settings.COLLECTION_SHEET_SEARCH.get()) {
+                addField((ViewGroup) found.getParent());
+                HookStatus.bound(FAMILY, "field added");
+            }
             return true;
         }
 
@@ -330,14 +351,23 @@ public final class CollectionSheetSearch {
 
         /** Hands the adapter the rows the search keeps, or every row once the field is empty. */
         private void apply() throws Exception {
+            boolean custom = CollectionPicker.customizeSheet();
             List<Object> next = query.isEmpty() ? new ArrayList<>(all) : narrow(all, query);
+            if (custom) {
+                if (Settings.HIDE_CREATE_COLLECTION.get()) {
+                    for (int i = next.size() - 1; i >= 0; i--) {
+                        if (isCreate(next.get(i))) next.remove(i);
+                    }
+                }
+                CollectionPicker.orderQuick(next);
+            }
             applying = true;
             try {
                 invoke(invoke(list, "getAdapter"), "setData", next);
             } finally {
                 applying = false;
             }
-            if (query.isEmpty()) {
+            if (query.isEmpty() && !custom) {
                 all = null;
                 shown = null;
                 shownRows = null;
@@ -352,10 +382,10 @@ public final class CollectionSheetSearch {
          * TikTok took out of ours leave it, and rows it put in join it after the row before them.
          */
         private void takeInChanges() throws Exception {
-            if (all == null || applying) return;
+            if (applying || (all == null && !CollectionPicker.customizeSheet())) return;
             List<?> rows = data();
-            if (rows == null) return;
-            if (rows != shown) {
+            if (rows == null || same(rows, shownRows)) return;
+            if (all == null || rows != shown) {
                 all = new ArrayList<>(rows);
             } else if (!same(rows, shownRows)) {
                 merge(rows);

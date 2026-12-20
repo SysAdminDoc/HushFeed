@@ -3813,3 +3813,11 @@ Stop cover images from flashing as you swipe. They still appear if a video takes
 Saved collections,已保存的收藏夹
 Saved collections on the app icon,应用图标上的已保存收藏夹
 Replace Start recording with Saved collections. Hold TikTok's icon and tap the shortcut to open all your collections. Hidden shortcuts stay hidden.,将“开始录制”替换为“已保存的收藏夹”。长按 TikTok 图标，点按快捷方式即可打开所有收藏夹。已隐藏的快捷方式仍会隐藏.
+Open all collections directly,直接打开所有收藏夹
+Hold Favorites to open the full list without tapping More.,长按收藏即可打开完整列表，无需点按更多.
+Quick collection count,快捷列表中的收藏夹数量
+How many collections to show before More.,更多按钮前显示的收藏夹数量.
+Collection order,收藏夹顺序
+Separate names with | to show them first in both lists. Other collections keep their order.,用 | 分隔名称，让它们在两个列表中都排在前面。其余收藏夹保持原有顺序.
+Hide Create new collection,隐藏新建收藏夹
+Remove the create button from the full list.,从完整列表中移除新建按钮.

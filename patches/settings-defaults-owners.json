@@ -722,7 +722,11 @@
     "Keep the Favorites tab": [
       "KEEP_FAVORITES_TAB",
       "DARK_QUICK_FAVORITES",
-      "COLLECTION_SHEET_SEARCH"
+      "COLLECTION_SHEET_SEARCH",
+      "OPEN_ALL_COLLECTIONS",
+      "QUICK_COLLECTION_COUNT",
+      "COLLECTION_ORDER",
+      "HIDE_CREATE_COLLECTION"
     ],
     "Keep the screen's brightness in the camera": [
       "KEEP_CAMERA_BRIGHTNESS"

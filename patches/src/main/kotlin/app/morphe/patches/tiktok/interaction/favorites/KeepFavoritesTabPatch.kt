@@ -160,6 +160,10 @@ val keepFavoritesTabPatch = bytecodePatch(
             returns.asReversed().forEach { index -> method.addInstructionsAtControlFlowLabel(index, paint) }
         }
 
+        val quick = hooks.singleOrNull { it.first.name == "accept" }
+            ?: throw PatchException("Keep the Favorites tab: quick collections callback moved.")
+        hookCollectionPicker(quick.first, ChooseCollectionSheetViewCreatedFingerprint.method)
+
         // The view argument is read at entry, before the setup reuses any register.
         ChooseCollectionSheetViewCreatedFingerprint.method.addInstruction(
             0,

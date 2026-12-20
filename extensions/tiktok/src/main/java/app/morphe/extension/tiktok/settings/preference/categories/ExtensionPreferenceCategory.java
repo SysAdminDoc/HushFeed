@@ -438,6 +438,17 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "collections whose name has any word you type.",
                     Settings.COLLECTION_SHEET_SEARCH
             ));
+            addPreference(new TogglePreference(context, "Open all collections directly",
+                    "Hold Favorites to open the full list without tapping More.",
+                    Settings.OPEN_ALL_COLLECTIONS));
+            addPreference(new app.morphe.extension.tiktok.settings.preference.NumberInputPreference(context,
+                    "Quick collection count", "How many collections to show before More.",
+                    Settings.QUICK_COLLECTION_COUNT, "%1$s", "%1$s").withSlider());
+            addPreference(new InputTextPreference(context, "Collection order",
+                    "Separate names with | to show them first in both lists. Other collections keep their order.",
+                    Settings.COLLECTION_ORDER).withFreeTextKeyboard());
+            addPreference(new TogglePreference(context, "Hide Create new collection",
+                    "Remove the create button from the full list.", Settings.HIDE_CREATE_COLLECTION));
         }
         if (SettingsStatus.followStatusEnabled) {
             addPreference(new TogglePreference(

@@ -723,7 +723,11 @@
     "Keep the Favorites tab": [
       "keep_favorites_tab",
       "dark_quick_favorites",
-      "collection_sheet_search"
+      "collection_sheet_search",
+      "open_all_collections",
+      "quick_collection_count",
+      "collection_order",
+      "hide_create_collection"
     ],
     "Keep the app language": [
       "keep_app_language"
@@ -1842,6 +1846,12 @@
       "key": "collection_grid_sort",
       "type": "string",
       "default": "favorites"
+    },
+    "collection_order": {
+      "field": "COLLECTION_ORDER",
+      "key": "collection_order",
+      "type": "string",
+      "default": ""
     },
     "collection_popup_corner": {
       "field": "COLLECTION_POPUP_CORNER",
@@ -3234,6 +3244,12 @@
     "hide_comment_to_post_prompt": {
       "field": "HIDE_COMMENT_TO_POST_PROMPT",
       "key": "hide_comment_to_post_prompt",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_create_collection": {
+      "field": "HIDE_CREATE_COLLECTION",
+      "key": "hide_create_collection",
       "type": "boolean",
       "default": false
     },
@@ -5115,6 +5131,12 @@
       "type": "boolean",
       "default": false
     },
+    "open_all_collections": {
+      "field": "OPEN_ALL_COLLECTIONS",
+      "key": "open_all_collections",
+      "type": "boolean",
+      "default": false
+    },
     "open_external_links": {
       "field": "OPEN_EXTERNAL_LINKS",
       "key": "open_external_links",
@@ -5372,6 +5394,14 @@
       "key": "publish_date_time_zone",
       "type": "boolean",
       "default": true
+    },
+    "quick_collection_count": {
+      "field": "QUICK_COLLECTION_COUNT",
+      "key": "quick_collection_count",
+      "type": "integer",
+      "default": 3,
+      "minimum": 1,
+      "maximum": 8
     },
     "rail_hold_comment": {
       "field": "RAIL_HOLD_COMMENT",

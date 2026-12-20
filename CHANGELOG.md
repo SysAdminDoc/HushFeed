@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hold Favorites to go straight to all your collections, or choose how many appear before More. You can put your favorites first and hide Create new collection.
 * Saving a video no longer brings up an empty share sheet when all the suggestions are hidden.
 * You can replace Start recording with Saved collections in the menu you get by holding TikTok's app icon.
 * Turn on Delay video covers in Playback to avoid a flash of the cover as you swipe. If playback takes a while, the cover appears after 1.2 seconds.

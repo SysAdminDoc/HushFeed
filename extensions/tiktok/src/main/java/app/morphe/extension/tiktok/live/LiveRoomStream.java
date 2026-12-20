@@ -358,8 +358,8 @@ public final class LiveRoomStream {
             Object config = fieldOfType(page, ENTER_ROOM_CONFIG);
             if (roomId == null || config == null) return explained(fromRoom, "no enter config");
             Object rooms = Reflect.readField(config, "mRoomsData");
-            Object cached = Reflect.readField(rooms, "enterRoomCache");
-            if (cached != null && cached != room && roomId.equals(LiveRecordChip.roomKey(cached))) {
+            Object cached = matchingCache(rooms, room, roomId);
+            if (cached != null) {
                 Pick fromCache = fromRoom(cached, preferred);
                 if (fromCache.target != null) return fromCache;
             }
@@ -381,6 +381,32 @@ public final class LiveRoomStream {
         } catch (Throwable failure) {
             return explained(fromRoom, "unreadable enter config");
         }
+    }
+
+    /** A room the pager loaded before entering, if it still matches the selected LIVE. */
+    public static Object cachedRoom(Object page, Object room) {
+        return matchingCache(Reflect.readField(enterConfigOf(page), "mRoomsData"), room, LiveRecordChip.roomKey(room));
+    }
+
+    private static Object matchingCache(Object rooms, Object room, String roomId) {
+        Object cached = Reflect.readField(rooms, "enterRoomCache");
+        return cached != room && roomId != null && roomId.equals(LiveRecordChip.roomKey(cached)) ? cached : null;
+    }
+
+    /** The same stream the player and Record can use before the room has been entered. */
+    static String pageStreamData(Object page, Object room) {
+        String data = streamData(room);
+        if (page == null || data != null && !data.isEmpty()) return data;
+        String key = LiveRecordChip.roomKey(room);
+        if (key == null) return null;
+        Object config = enterConfigOf(page);
+        Object rooms = Reflect.readField(config, "mRoomsData");
+        String cached = streamData(matchingCache(rooms, room, key));
+        if (cached != null && !cached.isEmpty()) return cached;
+        Object stream = Reflect.readField(config, "mStreamData");
+        if (!key.equals(streamRoomOf(stream, rooms))) return null;
+        Object json = Reflect.readField(stream, "pullStreamData");
+        return json instanceof String && !((String) json).isEmpty() ? (String) json : null;
     }
 
     private static Pick explained(Pick pick, String why) {

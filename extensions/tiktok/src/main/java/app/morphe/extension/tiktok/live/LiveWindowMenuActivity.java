@@ -74,10 +74,11 @@ public final class LiveWindowMenuActivity extends Activity {
             setContentView(sheet());
             return;
         }
-        room = LiveRecordChip.pipRoom(LivePipRecord.windowActivity());
+        Object page = LiveRecordChip.pipPage(LivePipRecord.windowActivity());
+        room = LiveRecordChip.roomOf(page);
         Object player = LiveWindowMenu.player();
         rows = LiveWindowMenu.rows(room, LiveRecordChip.pipButtonState(), player != null,
-                LiveWindowMenu.playing(player));
+                LiveWindowMenu.playing(player), page);
         if (rows.isEmpty()) {
             Utils.showToastShort(L10n.t("No LIVE found. Reopen the LIVE."));
             finish();

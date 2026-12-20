@@ -814,7 +814,11 @@ public final class LiveRecordChip {
 
     /** The room the window shows now, the one its Record would take, or null (#554). */
     static Object pipRoom(Activity activity) {
-        return activity == null ? null : roomOf(pipRecordPage(activity, currentPipPage(activity), page.get()));
+        return roomOf(pipPage(activity));
+    }
+
+    static Object pipPage(Activity activity) {
+        return activity == null ? null : pipRecordPage(activity, currentPipPage(activity), page.get());
     }
 
     /** Stops a running recording so it's saved; false when none is running. */

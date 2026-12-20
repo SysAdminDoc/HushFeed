@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can open the player menu while watching a LIVE unseen, even before the host appears. It uses the quality choices and viewer count available for that room. Chat stays off.
 * Choose streak friends shows your recent chats first. You can send a saved sticker instead of text. If the sticker is gone, nothing goes out.
 * Glass sheets can blur photo posts and short videos behind comments. The effect also covers held messages, Inbox menus, message banners and the block prompt. A slider sets the opacity for sheets and the floating bar.
 * Country and date text size and opacity now work beside the name too. Search and stories use the details TikTok supplies for that post.

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* On TikTok 48.3.2 the comment sheet uses your chosen height even when TikTok has already saved its own measurement.
 * Turn on Newest stories first in Following under Inbox to sort story circles by the latest post from each account.
 * Set Replies per tap under Comments to request 20 or 50 replies at a time. TikTok may send fewer.
 * Hold a comment to block its sticker. You can undo a block or edit the list under Comments. The Trending tab and comments with trending stickers have separate switches.

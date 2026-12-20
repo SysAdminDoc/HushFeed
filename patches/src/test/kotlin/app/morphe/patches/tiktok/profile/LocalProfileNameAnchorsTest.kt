@@ -117,6 +117,59 @@ class LocalProfileNameAnchorsTest {
         assertTrue(method.cardNameSite() == null)
     }
 
+    @Test fun `both chat counts change only between the getter and the card formatter`() {
+        Fixtures.forEachDeclared { apk ->
+            val bind = classes(apk).values.asSequence().flatMap { it.methods.asSequence() }
+                .single { it.cardCountsSite() != null }
+            val site = bind.cardCountsSite()!!
+            val patched = MutableMethod(bind).apply { addCardCountsHook(site) }
+            val code = patched.code()
+            val hook = code.subList(site.index, site.index + 4)
+            val user = code[site.index - 4].registers().single()
+            assertEquals("$IM_USER->getFollowingCount()I", code[site.index - 4].called())
+            assertEquals("$IM_USER->getFollowerCount()I", code[site.index - 2].called())
+            assertEquals(listOf(user), code[site.index - 2].registers())
+            for ((offset, method) in listOf(0 to "chatFollowing", 2 to "chatFollowers")) {
+                val value = (code[site.index - 3 + offset] as OneRegisterInstruction).registerA
+                assertEquals("$EXTENSION->$method(Ljava/lang/Object;I)I", hook[offset].called())
+                assertEquals(listOf(user, value), hook[offset].registers())
+                assertEquals(value, (hook[offset + 1] as OneRegisterInstruction).registerA)
+            }
+            assertOnlyReads(hook, setOf("$EXTENSION->chatFollowing", "$EXTENSION->chatFollowers"))
+            assertStockKept(bind, patched, 4, at = site.index)
+        }
+    }
+
+    @Test fun `only the sender line of an opened greeting uses the local name`() {
+        Fixtures.forEachDeclared { apk ->
+            val classes = classes(apk)
+            val open = classes.getValue(GREETING_VM).methods.single { it.greetingOpenSite() != null }
+            val start = open.greetingOpenSite()!!
+            val noted = MutableMethod(open).apply { addGreetingOpenHook(start) }
+            val opening = noted.code()
+            val message = opening[start.index - 2].registers().single()
+            val card = (opening[start.index - 1] as OneRegisterInstruction).registerA
+            val viewer = open.implementation!!.registerCount - open.numberOfParameterRegisters
+            assertEquals(listOf(viewer, card, message), opening[start.index].registers())
+            assertOnlyReads(listOf(opening[start.index]), setOf("$EXTENSION->openGreeting"))
+            assertStockKept(open, noted, 1, at = start.index)
+
+            val show = classes.values.asSequence().flatMap { it.methods.asSequence() }
+                .single { it.greetingSenderSite() != null }
+            val line = show.greetingSenderSite()!!
+            val patched = MutableMethod(show).apply { addGreetingSenderHook(line) }
+            val code = patched.code()
+            val read = code[line.index - 1] as TwoRegisterInstruction
+            val firstArg = show.implementation!!.registerCount - show.numberOfParameterRegisters + 1
+            assertEquals("senderText", code[line.index - 1].getReference<FieldReference>()!!.name)
+            assertEquals(listOf(firstArg, read.registerB, read.registerA), code[line.index].registers())
+            assertEquals(read.registerA, (code[line.index + 1] as OneRegisterInstruction).registerA)
+            assertEquals(read.registerA, code[line.index + 2].registers().last())
+            assertOnlyReads(code.subList(line.index, line.index + 2), setOf("$EXTENSION->greetingSender"))
+            assertStockKept(show, patched, 2, at = line.index)
+        }
+    }
+
     private fun chatMethod(body: String) = MutableMethod(
         ImmutableMethod("Lapp/Chat;", "draw", emptyList(), "V", AccessFlags.STATIC.value,
             null, null, ImmutableMethodImplementation(8, emptyList(), null, null)),

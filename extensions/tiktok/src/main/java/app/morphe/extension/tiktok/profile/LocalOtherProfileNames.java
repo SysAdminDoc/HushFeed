@@ -15,7 +15,9 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.profile.LocalOtherProfiles.Name;
+import app.morphe.extension.tiktok.profile.LocalProfileCounts.Metric;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.EnumMap;
 import java.util.List;
@@ -176,6 +178,66 @@ public final class LocalOtherProfileNames {
             Logger.printException(() -> "Local edits on other profiles: could not show a sharer's name", error);
             return name;
         }
+    }
+
+    /** The chat card abbreviates both counts and selects plurals after these two reads. */
+    public static int chatFollowing(Object user, int original) {
+        return chatCount(user, Metric.FOLLOWING, original);
+    }
+
+    public static int chatFollowers(Object user, int original) {
+        return chatCount(user, Metric.FOLLOWERS, original);
+    }
+
+    private static int chatCount(Object user, Metric metric, int original) {
+        try {
+            if (!LocalOtherProfiles.enabled()) return original;
+            Number kept = LocalOtherProfiles.count(Reflect.string(user, "getUid", "uid"), metric);
+            return kept == null ? original : kept.intValue();
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not show a chat count", error);
+            return original;
+        }
+    }
+
+    // The viewer gets the card later, without its message. Two cards with identical text
+    // compare equal even when sent by different people. Match the instance, never the text.
+    private static final Map<Object, Greeting> GREETINGS = new WeakHashMap<>();
+
+    private static final class Greeting {
+        final WeakReference<Object> card;
+        final String uid;
+
+        Greeting(Object card, String uid) {
+            this.card = new WeakReference<>(card);
+            this.uid = uid;
+        }
+    }
+
+    public static synchronized void openGreeting(Object viewer, Object card, Object message) {
+        try {
+            GREETINGS.remove(viewer);
+            if (!LocalOtherProfiles.enabled() || viewer == null || card == null || message == null) return;
+            Object sender = Reflect.invoke(message, "getSender");
+            if (sender instanceof Long && (Long) sender > 0) {
+                GREETINGS.put(viewer, new Greeting(card, sender.toString()));
+            }
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not identify a greeting's sender", error);
+        }
+    }
+
+    /** Only the read-only sender field of the viewer, never the editor, recipient or body. */
+    public static synchronized String greetingSender(Object viewer, Object card, String original) {
+        try {
+            Greeting greeting = GREETINGS.get(viewer);
+            if (greeting != null && card != null && greeting.card.get() == card) {
+                return display(greeting.uid, Name.NAME, original);
+            }
+        } catch (Throwable error) {
+            Logger.printException(() -> "Local edits on other profiles: could not show a greeting's sender", error);
+        }
+        return original;
     }
 
     // ---- the older profile header ----

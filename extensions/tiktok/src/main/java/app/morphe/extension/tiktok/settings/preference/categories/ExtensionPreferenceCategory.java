@@ -443,7 +443,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.OPEN_ALL_COLLECTIONS));
             addPreference(new app.morphe.extension.tiktok.settings.preference.NumberInputPreference(context,
                     "Quick collection count", "How many collections to show before More.",
-                    Settings.QUICK_COLLECTION_COUNT, "%1$s", "%1$s").withSlider());
+                    Settings.QUICK_COLLECTION_COUNT, "").withSlider());
             addPreference(new InputTextPreference(context, "Collection order",
                     "Separate names with | to show them first in both lists. Other collections keep their order.",
                     Settings.COLLECTION_ORDER).withFreeTextKeyboard());

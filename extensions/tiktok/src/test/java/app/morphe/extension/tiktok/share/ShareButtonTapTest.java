@@ -140,6 +140,19 @@ public class ShareButtonTapTest {
         assertEquals("before", clip());
     }
 
+    @Test public void aStoryWithoutALinkDoesNotSwallowTheTapOrCountAsACopy() {
+        Settings.SHARE_TAP_COPIES_LINK.save(true);
+        String id = "7710000000000000003";
+        String url = "https://www.tiktok.com/@user/story/" + id;
+        assertFalse(ShareButtonTap.onTap(button, new Item(new Post(id, null))));
+        assertEquals("before", clip());
+        Item story = new Item(new Post(id, url + "?sender_device=pc"));
+        assertTrue(ShareButtonTap.onTap(button, story));
+        assertEquals(url, clip());
+        assertFalse(ShareButtonTap.onTap(button, story));
+        assertTrue(ShareButtonTap.onTap(button, FIRST));
+    }
+
     @Test public void aSavedSwitchWithoutShareSheetToolsDoesNothing() {
         Settings.SHARE_TAP_COPIES_LINK.save(true);
         SettingsStatus.shareSheetEnabled = false;

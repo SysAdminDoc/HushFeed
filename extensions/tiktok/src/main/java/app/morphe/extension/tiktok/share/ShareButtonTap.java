@@ -67,9 +67,9 @@ public final class ShareButtonTap {
                 lastCopied = null;
                 return false;
             }
+            if (!GestureActions.copyVideoLink(aweme)) return false;
             lastCopied = id;
             lastCopiedAt = now;
-            GestureActions.copyVideoLink(aweme);
             return true;
         } catch (Throwable error) {
             Logger.printException(() -> "Could not copy the link from the Share button", error);

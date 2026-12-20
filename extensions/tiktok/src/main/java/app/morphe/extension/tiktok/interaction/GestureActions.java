@@ -677,7 +677,7 @@ public final class GestureActions {
      * Copies {@code aweme}'s link and says so, for a gesture and for a press on Share alike.
      * Android 13 and newer show their own note for every copy, so the toast is for older ones.
      */
-    public static void copyVideoLink(Object aweme) {
+    public static boolean copyVideoLink(Object aweme) {
         String link = ExternalDownloader.shareUrl(aweme);
         // The same treatment a shared link gets: TikTok's own link carries the parameters
         // that say who sent it, and the clipboard is somewhere else that goes.
@@ -686,9 +686,10 @@ public final class GestureActions {
             if (android.os.Build.VERSION.SDK_INT < 33) {
                 Utils.showToastShort(L10n.t("Link copied"));
             }
-        } else {
-            Utils.showToastShort(L10n.t("This video has no link to copy"));
+            return true;
         }
+        Utils.showToastShort(L10n.t("This video has no link to copy"));
+        return false;
     }
 
     /**

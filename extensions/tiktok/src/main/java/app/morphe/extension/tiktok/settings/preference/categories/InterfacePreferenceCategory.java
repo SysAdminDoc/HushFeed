@@ -296,6 +296,8 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide Jam Sound and Use sound at the bottom of a sound's page, the one the spinning record on a video opens.",
                     Settings.HIDE_SOUND_PAGE_BUTTONS
             ));
+            addPreference(new TogglePreference(context, "Hide Join this hashtag",
+                    "Hide the button for posting a video on hashtag pages.", Settings.HIDE_HASHTAG_BUTTON));
         }
         if (SettingsStatus.notInterestedEnabled) {
             addPreference(new TogglePreference(context, "Show the Not interested button",

@@ -579,7 +579,8 @@
       "DISCOVER_SEARCH_BAR_ONLY"
     ],
     "Hide sound page buttons": [
-      "HIDE_SOUND_PAGE_BUTTONS"
+      "HIDE_SOUND_PAGE_BUTTONS",
+      "HIDE_HASHTAG_BUTTON"
     ],
     "Hide suggested accounts": [
       "HIDE_INBOX_SUGGESTED_ACCOUNTS",

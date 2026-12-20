@@ -742,6 +742,32 @@ public class SettingsPagesTest {
     }
 
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void hashtagButtonCanBeHiddenSeparately() throws Exception {
+        boolean enabled = SettingsStatus.hideSoundPageButtonsEnabled;
+        boolean before = Settings.HIDE_HASHTAG_BUTTON.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.hideSoundPageButtonsEnabled = true;
+            String key = Settings.HIDE_HASHTAG_BUTTON.key;
+            for (boolean active : new boolean[]{false, true}) {
+                Settings.HIDE_HASHTAG_BUTTON.save(active);
+                TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+                ListView list = page.getView().findViewById(android.R.id.list);
+                int position = positionOf(list, key);
+                assertTrue(position >= 0);
+                list.setSelectionFromTop(position, 220);
+                Shadows.shadowOf(Looper.getMainLooper()).idle();
+                assertTrue(page.findPreference(key).isEnabled());
+                UiCapture.save(page.getView(), "hashtag-" + active + ".png", 390, 844);
+            }
+        } finally {
+            Settings.HIDE_HASHTAG_BUTTON.save(before);
+            SettingsStatus.hideSoundPageButtonsEnabled = enabled;
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
     public void musicCanPlayWithOrWithoutTheVideoSound() throws Exception {
         boolean enabled = SettingsStatus.feedMuteEnabled;
         boolean before = Settings.MIX_AUDIO.savedValue();

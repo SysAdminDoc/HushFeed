@@ -589,7 +589,8 @@
       "discover_search_bar_only"
     ],
     "Hide sound page buttons": [
-      "hide_sound_page_buttons"
+      "hide_sound_page_buttons",
+      "hide_hashtag_button"
     ],
     "Hide suggested accounts": [
       "hide_inbox_suggested_accounts",
@@ -3249,6 +3250,12 @@
     "hide_grid_view_count": {
       "field": "HIDE_GRID_VIEW_COUNT",
       "key": "hide_grid_view_count",
+      "type": "boolean",
+      "default": false
+    },
+    "hide_hashtag_button": {
+      "field": "HIDE_HASHTAG_BUTTON",
+      "key": "hide_hashtag_button",
       "type": "boolean",
       "default": false
     },

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hide Join this hashtag separately from Jam Sound and Use sound. The sound page switch now handles buttons without an accessibility label.
 * Turn on Keep music playing alongside TikTok under Playback to hear your music even while a video has sound.
 * The speed menu shows your saved playback speed after a swipe or restart.
 * The block icon on short comments keeps the same shade as the time beside it.

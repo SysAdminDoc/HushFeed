@@ -5,6 +5,7 @@
 package app.morphe.patches.tiktok.interaction.blockauthor
 
 import app.morphe.Fixtures
+import app.morphe.patches.tiktok.interaction.soundpage.HashtagPageResumeFingerprint
 import app.morphe.takes
 import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
@@ -26,6 +27,10 @@ class SoundPageAnchorsTest {
             val version = Fixtures.versionOf(apk)
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            val hashtag = classes.single { it.type == "Lcom/ss/android/ugc/aweme/challenge/ui/ChallengeDetailActivity;" }
+            assertEquals("$version: the hashtag page's own onResume", 1,
+                hashtag.methods.count { HashtagPageResumeFingerprint.takes(it, hashtag) })
+
             val page = classes.filter { it.type == MUSIC_DETAIL_ACTIVITY }.distinctBy { it.type }
             assertEquals("$version: MusicDetailActivity classes", 1, page.size)
             val pageClass = page.single()

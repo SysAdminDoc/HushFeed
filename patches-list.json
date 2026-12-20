@@ -7617,7 +7617,7 @@
     },
     {
       "name": "Hide sound page buttons",
-      "description": "Adds a switch that hides Jam Sound and Use sound at the bottom of a sound's page, the one the spinning record on a video opens. Off until you turn it on in Hushfeed settings > Feed screen.",
+      "description": "Hide Jam Sound and Use sound on sound pages or Join this hashtag on hashtag pages. Both switches start off in Hushfeed settings > Feed screen.",
       "category": "Feed",
       "use": true,
       "dependencies": [
@@ -7656,6 +7656,15 @@
         {
           "key": "hide_sound_page_buttons",
           "title": "Default: hide sound page buttons",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_hashtag_button",
+          "title": "Default: hide hashtag button",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",

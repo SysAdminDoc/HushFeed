@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.interaction.soundpage
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.interaction.blockauthor.MusicDetailActivityOnResumeFingerprint
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -15,12 +16,18 @@ import app.morphe.util.addInstruction
 private const val SOUND_PAGE_BUTTONS =
     "Lapp/morphe/extension/tiktok/feed/SoundPageButtons;"
 
+internal object HashtagPageResumeFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/challenge/ui/ChallengeDetailActivity;",
+    name = "onResume",
+    returnType = "V",
+    parameters = listOf(),
+)
+
 @Suppress("unused")
 val hideSoundPageButtonsPatch = bytecodePatch(
     name = "Hide sound page buttons",
-    description = "Adds a switch that hides Jam Sound and Use sound at the bottom of a sound's " +
-        "page, the one the spinning record on a video opens. Off until you turn it on in " +
-        "Hushfeed settings > Feed screen.",
+    description = "Hide Jam Sound and Use sound on sound pages or Join this hashtag on hashtag pages. " +
+        "Both switches start off in Hushfeed settings > Feed screen.",
 ) {
     category("Feed")
     dependsOn(settingsPatch, sharedExtensionPatch)
@@ -33,6 +40,11 @@ val hideSoundPageButtonsPatch = bytecodePatch(
         MusicDetailActivityOnResumeFingerprint.method.addInstruction(
             0,
             "invoke-static/range {p0 .. p0}, $SOUND_PAGE_BUTTONS->onResume(Landroid/app/Activity;)V",
+        )
+
+        HashtagPageResumeFingerprint.method.addInstruction(
+            0,
+            "invoke-static/range {p0 .. p0}, $SOUND_PAGE_BUTTONS->onHashtagResume(Landroid/app/Activity;)V",
         )
 
         SettingsStatusLoadFingerprint.method.addInstruction(

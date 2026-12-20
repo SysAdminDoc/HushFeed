@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Remove watermark also works when you save your own unpublished photo draft to this phone. Required marks stay in place.
 * Hide Streak Pet removes its chat shortcuts and floating widget. Streak invitations have a separate switch.
 * Pick all now works in playlists. It selects loaded posts and skips videos already saved when that check is on.
 * The like report shows when a later reply for the same video comes back with the heart off. A successful tap alone leaves the result unconfirmed.

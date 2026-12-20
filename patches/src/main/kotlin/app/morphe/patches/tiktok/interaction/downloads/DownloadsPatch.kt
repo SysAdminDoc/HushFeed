@@ -264,6 +264,8 @@ val downloadsPatch = bytecodePatch(
         )
 
         PhotoWatermarkFingerprint.method.selectPhotoWatermark()
+        DraftRestoreFingerprint.method.rememberDraftOwner(DraftStoreFingerprint.method)
+        DraftPhotoCompileFingerprint.method.selectDraftPhotoWatermark()
 
         // The Share to sheet after a save made by TikTok's own downloader. Required where
         // PostDownloadShareSheetAnchorsTest holds the show method, left out with a note anywhere

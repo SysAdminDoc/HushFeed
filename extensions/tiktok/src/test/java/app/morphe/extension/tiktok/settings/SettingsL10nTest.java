@@ -3556,7 +3556,8 @@ public class SettingsL10nTest {
      * widening the rule until it disappears.
      */
     private static boolean isValueRatherThanProse(String text) {
-        return text.matches("\\d+p")
+        // A standalone number uses the displayed locale's digits, as in Replies per tap.
+        return text.matches("\\p{Nd}+") || text.matches("\\d+p")
                 || text.matches("\\d+(\\.\\d+)?x")
                 // Its key, %1$s Mb/s, is too nearly all placeholder for the template check.
                 // 1.5 Mb/s (#533) takes the shown language's decimal mark and digits.

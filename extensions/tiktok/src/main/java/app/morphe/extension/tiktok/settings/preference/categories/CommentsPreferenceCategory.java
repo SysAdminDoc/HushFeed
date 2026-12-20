@@ -173,8 +173,12 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "at full height wins while it's on."));
         }
         if (SettingsStatus.commentToolsEnabled) {
+            java.text.NumberFormat number = java.text.NumberFormat.getIntegerInstance(
+                    app.morphe.extension.tiktok.settings.L10n.shownLocale(context));
+            String[] labels = {"TikTok default", number.format(20), number.format(50)};
+            String[] limits = {"off", "20", "50"};
             addPreference(new ChoicePreference(context, "Replies per tap", Settings.COMMENT_REPLY_PAGE_SIZE,
-                    new String[]{"TikTok default", "20", "50"}, new String[]{"off", "20", "50"})
+                    labels, limits)
                     .withNote("TikTok may show fewer replies."));
             addPreference(new TogglePreference(
                     context,

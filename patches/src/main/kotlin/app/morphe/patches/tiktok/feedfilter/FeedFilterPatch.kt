@@ -966,42 +966,15 @@ val feedFilterPatch = bytecodePatch(
             )
         }
 
-        // The Tako bubble at the bottom right of a feed video (discussion #115), drawn by one of
-        // two subclasses of a shared entrance and none of the components above. Each bind only
-        // tells the entrance's view model whether to show, so the guard returns before it does.
-        // Each onViewCreated launches the coroutine that applies that answer once the base has
-        // laid the view out, so the view is hidden right there and the coroutine never starts.
-        listOf(
-            TakoRightBottomFixedEntranceBindFingerprint,
-            TakoRightBottomInCellEntranceBindFingerprint,
-        ).forEach {
-            it.method.guardAtEntry(
+        // The fixed Tako bubble and the other entrance shipped alongside it (#115).
+        // Stop both the per-video bind and the observer that would show it again.
+        takoRightBottomVariants { classDefByOrNull(it) != null }.forEachIndexed { ordinal, (bind, created) ->
+            bind.method.guardAtEntry(
                 "Feed filter",
                 "invoke-static {}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->shouldHideRightBottomEntrance()Z",
                 "return-void",
             )
-        }
-        listOf(
-            TakoRightBottomFixedEntranceCreatedFingerprint,
-            TakoRightBottomInCellEntranceCreatedFingerprint,
-        ).forEachIndexed { ordinal, fingerprint ->
-            fingerprint.method.apply {
-                requireLocals("Feed filter", 1)
-                val superIndex = indexOfFirstInstructionOrThrow {
-                    opcode == Opcode.INVOKE_SUPER &&
-                        getReference<MethodReference>()?.name == "onViewCreated"
-                }
-                addInstructionsWithLabels(
-                    superIndex + 1,
-                    """
-                        invoke-static/range {p1 .. p1}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->hideRightBottomEntrance(Landroid/view/View;)Z
-                        move-result v0
-                        if-eqz v0, :morphe_tako_entrance_kept_$ordinal
-                        return-void
-                    """,
-                    ExternalLabel("morphe_tako_entrance_kept_$ordinal", getInstruction(superIndex + 1)),
-                )
-            }
+            created.method.hideTakoCornerAfterSuper(ordinal)
         }
 
         // The share prompt that pops up after a like, asking the reader to share the video
@@ -1908,4 +1881,37 @@ private fun findColdStartOrchestrators(golden: Method, offline: Method): List<Mu
             group.map { it.target }.toSet()
     }
     return coldStartOrchestrators(golden, offline, calls)
+}
+
+/** The original fixed bubble still ships. 48.3.2 replaced the in-cell one with an optimized one. */
+internal fun takoRightBottomVariants(present: (String) -> Boolean): List<Pair<Fingerprint, Fingerprint>> = buildList {
+    add(TakoRightBottomFixedEntranceBindFingerprint to TakoRightBottomFixedEntranceCreatedFingerprint)
+    if (present(TAKO_CELL)) {
+        add(TakoRightBottomInCellEntranceBindFingerprint to TakoRightBottomInCellEntranceCreatedFingerprint)
+    }
+    if (present(TAKO_OPT)) {
+        add(TakoRightBottomOptBindFingerprint to TakoRightBottomOptCreatedFingerprint)
+    }
+    if (size == 1) throw PatchException("Feed filter: missing the second bottom-right Tako entrance.")
+}
+
+internal fun MutableMethod.hideTakoCornerAfterSuper(ordinal: Int) {
+    val next = indexOfFirstInstructionOrThrow {
+        opcode == Opcode.INVOKE_SUPER && getReference<MethodReference>()?.name == "onViewCreated"
+    } + 1
+    // The optimized entrance saves the view in v0 before super and uses it later.
+    val live = RegisterLiveness.of(this).liveInto(next)
+    val locals = implementation!!.registerCount - numberOfParameterRegisters
+    val answer = (0 until minOf(locals, 256)).firstOrNull { it !in live }
+        ?: throw PatchException("Feed filter: no spare register after $definingClass->$name calls super.")
+    addInstructionsWithLabels(
+        next,
+        """
+            invoke-static/range {p1 .. p1}, $TAKO_AI_FILTER_CLASS_DESCRIPTOR->hideRightBottomEntrance(Landroid/view/View;)Z
+            move-result v$answer
+            if-eqz v$answer, :morphe_tako_entrance_kept_$ordinal
+            return-void
+        """,
+        ExternalLabel("morphe_tako_entrance_kept_$ordinal", getInstruction(next)),
+    )
 }

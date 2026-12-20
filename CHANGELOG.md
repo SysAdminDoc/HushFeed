@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hiding the bottom right Tako button covers the new fixed layout.
 * Hide Thoughts on profiles covers the 48.3.2 avatar layout.
 * Local profile backgrounds work with the new crop option on 48.3.2.
 * The camera brightness setting covers the new flash controls on 48.3.2.

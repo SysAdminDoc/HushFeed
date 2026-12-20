@@ -2,6 +2,9 @@ package app.morphe.patches.tiktok
 
 import app.morphe.Fixtures
 import app.morphe.takes
+import app.morphe.patches.tiktok.feedfilter.takoRightBottomVariants
+import app.morphe.patches.tiktok.feedfilter.hideTakoCornerAfterSuper
+import app.morphe.util.RegisterLiveness
 import app.morphe.patches.tiktok.feedfilter.COMMENT_TOP_BAR_BRIDGE_BASE
 import app.morphe.patches.tiktok.feedfilter.TAKO_COMMENT_TOP_BAR_BRIDGE
 import app.morphe.patches.tiktok.feedfilter.TAKO_COMMENT_TOP_BAR_SERVICE
@@ -369,46 +372,52 @@ class TikTokPatchAnchorsMatchFixturesTest {
         }
     }
 
-    /**
-     * Discussion #115. Both bottom-right Tako entrances keep one bind of the guarded shape and
-     * an onViewCreated that calls the base first, each with a local for the guard's answer, so
-     * the bind can return early and the view can be hidden before the coroutine starts.
-     */
+    /** Discussion #115. 48.3.2 replaced the cell entrance with an optimized fixed one. */
     @Test
     fun `both bottom right Tako entrances keep one bind and a guardable onViewCreated on every retained fixture`() {
-        val base = "Lcom/ss/android/ugc/aweme/tako/otherpage/feed/mainentrance/ui/AbsTakoRightBottomEntrance;"
-        val variants = listOf("TakoRightBottomFixedEntrance", "TakoRightBottomInCellEntrance")
-            .map { "Lcom/ss/android/ugc/aweme/tako/otherpage/feed/mainentrance/ui/$it;" }
-        val apks = fixtures()
-        for (apk in apks) {
+        val path = "Lcom/ss/android/ugc/aweme/tako/otherpage/feed/mainentrance/"
+        val fixed = "${path}ui/TakoRightBottomFixedEntrance;"
+        val cell = "${path}ui/TakoRightBottomInCellEntrance;"
+        val opt = "${path}opt/TakoRightBottomFixedEntranceOpt;"
+        for (apk in fixtures()) {
             val container = Fixtures.dexContainer(apk, Opcodes.getDefault())
             val classes = container.dexEntryNames.asSequence()
                 .flatMap { container.getEntry(it)!!.dexFile.classes.asSequence() }
-                .filter { it.type in variants }.associateBy { it.type }
-            assertEquals("${apk.name}: bottom right Tako entrances", variants.toSet(), classes.keys)
+                .filter { it.type in listOf(fixed, cell, opt) }.associateBy { it.type }
+            val expected = setOf(fixed, if (Fixtures.versionOf(apk) == "48.3.2") opt else cell)
+            assertEquals("${apk.name}: bottom right Tako entrances", expected, classes.keys)
+            val variants = takoRightBottomVariants(classes::containsKey)
+            assertEquals(expected.size, variants.size)
             for ((type, entrance) in classes) {
-                assertEquals("${apk.name}: $type extends the shared entrance", base, entrance.superclass)
-                val binds = entrance.methods.filter {
-                    it.returnType == "V" && it.implementation != null &&
-                        it.parameterTypes.map(CharSequence::toString) == listOf("Lcom/ss/android/ugc/aweme/feed/model/VideoItemParams;")
+                val base = if (type == opt) "Lcom/ss/android/ugc/feed/platform/cell/BaseCellSlotComponent;"
+                    else "${path}ui/AbsTakoRightBottomEntrance;"
+                assertEquals("${apk.name}: $type superclass", base, entrance.superclass)
+                val (bind, create) = variants.single { pair ->
+                    entrance.methods.any { pair.first.takes(it, entrance) }
                 }
-                assertEquals("${apk.name}: $type bind", 1, binds.size)
-                assertTrue("${apk.name}: $type bind has no local for the guard",
-                    binds.single().implementation!!.registerCount - 2 >= 1)
-                val created = entrance.methods.single {
-                    it.name == "onViewCreated" && it.returnType == "V" &&
-                        it.parameterTypes.map(CharSequence::toString) == listOf("Landroid/view/View;")
-                }
-                val body = created.implementation!!
-                assertTrue("${apk.name}: $type onViewCreated has no local for the guard", body.registerCount - 2 >= 1)
-                val instructions = body.instructions.toList()
-                val superIndex = instructions.indexOfFirst {
+                val bound = entrance.methods.single { bind.takes(it, entrance) }
+                assertTrue("$type bind has no guard local", bound.implementation!!.registerCount - 2 >= 1)
+                if (type == opt) assertEquals(Opcode.CHECK_CAST, bound.implementation!!.instructions.first().opcode)
+                val method = MutableMethod(entrance.methods.single { create.takes(it, entrance) })
+                val body = method.implementation!!
+                val code = body.instructions.toList()
+                val parent = code.indexOfFirst {
                     it.opcode == Opcode.INVOKE_SUPER &&
                         ((it as ReferenceInstruction).reference as MethodReference).name == "onViewCreated"
                 }
-                assertEquals("${apk.name}: $type onViewCreated calls the base first", 0, superIndex)
-                assertTrue("${apk.name}: $type onViewCreated ends at the base call",
-                    superIndex + 1 < instructions.size)
+                assertTrue("$type onViewCreated has no base call", parent in 0 until code.lastIndex)
+                assertTrue("$type changes state before laying out", code.take(parent).all { it.opcode == Opcode.MOVE_OBJECT_FROM16 })
+                val live = RegisterLiveness.of(method).liveInto(parent + 1)
+                method.hideTakoCornerAfterSuper(0)
+                val after = method.implementation!!.instructions
+                val hook = after[parent + 1] as RegisterRangeInstruction
+                assertEquals("hideRightBottomEntrance", ((hook as ReferenceInstruction).reference as MethodReference).name)
+                assertEquals(body.registerCount - 1, hook.startRegister)
+                val answer = (after[parent + 2] as OneRegisterInstruction).registerA
+                assertTrue("$type overwrites a live local v$answer", answer !in live && answer < body.registerCount - 2)
+                assertEquals(Opcode.IF_EQZ, after[parent + 3].opcode)
+                assertEquals(Opcode.RETURN_VOID, after[parent + 4].opcode)
+                assertEquals(code[parent + 1], after[parent + 5])
             }
         }
     }

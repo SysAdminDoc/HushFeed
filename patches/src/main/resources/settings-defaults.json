@@ -881,6 +881,7 @@
     "Playback quality": [
       "playback_quality",
       "playback_quality_metered",
+      "hardware_decode",
       "playback_bitrate_limit"
     ],
     "Playback speed": [
@@ -3072,6 +3073,12 @@
     "grid_search": {
       "field": "GRID_SEARCH",
       "key": "grid_search",
+      "type": "boolean",
+      "default": false
+    },
+    "hardware_decode": {
+      "field": "HARDWARE_DECODE",
+      "key": "hardware_decode",
       "type": "boolean",
       "default": false
     },

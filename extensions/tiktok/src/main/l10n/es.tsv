@@ -4414,3 +4414,5 @@ Followers: %1$d on your profile, %2$d scanned. %3$d missing.	Seguidores: %1$d en
 No one to unfollow in the scanned list.	No hay nadie a quien dejar de seguir en la lista revisada.
 Show inactive or restricted accounts (%1$d)	Mostrar cuentas inactivas o restringidas (%1$d)
 Inactive or restricted (%1$s)	Cuenta inactiva o restringida (%1$s)
+Allow hardware decoding at startup	Permitir la decodificación por hardware al iniciar
+Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	TikTok puede usar el decodificador de tu teléfono desde el primer video y cambiar a la decodificación por software si hace falta.

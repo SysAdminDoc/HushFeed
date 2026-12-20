@@ -870,6 +870,7 @@
     "Playback quality": [
       "PLAYBACK_QUALITY",
       "PLAYBACK_QUALITY_METERED",
+      "HARDWARE_DECODE",
       "PLAYBACK_BITRATE_LIMIT"
     ],
     "Playback speed": [

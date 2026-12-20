@@ -91,6 +91,18 @@ public final class PlaybackQuality {
     private PlaybackQuality() {}
 
     /**
+     * TikTok marks early play requests for software decoding even when the same video can
+     * play in hardware later. Let its regular decoder selection run from the first play.
+     * This leaves any software requirement already on the request or video model intact.
+     */
+    public static int startupSoftwareLimit(int play, int limit) {
+        if (play < 1 || play >= limit || !SettingsStatus.playbackQualityEnabled
+                || !Settings.HARDWARE_DECODE.get()) return limit;
+        HookStatus.bound(FAMILY, "startup software limit skipped");
+        return 0;
+    }
+
+    /**
      * The quality that applies right now. The mobile data choice is a ceiling: it lowers what
      * plays on a metered connection and never raises it, so setting 360p everywhere and 720p
      * on mobile data still gives 360p.

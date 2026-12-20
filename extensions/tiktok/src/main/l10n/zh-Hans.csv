@@ -3837,3 +3837,5 @@ Following scanned: %1$d,已检查的关注账号数：%1$d
 No one to unfollow in the scanned list.,已检查的列表中没有可取消关注的账号.
 Show inactive or restricted accounts (%1$d),显示不活跃或受限的账号 (%1$d)
 Inactive or restricted (%1$s),不活跃或受限 (%1$s)
+Allow hardware decoding at startup,启动时允许硬件解码
+Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.,TikTok 可从第一个视频开始使用手机的硬件解码器，必要时仍可切换到软件解码.

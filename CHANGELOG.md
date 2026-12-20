@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Allow hardware decoding at startup lets TikTok try your phone's video decoder right away. It can still fall back to software.
 * When you put the buttons below the caption, a partial refresh of the row keeps the other buttons available.
 * Returning to a video that stalled off screen brings its cover back.
 * Remove feed ads now covers sponsored videos added to profile lists in TikTok Lite.

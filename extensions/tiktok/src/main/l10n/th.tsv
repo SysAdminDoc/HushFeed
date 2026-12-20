@@ -4417,3 +4417,5 @@ Followers: %1$d on your profile, %2$d scanned. %3$d missing.	ผู้ติด�
 No one to unfollow in the scanned list.	ไม่มีบัญชีให้เลิกติดตามในรายการที่ตรวจสอบแล้ว
 Show inactive or restricted accounts (%1$d)	แสดงบัญชีที่ไม่ได้ใช้งานหรือถูกจำกัด (%1$d)
 Inactive or restricted (%1$s)	ไม่ได้ใช้งานหรือถูกจำกัด (%1$s)
+Allow hardware decoding at startup	อนุญาตให้ถอดรหัสด้วยฮาร์ดแวร์เมื่อเปิดแอป
+Lets TikTok use your phone's video decoder from the first video. It can still switch to software when needed.	ให้ TikTok ใช้ตัวถอดรหัสวิดีโอของโทรศัพท์ตั้งแต่วิดีโอแรก และยังเปลี่ยนไปใช้ซอฟต์แวร์ได้เมื่อจำเป็น

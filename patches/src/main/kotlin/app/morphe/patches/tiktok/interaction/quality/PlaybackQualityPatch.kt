@@ -7,6 +7,8 @@
 package app.morphe.patches.tiktok.interaction.quality
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
@@ -19,12 +21,46 @@ import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findInstructionIndicesReversedOrThrow
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 
 private const val EXTENSION = "Lapp/morphe/extension/tiktok/playback/PlaybackQuality;"
 private class QualityGetter(owner: String, getter: String, result: String) : Fingerprint(
     definingClass = "Lcom/ss/android/ugc/aweme/feed/model/$owner;",
     name = getter, parameters = emptyList(), returnType = result,
 )
+
+internal object ColdStartDecodeFingerprint : Fingerprint(
+    name = "updateDecodeTypeWhenPlay",
+    returnType = "V",
+    strings = listOf("play index:%s, forceSoftDecodeNum:%s, needUpdate:%s"),
+)
+
+/**
+ * The first comparison checks play index >= cold_start_force_soft_decode_num_tt. The same
+ * count is read again for logging. Only change what the comparison sees, leaving the player's
+ * codec checks and playback fallback alone.
+ */
+internal fun MutableMethod.hookStartupDecode() {
+    val code = implementation!!.instructions.toList()
+    val index = code.indices.singleOrNull { i ->
+        if (i < 3 || code[i].opcode != Opcode.IF_GE || code[i - 1].opcode != Opcode.CONST_4 ||
+            code[i - 2].opcode != Opcode.MOVE_RESULT) return@singleOrNull false
+        val comparison = code[i] as TwoRegisterInstruction
+        val number = (code[i - 3] as? ReferenceInstruction)?.reference as? MethodReference
+        number?.definingClass == "Ljava/lang/Number;" && number.name == "intValue" &&
+            (code[i - 2] as OneRegisterInstruction).registerA == comparison.registerB &&
+            (code[i - 1] as OneRegisterInstruction).registerA != comparison.registerB
+    } ?: throw PatchException("Playback quality: the startup software decoder comparison moved.")
+    val comparison = code[index] as TwoRegisterInstruction
+    val play = comparison.registerA
+    val limit = comparison.registerB
+    addInstructionsAtControlFlowLabel(index, """
+        invoke-static {v$play, v$limit}, $EXTENSION->startupSoftwareLimit(II)I
+        move-result v$limit
+    """)
+}
 
 @Suppress("unused")
 val playbackQualityPatch = bytecodePatch(
@@ -85,6 +121,7 @@ val playbackQualityPatch = bytecodePatch(
             invoke-static/range { p1 .. p1 }, $EXTENSION->cacheModel(Ljava/lang/Object;)Ljava/lang/Object;
             move-result-object p1
         """)
+        ColdStartDecodeFingerprint.method.hookStartupDecode()
         SettingsStatusLoadFingerprint.method.addInstruction(0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enablePlaybackQuality()V")
     }

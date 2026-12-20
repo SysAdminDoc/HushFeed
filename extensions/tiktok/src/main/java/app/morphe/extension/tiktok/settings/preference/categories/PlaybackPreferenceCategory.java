@@ -709,6 +709,10 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     Settings.PLAYBACK_BITRATE_LIMIT, limitLabels, limits)
                     .withNote("A video heavier than this plays a lighter version. "
                             + "If none fits, it plays its lightest one."));
+            addPreference(new TogglePreference(context, "Allow hardware decoding at startup",
+                    "Lets TikTok use your phone's video decoder from the first video. "
+                            + "It can still switch to software when needed.",
+                    Settings.HARDWARE_DECODE));
         }
         if (SettingsStatus.sdrPlaybackEnabled) {
             addPreference(new TogglePreference(context, "Play SDR instead of HDR",

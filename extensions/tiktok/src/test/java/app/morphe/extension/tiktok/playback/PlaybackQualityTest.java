@@ -29,6 +29,7 @@ public class PlaybackQualityTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
     @After public void tearDown() {
         SettingsStatus.playbackQualityEnabled = false;
+        Settings.HARDWARE_DECODE.resetToDefault();
         Settings.PLAYBACK_BITRATE_LIMIT.resetToDefault();
         Settings.PLAYBACK_QUALITY.resetToDefault();
         PlaybackQuality.resetForTests();
@@ -301,6 +302,21 @@ public class PlaybackQualityTest {
                 .getJSONArray("dynamic_video_list").getJSONObject(0).getString("gear_name"));
     }
 
+    @Test public void onlyTheStartupSoftwareWindowIsRemovedAndOnlyWhileEnabled() {
+        assertFalse(Settings.HARDWARE_DECODE.get());
+        SettingsStatus.playbackQualityEnabled = true;
+        assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
+        Settings.HARDWARE_DECODE.save(true);
+        assertEquals(0, PlaybackQuality.startupSoftwareLimit(1, 4));
+        assertEquals(0, PlaybackQuality.startupSoftwareLimit(3, 4));
+        assertEquals(4, PlaybackQuality.startupSoftwareLimit(4, 4));
+        assertEquals(4, PlaybackQuality.startupSoftwareLimit(30, 4));
+        assertEquals(-1, PlaybackQuality.startupSoftwareLimit(1, -1));
+        assertEquals(0, PlaybackQuality.startupSoftwareLimit(1, 0));
+        SettingsStatus.playbackQualityEnabled = false;
+        assertEquals(4, PlaybackQuality.startupSoftwareLimit(1, 4));
+    }
+
     @Test public void standalonePatchShowsPlaybackChoice() throws Exception {
         try (var controller = Robolectric.buildActivity(AdvancedDownloadsTest.TestActivity.class).setup()) {
             var activity = controller.get();
@@ -312,6 +328,7 @@ public class PlaybackQualityTest {
             new PlaybackPreferenceCategory(activity, screen);
             assertNotNull(screen.findPreference("playback_quality"));
             assertNotNull(screen.findPreference("playback_quality_metered"));
+            assertNotNull(screen.findPreference("hardware_decode"));
             assertNotNull(screen.findPreference("playback_bitrate_limit"));
             activity.setPreferenceScreen(screen);
             Shadows.shadowOf(Looper.getMainLooper()).idle();

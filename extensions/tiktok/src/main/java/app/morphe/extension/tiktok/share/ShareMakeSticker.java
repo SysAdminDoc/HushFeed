@@ -18,6 +18,7 @@ import app.morphe.extension.shared.settings.HushfeedPause;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.comment.StickerCreator;
 import app.morphe.extension.tiktok.download.CoverSaver;
+import app.morphe.extension.tiktok.download.OriginalPhotos;
 import app.morphe.extension.tiktok.download.StickerClip;
 import app.morphe.extension.tiktok.settings.L10n;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -29,16 +30,20 @@ import com.ss.android.ugc.aweme.feed.model.Aweme;
 import java.io.File;
 import java.io.IOException;
 import java.lang.ref.WeakReference;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
+import java.util.WeakHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Make sticker in a video's share sheet (#88), built on the same native Report carrier as Save
- * cover. It opens TikTok's own animated sticker editor for the video (#214), which TikTok's Create
+ * Make sticker in a post's share sheet (#88), built on the same native Report carrier as Save
+ * cover. It takes the current slide on photo posts. On videos it opens TikTok's own animated
+ * sticker editor (#214), which TikTok's Create
  * sticker only offers on some videos, feeding it a downloaded copy when the creator turned
  * stickers off, and turns the video's cover into one of your saved stickers through Create
  * stickers when that editor can't open.
@@ -49,6 +54,7 @@ public final class ShareMakeSticker {
     private static final String FAMILY = "share stickers";
     private static final String POST_PACKAGE = "com.ss.android.ugc.aweme.share.improve.pkg.AwemeSharePackage";
     private static final List<Built> BUILT = new ArrayList<>();
+    private static final WeakHashMap<Object, Selection> SELECTIONS = new WeakHashMap<>();
 
     private ShareMakeSticker() {}
 
@@ -56,12 +62,14 @@ public final class ShareMakeSticker {
         final WeakReference<Object> action;
         final WeakReference<Object> sharePackage;
         final WeakReference<Object> aweme;
+        final List<String> photo;
         volatile boolean retired;
 
-        Built(Object action, Object sharePackage, Object aweme) {
+        Built(Object action, Object sharePackage, Object aweme, List<String> photo) {
             this.action = new WeakReference<>(action);
             this.sharePackage = new WeakReference<>(sharePackage);
             this.aweme = new WeakReference<>(aweme);
+            this.photo = photo;
         }
 
         boolean matches(Object from, Object post) {
@@ -81,13 +89,16 @@ public final class ShareMakeSticker {
         Built reusable = null;
         try {
             Object post = enabled() ? post(sharePackage) : null;
-            boolean eligible = post != null && CoverSaver.hasCover(post);
+            boolean photos = post != null && isPhotoSheet(sharePackage);
+            List<String> photo = photos ? selectedPhoto(sharePackage, post) : List.of();
+            boolean eligible = post != null && (photos ? !photo.isEmpty() : CoverSaver.hasCover(post));
             if (eligible) ShareActionCatalog.observe(Collections.singletonList(new CatalogEntry()), ShareSurface.VIDEO);
             eligible &= !hidden();
             for (Object item : actions) {
                 Built built = find(item);
                 if (built == null) row.add(item);
-                else if (eligible && reusable == null && built.matches(sharePackage, post)) reusable = built;
+                else if (eligible && reusable == null && built.matches(sharePackage, post)
+                        && built.photo.equals(photo)) reusable = built;
                 else if (built != reusable) built.retired = true;
             }
             if (eligible) {
@@ -96,7 +107,7 @@ public final class ShareMakeSticker {
                     Activity activity = Utils.getVisibleActivity();
                     if (activity != null && !activity.isFinishing() && !activity.isDestroyed()) {
                         action = newAction(activity, post);
-                        if (action != null) remember(new Built(action, sharePackage, post));
+                        if (action != null) remember(new Built(action, sharePackage, post, photo));
                     }
                 }
                 if (action != null) {
@@ -147,9 +158,60 @@ public final class ShareMakeSticker {
 
     private static Object post(Object sharePackage) {
         if (sharePackage == null || !POST_PACKAGE.equals(sharePackage.getClass().getName())
-                || !"aweme".equals(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
+                || !ShareSurface.isPost(Reflect.string(sharePackage, "getItemType", "itemType"))) return null;
         Object aweme = Reflect.readField(sharePackage, "aweme");
         return aweme instanceof Aweme ? aweme : null;
+    }
+
+    private static boolean isPhotoSheet(Object sheet) {
+        return "aweme_photo".equals(Reflect.string(sheet, "getItemType", "itemType"));
+    }
+
+    private static final class Selection {
+        final WeakReference<Object> post;
+        final List<String> urls;
+
+        Selection(Object post, List<String> urls) {
+            this.post = new WeakReference<>(post);
+            this.urls = urls;
+        }
+    }
+
+    /** A native row can be rebuilt from scratch while another sheet owns the global position. */
+    private static synchronized List<String> selectedPhoto(Object sheet, Object post)
+            throws ReflectiveOperationException {
+        Selection saved = SELECTIONS.get(sheet);
+        if (saved != null && saved.post.get() == post) return saved.urls;
+        Object info = Reflect.property(post, "getPhotoModeImageInfo", "photoModeImageInfo");
+        Object raw = Reflect.property(info, "getImageList", "imageList");
+        if (!(raw instanceof List<?>)) return List.of();
+        List<?> slides = (List<?>) raw;
+        if (slides.isEmpty()) return List.of();
+        int at = slides.size() == 1 ? 0 : sharedPhotoIndex();
+        List<String> urls = at < 0 || at >= slides.size() ? List.of() : OriginalPhotos.stickerUrls(slides.get(at));
+        SELECTIONS.put(sheet, new Selection(post, urls));
+        return urls;
+    }
+
+    /**
+     * The feed and detail pagers both publish their zero-based position. At share time TikTok
+     * copies it to the slot its photo picker and ug_photo_idx read. The method names change.
+     */
+    private static int sharedPhotoIndex() throws ReflectiveOperationException {
+        Class<?> service = Class.forName("com.ss.android.ugc.aweme.service.PhotoDownloadServiceImpl");
+        Method singleton = null;
+        Method index = null;
+        for (Method method : service.getDeclaredMethods()) {
+            if (!Modifier.isPublic(method.getModifiers()) || method.getParameterTypes().length != 0) continue;
+            if (Modifier.isStatic(method.getModifiers()) && method.getReturnType() == service) {
+                if (singleton != null) return -1;
+                singleton = method;
+            } else if (!Modifier.isStatic(method.getModifiers()) && method.getReturnType() == int.class) {
+                if (index != null) return -1;
+                index = method;
+            }
+        }
+        return singleton == null || index == null ? -1 : (int) index.invoke(singleton.invoke(null));
     }
 
     private static synchronized Built find(Object action) {
@@ -196,8 +258,14 @@ public final class ShareMakeSticker {
             Object post = post(sharePackage);
             if (!enabled() || hidden() || !built.matches(sharePackage, post)) return true;
             Context from = context instanceof Activity ? context : Utils.getVisibleActivity();
-            Maker cover = coverForTests;
-            make(from, post, cover != null ? cover : StickerCreator::fromCover);
+            Maker still = stillForTests;
+            if (isPhotoSheet(sharePackage)) {
+                if (built.photo.isEmpty()) return true;
+                if (still != null) still.make(from, built.photo);
+                else StickerCreator.fromPhoto(from, built.photo);
+            } else if (built.photo.isEmpty()) {
+                make(from, post, still != null ? still : StickerCreator::fromCover);
+            }
         } catch (Throwable failure) {
             HookStatus.threw(FAMILY, "share sheet button", failure);
             Logger.printException(() -> "Could not make a sticker from the share sheet", failure);
@@ -340,7 +408,7 @@ public final class ShareMakeSticker {
     interface Clips { File fetch(Context context, Object aweme) throws IOException; }
     interface Worker { boolean run(Runnable task); }
     static volatile Native nativeForTests;
-    static volatile Maker coverForTests;
+    static volatile Maker stillForTests;
     static volatile Clips clipsForTests;
     static volatile Worker worker = Utils::runOnBackgroundThread;
 

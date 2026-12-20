@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Open Share on a photo post and tap Make sticker to use the photo you're looking at.
 * A drag that TikTok accepts just above the progress bar no longer opens Collections or comments.
 * Playback adds a Full screen button for vertical videos. In landscape you can start with Clear display, make the menu black or choose a collection after saving. Leave Clear display from the three dots.
 * Turn on Classic comment emoji in Comments and hold the smiley to pick from 46 faces. Codes like [proud] appear as emoji on your phone. Other people may see the code.

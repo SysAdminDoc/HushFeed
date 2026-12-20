@@ -467,8 +467,8 @@ internal fun MutableMethod.addStickerCreatorButton() {
 val createStickersPatch = bytecodePatch(
     name = "Create stickers",
     description = "Adds a Create button to the Saved page of the comment sticker panel. Pick a photo and " +
-        "it turns into one of your saved stickers. Make sticker in a video's share sheet opens TikTok's " +
-        "sticker editor for any video, or uses its cover when the editor can't open. Profiles that have " +
+        "it turns into one of your saved stickers. Make sticker in the share sheet uses the photo on screen. " +
+        "On videos it opens TikTok's sticker editor, or uses the cover when the editor can't open. Profiles that have " +
         "stickers keep their Stickers tab, and it opens their sticker sets. Works as soon as you patch it " +
         "in, with no switch.",
     default = true,

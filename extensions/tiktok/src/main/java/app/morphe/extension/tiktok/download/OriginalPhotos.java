@@ -638,6 +638,16 @@ public final class OriginalPhotos {
         return VideoDownloads.urls(shared).isEmpty() ? null : shared;
     }
 
+    /** Mirrors for just the displayed slide. Missing images elsewhere in the album don't matter. */
+    public static List<String> stickerUrls(Object slide) {
+        List<String> shown = saveOrder(addresses(slide, "getDisplayImageNoWatermark", "displayImageNoWatermark"));
+        List<String> fallback = addresses(slide, "getTargetMultiRateImageUrl", "targetMultiRateImageUrl");
+        if (fallback.isEmpty()) fallback = addresses(slide, "getDisplayImage", "displayImage");
+        fallback.removeAll(shown);
+        shown.addAll(saveOrder(fallback));
+        return List.copyOf(shown);
+    }
+
     static List<List<String>> sources(Object aweme) {
         return sources(aweme, null);
     }

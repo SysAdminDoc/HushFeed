@@ -104,13 +104,13 @@ public final class StreakCardEditor implements TextWatcher {
         form.addView(SettingsUi.text(owner, L10n.t(owner,
                 "Use the video from your gallery to add it to your Story. Only streak days are required."),
                 14, SettingsUi.textSecondary(), Typeface.NORMAL));
-        days = field(form, L10n.t(owner, "Streak days"), 5, true);
+        days = editorField(form, L10n.t(owner, "Streak days"), 5, true);
         LinearLayout stats = row(form);
-        friends = field(stats, L10n.t(owner, "Days as friends"), 5, true);
-        messages = field(stats, L10n.t(owner, "Messages"), 9, true);
+        friends = editorField(stats, L10n.t(owner, "Days as friends"), 5, true);
+        messages = editorField(stats, L10n.t(owner, "Messages"), 9, true);
         LinearLayout names = row(form);
-        mine = field(names, L10n.t(owner, "Your handle"), 25, false);
-        theirs = field(names, L10n.t(owner, "Friend's handle"), 25, false);
+        mine = editorField(names, L10n.t(owner, "Your handle"), 25, false);
+        theirs = editorField(names, L10n.t(owner, "Friend's handle"), 25, false);
 
         photoNames = new String[]{L10n.t(owner, "Your photo"), L10n.t(owner, "Friend's photo")};
         LinearLayout pictures = row(form);
@@ -123,7 +123,7 @@ public final class StreakCardEditor implements TextWatcher {
                 else choose(slot);
             });
         }
-        pet = field(form, L10n.t(owner, "Streak Pet"), 28, false);
+        pet = editorField(form, L10n.t(owner, "Streak Pet"), 28, false);
 
         LinearLayout actions = row(sheet);
         replay = button(L10n.t(owner, "Replay"), false);
@@ -164,7 +164,7 @@ public final class StreakCardEditor implements TextWatcher {
         return button;
     }
 
-    private EditText field(LinearLayout parent, String name, int length, boolean number) {
+    private EditText editorField(LinearLayout parent, String name, int length, boolean number) {
         LinearLayout box = column();
         if (parent.getOrientation() == LinearLayout.HORIZONTAL) {
             LinearLayout.LayoutParams params = weighted();

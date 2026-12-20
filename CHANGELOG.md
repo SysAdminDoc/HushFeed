@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can find Grayscale videos in Playback and search even if you install it on its own.
 * Activity search stays available when you switch to New followers and back.
 * If TikTok can't clear an Activity search, you can still refresh and load more notifications.
 * Turning off Allow Duet and Stitch restores the original settings even on posts TikTok copied or refreshed.

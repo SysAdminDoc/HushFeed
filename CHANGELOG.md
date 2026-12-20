@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Pause on comments takes effect again when you return from a profile to an open comment photo and its replies.
 * Move video buttons to the bottom puts Like, Comments, Save and Share in a row below the caption on the main feed.
 * Hide the floating Inbox count keeps the number on the tab. Show full Activity text lets long notifications wrap without opening them.
 * Change the size of profile text and hide Followers or Following counts without losing the lists. You can hide those entries entirely too. Profile headers show the country when available, and hidden Reposts and Stickers tabs stay hidden.

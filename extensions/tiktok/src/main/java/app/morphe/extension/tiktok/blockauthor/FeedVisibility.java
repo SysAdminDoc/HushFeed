@@ -129,7 +129,7 @@ public final class FeedVisibility {
 
     public static void onDetailResume(Object page) {
         detailPage(page).resumed = true;
-        app.morphe.extension.tiktok.playback.PausePlayback.onPlaybackPageChanged();
+        app.morphe.extension.tiktok.playback.PausePlayback.onDetailReturned(page);
     }
 
     public static void onDetailPause(Object page) {
@@ -141,7 +141,8 @@ public final class FeedVisibility {
 
     public static void onDetailVisibility(Object page, boolean visible) {
         detailPage(page).visible = visible;
-        app.morphe.extension.tiktok.playback.PausePlayback.onPlaybackPageChanged();
+        if (visible) app.morphe.extension.tiktok.playback.PausePlayback.onDetailReturned(page);
+        else app.morphe.extension.tiktok.playback.PausePlayback.onPlaybackPageChanged();
     }
 
     public static void onDetailDestroyed(Object page) {

@@ -62,6 +62,7 @@ public final class PausePlayback {
     };
 
     private static WeakReference<View> sheetReference = new WeakReference<>(null);
+    private static WeakReference<Object> sheetPageReference = new WeakReference<>(null);
     /**
      * 47.0.3's comment sheet, drawn into the activity: the activity it is in, the decor view whose
      * layout passes are watched for it, and whether it is holding the feed.
@@ -170,7 +171,9 @@ public final class PausePlayback {
             }
             if (sheet == sheetReference.get()) return;
             sheetReference = new WeakReference<>(sheet);
-            quieten(activityOf(cell));
+            Activity activity = activityOf(cell);
+            sheetPageReference = new WeakReference<>(FeedVisibility.playbackPage(activity));
+            quieten(activity);
             sheet.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
                 @Override public void onViewAttachedToWindow(View view) {
                 }
@@ -182,6 +185,7 @@ public final class PausePlayback {
                     // underneath it would otherwise give the sound back with one still open.
                     if (sheetReference.get() != view) return;
                     sheetReference = new WeakReference<>(null);
+                    sheetPageReference.clear();
                     // The feed is back in front of the reader, so it may have the sound again.
                     unquieten();
                 }
@@ -447,8 +451,8 @@ public final class PausePlayback {
             // activity in the process, and a sheet left open on the feed while the reader is in
             // the settings is not a reason to take the sound off whatever is playing there.
             View sheet = sheetReference.get();
-            if (sheet != null && sheet.getWindowToken() != null
-                    && activityOf(sheet) == activity
+            if (sheet != null && sheet.getWindowToken() != null && activityOf(sheet) == activity
+                    && samePage(sheetPageReference.get(), FeedVisibility.playbackPage(activity), activity)
                     && commentPauseWanted() && !SessionBudget.isLocked()) {
                 quieten(activity);
             }
@@ -822,6 +826,25 @@ public final class PausePlayback {
         else quietPageReference = new WeakReference<>(page);
     }
 
+    /**
+     * Back from a comment photo or a profile can bring the same detail fragment back without
+     * another Activity resume, layout or comment bind. Only its own sheet can take the hold back.
+     */
+    public static void onDetailReturned(Object page) {
+        onPlaybackPageChanged();
+        if (page == null || quietOwnerReference.get() != null || !commentPauseWanted()
+                || SessionBudget.isLocked()) return;
+        View sheet = sheetReference.get();
+        if (sheet != null && sheetPageReference.get() == page && sheet.getWindowToken() != null) {
+            Activity owner = activityOf(sheet);
+            if (ownsForeground(owner) && FeedVisibility.playbackPage(owner) == page) {
+                quieten(owner);
+                return;
+            }
+        }
+        if (panelPageReference.get() == page) syncPanel();
+    }
+
     /** A cold Home page may obtain its first pager without a navigation. */
     private static boolean samePage(Object expected, Object current, Activity activity) {
         if (expected == current) return true;
@@ -891,6 +914,7 @@ public final class PausePlayback {
         feedClass = null;
         firstStartPending = false;
         sheetReference = new WeakReference<>(null);
+        sheetPageReference.clear();
         MAIN.removeCallbacks(PANEL_CHECK);
         View watched = panelWatchedReference.get();
         if (watched != null) watched.getViewTreeObserver().removeOnGlobalLayoutListener(PANEL_LAYOUT);

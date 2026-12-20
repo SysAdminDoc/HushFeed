@@ -30,6 +30,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstructio
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val PATCH_NAME = "Translate comments"
 
@@ -251,6 +252,20 @@ internal fun MutableMethod.sendToggleStateThroughExtension() {
 /** The page the comment header's buttons belong to. Each of its two translate buttons holds it. */
 internal const val COMMENT_HEADER_PAGE = "Lcom/ss/android/ugc/aweme/commentv2/actionbar/CommentPageActionBarAssem;"
 
+internal const val MANAGEMENT_HEADER = "Lcom/ss/android/ugc/aweme/comment/commentlist/managementv2/CommentManagementTitleAssem;"
+
+// 48.3.2 merges the click listeners into shared groups. A field there is an Object,
+// and only the individual branch casts it back to the comment header that owns it.
+private fun Method.isHeaderListener(owner: ClassDef): Boolean {
+    if (owner.fields.any { it.type == COMMENT_HEADER_PAGE }) return true
+    return implementation?.instructions?.any { instruction ->
+        instruction.opcode == Opcode.CHECK_CAST && when (instruction.getReference<TypeReference>()?.type) {
+            COMMENT_HEADER_PAGE, MANAGEMENT_HEADER -> true
+            else -> false
+        }
+    } == true
+}
+
 /** TikTok's caption and translation settings service, which the header's buttons write the toggle through. */
 internal const val CAPTION_SETTINGS_SERVICE = "Lcom/ss/android/ugc/aweme/service/ICaptionKevaService;"
 
@@ -273,11 +288,11 @@ internal class HeaderToggleWrite(
 /**
  * The header's writes of the toggle in this method, for a toggle whose write takes its source as
  * [sourceType]: calls to [CAPTION_SETTINGS_SERVICE] that take a Boolean and a [sourceType], answer
- * nothing, and hand over a source register the method last set to null. None unless [classDef]
- * holds the header's page, the way each of its click listeners does.
+ * nothing, and hand over a source register the method last set to null. Only listeners that hold the header's page
+ * or cast the captured object back to that page qualify.
  */
 internal fun Method.headerToggleWrites(classDef: ClassDef, sourceType: String): List<HeaderToggleWrite> {
-    if (classDef.fields.none { it.type == COMMENT_HEADER_PAGE }) return emptyList()
+    if (!isHeaderListener(classDef)) return emptyList()
     val instructions = implementation?.instructions?.toList() ?: return emptyList()
     val parameters = listOf("Ljava/lang/Boolean;", sourceType)
     return instructions.mapIndexedNotNull { index, instruction ->
@@ -321,7 +336,7 @@ private object CommentHeaderToggleWriteFingerprint : Fingerprint(
     // The filter repeats a reference the custom block requires, so the patcher reads only the
     // classes that make it.
     filters = listOf(methodCall(definingClass = CAPTION_SETTINGS_SERVICE, returnType = "V")),
-    custom = { _, classDef -> classDef.fields.any { it.type == COMMENT_HEADER_PAGE } },
+    custom = { method, classDef -> method.isHeaderListener(classDef) },
 )
 
 /**

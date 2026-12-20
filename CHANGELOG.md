@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.
 * Grayscale videos in Playback turns feed and search videos black and white. The controls keep their colors. This can use more battery.
 * Remove watermark also works when you save your own unpublished photo draft to this phone. Required marks stay in place.
 * Hide Streak Pet removes its chat shortcuts and floating widget. Streak invitations have a separate switch.

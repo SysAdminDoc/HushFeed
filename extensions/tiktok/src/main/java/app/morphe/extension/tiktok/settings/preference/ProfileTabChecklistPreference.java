@@ -129,20 +129,16 @@ public final class ProfileTabChecklistPreference extends DialogPreference {
                 else selected.remove(row.key);
             });
             line.addView(check, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            line.addView(moveButton(row.key, label, "↑", "Move up", index > 0, -1));
-            line.addView(moveButton(row.key, label, "↓", "Move down", index < rowOrder.size() - 1, 1));
+            line.addView(moveButton(row.key, label, index > 0, -1));
+            line.addView(moveButton(row.key, label, index < rowOrder.size() - 1, 1));
             rows.addView(line, new LinearLayout.LayoutParams(
                     ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
     }
 
-    private TextView moveButton(String key, String label, String arrow, String action, boolean enabled, int step) {
-        Context context = getContext();
-        TextView button = SettingsUi.text(context, arrow, SettingsUi.TEXT_TITLE, SettingsUi.textPrimary(),
-                Typeface.NORMAL);
-        SettingsUi.styleTextAction(button, false);
+    private TextView moveButton(String key, String label, boolean enabled, int step) {
+        TextView button = SettingsUi.moveButton(getContext(), label, step);
         button.setTag("profile_tab_" + key + (step < 0 ? "_up" : "_down"));
-        button.setContentDescription(L10n.f(context, "%1$s: %2$s", L10n.t(context, action), label));
         button.setEnabled(enabled);
         button.setClickable(true);
         button.setOnClickListener(view -> move(key, step));

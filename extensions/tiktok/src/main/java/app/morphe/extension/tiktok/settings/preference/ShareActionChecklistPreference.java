@@ -244,14 +244,9 @@ public final class ShareActionChecklistPreference extends DialogPreference {
     }
 
     private TextView arrow(ShareActionCatalog.Entry entry, int index, int step, boolean canMove) {
-        Context context = getContext();
-        TextView button = SettingsUi.text(context, step < 0 ? "↑" : "↓", SettingsUi.TEXT_TITLE,
-                SettingsUi.textPrimary(), Typeface.NORMAL);
-        SettingsUi.styleTextAction(button, false);
+        TextView button = SettingsUi.moveButton(getContext(), entry.label, step);
         String tag = "share_move_" + entry.key + (step < 0 ? "_up" : "_down");
         button.setTag(tag);
-        button.setContentDescription(L10n.f(context, "%1$s: %2$s",
-                L10n.t(context, step < 0 ? "Move up" : "Move down"), entry.label));
         int to = index + step;
         button.setEnabled(canMove && to >= 0 && to < catalog.size());
         button.setOnClickListener(view -> {

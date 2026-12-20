@@ -40,7 +40,9 @@ param(
     [string]$Java,
     [switch]$Force,
     [string]$Aapt2,
-    [string]$ProbePackage
+    [string]$ProbePackage,
+    # Check every declared Lite patch against a declared Lite build.
+    [switch]$Lite
 )
 
 $ErrorActionPreference = 'Stop'
@@ -70,7 +72,8 @@ try {
 } catch {
     throw "Could not read patch list ${PatchList}: $($_.Exception.Message)"
 }
-$expectedTarget = Get-PatchTarget -PatchList $catalog
+if ($Lite -and ($Force -or $ProbePackage)) { throw '-Lite requires a declared APK. Remove -Force and -ProbePackage.' }
+$expectedTarget = Get-PatchTarget -PatchList $catalog -Lite:$Lite
 $names = @(Get-PackagePatchNames -PatchList $catalog -PackageName $expectedTarget.PackageName)
 if ($names.Count -eq 0 -or @($names | Where-Object { [string]::IsNullOrWhiteSpace($_) }).Count -ne 0) {
     throw "No valid patches listed in $PatchList."

@@ -20,7 +20,7 @@
 
 function Get-PatchTarget {
     [CmdletBinding()]
-    param([Parameter(Mandatory = $true)][object]$PatchList)
+    param([Parameter(Mandatory = $true)][object]$PatchList, [switch]$Lite)
 
     $patches = @($PatchList.patches)
     if ($patches.Count -eq 0) { throw 'patches-list.json contains no patches.' }
@@ -75,6 +75,13 @@ function Get-PatchTarget {
     if ($packageSets.Count -ne 1) {
         $sets = @($packageSets.Keys | Sort-Object | ForEach-Object { "$($packageSets[$_]) declares $_" })
         throw "Expected every patch to declare the same versions of ${packageName}: $($sets -join '; ')."
+    }
+    # Keep the global target and its checks unchanged for every existing caller.
+    if ($Lite) {
+        if (-not $versionSets.ContainsKey($sideApp) -or $versionSets[$sideApp].Count -ne 1) {
+            throw 'The patches for TikTok Lite must declare one common set of versions.'
+        }
+        $packageName = $sideApp
     }
     $versions = @($targets[$packageName] | Sort-Object -Unique | Sort-Object { [version]$_ })
     return [pscustomobject]@{

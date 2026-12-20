@@ -8,9 +8,10 @@
     the bundle being released.
 #>
 
-# The whole-app walk profile and the one package it walks.
+# The Lite shortcut smoke is separate from the full TikTok walk.
 $WalkProfilePackages = [ordered]@{
     'tiktok-whole-app-v1' = 'com.zhiliaoapp.musically'
+    'tiktok-lite-smoke-v1' = 'com.zhiliaoapp.musically.go'
 }
 . (Join-Path (Split-Path -Parent $PSScriptRoot) 'audit/evidence.ps1')
 . (Join-Path $PSScriptRoot 'apk-facts.ps1')

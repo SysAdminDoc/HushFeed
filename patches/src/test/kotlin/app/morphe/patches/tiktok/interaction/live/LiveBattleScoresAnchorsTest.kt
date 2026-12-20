@@ -137,7 +137,7 @@ class LiveBattleScoresAnchorsTest {
                     method.implementation?.instructions?.any { instruction ->
                         instruction.opcode == Opcode.CONST_STRING &&
                             (instruction as ReferenceInstruction).reference.toString() == "1M+"
-                    } == true && method.parameterTypes.map(CharSequence::toString).firstOrNull() == "J"
+                    } == true && method.parameterTypes.any { it.toString() == "J" }
                 }
             }
             assertEquals("$version: score writers with 1M+: ${writers.map { "${it.definingClass}->${it.name}" }}",

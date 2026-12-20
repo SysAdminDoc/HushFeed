@@ -90,8 +90,12 @@ internal object BattleScoreTextFingerprint : Fingerprint(
  */
 internal object CoHostScoreTextFingerprint : Fingerprint(
     returnType = "V",
-    parameters = listOf("J", BATTLE_SCORE_VIEW),
     strings = listOf("1M+"),
+    // 48.3.2 puts the view first. The flag is still read from the receiver.
+    custom = { method, _ ->
+        val params = method.parameterTypes.map(CharSequence::toString)
+        params == listOf("J", BATTLE_SCORE_VIEW) || params == listOf(BATTLE_SCORE_VIEW, "J")
+    },
 )
 
 /** A boolean a hook rewrites: the register holding it at [index], where the hook goes in. */

@@ -83,6 +83,8 @@ feed/VideoOverlayHider.java|PAGER_COLUMN_ID|viewpager_container|app|com.by.andIn
 feed/VideoOverlayHider.java|WIDGET_LAYER_ID|widget_container|app|com.by.andInflater.common_feed_interaction_area_feed|on:InteractAreaRootLayout
 feed/VideoOverlayHider.java|LIVE_PREVIEW_NAME_ID|tv_live_nickname|app|com.ss.android.ugc.aweme.feed.adapter.widget.LivePreviewInteractionLayerWidget|on:View#5
 feed/VideoOverlayHider.java|LIVE_PREVIEW_TIPS_ID|tv_live_tips|app|class-method:getTvLiveTipsFromXml|at:14
+feed/VideoOverlayHider.java|LIVE_PRODUCT_ID|48.3.2:p4g|app|com.ss.android.ugc.aweme.feed.adapter.widget.EcLiveFeedPreviewCardWidget|-
+feed/VideoOverlayHider.java|DRAMA_TITLE_ID|48.3.2:y4d|app|com.ss.android.ugc.aweme.series.commonfeed.holder.PaidContentImmersiveViewHolder|at:11
 feed/VideoOverlayHider.java|DRAMA_TIPS_ID|tv_drama_tips|app|com.ss.android.ugc.aweme.series.commonfeed.holder.PaidContentImmersiveViewHolder|on:TuxTextView#1
 feed/VideoOverlayHider.java|CARD_SWIPE_HINT_ID|tv_swipe_up|app|com.ss.android.ugc.aweme.relation.feed.v4.RecSwipeUserCardRootAssem|under:TuxTextView#2
 feed/VideoOverlayHider.java|LIKE_COUNT_ROW_IDS|48.3.2:hxc|app|com.by.andInflater.common_feed_layout_video_digg|on:InteractRelativeLayout

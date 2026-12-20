@@ -943,6 +943,8 @@ public final class VideoOverlayHider {
                     int[] infoIds = seeThroughBar ? new int[] {
                             resolveIdentifier(activity, activity.getPackageName(), LIVE_PREVIEW_NAME_ID, false),
                             resolveIdentifier(activity, activity.getPackageName(), LIVE_PREVIEW_TIPS_ID, false),
+                            resolveIdentifier(activity, activity.getPackageName(), LIVE_PRODUCT_ID, false),
+                            resolveIdentifier(activity, activity.getPackageName(), DRAMA_TITLE_ID, false),
                             resolveIdentifier(activity, activity.getPackageName(), DRAMA_TIPS_ID, false),
                     } : new int[0];
                     int cardHintId = seeThroughBar
@@ -1005,7 +1007,6 @@ public final class VideoOverlayHider {
                     // Before the guard, so it measures the caption where this pass leaves it.
                     liftWidgetLayers(strips, liftForStrip, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                             roomAbove, raise);
-                    liftLiveCaptions(activity, root, seeThroughBar, cellId);
                     guardBottomSpacer(hidden, found, TRAVERSAL.selected, seeThroughBar, cellId);
                     gateClearControls(hidden, found, TRAVERSAL.selected, carry);
                     // Looked up while the picture is grown or still carries a scale to put back.
@@ -1033,6 +1034,8 @@ public final class VideoOverlayHider {
                         liftWidgetLayers(strips, true, layerId, cellId, infoIds, cardHintId, pillLift, roomLayers,
                                 roomAbove, raise);
                     }
+                    // Both the LIVE picture and its caption need the final pager height.
+                    liftLiveCaptions(activity, root, seeThroughBar, cellId);
                     if (detailPager && detailCommentBar) noteColumnChildren(strips);
                     alignBarRows(found, TRAVERSAL.selected, hidden, cellId);
                     fadeFullscreenEntries();
@@ -1856,6 +1859,9 @@ public final class VideoOverlayHider {
      */
     private static final String LIVE_PREVIEW_NAME_ID = "tv_live_nickname";
     private static final String LIVE_PREVIEW_TIPS_ID = "tv_live_tips";
+    /** The shop expansion can appear separately, and the drama title can outlast its tap hint. */
+    private static final String LIVE_PRODUCT_ID = "48.3.2:p4g";
+    private static final String DRAMA_TITLE_ID = "48.3.2:y4d";
     private static final String DRAMA_TIPS_ID = "tv_drama_tips";
     /**
      * The "Swipe up to skip" line under a card For You puts between videos, such as a suggested
@@ -1866,6 +1872,23 @@ public final class VideoOverlayHider {
     private static final String CARD_SWIPE_HINT_ID = "tv_swipe_up";
     /** Widget layers lifted over the see-through bar, with the offset written. */
     private static final Map<View, Float> WIDGETS_LIFTED = new WeakHashMap<>();
+
+    private static void keepTopActions(ViewGroup group, float lift, boolean inset, int depth,
+                                       Map<View, Float> lifts) {
+        int height = group.getHeight();
+        if (lift <= 0f || height == 0) return;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View child = group.getChildAt(i);
+            if (child.getVisibility() != View.VISIBLE || child.getHeight() == 0) continue;
+            if (child.getBottom() < height / 4) {
+                int gap = inset ? Math.max(0, SeeThroughStatusBar.statusBarHeight(child) - child.getTop()) : 0;
+                lifts.put(child, -lift - gap);
+            } else if (depth < 2 && child.getTop() == 0 && child.getHeight() == height
+                    && child instanceof ViewGroup nested) {
+                keepTopActions(nested, lift, inset, depth + 1, lifts);
+            }
+        }
+    }
 
     /**
      * Keeps the caption and the buttons where TikTok had them once See-through bottom bar gives
@@ -1907,11 +1930,12 @@ public final class VideoOverlayHider {
         // The pill's share of each layer's lift, kept apart so the time's room is weighed against
         // the strip's room alone and the pill goes on top of whichever is larger.
         Map<View, Float> pillShares = new HashMap<>();
+        List<View> corners = new ArrayList<>();
         if (liftForStrip && layerId != 0 && cellId != 0) {
             for (View strip : strips) {
                 if (!HIDDEN_HERE.containsKey(strip) || !(strip.getParent() instanceof View)) continue;
                 List<View> layers = new ArrayList<>();
-                collectWidgetLayers((View) strip.getParent(), layerId, cellId, infoIds, cardHintId, 0, layers);
+                collectWidgetLayers((View) strip.getParent(), layerId, cellId, infoIds, cardHintId, 0, layers, corners);
                 ViewGroup.LayoutParams params = strip.getLayoutParams();
                 float full = params == null ? 0f : params.height;
                 for (View layer : layers) {
@@ -1949,6 +1973,22 @@ public final class VideoOverlayHider {
             }
             for (Map.Entry<View, Float> lift : lifts.entrySet()) {
                 lift.setValue(lift.getValue() + VideoUnderGestureBar.reachOver(lift.getKey()));
+            }
+        }
+        // A story can put both its upper action and the reply box inside a single
+        // full-height layer. Cancel the layer's lift only for its top controls.
+        if (liftForStrip) {
+            boolean inset = Settings.SEE_THROUGH_STATUS_BAR.get() && !Settings.HIDE_STATUS_BAR.get();
+            for (View layer : new ArrayList<>(lifts.keySet())) {
+                if (layer.getId() == layerId && layer instanceof ViewGroup group) {
+                    keepTopActions(group, lifts.get(layer), inset, 0, lifts);
+                }
+            }
+        }
+        if (!corners.isEmpty() && Settings.SEE_THROUGH_STATUS_BAR.get() && !Settings.HIDE_STATUS_BAR.get()) {
+            for (View control : corners) {
+                int roomAtTop = control.getTop() - SeeThroughStatusBar.statusBarHeight(control);
+                if (roomAtTop < 0) lifts.put(control, (float) roomAtTop);
             }
         }
         for (Map.Entry<View, Float> lift : lifts.entrySet()) {
@@ -2109,7 +2149,7 @@ public final class VideoOverlayHider {
         return Math.max(0, Math.min(params.height, cell.getHeight() - slot));
     }
 
-    /** LIVE preview captions lifted over the see-through bar, with the offset written. */
+    /** LIVE caption and player offsets, restored together when the preview goes away. */
     private static final Map<View, Float> LIVE_CAPTIONS_LIFTED = new WeakHashMap<>();
 
     /**
@@ -2132,11 +2172,12 @@ public final class VideoOverlayHider {
             for (View cell : cells) {
                 if (!(cell.getParent() instanceof View)) continue;
                 View block = cell.findViewById(captionId);
-                if (block == null || block.getHeight() == 0) continue;
+                if (block == null || block.getHeight() == 0 || !block.isShown()) continue;
+                float barInPager = barTop - SeeThroughBottomBar.topInWindow((View) cell.getParent());
+                if (cell.getHeight() > barInPager) placeLivePicture(cell, block, bar, lifts);
                 Float ours = LIVE_CAPTIONS_LIFTED.get(block);
                 float bottomInCell = SeeThroughBottomBar.topInWindow(block) - (ours == null ? 0f : ours)
                         + block.getHeight() - SeeThroughBottomBar.topInWindow(cell);
-                float barInPager = barTop - SeeThroughBottomBar.topInWindow((View) cell.getParent());
                 float reach = bottomInCell - barInPager;
                 if (reach > 0f) lifts.put(block, (float) Math.round(reach));
             }
@@ -2147,6 +2188,59 @@ public final class VideoOverlayHider {
         for (View block : new ArrayList<>(LIVE_CAPTIONS_LIFTED.keySet())) {
             if (!lifts.containsKey(block)) offsetOwned(LIVE_CAPTIONS_LIFTED, block, 0f);
         }
+    }
+
+    /**
+     * A portrait LIVE can keep a short black band inside the expanded cell (#259). Move its
+     * picture down by that band, or move the player slot when that slot clips the picture.
+     * Measure as drawn, in the cell's own coordinates even during a swipe. Neither the player
+     * size nor the glass blur's coverage threshold changes.
+     */
+    private static void placeLivePicture(View cell, View caption, View bar, Map<View, Float> lifts) {
+        View picture = livePicture(cell, cell.getWidth(), cell.getHeight(), 0);
+        if (picture == null) return;
+        Rect bounds = GlassVideoBlur.boundsInWindow(picture);
+        if (bounds.height() < cell.getHeight() && Settings.ONLY_FULL_VIDEOS_UNDER_BARS.get()
+                && !VideoFit.fillsScreen()) return;
+        int end = GlassVideoBlur.boundsInWindow(cell).bottom;
+        int ours = 0;
+        for (View at = picture; at != cell; at = (View) at.getParent()) {
+            Float previous = LIVE_CAPTIONS_LIFTED.get(at);
+            if (previous != null && at.getTranslationY() == previous) ours += Math.round(previous);
+        }
+        int gap = 0;
+        View move = picture;
+        for (View at = picture; at != cell; at = (View) at.getParent()) {
+            if (at == picture || ((ViewGroup) at).getClipChildren()) {
+                int bottom = at == picture ? bounds.bottom : GlassVideoBlur.boundsInWindow(at).bottom;
+                int shortBy = end - bottom + ours;
+                if (shortBy > 0) {
+                    gap = Math.max(gap, shortBy);
+                    move = at;
+                }
+            }
+            Float previous = LIVE_CAPTIONS_LIFTED.get(at);
+            if (previous != null && at.getTranslationY() == previous) ours -= Math.round(previous);
+        }
+        if (gap <= 0 || gap > bar.getHeight() * 1.5f || move.findViewById(caption.getId()) != null) return;
+        lifts.put(move, (float) -gap);
+    }
+
+    @Nullable
+    private static View livePicture(View at, int width, int height, int depth) {
+        if (at.getVisibility() != View.VISIBLE || depth > 16 || width <= 0) return null;
+        if (at instanceof android.view.SurfaceView || at instanceof android.view.TextureView) {
+            if (at.getWidth() * 4 < width * 3) return null;
+            Rect bounds = GlassVideoBlur.boundsInWindow(at);
+            return bounds.height() >= bounds.width() && bounds.height() * 4 >= height * 3 ? at : null;
+        }
+        if (!(at instanceof ViewGroup)) return null;
+        ViewGroup group = (ViewGroup) at;
+        for (int i = 0; i < group.getChildCount(); i++) {
+            View picture = livePicture(group.getChildAt(group.getChildCount() - i - 1), width, height, depth + 1);
+            if (picture != null) return picture;
+        }
+        return null;
     }
 
     /**
@@ -2197,71 +2291,84 @@ public final class VideoOverlayHider {
 
 
     /**
-     * Each cell's widget layer under {@code view}: column, wrapper, pager, cell at the most. A
-     * cell without one (a LIVE preview, a mini drama) gives the layer that holds its bottom info
-     * instead, the cell's child around one of {@code infoIds} (#250). A card page between videos
-     * gives the layout that holds the shown {@code cardHintId} line itself (#261).
+     * Each cell's widget layer and any separate layers holding LIVE or drama information
+     * (#250). A card page between videos gives the layout that holds its swipe hint (#261).
      */
     private static void collectWidgetLayers(View view, int layerId, int cellId, int[] infoIds, int cardHintId,
-                                            int depth, List<View> out) {
+                                            int depth, List<View> out, List<View> corners) {
         if (!(view instanceof ViewGroup)) return;
         ViewGroup group = (ViewGroup) view;
         if (view.getId() == cellId) {
             for (int i = 0; i < group.getChildCount(); i++) {
                 View child = group.getChildAt(i);
-                if (child.getId() == layerId) out.add(child);
+                if (child.getId() == layerId || holdsCellInfo(child, infoIds)) out.add(child);
             }
-            View info = cellInfoLayer(group, layerId, infoIds);
-            if (info != null) out.add(info);
             return;
         }
-        View card = cardLayer(group, cellId, cardHintId);
-        if (card != null) {
-            out.add(card);
+        if (depth > 0 && cardHintId != 0 && swipeCard(group, cardHintId)) {
+            // A recommendation can have a close button at the top. Moving the whole page
+            // would put that control under the clock, so only move its lower content.
+            boolean corner = false;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child.getVisibility() == View.VISIBLE && child.getHeight() > 0
+                        && child.getBottom() < group.getHeight() / 4) {
+                    corner = true;
+                    corners.add(child);
+                }
+            }
+            if (!corner) {
+                out.add(group);
+                return;
+            }
+            for (int i = 0; i < group.getChildCount(); i++) {
+                View child = group.getChildAt(i);
+                if (child.getTop() >= group.getHeight() / 4 && child.getVisibility() == View.VISIBLE) out.add(child);
+            }
             return;
         }
-        if (depth >= 4) return;
+        if (depth >= 5) return;
         for (int i = 0; i < group.getChildCount(); i++) {
-            collectWidgetLayers(group.getChildAt(i), layerId, cellId, infoIds, cardHintId, depth + 1, out);
+            collectWidgetLayers(group.getChildAt(i), layerId, cellId, infoIds, cardHintId, depth + 1, out, corners);
         }
     }
 
     /**
-     * The child of {@code group} whose own child is the shown {@code hintId} line, null where none
-     * is. Only a direct child counts, so the column and the pager never match, and a video cell
-     * ({@code cellId}) is skipped: its own layers move it.
+     * Some cards put the hint beside an arrow in a short row below the action button.
+     * Stop at the full card, never the pager, a page around the card or just that row.
      */
-    @Nullable
-    private static View cardLayer(ViewGroup group, int cellId, int hintId) {
-        if (hintId == 0) return null;
+    private static boolean swipeCard(ViewGroup group, int hintId) {
+        if (group.getVisibility() == View.GONE) return false;
         for (int i = 0; i < group.getChildCount(); i++) {
             View child = group.getChildAt(i);
-            if (child.getVisibility() == View.GONE || child.getId() == cellId
-                    || !(child instanceof ViewGroup)) continue;
-            ViewGroup layout = (ViewGroup) child;
-            for (int j = 0; j < layout.getChildCount(); j++) {
-                View hint = layout.getChildAt(j);
-                if (hint.getId() == hintId && hint.getVisibility() != View.GONE) return child;
+            if (child.getVisibility() != View.VISIBLE) continue;
+            if (child.getId() == hintId) return true;
+            if (!(child instanceof ViewGroup) || child.getHeight() <= 0
+                    || child.getHeight() > group.getHeight() / 4) continue;
+            ViewGroup row = (ViewGroup) child;
+            for (int j = 0; j < row.getChildCount(); j++) {
+                View hint = row.getChildAt(j);
+                if (hint.getId() == hintId && hint.getVisibility() == View.VISIBLE) return true;
             }
         }
-        return null;
+        return false;
     }
 
-    /**
-     * The child of {@code cell} outside its widget layer that holds a shown one of
-     * {@code infoIds}, null where none does.
-     */
-    @Nullable
-    private static View cellInfoLayer(ViewGroup cell, int layerId, int[] infoIds) {
-        for (int i = 0; i < cell.getChildCount(); i++) {
-            View child = cell.getChildAt(i);
-            if (child.getVisibility() == View.GONE || child.getId() == layerId) continue;
-            for (int id : infoIds) {
-                View info = id != 0 ? child.findViewById(id) : null;
-                if (info != null && info.getVisibility() != View.GONE) return child;
+    /** A shop card and the host's name may be in separate siblings. Take each layer once. */
+    private static boolean holdsCellInfo(View layer, int[] infoIds) {
+        if (infoIds.length == 0 || layer.getVisibility() != View.VISIBLE) return false;
+        int own = layer.getId();
+        if (own != View.NO_ID && own != 0) {
+            for (int id : infoIds) if (id == own) return true;
+        }
+        // All three drama cards have the same title id. A gone card may come first.
+        if (layer instanceof ViewGroup) {
+            ViewGroup group = (ViewGroup) layer;
+            for (int i = 0; i < group.getChildCount(); i++) {
+                if (holdsCellInfo(group.getChildAt(i), infoIds)) return true;
             }
         }
-        return null;
+        return false;
     }
 
     private static List<View> selectedViews(List<List<View>> found, int[] selected, int target) {

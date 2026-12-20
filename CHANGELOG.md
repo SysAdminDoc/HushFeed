@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* With see-through bars on, recommendation controls and shop or drama titles stay clear of the tabs. Tall LIVE previews reach behind the bar.
 * Replies per tap uses the digits of your settings language.
 * The streak picker reads out a number for each saved sticker. The prompt to open Inbox fits on smaller screens.
 * Allow hardware decoding at startup lets TikTok try your phone's video decoder right away. It can still fall back to software.

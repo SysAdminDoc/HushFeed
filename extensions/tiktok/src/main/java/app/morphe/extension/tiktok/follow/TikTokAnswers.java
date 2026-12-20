@@ -88,6 +88,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
     }
 
     void clear() {
+        VideoLikeReadback.clear();
         synchronized (lock) {
             lastFollow = null;
             lastLike = null;
@@ -402,6 +403,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
         List<String> puzzle = VerifyTraffic.reportLines();
         // The two counts Count my likes and follows keeps, numbers only (#619).
         String counted = app.morphe.extension.tiktok.interaction.LikeFollowCount.reportLine();
+        String videoCheck = VideoLikeReadback.line();
         synchronized (lock) {
             if (lastFollow == null && lastLike == null && lastComment == null && lastLiveChat == null
                     && lastSignIn == null && puzzle.isEmpty() && counted == null) return lines;
@@ -420,6 +422,7 @@ final class TikTokAnswers implements LogBufferManager.ReportSection {
                 lines.add(lastLike);
                 lines.add("likes since TikTok started: " + likesAccepted + " accepted, "
                         + likesRefused + " refused");
+                if (videoCheck != null) lines.add(videoCheck);
             }
             if (lastComment != null) {
                 lines.add(lastComment);

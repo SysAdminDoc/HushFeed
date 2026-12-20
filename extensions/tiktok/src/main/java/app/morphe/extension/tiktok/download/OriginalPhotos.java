@@ -150,30 +150,26 @@ public final class OriginalPhotos {
      * Live Photo video choices stay native. This entry carries no selected-photo indices.
      *
      * <p>With Save photo posts as a video on, Hushfeed makes that video itself, without the
-     * logo and end card TikTok's render adds. Otherwise Download original photos saves the image.
-     * With neither on, Remove watermark still has Hushfeed make the video (#605): TikTok's render
-     * is the watermarked copy, the one Share, Download, Download as video saved.
+     * logo and end card TikTok's render adds. Download original photos can take a silent
+     * conversion, but a still would lose the soundtrack of a musical post (#740). For those,
+     * Remove watermark decides between the clean video (#605) and TikTok's own render.
      */
     public static boolean startImageAsVideo(Object aweme) {
-        boolean asVideo = SlideshowVideo.enabled() || cleanImageVideo();
-        if (!asVideo && !Settings.DOWNLOAD_ORIGINAL_PHOTOS.get()) return false;
+        boolean originals = Settings.DOWNLOAD_ORIGINAL_PHOTOS.get();
+        boolean slideshow = SlideshowVideo.enabled();
+        boolean clean = SettingsStatus.advancedDownloadsEnabled && DownloadsPatch.shouldRemoveWatermark();
+        if (!slideshow && !clean && !originals) return false;
         Object info = Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo");
         // Keep the null-info video path outside this Photo Mode conversion hook.
         if (info == null) return false;
         Object raw = Reflect.property(info, "getImageList", "imageList");
         if (raw instanceof List<?> && anyChosenIsLive(aweme, null)) return false;
-        if (asVideo) return SlideshowVideo.start(aweme, null);
-        return savePhotos(aweme, Utils.getContext(), null, true);
-    }
-
-    /**
-     * Remove watermark's video for TikTok's Download as video, unless Download original photos
-     * already takes that save. TikTok's own render also checked DCIM/Camera for its copy after
-     * Downloads put it in the video folder, so it said the download failed with the video saved.
-     */
-    private static boolean cleanImageVideo() {
-        return SettingsStatus.advancedDownloadsEnabled && !Settings.DOWNLOAD_ORIGINAL_PHOTOS.get()
-                && DownloadsPatch.shouldRemoveWatermark();
+        if (SlideshowVideo.soundSources(aweme).isEmpty()) {
+            // TikTok can still render a track whose addresses it hasn't exposed to us.
+            if (Reflect.property(aweme, "getMusic", "music") != null) return false;
+            if (!slideshow && originals) return savePhotos(aweme, Utils.getContext(), null, true);
+        }
+        return (slideshow || clean) && SlideshowVideo.start(aweme, null);
     }
 
     /**

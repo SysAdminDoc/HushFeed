@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* On a photo with music, choosing Save video keeps the song even with Download original photos on. Save photo still gives you the image.
 * Live Photos in stories save their motion as MP4s. Regular photos in the same story stay photos.
 * At the same resolution, Highest prefers the higher frame rate for playback and downloads. The quality picker distinguishes 1080p60 from 1080p30.
 * In Share sheet settings, rearrange or hide actions separately for Share and the long-press menu. Set an opening size for each or open it at full height.

@@ -347,6 +347,71 @@ public class SlideshowVideoTest {
         assertTrue(MediaJobScheduler.job("photos " + originals.getAid()).cancel());
     }
 
+    @Test public void originalPhotoAndVideoAreSeparateChoicesOnAMusicalPost() throws Exception {
+        holdWorkers();
+        Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(false);
+        Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(true);
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+        var one = withSound(post("musical-photo", List.of(photo("https://example.com/one"))));
+
+        assertTrue(OriginalPhotos.startPhotos(one, Set.of(0), false));
+        assertNull(MediaJobScheduler.job("photo video " + one.getAid()));
+        assertTrue(MediaJobScheduler.job("photos " + one.getAid()).cancel());
+
+        assertTrue(OriginalPhotos.startImageAsVideo(one));
+        assertNull("Save video must not queue a still", MediaJobScheduler.job("photos " + one.getAid()));
+        assertTrue(MediaJobScheduler.job("photo video " + one.getAid()).cancel());
+    }
+
+    @Test public void originalsLeaveTheNativeVideoAndItsSoundAloneWithWatermarkOn() throws Exception {
+        holdWorkers();
+        Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(false);
+        Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(true);
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(false);
+        var post = withSound(post("musical-native", List.of(photo("https://example.com/one"))));
+        assertFalse(OriginalPhotos.startImageAsVideo(post));
+        assertNull(MediaJobScheduler.job("photos " + post.getAid()));
+        assertNull(MediaJobScheduler.job("photo video " + post.getAid()));
+    }
+
+    @Test public void aSongWithNoReadableSourceKeepsTikToksVideoChoice() throws Exception {
+        holdWorkers();
+        Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(false);
+        Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(true);
+        var post = new Object() {
+            public final String aid = "music-no-mirror";
+            public final Object music = new Object();
+            public final Object photoModeImageInfo = new AdvancedDownloadsTest.Info(
+                    List.of(photo("https://example.com/still")));
+        };
+        ownIds.add(post.aid);
+        assertFalse(OriginalPhotos.startImageAsVideo(post));
+        assertNull(MediaJobScheduler.job("photos " + post.aid));
+    }
+
+    @Test public void saveVideoPassesTheWholeTrackToTheEncoderWithOriginalsOn() throws Exception {
+        Settings.DOWNLOAD_PHOTOS_AS_VIDEO.save(false);
+        Settings.DOWNLOAD_ORIGINAL_PHOTOS.save(true);
+        Settings.REMOVE_DOWNLOAD_WATERMARK.save(true);
+        var post = withSound(post("render-photo-sound", List.of(photo("https://example.com/still"))));
+        var rendered = new CountDownLatch(1);
+        List<SlideshowVideo.Sound> inputs = new java.util.concurrent.CopyOnWriteArrayList<>();
+        SlideshowVideo.makerForTests = (name, seconds, sounds, clips) -> {
+            inputs.addAll(sounds);
+            rendered.countDown();
+            throw new java.io.IOException("Stop before publishing");
+        };
+        try {
+            assertTrue(OriginalPhotos.startImageAsVideo(post));
+            assertTrue(rendered.await(5, TimeUnit.SECONDS));
+            assertEquals(1, inputs.size());
+            assertTrue(inputs.get(0).whole);
+            assertEquals(List.of("https://example.com/sound"), inputs.get(0).sources);
+        } finally {
+            SlideshowVideo.makerForTests = null;
+        }
+    }
+
     @Test public void downloadVideoOnAOnePhotoPostQueuesThePhotoVideo() throws Exception {
         holdWorkers();
         var post = post("slideshow-one", List.of(photo("https://example.com/one")));

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Simplified Chinese now uses 推荐 for For You, 关注 for Following and 清屏 for Clear display. The filter for unpersonalized videos also says which videos it hides.
 * When you open replies while signed out, a message tells you if TikTok didn't load any more. Replies already on screen stay there.
 * Keep Watch history and Keep Search history can put the shortcuts back on your profile if TikTok has shown them on this account before.
 * Translators can edit a settings file in Weblate and bring it back as XLIFF. A local test with Russian kept every source key, placeholder and plural form intact.

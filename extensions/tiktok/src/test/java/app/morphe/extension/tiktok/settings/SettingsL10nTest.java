@@ -3053,6 +3053,11 @@ public class SettingsL10nTest {
         assertEquals("信息流界面", L10n.t(simplified, "Feed screen"));
         assertEquals("信息流标签页", L10n.t(simplified, "Feed tabs"));
         assertEquals("你的信息流", L10n.t(simplified, "Your feed"));
+        assertEquals("推荐", L10n.t(simplified, "For You"));
+        assertEquals("关注", L10n.t(simplified, "Following"));
+        assertEquals("清屏", L10n.t(simplified, "Clear display"));
+        assertEquals("在所有直播间提供“清屏”", L10n.t(simplified, "Offer clear screen in every LIVE room"));
+        assertEquals("“推荐”页中的非个性化视频", L10n.t(simplified, "Unpersonalized For You videos"));
         assertEquals("zh-hans", L10n.tableTag(simplified));
         assertEquals("zh-Hans", L10n.shownLocale(simplified).toLanguageTag());
 

@@ -34,6 +34,11 @@
 * Ẩn bộ nhãn dán của TikTok và giữ bộ bạn tạo.
 * Lưu ảnh và video vào thư mục riêng cho từng tác giả.
 * Lưu ảnh và video theo ngày đăng gốc.
+* Ô tìm kiếm trong Hoạt động hiện lại khi bạn quay về từ Người theo dõi mới.
+* Bạn vẫn có thể làm mới Hoạt động nếu không xóa được nội dung tìm kiếm.
+* Khi tắt Cho phép Duet và Ghép nối, mỗi bài đăng trở về cài đặt ban đầu.
+* Sau khi vuốt sang LIVE hoặc ảnh, cử chỉ chỉnh tốc độ không còn ảnh hưởng đến video trước.
+* Múi giờ được kiểm tra trước khi khôi phục cài đặt.
 * TalkBack bắt đầu ở thẻ bạn chọn.
 * Tên thẻ và tùy chọn dọn màn hình bằng tiếng Trung khớp với TikTok.
 * Khách sẽ thấy thông báo nếu không tải được thêm phản hồi.

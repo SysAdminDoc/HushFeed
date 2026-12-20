@@ -34,6 +34,11 @@
 * TikTok stiker dəstlərini gizlət, öz dəstlərini saxla.
 * Foto və videoları hər müəllif üçün ayrıca qovluqlarda saxla.
 * Saxlanmış foto və videolara ilkin paylaşım tarixini ver.
+* Yeni izləyicilərdən qayıdanda Fəaliyyətdə axtarış yenidən görünür.
+* Axtarışı silmək alınmasa da, Fəaliyyəti yeniləyə bilərsiniz.
+* Duet və Birləşdirmə icazəsini söndürəndə hər paylaşımın əvvəlki ayarları bərpa olunur.
+* Canlı yayıma və ya fotoya keçdikdən sonra sürət jestləri əvvəlki videoya təsir etmir.
+* Ayarları bərpa etməzdən əvvəl saat qurşağı yoxlanılır.
 * TalkBack seçdiyiniz bölmədən başlayır.
 * Çin dilindəki bölmə və ekranı təmizləmə adları TikTok ilə eynidir.
 * Daha çox cavab yüklənməsə, qonaqlar bildiriş görür.

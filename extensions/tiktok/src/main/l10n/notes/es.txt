@@ -34,6 +34,11 @@
 * Oculta los paquetes de stickers de TikTok y conserva los tuyos.
 * Guarda fotos y vídeos en carpetas separadas por creador.
 * Guarda fotos y vídeos con su fecha de publicación original.
+* Al volver de Nuevos seguidores, reaparece la búsqueda en Actividad.
+* Puedes actualizar Actividad aunque falle el borrado de la búsqueda.
+* Al desactivar Permitir Dúo y Pegar, cada publicación recupera sus ajustes originales.
+* Al deslizar hasta un LIVE o una foto, los gestos de velocidad ya no afectan al video anterior.
+* Se comprueba la zona horaria antes de restaurar tus ajustes.
 * TalkBack empieza en la pestaña que elegiste.
 * Las pestañas y la opción de despejar la pantalla usan los nombres chinos de TikTok.
 * Si no se cargan más respuestas, verás un aviso aunque no hayas iniciado sesión.

@@ -34,6 +34,11 @@
 * Nascondi i pacchetti di sticker di TikTok e conserva i tuoi.
 * Salva foto e video in cartelle distinte per autore.
 * Salva foto e video con la data di pubblicazione originale.
+* La ricerca in Attività ricompare quando torni da Nuovi follower.
+* Puoi aggiornare Attività anche se non riesci a cancellare la ricerca.
+* Se disattivi Consenti Duetto e Stitch, ogni post torna alle impostazioni originali.
+* Quando scorri fino a una LIVE o una foto, i gesti per la velocità non modificano più il video precedente.
+* Il ripristino verifica il fuso orario prima di modificare le impostazioni.
 * TalkBack parte dalla scheda scelta.
 * Le schede e il comando per liberare lo schermo usano i nomi cinesi di TikTok.
 * Se non hai effettuato l’accesso, un avviso segnala quando non si caricano altre risposte.

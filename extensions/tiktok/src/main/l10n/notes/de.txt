@@ -34,6 +34,11 @@
 * Blende TikToks Stickerpakete aus und behalte deine eigenen.
 * Speichere Fotos und Videos in eigenen Ordnern pro Creator.
 * Übernimm das ursprüngliche Veröffentlichungsdatum für gespeicherte Fotos und Videos.
+* Zurück von „Neue Follower“ ist die Suche in „Aktivität“ wieder da.
+* Du kannst „Aktivität“ auch dann aktualisieren, wenn sich die Suche nicht löschen lässt.
+* Schaltest du „Duett und Stitch erlauben“ aus, gelten wieder die ursprünglichen Einstellungen jedes Beitrags.
+* Nach dem Wischen zu einem LIVE oder Foto ändern Tempogesten das vorige Video nicht mehr.
+* Beim Wiederherstellen wird die Zeitzone geprüft, bevor sich deine Einstellungen ändern.
 * TalkBack beginnt beim gewählten Tab.
 * Chinesische Tabnamen und „Anzeige leeren“ heißen jetzt wie bei TikTok.
 * Gäste sehen einen Hinweis, wenn keine weiteren Antworten laden.

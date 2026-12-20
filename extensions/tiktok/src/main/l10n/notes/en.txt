@@ -34,6 +34,11 @@
 * Hide TikTok sticker sets and keep your own.
 * Save photos and videos in separate folders per creator.
 * Give saved photos and videos their original posting dates.
+* Activity search returns when you switch back from New followers.
+* You can still refresh Activity if clearing a search fails.
+* Turning off Allow Duet and Stitch restores each post’s original settings.
+* Speed gestures leave the last video alone after you swipe to a LIVE or photo.
+* Restore checks the time zone before changing your settings.
 * TalkBack starts on your chosen tab.
 * Chinese tab and Clear display names match TikTok.
 * Guests see a notice if no more replies load.

@@ -34,6 +34,11 @@
 * TikTok çıkartma paketlerini gizle, kendi paketlerini tut.
 * Fotoğraf ve videoları her içerik üreticisi için ayrı klasörlere kaydet.
 * Fotoğraf ve videoları ilk paylaşım tarihleriyle kaydet.
+* Yeni takipçilerden geri döndüğünde Etkinlik araması yeniden görünür.
+* Arama temizlenemese de Etkinlik sayfasını yenileyebilirsin.
+* Düet ve Ekleme iznini kapattığında her gönderinin ilk ayarları geri gelir.
+* Canlı yayına veya fotoğrafa kaydırdıktan sonra hız hareketleri önceki videoyu etkilemez.
+* Ayarların geri yüklenmeden önce saat dilimi kontrol edilir.
 * TalkBack seçtiğin sekmeden başlar.
 * Çince sekme ve ekranı temizleme adları artık TikTok ile aynı.
 * Başka yanıt yüklenmezse misafirlere bilgi verilir.

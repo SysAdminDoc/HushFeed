@@ -34,6 +34,8 @@
 * TikTok stiker dəstlərini gizlət, öz dəstlərini saxla.
 * Foto və videoları hər müəllif üçün ayrıca qovluqlarda saxla.
 * Saxlanmış foto və videolara ilkin paylaşım tarixini ver.
+* Bərpadan sonra saxlanmış stikerin təsviri yenilənir. Sazlama rejimində gələnlər qutusunu və ya paylaşım menyusunu açanda artıq xəta baş vermir.
+* Boz tonlu videolar seçimi tək quraşdırılsa da, oxutma ayarlarında və axtarışda görünür.
 * Yeni izləyicilərdən qayıdanda Fəaliyyətdə axtarış yenidən görünür.
 * Axtarışı silmək alınmasa da, Fəaliyyəti yeniləyə bilərsiniz.
 * Duet və Birləşdirmə icazəsini söndürəndə hər paylaşımın əvvəlki ayarları bərpa olunur.

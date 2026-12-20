@@ -34,6 +34,8 @@
 * Hide TikTok sticker sets and keep your own.
 * Save photos and videos in separate folders per creator.
 * Give saved photos and videos their original posting dates.
+* Restore refreshes the saved sticker summary. Opening Inbox or Share sheet no longer triggers a debug error.
+* Grayscale videos appears in Playback and search even when installed on its own.
 * Activity search returns when you switch back from New followers.
 * You can still refresh Activity if clearing a search fails.
 * Turning off Allow Duet and Stitch restores each post’s original settings.

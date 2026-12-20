@@ -34,6 +34,8 @@
 * Sembunyikan paket stiker TikTok dan pertahankan buatanmu.
 * Simpan foto dan video di folder terpisah untuk tiap kreator.
 * Simpan foto dan video dengan tanggal posting aslinya.
+* Keterangan stiker tersimpan diperbarui setelah pemulihan. Membuka kotak masuk atau menu berbagi tak lagi memicu kesalahan dalam mode debug.
+* Opsi video hitam putih muncul di Pemutaran dan pencarian meski dipasang sendiri.
 * Pencarian di Aktivitas muncul lagi saat kamu kembali dari Pengikut baru.
 * Aktivitas tetap bisa dimuat ulang meski pencarian gagal dihapus.
 * Saat Izinkan Duet dan Stitch dimatikan, tiap postingan kembali ke pengaturan awalnya.

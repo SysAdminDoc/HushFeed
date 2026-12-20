@@ -34,6 +34,8 @@
 * Oculte os pacotes de figurinhas do TikTok e mantenha os seus.
 * Salve fotos e vídeos em pastas separadas por criador.
 * Salve fotos e vídeos com a data de publicação original.
+* A restauração atualiza a descrição da figurinha salva. Abrir a caixa de entrada ou o menu de compartilhamento não gera mais um erro no modo de depuração.
+* Mesmo se instalar só a opção de vídeos em tons de cinza, você a encontra em Reprodução e na busca.
 * A busca em Atividade volta quando você sai de Novos seguidores.
 * Você ainda pode atualizar Atividade se a busca não for limpa.
 * Ao desativar Permitir Dueto e Costura, cada publicação volta às configurações originais.

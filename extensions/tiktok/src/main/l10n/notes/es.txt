@@ -34,6 +34,8 @@
 * Oculta los paquetes de stickers de TikTok y conserva los tuyos.
 * Guarda fotos y vídeos en carpetas separadas por creador.
 * Guarda fotos y vídeos con su fecha de publicación original.
+* Al restaurar se actualiza la descripción de la pegatina guardada. Abrir la bandeja de entrada o el menú para compartir ya no da error en modo de depuración.
+* Aunque solo instales Vídeos en escala de grises, lo encontrarás en Reproducción y en la búsqueda.
 * Al volver de Nuevos seguidores, reaparece la búsqueda en Actividad.
 * Puedes actualizar Actividad aunque falle el borrado de la búsqueda.
 * Al desactivar Permitir Dúo y Pegar, cada publicación recupera sus ajustes originales.

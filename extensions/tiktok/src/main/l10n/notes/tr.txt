@@ -34,6 +34,8 @@
 * TikTok çıkartma paketlerini gizle, kendi paketlerini tut.
 * Fotoğraf ve videoları her içerik üreticisi için ayrı klasörlere kaydet.
 * Fotoğraf ve videoları ilk paylaşım tarihleriyle kaydet.
+* Geri yüklemeden sonra kayıtlı çıkartmanın açıklaması güncellenir. Hata ayıklama modunda gelen kutusunu veya paylaşım menüsünü açmak artık hataya yol açmaz.
+* Gri tonlamalı video seçeneği tek başına kurulduğunda da oynatma ayarlarında ve aramada görünür.
 * Yeni takipçilerden geri döndüğünde Etkinlik araması yeniden görünür.
 * Arama temizlenemese de Etkinlik sayfasını yenileyebilirsin.
 * Düet ve Ekleme iznini kapattığında her gönderinin ilk ayarları geri gelir.

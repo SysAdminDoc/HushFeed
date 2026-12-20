@@ -3861,3 +3861,13 @@ Save chat media,保存聊天媒体
 "Hold a photo, video or voice message to save it. Disappearing messages stay private.",长按照片、视频或语音消息即可保存。限时消息仍会保密.
 Mark notifications as read,将通知标记为已读
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.,打开收件箱时，互动消息和新增粉丝会被标记为已读。聊天的未读消息数保持不变.
+Upload to WebDAV,上传到 WebDAV
+WebDAV folder (HTTPS),WebDAV 文件夹 (HTTPS)
+Password,密码
+Couldn't set up WebDAV. Check the folder and credentials.,无法设置 WebDAV. 请检查文件夹和登录信息.
+Saved locally. WebDAV failed.,已保存到本地。WebDAV 上传失败.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.,将 Hushfeed 新保存到相册的视频上传到 HTTPS 文件夹. 遇到临时错误会重试两次.
+Locked vault,加密保险箱
+Saved to the locked vault,已保存到加密保险箱
+Copy a video to your gallery,复制视频到相册
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.,在此加密 Hushfeed 视频，不保存到相册或 WebDAV. LIVE 录像仍保存在相册中. 卸载前请先导出视频.

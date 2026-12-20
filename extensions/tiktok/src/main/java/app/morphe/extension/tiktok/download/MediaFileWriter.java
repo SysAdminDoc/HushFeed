@@ -50,15 +50,21 @@ final class MediaFileWriter {
         final Uri uri;
         /** The legacy path, retained so a later already-saved choice can open the file. */
         final File file;
+        final boolean inVault;
 
         Saved(String name, Uri uri) {
             this(name, uri, null);
         }
 
         Saved(String name, Uri uri, File file) {
+            this(name, uri, file, false);
+        }
+
+        Saved(String name, Uri uri, File file, boolean inVault) {
             this.name = name;
             this.uri = uri;
             this.file = file;
+            this.inVault = inVault;
         }
     }
 
@@ -67,6 +73,11 @@ final class MediaFileWriter {
     }
 
     static Saved publishForResult(Context context, File source, String name, String mime, String path, boolean video) throws IOException {
+        if (video && "video/mp4".equals(mime) && VideoStore.handlesVideo(context)) {
+            VideoStore store = VideoStore.on(context);
+            return store.save(source, name, (file, title) -> publishForResult(context, file, title, mime, path,
+                    true, MediaBudget.MAX_TRANSFER_BYTES), store::queue);
+        }
         return publishForResult(context, source, name, mime, path, video, MediaBudget.MAX_TRANSFER_BYTES);
     }
 

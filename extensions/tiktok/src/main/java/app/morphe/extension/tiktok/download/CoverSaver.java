@@ -145,7 +145,7 @@ public final class CoverSaver {
      * own banner on screen.
      */
     static void beside(Context context, Object aweme) {
-        if (besideEnabled()) start(context, aweme, false);
+        if (!VideoStore.privateSave(context) && besideEnabled()) start(context, aweme, false);
     }
 
     private static void start(Context context, Object aweme, boolean asked) {

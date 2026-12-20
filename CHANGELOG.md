@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Uploads to WebDAV can back up new video saves. Locked vault keeps them encrypted on this phone instead. Both start off.
 * Settings pages now keep their controls together. Search and the restart button stay in the same place.
 * Mark notifications as read clears Activity and New followers when you open Inbox. Chats keep their unread counts.
 * Turn on Save chat media under Downloads, then hold a photo, video or voice message to save it. Disappearing messages stay out of the menu.

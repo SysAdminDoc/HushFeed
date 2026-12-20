@@ -676,6 +676,7 @@ Conversations,Conversations
 Copied to the clipboard,Copied to the clipboard
 Copy,Copy
 Copy a quick report or save the full report as a file.,Copy a quick report or save the full report as a file.
+Copy a video to your gallery,Copy a video to your gallery
 Copy all,Copy all
 Copy bio and IDs,Copy bio and IDs
 Copy build details,Copy build details
@@ -758,6 +759,7 @@ Couldn't save this one. Try again.,Couldn't save this one. Try again.
 Couldn't save this override. Try again.,Couldn't save this override. Try again.
 "Couldn't save. Try again, or choose Automatic.","Couldn't save. Try again, or choose Automatic."
 Couldn't send the feedback. Try again in a moment.,Couldn't send the feedback. Try again in a moment.
+Couldn't set up WebDAV. Check the folder and credentials.,Couldn't set up WebDAV. Check the folder and credentials.
 Couldn't set up a new device identity. Try again.,Couldn't set up a new device identity. Try again.
 Couldn't start saving. Try again in a moment.,Couldn't start saving. Try again in a moment.
 Couldn't start the Lab change. Try again.,Couldn't start the Lab change. Try again.
@@ -934,6 +936,7 @@ Empty,Empty
 "Empty the menu that opens when you press and hold TikTok's icon on the home screen. Turning this off asks TikTok to build them again. Tapping the icon still opens the app, and a shortcut you pinned yourself stays where you put it.","Empty the menu that opens when you press and hold TikTok's icon on the home screen. Turning this off asks TikTok to build them again. Tapping the icon still opens the app, and a shortcut you pinned yourself stays where you put it."
 Enable,Enable
 Enabled,Enabled
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.,Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.
 End,End
 English,English
 Enter a JSON object or array,Enter a JSON object or array
@@ -1772,6 +1775,7 @@ Lock today's budget,Lock today's budget
 Locked,Locked
 Locked all week,Locked all week
 "Locked now, until %1$s","Locked now, until %1$s"
+Locked vault,Locked vault
 Log diagnostics,Log diagnostics
 Log diagnostics for 15 minutes,Log diagnostics for 15 minutes
 Log out,Log out
@@ -2161,6 +2165,7 @@ Page reset to defaults,Page reset to defaults
 Pages under the bar,Pages under the bar
 Paid partnerships,Paid partnerships
 Pass TikTok's install checks,Pass TikTok's install checks
+Password,Password
 Pause,Pause
 Pause Hushfeed,Pause Hushfeed
 "Pause Hushfeed's switches after TikTok restarts. Your settings stay saved. Changes made when you patched, like the app's name or icon, stay.","Pause Hushfeed's switches after TikTok restarts. Your settings stay saved. Changes made when you patched, like the app's name or icon, stay."
@@ -2616,6 +2621,7 @@ Saved 1 seen video to the file,Saved 1 seen video to the file
 Saved collections,Saved collections
 Saved collections on the app icon,Saved collections on the app icon
 Saved in %1$s with %2$s of %3$s subtitles,Saved in %1$s with %2$s of %3$s subtitles
+Saved locally. WebDAV failed.,Saved locally. WebDAV failed.
 Saved one account to %2$s,Saved one account to %2$s
 Saved one original photo,Saved one original photo
 Saved one sticker,Saved one sticker
@@ -2625,6 +2631,7 @@ Saved sticker,Saved sticker
 Saved the photos as a video in %1$s,Saved the photos as a video in %1$s
 Saved the profile to %1$s,Saved the profile to %1$s
 "Saved to %1$s, but without sound","Saved to %1$s, but without sound"
+Saved to the locked vault,Saved to the locked vault
 Saved videos forgotten. The files are still there.,Saved videos forgotten. The files are still there.
 Saved videos put back,Saved videos put back
 "Saved videos show the @username and the first line of the caption in the bottom left corner. The phone encodes the whole video again to do it, so saving takes longer. Applies to saves made by Hushfeed.","Saved videos show the @username and the first line of the caption in the bottom left corner. The phone encodes the whole video again to do it, so saving takes longer. Applies to saves made by Hushfeed."
@@ -3617,6 +3624,8 @@ Up to %1$s,Up to %1$s
 Upcoming LIVE events,Upcoming LIVE events
 Update,Update
 Update now,Update now
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.,Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.
+Upload to WebDAV,Upload to WebDAV
 "Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption.","Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption."
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the author's name and the post date next to it, and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the author's name and the post date next to it, and keeps Android's font scaling."
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling."
@@ -3724,6 +3733,7 @@ Watch LIVEs unseen,Watch LIVEs unseen
 Watch history,Watch history
 Watch history cleared,Watch history cleared
 Watch history was imported for the account that chose the file. Switch back to see it.,Watch history was imported for the account that chose the file. Switch back to see it.
+WebDAV folder (HTTPS),WebDAV folder (HTTPS)
 "WebP, exactly as TikTok sent it","WebP, exactly as TikTok sent it"
 What TikTok gets,What TikTok gets
 What gets sent each day.,What gets sent each day.

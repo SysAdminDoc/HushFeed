@@ -4438,3 +4438,13 @@ Save chat media	Söhbət mediasını saxla
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	Foto, video və ya səsli mesajı saxlamaq üçün üzərinə basıb saxlayın. Yoxa çıxan mesajlar məxfi qalır.
 Mark notifications as read	Bildirişləri oxunmuş kimi işarələ
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	Gələnləri açdıqda Fəaliyyət və Yeni izləyicilər oxunmuş kimi işarələnir. Söhbətlərdə oxunmamış mesajların sayı dəyişmir.
+Upload to WebDAV	WebDAV-a yüklə
+WebDAV folder (HTTPS)	WebDAV qovluğu (HTTPS)
+Password	Parol
+Couldn't set up WebDAV. Check the folder and credentials.	WebDAV qurulmadı. Qovluğu və giriş məlumatlarını yoxla.
+Saved locally. WebDAV failed.	Saxlanıldı. WebDAV xətası.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.	Hushfeed-in qalereyaya saxladığı yeni videoları HTTPS qovluğuna yüklə. Müvəqqəti xətada daha iki cəhd edilir.
+Locked vault	Kilidli seyf
+Saved to the locked vault	Kilidli seyfə saxlanıldı
+Copy a video to your gallery	Videonu qalereyaya köçür
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	Hushfeed videolarını qalereya və ya WebDAV əvəzinə burada şifrələ. LIVE yazıları qalereyada qalır. Tətbiqi silməzdən əvvəl videoları ixrac et.

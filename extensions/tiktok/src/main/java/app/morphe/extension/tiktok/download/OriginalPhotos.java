@@ -58,6 +58,10 @@ public final class OriginalPhotos {
         // or the choice says Save again, so Open doesn't leave a second cover behind.
         if (!VideoDownloads.savesTheCover()) CoverSaver.beside(context, aweme);
         if (VideoDownloads.start(aweme, context)) return true;
+        if (VideoStore.privateSave(context) && Reflect.property(aweme, "getPhotoModeImageInfo", "photoModeImageInfo") == null) {
+            Utils.showToastShort(L10n.t("Couldn't save this one. Try again."));
+            return true;
+        }
         // Nothing here is handling the video, so the sound has to fetch its own bytes. When
         // the quality download above took it, it saved the sound from what it already had.
         AudioDownloads.start(aweme, context);

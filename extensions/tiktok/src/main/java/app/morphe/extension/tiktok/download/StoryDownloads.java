@@ -422,7 +422,7 @@ public final class StoryDownloads {
             // The sound's word goes on the story's banner. Its own banner went up first and the
             // story's, a tick later, took it down before anyone saw it (refutation review of
             // 3d5395f2), and its toast came up over the story's banner or went down with it (#299).
-            String sound = audioName == null ? null : saveSound(app, audioName, temp, path);
+            String sound = saved.inVault || audioName == null ? null : saveSound(app, audioName, temp, path);
             String said = stamped
                     ? L10n.f("Only a watermarked copy existed. Saved to %1$s", path)
                     : L10n.f("Story saved to %1$s", path);

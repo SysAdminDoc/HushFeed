@@ -4441,3 +4441,13 @@ Save chat media	Medien aus Chats speichern
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	Halte ein Foto, Video oder eine Sprachnachricht gedrückt, um sie zu speichern. Selbstlöschende Nachrichten bleiben privat.
 Mark notifications as read	Benachrichtigungen als gelesen markieren
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	Beim Öffnen des Posteingangs werden Aktivitäten und neue Follower als gelesen markiert. Die Anzahl ungelesener Chatnachrichten bleibt gleich.
+Upload to WebDAV	Auf WebDAV hochladen
+WebDAV folder (HTTPS)	WebDAV-Ordner (HTTPS)
+Password	Passwort
+Couldn't set up WebDAV. Check the folder and credentials.	WebDAV ließ sich nicht einrichten. Prüfe den Ordner und die Anmeldedaten.
+Saved locally. WebDAV failed.	Lokal gespeichert. WebDAV-Fehler.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.	Lade neue Videos, die Hushfeed in der Galerie speichert, in einen HTTPS-Ordner hoch. Bei vorübergehenden Fehlern folgen zwei weitere Versuche.
+Locked vault	Gesperrter Tresor
+Saved to the locked vault	Im gesperrten Tresor gespeichert
+Copy a video to your gallery	Ein Video in deine Galerie kopieren
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	Verschlüssele Hushfeed-Videos hier statt sie in der Galerie oder auf WebDAV zu speichern. LIVE-Aufnahmen bleiben in der Galerie. Exportiere deine Videos vor der Deinstallation.

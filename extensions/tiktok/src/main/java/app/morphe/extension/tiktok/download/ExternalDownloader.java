@@ -44,6 +44,7 @@ public final class ExternalDownloader {
      * they all save here (#570).
      */
     public static boolean handOff(Object aweme, Context context) {
+        if (VideoStore.privateSave(context)) return false;
         if (keptForHold()) return false;
         return send(aweme, context);
     }
@@ -53,6 +54,7 @@ public final class ExternalDownloader {
      * it: Same as Download and the other app do, Hushfeed keeps the save here.
      */
     public static boolean handOffHold(Object aweme, Context context) {
+        if (VideoStore.privateSave(context)) return false;
         if (HOLD_HERE.equals(holdChoice())) return false;
         return send(aweme, context);
     }

@@ -4725,3 +4725,13 @@ Save chat media	حفظ وسائط الدردشة
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	اضغط مطولاً على صورة أو فيديو أو رسالة صوتية لحفظها. تبقى الرسائل المؤقتة خاصة.
 Mark notifications as read	تمييز الإشعارات كمقروءة
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	عند فتح صندوق الوارد يتم تمييز النشاط والمتابعين الجدد كمقروءين. لا يتغير عدد الرسائل غير المقروءة في الدردشات.
+Upload to WebDAV	الرفع إلى WebDAV
+WebDAV folder (HTTPS)	مجلد WebDAV (HTTPS)
+Password	كلمة المرور
+Couldn't set up WebDAV. Check the folder and credentials.	تعذر إعداد WebDAV. تحقق من المجلد وبيانات الدخول.
+Saved locally. WebDAV failed.	حُفظ محليًا. تعذر الرفع إلى WebDAV.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.	ارفع مقاطع الفيديو الجديدة التي يحفظها Hushfeed في المعرض إلى مجلد HTTPS. تُعاد المحاولة مرتين عند الفشل المؤقت.
+Locked vault	الخزنة المقفلة
+Saved to the locked vault	تم الحفظ في الخزنة المقفلة
+Copy a video to your gallery	نسخ فيديو إلى المعرض
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	شفّر فيديوهات Hushfeed هنا بدلاً من حفظها في المعرض أو WebDAV. تبقى تسجيلات LIVE في المعرض. صدّر الفيديوهات قبل إلغاء التثبيت.

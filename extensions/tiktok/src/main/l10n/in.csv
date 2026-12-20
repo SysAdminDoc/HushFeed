@@ -3863,3 +3863,13 @@ Save chat media,Simpan media obrolan
 "Hold a photo, video or voice message to save it. Disappearing messages stay private.","Tekan lama foto, video, atau pesan suara untuk menyimpannya. Pesan sementara tetap pribadi."
 Mark notifications as read,Tandai notifikasi sudah dibaca
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.,"Saat kotak masuk dibuka, Aktivitas dan Pengikut baru ditandai sudah dibaca. Jumlah pesan obrolan yang belum dibaca tetap sama."
+Upload to WebDAV,Unggah ke WebDAV
+WebDAV folder (HTTPS),Folder WebDAV (HTTPS)
+Password,Kata sandi
+Couldn't set up WebDAV. Check the folder and credentials.,WebDAV gagal disiapkan. Periksa folder dan data login.
+Saved locally. WebDAV failed.,Tersimpan. WebDAV gagal.
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.,Unggah video baru yang disimpan Hushfeed di galeri ke folder HTTPS. Kegagalan sementara akan dicoba lagi dua kali.
+Locked vault,Brankas terkunci
+Saved to the locked vault,Disimpan di brankas terkunci
+Copy a video to your gallery,Salin video ke galeri
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.,Enkripsi video Hushfeed di sini alih-alih menyimpannya di galeri atau WebDAV. Rekaman LIVE tetap di galeri. Ekspor sebelum menghapus aplikasi.

@@ -4441,3 +4441,13 @@ Save chat media	บันทึกสื่อในแชท
 Hold a photo, video or voice message to save it. Disappearing messages stay private.	กดรูป วิดีโอ หรือข้อความเสียงค้างไว้เพื่อบันทึก ข้อความที่หายไปเองจะยังคงเป็นส่วนตัว
 Mark notifications as read	ทำเครื่องหมายการแจ้งเตือนว่าอ่านแล้ว
 Opening the Inbox marks Activity and New followers as read. Chats keep their unread counts.	เมื่อเปิดกล่องข้อความ ระบบจะทำเครื่องหมายกิจกรรมและผู้ติดตามใหม่ว่าอ่านแล้ว จำนวนข้อความที่ยังไม่ได้อ่านในแชทจะไม่เปลี่ยน
+Upload to WebDAV	อัปโหลดไปยัง WebDAV
+WebDAV folder (HTTPS)	โฟลเดอร์ WebDAV (HTTPS)
+Password	รหัสผ่าน
+Couldn't set up WebDAV. Check the folder and credentials.	ตั้งค่า WebDAV ไม่สำเร็จ. ตรวจสอบโฟลเดอร์และข้อมูลเข้าสู่ระบบ
+Saved locally. WebDAV failed.	บันทึกแล้ว WebDAV ล้มเหลว
+Upload new gallery videos saved by Hushfeed to an HTTPS folder. Temporary failures get two retries.	อัปโหลดวิดีโอใหม่ที่ Hushfeed บันทึกในแกลเลอรีไปยังโฟลเดอร์ HTTPS. หากเกิดข้อผิดพลาดชั่วคราวจะลองอีกสองครั้ง
+Locked vault	ตู้นิรภัยที่ล็อกไว้
+Saved to the locked vault	บันทึกในตู้นิรภัยที่ล็อกไว้แล้ว
+Copy a video to your gallery	คัดลอกวิดีโอไปยังแกลเลอรี
+Encrypt Hushfeed videos here instead of saving to the gallery or WebDAV. LIVE recordings stay in the gallery. Export before uninstalling.	เข้ารหัสวิดีโอ Hushfeed ที่นี่แทนการบันทึกลงแกลเลอรีหรือ WebDAV. วิดีโอบันทึก LIVE ยังคงอยู่ในแกลเลอรี. ส่งออกก่อนถอนการติดตั้ง

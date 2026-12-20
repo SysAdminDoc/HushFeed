@@ -36,6 +36,7 @@ import app.morphe.extension.tiktok.download.GridPicker;
 import app.morphe.extension.tiktok.download.SaveQueue;
 import app.morphe.extension.tiktok.download.SavedVideoArchive;
 import app.morphe.extension.tiktok.download.SoundFormat;
+import app.morphe.extension.tiktok.download.VideoStoragePreference;
 
 /**
  * The saves under way and how many run at once, where files go and what goes in them, then
@@ -184,6 +185,8 @@ public class DownloadsPreferenceCategory extends ConditionalPreferenceCategory {
         }
         if (SettingsStatus.advancedDownloadsEnabled) {
             addPreference(new SectionHeadingPreference(context, "Video"));
+            addPreference(new VideoStoragePreference(context, false));
+            addPreference(new VideoStoragePreference(context, true));
             addPreference(saveButtonPointer(context));
             addPreference(new TogglePreference(context, "Separate download buttons",
                     "Replace Download in Share with two choices for this video. Your usual watermark setting stays the same.",

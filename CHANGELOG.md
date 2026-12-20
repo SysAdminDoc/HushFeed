@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Swiping up to a LIVE or a photo post no longer lets a speed gesture change the previous video.
 * Restore checks the time zone before changing any settings. The Time zone row now tells you when to restart.
 * TalkBack starts on the tab you chose when TikTok opens, so Inbox comes before Add people.
 * Simplified Chinese now uses 推荐 for For You, 关注 for Following and 清屏 for Clear display. The filter for unpersonalized videos also says which videos it hides.

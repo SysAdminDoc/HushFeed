@@ -14,6 +14,7 @@ import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.feed.SeeThroughBottomBar;
+import app.morphe.extension.tiktok.interaction.GestureActions;
 import app.morphe.extension.tiktok.settings.Settings;
 import com.ss.android.ugc.aweme.feed.model.Aweme;
 import java.lang.ref.WeakReference;
@@ -232,7 +233,8 @@ public final class PlaybackSpeedPatch {
         if (controller == null) return null;
         try {
             Aweme aweme = awemeOf(controller);
-            if (aweme == null || !target.aid.equals(aweme.getAid())) return null;
+            if (aweme == null || !target.aid.equals(aweme.getAid())
+                    || !GestureActions.canChangeSpeed(aweme, target.aid)) return null;
             return new Live(controller, aweme);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not read the video on screen for a live speed change", ex);

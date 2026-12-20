@@ -907,6 +907,43 @@ public final class GestureActions {
         return playingId != null && playingId.equals(screen.control.videoId) ? playing : null;
     }
 
+    /** A controller may still report progress for the previous cell after a swipe. */
+    public static boolean canChangeSpeed(Object playing, String id) {
+        if (photoOrLive(playing)) return false;
+        // The speed patch can run without the hook that registers comment buttons.
+        if (COMMENTS.isEmpty()) return !livePreviewInFront();
+        OnScreen screen = onScreen(id);
+        if (!screen.feedInFront) return true;
+        if (!screen.registeredInFront) return !livePreviewInFront();
+        return screen.control != null && id.equals(screen.control.videoId)
+                && !photoOrLive(screen.control.aweme.get());
+    }
+
+    private static boolean photoOrLive(Object item) {
+        if (item == null) return false;
+        if (isPhotoPost(item)) return true;
+        Object type = Reflect.property(item, "getAwemeType", "awemeType");
+        if (!(type instanceof Number)) return false;
+        int kind = ((Number) type).intValue();
+        return kind == 101 || kind == 150; // LIVE or slideshow with audio.
+    }
+
+    private static final String[] LIVE_PREVIEW_LABELS = {"tv_live_nickname", "tv_live_tips"};
+
+    private static boolean livePreviewInFront() {
+        Object page = FeedVisibility.playbackPage(Utils.getVisibleActivity());
+        if (!(page instanceof ViewGroup) || !FEED_PAGER.equals(page.getClass().getName())) return false;
+        ViewGroup pager = (ViewGroup) page;
+        Rect visible = new Rect();
+        for (int i = 0; i < pager.getChildCount(); i++) {
+            View cell = pager.getChildAt(i);
+            if (onScreenShare(cell, visible) >= 0.5f && laidOut(cell, LIVE_PREVIEW_LABELS) != null) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /** What the screen says about the video a gesture was made on. */
     private static final class OnScreen {
         /** The comment button of the cell showing most, its assem and its binding; or nulls. */

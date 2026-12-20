@@ -348,6 +348,7 @@ public final class VideoOverlayHider {
         reapplyScale();
         reapplyFade();
         refill();
+        reapplyLifts();
         return settleCaptions();
     };
     /** The row under each rail button holding its count, without the button itself. */
@@ -1147,7 +1148,8 @@ public final class VideoOverlayHider {
         }
         View watched = rescaleRoot.get();
         if (touchScale != 1f || !FADED_TO.isEmpty() || !FADED_HERE.isEmpty()
-                || !CAPTION_LABELS.isEmpty()
+                || !CAPTION_LABELS.isEmpty() || !WIDGETS_LIFTED.isEmpty()
+                || !SEEK_BARS_LIFTED.isEmpty() || !LIVE_CAPTIONS_LIFTED.isEmpty()
                 || ClearDisplayShownControls.anyKept() || SeeThroughStatusBar.anyFilled()) {
             if (watched != root && root != null) {
                 if (watched != null && watched.getViewTreeObserver().isAlive()) {
@@ -1161,6 +1163,25 @@ public final class VideoOverlayHider {
                 watched.getViewTreeObserver().removeOnPreDrawListener(RESCALE);
             }
             rescaleRoot = new WeakReference<>(null);
+        }
+    }
+
+    private static void reapplyLifts() {
+        reapplyLift(WIDGETS_LIFTED);
+        reapplyLift(SEEK_BARS_LIFTED);
+        reapplyLift(LIVE_CAPTIONS_LIFTED);
+    }
+
+    // A recycled layer can return to its unshifted position after layout while the pager
+    // still fills the strip. Keep the caption aligned with the line through that frame
+    // (#720). Never fight a nonzero offset from TikTok's own animations.
+    private static void reapplyLift(Map<View, Float> lifted) {
+        if (lifted.isEmpty()) return;
+        for (Map.Entry<View, Float> entry : lifted.entrySet()) {
+            View view = entry.getKey();
+            if (view != null && view.isAttachedToWindow() && view.getTranslationY() == 0f) {
+                view.setTranslationY(entry.getValue());
+            }
         }
     }
 
@@ -2793,11 +2814,12 @@ public final class VideoOverlayHider {
     private static boolean offsetOwned(Map<View, Float> owned, View view, float offset) {
         Float wrote = owned.get(view);
         float ours = wrote == null ? 0f : wrote;
-        if (view.getTranslationY() != ours) {
+        float current = view.getTranslationY();
+        if (current != ours && current != 0f) {
             owned.remove(view);
             return false;
         }
-        boolean writes = ours != offset;
+        boolean writes = current != offset;
         if (writes) view.setTranslationY(offset);
         if (offset == 0f) {
             owned.remove(view);

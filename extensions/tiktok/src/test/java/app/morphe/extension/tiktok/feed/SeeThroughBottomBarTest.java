@@ -2013,6 +2013,25 @@ public class SeeThroughBottomBarTest {
                     seekBar.getTranslationY(), 0f);
             assertEquals("the caption came closer to the progress line", 2043f + seekBar.getTranslationY(),
                     anchor.getBottom() + layer.getTranslationY(), 0f);
+            // A recycled cell can reset its transforms after layout, just before it draws.
+            float settled = layer.getTranslationY();
+            float lineLift = seekBar.getTranslationY();
+            layer.setTranslationY(0f);
+            seekBar.setTranslationY(0f);
+            activity.findViewById(android.R.id.content).getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("the caption hit the floating bar for a frame", settled, layer.getTranslationY(), 0f);
+            assertEquals(lineLift, seekBar.getTranslationY(), 0f);
+
+            // The reset can also arrive just before a layout. A zero is not a native offset.
+            layer.setTranslationY(0f);
+            seekBar.setTranslationY(0f);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(settled, layer.getTranslationY(), 0f);
+            assertEquals(lineLift, seekBar.getTranslationY(), 0f);
+            layer.setTranslationY(15f);
+            activity.findViewById(android.R.id.content).getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals("leave a native animation alone", 15f, layer.getTranslationY(), 0f);
+            layer.setTranslationY(settled);
             assertEquals("the strip over the video was painted", 0,
                     ((SeeThroughBottomBar.FloatingBackground) bar.getBackground()).strip());
             // Home's Community grid: the feed's cells sit beside the page in front, which stops at

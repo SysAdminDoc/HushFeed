@@ -3997,3 +3997,7 @@ Restore profile views,恢复主页访客记录
 Show past visits that TikTok still has for this account.,显示 TikTok 仍为此账号保留的访客记录.
 Reopen Profile views to see the change,重新打开主页访客记录即可查看更改
 Sign in to change profile views,请登录后再更改主页访客记录
+Hide the progress bar,隐藏进度条
+"Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.",隐藏视频上的进度线，清屏时也会隐藏。你仍可拖动来快进或快退。此设置优先于“保留进度条”.
+Hide the status bar in Clear display,清屏时隐藏状态栏
+Hide the clock and status icons until you leave Clear display.,隐藏时钟和状态图标，直到退出清屏.

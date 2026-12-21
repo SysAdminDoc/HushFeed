@@ -4574,3 +4574,7 @@ Restore profile views	Profil baxışlarını bərpa et
 Show past visits that TikTok still has for this account.	TikTok-un bu hesab üçün hələ də saxladığı əvvəlki ziyarətləri göstərin.
 Reopen Profile views to see the change	Dəyişikliyi görmək üçün Profil baxışlarını yenidən açın
 Sign in to change profile views	Profil baxışlarını dəyişmək üçün hesabınıza daxil olun
+Hide the progress bar	Gedişat zolağını gizlədin
+Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Videolardakı xətti hətta Təmiz ekranda da gizlədin. Videonun istədiyiniz yerinə keçmək üçün yenə də barmağınızı sürüşdürə bilərsiniz. Bu seçim “Gedişat zolağını saxlayın” seçimindən üstündür.
+Hide the status bar in Clear display	Təmiz ekranda status panelini gizlədin
+Hide the clock and status icons until you leave Clear display.	Təmiz ekrandan çıxana qədər saatı və status ikonlarını gizlədin.

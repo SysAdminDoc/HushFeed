@@ -1379,6 +1379,7 @@ Hide the bubble above Inbox and keep the count on the tab.,Hide the bubble above
 Hide the button for posting a video on hashtag pages.,Hide the button for posting a video on hashtag pages.
 Hide the camera button,Hide the camera button
 Hide the caption,Hide the caption
+Hide the clock and status icons until you leave Clear display.,Hide the clock and status icons until you leave Clear display.
 Hide the close button in comments,Hide the close button in comments
 Hide the comment bar,Hide the comment bar
 Hide the comment bar on opened videos,Hide the comment bar on opened videos
@@ -1398,6 +1399,7 @@ Hide the group chat prompt,Hide the group chat prompt
 Hide the heart and the number beside it on each comment and reply. The thumbs down stays.,Hide the heart and the number beside it on each comment and reply. The thumbs down stays.
 Hide the heart on comments,Hide the heart on comments
 Hide the launcher shortcuts,Hide the launcher shortcuts
+"Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.","Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar."
 Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.,Hide the magnifying glass at the top of Inbox. Search on the feed and in comments is unchanged.
 Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.,Hide the magnifying glass at the top right of the feed and the one over the video while comments are open. Search in Inbox and suggestions above comments stay unchanged.
 "Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game.","Hide the mini games you can play right in the For You feed, and videos that link to a TikTok Minis game."
@@ -1415,6 +1417,7 @@ Hide the playlist bar along the bottom of videos that belong to a series.,Hide t
 Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.,Hide the plus button under the creator's picture in the right column. Ticking Avatar and follow button above hides the picture with it.
 "Hide the points banner under the search box and the coin counter floating over search results, which TikTok shows in some regions. Searching works as before.","Hide the points banner under the search box and the coin counter floating over search results, which TikTok shows in some regions. Searching works as before."
 Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.,Hide the profile views button at the top of your profile. Your profile view history setting doesn't change.
+Hide the progress bar,Hide the progress bar
 Hide the purple rewards button beside Add friends on your profile.,Hide the purple rewards button beside Add friends on your profile.
 "Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it.","Hide the question cards TikTok slides over a video near its end, and the buttons that ask if you're interested in it."
 Hide the question cards TikTok sometimes puts in a comment list to ask what you think.,Hide the question cards TikTok sometimes puts in a comment list to ask what you think.
@@ -1439,6 +1442,7 @@ Hide the shortcuts above the message box,Hide the shortcuts above the message bo
 Hide the side menu button,Hide the side menu button
 Hide the small tag next to the creator's name that says you may know them. The video stays.,Hide the small tag next to the creator's name that says you may know them. The video stays.
 Hide the status bar,Hide the status bar
+Hide the status bar in Clear display,Hide the status bar in Clear display
 Hide the status bar in LIVE rooms,Hide the status bar in LIVE rooms
 Hide the story count on Following,Hide the story count on Following
 Hide the streak button in a chat and the reminder message that goes with it.,Hide the streak button in a chat and the reminder message that goes with it.

@@ -4574,3 +4574,7 @@ Restore profile views	Profil görüntüleme geçmişini geri yükle
 Show past visits that TikTok still has for this account.	TikTok'un bu hesap için hâlâ sakladığı önceki ziyaretleri göster.
 Reopen Profile views to see the change	Değişikliği görmek için Profil görüntülemeleri bölümünü yeniden aç
 Sign in to change profile views	Profil görüntüleme geçmişini değiştirmek için giriş yap
+Hide the progress bar	İlerleme çubuğunu gizle
+Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Videolardaki çizgiyi Temiz ekranda bile gizler. Parmağını sürükleyerek videoyu hâlâ ileri veya geri sarabilirsin. Bu ayar “İlerleme çubuğunu koru” ayarından önceliklidir.
+Hide the status bar in Clear display	Temiz ekranda durum çubuğunu gizle
+Hide the clock and status icons until you leave Clear display.	Temiz ekrandan çıkana kadar saati ve durum simgelerini gizler.

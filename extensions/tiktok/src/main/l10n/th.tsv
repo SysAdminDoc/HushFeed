@@ -4577,3 +4577,7 @@ Restore profile views	กู้คืนประวัติการเข้�
 Show past visits that TikTok still has for this account.	แสดงการเข้าชมที่ผ่านมาที่ TikTok ยังเก็บไว้สำหรับบัญชีนี้
 Reopen Profile views to see the change	เปิดการเข้าชมโปรไฟล์อีกครั้งเพื่อดูการเปลี่ยนแปลง
 Sign in to change profile views	เข้าสู่ระบบเพื่อเปลี่ยนประวัติการเข้าชมโปรไฟล์
+Hide the progress bar	ซ่อนแถบความคืบหน้า
+Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	ซ่อนเส้นบนวิดีโอแม้จะเปิดโหมดล้างหน้าจอ คุณยังลากเพื่อเลื่อนไปยังช่วงที่ต้องการได้ การตั้งค่านี้มีผลเหนือกว่า “เก็บแถบความคืบหน้าไว้”
+Hide the status bar in Clear display	ซ่อนแถบสถานะในโหมดล้างหน้าจอ
+Hide the clock and status icons until you leave Clear display.	ซ่อนนาฬิกาและไอคอนสถานะจนกว่าคุณจะออกจากโหมดล้างหน้าจอ

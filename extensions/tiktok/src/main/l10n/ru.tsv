@@ -4787,3 +4787,7 @@ Restore profile views	Восстановить историю просмотро
 Show past visits that TikTok still has for this account.	Показать прошлые посещения, которые TikTok ещё хранит для этого аккаунта.
 Reopen Profile views to see the change	Откройте «Просмотры профиля» ещё раз, чтобы увидеть изменения
 Sign in to change profile views	Войдите в аккаунт, чтобы изменить историю просмотров профиля
+Hide the progress bar	Скрывать полосу прогресса
+Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.	Скрывает линию на видео даже в режиме «Чистый вид». Перематывать видео по-прежнему можно движением пальца. Эта настройка имеет приоритет над настройкой «Оставить полосу прогресса».
+Hide the status bar in Clear display	Скрывать строку состояния в режиме чистого вида
+Hide the clock and status icons until you leave Clear display.	Скрывает часы и значки состояния, пока вы не выйдете из режима «Чистый вид».

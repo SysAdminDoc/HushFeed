@@ -1105,6 +1105,12 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     "Hide the Clear display controls leaves the progress bar in sight, so you can still see and drag it.",
                     Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR
             ));
+            addPreference(new TogglePreference(context, "Hide the progress bar",
+                    "Hide the line on videos, even in Clear display. You can still drag to seek. This overrides Keep the progress bar.",
+                    Settings.HIDE_VIDEO_PROGRESS_BAR));
+            addPreference(new TogglePreference(context, "Hide the status bar in Clear display",
+                    "Hide the clock and status icons until you leave Clear display.",
+                    Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY));
         }
         // #232: below the controls row, which stays right under the automatic switch for #84.
         // TikTok Lite (#630) gets this row alone: its clear mode ends at each swipe otherwise.

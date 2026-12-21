@@ -3569,6 +3569,105 @@ public class VideoOverlayHiderTest {
      * moment TikTok takes the bar down, under Pause, or with the switch off.
      */
     @Test
+    public void hideVideoProgressDoesNotNeedTheExitButtonAndKeepsTheDragTarget() {
+        boolean enabled = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        VideoOverlayHider.resolveForTests("video_seek_bar", 0x7f0a0ec1);
+        VideoOverlayHider.resolveForTests("48.3.2:ow1", 0x7f0a0ec2);
+        VideoOverlayHider.resolveForTests("48.3.2:fyu", 0x7f0a0ec3);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout root = new FrameLayout(activity);
+            View seek = new View(activity);
+            seek.setId(0x7f0a0ec1);
+            seek.setClickable(true);
+            root.addView(seek);
+            FrameLayout loading = new FrameLayout(activity);
+            View line = new View(activity);
+            line.setId(0x7f0a0ec2);
+            loading.addView(line);
+            root.addView(loading);
+            activity.setContentView(root);
+
+            Settings.HIDE_VIDEO_PROGRESS_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0f, seek.getAlpha(), 0f);
+            assertTrue(seek.isShown() && seek.isClickable());
+            assertEquals(0f, loading.getAlpha(), 0f);
+            seek.setAlpha(.7f);
+            root.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals(0f, seek.getAlpha(), 0f);
+
+            View exit = new View(activity);
+            exit.setId(0x7f0a0ec3);
+            root.addView(exit);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.VISIBLE, exit.getVisibility());
+            Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(true);
+            Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0f, seek.getAlpha(), 0f);
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(.7f, seek.getAlpha(), 0f);
+            assertEquals(1f, loading.getAlpha(), 0f);
+            PausedProcess.set(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0f, seek.getAlpha(), 0f);
+            Settings.HIDE_VIDEO_PROGRESS_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(.7f, seek.getAlpha(), 0f);
+        } finally {
+            PausedProcess.set(false);
+            Settings.HIDE_CLEAR_DISPLAY_CONTROLS.save(false);
+            Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.save(false);
+            Settings.HIDE_VIDEO_PROGRESS_BAR.save(false);
+            SettingsStatus.videoOverlaysEnabled = enabled;
+        }
+    }
+
+    @Test
+    public void statusBarOnlyFollowsTheLiveClearDisplayAndRetainsTheGlobalChoice() {
+        boolean enabled = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        int full = View.SYSTEM_UI_FLAG_FULLSCREEN;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            View decor = activity.getWindow().getDecorView();
+            Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0, decor.getSystemUiVisibility() & full);
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(true, 0));
+            Settings.CLEAR_DISPLAY.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertNotEquals(0, decor.getSystemUiVisibility() & full);
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0, decor.getSystemUiVisibility() & full);
+            PausedProcess.set(false);
+            VideoOverlayHider.applyTo(activity);
+            assertNotEquals(0, decor.getSystemUiVisibility() & full);
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(false, 2));
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0, decor.getSystemUiVisibility() & full);
+            Settings.HIDE_STATUS_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertNotEquals(0, decor.getSystemUiVisibility() & full);
+        } finally {
+            PausedProcess.set(false);
+            Settings.HIDE_STATUS_BAR.save(false);
+            Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.save(false);
+            app.morphe.extension.tiktok.cleardisplay.RememberClearDisplayPatch
+                    .rememberClearDisplayEvent(new ClearEvent(false, 2));
+            SettingsStatus.videoOverlaysEnabled = enabled;
+        }
+    }
+
+    @Test
     public void theClearDisplayControlsGoOnlyWhileTikTokShowsThem() {
         int exitId = 0x7f0a0c01;
         int playbackId = 0x7f0a0c02;

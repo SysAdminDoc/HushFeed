@@ -2556,12 +2556,10 @@ How tall the main feed's floating pill is inside the bar. Compact leaves more of
 Pill corners	Углы плашки
 Rounder	Круглее
 Fully round	Полностью круглые
-How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.	Насколько скруглены плавающая плашка основной ленты и её стеклянная линза. «Полностью круглые» дают им концы в виде полукруга.
 Glass opacity	Прозрачность стекла
 Most see-through	Самое прозрачное
 More see-through	Прозрачнее
 Frosted	Матовое
-Choose how much shows through glass sheets and the bottom bar.	Выберите прозрачность стеклянных панелей и нижней панели.
 On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	В основной ленте за открытой вкладкой лежит выпуклый стеклянный пузырь, и он переезжает к следующей вкладке, которую вы выберете. Работает с любой нижней панелью, включён «Эффект жидкого стекла» или нет.
 Slide across the tabs	Скольжение по вкладкам
 On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	В основной ленте проведите пальцем по вкладкам, и линза последует за ним. Отпустите, и откроется эта вкладка. Нажатия и долгие нажатия работают как раньше. Нужна «Стеклянная линза на текущей вкладке».
@@ -4509,7 +4507,6 @@ Open TikTok's share panel instead of the usual menu. Turn this off to use Block 
 Hide LIVE battles	Скрывать битвы в LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Пропускать эфиры, в которых идёт битва. Остальные совместные эфиры останутся в ленте.
 Fade out the eye	Плавно скрывать глаз
-When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	Когда элементы управления скрыты, глаз исчезает через две секунды. Нажмите на то же место, чтобы вернуть всё на экран.
 Same as feed	Как в ленте
 Double tap on profile videos	Двойное касание видео из профиля
 When to use double tap	Когда работает двойное касание
@@ -4766,3 +4763,6 @@ Settings and privacy / Offline videos	Видео офлайн
 Settings and privacy / Safety Center	Центр безопасности
 Settings and privacy / Switch account	Сменить аккаунт
 Settings and privacy / Log out	Выйти
+Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are.	Выберите прозрачность стеклянных панелей и нижней панели. Панели LIVE не изменятся.
+Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are.	Скругляет углы стеклянных панелей, плавающей панели и её линзы. Панели LIVE не изменятся.
+On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	В основной ленте значок глаза исчезает через две секунды. Нажмите на то же место, чтобы вернуть кнопки управления.

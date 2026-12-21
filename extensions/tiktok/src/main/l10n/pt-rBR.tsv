@@ -2376,12 +2376,10 @@ How tall the main feed's floating pill is inside the bar. Compact leaves more of
 Pill corners	Cantos da pílula
 Rounder	Mais arredondados
 Fully round	Totalmente redondos
-How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.	O quanto a pílula flutuante do feed principal e a sua lente de vidro são arredondadas. Totalmente redondos dá a elas pontas em meio círculo.
 Glass opacity	Opacidade do vidro
 Most see-through	O mais transparente
 More see-through	Mais transparente
 Frosted	Fosco
-Choose how much shows through glass sheets and the bottom bar.	Escolha a transparência dos painéis de vidro e da barra inferior.
 On the main feed, a raised bubble of glass sits behind the tab you're on and slides to the next tab you pick. Works on any bottom bar, with or without Liquid glass look.	No feed principal, uma bolha de vidro em relevo fica atrás da aba em que você está e desliza para a próxima aba que você escolher. Funciona com qualquer barra inferior, com ou sem Visual de vidro líquido.
 Slide across the tabs	Deslizar pelas abas
 On the main feed, slide a finger along the tabs and the lens follows it. Let go and that tab opens. Taps and long presses work as before. Needs Glass lens on the current tab.	No feed principal, deslize um dedo pelas abas e a lente acompanha. Solte e essa aba abre. Toques e toques longos funcionam como antes. Precisa de Lente de vidro na aba atual.
@@ -4296,7 +4294,6 @@ Open TikTok's share panel instead of the usual menu. Turn this off to use Block 
 Hide LIVE battles	Ocultar batalhas de LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.	Pule as LIVEs com uma batalha em andamento. As outras LIVEs com mais de um apresentador continuam no feed.
 Fade out the eye	Ocultar o olho aos poucos
-When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.	Quando os controles ficam invisíveis, o olho desaparece após dois segundos. Toque no mesmo lugar para mostrar tudo de novo.
 Same as feed	Igual ao feed
 Double tap on profile videos	Toque duplo nos vídeos de perfis
 When to use double tap	Quando usar o toque duplo
@@ -4553,3 +4550,6 @@ Settings and privacy / Offline videos	Vídeos off-line
 Settings and privacy / Safety Center	Centro de Segurança
 Settings and privacy / Switch account	Mudar de conta
 Settings and privacy / Log out	Sair
+Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are.	Escolha a transparência dos painéis de vidro e da barra inferior. Os painéis de LIVE não mudam.
+Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are.	Arredonde os cantos dos painéis de vidro, da barra flutuante e da lente dela. Os painéis de LIVE não mudam.
+On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	No feed principal, o olho some após dois segundos. Toque no mesmo lugar para ver os controles de novo.

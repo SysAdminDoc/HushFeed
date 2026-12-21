@@ -1017,9 +1017,7 @@ Hook status,Trạng thái Hook
 How far each edge press moves the video.,Khoảng cách video di chuyển khi nhấn vào mép màn hình.
 How many saves run at the same time. The others wait in line and start as each one ends.,Số lượng tệp được tải xuống cùng một lúc. Các tệp còn lại sẽ xếp hàng chờ và bắt đầu tải khi có tệp hoàn tất.
 How much of a video you watch before it's hidden next time. Zero counts it after a few seconds.,Thời lượng video bạn phải xem trước khi nó bị ẩn vào lần sau. Đặt 0 sẽ tính là đã xem sau vài giây.
-Choose how much shows through glass sheets and the bottom bar.,Chọn độ trong suốt của các bảng kính và thanh dưới cùng.
 How much the video behind the glass pill on the main feed is blurred.,Mức độ làm mờ phần video nằm phía sau thanh viên thuốc bằng kính trên bảng tin chính.
-How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends.,Độ bo tròn của thanh viên thuốc nổi và kính lúp dạng kính trên bảng tin chính. Tùy chọn Bo tròn hoàn toàn sẽ làm cho hai đầu thành hình bán nguyệt.
 How tall the main feed's floating pill is inside the bar. Compact leaves more of the video showing around it. The tabs keep their size and their taps.,Chiều cao của thanh viên thuốc nổi trên bảng tin chính bên trong thanh điều hướng. Tùy chọn Nhỏ gọn sẽ hiển thị nhiều không gian video xung quanh hơn. Các thẻ vẫn giữ nguyên kích thước và vùng chạm.
 "How wide each edge strip is, as a percent of the screen width.","Độ rộng của từng dải mép màn hình, tính theo tỷ lệ phần trăm chiều rộng màn hình."
 Hushfeed,Hushfeed
@@ -3719,7 +3717,6 @@ Open TikTok's share panel instead of the usual menu. Turn this off to use Block 
 Hide LIVE battles,Ẩn trận đấu LIVE
 Skip LIVEs with a battle in progress. Other co-hosted LIVEs stay in the feed.,Bỏ qua LIVE đang có trận đấu. Các LIVE khác có nhiều chủ phòng vẫn hiện trên bảng tin.
 Fade out the eye,Làm mờ dần biểu tượng mắt
-"When the controls are invisible, the eye fades away after two seconds. Tap the same spot to bring everything back.","Khi các nút điều khiển bị ẩn, biểu tượng mắt sẽ biến mất sau hai giây. Nhấn vào cùng vị trí để hiện lại mọi thứ."
 Same as feed,Giống bảng tin
 Double tap on profile videos,Nhấn đúp vào video từ hồ sơ
 When to use double tap,Khi nào dùng nhấn đúp
@@ -3976,3 +3973,6 @@ Settings and privacy / Offline videos,Video ngoại tuyến
 Settings and privacy / Safety Center,Trung tâm An toàn
 Settings and privacy / Switch account,Chuyển đổi tài khoản
 Settings and privacy / Log out,Đăng xuất
+Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are.,Chọn độ trong suốt của các bảng dạng kính và thanh dưới cùng. Các bảng LIVE không thay đổi.
+"Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are.","Bo góc các bảng dạng kính, thanh nổi và thấu kính trên thanh. Các bảng LIVE không thay đổi."
+"On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.","Trên bảng tin chính, biểu tượng con mắt mờ dần sau hai giây. Nhấn vào chỗ cũ để hiện lại các nút điều khiển."

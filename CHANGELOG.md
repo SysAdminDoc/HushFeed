@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Glass settings now say which panels they change.
 * With Stop video looping on, tap once to replay a finished video.
 * Hide follower notifications now works with custom notification sounds too.
 * Hide Settings and privacy rows now lists Close Friends in the right place and uses the names you see in TikTok.

@@ -1130,8 +1130,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new TogglePreference(
                     context,
                     "Fade out the eye",
-                    "When the controls are invisible, the eye fades away after two seconds. "
-                            + "Tap the same spot to bring everything back.",
+                    "On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.",
                     Settings.INVISIBLE_CONTROLS_FADE_EYE
             ));
             addPreference(new TogglePreference(
@@ -1179,7 +1178,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new ChoicePreference(context, "Pill corners", Settings.GLASS_CORNERS,
                     new String[]{"Standard", "Rounder", "Fully round"},
                     new String[]{"standard", "rounder", "round"})
-                    .withNote("How round the main feed's floating pill and its glass lens are. Fully round gives them half circle ends."));
+                    .withNote("Round the corners of glass sheets, the floating bar and its lens. LIVE panels stay as they are."));
             addPreference(new TogglePreference(
                     context,
                     "Liquid glass look",
@@ -1189,7 +1188,7 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
             addPreference(new ChoicePreference(context, "Glass opacity", Settings.GLASS_OPACITY,
                     new String[]{"Most see-through", "More see-through", "Standard", "Frosted"},
                     new String[]{"clear", "light", "standard", "frosted"}).withSlider()
-                    .withNote("Choose how much shows through glass sheets and the bottom bar."));
+                    .withNote("Choose how much shows through glass sheets and the bottom bar. LIVE panels stay as they are."));
             addPreference(new TogglePreference(
                     context,
                     "Glass lens on the current tab",

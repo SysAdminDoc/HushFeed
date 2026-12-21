@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* With the time or bigger handle on, TalkBack can move playback along the progress bar.
 * Shop images can load through a proxy that requires a password.
 * Local addresses stay off your proxy, even when you switch networks.
 * After changing a comment filter, use the restart button to refresh comments TikTok already loaded.

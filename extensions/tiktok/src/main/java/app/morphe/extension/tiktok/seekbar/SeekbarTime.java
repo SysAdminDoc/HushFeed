@@ -88,7 +88,7 @@ public final class SeekbarTime {
 
     /** The end of TikTok's progress event constructor: the percent, the position and the video. */
     public static void onPlayTick(float percent, long positionMs, @Nullable Aweme aweme) {
-        if (aweme == null || !isEnabled()) return;
+        if (aweme == null || !(isEnabled() || SeekbarHandle.isEnabled())) return;
         try {
             Tick tick = new Tick(percent, aweme.getAid(), lengthOf(percent, positionMs),
                     hides(aweme), SystemClock.uptimeMillis());
@@ -112,14 +112,17 @@ public final class SeekbarTime {
             // The full-width bar (#173) doesn't depend on the time, and it is put back first so the
             // label below attaches to the row as it will stay.
             SeekbarFullWidth.apply(bar, SeekbarFullWidth.isEnabled());
-            if (!isEnabled()) {
+            long now = SystemClock.uptimeMillis();
+            boolean showTime = isEnabled();
+            Tick tick = showTime || SeekbarHandle.isEnabled() ? matching(percent, now) : null;
+            SeekbarAccessibility.update(bar, tick);
+            if (!showTime) {
                 SeekbarTimeLabel.removeFrom(bar);
                 return;
             }
             SeekbarTimeLabel label = SeekbarTimeLabel.attach(bar);
             if (label == null) return;
-            long now = SystemClock.uptimeMillis();
-            label.show(percent, matching(percent, now));
+            label.show(percent, tick);
             label.place(SeekbarTimePlacement.wantsAbove(), now);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Seekbar time: could not update the time", failure);

@@ -41,6 +41,10 @@ public final class SettingsRows {
             this.key = key;
             this.label = label;
         }
+
+        public String translationKey() {
+            return "Settings and privacy / " + label;
+        }
     }
 
     /**

@@ -3580,6 +3580,8 @@ public class SettingsL10nTest {
         // the next reader of the table cannot tell it from one that is still in use.
         Set<String> shown = new LinkedHashSet<>(collectEverything());
         shown.addAll(runtimeStringsInSource());
+        // The checklist uses a different label from a standalone setting in some languages.
+        for (SettingsRows.Row row : SettingsRows.ROWS) shown.add(row.translationKey());
 
         Set<String> orphaned = new LinkedHashSet<>();
         for (String language : L10nTranslations.LANGUAGES) {

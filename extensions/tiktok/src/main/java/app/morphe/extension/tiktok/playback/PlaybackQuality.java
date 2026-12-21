@@ -626,7 +626,7 @@ public final class PlaybackQuality {
 
     /** Named fields let the shared gear selector read the same metadata as native BitRate objects. */
     public static final class Variant {
-        public final String gearName;
+        public final String gearName, definition;
         public final long bitRate;
         public final Address playAddr;
         final int index;
@@ -634,6 +634,8 @@ public final class PlaybackQuality {
             this.index = index;
             Object name = value(source, "gear_name");
             gearName = name == null ? "" : name.toString();
+            Object label = value(source, "definition");
+            definition = label == null ? "" : label.toString();
             long actual = number(source, "real_bitrate");
             bitRate = actual > 0 ? actual : number(source, "bitrate");
             playAddr = new Address(source);
@@ -644,7 +646,10 @@ public final class PlaybackQuality {
         public final long size, width, height;
         public final List<String> urlList = new ArrayList<>();
         Address(Object source) {
-            size = number(source, "size"); width = number(source, "vwidth"); height = number(source, "vheight");
+            size = number(source, "size");
+            long w = number(source, "vwidth"), h = number(source, "vheight");
+            width = w > 0 ? w : number(source, "width");
+            height = h > 0 ? h : number(source, "height");
             for (String key : new String[]{"main_url", "backup_url_1", "backup_url_2", "backup_url_3"}) {
                 Object url = value(source, key);
                 if (url instanceof String) urlList.add((String) url);

@@ -204,6 +204,67 @@ public class PlaybackQualityTest {
         assertNull(PlaybackQuality.filterVideoGears(null));
     }
 
+    private static Map<String, Object> adaptive(Map<?, ?> lower, Map<?, ?> higher) {
+        return Map.of("video_id", "two", "dynamic_video", Map.of(
+                "dynamic_type", "segment_base", "dynamic_video_list", List.of(lower, higher)));
+    }
+
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    public void suppliedResolutionOutranksBitrateEvenOnASmallerScreen() throws Exception {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        assertEquals(720, Utils.getContext().getResources().getDisplayMetrics().widthPixels);
+        var low = Map.of("gear_name", "fast", "definition", "720p", "bitrate", 3000000,
+                "main_url", "https://example.com/fast");
+        var high = Map.of("gear_name", "sharp", "definition", "1080p", "bitrate", 2000000,
+                "main_url", "https://example.com/sharp");
+        var original = adaptive(low, high);
+        for (String choice : List.of("highest", "1080", "720")) {
+            Settings.PLAYBACK_QUALITY.save(choice);
+            var expected = choice.equals("720") ? low : high;
+            Map<?, ?> dynamic = (Map<?, ?>) PlaybackQuality.filterMap(original).get("dynamic_video");
+            assertEquals(List.of(expected), dynamic.get("dynamic_video_list"));
+            String json = PlaybackQuality.filterVideoModelJson(new JSONObject(original).toString());
+            var list = new JSONObject(json).getJSONObject("dynamic_video").getJSONArray("dynamic_video_list");
+            assertEquals(1, list.length());
+            assertEquals(expected.get("gear_name"), list.getJSONObject(0).getString("gear_name"));
+        }
+        Settings.PLAYBACK_QUALITY.save("auto");
+        assertSame(original, PlaybackQuality.filterMap(original));
+    }
+
+    @Test public void plainDimensionsBeatAConflictingLabel() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        Settings.PLAYBACK_QUALITY.save("1080");
+        var real = Map.of("gear_name", "sharp", "width", 1920, "height", 1080, "definition", "360p",
+                "main_url", "https://example.com/sharp");
+        var input = adaptive(stream("small", 720, 1280, 800), real);
+        var dynamic = (Map<?, ?>) PlaybackQuality.filterMap(input).get("dynamic_video");
+        assertEquals(List.of(real), dynamic.get("dynamic_video_list"));
+    }
+
+    @Test @Config(qualifiers = "w360dp-h640dp-xhdpi")
+    public void nativeGearsCanSupplyTheDefinitionInVideoExtra() {
+        Utils.setContext(RuntimeEnvironment.getApplication());
+        var lo = new AdvancedDownloadsTest.Gear("fast", 300, "https://example.com/fast");
+        var hi = new AdvancedDownloadsTest.Gear("sharp", 200, "https://example.com/sharp");
+        lo.videoExtra = "{\"definition\":\"720p\"}";
+        hi.videoExtra = "{\"definition\":\"1080p\"} \t\r\n";
+        var original = List.of(lo, hi);
+        Settings.PLAYBACK_QUALITY.save("highest");
+        assertEquals(List.of(hi), PlaybackQuality.filterVideoGears(original));
+        Settings.PLAYBACK_QUALITY.save("1080");
+        assertEquals(List.of(hi), PlaybackQuality.filterVideoGears(original));
+        hi.videoExtra = "{\"definition\":\"clip 1080 frames\"}";
+        lo.videoExtra = "invalid";
+        assertSame(original, PlaybackQuality.filterVideoGears(original));
+        hi.videoExtra = "{\"definition\":\"1080p\\u0000\"}";
+        assertSame(original, PlaybackQuality.filterVideoGears(original));
+        for (String suffix : List.of("junk", "//junk", "#junk", "\0junk", "\0")) {
+            hi.videoExtra = "{\"definition\":\"1080p\"}" + suffix;
+            assertSame(original, PlaybackQuality.filterVideoGears(original));
+        }
+    }
+
     @Test public void adaptiveMapKeepsAudioAndLeavesNativeCacheUntouched() {
         Utils.setContext(RuntimeEnvironment.getApplication());
         Settings.PLAYBACK_QUALITY.save("lowest");

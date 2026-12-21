@@ -13,6 +13,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import org.json.JSONException;
+import org.json.JSONObject;
+import org.json.JSONTokener;
 
 /** Selects only actual video gears, never cover or thumbnail URLs. */
 public final class QualitySelector {
@@ -259,7 +262,7 @@ public final class QualitySelector {
         return number(gear, "getBitRate", "bitRate");
     }
 
-    /** A gear's size as the shorter side, from its name or its address, or 0. */
+    /** A gear's size as the shorter side, from its name, address or definition, or 0. */
     public static int heightOf(Object gear) {
         return height(gear);
     }
@@ -270,7 +273,28 @@ public final class QualitySelector {
             Matcher matcher = HEIGHT.matcher(name);
             if (matcher.find()) return Integer.parseInt(matcher.group(1));
         }
-        return dimension(Reflect.property(gear, "getPlayAddr", "playAddr"));
+        int side = dimension(Reflect.property(gear, "getPlayAddr", "playAddr"));
+        if (side > 0) return side;
+        // The DASH model flattens the native gear's videoExtra.definition into a field.
+        Object definition = Reflect.property(gear, "getDefinition", "definition");
+        if (definition == null) {
+            Object extra = Reflect.property(gear, "getVideoExtra", "videoExtra");
+            if (!(extra instanceof String)) return 0;
+            try {
+                JSONTokener input = new JSONTokener((String) extra);
+                definition = new JSONObject(input).opt("definition");
+                // nextClean accepts comments and treats a NUL as end of input.
+                while (input.more()) {
+                    if (" \t\r\n".indexOf(input.next()) < 0) return 0;
+                }
+            } catch (JSONException invalid) {
+                return 0;
+            }
+        }
+        if (!(definition instanceof String) && !(definition instanceof Number)) return 0;
+        String label = definition.toString();
+        if (label.endsWith("p") || label.endsWith("P")) label = label.substring(0, label.length() - 1);
+        return HEIGHT.matcher(label).matches() ? Integer.parseInt(label) : 0;
     }
 
     /** An address's size as the shorter side, or the one side it gives, or 0. */

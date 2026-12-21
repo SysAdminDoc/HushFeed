@@ -8,7 +8,11 @@ import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.fieldAccess
 import app.morphe.patcher.instanceOf
+import app.morphe.patcher.patch.packageMetadata
 import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
+import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
+import app.morphe.patches.tiktok.misc.settings.isTikTokLite
 import app.morphe.patches.tiktok.misc.theme.declaredVersions
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.util.addInstructionsWithLabels
@@ -16,13 +20,15 @@ import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 internal const val SCALE_TYPE = "Landroid/widget/ImageView\$ScaleType;"
 private const val SLIDES = "Lapp/morphe/extension/tiktok/interaction/PhotoSlideFit;"
-private const val PATCH = "Fit video to the screen"
+private const val PATCH = "Photo slide layout"
+private const val HOLDER = "Lcom/ss/android/ugc/aweme/ui/feed/subphoto/holders/SmartImagePhotoViewHolderV2;"
 private const val VIEW = "Landroid/view/View;"
 private const val CONSTRAINT_LAYOUT = "Landroidx/constraintlayout/widget/ConstraintLayout;"
 
@@ -68,6 +74,14 @@ internal object ShowsWholeImageFingerprint : Fingerprint(
     returnType = "Z",
     parameters = emptyList(),
     custom = { method, classDef -> classDef.superclass == "Ljava/lang/Enum;" && method.readsOwnValue() },
+)
+
+/** The holder that binds the slide and later restores its scale on exit from Clear display. */
+internal object SlideBindFingerprint : Fingerprint(
+    definingClass = HOLDER,
+    parameters = listOf("I", "I", "Landroid/graphics/Bitmap;", "Z", "Z"),
+    returnType = "V",
+    custom = { method, _ -> !AccessFlags.STATIC.isSet(method.accessFlags) },
 )
 
 /** Whether a method reads one of its own class's static values, as an enum's getter does. */
@@ -116,19 +130,44 @@ internal fun Method.containerViewField(): FieldReference? {
     return reads.singleOrNull()
 }
 
-/**
- * Hooks the three places TikTok decides to crop a photo slide to cover its cell (#188), so a
- * slide it would cut a lot off on a squarer screen is shown whole instead. All three are required
- * on a build the patch is declared for, where a miss would leave photo posts cropped without a
- * word, and left out on any other, which keeps the video fit. All are found and checked before
- * any is written. Takes the version so a test can stand in for a build that isn't declared.
- */
+/** Fit and Remember clear display can be installed separately. Both use the same slide hooks. */
+internal val photoSlideFitPatch = bytecodePatch {
+    dependsOn(sharedExtensionPatch)
+    execute {
+        if (!isTikTokLite(packageMetadata.packageName)) hookPhotoSlides(packageMetadata.versionName)
+    }
+}
+
+/** Check every decision before editing the first one. An undeclared build can omit the slide hooks. */
 internal fun hookPhotoSlides(versionName: String): Boolean {
     val declaredBuild = versionName in declaredVersions()
     val scale = if (declaredBuild) SlideScaleTypeFingerprint.method else SlideScaleTypeFingerprint.methodOrNull
     val crop = if (declaredBuild) SlideContainerCropFingerprint.method else SlideContainerCropFingerprint.methodOrNull
     val whole = if (declaredBuild) ShowsWholeImageFingerprint.method else ShowsWholeImageFingerprint.methodOrNull
-    if (scale == null || crop == null || whole == null) return false
+    val bind = if (declaredBuild) SlideBindFingerprint.method else SlideBindFingerprint.methodOrNull
+    if (scale == null || crop == null || whole == null || bind == null) return false
+
+    // Text-aware layouts can replace the chooser's answer with a cached scale (#751).
+    // At that read, the next instruction replaces a scratch register with the layout's height.
+    val code = bind.implementation!!.instructions
+    val aspect = code.filter { it.opcode == Opcode.IPUT }
+        .mapNotNull { it.getReference<FieldReference>() }
+        .singleOrNull { it.definingClass == HOLDER && it.type == "F" }
+    val cached = code.indices.singleOrNull { i ->
+        code[i].opcode == Opcode.IGET_OBJECT && code[i].getReference<FieldReference>()?.let {
+            it.type == SCALE_TYPE && it.definingClass != HOLDER
+        } == true
+    }
+    if (aspect == null || cached == null || code.getOrNull(cached + 1)?.opcode != Opcode.IGET) {
+        check(!declaredBuild) { "$PATCH: missing slide aspect or cached layout scale." }
+        return false
+    }
+    val answer = code[cached] as TwoRegisterInstruction
+    val height = code[cached + 1] as TwoRegisterInstruction
+    val temp = height.registerA
+    check(height.registerB == answer.registerB && temp != answer.registerA && temp != height.registerB) {
+        "$PATCH: cannot reuse the layout height register."
+    }
 
     scale.requireLocals(PATCH, 1)
     whole.requireLocals(PATCH, 1)
@@ -144,8 +183,19 @@ internal fun hookPhotoSlides(versionName: String): Boolean {
             "registers, and the invoke that hands the container over cannot name one past v15."
     }
 
-    // A slide TikTok would crop to cover its cell gets the fit scale instead when the extension
-    // says the screen is square enough for that crop to cut real picture.
+    // Work on the holder's local answer, never on the shared cached layout or the pinch view.
+    bind.addInstructionsWithLabels(
+        cached + 1,
+        """
+            move-object/from16 v$temp, p0
+            iget v$temp, v$temp, $HOLDER->${aspect.name}:F
+            invoke-static { v$temp }, $SLIDES->fitOnScreen(F)I
+            move-result v$temp
+            if-eqz v$temp, :morphe_cached_scale
+            sget-object v${answer.registerA}, $SCALE_TYPE->FIT_CENTER:$SCALE_TYPE
+        """,
+        ExternalLabel("morphe_cached_scale", bind.getInstruction(cached + 1)),
+    )
     scale.addInstructionsWithLabels(
         0,
         """

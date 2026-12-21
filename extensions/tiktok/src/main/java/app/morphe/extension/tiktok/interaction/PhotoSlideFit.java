@@ -13,7 +13,9 @@ import android.view.View;
 
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 /**
  * Shows a photo slide whole on a screen that is nearly square, as Fit the video to the screen
@@ -32,8 +34,8 @@ import app.morphe.extension.tiktok.settings.Settings;
  * crop a slide taller than 9:16 to the full screen cell whatever the first two said. One mode
  * shows every slide whole, so on a squarish screen with Fit on every mode answers as that one.
  *
- * <p>Only squarish screens are touched. A tall slide on an ordinary phone keeps TikTok's crop,
- * which is the same as before this existed.
+ * <p>On a tall phone, Clear display can also expand a slide past the sides of the screen
+ * and restore a cropped picture on exit. Keep the fit scale for those slides (#751).
  */
 public final class PhotoSlideFit {
     private PhotoSlideFit() {}
@@ -53,7 +55,21 @@ public final class PhotoSlideFit {
 
     /** Whether Fit is the switch that is on; Fill and off leave every slide to TikTok. */
     private static boolean on() {
-        return Settings.FIT_VIDEO_TO_SCREEN.get();
+        return SettingsStatus.videoFitEnabled && Settings.FIT_VIDEO_TO_SCREEN.get();
+    }
+
+    /**
+     * A portrait slide can be taller than its cell before Clear display expands it but shorter
+     * than the screen afterwards. TikTok chooses cover using the first height and saves the bind
+     * scale for exit. Use the same screen shape at both decisions. A pinch still scales the view.
+     */
+    private static boolean protectSides(float aspect, DisplayMetrics display) {
+        if (!SettingsStatus.automaticClearDisplayEnabled || Setting.isPaused()
+                || !(aspect > 0f && aspect < 1f) || display == null
+                || display.widthPixels <= 0 || display.heightPixels <= 0) return false;
+        float screenAspect = (float) display.widthPixels / display.heightPixels;
+        return screenAspect < SQUARISH && aspect > screenAspect
+                && (Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.get() || Settings.AUTOMATIC_CLEAR_DISPLAY.get());
     }
 
     /**
@@ -94,10 +110,10 @@ public final class PhotoSlideFit {
      */
     public static int fitOnScreen(float aspect) {
         try {
-            if (!on()) return 0;
             DisplayMetrics metrics = screen();
             if (metrics == null) return 0;
-            return shouldFit(aspect, metrics.widthPixels, metrics.heightPixels) ? 1 : 0;
+            return protectSides(aspect, metrics)
+                    || (on() && shouldFit(aspect, metrics.widthPixels, metrics.heightPixels)) ? 1 : 0;
         } catch (Exception exception) {
             Logger.printException(() -> "Could not decide how to fit a photo slide", exception);
             return 0;
@@ -129,8 +145,9 @@ public final class PhotoSlideFit {
      */
     public static int fitInContainer(View container, float aspect) {
         try {
-            if (!on() || container == null) return 0;
-            return shouldFit(aspect, container.getWidth(), container.getHeight()) ? 1 : 0;
+            if (container == null || container.getWidth() <= 0 || container.getHeight() <= 0) return 0;
+            return protectSides(aspect, container.getResources().getDisplayMetrics())
+                    || (on() && shouldFit(aspect, container.getWidth(), container.getHeight())) ? 1 : 0;
         } catch (Exception exception) {
             Logger.printException(() -> "Could not decide how to fit a photo slide in its cell", exception);
             return 0;

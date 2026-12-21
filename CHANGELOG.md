@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Tall photos keep their edges when you open Clear display, swipe and return to the feed.
 * Captions can turn on automatically when your phone is on silent, vibrate or low volume.
 * You can hide the story count on Following and keep the circles.
 * Glass settings now say which panels they change.

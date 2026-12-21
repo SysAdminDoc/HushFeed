@@ -7,9 +7,13 @@ import static org.junit.Assert.assertTrue;
 import android.content.Context;
 import android.view.View;
 
+import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
+import org.junit.After;
+import org.junit.Before;
 import org.junit.Rule;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -22,6 +26,17 @@ import org.robolectric.annotation.Config;
 @Config(sdk = 28)
 public class PhotoSlideFitTest {
     @Rule public final SettingsContextRule settingsContext = new SettingsContextRule();
+    private boolean fitInstalled;
+
+    @Before public void setUp() {
+        fitInstalled = SettingsStatus.videoFitEnabled;
+        SettingsStatus.videoFitEnabled = true;
+    }
+
+    @After public void tearDown() {
+        SettingsStatus.videoFitEnabled = fitInstalled;
+    }
+
 
     /** The 1076 by 1200 screen the square phones report, and a 9:16 phone. */
     private static final float SQUARE_W = 1076f, SQUARE_H = 1200f;
@@ -126,6 +141,76 @@ public class PhotoSlideFitTest {
             assertEquals(0, PhotoSlideFit.fitOnScreen(0f));
         } finally {
             Settings.FIT_VIDEO_TO_SCREEN.save(false);
+        }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h800dp-mdpi")
+    public void clearDisplayKeepsTheSidesOfAPhotoThroughExpansionAndRestore() {
+        boolean installed = SettingsStatus.automaticClearDisplayEnabled;
+        View cell = new View(RuntimeEnvironment.getApplication());
+        try {
+            Settings.FIT_VIDEO_TO_SCREEN.save(false);
+            SettingsStatus.videoFitEnabled = false;
+            SettingsStatus.automaticClearDisplayEnabled = true;
+            Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.save(true);
+            Settings.AUTOMATIC_CLEAR_DISPLAY.save(false);
+            // A 9:16 screenshot starts in a short cell. TikTok saves the bind scale for exit,
+            // then chooses the full-screen scale while the old height is still measurable.
+            cell.layout(0, 0, 360, 600);
+            assertEquals("initial crop would be restored on exit", 1, PhotoSlideFit.fitOnScreen(TALL));
+            assertEquals("before expanding", 1, PhotoSlideFit.fitInContainer(cell, TALL));
+            cell.layout(0, 0, 360, 800);
+            assertEquals("after expanding", 1, PhotoSlideFit.fitInContainer(cell, TALL));
+            assertEquals("another slide bound in Clear display", 1, PhotoSlideFit.fitOnScreen(0.52f));
+            cell.layout(0, 0, 360, 600);
+            assertEquals("exit", 1, PhotoSlideFit.fitInContainer(cell, TALL));
+            assertEquals("a slide narrower than the screen", 0, PhotoSlideFit.fitOnScreen(0.4f));
+            assertEquals("landscape", 0, PhotoSlideFit.fitOnScreen(1.5f));
+            assertEquals("unknown slide", 0, PhotoSlideFit.fitOnScreen(Float.NaN));
+            assertEquals("unmeasured cell", 0, PhotoSlideFit.fitInContainer(new View(cell.getContext()), TALL));
+            assertEquals("leave the global mode alone", 0, PhotoSlideFit.showsWholeImage());
+        } finally {
+            SettingsStatus.automaticClearDisplayEnabled = installed;
+        }
+    }
+
+    @Test @Config(qualifiers = "w400dp-h440dp-mdpi")
+    public void aSavedFitChoiceDoesNotChangeTheDisplayWithOnlyClearInstalled() {
+        boolean installed = SettingsStatus.automaticClearDisplayEnabled;
+        try {
+            SettingsStatus.videoFitEnabled = false;
+            SettingsStatus.automaticClearDisplayEnabled = true;
+            Settings.FIT_VIDEO_TO_SCREEN.save(true);
+            assertEquals(0, PhotoSlideFit.fitOnScreen(TALL));
+            assertEquals(0, PhotoSlideFit.showsWholeImage());
+        } finally {
+            Settings.FIT_VIDEO_TO_SCREEN.save(false);
+            SettingsStatus.automaticClearDisplayEnabled = installed;
+        }
+    }
+
+    @Test @Config(qualifiers = "w360dp-h800dp-mdpi")
+    public void onlyAnEnabledClearDisplayChangesThePhoneCrop() {
+        boolean installed = SettingsStatus.automaticClearDisplayEnabled;
+        try {
+            Settings.FIT_VIDEO_TO_SCREEN.save(false);
+            SettingsStatus.automaticClearDisplayEnabled = true;
+            Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.save(false);
+            Settings.AUTOMATIC_CLEAR_DISPLAY.save(false);
+            assertEquals(0, PhotoSlideFit.fitOnScreen(TALL));
+            Settings.AUTOMATIC_CLEAR_DISPLAY.save(true);
+            assertEquals(1, PhotoSlideFit.fitOnScreen(TALL));
+            Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.save(true);
+            PausedProcess.set(true);
+            assertEquals(0, PhotoSlideFit.fitOnScreen(TALL));
+            PausedProcess.set(false);
+            SettingsStatus.automaticClearDisplayEnabled = false;
+            assertEquals(0, PhotoSlideFit.fitOnScreen(TALL));
+        } finally {
+            PausedProcess.set(false);
+            SettingsStatus.automaticClearDisplayEnabled = installed;
+            Settings.AUTOMATIC_CLEAR_DISPLAY.save(false);
+            Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.save(true);
         }
     }
 }

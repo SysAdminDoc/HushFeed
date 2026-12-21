@@ -2507,10 +2507,11 @@ public class Settings extends BaseSettings {
     // a change applies at once.
     public static final BooleanSetting DISABLE_FEED_SIDEBAR_SWIPE =
             new BooleanSetting("disable_feed_sidebar_swipe", FALSE);
-    // Comment tools.
-    public static final BooleanSetting COMMENT_KEYWORD_FILTER = new BooleanSetting("comment_keyword_filter", FALSE);
-    public static final StringSetting COMMENT_BLOCKED_KEYWORDS = new StringSetting("comment_blocked_keywords", "");
-    public static final StringSetting COMMENT_BLOCKED_USERS = new StringSetting("comment_blocked_users", "");
+    // TikTok caches parsed pages, including any rows already removed by CommentTools.
+    // Offer a restart for filters that need a fresh page to apply in both directions.
+    public static final BooleanSetting COMMENT_KEYWORD_FILTER = new BooleanSetting("comment_keyword_filter", FALSE, true);
+    public static final StringSetting COMMENT_BLOCKED_KEYWORDS = new StringSetting("comment_blocked_keywords", "", true);
+    public static final StringSetting COMMENT_BLOCKED_USERS = new StringSetting("comment_blocked_users", "", true);
     public static final BooleanSetting BLOCK_FROM_COMMENT = new BooleanSetting("block_from_comment", FALSE);
     /** Adds Block this commenter to the menu a long press on a comment opens (#169). */
     public static final BooleanSetting BLOCK_FROM_COMMENT_MENU = new BooleanSetting("block_from_comment_menu", FALSE);
@@ -2537,21 +2538,21 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting FOLD_LONG_COMMENTS = new BooleanSetting("fold_long_comments", FALSE);
     public static final IntegerSetting FOLD_LONG_COMMENTS_LINES = new IntegerSetting(
             "fold_long_comments_lines", 4, false, Setting.parent(FOLD_LONG_COMMENTS)).withRange(1, 20);
-    public static final BooleanSetting HIDE_COMMENT_MEDIA = new BooleanSetting("hide_comment_media", FALSE);
+    public static final BooleanSetting HIDE_COMMENT_MEDIA = new BooleanSetting("hide_comment_media", FALSE, true);
     public static final BooleanSetting BLOCK_STICKER_FROM_COMMENT = new BooleanSetting("block_sticker_from_comment", FALSE);
-    public static final StringSetting BLOCKED_STICKER_IDS = new StringSetting("blocked_sticker_ids", "");
+    public static final StringSetting BLOCKED_STICKER_IDS = new StringSetting("blocked_sticker_ids", "", true);
     public static final BooleanSetting HIDE_TRENDING_STICKER_TAB = new BooleanSetting("hide_trending_sticker_tab", FALSE);
-    public static final BooleanSetting HIDE_TRENDING_STICKER_COMMENTS = new BooleanSetting("hide_trending_sticker_comments", FALSE);
+    public static final BooleanSetting HIDE_TRENDING_STICKER_COMMENTS = new BooleanSetting("hide_trending_sticker_comments", FALSE, true);
     /**
      * Drops comments carrying a voice recording with something to play (a vid or a local file),
      * whatever media type TikTok gives them, so a picture comment with a recording goes too.
      */
-    public static final BooleanSetting HIDE_VOICE_COMMENTS = new BooleanSetting("hide_voice_comments", FALSE);
+    public static final BooleanSetting HIDE_VOICE_COMMENTS = new BooleanSetting("hide_voice_comments", FALSE, true);
     /** Drops bot comments that point to a bio, a link or a messenger, or bait follows (#187). */
-    public static final BooleanSetting HIDE_SPAM_COMMENTS = new BooleanSetting("hide_spam_comments", FALSE);
-    public static final BooleanSetting HIDE_COMMENT_POLLS = new BooleanSetting("hide_comment_polls", FALSE);
+    public static final BooleanSetting HIDE_SPAM_COMMENTS = new BooleanSetting("hide_spam_comments", FALSE, true);
+    public static final BooleanSetting HIDE_COMMENT_POLLS = new BooleanSetting("hide_comment_polls", FALSE, true);
     /** Drops the reply TikTok opens under a comment before View replies is tapped (#193). */
-    public static final BooleanSetting HIDE_COMMENT_REPLY_PREVIEWS = new BooleanSetting("hide_comment_reply_previews", FALSE);
+    public static final BooleanSetting HIDE_COMMENT_REPLY_PREVIEWS = new BooleanSetting("hide_comment_reply_previews", FALSE, true);
     /** The requested page size for View replies, or TikTok's own count. */
     public static final StringSetting COMMENT_REPLY_PAGE_SIZE = new StringSetting("comment_reply_page_size", "off");
     /** Answers no survey from TikTok's comment survey config, so a comment list carries none. */

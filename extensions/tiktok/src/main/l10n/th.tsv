@@ -4581,7 +4581,7 @@ Hide the line on videos, even in Clear display. You can still drag to seek. This
 Hide the status bar in Clear display	ซ่อนแถบสถานะในโหมดล้างหน้าจอ
 Hide the clock and status icons until you leave Clear display.	ซ่อนนาฬิกาและไอคอนสถานะจนกว่าคุณจะออกจากโหมดล้างหน้าจอ
 Full screen	เต็มหน้าจอ
-Couldn't open full screen.	เปิดโหมดเต็มหน้าจอไม่ได้
+Couldn't open full screen. Try again.	เปิดโหมดเต็มหน้าจอไม่ได้ โปรดลองอีกครั้ง
 Move Full screen to the hold menu	ย้ายปุ่มเต็มหน้าจอไปที่เมนูกดค้าง
 Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	ซ่อนปุ่มลอย กดวิดีโอค้างไว้เพื่อเปิดในแนวนอน แม้ว่าวิดีโอจะเป็นแนวตั้งหรือสี่เหลี่ยมจัตุรัส
 For You tab name	ชื่อแท็บ “สำหรับคุณ”
@@ -4598,3 +4598,7 @@ Use black for the LIVE icon above the feed.	แสดงไอคอน LIVE เ
 Black feed tab names	ชื่อแท็บฟีดสีดำ
 Show For You and Following in black.	แสดง «สำหรับคุณ» และ «กำลังติดตาม» เป็นสีดำ
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok อาจตัดขอบด้านข้างของวิดีโอแม้จะใช้โทรศัพท์จอยาว เปิดตัวเลือกนี้เพื่อดูวิดีโอได้เต็มภาพ บนหน้าจอที่เกือบเป็นรูปสี่เหลี่ยมจัตุรัส ตัวเลือกนี้จะปรับสไลด์รูปภาพให้พอดีจอด้วย
+Fade the top tabs	เฟดแท็บด้านบน
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	แสดงแท็บด้านบนเหนือวิดีโอที่ระดับนี้ และยังแตะได้ตามเดิม ที่ 100 จะเป็นไปตาม เฟดตัวควบคุมวิดีโอ
+Fade the bottom bar	เฟดแถบด้านล่าง
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	แสดงแถบแท็บด้านล่างเหนือวิดีโอที่ระดับนี้ และยังแตะได้ตามเดิม ที่ 100 จะเป็นไปตาม เฟดตัวควบคุมวิดีโอ

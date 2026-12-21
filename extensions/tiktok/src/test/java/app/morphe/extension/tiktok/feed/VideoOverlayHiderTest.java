@@ -690,8 +690,8 @@ public class VideoOverlayHiderTest {
         int pillId = 0x7e0a0a62;
         int cameraRowId = 0x7e0a0a63;
         int floatingCardRowId = 0x7e0a0a64;
-        VideoOverlayHider.resolveSearchModuleForTests("48.3.2:p3", layerId);
-        VideoOverlayHider.resolveSearchModuleForTests("48.3.2:l3", pillId);
+        VideoOverlayHider.resolveSearchModuleForTests("48.3.2:pw", layerId);
+        VideoOverlayHider.resolveSearchModuleForTests("48.3.2:lw", pillId);
         VideoOverlayHider.resolveSearchModuleForTests("fb", cameraRowId);
         VideoOverlayHider.resolveSearchModuleForTests("cn", floatingCardRowId);
         try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
@@ -726,7 +726,7 @@ public class VideoOverlayHiderTest {
             assertEquals(View.VISIBLE, floatingCardRow.getVisibility());
         } finally {
             Settings.HIDE_VISUAL_SEARCH.save(false);
-            for (String name : new String[]{"48.3.2:p3", "48.3.2:l3", "fb", "cn"}) {
+            for (String name : new String[]{"48.3.2:pw", "48.3.2:lw", "fb", "cn"}) {
                 VideoOverlayHider.resolveSearchModuleForTests(name, 0);
             }
         }
@@ -4253,6 +4253,70 @@ public class VideoOverlayHiderTest {
             assertEquals(1f, tabs.getAlpha(), 0f);
         } finally {
             Settings.FADE_CONTROLS_OPACITY.save(100);
+            app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
+            clearFadeIds();
+        }
+    }
+
+    @Test
+    public void topTabsAndBottomBarFadeIndependentlyAndRestoreWhenOffOrPaused() {
+        int bottomBarId = 0x7f0a0d19;
+        resolveFadeIds();
+        VideoOverlayHider.resolveForTests("48.3.2:q7i", bottomBarId);
+        boolean overlays = app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled;
+        app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = true;
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            FrameLayout root = new FrameLayout(activity);
+            FrameLayout cell = new FrameLayout(activity);
+            cell.setId(FADE_CELL_ID);
+            FrameLayout column = new FrameLayout(activity);
+            column.setId(FADE_COLUMN_ID);
+            cell.addView(column);
+            View topTabs = new View(activity);
+            topTabs.setId(FADE_TABS_ID);
+            View bottomBar = new View(activity);
+            bottomBar.setId(bottomBarId);
+            root.addView(cell);
+            root.addView(topTabs);
+            root.addView(bottomBar);
+            activity.setContentView(root);
+
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+            Settings.FADE_TOP_TABS_OPACITY.save(40);
+            Settings.FADE_BOTTOM_BAR_OPACITY.save(100);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("top tabs follow their own opacity", 0.4f, topTabs.getAlpha(), 0.0001f);
+            assertEquals("bottom bar stays full at 100", 1f, bottomBar.getAlpha(), 0.0001f);
+            assertEquals("rail column stays full at 100", 1f, column.getAlpha(), 0.0001f);
+
+            Settings.FADE_BOTTOM_BAR_OPACITY.save(30);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(0.4f, topTabs.getAlpha(), 0.0001f);
+            assertEquals("bottom bar follows its own opacity", 0.3f, bottomBar.getAlpha(), 0.0001f);
+            assertEquals(1f, column.getAlpha(), 0.0001f);
+
+            Settings.FADE_CONTROLS_OPACITY.save(60);
+            Settings.FADE_TOP_TABS_OPACITY.save(100);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("top tabs at 100 fall back to shared fade", 0.6f, topTabs.getAlpha(), 0.0001f);
+            assertEquals("bottom bar keeps its explicit fade", 0.3f, bottomBar.getAlpha(), 0.0001f);
+            assertEquals(0.6f, column.getAlpha(), 0.0001f);
+
+            Settings.FADE_BOTTOM_BAR_OPACITY.save(0);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("bottom bar never fades below the navigation floor",
+                    VideoOverlayHider.NAVIGATION_FADE_FLOOR / 100f, bottomBar.getAlpha(), 0.0001f);
+
+            app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = false;
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("disabling overlays restores top tabs", 1f, topTabs.getAlpha(), 0.0001f);
+            assertEquals("disabling overlays restores bottom bar", 1f, bottomBar.getAlpha(), 0.0001f);
+            assertEquals(1f, column.getAlpha(), 0.0001f);
+        } finally {
+            Settings.FADE_CONTROLS_OPACITY.save(100);
+            Settings.FADE_TOP_TABS_OPACITY.save(100);
+            Settings.FADE_BOTTOM_BAR_OPACITY.save(100);
             app.morphe.extension.tiktok.settings.SettingsStatus.videoOverlaysEnabled = overlays;
             clearFadeIds();
         }

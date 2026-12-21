@@ -4578,7 +4578,7 @@ Hide the line on videos, even in Clear display. You can still drag to seek. This
 Hide the status bar in Clear display	Nascondi la barra di stato nella vista pulita
 Hide the clock and status icons until you leave Clear display.	Nasconde l'ora e le icone di stato finché non esci dalla vista pulita.
 Full screen	Schermo intero
-Couldn't open full screen.	Impossibile aprire il video a schermo intero.
+Couldn't open full screen. Try again.	Impossibile aprire il video a schermo intero. Riprova.
 Move Full screen to the hold menu	Sposta Schermo intero nel menu di pressione prolungata
 Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Nasconde il pulsante mobile. Tieni premuto un video per aprirlo in orizzontale, anche se è verticale o quadrato.
 For You tab name	Nome della scheda «Per te»
@@ -4595,3 +4595,7 @@ Use black for the LIVE icon above the feed.	Mostra in nero l'icona LIVE sopra il
 Black feed tab names	Nomi delle schede in nero
 Show For You and Following in black.	Mostra Per te e Seguiti in nero.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok può tagliare i lati del video anche sui telefoni con lo schermo allungato. Attiva questa opzione per vedere il video per intero. Sugli schermi più squadrati adatta anche le presentazioni di foto.
+Fade the top tabs	Attenua le schede in alto
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Mostra le schede in alto sul video a questo livello, e restano toccabili. A 100 seguono Attenua i controlli del video.
+Fade the bottom bar	Attenua la barra in basso
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Mostra la barra delle schede in basso sul video a questo livello, e resta toccabile. A 100 segue Attenua i controlli del video.

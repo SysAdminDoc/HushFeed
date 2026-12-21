@@ -4865,7 +4865,7 @@ Hide the line on videos, even in Clear display. You can still drag to seek. This
 Hide the status bar in Clear display	إخفاء شريط الحالة في وضع عرض نظيف
 Hide the clock and status icons until you leave Clear display.	أخفِ الساعة وأيقونات الحالة حتى تخرج من وضع «عرض نظيف».
 Full screen	ملء الشاشة
-Couldn't open full screen.	تعذّر فتح وضع ملء الشاشة.
+Couldn't open full screen. Try again.	تعذّر فتح وضع ملء الشاشة. حاول مرة أخرى.
 Move Full screen to the hold menu	نقل زر ملء الشاشة إلى قائمة الضغط المطوّل
 Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	أخفِ الزر العائم. اضغط مطولًا على الفيديو لفتحه في الوضع الأفقي، حتى لو كان عموديًا أو مربعًا.
 For You tab name	اسم تبويب «لك»
@@ -4882,3 +4882,7 @@ Use black for the LIVE icon above the feed.	اعرض أيقونة LIVE أعلى 
 Black feed tab names	أسماء تبويبات الخلاصة باللون الأسود
 Show For You and Following in black.	اعرض «لك» و«أتابعه» باللون الأسود.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	قد يقصّ TikTok جانبي الفيديو حتى على هاتف بشاشة طويلة. فعّل هذا الخيار لرؤية الفيديو كاملًا. كما يضبط عروض الصور الشرائحية لتناسب الشاشات الأقرب إلى الشكل المربع.
+Fade the top tabs	إخفاء علامات التبويب العلوية تدريجيا
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	يعرض علامات التبويب العلوية فوق الفيديو بهذا المستوى، مع بقائها قابلة للنقر. عند 100 تتبع إخفاء عناصر التحكم في الفيديو تدريجيا.
+Fade the bottom bar	إخفاء الشريط السفلي تدريجيا
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	يعرض شريط التبويب السفلي فوق الفيديو بهذا المستوى، مع بقائه قابلا للنقر. عند 100 يتبع إخفاء عناصر التحكم في الفيديو تدريجيا.

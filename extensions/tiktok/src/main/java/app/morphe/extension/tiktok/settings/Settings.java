@@ -1795,6 +1795,18 @@ public class Settings extends BaseSettings {
     public static final IntegerSetting FADE_CAPTION_OPACITY =
             new IntegerSetting("fade_caption_opacity", 100).withRange(0, 100);
     /**
+     * Independent opacity for the top feed tabs on the main feed (#145). 100 leaves the tabs to
+     * FADE_CONTROLS_OPACITY; lower values draw them at that level while still taking taps.
+     */
+    public static final IntegerSetting FADE_TOP_TABS_OPACITY =
+            new IntegerSetting("fade_top_tabs_opacity", 100).withRange(10, 100);
+    /**
+     * Independent opacity for the bottom tab bar on the main feed (#145). 100 leaves the bar to
+     * FADE_CONTROLS_OPACITY; lower values draw it at that level while still taking taps.
+     */
+    public static final IntegerSetting FADE_BOTTOM_BAR_OPACITY =
+            new IntegerSetting("fade_bottom_bar_opacity", 100).withRange(10, 100);
+    /**
      * Whether a fade between 0 and 100 keeps the controls in sight in Clear display (#84). Off,
      * Clear display takes them away as it does at 100, and the fade only reaches them outside it,
      * for those who want the fade on the feed and Clear display still clear.

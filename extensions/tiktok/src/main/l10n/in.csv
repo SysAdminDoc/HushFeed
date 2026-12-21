@@ -4003,7 +4003,7 @@ Hide the progress bar,Sembunyikan bilah progres
 Hide the status bar in Clear display,Sembunyikan bilah status di Tampilan bersih
 Hide the clock and status icons until you leave Clear display.,Sembunyikan jam dan ikon status sampai kamu keluar dari Tampilan bersih.
 Full screen,Layar penuh
-Couldn't open full screen.,Tidak bisa membuka mode layar penuh.
+Couldn't open full screen. Try again.,Tidak bisa membuka mode layar penuh. Coba lagi.
 Move Full screen to the hold menu,Pindahkan Layar penuh ke menu tekan lama
 "Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.","Sembunyikan tombol mengambang. Tekan lama video untuk membukanya dalam mode lanskap, meski videonya vertikal atau persegi."
 For You tab name,Nama tab Untuk Kamu
@@ -4020,3 +4020,7 @@ Use black for the LIVE icon above the feed.,Tampilkan ikon LIVE di atas feed dal
 Black feed tab names,Nama tab feed berwarna hitam
 Show For You and Following in black.,Tampilkan Untuk Anda dan Mengikuti dalam warna hitam.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,"TikTok bisa memotong sisi video bahkan di ponsel dengan layar tinggi. Aktifkan opsi ini untuk melihat video secara utuh. Di layar yang lebih persegi, tampilan slide foto juga akan disesuaikan."
+Fade the top tabs,Pudarkan tab atas
+"Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.","Menampilkan tab atas di atas video pada tingkat ini, dan tetap bisa diketuk. Pada 100 mengikuti Pudarkan kontrol video."
+Fade the bottom bar,Pudarkan bilah bawah
+"Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.","Menampilkan bilah tab bawah di atas video pada tingkat ini, dan tetap bisa diketuk. Pada 100 mengikuti Pudarkan kontrol video."

@@ -4578,7 +4578,7 @@ Hide the line on videos, even in Clear display. You can still drag to seek. This
 Hide the status bar in Clear display	Esconder a barra de status com a tela limpa
 Hide the clock and status icons until you leave Clear display.	Esconde o relógio e os ícones de status até você sair da tela limpa.
 Full screen	Tela cheia
-Couldn't open full screen.	Não foi possível abrir o vídeo em tela cheia.
+Couldn't open full screen. Try again.	Não abriu em tela cheia. Tente de novo.
 Move Full screen to the hold menu	Mover Tela cheia para o menu ao pressionar e segurar
 Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Oculta o botão flutuante. Pressione e segure um vídeo para abri-lo na horizontal, mesmo que ele seja vertical ou quadrado.
 For You tab name	Nome da aba “Para você”
@@ -4595,3 +4595,7 @@ Use black for the LIVE icon above the feed.	Mostra em preto o ícone LIVE acima 
 Black feed tab names	Nomes das abas em preto
 Show For You and Following in black.	Mostra Para você e Seguindo em preto.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	O TikTok pode cortar as laterais do vídeo mesmo em celulares com tela alongada. Ative esta opção para ver o vídeo inteiro. Ela também ajusta as apresentações de fotos às telas mais quadradas.
+Fade the top tabs	Esmaecer as abas superiores
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Mostra as abas superiores sobre o vídeo nesse nível, e elas continuam recebendo toques. Em 100 seguem Esmaecer os controles do vídeo.
+Fade the bottom bar	Esmaecer a barra inferior
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Mostra a barra de abas inferior sobre o vídeo nesse nível, e ela continua recebendo toques. Em 100 segue Esmaecer os controles do vídeo.

@@ -4581,7 +4581,7 @@ Hide the line on videos, even in Clear display. You can still drag to seek. This
 Hide the status bar in Clear display	Statusleiste in der freien Ansicht ausblenden
 Hide the clock and status icons until you leave Clear display.	Blendet die Uhr und die Statussymbole aus, bis du die freie Ansicht verlässt.
 Full screen	Vollbild
-Couldn't open full screen.	Vollbild konnte nicht geöffnet werden.
+Couldn't open full screen. Try again.	Vollbild nicht geöffnet. Erneut versuchen.
 Move Full screen to the hold menu	Vollbild ins Menü für langes Drücken verschieben
 Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Blendet die schwebende Taste aus. Halte ein Video gedrückt, um es im Querformat zu öffnen. Das geht auch bei hochkant gefilmten und quadratischen Videos.
 For You tab name	Name des Tabs „Für dich“
@@ -4598,3 +4598,7 @@ Use black for the LIVE icon above the feed.	Zeigt das LIVE-Symbol über dem Feed
 Black feed tab names	Schwarze Tabnamen im Feed
 Show For You and Following in black.	Zeigt „Für dich“ und „Folge ich“ in Schwarz an.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok kann selbst auf einem hohen Handybildschirm die Seiten des Videos abschneiden. Schalte diese Option ein, um das ganze Video zu sehen. Auf fast quadratischen Bildschirmen werden auch Fotoserien angepasst.
+Fade the top tabs	Obere Tabs ausblenden lassen
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Zeigt die oberen Tabs über dem Video in dieser Stärke an, und sie reagieren weiter auf Tippen. Bei 100 folgen sie Videosteuerung ausblenden lassen.
+Fade the bottom bar	Untere Leiste ausblenden lassen
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Zeigt die untere Tableiste über dem Video in dieser Stärke an, und sie reagiert weiter auf Tippen. Bei 100 folgt sie Videosteuerung ausblenden lassen.

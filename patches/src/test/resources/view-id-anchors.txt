@@ -42,16 +42,21 @@
 # names a group to read off the new build's live view tree again. An owner shared by two groups
 # (VideoDiggAssem holds the like button and its count) shows both ids are still its own, not
 # which is which, so two names swapped between such groups pass; read those pairs off the tree.
-feed/VideoOverlayHider.java|VISUAL_SEARCH_LAYER_IDS|48.3.2:p3|df_search_biz|com.ss.android.ugc.aweme.search.entry.visualsearch.v2.ui.SearchVisualSearchContainerComponentV2|-
-feed/VideoOverlayHider.java|VISUAL_SEARCH_PILL_IDS|48.3.2:l3|df_search_biz|com.ss.android.ugc.aweme.search.entry.visualsearch.v2.tagv3.impl.AlgoVTagProcessorV3|on:View#1
+feed/SoundPageButtons.java|SHOOT_BUTTON_ID|48.3.2:z2b|app|com.ss.android.ugc.aweme.detail.prefab.ShootAssem|at:3
+feed/SoundPageButtons.java|JAM_BUTTON_ID|48.3.2:vbc|app|com.ss.android.ugc.aweme.music.v2.assem.MusicShareToEditAssem|at:15
+feed/VideoOverlayHider.java|VISUAL_SEARCH_LAYER_IDS|48.3.2:pw|df_search_biz|com.ss.android.ugc.aweme.search.entry.visualsearch.v2.ui.SearchVisualSearchContainerComponentV2|-
+feed/VideoOverlayHider.java|VISUAL_SEARCH_PILL_IDS|48.3.2:lw|df_search_biz|com.ss.android.ugc.aweme.search.entry.visualsearch.v2.tagv3.impl.AlgoVTagProcessorV3|on:View#1
 feed/VideoOverlayHider.java|LIVE_ENTRANCE_IDS|48.3.2:luz|app|com.bytedance.tiktok.homepage.mainfragment.inflate.HomepageIconServiceImpl|on:TuxIconView#1
 feed/VideoOverlayHider.java|LIVE_CAPTION_IDS|48.3.2:pmi|app|com.ss.android.ugc.aweme.feed.adapter.widget.survey.LiveSurveyWidgetV2|at:1
 feed/VideoOverlayHider.java|CAPTION_IDS|desc|app|com.ss.android.ugc.aweme.feed.assem.desc.VideoDescAssem|on:View
+feed/VideoOverlayHider.java|CAPTION_TITLE_ID|title|app|com.by.andInflater.common_feed_layout_video_title|at:4
+feed/VideoOverlayHider.java|CAPTION_TOGGLE_MARGIN_ID|toggle_margin|app|com.by.andInflater.common_feed_layout_video_desc|at:7
+feed/VideoOverlayHider.java|CAPTION_TRANSLATE_BUTTON_ID|translate_button_container|app|com.by.andInflater.common_feed_layout_video_desc|at:10
 feed/VideoOverlayHider.java|MUSIC_IDS|48.3.2:pq2|app|com.ss.android.ugc.aweme.feed.assem.music.VideoMusicTitleAssem|on:LinearLayout#1
-feed/VideoOverlayHider.java|ACTION_BAR_IDS|48.3.2:n1g|app|com.ss.android.ugc.feed.platform.cell.interact.InteractAreaComponent|on:View#7
+feed/VideoOverlayHider.java|ACTION_BAR_IDS|48.3.2:n1g|app|com.ss.android.ugc.feed.platform.cell.interact.InteractAreaComponent|on:View#6
 feed/VideoOverlayHider.java|SURVEY_IDS|48.3.2:gwf|app|layout:com.by.andInflater.common_feed_item_feed|tag:RelativeLayout#1
 feed/VideoOverlayHider.java|INTEREST_BUTTONS_IDS|48.3.2:n2o|app|layout-method-string:last_interest_feedback_show_time|tag:FrameLayout
-feed/VideoOverlayHider.java|TAB_STRIP_IDS|48.3.2:wi2|app|com.ss.android.ugc.aweme.homepage.ui.view.tab.top.TopTabLayoutAbility|on:View
+feed/VideoOverlayHider.java|TAB_STRIP_IDS|48.3.2:wi2|app|com.ss.android.ugc.aweme.homepage.ui.view.tab.top.TopTabLayoutAbility|-
 feed/VideoOverlayHider.java|BOTTOM_TABS_IDS|48.3.2:q7i|app|com.ss.android.ugc.aweme.main.assems.mainfragment.BottomTabAssemBase|-
 feed/VideoOverlayHider.java|BOTTOM_TABS_DIVIDER_IDS|48.3.2:eed|app|com.bytedance.tiktok.homepage.mainpagefragment.assem.MainPageSeekAssem|on:View#2
 feed/VideoOverlayHider.java|LOADING_LINE_IDS|48.3.2:ow1|app|com.by.andInflater.common_feed_view_video_progress_bar|on:LineProgressBar
@@ -73,7 +78,7 @@ feed/VideoOverlayHider.java|FOLLOWING_BAND_IDS|48.3.2:ye8|app|com.ss.android.ugc
 feed/VideoOverlayHider.java|DETAIL_COMMENT_BAR_IDS|48.3.2:s8j|app|com.ss.android.ugc.aweme.comment.service.CommentDetailInputLayoutIdsImpl|at:2
 feed/VideoOverlayHider.java|DETAIL_COMMENT_STRIP_IDS|48.3.2:ee8|app|com.by.andInflater.common_feed_fragment_feed_base_opt|on:View#2
 feed/VideoOverlayHider.java|DETAIL_MESSAGE_BAR_IDS|48.3.2:mfu|app|com.ss.android.ugc.aweme.im.sdk.chat.feature.reply.feature.feed.DetailFeedQuickDMFragment|at:1
-feed/VideoOverlayHider.java|DETAIL_SOUND_BAR_IDS|48.3.2:e_5|app|com.ss.android.ugc.aweme.detail.component.bottom.shoot.ShootButtonBottomComponent|at:4
+feed/VideoOverlayHider.java|DETAIL_SOUND_BAR_IDS|48.3.2:e_5|app|com.ss.android.ugc.aweme.detail.component.bottom.shoot.ShootButtonBottomComponent|at:1
 feed/VideoOverlayHider.java|TOP_SEARCH_BAR_IDS|48.3.2:knd|app|com.by.andInflater.detail_feed_fragment_detail_page_opt|on:ConstraintLayout#1
 feed/VideoOverlayHider.java|TOP_SEARCH_SCRIM_IDS|48.3.2:hug|app|com.by.andInflater.detail_feed_fragment_detail_page_opt|on:View#1
 feed/VideoOverlayHider.java|DETAIL_SEARCH_BOX_IDS|48.3.2:ps4|app|com.ss.android.ugc.aweme.search.entry.core.viewmodel.DetailFeedSearchHelper|at:4
@@ -81,12 +86,12 @@ feed/VideoOverlayHider.java|DETAIL_BACK_BUTTON_IDS|48.3.2:dk7|app|com.by.andInfl
 feed/VideoOverlayHider.java|CELL_ROOT_ID|view_rootview|app|com.ss.android.ugc.aweme.feed.adapter.VideoViewCell|at:3
 feed/VideoOverlayHider.java|PAGER_COLUMN_ID|viewpager_container|app|com.by.andInflater.common_feed_fragment_feed_base_opt|on:LinearLayout
 feed/VideoOverlayHider.java|WIDGET_LAYER_ID|widget_container|app|com.by.andInflater.common_feed_interaction_area_feed|on:InteractAreaRootLayout
-feed/VideoOverlayHider.java|LIVE_PREVIEW_NAME_ID|tv_live_nickname|app|com.ss.android.ugc.aweme.feed.adapter.widget.LivePreviewInteractionLayerWidget|on:View#5
+feed/VideoOverlayHider.java|LIVE_PREVIEW_NAME_ID|tv_live_nickname|app|class-string:NAME_WIDGET_COMPONENT|at:1
 feed/VideoOverlayHider.java|LIVE_PREVIEW_TIPS_ID|tv_live_tips|app|class-method:getTvLiveTipsFromXml|at:14
 feed/VideoOverlayHider.java|LIVE_PRODUCT_ID|48.3.2:p4g|app|com.ss.android.ugc.aweme.feed.adapter.widget.EcLiveFeedPreviewCardWidget|-
 feed/VideoOverlayHider.java|DRAMA_TITLE_ID|48.3.2:y4d|app|com.ss.android.ugc.aweme.series.commonfeed.holder.PaidContentImmersiveViewHolder|at:11
 feed/VideoOverlayHider.java|DRAMA_TIPS_ID|tv_drama_tips|app|com.ss.android.ugc.aweme.series.commonfeed.holder.PaidContentImmersiveViewHolder|on:TuxTextView#1
-feed/VideoOverlayHider.java|CARD_SWIPE_HINT_ID|tv_swipe_up|app|com.ss.android.ugc.aweme.relation.feed.v4.RecSwipeUserCardRootAssem|under:TuxTextView#2
+feed/VideoOverlayHider.java|CARD_SWIPE_HINT_ID|tv_swipe_up|app|com.ss.android.ugc.aweme.relation.feed.v4.RecSwipeUserCardRootAssem|under:TuxTextView#3
 feed/VideoOverlayHider.java|LIKE_COUNT_ROW_IDS|48.3.2:hxc|app|com.by.andInflater.common_feed_layout_video_digg|on:InteractRelativeLayout
 feed/VideoOverlayHider.java|COMMENT_COUNT_ROW_IDS|48.3.2:g9t|app|com.by.andInflater.common_feed_layout_video_comment_count|on:InteractRelativeLayout
 feed/VideoOverlayHider.java|FAVORITE_COUNT_ROW_IDS|48.3.2:jtz|app|com.by.andInflater.common_feed_layout_video_favorite|on:InteractRelativeLayout
@@ -140,11 +145,11 @@ comment/CommentTools.java|LIKE_COUNT_IDS|tv_like_count|app|com.ss.android.ugc.aw
 comment/CommentTools.java|LIKE_BUTTON_IDS|48.3.2:oue|app|class-method:setHateVisibility|on:RelativeLayout#1
 comment/CommentTools.java|AVATAR_IDS|48.3.2:k79|app|com.ss.android.ugc.aweme.commentv2.commentlist.powercell.BaseCommentCell|on:FrameLayout#2
 comment/CompactCommentHeader.java|BUTTON_ROW_ANCHOR|translate_intro_anchor|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:FrameLayout
-comment/CommentHeaderButtons.java|CLOSE_BUTTON_ID|48.3.2:dk7|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#4
-comment/CommentHeaderButtons.java|EXPAND_BUTTON_ID|48.3.2:jjk|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#5
+comment/CommentHeaderButtons.java|CLOSE_BUTTON_ID|48.3.2:dk7|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#3
+comment/CommentHeaderButtons.java|EXPAND_BUTTON_ID|48.3.2:jjk|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#4
 comment/CommentHeaderButtons.java|TOP_BAR_HOLDER_ID|48.3.2:gc3|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:ViewGroup#4
 comment/CommentHeaderButtons.java|SUGGESTION_HOLDER_ID|48.3.2:ge6|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:ViewGroup#5
-comment/CommentHeaderButtons.java|FILTER_ICON_ID|48.3.2:gdc|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#3
+comment/CommentHeaderButtons.java|FILTER_ICON_ID|48.3.2:gdc|app|com.ss.android.ugc.aweme.commentv2.actionbar.CommentPageActionBarAssem|on:TuxIconView#2
 captions/CaptionStyle.java|TEXT_IDS|48.3.2:fd2|app|method-string:caption_balancer|at:1
 captions/CaptionStyle.java|BACKGROUND_IDS|48.3.2:fcv|app|layout-method-string:caption_balancer|tag:ConstraintLayout
 captions/CaptionStyle.java|SEEK_BAR_IDS|video_seek_bar|app|com.by.andInflater.detail_feed_video_seek_bar|at:9
@@ -155,6 +160,8 @@ live/LiveAutoTap.java|SEAT_ID|ttlive_link_layout_layer_mic_window|app|class-stri
 live/LiveAutoTap.java|BATTLE_ID|tv_pk_countdown_value|app|class-string:MatchFeedTitleDelegate|at:6
 interaction/GestureActions.java|FAVORITE_POPUP_ANCHOR_IDS|48.3.2:jtw|app|com.by.andInflater.common_feed_layout_video_favorite|on:InteractFrameLayout#2
 interaction/GestureActions.java|FAVORITE_BUTTON_IDS|48.3.2:jv0|app|com.by.andInflater.common_feed_layout_video_favorite|on:InteractFrameLayout#1
+interaction/GestureActions.java|LIVE_PREVIEW_NAME_IDS|tv_live_nickname|app|class-string:NAME_WIDGET_COMPONENT|at:1
+interaction/GestureActions.java|LIVE_PREVIEW_TIPS_IDS|tv_live_tips|app|class-method:getTvLiveTipsFromXml|at:14
 # TikTok Lite's feed cell (#628). Lite is built from its own code, so these names and owners are
 # Lite's, held against the Lite fixture and its declared build. Most of them live in Lite's edit
 # filter module, whose resource package is the app's own with .df_edit_filter after it.

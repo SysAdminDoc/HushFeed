@@ -928,7 +928,8 @@ public final class GestureActions {
         return kind == 101 || kind == 150; // LIVE or slideshow with audio.
     }
 
-    private static final String[] LIVE_PREVIEW_LABELS = {"tv_live_nickname", "tv_live_tips"};
+    private static final String[] LIVE_PREVIEW_NAME_IDS = {"tv_live_nickname"};
+    private static final String[] LIVE_PREVIEW_TIPS_IDS = {"tv_live_tips"};
 
     private static boolean livePreviewInFront() {
         Object page = FeedVisibility.playbackPage(Utils.getVisibleActivity());
@@ -937,7 +938,9 @@ public final class GestureActions {
         Rect visible = new Rect();
         for (int i = 0; i < pager.getChildCount(); i++) {
             View cell = pager.getChildAt(i);
-            if (onScreenShare(cell, visible) >= 0.5f && laidOut(cell, LIVE_PREVIEW_LABELS) != null) {
+            if (onScreenShare(cell, visible) >= 0.5f
+                    && (laidOut(cell, LIVE_PREVIEW_NAME_IDS) != null
+                        || laidOut(cell, LIVE_PREVIEW_TIPS_IDS) != null)) {
                 return true;
             }
         }

@@ -40,8 +40,8 @@ class ExtensionHostsTest {
         assertEquals(
             "The README says the extension goes online by itself only through the media transport, " +
                 "Network proxy's check that the proxy answers, the loopback relay that signs in to a " +
-                "proxy with a password and the opt-in check for a newer Hushfeed release. These files " +
-                "open connections",
+                "proxy with a password, the opt-in check for a newer Hushfeed release, Identify the " +
+                "song with Shazam, and the opt-in WebDAV backup upload. These files open connections",
             OPENERS.toSortedSet(),
             openers,
         )
@@ -121,7 +121,9 @@ class ExtensionHostsTest {
          * TikTok in to a proxy with a password, and Check for Hushfeed updates, which asks
          * api.github.com for the latest release at most once a day after the user turns it on, and
          * Identify the song, which sends a sound's fingerprint to amp.shazam.com only on the
-         * gesture (the README's Privacy section names all of them). Open shared links privately
+         * gesture, and Upload to WebDAV (VideoStore / WebDav), which uploads saved gallery videos
+         * to the user's chosen HTTPS folder only when turned on (the README's Privacy section names
+         * all of them). Open shared links privately
          * (#613) opens nothing itself: its one request for a short link's redirect goes through
          * the media transport's location(), with no cookie for a host that isn't TikTok's API.
          */
@@ -132,6 +134,8 @@ class ExtensionHostsTest {
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/network/ProxyRelay.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/settings/UpdateNotice.java",
             "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/SongRecognition.java",
+            "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/VideoStore.java",
+            "extensions/tiktok/src/main/java/app/morphe/extension/tiktok/download/WebDav.java",
         )
         val URL = Regex("""(?:https?|wss?)://([A-Za-z0-9.-]+)""")
         val NETWORK = Regex(

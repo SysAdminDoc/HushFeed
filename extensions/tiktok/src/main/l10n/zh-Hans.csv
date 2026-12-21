@@ -4001,20 +4001,24 @@ Hide the progress bar,隐藏进度条
 Hide the status bar in Clear display,清屏时隐藏状态栏
 Hide the clock and status icons until you leave Clear display.,隐藏时钟和状态图标，直到退出清屏.
 Full screen,全屏
-Couldn't open full screen.,无法进入全屏模式.
+Couldn't open full screen. Try again.,无法进入全屏模式。再试一次.
 Move Full screen to the hold menu,将全屏移到长按菜单
 "Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.",隐藏悬浮按钮。长按视频即可横屏播放，竖屏和方形视频也可以.
 For You tab name,“推荐”标签页名称
 Following tab name,“关注”标签页名称
-Leave this blank to keep TikTok's name.,留空即可保留 TikTok 的原始名称。
+Leave this blank to keep TikTok's name.,留空即可保留 TikTok 的原始名称.
 Hide the line under the selected feed tab,隐藏信息流中所选标签页下方的横线
-The tab names stay visible.,标签页名称仍会显示。
+The tab names stay visible.,标签页名称仍会显示.
 Right column colors,右栏颜色
 Native,TikTok 默认颜色
 Black icons,黑色图标
 Black icons and counts,黑色图标和数字
 Black LIVE button,黑色直播按钮
-Use black for the LIVE icon above the feed.,将信息流上方的直播图标设为黑色。
+Use black for the LIVE icon above the feed.,将信息流上方的直播图标设为黑色.
 Black feed tab names,黑色信息流标签名
-Show For You and Following in black.,用黑色显示“推荐”和“关注”。
-TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,即使手机屏幕较长，TikTok 也可能裁掉视频的左右两侧。开启此选项即可看到完整画面。在接近方形的屏幕上，照片幻灯片也会自动适应屏幕大小。
+Show For You and Following in black.,用黑色显示“推荐”和“关注”.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,即使手机屏幕较长，TikTok 也可能裁掉视频的左右两侧。开启此选项即可看到完整画面。在接近方形的屏幕上，照片幻灯片也会自动适应屏幕大小.
+Fade the top tabs,淡入淡出顶部标签页
+"Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",按此透明度在视频上方显示顶部标签页，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
+Fade the bottom bar,淡入淡出底部栏
+"Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",按此透明度在视频上方显示底部标签栏，仍可正常点击。设为 100 时跟随淡入淡出视频控件.

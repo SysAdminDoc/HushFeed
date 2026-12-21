@@ -132,7 +132,7 @@ final class ShareFullScreen {
         } catch (RuntimeException | LinkageError failure) {
             HookStatus.threw(FAMILY, "long-press tap", failure);
         }
-        Utils.showToastShort(L10n.t("Couldn't open full screen."));
+        Utils.showToastShort(L10n.t("Couldn't open full screen. Try again."));
         return true;
     }
 

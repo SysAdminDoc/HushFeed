@@ -348,6 +348,8 @@ public class FeedScreenCoverageTest {
         put("hide_video_progress_bar", YES, YES, NONE);
         put("hide_status_bar_in_clear_display", YES, YES, NONE);
         put("fade_caption_opacity", YES, YES, NONE);
+        put("fade_top_tabs_opacity", YES, NONE, NONE);
+        put("fade_bottom_bar_opacity", YES, NONE, NONE);
         put("fade_controls_opacity", YES, YES, NONE);
         put("fade_in_clear_display", YES, YES, NONE);
         // The eye button sits on the main feed alone; an opened video keeps its controls (#374).

@@ -189,6 +189,15 @@
           "values": null
         },
         {
+          "key": "accent_gradient_end",
+          "title": "Default: accent gradient end",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
           "key": "lynx_text_pick",
           "title": "Default: lynx text pick",
           "description": null,
@@ -717,6 +726,15 @@
         {
           "key": "save_whole_profile",
           "title": "Default: save whole profile",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "watch_creators",
+          "title": "Default: watch creators",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -1267,7 +1285,7 @@
     },
     {
       "name": "Always upload in HD",
-      "description": "Posts every video you upload in HD, as if you'd turned on TikTok's own HD upload setting each time. Videos TikTok doesn't count as high quality post as usual. Starts off. Turn it on in Hushfeed settings > App.",
+      "description": "Posts every video you upload in HD, as if you'd turned on TikTok's own HD upload setting each time. Videos TikTok doesn't count as high quality post as usual. You can also keep the original frame rate up to 120 fps on supported phones. Both switches start off in Hushfeed settings > App.",
       "category": "Interaction",
       "use": true,
       "dependencies": [
@@ -1306,6 +1324,15 @@
         {
           "key": "always_upload_hd",
           "title": "Default: always upload hd",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "preserve_upload_fps",
+          "title": "Default: preserve upload fps",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -2553,6 +2580,15 @@
           "values": null
         },
         {
+          "key": "comment_bracket_emoji",
+          "title": "Default: comment bracket emoji",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "comment_links",
           "title": "Default: comment links",
           "description": null,
@@ -2582,6 +2618,42 @@
         {
           "key": "hide_comment_media",
           "title": "Default: hide comment media",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "block_sticker_from_comment",
+          "title": "Default: block sticker from comment",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "blocked_sticker_ids",
+          "title": "Default: blocked sticker ids",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "hide_trending_sticker_tab",
+          "title": "Default: hide trending sticker tab",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_trending_sticker_comments",
+          "title": "Default: hide trending sticker comments",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -2622,6 +2694,15 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "comment_reply_page_size",
+          "title": "Default: comment reply page size",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "off",
           "values": null
         },
         {
@@ -3272,7 +3353,7 @@
     },
     {
       "name": "Create stickers",
-      "description": "Adds a Create button to the Saved page of the comment sticker panel. Pick a photo and it turns into one of your saved stickers. Make sticker in a video's share sheet opens TikTok's sticker editor for any video, or uses its cover when the editor can't open. Profiles that have stickers keep their Stickers tab, and it opens their sticker sets. Works as soon as you patch it in, with no switch.",
+      "description": "Adds a Create button to the Saved page of the comment sticker panel. Pick a photo and it turns into one of your saved stickers. Make sticker in the share sheet uses the photo on screen. On videos it opens TikTok's sticker editor, or uses the cover when the editor can't open. Profiles that have stickers keep their Stickers tab, and it opens their sticker sets. Works as soon as you patch it in, with no switch.",
       "category": "Comments",
       "use": true,
       "dependencies": [
@@ -3456,6 +3537,15 @@
           "required": false,
           "type": "kotlin.Int",
           "default": 500,
+          "values": null
+        },
+        {
+          "key": "feed_prefetch_count",
+          "title": "Default: feed prefetch count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
           "values": null
         },
         {
@@ -4240,6 +4330,15 @@
           "values": null
         },
         {
+          "key": "dm_media_save",
+          "title": "Default: dm media save",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "save_new_saved_stickers",
           "title": "Default: save new saved stickers",
           "description": null,
@@ -4533,6 +4632,15 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "full_activity_text",
+          "title": "Default: full activity text",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -4732,6 +4840,15 @@
         {
           "key": "live_kept_creators",
           "title": "Default: live kept creators",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "live_hidden_creators",
+          "title": "Default: live hidden creators",
           "description": null,
           "required": false,
           "type": "kotlin.String",
@@ -5451,6 +5568,15 @@
           "values": null
         },
         {
+          "key": "hide_inbox_bubble",
+          "title": "Default: hide inbox bubble",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "badge_hidden_kinds",
           "title": "Default: badge hidden kinds",
           "description": null,
@@ -5656,6 +5782,42 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "for_you_tab_name",
+          "title": "Default: for you tab name",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "following_tab_name",
+          "title": "Default: following tab name",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "hide_feed_tab_underline",
+          "title": "Default: hide feed tab underline",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "black_feed_names",
+          "title": "Default: black feed names",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -5704,6 +5866,15 @@
           "required": false,
           "type": "kotlin.Int",
           "default": 0,
+          "values": null
+        },
+        {
+          "key": "hide_feed_author",
+          "title": "Default: hide feed author",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {
@@ -6117,6 +6288,55 @@
         {
           "key": "freeze_remote_config",
           "title": "Default: freeze remote config",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        }
+      ]
+    },
+    {
+      "name": "Gallery video preview",
+      "description": "Preview a gallery video on your screen in the camera or before going LIVE. It stays off the recording and the broadcast. Starts off.",
+      "category": "Interface",
+      "use": true,
+      "dependencies": [
+        "Patch",
+        "Settings"
+      ],
+      "compatiblePackages": {
+        "com.zhiliaoapp.musically": [
+          "48.3.2"
+        ]
+      },
+      "compatibility": [
+        {
+          "name": "TikTok",
+          "packageName": "com.zhiliaoapp.musically",
+          "description": null,
+          "appIconColor": 16657493,
+          "signatures": [
+            "9041803e91bcb814b4b4399fb5c85a91640b755e5e8ba76813814bf4cf2ab5ba"
+          ],
+          "targets": [
+            {
+              "version": "48.3.2",
+              "experimental": false,
+              "versionCodes": {
+                "ARM64_V8A": 2024803020,
+                "ARMEABI_V7A": 2024803020,
+                "X86": 2024803020,
+                "X86_64": 2024803020
+              }
+            }
+          ]
+        }
+      ],
+      "options": [
+        {
+          "key": "gallery_video_preview",
+          "title": "Default: gallery video preview",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -6931,7 +7151,7 @@
     },
     {
       "name": "Hide inbox items",
-      "description": "Lets you hide Inbox rows you don't use, like message requests, TikTok Shop, the stories row and the On this day memory and Thoughts in it, the Create a story page at the end of the stories, plus call buttons, sticker suggestions, TikTok's tips and the shortcuts above the message box in chats. Each has its own switch, and kinds of notification you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles, and the ring around an unseen story can take another color. Also offers search in loaded Activity notifications and TikTok's Main, Requests, Unread and Starred tabs on any account, a way to rebuild message search, room to pin more than 5 chats, the time under each chat message and a way to keep your place in a chat you scrolled up in. Starts off. Turn it on in Hushfeed settings > Inbox.",
+      "description": "Lets you hide Inbox rows you don't use, like message requests, TikTok Shop, the stories row and the On this day memory and Thoughts in it, call buttons, sticker suggestions, TikTok's tips and the shortcuts above the message box in chats. One switch hides both Create a story and Add close friends after the last story. Notifications you pick, like LIVE or system notices, can stay out of the Inbox. The stories trays at the top of the Inbox and the Following feed can show only stories or only LIVEs, with smaller or larger circles, and the ring around an unseen story can take another color. Also offers search in loaded Activity notifications and TikTok's Main, Requests, Unread and Starred tabs on any account, a way to rebuild message search, room to pin more than 5 chats, local unread counts, separate cards for shared posts, the time under each chat message and a way to keep your place in a chat you scrolled up in. Starts off. Turn it on in Hushfeed settings > Inbox.",
       "category": "Inbox",
       "use": true,
       "dependencies": [
@@ -7037,6 +7257,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "all",
+          "values": null
+        },
+        {
+          "key": "show_newest_following_stories",
+          "title": "Default: show newest following stories",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {
@@ -7220,6 +7449,15 @@
           "values": null
         },
         {
+          "key": "separate_chat_posts",
+          "title": "Default: separate chat posts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_chat_tips",
           "title": "Default: hide chat tips",
           "description": null,
@@ -7231,6 +7469,60 @@
         {
           "key": "hide_chat_action_bar",
           "title": "Default: hide chat action bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_camera",
+          "title": "Default: hide chat camera",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_gallery",
+          "title": "Default: hide chat gallery",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_emoji",
+          "title": "Default: hide chat emoji",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_voice",
+          "title": "Default: hide chat voice",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_try_effect",
+          "title": "Default: hide chat try effect",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_chat_reactions",
+          "title": "Default: hide chat reactions",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -7271,6 +7563,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "",
+          "values": null
+        },
+        {
+          "key": "inbox_auto_read",
+          "title": "Default: inbox auto read",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {
@@ -7444,6 +7745,24 @@
           "values": null
         },
         {
+          "key": "keep_profile_watch_history",
+          "title": "Default: keep profile watch history",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "keep_profile_search_history",
+          "title": "Default: keep profile search history",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "profile_shortcut_picks",
           "title": "Default: profile shortcut picks",
           "description": null,
@@ -7491,6 +7810,15 @@
         {
           "key": "enable_thoughts",
           "title": "Default: enable thoughts",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "story_highlights",
+          "title": "Default: story highlights",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -7786,6 +8114,15 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "launcher_saved_collections",
+          "title": "Default: launcher saved collections",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -8017,6 +8354,15 @@
           "values": null
         },
         {
+          "key": "glass_feed_tabs",
+          "title": "Default: glass feed tabs",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "glass_stories_pill",
           "title": "Default: glass stories pill",
           "description": null,
@@ -8233,6 +8579,15 @@
           "values": null
         },
         {
+          "key": "comment_sheet_opacity",
+          "title": "Default: comment sheet opacity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 100,
+          "values": null
+        },
+        {
           "key": "glass_video_blur",
           "title": "Default: glass video blur",
           "description": null,
@@ -8388,6 +8743,15 @@
         {
           "key": "hide_rail_follow",
           "title": "Default: hide rail follow",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "bottom_video_actions",
+          "title": "Default: bottom video actions",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -8590,6 +8954,69 @@
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_following_story_count",
+          "title": "Default: hide following story count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_video_progress_bar",
+          "title": "Default: hide video progress bar",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_status_bar_in_clear_display",
+          "title": "Default: hide status bar in clear display",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "black_live_button",
+          "title": "Default: black live button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "feed_button_color",
+          "title": "Default: feed button color",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "default",
+          "values": null
+        },
+        {
+          "key": "fade_top_tabs_opacity",
+          "title": "Default: fade top tabs opacity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 100,
+          "values": null
+        },
+        {
+          "key": "fade_bottom_bar_opacity",
+          "title": "Default: fade bottom bar opacity",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 100,
           "values": null
         }
       ]
@@ -8843,6 +9270,15 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "auto_streak_sticker",
+          "title": "Default: auto streak sticker",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
         }
       ]
     },
@@ -9088,6 +9524,42 @@
           "type": "kotlin.Boolean",
           "default": false,
           "values": null
+        },
+        {
+          "key": "open_all_collections",
+          "title": "Default: open all collections",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "quick_collection_count",
+          "title": "Default: quick collection count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 3,
+          "values": null
+        },
+        {
+          "key": "collection_order",
+          "title": "Default: collection order",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "",
+          "values": null
+        },
+        {
+          "key": "hide_create_collection",
+          "title": "Default: hide create collection",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -9181,6 +9653,51 @@
         {
           "key": "full_screen_next_videos",
           "title": "Default: full screen next videos",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "full_screen_button",
+          "title": "Default: full screen button",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "full_screen_clear",
+          "title": "Default: full screen clear",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "full_screen_collections",
+          "title": "Default: full screen collections",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "full_screen_black_menu",
+          "title": "Default: full screen black menu",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "full_screen_in_hold_menu",
+          "title": "Default: full screen in hold menu",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -9546,12 +10063,30 @@
           "values": null
         },
         {
+          "key": "pinch_live_zoom",
+          "title": "Default: pinch live zoom",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "hide_live_chat",
           "title": "Default: hide live chat",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
           "default": false,
+          "values": null
+        },
+        {
+          "key": "live_chat_translation",
+          "title": "Default: live chat translation",
+          "description": null,
+          "required": false,
+          "type": "kotlin.String",
+          "default": "default",
           "values": null
         },
         {
@@ -10316,7 +10851,7 @@
     },
     {
       "name": "Network proxy",
-      "description": "Sends TikTok's feed, search and comments through a proxy server you set up. Videos and LIVEs still load directly, and so do Hushfeed's own saves and short-link lookups. HTTP and SOCKS5 both work, with or without a password. Other apps aren't affected. Starts off. Turn it on in Hushfeed settings > Region, then restart TikTok.",
+      "description": "Sends TikTok's feed, search and comments through a proxy server you set up. Videos and LIVEs still load directly, and so do Hushfeed's own saves and short-link lookups. HTTP and SOCKS5 both work, with or without a password. Other apps aren't affected. You can also turn off QUIC without a proxy. Both switches start off. Choose them in Hushfeed settings > Region, then restart TikTok.",
       "category": "Settings",
       "use": true,
       "dependencies": [
@@ -10404,6 +10939,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "",
+          "values": null
+        },
+        {
+          "key": "disable_quic",
+          "title": "Default: disable quic",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         }
       ]
@@ -10615,6 +11159,15 @@
         {
           "key": "hide_message_streaks",
           "title": "Default: hide message streaks",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_streak_pet",
+          "title": "Default: hide streak pet",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -10870,6 +11423,15 @@
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
+        },
+        {
+          "key": "grayscale_videos",
+          "title": "Default: grayscale videos",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -10976,6 +11538,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "off",
+          "values": null
+        },
+        {
+          "key": "hardware_decode",
+          "title": "Default: hardware decode",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         },
         {
@@ -12046,6 +12617,15 @@
           "type": "kotlin.Boolean",
           "default": true,
           "values": null
+        },
+        {
+          "key": "delay_video_covers",
+          "title": "Default: delay video covers",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
         }
       ]
     },
@@ -12585,6 +13165,24 @@
         {
           "key": "settings_category_grid",
           "title": "Default: settings category grid",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "settings_compact_rows",
+          "title": "Default: settings compact rows",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "settings_material_icons",
+          "title": "Default: settings material icons",
           "description": null,
           "required": false,
           "type": "kotlin.Boolean",
@@ -13354,6 +13952,51 @@
           "values": null
         },
         {
+          "key": "profile_details_text_size",
+          "title": "Default: profile details text size",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 0,
+          "values": null
+        },
+        {
+          "key": "hide_followers_count",
+          "title": "Default: hide followers count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_following_count",
+          "title": "Default: hide following count",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_followers_tab",
+          "title": "Default: hide followers tab",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "hide_following_tab",
+          "title": "Default: hide following tab",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
           "key": "show_profile_changes",
           "title": "Default: show profile changes",
           "description": null,
@@ -13441,6 +14084,15 @@
           "required": false,
           "type": "kotlin.String",
           "default": "",
+          "values": null
+        },
+        {
+          "key": "hide_my_profile_photo",
+          "title": "Default: hide my profile photo",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
           "values": null
         }
       ]
@@ -14482,6 +15134,33 @@
           "required": false,
           "type": "kotlin.String",
           "default": "",
+          "values": null
+        },
+        {
+          "key": "auto_captions_silent",
+          "title": "Default: auto captions silent",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "auto_captions_low_volume",
+          "title": "Default: auto captions low volume",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Boolean",
+          "default": false,
+          "values": null
+        },
+        {
+          "key": "auto_captions_volume_percent",
+          "title": "Default: auto captions volume percent",
+          "description": null,
+          "required": false,
+          "type": "kotlin.Int",
+          "default": 10,
           "values": null
         }
       ]

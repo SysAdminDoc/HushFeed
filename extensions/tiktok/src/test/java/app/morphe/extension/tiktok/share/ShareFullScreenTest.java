@@ -241,6 +241,6 @@ public class ShareFullScreenTest {
         Object row = ShareModelFilter.menuActions(pkg, stock).get(0);
         assertTrue(OwnedShareActions.click(row, activity, pkg));
         assertSame(pkg.aweme, opened);
-        assertEquals("Couldn't open full screen.", ShadowToast.getTextOfLatestToast());
+        assertEquals("Couldn't open full screen. Try again.", ShadowToast.getTextOfLatestToast());
     }
 }

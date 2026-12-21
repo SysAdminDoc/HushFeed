@@ -165,7 +165,7 @@ public final class CaptionTools {
         if (!cue.expandedForSound) return;
         cue.expandedForSound = false;
         try {
-            redraw(renderer, cue.owner, cue.state, cue.text, cue.hint);
+            replayNativeCaption(renderer, cue.owner, cue.state, cue.text, cue.hint);
         } catch (RuntimeException failure) {
             Logger.printException(() -> "Could not restore the previous caption", failure);
         }
@@ -286,7 +286,7 @@ public final class CaptionTools {
             if (renderer != null && cue.owner.equals(OWNERS.get(renderer)) && rootOf(renderer) == source) {
                 cue.expandedForSound = SOUND.active();
                 try {
-                    redraw(renderer, cue.owner, cue.state, cue.text, cue.hint);
+                    replayNativeCaption(renderer, cue.owner, cue.state, cue.text, cue.hint);
                 } catch (RuntimeException failure) {
                     Logger.printException(() -> "Could not redraw the current caption", failure);
                 }
@@ -297,7 +297,7 @@ public final class CaptionTools {
     }
 
     // Replaced by a call to the same native renderer the draw hook is in.
-    private static void redraw(Object renderer, String id, Object state, String text, Object hint) {
+    static void replayNativeCaption(Object renderer, String id, Object state, String text, Object hint) {
         if (renderer instanceof RendererForTests) ((RendererForTests) renderer).redraw(id, state, text, hint);
     }
 

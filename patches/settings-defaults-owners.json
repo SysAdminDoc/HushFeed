@@ -7,6 +7,10 @@
       "LIKE_PICK",
       "SAVE_PICK"
     ],
+    "Account cleanup": [
+      "TAP_TO_REMOVE",
+      "ACCOUNT_CLEANUP_RANGE"
+    ],
     "Activity status log": [
       "ACTIVITY_LOG"
     ],
@@ -151,9 +155,6 @@
       "VIDEO_BUTTON_SIZE",
       "VIDEO_BUTTONS_OVER_RAIL"
     ],
-    "Block sound on sound pages": [
-      "SOUND_PAGE_BLOCK_BUTTON"
-    ],
     "Block contact list access": [
       "BLOCK_CONTACT_LIST"
     ],
@@ -165,6 +166,9 @@
       "HIDE_EVERY_POPUP",
       "HIDE_LIVE_BUBBLE",
       "HIDE_WIND_DOWN_SCREENS"
+    ],
+    "Block sound on sound pages": [
+      "SOUND_PAGE_BLOCK_BUTTON"
     ],
     "Block suggested video notifications": [
       "BLOCK_SUGGESTED_VIDEO_NOTIFICATIONS"
@@ -454,7 +458,11 @@
       "SHOW_FEED_BUTTONS",
       "HIDE_TAKO_AI",
       "SHARED_VIDEO_ALONE",
-      "HIDE_FEED_TAB_STRIP"
+      "HIDE_FEED_TAB_STRIP",
+      "FOR_YOU_TAB_NAME",
+      "FOLLOWING_TAB_NAME",
+      "HIDE_FEED_TAB_UNDERLINE",
+      "BLACK_FEED_NAMES"
     ],
     "Feed text sizes": [
       "FEED_DESCRIPTION_TEXT_SIZE",
@@ -481,6 +489,9 @@
     ],
     "Freeze TikTok's experiments": [
       "FREEZE_REMOTE_CONFIG"
+    ],
+    "Gallery video preview": [
+      "GALLERY_VIDEO_PREVIEW"
     ],
     "Ghost mode": [
       "GHOST_MODE",
@@ -597,7 +608,11 @@
       "PROFILE_TAB_ORDER",
       "HIDE_PROFILE_THOUGHTS",
       "HIDE_ADD_BIO",
-      "ENABLE_THOUGHTS"
+      "ENABLE_THOUGHTS",
+      "STORY_HIGHLIGHTS"
+    ],
+    "Hide read receipts": [
+      "HIDE_READ_RECEIPTS"
     ],
     "Hide search suggestions": [
       "HIDE_SEARCH_REWARDS",
@@ -701,16 +716,20 @@
       "HIDE_FEED_REPORT_BUTTON",
       "HIDE_LOCATION_LABELS",
       "HIDE_CREATION_TAGS",
-      "HIDE_LIVE_ENTRANCE"
+      "HIDE_LIVE_ENTRANCE",
+      "HIDE_FOLLOWING_STORY_COUNT",
+      "HIDE_VIDEO_PROGRESS_BAR",
+      "HIDE_STATUS_BAR_IN_CLEAR_DISPLAY",
+      "BLACK_LIVE_BUTTON",
+      "FEED_BUTTON_COLOR",
+      "FADE_TOP_TABS_OPACITY",
+      "FADE_BOTTOM_BAR_OPACITY"
     ],
     "Hold-and-slide 2x lock": [
       "ENABLE_LONG_PRESS_SPEED_LOCK"
     ],
     "In-app browser privacy guard": [
       "BLOCK_WEBVIEW_JS_INTERFACES"
-    ],
-    "Hide read receipts": [
-      "HIDE_READ_RECEIPTS"
     ],
     "Keep a streak going": [
       "AUTO_STREAK",
@@ -745,11 +764,23 @@
       "COLLECTION_ORDER",
       "HIDE_CREATE_COLLECTION"
     ],
+    "Keep the next videos in full screen": [
+      "FULL_SCREEN_NEXT_VIDEOS",
+      "FULL_SCREEN_BUTTON",
+      "FULL_SCREEN_CLEAR",
+      "FULL_SCREEN_COLLECTIONS",
+      "FULL_SCREEN_BLACK_MENU",
+      "FULL_SCREEN_IN_HOLD_MENU"
+    ],
     "Keep the screen's brightness in the camera": [
       "KEEP_CAMERA_BRIGHTNESS"
     ],
     "Keep the screen's refresh rate": [
       "UNCAP_REFRESH_RATE"
+    ],
+    "Keep unsent messages": [
+      "KEEP_UNSENT_MESSAGES",
+      "MARK_KEPT_UNSENT_MESSAGES"
     ],
     "Lift text length limits": [
       "LIFT_LENGTH_LIMITS"
@@ -853,10 +884,6 @@
       "NOT_INTERESTED_BUTTON_POSITION",
       "VIDEO_BUTTON_SIZE",
       "VIDEO_BUTTONS_OVER_RAIL"
-    ],
-    "Keep unsent messages": [
-      "KEEP_UNSENT_MESSAGES",
-      "MARK_KEPT_UNSENT_MESSAGES"
     ],
     "Notification controls": [
       "HIDE_FOLLOWER_NOTIFICATIONS",
@@ -1055,7 +1082,8 @@
       "HIDE_OWN_PROFILE_RESTRICTION_NOTICE",
       "FOLLOW_HISTORY",
       "LOCAL_PROFILE_COUNT_VALUES",
-      "LOCAL_OTHER_PROFILE_VALUES"
+      "LOCAL_OTHER_PROFILE_VALUES",
+      "HIDE_MY_PROFILE_PHOTO"
     ],
     "Show LIVE search": [
       "ENABLE_LIVE_SEARCH"
@@ -1098,12 +1126,9 @@
     "Skip update checks": [
       "SKIP_UPDATE_CHECKS"
     ],
-    "Keep the next videos in full screen": [
-      "FULL_SCREEN_NEXT_VIDEOS",
-      "FULL_SCREEN_BUTTON",
-      "FULL_SCREEN_CLEAR",
-      "FULL_SCREEN_COLLECTIONS",
-      "FULL_SCREEN_BLACK_MENU"
+    "Smaller text sizes": [
+      "SMALLER_TEXT_SIZES",
+      "SMALLER_TEXT_SIZE_LEVEL"
     ],
     "Split activity list": [
       "SPLIT_ACTIVITY_LIST"
@@ -1144,7 +1169,10 @@
       "CAPTION_CLEAR_DISPLAY_SPOT",
       "KEEP_CAPTIONS_AVAILABLE",
       "SKIP_PROMO_LINES",
-      "SKIP_PROMO_WORDS"
+      "SKIP_PROMO_WORDS",
+      "AUTO_CAPTIONS_SILENT",
+      "AUTO_CAPTIONS_LOW_VOLUME",
+      "AUTO_CAPTIONS_VOLUME_PERCENT"
     ],
     "Swipe-left controls": [
       "SWIPE_LEFT_ACTION",
@@ -1171,6 +1199,9 @@
     "Turn off screen transitions": [
       "TURN_OFF_SCREEN_TRANSITIONS"
     ],
+    "UI scale": [
+      "UI_SCALE_PERCENT"
+    ],
     "Use non-personalized search": [
       "ENABLE_NON_PERSONALIZED_SEARCH"
     ],
@@ -1179,17 +1210,6 @@
       "SYSTEM_EMOJI",
       "IMPORTED_FONT",
       "IMPORTED_EMOJI_FONT"
-    ],
-    "Smaller text sizes": [
-      "SMALLER_TEXT_SIZES",
-      "SMALLER_TEXT_SIZE_LEVEL"
-    ],
-    "UI scale": [
-      "UI_SCALE_PERCENT"
-    ],
-    "Account cleanup": [
-      "TAP_TO_REMOVE",
-      "ACCOUNT_CLEANUP_RANGE"
     ]
   },
   "excluded": {

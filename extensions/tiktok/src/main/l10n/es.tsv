@@ -4578,7 +4578,7 @@ Hide the line on videos, even in Clear display. You can still drag to seek. This
 Hide the status bar in Clear display	Ocultar la barra de estado con los controles ocultos
 Hide the clock and status icons until you leave Clear display.	Oculta la hora y los iconos de estado hasta que salgas del modo «Controles ocultos».
 Full screen	Pantalla completa
-Couldn't open full screen.	No se pudo abrir el vídeo en pantalla completa.
+Couldn't open full screen. Try again.	No se abrió en pantalla completa. Reintenta.
 Move Full screen to the hold menu	Mover Pantalla completa al menú de pulsación larga
 Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.	Oculta el botón flotante. Mantén pulsado un vídeo para abrirlo en horizontal, aunque sea vertical o cuadrado.
 For You tab name	Nombre de la pestaña «Para ti»
@@ -4595,3 +4595,7 @@ Use black for the LIVE icon above the feed.	Muestra en negro el icono de LIVE so
 Black feed tab names	Nombres de pestañas en negro
 Show For You and Following in black.	Muestra Para ti y Siguiendo en negro.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok puede recortar los lados del vídeo incluso en móviles con pantalla alargada. Activa esta opción para ver el vídeo entero. También ajusta las presentaciones de fotos a las pantallas más cuadradas.
+Fade the top tabs	Atenuar las pestañas superiores
+Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Muestra las pestañas superiores sobre el vídeo a este nivel, y se pueden seguir tocando. En 100 siguen a Atenuar los controles del vídeo.
+Fade the bottom bar	Atenuar la barra inferior
+Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Muestra la barra de pestañas inferior sobre el vídeo a este nivel, y se puede seguir tocando. En 100 sigue a Atenuar los controles del vídeo.

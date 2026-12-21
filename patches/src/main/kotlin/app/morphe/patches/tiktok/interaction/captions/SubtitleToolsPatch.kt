@@ -113,7 +113,7 @@ val subtitleToolsPatch = bytecodePatch(
                     "invoke-static/range { p0 .. p4 }, ${EXTENSION}CaptionTools;->onNativeCaption(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;)V")
             }
         val extension = mutableClassDefBy("${EXTENSION}CaptionTools;")
-        extension.methods.single { it.name == "redraw" }.replayCaption(render)
+        extension.methods.single { it.name == "replayNativeCaption" }.replayCaption(render)
         val original = extension.methods.singleOrNull { it.name == "rootOf" }
             ?: throw PatchException("Subtitle tools: the extension has no rootOf to rewrite.")
         val bridge = original.cloneMutable(additionalRegisters = 1)

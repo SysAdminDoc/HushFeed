@@ -117,7 +117,8 @@ public final class AlsoFilter {
         // Only take values from this post. Keep the # and never accept filter syntax
         // from the sheet. A user can select more tags than fit in the quick chooser.
         for (Choice choice : choices(Reflect.string(author, "getUniqueId", "uniqueId"),
-                Reflect.string(author, "getUid", "uid"), music == null ? null : SoundIdentity.idOf(music),
+                Reflect.string(author, "getUid", "uid"),
+                music == null ? null : SoundIdentity.idOf(music),
                 null, wanted.isEmpty() ? null : Reflect.string(video, "getDesc", "desc"), true)) {
             if (choice.kind == Kind.HASHTAG && !wanted.contains(KeywordRules.fold(choice.entry))) continue;
             if (choice.kind == Kind.CREATOR && !choice.entry.matches("@?[a-zA-Z0-9_.]+")) continue;

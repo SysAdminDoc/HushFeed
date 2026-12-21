@@ -4001,7 +4001,7 @@ Hide the progress bar,Ẩn thanh tiến trình
 Hide the status bar in Clear display,Ẩn thanh trạng thái khi bật Xóa hiển thị
 Hide the clock and status icons until you leave Clear display.,Ẩn đồng hồ và các biểu tượng trạng thái cho đến khi bạn tắt Xóa hiển thị.
 Full screen,Toàn màn hình
-Couldn't open full screen.,Không thể mở video ở chế độ toàn màn hình.
+Couldn't open full screen. Try again.,Không mở được toàn màn hình. Thử lại.
 Move Full screen to the hold menu,Chuyển Toàn màn hình vào menu nhấn giữ
 "Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.","Ẩn nút nổi. Nhấn giữ video để mở ở chế độ ngang, kể cả khi video có khung hình dọc hoặc vuông."
 For You tab name,Tên thẻ Dành cho bạn
@@ -4018,3 +4018,7 @@ Use black for the LIVE icon above the feed.,Hiển thị biểu tượng LIVE ph
 Black feed tab names,Tên thẻ bảng tin màu đen
 Show For You and Following in black.,Hiển thị Dành cho bạn và Đang Follow bằng màu đen.
 TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,"TikTok có thể cắt hai bên video ngay cả trên điện thoại màn hình dài. Bật tùy chọn này để xem trọn khung hình. Trên màn hình gần vuông, tùy chọn này cũng điều chỉnh trình chiếu ảnh cho vừa màn hình."
+Fade the top tabs,Làm mờ các tab trên cùng
+"Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",Hiển thị các tab trên cùng trên video ở mức này và vẫn chạm được. Ở mức 100 sẽ theo Làm mờ điều khiển video.
+Fade the bottom bar,Làm mờ thanh dưới cùng
+"Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",Hiển thị thanh tab dưới cùng trên video ở mức này và vẫn chạm được. Ở mức 100 sẽ theo Làm mờ điều khiển video.

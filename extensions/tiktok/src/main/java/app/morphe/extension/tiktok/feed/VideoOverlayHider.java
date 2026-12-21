@@ -110,8 +110,8 @@ public final class VideoOverlayHider {
     // TikTok's own ids are looked up under the running package, which a cloned build renames
     // along with its resource table (#59). Feature modules keep their original names there.
     private static final String SEARCH_MODULE_PACKAGE = "com.zhiliaoapp.musically.df_search_biz";
-    private static final String[] VISUAL_SEARCH_LAYER_IDS = {"48.3.2:p3"};
-    private static final String[] VISUAL_SEARCH_PILL_IDS = {"48.3.2:l3"};
+    private static final String[] VISUAL_SEARCH_LAYER_IDS = {"48.3.2:pw"};
+    private static final String[] VISUAL_SEARCH_PILL_IDS = {"48.3.2:lw"};
     private static final String[] LIVE_ENTRANCE_IDS = {"48.3.2:luz"};
     /**
      * The block under a LIVE preview in the main feed: the "Tap to watch LIVE" line, the badges,
@@ -494,6 +494,9 @@ public final class VideoOverlayHider {
     private static boolean ghostNow;
     /** The caption frame's level this pass: the fade's, or kept in sight while the rest is invisible. */
     private static int anchorLevel = 100;
+    /** Independent levels for the top tabs and bottom bar this pass (#145). */
+    private static int topTabsLevel = 100;
+    private static int bottomBarLevel = 100;
 
     /** Whether the current pass has See-through bottom bar on, for the main feed (#145). */
     private static boolean seeThroughBarNow;
@@ -713,6 +716,11 @@ public final class VideoOverlayHider {
             int chosenFade = overlaysOn ? Math.max(0, Math.min(100, Settings.FADE_CONTROLS_OPACITY.get())) : 100;
             // The caption frame's own level (#462): under 100 it wins over the fade for that frame.
             int chosenCaption = overlaysOn ? Math.max(0, Math.min(100, Settings.FADE_CAPTION_OPACITY.get())) : 100;
+            // Independent top tabs and bottom bar levels (#145): under 100 each overrides the shared fade.
+            int chosenTopTabs = overlaysOn
+                    ? Math.max(NAVIGATION_FADE_FLOOR, Math.min(100, Settings.FADE_TOP_TABS_OPACITY.get())) : 100;
+            int chosenBottomBar = overlaysOn
+                    ? Math.max(NAVIGATION_FADE_FLOOR, Math.min(100, Settings.FADE_BOTTOM_BAR_OPACITY.get())) : 100;
             // With the fade set, Clear display keeps the controls it covers in sight at that
             // level instead of taking them away, and lets taps through them (#84). Across a
             // carried swipe the incoming video's controls show the same way rather than going.
@@ -731,6 +739,10 @@ public final class VideoOverlayHider {
             } else {
                 anchorLevel = chosenCaption < 100 ? BurnInGuard.drawn(chosenCaption) : fadeLevel;
             }
+            topTabsLevel = ghostNow ? 0
+                    : Math.max(NAVIGATION_FADE_FLOOR, chosenTopTabs < 100 ? BurnInGuard.drawn(chosenTopTabs) : fadeLevel);
+            bottomBarLevel = ghostNow ? 0
+                    : Math.max(NAVIGATION_FADE_FLOOR, chosenBottomBar < 100 ? BurnInGuard.drawn(chosenBottomBar) : fadeLevel);
             boolean carryHides = carry && !fadedClear;
             topBarHeld = carryHides && (!RememberClearDisplayPatch.isClearDisplayNow()
                     || RememberClearDisplayPatch.isPageUncleared());
@@ -850,7 +862,8 @@ public final class VideoOverlayHider {
                     || !MUSIC_WRAPPERS_SQUEEZED.isEmpty() || wideMusic || MusicLineWidth.holdsAny()
                     || !SEEK_BARS_LIFTED.isEmpty()
                     || !LIVE_CAPTIONS_LIFTED.isEmpty() || !CAPTION_LABELS.isEmpty()
-                    || fadeLevel != 100 || anchorLevel != 100 || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
+                    || fadeLevel != 100 || anchorLevel != 100 || topTabsLevel != 100 || bottomBarLevel != 100
+                    || !FADED_TO.isEmpty() || !BAR_ROWS_MOVED.isEmpty()
                     || !CAPTIONS_LIFTED.isEmpty() || !DISCS_LIFTED.isEmpty() || !RAILS_LIFTED.isEmpty()
                     || touchScale != 1f || scaledLastPass || roomAbove > 0 || raise > 0) {
                 ViewGroup root = activity.findViewById(android.R.id.content);
@@ -2535,15 +2548,20 @@ public final class VideoOverlayHider {
         return frame != null && frame.getParent() instanceof ViewGroup ? frame : null;
     }
 
+    private static final String CAPTION_TITLE_ID = "title";
+    private static final String CAPTION_TOGGLE_MARGIN_ID = "toggle_margin";
+    private static final String CAPTION_TRANSLATE_BUTTON_ID = "translate_button_container";
+
     private static View captionBox(View caption) {
         if (!(caption.getParent() instanceof ViewGroup block)
                 || !(block.getParent() instanceof ViewGroup column)
                 || !(column.getParent() instanceof android.widget.FrameLayout box)) return null;
         Context context = caption.getContext();
-        String pkg = context.getPackageName();
-        int title = RESOURCE_IDS.resolve(context.getResources(), pkg, "title", false);
-        int margin = RESOURCE_IDS.resolve(context.getResources(), pkg, "toggle_margin", false);
-        int translate = RESOURCE_IDS.resolve(context.getResources(), pkg, "translate_button_container", false);
+        int title = RESOURCE_IDS.resolve(context.getResources(), context.getPackageName(), CAPTION_TITLE_ID, false);
+        int margin = RESOURCE_IDS.resolve(context.getResources(), context.getPackageName(),
+                CAPTION_TOGGLE_MARGIN_ID, false);
+        int translate = RESOURCE_IDS.resolve(context.getResources(), context.getPackageName(),
+                CAPTION_TRANSLATE_BUTTON_ID, false);
         if (title == 0 || margin == 0 || translate == 0) return null;
         View label = block.findViewById(title);
         View spacer = column.findViewById(margin);
@@ -3119,7 +3137,9 @@ public final class VideoOverlayHider {
                         if (target == TAB_STRIP_TARGET) {
                             StoriesPillGlass.apply(view, !detailPager && Settings.GLASS_FEED_TABS.get(), Settings.GLASS_FEED_TABS);
                         }
-                        setFaded(view, wanted ? 100 : ghostNow ? 0 : Math.max(NAVIGATION_FADE_FLOOR, fadeLevel));
+                        int barLevel = (target == BOTTOM_TABS_TARGET || target == BOTTOM_TABS_DIVIDER_TARGET)
+                                ? bottomBarLevel : topTabsLevel;
+                        setFaded(view, wanted ? 100 : barLevel);
                         // The bottom bar goes INVISIBLE, never GONE (#456). Taken on a cold start
                         // before its first layout, a gone bar never lays out its tabs, and TikTok
                         // places its Inbox bubble from the Inbox tab's spot: at x 0 with no width

@@ -1701,6 +1701,8 @@ public final class FeedItemsFilter {
 
         List snapshot = new ArrayList(list);
         List rangeKept = new ArrayList(snapshot.size());
+        PutBack putBack = keptBefore.putBack;
+        if (putBack != null && !putBack.applies(activeContentFilters)) putBack = null;
         Object qualityFallback = null;
         double closestDistance = Double.POSITIVE_INFINITY;
         List unpersonalized = new ArrayList();
@@ -1720,7 +1722,8 @@ public final class FeedItemsFilter {
             boolean steady = aid != null && keptBefore.steady.contains(aid);
             boolean watched = steady || aid != null && keptBefore.ever.contains(aid);
             String contentReason = getFilterReason(steady ? steadyContentFilters
-                : watched ? watchedContentFilters : activeContentFilters, item);
+                : watched ? watchedContentFilters : activeContentFilters, item,
+                putBack != null && putBack.aid.equals(aid) ? putBack.rule : null);
             String rangeReason = contentReason == null && !steady ? getFilterReason(activeRangeFilters, item) : null;
             if ((contentReason != null || rangeReason != null) && own.owns(item)) {
                 if (capture != null) {
@@ -1778,6 +1781,7 @@ public final class FeedItemsFilter {
         // which is why it goes back before the quality fallback.
         if (rangeKept.isEmpty() && !unpersonalized.isEmpty()) {
             Object first = unpersonalized.get(0);
+            putBack = PutBack.of(extractor.extract(first), UNPERSONALIZED_FILTER);
             if (capture != null) {
                 capture.putBack(extractor.extract(first), UNPERSONALIZED_REASON, "batch-all-fill-in");
             }
@@ -1797,6 +1801,7 @@ public final class FeedItemsFilter {
         // emptying each one stalls the feed. The first one goes back, having passed every other rule.
         if (rangeKept.isEmpty() && !unmatched.isEmpty()) {
             Object first = unmatched.get(0);
+            putBack = PutBack.of(extractor.extract(first), KEPT_WORDS_FILTER);
             if (capture != null) {
                 capture.putBack(extractor.extract(first), KEPT_WORDS_REASON, "batch-without-a-match");
             }
@@ -1891,7 +1896,7 @@ public final class FeedItemsFilter {
         FeedFilterFeedback.onBatchResult(source, initialSize, resultList.size(), reasonCounts,
                 System.currentTimeMillis());
         rememberProcessedList(listId, ListFingerprint.from(resultList, extractor), filterMask);
-        rememberKept(owner, driftMask, resultList, extractor, !seenHeldBack);
+        rememberKept(owner, driftMask, resultList, extractor, !seenHeldBack, putBack);
 
         if (verbose && removed > 0 && shouldLogBatch()) {
             int removedFinal = removed;
@@ -1970,9 +1975,14 @@ public final class FeedItemsFilter {
     }
 
     private static String getFilterReason(List<IFilter> activeFilters, Aweme item) {
+        return getFilterReason(activeFilters, item, null);
+    }
+
+    private static String getFilterReason(List<IFilter> activeFilters, Aweme item, IFilter skip) {
         // Read once per item, and only once a filter it could answer for has matched.
         Boolean excepted = null;
         for (IFilter filter : activeFilters) {
+            if (filter == skip) continue;
             try {
                 if (filter.getFiltered(item)) {
                     if (CreatorExceptions.isSubjective(filter)) {
@@ -2133,15 +2143,42 @@ public final class FeedItemsFilter {
      * A read that held Hide seen back only because the list wasn't handed over yet adds nothing
      * to it, so {@code steady} can hold what {@code ever} doesn't (#172).
      */
+    // An empty batch restores just one video. It can already be playing by the time
+    // the next page arrives. Skip only the rule we waived, only for that video on
+    // this list. Unrelated posts can still acquire distribution metadata later.
+    private static final class PutBack {
+        final String aid;
+        final IFilter rule;
+        final String words;
+
+        private PutBack(String aid, IFilter rule) {
+            this.aid = aid;
+            this.rule = rule;
+            words = rule == KEPT_WORDS_FILTER ? Settings.KEPT_CAPTION_WORDS.get() : null;
+        }
+
+        static PutBack of(Aweme item, IFilter rule) {
+            String aid = item == null ? null : keptAid(item);
+            return aid == null ? null : new PutBack(aid, rule);
+        }
+
+        boolean applies(List<IFilter> active) {
+            return active.contains(rule) && (words == null || words.equals(Settings.KEPT_CAPTION_WORDS.get()));
+        }
+    }
+
     private static final class KeptBefore {
-        static final KeptBefore NONE = new KeptBefore(null, "", Collections.emptySet(), Collections.emptySet());
+        static final KeptBefore NONE = new KeptBefore(null, "", Collections.emptySet(), Collections.emptySet(), null);
 
         final WeakReference<Object> owner;
         final String driftMask;
         final Set<String> steady;
         final Set<String> ever;
 
-        KeptBefore(Object owner, String driftMask, Set<String> steady, Set<String> ever) {
+        final PutBack putBack;
+
+        KeptBefore(Object owner, String driftMask, Set<String> steady, Set<String> ever, PutBack putBack) {
+            this.putBack = putBack;
             this.owner = new WeakReference<>(owner);
             this.driftMask = driftMask;
             this.steady = steady;
@@ -2159,13 +2196,13 @@ public final class FeedItemsFilter {
             KeptBefore entry = KEPT_BEFORE.get(System.identityHashCode(owner));
             if (entry == null || entry.owner.get() != owner) return KeptBefore.NONE;
             return entry.driftMask.equals(driftMask)
-                ? entry : new KeptBefore(owner, driftMask, Collections.emptySet(), entry.ever);
+                ? entry : new KeptBefore(owner, driftMask, Collections.emptySet(), entry.ever, entry.putBack);
         }
     }
 
     /** {@code seenJudged} is false when Hide seen was on but held back from this read. */
     private static void rememberKept(Object owner, String driftMask, List kept, AwemeExtractor extractor,
-                                     boolean seenJudged) {
+                                     boolean seenJudged, PutBack putBack) {
         if (owner == null) return;
         Set<String> now = new HashSet<>();
         for (Object container : new ArrayList(kept)) {
@@ -2185,7 +2222,8 @@ public final class FeedItemsFilter {
                 if (entry.driftMask.equals(driftMask)) steady.addAll(entry.steady);
             }
             KEPT_BEFORE.put(identity, new KeptBefore(owner, driftMask,
-                Collections.unmodifiableSet(steady), Collections.unmodifiableSet(ever)));
+                Collections.unmodifiableSet(steady), Collections.unmodifiableSet(ever),
+                putBack != null && now.contains(putBack.aid) ? putBack : null));
         }
     }
 

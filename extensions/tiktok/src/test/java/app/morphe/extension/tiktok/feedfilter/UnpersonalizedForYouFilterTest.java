@@ -122,6 +122,38 @@ public class UnpersonalizedForYouFilterTest {
         assertFalse("a batch cut to one was counted as emptied: " + feed, feed != null && feed.contains("left empty"));
     }
 
+    @Test public void theFillInPlayingStaysWhenAPersonalizedVideoArrives() {
+        Item playing = fill("playing");
+        playing.author = new Author("poster1");
+        FeedItemList page = new FeedItemList();
+        page.items = new ArrayList<>(List.of(playing, fill("other")));
+        FeedItemsFilter.filter(page);
+        assertEquals(List.of(playing), page.items);
+
+        Item picked = new Item("picked", "for_you_page_1", null);
+        page.items.add(fill("later"));
+        page.items.add(picked);
+        FeedItemsFilter.filterOnRead(page);
+        assertEquals(List.of(playing, picked), page.items);
+
+        Settings.BLOCKED_CREATORS.save("poster1");
+        FeedItemsFilter.filterOnRead(page);
+        assertEquals(List.of(picked), page.items);
+    }
+
+    @Test public void anOrdinaryVideoCanStillBeIdentifiedAsFillInOnALaterRead() {
+        FeedItemList page = new FeedItemList();
+        Item unknown = new Item("unknown", null, null);
+        page.items = new ArrayList<>(List.of(unknown));
+        FeedItemsFilter.filter(page);
+        assertEquals(List.of(unknown), page.items);
+
+        Item picked = new Item("picked", "for_you_page_1", null);
+        page.items = new ArrayList<>(List.of(fill("unknown"), picked));
+        FeedItemsFilter.filterOnRead(page);
+        assertEquals(List.of(picked), page.items);
+    }
+
     @Test public void keepingTheBatchNeverPutsBackWhatAnotherRuleTookOut() {
         Settings.BLOCKED_CREATORS.save("blocked");
         Item blocked = fill("blocked");

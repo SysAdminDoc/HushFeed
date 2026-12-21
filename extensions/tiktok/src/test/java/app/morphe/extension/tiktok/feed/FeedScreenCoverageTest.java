@@ -327,6 +327,9 @@ public class FeedScreenCoverageTest {
         put("caption_clear_display_spot", YES, UNCHECKED, NONE);
         // One answer every caption control asks, wherever the video plays (#217).
         put("keep_captions_available", YES, YES, NONE);
+        put("auto_captions_silent", YES, YES, NONE);
+        put("auto_captions_low_volume", YES, YES, NONE);
+        put("auto_captions_volume_percent", YES, YES, NONE);
 
         // Clear display follows TikTok's own mode in either window (#84).
         put("automatic_clear_display", YES, YES, NONE);

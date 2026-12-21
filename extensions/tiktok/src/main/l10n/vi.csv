@@ -3978,3 +3978,9 @@ Choose how much shows through glass sheets and the bottom bar. LIVE panels stay 
 "On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.","Trên bảng tin chính, biểu tượng con mắt mờ dần sau hai giây. Nhấn vào chỗ cũ để hiện lại các nút điều khiển."
 Hide the story count on Following,Ẩn số tin ở mục Đang theo dõi
 Hide just the story count at the top of the Following feed. The circles stay visible.,Chỉ ẩn số tin ở đầu bảng tin Đang theo dõi. Các vòng tròn vẫn hiện.
+Show captions on silent or vibrate,Hiện phụ đề khi điện thoại để im lặng hoặc rung
+"Show available captions when your phone is on silent or vibrate, even in Clear display.","Hiện phụ đề có sẵn khi điện thoại ở chế độ im lặng hoặc rung, kể cả khi bật Xóa hiển thị."
+Show captions at low volume,Hiện phụ đề khi âm lượng thấp
+"Show available captions at or below your chosen media volume, even in Clear display.","Hiện phụ đề có sẵn khi âm lượng nội dung nghe nhìn bằng hoặc thấp hơn mức đã chọn, kể cả khi bật Xóa hiển thị."
+Caption volume threshold,Ngưỡng âm lượng để hiện phụ đề
+Use 0 for mute only. This won't change your volume.,Chọn 0 để chỉ hiện khi tắt tiếng. Mức âm lượng sẽ không thay đổi.

@@ -3978,3 +3978,9 @@ Choose how much shows through glass sheets and the bottom bar. LIVE panels stay 
 "On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.",在主信息流中，眼睛图标会在两秒后淡出。点按原来的位置即可重新显示控件.
 Hide the story count on Following,隐藏“关注”页的故事数量
 Hide just the story count at the top of the Following feed. The circles stay visible.,只隐藏“关注”页顶部的故事数量，保留圆形头像.
+Show captions on silent or vibrate,静音或振动时显示字幕
+"Show available captions when your phone is on silent or vibrate, even in Clear display.",手机处于静音或振动模式时，有字幕就显示，清屏时也一样.
+Show captions at low volume,低音量时显示字幕
+"Show available captions at or below your chosen media volume, even in Clear display.",媒体音量等于或低于所选值时，有字幕就显示，清屏时也一样.
+Caption volume threshold,显示字幕的音量阈值
+Use 0 for mute only. This won't change your volume.,设为 0 时仅在静音时显示。此设置不会改变音量.

@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Captions can turn on automatically when your phone is on silent, vibrate or low volume.
 * You can hide the story count on Following and keep the circles.
 * Glass settings now say which panels they change.
 * With Stop video looping on, tap once to replay a finished video.

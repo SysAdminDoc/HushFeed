@@ -3980,3 +3980,9 @@ Choose how much shows through glass sheets and the bottom bar. LIVE panels stay 
 "On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.","Di feed utama, ikon mata memudar setelah dua detik. Ketuk tempat yang sama untuk menampilkan kembali kontrol."
 Hide the story count on Following,Sembunyikan jumlah Story di Mengikuti
 Hide just the story count at the top of the Following feed. The circles stay visible.,Hanya sembunyikan jumlah Story di bagian atas feed Mengikuti. Lingkarannya tetap terlihat.
+Show captions on silent or vibrate,Tampilkan subtitle dalam mode senyap atau getar
+"Show available captions when your phone is on silent or vibrate, even in Clear display.","Tampilkan subtitle yang tersedia saat ponsel dalam mode senyap atau getar, termasuk di Tampilan bersih."
+Show captions at low volume,Tampilkan subtitle saat volume rendah
+"Show available captions at or below your chosen media volume, even in Clear display.","Tampilkan subtitle yang tersedia saat volume media sama dengan atau di bawah batas pilihanmu, termasuk di Tampilan bersih."
+Caption volume threshold,Batas volume untuk subtitle
+Use 0 for mute only. This won't change your volume.,Pilih 0 agar subtitle hanya muncul saat suara dimatikan. Volume tidak akan berubah.

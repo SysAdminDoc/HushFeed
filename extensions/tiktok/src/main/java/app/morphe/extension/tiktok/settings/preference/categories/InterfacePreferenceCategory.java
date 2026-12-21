@@ -1019,6 +1019,15 @@ public final class InterfacePreferenceCategory extends ConditionalPreferenceCate
                     Settings.KEEP_CAPTIONS_AVAILABLE));
         }
         if (SettingsStatus.subtitleToolsEnabled) {
+            addPreference(new TogglePreference(context, "Show captions on silent or vibrate",
+                    "Show available captions when your phone is on silent or vibrate, even in Clear display.",
+                    Settings.AUTO_CAPTIONS_SILENT));
+            addPreference(new TogglePreference(context, "Show captions at low volume",
+                    "Show available captions at or below your chosen media volume, even in Clear display.",
+                    Settings.AUTO_CAPTIONS_LOW_VOLUME));
+            addPreference(new NumberInputPreference(context, "Caption volume threshold",
+                    "Use 0 for mute only. This won't change your volume.",
+                    Settings.AUTO_CAPTIONS_VOLUME_PERCENT, "%1$s%%").withSlider());
             NumberInputPreference captionSize = new NumberInputPreference(context, "Caption text size",
                     L10n.f(context, "Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption.",
                             CaptionStyle.MIN_TEXT_SIZE, CaptionStyle.MAX_TEXT_SIZE),

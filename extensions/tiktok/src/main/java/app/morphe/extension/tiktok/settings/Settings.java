@@ -135,6 +135,10 @@ public class Settings extends BaseSettings {
      */
     public static final BooleanSetting CAPTION_REGULAR_WEIGHT = new BooleanSetting("caption_regular_weight", FALSE);
     public static final StringSetting CAPTION_BACKGROUND = new StringSetting("caption_background", "default");
+    public static final BooleanSetting AUTO_CAPTIONS_SILENT = new BooleanSetting("auto_captions_silent", FALSE);
+    public static final BooleanSetting AUTO_CAPTIONS_LOW_VOLUME = new BooleanSetting("auto_captions_low_volume", FALSE);
+    public static final IntegerSetting AUTO_CAPTIONS_VOLUME_PERCENT = new IntegerSetting(
+            "auto_captions_volume_percent", 10, Setting.parent(AUTO_CAPTIONS_LOW_VOLUME)).withRange(0, 100);
     public static final BooleanSetting KEEP_CAPTIONS_CLEAR_DISPLAY = new BooleanSetting("keep_captions_clear_display", FALSE);
     public static final IntegerSetting CAPTION_CLEAR_DISPLAY_OFFSET = new IntegerSetting(
             "caption_clear_display_offset", 0, Setting.parent(KEEP_CAPTIONS_CLEAR_DISPLAY)).withRange(0, 300);

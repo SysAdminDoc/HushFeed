@@ -4842,3 +4842,9 @@ Round the corners of glass sheets, the floating bar and its lens. LIVE panels st
 On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	في الصفحة الرئيسية تختفي أيقونة العين تدريجيًا بعد ثانيتين. انقر في المكان نفسه لإظهار عناصر التحكم مجددًا.
 Hide the story count on Following	إخفاء عدد القصص في «أتابعه»
 Hide just the story count at the top of the Following feed. The circles stay visible.	أخفِ عدد القصص فقط أعلى صفحة «أتابعه». تظل الدوائر ظاهرة.
+Show captions on silent or vibrate	إظهار التسميات التوضيحية عند الصمت أو الاهتزاز
+Show available captions when your phone is on silent or vibrate, even in Clear display.	اعرض التسميات التوضيحية المتاحة عندما يكون الهاتف في وضع الصامت أو الاهتزاز، حتى في وضع «عرض نظيف».
+Show captions at low volume	إظهار التسميات التوضيحية عند انخفاض الصوت
+Show available captions at or below your chosen media volume, even in Clear display.	اعرض التسميات التوضيحية المتاحة عندما يكون صوت الوسائط عند المستوى الذي اخترته أو أقل، حتى في وضع «عرض نظيف».
+Caption volume threshold	حدّ الصوت لإظهار التسميات التوضيحية
+Use 0 for mute only. This won't change your volume.	اختر 0 لإظهارها عند كتم الصوت فقط. لن يتغير مستوى الصوت.

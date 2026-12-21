@@ -4558,3 +4558,9 @@ Round the corners of glass sheets, the floating bar and its lens. LIVE panels st
 On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	ในฟีดหลัก ไอคอนรูปตาจะจางหายไปหลังจากสองวินาที แตะที่เดิมเพื่อแสดงปุ่มควบคุมอีกครั้ง
 Hide the story count on Following	ซ่อนจำนวนสตอรี่ในแท็บกำลังติดตาม
 Hide just the story count at the top of the Following feed. The circles stay visible.	ซ่อนเฉพาะจำนวนสตอรี่ด้านบนของฟีดกำลังติดตาม วงกลมยังแสดงอยู่
+Show captions on silent or vibrate	แสดงคำบรรยายในโหมดปิดเสียงหรือสั่น
+Show available captions when your phone is on silent or vibrate, even in Clear display.	แสดงคำบรรยายที่มีเมื่อโทรศัพท์อยู่ในโหมดปิดเสียงหรือสั่น แม้จะเปิดโหมดล้างหน้าจอ
+Show captions at low volume	แสดงคำบรรยายเมื่อเสียงเบา
+Show available captions at or below your chosen media volume, even in Clear display.	แสดงคำบรรยายที่มีเมื่อระดับเสียงสื่อเท่ากับหรือต่ำกว่าที่เลือก แม้จะเปิดโหมดล้างหน้าจอ
+Caption volume threshold	ระดับเสียงที่เริ่มแสดงคำบรรยาย
+Use 0 for mute only. This won't change your volume.	เลือก 0 เพื่อแสดงเฉพาะเมื่อปิดเสียง การตั้งค่านี้ไม่เปลี่ยนระดับเสียง

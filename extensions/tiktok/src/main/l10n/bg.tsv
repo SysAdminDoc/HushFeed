@@ -4558,3 +4558,9 @@ Round the corners of glass sheets, the floating bar and its lens. LIVE panels st
 On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	В основната емисия окото избледнява след две секунди. Докоснете същото място, за да върнете контролите.
 Hide the story count on Following	Скриване на броя истории в „Следвате“
 Hide just the story count at the top of the Following feed. The circles stay visible.	Скрива само броя истории в горната част на „Следвате“. Кръгчетата остават видими.
+Show captions on silent or vibrate	Субтитри в безшумен режим или при вибрация
+Show available captions when your phone is on silent or vibrate, even in Clear display.	Показва наличните субтитри, когато телефонът е в безшумен режим или на вибрация, дори в „Изчистен изглед“.
+Show captions at low volume	Субтитри при слаб звук
+Show available captions at or below your chosen media volume, even in Clear display.	Показва наличните субтитри при избраната или по-ниска сила на звука за мултимедия, дори в „Изчистен изглед“.
+Caption volume threshold	Праг на звука за субтитри
+Use 0 for mute only. This won't change your volume.	Изберете 0 за показване само при изключен звук. Силата на звука няма да се промени.

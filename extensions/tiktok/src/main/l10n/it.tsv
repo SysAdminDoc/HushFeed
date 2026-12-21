@@ -4555,3 +4555,9 @@ Round the corners of glass sheets, the floating bar and its lens. LIVE panels st
 On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	Nel feed principale l'occhio scompare dopo due secondi. Tocca lo stesso punto per rivedere i comandi.
 Hide the story count on Following	Nascondi il numero di storie in Seguiti
 Hide just the story count at the top of the Following feed. The circles stay visible.	Nascondi solo il numero di storie in cima al feed Seguiti. I cerchi restano visibili.
+Show captions on silent or vibrate	Mostra sottotitoli in modalità silenziosa o vibrazione
+Show available captions when your phone is on silent or vibrate, even in Clear display.	Mostra i sottotitoli disponibili quando il telefono è in modalità silenziosa o vibrazione, anche nella vista pulita.
+Show captions at low volume	Mostra sottotitoli a volume basso
+Show available captions at or below your chosen media volume, even in Clear display.	Mostra i sottotitoli disponibili se il volume multimediale è pari o inferiore alla soglia scelta, anche nella vista pulita.
+Caption volume threshold	Soglia del volume per i sottotitoli
+Use 0 for mute only. This won't change your volume.	Imposta 0 per mostrarli solo con l'audio disattivato. Il volume non cambia.

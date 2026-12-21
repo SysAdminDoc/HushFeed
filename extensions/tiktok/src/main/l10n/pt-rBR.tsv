@@ -4555,3 +4555,9 @@ Round the corners of glass sheets, the floating bar and its lens. LIVE panels st
 On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	No feed principal, o olho some após dois segundos. Toque no mesmo lugar para ver os controles de novo.
 Hide the story count on Following	Esconder a contagem de stories em Seguindo
 Hide just the story count at the top of the Following feed. The circles stay visible.	Esconde só o número de stories no topo do feed Seguindo. Os círculos continuam visíveis.
+Show captions on silent or vibrate	Mostrar legendas no modo silencioso ou vibratório
+Show available captions when your phone is on silent or vibrate, even in Clear display.	Mostra as legendas disponíveis quando o celular está no modo silencioso ou vibratório, mesmo com a tela limpa.
+Show captions at low volume	Mostrar legendas com volume baixo
+Show available captions at or below your chosen media volume, even in Clear display.	Mostra as legendas disponíveis quando o volume de mídia está no nível escolhido ou abaixo dele, mesmo com a tela limpa.
+Caption volume threshold	Limite de volume para legendas
+Use 0 for mute only. This won't change your volume.	Escolha 0 para mostrar só quando o som estiver desligado. O volume não muda.

@@ -122,6 +122,8 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
             CommentSearch.onSettingChanged();
         }
         if (!applySettingToPreference && (setting == Settings.KEEP_CAPTIONS_CLEAR_DISPLAY
+                || setting == Settings.AUTO_CAPTIONS_SILENT || setting == Settings.AUTO_CAPTIONS_LOW_VOLUME
+                || setting == Settings.AUTO_CAPTIONS_VOLUME_PERCENT
                 || setting == Settings.CAPTION_CLEAR_DISPLAY_SPOT || setting == Settings.CAPTION_CLEAR_DISPLAY_OFFSET)) {
             CaptionTools.onSettingChanged();
         }

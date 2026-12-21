@@ -558,6 +558,7 @@ Caption height in landscape,Caption height in landscape
 Caption languages,Caption languages
 Caption spot in Clear display,Caption spot in Clear display
 Caption text size,Caption text size
+Caption volume threshold,Caption volume threshold
 "Caption, creator or sound","Caption, creator or sound"
 Captions,Captions
 "Captions, gestures and on-screen controls","Captions, gestures and on-screen controls"
@@ -2913,6 +2914,10 @@ Show a verified badge on your own profile on this phone. Other people see your r
 Show a video preview thumbnail while dragging the progress bar.,Show a video preview thumbnail while dragging the progress bar.
 Show account country,Show account country
 Show all settings as a list,Show all settings as a list
+"Show available captions at or below your chosen media volume, even in Clear display.","Show available captions at or below your chosen media volume, even in Clear display."
+"Show available captions when your phone is on silent or vibrate, even in Clear display.","Show available captions when your phone is on silent or vibrate, even in Clear display."
+Show captions at low volume,Show captions at low volume
+Show captions on silent or vibrate,Show captions on silent or vibrate
 Show categories as a grid,Show categories as a grid
 Show categories as rows,Show categories as rows
 Show chosen counts on your own profile on this phone. Other people see the real counts.,Show chosen counts on your own profile on this phone. Other people see the real counts.
@@ -3735,6 +3740,7 @@ Upload to WebDAV,Upload to WebDAV
 "Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption.","Use 0 for TikTok's size, or %1$d to %2$d. Applies to the next caption."
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the author's name and the post date next to it, and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the author's name and the post date next to it, and keeps Android's font scaling."
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling."
+Use 0 for mute only. This won't change your volume.,Use 0 for mute only. This won't change your volume.
 "Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.","Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption."
 "Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.","Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username."
 Use Material icons on the settings home page and in the category bar.,Use Material icons on the settings home page and in the category bar.

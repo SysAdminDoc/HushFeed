@@ -4558,3 +4558,9 @@ Round the corners of glass sheets, the floating bar and its lens. LIVE panels st
 On the main feed, the eye fades after two seconds. Tap the same spot to bring the controls back.	Im Hauptfeed wird das Auge nach zwei Sekunden ausgeblendet. Tippe an dieselbe Stelle, um die Bedienelemente wieder einzublenden.
 Hide the story count on Following	Story-Anzahl bei „Gefolgt“ ausblenden
 Hide just the story count at the top of the Following feed. The circles stay visible.	Blendet bei „Gefolgt“ oben nur die Anzahl der Storys aus. Die Kreise bleiben sichtbar.
+Show captions on silent or vibrate	Untertitel bei Lautlos oder Vibration anzeigen
+Show available captions when your phone is on silent or vibrate, even in Clear display.	Zeigt verfügbare Untertitel an, wenn dein Handy auf Lautlos oder Vibration steht, auch in der freien Ansicht.
+Show captions at low volume	Untertitel bei geringer Lautstärke anzeigen
+Show available captions at or below your chosen media volume, even in Clear display.	Zeigt verfügbare Untertitel bei der gewählten Medienlautstärke oder darunter an, auch in der freien Ansicht.
+Caption volume threshold	Lautstärkegrenze für Untertitel
+Use 0 for mute only. This won't change your volume.	Wähle 0, wenn Untertitel nur bei stummgeschaltetem Ton erscheinen sollen. Deine Lautstärke bleibt gleich.

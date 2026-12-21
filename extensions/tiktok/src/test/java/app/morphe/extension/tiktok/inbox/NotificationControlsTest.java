@@ -73,6 +73,23 @@ public class NotificationControlsTest {
         }
     }
 
+    @Test public void aSoundSpecificFollowerChannelIsStillAFollowerAlert() {
+        Push sound = new Push("follow_push_associated_4");
+        try {
+            Settings.HIDE_FOLLOWER_NOTIFICATIONS.save(false);
+            assertFalse(NotificationControls.shouldDropPush(sound));
+            Settings.HIDE_FOLLOWER_NOTIFICATIONS.save(true);
+            assertTrue(NotificationControls.shouldDropPush(sound));
+            assertTrue(NotificationControls.shouldDropPush(new Push("follow_push_associated_12")));
+            for (String other : new String[]{"live_push_associated_4", "recommend_video_push_associated_4",
+                    "follow_push_extra", "follow_push_associated_", "follow_push_associated_4x"}) {
+                assertFalse(other, NotificationControls.shouldDropPush(new Push(other)));
+            }
+        } finally {
+            Settings.HIDE_FOLLOWER_NOTIFICATIONS.save(false);
+        }
+    }
+
     @Test public void theStreakSwitchIsWhatTheGettersAsk() {
         try {
             Settings.HIDE_MESSAGE_STREAKS.save(false);

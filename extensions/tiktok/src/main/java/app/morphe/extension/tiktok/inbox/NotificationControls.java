@@ -24,6 +24,9 @@ import app.morphe.extension.tiktok.settings.Settings;
 public final class NotificationControls {
     /** The channel a new follower notification goes out on, from PushService's own list. */
     private static final String FOLLOWER_CHANNEL = "follow_push";
+    // TikTok adds the selected sound ID before handing the push to Android.
+    private static final java.util.regex.Pattern FOLLOWER_SOUND =
+            java.util.regex.Pattern.compile(FOLLOWER_CHANNEL + "_associated_[0-9]+");
     /** How the server's notice codes for the Inbox's streak banners begin. */
     private static final String STREAK_BANNER = "streak";
 
@@ -50,7 +53,8 @@ public final class NotificationControls {
             PushDeliveryReport.record(PushDeliveryReport.Stage.HANDLER_ALLOWED, family);
             return false;
         }
-        boolean drop = FOLLOWER_CHANNEL.equals(channel);
+        boolean drop = FOLLOWER_CHANNEL.equals(channel)
+                || (channel != null && FOLLOWER_SOUND.matcher(channel).matches());
         PushDeliveryReport.record(drop ? PushDeliveryReport.Stage.HANDLER_FOLLOWER
                 : PushDeliveryReport.Stage.HANDLER_ALLOWED, family);
         return drop;

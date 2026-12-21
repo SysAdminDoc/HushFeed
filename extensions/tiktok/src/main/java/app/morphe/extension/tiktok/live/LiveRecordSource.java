@@ -150,7 +150,7 @@ public final class LiveRecordSource {
                                 delays[delay.getSelectedItemPosition()], durations[duration.getSelectedItemPosition()]);
                         String error = L10n.t("Couldn't schedule this LIVE. You can record up to two different streams.");
                         if (!TimedLiveService.schedule(context, window, accepted -> {
-                            if (accepted) Utils.showToastShort(L10n.t("Scheduled") + " " + (window.slot + 1));
+                            if (accepted) Utils.showToastShort(L10n.f("LIVE %1$d scheduled", window.slot + 1));
                             else if (!activity.isDestroyed() && !activity.isFinishing()) explain(activity, error);
                         })) explain(context, error);
                     });

@@ -12,6 +12,8 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.view.WindowManager;
 
+import com.ss.android.ugc.aweme.feed.model.Aweme;
+
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.settings.Settings;
@@ -44,9 +46,17 @@ public final class StoppedVideoScreen {
 
     private static final int KEEP_SCREEN_ON = WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
 
-    /** Whether the hold is off, read on every progress report, so volatile and nothing else. */
-    private static volatile boolean released;
-    private static volatile String completedId;
+    /** Clearing the single-use tap leaves the screen timeout alone until playback really moves. */
+    private static final class Completion extends WeakReference<Object> {
+        final String id;
+
+        Completion(Object player, String id) {
+            super(player);
+            this.id = id;
+        }
+    }
+
+    private static volatile Completion stopped;
 
     /** What was taken off, so only that goes back. Main thread only. */
     private static WeakReference<Window> clearedWindow = new WeakReference<>(null);
@@ -56,14 +66,14 @@ public final class StoppedVideoScreen {
     }
 
     /** Called from {@code PlayerController.onPlayCompleted} with the video that finished. */
-    public static void onPlayCompleted(String id) {
+    public static void onPlayCompleted(Object player, String id) {
         try {
             if (!Settings.STOP_VIDEO_LOOPING.get()) return;
-            completedId = id;
-            released = true;
+            Completion end = new Completion(player, id);
+            stopped = end;
             Utils.runOnMainThread(() -> {
                 // A video that started again before this ran keeps its hold.
-                if (released && Objects.equals(completedId, id)) release(Utils.getVisibleActivity());
+                if (stopped == end) release(Utils.getVisibleActivity());
             });
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not let the screen sleep after a video ended", ex);
@@ -71,15 +81,27 @@ public final class StoppedVideoScreen {
     }
 
     /**
+     * Completion leaves TikTok's toggle in PLAYING (2), so the first tap would pause an
+     * already stopped video. Let that tap take the native PAUSED (3) branch instead (#449).
+     */
+    public static int stateForTap(Object player, Aweme video, int state) {
+        Completion end = stopped;
+        if (end == null || player == null || end.get() != player || video == null
+                || end.id == null || end.id.isEmpty() || !end.id.equals(video.getAid())) return state;
+        end.clear();
+        return state == 2 && Settings.STOP_VIDEO_LOOPING.get() ? 3 : state;
+    }
+
+    /**
      * Called from {@code PlayerController.onPlayProgressChange} with the video, where it is and
      * how long it is. Cheap while nothing has been released, which is nearly always.
      */
     public static void onPlayProgress(String id, long position, long duration) {
-        if (!released) return;
+        Completion end = stopped;
+        if (end == null) return;
         try {
-            if (!playingAgain(completedId, id, position, duration)) return;
-            released = false;
-            completedId = null;
+            if (!playingAgain(end.id, id, position, duration)) return;
+            stopped = null;
             Utils.runOnMainThread(StoppedVideoScreen::restore);
         } catch (Throwable ex) {
             Logger.printException(() -> "Could not keep the screen on for the next video", ex);
@@ -122,8 +144,7 @@ public final class StoppedVideoScreen {
 
     /** Forgets what was cleared without putting it back, for tests that leave between cases. */
     static void resetForTests() {
-        released = false;
-        completedId = null;
+        stopped = null;
         clearedWindow = new WeakReference<>(null);
         CLEARED_VIEWS.clear();
     }

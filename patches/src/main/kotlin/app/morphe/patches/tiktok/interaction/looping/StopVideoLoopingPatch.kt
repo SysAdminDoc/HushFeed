@@ -4,8 +4,13 @@
  */
 package app.morphe.patches.tiktok.interaction.looping
 
+import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.patch.PatchException
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
+import app.morphe.util.getReference
+import app.morphe.util.implementationOrPatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
 import app.morphe.patches.shared.compat.AppCompatibilities
 import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
@@ -13,11 +18,55 @@ import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.interaction.resume.FeedPlayCompletedFingerprint
 import app.morphe.patches.tiktok.interaction.resume.FeedPlayProgressFingerprint
+import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 
 private const val EXTENSION_DESCRIPTOR =
     "Lapp/morphe/extension/tiktok/interaction/StopVideoLoopingPatch;"
 private const val STOPPED_VIDEO_SCREEN =
     "Lapp/morphe/extension/tiktok/interaction/StoppedVideoScreen;"
+private const val VIDEO = "Lcom/ss/android/ugc/aweme/feed/model/Aweme;"
+
+internal object VideoToggleFingerprint : Fingerprint(
+    definingClass = "Lcom/ss/android/ugc/aweme/feed/controller/PlayerController;",
+    returnType = "V",
+    parameters = listOf(VIDEO, "Z", "Z", "Z"),
+    strings = listOf("current play status:", "video_pause", "video_play"),
+)
+
+/** Change only the toggle's local state, after TikTok's explicit pause request has branched away. */
+internal fun MutableMethod.hookStoppedReplay() {
+    fun missing(): Nothing = throw PatchException("Stop video looping: the play or pause decision moved.")
+    val body = implementationOrPatchException("Stop video looping")
+    val code = body.instructions.toList()
+    val clip = (code.firstOrNull() as? TwoRegisterInstruction)?.takeIf {
+        it.opcode == Opcode.MOVE_OBJECT_FROM16 && it.registerB == body.registerCount - 4 && it.registerA <= 15
+    }?.registerA ?: missing()
+    val helper = code.indices.singleOrNull { i ->
+        code[i].opcode == Opcode.IGET_OBJECT && code[i].getReference<FieldReference>()?.name == "mPlayStateHelper"
+    } ?: missing()
+    val read = code[helper] as TwoRegisterInstruction
+    val state = (code.getOrNull(helper + 1) as? TwoRegisterInstruction)?.takeIf {
+        it.opcode == Opcode.IGET && it.registerB == read.registerA
+    }?.registerA ?: missing()
+    val toggle = (helper + 2 until code.lastIndex).singleOrNull { i ->
+        val test = code[i + 1] as? TwoRegisterInstruction ?: return@singleOrNull false
+        code[i - 1].opcode == Opcode.IF_NEZ && code[i].opcode == Opcode.CONST_4 &&
+            (code[i] as NarrowLiteralInstruction).narrowLiteral == 2 &&
+            test.opcode == Opcode.IF_EQ && test.registerA == state &&
+            test.registerB == (code[i] as OneRegisterInstruction).registerA
+    } ?: missing()
+    addInstructions(
+        toggle,
+        """
+            invoke-static { v${read.registerB}, v$clip, v$state }, $STOPPED_VIDEO_SCREEN->stateForTap(Ljava/lang/Object;${VIDEO}I)I
+            move-result v$state
+        """,
+    )
+}
 
 @Suppress("unused")
 val stopVideoLoopingPatch = bytecodePatch(
@@ -32,6 +81,7 @@ val stopVideoLoopingPatch = bytecodePatch(
     compatibleWith(*AppCompatibilities.tiktok())
 
     execute {
+        VideoToggleFingerprint.method.hookStoppedReplay()
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, " +
@@ -51,7 +101,7 @@ val stopVideoLoopingPatch = bytecodePatch(
         // and the hold comes back as soon as the player moves (#414).
         FeedPlayCompletedFingerprint.method.addInstruction(
             0,
-            "invoke-static/range { p1 .. p1 }, $STOPPED_VIDEO_SCREEN->onPlayCompleted(Ljava/lang/String;)V",
+            "invoke-static/range { p0 .. p1 }, $STOPPED_VIDEO_SCREEN->onPlayCompleted(Ljava/lang/Object;Ljava/lang/String;)V",
         )
         FeedPlayProgressFingerprint.method.addInstruction(
             0,

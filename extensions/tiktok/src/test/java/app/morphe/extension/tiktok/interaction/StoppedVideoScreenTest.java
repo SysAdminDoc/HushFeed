@@ -63,7 +63,7 @@ public class StoppedVideoScreenTest {
 
     @Test public void withLoopingOnAFinishedVideoLeavesTheScreenAlone() {
         try (ActivityController<FeedActivity> feed = open(FeedActivity.class)) {
-            StoppedVideoScreen.onPlayCompleted("first");
+            StoppedVideoScreen.onPlayCompleted(this, "first");
             idle();
             assertTrue("a looping video plays again, so TikTok's hold stays", held(feed.get()));
             assertTrue(feed.get().player.getKeepScreenOn());
@@ -73,7 +73,7 @@ public class StoppedVideoScreenTest {
     @Test public void aStoppedVideoLetsTheScreenSleepAndTheNextOneHoldsItAgain() {
         Settings.STOP_VIDEO_LOOPING.save(true);
         try (ActivityController<FeedActivity> feed = open(FeedActivity.class)) {
-            StoppedVideoScreen.onPlayCompleted("first");
+            StoppedVideoScreen.onPlayCompleted(this, "first");
             idle();
             assertFalse("the window still keeps the screen on", held(feed.get()));
             assertFalse("the player view still keeps the screen on", feed.get().player.getKeepScreenOn());
@@ -92,7 +92,7 @@ public class StoppedVideoScreenTest {
     @Test public void playingTheFinishedVideoAgainHoldsTheScreenAgain() {
         Settings.STOP_VIDEO_LOOPING.save(true);
         try (ActivityController<FeedActivity> feed = open(FeedActivity.class)) {
-            StoppedVideoScreen.onPlayCompleted("first");
+            StoppedVideoScreen.onPlayCompleted(this, "first");
             idle();
             assertFalse(held(feed.get()));
 
@@ -106,7 +106,7 @@ public class StoppedVideoScreenTest {
     @Test public void aVideoThatStartsBeforeTheReleaseRunsKeepsItsHold() {
         Settings.STOP_VIDEO_LOOPING.save(true);
         try (ActivityController<FeedActivity> feed = open(FeedActivity.class)) {
-            StoppedVideoScreen.onPlayCompleted("first");
+            StoppedVideoScreen.onPlayCompleted(this, "first");
             StoppedVideoScreen.onPlayProgress("second", 100, 20_000);
             idle();
             assertTrue("auto advance moved on before the main thread caught up", held(feed.get()));
@@ -117,7 +117,7 @@ public class StoppedVideoScreenTest {
     @Test public void aWindowThatNeverHeldTheScreenIsNotMadeTo() {
         Settings.STOP_VIDEO_LOOPING.save(true);
         try (ActivityController<PlainActivity> plain = open(PlainActivity.class)) {
-            StoppedVideoScreen.onPlayCompleted("first");
+            StoppedVideoScreen.onPlayCompleted(this, "first");
             idle();
             StoppedVideoScreen.onPlayProgress("second", 100, 20_000);
             idle();

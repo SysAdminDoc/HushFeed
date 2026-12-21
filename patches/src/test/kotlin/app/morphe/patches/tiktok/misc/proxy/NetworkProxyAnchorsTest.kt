@@ -62,6 +62,36 @@ private const val OPT_STRING = "Lorg/json/JSONObject;->optString(Ljava/lang/Stri
  */
 class NetworkProxyAnchorsTest {
     @Test
+    fun bothFixedRulesYieldToTheListenerAndNetworkChangesRereadItsProperties() {
+        Fixtures.forEachDeclared { apk ->
+            val container = Fixtures.dexContainer(apk)
+            val classes = container.dexEntryNames.flatMap { container.getEntry(it)!!.dexFile.classes }
+            val listener = classes.single { it.type == "Lcom/ttnet/org/chromium/net/ProxyChangeListener;" }
+            val engine = MutableMethod(classes.flatMap { owner ->
+                owner.methods.filter { CronetEngineCreateFingerprint.takes(it, owner) }
+            }.single())
+            val hooks = mutableListOf<MutableMethod>()
+            assertThrows(PatchException::class.java) {
+                localProxyHooks(engine, null) { error("Missing listener must fail before any edits") }
+            }
+            val apply = localProxyHooks(engine, listener) { MutableMethod(it).also(hooks::add) }
+            apply()
+            fun calls(method: MutableMethod) = method.implementation!!.instructions.mapNotNull {
+                it.getReference<MethodReference>()?.takeIf { ref -> ref.definingClass == NETWORK_PROXY }?.name
+            }
+            assertEquals(listOf("fixedProxy", "fixedProxy"), calls(engine))
+            assertEquals(listOf("proxyProperty", "routes"), hooks.flatMap { calls(it) }.sorted())
+            val change = hooks.single { "routes" in calls(it) }
+            val code = change.implementation!!.instructions
+            val branch = code[2] as BuilderOffsetInstruction
+            assertEquals(Opcode.IF_EQZ, branch.opcode)
+            assertEquals(4, branch.target.location.index)
+            assertEquals(Opcode.CONST_4, code[3].opcode)
+            assertEquals(change.implementation!!.registerCount - 1, (code[3] as OneRegisterInstruction).registerA)
+        }
+    }
+
+    @Test
     fun `both Cronet choices and the separate video LIVE and websocket transports honor Disable QUIC`() {
         Fixtures.forEachDeclared { apk ->
             val container = Fixtures.dexContainer(apk)

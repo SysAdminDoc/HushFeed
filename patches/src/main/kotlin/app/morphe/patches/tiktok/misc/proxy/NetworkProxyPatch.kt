@@ -5,6 +5,14 @@
 package app.morphe.patches.tiktok.misc.proxy
 
 import app.morphe.patcher.Fingerprint
+import app.morphe.patcher.patch.classDefByOrNull
+import app.morphe.patcher.patch.mutableClassDefBy
+import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
+import app.morphe.util.addInstructionsWithLabels
+import app.morphe.util.findMutableMethodOf
+import app.morphe.util.replaceInstruction
+import com.android.tools.smali.dexlib2.iface.ClassDef
 import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patches.tiktok.misc.settings.configurableBytecodePatch as bytecodePatch
@@ -26,6 +34,88 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 internal const val NETWORK_PROXY = "Lapp/morphe/extension/tiktok/network/NetworkProxy;"
+
+internal const val PROXY_LISTENER = "Lcom/ttnet/org/chromium/net/ProxyChangeListener;"
+private const val STRING = "Ljava/lang/String;"
+
+private fun missingProxy(site: String): Nothing =
+    throw PatchException("Network proxy: TTNet's $site changed.")
+
+/** Validate both sources of a fixed proxy and the platform callback before changing anything. */
+internal fun localProxyHooks(
+    engine: MutableMethod,
+    listener: ClassDef?,
+    mutable: (Method) -> MutableMethod,
+): () -> Unit {
+    if (listener == null) missingProxy("Android proxy listener")
+    val code = engine.implementation!!.instructions
+    val key = code.indices.singleOrNull { code[it].getReference<StringReference>()?.string == TTNET_PROXY_KEY }
+        ?: missingProxy("proxy key")
+    val initial = code.indices.singleOrNull {
+        val ref = code[it].getReference<MethodReference>()
+        ref?.definingClass == engine.definingClass && ref.name == "getProxyConfig" &&
+            ref.parameterTypes == listOf(STRING) && ref.returnType == STRING
+    } ?: missingProxy("initial proxy read")
+    val fromJson = (key + 1..minOf(key + 3, code.lastIndex)).singleOrNull {
+        code[it].getReference<MethodReference>()?.toString() ==
+            "Lorg/json/JSONObject;->optString($STRING$STRING)$STRING"
+    } ?: missingProxy("JSON proxy read")
+    val results = listOf(fromJson, initial).map { call ->
+        if (code[call + 1].opcode != Opcode.MOVE_RESULT_OBJECT) missingProxy("proxy result")
+        val result = code[call + 1]
+        val reg = (result as OneRegisterInstruction).registerA
+        val empty = code[call + 2]
+        if (empty.getReference<MethodReference>()?.toString() != "Landroid/text/TextUtils;->isEmpty(Ljava/lang/CharSequence;)Z"
+            || (empty as? FiveRegisterInstruction)?.registerC != reg
+        ) missingProxy("proxy check")
+        result to reg
+    }
+    val read = listener.methods.singleOrNull { method ->
+        method.name == "getProperty" && AccessFlags.STATIC.isSet(method.accessFlags) &&
+            method.parameterTypes == listOf(STRING) && method.returnType == STRING &&
+            method.implementation?.registerCount == 1 &&
+            method.implementation?.instructions?.firstOrNull()?.getReference<MethodReference>()?.toString() ==
+                "Ljava/lang/System;->getProperty($STRING)$STRING"
+    } ?: missingProxy("property lookup")
+    val change = listener.methods.singleOrNull { method ->
+        val body = method.implementation ?: return@singleOrNull false
+        if (method.returnType != "V" || AccessFlags.STATIC.isSet(method.accessFlags) ||
+            method.parameterTypes.size != 1 || !method.parameterTypes.single().startsWith("L") ||
+            body.registerCount !in 3..16
+        ) return@singleOrNull false
+        val native = body.instructions.mapNotNull { it.getReference<MethodReference>() }
+            .filter { it.definingClass == "LJ/N;" && it.returnType == "V" }
+        native.any { it.parameterTypes == listOf("J", "Ljava/lang/Object;", STRING, "I", STRING, "[$STRING") } &&
+            native.any { it.parameterTypes == listOf("J", "Ljava/lang/Object;") } &&
+            body.instructions.any { it.opcode == Opcode.IF_EQZ && (it as OneRegisterInstruction).registerA == body.registerCount - 1 }
+    } ?: missingProxy("network change callback")
+    val property = mutable(read)
+    val callback = mutable(change)
+    return {
+        // QUIC inserts earlier in the same method. Locate the instructions again by identity.
+        for ((result, register) in results) {
+            val index = engine.implementation!!.instructions.indexOfFirst { it === result }
+            if (index < 0) missingProxy("proxy read")
+            engine.addInstructions(index + 1, """
+                invoke-static/range { v$register .. v$register }, $NETWORK_PROXY->fixedProxy($STRING)$STRING
+                move-result-object v$register
+            """)
+        }
+        property.replaceInstruction(0, "invoke-static { p0 }, $NETWORK_PROXY->proxyProperty($STRING)$STRING")
+        // A null update tells Chromium to reread the properties. Otherwise a change of Wi-Fi
+        // replaces the selected route with the new network's proxy (usually a direct connection).
+        callback.addInstructionsWithLabels(
+            0,
+            """
+                invoke-static {}, $NETWORK_PROXY->routes()Z
+                move-result v0
+                if-eqz v0, :original
+                const/4 p1, 0x0
+            """,
+            ExternalLabel("original", callback.getInstruction(0)),
+        )
+    }
+}
 
 /** The framework call the host application's attachBaseContext makes, which the install follows. */
 internal const val FRAMEWORK_ATTACH = "Landroid/app/Application;->attachBaseContext(Landroid/content/Context;)V"
@@ -142,6 +232,9 @@ val networkProxyPatch = bytecodePatch(
                     "debug config into the JSON its $TTNET_PROXY_KEY field comes from exactly once (found ${reads.size}).",
             )
         }
+        val platform = localProxyHooks(engine, classDefByOrNull(PROXY_LISTENER)) {
+            mutableClassDefBy(it.definingClass).findMutableMethodOf(it)
+        }
         val host = HostApplicationAttachBaseContextFingerprint.method
         val installAt = proxyInstallIndex(host)
         val status = SettingsStatusLoadFingerprint.method
@@ -159,17 +252,6 @@ val networkProxyPatch = bytecodePatch(
             installAt,
             "invoke-static/range { p1 .. p1 }, $NETWORK_PROXY->install(Landroid/content/Context;)V",
         )
-        // The config TikTok is about to parse comes back with the proxy in its ttnet_proxy
-        // field, and TikTok's own code hands that to the engine builder.
-        // The engine's two QUIC calls can precede the config read.
-        val resultIndex = ttnetConfigReads(engine).single()
-        val register = engine.getInstruction<OneRegisterInstruction>(resultIndex).registerA
-        engine.addInstructions(
-            resultIndex + 1,
-            """
-                invoke-static/range { v$register .. v$register }, $NETWORK_PROXY->ttnetConfig(Ljava/lang/String;)Ljava/lang/String;
-                move-result-object v$register
-            """,
-        )
+        platform()
     }
 }

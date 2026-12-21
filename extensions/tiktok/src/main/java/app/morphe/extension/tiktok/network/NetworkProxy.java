@@ -44,12 +44,8 @@ import java.util.regex.Pattern;
  *
  * <p>Two routes, both put in place once as the process starts, so a change takes a restart:
  * <ul>
- *   <li>TTNet, ByteDance's Cronet fork that carries TikTok's API. Its engine builder reads a
- *   debug config TTNet looks for in the APK's assets and hands that config's {@code ttnet_proxy}
- *   field to the builder's proxy setter. Release builds ship no such file, so the patch hands
- *   the builder a config with the proxy in that field. The value is a Chromium proxy rule:
- *   {@code http=host:port;https=host:port} for an HTTP proxy (the shape TTNet's own
- *   TTNetInit.setProxy parses too) and {@code socks5://host:port} for SOCKS5.</li>
+ *   <li>TTNet reads proxy settings through its Android listener. A fixed rule overrides
+ *   that listener, so the two fixed proxy reads yield while Hushfeed is routing.</li>
  *   <li>The JVM's default proxy selector, for plain Java connections: HttpURLConnection and any
  *   OkHttp client built on the default selector, plus raw sockets when the proxy is SOCKS5.</li>
  * </ul>
@@ -61,11 +57,8 @@ import java.util.regex.Pattern;
  * all four routes in the exported report. Neither route can sign in to a proxy by itself, so with
  * a user name set both point at {@link ProxyRelay}, which signs in for them.
  *
- * <p>The Java side keeps this phone and its local network direct. TTNet's rule has no room for
- * a list of exceptions (Chromium reads one apart from the rule, and TTNet's builder takes the rule
- * alone), so there only Chromium's own exceptions apply: localhost, loopback and link-local
- * addresses. TikTok's API hosts are all public, so that difference only shows for a private
- * address TikTok's own stack is pointed at.
+ * <p>Both paths exempt private network addresses. The patch requires TTNet's Android listener
+ * because a fixed proxy would send private traffic to the proxy too.
  *
  * <p>The user name and password are never logged, and they're left out of the rules, the
  * descriptions and every debug line here.
@@ -326,8 +319,46 @@ public final class NetworkProxy {
 
     // -- TTNet ----------------------------------------------------------------------------------
 
+    // A fixed rule wins over Chromium's Android exceptions, including on later network changes.
+    public static String fixedProxy(String original) {
+        return routes() ? "" : original;
+    }
+
+    // CIDRs are intentional. A wildcard like 10.* would also bypass the proxy for 10.example.org.
+    private static final String LOCAL_ADDRESSES = "10.0.0.0/8|172.16.0.0/12|192.168.0.0/16|fc00::/7"
+            + "|*.local|*.local.|*.localhost|*.localhost.|localhost.";
+
+    /** Only TTNet reads these overrides. Never change this process's or Android's properties. */
+    public static String proxyProperty(String key) {
+        Config config = active;
+        if (config == null) return System.getProperty(key);
+        Config endpoint = route(config);
+        switch (key) {
+            // Before trying SOCKS, Chromium checks a generic system proxy for each scheme.
+            case "proxyHost":
+            case "proxyPort":
+                return null;
+            case "http.proxyHost":
+            case "https.proxyHost":
+                return endpoint.socks() ? null : endpoint.hostForUrl();
+            case "http.proxyPort":
+            case "https.proxyPort":
+                return endpoint.socks() ? null : String.valueOf(endpoint.port);
+            case "socksProxyHost":
+                return endpoint.socks() ? endpoint.hostForUrl() : null;
+            case "socksProxyPort":
+                return endpoint.socks() ? String.valueOf(endpoint.port) : null;
+            case "http.nonProxyHosts":
+            case "https.nonProxyHosts":
+            case "socks.nonProxyHosts":
+                return LOCAL_ADDRESSES;
+            default:
+                return System.getProperty(key);
+        }
+    }
+
     /**
-     * Called with TTNet's debug config as its engine builder reads it ("" on a release build),
+     * For older patch callers only. Called with TTNet's debug config as its engine builder reads it ("" on a release build),
      * just before TikTok parses it and hands its ttnet_proxy field to the builder. Off, it goes
      * back untouched. On, the same JSON comes back with the proxy rule in that field. A config
      * that doesn't parse goes back untouched too, since TikTok would refuse it either way.
@@ -453,6 +484,7 @@ public final class NetworkProxy {
         String host = rawHost.startsWith("[") && rawHost.endsWith("]")
                 ? rawHost.substring(1, rawHost.length() - 1) : rawHost;
         String lower = host.toLowerCase(Locale.ROOT);
+        if (lower.endsWith(".")) lower = lower.substring(0, lower.length() - 1);
         if (lower.isEmpty() || lower.equals("localhost") || lower.endsWith(".localhost")
                 || lower.endsWith(".local")) {
             return true;

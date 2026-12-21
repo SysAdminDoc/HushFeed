@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Local addresses stay off your proxy, even when you switch networks.
 * After changing a comment filter, use the restart button to refresh comments TikTok already loaded.
 * Videos and LIVEs stay in view as they shrink into picture-in-picture. Android could briefly cover them with the app icon.
 * If text gets cut off on a tall phone, turn on Fit the video to the screen in Playback.

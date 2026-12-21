@@ -475,6 +475,86 @@ public class NetworkProxyTest {
         assertEquals(InetSocketAddress.createUnresolved("10.0.0.2", 1080), route.address());
     }
 
+    @Test public void absoluteLocalNamesAndPublicLookalikesTakeDifferentRoutes() throws Exception {
+        NetworkProxy.Config config = NetworkProxy.parse("http", "proxy.example.com", "8080", "", "");
+        NetworkProxy.Selector selector = new NetworkProxy.Selector(config, config, null);
+        for (String host : new String[]{"printer.local.", "DEVICE.LOCALHOST.", "proxy.example.com."}) {
+            assertEquals(host, Proxy.NO_PROXY, selector.select(new URI("https://" + host + "/")).get(0));
+        }
+        for (String host : new String[]{"printer.local.example.", "10.example.", "192.168.example."}) {
+            assertEquals(host, config.javaProxy(), selector.select(new URI("https://" + host + "/")).get(0));
+        }
+    }
+
+    // Resolve exactly the entry points the injected calls use.
+    private static String nativeValue(String hook, String arg) throws Exception {
+        return (String) NetworkProxy.class.getMethod(hook, String.class).invoke(null, arg);
+    }
+
+    @Test public void nativePropertiesKeepLocalAddressesOutOfTheHttpProxy() throws Exception {
+        turnOn("http", "proxy.example.com", "8080", "", "");
+        NetworkProxy.checker = task -> { };
+        NetworkProxy.install(context);
+        assertEquals("", nativeValue("fixedProxy", "other:3128"));
+        for (String scheme : new String[]{"http", "https"}) {
+            assertEquals("proxy.example.com", nativeValue("proxyProperty", scheme + ".proxyHost"));
+            assertEquals("8080", nativeValue("proxyProperty", scheme + ".proxyPort"));
+            var rules = java.util.Arrays.asList(nativeValue("proxyProperty", scheme + ".nonProxyHosts").split("[|]"));
+            for (String rule : new String[]{"10.0.0.0/8", "172.16.0.0/12", "192.168.0.0/16", "fc00::/7", "*.local", "*.local."}) {
+                assertTrue(rule, rules.contains(rule));
+            }
+            assertFalse(rules.contains("10.*"));
+        }
+        assertNull(nativeValue("proxyProperty", "socksProxyHost"));
+    }
+
+    @Test public void nativeSocksCannotFallBackToTheNetworksGenericProxy() throws Exception {
+        String host = System.getProperty("proxyHost");
+        String port = System.getProperty("proxyPort");
+        try {
+            System.setProperty("proxyHost", "system.invalid");
+            System.setProperty("proxyPort", "3128");
+            assertEquals("system.invalid", nativeValue("proxyProperty", "proxyHost"));
+            turnOn("socks5", "chosen.example", "1080", "", "");
+            NetworkProxy.checker = task -> { };
+            NetworkProxy.install(context);
+            assertEquals("chosen.example", nativeValue("proxyProperty", "socksProxyHost"));
+            assertNull(nativeValue("proxyProperty", "proxyHost"));
+            assertNull(nativeValue("proxyProperty", "proxyPort"));
+            assertEquals("system.invalid", System.getProperty("proxyHost"));
+            assertEquals("3128", System.getProperty("proxyPort"));
+        } finally {
+            if (host != null) System.setProperty("proxyHost", host);
+            else System.clearProperty("proxyHost");
+            if (port != null) System.setProperty("proxyPort", port);
+            else System.clearProperty("proxyPort");
+        }
+    }
+
+    @Test public void nativePasswordRelayUsesOnlyItsOwnEndpoint() throws Exception {
+        turnOn("http", "proxy.example.com", "8080", USER, PASSWORD);
+        NetworkProxy.checker = task -> { };
+        NetworkProxy.install(context);
+        Proxy route = ProxySelector.getDefault().select(new URI("https://www.tiktok.com/")).get(0);
+        assertEquals("127.0.0.1", nativeValue("proxyProperty", "socksProxyHost"));
+        assertEquals(String.valueOf(((InetSocketAddress) route.address()).getPort()),
+                nativeValue("proxyProperty", "socksProxyPort"));
+        assertNull(nativeValue("proxyProperty", "http.proxyHost"));
+        assertNull(nativeValue("proxyProperty", "https.proxyHost"));
+        assertTrue(nativeValue("proxyProperty", "socks.nonProxyHosts").contains("192.168.0.0/16"));
+    }
+
+    @Test public void nativeProxyReadsLeaveAndroidAloneWhenOffOrPaused() throws Exception {
+        String original = System.getProperty("http.proxyHost");
+        assertEquals(original, nativeValue("proxyProperty", "http.proxyHost"));
+        assertEquals("other:3128", nativeValue("fixedProxy", "other:3128"));
+        turnOn("socks5", "proxy.example.com", "1080", "", "");
+        setPaused(true);
+        NetworkProxy.install(context);
+        assertEquals("other:3128", nativeValue("fixedProxy", "other:3128"));
+        assertEquals(original, nativeValue("proxyProperty", "http.proxyHost"));
+    }
+
     @Test public void theSelectorCarriesWebTrafficAndLeavesTheLocalNetworkDirect() throws Exception {
         NetworkProxy.Config http = NetworkProxy.parse("http", "proxy.example.com", "8080", "", "");
         NetworkProxy.Selector selector = new NetworkProxy.Selector(http, http, null);

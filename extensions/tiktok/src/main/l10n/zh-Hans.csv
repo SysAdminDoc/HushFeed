@@ -3900,3 +3900,7 @@ Hide Streak Pet,隐藏火花宠物
 Hide the pet and its shortcuts on this device when you open a chat.,打开聊天时，在此设备上隐藏火花宠物和相关快捷方式.
 Grayscale videos,灰度视频
 Plays feed and search videos in black and white. The controls keep their colors. This can use more battery.,动态和搜索结果中的视频将以黑白画面播放。控件保留原来的颜色。此功能可能增加耗电量.
+Compact settings rows,紧凑设置行
+Leave less space above and below each setting. The text stays the same size.,缩小每项设置上下的间距，保持文字大小不变.
+Material icons for categories,分类使用 Material 图标
+Use Material icons on the settings home page and in the category bar.,在设置主页和分类栏中使用 Material 图标.

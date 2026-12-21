@@ -8,18 +8,24 @@ import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.Configuration;
 import android.graphics.Color;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Looper;
 import android.preference.Preference;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 
 import app.morphe.extension.shared.Utils;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
 
@@ -118,6 +124,76 @@ public class SettingsThemeTest {
             TikTokPreferenceFragment again = show(activity);
             assertEquals(Color.BLACK, background(again));
         }
+    }
+
+    @Test public void compactRowsKeepTouchTargetsAndAllowLongLabelsToWrap() {
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            PageActivity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment home = show(activity);
+            Preference spacing = home.findPreference("settings_compact_rows");
+            assertNotNull("no row spacing control", spacing);
+            LinearLayout row = new LinearLayout(activity);
+            TextView label = new TextView(activity);
+            label.setId(android.R.id.title);
+            label.setText("A long label that takes several lines in a narrow settings list.");
+            row.addView(label);
+            ScreenColors colors = ScreenColors.current();
+            colors.paintRow(row, spacing, false, false, false);
+            assertEquals(64, row.getMinimumHeight());
+            int normalPadding = row.getPaddingTop();
+
+            assertTrue(spacing.getOnPreferenceChangeListener().onPreferenceChange(spacing, true));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(Boolean.TRUE, Setting.getSettingFromPath(spacing.getKey()).savedValue());
+            colors.paintRow(row, spacing, false, false, false);
+            assertEquals(48, row.getMinimumHeight());
+            assertTrue(row.getPaddingTop() < normalPadding);
+            row.measure(View.MeasureSpec.makeMeasureSpec(210, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            assertTrue(row.getMeasuredHeight() > 48);
+            assertTrue(label.getLineCount() > 1);
+            assertNull(label.getEllipsize());
+            colors.paintRow(row, spacing, true, false, false);
+            assertEquals(48, row.getMinimumHeight());
+            assertTrue(spacing.getOnPreferenceChangeListener().onPreferenceChange(spacing, false));
+            colors.paintRow(row, spacing, false, false, false);
+            assertEquals(normalPadding, row.getPaddingTop());
+            assertEquals(64, row.getMinimumHeight());
+        } finally {
+            resetStyle("settings_compact_rows");
+        }
+    }
+
+    @Test public void theIconSwitchCoversMenusAndNavigationChipsAndCanBeUndone() {
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            PageActivity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment home = show(activity);
+            Preference icons = home.findPreference("settings_material_icons");
+            assertNotNull("no category icon setting", icons);
+            SettingsMenuPreference.Icon glyph = SettingsMenuPreference.Icon.DOWNLOADS;
+            Class<?> original = SettingsMenuPreference.lineIconDrawable(activity, glyph).getClass();
+            assertTrue(icons.getOnPreferenceChangeListener().onPreferenceChange(icons, true));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(1, activity.recreated);
+            for (SettingsMenuPreference.Icon icon : SettingsMenuPreference.Icon.values()) {
+                assertTrue(SettingsMenuPreference.lineIconDrawable(activity, icon) instanceof BitmapDrawable);
+                SettingsMenuPreference menu = new SettingsMenuPreference(activity, "Page", "", icon, null);
+                menu.setCompact(true);
+                assertTrue(menu.getIcon() instanceof BitmapDrawable);
+                assertEquals(24, menu.getIcon().getIntrinsicWidth());
+            }
+            assertTrue(icons.getOnPreferenceChangeListener().onPreferenceChange(icons, false));
+            assertEquals(original, SettingsMenuPreference.lineIconDrawable(activity, glyph).getClass());
+        } finally {
+            resetStyle("settings_material_icons");
+        }
+    }
+
+    private static void resetStyle(String key) {
+        Setting<?> setting = Setting.getSettingFromPath(key);
+        if (setting != null) setting.resetToDefault();
     }
 
     private static TikTokPreferenceFragment show(Activity activity) {

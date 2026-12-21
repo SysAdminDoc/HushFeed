@@ -659,6 +659,7 @@ Community in the bottom bar,Community in the bottom bar
 Compact,Compact
 Compact comment header,Compact comment header
 Compact long-press menu everywhere,Compact long-press menu everywhere
+Compact settings rows,Compact settings rows
 Compare gate reads with their previous values.,Compare gate reads with their previous values.
 Config,Config
 Config (Settings Manager),Config (Settings Manager)
@@ -1700,6 +1701,7 @@ Least viewed first,Least viewed first
 Leave TikTok,Leave TikTok
 "Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok.","Leave a field empty to show TikTok's own value. Only this phone shows these, and nothing is sent to TikTok."
 Leave after no touch,Leave after no touch
+Leave less space above and below each setting. The text stays the same size.,Leave less space above and below each setting. The text stays the same size.
 Leave maximum empty to keep it unlimited.,Leave maximum empty to keep it unlimited.
 Leave out of the Inbox badge,Leave out of the Inbox badge
 "Leave out the interest picker, the language and gender questions, the creators to follow, the swipe up tutorial and TikTok's notification page when TikTok runs its setup. Consent, age and sign-in screens still show.","Leave out the interest picker, the language and gender questions, the creators to follow, the swipe up tutorial and TikTok's notification page when TikTok runs its setup. Consent, age and sign-in screens still show."
@@ -1848,6 +1850,7 @@ Match text stickers too,Match text stickers too
 Matches (%1$s),Matches (%1$s)
 Matches the rule: %1$s,Matches the rule: %1$s
 Material You,Material You
+Material icons for categories,Material icons for categories
 Maximum,Maximum
 Maximum post age,Maximum post age
 Maximum video length,Maximum video length
@@ -3659,6 +3662,7 @@ Upload to WebDAV,Upload to WebDAV
 "Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling.","Use 0 for TikTok's size, or %1$d to %2$d. Sizes the description below the author's name and keeps Android's font scaling."
 "Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption.","Use 0 for the usual size or %1$d to %2$d for the country and date, beside the name or under the caption."
 "Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username.","Use 0 for the usual size, or %1$d to %2$d for bios, counts and details under the @username."
+Use Material icons on the settings home page and in the category bar.,Use Material icons on the settings home page and in the category bar.
 Use Save report for this large report,Use Save report for this large report
 Use TikTok for a while. A popup shows up here after TikTok first tries to show it.,Use TikTok for a while. A popup shows up here after TikTok first tries to show it.
 Use TikTok's,Use TikTok's

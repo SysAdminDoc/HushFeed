@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* In Colors and language, you can make settings rows more compact or switch the category icons to Material.
 * Top, Back and End stay visible while TalkBack or the keyboard is on a grid button.
 * Restoring a backup updates the saved sticker shown in Inbox. Opening Inbox or Share sheet no longer interrupts TalkBack with a settings error.
 * You can find Grayscale videos in Playback and search even if you install it on its own.

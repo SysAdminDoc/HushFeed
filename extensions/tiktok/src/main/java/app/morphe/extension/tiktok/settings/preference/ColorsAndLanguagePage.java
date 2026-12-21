@@ -34,6 +34,29 @@ final class ColorsAndLanguagePage {
         addAnimatedTikTokTextRows(group, context);
         group.addPreference(languageRow(context));
         group.addPreference(descriptionsRow(context));
+
+        TogglePreference compact = new TogglePreference(context, "Compact settings rows",
+                "Leave less space above and below each setting. The text stays the same size.",
+                Settings.SETTINGS_COMPACT_ROWS);
+        compact.setOnPreferenceChangeListener((row, value) -> {
+            if (!Settings.SETTINGS_COMPACT_ROWS.save(Boolean.TRUE.equals(value))) return false;
+            View root = fragment.getView();
+            if (root != null) root.post(fragment::refreshShownRows);
+            return true;
+        });
+        group.addPreference(mark(compact, SettingsIcons.MENU));
+
+        TogglePreference icons = new TogglePreference(context, "Material icons for categories",
+                "Use Material icons on the settings home page and in the category bar.",
+                Settings.SETTINGS_MATERIAL_ICONS);
+        icons.setOnPreferenceChangeListener((row, value) -> {
+            if (!Settings.SETTINGS_MATERIAL_ICONS.save(Boolean.TRUE.equals(value))) return false;
+            // The home tiles and category strip keep their drawables until the page is rebuilt.
+            Activity activity = fragment.getActivity();
+            if (activity != null) activity.getWindow().getDecorView().post(activity::recreate);
+            return true;
+        });
+        group.addPreference(mark(icons, SettingsIcons.FEED));
     }
 
     /**

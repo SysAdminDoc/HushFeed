@@ -5,6 +5,7 @@
 package app.morphe.extension.tiktok.settings.preference;
 
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.Settings;
 import android.content.Context;
 import android.content.res.ColorStateList;
 import android.graphics.Canvas;
@@ -94,6 +95,9 @@ public final class SettingsMenuPreference extends PreferenceGroup {
     }
 
     public static Drawable lineIconDrawable(Context context, Icon icon) {
+        if (Settings.SETTINGS_MATERIAL_ICONS.get()) {
+            return SettingsIcons.icon(context, SettingsIcons.forMenu(icon), SettingsUi.accent());
+        }
         return new MenuIconDrawable(context, icon, true);
     }
 
@@ -101,7 +105,7 @@ public final class SettingsMenuPreference extends PreferenceGroup {
     public void setCompact(boolean compact) {
         if (this.compact == compact) return;
         this.compact = compact;
-        setIcon(new MenuIconDrawable(getContext(), menuIcon, compact));
+        setIcon(compact ? lineIconDrawable(getContext(), menuIcon) : iconDrawable(getContext(), menuIcon));
         notifyChanged();
     }
 

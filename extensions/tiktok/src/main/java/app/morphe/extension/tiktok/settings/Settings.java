@@ -394,6 +394,8 @@ public class Settings extends BaseSettings {
      * with savedValue() like the list view, and the list view wins while both are on.
      */
     public static final BooleanSetting SETTINGS_CATEGORY_GRID = new BooleanSetting("settings_category_grid", FALSE);
+    public static final BooleanSetting SETTINGS_COMPACT_ROWS = new BooleanSetting("settings_compact_rows", FALSE);
+    public static final BooleanSetting SETTINGS_MATERIAL_ICONS = new BooleanSetting("settings_material_icons", FALSE);
     /**
      * Every row on a settings page prints its description under its name, the old way, and the
      * "?" badges go (#676). Read as each row binds.

@@ -228,6 +228,41 @@ public class SeenVideoHistoryTest {
         assertTrue(SeenVideoHistory.shouldHide("42"));
     }
 
+    @Test public void progressLeavesHistoryIdleUntilEitherSwitchIsOn() throws Exception {
+        Settings.HIDE_SEEN_VIDEOS.save(false);
+        Settings.LOCAL_WATCH_HISTORY.save(false);
+        AtomicInteger reads = new AtomicInteger();
+        SeenVideoHistory.watchClock = reads::incrementAndGet;
+        SignedInUser.idForTests = "another";
+
+        for (int tick = 0; tick < 10; tick++) {
+            SeenVideoHistory.onPlayProgressChange("42", tick * 500L, 10000);
+        }
+        assertEquals(ME, field("partition"));
+        assertEquals(0, reads.get());
+
+        Settings.LOCAL_WATCH_HISTORY.save(true);
+        try {
+            SeenVideoHistory.onPlayProgressChange("42", 5000, 10000);
+            assertEquals("another", field("partition"));
+            assertEquals(1, reads.get());
+        } finally {
+            Settings.LOCAL_WATCH_HISTORY.save(false);
+        }
+    }
+
+    @Test public void movingOnWhileHistoryIsOffEndsTheRebuildException() throws Exception {
+        SeenVideoHistory.onPlayProgressChange("42", 5000, 10000);
+        drain();
+        SeenVideoHistory.keepThroughRebuild();
+        assertFalse(SeenVideoHistory.shouldHide("42"));
+        Settings.HIDE_SEEN_VIDEOS.save(false);
+        Settings.LOCAL_WATCH_HISTORY.save(false);
+        SeenVideoHistory.onPlayProgressChange("43", 0, 10000);
+        Settings.HIDE_SEEN_VIDEOS.save(true);
+        assertTrue(SeenVideoHistory.shouldHide("42"));
+    }
+
     @Test public void disabledFilterPreservesWatchedVideos() throws Exception {
         SeenVideoHistory.onPlayProgressChange("42", 5000, 10000);
         drain();

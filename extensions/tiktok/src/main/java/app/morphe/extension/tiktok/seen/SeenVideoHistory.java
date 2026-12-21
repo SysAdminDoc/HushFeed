@@ -322,6 +322,18 @@ public final class SeenVideoHistory {
         if (normalizedAid == null) {
             return;
         }
+        boolean hiding = Settings.HIDE_SEEN_VIDEOS.get();
+        if (!hiding && !Settings.LOCAL_WATCH_HISTORY.get()) {
+            // Progress still tells us when to stop protecting the video kept on a rebuild.
+            // Avoid resolving the signed-in account on every tick for disabled histories.
+            if (!normalizedAid.equals(callbackAid)) {
+                callbackAid = normalizedAid;
+                callbackAccount = null;
+                callbackAidMarked = false;
+                if (!normalizedAid.equals(keptAid)) keptAid = null;
+            }
+            return;
+        }
         String account = account();
         long nowMs = watchClock.nowMs();
 
@@ -338,7 +350,7 @@ public final class SeenVideoHistory {
         // Its own switch, so the list can run with the filter off.
         LocalWatchHistory.onProgress(account, normalizedAid, positionMs, durationMs, nowMs);
 
-        if (!Settings.HIDE_SEEN_VIDEOS.get() || callbackAidMarked) {
+        if (!hiding || callbackAidMarked) {
             return;
         }
         if (!hasReachedSeenThreshold(positionMs, durationMs)) {

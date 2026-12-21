@@ -342,6 +342,8 @@ public class FeedScreenCoverageTest {
         put("remember_clear_display_on_scroll", YES, YES, NONE);
         put("hide_clear_display_controls", YES, YES, NONE);
         put("keep_clear_display_seek_bar", YES, YES, NONE);
+        put("hide_video_progress_bar", YES, YES, NONE);
+        put("hide_status_bar_in_clear_display", YES, YES, NONE);
         put("fade_caption_opacity", YES, YES, NONE);
         put("fade_controls_opacity", YES, YES, NONE);
         put("fade_in_clear_display", YES, YES, NONE);

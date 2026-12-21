@@ -76,7 +76,8 @@ public final class CustomOfflineVideosLimitPatch {
             return originalSizeMb;
         }
 
-        return getCustomOfflineVideoLimit() * STORAGE_MB_PER_VIDEO;
+        long bytes = OfflineVideoQuality.storageBytes(getCustomOfflineVideoLimit());
+        return Math.max(1, (int) Math.round(bytes / 1_000_000d));
     }
 
     /**

@@ -206,6 +206,25 @@ public class OfflineVideoQualityTest {
     }
 
     /** #563: the storage estimate grows by how much bigger the saved gears run than TikTok's picks. */
+    @Test public void thePickerUsesTheSameSizeAsDownloadsAfterSavingSharperGears() {
+        switchOn();
+        try {
+            Settings.CUSTOM_OFFLINE_VIDEO_LIMIT.save(4);
+            Settings.CUSTOM_OFFLINE_VIDEOS.save(true);
+            assertEquals(8, CustomOfflineVideosLimitPatch.getCustomOfflineVideoSizeMbOrOriginal(200));
+            assertEquals(Collections.singletonList(sharp), OfflineVideoQuality.downloadGears(1, gears, aweme("1"), video));
+            assertEquals(32, CustomOfflineVideosLimitPatch.getCustomOfflineVideoSizeMbOrOriginal(200));
+            Settings.OFFLINE_BEST_QUALITY.save(false);
+            assertEquals(8, CustomOfflineVideosLimitPatch.getCustomOfflineVideoSizeMbOrOriginal(200));
+            Settings.CUSTOM_OFFLINE_VIDEOS.save(false);
+            assertEquals(200, CustomOfflineVideosLimitPatch.getCustomOfflineVideoSizeMbOrOriginal(200));
+        } finally {
+            Settings.CUSTOM_OFFLINE_VIDEO_LIMIT.resetToDefault();
+            Settings.CUSTOM_OFFLINE_VIDEOS.resetToDefault();
+        }
+    }
+
+    /** Updates the estimate as more videos arrive. */
     @Test public void theStorageEstimateFollowsTheSavedGearsWhileTheSwitchIsOn() {
         long tiktok = CustomOfflineVideosLimitPatch.storageBytes(1000);
         assertEquals("switch off, TikTok's reckoning", tiktok, OfflineVideoQuality.storageBytes(1000));

@@ -630,6 +630,7 @@ Clearing suggested accounts,Clearing suggested accounts
 Close,Close
 Close TikTok after,Close TikTok after
 "Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are.","Close TikTok's Get Coins page and its coin package sheets as they open, so no coin packages or prices show. Your coins, gifts and Balance stay as they are."
+Close preview,Close preview
 Close the share sheet and try again,Close the share sheet and try again
 Close with Back or a tap outside,Close with Back or a tap outside
 Collapsed,Collapsed
@@ -733,6 +734,8 @@ Couldn't open that video. Try again.,Couldn't open that video. Try again.
 Couldn't open the file picker to export. Try again.,Couldn't open the file picker to export. Try again.
 Couldn't open the file picker to import. Try again.,Couldn't open the file picker to import. Try again.
 Couldn't open your photos. Try again.,Couldn't open your photos. Try again.
+Couldn't open your videos. Try again.,Couldn't open your videos. Try again.
+Couldn't play this video. Try another one.,Couldn't play this video. Try another one.
 Couldn't put back the diagnostic data. Try again.,Couldn't put back the diagnostic data. Try again.
 Couldn't put the saved videos back. Try again.,Couldn't put the saved videos back. Try again.
 Couldn't reach TikTok. Open this LIVE again.,Couldn't reach TikTok. Open this LIVE again.
@@ -1129,6 +1132,7 @@ Full-width progress bar,Full-width progress bar
 Fully round,Fully round
 GIF,GIF
 Galaxy Store,Galaxy Store
+Gallery video preview,Gallery video preview
 Gap between videos on profile grids,Gap between videos on profile grids
 Gate data unavailable,Gate data unavailable
 Gate details,Gate details
@@ -1789,6 +1793,7 @@ Loading the gate list and TikTok's current values…,Loading the gate list and T
 Loading the profile's posts,Loading the profile's posts
 Loading your comments,Loading your comments
 Local edits on other profiles,Local edits on other profiles
+Local preview,Local preview
 Local profile counts,Local profile counts
 Local verified badge,Local verified badge
 Locale and time zone: %1$s,Locale and time zone: %1$s
@@ -2338,6 +2343,7 @@ Preview a translation of your draft before sending it.,Preview a translation of 
 Preview only,Preview only
 Preview shortened. Save report keeps the full report.,Preview shortened. Save report keeps the full report.
 Preview translation,Preview translation
+Preview video,Preview video
 Preview with a made-up post:,Preview with a made-up post:
 Previous LIVE,Previous LIVE
 Previous video,Previous video
@@ -2861,6 +2867,7 @@ Show See translation,Show See translation
 Show TikTok's feed buttons,Show TikTok's feed buttons
 Show TikTok's own progress bar on videos where it's normally hidden.,Show TikTok's own progress bar on videos where it's normally hidden.
 Show a LIVE under the status bar,Show a LIVE under the status bar
+Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.,Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.
 Show a message of your own each time TikTok opens.,Show a message of your own each time TikTok opens.
 Show a progress bar while a video saves.,Show a progress bar while a video saves.
 Show a verified badge on your own profile on this phone. Other people see your real status.,Show a verified badge on your own profile on this phone. Other people see your real status.

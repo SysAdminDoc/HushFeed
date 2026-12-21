@@ -115,6 +115,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.hdUploadEnabled
                 || SettingsStatus.schedulePostsEnabled
                 || SettingsStatus.aiCastEntranceEnabled
+                || SettingsStatus.galleryVideoPreviewEnabled
                 || SettingsStatus.refreshRateEnabled
                 || SettingsStatus.cameraBrightnessEnabled
                 || SettingsStatus.effectDeviceSpoofEnabled
@@ -751,7 +752,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
             ));
         }
         if (SettingsStatus.hdUploadEnabled || SettingsStatus.schedulePostsEnabled
-                || SettingsStatus.aiCastEntranceEnabled) {
+                || SettingsStatus.aiCastEntranceEnabled || SettingsStatus.galleryVideoPreviewEnabled) {
             addPreference(new SectionHeadingPreference(context, "Posting"));
         }
         if (SettingsStatus.hdUploadEnabled) {
@@ -777,6 +778,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "time for a post. TikTok's servers still decide whether a scheduled "
                             + "post goes up.",
                     Settings.SCHEDULE_POSTS
+            ));
+        }
+        if (SettingsStatus.galleryVideoPreviewEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Gallery video preview",
+                    "Show a Preview video button on the camera and LIVE preview screens. The video plays "
+                            + "only on your device. It won't be recorded or broadcast.",
+                    Settings.GALLERY_VIDEO_PREVIEW
             ));
         }
         if (SettingsStatus.aiCastEntranceEnabled) {

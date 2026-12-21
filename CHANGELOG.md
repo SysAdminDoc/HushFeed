@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Changing your local badge picture now updates it beside your username even without a display name.
 * You can hide the progress bar on videos or hide the status bar just in Clear display.
 * The push delivery report counts LIVE alerts TikTok skipped before notification handling.
 * You can delete Activity and system notifications together. Switching accounts cancels the countdown.

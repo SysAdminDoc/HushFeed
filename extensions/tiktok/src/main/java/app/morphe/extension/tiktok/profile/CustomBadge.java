@@ -25,6 +25,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.diagnostics.HookStatus;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
@@ -140,12 +141,18 @@ public final class CustomBadge {
         return !kept.exists() || kept.delete();
     }
 
-    /** The span that draws the picture in the blue check's own space, or null with no picture kept. */
-    @Nullable static ReplacementSpan span(@Nullable Context context, ReplacementSpan nativeBadge) {
-        if (context == null) return null;
+    /** The measured header reuses its text while the icon resource stays the same, even on the first pick. */
+    static ReplacementSpan spanForHeader(@Nullable Context context, ReplacementSpan nativeBadge, String path) {
         int made = generation;
-        Bitmap picture = bitmap(context);
-        return picture == null ? null : new PictureSpan(context, picture, made, nativeBadge);
+        Bitmap picture = context == null ? null : bitmap(context);
+        recordBadgeRender(path, picture);
+        boolean measured = LocalProfileAppearance.MEASURED_HEADER.equals(path);
+        if (context == null || (picture == null && !measured)) return nativeBadge;
+        return new PictureSpan(context, picture, made, nativeBadge, measured);
+    }
+
+    private static void recordBadgeRender(String path, @Nullable Bitmap picture) {
+        HookStatus.bound(LocalProfileAppearance.BADGE_PICTURE, path + (picture != null ? " picture shown" : " check kept"));
     }
 
     /**
@@ -272,16 +279,18 @@ public final class CustomBadge {
     static final class PictureSpan extends ReplacementSpan {
         private final Context context;
         private final ReplacementSpan nativeBadge;
+        private final boolean measured;
         private final Paint draw = new Paint(Paint.FILTER_BITMAP_FLAG | Paint.ANTI_ALIAS_FLAG);
         @Nullable private Bitmap picture;
         private int pictureFrom;
 
-        PictureSpan(Context context, Bitmap picture, int generation, ReplacementSpan nativeBadge) {
+        PictureSpan(Context context, @Nullable Bitmap picture, int generation, ReplacementSpan nativeBadge, boolean measured) {
             Context application = context.getApplicationContext();
             this.context = application != null ? application : context;
             this.picture = picture;
             this.pictureFrom = generation;
             this.nativeBadge = nativeBadge;
+            this.measured = measured;
         }
 
         /** The picture kept now, or null once it's been removed. Read again only after a change. */
@@ -290,6 +299,7 @@ public final class CustomBadge {
             if (now != pictureFrom) {
                 picture = bitmap(context);
                 pictureFrom = now;
+                if (measured) recordBadgeRender(LocalProfileAppearance.MEASURED_HEADER, picture);
             }
             return picture;
         }

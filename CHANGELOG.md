@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Shop images can load through a proxy that requires a password.
 * Local addresses stay off your proxy, even when you switch networks.
 * After changing a comment filter, use the restart button to refresh comments TikTok already loaded.
 * Videos and LIVEs stay in view as they shrink into picture-in-picture. Android could briefly cover them with the app icon.

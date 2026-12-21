@@ -8,6 +8,7 @@ import static org.junit.Assert.assertTrue;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Bundle;
 import android.os.Looper;
 import android.view.View;
@@ -726,6 +727,113 @@ public class FeedMuteTest {
         SettingsStatus.feedMuteEnabled = false;
         assertFalse(FeedMute.holdSessionFocus("absent"));
         assertFalse(FeedMute.isHoldingFocus());
+    }
+
+    /** The page can ask as early as onCreate. Player startup and progress can precede the tap. */
+    private void withFirstVideoHeld(Runnable check) {
+        boolean blockAuthor = SettingsStatus.blockAuthorEnabled;
+        SettingsStatus.blockAuthorEnabled = true;
+        Settings.PAUSE_FIRST_VIDEO.save(true);
+        try {
+            Utils.setActivity(feed.get());
+            feed.get().setIntent(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LAUNCHER));
+            PausePlayback.install(feed.get());
+            assertTrue("the page took focus before resume", FeedMute.holdPageFocus("launch"));
+            PausePlayback.onForeground(feed.get());
+            assertNotNull(PausePlayback.catcherForTests());
+            FeedMute.onControllerPlay(new Controller(feed.get()), video("800"));
+            assertTrue("the session took focus behind the cover", FeedMute.holdSessionFocus("session"));
+            assertTrue("the page took focus behind the cover", FeedMute.holdPageFocus("page"));
+            FeedMute.onVideoPlaying();
+            idleMain();
+            assertEquals("startup isn't a tap", List.of(), calls);
+            check.run();
+        } finally {
+            PausePlayback.resetForTests();
+            Settings.PAUSE_FIRST_VIDEO.resetToDefault();
+            SettingsStatus.blockAuthorEnabled = blockAuthor;
+        }
+    }
+
+    @Test public void onlyTheTapRestoresTheLatestPageAndPlayerRequests() {
+        withFirstVideoHeld(() -> {
+            PausePlayback.catcherForTests().performClick();
+            FeedMute.onVideoPlaying();
+            idleMain();
+            assertEquals(List.of("request session session", "request page page"), calls);
+            assertFalse(FeedMute.holdSessionFocus("next"));
+            assertFalse(FeedMute.holdPageFocus("next"));
+        });
+    }
+
+    @Test public void theFirstVideoHoldWorksWithoutMuteFeedVideosInstalled() {
+        SettingsStatus.feedMuteEnabled = false;
+        withFirstVideoHeld(() -> {
+            PausePlayback.catcherForTests().performClick();
+            idleMain();
+            assertEquals(List.of("request session session", "request page page"), calls);
+            assertFalse(FeedMute.holdPageFocus("next"));
+        });
+    }
+
+    @Test public void aCommentSheetClosingAfterTheTapStillReturnsThePlayersFocus() {
+        boolean comments = SettingsStatus.commentToolsEnabled;
+        SettingsStatus.commentToolsEnabled = true;
+        Settings.PAUSE_ON_COMMENTS.save(true);
+        try {
+            withFirstVideoHeld(() -> {
+                var sheet = new android.app.Dialog(feed.get());
+                View cell = new View(feed.get());
+                sheet.setContentView(cell);
+                sheet.getWindow().addFlags(android.view.WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL);
+                sheet.show();
+                try {
+                    PausePlayback.onCommentCellBound(cell);
+                    idleMain();
+                    PausePlayback.catcherForTests().performClick();
+                    idleMain();
+                    assertEquals("the sheet is still open", List.of(), calls);
+                } finally {
+                    sheet.dismiss();
+                }
+                idleMain();
+                assertEquals(List.of("request session session", "request page page"), calls);
+            });
+        } finally {
+            SettingsStatus.commentToolsEnabled = comments;
+            Settings.PAUSE_ON_COMMENTS.resetToDefault();
+        }
+    }
+
+    @Test public void tappingWithMixAudioKeepsTheOtherAppsFocus() {
+        Settings.MIX_AUDIO.save(true);
+        withFirstVideoHeld(() -> {
+            PausePlayback.catcherForTests().performClick();
+            idleMain();
+            assertEquals(List.of(), calls);
+            assertTrue(FeedMute.holdPageFocus("next"));
+        });
+    }
+
+    @Test public void tappingAMutedFirstVideoLeavesMusicPlaying() {
+        Settings.FEED_MUTED.save(true);
+        withFirstVideoHeld(() -> {
+            PausePlayback.catcherForTests().performClick();
+            idleMain();
+            assertEquals(List.of(), calls);
+            assertTrue(FeedMute.holdPageFocus("next"));
+        });
+    }
+
+    @Test public void leavingInsteadOfTappingDiscardsTheFirstVideosRequests() {
+        Settings.FOCUS_WAITS_FOR_VIDEO.save(true);
+        withFirstVideoHeld(() -> {
+            PausePlayback.onBackground();
+            FeedMute.onVideoPlaying();
+            idleMain();
+            assertEquals(List.of(), calls);
+            assertFalse(FeedMute.holdPageFocus("next"));
+        });
     }
 
     /**

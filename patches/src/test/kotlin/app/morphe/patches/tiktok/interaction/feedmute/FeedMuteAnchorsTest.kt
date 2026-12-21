@@ -52,9 +52,13 @@ class FeedMuteAnchorsTest {
             assertEquals("$TT_VIDEO_ENGINE->play()V", (first as ReferenceInstruction).reference.toString())
 
             val members = resolveFeedMuteMembers(play, setIsMute, abandon, request) { classes[it] }
-            // 48.0.4 TTVideoEngine forwards straight to its impl class (LX/032O through its base LX/032J).
-            assertEquals("$version: the mute forwarder", "$TT_VIDEO_ENGINE->LJIIJJI(Z)V",
-                "${members.setMute.definingClass}->${members.setMute.name}(${members.setMute.parameterTypes.joinToString("")})${members.setMute.returnType}")
+            // The old obfuscated name now takes a String. Follow the engine's actual Boolean
+            // call to the implementation identified by its setIsMute log instead.
+            val forwarder = classes.getValue(TT_VIDEO_ENGINE).methods.single { it == members.setMute }
+            assertEquals("$version: the mute flag", listOf("Z"), forwarder.parameterTypes)
+            assertEquals("$version: mute return type", "V", forwarder.returnType)
+            val calls = forwarder.implementation!!.instructions.filter { it.opcode == Opcode.INVOKE_VIRTUAL }
+            assertEquals("$version: the mute delegate", setIsMute, (calls.single() as ReferenceInstruction).reference)
             val session = classes.getValue(members.session)
             val sessionRequest = session.methods.single { it.name == members.sessionRequest && it.parameterTypes.isEmpty() }
             val body = sessionRequest.implementation!!

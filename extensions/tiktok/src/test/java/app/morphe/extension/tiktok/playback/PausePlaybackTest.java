@@ -724,7 +724,9 @@ public class PausePlaybackTest {
             PausePlayback.install(feedOwner.get());
             feedOwner.start().resume().visible();
 
-            assertTrue("the first video played", PausePlayback.quietenedForTests());
+            var audio = Shadows.shadowOf((AudioManager)
+                    RuntimeEnvironment.getApplication().getSystemService(Activity.AUDIO_SERVICE));
+            assertNull("the tap cover paused another app's music", audio.getLastAudioFocusRequest());
             View catcher = PausePlayback.catcherForTests();
             assertNotNull("nothing was waiting for the tap", catcher);
             catcher.performClick();

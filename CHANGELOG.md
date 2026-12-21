@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Don't start the first video now leaves other apps' music playing until you tap to start the feed.
 * Button gradient lets you pick a second color for TikTok's primary buttons. Leave it off to keep a solid color.
 * In Colors and language, you can make settings rows more compact or switch the category icons to Material.
 * Top, Back and End stay visible while TalkBack or the keyboard is on a grid button.

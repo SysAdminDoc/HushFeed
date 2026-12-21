@@ -20,6 +20,7 @@ import app.morphe.patches.tiktok.misc.extension.sharedExtensionPatch
 import app.morphe.patches.tiktok.misc.inbox.MainActivityOnCreateFingerprint
 import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
+import app.morphe.patches.tiktok.interaction.feedmute.installFeedFocusRequests
 import app.morphe.patches.tiktok.interaction.live.LivePlayFragmentResumeFingerprint
 import app.morphe.patches.tiktok.interaction.resume.FeedPlayCompletedFingerprint
 import app.morphe.patches.tiktok.shared.OnRenderFirstFrameFingerprint
@@ -173,6 +174,8 @@ val blockAuthorPatch = bytecodePatch(
         nativeFocus.request.captureNativeFocusRequest()
         nativeFocus.abandon.captureNativeFocusAbandon()
         nativeFocus.change.captureNativeFocusChange()
+        // The launch cover has to defer both requests even without Mute feed videos.
+        installFeedFocusRequests(nativeFocus)
 
         // Assert the block endpoint still looks the way the extension expects. The
         // extension calls it by reflection, so without this the patch would install a

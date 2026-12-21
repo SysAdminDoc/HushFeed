@@ -298,10 +298,11 @@ public class LiveRoomStreamTest {
         assertEquals("No stream", LiveRoomStream.fromRoom(room, null).problem);
     }
 
-    @Test public void aStreamRefusedForAnotherRoomSaysWhichRooms() {
-        Room room = heldRoom("7");
-        String problem = LiveRoomStream.fromPage(new RoomPage(room, opened(JSON, 0, 0)), room, null).problem;
-        assertTrue(problem, problem.endsWith("(stream room 0, entered 0, this room 7)"));
+    @Test public void aMismatchedOpeningStreamExplainsTheRefusalWithoutRoomIdentifiers() {
+        Room room = heldRoom("7654321");
+        String problem = LiveRoomStream.fromPage(new RoomPage(room, opened(JSON, 45678, 98765)), room, null).problem;
+        assertTrue(problem, problem.contains("another room"));
+        assertTrue(problem, !problem.matches(".*[0-9].*"));
     }
 
     @Test public void aRoomsOwnStreamStillComesFirst() {

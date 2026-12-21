@@ -48,6 +48,20 @@ public class LiveRecordSourceTest {
         public final String idStr = "777";
     }
 
+    @Test public void aTimedStreamIsAnExplicitThirdActionAndDoesNotChangeScreenConsent() {
+        Settings.LIVE_RECORD_SOURCE.save("screen");
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            LiveRecordSource.pick(activity);
+            var button = ShadowAlertDialog.getLatestAlertDialog().getButton(AlertDialog.BUTTON_NEUTRAL);
+            assertTrue(button.isShown());
+            button.performClick();
+            assertTrue(LiveRecordSource.screen());
+            assertNull(Shadows.shadowOf(activity.getApplication()).getNextStartedService());
+        }
+    }
+
     @Test public void theStreamIsTheDefaultAndTheScreenIsOptIn() {
         assertEquals("stream", Settings.LIVE_RECORD_SOURCE.defaultValue);
         assertFalse(LiveRecordSource.screen());

@@ -871,12 +871,11 @@ public final class LiveRecordChip {
         LiveRoomStream.Pick pick = LiveRoomStream.fromPage(fragment, room,
                 LiveRoomStream.forRecording(Settings.LIVE_RECORD_QUALITY.get(), LiveControls.lastQualityPick()));
         if (pick.target == null) {
-            Logger.printInfo(() -> "LIVE record: no stream to record (" + pick.problem + ", room offers [" + pick.offered + "])");
+            Logger.printInfo(() -> "LIVE record: no stream to record (" + pick.problem + ")");
             Utils.showToastShort(L10n.t("No stream found to record. Reopen the LIVE."));
             return;
         }
-        Logger.printInfo(() -> "LIVE record: " + pick.target.quality + " over " + pick.target.transport
-                + " (LIVE recording quality " + Settings.LIVE_RECORD_QUALITY.get() + ", room offers [" + pick.offered + "])");
+        Logger.printInfo(() -> "LIVE record over " + pick.target.transport);
         LiveRecorder[] owned = new LiveRecorder[1];
         LiveRecorder started = LiveRecordingSaver.create(activity, pick.target,
                 result -> Utils.runOnMainThread(() -> onFinished(owned[0], result)),

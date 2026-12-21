@@ -4487,3 +4487,23 @@ Comment sheet opacity	Yorum panelinin opaklığı
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Videoyu yorumların arkasında tam boyutta görmek için bu değeri düşürün. Değer 100 olduğunda panel her zamanki gibi görünür.
 Pinch to zoom in LIVEs	LIVE yayınlarında iki parmakla yakınlaştır
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Dikey bir LIVE yayınını yeniden aç. Yakınlaştırmak ve sohbeti gizlemek için iki parmağını birbirinden uzaklaştır. Geri dönmek için bir parmağını kaldır.
+Timed LIVE recording	Zaman ayarlı CANLI Yayın kaydı
+Interrupted	Kesintiye uğradı
+Start failed	Kayıt başlatılamadı
+Canceled	İptal edildi
+Scheduled	Planlandı
+Recording	Kayıt sürüyor
+Missed	Kaçırıldı
+Saved part of the LIVE	CANLI Yayının bir kısmı kaydedildi
+Nothing saved	Hiçbir şey kaydedilmedi
+Allow notifications to see the Stop button.	Durdur düğmesini görmek için bildirimlere izin ver.
+Open a LIVE while signed in to schedule a recording.	Kayıt planlamak için hesabına giriş yapıp bir CANLI Yayın aç.
+The LIVE changed. Open the recorder again.	CANLI Yayın değişti. Kayıt ekranını yeniden aç.
+Start in	Başlamasına kalan süre
+Record for	Kayıt süresi
+Now	Şimdi
+%d min	%d dk.
+Record @%s	@%s yayınını kaydet
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Yayından ayrılsan bile yalnızca bu yayın kaydedilir. Kaydı bildirimden durdurabilirsin.
+Schedule	Planla
+Couldn't schedule this LIVE. You can record up to two different streams.	Bu CANLI Yayının kaydı planlanamadı. En fazla iki farklı yayını kaydedebilirsin.

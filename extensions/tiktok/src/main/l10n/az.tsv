@@ -4487,3 +4487,23 @@ Comment sheet opacity	Şərh panelinin qeyri-şəffaflığı
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Videonu şərhlərin arxasında tam ölçüdə görmək üçün dəyəri azaldın. 100 olduqda panel adi görünüşünü saxlayır.
 Pinch to zoom in LIVEs	LIVE yayımını iki barmaqla böyüt
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Şaquli LIVE yayımını yenidən açın. Görüntünü böyütmək və söhbəti gizlətmək üçün iki barmağınızı bir-birindən uzaqlaşdırın. Geri qayıtmaq üçün bir barmağınızı qaldırın.
+Timed LIVE recording	Canlı yayımın taymerlə yazılması
+Interrupted	Yazı yarımçıq qaldı
+Start failed	Yazmağa başlamaq olmadı
+Canceled	Ləğv edildi
+Scheduled	Planlaşdırıldı
+Recording	Yazılır
+Missed	Vaxtı keçdi
+Saved part of the LIVE	Canlı yayımın bir hissəsi saxlanıldı
+Nothing saved	Heç nə saxlanılmadı
+Allow notifications to see the Stop button.	“Dayandır” düyməsini görmək üçün bildirişlərə icazə verin.
+Open a LIVE while signed in to schedule a recording.	Yazını planlaşdırmaq üçün hesabınıza daxil olub canlı yayım açın.
+The LIVE changed. Open the recorder again.	Canlı yayım dəyişdi. Yazı pəncərəsini yenidən açın.
+Start in	Başlamağa qalan vaxt
+Record for	Yazı müddəti
+Now	İndi
+%d min	%d dəq
+Record @%s	@%s yayımını yaz
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Yayımdan çıxsanız belə, yalnız bu yayım saxlanılacaq. Yazını bildirişdən dayandıra bilərsiniz.
+Schedule	Planlaşdır
+Couldn't schedule this LIVE. You can record up to two different streams.	Bu yayımın yazılmasını planlaşdırmaq olmadı. Ən çox iki fərqli yayımı yaza bilərsiniz.

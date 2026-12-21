@@ -4490,3 +4490,23 @@ Comment sheet opacity	ความทึบของแผงความคิ�
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	ลดค่านี้เพื่อดูวิดีโอขนาดเต็มด้านหลังความคิดเห็น เมื่อตั้งเป็น 100 แผงจะมีลักษณะเหมือนเดิม
 Pinch to zoom in LIVEs	ซูมด้วยสองนิ้วใน LIVE
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	เปิด LIVE แนวตั้งอีกครั้ง กางสองนิ้วเพื่อซูมเข้าและซ่อนแชท ยกนิ้วหนึ่งขึ้นเพื่อกลับไปยังมุมมองเดิม
+Timed LIVE recording	ตั้งเวลาบันทึก LIVE
+Interrupted	การบันทึกหยุดชะงัก
+Start failed	เริ่มบันทึกไม่ได้
+Canceled	ยกเลิกแล้ว
+Scheduled	ตั้งเวลาแล้ว
+Recording	กำลังบันทึก LIVE
+Missed	เลยเวลาบันทึกแล้ว
+Saved part of the LIVE	บันทึก LIVE ได้บางส่วน
+Nothing saved	ไม่ได้บันทึกอะไรไว้
+Allow notifications to see the Stop button.	อนุญาตการแจ้งเตือนเพื่อให้เห็นปุ่มหยุด
+Open a LIVE while signed in to schedule a recording.	เข้าสู่ระบบแล้วเปิด LIVE เพื่อตั้งเวลาบันทึก
+The LIVE changed. Open the recorder again.	LIVE เปลี่ยนไปแล้ว เปิดเครื่องมือบันทึกอีกครั้ง
+Start in	เริ่มในอีก
+Record for	บันทึกเป็นเวลา
+Now	ตอนนี้
+%d min	%d นาที
+Record @%s	บันทึก LIVE ของ @%s
+Only this stream will be saved, even if you leave. Use the notification to stop it.	ระบบจะบันทึกเฉพาะ LIVE นี้แม้ว่าคุณจะออกไปแล้ว คุณหยุดบันทึกได้จากการแจ้งเตือน
+Schedule	ตั้งเวลา
+Couldn't schedule this LIVE. You can record up to two different streams.	ตั้งเวลาบันทึก LIVE นี้ไม่ได้ คุณบันทึกได้สูงสุดสอง LIVE ที่ต่างกัน

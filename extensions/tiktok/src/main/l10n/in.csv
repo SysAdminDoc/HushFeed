@@ -3912,3 +3912,23 @@ Comment sheet opacity,Opasitas panel komentar
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,"Turunkan nilainya untuk melihat video dalam ukuran penuh di balik komentar. Pada 100, panel tetap terlihat seperti biasa."
 Pinch to zoom in LIVEs,Perbesar LIVE dengan dua jari
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.,Buka kembali LIVE dalam mode potret. Rentangkan dua jari untuk memperbesar video dan menyembunyikan obrolan. Angkat satu jari untuk kembali.
+Timed LIVE recording,Rekaman LIVE dengan timer
+Interrupted,Terputus
+Start failed,Gagal memulai rekaman
+Canceled,Dibatalkan
+Scheduled,Dijadwalkan
+Recording,Sedang merekam
+Missed,Terlewat
+Saved part of the LIVE,Sebagian LIVE tersimpan
+Nothing saved,Tidak ada yang tersimpan
+Allow notifications to see the Stop button.,Izinkan notifikasi agar tombol Berhenti muncul.
+Open a LIVE while signed in to schedule a recording.,Masuk ke akunmu dan buka LIVE untuk menjadwalkan rekaman.
+The LIVE changed. Open the recorder again.,Siaran LIVE sudah berganti. Buka kembali perekam.
+Start in,Mulai dalam
+Record for,Rekam selama
+Now,Sekarang
+%d min,%d mnt
+Record @%s,Rekam LIVE @%s
+"Only this stream will be saved, even if you leave. Use the notification to stop it.",Hanya siaran ini yang akan disimpan meski kamu keluar dari LIVE. Kamu bisa menghentikan rekaman lewat notifikasi.
+Schedule,Jadwalkan
+Couldn't schedule this LIVE. You can record up to two different streams.,Gagal menjadwalkan rekaman LIVE ini. Kamu bisa merekam hingga dua siaran berbeda.

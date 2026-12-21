@@ -4487,3 +4487,23 @@ Comment sheet opacity	Opacità del pannello dei commenti
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Riduci il valore per vedere il video a grandezza naturale dietro i commenti. A 100 il pannello mantiene il suo aspetto abituale.
 Pinch to zoom in LIVEs	Zoom con due dita nelle LIVE
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Riapri una LIVE in verticale. Allarga due dita per ingrandire il video e nascondere la chat. Solleva un dito per tornare indietro.
+Timed LIVE recording	Registrazione LIVE con timer
+Interrupted	Interrotta
+Start failed	Avvio non riuscito
+Canceled	Annullata
+Scheduled	Programmata
+Recording	Registrazione in corso
+Missed	Persa
+Saved part of the LIVE	È stata salvata parte della LIVE
+Nothing saved	Nessuna registrazione salvata
+Allow notifications to see the Stop button.	Consenti le notifiche per vedere il pulsante «Interrompi».
+Open a LIVE while signed in to schedule a recording.	Accedi al tuo account e apri una LIVE per programmare una registrazione.
+The LIVE changed. Open the recorder again.	La LIVE è cambiata. Riapri il registratore.
+Start in	Inizia tra
+Record for	Registra per
+Now	Ora
+%d min	%d min
+Record @%s	Registra la LIVE di @%s
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Verrà salvata solo questa LIVE, anche se esci. Puoi interrompere la registrazione dalla notifica.
+Schedule	Programma
+Couldn't schedule this LIVE. You can record up to two different streams.	Impossibile programmare la registrazione di questa LIVE. Puoi registrare fino a due LIVE diverse.

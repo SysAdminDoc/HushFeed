@@ -4490,3 +4490,23 @@ Comment sheet opacity	Непрозрачност на панела с комен
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Намалете стойността, за да виждате видеото в пълен размер зад коментарите. При 100 панелът запазва обичайния си вид.
 Pinch to zoom in LIVEs	Увеличаване с два пръста в LIVE
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Отвори отново LIVE във вертикален режим. Раздалечи два пръста, за да увеличиш видеото и да скриеш чата. Вдигни единия пръст, за да се върнеш.
+Timed LIVE recording	Запис на живо с таймер
+Interrupted	Прекъснат
+Start failed	Записът не започна
+Canceled	Отменен
+Scheduled	Насрочен
+Recording	Записва се
+Missed	Пропуснат
+Saved part of the LIVE	Запазена е част от предаването на живо
+Nothing saved	Нищо не е запазено
+Allow notifications to see the Stop button.	Разреши известията, за да виждаш бутона „Стоп“.
+Open a LIVE while signed in to schedule a recording.	Влез в профила си и отвори предаване на живо, за да насрочиш запис.
+The LIVE changed. Open the recorder again.	Предаването на живо се смени. Отвори отново прозореца за запис.
+Start in	Начало след
+Record for	Продължителност на записа
+Now	Сега
+%d min	%d мин
+Record @%s	Запиши предаването на @%s
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Ще се запази само това предаване, дори да излезеш от него. Можеш да спреш записа от известието.
+Schedule	Насрочи
+Couldn't schedule this LIVE. You can record up to two different streams.	Записът на това предаване не можа да се насрочи. Можеш да записваш до две различни предавания.

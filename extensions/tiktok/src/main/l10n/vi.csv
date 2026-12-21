@@ -3910,3 +3910,23 @@ Comment sheet opacity,Độ mờ đục của bảng bình luận
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,"Giảm giá trị này để xem video ở kích thước đầy đủ phía sau bình luận. Ở mức 100, bảng vẫn hiển thị như bình thường."
 Pinch to zoom in LIVEs,Phóng to LIVE bằng hai ngón tay
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.,Mở lại LIVE theo chiều dọc. Tách hai ngón tay để phóng to video và ẩn cuộc trò chuyện. Nhấc một ngón tay lên để trở lại như cũ.
+Timed LIVE recording,Hẹn giờ ghi LIVE
+Interrupted,Bị gián đoạn
+Start failed,Không thể bắt đầu ghi
+Canceled,Đã hủy
+Scheduled,Đã hẹn giờ
+Recording,Đang ghi
+Missed,Đã bỏ lỡ
+Saved part of the LIVE,Đã lưu một phần phiên LIVE
+Nothing saved,Không lưu được gì
+Allow notifications to see the Stop button.,Cho phép gửi thông báo để thấy nút Dừng.
+Open a LIVE while signed in to schedule a recording.,Đăng nhập và mở một phiên LIVE để hẹn giờ ghi.
+The LIVE changed. Open the recorder again.,Phiên LIVE đã thay đổi. Hãy mở lại trình ghi.
+Start in,Bắt đầu sau
+Record for,Ghi trong
+Now,Ngay bây giờ
+%d min,%d phút
+Record @%s,Ghi LIVE của @%s
+"Only this stream will be saved, even if you leave. Use the notification to stop it.","Chỉ phiên LIVE này được lưu, kể cả khi bạn rời đi. Bạn có thể dừng ghi ngay trên thông báo."
+Schedule,Hẹn giờ
+Couldn't schedule this LIVE. You can record up to two different streams.,Không thể hẹn giờ ghi phiên LIVE này. Bạn có thể ghi tối đa hai phiên LIVE khác nhau.

@@ -3910,3 +3910,23 @@ Comment sheet opacity,评论面板不透明度
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,调低此值即可在评论后方看到原尺寸的视频。设为 100 时，面板保持原来的外观.
 Pinch to zoom in LIVEs,双指放大 LIVE 直播
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.,重新打开竖屏 LIVE 直播。双指张开放大画面并隐藏聊天，抬起一根手指即可恢复.
+Timed LIVE recording,定时录制直播
+Interrupted,录制中断
+Start failed,无法开始录制
+Canceled,已取消
+Scheduled,已预约
+Recording,正在录制
+Missed,已错过
+Saved part of the LIVE,仅保存了部分直播内容
+Nothing saved,未保存任何内容
+Allow notifications to see the Stop button.,允许发送通知后，即可看到“停止”按钮.
+Open a LIVE while signed in to schedule a recording.,登录后打开直播间，即可预约录制.
+The LIVE changed. Open the recorder again.,已切换直播间，请重新打开录制工具.
+Start in,延迟开始
+Record for,录制时长
+Now,立即
+%d min,%d 分钟
+Record @%s,录制 @%s 的直播
+"Only this stream will be saved, even if you leave. Use the notification to stop it.",即使你离开直播间，也只会保存这场直播。你可以在通知栏中停止录制.
+Schedule,预约录制
+Couldn't schedule this LIVE. You can record up to two different streams.,无法预约录制这场直播。最多可录制两场不同的直播.

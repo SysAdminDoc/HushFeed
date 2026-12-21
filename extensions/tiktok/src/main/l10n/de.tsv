@@ -4490,3 +4490,23 @@ Comment sheet opacity	Deckkraft der Kommentare
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Verringere den Wert, um das Video hinter den Kommentaren in voller Größe zu sehen. Bei 100 sieht der Kommentarbereich aus wie gewohnt.
 Pinch to zoom in LIVEs	Mit zwei Fingern in LIVEs zoomen
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	Öffne ein LIVE im Hochformat erneut. Zieh zwei Finger auseinander, um das Bild zu vergrößern und den Chat auszublenden. Heb einen Finger an, um zurückzukehren.
+Timed LIVE recording	LIVE-Aufnahme mit Timer
+Interrupted	Unterbrochen
+Start failed	Start fehlgeschlagen
+Canceled	Abgebrochen
+Scheduled	Geplant
+Recording	Aufnahme läuft
+Missed	Verpasst
+Saved part of the LIVE	Ein Teil des Livestreams wurde gespeichert
+Nothing saved	Nichts gespeichert
+Allow notifications to see the Stop button.	Erlaube Benachrichtigungen, damit du die Schaltfläche „Stopp“ siehst.
+Open a LIVE while signed in to schedule a recording.	Melde dich an und öffne ein LIVE, um eine Aufnahme zu planen.
+The LIVE changed. Open the recorder again.	Du siehst jetzt ein anderes LIVE. Öffne den Rekorder erneut.
+Start in	Start in
+Record for	Aufnahmedauer
+Now	Jetzt
+%d min	%d Min.
+Record @%s	@%s aufnehmen
+Only this stream will be saved, even if you leave. Use the notification to stop it.	Auch wenn du das LIVE verlässt, wird nur dieser Stream gespeichert. Über die Benachrichtigung kannst du die Aufnahme stoppen.
+Schedule	Planen
+Couldn't schedule this LIVE. You can record up to two different streams.	Die Aufnahme dieses Livestreams konnte nicht geplant werden. Du kannst bis zu zwei verschiedene Streams aufnehmen.

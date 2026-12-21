@@ -432,7 +432,7 @@ public final class LiveRecorder {
                 end = End.DISCONNECTED;
                 detail = failure.getMessage();
             }
-            if (requested == null) Logger.printDebug(() -> "LIVE recording source ended: " + failure);
+            if (requested == null) Logger.printDebug(() -> "LIVE recording source ended: " + failure.getClass().getSimpleName());
         } finally {
             endedAtMs = clock.now();
             pumping = false;

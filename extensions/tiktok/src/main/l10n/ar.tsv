@@ -4774,3 +4774,23 @@ Comment sheet opacity	عتامة لوحة التعليقات
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	خفّض القيمة لرؤية الفيديو بحجمه الكامل خلف التعليقات. عند 100 تحتفظ اللوحة بمظهرها المعتاد.
 Pinch to zoom in LIVEs	التكبير بإصبعين في بث LIVE
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.	أعِد فتح بث LIVE في وضع عمودي. باعد بين إصبعين لتكبير الفيديو وإخفاء الدردشة. ارفع إصبعًا للعودة.
+Timed LIVE recording	تسجيل بث مباشر بمؤقت
+Interrupted	انقطع التسجيل
+Start failed	تعذّر بدء التسجيل
+Canceled	أُلغي التسجيل
+Scheduled	تمت الجدولة
+Recording	جارٍ التسجيل
+Missed	فات موعد التسجيل
+Saved part of the LIVE	تم حفظ جزء من البث المباشر
+Nothing saved	لم يُحفظ شيء
+Allow notifications to see the Stop button.	اسمح بالإشعارات ليظهر زر «إيقاف».
+Open a LIVE while signed in to schedule a recording.	افتح بثًا مباشرًا بعد تسجيل الدخول لجدولة التسجيل.
+The LIVE changed. Open the recorder again.	تغيّر البث المباشر. افتح المسجّل من جديد.
+Start in	بدء التسجيل بعد
+Record for	مدة التسجيل
+Now	الآن
+%d min	%d د
+Record @%s	تسجيل بث @%s
+Only this stream will be saved, even if you leave. Use the notification to stop it.	سيُحفظ هذا البث فقط حتى إذا غادرته. يمكنك إيقاف التسجيل من الإشعار.
+Schedule	جدولة
+Couldn't schedule this LIVE. You can record up to two different streams.	تعذّرت جدولة تسجيل هذا البث. يمكنك تسجيل بثّين مختلفين كحد أقصى.

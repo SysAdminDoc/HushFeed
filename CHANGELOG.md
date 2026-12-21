@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Hold Record in a LIVE to schedule up to two streams. They can keep recording when you leave. Stop either one from the notification.
 * Delete watched offline videos now runs even when TikTok skips its usual cleanup at startup.
 * The Offline videos picker now includes your best quality saves when it estimates how much space a custom limit needs.
 * Video playback quality can now pick 1080p when TikTok lists the resolution separately from the stream name.

@@ -738,7 +738,7 @@ final class LiveWindowMenu {
     }
 
     /** The host's id and secure id (null when the model has none), or null when it names no id. */
-    private static String[] hostIds(Object owner) {
+    static String[] hostIds(Object owner) {
         if (owner == null) return null;
         Object idStr = Reflect.readField(owner, "idStr");
         String uid = idStr instanceof String && !((String) idStr).isEmpty() ? (String) idStr : null;

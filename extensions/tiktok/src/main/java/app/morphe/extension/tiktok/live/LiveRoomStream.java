@@ -369,9 +369,7 @@ public final class LiveRoomStream {
                 return explained(fromRoom, "the page opened with no stream");
             }
             if (!roomId.equals(streamRoomOf(stream, rooms))) {
-                return explained(fromRoom, "the page opened with another room's stream (stream room "
-                        + idOf(stream, "streamRoomId") + ", entered " + idOf(rooms, "roomId")
-                        + ", this room " + roomId + ")");
+                return explained(fromRoom, "the page opened with another room's stream");
             }
             Object owner = Reflect.readField(room, "owner");
             String creator = owner == null ? null : Reflect.string(owner, "getUsername", "username");
@@ -422,12 +420,6 @@ public final class LiveRoomStream {
         Object entered = Reflect.readField(rooms, "roomId");
         return entered instanceof Number && ((Number) entered).longValue() != 0
                 ? String.valueOf(((Number) entered).longValue()) : null;
-    }
-
-    /** A room id field as the log shows it, "?" when it isn't a number. */
-    private static String idOf(Object holder, String field) {
-        Object id = Reflect.readField(holder, field);
-        return id instanceof Number ? String.valueOf(((Number) id).longValue()) : "?";
     }
 
     /** The enter config {@code page}, a LIVE room page, was opened with, or null. Never throws. */

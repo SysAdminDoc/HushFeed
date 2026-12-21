@@ -24,6 +24,7 @@ import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.TikTokPreferenceFragment;
 
 import java.util.Arrays;
 
@@ -926,6 +927,72 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
             VideoOverlayHider.resolveForTests("48.3.2:luz", 0);
             FeedVisibility.resolveForTests(context.getPackageName(), "48.3.2:q7a", 0);
+            HookStatus.clear();
+        }
+    }
+
+    @Test
+    public void theFollowingCountStaysHiddenWhenTikTokShowsItAfterFolding() {
+        checkFollowingCountRefresh(true);
+    }
+
+    @Test
+    public void theFollowingCountSwitchTakesEffectWithoutAnotherLayout() {
+        checkFollowingCountRefresh(false);
+    }
+
+    private void checkFollowingCountRefresh(boolean lateShow) {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        VideoOverlayHider.resolveForTests("48.3.2:jyt", 0x7f0a0eb1);
+        VideoOverlayHider.resolveForTests("48.3.2:ye9", 0x7f0a0eb2);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout feed = new FrameLayout(activity);
+            View row = new FrameLayout(activity);
+            row.setId(0x7f0a0eb1);
+            feed.addView(row);
+            View pill = new FrameLayout(activity);
+            pill.setId(0x7f0a0eb2);
+            feed.addView(pill);
+            activity.setContentView(feed);
+            Settings.HIDE_FOLLOWING_STORY_COUNT.save(lateShow);
+            VideoOverlayHider.install(activity);
+            var main = org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper());
+            main.idle();
+            VideoOverlayHider.refresh();
+            main.idleFor(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+            assertEquals(lateShow ? View.GONE : View.VISIBLE, pill.getVisibility());
+
+            if (lateShow) {
+                // The bubble animation starts by making its hidden container visible again.
+                pill.setVisibility(View.VISIBLE);
+                main.idleFor(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+                assertEquals("a later show survived the layout", View.GONE, pill.getVisibility());
+            } else {
+                var page = new TikTokPreferenceFragment() {
+                    void changeCount(boolean hidden) {
+                        var toggle = new android.preference.SwitchPreference(activity);
+                        toggle.setChecked(hidden);
+                        syncSettingWithPreference(toggle, Settings.HIDE_FOLLOWING_STORY_COUNT, false);
+                    }
+                };
+                page.changeCount(true);
+                main.idle();
+                assertTrue(Settings.HIDE_FOLLOWING_STORY_COUNT.get());
+                assertEquals("the switch left the count visible", View.GONE, pill.getVisibility());
+                main.idleFor(500, java.util.concurrent.TimeUnit.MILLISECONDS);
+                page.changeCount(false);
+                main.idle();
+                assertEquals("the switch left the count hidden", View.VISIBLE, pill.getVisibility());
+            }
+            assertEquals(View.VISIBLE, row.getVisibility());
+        } finally {
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            Settings.HIDE_FOLLOWING_STORY_COUNT.resetToDefault();
+            VideoOverlayHider.resolveForTests("48.3.2:jyt", 0);
+            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
             HookStatus.clear();
         }
     }

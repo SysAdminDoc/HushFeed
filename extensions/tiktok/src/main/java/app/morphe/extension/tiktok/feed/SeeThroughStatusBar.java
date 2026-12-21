@@ -52,10 +52,11 @@ import app.morphe.extension.tiktok.interaction.VideoFit;
  */
 public final class SeeThroughStatusBar {
     /**
-     * The most a picture is grown. 1.11 fills the S22's player and trims about 70 px off each side;
-     * past 1.2 a picture loses too much of its sides, so it keeps TikTok's bands instead.
+     * The most a picture is grown. 1.11 fills a 3-button S22 player, and up to 1.25 fills a 9:16
+     * video on 19.5:9 and 20:9 screens with gesture navigation; past 1.26 a squarer picture loses
+     * too much of its sides, so it keeps TikTok's bands instead.
      */
-    static final float MAX_FILL_SCALE = 1.2f;
+    static final float MAX_FILL_SCALE = 1.26f;
     /** Windows whose bar this cleared, with the color TikTok last gave it. */
     private static final Map<Window, Integer> CLEARED = new WeakHashMap<>();
     /** Windows the status bar's fade lies over, with the fade. */
@@ -485,30 +486,25 @@ public final class SeeThroughStatusBar {
 
     /**
      * How much {@code picture} grows to cover a space {@code spaceHeight} tall, or 1 to leave it.
-     * Only a portrait picture TikTok centered, since it grows from its center; a landscape video
-     * keeps its bands, and so does a picture that would lose more than {@link #MAX_FILL_SCALE}
-     * allows. Two pixels over, so no line of the band shows at either edge.
+     * Only a portrait picture that sits inside the space; a landscape video keeps its bands, and so
+     * does a picture that would lose more than {@link #MAX_FILL_SCALE} allows. Two pixels over, so
+     * no line of the band shows at either edge. A surface laid out off-center or shifted by TikTok
+     * grows from {@link #fillPivot} so the same minimal scale covers both edges.
      *
-     * <p>A player TikTok sized to the picture ({@code moved}) is placed by its translation as well
-     * as its layout, and TikTok works its place out for the space it had before the spacer above
-     * it went, so it can sit a little low. It grows until the wider band is covered too, within
-     * the same limit.
+     * <p>A player TikTok sized to the picture ({@code moved}) grows from its center instead, so it
+     * grows until the wider band is covered too, within the same limit.
      */
     static float fillScale(int spaceHeight, View picture, boolean moved) {
         int width = picture.getWidth();
         int height = picture.getHeight();
         if (width <= 0 || height <= width || spaceHeight <= height) return 1f;
-        float shift = moved ? picture.getTranslationY() : 0f;
+        float shift = picture.getTranslationY();
         float above = picture.getTop() + shift;
         float below = spaceHeight - picture.getBottom() - shift;
-        float scale;
-        if (moved) {
-            if (above < 0 || below < 0) return 1f;
-            scale = (height + 2f * Math.max(above, below) + 2f) / height;
-        } else {
-            if (Math.abs(above - below) > 2) return 1f;
-            scale = (spaceHeight + 2f) / height;
-        }
+        if (above < 0f || below < 0f) return 1f;
+        float scale = moved
+                ? (height + 2f * Math.max(above, below) + 2f) / height
+                : (spaceHeight + 2f) / height;
         return scale > MAX_FILL_SCALE ? 1f : scale;
     }
 

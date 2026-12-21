@@ -513,6 +513,74 @@ public class SeeThroughStatusBarTest {
     }
 
     /**
+     * S22 on Android 16 with gesture navigation (48.3.2, 1080x2316): TikTok lays a 9:16 surface out
+     * at top=107, bottom=2027 (off-center inside the 2316 px full-height player) and shifts it up
+     * by -91.5 px, needing 1.207x scale (up to 1.251x on 1080x2400). Both fill cleanly from the
+     * edge-covering pivot while keeping 2:3 and pushed-past-edge surfaces untouched (#145).
+     */
+    @Test
+    public void aGestureNavOffCenterPortraitSurfaceFillsEdgeToEdge() {
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            feedCell(activity, View.INVISIBLE);
+            FrameLayout cell = activity.findViewById(CELL_ID);
+            FrameLayout player = new FrameLayout(activity);
+            player.setId(PLAYER_ID);
+            SurfaceView surface = new SurfaceView(activity);
+            FrameLayout.LayoutParams params = new FrameLayout.LayoutParams(1080, 1920, Gravity.TOP);
+            params.topMargin = 107;
+            player.addView(surface, params);
+            cell.addView(player, new FrameLayout.LayoutParams(1080, 2316));
+            View cover = new View(activity);
+            cover.setId(COVER_ID);
+            cell.addView(cover, new FrameLayout.LayoutParams(1080, 2316));
+            layOut(player, 1080, 2316);
+            layOut(cover, 1080, 2316);
+            surface.setTranslationY(-91.5f);
+            assertEquals(107, surface.getTop());
+            assertEquals(2027, surface.getBottom());
+
+            Settings.SEE_THROUGH_STATUS_BAR.save(true);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(true);
+            VideoOverlayHider.applyTo(activity);
+            float scale = surface.getScaleY();
+            assertEquals(scale, surface.getScaleX(), 0f);
+            assertTrue("gesture-nav 9:16 video didn't fill: " + scale, scale > 1.2f && scale <= SeeThroughStatusBar.MAX_FILL_SCALE);
+            float top = surface.getTop() + surface.getTranslationY() + surface.getPivotY() * (1f - scale);
+            float bottom = top + 1920 * scale;
+            assertTrue("picture stopped short of top: " + top, top <= 0f);
+            assertTrue("picture stopped short of bottom: " + bottom, bottom >= 2316f);
+            assertTheStillIsOnThePicture(surface, cover, cell);
+
+            // 20:9 gesture navigation (1080x2400): 9:16 still fills cleanly.
+            FrameLayout tall = new FrameLayout(activity);
+            SurfaceView tallSurface = new SurfaceView(activity);
+            tall.addView(tallSurface, new FrameLayout.LayoutParams(1080, 1920, Gravity.CENTER));
+            layOut(tall, 1080, 2400);
+            float tallScale = SeeThroughStatusBar.fillScale(2400, tallSurface);
+            assertTrue("20:9 gesture-nav 9:16 video didn't fill: " + tallScale,
+                    tallScale * 1920 >= 2400 && tallScale <= SeeThroughStatusBar.MAX_FILL_SCALE);
+
+            // A 2:3 portrait video (1080x1620) would crop too much and keeps its bands.
+            SurfaceView narrower = new SurfaceView(activity);
+            narrower.layout(0, 348, 1080, 1968);
+            assertEquals("a 2:3 video was over-cropped", 1f, SeeThroughStatusBar.fillScale(2316, narrower), 0f);
+
+            // A surface already shifted past the top edge is left alone.
+            surface.setTranslationY(-120f);
+            assertEquals("surface shifted above top was scaled", 1f, SeeThroughStatusBar.fillScale(2316, surface), 0f);
+
+            surface.setTranslationY(-91.5f);
+            Settings.SEE_THROUGH_STATUS_BAR.save(false);
+            Settings.SEE_THROUGH_BOTTOM_BAR.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("off didn't restore scale", 1f, surface.getScaleY(), 0f);
+            assertFalse("off kept moved pivot", surface.isPivotSet());
+        }
+    }
+
+    /**
      * The cover still beside that lifted surface lands on the grown picture. The still sits in the
      * middle of its cell-sized cover and the picture grows from {@code fillPivot}, so a cover grown
      * from its center left the still 70 px off the picture when TikTok lifted the cover with the

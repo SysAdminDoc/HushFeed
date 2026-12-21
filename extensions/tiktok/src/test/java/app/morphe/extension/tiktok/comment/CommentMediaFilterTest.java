@@ -94,6 +94,10 @@ public class CommentMediaFilterTest {
     @Before
     public void setUp() {
         Utils.setContext(RuntimeEnvironment.getApplication());
+        resetFilters();
+    }
+
+    private static void resetFilters() {
         Settings.HIDE_COMMENT_MEDIA.save(false);
         Settings.HIDE_VOICE_COMMENTS.save(false);
         Settings.HIDE_COMMENT_POLLS.save(false);
@@ -107,11 +111,7 @@ public class CommentMediaFilterTest {
 
     @org.junit.After
     public void tearDown() {
-        CommentTools.signedInUserIdForTests = null;
-        Settings.HIDE_VOICE_COMMENTS.save(false);
-        Settings.HIDE_COMMENT_POLLS.save(false);
-        Settings.HIDE_COMMENT_REPLY_PREVIEWS.save(false);
-        HookStatus.clear();
+        resetFilters();
     }
 
     @Test

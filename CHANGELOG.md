@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* For You can load another page when the first batch falls short of your preload count.
 * Turn on Pinch to zoom in LIVEs under Playback to hide chat while you zoom in on a portrait stream. Lift a finger to bring chat back.
 * Use Comment sheet opacity in Comments to see the video behind the list. Set it back to 100% for the usual look.
 * Don't start the first video now leaves other apps' music playing until you tap to start the feed.

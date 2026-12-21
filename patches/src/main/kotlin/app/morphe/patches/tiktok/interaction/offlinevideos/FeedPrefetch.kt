@@ -16,10 +16,13 @@ import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.tools.smali.dexlib2.Opcode
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 
 private const val PREFETCH = "Lapp/morphe/extension/tiktok/offline/FeedPrefetch;"
@@ -48,6 +51,22 @@ internal object FeedRequestFingerprint : Fingerprint(
     ),
 )
 
+private const val FOR_YOU = "Lcom/ss/android/ugc/aweme/feed/panel/RecommendFeedFragmentPanel;"
+
+internal object ForYouRefreshFingerprint : Fingerprint(
+    definingClass = FOR_YOU,
+    parameters = listOf("Ljava/util/List;", "Z"),
+    returnType = "V",
+    filters = listOf(string("[onRefreshResultStart] hasMore=")),
+)
+
+internal object ForYouAppendFingerprint : Fingerprint(
+    definingClass = FOR_YOU,
+    parameters = listOf("Ljava/util/List;", "Z"),
+    returnType = "V",
+    filters = listOf(string("[onLoadMoreResult] small result, size=")),
+)
+
 private fun Instruction.readsTask(name: String) = opcode == Opcode.IGET &&
     getReference<FieldReference>()?.let { it.definingClass == TASK && it.name == name && it.type == "I" } == true
 
@@ -61,6 +80,9 @@ internal fun prepareFeedPrefetch(
     strategy: MutableMethod,
     player: MutableMethod,
     request: MutableMethod,
+    checkMore: MutableMethod,
+    refresh: MutableMethod,
+    append: MutableMethod,
 ): () -> Unit {
     fun missing(what: String): Nothing = throw PatchException("Feed prefetch: could not locate $what.")
     val config = strategy.implementation ?: missing("the native strategy setter")
@@ -97,6 +119,41 @@ internal fun prepareFeedPrefetch(
         missing("an unbranched read of the feed settings")
     }
 
+    // Follow the native cutoff's guarded dispatcher. Following can also patch this cutoff.
+    val pager = checkMore.implementation?.instructions ?: missing("the feed pager")
+    val marker = pager.indices.singleOrNull {
+        pager[it].getReference<StringReference>()?.string == "default_prefetch"
+    } ?: missing("the default pager request")
+    val loader = pager.getOrNull(marker + 1)?.takeIf { it.opcode == Opcode.INVOKE_VIRTUAL }
+        ?.getReference<MethodReference>()?.takeIf {
+            it.definingClass == checkMore.definingClass && it.returnType == "V" &&
+                it.parameterTypes.singleOrNull()?.toString() == "Ljava/lang/String;"
+        }?.name ?: missing("the guarded pager dispatcher")
+    val deliveries = listOf(refresh, append).associateWith { method ->
+        val delivery = method.implementation ?: missing("a For You delivery")
+        val ops = delivery.instructions
+        val handoff = ops.indices.singleOrNull { i ->
+            ops[i].opcode == Opcode.INVOKE_SUPER && ops[i].getReference<MethodReference>()?.let {
+                it.definingClass == checkMore.definingClass && it.name == method.name
+            } == true
+        } ?: missing("the For You handoff to the pager")
+        val args = ops[handoff] as FiveRegisterInstruction
+        val panel = delivery.registerCount - 3
+        if (args.registerCount != 3 || args.registerC != panel ||
+            args.registerD != panel + 1 || args.registerE != panel + 2
+        ) missing("the original For You delivery arguments")
+        // v0 is dead on return or overwritten by the very next isViewValid call.
+        val next = ops[handoff + 1]
+        val result = ops.getOrNull(handoff + 2)
+        val free = next.opcode == Opcode.RETURN_VOID ||
+            (next.opcode == Opcode.INVOKE_VIRTUAL && next is FiveRegisterInstruction &&
+                next.registerCount == 1 && next.registerC == panel &&
+                next.getReference<MethodReference>()?.name == "isViewValid" &&
+                result?.opcode == Opcode.MOVE_RESULT && (result as OneRegisterInstruction).registerA == 0)
+        if (!free || delivery.registerCount !in 4..16) missing("a scratch register after the For You handoff")
+        handoff + 1
+    }
+
     fun forwardOnly(at: Int, arguments: String, call: String, result: Int) {
         player.addInstructionsWithLabels(
             at,
@@ -109,6 +166,16 @@ internal fun prepareFeedPrefetch(
         )
     }
     return {
+        deliveries.forEach { (method, at) ->
+            val event = if (method === refresh) "refreshed" else "delivered"
+            method.addInstructions(
+                at,
+                """
+                    const-string v0, "$loader"
+                    invoke-static {p0, p1, p2, v0}, $PREFETCH->$event(Ljava/lang/Object;Ljava/util/List;ZLjava/lang/String;)V
+                """,
+            )
+        }
         strategy.addInstructions(
             0,
             """

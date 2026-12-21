@@ -145,6 +145,48 @@ public class LiveRecorderTest {
         return result.get();
     }
 
+    @Test public void expiredWindowNeverOpensTheSourceOrClaimsSuccess() throws Exception {
+        AtomicReference<LiveRecorder.Result> result = new AtomicReference<>();
+        Finish finish = new Finish(null);
+        AtomicInteger opens = new AtomicInteger();
+        LiveRecorder recorder = new LiveRecorder(TARGET, spool, (out, control) -> opens.incrementAndGet(),
+                finish, result::set, clock, 100_000);
+        recorder.startUntil(clock.now());
+        assertTrue(recorder.join(5000));
+        assertEquals(0, opens.get());
+        assertEquals(0, finish.calls.get());
+        assertEquals(LiveRecorder.Outcome.NOTHING_SAVED, result.get().outcome);
+    }
+
+    @Test public void lateChunksStayOutWhenTheServiceTimerSleeps() throws Exception {
+        Finish finish = new Finish(null);
+        AtomicReference<LiveRecorder.Result> result = new AtomicReference<>();
+        LiveRecorder recorder = new LiveRecorder(TARGET, spool, (out, control) -> {
+            out.write(bytes(6000), 0, 6000);
+            clock.now += 61_000;
+            out.write(bytes(5000), 0, 5000);
+        }, finish, result::set, clock, 100_000);
+        recorder.startUntil(clock.now() + 60_000);
+        assertTrue(recorder.join(5000));
+        assertEquals(6000, finish.spoolBytes.get().length);
+        assertEquals(LiveRecorder.End.STOPPED, result.get().end);
+    }
+
+    @Test public void expiryStopsAReconnectEvenWhenTheWallClockMovesBack() throws Exception {
+        AtomicReference<LiveRecorder.Result> result = new AtomicReference<>();
+        AtomicInteger reopens = new AtomicInteger();
+        LiveRecorder recorder = new LiveRecorder(TARGET, spool, (out, control) -> {
+            out.write(bytes(6000), 0, 6000);
+            clock.now -= 5000;
+            org.robolectric.shadows.ShadowSystemClock.advanceBy(java.time.Duration.ofMinutes(2));
+            if (!control.stopRequested()) reopens.incrementAndGet();
+        }, new Finish(null), result::set, clock, 100_000);
+        recorder.startUntil(clock.now() + 60_000);
+        assertTrue(recorder.join(5000));
+        assertEquals(0, reopens.get());
+        assertEquals(LiveRecorder.End.STOPPED, result.get().end);
+    }
+
     private LiveRecorder.Result stopWith(LiveRecorder.End why, Finish finish) throws Exception {
         ScriptedSource source = new ScriptedSource(null, true, bytes(10_000));
         LiveRecorder[] holder = new LiveRecorder[1];

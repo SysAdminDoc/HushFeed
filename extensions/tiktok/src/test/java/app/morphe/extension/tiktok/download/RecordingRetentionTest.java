@@ -100,6 +100,30 @@ public class RecordingRetentionTest {
     }
 
     @Test
+    public void timedStreamsHaveSeparateSourcesAndBoundedAdmission() throws Exception {
+        try (var first = store.beginWindow("flv", "first", 1);
+                var second = store.beginWindow("ts", "second", 2)) {
+            assertNotEquals(first.source(), second.source());
+            assertThrows(IOException.class, () -> store.beginWindow("flv", "third", 3));
+            assertThrows(IOException.class, () -> store.begin("screen", "manual", 3));
+            first.update("captureClosed", true);
+            try (var next = store.beginWindow("ts", "third", 4)) {
+                assertNotEquals(first.source(), next.source());
+                assertNotEquals(second.source(), next.source());
+            }
+        }
+        assertThrows(IOException.class, () -> store.beginWindow("ts", "afterCrash", 5));
+    }
+
+    @Test
+    public void timedStreamCannotDisplaceAManualCapture() throws Exception {
+        try (var current = store.begin("flv", "first", 1)) {
+            assertThrows(IOException.class, () -> store.beginWindow("ts", "other", 2));
+            assertNotNull(current.source());
+        }
+    }
+
+    @Test
     public void insertIntentAndExactUriAreDurableBeforeTheirNextSideEffects() throws Exception {
         RecordingRetention.Record record = ready();
         Provider.afterInsert =

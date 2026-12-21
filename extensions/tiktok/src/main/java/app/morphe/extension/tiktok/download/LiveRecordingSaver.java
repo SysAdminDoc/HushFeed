@@ -61,9 +61,22 @@ public final class LiveRecordingSaver {
     /** The source-closed callback releases the UI while this recording is saved in the background. */
     public static LiveRecorder create(Context context, LiveRecorder.Target target,
                                       LiveRecorder.Listener listener, Runnable sourceClosed) throws IOException {
+        return stream(context, target, listener, sourceClosed, false);
+    }
+
+    public static LiveRecorder timedStream(Context context, LiveRecorder.Target target,
+                                           LiveRecorder.Listener listener) throws IOException {
+        if (target.transport == LiveRecorder.Transport.SCREEN) throw new IOException("Expected a LIVE stream");
+        return stream(context, target, listener, null, true);
+    }
+
+    private static LiveRecorder stream(Context context, LiveRecorder.Target target, LiveRecorder.Listener listener,
+                                       Runnable sourceClosed, boolean timed) throws IOException {
         Context app = context.getApplicationContext() == null ? context : context.getApplicationContext();
         boolean flv = target.transport == LiveRecorder.Transport.FLV;
-        RecordingRetention.Record record = begin(app, flv ? "flv" : "ts", target.creator);
+        RecordingRetention.Record record = timed
+                ? RecordingRetention.in(app).beginWindow(flv ? "flv" : "ts", target.creator, System.currentTimeMillis())
+                : begin(app, flv ? "flv" : "ts", target.creator);
         try {
             File spool = record.file(record.get("source"));
             if (!spool.createNewFile()) throw new IOException("Recording source already exists");

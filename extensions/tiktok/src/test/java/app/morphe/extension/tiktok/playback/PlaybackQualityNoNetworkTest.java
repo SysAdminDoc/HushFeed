@@ -74,6 +74,46 @@ public class PlaybackQualityNoNetworkTest {
         assertEquals("highest", PlaybackQuality.mode());
     }
 
+    @Test public void enablingAMobileLimitAfterLeavingWifiUsesTheNewConnection() {
+        Settings.PLAYBACK_QUALITY_METERED.save("off");
+        connect(ConnectivityManager.TYPE_WIFI);
+        assertEquals("highest", PlaybackQuality.mode());
+
+        connect(ConnectivityManager.TYPE_MOBILE);
+        Settings.PLAYBACK_QUALITY_METERED.save("360");
+        assertEquals("360", PlaybackQuality.mode());
+    }
+
+    @Test public void aHigherMobileLimitDoesNotCacheTheConnectionEither() {
+        Settings.PLAYBACK_QUALITY.save("480");
+        Settings.PLAYBACK_QUALITY_METERED.save("720");
+        connect(ConnectivityManager.TYPE_MOBILE);
+        assertEquals("480", PlaybackQuality.mode());
+
+        connect(ConnectivityManager.TYPE_WIFI);
+        Settings.PLAYBACK_QUALITY_METERED.save("360");
+        assertEquals("480", PlaybackQuality.mode());
+    }
+
+    @Test public void reactivatingAMobileLimitAfterLeavingWifiRefreshesTheConnection() {
+        connect(ConnectivityManager.TYPE_WIFI);
+        assertEquals("highest", PlaybackQuality.mode());
+        Settings.PLAYBACK_QUALITY_METERED.save("off");
+        assertEquals("highest", PlaybackQuality.mode());
+        connect(ConnectivityManager.TYPE_MOBILE);
+        Settings.PLAYBACK_QUALITY_METERED.save("360");
+        assertEquals("360", PlaybackQuality.mode());
+    }
+
+    @Test public void switchingOffAndOnBetweenVideosAlsoDropsTheCachedConnection() {
+        connect(ConnectivityManager.TYPE_WIFI);
+        assertEquals("highest", PlaybackQuality.mode());
+        Settings.PLAYBACK_QUALITY_METERED.save("off");
+        connect(ConnectivityManager.TYPE_MOBILE);
+        Settings.PLAYBACK_QUALITY_METERED.save("360");
+        assertEquals("360", PlaybackQuality.mode());
+    }
+
     @Test public void mobileDataStillGetsItsCeiling() {
         connect(ConnectivityManager.TYPE_MOBILE);
         assertEquals("360", PlaybackQuality.mode());

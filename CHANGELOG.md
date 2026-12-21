@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The mobile video quality limit now uses your current connection when you turn it on.
 * Playback skips account checks when both watch history options are off.
 * App settings now open when Story Highlights is the only option you picked.
 * You can move Full screen to the menu you get by holding a video.

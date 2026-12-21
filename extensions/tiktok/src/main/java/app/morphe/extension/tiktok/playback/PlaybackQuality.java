@@ -7,10 +7,12 @@
 package app.morphe.extension.tiktok.playback;
 
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.net.ConnectivityManager;
 import android.os.SystemClock;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.settings.Setting;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.preference.LogBufferManager;
@@ -76,6 +78,11 @@ public final class PlaybackQuality {
     /** Models actually parsed, for tests to tell a cache hit from a second parse. */
     static volatile int parsedForTests;
     private static volatile MeteredState meteredState;
+    private static volatile SharedPreferences observing;
+    private static final SharedPreferences.OnSharedPreferenceChangeListener LIMITS = (prefs, key) -> {
+        if (key == null || key.equals(Settings.PLAYBACK_QUALITY.key)
+                || key.equals(Settings.PLAYBACK_QUALITY_METERED.key)) meteredState = null;
+    };
 
     /**
      * Getters already described in the log, so an unusable model costs one line and not one per
@@ -108,7 +115,15 @@ public final class PlaybackQuality {
      * on mobile data still gives 360p.
      */
     public static String mode() {
-        return effectiveMode(Settings.PLAYBACK_QUALITY.get(), Settings.PLAYBACK_QUALITY_METERED.get(), isMetered());
+        String mode = Settings.PLAYBACK_QUALITY.get();
+        String mobile = effectiveMode(mode, Settings.PLAYBACK_QUALITY_METERED.get(), true);
+        if (java.util.Objects.equals(mobile, mode)) {
+            // Don't ask Android about a connection that can't affect playback. The next
+            // time a limit applies we may be on a different network.
+            if (meteredState != null) meteredState = null;
+            return mode;
+        }
+        return isMetered() ? mobile : mode;
     }
 
     static String effectiveMode(String mode, String meteredMode, boolean metered) {
@@ -199,6 +214,12 @@ public final class PlaybackQuality {
 
     private static boolean isMetered() {
         long now = SystemClock.elapsedRealtime();
+        // Both limits can change between two player callbacks.
+        SharedPreferences prefs = Setting.preferences.preferences;
+        if (observing != prefs) {
+            prefs.registerOnSharedPreferenceChangeListener(LIMITS);
+            observing = prefs;
+        }
         MeteredState cached = meteredState;
         if (cached != null && now - cached.atMs <= METERED_CACHE_MS) return cached.metered;
 

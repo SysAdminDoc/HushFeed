@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* A single tap no longer starts the vehicle motion cues.
 * For You keeps playing the current video when a new batch matches your caption or recommendation filters.
 * The mobile video quality limit now uses your current connection when you turn it on.
 * Playback skips account checks when both watch history options are off.

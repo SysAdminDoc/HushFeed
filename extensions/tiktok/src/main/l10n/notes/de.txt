@@ -34,6 +34,10 @@
 * Blende TikToks Stickerpakete aus und behalte deine eigenen.
 * Speichere Fotos und Videos in eigenen Ordnern pro Creator.
 * Übernimm das ursprüngliche Veröffentlichungsdatum für gespeicherte Fotos und Videos.
+* Wenn das erste Video auf dein Tippen wartet, können andere Apps bis dahin weiter Musik abspielen.
+* Mit dem Farbverlauf für Schaltflächen kannst du die Akzentfarbe auf den Hauptschaltflächen von TikTok in eine zweite Farbe übergehen lassen.
+* Unter „Farben und Sprache“ kannst du jetzt den Zeilenabstand verkleinern oder Material-Symbole für Kategorien auswählen.
+* Die Sprungtasten im Raster bleiben sichtbar, solange TalkBack oder die Tastatur sie fokussiert.
 * Nach der Wiederherstellung wird der Hinweis zum gespeicherten Sticker aktualisiert. Beim Öffnen des Posteingangs oder des Teilen-Menüs tritt im Debugmodus kein Fehler mehr auf.
 * Auch wenn nur die Option für Videos in Graustufen installiert ist, findest du sie unter Wiedergabe und in der Suche.
 * Zurück von „Neue Follower“ ist die Suche in „Aktivität“ wieder da.

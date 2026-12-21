@@ -34,6 +34,10 @@
 * Oculta los paquetes de stickers de TikTok y conserva los tuyos.
 * Guarda fotos y vídeos en carpetas separadas por creador.
 * Guarda fotos y vídeos con su fecha de publicación original.
+* Si el primer vídeo espera a que toques la pantalla, las demás aplicaciones pueden seguir reproduciendo música hasta entonces.
+* Con Degradado de botones puedes combinar el color de acento con otro color en los botones principales de TikTok.
+* En Colores e idioma puedes reducir el espacio entre filas o elegir iconos de Material para las categorías.
+* Los botones para saltar por la cuadrícula siguen visibles mientras tengan el foco de TalkBack o del teclado.
 * Al restaurar se actualiza la descripción de la pegatina guardada. Abrir la bandeja de entrada o el menú para compartir ya no da error en modo de depuración.
 * Aunque solo instales Vídeos en escala de grises, lo encontrarás en Reproducción y en la búsqueda.
 * Al volver de Nuevos seguidores, reaparece la búsqueda en Actividad.

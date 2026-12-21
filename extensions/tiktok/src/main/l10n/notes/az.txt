@@ -34,6 +34,10 @@
 * TikTok stiker dəstlərini gizlət, öz dəstlərini saxla.
 * Foto və videoları hər müəllif üçün ayrıca qovluqlarda saxla.
 * Saxlanmış foto və videolara ilkin paylaşım tarixini ver.
+* İlk videonu başlatmamaq seçimi aktiv olduqda lentə toxunanadək digər tətbiqlər musiqi səsləndirməyə davam edə bilər.
+* Düymə qradiyenti ilə TikTok-un əsas düymələrində vurğu rəngindən ikinci rəngə keçid yarada bilərsiniz.
+* Rənglər və dil bölməsində ayar sətirləri arasındakı boşluğu azalda və ya kateqoriyalar üçün Material ikonlarını seçə bilərsiniz.
+* Tor görünüşündə keçid düymələri TalkBack və ya klaviatura fokusu onların üzərində olduğu müddətdə ekranda qalır.
 * Bərpadan sonra saxlanmış stikerin təsviri yenilənir. Sazlama rejimində gələnlər qutusunu və ya paylaşım menyusunu açanda artıq xəta baş vermir.
 * Boz tonlu videolar seçimi tək quraşdırılsa da, oxutma ayarlarında və axtarışda görünür.
 * Yeni izləyicilərdən qayıdanda Fəaliyyətdə axtarış yenidən görünür.

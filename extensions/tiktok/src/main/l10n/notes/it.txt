@@ -34,6 +34,10 @@
 * Nascondi i pacchetti di sticker di TikTok e conserva i tuoi.
 * Salva foto e video in cartelle distinte per autore.
 * Salva foto e video con la data di pubblicazione originale.
+* Se il primo video aspetta il tuo tocco, la musica delle altre app continua fino a quando tocchi lo schermo.
+* Con Sfumatura dei pulsanti puoi sfumare il colore di accento in un secondo colore sui pulsanti principali di TikTok.
+* In Colori e lingua puoi ridurre lo spazio tra le righe o scegliere le icone Material per le categorie.
+* I pulsanti per spostarti nella griglia restano visibili finché hanno il focus di TalkBack o della tastiera.
 * Dopo il ripristino si aggiorna la descrizione dello sticker salvato. In modalità debug, aprire la posta in arrivo o il menu di condivisione non causa più errori.
 * Anche se installi solo Video in scala di grigi, lo trovi in Riproduzione e nella ricerca.
 * La ricerca in Attività ricompare quando torni da Nuovi follower.

@@ -34,6 +34,10 @@
 * Sembunyikan paket stiker TikTok dan pertahankan buatanmu.
 * Simpan foto dan video di folder terpisah untuk tiap kreator.
 * Simpan foto dan video dengan tanggal posting aslinya.
+* Jika video pertama menunggu ketukan, musik dari aplikasi lain tetap diputar sampai kamu mengetuk untuk memulai beranda.
+* Dengan Gradasi tombol kamu bisa memadukan warna aksen dengan warna kedua pada tombol utama TikTok.
+* Di Warna dan bahasa kamu bisa mengurangi jarak antarbaris atau memilih ikon Material untuk kategori.
+* Tombol untuk berpindah di kisi tetap terlihat saat disorot oleh TalkBack atau keyboard.
 * Keterangan stiker tersimpan diperbarui setelah pemulihan. Membuka kotak masuk atau menu berbagi tak lagi memicu kesalahan dalam mode debug.
 * Opsi video hitam putih muncul di Pemutaran dan pencarian meski dipasang sendiri.
 * Pencarian di Aktivitas muncul lagi saat kamu kembali dari Pengikut baru.

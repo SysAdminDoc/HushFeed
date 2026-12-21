@@ -34,6 +34,10 @@
 * Hide TikTok sticker sets and keep your own.
 * Save photos and videos in separate folders per creator.
 * Give saved photos and videos their original posting dates.
+* With Don't start the first video on, other apps can keep playing music until you tap to start the feed.
+* With Button gradient you can blend your accent color into a second color on TikTok's primary buttons.
+* Colors and language now lets you tighten the spacing between rows or choose Material icons for categories.
+* Grid jump buttons stay visible while TalkBack or the keyboard has focus on them.
 * Restore refreshes the saved sticker summary. Opening Inbox or Share sheet no longer triggers a debug error.
 * Grayscale videos appears in Playback and search even when installed on its own.
 * Activity search returns when you switch back from New followers.

@@ -34,6 +34,10 @@
 * Ẩn bộ nhãn dán của TikTok và giữ bộ bạn tạo.
 * Lưu ảnh và video vào thư mục riêng cho từng tác giả.
 * Lưu ảnh và video theo ngày đăng gốc.
+* Nếu video đầu tiên chờ bạn nhấn để phát, các ứng dụng khác có thể tiếp tục phát nhạc cho đến khi bạn nhấn bắt đầu.
+* Tính năng Chuyển màu nút giúp các nút chính của TikTok chuyển dần từ màu nhấn sang màu thứ hai.
+* Trong phần Màu sắc và ngôn ngữ, bạn có thể thu hẹp khoảng cách giữa các hàng hoặc chọn biểu tượng Material cho danh mục.
+* Các nút chuyển vị trí trên lưới vẫn hiển thị khi TalkBack hoặc bàn phím đang đặt tiêu điểm vào chúng.
 * Mô tả nhãn dán đã lưu được cập nhật sau khi khôi phục. Mở hộp thư hoặc trình đơn chia sẻ không còn gây lỗi trong chế độ gỡ lỗi.
 * Ngay cả khi chỉ cài tùy chọn video đen trắng, bạn vẫn tìm được tùy chọn này trong phần Phát lại và ô tìm kiếm.
 * Ô tìm kiếm trong Hoạt động hiện lại khi bạn quay về từ Người theo dõi mới.

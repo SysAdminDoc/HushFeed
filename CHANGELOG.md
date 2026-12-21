@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* App settings now open when Story Highlights is the only option you picked.
 * You can move Full screen to the menu you get by holding a video.
 * Japanese and Chinese post times now put AM or PM before the hour on a 12-hour clock.
 * Import rejects time zones with hidden control characters and keeps your previous Undo.

@@ -108,6 +108,7 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.promotionalBannersEnabled
                 || SettingsStatus.profileShortcutsEnabled
                 || SettingsStatus.profileBackgroundEnabled
+                || SettingsStatus.storyHighlightsEnabled
                 || SettingsStatus.creatorPlaylistsEnabled
                 || SettingsStatus.followStatusEnabled
                 || SettingsStatus.feedFilterEnabled
@@ -424,7 +425,8 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.profileShortcutsEnabled || SettingsStatus.followStatusEnabled
                 || SettingsStatus.feedFilterEnabled
                 || SettingsStatus.copyIdsEnabled || SettingsStatus.profileBackgroundEnabled
-                || SettingsStatus.creatorPlaylistsEnabled || SettingsStatus.videoOverlaysEnabled) {
+                || SettingsStatus.storyHighlightsEnabled || SettingsStatus.creatorPlaylistsEnabled
+                || SettingsStatus.videoOverlaysEnabled) {
             addPreference(new SectionHeadingPreference(context, "Profile"));
         }
         if (SettingsStatus.keepFavoritesTabEnabled) {

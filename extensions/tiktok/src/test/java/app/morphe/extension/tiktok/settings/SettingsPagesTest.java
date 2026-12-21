@@ -121,6 +121,22 @@ public class SettingsPagesTest {
         }
     }
 
+    @Test public void highlightsAloneStillHasAProfileHeadingInApp() throws Exception {
+        for (Field flag : statuses.keySet()) flag.setBoolean(null, false);
+        SettingsStatus.storyHighlightsEnabled = true;
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment home = attachHome(activity);
+            assertTrue(reachableMenuTitles(home).contains("App"));
+            openMenu(activity, home, "section_behavior");
+            ListView list = home.getView().findViewById(android.R.id.list);
+            int row = positionOf(list, Settings.STORY_HIGHLIGHTS.key);
+            assertTrue(row > 0);
+            assertEquals("Profile", ((Preference) list.getItemAtPosition(row - 1)).getTitle());
+        }
+    }
+
     @Test public void everyPageWithSomethingOnItHasARowIntoIt() throws Exception {
         // The page and the row into it used to keep separate copies of the same condition, and
         // two of them drifted: the Playback page grew the daily budget behind the block author

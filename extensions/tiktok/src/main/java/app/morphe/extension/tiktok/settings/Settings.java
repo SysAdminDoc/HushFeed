@@ -941,6 +941,10 @@ public class Settings extends BaseSettings {
      * each time a count comes in.
      */
     public static final StringSetting BADGE_HIDDEN_KINDS = new StringSetting("badge_hidden_kinds", "");
+    public static final BooleanSetting BLACK_FEED_NAMES = new BooleanSetting("black_feed_names", FALSE);
+    public static final StringSetting FOR_YOU_TAB_NAME = new StringSetting("for_you_tab_name", "");
+    public static final StringSetting FOLLOWING_TAB_NAME = new StringSetting("following_tab_name", "");
+    public static final BooleanSetting HIDE_FEED_TAB_UNDERLINE = new BooleanSetting("hide_feed_tab_underline", FALSE);
     /** The names under the bottom tab icons, and a name of the user's own for each; empty keeps TikTok's. Read before each frame. */
     public static final BooleanSetting HIDE_BOTTOM_TAB_LABELS = new BooleanSetting("hide_bottom_tab_labels", FALSE);
     public static final StringSetting BOTTOM_TAB_NAME_HOME = new StringSetting("bottom_tab_name_home", "");
@@ -1972,6 +1976,8 @@ public class Settings extends BaseSettings {
     /** The level, in percent, Burn-in guard dims the controls to (#501). */
     public static final IntegerSetting BURN_IN_GUARD_LEVEL = new IntegerSetting("burn_in_guard_level", 25).withRange(0, 90);
     public static final BooleanSetting HIDE_SHARE_GUIDE = new BooleanSetting("hide_share_guide", FALSE);
+    public static final BooleanSetting BLACK_LIVE_BUTTON = new BooleanSetting("black_live_button", FALSE);
+    public static final StringSetting FEED_BUTTON_COLOR = new StringSetting("feed_button_color", "default");
     public static final BooleanSetting HIDE_RAIL_FOLLOW = new BooleanSetting("hide_rail_follow", FALSE);
     public static final BooleanSetting BOTTOM_VIDEO_ACTIONS = new BooleanSetting("bottom_video_actions", FALSE);
     public static final BooleanSetting HIDE_RAIL_LIKE = new BooleanSetting("hide_rail_like", FALSE);

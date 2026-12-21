@@ -11,8 +11,15 @@ import static org.junit.Assert.assertTrue;
 
 import android.content.Context;
 import android.app.Activity;
+import android.graphics.Color;
+import android.graphics.ColorFilter;
+import android.graphics.PorterDuff;
+import android.graphics.PorterDuffColorFilter;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.view.View;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.RelativeLayout;
 import android.widget.TextView;
@@ -24,6 +31,7 @@ import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
+import app.morphe.extension.tiktok.settings.preference.AnimatedText;
 import app.morphe.extension.tiktok.settings.preference.TikTokPreferenceFragment;
 
 import java.util.Arrays;
@@ -1145,6 +1153,178 @@ public class VideoOverlayHiderTest {
             Settings.HIDE_RAIL_COUNTS.save(false);
             String[] names = {"view_rootview", "48.3.2:n1g", "kzj", "48.3.2:hxa", "fws",
                     "48.3.2:hxc", "fwu", "48.3.2:hxb", "fwt"};
+            for (String name : names) VideoOverlayHider.resolveForTests(name, 0);
+        }
+    }
+
+    @Test
+    public void blackRailIconsLeaveSelectedReactionsAndAnimationsAloneThroughReuse() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        String[] buttons = {"48.3.2:hxa", "48.3.2:gev", "48.3.2:jv0", "48.3.2:xxq", "48.3.2:jwh", "48.3.2:r7t"};
+        int cellId = 0x7f0a0530;
+        VideoOverlayHider.resolveForTests("view_rootview", cellId);
+        for (int i = 0; i < buttons.length; i++) VideoOverlayHider.resolveForTests(buttons[i], cellId + 1 + i);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout feed = new FrameLayout(activity);
+            ImageView[] icons = new ImageView[buttons.length + 1];
+            for (int i = 0; i < icons.length; i++) {
+                FrameLayout cell = new FrameLayout(activity);
+                cell.setId(cellId);
+                FrameLayout button = new FrameLayout(activity);
+                button.setId(cellId + 1 + i % buttons.length);
+                ImageView icon = icons[i] = new ImageView(activity);
+                StateListDrawable reaction = new StateListDrawable();
+                reaction.addState(new int[]{android.R.attr.state_selected}, new ColorDrawable(Color.MAGENTA));
+                reaction.addState(new int[0], new ColorDrawable(Color.WHITE));
+                icon.setImageDrawable(i == 1 || i == 3 ? new ColorDrawable(Color.WHITE) : reaction);
+                button.addView(icon, 40, 40);
+                cell.addView(button);
+                feed.addView(cell);
+            }
+            activity.setContentView(feed);
+            feed.measure(View.MeasureSpec.makeMeasureSpec(400, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(720, View.MeasureSpec.EXACTLY));
+            feed.layout(0, 0, 400, 720);
+            ColorFilter original = new PorterDuffColorFilter(Color.CYAN, PorterDuff.Mode.SRC_IN);
+            ColorFilter black = new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN);
+            icons[0].setColorFilter(original);
+            icons[6].setSelected(true);
+            Settings.TOUCH_TARGET_SCALE.resetToDefault();
+            VideoOverlayHider.applyTo(activity);
+            assertSame(original, icons[0].getColorFilter());
+            Settings.FEED_BUTTON_COLOR.save("black");
+            VideoOverlayHider.applyTo(activity);
+            for (int i = 0; i < 4; i++) assertEquals(buttons[i], black, icons[i].getColorFilter());
+            assertNull("avatar", icons[4].getColorFilter());
+            assertNull("disc", icons[5].getColorFilter());
+            assertNull("the next cell is already liked", icons[6].getColorFilter());
+
+            // A stateful image can show its selected drawable without selecting its parent.
+            icons[0].setImageState(new int[]{android.R.attr.state_selected}, true);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertSame(original, icons[0].getColorFilter());
+            icons[0].setImageState(new int[0], true);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertEquals(black, icons[0].getColorFilter());
+
+            // Like and Save switch their drawable state without a layout.
+            icons[0].setSelected(true);
+            icons[2].setSelected(true);
+            icons[6].setSelected(false);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertSame(original, icons[0].getColorFilter());
+            assertNull(icons[2].getColorFilter());
+            assertEquals(black, icons[6].getColorFilter());
+            icons[0].setSelected(false);
+            icons[2].setImageDrawable(new ColorDrawable(Color.YELLOW));
+            icons[2].setSelected(false);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertNull("Save animation", icons[2].getColorFilter());
+            assertEquals(black, icons[0].getColorFilter());
+
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertSame(original, icons[0].getColorFilter());
+            assertNull(icons[1].getColorFilter());
+            PausedProcess.set(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(black, icons[0].getColorFilter());
+            icons[1].setColorFilter(original);
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            VideoOverlayHider.applyTo(activity);
+            feed.getViewTreeObserver().dispatchOnPreDraw();
+            assertSame(original, icons[0].getColorFilter());
+            assertSame("keep a later native write", original, icons[1].getColorFilter());
+        } finally {
+            PausedProcess.set(false);
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            VideoOverlayHider.resolveForTests("view_rootview", 0);
+            for (String button : buttons) VideoOverlayHider.resolveForTests(button, 0);
+        }
+    }
+
+    @Test public void blackLiveCornerRestoresItsIconAndDoesNotTintTheSearchButton() {
+        boolean old = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        try (var owner = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            FrameLayout row = new FrameLayout(activity);
+            ImageView live = new ImageView(activity);
+            ImageView search = new ImageView(activity);
+            VideoOverlayHider.resolveForTests("48.3.2:luz", 0x7f0a0531);
+            live.setId(0x7f0a0531);
+            live.setImageDrawable(new ColorDrawable(Color.WHITE));
+            search.setImageDrawable(new ColorDrawable(Color.WHITE));
+            ColorFilter original = new PorterDuffColorFilter(Color.CYAN, PorterDuff.Mode.SRC_IN);
+            live.setColorFilter(original);
+            row.addView(live, 60, 60);
+            row.addView(search, 60, 60);
+            activity.setContentView(row);
+            Settings.BLACK_LIVE_BUTTON.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN), live.getColorFilter());
+            assertNull(search.getColorFilter());
+            try (var second = Robolectric.buildActivity(Activity.class).setup().visible()) {
+                second.get().setContentView(new FrameLayout(second.get()));
+                VideoOverlayHider.applyTo(second.get());
+                assertEquals(new PorterDuffColorFilter(Color.BLACK, PorterDuff.Mode.SRC_IN), live.getColorFilter());
+            }
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertSame(original, live.getColorFilter());
+        } finally {
+            PausedProcess.set(false);
+            Settings.BLACK_LIVE_BUTTON.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = old;
+        }
+    }
+
+    @Test
+    public void blackRailCountsAreOptionalAndReturnTheirNativeColorsAndAnimation() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        String[] names = {"48.3.2:hxb", "48.3.2:g9s", "48.3.2:jty", "48.3.2:xtw"};
+        try (var controller = Robolectric.buildActivity(Activity.class).setup()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout rail = new FrameLayout(activity);
+            TextView[] counts = new TextView[names.length];
+            for (int i = 0; i < names.length; i++) {
+                VideoOverlayHider.resolveForTests(names[i], 0x7f0a0551 + i);
+                TextView count = counts[i] = new TextView(activity);
+                count.setId(0x7f0a0551 + i);
+                count.setText("123");
+                count.setTextColor(i == 0 ? Color.CYAN : Color.WHITE);
+                rail.addView(count);
+            }
+            activity.setContentView(rail);
+            Settings.ANIMATED_TEXT.save(AnimatedText.RAINBOW);
+            Settings.ANIMATED_TEXT_COUNTS.save(true);
+            Settings.FEED_BUTTON_COLOR.save("black");
+            VideoOverlayHider.applyTo(activity);
+            assertTrue(AnimatedText.wears(counts[0]));
+            assertEquals(Color.WHITE, counts[1].getCurrentTextColor());
+            Settings.FEED_BUTTON_COLOR.save("black_counts");
+            VideoOverlayHider.applyTo(activity);
+            for (TextView count : counts) {
+                assertEquals(Color.BLACK, count.getCurrentTextColor());
+                assertFalse(AnimatedText.wears(count));
+            }
+            Settings.FEED_BUTTON_COLOR.save("black");
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(Color.CYAN, counts[0].getCurrentTextColor());
+            assertEquals(Color.WHITE, counts[1].getCurrentTextColor());
+            assertTrue(AnimatedText.wears(counts[0]));
+        } finally {
+            Settings.FEED_BUTTON_COLOR.resetToDefault();
+            Settings.ANIMATED_TEXT_COUNTS.resetToDefault();
+            Settings.ANIMATED_TEXT.resetToDefault();
+            SettingsStatus.videoOverlaysEnabled = overlays;
             for (String name : names) VideoOverlayHider.resolveForTests(name, 0);
         }
     }

@@ -346,6 +346,7 @@ public final class VideoOverlayHider {
     private static WeakReference<View> rescaleRoot = new WeakReference<>(null);
     private static final ViewTreeObserver.OnPreDrawListener RESCALE = () -> {
         reapplyScale();
+        FeedButtonColors.refresh(null);
         reapplyFade();
         refill();
         reapplyLifts();
@@ -803,7 +804,14 @@ public final class VideoOverlayHider {
             updateRailButtonsWanted(rail);
             boolean bottomActions = !detailPager && !actionBar && !carry && !HushfeedPause.isPaused()
                     && Settings.BOTTOM_VIDEO_ACTIONS.get();
-            boolean anyRail = counts || bottomActions || BottomVideoActions.active();
+            String colors = overlaysOn ? Settings.FEED_BUTTON_COLOR.get() : "default";
+            boolean blackCounts = "black_counts".equals(colors);
+            boolean blackIcons = blackCounts || "black".equals(colors);
+            if (overlaysOn && !detailPager && Settings.BLACK_LIVE_BUTTON.get() && !Settings.HIDE_LIVE_ENTRANCE.get()) {
+                FeedButtonColors.icon(view(activity, activity.getPackageName(), LIVE_ENTRANCE_IDS), false);
+            }
+            boolean anyRail = counts || bottomActions || BottomVideoActions.active()
+                    || blackIcons || FeedButtonColors.active();
             for (boolean one : rail) {
                 anyRail |= one;
             }
@@ -935,7 +943,7 @@ public final class VideoOverlayHider {
                 int cellId = identifier(activity, activity.getPackageName(), CELL_ROOT_ID);
                 try {
                     collect(root, table, needsCell, found, cellId, cellId == 0);
-                    if (animatedCounts) wearCounts(found);
+                    if (animatedCounts || blackCounts) wearCounts(found, blackCounts);
                     // Only a strip this class hid is ever put back, and that one was the
                     // column's, so the column is looked up only while the strip is wanted.
                     if (detailCommentBar || stripForBar || fillUnderBar) {
@@ -1062,7 +1070,13 @@ public final class VideoOverlayHider {
                         int selected = TRAVERSAL.selected[RAIL_TARGET_START + i];
                         if (selected < 0) continue;
                         for (View button : found.get(selected)) {
+                            int first = scaled.size();
                             collectIcons(button, scaled);
+                            if (blackIcons && i != 0) {
+                                for (int j = first; j < scaled.size(); j++) {
+                                    FeedButtonColors.icon(scaled.get(j), i == 1 || i == 3);
+                                }
+                            }
                         }
                     }
                     int actionBarId = selectedId(
@@ -1076,6 +1090,7 @@ public final class VideoOverlayHider {
                         final float scale = touchScale;
                         Logger.printDebug(() -> "Rail scale " + scale + " written to " + count + " icons");
                     }
+                    FeedButtonColors.refresh(root);
                     rememberScaled(scaled, touchScale, root);
                     scaledLastPass = touchScale != 1f;
                 } finally {
@@ -1174,7 +1189,7 @@ public final class VideoOverlayHider {
             }
         }
         View watched = rescaleRoot.get();
-        if (touchScale != 1f || !FADED_TO.isEmpty() || !FADED_HERE.isEmpty()
+        if (touchScale != 1f || FeedButtonColors.active() || !FADED_TO.isEmpty() || !FADED_HERE.isEmpty()
                 || !CAPTION_LABELS.isEmpty() || !WIDGETS_LIFTED.isEmpty()
                 || !SEEK_BARS_LIFTED.isEmpty() || !LIVE_CAPTIONS_LIFTED.isEmpty()
                 || ClearDisplayShownControls.anyKept() || SeeThroughStatusBar.anyFilled()) {
@@ -1368,7 +1383,7 @@ public final class VideoOverlayHider {
      * Animated counts (#606): the like, comment, save and share counts the walk found, in every
      * cell the feed keeps, wear Animated text's pick. Its loop leaves the ones off the screen be.
      */
-    private static void wearCounts(List<List<View>> found) {
+    private static void wearCounts(List<List<View>> found, boolean black) {
         for (int i = 0; i < RAIL_COUNT_TEXT_IDS.length; i++) {
             int at = firstCandidate(COUNT_TEXT_TARGET_START + i);
             for (int c = 0; c < RAIL_COUNT_TEXT_IDS[i].length; c++) {
@@ -1376,7 +1391,8 @@ public final class VideoOverlayHider {
                 for (int v = 0, n = views.size(); v < n; v++) {
                     View view = views.get(v);
                     if (view instanceof TextView) {
-                        AnimatedText.wearChosen((TextView) view, AnimatedText.FEED_COUNTS);
+                        if (black) FeedButtonColors.count((TextView) view);
+                        else AnimatedText.wearChosen((TextView) view, AnimatedText.FEED_COUNTS);
                     }
                 }
             }

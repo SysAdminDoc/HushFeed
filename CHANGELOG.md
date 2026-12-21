@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can rename For You and Following, hide the underline or turn the buttons on the right black.
 * Comments stay open when you unfold your phone.
 * A single tap no longer starts the vehicle motion cues.
 * For You keeps playing the current video when a new batch matches your caption or recommendation filters.

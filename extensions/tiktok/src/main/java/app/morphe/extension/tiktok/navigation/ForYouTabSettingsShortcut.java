@@ -82,7 +82,9 @@ public final class ForYouTabSettingsShortcut {
         try {
             if (tab == null) return;
             lastTopTab = new WeakReference<>(tab);
-            boolean forYou = NavigationTabOptions.HOT.equals(NavigationTabOptions.normalizeRuntimeTag(tag));
+            String key = NavigationTabOptions.normalizeRuntimeTag(tag);
+            FeedTabLabels.bind(tab, key);
+            boolean forYou = NavigationTabOptions.HOT.equals(key);
             synchronized (PRESSES) {
                 Press press = PRESSES.get(tab);
                 if (press == null) {

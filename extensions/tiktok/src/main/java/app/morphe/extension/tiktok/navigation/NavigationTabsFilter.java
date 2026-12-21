@@ -158,6 +158,7 @@ public final class NavigationTabsFilter {
     }
 
     private static void updateLoneForYouHeader(View tabStrip) {
+        FeedTabLabels.updateUnderline(tabStrip);
         if (shouldHideTopTabStrip()) {
             if (tabStrip.getVisibility() != View.GONE) {
                 tabStrip.setVisibility(View.GONE);

@@ -4005,3 +4005,16 @@ Full screen,全屏
 Couldn't open full screen.,无法进入全屏模式.
 Move Full screen to the hold menu,将全屏移到长按菜单
 "Hide the floating button. Press and hold a video to open it in landscape, even if it's vertical or square.",隐藏悬浮按钮。长按视频即可横屏播放，竖屏和方形视频也可以.
+For You tab name,“推荐”标签页名称
+Following tab name,“关注”标签页名称
+Leave this blank to keep TikTok's name.,留空即可保留 TikTok 的原始名称。
+Hide the line under the selected feed tab,隐藏信息流中所选标签页下方的横线
+The tab names stay visible.,标签页名称仍会显示。
+Right column colors,右栏颜色
+Native,TikTok 默认颜色
+Black icons,黑色图标
+Black icons and counts,黑色图标和数字
+Black LIVE button,黑色直播按钮
+Use black for the LIVE icon above the feed.,将信息流上方的直播图标设为黑色。
+Black feed tab names,黑色信息流标签名
+Show For You and Following in black.,用黑色显示“推荐”和“关注”。

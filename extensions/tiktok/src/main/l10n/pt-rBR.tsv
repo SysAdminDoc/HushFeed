@@ -1138,7 +1138,6 @@ Sound position	Posição no som
 %1$s of %2$s	%1$s de %2$s
 Show the progress bar thumbnail	Mostrar a miniatura da barra de progresso
 Show the whole Activity and New followers lists instead of stopping at a View all button.	Mostrar as listas completas de Atividade e Novos seguidores em vez de parar num botão de Ver tudo.
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	Mostrar o vídeo inteiro em vez de cortá-lo para a janela. Num celular alto nada muda, porque já cabe. Num dobrável aberto, numa tela mais quadrada ou numa tela dividida, as laterais ou as pontas deixam de ser cortadas. As apresentações de fotos recebem o mesmo tratamento numa tela mais quadrada.
 Show what is left of the budget	Mostrar o que resta do limite
 Show when the camera or microphone is in use	Mostrar quando a câmera ou o microfone estiver em uso
 Show where a video was posted	Mostrar de onde o vídeo foi publicado
@@ -4595,3 +4594,4 @@ Black LIVE button	Botão LIVE preto
 Use black for the LIVE icon above the feed.	Mostra em preto o ícone LIVE acima do feed.
 Black feed tab names	Nomes das abas em preto
 Show For You and Following in black.	Mostra Para você e Seguindo em preto.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	O TikTok pode cortar as laterais do vídeo mesmo em celulares com tela alongada. Ative esta opção para ver o vídeo inteiro. Ela também ajusta as apresentações de fotos às telas mais quadradas.

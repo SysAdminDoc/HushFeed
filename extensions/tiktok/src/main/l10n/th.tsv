@@ -1141,7 +1141,6 @@ Sound position	ตำแหน่งในเสียง
 %1$s of %2$s	%1$s จาก %2$s
 Show the progress bar thumbnail	แสดงรูปตัวอย่างขนาดย่อในแถบความคืบหน้า
 Show the whole Activity and New followers lists instead of stopping at a View all button.	แสดงรายการ "กิจกรรม" และ "ผู้ติดตามใหม่" ทั้งหมดแทนที่จะหยุดอยู่ที่ปุ่ม "ดูทั้งหมด"
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	แสดงวิดีโอแบบเต็มแทนที่จะครอบตัดให้พอดีกับหน้าต่าง จะไม่มีการเปลี่ยนแปลงใด ๆ บนโทรศัพท์ทรงสูงที่พอดีอยู่แล้ว แต่บนโทรศัพท์พับที่กางออก หน้าจอทรงสี่เหลี่ยมจัตุรัส หรือมุมมองแบ่งหน้าจอ ด้านข้างหรือขอบบนล่างจะไม่ถูกตัดออกอีกต่อไป และการแสดงสไลด์รูปภาพจะได้รับการปรับแบบเดียวกันบนหน้าจอทรงสี่เหลี่ยมจัตุรัส
 Show what is left of the budget	แสดงงบประมาณที่เหลืออยู่
 Show when the camera or microphone is in use	แสดงเมื่อมีการใช้งานกล้องหรือไมโครโฟน
 Show where a video was posted	แสดงประเทศที่โพสต์วิดีโอ
@@ -4598,3 +4597,4 @@ Black LIVE button	ปุ่ม LIVE สีดำ
 Use black for the LIVE icon above the feed.	แสดงไอคอน LIVE เหนือฟีดเป็นสีดำ
 Black feed tab names	ชื่อแท็บฟีดสีดำ
 Show For You and Following in black.	แสดง «สำหรับคุณ» และ «กำลังติดตาม» เป็นสีดำ
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok อาจตัดขอบด้านข้างของวิดีโอแม้จะใช้โทรศัพท์จอยาว เปิดตัวเลือกนี้เพื่อดูวิดีโอได้เต็มภาพ บนหน้าจอที่เกือบเป็นรูปสี่เหลี่ยมจัตุรัส ตัวเลือกนี้จะปรับสไลด์รูปภาพให้พอดีจอด้วย

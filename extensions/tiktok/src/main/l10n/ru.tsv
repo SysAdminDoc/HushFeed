@@ -1216,7 +1216,6 @@ Sound position	Позиция в звуке
 %1$s of %2$s	%1$s из %2$s
 Show the progress bar thumbnail	Показывать превью на полосе прогресса
 Show the whole Activity and New followers lists instead of stopping at a View all button.	Показывать списки «Активность» и «Новые подписчики» целиком, не останавливаясь на кнопке «Смотреть все».
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	Показывать видео целиком, не обрезая его по размеру окна. На вытянутом телефоне, где оно и так помещается, ничего не меняется. На развёрнутом складном телефоне, более квадратном экране или в режиме разделённого экрана края или концы видео перестают обрезаться. Слайд-шоу из фотографий на более квадратном экране обрабатываются так же.
 Show what is left of the budget	Показывать остаток бюджета
 Show when the camera or microphone is in use	Показывать, когда используется камера или микрофон
 Show where a video was posted	Показывать, откуда опубликовано видео
@@ -4808,3 +4807,4 @@ Black LIVE button	Чёрная кнопка LIVE
 Use black for the LIVE icon above the feed.	Значок LIVE над лентой будет чёрным.
 Black feed tab names	Чёрные названия вкладок ленты
 Show For You and Following in black.	Названия «Рекомендации» и «Подписки» будут чёрными.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok может обрезать видео по бокам даже на телефоне с вытянутым экраном. Включите эту настройку, чтобы видеть видео целиком. На экранах, близких к квадратным, она также подгоняет размер слайд-шоу из фотографий.

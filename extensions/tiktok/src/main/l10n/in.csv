@@ -1121,7 +1121,6 @@ Sound position,Posisi dalam suara
 %1$s of %2$s,%1$s dari %2$s
 Show the progress bar thumbnail,Tampilkan miniatur bilah progres
 Show the whole Activity and New followers lists instead of stopping at a View all button.,"Tampilkan seluruh daftar Aktivitas dan Pengikut baru, bukan berhenti di tombol Lihat semua."
-"Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.","Tampilkan video secara utuh, bukan dipotong mengikuti jendela. Di ponsel yang tinggi tidak ada yang berubah karena videonya memang sudah pas. Di ponsel lipat yang dibuka, layar yang lebih persegi, atau mode layar terbagi, sisi atau ujung videonya tidak lagi terpotong. Tayangan slide foto diperlakukan sama di layar yang lebih persegi."
 Show what is left of the budget,Tampilkan sisa batas harian
 Show when the camera or microphone is in use,Tampilkan saat kamera atau mikrofon dipakai
 Show where a video was posted,Tampilkan asal unggahan video
@@ -4020,3 +4019,4 @@ Black LIVE button,Tombol LIVE hitam
 Use black for the LIVE icon above the feed.,Tampilkan ikon LIVE di atas feed dalam warna hitam.
 Black feed tab names,Nama tab feed berwarna hitam
 Show For You and Following in black.,Tampilkan Untuk Anda dan Mengikuti dalam warna hitam.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,"TikTok bisa memotong sisi video bahkan di ponsel dengan layar tinggi. Aktifkan opsi ini untuk melihat video secara utuh. Di layar yang lebih persegi, tampilan slide foto juga akan disesuaikan."

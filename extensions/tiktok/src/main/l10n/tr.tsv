@@ -1159,7 +1159,6 @@ Sound position	Sesteki konum
 Show the progress bar thumbnail	İlerleme çubuğu küçük resmini göster
 Show the search entry inside TikTok's LIVE drawer, where available. This doesn't add a search box to video comments.	TikTok'un CANLI çekmecesindeki arama girişini, mümkün olan yerlerde göster. Bu, video yorumlarına bir arama kutusu eklemez.
 Show the whole Activity and New followers lists instead of stopping at a View all button.	Tümünü gör düğmesinde durmak yerine Etkinlik ve Yeni takipçiler listelerinin tamamını göster.
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	Videoyu pencereye sığsın diye kırpmak yerine tamamını göster. Videonun zaten sığdığı uzun telefonlarda hiçbir şey değişmez. Açılmış katlanabilir bir telefonda, kareye yakın bir ekranda veya bölünmüş görünümde kenarlar ya da uçlar artık kesilmez. Fotoğraf slayt gösterileri daha kareye yakın bir ekranda aynı şekilde işlenir.
 Show what is left of the budget	Bütçeden kalanı göster
 Show when the camera or microphone is in use	Kamera veya mikrofon kullanılırken göster
 Show where a video was posted	Videonun nerede paylaşıldığını göster
@@ -4595,3 +4594,4 @@ Black LIVE button	Siyah LIVE düğmesi
 Use black for the LIVE icon above the feed.	Akışın üstündeki LIVE simgesini siyah göster.
 Black feed tab names	Siyah akış sekmesi adları
 Show For You and Following in black.	Sizin İçin ve Takip Edilenler sekmelerini siyah göster.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	TikTok, uzun ekranlı telefonlarda bile videonun kenarlarını kırpabilir. Videonun tamamını görmek için bu seçeneği açın. Kareye yakın ekranlarda fotoğraf slayt gösterilerini de ekrana sığdırır.

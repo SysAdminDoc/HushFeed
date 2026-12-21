@@ -1241,7 +1241,6 @@ Sound position	موضع الصوت
 %1$s of %2$s	%1$s من %2$s
 Show the progress bar thumbnail	إظهار شريط التقدم مع المصغّر
 Show the whole Activity and New followers lists instead of stopping at a View all button.	أظهر قائمتي «النشاط» و«متابعون جدد» كاملتين بدلا من التوقف عند زر «مشاهدة الكل».
-Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.	إظهار الفيديو كاملاً بدلاً من قصه ليناسب النافذة. لا يتغير شيء على الهاتف الطويل حيث يكون مناسبًا بالفعل. على الهاتف القابل للطي عند فتحه، أو على شاشة مربعة الشكل أكثر أو في عرض مقسم، تتوقف الجوانب أو الأطراف عن القص. تحصل عروض الصور الشرائحية على المعاملة نفسها على شاشة مربعة الشكل أكثر.
 Show what is left of the budget	إظهار ما تبقى من الميزانية
 Show when the camera or microphone is in use	إظهار عندما تكون الكاميرا أو الميكروفون قيد الاستخدام
 Show where a video was posted	إظهار مكان نشر الفيديو
@@ -4882,3 +4881,4 @@ Black LIVE button	زر LIVE باللون الأسود
 Use black for the LIVE icon above the feed.	اعرض أيقونة LIVE أعلى الخلاصة باللون الأسود.
 Black feed tab names	أسماء تبويبات الخلاصة باللون الأسود
 Show For You and Following in black.	اعرض «لك» و«أتابعه» باللون الأسود.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.	قد يقصّ TikTok جانبي الفيديو حتى على هاتف بشاشة طويلة. فعّل هذا الخيار لرؤية الفيديو كاملًا. كما يضبط عروض الصور الشرائحية لتناسب الشاشات الأقرب إلى الشكل المربع.

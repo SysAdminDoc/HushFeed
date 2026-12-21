@@ -1898,7 +1898,6 @@ Show the time played and the video's length at the end of the progress bar while
 Show the time to the second,Hiển thị thời gian chính xác đến từng giây
 Show the time zone,Hiển thị múi giờ
 Show the whole Activity and New followers lists instead of stopping at a View all button.,"Hiển thị toàn bộ danh sách Hoạt động và Người theo dõi mới thay vì dừng lại ở nút ""Xem tất cả""."
-"Show the whole video instead of cropping it to the window. Nothing changes on a tall phone, where it already fits. On a folding phone opened up, a squarer screen or a split view the sides or the ends stop being cut off. Photo slideshows get the same treatment on a squarer screen.","Hiển thị toàn bộ video thay vì cắt xén cho vừa cửa sổ. Không thay đổi trên điện thoại màn hình dài. Trên điện thoại gập mở ra, màn hình vuông hơn hoặc chế độ chia màn hình, các cạnh mép sẽ không còn bị cắt bớt. Trình chiếu ảnh cũng được xử lý tương tự trên màn hình vuông."
 Show translation,Hiển thị bản dịch
 Show video length on profile grids,Hiển thị thời lượng video trên lưới trang cá nhân
 Show what is left of the budget,Hiển thị phần ngân sách còn lại
@@ -4018,3 +4017,4 @@ Black LIVE button,Nút LIVE màu đen
 Use black for the LIVE icon above the feed.,Hiển thị biểu tượng LIVE phía trên bảng tin bằng màu đen.
 Black feed tab names,Tên thẻ bảng tin màu đen
 Show For You and Following in black.,Hiển thị Dành cho bạn và Đang Follow bằng màu đen.
+TikTok can crop the sides even on a tall phone. Turn this on to see the whole video. It also fits photo slideshows on squarer screens.,"TikTok có thể cắt hai bên video ngay cả trên điện thoại màn hình dài. Bật tùy chọn này để xem trọn khung hình. Trên màn hình gần vuông, tùy chọn này cũng điều chỉnh trình chiếu ảnh cho vừa màn hình."

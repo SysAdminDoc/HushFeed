@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* If text gets cut off on a tall phone, turn on Fit the video to the screen in Playback.
 * You can rename For You and Following, hide the underline or turn the buttons on the right black.
 * Comments stay open when you unfold your phone.
 * A single tap no longer starts the vehicle motion cues.

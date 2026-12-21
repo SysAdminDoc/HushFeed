@@ -22,11 +22,14 @@ import app.morphe.patches.tiktok.misc.settings.SettingsStatusLoadFingerprint
 import app.morphe.patches.tiktok.misc.settings.settingsPatch
 import app.morphe.patches.tiktok.shared.requireLocals
 import app.morphe.patcher.Fingerprint
+import app.morphe.util.ControlFlow
 import app.morphe.util.addInstruction
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.findMutableMethodOf
+import app.morphe.util.getReference
+import app.morphe.util.literalReads
 import app.morphe.util.releaseResourceTable
 import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
@@ -35,11 +38,14 @@ import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
 import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
+import com.android.tools.smali.dexlib2.iface.instruction.NarrowLiteralInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.ReferenceInstruction
+import com.android.tools.smali.dexlib2.iface.instruction.TwoRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
+import com.android.tools.smali.dexlib2.iface.reference.TypeReference
 import org.w3c.dom.Document
 import org.w3c.dom.Element
 
@@ -429,15 +435,102 @@ internal fun MutableMethod.letPlayerPlayInWindow(read: Int) {
     )
 }
 
-/** The room page's window check's static gate: the call it makes after "encrypted room". */
-internal fun liveWindowGate(classDefByOrNull: (String) -> ClassDef?): Method {
+private fun liveWindowEntry(classDefByOrNull: (String) -> ClassDef?): Method {
     val page = classDefByOrNull(LIVE_PLAY_FRAGMENT)
         ?: throw PatchException("Picture-in-picture: the LIVE room page $LIVE_PLAY_FRAGMENT is gone")
-    val check = page.methods.singleOrNull { method ->
+    return page.methods.singleOrNull { method ->
         method.returnType == "Ljava/lang/String;" && method.parameterTypes.isEmpty() &&
             method.implementation?.instructions?.any { it.string() == LIVE_WINDOW_OFF_REASON } == true
     } ?: throw PatchException("Picture-in-picture: the LIVE room page has no single window check")
-    val instructions = check.implementation!!.instructions.toList()
+}
+
+private const val PIP_BUILDER = "Landroid/app/PictureInPictureParams\$Builder;"
+private const val RATIO = "Landroid/util/Rational;"
+
+/**
+ * Auto-entry already hints the video bounds. The manual path stores a fresh builder on the
+ * room page before setting its actions and aspect ratio, then jumps back to the same enter call.
+ * Use the view the room measured and the ratio it hands that builder, including a null ratio.
+ */
+internal fun MutableMethod.hintLiveTransition() {
+    fun missing(what: String): Nothing = throw PatchException("Picture-in-picture: unexpected LIVE $what")
+    val code = implementation!!.instructions
+    fun call(at: Int) = code.getOrNull(at)?.getReference<MethodReference>()?.toString()
+    val write = code.indices.singleOrNull { i ->
+        code[i].opcode == Opcode.IPUT_OBJECT && code[i].getReference<FieldReference>()?.let {
+            it.definingClass == LIVE_PLAY_FRAGMENT && it.type == PIP_BUILDER
+        } == true
+    } ?: missing("builder field")
+    val builder = (code[write] as TwoRegisterInstruction).registerA
+    if (call(write - 1) != "$PIP_BUILDER-><init>()V" ||
+        (code[write - 1] as? FiveRegisterInstruction)?.registerC != builder ||
+        code.getOrNull(write - 2)?.opcode != Opcode.NEW_INSTANCE ||
+        (code[write - 2] as OneRegisterInstruction).registerA != builder
+    ) missing("builder creation")
+
+    val aspect = (write + 1 until code.size).singleOrNull {
+        call(it) == "$PIP_BUILDER->setAspectRatio($RATIO)$PIP_BUILDER"
+    } ?: missing("manual aspect ratio")
+    val setter = code[aspect] as? FiveRegisterInstruction ?: missing("aspect ratio registers")
+    val load = code[aspect - 1]
+    if (load.opcode != Opcode.IGET_OBJECT || (load as TwoRegisterInstruction).registerA != setter.registerC ||
+        load.getReference<FieldReference>() != code[write].getReference<FieldReference>()
+    ) missing("manual builder read")
+    val ratio = setter.registerD
+    // The manual block runs forward. Only the null check may leave it, skipping the setter.
+    // A detour could replace the ratio after the hint and rejoin at the same builder read.
+    val flow = ControlFlow.of(this)
+    for (i in code.indices) {
+        if (i in write until aspect) continue
+        if (flow.normal[i].any { it in write + 1..aspect } ||
+            flow.exceptional[i].any { it in write + 1..aspect }) missing("manual block re-entry")
+    }
+    for (i in write + 1 until aspect) {
+        val nullCheck = i == aspect - 2 && code[i].opcode == Opcode.IF_EQZ &&
+            (code[i] as OneRegisterInstruction).registerA == ratio
+        if (flow.exceptional[i].isNotEmpty() || flow.normal[i].any { next ->
+                next !in i + 1..aspect && !(nullCheck && next == aspect + 1)
+            }) missing("manual aspect ratio branch")
+    }
+    val result = (0 until write).singleOrNull { i ->
+        code[i].getReference<MethodReference>()?.let {
+            it.definingClass == LIVE_PLAY_FRAGMENT && it.parameterTypes.isEmpty() && it.returnType == "Landroid/view/View;"
+        } == true
+    }?.plus(1) ?: missing("video view lookup")
+    if (code[result].opcode != Opcode.MOVE_RESULT_OBJECT) missing("video view result")
+    val video = (code[result] as OneRegisterInstruction).registerA
+    val nativeHint = code.indices.singleOrNull {
+        call(it) == "$PIP_BUILDER->setSourceRectHint(Landroid/graphics/Rect;)$PIP_BUILDER"
+    } ?: missing("auto-entry hint")
+    if (video > 15 || nativeHint >= write || literalReads(result).none {
+            it < nativeHint && call(it) == "Landroid/view/View;->getGlobalVisibleRect(Landroid/graphics/Rect;)Z"
+        }) missing("video bounds")
+
+    // The null assignment jumps back from below the builder. Check every write, including that one.
+    var measured = false
+    for (i in result + 1 until code.size) {
+        val instruction = code[i]
+        if (!instruction.opcode.setsRegister()) continue
+        val dest = (instruction as OneRegisterInstruction).registerA
+        if (dest == video || instruction.opcode.setsWideRegister() && (dest + 1 == video || dest + 1 == ratio)) {
+            missing("video or ratio register reuse")
+        }
+        if (dest != ratio) continue
+        if (i in write + 1 until aspect) missing("manual aspect ratio overwrite")
+        if (instruction.opcode == Opcode.CONST_4 && (instruction as NarrowLiteralInstruction).narrowLiteral == 0) continue
+        if (instruction.opcode != Opcode.NEW_INSTANCE || instruction.getReference<TypeReference>()?.type != RATIO ||
+            call(i + 1) != "$RATIO-><init>(II)V"
+        ) missing("ratio assignment")
+        if (i < write && aspect in literalReads(i)) measured = true
+    }
+    if (!measured) missing("measured aspect ratio")
+    addInstruction(write + 1,
+        "invoke-static { v$builder, v$video, v$ratio }, $EXTENSION->hintLiveTransition(${PIP_BUILDER}Landroid/view/View;$RATIO)V")
+}
+
+/** The room page's window check's static gate: the call it makes after "encrypted room". */
+internal fun liveWindowGate(classDefByOrNull: (String) -> ClassDef?): Method {
+    val instructions = liveWindowEntry(classDefByOrNull).implementation!!.instructions.toList()
     val reason = instructions.indexOfFirst { it.string() == LIVE_WINDOW_SWITCH_NEXT }
     if (reason < 0) throw PatchException("Picture-in-picture: the LIVE window check no longer names \"$LIVE_WINDOW_SWITCH_NEXT\"")
     val call = instructions.drop(reason + 1).firstNotNullOfOrNull(::staticGate)
@@ -498,6 +591,8 @@ val pictureInPicturePatch = bytecodePatch(
         // TikTok's own LIVE window opens only with its own switch on, which viewers are rarely
         // offered (#413). Each LIVE room page sets it from this one as the room comes up.
         LivePlayFragmentResumeFingerprint.method.keepLiveWindowSwitch(liveWindowSwitch { classDefByOrNull(it) })
+        val entry = liveWindowEntry { classDefByOrNull(it) }
+        mutableClassDefBy(entry.definingClass).findMutableMethodOf(entry).hintLiveTransition()
         // Tablets, foldables and phones TikTok has filed as one get refused the window too.
         val largeScreen = liveWindowLargeScreenCheck { classDefByOrNull(it) }
         mutableClassDefBy(largeScreen.method.definingClass).findMutableMethodOf(largeScreen.method)

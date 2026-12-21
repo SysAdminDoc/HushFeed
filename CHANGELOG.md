@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Videos and LIVEs stay in view as they shrink into picture-in-picture. Android could briefly cover them with the app icon.
 * If text gets cut off on a tall phone, turn on Fit the video to the screen in Playback.
 * You can rename For You and Following, hide the underline or turn the buttons on the right black.
 * Comments stay open when you unfold your phone.

@@ -6,11 +6,15 @@ package app.morphe.patches.tiktok.interaction.pip
 
 import app.morphe.BridgeTypeFlow
 import app.morphe.Fixtures
+import app.morphe.patcher.extensions.InstructionExtensions.getInstruction
 import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
+import app.morphe.patcher.util.smali.ExternalLabel
 import app.morphe.patches.tiktok.interaction.blockauthor.PLAYER_CONTROLLER
 import app.morphe.patches.tiktok.interaction.live.LIVE_PLAY_FRAGMENT
 import app.morphe.takes
+import app.morphe.util.addInstruction
+import app.morphe.util.addInstructionsWithLabels
 import app.morphe.util.getReference
 import com.android.apksig.internal.apk.AndroidBinXmlParser
 import com.android.tools.smali.dexlib2.AccessFlags
@@ -19,9 +23,11 @@ import com.android.tools.smali.dexlib2.Opcodes
 import com.android.tools.smali.dexlib2.builder.BuilderOffsetInstruction
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
+import com.android.tools.smali.dexlib2.iface.instruction.FiveRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
+import com.android.tools.smali.dexlib2.iface.reference.FieldReference
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.immutable.ImmutableClassDef
 import com.android.tools.smali.dexlib2.immutable.ImmutableMethod
@@ -192,6 +198,73 @@ class PictureInPictureAnchorsTest {
             assertEquals(switch.write.name, instructions[4].getReference<MethodReference>()!!.name)
             // v0 and v1 are locals, below p0.
             assertTrue("${apk.name}: the write lands on this", mutable.implementation!!.registerCount - 1 >= 2)
+        }
+    }
+
+    @Test
+    fun `each declared build gives only the manual LIVE builder the room's video and ratio`() {
+        Fixtures.forEachDeclared { apk ->
+            val page = classesOf(apk).getValue(LIVE_PLAY_FRAGMENT)
+            val entry = page.methods.single { method ->
+                method.implementation?.instructions?.any {
+                    it.getReference<MethodReference>()?.name == "enterPictureInPictureMode"
+                } == true
+            }
+            val builder = "Landroid/app/PictureInPictureParams\$Builder;"
+            val mutable = MutableMethod(entry)
+            val stock = mutable.implementation!!.instructions.toList()
+            val write = stock.indices.single { i ->
+                stock[i].opcode == Opcode.IPUT_OBJECT && stock[i].getReference<FieldReference>()?.type == builder
+            }
+            assertTrue("auto-entry already supplies the hint",
+                stock.take(write).any { it.getReference<MethodReference>()?.name == "setSourceRectHint" })
+            mutable.hintLiveTransition()
+            val patched = mutable.implementation!!.instructions.toList()
+            assertEquals(entry.implementation!!.registerCount, mutable.implementation!!.registerCount)
+            assertEquals(stock.map { kind(it.opcode) },
+                patched.filterIndexed { i, _ -> i != write + 1 }.map { kind(it.opcode) })
+            val hand = patched[write + 1]
+            assertEquals(Opcode.INVOKE_STATIC, hand.opcode)
+            val target = hand.getReference<MethodReference>()!!
+            assertEquals(EXTENSION, target.definingClass)
+            assertEquals("hintLiveTransition", target.name)
+            assertEquals("V", target.returnType)
+            assertEquals(listOf(builder, "Landroid/view/View;", "Landroid/util/Rational;"),
+                target.parameterTypes.map(CharSequence::toString))
+            val call = hand as FiveRegisterInstruction
+            assertEquals(3, call.registerCount)
+            assertEquals("${apk.name}: fresh builder, video and nullable aspect ratio",
+                listOf(0, 9, 3), listOf(call.registerC, call.registerD, call.registerE))
+
+            val choice = stock.indexOfFirst {
+                it.getReference<MethodReference>()?.definingClass?.endsWith("/LivePipAutoEnterSetting;") == true
+            }
+            for (register in listOf(9, 3)) {
+                val changed = MutableMethod(entry)
+                changed.addInstruction(choice, "const/4 v$register, 0x1")
+                assertThrows(PatchException::class.java) { changed.hintLiveTransition() }
+            }
+
+            // One SDK path still passes the measured ratio. The other clears it out of line
+            // after the hint and rejoins at the same builder read.
+            val read = stock.indexOfLast { it.getReference<MethodReference>()?.name == "setAspectRatio" } - 1
+            val fork = MutableMethod(entry).apply {
+                addInstructionsWithLabels(stock.size, "const/4 v3, 0x0\ngoto/16 :read", ExternalLabel("read", getInstruction(read)))
+                addInstructionsWithLabels(read, "if-lt v6, v4, :clear", ExternalLabel("clear", getInstruction(stock.size)))
+            }
+            assertThrows(PatchException::class.java) { fork.hintLiveTransition() }
+            // A null ratio can skip the setter and re-enter with a replacement ratio.
+            val reentry = MutableMethod(entry).apply {
+                addInstructionsWithLabels(read + 2, """
+                    if-nez v3, :keep
+                    new-instance v3, Landroid/util/Rational;
+                    invoke-direct { v3, v4, v6 }, Landroid/util/Rational;-><init>(II)V
+                    goto/16 :read
+                    :keep
+                    nop
+                """.trimIndent(), ExternalLabel("read", getInstruction(read)))
+            }
+            assertThrows(PatchException::class.java) { reentry.hintLiveTransition() }
         }
     }
 

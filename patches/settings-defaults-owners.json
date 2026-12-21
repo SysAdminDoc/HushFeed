@@ -2,6 +2,7 @@
   "patches": {
     "Accent color": [
       "ACCENT_PICK",
+      "ACCENT_GRADIENT_END",
       "LYNX_TEXT_PICK",
       "LIKE_PICK",
       "SAVE_PICK"

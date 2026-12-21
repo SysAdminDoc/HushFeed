@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Button gradient lets you pick a second color for TikTok's primary buttons. Leave it off to keep a solid color.
 * In Colors and language, you can make settings rows more compact or switch the category icons to Material.
 * Top, Back and End stay visible while TalkBack or the keyboard is on a grid button.
 * Restoring a backup updates the saved sticker shown in Inbox. Opening Inbox or Share sheet no longer interrupts TalkBack with a settings error.

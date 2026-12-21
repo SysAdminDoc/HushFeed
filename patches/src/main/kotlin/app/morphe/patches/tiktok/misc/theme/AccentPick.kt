@@ -228,6 +228,7 @@ internal fun accentPickSwitchPatch(active: () -> Boolean) = bytecodePatch {
     execute {
         if (!active()) return@execute
         hookThemeSwitchesOnce()
+        ButtonVariantFingerprint.method.hookButtonGradient()
         SettingsStatusLoadFingerprint.method.addInstruction(
             0,
             "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableAccentPick()V",

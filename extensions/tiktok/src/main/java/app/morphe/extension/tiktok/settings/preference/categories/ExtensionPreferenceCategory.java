@@ -268,6 +268,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                             + "keeps the color picked while patching.",
                     Settings.SAVE_PICK, SAVE_LABELS, saveValues(), null));
         }
+        if (SettingsStatus.accentPickEnabled) {
+            String[] gradientLabels = COLOR_LABELS.clone();
+            gradientLabels[0] = "Off";
+            String[] gradientValues = colorValues();
+            gradientValues[0] = "";
+            addPreference(new ColorPickPreference(context, "Button gradient",
+                    "Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.",
+                    Settings.ACCENT_GRADIENT_END, gradientLabels, gradientValues, null));
+        }
         if (SettingsStatus.smallerTextSizesEnabled) {
             // #476: the stops are on TikTok's own page, so this row only says where they are.
             addPreference(new TogglePreference(

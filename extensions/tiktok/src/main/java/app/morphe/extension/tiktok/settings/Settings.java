@@ -169,6 +169,7 @@ public class Settings extends BaseSettings {
     // The accent picked in settings (#591): a color AccentPick names, a color code for Custom, or
     // "patched" for the one picked while patching. Read as TikTok starts.
     public static final StringSetting ACCENT_PICK = new StringSetting("accent_pick", "patched", true);
+    public static final StringSetting ACCENT_GRADIENT_END = new StringSetting("accent_gradient_end", "", true);
     // The color of the red text on Lynx pages (#591), picked the same way. Read as TikTok starts.
     public static final StringSetting LYNX_TEXT_PICK = new StringSetting("lynx_text_pick", "patched", true);
     // The liked heart's color and the saved bookmark's (#591), picked the same way; Save color also

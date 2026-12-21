@@ -5,6 +5,7 @@
     ],
     "Accent color": [
       "accent_pick",
+      "accent_gradient_end",
       "lynx_text_pick",
       "like_pick",
       "save_pick"
@@ -1190,6 +1191,12 @@
     ]
   },
   "settings": {
+    "accent_gradient_end": {
+      "field": "ACCENT_GRADIENT_END",
+      "key": "accent_gradient_end",
+      "type": "string",
+      "default": ""
+    },
     "accent_pick": {
       "field": "ACCENT_PICK",
       "key": "accent_pick",

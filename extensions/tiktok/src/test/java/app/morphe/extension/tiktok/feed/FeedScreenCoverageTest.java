@@ -268,6 +268,7 @@ public class FeedScreenCoverageTest {
         put("hide_pause_icon", YES, YES, NONE);
         // The Following tab's LIVE row is the main feed's; an opened video has none (#262).
         put("hide_following_live_row", YES, NONE, NONE);
+        put("hide_following_story_count", YES, NONE, NONE);
         // All and Create sit in the Following row (and the Inbox's, which is no video window).
         put("hide_following_all_button", YES, NONE, NONE);
         put("hide_story_create", YES, NONE, NONE);

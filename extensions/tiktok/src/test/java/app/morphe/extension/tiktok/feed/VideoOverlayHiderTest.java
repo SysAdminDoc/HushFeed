@@ -20,7 +20,10 @@ import android.widget.TextView;
 import app.morphe.extension.shared.BuildNames;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.shared.settings.PausedProcess;
+import app.morphe.extension.tiktok.blockauthor.FeedVisibility;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 
 import java.util.Arrays;
 
@@ -843,6 +846,86 @@ public class VideoOverlayHiderTest {
             VideoOverlayHider.resolveForTests("view_rootview", 0);
             VideoOverlayHider.resolveForTests("48.3.2:jyt", 0);
             VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            HookStatus.clear();
+        }
+    }
+
+    @Test
+    public void hideFollowingStoryCountLeavesTheLiveRowAvailable() {
+        boolean overlays = SettingsStatus.videoOverlaysEnabled;
+        SettingsStatus.videoOverlaysEnabled = true;
+        VideoOverlayHider.resolveForTests("48.3.2:jyt", 0x7f0a0eb1);
+        VideoOverlayHider.resolveForTests("48.3.2:ye9", 0x7f0a0eb2);
+        VideoOverlayHider.resolveForTests("48.3.2:luz", 0x7f0a0eb3);
+        FeedVisibility.resolveForTests(context.getPackageName(), "48.3.2:q7a", 0x7f0a0eb4);
+        try (var controller = Robolectric.buildActivity(Activity.class).setup().visible()) {
+            Activity activity = controller.get();
+            Utils.setContext(activity);
+            FrameLayout feed = new FrameLayout(activity);
+            View row = new FrameLayout(activity);
+            row.setId(0x7f0a0eb1);
+            feed.addView(row);
+            View pill = new FrameLayout(activity);
+            pill.setId(0x7f0a0eb2);
+            feed.addView(pill);
+            View liveButton = new View(activity);
+            liveButton.setId(0x7f0a0eb3);
+            feed.addView(liveButton);
+            View home = new View(activity);
+            home.setId(0x7f0a0eb4);
+            home.setSelected(true);
+            feed.addView(home);
+            activity.setContentView(feed);
+
+            assertEquals(Boolean.FALSE, Settings.HIDE_FOLLOWING_STORY_COUNT.defaultValue);
+            Settings.HIDE_FOLLOWING_STORY_COUNT.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("the count stayed on Following", View.GONE, pill.getVisibility());
+            assertEquals(View.VISIBLE, row.getVisibility());
+            assertEquals(View.VISIBLE, liveButton.getVisibility());
+            assertTrue(FeedOverlayControls.skylightShown(true));
+            assertFalse(FeedOverlayControls.skylightShown(false));
+
+            pill.setVisibility(View.VISIBLE);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("TikTok showed the count again", View.GONE, pill.getVisibility());
+            PausedProcess.set(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.VISIBLE, pill.getVisibility());
+            PausedProcess.set(false);
+            home.setSelected(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals("another tab lost its button", View.VISIBLE, pill.getVisibility());
+            home.setSelected(true);
+
+            Settings.HIDE_FOLLOWING_LIVE_ROW.save(true);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.GONE, row.getVisibility());
+            assertEquals(View.GONE, pill.getVisibility());
+            Settings.HIDE_FOLLOWING_LIVE_ROW.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.VISIBLE, row.getVisibility());
+            assertEquals(View.GONE, pill.getVisibility());
+
+            feed.removeView(pill);
+            View replacement = new FrameLayout(activity);
+            replacement.setId(pill.getId());
+            replacement.setVisibility(View.INVISIBLE);
+            feed.addView(replacement);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.GONE, replacement.getVisibility());
+            Settings.HIDE_FOLLOWING_STORY_COUNT.save(false);
+            VideoOverlayHider.applyTo(activity);
+            assertEquals(View.INVISIBLE, replacement.getVisibility());
+        } finally {
+            PausedProcess.set(false);
+            SettingsStatus.videoOverlaysEnabled = overlays;
+            Settings.HIDE_FOLLOWING_LIVE_ROW.resetToDefault();
+            Settings.HIDE_FOLLOWING_STORY_COUNT.resetToDefault();
+            VideoOverlayHider.resolveForTests("48.3.2:jyt", 0);
+            VideoOverlayHider.resolveForTests("48.3.2:ye9", 0);
+            VideoOverlayHider.resolveForTests("48.3.2:luz", 0);
+            FeedVisibility.resolveForTests(context.getPackageName(), "48.3.2:q7a", 0);
             HookStatus.clear();
         }
     }

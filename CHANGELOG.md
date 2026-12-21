@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can hide the story count on Following and keep the circles.
 * Glass settings now say which panels they change.
 * With Stop video looping on, tap once to replay a finished video.
 * Hide follower notifications now works with custom notification sounds too.

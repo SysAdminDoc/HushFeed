@@ -159,13 +159,13 @@ public final class VideoOverlayHider {
     private static final String[] LOADING_LINE_IDS = {"48.3.2:ow1"};
     /**
      * The story-count button is a sibling of the main feed, outside its tab strip and cells. It's
-     * the folded LIVE row's pill, so the LIVE row switch takes it too (#262).
+     * the folded LIVE row's pill, so it can go with the row (#262) or on its own (#449).
      */
     private static final String[] FOLLOWING_STORY_IDS = {"48.3.2:ye9"};
     /**
      * The Following tab's LIVE and stories row: the root of feed_skylight_container_layout, which
      * holds the row of circles (#262). Hidden only by its switch, whose hook already keeps the row
-     * folded; this takes away a row that was open before. The pill is wsy, beside it.
+     * folded; this takes away a row that was open before.
      */
     private static final String[] SKYLIGHT_IDS = {"48.3.2:jyt"};
     /**
@@ -824,11 +824,13 @@ public final class VideoOverlayHider {
             wideMusicNow = wideMusic;
             // The Following tab's LIVE row (#262) is the main feed's; an opened video has none.
             boolean skylight = Settings.HIDE_FOLLOWING_LIVE_ROW.get() && !detailPager && !HushfeedPause.isPaused();
+            boolean hideStoryCount = overlaysOn && !detailPager && Settings.HIDE_FOLLOWING_STORY_COUNT.get()
+                    && FeedVisibility.isOnFeedItself(activity);
             // Its Stories pill can be glass (#409); a pill that has the glass keeps the pass going
             // until TikTok's own background is back. An opened video over the feed keeps it as is.
             storiesGlassNow = StoriesPillGlass.wanted();
             if (caption || music || actionBar || surveys || tabStrip || carry || detailCommentBar || anchor
-                    || skylight || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
+                    || skylight || hideStoryCount || storiesGlassNow || Settings.GLASS_FEED_TABS.get() || StoriesPillGlass.holdsAny()
                     || clearControls || detailSearchBox
                     || statusBar || seeThroughStatusBar || SeeThroughStatusBar.anyFilled()
                     || seeThroughBar || lensBarNow || fillUnderBar || SeeThroughBottomBar.holdsBackground()
@@ -863,8 +865,9 @@ public final class VideoOverlayHider {
                 wanted[BOTTOM_TABS_TARGET] = tabStrip && (FeedVisibility.isOnFeed(activity)
                         || FeedVisibility.isFeedPageScrolledAway(activity));
                 wanted[BOTTOM_TABS_DIVIDER_TARGET] = wanted[BOTTOM_TABS_TARGET];
-                // The pill only opens the LIVE row, which its switch keeps folded (#262).
-                wanted[FOLLOWING_STORY_TARGET] = skylight || tabStrip && !FeedVisibility.isStoryVisible(activity);
+                // Hiding the count alone leaves the row free to open and fold as usual.
+                wanted[FOLLOWING_STORY_TARGET] = skylight
+                        || (tabStrip || hideStoryCount) && !FeedVisibility.isStoryVisible(activity);
                 wanted[DETAIL_COMMENT_BAR_TARGET] = detailCommentBar;
                 wanted[DETAIL_MESSAGE_BAR_TARGET] = detailCommentBar;
                 // Only ever read; see pairDetailCommentBar.

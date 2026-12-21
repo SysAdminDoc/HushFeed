@@ -7,6 +7,7 @@ package app.morphe.extension.tiktok.settings.preference.categories;
 import android.content.Context;
 import android.preference.PreferenceScreen;
 
+import app.morphe.extension.tiktok.feed.GlassSheets;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.ChoicePreference;
@@ -43,6 +44,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.hideTikTokStickerSetsEnabled
                 || SettingsStatus.commentSortControlsEnabled
                 || SettingsStatus.commentsFullHeightEnabled
+                || GlassSheets.canAdjustComments()
                 || SettingsStatus.lengthLimitsEnabled
                 || SettingsStatus.voiceCommentsEnabled
                 || SettingsStatus.commenterDetailsEnabled;
@@ -65,6 +67,7 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                 || SettingsStatus.feedTranslationsEnabled
                 || SettingsStatus.commentSortControlsEnabled
                 || SettingsStatus.commentsFullHeightEnabled
+                || GlassSheets.canAdjustComments()
                 || SettingsStatus.commentToolsEnabled
                 || SettingsStatus.copyCommentsWithoutUsernameEnabled
                 || SettingsStatus.commenterDetailsEnabled;
@@ -147,6 +150,14 @@ public class CommentsPreferenceCategory extends ConditionalPreferenceCategory {
                             + "Restart TikTok to see the change.",
                     Settings.COMMENT_SORT_CONTROLS
             ));
+        }
+        if (GlassSheets.canAdjustComments()) {
+            addPreference(new NumberInputPreference(
+                    context,
+                    "Comment sheet opacity",
+                    "Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.",
+                    Settings.COMMENT_SHEET_OPACITY, "%1$s%%"
+            ).withSlider());
         }
         if (SettingsStatus.commentsFullHeightEnabled) {
             addPreference(new TogglePreference(

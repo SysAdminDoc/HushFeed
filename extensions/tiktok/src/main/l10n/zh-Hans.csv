@@ -3906,3 +3906,5 @@ Material icons for categories,分类使用 Material 图标
 Use Material icons on the settings home page and in the category bar.,在设置主页和分类栏中使用 Material 图标.
 Button gradient,按钮渐变
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.,为 TikTok 的主要按钮选择第二种颜色。渐变从你的强调色开始.
+Comment sheet opacity,评论面板不透明度
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,调低此值即可在评论后方看到原尺寸的视频。设为 100 时，面板保持原来的外观.

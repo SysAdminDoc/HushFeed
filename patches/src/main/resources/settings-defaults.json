@@ -667,6 +667,7 @@
       "liquid_glass_bottom_bar",
       "glass_tab_lens",
       "glass_sheets",
+      "comment_sheet_opacity",
       "glass_video_blur",
       "glass_refraction",
       "glass_edge_light",
@@ -1976,6 +1977,14 @@
       "key": "comment_sheet_height",
       "type": "string",
       "default": "off"
+    },
+    "comment_sheet_opacity": {
+      "field": "COMMENT_SHEET_OPACITY",
+      "key": "comment_sheet_opacity",
+      "type": "integer",
+      "default": 100,
+      "minimum": 40,
+      "maximum": 100
     },
     "comment_sort_controls": {
       "field": "COMMENT_SORT_CONTROLS",

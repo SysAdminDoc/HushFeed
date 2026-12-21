@@ -4483,3 +4483,5 @@ Material icons for categories	Iconos de Material para las categorías
 Use Material icons on the settings home page and in the category bar.	Usa iconos de Material en la página principal de ajustes y en la barra de categorías.
 Button gradient	Degradado de botones
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Elige un segundo color para los botones principales de TikTok. El degradado empieza con tu color de acento.
+Comment sheet opacity	Opacidad del panel de comentarios
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Baja el valor para ver el video a tamaño completo detrás de los comentarios. Con 100 el panel conserva su aspecto habitual.

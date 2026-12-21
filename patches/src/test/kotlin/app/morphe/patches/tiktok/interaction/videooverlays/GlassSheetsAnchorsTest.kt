@@ -5,6 +5,7 @@
 package app.morphe.patches.tiktok.interaction.videooverlays
 
 import app.morphe.Fixtures
+import app.morphe.takes
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.util.getReference
@@ -20,6 +21,7 @@ import com.android.tools.smali.dexlib2.iface.instruction.Instruction
 import com.android.tools.smali.dexlib2.iface.instruction.OneRegisterInstruction
 import com.android.tools.smali.dexlib2.iface.instruction.RegisterRangeInstruction
 import com.android.tools.smali.dexlib2.iface.reference.MethodReference
+import com.android.tools.smali.dexlib2.iface.reference.StringReference
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -36,6 +38,48 @@ private const val DEFAULT_COMMENT_PAGE =
  * and the rest of each body as it was.
  */
 class GlassSheetsAnchorsTest {
+    @Test
+    fun onlyTheCommentHeightListenerChangesTheHeightReportedToThePlayer() {
+        Fixtures.forEachDeclared { apk ->
+            val dex = Fixtures.dexContainer(apk, Opcodes.getDefault())
+            val reports = mutableListOf<Method>()
+            val installed = mutableSetOf<String>()
+            for (entry in dex.dexEntryNames) {
+                for (owner in dex.getEntry(entry)!!.dexFile.classes) {
+                    for (method in owner.methods) {
+                        if (method.parameterTypes.size == 2 && method.parameterTypes.first().toString() == "F" &&
+                            CommentSheetShrinkFingerprint.takes(method, owner)
+                        ) reports += method
+                        if (owner.type != "Lcom/ss/android/ugc/aweme/feed/panel/BaseListFragmentPanel;") continue
+                        val body = method.implementation?.instructions ?: continue
+                        if (body.any { it.getReference<StringReference>()?.string ==
+                                "[setShowHeightChangeListenerForCommentDialog], scope not valid" }) {
+                            body.mapNotNull { it.getReference<MethodReference>() }
+                                .filter { it.name == "<init>" }.mapTo(installed) { it.definingClass }
+                        }
+                    }
+                }
+            }
+            val report = reports.single()
+            assertTrue(report.definingClass in installed)
+            val hooked = MutableMethod(report)
+            hooked.hookCommentSheetShrink()
+            val code = hooked.implementation!!.instructions
+            val shown = report.implementation!!.registerCount - 2
+            val call = code[0] as RegisterRangeInstruction
+            val target = code[0].getReference<MethodReference>()!!
+            assertEquals(GLASS_SHEETS_EXTENSION, target.definingClass)
+            assertEquals("commentShown", target.name)
+            assertEquals("F", target.returnType)
+            assertEquals(listOf("F"), target.parameterTypes.map { it.toString() })
+            assertEquals(shown, call.startRegister)
+            assertEquals(1, call.registerCount)
+            assertEquals(Opcode.MOVE_RESULT, code[1].opcode)
+            assertEquals(shown, (code[1] as OneRegisterInstruction).registerA)
+            assertEquals(report.implementation!!.instructions.map { it.opcode }, code.drop(2).map { it.opcode })
+        }
+    }
+
     @Test
     fun glassFollowsNativeInboxAndMessagePopupsAndBlockingWarnings() {
         val popup = sample(

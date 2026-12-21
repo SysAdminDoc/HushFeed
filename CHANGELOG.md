@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Use Comment sheet opacity in Comments to see the video behind the list. Set it back to 100% for the usual look.
 * Don't start the first video now leaves other apps' music playing until you tap to start the feed.
 * Button gradient lets you pick a second color for TikTok's primary buttons. Leave it off to keep a solid color.
 * In Colors and language, you can make settings rows more compact or switch the category icons to Material.

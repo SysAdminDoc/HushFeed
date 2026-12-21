@@ -4486,3 +4486,5 @@ Material icons for categories	Икони Material за категориите
 Use Material icons on the settings home page and in the category bar.	Използва икони Material на началната страница на настройките и в лентата с категории.
 Button gradient	Преливане на цветовете на бутоните
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Изберете втори цвят за основните бутони на TikTok. Преливането започва от вашия акцентен цвят.
+Comment sheet opacity	Непрозрачност на панела с коментари
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Намалете стойността, за да виждате видеото в пълен размер зад коментарите. При 100 панелът запазва обичайния си вид.

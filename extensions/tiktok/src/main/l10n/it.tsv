@@ -4483,3 +4483,5 @@ Material icons for categories	Icone Material per le categorie
 Use Material icons on the settings home page and in the category bar.	Usa le icone Material nella pagina iniziale delle impostazioni e nella barra delle categorie.
 Button gradient	Sfumatura dei pulsanti
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Scegli un secondo colore per i pulsanti principali di TikTok. La sfumatura parte dal colore di accento.
+Comment sheet opacity	Opacità del pannello dei commenti
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Riduci il valore per vedere il video a grandezza naturale dietro i commenti. A 100 il pannello mantiene il suo aspetto abituale.

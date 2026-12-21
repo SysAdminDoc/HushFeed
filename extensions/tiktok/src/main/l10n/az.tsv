@@ -4483,3 +4483,5 @@ Material icons for categories	Kateqoriyalar üçün Material ikonları
 Use Material icons on the settings home page and in the category bar.	Əsas ayarlar səhifəsində və kateqoriya zolağında Material ikonlarından istifadə edir.
 Button gradient	Düymə qradiyenti
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	TikTok-un əsas düymələri üçün ikinci rəng seçin. Keçid vurğu rəngindən başlayır.
+Comment sheet opacity	Şərh panelinin qeyri-şəffaflığı
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Videonu şərhlərin arxasında tam ölçüdə görmək üçün dəyəri azaldın. 100 olduqda panel adi görünüşünü saxlayır.

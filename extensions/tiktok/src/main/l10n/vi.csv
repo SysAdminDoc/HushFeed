@@ -3906,3 +3906,5 @@ Material icons for categories,Biểu tượng Material cho danh mục
 Use Material icons on the settings home page and in the category bar.,Dùng biểu tượng Material trên trang chính của cài đặt và thanh danh mục.
 Button gradient,Chuyển màu nút
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.,Chọn màu thứ hai cho các nút chính của TikTok. Dải màu bắt đầu từ màu nhấn của bạn.
+Comment sheet opacity,Độ mờ đục của bảng bình luận
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,"Giảm giá trị này để xem video ở kích thước đầy đủ phía sau bình luận. Ở mức 100, bảng vẫn hiển thị như bình thường."

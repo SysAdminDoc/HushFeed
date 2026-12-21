@@ -4486,3 +4486,5 @@ Material icons for categories	Material-Symbole für Kategorien
 Use Material icons on the settings home page and in the category bar.	Verwendet Material-Symbole auf der Startseite der Einstellungen und in der Kategorienleiste.
 Button gradient	Farbverlauf für Schaltflächen
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Wähle eine zweite Farbe für die Hauptschaltflächen von TikTok. Der Verlauf beginnt mit deiner Akzentfarbe.
+Comment sheet opacity	Deckkraft der Kommentare
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Verringere den Wert, um das Video hinter den Kommentaren in voller Größe zu sehen. Bei 100 sieht der Kommentarbereich aus wie gewohnt.

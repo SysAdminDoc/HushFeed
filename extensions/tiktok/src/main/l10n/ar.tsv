@@ -4770,3 +4770,5 @@ Material icons for categories	أيقونات Material للفئات
 Use Material icons on the settings home page and in the category bar.	استخدم أيقونات Material في صفحة الإعدادات الرئيسية وشريط الفئات.
 Button gradient	تدرج لون الأزرار
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	اختر لونًا ثانيًا لأزرار TikTok الرئيسية. يبدأ التدرج بلون التمييز.
+Comment sheet opacity	عتامة لوحة التعليقات
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	خفّض القيمة لرؤية الفيديو بحجمه الكامل خلف التعليقات. عند 100 تحتفظ اللوحة بمظهرها المعتاد.

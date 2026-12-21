@@ -646,6 +646,47 @@ public class SettingsPagesTest {
     public void compactReferencePagesRenderInLightTheme() throws Exception { captureReferencePages("light"); }
 
     @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
+    public void commentSheetOpacitySliderOnlyNeedsVideoOverlays() throws Exception {
+        var opacity = Settings.COMMENT_SHEET_OPACITY;
+        int before = opacity.savedValue();
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            SettingsStatus.videoOverlaysEnabled = false;
+            assertNull(attachSection(activity, "COMMENTS").findPreference(opacity.key));
+            SettingsStatus.videoOverlaysEnabled = true;
+            SettingsStatus.commentToolsEnabled = false;
+            opacity.save(70);
+            TikTokPreferenceFragment page = attachSection(activity, "COMMENTS");
+            var row = (android.preference.EditTextPreference) page.findPreference(opacity.key);
+            assertNotNull(row);
+            assertTrue(row.isEnabled());
+            ListView list = page.getView().findViewById(android.R.id.list);
+            int position = positionOf(list, opacity.key);
+            assertTrue(position >= 0);
+            list.setSelection(position);
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertTrue(list.performItemClick(list.getChildAt(position - list.getFirstVisiblePosition()),
+                    position, list.getAdapter().getItemId(position)));
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            var dialog = (android.app.AlertDialog) row.getDialog();
+            View decor = dialog.getWindow().getDecorView();
+            var slider = (SeekBar) viewWithContentDescription(decor, row.getTitle().toString());
+            assertNotNull(slider);
+            assertEquals(60, slider.getMax());
+            assertEquals(30, slider.getProgress());
+            UiCapture.save(decor, "comment-sheet-opacity.png", 390, 844);
+            row.getEditText().setText("85");
+            assertEquals(45, slider.getProgress());
+            dialog.getButton(android.app.AlertDialog.BUTTON_POSITIVE).performClick();
+            Shadows.shadowOf(Looper.getMainLooper()).idle();
+            assertEquals(85, opacity.savedValue().intValue());
+        } finally {
+            opacity.save(before);
+        }
+    }
+
+    @Test @Config(sdk = 29, qualifiers = "w390dp-h844dp-night-mdpi")
     public void sharePanelIsAvailableOnlyWithCommentTools() throws Exception {
         try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
             Activity activity = owner.get();

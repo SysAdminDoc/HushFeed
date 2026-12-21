@@ -645,6 +645,7 @@ Comment media filename,Comment media filename
 Comment panel side,Comment panel side
 Comment panel width,Comment panel width
 Comment sheet height,Comment sheet height
+Comment sheet opacity,Comment sheet opacity
 Comment sort and dislike styles,Comment sort and dislike styles
 Comment translation languages,Comment translation languages
 "Comment with live photos, the camera or audio","Comment with live photos, the camera or audio"
@@ -1821,6 +1822,7 @@ Look up a commenter's country,Look up a commenter's country
 Looking for apps,Looking for apps
 Looking up the song,Looking up the song
 Loop a story,Loop a story
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.
 "Lower, near the bottom","Lower, near the bottom"
 Lowest,Lowest
 Lynx text color,Lynx text color

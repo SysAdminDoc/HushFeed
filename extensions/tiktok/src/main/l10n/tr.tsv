@@ -4483,3 +4483,5 @@ Material icons for categories	Kategoriler için Material simgeleri
 Use Material icons on the settings home page and in the category bar.	Ayarlar ana sayfasında ve kategori çubuğunda Material simgelerini kullanır.
 Button gradient	Düğme renk geçişi
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	TikTok'un ana düğmeleri için ikinci bir renk seçin. Geçiş vurgu renginizle başlar.
+Comment sheet opacity	Yorum panelinin opaklığı
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Videoyu yorumların arkasında tam boyutta görmek için bu değeri düşürün. Değer 100 olduğunda panel her zamanki gibi görünür.

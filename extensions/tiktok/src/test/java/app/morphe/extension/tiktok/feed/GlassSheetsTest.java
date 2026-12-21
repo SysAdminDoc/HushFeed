@@ -33,6 +33,7 @@ import android.widget.PopupWindow;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.settings.Settings;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.After;
@@ -63,6 +64,7 @@ public class GlassSheetsTest {
 
     private HookStatus.Snapshot hooks;
     private FakeBackdrop backdrop;
+    private boolean oldOverlays;
 
     /** Stands in for the phone's blurs and writes down each one asked for. */
     private static final class FakeBackdrop implements GlassSheets.Backdrop {
@@ -91,6 +93,7 @@ public class GlassSheetsTest {
     }
 
     @Before public void setUp() {
+        oldOverlays = SettingsStatus.videoOverlaysEnabled;
         hooks = HookStatus.snapshotAndClear();
         GlassSheets.resetForTests();
         backdrop = new FakeBackdrop();
@@ -98,6 +101,8 @@ public class GlassSheetsTest {
     }
 
     @After public void tearDown() {
+        SettingsStatus.videoOverlaysEnabled = oldOverlays;
+        Settings.COMMENT_SHEET_OPACITY.resetToDefault();
         Settings.GLASS_SHEETS.save(false);
         Settings.GLASS_OPACITY.save("standard");
         Settings.GLASS_CORNERS.save("round");
@@ -191,6 +196,153 @@ public class GlassSheetsTest {
         middle = bitmap.getPixel(50, 50);
         assertTrue(Integer.toHexString(middle), Color.red(middle) > 0 && Color.red(middle) < 60);
         assertEquals(Color.BLACK, glass.getColor());
+    }
+
+    @Test public void commentOpacityKeepsTheVideoBehindOnlyTheSheetAndRestoresOnPauseOrReset() {
+        SettingsStatus.videoOverlaysEnabled = true;
+        assertEquals(100, Settings.COMMENT_SHEET_OPACITY.defaultValue.intValue());
+        assertFalse(Settings.COMMENT_SHEET_OPACITY.rebootApp);
+        assertEquals(200f, GlassSheets.commentShown(200f), 0f);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        Drawable nativeFill = sheet.getBackground();
+        View list = sheet.getChildAt(0);
+        Settings.COMMENT_SHEET_OPACITY.save(40);
+        settle(root);
+        assertEquals(0f, GlassSheets.commentShown(200f), 0f);
+        assertEquals(-1f, GlassSheets.commentShown(-1f), 0f);
+        assertEquals(0, list.getBackground().getAlpha());
+        assertEquals(1f, list.getAlpha(), 0f);
+        assertEquals(102, Color.green(drawnOverRed(root, list)), 1);
+        Settings.COMMENT_SHEET_OPACITY.save(70);
+        settle(root);
+        assertEquals(179, Color.green(drawnOverRed(root, list)), 1);
+        app.morphe.extension.shared.settings.PausedProcess.set(true);
+        try {
+            settle(root);
+            assertSame(nativeFill, sheet.getBackground());
+            assertEquals(255, list.getBackground().getAlpha());
+            assertEquals(200f, GlassSheets.commentShown(200f), 0f);
+        } finally {
+            app.morphe.extension.shared.settings.PausedProcess.set(false);
+        }
+        settle(root);
+        assertEquals(179, Color.green(drawnOverRed(root, list)), 1);
+        Settings.COMMENT_SHEET_OPACITY.save(100);
+        settle(root);
+        assertSame(nativeFill, sheet.getBackground());
+        assertEquals(255, list.getBackground().getAlpha());
+        assertEquals(200f, GlassSheets.commentShown(200f), 0f);
+    }
+
+    @Test public void aCommentOverrideKeepsTheGlassBlurAndLeavesOtherSheetsAlone() {
+        SettingsStatus.videoOverlaysEnabled = false;
+        Settings.COMMENT_SHEET_OPACITY.save(55);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        assertEquals(255, sheet.getBackground().getAlpha());
+        assertEquals(220f, GlassSheets.commentShown(220f), 0f);
+        SettingsStatus.videoOverlaysEnabled = true;
+        Settings.GLASS_SHEETS.save(true);
+        settle(root);
+        GlassSheets.Face face = ((GlassSheets.GlassColor) sheet.getBackground()).face;
+        assertNotNull(face.blur);
+        assertEquals(140, Color.alpha(face.tint(true)), 1);
+        assertEquals(140, Color.alpha(face.tint(false)), 1);
+        GlassSheets.Face other = new GlassSheets.Face(1f, Color.BLACK, 0f);
+        assertEquals(199, Color.alpha(other.tint(true)), 1);
+        Settings.COMMENT_SHEET_OPACITY.save(100);
+        settle(root);
+        assertSame(face, ((GlassSheets.GlassColor) sheet.getBackground()).face);
+        assertEquals(199, Color.alpha(face.tint(true)), 1);
+    }
+
+    @Test public void nativeFadesAndRecolorsSurviveAnOpacityChange() {
+        SettingsStatus.videoOverlaysEnabled = true;
+        Settings.COMMENT_SHEET_OPACITY.save(55);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        Drawable fill = sheet.getBackground();
+        fill.setAlpha(0);
+        settle(root);
+        assertEquals(0, sheet.getBackground().getAlpha());
+        assertEquals(255, sheet.getChildAt(0).getBackground().getAlpha());
+        ((ColorDrawable) fill).setColor(Color.BLACK);
+        settle(root);
+        assertEquals(140, sheet.getBackground().getAlpha(), 1);
+        assertEquals(255, sheet.getChildAt(0).getBackground().getAlpha());
+        Settings.COMMENT_SHEET_OPACITY.save(100);
+        settle(root);
+        assertEquals(Color.BLACK, ((ColorDrawable) sheet.getBackground()).getColor());
+    }
+
+    @Test public void aMissingResizeHookLeavesTheWholeSheetAlone() {
+        SettingsStatus.videoOverlaysEnabled = true;
+        Settings.COMMENT_SHEET_OPACITY.save(55);
+        GlassSheets.commentSheetHooked();
+        GlassSheets.checkHooks();
+        assertEquals(220f, GlassSheets.commentShown(220f), 0f);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        LinearLayout sheet = dressedCommentSheet(activity, new FrameLayout(activity));
+        assertEquals(255, sheet.getBackground().getAlpha());
+    }
+
+    @Test public void inPlaceGradientRepaintDoesNotKeepTheSliderAlphaAfterReset() {
+        SettingsStatus.videoOverlaysEnabled = true;
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        for (boolean layout : new boolean[]{true, false}) {
+            GradientDrawable nativeFill = new GradientDrawable();
+            nativeFill.setColor(Color.WHITE);
+            sheet.setBackground(nativeFill);
+            Settings.COMMENT_SHEET_OPACITY.save(55);
+            settle(root);
+            GradientDrawable current = (GradientDrawable) sheet.getBackground();
+            assertEquals(140, current.getAlpha(), 1);
+            current.setColor(Color.BLACK);
+            if (layout) settle(root);
+            Settings.COMMENT_SHEET_OPACITY.save(100);
+            settle(root);
+            assertEquals(255, sheet.getBackground().getAlpha());
+            assertEquals(Color.BLACK, ((GradientDrawable) sheet.getBackground()).getColor().getDefaultColor());
+        }
+    }
+
+    @Test public void lateFillsAndReusedCommentSheetsKeepTheirOwnColorAndScrim() {
+        SettingsStatus.videoOverlaysEnabled = true;
+        Settings.COMMENT_SHEET_OPACITY.save(55);
+        Activity activity = Robolectric.buildActivity(Activity.class).setup().get();
+        FrameLayout root = new FrameLayout(activity);
+        root.setBackgroundColor(0x44000000);
+        LinearLayout sheet = dressedCommentSheet(activity, root);
+        GradientDrawable dark = new GradientDrawable();
+        dark.setColor(Color.BLACK);
+        dark.setCornerRadius(18f);
+        sheet.setBackground(dark);
+        View bar = block(activity, "footer", ViewGroup.LayoutParams.MATCH_PARENT, 50, Color.BLACK);
+        sheet.addView(bar);
+        settle(root);
+        assertEquals(140, sheet.getBackground().getAlpha(), 1);
+        assertEquals(0, bar.getBackground().getAlpha());
+        assertEquals(255, sheet.getChildAt(0).getBackground().getAlpha());
+        assertEquals(0x44, root.getBackground().getAlpha());
+        GlassSheets.Sheet tracked = GlassSheets.sheetAt(root);
+        assertTrue(tracked.listening);
+        activity.setContentView(new FrameLayout(activity));
+        idle();
+        assertFalse(tracked.listening);
+        assertSame(dark, sheet.getBackground());
+        assertEquals(255, dark.getAlpha());
+        assertEquals(255, bar.getBackground().getAlpha());
+        activity.setContentView(root);
+        settle(root);
+        assertSame(tracked, GlassSheets.sheetAt(root));
+        assertTrue(tracked.listening);
+        assertEquals(0, bar.getBackground().getAlpha());
     }
 
     @Test public void theCommentSheetBecomesGlassAndComesBackWithTheSwitchOff() {

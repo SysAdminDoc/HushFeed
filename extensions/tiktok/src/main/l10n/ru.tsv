@@ -4696,3 +4696,5 @@ Material icons for categories	Значки Material для категорий
 Use Material icons on the settings home page and in the category bar.	Использует значки Material на главной странице настроек и в строке категорий.
 Button gradient	Градиент кнопок
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.	Выберите второй цвет основных кнопок TikTok. Градиент начинается с вашего акцентного цвета.
+Comment sheet opacity	Непрозрачность панели комментариев
+Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.	Уменьшите значение, чтобы видеть видео в полном размере за комментариями. При значении 100 панель выглядит как обычно.

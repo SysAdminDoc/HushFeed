@@ -1859,6 +1859,10 @@ public class Settings extends BaseSettings {
      * with what's behind blurred on Android 12 and up (GlassSheets). Read as each sheet lays out.
      */
     public static final BooleanSetting GLASS_SHEETS = new BooleanSetting("glass_sheets", FALSE);
+
+    /** At 100 the comment sheet keeps TikTok's background or the glass chosen for all sheets. */
+    public static final IntegerSetting COMMENT_SHEET_OPACITY =
+            new IntegerSetting("comment_sheet_opacity", 100).withRange(40, 100);
     /**
      * With Liquid glass look on Android 12 and newer, blurs the strip of video behind the glass
      * pill instead of drawing a frost over it (#231). The strip is read back from the player's

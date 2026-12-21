@@ -9,6 +9,7 @@ import app.morphe.patcher.patch.PatchException
 import app.morphe.patcher.util.proxy.mutableTypes.MutableClass
 import app.morphe.patcher.util.proxy.mutableTypes.MutableMethod
 import app.morphe.patches.tiktok.misc.navigation.branchTargets
+import app.morphe.patches.tiktok.misc.commenttools.VIDEO_SHRINK_ABILITY
 import app.morphe.patches.tiktok.misc.inbox.IN_APP_ALERT_LAYOUT
 import app.morphe.util.addInstructions
 import app.morphe.util.addInstructionsAtControlFlowLabel
@@ -70,6 +71,33 @@ internal fun MutableMethod.hookTuxSheetStart(patch: String) {
         "invoke-static/range { v$dialog .. v$dialog }, $GLASS_SHEETS_EXTENSION->tuxSheetShown($DIALOG)V",
     )
 }
+
+/** The comment listener from BaseListFragmentPanel, before other panels share the shrink ability. */
+internal object CommentSheetShrinkFingerprint : Fingerprint(
+    isStatic = false,
+    returnType = "V",
+    parameters = listOf("F", "F"),
+    strings = listOf("shrink ability is null as it has been recycled."),
+    custom = { method, _ ->
+        val shown = (method.implementation?.registerCount ?: 0) - 2
+        method.implementation?.instructions?.any { instruction ->
+            val call = instruction as? FiveRegisterInstruction
+            val target = instruction.getReference<MethodReference>()
+            instruction.opcode == Opcode.INVOKE_INTERFACE && call != null && call.registerCount == 4 &&
+                call.registerD == shown && call.registerE == shown + 1 &&
+                target?.definingClass == VIDEO_SHRINK_ABILITY && target.returnType == "V" &&
+                target.parameterTypes.take(2).map { it.toString() } == listOf("F", "F")
+        } == true
+    },
+)
+
+internal fun MutableMethod.hookCommentSheetShrink() = addInstructions(
+    0,
+    """
+        invoke-static/range {p1 .. p1}, $GLASS_SHEETS_EXTENSION->commentShown(F)F
+        move-result p1
+    """,
+)
 
 /** The comment sheet's view, before TikTok's own onViewCreated touches it. */
 internal fun MutableMethod.hookCommentSheetCreated() = addInstruction(

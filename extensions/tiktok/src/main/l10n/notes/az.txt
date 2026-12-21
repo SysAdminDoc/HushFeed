@@ -34,6 +34,9 @@
 * TikTok stiker dəstlərini gizlət, öz dəstlərini saxla.
 * Foto və videoları hər müəllif üçün ayrıca qovluqlarda saxla.
 * Saxlanmış foto və videolara ilkin paylaşım tarixini ver.
+* TikTok açılışda təmizləməni keçsə də, baxılmış oflayn videoların silinməsi işləyir.
+* Oflayn videoları seçərkən təyin etdiyiniz limit üçün endirmələrdəki yaddaş təxmini göstərilir.
+* TikTok ayırdetmə qabiliyyətini axının adından ayrı göstərsə də, oxutma keyfiyyəti üçün 1080p seçilə bilir.
 * İlk videoların sayı seçdiyiniz ön yükləmə sayından azdırsa, «Sizin üçün» daha bir səhifə yükləyə bilər.
 * Oxutma bölməsində canlı yayımı iki barmaqla böyütməyi aktiv edin. Şaquli yayımı böyüdəndə söhbət gizlənir, barmağınızı qaldıranda geri gəlir.
 * Videonu siyahının arxasında görmək üçün şərhlər panelinin qeyri-şəffaflığını azaldın. Adi görünüş üçün 100%-ə qaytarın.

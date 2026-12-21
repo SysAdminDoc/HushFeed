@@ -34,6 +34,9 @@
 * TikTok çıkartma paketlerini gizle, kendi paketlerini tut.
 * Fotoğraf ve videoları her içerik üreticisi için ayrı klasörlere kaydet.
 * Fotoğraf ve videoları ilk paylaşım tarihleriyle kaydet.
+* TikTok açılışta temizliği atlasa bile izlenen çevrimdışı videoları silme seçeneği çalışıyor.
+* Çevrimdışı videolar için belirlediğiniz sınırın alan tahmini artık İndirilenler ile aynı.
+* TikTok çözünürlüğü akış adından ayrı gösterse de oynatma kalitesi için 1080p seçilebiliyor.
 * İlk videolar seçtiğiniz ön yükleme sayısından azsa Sizin İçin bir sayfa daha yükleyebilir.
 * Oynatma bölümünde LIVE yayınlarında iki parmakla yakınlaştırmayı açın. Dikey yayını yakınlaştırırken sohbet gizlenir. Bir parmağınızı kaldırınca geri gelir.
 * Listenin arkasındaki videoyu görmek için Yorumlar bölümünde panelin opaklığını azaltın. Eski görünüm için %100'e döndürün.

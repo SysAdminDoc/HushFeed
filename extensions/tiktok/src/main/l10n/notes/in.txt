@@ -34,6 +34,9 @@
 * Sembunyikan paket stiker TikTok dan pertahankan buatanmu.
 * Simpan foto dan video di folder terpisah untuk tiap kreator.
 * Simpan foto dan video dengan tanggal posting aslinya.
+* Video offline yang sudah ditonton tetap bisa dihapus meski TikTok melewatkan pembersihan saat dibuka.
+* Perkiraan ruang untuk batas video offline pilihanmu kini sama dengan yang tertera di Unduhan.
+* Pemutaran bisa memilih 1080p meski TikTok mencantumkan resolusi terpisah dari nama aliran video.
 * Untuk Anda bisa memuat halaman lain jika jumlah video pertama kurang dari jumlah pramuat yang dipilih.
 * Aktifkan zoom dua jari untuk LIVE di Pemutaran. Obrolan disembunyikan saat memperbesar siaran vertikal. Angkat satu jari untuk menampilkannya lagi.
 * Turunkan opasitas panel di Komentar untuk melihat video di balik daftar. Kembalikan ke 100% untuk tampilan biasa.

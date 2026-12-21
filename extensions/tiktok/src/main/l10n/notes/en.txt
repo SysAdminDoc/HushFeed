@@ -34,6 +34,9 @@
 * Hide TikTok sticker sets and keep your own.
 * Save photos and videos in separate folders per creator.
 * Give saved photos and videos their original posting dates.
+* Delete watched offline videos works even when TikTok skips cleanup at startup.
+* The Offline videos picker uses the same storage estimate as Downloads for your custom limit.
+* Video playback quality can pick 1080p when TikTok lists the resolution separately from the stream name.
 * For You can load another page when the first batch falls short of your preload count.
 * Turn on Pinch to zoom in LIVEs under Playback to hide chat while you zoom in on a portrait stream. Lift a finger to bring chat back.
 * Use Comment sheet opacity in Comments to see the video behind the list. Set it back to 100% for the usual look.

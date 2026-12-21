@@ -34,6 +34,9 @@
 * Blende TikToks Stickerpakete aus und behalte deine eigenen.
 * Speichere Fotos und Videos in eigenen Ordnern pro Creator.
 * Übernimm das ursprüngliche Veröffentlichungsdatum für gespeicherte Fotos und Videos.
+* Das Löschen angesehener Offline-Videos funktioniert auch, wenn TikTok beim Start nicht aufräumt.
+* Bei einem eigenen Limit siehst du in der Offline-Auswahl denselben geschätzten Speicherbedarf wie unter Downloads.
+* Die Wiedergabe kann 1080p wählen, auch wenn TikTok die Auflösung getrennt vom Namen des Streams angibt.
 * „Für dich“ kann eine weitere Seite laden, wenn die ersten Videos für die gewählte Anzahl zum Vorladen nicht ausreichen.
 * Aktiviere unter Wiedergabe den Zoom mit zwei Fingern für LIVEs. Beim Zoomen im Hochformat verschwindet der Chat. Hebe einen Finger, um ihn wieder einzublenden.
 * Unter Kommentare kannst du die Deckkraft verringern, damit das Video hinter der Liste sichtbar bleibt. Mit 100 % sieht alles wieder aus wie vorher.

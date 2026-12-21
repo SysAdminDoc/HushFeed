@@ -34,6 +34,9 @@
 * Oculta los paquetes de stickers de TikTok y conserva los tuyos.
 * Guarda fotos y vídeos en carpetas separadas por creador.
 * Guarda fotos y vídeos con su fecha de publicación original.
+* Se pueden borrar los vídeos sin conexión que ya viste aunque TikTok omita la limpieza al iniciarse.
+* El límite personalizado de vídeos sin conexión muestra el mismo espacio estimado que Descargas.
+* La calidad de reproducción puede elegir 1080p aunque TikTok indique la resolución por separado del nombre de la transmisión.
 * Para ti puede cargar otra página si los primeros vídeos no alcanzan la cantidad que elegiste para la precarga.
 * Activa el zoom con dos dedos para los LIVE en Reproducción. En las emisiones verticales se oculta el chat al ampliar el vídeo. Levanta un dedo para recuperarlo.
 * Baja la opacidad del panel en Comentarios para ver el vídeo detrás de la lista. Vuelve al 100 % para recuperar el aspecto habitual.

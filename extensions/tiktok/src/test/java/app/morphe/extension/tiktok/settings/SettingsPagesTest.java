@@ -18,6 +18,7 @@ import android.widget.TextView;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.UiCapture;
+import app.morphe.extension.tiktok.settings.preference.RegionCheckPreference;
 import app.morphe.extension.tiktok.settings.preference.TikTokPreferenceFragment;
 import app.morphe.extension.tiktok.settings.preference.SettingsMenuPreference;
 import app.morphe.extension.tiktok.settings.preference.SettingsSearchEntryPreference;
@@ -488,6 +489,49 @@ public class SettingsPagesTest {
             assertTrue("the status card left the home page", positionOf(list, "hushfeed_status") >= 0);
             View status = home.getView().findViewWithTag("hushfeed_compact_status");
             assertTrue("the bar still carries a status line", status == null || !status.isShown());
+        }
+    }
+
+    @Test public void everyCategoryShowsAllItsRowsInOrderUnderItsHeading() {
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment home = attachHome(activity);
+            ListView list = home.getView().findViewById(android.R.id.list);
+            int opened = 0;
+            for (var menu : menuRows(home)) {
+                String key = menu.getKey();
+                if (!key.startsWith("section_")) continue;
+                openMenu(activity, home, key);
+                int position = positionOf(list, key) + 1;
+                for (int i = 0; i < menu.getPreferenceCount(); i++) {
+                    Preference row = menu.getPreference(i);
+                    if (row instanceof RegionCheckPreference && !RegionCheckPreference.shows()) continue;
+                    assertSame(key + " row " + i, row, list.getItemAtPosition(position++));
+                }
+                assertEquals(key + " has extra rows", position, list.getCount());
+                collapseMenu(activity, home, key);
+                opened++;
+            }
+            assertEquals(15, opened);
+        }
+    }
+
+    @Test public void theFeedScreenKeepsFullScreenAndClearDisplayChoicesTogether() {
+        try (var owner = Robolectric.buildActivity(PageActivity.class).setup().visible()) {
+            Activity activity = owner.get();
+            Utils.setContext(activity);
+            TikTokPreferenceFragment page = attachSection(activity, "INTERFACE");
+            ListView list = page.getView().findViewById(android.R.id.list);
+            int button = positionOf(list, Settings.HIDE_FULLSCREEN_BUTTON.key);
+            assertTrue(button > 0);
+            assertEquals(button + 1, positionOf(list, Settings.FULL_SCREEN_IN_HOLD_MENU.key));
+            assertEquals(button + 2, positionOf(list, Settings.HIDE_FEED_REPORT_BUTTON.key));
+            int keep = positionOf(list, Settings.KEEP_CLEAR_DISPLAY_SEEK_BAR.key);
+            assertTrue(keep > 0);
+            assertEquals(keep + 1, positionOf(list, Settings.HIDE_VIDEO_PROGRESS_BAR.key));
+            assertEquals(keep + 2, positionOf(list, Settings.HIDE_STATUS_BAR_IN_CLEAR_DISPLAY.key));
+            assertEquals(keep + 3, positionOf(list, Settings.REMEMBER_CLEAR_DISPLAY_ON_SCROLL.key));
         }
     }
 

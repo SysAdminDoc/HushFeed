@@ -35,6 +35,7 @@ import java.util.function.IntConsumer;
 import app.morphe.extension.shared.Utils;
 import app.morphe.extension.tiktok.SettingsContextRule;
 import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.inbox.InboxFilter;
 import app.morphe.extension.tiktok.UiCapture;
 import app.morphe.extension.tiktok.profile.FollowLists;
 import app.morphe.extension.tiktok.privacy.AccountCleanupSources.Kind;
@@ -124,6 +125,7 @@ public class AccountCleanupTest {
         SignedInUser.idForTests = null;
         SignedInUser.secIdForTests = null;
         SettingsStatus.accountCleanupEnabled = false;
+        SettingsStatus.inboxFilterEnabled = false;
         SettingsStatus.ghostModeEnabled = false;
         Settings.ACCOUNT_CLEANUP_RANGE.resetToDefault();
         TimeZone.setDefault(zone);
@@ -1089,6 +1091,23 @@ public class AccountCleanupTest {
                 AccountCleanup.checkEndText(activity, FollowLists.End.CAPPED));
     }
 
+    @Test public void systemNoticesNeedTheInboxHookButLocalVisitControlsDoNot() {
+        boolean previous = SettingsStatus.inboxFilterEnabled;
+        try {
+            SettingsStatus.ghostModeEnabled = true;
+            SettingsStatus.accountCleanupEnabled = true;
+            SettingsStatus.inboxFilterEnabled = false;
+            SettingsMenuPreference privacy = privacyPage();
+            assertNotNull(privacy.findPreference("action_clear_profile_views"));
+            assertNotNull(privacy.findPreference("action_restore_profile_views"));
+            assertNull(privacy.findPreference("action_remove_activity_and_system_notifications"));
+            SettingsStatus.inboxFilterEnabled = true;
+            assertNotNull(privacyPage().findPreference("action_remove_activity_and_system_notifications"));
+        } finally {
+            SettingsStatus.inboxFilterEnabled = previous;
+        }
+    }
+
     @Test public void thePrivacyPageHasTheCleanupRowsOnlyWithThePatch() {
         SettingsStatus.ghostModeEnabled = true;
         assertEquals(List.of(), cleanupRows(privacyPage()));
@@ -1159,6 +1178,190 @@ public class AccountCleanupTest {
         assertEquals("every request but the first waited", account.requests.size() - 1, pauses.size());
     }
 
+    public static final class NoticeHolder {
+        public final View itemView;
+        NoticeHolder(Activity context) { itemView = new View(context); }
+    }
+
+    public static final class NoticePod {
+        public final NoticeCell entranceCell;
+        NoticePod(int id, int group) { entranceCell = new NoticeCell(id, group); }
+    }
+
+    public static final class NoticeCell {
+        public final int cellId;
+        public final int group;
+        NoticeCell(int id, int group) { this.cellId = id; this.group = group; }
+        public boolean isSystemNoticeBox() { return cellId == 3; }
+    }
+
+    private void bindNotice(int id, int group) {
+        InboxFilter.onRowBound(new NoticeHolder(activity), 0, new NoticePod(id, group));
+    }
+
+    private FakeTikTok.Account bothNoticeLists() {
+        SettingsStatus.accountCleanupEnabled = true;
+        SettingsStatus.inboxFilterEnabled = true;
+        FakeTikTok.Account account = new FakeTikTok.Account().withNotices(1, JUN_8);
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,\"notice_list\":["
+                + "{\"nid\":\"s0\",\"create_time\":" + JUN_7 + "},"
+                + "{\"nid\":\"n0\",\"create_time\":" + JUN_8 + "}],"
+                + "\"has_more\":true,\"min_time\":90,\"max_time\":180,\"cursor\":\"page2\","
+                + "\"common_last_read_time\":100}}");
+        account.systemPages.put("page2", "{\"status_code\":0,\"notice_list\":{\"group\":903,\"notice_list\":["
+                + "{\"nid\":\"s1\",\"create_time\":" + (JUN_5 * 1000L) + "}],\"has_more\":false}}");
+        AccountCleanup.servicesForTests = account;
+        bindNotice(3, 903);
+        bindNotice(9, 786);
+        return account;
+    }
+
+    @Test public void bothNoticeBoxesUseTheAccountGroupAndNativeSystemCursor() throws Exception {
+        FakeTikTok.Account account = bothNoticeLists();
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        assertTrue(account.requests.isEmpty());
+        countDown();
+        assertEquals("Done. 3 removed.", shownText());
+        assertEquals(List.of(), account.notices);
+        assertEquals(3, account.requests.stream().filter(r -> r.startsWith("doPost ")).count());
+        assertTrue(account.requests.contains("doPost /aweme/v1/notice/del/ {} query {notice_id=s0}"));
+        assertTrue(account.requests.contains("doPost /aweme/v1/notice/del/ {} query {notice_id=s1}"));
+        org.json.JSONObject first = account.systemGets.get(0);
+        assertEquals(903, first.getInt("group"));
+        assertEquals(20, first.getInt("count"));
+        assertEquals(0L, first.getLong("max_time"));
+        assertEquals(0L, first.getLong("min_time"));
+        org.json.JSONObject last = account.systemGets.get(account.systemGets.size() - 1);
+        assertEquals("page2", last.getString("cursor"));
+        assertEquals(180L, last.getLong("max_time"));
+        assertEquals(90L, last.getLong("min_time"));
+        assertEquals(100L, last.getLong("first_read_time_in_session"));
+        assertTrue("one pause between every pair of requests", pauses.size() >= account.requests.size() - 1);
+    }
+
+    @Test public void bothNoticeBoxesRespectTheRangeAndLeaveNewerActivityAlone() {
+        inNewYork();
+        FakeTikTok.Account account = bothNoticeLists();
+        Settings.ACCOUNT_CLEANUP_RANGE.save("older 2025-06-06");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(List.of("n0"), account.notices);
+        assertEquals(List.of("doPost /aweme/v1/notice/del/ {} query {notice_id=s1}"),
+                account.requests.stream().filter(r -> r.startsWith("doPost ")).toList());
+    }
+
+    @Test public void aDifferentAccountsSystemBoxNeverStartsTheCombinedAction() {
+        FakeTikTok.Account account = bothNoticeLists();
+        SignedInUser.idForTests = "7222";
+        bindNotice(1, 903);
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertTrue(account.requests.isEmpty());
+        assertFalse(AccountCleanup.running());
+    }
+
+    @Test public void aWrongSystemGroupNeverDeletesActivityInstead() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":999,"
+                + "\"notice_list\":[{\"nid\":\"other\"}]}}");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(List.of("n0"), account.notices);
+        assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+        assertFalse(shownText().startsWith("Done"));
+    }
+
+    @Test public void anUnreadableSystemRowStopsCleanupBeforeAnythingIsDeleted() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,"
+                + "\"notice_list\":[{\"nid\":\"s0\"},{}],\"has_more\":false}}");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+        assertFalse(shownText().startsWith("Done"));
+    }
+
+    @Test public void malformedNoticeIdsBlockBothListsBeforeRemoval() {
+        for (String id : List.of(" null ", "\u2003", "null", "s0 s1")) {
+            for (boolean system : new boolean[]{true, false}) {
+                FakeTikTok.Account account = bothNoticeLists();
+                if (system) {
+                    account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,"
+                            + "\"notice_list\":[{\"nid\":\"" + id + "\"}],\"has_more\":false}}");
+                } else {
+                    account.notices.add(id);
+                    account.noticeTimes.put(id, JUN_8);
+                }
+                AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+                countDown();
+                assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+                assertFalse(shownText().startsWith("Done"));
+            }
+        }
+    }
+
+    @Test public void bothNoticeBoxesTreatValidIdsAsOpaque() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.notices.add("abc.123");
+        account.noticeTimes.put("abc.123", JUN_7);
+        account.systemPages.put("", "{\"status_code\":0,\"notice_list\":{\"group\":903,"
+                + "\"notice_list\":[{\"nid\":\"a+b=\"},{\"nid\":9901}],\"has_more\":false}}");
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(List.of(), account.notices);
+        for (String id : List.of("n0", "abc.123", "a+b=", "9901")) {
+            assertTrue(account.requests.contains("doPost /aweme/v1/notice/del/ {} query {notice_id=" + id + "}"));
+        }
+    }
+
+    @Test public void checkingTheListsLeavesUnselectedNotificationsUnread() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.activityUnavailable = true;
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(0, account.systemGets.get(0).optInt("is_mark_read", -1));
+        assertFalse(account.requests.stream().anyMatch(r -> r.contains("\"is_mark_read\":1")));
+    }
+
+    @Test public void bothNoticeBoxesRequireAnActivityResponseBeforeAnyDelete() {
+        FakeTikTok.Account account = bothNoticeLists();
+        account.activityUnavailable = true;
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertFalse(account.requests.stream().anyMatch(r -> r.startsWith("doPost ")));
+        assertFalse(shownText().startsWith("Done"));
+        assertFalse("Nothing to remove".equals(shownText()));
+    }
+
+    @Test public void bothNoticeBoxesCanBeCancelledBeforeReadingEitherOne() {
+        FakeTikTok.Account account = bothNoticeLists();
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        assertEquals("Cancel", shownAction().getText().toString());
+        shownAction().performClick();
+        countDown();
+        assertTrue(account.requests.isEmpty());
+        assertFalse(AccountCleanup.running());
+    }
+
+    @Test public void bothNoticeBoxesCheckTheAccountBetweenTheirListRequests() {
+        FakeTikTok.Account account = bothNoticeLists();
+        duringPause = n -> SignedInUser.idForTests = "7223";
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS_AND_SYSTEM);
+        countDown();
+        assertEquals(1, account.systemGets.size());
+        assertEquals(1, account.requests.size());
+        assertEquals(List.of("n0"), account.notices);
+    }
+
+    @Test public void switchingDuringTheNotificationCountdownNeverAdoptsTheNextAccount() {
+        FakeTikTok.Account account = bothNoticeLists();
+        AccountCleanup.start(activity, Kind.NOTIFICATIONS);
+        SignedInUser.idForTests = "7224";
+        countDown();
+        assertTrue(account.requests.isEmpty());
+        assertFalse(AccountCleanup.running());
+    }
+
     @Test public void removeAllNotificationsDeletesEveryNotificationOnTheActivityPage() {
         // #622: the Activity page's "All activity" list, read a page at a time and deleted one by
         // one with TikTok's own delete, its id in the query.
@@ -1171,7 +1374,7 @@ public class AccountCleanupTest {
 
         assertEquals("Done. 23 removed.", shownText());
         assertEquals(List.of(), account.notices);
-        assertEquals("doGet /aweme/v1/notice/multi/ {group_list=[{\"count\":20,\"group\":602,\"is_mark_read\":1,"
+        assertEquals("doGet /aweme/v1/notice/multi/ {group_list=[{\"count\":20,\"group\":602,\"is_mark_read\":0,"
                 + "\"max_time\":0,\"min_time\":0}], scenario=0}", account.requests.get(0));
         assertEquals("doPost /aweme/v1/notice/del/ {} query {notice_id=n0}", account.requests.get(1));
         assertEquals(23, account.requests.stream().filter(request -> request.startsWith("doPost ")).count());

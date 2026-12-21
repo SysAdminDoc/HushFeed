@@ -3984,3 +3984,16 @@ Show captions at low volume,Hiện phụ đề khi âm lượng thấp
 "Show available captions at or below your chosen media volume, even in Clear display.","Hiện phụ đề có sẵn khi âm lượng nội dung nghe nhìn bằng hoặc thấp hơn mức đã chọn, kể cả khi bật Xóa hiển thị."
 Caption volume threshold,Ngưỡng âm lượng để hiện phụ đề
 Use 0 for mute only. This won't change your volume.,Chọn 0 để chỉ hiện khi tắt tiếng. Mức âm lượng sẽ không thay đổi.
+Remove Activity and system notifications,Xóa thông báo hoạt động và thông báo hệ thống
+Deleting Activity and system notifications in %1$d,Thông báo hoạt động và thông báo hệ thống sẽ bị xóa sau %1$d giây
+Open Inbox first to load System notifications,Mở Hộp thư trước để tải thông báo hệ thống
+A notification list is unavailable. Removed %1$d.,Không mở được danh sách. Đã xóa %1$d.
+Delete notifications from both lists in this account. This also removes them on your other devices.,Xóa thông báo ở cả hai danh sách của tài khoản này. Các thông báo đó cũng sẽ bị xóa trên các thiết bị khác của bạn.
+Hide my profile photo on this phone,Ẩn ảnh hồ sơ của tôi trên điện thoại này
+Show a placeholder for your picture here. Other people still see your photo.,Hiện biểu tượng mặc định thay cho ảnh của bạn ở đây. Người khác vẫn thấy ảnh của bạn.
+Clear profile views on this phone,Xóa lịch sử xem hồ sơ trên điện thoại này
+Hide past visits for this account. New visits still appear.,Ẩn các lượt xem hồ sơ trước đây của tài khoản này. Các lượt xem mới vẫn hiển thị.
+Restore profile views,Khôi phục lịch sử xem hồ sơ
+Show past visits that TikTok still has for this account.,Hiện các lượt xem trước đây mà TikTok vẫn lưu cho tài khoản này.
+Reopen Profile views to see the change,Mở lại mục Lượt xem hồ sơ để thấy thay đổi
+Sign in to change profile views,Đăng nhập để thay đổi lịch sử xem hồ sơ

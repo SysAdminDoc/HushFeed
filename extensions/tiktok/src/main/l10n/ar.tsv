@@ -4848,3 +4848,16 @@ Show captions at low volume	إظهار التسميات التوضيحية عن�
 Show available captions at or below your chosen media volume, even in Clear display.	اعرض التسميات التوضيحية المتاحة عندما يكون صوت الوسائط عند المستوى الذي اخترته أو أقل، حتى في وضع «عرض نظيف».
 Caption volume threshold	حدّ الصوت لإظهار التسميات التوضيحية
 Use 0 for mute only. This won't change your volume.	اختر 0 لإظهارها عند كتم الصوت فقط. لن يتغير مستوى الصوت.
+Remove Activity and system notifications	حذف إشعارات النشاط والنظام
+Deleting Activity and system notifications in %1$d	سيتم حذف إشعارات النشاط والنظام بعد %1$d
+Open Inbox first to load System notifications	افتح صندوق الوارد أولًا لتحميل إشعارات النظام
+A notification list is unavailable. Removed %1$d.	إحدى قوائم الإشعارات غير متاحة. تم حذف %1$d.
+Delete notifications from both lists in this account. This also removes them on your other devices.	احذف الإشعارات من كلتا القائمتين في هذا الحساب. سيؤدي ذلك أيضًا إلى حذفها من أجهزتك الأخرى.
+Hide my profile photo on this phone	إخفاء صورة ملفي الشخصي على هذا الهاتف
+Show a placeholder for your picture here. Other people still see your photo.	اعرض رمزًا افتراضيًا بدلًا من صورتك هنا. سيظل الآخرون يرون صورتك.
+Clear profile views on this phone	مسح مشاهدات الملف الشخصي على هذا الهاتف
+Hide past visits for this account. New visits still appear.	أخفِ الزيارات السابقة لهذا الحساب. ستظل الزيارات الجديدة تظهر.
+Restore profile views	استعادة مشاهدات الملف الشخصي
+Show past visits that TikTok still has for this account.	اعرض الزيارات السابقة التي لا يزال TikTok يحتفظ بها لهذا الحساب.
+Reopen Profile views to see the change	افتح مشاهدات الملف الشخصي من جديد لرؤية التغيير
+Sign in to change profile views	سجّل الدخول لتغيير مشاهدات الملف الشخصي

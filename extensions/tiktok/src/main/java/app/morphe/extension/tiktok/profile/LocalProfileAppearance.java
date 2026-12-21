@@ -196,7 +196,7 @@ public final class LocalProfileAppearance {
                 ? View.GONE : nativeVisibility;
     }
 
-    private static boolean ownProfile(String viewedUid, BooleanSetting setting) {
+    static boolean ownProfile(String viewedUid, BooleanSetting setting) {
         if (!SettingsStatus.followStatusEnabled || !setting.get()) return false;
         String own = SignedInUser.id();
         if (!validUid(own) || !own.equals(viewedUid)) return false;

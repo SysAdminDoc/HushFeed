@@ -4774,3 +4774,16 @@ Show captions at low volume	Показывать субтитры при низ�
 Show available captions at or below your chosen media volume, even in Clear display.	Показывает доступные субтитры, если громкость мультимедиа не выше выбранного уровня, даже в режиме «Чистый вид».
 Caption volume threshold	Порог громкости для субтитров
 Use 0 for mute only. This won't change your volume.	Выберите 0, чтобы показывать их только при выключенном звуке. Громкость не изменится.
+Remove Activity and system notifications	Удалить уведомления об активности и системные уведомления
+Deleting Activity and system notifications in %1$d	Удаление уведомлений об активности и системных уведомлений через %1$d
+Open Inbox first to load System notifications	Сначала откройте «Входящие», чтобы загрузить системные уведомления
+A notification list is unavailable. Removed %1$d.	Список недоступен. Удалено %1$d.
+Delete notifications from both lists in this account. This also removes them on your other devices.	Удалить уведомления из обоих списков этого аккаунта. Они также исчезнут с других ваших устройств.
+Hide my profile photo on this phone	Скрыть моё фото профиля на этом телефоне
+Show a placeholder for your picture here. Other people still see your photo.	Здесь вместо вашего фото будет стандартный значок. Другие по-прежнему будут видеть ваше фото.
+Clear profile views on this phone	Очистить историю просмотров профиля на этом телефоне
+Hide past visits for this account. New visits still appear.	Скрыть прошлые посещения профиля этого аккаунта. Новые посещения будут видны как обычно.
+Restore profile views	Восстановить историю просмотров профиля
+Show past visits that TikTok still has for this account.	Показать прошлые посещения, которые TikTok ещё хранит для этого аккаунта.
+Reopen Profile views to see the change	Откройте «Просмотры профиля» ещё раз, чтобы увидеть изменения
+Sign in to change profile views	Войдите в аккаунт, чтобы изменить историю просмотров профиля

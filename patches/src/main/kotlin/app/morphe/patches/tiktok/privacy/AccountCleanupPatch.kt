@@ -94,6 +94,7 @@ val accountCleanupPatch = bytecodePatch(
         fillRepostsTabBridge("ownRepostsTabScene", repostsTab.sceneSmali())
         fillRepostsTabBridge("repostsTabCarriers", callSmali(repostsTab.carriers))
         fillRepostsTabBridge("repostsTabExperiments", callSmali(repostsTab.experiments))
+        ViewerCellBindFingerprint.method.hookProfileViewHistory(classDefBy(PROFILE_VIEWER_INFO))
         if (hookQuickRemove(packageMetadata.versionName)) {
             SettingsStatusLoadFingerprint.method.addInstruction(0,
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableQuickRemove()V")

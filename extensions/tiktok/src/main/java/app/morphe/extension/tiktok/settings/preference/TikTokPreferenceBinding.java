@@ -121,6 +121,9 @@ abstract class TikTokPreferenceBinding extends AbstractPreferenceFragment {
                 || setting == Settings.COMMENT_SEARCH_FOLDED)) {
             CommentSearch.onSettingChanged();
         }
+        if (!applySettingToPreference && setting == Settings.HIDE_MY_PROFILE_PHOTO) {
+            app.morphe.extension.tiktok.profile.LocalOtherProfiles.refreshMyPhoto();
+        }
         if (!applySettingToPreference && (setting == Settings.KEEP_CAPTIONS_CLEAR_DISPLAY
                 || setting == Settings.AUTO_CAPTIONS_SILENT || setting == Settings.AUTO_CAPTIONS_LOW_VOLUME
                 || setting == Settings.AUTO_CAPTIONS_VOLUME_PERCENT

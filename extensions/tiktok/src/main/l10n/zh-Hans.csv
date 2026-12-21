@@ -3984,3 +3984,16 @@ Show captions at low volume,低音量时显示字幕
 "Show available captions at or below your chosen media volume, even in Clear display.",媒体音量等于或低于所选值时，有字幕就显示，清屏时也一样.
 Caption volume threshold,显示字幕的音量阈值
 Use 0 for mute only. This won't change your volume.,设为 0 时仅在静音时显示。此设置不会改变音量.
+Remove Activity and system notifications,删除互动通知和系统通知
+Deleting Activity and system notifications in %1$d,将在 %1$d 秒后删除互动通知和系统通知
+Open Inbox first to load System notifications,请先打开收件箱，加载系统通知
+A notification list is unavailable. Removed %1$d.,有一个通知列表暂时无法加载。已删除 %1$d 条通知.
+Delete notifications from both lists in this account. This also removes them on your other devices.,删除此账号两个列表中的通知。其他设备上的这些通知也会一并删除.
+Hide my profile photo on this phone,在这部手机上隐藏我的头像
+Show a placeholder for your picture here. Other people still see your photo.,在这里用默认图标代替你的头像。其他人仍能看到你的头像.
+Clear profile views on this phone,清除此手机上的主页访客记录
+Hide past visits for this account. New visits still appear.,隐藏此账号过去的访客记录。新记录仍会显示.
+Restore profile views,恢复主页访客记录
+Show past visits that TikTok still has for this account.,显示 TikTok 仍为此账号保留的访客记录.
+Reopen Profile views to see the change,重新打开主页访客记录即可查看更改
+Sign in to change profile views,请登录后再更改主页访客记录

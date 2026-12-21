@@ -462,6 +462,9 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     "Remove the create button from the full list.", Settings.HIDE_CREATE_COLLECTION));
         }
         if (SettingsStatus.followStatusEnabled) {
+            addPreference(new TogglePreference(context, "Hide my profile photo on this phone",
+                    "Show a placeholder for your picture here. Other people still see your photo.",
+                    Settings.HIDE_MY_PROFILE_PHOTO));
             addPreference(new TogglePreference(
                     context,
                     "Show follow status",

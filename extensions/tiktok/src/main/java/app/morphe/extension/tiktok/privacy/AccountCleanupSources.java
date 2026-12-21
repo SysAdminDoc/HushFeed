@@ -22,6 +22,7 @@ import java.util.Map;
 import app.morphe.extension.shared.Logger;
 import app.morphe.extension.tiktok.SignedInUser;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.inbox.NoticeKinds;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.End;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Failure;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Page;
@@ -65,6 +66,8 @@ public final class AccountCleanupSources {
     static final String POST_DELETE = "/aweme/v1/aweme/delete/";
     /** What the Activity page reads its notifications with (48.2.3 NotificationApi$Api.LJJL, #622). */
     static final String NOTICE_LIST = "/aweme/v1/notice/multi/";
+    /** System notifications have a separate box (48.3.2 NotificationApi$Api.LJJJJIZL). */
+    static final String SYSTEM_NOTICES = "/tiktok/notice/system_notice_box/v1/";
     /** What deleting one notification sends, its id in the query (48.2.3 NotificationApi$Api.LJJJJJ). */
     static final String NOTICE_DELETE = "/aweme/v1/notice/del/";
     /**
@@ -79,7 +82,31 @@ public final class AccountCleanupSources {
     static final String FEED_ACTION_API = "com.ss.android.ugc.aweme.feed.api.FeedActionApi";
 
     /** What a run empties. NOT_FOLLOWING_BACK unfollows the accounts a check found first. */
-    public enum Kind { REPOSTS, LIKES, FAVORITES, COMMENTS, NOT_FOLLOWING_BACK, NOTIFICATIONS }
+    public enum Kind { REPOSTS, LIKES, FAVORITES, COMMENTS, NOT_FOLLOWING_BACK, NOTIFICATIONS, NOTIFICATIONS_AND_SYSTEM }
+
+    /** One signed-in account's last native System notifications entrance. No notice contents. */
+    private static final class SystemBox {
+        final String owner;
+        final int group;
+
+        SystemBox(String owner, int group) {
+            this.owner = owner;
+            this.group = group;
+        }
+    }
+
+    private static volatile SystemBox systemBox;
+
+    public static void rememberSystemBox(int group) {
+        String uid = SignedInUser.id();
+        systemBox = uid != null && group > 0 && NoticeKinds.ofGroup(group) == NoticeKinds.Kind.OTHER
+                ? new SystemBox(uid, group) : null;
+    }
+
+    static int systemGroup(String uid) {
+        SystemBox box = systemBox;
+        return box != null && box.owner.equals(uid) ? box.group : 0;
+    }
 
     /** The services a run talks to, so a test can stand in for TikTok's. */
     interface Services {
@@ -281,6 +308,9 @@ public final class AccountCleanupSources {
                 break;
             case COMMENTS:
                 source = comments(services);
+                break;
+            case NOTIFICATIONS_AND_SYSTEM:
+                source = bothNoticeBoxes(services, systemGroup(uid));
                 break;
             case NOTIFICATIONS:
                 source = notifications(services);
@@ -543,34 +573,7 @@ public final class AccountCleanupSources {
         return new Source() {
             @Override
             public Page fetch(long maxTime) throws Failure {
-                Map<String, String> query = new LinkedHashMap<>();
-                query.put("group_list", noticeGroupList(ALL_ACTIVITY_GROUP, maxTime));
-                // What the Activity page sends with its list.
-                query.put("scenario", "0");
-                JSONObject body = answered(get(services.network(), NOTICE_LIST, query));
-                JSONObject group = noticeGroup(body, ALL_ACTIVITY_GROUP);
-                List<String> nids = new ArrayList<>();
-                Map<String, Long> times = new HashMap<>();
-                long oldest = 0L;
-                JSONArray list = group == null ? null : group.optJSONArray("notice_list");
-                if (list != null) {
-                    for (int index = 0; index < list.length(); index++) {
-                        JSONObject notice = list.optJSONObject(index);
-                        if (notice == null) continue;
-                        String nid = notice.optString("nid", "");
-                        if (nid.isEmpty()) continue;
-                        nids.add(nid);
-                        long time = noticeSeconds(notice.optLong("create_time", 0L));
-                        if (time <= 0) continue;
-                        times.put(nid, time);
-                        if (oldest == 0L || time < oldest) oldest = time;
-                    }
-                }
-                if (group == null) return new Page(nids, times, maxTime, false);
-                // The next page starts where this one's oldest left off, as the page's own Load more asks.
-                long next = group.optLong("min_time", 0L);
-                if (next <= 0) next = oldest;
-                return new Page(nids, times, next, flag(group.opt("has_more")));
+                return noticePage(activityNotices(services, maxTime));
             }
 
             @Override
@@ -580,17 +583,154 @@ public final class AccountCleanupSources {
         };
     }
 
+    private static JSONObject activityNotices(Services services, long maxTime) throws Failure {
+        Map<String, String> query = new LinkedHashMap<>();
+        query.put("group_list", noticeGroupList(ALL_ACTIVITY_GROUP, maxTime));
+        query.put("scenario", "0");
+        return noticeGroup(answered(get(services.network(), NOTICE_LIST, query)), ALL_ACTIVITY_GROUP);
+    }
+
+    private static Page noticePage(JSONObject group) {
+        List<String> nids = new ArrayList<>();
+        Map<String, Long> times = new HashMap<>();
+        long oldest = 0L;
+        JSONArray list = group == null ? null : group.optJSONArray("notice_list");
+        if (list != null) {
+            for (int index = 0; index < list.length(); index++) {
+                JSONObject notice = list.optJSONObject(index);
+                if (notice == null) continue;
+                String nid = notice.optString("nid", "");
+                if (nid.isEmpty()) continue;
+                nids.add(nid);
+                long time = noticeSeconds(notice.optLong("create_time", 0L));
+                if (time <= 0) continue;
+                times.put(nid, time);
+                if (oldest == 0L || time < oldest) oldest = time;
+            }
+        }
+        if (group == null) return new Page(nids, times, 0, false);
+        // The next page starts where this one's oldest left off, as the page's own Load more asks.
+        long next = group.optLong("min_time", 0L);
+        if (next <= 0) next = oldest;
+        return new Page(nids, times, next, flag(group.opt("has_more")));
+    }
+
+    /**
+     * #622. TikTok gives System notifications their own list. Read both first pages before
+     * deleting anything. Each fetch makes at most one request, so the runner can stop, pace
+     * and recheck the account between them. The two lists share the same notice ids.
+     */
+    private static Source bothNoticeBoxes(Services services, int group) throws Failure {
+        if (group == 0) throw new Failure(End.UNSUPPORTED, "no system notification group");
+        return new Source() {
+            // Positive cursors are Activity timestamps. System pages have their own string cursor.
+            private static final long ACTIVITY = -1L, SYSTEM = -2L;
+            private JSONObject system;
+            private boolean startedSystem;
+
+            @Override
+            public Page fetch(long cursor) throws Failure {
+                if (cursor == 0) {
+                    system = systemNotices(services, group, null);
+                    return new Page(Collections.emptyList(), ACTIVITY, true);
+                }
+                if (cursor >= ACTIVITY) {
+                    long maxTime = cursor == ACTIVITY ? 0 : cursor;
+                    JSONObject activity = activityNotices(services, maxTime);
+                    requireGroup(activity, ALL_ACTIVITY_GROUP);
+                    Page page = noticePage(activity);
+                    if (page.more && (page.next <= 0 || (maxTime > 0 && page.next >= maxTime))) {
+                        throw new Failure(End.UNSUPPORTED, "Activity list didn't advance");
+                    }
+                    return new Page(page.ids, page.times, page.more ? page.next : SYSTEM, true);
+                }
+                // CleanupRunner re-reads a page after successful removals. Unlike an offset,
+                // the server's system cursor points past the whole page even after a delete.
+                if (startedSystem) {
+                    if (!flag(system.opt("has_more"))) return new Page(Collections.emptyList(), cursor, false);
+                    system = systemNotices(services, group, system);
+                }
+                startedSystem = true;
+                Page page = noticePage(system);
+                return new Page(page.ids, page.times, cursor - 1, page.more);
+            }
+
+            @Override
+            public void remove(String nid) throws Failure {
+                deleteNotice(services, nid);
+            }
+        };
+    }
+
+    private static boolean validNoticeId(Object id) {
+        if (id instanceof Integer || id instanceof Long) return true;
+        if (!(id instanceof String value) || value.isEmpty() || "null".equalsIgnoreCase(value)) return false;
+        // A notice id is opaque. Reject blank or broken values without rewriting valid punctuation.
+        for (int i = 0; i < value.length(); i++) {
+            char c = value.charAt(i);
+            if (Character.isWhitespace(c) || Character.isSpaceChar(c) || Character.isISOControl(c)) return false;
+        }
+        return true;
+    }
+
+    private static void requireGroup(JSONObject list, int group) throws Failure {
+        if (list == null || list.optInt("group", -1) != group || list.optJSONArray("notice_list") == null) {
+            throw new Failure(End.UNSUPPORTED, "notification list missing or wrong group");
+        }
+        JSONArray notices = list.optJSONArray("notice_list");
+        for (int index = 0; index < notices.length(); index++) {
+            JSONObject notice = notices.optJSONObject(index);
+            Object id = notice == null ? null : notice.opt("nid");
+            if (!validNoticeId(id)) {
+                throw new Failure(End.UNSUPPORTED, "invalid notification id");
+            }
+        }
+    }
+
+    /** 48.3.2 SystemNotificationListViewModel.onRefresh and Pb3 use a single MultiNotice. */
+    private static JSONObject systemNotices(Services services, int group, JSONObject previous) throws Failure {
+        Map<String, String> query = new LinkedHashMap<>();
+        try {
+            JSONObject request = new JSONObject();
+            request.put("group", group);
+            request.put("count", PAGE);
+            request.put("is_mark_read", 0);
+            request.put("max_time", previous == null ? 0 : previous.optLong("max_time"));
+            request.put("min_time", previous == null ? 0 : previous.optLong("min_time"));
+            request.put("cursor", previous == null ? "" : previous.optString("cursor"));
+            long read = previous == null ? 0 : previous.optLong("common_last_read_time");
+            if (read > 0) request.put("first_read_time_in_session", read);
+            query.put("group", request.toString());
+            // 48.3.2 X.1Bgb always requests the tabbed box. Leave optional presentation flags alone.
+            query.put("experiment_params", "[{\"key\":\"system_notice_unsubscribe_experiment\",\"value\":\"1\"},"
+                    + "{\"key\":\"enable_system_notice_box_tab\",\"value\":\"1\"}]");
+        } catch (JSONException impossible) {
+            throw new IllegalStateException(impossible);
+        }
+        JSONObject list = answered(get(services.network(), SYSTEM_NOTICES, query)).optJSONObject("notice_list");
+        requireGroup(list, group);
+        if (flag(list.opt("has_more"))) {
+            String cursor = list.optString("cursor", "");
+            long min = list.optLong("min_time");
+            if ((cursor.isEmpty() || (previous != null && cursor.equals(previous.optString("cursor"))))
+                    && (min <= 0 || (previous != null && min >= previous.optLong("min_time")))) {
+                throw new Failure(End.UNSUPPORTED, "system notification list didn't advance");
+            }
+        }
+        return list;
+    }
+
     /**
      * The {@code group_list} the Activity page sends: one group's request as a JSON list, newest
      * first from {@code maxTime} (0 for the newest), with the page size its own list asks for.
-     * Reading a page marks it read, as opening the page does.
+     * Listing items for a date range must not mark the rest read.
      */
     static String noticeGroupList(int group, long maxTime) {
         try {
             JSONObject request = new JSONObject();
             request.put("count", PAGE);
             request.put("group", group);
-            request.put("is_mark_read", 1);
+            request.put("is_mark_read", 0);
             request.put("max_time", maxTime);
             request.put("min_time", 0);
             return new JSONArray().put(request).toString();

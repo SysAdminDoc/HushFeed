@@ -8,6 +8,7 @@ package app.morphe.extension.tiktok.inbox;
 
 import app.morphe.extension.shared.settings.BooleanSetting;
 import app.morphe.extension.tiktok.blockauthor.Reflect;
+import app.morphe.extension.tiktok.privacy.AccountCleanupSources;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /** Reads category identity from the verified model fields, independently of visible titles. */
@@ -62,7 +63,15 @@ public final class InboxModelFilter {
         Object cell = Reflect.readField(row, "entranceCell");
         if (cell == null) return null;
         if (Boolean.TRUE.equals(Reflect.invoke(cell, "isFollower"))) return NoticeKinds.Kind.FOLLOWERS;
-        if (Boolean.TRUE.equals(Reflect.invoke(cell, "isSystemNoticeBox"))) return NoticeKinds.Kind.OTHER;
+        if (Boolean.TRUE.equals(Reflect.invoke(cell, "isSystemNoticeBox"))) {
+            // Cell 3 identifies the box. Its group comes from this account's Inbox.
+            Object idOfCell = Reflect.readField(cell, "cellId");
+            Object group = Reflect.readField(cell, "group");
+            if (Integer.valueOf(3).equals(idOfCell)) {
+                AccountCleanupSources.rememberSystemBox(group instanceof Integer ? (Integer) group : 0);
+            }
+            return NoticeKinds.Kind.OTHER;
+        }
         if (Boolean.TRUE.equals(Reflect.invoke(cell, "isActivity"))
                 || Boolean.TRUE.equals(Reflect.invoke(cell, "isTako")) || isBulletinBoard(cell)) return null;
         Object group = Reflect.readField(cell, "group");

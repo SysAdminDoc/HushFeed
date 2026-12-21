@@ -43,6 +43,9 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can delete Activity and system notifications together. Switching accounts cancels the countdown.
+* Clear old profile views on this phone and restore them later. New visits still appear.
+* You can hide your profile photo on this phone without changing it for everyone else.
 * Tall photos keep their edges when you open Clear display, swipe and return to the feed.
 * Captions can turn on automatically when your phone is on silent, vibrate or low volume.
 * You can hide the story count on Following and keep the circles.

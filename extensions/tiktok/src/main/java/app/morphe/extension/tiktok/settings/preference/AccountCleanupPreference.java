@@ -50,6 +50,12 @@ public final class AccountCleanupPreference extends Preference implements Immedi
                 setTitle(L10n.t(context, "Remove all comments"));
                 setSummary(L10n.t(context, "Deletes every comment you've posted one after another."));
                 break;
+            case NOTIFICATIONS_AND_SYSTEM:
+                setKey("action_remove_activity_and_system_notifications");
+                setTitle(L10n.t(context, "Remove Activity and system notifications"));
+                setSummary(L10n.t(context, "Delete notifications from both lists in this account. "
+                        + "This also removes them on your other devices."));
+                break;
             case NOTIFICATIONS:
                 setKey(NOTIFICATIONS_KEY);
                 setTitle(L10n.t(context, "Remove all notifications"));

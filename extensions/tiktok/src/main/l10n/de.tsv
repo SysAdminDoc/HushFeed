@@ -4564,3 +4564,16 @@ Show captions at low volume	Untertitel bei geringer Lautstärke anzeigen
 Show available captions at or below your chosen media volume, even in Clear display.	Zeigt verfügbare Untertitel bei der gewählten Medienlautstärke oder darunter an, auch in der freien Ansicht.
 Caption volume threshold	Lautstärkegrenze für Untertitel
 Use 0 for mute only. This won't change your volume.	Wähle 0, wenn Untertitel nur bei stummgeschaltetem Ton erscheinen sollen. Deine Lautstärke bleibt gleich.
+Remove Activity and system notifications	Aktivitäts- und Systembenachrichtigungen löschen
+Deleting Activity and system notifications in %1$d	Aktivitäts- und Systembenachrichtigungen werden in %1$d Sekunden gelöscht
+Open Inbox first to load System notifications	Öffne zuerst den Posteingang, um die Systembenachrichtigungen zu laden
+A notification list is unavailable. Removed %1$d.	Liste nicht verfügbar. %1$d gelöscht.
+Delete notifications from both lists in this account. This also removes them on your other devices.	Löscht die Benachrichtigungen aus beiden Listen dieses Kontos. Sie verschwinden auch auf deinen anderen Geräten.
+Hide my profile photo on this phone	Mein Profilbild auf diesem Handy ausblenden
+Show a placeholder for your picture here. Other people still see your photo.	Zeigt hier ein Standardsymbol anstelle deines Bildes. Andere sehen weiterhin dein Profilbild.
+Clear profile views on this phone	Profilaufrufe auf diesem Handy löschen
+Hide past visits for this account. New visits still appear.	Blendet bisherige Profilaufrufe für dieses Konto aus. Neue Aufrufe werden weiterhin angezeigt.
+Restore profile views	Profilaufrufe wiederherstellen
+Show past visits that TikTok still has for this account.	Zeigt bisherige Profilaufrufe, die TikTok für dieses Konto noch gespeichert hat.
+Reopen Profile views to see the change	Öffne die Profilaufrufe erneut, um die Änderung zu sehen
+Sign in to change profile views	Melde dich an, um die Profilaufrufe zu ändern

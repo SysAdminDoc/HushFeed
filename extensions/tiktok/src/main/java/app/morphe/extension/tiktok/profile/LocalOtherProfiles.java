@@ -888,12 +888,43 @@ public final class LocalOtherProfiles {
         }
     }
 
+    /** Drawn once, only when requested. No file, model or upload is involved (#622). */
+    private static final class Placeholder {
+        static final Bitmap AVATAR = draw();
+
+        private static Bitmap draw() {
+            Bitmap bitmap = Bitmap.createBitmap(160, 160, Bitmap.Config.ARGB_8888);
+            bitmap.eraseColor(0xff616974);
+            Canvas canvas = new Canvas(bitmap);
+            Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
+            paint.setColor(0xffe4e8ed);
+            canvas.drawCircle(80, 59, 29, paint);
+            canvas.drawOval(24, 98, 136, 192, paint);
+            return bitmap;
+        }
+    }
+
+    private static boolean hideMyPhoto(View target, @Nullable String uid, Picture kind) {
+        if (kind != Picture.AVATAR || !LocalProfileAppearance.ownProfile(uid, Settings.HIDE_MY_PROFILE_PHOTO)) {
+            return false;
+        }
+        wear(target, Placeholder.AVATAR, kind);
+        return true;
+    }
+
+    /** Changing the switch also updates the profile already open under Settings. */
+    public static void refreshMyPhoto() {
+        String uid = SignedInUser.id();
+        if (LocalProfileCounts.validUid(uid)) refresh(uid);
+    }
+
     /** Draws the kept picture over {@code target}, or takes ours off when there's none to show. */
     static void show(View target, @Nullable String uid, Picture kind) {
         synchronized (SHOWN) {
             if (uid == null) SHOWN.remove(target);
             else SHOWN.put(target, new Shown(uid, kind));
         }
+        if (hideMyPhoto(target, uid, kind)) return;
         Context context = target.getContext();
         if (uid == null || context == null || !enabled() || !otherAccount(uid)) {
             clear(target);
@@ -915,7 +946,8 @@ public final class LocalOtherProfiles {
             // the screen may never get.
             Utils.runOnMainThread(() -> {
                 if (!stillShowing(target, uid, kind)) return;
-                if (read != null && enabled()) wear(target, read, kind);
+                if (hideMyPhoto(target, uid, kind)) return;
+                if (read != null && enabled() && otherAccount(uid)) wear(target, read, kind);
                 else clear(target);
             });
         });
@@ -965,7 +997,9 @@ public final class LocalOtherProfiles {
         for (int index = 0; index < bound.size(); index++) {
             View view = bound.get(index);
             Picture kind = kinds.get(index);
-            Utils.runOnMainThread(() -> show(view, uid, kind));
+            Utils.runOnMainThread(() -> {
+                if (stillShowing(view, uid, kind)) show(view, uid, kind);
+            });
         }
     }
 

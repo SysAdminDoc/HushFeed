@@ -35,6 +35,7 @@ import app.morphe.extension.tiktok.privacy.CleanupRunner.Failure;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Outcome;
 import app.morphe.extension.tiktok.privacy.CleanupRunner.Source;
 import app.morphe.extension.tiktok.settings.L10n;
+import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.SettingsActionBanner;
 
 /**
@@ -222,6 +223,15 @@ public final class AccountCleanup {
                 }
                 return;
             }
+            if (kind == Kind.NOTIFICATIONS_AND_SYSTEM
+                    && (!SettingsStatus.accountCleanupEnabled || !SettingsStatus.inboxFilterEnabled)) {
+                SettingsActionBanner.showNotice(context, L10n.t(context, "Not available on this TikTok version"));
+                return;
+            }
+            if (kind == Kind.NOTIFICATIONS_AND_SYSTEM && AccountCleanupSources.systemGroup(owner) == 0) {
+                SettingsActionBanner.showNotice(context, L10n.t(context, "Open Inbox first to load System notifications"));
+                return;
+            }
             run = new Run(context, owner, kind, picked, pickedComments);
             active = run;
         }
@@ -268,6 +278,9 @@ public final class AccountCleanup {
             case COMMENTS:
                 first = L10n.f(context, "Removing comments in %1$d", seconds);
                 break;
+            case NOTIFICATIONS_AND_SYSTEM:
+                first = L10n.f(context, "Deleting Activity and system notifications in %1$d", seconds);
+                break;
             case NOTIFICATIONS:
                 first = L10n.f(context, "Removing notifications in %1$d", seconds);
                 break;
@@ -287,6 +300,8 @@ public final class AccountCleanup {
                 return L10n.f(context, "Removing all likes in %1$d", seconds);
             case COMMENTS:
                 return L10n.f(context, "Removing all comments in %1$d", seconds);
+            case NOTIFICATIONS_AND_SYSTEM:
+                return L10n.f(context, "Deleting Activity and system notifications in %1$d", seconds);
             case NOTIFICATIONS:
                 return L10n.f(context, "Removing all notifications in %1$d", seconds);
             default:
@@ -362,6 +377,7 @@ public final class AccountCleanup {
                 return L10n.f(context, "Likes removed: %1$d", count);
             case COMMENTS:
                 return L10n.f(context, "Comments removed: %1$d", count);
+            case NOTIFICATIONS_AND_SYSTEM:
             case NOTIFICATIONS:
                 return L10n.f(context, "Notifications removed: %1$d", count);
             default:
@@ -419,6 +435,9 @@ public final class AccountCleanup {
      * (#557). With none skipped it's the same as {@link #endText(Context, Kind, End, int)}.
      */
     static String endText(Context context, Kind kind, End end, int count, int skipped) {
+        if (kind == Kind.NOTIFICATIONS_AND_SYSTEM && end == End.UNSUPPORTED) {
+            return L10n.f(context, "A notification list is unavailable. Removed %1$d.", count);
+        }
         if (skipped <= 0 || kind == Kind.NOT_FOLLOWING_BACK) return endText(context, kind, end, count);
         switch (end) {
             case DONE:
@@ -543,7 +562,7 @@ public final class AccountCleanup {
                 finished(this);
                 return;
             }
-            if (kind == Kind.NOT_FOLLOWING_BACK && (first || seconds == 0) && !owner.equals(SignedInUser.id())) {
+            if ((first || seconds == 0) && !owner.equals(SignedInUser.id())) {
                 if (!first) SettingsActionBanner.dismissProgress(cancel);
                 cancel();
                 return;

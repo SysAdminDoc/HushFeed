@@ -197,6 +197,8 @@ final class CleanupBox {
                 return L10n.t(context, "Remove all likes");
             case COMMENTS:
                 return L10n.t(context, "Remove all comments");
+            case NOTIFICATIONS_AND_SYSTEM:
+                return L10n.t(context, "Remove Activity and system notifications");
             case NOTIFICATIONS:
                 return L10n.t(context, "Remove all notifications");
             case NOT_FOLLOWING_BACK:

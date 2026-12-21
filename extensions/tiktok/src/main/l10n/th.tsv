@@ -4564,3 +4564,16 @@ Show captions at low volume	แสดงคำบรรยายเมื่อ�
 Show available captions at or below your chosen media volume, even in Clear display.	แสดงคำบรรยายที่มีเมื่อระดับเสียงสื่อเท่ากับหรือต่ำกว่าที่เลือก แม้จะเปิดโหมดล้างหน้าจอ
 Caption volume threshold	ระดับเสียงที่เริ่มแสดงคำบรรยาย
 Use 0 for mute only. This won't change your volume.	เลือก 0 เพื่อแสดงเฉพาะเมื่อปิดเสียง การตั้งค่านี้ไม่เปลี่ยนระดับเสียง
+Remove Activity and system notifications	ลบการแจ้งเตือนกิจกรรมและการแจ้งเตือนของระบบ
+Deleting Activity and system notifications in %1$d	จะลบการแจ้งเตือนกิจกรรมและการแจ้งเตือนของระบบในอีก %1$d วินาที
+Open Inbox first to load System notifications	เปิดกล่องข้อความก่อนเพื่อโหลดการแจ้งเตือนของระบบ
+A notification list is unavailable. Removed %1$d.	รายการแจ้งเตือนรายการหนึ่งไม่พร้อมใช้งาน ลบไปแล้ว %1$d รายการ
+Delete notifications from both lists in this account. This also removes them on your other devices.	ลบการแจ้งเตือนจากทั้งสองรายการในบัญชีนี้ การแจ้งเตือนเหล่านี้จะถูกลบออกจากอุปกรณ์อื่นของคุณด้วย
+Hide my profile photo on this phone	ซ่อนรูปโปรไฟล์ของฉันในโทรศัพท์เครื่องนี้
+Show a placeholder for your picture here. Other people still see your photo.	แสดงไอคอนเริ่มต้นแทนรูปของคุณที่นี่ คนอื่นยังเห็นรูปของคุณเหมือนเดิม
+Clear profile views on this phone	ล้างประวัติการเข้าชมโปรไฟล์ในโทรศัพท์เครื่องนี้
+Hide past visits for this account. New visits still appear.	ซ่อนการเข้าชมโปรไฟล์ที่ผ่านมาของบัญชีนี้ การเข้าชมใหม่ยังแสดงตามปกติ
+Restore profile views	กู้คืนประวัติการเข้าชมโปรไฟล์
+Show past visits that TikTok still has for this account.	แสดงการเข้าชมที่ผ่านมาที่ TikTok ยังเก็บไว้สำหรับบัญชีนี้
+Reopen Profile views to see the change	เปิดการเข้าชมโปรไฟล์อีกครั้งเพื่อดูการเปลี่ยนแปลง
+Sign in to change profile views	เข้าสู่ระบบเพื่อเปลี่ยนประวัติการเข้าชมโปรไฟล์

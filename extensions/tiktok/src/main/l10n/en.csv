@@ -219,6 +219,7 @@ A long press on a video you opened from search opens the same menu as on For You
 "A long press on a video you opened from someone's profile opens the same menu as on For You, not the small share sheet. It needs Long press on TikTok default.","A long press on a video you opened from someone's profile opens the same menu as on For You, not the small share sheet. It needs Long press on TikTok default."
 A message is already on its way,A message is already on its way
 A name of your own under this tab's icon. Leave it empty to keep TikTok's.,A name of your own under this tab's icon. Leave it empty to keep TikTok's.
+A notification list is unavailable. Removed %1$d.,A notification list is unavailable. Removed %1$d.
 A port is a whole number from 1 to 65535,A port is a whole number from 1 to 65535
 A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.,A press on Share under a video copies its link instead of opening the share sheet. Press Share again right after to open the sheet.
 A profile is already being saved,A profile is already being saved
@@ -614,6 +615,7 @@ Clear display isn't available for this video,Clear display isn't available for t
 "Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing.","Clear display you turn on stays on as you swipe to the next video. Off, each new video starts with its controls showing."
 Clear kept messages,Clear kept messages
 Clear preset,Clear preset
+Clear profile views on this phone,Clear profile views on this phone
 "Clear screen hides a LIVE's chat, gifts and buttons so only the stream shows. TikTok puts it in the menu of only some rooms. This adds it to the others.","Clear screen hides a LIVE's chat, gifts and buttons so only the stream shows. TikTok puts it in the menu of only some rooms. This adds it to the others."
 Clear search,Clear search
 Clear search history,Clear search history
@@ -856,6 +858,7 @@ Default,Default
 Default playback speed,Default playback speed
 Delay video covers,Delay video covers
 Delete,Delete
+Delete notifications from both lists in this account. This also removes them on your other devices.,Delete notifications from both lists in this account. This also removes them on your other devices.
 Delete recording files,Delete recording files
 Delete search,Delete search
 Delete watched offline videos,Delete watched offline videos
@@ -864,6 +867,7 @@ Deletes %1$s from TikTok's storage.,Deletes %1$s from TikTok's storage.
 Deletes every comment you've posted one after another.,Deletes every comment you've posted one after another.
 Deletes every notification on your Activity page one after another.,Deletes every notification on your Activity page one after another.
 "Deletes the picture, and the blue check comes back.","Deletes the picture, and the blue check comes back."
+Deleting Activity and system notifications in %1$d,Deleting Activity and system notifications in %1$d
 Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.,Delivery unconfirmed: %1$d/%2$d chats. Remaining chats still need a message.
 Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.,Delivery unconfirmed: %1$d/%2$d chats. Those chats won't be retried today.
 Description text size,Description text size
@@ -1270,12 +1274,14 @@ Hide location labels,Hide location labels
 Hide message requests,Hide message requests
 Hide message streaks,Hide message streaks
 Hide mini dramas,Hide mini dramas
+Hide my profile photo on this phone,Hide my profile photo on this phone
 Hide new follower notifications,Hide new follower notifications
 Hide new followers,Hide new followers
 Hide online status,Hide online status
 Hide or reorder profile tabs,Hide or reorder profile tabs
 Hide paid partnerships,Hide paid partnerships
 Hide parts of the room line,Hide parts of the room line
+Hide past visits for this account. New visits still appear.,Hide past visits for this account. New visits still appear.
 Hide people and options by name,Hide people and options by name
 Hide photo posts,Hide photo posts
 Hide photo posts from the feed.,Hide photo posts from the feed.
@@ -2138,6 +2144,7 @@ Only videos posted before %1$s,Only videos posted before %1$s
 Only videos that fill the screen go under the bars,Only videos that fill the screen go under the bars
 Open,Open
 Open Hushfeed settings,Open Hushfeed settings
+Open Inbox first to load System notifications,Open Inbox first to load System notifications
 Open Share at full height,Open Share at full height
 Open TikTok on,Open TikTok on
 Open TikTok's list to unblock one account at a time.,Open TikTok's list to unblock one account at a time.
@@ -2470,6 +2477,7 @@ Remembered %1$s,Remembered %1$s
 Remind me every,Remind me every
 Remove,Remove
 Remove %1$s,Remove %1$s
+Remove Activity and system notifications,Remove Activity and system notifications
 Remove Trending from the sticker panel in comments and chats.,Remove Trending from the sticker panel in comments and chats.
 Remove all comments,Remove all comments
 Remove all likes,Remove all likes
@@ -2514,6 +2522,7 @@ Removing reposts in %1$d,Removing reposts in %1$d
 Removing the kept messages,Removing the kept messages
 Removing the picked comments in %1$d,Removing the picked comments in %1$d
 "Reopen Hushfeed settings, then choose the file","Reopen Hushfeed settings, then choose the file"
+Reopen Profile views to see the change,Reopen Profile views to see the change
 Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.,Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.
 "Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with.","Reopen a private chat to see each shared post on its own, so you can tell which one a reply goes with."
 Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.,Reopen the LIVE to apply. Automatic uses TikTok's translator for new comments in supported languages. You can still translate individual comments.
@@ -2560,6 +2569,7 @@ Restart now,Restart now
 Restart pending,Restart pending
 Restore failed. Some settings may still be changed.,Restore failed. Some settings may still be changed.
 Restore failed. Some settings may still be changed. Use Undo to put them back.,Restore failed. Some settings may still be changed. Use Undo to put them back.
+Restore profile views,Restore profile views
 Restore seen history from a file,Restore seen history from a file
 Restore settings,Restore settings
 Restore the real counts for every chat on this account.,Restore the real counts for every chat on this account.
@@ -2909,6 +2919,7 @@ Show TikTok's own progress bar on videos where it's normally hidden.,Show TikTok
 Show a LIVE under the status bar,Show a LIVE under the status bar
 Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.,Show a Preview video button on the camera and LIVE preview screens. The video plays only on your device. It won't be recorded or broadcast.
 Show a message of your own each time TikTok opens.,Show a message of your own each time TikTok opens.
+Show a placeholder for your picture here. Other people still see your photo.,Show a placeholder for your picture here. Other people still see your photo.
 Show a progress bar while a video saves.,Show a progress bar while a video saves.
 Show a verified badge on your own profile on this phone. Other people see your real status.,Show a verified badge on your own profile on this phone. Other people see your real status.
 Show a video preview thumbnail while dragging the progress bar.,Show a video preview thumbnail while dragging the progress bar.
@@ -2963,6 +2974,7 @@ Show only videos with this many likes.,Show only videos with this many likes.
 Show only videos with this many shares.,Show only videos with this many shares.
 Show only videos with this many views.,Show only videos with this many views.
 Show original,Show original
+Show past visits that TikTok still has for this account.,Show past visits that TikTok still has for this account.
 Show poll results before voting,Show poll results before voting
 Show search in LIVE,Show search in LIVE
 Show settings by category,Show settings by category
@@ -3031,6 +3043,7 @@ Sideways,Sideways
 Sign in to TikTok before importing watch history.,Sign in to TikTok before importing watch history.
 Sign in to TikTok before saving or restoring seen history.,Sign in to TikTok before saving or restoring seen history.
 Sign in to TikTok first,Sign in to TikTok first
+Sign in to change profile views,Sign in to change profile views
 Sign in to edit your own profile counts,Sign in to edit your own profile counts
 Sign in without a passkey,Sign in without a passkey
 Sign up,Sign up

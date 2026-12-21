@@ -3986,3 +3986,16 @@ Show captions at low volume,Tampilkan subtitle saat volume rendah
 "Show available captions at or below your chosen media volume, even in Clear display.","Tampilkan subtitle yang tersedia saat volume media sama dengan atau di bawah batas pilihanmu, termasuk di Tampilan bersih."
 Caption volume threshold,Batas volume untuk subtitle
 Use 0 for mute only. This won't change your volume.,Pilih 0 agar subtitle hanya muncul saat suara dimatikan. Volume tidak akan berubah.
+Remove Activity and system notifications,Hapus notifikasi aktivitas dan sistem
+Deleting Activity and system notifications in %1$d,Notifikasi aktivitas dan sistem akan dihapus dalam %1$d detik
+Open Inbox first to load System notifications,Buka Kotak Masuk dulu untuk memuat notifikasi sistem
+A notification list is unavailable. Removed %1$d.,Daftar tak tersedia. %1$d dihapus.
+Delete notifications from both lists in this account. This also removes them on your other devices.,Hapus notifikasi dari kedua daftar di akun ini. Notifikasi tersebut juga akan dihapus dari perangkatmu yang lain.
+Hide my profile photo on this phone,Sembunyikan foto profil saya di ponsel ini
+Show a placeholder for your picture here. Other people still see your photo.,Tampilkan ikon bawaan sebagai pengganti fotomu di sini. Orang lain tetap bisa melihat fotomu.
+Clear profile views on this phone,Hapus riwayat kunjungan profil di ponsel ini
+Hide past visits for this account. New visits still appear.,Sembunyikan kunjungan sebelumnya ke profil akun ini. Kunjungan baru tetap muncul.
+Restore profile views,Pulihkan riwayat kunjungan profil
+Show past visits that TikTok still has for this account.,Tampilkan kunjungan sebelumnya yang masih disimpan TikTok untuk akun ini.
+Reopen Profile views to see the change,Buka kembali Kunjungan profil untuk melihat perubahannya
+Sign in to change profile views,Masuk untuk mengubah riwayat kunjungan profil

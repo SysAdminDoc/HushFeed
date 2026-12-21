@@ -4561,3 +4561,16 @@ Show captions at low volume	Ses kısıkken altyazıları göster
 Show available captions at or below your chosen media volume, even in Clear display.	Medya sesi seçtiğin düzeyde veya daha düşükken varsa altyazıları Temiz ekranda bile göster.
 Caption volume threshold	Altyazılar için ses eşiği
 Use 0 for mute only. This won't change your volume.	Yalnızca ses kapalıyken göstermek için 0'ı seç. Ses düzeyi değişmez.
+Remove Activity and system notifications	Etkinlik ve sistem bildirimlerini sil
+Deleting Activity and system notifications in %1$d	Etkinlik ve sistem bildirimleri %1$d saniye içinde silinecek
+Open Inbox first to load System notifications	Sistem bildirimlerini yüklemek için önce Gelen Kutusu'nu aç
+A notification list is unavailable. Removed %1$d.	Liste açılamadı. %1$d silindi.
+Delete notifications from both lists in this account. This also removes them on your other devices.	Bu hesaptaki iki listeden de bildirimleri sil. Bu bildirimler diğer cihazlarından da silinir.
+Hide my profile photo on this phone	Profil fotoğrafımı bu telefonda gizle
+Show a placeholder for your picture here. Other people still see your photo.	Burada fotoğrafının yerine varsayılan bir simge göster. Başkaları fotoğrafını görmeye devam eder.
+Clear profile views on this phone	Bu telefonda profil görüntüleme geçmişini temizle
+Hide past visits for this account. New visits still appear.	Bu hesaba yapılan önceki profil ziyaretlerini gizle. Yeni ziyaretler görünmeye devam eder.
+Restore profile views	Profil görüntüleme geçmişini geri yükle
+Show past visits that TikTok still has for this account.	TikTok'un bu hesap için hâlâ sakladığı önceki ziyaretleri göster.
+Reopen Profile views to see the change	Değişikliği görmek için Profil görüntülemeleri bölümünü yeniden aç
+Sign in to change profile views	Profil görüntüleme geçmişini değiştirmek için giriş yap

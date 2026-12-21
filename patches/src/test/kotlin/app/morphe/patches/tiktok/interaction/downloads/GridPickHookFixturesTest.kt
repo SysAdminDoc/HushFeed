@@ -131,7 +131,7 @@ class GridPickHookFixturesTest {
 
             // The hook hands over what the field holds when the bind starts, so somewhere the
             // field is set and the bind called straight after, on the same holder.
-            val setThenBound = classes.values.flatMap { it.methods }.any { method ->
+            val adapterBind = classes.values.flatMap { it.methods }.single { method ->
                 val instructions = method.implementation?.instructions?.toList().orEmpty()
                 instructions.zipWithNext().any { (set, call) ->
                     val field = ((set as? ReferenceInstruction)?.reference as? FieldReference)
@@ -143,7 +143,31 @@ class GridPickHookFixturesTest {
                         ((call as? FiveRegisterInstruction)?.registerC ?: (call as? RegisterRangeInstruction)?.startRegister)
                 }
             }
-            assertEquals("$version: nothing sets ${post.name} and then calls ${bind.name}", true, setThenBound)
+            // Pick all reads the adapter's getData() and GridPicker.postIn scans each row's Aweme
+            // fields. Pin that the collection adapter exposes getData() and its row wrapper holds
+            // exactly one Aweme field so field declaration order can never pick the wrong post.
+            val adapterChain = generateSequence(classes[adapterBind.definingClass]) { classes[it.superclass] }.toList()
+            assertEquals(
+                "$version: collection adapter ${adapterBind.definingClass} has no getData()List",
+                true,
+                adapterChain.any { cls ->
+                    cls.methods.any { it.name == "getData" && it.parameterTypes.isEmpty() && it.returnType == "Ljava/util/List;" }
+                },
+            )
+            val rowTypes = adapterBind.implementation!!.instructions.mapNotNull { insn ->
+                if (insn.opcode != Opcode.IGET_OBJECT) return@mapNotNull null
+                val field = (insn as? ReferenceInstruction)?.reference as? FieldReference ?: return@mapNotNull null
+                field.definingClass.takeIf { field.type == GRID_AWEME && it != post.definingClass }
+            }.distinct()
+            assertEquals("$version: collection row wrappers reading Aweme in ${adapterBind.name}", 1, rowTypes.size)
+            val rowChain = generateSequence(classes[rowTypes.single()]) { classes[it.superclass] }.toList()
+            val awemeFields = rowChain.flatMap { cls ->
+                cls.fields.filter {
+                    it.type == GRID_AWEME &&
+                        it.accessFlags and com.android.tools.smali.dexlib2.AccessFlags.STATIC.value == 0
+                }
+            }
+            assertEquals("$version: ${rowTypes.single()} Aweme fields", 1, awemeFields.size)
 
             // A method of the same holder that doesn't open by reading the post is refused.
             val constructor = classes.getValue(bind.definingClass).methods.first { it.name == "<init>" }

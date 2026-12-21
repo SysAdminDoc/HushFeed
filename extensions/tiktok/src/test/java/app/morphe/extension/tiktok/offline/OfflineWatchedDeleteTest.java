@@ -20,6 +20,8 @@ import app.morphe.extension.shared.Utils;
 import app.morphe.extension.shared.diagnostics.HookStatus;
 import app.morphe.extension.shared.settings.PausedProcess;
 import app.morphe.extension.tiktok.SettingsContextRule;
+import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.navigation.HomeTabSettingsShortcut;
 import app.morphe.extension.tiktok.settings.Settings;
 import app.morphe.extension.tiktok.settings.SettingsStatus;
 import app.morphe.extension.tiktok.settings.preference.categories.DownloadsPreferenceCategory;
@@ -82,6 +84,49 @@ public class OfflineWatchedDeleteTest {
         PausedProcess.set(false);
         HookStatus.clear();
         Settings.DELETE_WATCHED_OFFLINE_VIDEOS.resetToDefault();
+    }
+
+    @Test
+    public void startingWithoutTheNativeBootTaskStillRemovesWatchedVideosOnce() throws Exception {
+        boolean enabled = SettingsStatus.offlineWatchedDeleteEnabled;
+        FakeHost host = install();
+        host.watched = Arrays.asList("7301", "7302");
+        try (var controller = Robolectric.buildActivity(TestActivity.class).setup()) {
+            Utils.setContext(controller.get());
+            Settings.DELETE_WATCHED_OFFLINE_VIDEOS.save(true);
+            SignedInUser.idForTests = "42";
+            SignedInUser.secIdForTests = "account-42";
+            SettingsStatus.offlineWatchedDeleteEnabled = false;
+            openMain(controller.get());
+            assertTrue(host.deleted.isEmpty());
+            SettingsStatus.offlineWatchedDeleteEnabled = true;
+            PausedProcess.set(true);
+            openMain(controller.get());
+            assertTrue(host.deleted.isEmpty());
+            PausedProcess.set(false);
+            SignedInUser.secIdForTests = null;
+            openMain(controller.get());
+            assertTrue("account not ready", host.deleted.isEmpty());
+            SignedInUser.secIdForTests = "account-42";
+            // Account restoration must not require a second activity.
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper())
+                    .idleFor(java.time.Duration.ofSeconds(2));
+            Utils.awaitBackgroundTasksForTests();
+            assertEquals(Collections.singletonList(host.watched), host.deleted);
+            openMain(controller.get());
+            offMainThread(OfflineWatchedDelete::onBootCleanup);
+            assertEquals(1, host.deleted.size());
+        } finally {
+            SettingsStatus.offlineWatchedDeleteEnabled = enabled;
+            SignedInUser.idForTests = null;
+            SignedInUser.secIdForTests = null;
+        }
+    }
+
+    private static void openMain(TestActivity activity) throws Exception {
+        HomeTabSettingsShortcut.install(activity);
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        Utils.awaitBackgroundTasksForTests();
     }
 
     @Test

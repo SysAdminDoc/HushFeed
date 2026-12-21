@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Delete watched offline videos now runs even when TikTok skips its usual cleanup at startup.
 * The Offline videos picker now includes your best quality saves when it estimates how much space a custom limit needs.
 * Video playback quality can now pick 1080p when TikTok lists the resolution separately from the stream name.
 * For You can load another page when the first batch falls short of your preload count.

@@ -78,17 +78,21 @@ public final class AutoAdvance {
      * keep their answer.
      */
     public static boolean railAvailable(boolean gate) {
-        return gate && !Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.get();
+        return gate && !Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.get()
+                && !Settings.AUTO_ADVANCE_HIDE_INDICATOR.get();
     }
 
     /**
      * TikTok's Auto scroll label at the top of the video while auto scroll runs. Auto-advance
      * runs TikTok's own auto scroll, so the label came up with it even with the hide switch on
-     * (#342). Both of the host's show paths ask here first and, with the switch on, leave the
-     * label GONE, which is also the state the host's own hide checks for before doing anything.
+     * (#342). Both of the host's show paths ask here first and, with either hide switch on, leave
+     * the label GONE, which is also the state the host's own hide checks for before doing anything.
+     * Turning on {@link Settings#AUTO_ADVANCE_HIDE_INDICATOR} alone leaves the hold menu choice
+     * untouched (#732).
      */
     public static boolean indicatorHidden() {
-        return Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.get();
+        return Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.get()
+                || Settings.AUTO_ADVANCE_HIDE_INDICATOR.get();
     }
 
     /**

@@ -4599,3 +4599,5 @@ Fade the top tabs	Esmaecer as abas superiores
 Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Mostra as abas superiores sobre o vídeo nesse nível, e elas continuam recebendo toques. Em 100 seguem Esmaecer os controles do vídeo.
 Fade the bottom bar	Esmaecer a barra inferior
 Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Mostra a barra de abas inferior sobre o vídeo nesse nível, e ela continua recebendo toques. Em 100 segue Esmaecer os controles do vídeo.
+Hide the Auto scroll icon on videos	Ocultar o ícone de Auto scroll nos vídeos
+Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Oculta o ícone flutuante de Auto scroll do TikTok nos vídeos sem tirar a opção do menu ao segurar.

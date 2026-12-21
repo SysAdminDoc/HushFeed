@@ -4599,3 +4599,5 @@ Fade the top tabs	Üst sekmeleri soluklaştır
 Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Üst sekmeleri videonun üzerinde bu düzeyde gösterir, onlara yine dokunulabilir. 100 olunca Video kontrollerini soluklaştır ayarını izler.
 Fade the bottom bar	Alt çubuğu soluklaştır
 Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Alt sekme çubuğunu videonun üzerinde bu düzeyde gösterir, ona yine dokunulabilir. 100 olunca Video kontrollerini soluklaştır ayarını izler.
+Hide the Auto scroll icon on videos	Videolardaki Otomatik kaydırma simgesini gizle
+Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	TikTok'un videolardaki yüzen Otomatik kaydırma simgesini gizler, basılı tutma menüsündeki seçeneği bırakır.

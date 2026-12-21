@@ -436,6 +436,32 @@ public class AutoAdvanceTest {
         assertTrue("each video cell builds its rail once, so flipping the switch needs a restart",
                 Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.rebootApp);
     }
+
+    /** #732: hiding the floating icon on videos leaves the hold menu choice alone. */
+    @Test public void hidingTheFloatingIconLeavesTheHoldMenuChoiceAlone() {
+        Settings.AUTO_ADVANCE.save(false);
+        Settings.AUTO_ADVANCE_HIDE_INDICATOR.save(true);
+        try {
+            assertTrue("the floating icon was not hidden", AutoAdvance.indicatorHidden());
+            assertFalse("the on-video rail button stayed visible", AutoAdvance.railAvailable(true));
+            assertTrue("hiding the floating icon removed a native hold-menu row", AutoAdvance.panelAvailable(true));
+            assertTrue("the menu switch became unavailable", Settings.AUTO_SCROLL_IN_MENU.isAvailable());
+
+            Settings.AUTO_SCROLL_IN_MENU.save(true);
+            assertTrue("hiding the floating icon removed the hold-menu row", AutoAdvance.panelAvailable(false));
+            assertTrue("hiding the floating icon closed the feed gate for the hold menu", AutoAdvance.available(false));
+
+            Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.save(true);
+            assertFalse("the hold-menu hide switch did not hide the menu row", AutoAdvance.panelAvailable(true));
+            assertTrue("the floating icon still hides when both are on", AutoAdvance.indicatorHidden());
+        } finally {
+            Settings.AUTO_ADVANCE_HIDE_PANEL_ACTION.resetToDefault();
+            Settings.AUTO_SCROLL_IN_MENU.resetToDefault();
+            Settings.AUTO_ADVANCE_HIDE_INDICATOR.resetToDefault();
+        }
+        assertFalse("turning the switch off restored the floating icon", AutoAdvance.indicatorHidden());
+        assertTrue("turning the switch off restored the rail button", AutoAdvance.railAvailable(true));
+    }
     @Test public void aCollectedFeedViewEndsTheControlsWork() {
         FeedView view = new FeedView();
         var control = new AutoAdvance.Control(view.indicator);

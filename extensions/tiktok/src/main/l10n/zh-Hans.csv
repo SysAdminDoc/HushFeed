@@ -4022,3 +4022,5 @@ Fade the top tabs,淡入淡出顶部标签页
 "Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.",按此透明度在视频上方显示顶部标签页，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
 Fade the bottom bar,淡入淡出底部栏
 "Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.",按此透明度在视频上方显示底部标签栏，仍可正常点击。设为 100 时跟随淡入淡出视频控件.
+Hide the Auto scroll icon on videos,在视频上隐藏自动滚动图标
+Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.,隐藏视频上 TikTok 悬浮的自动滚动图标，同时保留长按菜单中的自动滚动选项.

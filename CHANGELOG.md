@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* You can now hide TikTok's floating Auto scroll icon on videos without removing Auto scroll from the hold menu (#732).
 * You can now fade TikTok's top tabs and bottom bar independently in Feed screen (#145).
 * With the time or bigger handle on, TalkBack can move playback along the progress bar.
 * Shop images can load through a proxy that requires a password.

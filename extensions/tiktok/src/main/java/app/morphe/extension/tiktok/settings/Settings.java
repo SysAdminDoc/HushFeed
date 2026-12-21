@@ -1536,6 +1536,12 @@ public class Settings extends BaseSettings {
     public static final BooleanSetting AUTO_ADVANCE_HIDE_PANEL_ACTION = new BooleanSetting(
             "auto_advance_hide_panel_action", FALSE, true);
     /**
+     * Hides TikTok's floating Auto scroll icon on videos (and the tablet/foldable on-video switch)
+     * without removing Auto scroll from the press-and-hold menu (#732).
+     */
+    public static final BooleanSetting AUTO_ADVANCE_HIDE_INDICATOR = new BooleanSetting(
+            "auto_advance_hide_indicator", FALSE, true);
+    /**
      * Shows TikTok's own Auto scroll row in the press-and-hold menu, for accounts outside its
      * rollout, without Auto-advance (#674, #638). Auto-advance shows the row too, but it also turns
      * auto scroll on by itself every time TikTok starts; with this alone nothing scrolls until you

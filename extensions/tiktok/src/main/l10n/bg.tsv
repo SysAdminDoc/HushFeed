@@ -4602,3 +4602,5 @@ Fade the top tabs	Избледняване на горните раздели
 Draws the top tabs over the video at this level, and they still take taps. At 100 they follow Fade the video controls.	Показва горните раздели върху видеото с тази плътност, като те пак приемат докосвания. При 100 следват „Избледняване на контролите на видеото“.
 Fade the bottom bar	Избледняване на долната лента
 Draws the bottom tab bar over the video at this level, and it still takes taps. At 100 it follows Fade the video controls.	Показва долната лента с раздели върху видеото с тази плътност, като тя пак приема докосвания. При 100 следва „Избледняване на контролите на видеото“.
+Hide the Auto scroll icon on videos	Скриване на иконата за автоматично превъртане върху видеата
+Hides TikTok's floating Auto scroll icon on videos while leaving Auto scroll in the hold menu alone.	Скрива плаващата икона за автоматично превъртане на TikTok върху видеата, без да премахва избора в менюто при задържане.

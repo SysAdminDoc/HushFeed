@@ -295,7 +295,7 @@ public class SettingsBackupTest {
         Settings.MAX_VIDEO_SECONDS.save(42);
         SettingsBackup.reset(Utils.getContext());
         String baseline = SettingsBackup.create(false);
-        for (String name : new String[]{"America/Typo", "GMT+05:30"}) {
+        for (String name : new String[]{"America/Typo", "GMT+05:30", "\0", "\001UTC", "Asia/Tokyo\0"}) {
             JSONObject file = new JSONObject(baseline);
             file.getJSONObject("settings").put(Settings.REGION_SPOOF.key, true)
                     .put(Settings.SIM_SPOOF_TIME_ZONE.key, name);

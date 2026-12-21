@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Import rejects time zones with hidden control characters and keeps your previous Undo.
 * Changing your local badge picture now updates it beside your username even without a display name.
 * You can hide the progress bar on videos or hide the status bar just in Clear display.
 * The push delivery report counts LIVE alerts TikTok skipped before notification handling.

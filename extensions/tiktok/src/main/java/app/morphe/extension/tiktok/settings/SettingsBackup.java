@@ -780,11 +780,9 @@ public final class SettingsBackup {
             keys.remove(setting.key);
             if (values.has(setting.key)) {
                 Object converted = convert(setting.defaultValue, values.get(setting.key), setting.key);
-                if (pickedFile && setting == Settings.SIM_SPOOF_TIME_ZONE) {
-                    String zone = (String) converted;
-                    if (!zone.trim().isEmpty() && !RegionSpoof.validTimeZone(zone)) {
-                        throw new RejectedBackup(Reason.VALUE, "Invalid value for " + setting.key);
-                    }
+                if (pickedFile && setting == Settings.SIM_SPOOF_TIME_ZONE
+                        && !RegionSpoof.validTimeZoneSetting((String) converted)) {
+                    throw new RejectedBackup(Reason.VALUE, "Invalid value for " + setting.key);
                 }
                 if (holdRuleLists && feedRuleProblem(setting, converted) != null) {
                     throw new RejectedBackup(Reason.RULE_LIST,

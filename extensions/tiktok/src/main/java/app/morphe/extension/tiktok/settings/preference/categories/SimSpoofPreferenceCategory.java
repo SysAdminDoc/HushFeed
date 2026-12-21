@@ -159,7 +159,7 @@ public class SimSpoofPreferenceCategory extends ConditionalPreferenceCategory {
                     "Time zone", "A zone name like Europe/Belgrade, used in place of the country's. "
                             + "Daylight saving follows by itself. Empty means the country's own zone.",
                     Settings.SIM_SPOOF_TIME_ZONE
-            ).withCheck(value -> value.trim().isEmpty() || RegionSpoof.validTimeZone(value)
+            ).withCheck(value -> RegionSpoof.validTimeZoneSetting(value)
                     ? null : L10n.t("Enter a zone like Asia/Tokyo")).withNameKeyboard());
             // The region patch's request hooks fill these in on LIVE feed pages only, whatever
             // the switches above say (#355).

@@ -40,7 +40,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         NATIVE_UPLOAD_ENTERED, NATIVE_UPLOAD_IGNORED, NATIVE_UPLOAD_CACHED,
         NATIVE_UPLOAD_ATTEMPTED, NATIVE_UPLOAD_ACCEPTED, NATIVE_UPLOAD_REJECTED,
         NATIVE_UPLOAD_EXCEPTION_PATH, NATIVE_UPLOAD_EMPTY,
-        HANDLER_ALLOWED, HANDLER_PUSH_OFF, HANDLER_FOLLOWER,
+        NATIVE_SKIPPED, HANDLER_ALLOWED, HANDLER_PUSH_OFF, HANDLER_FOLLOWER,
         NOTIFY_PUSH_OFF, NOTIFY_SUGGESTED, NOTIFY_ATTEMPTED,
         NOTIFY_RETURNED, NOTIFY_DID_NOT_RETURN
     }
@@ -63,7 +63,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
     private static final Object SUGGESTED_LOCK = new Object();
     /** Where the LIVE counts sit in the same store. */
     private static final String LIVE_KEYS = "live_";
-    private static final String[] LIVE_COUNTS = { "arrived", "posted", "dropped", "failed" };
+    private static final String[] LIVE_COUNTS = { "arrived", "posted", "dropped", "failed", "skipped" };
 
     interface Observer {
         Context context();
@@ -173,10 +173,12 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
     /**
      * A LIVE push that reached TikTok's push handler arrived, whatever happened next. One Android
      * took was posted, one Turn off push notifications stopped at either end was dropped, and one
-     * whose notify threw failed. Attempts and the Android snapshot stay current-process only.
+     * whose notify threw failed. Native skips precede this handler and count separately.
+     * Attempts and the Android snapshot stay current-process only.
      */
     private static void keepLive(Stage stage) {
         switch (stage) {
+            case NATIVE_SKIPPED: keep(LIVE_KEYS, "skipped"); break;
             case HANDLER_ALLOWED: keep(LIVE_KEYS, "arrived"); break;
             case HANDLER_PUSH_OFF: keep(LIVE_KEYS, "arrived", "dropped"); break;
             case NOTIFY_PUSH_OFF: keep(LIVE_KEYS, "dropped"); break;
@@ -221,7 +223,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         return line.toString();
     }
 
-    /** Failed shows only once one has; the other three always do, zero included. */
+    /** Only show failures and native skips once observed. */
     private static String liveLine(Context context) {
         SharedPreferences store = suggestedStore(context);
         if (!store.contains(LIVE_KEYS + "since")) return "LIVE pushes kept across restarts: none yet";
@@ -230,7 +232,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         boolean capped = false, first = true;
         for (String count : LIVE_COUNTS) {
             int value = store.getInt(LIVE_KEYS + count, 0);
-            if (value == 0 && count.equals("failed")) continue;
+            if (value == 0 && (count.equals("failed") || count.equals("skipped"))) continue;
             line.append(first ? " " : ", ").append(count).append(' ').append(value);
             if (value > 0) line.append(" (last ").append(time(store.getLong(LIVE_KEYS + count + "_last", 0))).append(')');
             capped |= value >= SUGGESTED_LIMIT;
@@ -354,6 +356,7 @@ public final class PushDeliveryReport implements LogBufferManager.ReportSection 
         lines.add("Native registration anchors: " + (nativeProfile == 1 ? "global 48.3.2 installed"
                 : nativeProfile == 2 ? "unsupported package/version" : "not installed"));
         lines.add("Native upload counters include all transports. Tokens and messages are not correlated.");
+        lines.add("Skipped counts alerts TikTok intercepted before the notification handler, including in-app routing.");
         lines.add("Android snapshots cover timed-capture attempts only. None means unobserved.");
         try { if (observer.context() != null) {
             lines.add("Build switches: notificationControls=" + SettingsStatus.notificationControlsEnabled

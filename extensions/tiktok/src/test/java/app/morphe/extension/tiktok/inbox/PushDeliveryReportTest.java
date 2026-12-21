@@ -200,6 +200,69 @@ public class PushDeliveryReportTest {
         assertFalse(after.contains("private-"));
     }
 
+    private static void intercepted(Object push, String reason) throws ReflectiveOperationException {
+        // The native observer must not return a decision to TikTok.
+        Method hook = NotificationControls.class.getMethod("nativePushIntercepted", Object.class, String.class);
+        assertEquals(void.class, hook.getReturnType());
+        hook.invoke(null, push, reason);
+    }
+
+    @Test public void nativeInterceptionsBeforeNotifyPersistApartFromHandlerAndAndroidCounts() throws Exception {
+        DebugCapture.stop();
+        var push = new NotificationControlsTest.Push("live_push_associated_4");
+        intercepted(push, "intercepted_by_inner_push");
+        intercepted(new NotificationControlsTest.Push("live_push"), "is_processing_one");
+        assertEquals("live_push_associated_4", push.extra.notificationChannelId);
+        assertTrue(text(), text().contains("NATIVE_SKIPPED LIVE 2"));
+        assertFalse(text().contains("HANDLER_ALLOWED LIVE"));
+        assertTrue(Shadows.shadowOf(manager).getAllNotifications().isEmpty());
+
+        PushDeliveryReport.resetForTests();
+        String after = text();
+        assertFalse(after.contains("NATIVE_SKIPPED LIVE"));
+        assertTrue(after, after.matches("(?s).*\nLIVE pushes since " + STAMP
+                + ": arrived 0, posted 0, dropped 0, skipped 2 \\(last " + STAMP + "\\)\n.*"));
+        assertFalse(after.contains("associated_4"));
+        var stored = context.getSharedPreferences(PushDeliveryReport.PREFS_NAME, Context.MODE_PRIVATE).getAll();
+        assertEquals(java.util.Set.of("live_since", "live_skipped", "live_skipped_last"), stored.keySet());
+        assertTrue(stored.values().stream().allMatch(value -> value instanceof Number));
+    }
+
+    @Test public void laterDecisionsAndOtherChannelsCannotBecomeEarlyLiveSkips() throws Exception {
+        var push = new NotificationControlsTest.Push("live_push");
+        assertFalse(NotificationControls.shouldDropPush(push));
+        // realNotify itself reports these through the same native method.
+        intercepted(push, "no_permission");
+        intercepted(push, "oppo_system_push_shown");
+        intercepted(push, "private-unknown-reason");
+        intercepted(push, null);
+        for (String channel : new String[]{"im_push", "follow_push", "recommend_video_push", "private-live_push", null}) {
+            intercepted(new NotificationControlsTest.Push(channel), "intercepted_by_inner_push");
+        }
+        intercepted(null, "is_processing_one");
+        intercepted(new Object(), "is_processing_one");
+        assertFalse(text().contains("NATIVE_SKIPPED LIVE"));
+        assertFalse(text().contains("private-"));
+        PushDeliveryReport.resetForTests();
+        String after = text();
+        assertTrue(after, after.matches("(?s).*\nLIVE pushes since " + STAMP + ": arrived 1 \\(last " + STAMP
+                + "\\), posted 0, dropped 0\n.*"));
+        assertTrue(after, after.contains("\nSuggested pushes kept across restarts: none yet\n"));
+    }
+
+    @Test public void anUnavailableObserverCannotInterruptTikToksQueue() throws Exception {
+        FaultObserver observer = new FaultObserver();
+        observer.registrationFailure = observer.contextFailure = new IllegalStateException("private-fault");
+        PushDeliveryReport.setObserverForTests(observer);
+        var push = new NotificationControlsTest.Push("live_push");
+        intercepted(push, "is_processing_one");
+        assertTrue(text(), text().contains("NATIVE_SKIPPED LIVE 1"));
+        assertFalse(text().contains("private-"));
+        assertFalse(NotificationControls.shouldDropPush(push));
+        SuggestedVideoPushBlock.notify(manager, 88, notification("live_push"));
+        assertEquals(1, Shadows.shadowOf(manager).getAllNotifications().size());
+    }
+
     @Test public void aLivePushTurnOffPushNotificationsStoppedIsKeptAsDropped() {
         Settings.TURN_OFF_PUSH_NOTIFICATIONS.save(true);
         assertTrue(NotificationControls.shouldDropPush(new NotificationControlsTest.Push("live_push")));

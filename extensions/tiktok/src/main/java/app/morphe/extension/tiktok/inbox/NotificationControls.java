@@ -33,6 +33,27 @@ public final class NotificationControls {
     private NotificationControls() {}
 
     /**
+     * TikTok can intercept a message before it reaches the notification handler. The same
+     * event also reports later outcomes such as no_permission, so count only known early
+     * branches. Neither the message nor the reason goes into the report.
+     */
+    public static void nativePushIntercepted(Object message, String reason) {
+        if (message == null || reason == null) return;
+        switch (reason) {
+            case "intercepted_by_inner_push":
+            case "is_processing_one":
+            case "intercept_silent_messages":
+            case "filter_by_uid":
+            case "live_multi_guest_push":
+            case "consent_status_block":
+            case "compile_error_or_freq_ctrl":
+                PushDeliveryReport.record(PushDeliveryReport.Stage.NATIVE_SKIPPED,
+                        PushDeliveryReport.family(channelOf(message)));
+                break;
+        }
+    }
+
+    /**
      * True when this push should never reach the notification drawer: every one while Turn off
      * push notifications is on, which spares the handler building it, and otherwise a follower one
      * when that switch asks.

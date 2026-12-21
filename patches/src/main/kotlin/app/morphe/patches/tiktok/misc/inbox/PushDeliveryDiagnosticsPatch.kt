@@ -4,6 +4,7 @@
  */
 package app.morphe.patches.tiktok.misc.inbox
 
+import app.morphe.patcher.Fingerprint
 import app.morphe.patcher.patch.classDefBy
 import app.morphe.patcher.patch.mutableClassDefBy
 import app.morphe.patcher.patch.packageMetadata
@@ -18,6 +19,7 @@ import app.morphe.util.addInstruction
 import app.morphe.util.addInstructionsAtControlFlowLabel
 import app.morphe.util.findMutableMethodOf
 import app.morphe.util.getReference
+import com.android.tools.smali.dexlib2.AccessFlags
 import com.android.tools.smali.dexlib2.Opcode
 import com.android.tools.smali.dexlib2.iface.ClassDef
 import com.android.tools.smali.dexlib2.iface.Method
@@ -28,6 +30,8 @@ import com.android.tools.smali.dexlib2.iface.reference.MethodReference
 import com.android.tools.smali.dexlib2.iface.reference.StringReference
 
 internal const val PUSH_REPORT = "Lapp/morphe/extension/tiktok/inbox/PushDeliveryReport;"
+private const val CONTROLS = "Lapp/morphe/extension/tiktok/inbox/NotificationControls;"
+private const val INTERCEPT = "nativePushIntercepted"
 internal const val PUSH_SETUP_BODY = "Lcom/ss/android/ugc/aweme/legoImp/task/InitPushTask;->LIZLLL(Landroid/content/Context;)V"
 internal const val TOKEN_REQUEST = "LX/0HP3;->LIZ(Landroid/content/Context;)V"
 internal const val TOKEN_FORWARD = "LX/0HP3;->LIZIZ(Landroid/content/Context;Ljava/lang/String;)V"
@@ -46,13 +50,29 @@ private fun Instruction.call() = getReference<MethodReference>()?.let {
     "${it.definingClass}->${it.name}(${it.parameterTypes.joinToString("")})${it.returnType}"
 }
 
+/** The single interception event takes the message, transport and reason. R8 renames its owner. */
+private fun Method.isPushInterception() =
+    AccessFlags.STATIC.isSet(accessFlags) && returnType == "V" && parameterTypes.size == 3 &&
+        parameterTypes[0].startsWith("L") && parameterTypes[1] == "I" && parameterTypes[2] == "Ljava/lang/String;" &&
+        implementation?.instructions?.any {
+            it.call() == "Lcom/ss/android/ugc/awemepushlib/events/PushShowInterceptEvent;-><init>()V"
+        } == true
+
+internal object PushInterceptionFingerprint : Fingerprint(
+    strings = listOf("push_show_failed_reason"),
+    custom = { method, _ -> method.isPushInterception() },
+)
+
 /** All anchors are checked before any source write. */
 internal fun planNativePushDiagnostics(classes: Iterable<ClassDef>): Map<Method, List<PushObservation>> {
-    val methods = classes.flatMap { it.methods }.filter { it.pushDescriptor() in PUSH_NATIVE_METHODS }
+    val all = classes.flatMap { it.methods }
+    val methods = all.filter { it.pushDescriptor() in PUSH_NATIVE_METHODS }
     if (methods.map { it.pushDescriptor() }.toSet() != PUSH_NATIVE_METHODS || methods.size != PUSH_NATIVE_METHODS.size) {
         throw PatchException("Push diagnostics: missing or duplicate global 48.3.2 native method.")
     }
-    return methods.associateWith(::planPushObservations)
+    val intercept = all.singleOrNull { it.isPushInterception() }
+        ?: throw PatchException("Push diagnostics: expected one native interception event.")
+    return (methods + intercept).associateWith(::planPushObservations)
 }
 
 internal fun planPushObservations(method: Method): List<PushObservation> {
@@ -146,14 +166,20 @@ internal fun planPushObservations(method: Method): List<PushObservation> {
             }
             record(0, "nativeHandlerEntered")
         }
-        else -> fail("supported method")
+        else -> {
+            if (!method.isPushInterception() || method.implementation!!.registerCount > 16) fail("interception arguments")
+            literal("push_show_failed_reason")
+            record(0, INTERCEPT)
+        }
     }
     return plan
 }
 
 internal fun MutableMethod.applyPushObservations(plan: List<PushObservation>) {
     plan.sortedByDescending { it.index }.forEach { observation ->
-        val call = "invoke-static {}, $PUSH_REPORT->${observation.event}()V"
+        val call = if (observation.event == INTERCEPT) {
+            "invoke-static { p0, p2 }, $CONTROLS->nativePushIntercepted(Ljava/lang/Object;Ljava/lang/String;)V"
+        } else "invoke-static {}, $PUSH_REPORT->${observation.event}()V"
         if (observation.atLabel) addInstructionsAtControlFlowLabel(observation.index, call)
         else addInstruction(observation.index, call)
     }
@@ -165,7 +191,8 @@ internal val pushDeliveryDiagnosticsPatch = bytecodePatch {
     execute {
         val supported = supportsNativePushProfile(packageMetadata.packageName, packageMetadata.versionName)
         if (supported) {
-            val classes = PUSH_NATIVE_METHODS.map { it.substringBefore("->") }.distinct().map(::classDefBy)
+            val owners = PUSH_NATIVE_METHODS.map { it.substringBefore("->") } + PushInterceptionFingerprint.method.definingClass
+            val classes = owners.distinct().map(::classDefBy)
             val plans = planNativePushDiagnostics(classes)
             plans.forEach { (method, plan) ->
                 mutableClassDefBy(method.definingClass).findMutableMethodOf(method).applyPushObservations(plan)

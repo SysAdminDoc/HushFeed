@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* The push delivery report counts LIVE alerts TikTok skipped before notification handling.
 * You can delete Activity and system notifications together. Switching accounts cancels the countdown.
 * Clear old profile views on this phone and restore them later. New visits still appear.
 * You can hide your profile photo on this phone without changing it for everyone else.

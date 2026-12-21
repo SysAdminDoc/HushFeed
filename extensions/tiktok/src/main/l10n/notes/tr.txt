@@ -34,6 +34,9 @@
 * TikTok çıkartma paketlerini gizle, kendi paketlerini tut.
 * Fotoğraf ve videoları her içerik üreticisi için ayrı klasörlere kaydet.
 * Fotoğraf ve videoları ilk paylaşım tarihleriyle kaydet.
+* İlk videolar seçtiğiniz ön yükleme sayısından azsa Sizin İçin bir sayfa daha yükleyebilir.
+* Oynatma bölümünde LIVE yayınlarında iki parmakla yakınlaştırmayı açın. Dikey yayını yakınlaştırırken sohbet gizlenir. Bir parmağınızı kaldırınca geri gelir.
+* Listenin arkasındaki videoyu görmek için Yorumlar bölümünde panelin opaklığını azaltın. Eski görünüm için %100'e döndürün.
 * İlk video dokunmanızı beklerken diğer uygulamalar siz akışı başlatana kadar müzik çalmaya devam eder.
 * Düğme renk geçişiyle TikTok'un ana düğmelerinde vurgu renginden ikinci bir renge geçiş yapabilirsiniz.
 * Renkler ve dil bölümünden satır aralığını daraltabilir veya kategoriler için Material simgelerini seçebilirsiniz.

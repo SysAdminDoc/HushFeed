@@ -34,6 +34,9 @@
 * Blende TikToks Stickerpakete aus und behalte deine eigenen.
 * Speichere Fotos und Videos in eigenen Ordnern pro Creator.
 * Übernimm das ursprüngliche Veröffentlichungsdatum für gespeicherte Fotos und Videos.
+* „Für dich“ kann eine weitere Seite laden, wenn die ersten Videos für die gewählte Anzahl zum Vorladen nicht ausreichen.
+* Aktiviere unter Wiedergabe den Zoom mit zwei Fingern für LIVEs. Beim Zoomen im Hochformat verschwindet der Chat. Hebe einen Finger, um ihn wieder einzublenden.
+* Unter Kommentare kannst du die Deckkraft verringern, damit das Video hinter der Liste sichtbar bleibt. Mit 100 % sieht alles wieder aus wie vorher.
 * Wenn das erste Video auf dein Tippen wartet, können andere Apps bis dahin weiter Musik abspielen.
 * Mit dem Farbverlauf für Schaltflächen kannst du die Akzentfarbe auf den Hauptschaltflächen von TikTok in eine zweite Farbe übergehen lassen.
 * Unter „Farben und Sprache“ kannst du jetzt den Zeilenabstand verkleinern oder Material-Symbole für Kategorien auswählen.

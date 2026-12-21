@@ -34,6 +34,9 @@
 * Ẩn bộ nhãn dán của TikTok và giữ bộ bạn tạo.
 * Lưu ảnh và video vào thư mục riêng cho từng tác giả.
 * Lưu ảnh và video theo ngày đăng gốc.
+* Dành cho bạn có thể tải thêm một trang nếu số video ban đầu ít hơn số bạn chọn tải trước.
+* Bật thu phóng LIVE bằng hai ngón tay trong mục Phát. Khi bạn phóng to buổi phát dọc, phần trò chuyện sẽ ẩn đi. Nhấc một ngón tay để hiện lại.
+* Giảm độ mờ đục của bảng trong mục Bình luận để xem video phía sau danh sách. Đặt lại 100% để trở về giao diện cũ.
 * Nếu video đầu tiên chờ bạn nhấn để phát, các ứng dụng khác có thể tiếp tục phát nhạc cho đến khi bạn nhấn bắt đầu.
 * Tính năng Chuyển màu nút giúp các nút chính của TikTok chuyển dần từ màu nhấn sang màu thứ hai.
 * Trong phần Màu sắc và ngôn ngữ, bạn có thể thu hẹp khoảng cách giữa các hàng hoặc chọn biểu tượng Material cho danh mục.

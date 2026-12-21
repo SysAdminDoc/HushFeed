@@ -34,6 +34,9 @@
 * TikTok stiker dəstlərini gizlət, öz dəstlərini saxla.
 * Foto və videoları hər müəllif üçün ayrıca qovluqlarda saxla.
 * Saxlanmış foto və videolara ilkin paylaşım tarixini ver.
+* İlk videoların sayı seçdiyiniz ön yükləmə sayından azdırsa, «Sizin üçün» daha bir səhifə yükləyə bilər.
+* Oxutma bölməsində canlı yayımı iki barmaqla böyütməyi aktiv edin. Şaquli yayımı böyüdəndə söhbət gizlənir, barmağınızı qaldıranda geri gəlir.
+* Videonu siyahının arxasında görmək üçün şərhlər panelinin qeyri-şəffaflığını azaldın. Adi görünüş üçün 100%-ə qaytarın.
 * İlk videonu başlatmamaq seçimi aktiv olduqda lentə toxunanadək digər tətbiqlər musiqi səsləndirməyə davam edə bilər.
 * Düymə qradiyenti ilə TikTok-un əsas düymələrində vurğu rəngindən ikinci rəngə keçid yarada bilərsiniz.
 * Rənglər və dil bölməsində ayar sətirləri arasındakı boşluğu azalda və ya kateqoriyalar üçün Material ikonlarını seçə bilərsiniz.

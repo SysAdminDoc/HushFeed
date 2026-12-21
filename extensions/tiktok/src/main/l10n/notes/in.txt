@@ -34,6 +34,9 @@
 * Sembunyikan paket stiker TikTok dan pertahankan buatanmu.
 * Simpan foto dan video di folder terpisah untuk tiap kreator.
 * Simpan foto dan video dengan tanggal posting aslinya.
+* Untuk Anda bisa memuat halaman lain jika jumlah video pertama kurang dari jumlah pramuat yang dipilih.
+* Aktifkan zoom dua jari untuk LIVE di Pemutaran. Obrolan disembunyikan saat memperbesar siaran vertikal. Angkat satu jari untuk menampilkannya lagi.
+* Turunkan opasitas panel di Komentar untuk melihat video di balik daftar. Kembalikan ke 100% untuk tampilan biasa.
 * Jika video pertama menunggu ketukan, musik dari aplikasi lain tetap diputar sampai kamu mengetuk untuk memulai beranda.
 * Dengan Gradasi tombol kamu bisa memadukan warna aksen dengan warna kedua pada tombol utama TikTok.
 * Di Warna dan bahasa kamu bisa mengurangi jarak antarbaris atau memilih ikon Material untuk kategori.

@@ -34,6 +34,9 @@
 * Nascondi i pacchetti di sticker di TikTok e conserva i tuoi.
 * Salva foto e video in cartelle distinte per autore.
 * Salva foto e video con la data di pubblicazione originale.
+* Per te può caricare un'altra pagina se i primi video sono meno di quelli che hai scelto di precaricare.
+* Attiva lo zoom con due dita per le LIVE in Riproduzione. Nelle dirette verticali la chat si nasconde mentre ingrandisci. Solleva un dito per rivederla.
+* Riduci l'opacità del pannello in Commenti per vedere il video dietro l'elenco. Al 100% torna l'aspetto abituale.
 * Se il primo video aspetta il tuo tocco, la musica delle altre app continua fino a quando tocchi lo schermo.
 * Con Sfumatura dei pulsanti puoi sfumare il colore di accento in un secondo colore sui pulsanti principali di TikTok.
 * In Colori e lingua puoi ridurre lo spazio tra le righe o scegliere le icone Material per le categorie.

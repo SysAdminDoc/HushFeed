@@ -34,6 +34,9 @@
 * Oculte os pacotes de figurinhas do TikTok e mantenha os seus.
 * Salve fotos e vídeos em pastas separadas por criador.
 * Salve fotos e vídeos com a data de publicação original.
+* Para você pode carregar mais uma página se os primeiros vídeos não atingirem a quantidade escolhida para o pré-carregamento.
+* Ative o zoom com dois dedos em LIVEs em Reprodução. Nas transmissões verticais, o chat some ao ampliar o vídeo. Levante um dedo para vê-lo de novo.
+* Reduza a opacidade do painel em Comentários para ver o vídeo atrás da lista. Volte a 100% para recuperar a aparência normal.
 * Se o primeiro vídeo aguarda seu toque, a música de outros apps continua até você tocar para iniciar o feed.
 * Com o Degradê dos botões, a cor de destaque se mistura a uma segunda cor nos botões principais do TikTok.
 * Em Cores e idioma, você pode reduzir o espaço entre as linhas ou escolher ícones do Material para as categorias.

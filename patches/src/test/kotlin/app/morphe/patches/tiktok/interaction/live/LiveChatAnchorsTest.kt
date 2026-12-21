@@ -67,7 +67,7 @@ class LiveChatAnchorsTest {
         val before = hooked.implementation!!.instructions.toList()
         hooked.hookLiveChatLoad()
         val built = hooked.implementation!!.instructions.toList()
-        assertEquals(before.size + 2, built.size)
+        assertEquals(before.size + 3, built.size)
         val read = built[0]
         assertEquals(Opcode.IGET_OBJECT, read.opcode)
         val field = read.getReference<FieldReference>()!!
@@ -76,12 +76,19 @@ class LiveChatAnchorsTest {
         val receiver = load.implementation!!.registerCount - 3
         assertEquals("the widget itself", receiver, (read as TwoRegisterInstruction).registerB)
         assertEquals(0, read.registerA)
-        val call = built[1]
+        val channel = built[1]
+        assertEquals(Opcode.IGET_OBJECT, channel.opcode)
+        val room = channel.getReference<FieldReference>()!!
+        assertEquals("Lcom/bytedance/ies/sdk/widgets/LiveWidget;", room.definingClass)
+        assertEquals("dataChannel", room.name)
+        assertEquals("Lcom/bytedance/ies/sdk/datachannel/DataChannel;", room.type)
+        assertEquals(listOf(1, receiver), channel.namedRegisters())
+        val call = built[2]
         assertEquals(Opcode.INVOKE_STATIC, call.opcode)
         val handed = call.getReference<MethodReference>()!!
-        assertEquals("Lapp/morphe/extension/tiktok/live/LiveChat;->onLoad(Landroid/view/View;)V",
+        assertEquals("Lapp/morphe/extension/tiktok/live/LiveChat;->onLoad(Landroid/view/View;Ljava/lang/Object;)V",
             "${handed.definingClass}->${handed.name}(${handed.parameterTypes.joinToString("")})${handed.returnType}")
-        assertEquals(listOf(0), call.namedRegisters())
-        before.forEachIndexed { index, instruction -> assertSame(instruction, built[index + 2]) }
+        assertEquals(listOf(0, 1), call.namedRegisters())
+        before.forEachIndexed { index, instruction -> assertSame(instruction, built[index + 3]) }
     }
 }

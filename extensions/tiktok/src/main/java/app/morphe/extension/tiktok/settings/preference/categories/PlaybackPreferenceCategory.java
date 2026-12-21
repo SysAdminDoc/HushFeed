@@ -226,6 +226,9 @@ public final class PlaybackPreferenceCategory extends ConditionalPreferenceCateg
                     "A LIVE you swipe to comes back with its chat, gifts and buttons showing. This "
                             + "keeps clear screen on from room to room until you turn it off.",
                     Settings.KEEP_LIVE_CLEAR_SCREEN));
+            addPreference(new TogglePreference(context, "Pinch to zoom in LIVEs",
+                    "Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.",
+                    Settings.PINCH_LIVE_ZOOM));
             addPreference(new TogglePreference(context, "Hide LIVE chat",
                     "Hides the chat messages that scroll over a LIVE's video. The comment box and "
                             + "the room's buttons stay.",

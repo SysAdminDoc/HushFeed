@@ -785,6 +785,7 @@
       "live_start_quality",
       "offer_live_clear_screen",
       "keep_live_clear_screen",
+      "pinch_live_zoom",
       "hide_live_chat",
       "live_chat_translation",
       "offer_live_full_screen",
@@ -5363,6 +5364,12 @@
     "pin_more_chats": {
       "field": "PIN_MORE_CHATS",
       "key": "pin_more_chats",
+      "type": "boolean",
+      "default": false
+    },
+    "pinch_live_zoom": {
+      "field": "PINCH_LIVE_ZOOM",
+      "key": "pinch_live_zoom",
       "type": "boolean",
       "default": false
     },

@@ -1231,6 +1231,8 @@ public class Settings extends BaseSettings {
      * changes, so the next room follows a change.
      */
     public static final BooleanSetting KEEP_LIVE_CLEAR_SCREEN = new BooleanSetting("keep_live_clear_screen", FALSE);
+    /** TikTok checks the portrait pinch gesture as the viewer opens a room (#749). */
+    public static final BooleanSetting PINCH_LIVE_ZOOM = new BooleanSetting("pinch_live_zoom", FALSE, true);
     /**
      * Keeps a LIVE room's chat, the messages scrolling over the stream, out of sight (#525); the
      * LIVE controls patch. Read before each frame the chat would draw, so a change shows the next

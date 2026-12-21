@@ -418,12 +418,14 @@ internal object LivePublicScreenLoadFingerprint : Fingerprint(
 
 /** Hands the chat's own view, not the container getView falls back to, to the extension as it loads (#525). */
 internal fun MutableMethod.hookLiveChatLoad() {
-    requireLocals("LIVE controls", 1)
+    requireLocals("LIVE controls", 2)
+    requireLowRegisters("LIVE controls")
     addInstructions(
         0,
         """
             iget-object v0, p0, $LIVE_WIDGET->contentView:Landroid/view/View;
-            invoke-static {v0}, Lapp/morphe/extension/tiktok/live/LiveChat;->onLoad(Landroid/view/View;)V
+            iget-object v1, p0, Lcom/bytedance/ies/sdk/widgets/LiveWidget;->dataChannel:$DATA_CHANNEL
+            invoke-static {v0, v1}, Lapp/morphe/extension/tiktok/live/LiveChat;->onLoad(Landroid/view/View;Ljava/lang/Object;)V
         """,
     )
 }
@@ -2939,6 +2941,7 @@ val liveControlsPatch = bytecodePatch(
         val ownLoads = liveChatLoadsSkippingTheBase(chats, chatLoad)
         chatLoad.hookLiveChatLoad()
         hookLiveChatTranslation()
+        installLivePinch({ classDefBy(it) }) { mutableClassDefBy(it.definingClass).findMutableMethodOf(it) }
         ownLoads.forEach { mutableClassDefBy(it.definingClass).findMutableMethodOf(it).hookLiveChatLoad() }
         // Answers true while its switch is on and the panel's context is in dark mode, so LIVE
         // panels take TikTok's dark LIVE theme in rooms too (#159).

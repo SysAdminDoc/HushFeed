@@ -139,7 +139,7 @@ public class LiveMentionsTest {
             activity.setContentView(chat);
             pages.put(this, true);
             ReflectionHelpers.setStaticField(LiveRecordChip.class, "host", new WeakReference<>(activity));
-            LiveChat.onLoad(chat);
+            LiveChat.onLoad(chat, null);
         }
 
         public Activity getActivity() { return activity; }

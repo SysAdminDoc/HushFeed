@@ -3908,3 +3908,5 @@ Button gradient,按钮渐变
 Choose a second color for TikTok's primary buttons. The gradient starts with your accent color.,为 TikTok 的主要按钮选择第二种颜色。渐变从你的强调色开始.
 Comment sheet opacity,评论面板不透明度
 Lower this to see the full-size video behind comments. At 100 the sheet keeps its usual look.,调低此值即可在评论后方看到原尺寸的视频。设为 100 时，面板保持原来的外观.
+Pinch to zoom in LIVEs,双指放大 LIVE 直播
+Reopen a portrait LIVE. Spread two fingers to zoom in and hide chat. Lift a finger to go back.,重新打开竖屏 LIVE 直播。双指张开放大画面并隐藏聊天，抬起一根手指即可恢复.

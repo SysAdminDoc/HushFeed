@@ -4510,3 +4510,5 @@ Record @%s	บันทึก LIVE ของ @%s
 Only this stream will be saved, even if you leave. Use the notification to stop it.	ระบบจะบันทึกเฉพาะ LIVE นี้แม้ว่าคุณจะออกไปแล้ว คุณหยุดบันทึกได้จากการแจ้งเตือน
 Schedule	ตั้งเวลา
 Couldn't schedule this LIVE. You can record up to two different streams.	ตั้งเวลาบันทึก LIVE นี้ไม่ได้ คุณบันทึกได้สูงสุดสอง LIVE ที่ต่างกัน
+Story Highlights	ไฮไลต์สตอรี่
+Show the Highlights row on your profile when TikTok offers it. TikTok decides which stories you can add and whether it saves your changes.	แสดงแถวไฮไลต์ในโปรไฟล์เมื่อ TikTok เปิดให้ใช้งาน โดย TikTok เป็นผู้กำหนดว่าคุณเพิ่มสตอรี่ใดได้บ้างและจะบันทึกการเปลี่ยนแปลงของคุณหรือไม่

@@ -76,6 +76,12 @@ public class SettingsStatus {
     public static boolean captchaPopupSuppressionEnabled = false;
     public static boolean promotionalBannersEnabled = false;
     public static boolean profileShortcutsEnabled = false;
+    public static boolean storyHighlightsEnabled = false;
+
+    public static void enableStoryHighlights() {
+        storyHighlightsEnabled = true;
+    }
+
     public static boolean popupLabelsEnabled = false;
     /** Block popups found the wind-down triggers' checks on this build and hooked them. */
     public static boolean windDownScreensEnabled = false;

@@ -731,6 +731,15 @@ public class ExtensionPreferenceCategory extends ConditionalPreferenceCategory {
                     Settings.PROFILE_BACKGROUND
             ));
         }
+        if (SettingsStatus.storyHighlightsEnabled) {
+            addPreference(new TogglePreference(
+                    context,
+                    "Story Highlights",
+                    "Show the Highlights row on your profile when TikTok offers it. TikTok decides which "
+                            + "stories you can add and whether it saves your changes.",
+                    Settings.STORY_HIGHLIGHTS
+            ));
+        }
         if (SettingsStatus.creatorPlaylistsEnabled) {
             addPreference(new TogglePreference(
                     context,

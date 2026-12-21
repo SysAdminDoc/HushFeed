@@ -43,6 +43,7 @@ Every Hushfeed release, newest first.
 
 ### Changes
 
+* Turn on Story Highlights under Profile to bring back the missing row on eligible accounts.
 * If your Material You icon still shows the old colors after a wallpaper or dark mode change, your launcher may have kept a copy. The new colors appear when it refreshes the icon.
 * Hold Record in a LIVE to schedule up to two streams. They can keep recording when you leave. Stop either one from the notification.
 * Delete watched offline videos now runs even when TikTok skips its usual cleanup at startup.

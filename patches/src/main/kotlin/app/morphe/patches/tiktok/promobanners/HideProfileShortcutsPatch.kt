@@ -256,6 +256,13 @@ val hideProfileShortcutsPatch = bytecodePatch(
                 "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableThoughtsSwitch()V",
             )
         }
+        if (platformLists != null) {
+            platformLists.offerHighlights()
+            SettingsStatusLoadFingerprint.method.addInstruction(
+                0,
+                "invoke-static {}, Lapp/morphe/extension/tiktok/settings/SettingsStatus;->enableStoryHighlights()V",
+            )
+        }
         if (profileTabs != null) {
             profileTabs.install()
             SettingsStatusLoadFingerprint.method.addInstruction(

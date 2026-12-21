@@ -16,9 +16,13 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Set;
 
 import app.morphe.extension.shared.Logger;
+import app.morphe.extension.shared.diagnostics.HookStatus;
+import app.morphe.extension.tiktok.SignedInUser;
+import app.morphe.extension.tiktok.blockauthor.Reflect;
 import app.morphe.extension.tiktok.settings.Settings;
 
 /**
@@ -82,6 +86,68 @@ public final class ProfileShortcuts {
 
     public static void onProfileData(ProfileUser user) {
         onProfileData(user, null);
+    }
+
+    private static final String HIGHLIGHTS = "story_highlight";
+
+    /** #750. Never write to the profile response. TikTok owns the picker, collections and limits. */
+    public static List<ProfileComponents> highlights(Object container, List<ProfileComponents> rows) {
+        if (rows == null || rows.isEmpty() || !Settings.STORY_HIGHLIGHTS.get()) return rows;
+        try {
+            int insert = rows.size();
+            boolean header = false;
+            for (int i = 0; i < rows.size(); i++) {
+                ProfileComponents item = rows.get(i);
+                if (item == null || hasHighlights(item, 0)) return rows;
+                if (ROW.equals(item.componentName) || "bio".equals(item.componentName)) header = true;
+                if ("recommend".equals(item.componentName)) insert = Math.min(i, insert);
+            }
+            if (!header || !Boolean.TRUE.equals(Reflect.readField(container, "LLJL"))) return rows;
+            String viewer = SignedInUser.id();
+            if (viewer == null || !viewer.matches("[1-9][0-9]{0,19}")) return rows;
+            Object registry = Reflect.readField(container, "LLJJJIL");
+            if (!(registry instanceof Map) || ((Map<?, ?>) registry).get(HIGHLIGHTS) == null) {
+                HookStatus.bound("Story Highlights", "not offered");
+                return rows;
+            }
+            // The self flag can outlive an account switch. Read the owner from the bound profile.
+            Object root = Reflect.invoke(Reflect.readField(container, "LLLFF"), "getValue");
+            Object bound = Reflect.readField(root, "LLJLLIL");
+            if (!(bound instanceof ProfileUser)) return rows;
+            ProfileComponents headerTree = ((ProfileUser) bound).headerComponents;
+            if (headerTree == null || headerTree.components != rows) return rows;
+            Object info = Reflect.property(Reflect.invoke(root, "Fi1"), "getUserProfileInfo", "userProfileInfo");
+            if (!viewer.equals(Reflect.string(info, "getUid", "uid")) || !viewer.equals(SignedInUser.id())) return rows;
+            ProfileComponents collection = new ProfileComponents();
+            collection.componentName = "story_highlight_collection_list";
+            collection.componentId = "story_highlight_collection_base_item";
+            ProfileComponents row = new ProfileComponents();
+            row.componentName = HIGHLIGHTS;
+            row.componentId = HIGHLIGHTS;
+            row.components = new ArrayList<>(java.util.Collections.singletonList(collection));
+            List<ProfileComponents> copy = new ArrayList<>(rows);
+            if (bound != Reflect.readField(root, "LLJLLIL") || !viewer.equals(SignedInUser.id())) return rows;
+            copy.add(insert, row);
+            HookStatus.bound("Story Highlights", "row added");
+            return copy;
+        } catch (RuntimeException | LinkageError unavailable) {
+            Logger.printDebug(() -> "Story Highlights: header unavailable");
+            return rows;
+        }
+    }
+
+    private static boolean hasHighlights(ProfileComponents item, int depth) {
+        if (depth > MAX_DEPTH || highlightPart(item.componentId) || highlightPart(item.componentName)) return true;
+        if (item.components != null) {
+            for (Object child : item.components) {
+                if (child instanceof ProfileComponents && hasHighlights((ProfileComponents) child, depth + 1)) return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean highlightPart(String key) {
+        return key != null && (HIGHLIGHTS.equals(key) || key.startsWith(HIGHLIGHTS + "_"));
     }
 
     /** From TikTok's conversion of a profile response, before the header is built. */
